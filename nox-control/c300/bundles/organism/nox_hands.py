@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nox_org_common as C, nox_bus as B, nox_board as BD, nox_dispatch as D
 SRC = "hands"; MAX_HANDS = 3
 SEARX = "http://127.0.0.1:8888/search"; SMALL = "http://127.0.0.1:8142/v1/chat/completions"; CHAT = "http://127.0.0.1:18091/api/turn"
-_DRAW_LOCK = threading.Semaphore(1)
+_DRAW_LOCK = threading.Semaphore(1); _CODE_LOCK = threading.Semaphore(1)  # рисунок и песочница чата: по одному
 class NeedsMind(Exception): pass
 def tdir(r): return r + "/state/tasks"
 def rpath(r, t): return "%s/state/receipts/%s_%s_RECEIPT.json" % (r, t.get("cid"), t.get("id"))
@@ -106,9 +106,10 @@ def extract_code(text):
 def h_code(r, t, ctx=None):
     code = extract_code(t.get("text"))
     if not code: raise NeedsMind("кода в задаче нет")
-    ev = http_stream(CHAT, {"conversation_id": "hands-" + t["id"], "message": "/py " + code, "mode": "fast", "user_id": "owner"})
+    with _CODE_LOCK:
+        ev = http_stream(CHAT, {"conversation_id": "hands-" + t["id"], "message": "/py " + code, "mode": "fast", "user_id": "owner"})
     sb = any(e.get("t") == "stage" and e.get("code") == "sandbox" for e in ev)
-    if not sb: raise NeedsMind("песочница чата не подтвердила запуск (stage=sandbox нет); события: " + ",".join(str(e.get("t")) for e in ev[:8]))
+    if not sb: raise NeedsMind("песочница чата не подтвердила запуск (stage=sandbox нет); события: " + ",".join("%s:%s" % (e.get("t"), e.get("code") or "") for e in ev[:8]))
     out = "".join((e.get("text") or e.get("delta") or "") for e in ev if e.get("t") == "delta").strip()
     if not out: raise RuntimeError("empty_output")
     return "# Код в песочнице\n\nПесочница чата (seccomp, без сети, лимиты CPU/памяти/времени), путь «/py».\n\n## Код\n```python\n%s\n```\n\n## Вывод\n```\n%s\n```\n" % (code, out[:4000])
