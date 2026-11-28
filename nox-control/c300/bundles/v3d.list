@@ -139,9 +139,11 @@ v2/home5.js
 v2/home6.js
 v2/home7.js
 v2/home8.js
+root/home9.html
 v2/home9.js
 v2/hubs.css
 v2/hubs.js
+root/index.html
 v2/kit-motion.js
 v2/kit.css
 v2/knowledge.css
@@ -178,7 +180,6 @@ v2/social.js
 v2/spaces.css
 v2/spaces.js
 v2/training.js
-root/voice.html
 v2/voice.js
 v2/weights.css
 v2/weights.js
