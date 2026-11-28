@@ -108,7 +108,7 @@ def h_code(r, t, ctx=None):
     if not code: raise NeedsMind("кода в задаче нет")
     ev = http_stream(CHAT, {"conversation_id": "hands-" + t["id"], "message": "/py " + code, "mode": "fast", "user_id": "owner"})
     sb = any(e.get("t") == "stage" and e.get("code") == "sandbox" for e in ev)
-    if not sb: raise NeedsMind("песочница чата не подтвердила запуск (stage=sandbox нет): выключена или код не принят")
+    if not sb: raise NeedsMind("песочница чата не подтвердила запуск (stage=sandbox нет); события: " + ",".join(str(e.get("t")) for e in ev[:8]))
     out = "".join((e.get("text") or e.get("delta") or "") for e in ev if e.get("t") == "delta").strip()
     if not out: raise RuntimeError("empty_output")
     return "# Код в песочнице\n\nПесочница чата (seccomp, без сети, лимиты CPU/памяти/времени), путь «/py».\n\n## Код\n```python\n%s\n```\n\n## Вывод\n```\n%s\n```\n" % (code, out[:4000])
