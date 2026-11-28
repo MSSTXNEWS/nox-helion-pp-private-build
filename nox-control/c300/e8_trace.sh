@@ -1,5 +1,5 @@
 echo "K1: e8_trace (read-only)"; N=/workspace/nox
-F=$(ls $N/*/chat_core.py $N/chat_core.py $N/web/chat_core.py 2>/dev/null | head -3); echo "files: $F"
+F=$(find $N -maxdepth 3 -name chat_core.py -not -path "*/archive/*" 2>/dev/null | head -3); echo "files: $F"
 F=$(echo "$F" | head -1); md5sum $F | cut -c1-8
 grep -n "calibration.jsonl\|def _calib\|def _trace\|trace_for\|def self_report\|def _why\|gate_log\|выдуманн\|почему ты\|why_trace\|feeling_log" $F | cut -c1-210 | head -50
 echo "--- calib writer"
