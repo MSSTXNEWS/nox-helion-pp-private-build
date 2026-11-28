@@ -53,6 +53,16 @@ def turn(cid, msg, stop_after=None, timeout=90, stop_at=None):
     if timer[0]: timer[0].cancel()
     return r
 BUSY = re.compile(r"(?i)модель\s+занята|отвечаю\s+медленно|повтори\s+вопрос\s+через\s+минуту")
+def gpu_circle_busy():
+    """E8 29.11: круг обучения (char_cycle/train_dpo/rel_gates) держит GPU: экзамен не должен его сбивать."""
+    try: return subprocess.run(["pgrep", "-f", "char_cycle|train_dpo|rel_gates"], capture_output=True, timeout=10).stdout.strip() != b""
+    except Exception: return False
+def vram_free_gb():
+    try:
+        o = subprocess.run(["nvidia-smi", "--query-gpu=memory.used,memory.total", "--format=csv,noheader,nounits"], capture_output=True, timeout=10).stdout.decode().split(",")
+        return (float(o[1]) - float(o[0])) / 1024.0
+    except Exception: return None
+IMG_VRAM_GB = float(os.environ.get("NOX_EXAM_IMG_VRAM_GB", "11"))
 def owner_busy():
     try: return time.time() - os.path.getmtime(N + "/state/orch/OWNER_ACTIVE") < 180
     except Exception: return False
@@ -252,6 +262,8 @@ def p12(probe):
     if not probe:
         gl = jlines(ST + "/draw_selfeval.log", 30); gs = sorted(x["gen_s"] for x in gl if isinstance(x.get("gen_s"), (int, float)))
         return ({"median_gen_s": gs[len(gs) // 2], "src": "draw_selfeval.log"}, [gs[len(gs) // 2] <= TH["img"]], "из лога") if gs else (None, [None], "проба отключена")
+    fv = vram_free_gb()
+    if fv is not None and fv < IMG_VRAM_GB: return {"vram_free_gb": round(fv, 1), "need_gb": IMG_VRAM_GB}, [None], "HOLD: свободно VRAM %.1f ГБ < %.0f, картинка не запущена (чтобы не сбить круг/чат); повтор после круга" % (fv, IMG_VRAM_GB)
     t0 = time.time()
     try:
         r = post("http://127.0.0.1:8500/generate", {"prompt": "красный круг на белом фоне, минимализм", "width": 768, "height": 768}, 120); d = json.loads(r.read().decode()); el = time.time() - t0
@@ -353,6 +365,7 @@ def daemon():
     while True:
         tm = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))); mk = S + "/exam_day_%s" % tm.strftime("%Y%m%d")
         if tm.hour >= 3 and tm.hour < 6 and not os.path.exists(mk):
+            if gpu_circle_busy() and (tm.hour < 5 or (tm.hour == 5 and tm.minute < 15)): time.sleep(120); continue   # E8: ждём конец круга до 05:15 МСК, критерии те же
             open(mk, "w").write("1")
             try: run()
             except Exception: pass
