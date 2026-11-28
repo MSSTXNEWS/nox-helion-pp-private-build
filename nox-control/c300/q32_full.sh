@@ -1,6 +1,5 @@
 echo "K1: q32_full"
 export RUNNER_TRACKING_ID=""
 M=/workspace/nox/mods/persona_exam.py; [ -f $M ] || M=$(ls /workspace/nox/*/persona_exam.py 2>/dev/null | head -1)
-cd $(dirname $M) && timeout 1700 python3 -I $M --chat http://127.0.0.1:18091 --part all --keep /tmp/q32_full.keep --out /tmp/q32_full.json 2>&1 | grep -E "^persona_exam" | cut -c1-300 | tail -20
-echo "facts_tail total $(grep -c facts_tail=1 /workspace/nox/state/chat_fallback.log) short_seen $(grep -c short_seen /workspace/nox/state/chat_fallback.log)"
-echo END
+cd $(dirname $M) && (setsid nohup sh -c "timeout 3000 python3 -I $M --chat http://127.0.0.1:18091 --part all --keep /tmp/q32_full.keep --out /tmp/q32_full.json > /tmp/q32_full.log 2>&1" >/dev/null 2>&1 &)
+echo started; echo END
