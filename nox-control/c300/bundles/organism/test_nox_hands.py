@@ -40,4 +40,55 @@ class T(unittest.TestCase):
         self.assertIn("62.5", BD.answer("как тело?", self.r, self.now)["text"]); self.assertIn("Цель", BD.answer("какая цель?", self.r, self.now)["text"])
     def test_bus_reuses_schema_and_wal(self):
         cn = sqlite3.connect(B.db_path(self.r)); self.assertEqual(cn.execute("pragma journal_mode").fetchone()[0], "wal"); n = cn.execute("select count(*) from events").fetchone()[0]; B.publish("task.started", "t", {"a": 1}, "x", self.r); self.assertEqual(cn.execute("select count(*) from events").fetchone()[0], n + 1)
+
+
+class T2(T):
+    def _fake(self):
+        calls = {"n": 0}
+        def hj(url, data=None, timeout=20):
+            if "8888" in url: return {"results": [{"url": "https://a.example/x", "title": "llama.cpp релиз", "content": "Вышла новая версия llama.cpp с ускорением.", "engine": "duckduckgo"}, {"url": "https://b.example/y", "title": "Обзор", "content": "Обзор изменений.", "engine": "brave"}]}
+            if "8142" in url: return {"choices": [{"message": {"content": "Вышла новая версия llama.cpp с ускорением генерации, есть обзор изменений и примеры запуска."}}]}
+            raise OSError(url)
+        H.http_json = hj
+    def test_search_with_small_model_and_fallback_and_empty(self):
+        self._fake(); task(self.r, "q1", "найди в интернете последние новости про llama.cpp"); self.assertEqual(H.tick(self.r, self.now)["done"], 1)
+        md = open(self.r + "/state/tasks/artifacts/q1.md", encoding="utf-8").read(); self.assertIn("ЧУЖОЙ текст", md); self.assertIn("малая модель", md); self.assertIn("https://a.example/x", md); self.assertTrue(H.can_claim_done("q1", self.r))
+        H.http_json = lambda url, data=None, timeout=20: ({"results": [{"url": "u", "title": "t", "content": "c" * 50, "engine": "e"}]} if "8888" in url else (_ for _ in ()).throw(OSError("llm")))
+        task(self.r, "q2", "поищи интересные факты про Крым"); H.tick(self.r, self.now); self.assertIn("код (извлечение)", open(self.r + "/state/tasks/artifacts/q2.md", encoding="utf-8").read())
+        H.http_json = lambda url, data=None, timeout=20: {"results": []}
+        task(self.r, "q3", "найди несуществующую вещь xyzzy"); H.tick(self.r, self.now); self.assertEqual(C.load_json(self.r + "/state/tasks/q3.json")["status"], "failed"); self.assertFalse(H.can_claim_done("q3", self.r))
+    def test_draw_via_draw_skill_and_vram_gate(self):
+        img = self.r + "/pic.png"; open(img, "wb").write(b"\x89PNG-test")
+        class DS:
+            @staticmethod
+            def handle(text, asked_before=False, on_ack=None, photographic=None): return {"stage": "done", "path": img, "score": 8, "attempts": 1, "seconds": 12}
+        sys.modules["draw_skill"] = DS; task(self.r, "p1", "нарисуй кота на крыше")
+        C.atomic_json(self.r + "/state/core/self_now.json", {"telemetry": {"vram_pct": 91.0, "disk_free_gb": 50}}); self.assertEqual(H.tick(self.r, self.now)["deferred"], 1); self.assertEqual(C.load_json(self.r + "/state/tasks/p1.json")["status"], "queued")
+        C.atomic_json(self.r + "/state/core/self_now.json", {"telemetry": {"vram_pct": 60.0, "disk_free_gb": 50}}); self.assertEqual(H.tick(self.r, self.now)["done"], 1)
+        rc = C.load_json("%s/state/receipts/c_p1_p1_RECEIPT.json" % self.r); self.assertTrue(rc["artifact"]["path"].endswith("p1.png")); self.assertTrue(H.can_claim_done("p1", self.r)); del sys.modules["draw_skill"]
+    def test_code_sandbox_path(self):
+        task(self.r, "k1", "выполни код:\n```python\nprint(2+2)\n```")
+        H.http_stream = lambda url, data, timeout=70: [{"t": "stage", "code": "sandbox"}, {"t": "delta", "text": "4"}, {"t": "done"}]; self.assertEqual(H.tick(self.r, self.now)["done"], 1); md = open(self.r + "/state/tasks/artifacts/k1.md", encoding="utf-8").read(); self.assertIn("print(2+2)", md); self.assertIn("\n4\n", md)
+        task(self.r, "k2", "выполни код:\n```python\nprint(5)\n```"); H.http_stream = lambda url, data, timeout=70: [{"t": "delta", "text": "Вот ответ модели"}, {"t": "done"}]  # без stage=sandbox
+        H.tick(self.r, self.now); self.assertEqual(C.load_json(self.r + "/state/tasks/k2.json")["status"], "needs_mind"); self.assertFalse(H.can_claim_done("k2", self.r))
+        task(self.r, "k3", "выполни код:\n```python\nimport os; os.system('rm -rf /')\n```"); H.tick(self.r, self.now); self.assertEqual(C.load_json(self.r + "/state/tasks/k3.json")["status"], "refused")
+    def test_reminders_parse_fire_ack(self):
+        now = 1_800_000_000.0; self.assertEqual(H.parse_due("напомни через 10 минут про чай", now), now + 600); self.assertEqual(H.parse_due("поставь таймер на через 2 часа", now), now + 7200); self.assertEqual(H.parse_due("напомни через полчаса", now), now + 1800); self.assertIsNone(H.parse_due("напомни когда-нибудь", now))
+        d = H.parse_due("напомни в 09:30 позвонить", now); self.assertEqual((int(d) + 10800) % 86400, 9 * 3600 + 1800); self.assertTrue(d > now)
+        task(self.r, "r1", "напомни через 10 минут позвонить врачу", created=time.time() - 100); task(self.r, "r2", "напомни когда-нибудь"); res = H.tick(self.r, time.time()); self.assertEqual(res["done"], 1); self.assertEqual(res["needs_mind"], 1)
+        rec = C.load_json(self.r + "/state/reminders/" + os.listdir(self.r + "/state/reminders")[0]); self.assertEqual(rec["status"], "pending"); self.assertIn("позвонить врачу", rec["text"]); self.assertTrue(H.can_claim_done("r1", self.r))
+        self.assertEqual(H.fire_due(self.r, time.time() + 300), 0); self.assertEqual(H.fire_due(self.r, time.time() + 700), 1); self.assertEqual(len(H.due_reminders(self.r)), 1)
+        self.assertIn("напоминание", BD.build(self.r)["slots"]["alerts"]["items"][0]); self.assertEqual(B.recent("reminder.", 5, self.r)[0]["kind"], "reminder.due")
+        H.ack_reminder(rec["id"], self.r); self.assertEqual(H.due_reminders(self.r), [])
+    def test_parallel_three_hands_and_recover(self):
+        import threading; act = {"cur": 0, "max": 0}; lk = threading.Lock()
+        def slow(url, data=None, timeout=20):
+            with lk: act["cur"] += 1; act["max"] = max(act["max"], act["cur"])
+            time.sleep(0.3)
+            with lk: act["cur"] -= 1
+            return {"results": [{"url": "u", "title": "t", "content": "c" * 60, "engine": "e"}]}
+        H.http_json = slow
+        for i in range(6): task(self.r, "m%d" % i, "найди факт номер %d про космос" % i)
+        t0 = time.time(); res = H.tick(self.r, self.now); self.assertEqual(res["done"], 6); self.assertEqual(act["max"], 3)
+        t = task(self.r, "z1", "отчёт"); t["status"] = "running"; t["updated_ts"] = time.time() - 4000; C.atomic_json(self.r + "/state/tasks/z1.json", t); self.assertEqual(H.recover_stuck(self.r, time.time()), 1)
 if __name__ == "__main__": unittest.main(verbosity=1)

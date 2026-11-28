@@ -7,9 +7,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nox_org_common as C
 try: import autonomy as AU
 except Exception: AU = None
-TYPES = [("report", re.compile(r"(статус|отч[её]т|состояни|как\s+(дела\s+у\s+)?тел|что\s+с\s+обучени|report|status)", re.I | re.U), "прочитай состояние системы и подготовь черновик отчёта"),
+TYPES = [("code", re.compile(r"(```|выполни\s+код|запусти\s+код|^/py\b)", re.I | re.U | re.M), "выполни код в песочнице без сети"),
+         ("draw", re.compile(r"(нарисуй|нарисовать|сгенерируй\s+(картинк|рисун|изображ))", re.I | re.U), "нарисуй картинку по описанию из задачи, рисунок в паузе"),
+         ("remind", re.compile(r"(напомни|напоминани|таймер|разбуди|поставь\s+будильник)", re.I | re.U), "подготовь текст напоминания для Создателя"),
+         ("search", re.compile(r"(найди|поищи|загугли|поиск\s+в|search\s)", re.I | re.U), "найди информацию в интернете и подготовь краткую выжимку"),
+         ("report", re.compile(r"(статус|отч[её]т|состояни|как\s+(дела\s+у\s+)?тел|что\s+с\s+обучени|report|status)", re.I | re.U), "прочитай состояние системы и подготовь черновик отчёта"),
          ("todo", re.compile(r"(список\s+дел|дела\s+на|план\s+на|что\s+делать|чек-?лист|todo|to-do)", re.I | re.U), "прочитай состояние системы и подготовь черновик плана")]
-HEAVY = ()  # типы, тяжёлые для CPU/GPU: откладываются, пока идёт ход чата. report/todo лёгкие (чтение файлов), чат не задерживают
+HEAVY = ("draw",)  # типы, тяжёлые (GPU): ждут паузы чата и VRAM<=85%. Остальные лёгкие, чат не задерживают
 def task_type(text):
     for n, rx, op in TYPES:
         if rx.search(text or ""): return n, op
@@ -31,7 +35,7 @@ def decide_task(task, ctx, r=None):
     if a.get("level") in ("never", "creator_only") and not a.get("allowed"): return dict(base, action="refuse", go=False, why="autonomy:" + str(a.get("why")))
     if not a.get("allowed"): return dict(base, action="ask_consent", go=False, why="autonomy:" + str(a.get("why")), card_text=a.get("card_text"))
     if ctx.get("disk_free", 100) < 3.0: return dict(base, action="defer", go=False, why="диск < 3 ГБ: новая нагрузка не стартует")
-    if ctx.get("chat_busy") and ty in HEAVY: return dict(base, action="defer", go=False, why="чат первый: идёт ход")
+    if ty in HEAVY and (ctx.get("chat_busy") or ctx.get("vram_pct", 0) > 85): return dict(base, action="defer", go=False, why="чат первый / VRAM: тяжёлое ждёт паузы")
     age_h = (ctx.get("now", time.time()) - float(task.get("created") or 0)) / 3600.0
     val = 0.5 + (0.3 if task.get("user") == "owner" else 0.0) + min(0.2, 0.05 * age_h); base["value"] = round(val, 3)
     return dict(base, action="run", go=val >= base["threshold"], why="auto: " + str(a.get("why")))

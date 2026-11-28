@@ -30,6 +30,7 @@ def build(r=None, now=None):
     hb = C.load_json(r + "/state/ops/heartbeat.json", {}) or {}
     bad = [k for k, v in (hb.get("services") or {}).items() if v.get("status") in ("ERROR",)]
     if bad: alerts.append("службы с ошибкой: " + ",".join(bad[:4]))
+    for rd in (C.load_json(C.S(r) + "/reminders_due.json", {}) or {}).get("due", [])[:3]: alerts.insert(0, "напоминание: " + str(rd.get("text"))[:60])
     if tv["hold_mind"]: alerts.append("задач ждут разума: %d" % tv["hold_mind"])
     s = {"goal": {"text": (g.get("text") or "цель дня не задана")[:160], "src": "bus.board.goal" if g else "нет данных"},
          "focus": {"text": str(at.get("text") or "нет данных")[:160], "src": "bus.board.attention"},
