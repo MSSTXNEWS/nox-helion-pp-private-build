@@ -8,7 +8,7 @@
 import os, re, json, time, glob, hashlib, datetime as dt, collections
 N = os.environ.get("NOX_ROOT", "/workspace/nox")
 MSK = dt.timezone(dt.timedelta(hours=3))
-LIMIT_DAY = 3; RETURN_AFTER_H = 8.0; MAX_NUDGES = 2; MIN_GAP_H = 2.0
+LIMIT_DAY = 3; RETURN_AFTER_H = 8.0; MAX_NUDGES = 1; MIN_GAP_H = 2.0; MAX_AGE_H = 72.0   # M10: одно напоминание на нить, нить старше 3 суток протухла
 STOPW = set("это как что для или так вот тут там они его нее ему если уже ещё еще только можно надо чтобы когда этот этой тоже очень просто потом сейчас нужно можешь давай есть будет было быть который которая тебя меня тебе мне нам вам себя свой своё мой моя твой твоя привет спасибо пожалуйста сделай скажи хочу нужна нужен нужны этого этих всё все всех где какой какая какие такой такая".split())
 DEFER = re.compile(r"(?i)\b(?:потом|позже|вернёмся|вернемся|отложим|не сейчас|к этому вернёмся|завтра|на днях|как-нибудь)\b")
 A_PROMISE = re.compile(r"(?i)\b(?:проверю|сделаю|вернусь|посмотрю|напомню|займусь|подготовлю|разберу|разберусь|выясню|найду|отпишусь|доложу)\b")
@@ -31,14 +31,51 @@ def keywords(text, k=3):
 def off(root, name): return os.path.exists(root + "/state/" + name)
 
 # ------------------------------------------------------------------ реестр нитей
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+TEST_RE = re.compile(r"(?i)^(qa|rv|v8|k\d|cf\d|cship|csh|lis|leg|pro|cra|cem|duty|e2e|test|iq|dcq|iso|launch)|qa[-_]")
+def is_creator_conv(cid, user=None):
+    """Диалог Создателя: не тестовый (qa_/qa-/rv_/... по id и по полю user), не чужой (dima/гости)."""
+    cid = str(cid or ""); u = str(user or "")
+    if u and u not in ("owner", "creator", "None"): return False
+    if UUID_RE.match(cid): return True
+    return not TEST_RE.search(cid)
 def _convs(root, since_ts):
     for f in glob.glob(root + "/state/web/web_conv/*.json"):
-        if "/qa-" in f or os.path.basename(f).startswith("qa-"): continue
+        if not is_creator_conv(os.path.basename(f)[:-5]): continue
         try:
             if os.path.getmtime(f) < since_ts: continue
             d = json.load(open(f, encoding="utf-8"))
         except Exception: continue
+        if not is_creator_conv(d.get("id") or os.path.basename(f)[:-5], d.get("user")): continue
         yield d.get("id") or os.path.basename(f)[:-5], d.get("messages") or []
+LEAD = re.compile(r"(?i)^(?:а|ну|так|слушай|смотри|кстати|скажи|подскажи|объясни|расскажи|давай|привет|здравствуй(?:те)?|эй)[\s,.!:-]+")
+def summarize(text, n=72):
+    """Эвристическая сводка нити из реплики человека: первое предложение без вводных слов, <=n знаков по границе слова. Без LLM."""
+    t = re.sub(r"\s+", " ", str(text or "")).strip()
+    for _ in range(3): t = LEAD.sub("", t)
+    t = re.split(r"(?<=[.!?…])\s", t)[0].strip().rstrip("?!.… ")
+    if len(t) > n: t = t[:n].rsplit(" ", 1)[0].rstrip(",;:- ")
+    return t
+def llm_summarize(ctx, timeout=6.0):
+    """Сводка нити малой моделью :8142 (CPU/малый слот, чат не занимает). None при любой ошибке -> эвристика."""
+    try:
+        import urllib.request as ur
+        body = {"model": "x", "messages": [{"role": "system", "content": "Ты кратко называешь тему незаконченного разговора. Ответ: одна фраза до 10 слов, без кавычек, без вводных слов, по сути вопроса или обещания."},
+                {"role": "user", "content": "Фрагмент разговора:\n" + ctx[:900] + "\n\nТема одной фразой:"}], "max_tokens": 32, "temperature": 0.2, "chat_template_kwargs": {"enable_thinking": False}}
+        r = json.loads(ur.urlopen(ur.Request("http://127.0.0.1:8142/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=timeout).read())
+        t = re.sub(r"(?s)<think>.*?</think>", "", r["choices"][0]["message"]["content"]).strip().strip("«»\"' ").rstrip(".!?… ")
+        t = t.split("\n")[0].strip()
+        return t if 8 <= len(t) <= 90 and len(t.split()) <= 14 else None
+    except Exception: return None
+def plural(n, one, few, many):
+    n = abs(int(n)); a = n % 100
+    if 11 <= a <= 14: return many
+    return one if a % 10 == 1 else (few if 2 <= a % 10 <= 4 else many)
+def ago(h):
+    h = float(h)
+    if h < 1: return "меньше часа назад"
+    if h < 48: return "%d %s назад" % (int(h), plural(int(h), "час", "часа", "часов"))
+    d = int(h // 24); return "%d %s назад" % (d, plural(d, "день", "дня", "дней"))
 def extract_threads(convs, now=None):
     """convs: [(cid, messages)]. Нить = (а) вопрос человека без ответа в конце диалога, (б) обещание NOX «проверю/сделаю» без последующего «готово», (в) человек сам отложил тему.
     Возвращает [{id, topic, opened, last, kind}] (id и тема, без текстов)."""
@@ -58,23 +95,41 @@ def extract_threads(convs, now=None):
                 kind, base = "отложено", m; break
         if not kind: continue
         topic = " ".join(keywords(str(base["content"]), 3)) or "без темы"
-        out.append({"id": hashlib.sha1(("%s|%s" % (cid, int(ts(ms[0])))).encode()).hexdigest()[:10], "topic": topic, "opened": ts(base), "last": ts(last), "kind": kind})
+        bu = base if base.get("role") == "user" else next((m for m in reversed(ms[:ms.index(base)]) if m.get("role") == "user"), base)
+        ctx = "\n".join(("Человек: " if m.get("role") == "user" else "NOX: ") + str(m["content"])[:220] for m in ms[-4:])
+        out.append({"id": hashlib.sha1(("%s|%s" % (cid, int(ts(ms[0])))).encode()).hexdigest()[:10], "topic": topic, "summary": summarize(bu["content"]), "_ctx": ctx, "opened": ts(base), "last": ts(last), "kind": kind})
     return out
 def update_registry(root=N, now=None):
     now = now or time.time(); p = root + "/state/mind/threads.json"; reg = jl(p, {"threads": []}); th = {t["id"]: t for t in reg.get("threads", [])}
     found = extract_threads(_convs(root, now - 5 * 86400), now); fid = {t["id"] for t in found}
     for t in found:
         o = th.get(t["id"])
-        if o: o.update({"last": max(o["last"], t["last"]), "topic": o["topic"]}); o["status"] = "open" if o.get("status") != "closed" else "closed"
-        else: th[t["id"]] = {**t, "status": "open", "nudges": 0, "last_nudge": 0}
+        if o: o.update({"last": max(o["last"], t["last"]), "topic": o["topic"]}); o["status"] = "open" if o.get("status") != "closed" else "closed"; o.setdefault("summary", t.get("summary"))
+        else:
+            n = {k: v for k, v in t.items() if k != "_ctx"}; sm = None
+            if len(str(t.get("summary") or "")) >= 12: sm = llm_summarize(t.get("_ctx") or "")
+            if sm: n["summary"] = sm; n["sum_by"] = "llm"
+            th[t["id"]] = {**n, "status": "open", "nudges": 0, "last_nudge": 0}
     for i, t in th.items():            # нить, исчезнувшая из «незавершённых» (диалог продолжился и закрылся), считается закрытой
         if t["status"] == "open" and i not in fid: t["status"] = "closed"; t["closed"] = now
+    seen = set()
+    for t in sorted(th.values(), key=lambda t: -t["last"]):      # M10: нить без смысла/протухшая/дубль закрывается (причина в поле, ничего не удаляется)
+        if t["status"] != "open": continue
+        sm = str(t.get("summary") or "")
+        if len(sm) < 12 or len(sm.split()) < 3: t["status"] = "closed"; t["closed"] = now; t["why"] = "noise"
+        elif (now - t["last"]) / 3600.0 > MAX_AGE_H: t["status"] = "closed"; t["closed"] = now; t["why"] = "stale"
+        else:
+            k = " ".join(sorted(keywords(sm, 4)))
+            if k in seen: t["status"] = "closed"; t["closed"] = now; t["why"] = "dup"
+            seen.add(k)
     reg = {"ts": now, "threads": sorted(th.values(), key=lambda t: -t["last"])[:200]}; jw(p, reg); return reg
 def due_threads(reg, now=None, min_age_h=RETURN_AFTER_H):
     now = now or time.time(); out = []
     for t in reg.get("threads", []):
         if t["status"] != "open" or t.get("nudges", 0) >= MAX_NUDGES: continue
-        if (now - t["last"]) / 3600.0 >= min_age_h and (now - t.get("last_nudge", 0)) / 3600.0 >= 24: out.append(t)
+        key = " ".join(sorted(keywords(str(t.get("summary") or ""), 4)))
+        if any(o.get("nudges", 0) > 0 and now - o.get("last_nudge", 0) < 7 * 86400 and " ".join(sorted(keywords(str(o.get("summary") or ""), 4))) == key for o in reg.get("threads", []) if o is not t): continue   # без повторов темы
+        if min_age_h <= (now - t["last"]) / 3600.0 <= MAX_AGE_H and (now - t.get("last_nudge", 0)) / 3600.0 >= 24 and len(str(t.get("summary") or "")) >= 12: out.append(t)
     return sorted(out, key=lambda t: t["last"])
 def thread_stats(reg):
     ts = reg.get("threads", []); n = collections.Counter(t["status"] for t in ts); nudged = [t for t in ts if t.get("nudges", 0) > 0]
@@ -86,6 +141,26 @@ def _last_jsonl(p, n=1):
         with open(p, "rb") as f: f.seek(0, 2); sz = f.tell(); f.seek(max(0, sz - 60000)); L = f.read().decode("utf-8", "replace").splitlines()
         return [json.loads(l) for l in L[-n:] if l.strip().startswith("{")]
     except Exception: return []
+def user_msgs_today(root=N, now=None):
+    """Сколько реплик Создателя сегодня (МСК, без тестовых qa_/rv_ и чужих диалогов) и сводки тем по диалогам."""
+    now = now or time.time(); d0 = msk(now).replace(hour=0, minute=0, second=0, microsecond=0).timestamp(); n = 0; convs = []
+    for cid, ms in _convs(root, d0):
+        u = [m for m in ms if m.get("role") == "user" and float(m.get("ts") or 0) >= d0 and str(m.get("content") or "").strip()]
+        if u: n += len(u); convs.append((len(u), summarize(u[0]["content"], 48)))
+    convs.sort(key=lambda x: -x[0]); tp = []
+    for _, sm in convs:
+        if len(sm) >= 8 and sm.lower() not in [x.lower() for x in tp]: tp.append(sm)
+    return n, len(convs), tp[:3]
+def evening_message(now=None, root=N):
+    """Текст вечерней инициативы для Создателя: на «ты», точный счёт реплик, темы по смыслу."""
+    n, c, tp = user_msgs_today(root, now)
+    if n == 0: return "Создатель, вечерний итог: сегодня ты мне не писал. Если захочешь что-то запомнить, напиши /запомни <текст>."
+    t = "Создатель, вечерний итог: сегодня ты написал мне %d %s в %d %s." % (n, plural(n, "сообщение", "сообщения", "сообщений"), c, plural(c, "диалоге", "диалогах", "диалогах"))
+    if tp: t += " О чём говорили: " + "; ".join(tp) + "."
+    return t + " Если нужно что-то запомнить, напиши /запомни <текст>."
+def morning_message(mem_texts, now=None):
+    t = "Доброе утро, Создатель. " + ("Вот что у меня записано для тебя: " + "; ".join(str(x)[:80] for x in mem_texts[:3]) + "." if mem_texts else "Новый день: чем займёмся?")
+    return t + " Если не нужны такие утренние сообщения, скажи «тихие часы», и я помолчу."
 def day_stats(root=N, now=None):
     now = now or time.time(); d0 = msk(now).replace(hour=0, minute=0, second=0, microsecond=0).timestamp(); convs = 0; answers = 0; pos_topic = None; bad = collections.Counter()
     for cid, ms in _convs(root, d0):
@@ -164,10 +239,14 @@ def evening_lines(now=None, root=N):
 
 # ------------------------------------------------------------------ инициатива
 def _mk_text(reason, **k):
-    if reason == "thread": return "Мы не закончили тему «%s» (%d ч назад). Вернёмся к ней?" % (k["topic"], int(k["hours"]))
+    if reason == "thread":
+        kd = k.get("kind"); sm = k["topic"]; w = ago(k["hours"])
+        if kd == "обещание": return "Создатель, я обещал вернуться к теме «%s» (%s) и не довёл дело до конца. Вернёмся к ней?" % (sm, w)
+        if kd == "отложено": return "Создатель, ты откладывал тему «%s» (%s). Вернёмся к ней?" % (sm, w)
+        return "Создатель, ты спрашивал: «%s» (%s), а ответа ты так и не получил. Вернёмся к этому?" % (sm, w)
     if reason == "discovery": return "Во сне родилась гипотеза: %s. Не проверено; проверить?" % k["text"].rstrip(".")
     if reason == "event": return "Событие: %s." % k["text"].rstrip(".")
-    if reason == "care": return "Давно не слышал тебя (%d ч). Если занят, всё хорошо; если нужен, я рядом." % int(k["hours"])
+    if reason == "care": return "Создатель, давно не слышал тебя: последний разговор был %s. Если занят, всё хорошо; если нужен, я рядом." % ago(k["hours"])
     if reason == "red": return "Срочно: %s." % k["text"].rstrip(".")
     return k.get("text", "")
 def red_events(root, now):
@@ -196,7 +275,7 @@ def decide(now=None, root=N):
     silence = float(((sn.get("last_talk") or {}).get("hours_ago", sn.get("last_talk_h", 99))) or 99)
     if silence < 0.25: return None
     reg = jl(root + "/state/mind/threads.json", {"threads": []}); due = due_threads(reg, now)
-    if due: t = due[0]; return {"reason": "thread", "key": t["id"], "text": _mk_text("thread", topic=t["topic"], hours=(now - t["last"]) / 3600.0), "thread": t["id"]}
+    if due: t = due[0]; return {"reason": "thread", "key": t["id"], "text": _mk_text("thread", topic=t.get("summary") or t["topic"], hours=(now - t["last"]) / 3600.0, kind=t.get("kind")), "thread": t["id"]}
     mt = sn.get("morning_thought")
     if isinstance(mt, dict) and isinstance(mt.get("text"), str) and len(mt["text"]) > 12 and not any(i["reason"] == "discovery" for i in today["items"]):
         return {"reason": "discovery", "key": "mt" + day, "text": _mk_text("discovery", text=mt["text"][:140])}

@@ -20,8 +20,33 @@ ABS_DEF = float(os.environ.get("NOX_MEM_ABS", "0.08")); REL = 0.4
 QDIR = STATE + "/core/m10_owner_questions.json"; ARCH = STATE + "/core/s03_archive"
 LAST_RECALL = 0.0; LOCK = threading.Lock(); Q = queue.Queue(maxsize=50); USEQ = queue.Queue(maxsize=500)
 
+_POOL = queue.LifoQueue(maxsize=8)
+class _PC(sqlite3.Connection):
+    def close(self):                 # M10-speed: возвращаем соединение в пул (sqlite_vec не грузится заново на каждый вызов)
+        try:
+            if self.in_transaction: self.rollback()
+            _POOL.put_nowait(self)
+        except queue.Full: sqlite3.Connection.close(self)
+        except Exception: pass
 def conn():
-    c = sqlite3.connect(DB, timeout=10); c.enable_load_extension(True); sqlite_vec.load(c); c.enable_load_extension(False); return c
+    try: return _POOL.get_nowait()
+    except queue.Empty: pass
+    c = sqlite3.connect(DB, timeout=10, factory=_PC, check_same_thread=False); c.enable_load_extension(True); sqlite_vec.load(c); c.enable_load_extension(False); return c
+def is_qa(user, cid):
+    """Тестовые диалоги (qa_*/qa-*/rv_*/rv-*) не пишутся в память реальных пользователей и не читают её."""
+    cid = str(cid or "").lower(); user = str(user or "").lower()
+    return cid.startswith(("qa_", "qa-", "rv_", "rv-")) and not user.startswith(("qa", "rv", "iso_", "launch"))
+_EC = {}; _ECL = threading.Lock()
+def embed_c(q, timeout=0.25):
+    k = q[:500]
+    with _ECL:
+        v = _EC.get(k)
+    if v is not None: return v
+    v = embed([k], timeout)[0]
+    with _ECL:
+        if len(_EC) >= 512: _EC.pop(next(iter(_EC)))
+        _EC[k] = v
+    return v
 NEWCOLS = [("prov", "TEXT"), ("prov_src", "TEXT"), ("kind", "TEXT"), ("weight", "REAL"), ("repeats", "INTEGER DEFAULT 0"), ("uses", "INTEGER DEFAULT 0"), ("last_used", "REAL"), ("archived", "INTEGER DEFAULT 0"), ("valid_from", "REAL"), ("valid_to", "REAL")]
 def init():
     c = conn()
@@ -70,23 +95,34 @@ def recall(q, user, k=K_OUT, debug=False):
         n = c.execute("select count(*) from s03_mem where user=? and status='active' and coalesce(archived,0)=0", (user,)).fetchone()[0]
         if not n: return [], 0, []
         global LAST_RECALL; LAST_RECALL = time.time()
-        v = embed([q[:500]], 0.25)[0]
+        _ev = {}
+        def _emb():
+            try: _ev["v"] = embed_c(q)
+            except Exception as e: _ev["e"] = e
+        _th = threading.Thread(target=_emb, daemon=True); _th.start()          # эмбеддинг параллельно с FTS и окном времени
+        _pre_fts = None
+        st0 = list(dict.fromkeys(L.stems(q)))[:12]
+        if st0:
+            try:
+                m0 = " OR ".join('"%s"*' % s_.replace('"', "") for s_ in st0)
+                _pre_fts = [r[0] for r in c.execute("select rowid from s03_fts where s03_fts match ? order by bm25(s03_fts) limit 60", (m0,))]
+            except Exception: _pre_fts = []
+        tw0 = L.time_window(q)
+        _pre_win = [r[0] for r in c.execute("select id from s03_mem where user=? and status='active' and coalesce(archived,0)=0 and ts between ? and ? order by ts limit 20", (user, tw0[0], tw0[1]))] if tw0 else []
+        _th.join(0.6)
+        if "v" not in _ev: raise (_ev.get("e") or TimeoutError("embed"))
+        v = _ev["v"]
         rows = c.execute("select id, distance from s03_vec where emb match ? and k=?", (blob(v), K_VEC + 20)).fetchall()
         okq = lambda ids: {r[0] for r in c.execute("select id from s03_mem where user=? and status='active' and coalesce(archived,0)=0 and id in (%s)" % _inq(len(ids)), [user] + list(ids))} if ids else set()
         okv = okq([r[0] for r in rows])
         vec = [(i, d) for i, d in rows if i in okv][:K_VEC]
         sim = {i: 1 - d * d / 2 for i, d in vec}
         # FTS5 prefix candidates (stems)
-        fts = []; st = list(dict.fromkeys(L.stems(q)))[:12]
-        if st:
-            try:
-                m = " OR ".join('"%s"*' % s.replace('"', "") for s in st)
-                fr = [r[0] for r in c.execute("select rowid from s03_fts where s03_fts match ? order by bm25(s03_fts) limit 60", (m,))]
-                okf = okq(fr); fts = [i for i in fr if i in okf][:K_FTS]
+        fts = []
+        if _pre_fts:
+            try: okf = okq(_pre_fts); fts = [i for i in _pre_fts if i in okf][:K_FTS]
             except Exception: fts = []
-        tw = L.time_window(q); win = []
-        if tw:
-            win = [r[0] for r in c.execute("select id from s03_mem where user=? and status='active' and coalesce(archived,0)=0 and ts between ? and ? order by ts limit 20", (user, tw[0], tw[1]))]
+        win = _pre_win
         rrf = {}
         for lst in ([i for i, _ in vec], fts, win):
             for r_, i in enumerate(lst): rrf[i] = rrf.get(i, 0.0) + 1.0 / (60 + r_)
@@ -158,8 +194,13 @@ def add_fact(fact, user, cid="", src="chat", prov=None, ts=None):
                 for oid, otext, ots in c.execute("select t.mem_id, s.text, m.ts from m10_tfact t join s03_mem m on m.id=t.mem_id join s03 s on s.id=t.mem_id where t.user=? and t.pred=? and t.tx_to is null and t.valid_to is null and m.status='active'", (user, p)).fetchall():
                     if L.conflicts(otext or "", fact): conf.append((oid, otext, ots, p))
             if not conf:
+                fs_ = set(L.stems(fact))
                 for i, d in r:
-                    if 1 - d * d / 2 >= DUP and c.execute("select 1 from s03_mem where id=? and user=? and status='active'", (i, user)).fetchone():
+                    _lx = 0.0
+                    if fs_:
+                        _t = c.execute("select text from s03 where id=?", (i,)).fetchone(); _s2 = set(L.stems(_t[0] if _t else ""))
+                        _lx = len(fs_ & _s2) / float(len(fs_ | _s2) or 1)
+                    if (1 - d * d / 2 >= DUP or _lx >= 0.85) and c.execute("select 1 from s03_mem where id=? and user=? and status='active'", (i, user)).fetchone():
                         c.execute("update s03_mem set repeats=coalesce(repeats,0)+1 where id=?", (i,)); c.commit(); return -i
             sha = hashlib.sha256((user + "|" + fact + (("|" + str(ts)) if ts else "")).encode()).hexdigest()
             ex = c.execute("select s.id from s03 s join s03_mem m on m.id=s.id where s.sha=? and m.status='active'", (sha,)).fetchone()
@@ -389,7 +430,7 @@ class H(BaseHTTPRequestHandler):
         p = self.path.split("?")[0]; user = str(b.get("user") or "owner")[:64]; cid = str(b.get("cid") or "")
         try:
             if p == "/recall":
-                if b.get("incognito") or not b.get("q"): return self._j({"context": "", "hits": 0, "ms": 0})
+                if b.get("incognito") or not b.get("q") or is_qa(user, cid): return self._j({"context": "", "hits": 0, "ms": 0})
                 hits4, ms, dbg = recall(str(b["q"]), user, int(b.get("k") or K_OUT), bool(b.get("debug")))
                 hits = [(a, b_, c_) for a, b_, c_, _ in hits4]; ids = [i for _, i, _ in hits]
                 if ids: _use_note(ids)
@@ -405,11 +446,13 @@ class H(BaseHTTPRequestHandler):
             if p == "/remember":
                 t = str(b.get("text") or "")
                 if b.get("incognito") or not gate(t): return self._j({"queued": False})
+                if is_qa(user, cid): return self._j({"queued": False, "skipped": "qa"})
                 _pend_add(user, t)
                 try: Q.put_nowait((t, str(b.get("answer") or ""), user, cid)); return self._j({"queued": True})
                 except queue.Full: return self._j({"queued": False})
             if p == "/list": return self._j({"items": list_facts(user, int(b.get("n") or 50), str(b.get("q") or ""))})
             if p == "/get": return self._j({"records": {str(k): v for k, v in get_records([int(x) for x in (b.get("ids") or [])][:50]).items() if (not b.get("user") or v["user"] == b.get("user"))}})
+            if p == "/add_fact" and is_qa(user, cid): return self._j({"id": None, "skipped": "qa"})
             if p == "/add_fact": return self._j({"id": add_fact(str(b.get("fact") or ""), user, cid, "api", b.get("prov"), float(b["ts"]) if b.get("ts") else None)})
             if p == "/forget": return self._j({"deleted": forget(user if (b.get("all_user") or b.get("id")) else None, int(b["id"]) if b.get("id") else None) if (b.get("all_user") or b.get("id")) else 0})
             if p == "/verify":

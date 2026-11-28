@@ -51,4 +51,27 @@ class T(unittest.TestCase):
     def test_address_rotation(self):
         self.assertIn("без обращения", L.address_hint(["Да, Создатель, сделано."], "creator", 3))
         n = sum(1 for t in range(200) if L.address_hint([], "creator", t)); self.assertTrue(40 < n < 160)
+    def test_m10_qa_filtered_and_count(self):
+        t0 = at(10); u = [{"role": "user", "content": "как работает консолидация памяти ночью?", "ts": t0}, {"role": "assistant", "content": "ок", "ts": t0 + 1}, {"role": "user", "content": "а забывание?", "ts": t0 + 2}]
+        mk(self.r, [u]); json.dump({"id": "qa_s4_abc", "user": "owner", "messages": [dict(m) for m in u]}, open(self.r + "/state/web/web_conv/qa_s4_abc.json", "w"))
+        json.dump({"id": "rv-1", "messages": [dict(m) for m in u]}, open(self.r + "/state/web/web_conv/rv-1.json", "w"))
+        json.dump({"id": "x1", "user": "qa_exam", "messages": [dict(m) for m in u]}, open(self.r + "/state/web/web_conv/x1.json", "w"))
+        n, c, tp = L.user_msgs_today(self.r, t0 + 100); self.assertEqual((n, c), (2, 1)); self.assertTrue(tp)
+        m = L.evening_message(t0 + 100, self.r); self.assertIn("Создатель", m); self.assertIn("2 сообщения", m); self.assertNotIn("вы ", m.lower()); self.assertNotIn("сообщ.", m)
+    def test_m10_zero(self):
+        mk(self.r); m = L.evening_message(at(22, 30), self.r); self.assertIn("не писал", m); self.assertNotIn("0 сообщ", m)
+    def test_m10_plural(self):
+        for n, w in ((1, "сообщение"), (2, "сообщения"), (5, "сообщений"), (11, "сообщений"), (21, "сообщение"), (24, "сообщения")): self.assertEqual(L.plural(n, "сообщение", "сообщения", "сообщений"), w)
+        self.assertEqual(L.ago(111), "4 дня назад"); self.assertEqual(L.ago(5), "5 часов назад")
+    def test_m10_summary_not_one_word(self):
+        sm = L.summarize("Слушай, а ты вообще осознаешь себя как личность или просто имитируешь? И что дальше"); self.assertGreaterEqual(len(sm.split()), 4); self.assertLessEqual(len(sm), 72)
+    def test_m10_stale_and_dedupe_and_once(self):
+        t0 = at(10); q = "как устроена консолидация памяти во время сна у организма?"
+        mk(self.r, [[{"role": "user", "content": q, "ts": t0}, {"role": "assistant", "content": "ок", "ts": t0 + 1}, {"role": "user", "content": q, "ts": t0 + 2}]])
+        reg = L.update_registry(self.r, t0 + 60); self.assertEqual(len(L.due_threads(reg, t0 + 9 * 3600)), 1)
+        self.assertEqual(L.due_threads(reg, t0 + 80 * 3600), [])            # старше 72 ч: не напоминаем
+        d = L.decide(at(12, 0, 10) + 3 * 3600, self.r)                      # тот же день, не тихо
+        reg["threads"][0]["nudges"] = 1; self.assertEqual(L.due_threads(reg, t0 + 30 * 3600), [])   # одно напоминание на нить
+    def test_m10_thread_text(self):
+        x = L._mk_text("thread", topic="как устроена консолидация памяти", hours=111, kind="вопрос"); self.assertIn("Создатель", x); self.assertIn("4 дня назад", x); self.assertNotIn("111 ч", x)
 if __name__ == "__main__": unittest.main()
