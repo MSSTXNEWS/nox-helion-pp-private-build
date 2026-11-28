@@ -4,7 +4,7 @@ N=/workspace/nox; F=$N/web/pkg/server/chat_core.py; R=https://raw.githubusercont
 [ "$(md5sum < $F | cut -c1-32)" = 8c82e222adb18f87a2d02bce2651f87a ] || { echo "BASE_CHANGED abort"; echo END; exit 0; }
 W=$(mktemp -d); curl -fsSL $R/enc_in/q32.enc -o $W/e; curl -fsSL $R/enc_in/q32.key -o $W/k
 openssl pkeyutl -decrypt -inkey $N/state/keys/inbox.pem -in $W/k -out $W/kk && openssl enc -d -aes-256-cbc -pbkdf2 -in $W/e -pass file:$W/kk | tar xzf - -C $W || { echo DECRYPT_FAIL; rm -rf $W; echo END; exit 0; }
-[ "$(md5sum < $W/chat_core.py | cut -c1-32)" = 9358addc19508c9ee7816666f4ec14db ] || { echo BAD_PAYLOAD; rm -rf $W; echo END; exit 0; }
+[ "$(md5sum < $W/chat_core.py | cut -c1-32)" = 0e3b98e0d7fb513c834ffa716f5f14dd ] || { echo BAD_PAYLOAD; rm -rf $W; echo END; exit 0; }
 python3 -m py_compile $W/chat_core.py || { echo COMPILE_FAIL; echo END; exit 0; }
 for i in $(seq 1 60); do c1=$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8104/health); if [ "$c1" = 200 ]; then sleep 20; c2=$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8104/health); [ "$c2" = 200 ] && break; fi; sleep 15; done
 [ "$c1" = 200 ] && [ "$c2" = 200 ] || { echo "BODY_DOWN abort waited=$i"; echo END; exit 0; }
