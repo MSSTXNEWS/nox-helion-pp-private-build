@@ -3,7 +3,7 @@ N=/workspace/nox; D=$N/ops/dpo
 cd $D; ls -l --time-style=+%m%d-%H:%M dpo*.jsonl relgates_*.json hold* 2>/dev/null | awk '{print $5,$6,$7}' | head -60
 for f in dpo*.jsonl; do echo "$f $(wc -l <$f)"; done
 ls -l $N/distill_v2/hold_frozen_v*.jsonl* $N/state/hold_frozen*.json 2>/dev/null | awk '{print $5,$9}'
-ls -d /home/claude/brain/wave3_pairs $N/brain/wave3_pairs $N/ops/dpo/wave3_pairs 2>&1 | head; find / -maxdepth 5 -name 'wave3_pairs*' 2>/dev/null | head
+ls -d $N/brain/wave3_pairs $N/ops/dpo/wave3_pairs $N/state/wave3_pairs 2>&1 | head -3
 tail -5 $D/run7.log | cut -c1-300
 $N/venv/bin/python -I - <<'PY'
 import json,glob,os
