@@ -17,7 +17,6 @@ for q in Q:
     ln_.append(len("".join(tx)))
 print("ANS_LEN",ln_); open("/tmp/q31_cid","w").write(cid)
 PY
-sleep 3; C=$(cat /tmp/q31_cid); echo "== prompt blocks (numbers)"; grep "cid=$C" $N/state/chat_prompt.log 2>/dev/null | head -3; grep "cid=$C" /workspace/nox/state/chat_prompt.log | cut -c1-400
 echo "== stages tail"; tail -8 /workspace/nox/state/chat_stages.log
 echo "== counters"; for k in short_seen short_fixed cap_seen cap_gate cap_chatty hard_strip facts_tail; do echo "$k $(grep -c $k /workspace/nox/state/chat_fallback.log)"; done
 f=/workspace/nox/state/prompt_dump/$(echo $C | sed 's/[^[:alnum:]_]/_/g').txt
