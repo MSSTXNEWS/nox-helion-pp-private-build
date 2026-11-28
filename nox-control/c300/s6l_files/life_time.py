@@ -99,15 +99,17 @@ def extract_threads(convs, now=None):
         ctx = "\n".join(("Человек: " if m.get("role") == "user" else "NOX: ") + str(m["content"])[:220] for m in ms[-4:])
         out.append({"id": hashlib.sha1(("%s|%s" % (cid, int(ts(ms[0])))).encode()).hexdigest()[:10], "topic": topic, "summary": summarize(bu["content"]), "_ctx": ctx, "opened": ts(base), "last": ts(last), "kind": kind})
     return out
+_llm_budget = [2]
 def update_registry(root=N, now=None):
     now = now or time.time(); p = root + "/state/mind/threads.json"; reg = jl(p, {"threads": []}); th = {t["id"]: t for t in reg.get("threads", [])}
+    _llm_budget[0] = 2      # не больше 2 вызовов малой модели за проход, чтобы не задерживать демон
     found = extract_threads(_convs(root, now - 5 * 86400), now); fid = {t["id"] for t in found}
     for t in found:
         o = th.get(t["id"])
         if o: o.update({"last": max(o["last"], t["last"]), "topic": o["topic"]}); o["status"] = "open" if o.get("status") != "closed" else "closed"; o.setdefault("summary", t.get("summary"))
         else:
             n = {k: v for k, v in t.items() if k != "_ctx"}; sm = None
-            if len(str(t.get("summary") or "")) >= 12: sm = llm_summarize(t.get("_ctx") or "")
+            if len(str(t.get("summary") or "")) >= 12 and _llm_budget[0] > 0: _llm_budget[0] -= 1; sm = llm_summarize(t.get("_ctx") or "", 4.0)
             if sm: n["summary"] = sm; n["sum_by"] = "llm"
             th[t["id"]] = {**n, "status": "open", "nudges": 0, "last_nudge": 0}
     for i, t in th.items():            # нить, исчезнувшая из «незавершённых» (диалог продолжился и закрылся), считается закрытой
