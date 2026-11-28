@@ -1,2 +1,3 @@
-echo "K1: cr_ps"; ps -eo pid,etimes,stat,args | grep -E 'ftest|k1_cr_|cr_fpatch|nox_edit' | grep -v grep | awk '{print $1,$2,$3,$4,$5,$6}' | sed 's#/[^ ]*/##g' | cut -c1-120
-echo "filter_patched=$(grep -c nox_filter /workspace/nox/ops/draw/invoke_draw.py) conscience=$(grep -c nox_filter /workspace/nox/imgsvc/conscience.py) nf_file=$([ -f /workspace/nox/ops/draw/nox_filter.py ] && echo 1 || echo 0)"; echo END
+echo "K1: cr_ps2"; ps -eo pid,ppid,etimes,stat,args | grep -E 'ftest|k1_cr_|nox_edit|image_service|py_compile|patch2' | grep -v grep | awk '{print $1,$2,$3,$4,$5,$6,$7}' | sed 's#/[^ ]*/##g' | cut -c1-130
+echo "imgsvc=$(curl -s -o /dev/null -m 5 -w %{http_code} http://127.0.0.1:8500/health) edit=$(curl -s -m 5 http://127.0.0.1:18799/health | head -c 60) chat=$(curl -s -o /dev/null -m 5 -w %{http_code} http://127.0.0.1:8104/health)"
+echo "mods: $(ls /workspace/nox/mods/nox_edit.py /workspace/nox/mods/draw_skill.py 2>&1 | wc -l) patched_union=$(grep -c '_C.check(t' /workspace/nox/ops/draw/invoke_draw.py) real_ci=$(grep -c '(?-i:' /workspace/nox/imgsvc/conscience.py)"; echo END
