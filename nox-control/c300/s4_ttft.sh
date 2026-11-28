@@ -12,7 +12,7 @@ T=["Привет!","Как дела?","Спасибо, понял.","Сколь�
 res=[];agg={}
 for rnd in (1,):
   for i,q in enumerate(T,1):
-    cid="qa_s4_"+uuid.uuid4().hex[:5]; t0=time.time(); ev=[]; first=None; end=None
+    cid="qa-s4-"+uuid.uuid4().hex[:5]; t0=time.time(); ev=[]; first=None; end=None
     try:
         r=urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:18091/api/turn",json.dumps({"conversation_id":cid,"message":q,"mode":"fast","user_id":"owner"}).encode(),{"Content-Type":"application/json"}),timeout=35)
         for ln in r:
@@ -31,6 +31,9 @@ f=sorted(x[0] for x in res if x[0]); e=sorted(x[1] for x in res if x[1])
 print("MED ttft=%.2f total=%.2f  p90 ttft=%.2f total=%.2f"%(f[len(f)//2],e[len(e)//2],f[int(len(f)*.9)-1],e[int(len(e)*.9)-1]))
 PY
 timeout 200 python3 /tmp/s4_t.py
+echo "--- 8104 conns by proc"; ss -tnp 2>/dev/null | grep ':8104 ' | grep -oE 'users:\(\("[^"]+"' | sort | uniq -c
+curl -s -m 3 http://127.0.0.1:8104/slots | python3 -c "import sys,json;[print('slot',x['id'],'proc',x['is_processing'],'task',x.get('id_task'),'nprompt',x.get('n_prompt_tokens'),'dec',(x.get('next_token') or [{}])[0].get('n_decoded')) for x in json.load(sys.stdin)]" 2>/dev/null
+curl -s -m 3 http://127.0.0.1:8104/metrics | grep -E 'tokens_predicted_seconds_total|tokens_predicted_total|prompt_tokens_seconds|predicted_tokens_seconds|requests_processing|requests_deferred' | grep -v '^#'
 echo "--- chat_fast.log tail"; tail -n 40 $N/state/chat_fast.log | cut -c1-160
 ls $N/state/*.off 2>/dev/null | xargs -n1 basename | tr '\n' ' '; echo
 echo "--- trace files"; ls -t $N/state/*trace* $N/state/chat/*trace* 2>/dev/null | head -3
