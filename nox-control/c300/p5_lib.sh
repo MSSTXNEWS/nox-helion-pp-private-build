@@ -31,12 +31,12 @@ if "--slot-save-path" not in t:
 PY
 mkdir -p $P/slots
 echo "diff_vs_base:"; diff $BASE $NEW | grep '^[<>]' | tr '\n' ' '; echo
-restart(){ bash $N/ops/body_restart.sh --force --cmd $1 --reason "$2" 2>&1 | tail -2 | sed -E 's#/[^ ]*/#<d>/#g' | cut -c1-200; }
+restart(){ for t in 1 2 3 4 5 6; do o=$(bash $N/ops/body_restart.sh --force --cmd $1 --reason "$2" 2>&1 | tail -2); echo "$o" | grep -q "ОТКАЗ" || break; sleep 45; done; echo "$o" | sed -E 's#/[^ ]*/#<d>/#g' | cut -c1-200; }
 slotsave(){ curl -s -m20 -X POST "localhost:8104/slots/0?action=save" -H 'Content-Type: application/json' -d '{"filename":"front0.bin"}' -o /dev/null -w "slot_save=%{http_code} "; }
 slotrest(){ for i in $(seq 20); do curl -s -m2 localhost:8104/health | grep -q ok && break; sleep 2; done; curl -s -m30 -X POST "localhost:8104/slots/0?action=restore" -H 'Content-Type: application/json' -d '{"filename":"front0.bin"}' -o /dev/null -w "slot_restore=%{http_code}\n"; }
 slotsave; restart $NEW "p5 try $NAME"; slotrest
 sleep 5
-echo "after_restart: $(curl -s -m3 localhost:8104/health) vram_mib=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits) load=$(cut -d' ' -f1 /proc/loadavg)"
+echo "running_np=$(ps -eo args | grep 'llama-server.*--port 8104' | grep -v grep | grep -o 'parallel [0-9]*' | head -1) ub=$(ps -eo args | grep 'llama-server.*--port 8104' | grep -v grep | grep -o '\-ub [0-9]*' | head -1)"; echo "after_restart: $(curl -s -m3 localhost:8104/health) vram_mib=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits) load=$(cut -d' ' -f1 /proc/loadavg)"
 P5_BG9=${P5_BG9:-} python3 /tmp/p5_bench.py $NAME quick 2>&1 | tail -3 | cut -c1-1800
 python3 /tmp/p5_cmp.py $P/bench_$REFB.json $P/bench_$NAME.json | tee $P/verdict_$NAME.txt
 if grep -q "VERDICT KEEP" $P/verdict_$NAME.txt; then echo "KEEP $NAME (cmd оставлен работающим)"; echo $NAME > $P/last_keep; cp $NEW $P/best_cmd.txt; cp $NEW $A/donor_hybrid.cmd.p5_best
