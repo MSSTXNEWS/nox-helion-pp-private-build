@@ -2,7 +2,7 @@
 export RUNNER_TRACKING_ID=""
 N=/workspace/nox; A=$N/agent/autotrain; P=$N/state/p5; mkdir -p $P
 RAW=https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/${REF:-main}/nox-control/c300
-BASE=$A/donor_hybrid.cmd.gpu_ncmoe0; NEW=$A/donor_hybrid.cmd.p5_$NAME
+BASE=$A/donor_hybrid.cmd.p5_best; REFB=fin; [ -s $P/best_cmd.txt ] && { BASE=$P/best_cmd.txt; REFB=$(cat $P/last_keep); }; NEW=$A/donor_hybrid.cmd.p5_$NAME
 curl -fsSL $RAW/p5_bench.py -o /tmp/p5_bench.py; curl -fsSL $RAW/p5_cmp.py -o /tmp/p5_cmp.py
 echo "base_md5=$(md5sum < $BASE | cut -c1-8) running_ncmoe=$(ps -eo args | grep 'llama-server.*--port 8104' | grep -v grep | grep -o 'n-cpu-moe [0-9]*' | head -1)"
 GPUOTHER=$(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader,nounits | grep -v "^$(ss -ltnp | grep ':8104 ' | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)," | awk -F, '{s+=$2} END{print s+0}')
@@ -38,8 +38,8 @@ slotsave; restart $NEW "p5 try $NAME"; slotrest
 sleep 5
 echo "after_restart: $(curl -s -m3 localhost:8104/health) vram_mib=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits) load=$(cut -d' ' -f1 /proc/loadavg)"
 P5_BG9=${P5_BG9:-} python3 /tmp/p5_bench.py $NAME quick 2>&1 | tail -3 | cut -c1-1800
-python3 /tmp/p5_cmp.py $P/bench_base.json $P/bench_$NAME.json | tee $P/verdict_$NAME.txt
-if grep -q "VERDICT KEEP" $P/verdict_$NAME.txt; then echo "KEEP $NAME (cmd оставлен работающим)"; echo $NAME > $P/last_keep; cp $NEW $P/best_cmd.txt 2>/dev/null
+python3 /tmp/p5_cmp.py $P/bench_$REFB.json $P/bench_$NAME.json | tee $P/verdict_$NAME.txt
+if grep -q "VERDICT KEEP" $P/verdict_$NAME.txt; then echo "KEEP $NAME (cmd оставлен работающим)"; echo $NAME > $P/last_keep; cp $NEW $P/best_cmd.txt; cp $NEW $A/donor_hybrid.cmd.p5_best
 else echo "REVERT $NAME"; slotsave; restart $BASE "p5 revert $NAME"; slotrest; fi
 echo "final: $(curl -s -m3 localhost:8104/health) ncmoe=$(ps -eo args | grep 'llama-server.*--port 8104' | grep -v grep | grep -o 'n-cpu-moe [0-9]*' | head -1)"
 echo END
