@@ -107,7 +107,7 @@ def h_code(r, t, ctx=None):
     code = extract_code(t.get("text"))
     if not code: raise NeedsMind("кода в задаче нет")
     with _CODE_LOCK:
-        ev = http_stream(CHAT, {"conversation_id": "hands-" + t["id"], "message": "/py " + code, "mode": "fast", "user_id": "owner"})
+        ev = http_stream(CHAT, {"conversation_id": "qa-hands-" + t["id"], "message": "/py " + code, "mode": "fast", "user_id": "owner"})
     sb = any(e.get("t") == "stage" and e.get("code") == "sandbox" for e in ev)
     if not sb: raise NeedsMind("песочница чата не подтвердила запуск (stage=sandbox нет); события: " + ",".join("%s:%s" % (e.get("t"), e.get("code") or "") for e in ev[:8]))
     out = "".join((e.get("text") or e.get("delta") or "") for e in ev if e.get("t") == "delta").strip()
