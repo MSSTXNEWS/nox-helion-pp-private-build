@@ -1,7 +1,7 @@
 echo "K1: q32f_dep"
 export RUNNER_TRACKING_ID=""
 N=/workspace/nox; F=$N/web/pkg/server/chat_core.py; R=https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/${REF:-main}/nox-control/c300/bundles
-[ "$(md5sum < $F | cut -c1-32)" = 647447c0f2ec7340df3dc988913b1d4d ] || { echo "BASE_CHANGED abort"; echo END; exit 0; }
+[ "$(md5sum < $F | cut -c1-32)" = 771febc753f9506832eb11df4378ca71 ] || { echo "BASE_CHANGED abort"; echo END; exit 0; }
 W=$(mktemp -d); curl -fsSL $R/enc_in/q32f.enc -o $W/e; curl -fsSL $R/enc_in/q32f.key -o $W/k
 openssl pkeyutl -decrypt -inkey $N/state/keys/inbox.pem -in $W/k -out $W/kk && openssl enc -d -aes-256-cbc -pbkdf2 -in $W/e -pass file:$W/kk | tar xzf - -C $W || { echo DECRYPT_FAIL; rm -rf $W; echo END; exit 0; }
 [ "$(md5sum < $W/chat_core.py | cut -c1-32)" = e6d4328eae6e91b317e2d66c9fa2df1a ] || { echo BAD_PAYLOAD; rm -rf $W; echo END; exit 0; }
@@ -110,7 +110,7 @@ print("SPK_DIMA answers=%d titles=%d empty=%d"%(len(ans_d),tc,sum(1 for x in ans
 print("BAD",bad)
 PY
 G0=$(wc -l < $N/state/chat_gate.log 2>/dev/null || echo 0)
-echo "== BASELINE q32e =="; python3 /tmp/q32f_t.py > /tmp/q32f_base 2>&1; grep -E "^(DISTINCT|TOTAL|SPK_DIMA|SMALL|ADDR_CANNED|GREET_LATER|BAD|JF |NOW_|SELF_|MODES|ADV_)" /tmp/q32f_base | cut -c1-200
+echo "== BASELINE q32b =="; python3 /tmp/q32f_t.py > /tmp/q32f_base 2>&1; grep -E "^(DISTINCT|TOTAL|SPK_DIMA|SMALL|ADDR_CANNED|GREET_LATER|BAD|JF |NOW_|SELF_|MODES|ADV_)" /tmp/q32f_base | cut -c1-200
 echo "gate_base: $(tail -n +$((G0+1)) $N/state/chat_gate.log 2>/dev/null | grep -oE "judge_err|chatty|variants=\[|why=[^ ]+" | sed "s/why=\([^:]*\).*/why=\1/" | sort | uniq -c | tr "\n" " ")"
 cp -a $F $F.bak_q32f; cp $W/chat_core.py $F; cp $W/conscience.py $(dirname $F)/conscience.py; cp $W/rubric_probe.py /tmp/rubric_probe.py; rm -f $N/state/chat_gate.off; mkdir -p $N/mods; true; echo "mods=$(ls $N/mods/*.py | wc -l)"; rm -rf $W; echo applied
 true
