@@ -85,13 +85,20 @@ for f in files:
     for o in rows(f): o["_f"]=b; pool.append(o)
 print("pool raw",len(pool),"files",len(files),"wave3 files",len(glob.glob(D+"/wave3_pairs/*.jsonl")))
 pa=[len(P(o)) for o in cur]; ca=[len(C(o)) for o in cur]; ja=[len(J(o)) for o in cur]
-LP,LC,LJ=pct(pa,.95),pct(ca,.95),pct(ja,.95); print("p95 limits (chars) prompt",LP,"chosen",LC,"rej",LJ)
-drops=collections.Counter(); keep=[]; seen=set()
+LP,LC,LJ=pct(pa,.95),pct(ca,.95),pct(ja,.95); print("global p95 limits (chars) prompt",LP,"chosen",LC,"rej",LJ,"(per-family p95 used when fam>=20)")
+drops=collections.Counter(); keep=[]; seen=set(); dfam=collections.defaultdict(collections.Counter)
+_bf=collections.defaultdict(list)
+for o in pool: _bf[FAM(o)].append(o)
+LIM={}
+for f,v in _bf.items():
+    if len(v)>=20: LIM[f]=(pct([len(P(o)) for o in v],.95),pct([len(C(o)) for o in v],.95),pct([len(J(o)) for o in v],.95))
+    else: LIM[f]=(LP,LC,LJ)
 for o in pool:
     p,c,j=P(o),C(o),J(o)
     if not p.strip() or not c.strip() or not j.strip(): drops["empty"]+=1; continue
     if nk(c)==nk(j): drops["same"]+=1; continue
-    if len(p)>LP or len(c)>LC or len(j)>LJ: drops["len_p95"]+=1; continue
+    lp,lc,lj=LIM[FAM(o)]
+    if len(p)>lp or len(c)>lc or len(j)>lj: drops["len_p95"]+=1; dfam["len"][FAM(o)]+=1; continue
     k=h(p)+h(c)
     if k in seen: drops["dup_exact"]+=1; continue
     s=SIT.get(FAM(o))
@@ -101,10 +108,11 @@ for o in pool:
             if SR.rule_check(s,j)[0] is True: drops["rejected_passes"]+=1; continue
         except Exception: pass
     lk=leak(p)
-    if lk: drops["leak_"+lk]+=1; continue
-    if h(c) in AH or h(j) in AH: drops["leak_hold_answer"]+=1; continue
+    if lk: drops["leak_"+lk]+=1; dfam["leak_"+lk][FAM(o)]+=1; continue
+    if h(c) in AH or h(j) in AH: drops["leak_hold_answer"]+=1; dfam["holdans"][FAM(o)]+=1; continue
     seen.add(k); keep.append(o)
 print("drops",dict(drops),"kept",len(keep))
+for k,v in dfam.items(): print("drops by fam",k,{f:n for f,n in v.most_common(12)})
 # дедуп: <=2 строки на prompt, <=2 на chosen
 cp=collections.Counter(); cc=collections.Counter(); R.shuffle(keep); ded=[]
 for o in keep:
