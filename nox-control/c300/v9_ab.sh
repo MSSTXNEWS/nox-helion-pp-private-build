@@ -21,9 +21,9 @@ ThreadingHTTPServer(("127.0.0.1",int(sys.argv[1])),H).serve_forever()
 PY
 $PY -I $D/stub.py 18898 0.4 & S=$!
 ENVV="NOX_STT=127.0.0.1:8093 NOX_WEB=127.0.0.1:18898 NOX_PIPER_MODEL=$N/voice/ru_RU-dmitri-medium.onnx NOX_PIPER=$N/voice/venv/bin/piper NOX_SILERO=$N/voice/silero_vad.onnx NOX_FILLER_S=9"
-env $ENVV NOX_VOICE_PORT=18801 $PY -I $D/voice_service_v8.py & A=$!
-env $ENVV NOX_VOICE_PORT=18802 $PY -I $D/voice_service_v9.py & B=$!
-sleep 12; curl -s -m3 127.0.0.1:18801/health | cut -c1-120; curl -s -m3 127.0.0.1:18802/health | cut -c1-120
+env $ENVV NOX_VOICE_PORT=18871 $PY -I $D/voice_service_v8.py & A=$!
+env $ENVV NOX_VOICE_PORT=18872 $PY -I $D/voice_service_v9.py & B=$!
+sleep 12; curl -s -m3 127.0.0.1:18871/health | cut -c1-120; curl -s -m3 127.0.0.1:18872/health | cut -c1-120
 sed -e 's#^V=.*#V="http://127.0.0.1:"+sys.argv[1]#' -e 's#qa_v9_#qa_v9ab_#' /dev/null
 cat > $D/m.py <<'PY'
 import json,time,urllib.request,threading,uuid,wave,io,sys
@@ -68,5 +68,5 @@ def med(k):
     x=sorted(r[k] for r in R if r.get(k) is not None); return (x[len(x)//2],len(x)) if x else None
 print(sys.argv[1],"MED",{k:med(k) for k in R[0]})
 PY
-for rep in 1 2; do echo "-- v8 base"; $PY -I $D/m.py 18801; echo "-- v9"; $PY -I $D/m.py 18802; done
+for rep in 1 2; do echo "-- v8 base"; $PY -I $D/m.py 18871; echo "-- v9"; $PY -I $D/m.py 18872; done
 kill $A $B $S 2>/dev/null; sleep 1; echo done
