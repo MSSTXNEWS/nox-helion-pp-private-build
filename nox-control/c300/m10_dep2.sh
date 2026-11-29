@@ -23,7 +23,8 @@ print("owner_active",c.execute("select count(*) from s03_mem where user='owner' 
 th=json.load(open("/workspace/nox/state/mind/threads.json"))["threads"]; print("threads_open",sum(1 for t in th if t["status"]=="open"),"total",len(th))
 PY
 # ---- deploy life_time + living
-rb_lt() { cp -a $BK/life_time.py.$TS $N/mods/life_time.py; cp -a $BK/living_svc.py.$TS $N/svc/living/living_svc.py; cp -a $BK/threads.json.$TS $N/state/mind/threads.json 2>/dev/null; supervisorctl restart nox_canon 2>&1 | tail -1; pkill -f living_svc.py; echo "ROLLED_BACK_LT: $1"; }
+start_living() { (cd $N/svc/living && setsid nohup $N/venv_living/bin/python living_svc.py </dev/null >logs/living.log 2>&1 &); for i in $(seq 1 25); do curl -s -m2 127.0.0.1:18215/health | grep -q '"ok": true' && return 0; sleep 2; done; return 1; }
+rb_lt() { cp -a $BK/life_time.py.$TS $N/mods/life_time.py; cp -a $BK/living_svc.py.$TS $N/svc/living/living_svc.py; cp -a $BK/threads.json.$TS $N/state/mind/threads.json 2>/dev/null; supervisorctl restart nox_canon 2>&1 | tail -1; pkill -f living_svc.py; sleep 1; start_living; echo "ROLLED_BACK_LT: $1"; }
 cp /tmp/m10d/life_time.py $N/mods/life_time.py
 cp $BK/living_svc.py.$TS /tmp/m10d/living_svc.py && python3 -I /tmp/m10d/living_patch.py /tmp/m10d/living_svc.py && python3 -I -m py_compile /tmp/m10d/living_svc.py || { rb_lt patch_fail; echo END; exit 0; }
 cp /tmp/m10d/living_svc.py $N/svc/living/living_svc.py
@@ -40,9 +41,15 @@ print("convs_5d_all",allc,"creator_like",crc)
 th=L.extract_threads(L._convs("/workspace/nox",now-5*86400),now); print("threads_found_now",len(th),"kinds",sorted(t["kind"] for t in th),"summary_words",[len(t["summary"].split()) for t in th])
 PY
 cd /
-supervisorctl restart nox_canon 2>&1 | tail -1; pkill -f living_svc.py; sleep 12
-echo "living_health=$(curl -s -m4 127.0.0.1:18215/health | head -c 80)"; echo "canon_proc=$(ps aux | grep -c '[c]anon/canon.py')"
-sleep 70
+supervisorctl restart nox_canon 2>&1 | tail -1; pkill -f living_svc.py; sleep 2; start_living; echo "living_health=$(curl -s -m4 127.0.0.1:18215/health | head -c 80)"; echo "canon_proc=$(ps aux | grep -c '[c]anon/canon.py')"
+python3 -I - <<'PY2'
+import sys,time,re; sys.path.insert(0,"/workspace/nox/mods"); import life_time as L,glob,os,collections
+reg=L.update_registry(); print("registry_updated",L.thread_stats(reg))
+d0=L.msk().replace(hour=0,minute=0,second=0,microsecond=0).timestamp(); pc=collections.Counter()
+for cid,ms in L._convs("/workspace/nox",d0): pc[re.sub(r"[0-9a-f]{4,}","H",re.sub(r"\d+","N",str(cid)))[:20]]+=sum(1 for m in ms if m.get("role")=="user" and float(m.get("ts") or 0)>=d0)
+print("today_creator_conv_id_patterns",pc.most_common(8))
+PY2
+sleep 5
 $V -I - <<'PY'
 import json
 st=json.load(open("/workspace/nox/state/mind/initiative_v2.json")); print("initiative_v2",st.get("msk"),st.get("threads"),"sent_today",st.get("sent_today"),"last_reason",st.get("last_reason"))
