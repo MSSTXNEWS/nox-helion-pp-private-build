@@ -34,11 +34,15 @@ def off(root, name): return os.path.exists(root + "/state/" + name)
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 TEST_RE = re.compile(r"(?i)^(qa|rv|v8|k\d|cf\d|cship|csh|lis|leg|pro|cra|cem|duty|e2e|test|iq|dcq|iso|launch)|qa[-_]")
 def is_creator_conv(cid, user=None):
-    """Диалог Создателя: не тестовый (qa_/qa-/rv_/... по id и по полю user), не чужой (dima/гости)."""
+    """Диалог Создателя в вебе: id вида uuid (так их создаёт интерфейс), поле user пустое/owner. Всё остальное (qa_/qa-/rv_/home*/zz-*/k3/cf* и т.п. — тестовые стенды) не считается.
+    Дополнительно: префиксы из state/creator_conv_prefixes.txt (по строке) можно считать своими."""
     cid = str(cid or ""); u = str(user or "")
     if u and u not in ("owner", "creator", "None"): return False
+    if TEST_RE.search(cid): return False
     if UUID_RE.match(cid): return True
-    return not TEST_RE.search(cid)
+    try:
+        return any(l.strip() and cid.startswith(l.strip()) for l in open(N + "/state/creator_conv_prefixes.txt", encoding="utf-8"))
+    except Exception: return False
 def _convs(root, since_ts):
     for f in glob.glob(root + "/state/web/web_conv/*.json"):
         if not is_creator_conv(os.path.basename(f)[:-5]): continue

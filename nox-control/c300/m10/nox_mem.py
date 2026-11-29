@@ -37,10 +37,10 @@ def is_qa(user, cid):
     cid = str(cid or "").lower(); user = str(user or "").lower()
     return cid.startswith(("qa_", "qa-", "rv_", "rv-")) and not user.startswith(("qa", "rv", "iso_", "launch"))
 _EC = {}; _ECL = threading.Lock()
-def embed_c(q, timeout=0.25):
+def embed_c(q, timeout=0.25, nc=False):
     k = q[:500]
     with _ECL:
-        v = _EC.get(k)
+        v = None if nc else _EC.get(k)
     if v is not None: return v
     v = embed([k], timeout)[0]
     with _ECL:
@@ -89,7 +89,7 @@ def _cfg():
     except Exception: return dict(CFG_DEF)
 def _inq(n): return ",".join("?" * n)
 
-def recall(q, user, k=K_OUT, debug=False):
+def recall(q, user, k=K_OUT, debug=False, nc=False):
     t0 = time.time(); c = conn()
     try:
         n = c.execute("select count(*) from s03_mem where user=? and status='active' and coalesce(archived,0)=0", (user,)).fetchone()[0]
@@ -97,7 +97,7 @@ def recall(q, user, k=K_OUT, debug=False):
         global LAST_RECALL; LAST_RECALL = time.time()
         _ev = {}
         def _emb():
-            try: _ev["v"] = embed_c(q)
+            try: _ev["v"] = embed_c(q, 0.25, nc)
             except Exception as e: _ev["e"] = e
         _th = threading.Thread(target=_emb, daemon=True); _th.start()          # эмбеддинг параллельно с FTS и окном времени
         _pre_fts = None
@@ -127,7 +127,7 @@ def recall(q, user, k=K_OUT, debug=False):
         for lst in ([i for i, _ in vec], fts, win):
             for r_, i in enumerate(lst): rrf[i] = rrf.get(i, 0.0) + 1.0 / (60 + r_)
         for i in win: rrf[i] += 0.02   # temporal boost
-        cand = [i for i, _ in sorted(rrf.items(), key=lambda x: -x[1])][:24]
+        cand = [i for i, _ in sorted(rrf.items(), key=lambda x: -x[1])][:int(_cfg().get("cand", 24))]
         if not cand: return [], 0, []
         txt = {r[0]: r[1] for r in c.execute("select id, text from s03 where id in (%s)" % _inq(len(cand)), cand)}
         cand = [i for i in cand if txt.get(i)]
@@ -431,7 +431,7 @@ class H(BaseHTTPRequestHandler):
         try:
             if p == "/recall":
                 if b.get("incognito") or not b.get("q") or is_qa(user, cid): return self._j({"context": "", "hits": 0, "ms": 0})
-                hits4, ms, dbg = recall(str(b["q"]), user, int(b.get("k") or K_OUT), bool(b.get("debug")))
+                hits4, ms, dbg = recall(str(b["q"]), user, int(b.get("k") or K_OUT), bool(b.get("debug")), bool(b.get("nocache")))
                 hits = [(a, b_, c_) for a, b_, c_, _ in hits4]; ids = [i for _, i, _ in hits]
                 if ids: _use_note(ids)
                 c = conn()

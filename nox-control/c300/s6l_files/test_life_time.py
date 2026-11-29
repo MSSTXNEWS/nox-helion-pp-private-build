@@ -6,7 +6,7 @@ def at(h, m=0, day=10): return dt.datetime(2026, 11, day, h, m, tzinfo=MSK).time
 def mk(root, convs=None, sn=None):
     for d in ("state/web/web_conv", "state/core", "state/mind"): os.makedirs(root + "/" + d, exist_ok=True)
     json.dump(sn or {"telemetry": {"vram_pct": 50, "gpu_temp": 60, "disk_free_gb": 40}, "last_talk": {"hours_ago": 30}}, open(root + "/state/core/self_now.json", "w"))
-    for i, ms in enumerate(convs or []): json.dump({"id": "c%d" % i, "messages": ms}, open(root + "/state/web/web_conv/c%d.json" % i, "w"))
+    for i, ms in enumerate(convs or []): cid = "0018a58a-7a08-4e2f-8abb-%012d" % i; json.dump({"id": cid, "messages": ms}, open(root + "/state/web/web_conv/%s.json" % cid, "w"))
 class T(unittest.TestCase):
     def setUp(self): self.r = tempfile.mkdtemp()
     def test_quiet(self):
@@ -55,7 +55,7 @@ class T(unittest.TestCase):
         t0 = at(10); u = [{"role": "user", "content": "как работает консолидация памяти ночью?", "ts": t0}, {"role": "assistant", "content": "ок", "ts": t0 + 1}, {"role": "user", "content": "а забывание?", "ts": t0 + 2}]
         mk(self.r, [u]); json.dump({"id": "qa_s4_abc", "user": "owner", "messages": [dict(m) for m in u]}, open(self.r + "/state/web/web_conv/qa_s4_abc.json", "w"))
         json.dump({"id": "rv-1", "messages": [dict(m) for m in u]}, open(self.r + "/state/web/web_conv/rv-1.json", "w"))
-        json.dump({"id": "x1", "user": "qa_exam", "messages": [dict(m) for m in u]}, open(self.r + "/state/web/web_conv/x1.json", "w"))
+        json.dump({"id": "home3", "user": "owner", "messages": [dict(m) for m in u]}, open(self.r + "/state/web/web_conv/home3.json", "w")); json.dump({"id": "0018a58a-7a08-4e2f-8abb-ffffffffffff", "user": "qa_exam", "messages": [dict(m) for m in u]}, open(self.r + "/state/web/web_conv/0018a58a-7a08-4e2f-8abb-ffffffffffff.json", "w"))
         n, c, tp = L.user_msgs_today(self.r, t0 + 100); self.assertEqual((n, c), (2, 1)); self.assertTrue(tp)
         m = L.evening_message(t0 + 100, self.r); self.assertIn("Создатель", m); self.assertIn("2 сообщения", m); self.assertNotIn("вы ", m.lower()); self.assertNotIn("сообщ.", m)
     def test_m10_zero(self):
