@@ -1,0 +1,6 @@
+{
+  "buildCommand": "echo static-site",
+  "outputDirectory": "public",
+  "framework": null,
+  "installCommand": "echo no-install"
+}
