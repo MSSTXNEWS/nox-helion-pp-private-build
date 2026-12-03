@@ -5,6 +5,7 @@
 свод не падает. Модели грузятся лениво через transformers с локальных путей (models/svod, models/...)."""
 import os, re, math, json, time, urllib.request
 from common import ROOT, ask, sys_msg, trace, topology
+import provenance
 
 MODELS = {  # легаси-дефолты (последний фолбэк); env NOX_SVOD_<KEY> перекрывает. Основной путь — роль из topology.by_role
     "skywork": "models/svod/Skywork-Reward",
@@ -203,6 +204,23 @@ def stage_nli(cands):
                 contra[i] += 1
     return contra, "nli:" + _used.get("nli", "?")
 
+def _nli_entail(pairs):
+    """Роль nli: P(entailment) для (premise, hypothesis). -> [float] | None (нет роли -> provenance работает на эвристике, HOLD)."""
+    m = _load("cls", "nli")
+    if not m: return None
+    import torch
+    tok, mod = m
+    ei = [k for k, v in mod.config.id2label.items() if v.lower().startswith("entail")]
+    if not ei: return None
+    out = []
+    try:
+        for a, b in pairs:
+            x = tok(a, b, return_tensors="pt", truncation=True)
+            with torch.no_grad(): out.append(float(torch.softmax(mod(**x).logits, -1)[0][ei[0]]))
+        return out
+    except Exception:
+        return None
+
 def _embed(texts):
     """Роль embed: live (llama-server) -> HF-модель (bge-m3: CLS; qwen3-embedding: last-token). -> (vectors[list]|tensor, name) | None"""
     r = _http_embed("bge", texts)
@@ -283,6 +301,10 @@ def stage_moa(q, parts):
     out = ask(adv, [{"role": "system", "content": MOA_PROMPT + "\n" + refs}, {"role": "user", "content": q}], max_tokens=900, temp=0.4)
     return (out, "moa:" + adv) if out else (None, "HOLD:moa-down")
 
+# NX10-SVD-04: проверка свода на ГЕНЕРАТИВНЫХ весах (fuser/MoA/финал NOX) зависит от докачки весов (K1 open) -> честный HOLD.
+def svd04_status():
+    return "HOLD:NX10-SVD-04 awaits generative weights (K1 open); результат не выдуман"
+
 def svod(q, cands, final_port="body", persona=""):
     """cands: {имя: текст}. Возвращает dict(final, stages, ranking). Финал — голосом NOX (тело)."""
     cands = {k: v for k, v in cands.items() if v and v.strip()}
@@ -290,6 +312,11 @@ def svod(q, cands, final_port="body", persona=""):
     stages = {}
     if not texts:
         return {"final": None, "stages": {"all": "HOLD:no-candidates"}, "ranking": []}
+    try:   # NX10-RZN-001: независимость источников + расхождения (27 vs 99); сбой -> пустой анализ, свод не падает
+        prov = provenance.analyze(names, texts, embed=_embed, nli_entail=_nli_entail)
+    except Exception as e:
+        prov = {"tag": "HOLD:provenance-error:" + type(e).__name__, "edges": {}, "clusters": [], "claims": [], "dissent": []}
+    stages["provenance"] = prov["tag"]; stages["NX10-SVD-04"] = svd04_status()
     sc, stages["rank"] = stage_rank(q, texts)
     ct, stages["nli"] = stage_nli(texts) if len(texts) > 1 else ([0], "skip")
     spread = (max(sc) - min(sc)) or 1.0
@@ -297,6 +324,10 @@ def svod(q, cands, final_port="body", persona=""):
     order = sorted(range(len(texts)), key=lambda i: -adj[i])
     keep, stages["dedup"] = stage_dedup([texts[i] for i in order])
     top = [order[k] for k in keep][:4]
+    for d in prov["dissent"]:   # меньшинство не теряется: дедуп/срез top-4 не выкидывают носителя варианта
+        for v in d["variants"]:
+            car = [i for i in order if names[i] in v["supporters"]]
+            if car and not any(i in top for i in car): top.append(car[0])
     best = texts[top[0]]
     moa, stages["moa"] = stage_moa(q, [texts[i] for i in top])
     fused = None
@@ -313,11 +344,14 @@ def svod(q, cands, final_port="body", persona=""):
     if fused: mat += f"\n\n[Черновик слияния{' (MoA)' if stages['fuse'] == 'moa' else ''}]\n{fused}"
     flagged = [names[i] for i in range(len(texts)) if ct[i]]
     note = f"Противоречия замечены у: {', '.join(flagged)} — разреши, опираясь на лучшее." if flagged else ""
+    pn = provenance.prompt_note(prov)
     final = ask(final_port, [sys_msg(persona),
-        {"role": "user", "content": f"Вопрос: {q}\n\n{mat}\n\nСведи в ОДИН ответ своим голосом. {note}"}],
+        {"role": "user", "content": f"Вопрос: {q}\n\n{mat}\n\nСведи в ОДИН ответ своим голосом. {note}" + (f"\n\n[Независимость источников и расхождения]\n{pn}" if pn else "")}],
         max_tokens=900)
     stages["final"] = "nox" if final else "HOLD:body-down->best-of"
-    res = {"final": final or best, "stages": stages, "tag": "moa" if stages["fuse"] == "moa" else None,
+    out_text, appended = provenance.ensure_in_final(final or best, prov)
+    if appended: stages["provenance_appended"] = True
+    res = {"final": out_text, "provenance": prov, "stages": stages, "tag": "moa" if stages["fuse"] == "moa" else None,
            "ranking": [{"src": names[i], "score": round(adj[i], 4), "contra": ct[i]} for i in order]}
     trace("svod", {"q": q, "cands": cands, **res})
     return res
