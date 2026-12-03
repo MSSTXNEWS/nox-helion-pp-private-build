@@ -16,5 +16,15 @@ autorestart=true
 stdout_logfile=$R/agent/out/nox_model_manager.log
 stderr_logfile=$R/agent/out/nox_model_manager.err
 CFG
+cp "$D"/night_absorb.py "$OPS"/ 2>/dev/null
+cat > "$CONF/nox_night_absorb.conf" <<CFG
+[program:nox_night_absorb]
+command=/bin/bash -lc 'while true; do H=$(date +%H%M); if [ "$H" -ge 0430 ] && [ "$H" -le 0445 ]; then $R/venv/bin/python $OPS/night_absorb.py; fi; sleep 600; done'
+directory=$R
+autostart=true
+autorestart=true
+stdout_logfile=$R/agent/out/nox_night_absorb.log
+stderr_logfile=$R/agent/out/nox_night_absorb.err
+CFG
 supervisorctl reread 2>&1 | tail -2; supervisorctl update 2>&1 | tail -3; supervisorctl start nox_model_manager 2>&1 | tail -1
 echo "служба nox_model_manager: $(supervisorctl status nox_model_manager 2>/dev/null)"
