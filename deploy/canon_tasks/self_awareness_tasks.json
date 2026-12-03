@@ -1,0 +1,28 @@
+{
+  "schema": "NOX_SELF_AWARENESS_TASKS_V1",
+  "saved": "2026-12-04",
+  "source": "исследование владельца: самосознание ИИ (Bayesian skill, FAtiMA/OCC, pymdp agency, Semantic Entropy Probe)",
+  "safety": "только стейджинг; живых изменений нет; обучение НЕ запускается (на СТОПЕ до явного 'обучение можно'); только stdlib",
+  "loop": "predict(SA-1) -> act -> agency(SA-3) -> appraise(SA-2) -> learn -> КОМБАНК (self_reflect.py)",
+  "tasks": [
+    {"id": "SA-1", "title": "Оценка успешности навыков (Beta-Bernoulli) по (навык, контекст, версия исполнителя)", "module": "deploy/razum/self_skill.py", "state_file": "state/skill_beliefs.json", "status": "done",
+     "note": "механизм готов; живая валидация HOLD на K1 (сервер)", "live_validation": "HOLD(K1)",
+     "acceptance": "старт Beta(1,1); update только при credit==self; прогноз P+evidence пишется до действия; после смены версии prior ослаблен и needs_reverify=true",
+     "source": "Bayesian skill estimation (исследование владельца)"},
+    {"id": "SA-2", "title": "Эмоциональная оценка исхода (правила OCC/FAtiMA на Python)", "module": "deploy/razum/self_appraisal.py", "status": "done",
+     "note": "механизм готов; живая валидация HOLD на K1", "live_validation": "HOLD(K1)",
+     "acceptance": "чистые функции: unlikely(<=0.35)+успех=relief; likely(>=0.65)+успех=satisfaction; важная цель+провал=distress; гордость/самоупрёк только при credit==self",
+     "source": "FAtiMA / OCC (C#-тулкит не используется)"},
+    {"id": "SA-3", "title": "Модель агентности/авторства (я сделал / само / другой исполнитель)", "module": "deploy/razum/self_agency.py", "wired_in": "deploy/razum/self_reflect.py", "status": "done",
+     "note": "механизм готов и встроен в learn_from_last; живая валидация HOLD на K1", "live_validation": "HOLD(K1)",
+     "acceptance": "credit=self только если изменение началось после действия в окне 180с и нет чужих событий/рестартов; иначе spontaneous|other_executor|self_uncertain; NOX не заявляет 'я починил' без credit=self (исправлен ложный route_verified)",
+     "source": "pymdp: action-conditioned transitions (идея; зависимость не нужна)"},
+    {"id": "SA-4", "title": "Семантическая энтропия / уверенность ответа (лёгкий прокси)", "module": "deploy/razum/self_confidence.py", "status": "partial",
+     "note": "прокси готов (кластеризация k вариантов, энтропия, label robust|shaky|unreliable); в цикл не встроен",
+     "acceptance": "semantic_entropy(варианты) -> confidence 0..1; <2 вариантов -> unknown",
+     "source": "Semantic Entropy (sample-based)"},
+    {"id": "SA-4b", "title": "Полный Semantic Entropy Probe (скрытые состояния, RU/ES)", "module": null, "status": "hold",
+     "hold_reason": "нужен доступ к внутренним слоям модели и обучение пробы на RU/ES; обучение на СТОПЕ — не стартовать",
+     "acceptance": "проба на скрытых состояниях ctx-модели предсказывает семантическую энтропию без сэмплирования; качество на RU/ES-наборе", "source": "Semantic Entropy Probes (исследование владельца)"}
+  ]
+}
