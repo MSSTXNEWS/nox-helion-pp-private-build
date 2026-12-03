@@ -33,6 +33,35 @@ def brain_status():
             "roles": roles, "active": len(closed), "hold": len(missing), "waiting_download": len(wait), "waiting_first": [w.get("name") for w in wait[:5]],
             "free_gb": free, "advice": advice, "ts": rep.get("ts")}
 
+# ---- канон v10 P1: подключение библиотек (ledger/Guard/свод/reasoning); любая ошибка импорта -> HOLD, готовое не ломается ------------
+CANON_MODS = ("reasoning", "reasoning2", "provenance", "svod_nli", "svod_ext", "actions", "ledger", "passport", "passk", "cancel", "council_events", "planner", "selfcore", "depgraph", "evals")
+def _ledger():
+    import ledger
+    return ledger.OpLedger(os.environ.get("NOX_LEDGER_DIR") or (C.STATE + "/ledger"))
+def canon_status():
+    import importlib
+    mods = {}
+    for m in CANON_MODS:
+        try: importlib.import_module(m); mods[m] = "ok"
+        except Exception as e: mods[m] = "HOLD:" + type(e).__name__
+    out = {"modules": mods}
+    try:
+        lg = _ledger(); rec = lg.recover(); out["ledger"] = {"ok": len(rec["ok"]), "corrupt": rec["corrupt"], "unknown_to_reconcile": rec["unknown"]}; lg.close()
+    except Exception as e: out["ledger"] = "HOLD:" + type(e).__name__
+    return out
+def canon_ledger(b):
+    """Идемпотентная запись под ключом операции: повтор -> та же квитанция, один эффект; тот же ключ с иным содержимым -> CONFLICT."""
+    key, payload = b.get("key"), b.get("payload")
+    if not key or payload is None: return {"error": "нужны key и payload"}
+    lg = _ledger()
+    try: return lg.run(str(key), payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False, sort_keys=True))
+    finally: lg.close()
+def canon_guard(b):
+    """Проверка прав/проекта/версии БЕЗ исполнения (сухой прогон Guard.check): отказ -> причина, допуск -> allow."""
+    import actions
+    g = actions.Guard(b.get("project"), b.get("version"), b.get("granted") or ()); g.stopped = bool(b.get("stopped"))
+    why = g.check(b.get("task") or {}); return {"allow": why is None, "why": why, "effects": 0}
+
 class H(BaseHTTPRequestHandler):
     def _j(self, o, code=200):
         b = json.dumps(o, ensure_ascii=False).encode()
@@ -54,6 +83,9 @@ class H(BaseHTTPRequestHandler):
             try:
                 r = json.load(open(os.environ.get("NOX_INTEGRATION_REPORT") or (C.STATE + "/integration_report.json"), encoding="utf-8")); r["brain"] = brain_status(); return self._j(r)
             except Exception: return self._j({"status": "HOLD:no-integration-report (запусти brain_boot.py)"})
+        if u.path == "/canon/status":
+            try: return self._j(canon_status())
+            except Exception as e: return self._j({"status": "HOLD", "why": str(e)})
         if u.path == "/absorb": return self._j(selfimprove.absorb())
         if u.path == "/memory/recall":
             return self._j(smart_chat.mem().context(parse_qs(u.query).get("q", [""])[0]))
@@ -69,6 +101,8 @@ class H(BaseHTTPRequestHandler):
                 c = b.get("cands") or b.get("candidates") or {}
                 if isinstance(c, list): c = {f"c{i+1}": t for i, t in enumerate(c)}
                 return self._j(S.svod(b.get("q", ""), c))
+            if p == "/canon/ledger": return self._j(canon_ledger(b))
+            if p == "/canon/guard": return self._j(canon_guard(b))
             if p == "/feedback": return self._j(selfimprove.feedback(b.get("q", ""), b.get("answer", ""), b.get("vote"), b.get("better"), b.get("source", "web")))
             if p == "/reflex": return self._j(reflex.reflex(b.get("text", ""), b.get("source", "owner")))
             if p == "/memory/add": return self._j({"id": smart_chat.mem().add(int(b.get("lvl", 1)), b.get("text", ""), b.get("tags", ""), float(b.get("w", 1)), "api")})

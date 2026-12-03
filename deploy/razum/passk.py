@@ -87,3 +87,27 @@ def reference_agent(snapshot, instr, variant, seed):
 def save_inputs(tasks, path):
     """B06-01: артефакт с 30 снимками, 30 эталонами и списком разрешённых изменений (JSON)."""
     json.dump({"volatile": VOLATILE, "tasks": [{k: t[k] for k in ("id", "snapshot", "expected", "allowed", "instruction")} for t in tasks]}, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+# ---- B06 (родитель), офлайн-доводка: доверительные интервалы, разбор по видам, запрет принять эмулятор за пилот ------------------------
+def wilson(k, n, z=1.96):
+    import math
+    if n == 0: return (0.0, 0.0)
+    p = k / n; d = 1 + z * z / n; c = p + z * z / (2 * n); w = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (round((c - w) / d, 3), round((c + w) / d, 3))
+
+def full_report(tasks, res, k=4, need=24, live=False):
+    """Расширенный отчёт: интервалы Уилсона, разбор по видам операций, список отклонённых прогонов. live=False (эмулятор/реф-агент) -> пилот НЕ принимается: HOLD(K1)."""
+    rep = report(tasks, res, k, need); kinds = {}
+    for t in tasks:
+        ok = rep["per_task"][t["id"]]; d = kinds.setdefault(t["instruction"]["op"], [0, 0]); d[0] += ok; d[1] += 1
+    rep["by_kind"] = {kd: {"pass_k": a, "n": b} for kd, (a, b) in sorted(kinds.items())}
+    rep["pass_k_ci95"] = wilson(rep["tasks_pass_k"], rep["n_tasks"])
+    rep["live"] = bool(live); rep["accepted"] = bool(rep["pilot_ok"] and live)
+    rep["status"] = "ACCEPTED" if rep["accepted"] else ("HOLD(K1): прогон эмулятора, живой агент не подключён" if not live else "REJECTED")
+    return rep
+
+def check_task_set(tasks):
+    """Инварианты набора: 30 уникальных id, у каждой задачи эталон, список разрешённых изменений и все 6 видов операций представлены."""
+    ids = [t["id"] for t in tasks]; kinds = {t["instruction"]["op"] for t in tasks}
+    return {"n": len(tasks), "unique": len(set(ids)) == len(ids), "kinds": sorted(kinds), "all_kinds": kinds == set(KINDS),
+            "all_have_expected_and_allowed": all(t.get("expected") and t.get("allowed") for t in tasks)}

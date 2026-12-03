@@ -83,3 +83,23 @@ class Coordinator:
         r = self.req[rid]
         return {"running": [n for n, c in r["children"].items() if c["state"] == "RUNNING"],
                 "still_consumer_of": [n for n, L in self.leases.items() if rid in L["consumers"]]}
+
+# ---- B12 (родитель), офлайн-доводка: отсоединение клиента != отмена; разрыв экран/исполнители; таблица задач --------------------------
+def _disconnect(self, rid):
+    """Клиент просто отсоединился: это НЕ отмена. Дочерние операции и аренды остаются; в отчёте — NOT_CANCELLED (ложного успеха нет)."""
+    with self.lock:
+        r = self.req[rid]; r["client_attached"] = False
+        return {"rid": rid, "state": r["state"], "cancelled": False, "running": [n for n, c in r["children"].items() if c["state"] == "RUNNING"], "note": "отсоединение клиента не освобождает исполнителей"}
+
+def _table(self):
+    """Таблица задач для проверки «после квитанции — ноль новых дочерних и изменений ответа»."""
+    return [{"rid": rid, "state": r["state"], "children": {n: c["state"] for n, c in r["children"].items()}, "final": r["final"]} for rid, r in self.req.items()]
+
+def _gap(self, rid, ui_cancel_t):
+    """Разрыв между отменой на экране (ui_cancel_t, тот же монотонный наблюдатель) и фактической остановкой всех исполнителей запроса."""
+    r = self.req[rid]; rc = r["receipt"]
+    if not rc: return {"rid": rid, "gap_s": None, "status": "NOT_CANCELLED"}
+    done_t = ui_cancel_t + rc["elapsed_s"]
+    return {"rid": rid, "gap_s": rc["elapsed_s"], "within_budget": rc["within_budget"], "still_running": self.audit(rid)["running"], "status": "CANCELLED"}
+
+Coordinator.disconnect = _disconnect; Coordinator.table = _table; Coordinator.gap = _gap

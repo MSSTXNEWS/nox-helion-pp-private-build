@@ -87,3 +87,26 @@ class OpLedger:
         st = "COMMITTED" if observed_effect_happened else "ABSENT"
         self.db.execute("UPDATE ops SET state=? WHERE key=?", (st, key)); self.db.execute("UPDATE reconcile SET status='closed' WHERE key=?", (key,))
         return {"key": key, "state": st}
+
+# ---- B13 (родитель), офлайн-доводка: проверка после рестарта и реальный файловый эффект под ключом ---------------------------------------
+def _recover(self):
+    """После рестарта: каждая COMMITTED-запись сверяется по хешу артефакта на диске; UNKNOWN уходит на сверку; расхождение -> CORRUPT (слепого повтора нет)."""
+    rows = self.db.execute("SELECT key,state,sha,payload_sha FROM ops").fetchall(); rep = {"ok": [], "corrupt": [], "unknown": []}
+    for k, st, h, ps in rows:
+        if st == "COMMITTED" and h and ps != "ext":      # внешний эффект: артефакта нет, сверка — по reconcile
+            (rep["ok"] if self.verify(k) else rep["corrupt"]).append(k)
+        elif st == "UNKNOWN": rep["unknown"].append(k)
+    return rep
+
+def _write_file(self, key, dest, data):
+    """Реальный побочный эффект сервиса (запись файла) под ключом операции: повтор после сбоя не создаёт второй эффект, итог сверяется по хешу dest."""
+    rc = self.run(key, data)
+    if rc.get("state") == "CONFLICT": return rc
+    d = data if isinstance(data, bytes) else data.encode()
+    if not (os.path.exists(dest) and sha(open(dest, "rb").read()) == sha(d)):
+        os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
+        with open(dest + ".tmp", "wb") as f: f.write(d); f.flush(); os.fsync(f.fileno())
+        os.replace(dest + ".tmp", dest)
+    return dict(rc, dest=dest, dest_verified=sha(open(dest, "rb").read()) == rc["sha"])
+
+OpLedger.recover = _recover; OpLedger.write_file = _write_file
