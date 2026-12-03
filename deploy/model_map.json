@@ -5,7 +5,10 @@
   "path": "models/body/unsloth/Qwen3.6-35B-A3B-GGUF",
   "include": "*UD-Q4_K_M*.gguf",
   "class": "disk",
-  "role": "ядро/тело"
+  "stream_ok": false,
+  "role": "ядро/тело",
+  "fn_role": "body",
+  "priority": 0
  },
  {
   "name": "opus-35b",
@@ -13,7 +16,10 @@
   "path": "models/big/council/huihui-opus-35b",
   "include": "*i1-Q4_K_M*.gguf",
   "class": "disk",
-  "role": "совет старший"
+  "stream_ok": false,
+  "role": "совет старший",
+  "fn_role": "advisor",
+  "priority": 0
  },
  {
   "name": "glm-47",
@@ -21,7 +27,10 @@
   "path": "models/big/council/glm-4.7-flash",
   "include": "*UD-Q4_K_XL*.gguf",
   "class": "disk",
-  "role": "совет агентный"
+  "stream_ok": false,
+  "role": "совет агентный",
+  "fn_role": "advisor",
+  "priority": 1
  },
  {
   "name": "coder-30b",
@@ -29,7 +38,10 @@
   "path": "models/agents/qwen3coder30b",
   "include": "*IQ4_XS*.gguf",
   "class": "disk",
-  "role": "код старший"
+  "stream_ok": false,
+  "role": "код старший",
+  "fn_role": "code",
+  "priority": 0
  },
  {
   "name": "qwen3-30b-a3b",
@@ -37,7 +49,10 @@
   "path": "models/subcores/qwen3-30b-a3b-instruct",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
-  "role": "каскад"
+  "stream_ok": false,
+  "role": "каскад",
+  "fn_role": "advisor",
+  "priority": 2
  },
  {
   "name": "qwq-32b",
@@ -45,7 +60,10 @@
   "path": "models/warm/qwq-32b",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
-  "role": "дивергентный"
+  "stream_ok": false,
+  "role": "дивергентный",
+  "fn_role": "advisor",
+  "priority": 3
  },
  {
   "name": "qwen3-32b",
@@ -53,16 +71,21 @@
   "path": "models/warm/qwen3-32b",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
-  "role": "надёжный разум"
+  "stream_ok": false,
+  "role": "надёжный разум",
+  "fn_role": "advisor",
+  "priority": 4
  },
  {
   "name": "gpt-oss-20b",
   "repo": "ggml-org/gpt-oss-20b-GGUF",
   "path": "models/warm/gpt-oss-20b",
-  "include": "*.gguf",
+  "include": "gpt-oss-20b-MXFP4.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "учитель глубины"
+  "role": "учитель глубины",
+  "fn_role": "advisor",
+  "priority": 6
  },
  {
   "name": "gemma3-12b",
@@ -71,16 +94,21 @@
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "альтернативный взгляд"
+  "role": "альтернативный взгляд",
+  "fn_role": "advisor",
+  "priority": 7
  },
  {
   "name": "mistral-small-24b",
-  "repo": "bartowski/Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+  "repo": "unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF",
   "path": "models/warm/mistral-small-24b",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "учитель"
+  "role": "учитель",
+  "fn_role": "advisor",
+  "priority": 5,
+  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/Mistral-Small-3.2-24B-Instruct-2506-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF"
  },
  {
   "name": "ctx-14b-1m",
@@ -88,7 +116,10 @@
   "path": "models/context/qwen25-14b-1m",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
-  "role": "контекст-держатель"
+  "stream_ok": false,
+  "role": "контекст-держатель",
+  "fn_role": "advisor",
+  "priority": 12
  },
  {
   "name": "ctx-7b-1m",
@@ -97,116 +128,166 @@
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "контекст лёгкий"
+  "role": "контекст лёгкий",
+  "fn_role": "advisor",
+  "priority": 13
  },
  {
   "name": "gen_fuser",
   "repo": "llm-blender/gen_fuser_3b",
   "path": "models/svod/gen_fuser_3b",
+  "include": null,
   "class": "disk",
+  "stream_ok": false,
   "role": "свод/слияние (fallback)",
+  "fn_role": "fuser",
+  "priority": 0,
   "note": "2023 T5-3B pytorch, 19 загрузок, не GGUF; основной свод теперь MoA-агрегатор на qwen3-30b-a3b (без докачки), см. UPGRADES.md"
  },
  {
   "name": "pairrm",
   "repo": "llm-blender/PairRM",
   "path": "models/svod/pairrm",
+  "include": null,
   "class": "disk",
-  "role": "свод/ранг"
+  "stream_ok": false,
+  "role": "свод/ранг",
+  "fn_role": "pairrank",
+  "priority": 0
  },
  {
   "name": "skywork-reward",
   "repo": "Skywork/Skywork-Reward-V2-Llama-3.1-8B",
   "path": "models/judge/skywork-reward-v2-8b",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "критик/награда"
+  "role": "критик/награда",
+  "fn_role": "reward",
+  "priority": 0
  },
  {
   "name": "skywork-reward-small",
   "repo": "Skywork/Skywork-Reward-V2-Qwen3-1.7B",
   "path": "models/judge/skywork-reward-1.7b",
+  "include": null,
   "class": "disk",
-  "role": "критик лёгкий"
+  "stream_ok": false,
+  "role": "критик лёгкий",
+  "fn_role": "reward",
+  "priority": 1
  },
  {
   "name": "bge-m3",
   "repo": "BAAI/bge-m3",
   "path": "models/memory/bge-m3",
+  "include": null,
   "class": "disk",
-  "role": "эмбеддинги"
+  "stream_ok": false,
+  "role": "эмбеддинги",
+  "fn_role": "embed",
+  "priority": 1
  },
  {
   "name": "bge-reranker",
   "repo": "BAAI/bge-reranker-v2-m3",
   "path": "models/memory/bge-reranker",
+  "include": null,
   "class": "disk",
-  "role": "реранк"
+  "stream_ok": false,
+  "role": "реранк",
+  "fn_role": "reranker",
+  "priority": 1
  },
  {
   "name": "qwen3-reranker-0.6b",
   "repo": "Qwen/Qwen3-Reranker-0.6B",
   "path": "models/memory/qwen3-reranker-0.6b",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "реранк лёгкий"
+  "role": "реранк лёгкий",
+  "fn_role": "reranker",
+  "priority": 2
  },
  {
   "name": "qwen3-embed-0.6b",
   "repo": "Qwen/Qwen3-Embedding-0.6B",
   "path": "models/memory/qwen3-embed-0.6b",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "эмбеддинги альт"
+  "role": "эмбеддинги альт",
+  "fn_role": "embed",
+  "priority": 2
  },
  {
   "name": "gte-multilingual",
   "repo": "Alibaba-NLP/gte-multilingual-base",
   "path": "models/memory/gte-multilingual",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "эмбеддинги мультиязык"
+  "role": "эмбеддинги мультиязык",
+  "fn_role": "embed",
+  "priority": 3
  },
  {
   "name": "mdeberta-xnli",
   "repo": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
   "path": "models/spec/nli",
+  "include": null,
   "class": "disk",
-  "role": "NLI противоречия"
+  "stream_ok": false,
+  "role": "NLI противоречия",
+  "fn_role": "nli",
+  "priority": 0
  },
  {
   "name": "deberta-zeroshot",
   "repo": "MoritzLaurer/deberta-v3-base-zeroshot-v2.0",
   "path": "models/spec/zeroshot",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "zero-shot классиф"
+  "role": "zero-shot классиф",
+  "fn_role": "classifier",
+  "priority": 0
  },
  {
   "name": "minicheck",
   "repo": "lytang/MiniCheck-Flan-T5-Large",
   "path": "models/spec/minicheck",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "факт-чек",
+  "role": "факт-чек ОСНОВНОЙ (MIT)",
+  "fn_role": "factcheck",
+  "priority": 0,
   "note": "MIT, en-only, <1B; LLM-AggreFact: +4-10% abs над спец-фактчекерами, на уровне GPT-4 (карта, без таблицы)"
  },
  {
   "name": "bespoke-minicheck-7b",
   "repo": "bespokelabs/Bespoke-MiniCheck-7B",
   "path": "models/spec/bespoke-minicheck-7b",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "факт-чек сильный",
+  "role": "факт-чек сильный (только некоммерч. CC BY-NC)",
+  "fn_role": "factcheck",
+  "priority": 1,
   "note": "ВНИМАНИЕ: лицензия CC BY-NC 4.0 (некоммерческая); база internlm2_5-7b-chat; GGUF нет; en-only; числа LLM-AggreFact только картинкой. Для коммерции - minicheck (Flan-T5-Large, MIT)"
  },
  {
   "name": "lynx-8b",
   "repo": "PatronusAI/Llama-3-Patronus-Lynx-8B-Instruct",
   "path": "models/spec/lynx-8b",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "галлюцинации"
+  "role": "галлюцинации",
+  "fn_role": "factcheck",
+  "priority": 2
  },
  {
   "name": "math-1.5b",
@@ -215,7 +296,9 @@
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "математика"
+  "role": "математика",
+  "fn_role": "math",
+  "priority": 2
  },
  {
   "name": "math-7b",
@@ -224,7 +307,9 @@
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "математика сильная"
+  "role": "математика сильная",
+  "fn_role": "math",
+  "priority": 1
  },
  {
   "name": "coder-1.5b",
@@ -233,7 +318,9 @@
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "код лёгкий"
+  "role": "код лёгкий",
+  "fn_role": "code",
+  "priority": 4
  },
  {
   "name": "nemotron-code-7b",
@@ -241,55 +328,78 @@
   "path": "models/big/bartowski/nvidia_OpenCodeReasoning-Nemotron-7B-GGUF",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
-  "role": "код-ревью"
+  "stream_ok": false,
+  "role": "код-ревью",
+  "fn_role": "code",
+  "priority": 2
  },
  {
   "name": "shieldgemma-2b",
-  "repo": "bartowski/shieldgemma-2b-GGUF",
+  "repo": "QuantFactory/shieldgemma-2b-GGUF",
   "path": "models/spec/shieldgemma-2b",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "guard"
+  "role": "guard",
+  "fn_role": "guard",
+  "priority": 1,
+  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/shieldgemma-2b-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: QuantFactory/shieldgemma-2b-GGUF"
  },
  {
   "name": "llama-guard-3-1b",
-  "repo": "bartowski/Llama-Guard-3-1B-GGUF",
+  "repo": "QuantFactory/Llama-Guard-3-1B-GGUF",
   "path": "models/spec/llama-guard-3-1b",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "guard альт"
+  "role": "guard альт",
+  "fn_role": "guard",
+  "priority": 3,
+  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/Llama-Guard-3-1B-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: QuantFactory/Llama-Guard-3-1B-GGUF"
  },
  {
   "name": "prompt-guard",
   "repo": "meta-llama/Llama-Prompt-Guard-2-86M",
   "path": "models/spec/prompt-guard",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "анти-джейлбрейк"
+  "role": "анти-джейлбрейк",
+  "fn_role": "jailbreak",
+  "priority": 0
  },
  {
   "name": "gliner",
   "repo": "urchade/gliner_multi_pii-v1",
   "path": "models/spec/gliner",
+  "include": null,
   "class": "disk",
-  "role": "NER сущности"
+  "stream_ok": false,
+  "role": "NER сущности",
+  "fn_role": "ner",
+  "priority": 0
  },
  {
   "name": "cedr-emotion",
   "repo": "fyaronskiy/ruRoberta-large-ru-go-emotions",
   "path": "models/emotion/fyaronskiy/ruRoberta-large-ru-go-emotions",
+  "include": null,
   "class": "disk",
-  "role": "эмоция собеседника"
+  "stream_ok": false,
+  "role": "эмоция собеседника",
+  "fn_role": "emotion",
+  "priority": 0
  },
  {
   "name": "rubert-tiny2",
   "repo": "cointegrated/rubert-tiny2",
   "path": "models/emotion/rubert-tiny2",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "ru классификатор"
+  "role": "ru классификатор",
+  "fn_role": "classifier",
+  "priority": 1
  },
  {
   "name": "qwen-vl-7b",
@@ -298,55 +408,75 @@
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "зрение"
+  "role": "зрение",
+  "fn_role": "vision",
+  "priority": 1
  },
  {
   "name": "skywork-vl-reward",
   "repo": "Skywork/Skywork-VL-Reward-7B",
   "path": "models/vision/skywork-vl-reward",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "судья графики"
+  "role": "судья графики",
+  "fn_role": "vision_reward",
+  "priority": 0
  },
  {
   "name": "mt-ru-es",
   "repo": "Helsinki-NLP/opus-mt-ru-es",
   "path": "models/spec/mt-ru-es",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "перевод RU->ES"
+  "role": "перевод RU->ES",
+  "fn_role": "translation",
+  "priority": 2
  },
  {
   "name": "mt-es-ru",
   "repo": "Helsinki-NLP/opus-mt-es-ru",
   "path": "models/spec/mt-es-ru",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "перевод ES->RU"
+  "role": "перевод ES->RU",
+  "fn_role": "translation",
+  "priority": 3
  },
  {
   "name": "mt-ru-en",
   "repo": "Helsinki-NLP/opus-mt-ru-en",
   "path": "models/warm/Helsinki-NLP/opus-mt-ru-en",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "перевод RU->EN"
+  "role": "перевод RU->EN",
+  "fn_role": "translation",
+  "priority": 4
  },
  {
   "name": "mt-en-ru",
   "repo": "Helsinki-NLP/opus-mt-en-ru",
   "path": "models/warm/Helsinki-NLP/opus-mt-en-ru",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "перевод EN->RU"
+  "role": "перевод EN->RU",
+  "fn_role": "translation",
+  "priority": 5
  },
  {
   "name": "nllb-600m",
   "repo": "facebook/nllb-200-distilled-600M",
   "path": "models/spec/nllb-600m",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "перевод мультиязык"
+  "role": "перевод мультиязык",
+  "fn_role": "translation",
+  "priority": 1
  },
  {
   "name": "draft-0.5b",
@@ -354,41 +484,57 @@
   "path": "models/draft/qwen05b",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
+  "stream_ok": false,
   "role": "draft speculative (устар.)",
-  "note": "fallback; для Qwen3.x dense лучше draft-qwen3-0.6b (vocab 151936 совпадает с Qwen3-32B); для Qwen3.6-35B-A3B — MTP, см. body-mtp"
+  "fn_role": "draft",
+  "priority": 1,
+  "note": "устаревший draft, запасной; для Qwen3.x dense лучше draft-qwen3-0.6b (vocab 151936 совпадает с Qwen3-32B); для Qwen3.6-35B-A3B — MTP, см. body-mtp"
  },
  {
   "name": "whisper-small",
-  "repo": "ggml-org/whisper.cpp",
+  "repo": "ggerganov/whisper.cpp",
   "path": "models/voice/whisper-small",
-  "include": "*small*.bin",
+  "include": "ggml-small.bin",
   "class": "disk",
   "stream_ok": true,
-  "role": "STT распознавание"
+  "role": "STT распознавание",
+  "fn_role": "stt",
+  "priority": 4,
+  "note": "ФОЛБЭК-репо (битый, не качать): ggml-org/whisper.cpp - ggml-org/whisper.cpp не открылся (2 попытки); ggerganov/whisper.cpp содержит ggml-small.bin; проверено HF API: ggerganov/whisper.cpp"
  },
  {
   "name": "silero-vad",
   "repo": "onnx-community/silero-vad",
   "path": "models/voice/silero-vad",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "VAD активность голоса"
+  "role": "VAD активность голоса",
+  "fn_role": "vad",
+  "priority": 0
  },
  {
   "name": "kokoro-tts",
   "repo": "onnx-community/Kokoro-82M-v1.0-ONNX",
   "path": "models/voice/kokoro-tts",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "TTS синтез"
+  "role": "TTS синтез",
+  "fn_role": "tts",
+  "priority": 2
  },
  {
   "name": "nemotron-nano-4b",
-  "repo": "bartowski/nvidia_NVIDIA-Nemotron-3-Nano-4B-GGUF",
+  "repo": "bartowski/nvidia_Nemotron-3-Nano-4B-GGUF",
   "path": "models/warm/nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
-  "role": "советник нано"
+  "stream_ok": false,
+  "role": "советник нано",
+  "fn_role": "advisor",
+  "priority": 11,
+  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/nvidia_NVIDIA-Nemotron-3-Nano-4B-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: bartowski/nvidia_Nemotron-3-Nano-4B-GGUF"
  },
  {
   "name": "tlite-2.1",
@@ -396,7 +542,10 @@
   "path": "models/warm/t-tech/T-lite-it-2.1-GGUF",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
-  "role": "RU советник"
+  "stream_ok": false,
+  "role": "RU советник",
+  "fn_role": "advisor",
+  "priority": 9
  },
  {
   "name": "stewards-9b",
@@ -404,7 +553,10 @@
   "path": "models/stewards/unsloth/Qwen3.5-9B-GGUF",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
-  "role": "распорядитель"
+  "stream_ok": false,
+  "role": "распорядитель",
+  "fn_role": "advisor",
+  "priority": 8
  },
  {
   "name": "nemotron-cascade-8b",
@@ -413,22 +565,31 @@
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "каскад мышление"
+  "role": "каскад мышление",
+  "fn_role": "advisor",
+  "priority": 10
  },
  {
   "name": "qwen3guard-0.6b",
   "repo": "Qwen/Qwen3Guard-Gen-0.6B",
   "path": "models/guard/Qwen3Guard-Gen-0.6B",
+  "include": null,
   "class": "disk",
-  "role": "guard 3 запрета"
+  "stream_ok": false,
+  "role": "guard 3 запрета",
+  "fn_role": "guard",
+  "priority": 2
  },
  {
   "name": "math-prm",
   "repo": "Qwen/Qwen2.5-Math-PRM-7B",
   "path": "models/spec/math-prm-7b",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
-  "role": "процесс-награда шагов"
+  "role": "процесс-награда шагов",
+  "fn_role": "prm",
+  "priority": 0
  },
  {
   "name": "qwen3-embed-4b",
@@ -438,6 +599,8 @@
   "class": "disk",
   "stream_ok": true,
   "role": "эмбеддинги ОСНОВНОЙ (MTEB-ML 69.45 vs bge-m3 59.56)",
+  "fn_role": "embed",
+  "priority": 0,
   "note": "fallback: bge-m3"
  },
  {
@@ -448,6 +611,8 @@
   "class": "disk",
   "stream_ok": true,
   "role": "реранк ОСНОВНОЙ (MMTEB-R 72.74 vs bge-v2-m3 58.36)",
+  "fn_role": "reranker",
+  "priority": 0,
   "note": "fallback: bge-reranker, qwen3-reranker-0.6b"
  },
  {
@@ -458,6 +623,8 @@
   "class": "disk",
   "stream_ok": true,
   "role": "зрение ОСНОВНОЕ (замена Qwen2.5-VL)",
+  "fn_role": "vision",
+  "priority": 0,
   "note": "fallback: qwen-vl-7b; mmproj отдельной записью; ПОДТВЕРЖДЕНО: Apache-2.0; arXiv 2511.21631 Table 4 (извлечено WebFetch): Qwen3-VL-8B-Instruct MMMU 69.6, MathVista 77.2, DocVQA 96.1, OCRBench 896, ChartQA 89.6 vs Qwen2.5-VL-7B (карта) 58.6/68.2/95.7/864/87.3"
  },
  {
@@ -467,7 +634,9 @@
   "include": "*mmproj*Q8_0*.gguf",
   "class": "disk",
   "stream_ok": true,
-  "role": "зрение mmproj"
+  "role": "зрение mmproj",
+  "fn_role": "mmproj",
+  "priority": 0
  },
  {
   "name": "whisper-large-v3-turbo",
@@ -476,8 +645,10 @@
   "include": "*large-v3-turbo-q5_0.bin",
   "class": "disk",
   "stream_ok": true,
-  "role": "STT ОСНОВНОЙ (809M, 4 decoder-слоя)",
-  "note": "fallback: whisper-small"
+  "role": "STT мультиязык (es/en) вторая после gigaam-v3 (809M, 4 decoder-слоя)",
+  "fn_role": "stt",
+  "priority": 1,
+  "note": "откат: whisper-small"
  },
  {
   "name": "gigaam-v3",
@@ -487,6 +658,8 @@
   "class": "disk",
   "stream_ok": true,
   "role": "STT ru ОСНОВНОЙ (Conformer 220-240M, onnx-asr)",
+  "fn_role": "stt",
+  "priority": 0,
   "note": "MIT; ONNX-конверт ai-sage/GigaAM-v3 (MIT, ru+en); WER ru (карта ai-sage/GigaAM-v3): avg 8.4 RNNT / 9.2 CTC vs Whisper 25.1 (Open 2.6 vs 12.0; Golos Farfield 3.9 vs 16.7; Callcenter 9.5 vs 23.9; Natural Speech 6.9 vs 13.6 - единственный набор, где Whisper близок); сравнение с Whisper-large-v3 (не turbo); e2e_rnnt = с пунктуацией; GGUF-конверты есть (handy-computer/gigaam-v3-e2e-rnnt-gguf, под transcribe.cpp, не llama.cpp); en/мульти-язык -> whisper-large-v3-turbo"
  },
  {
@@ -495,7 +668,10 @@
   "path": "models/agents/devstral-small-2-24b",
   "include": "*Q4_K_M*.gguf",
   "class": "disk",
+  "stream_ok": false,
   "role": "код агентный SWE (SWE-bench Verified 68.0%)",
+  "fn_role": "code",
+  "priority": 1,
   "note": "добавка к coder-30b, не замена"
  },
  {
@@ -506,6 +682,8 @@
   "class": "disk",
   "stream_ok": true,
   "role": "математика/рассуждение нано (AIME25 81.3)",
+  "fn_role": "math",
+  "priority": 0,
   "note": "fallback: math-1.5b, math-7b"
  },
  {
@@ -516,6 +694,8 @@
   "class": "disk",
   "stream_ok": true,
   "role": "роутер глубины/маршрутов (заполняет HOLD)",
+  "fn_role": "router",
+  "priority": 0,
   "note": "ПОДТВЕРЖДЕНО: arXiv 2506.16655 Table 1 overall 93.17 vs GPT-4o 89.74, Claude-sonnet-3.7 92.79 (их датасет доменов/действий, не глубина); ЛИЦЕНЗИЯ прочитана: тег katanemo-research, но LICENSE = DigitalOcean Community License (на базе Llama 3.2 Community): коммерческое использование ТОЛЬКО по отдельной лицензии DigitalOcean; для личного/исследовательского ок. Если проект коммерческий - Arch-Router заменить на Qwen3-1.7B/4B + политики или получить лицензию"
  },
  {
@@ -526,24 +706,32 @@
   "class": "disk",
   "stream_ok": true,
   "role": "перевод сильный RU/ES/EN",
+  "fn_role": "translation",
+  "priority": 0,
   "note": "ПОДТВЕРЖДЕНО: ru и es в списке языков карты; arXiv 2512.24092 XCOMET FLORES EN<->XX 0.9093, WMT25 0.6159 (по парам ru/es чисел нет); ЛИЦЕНЗИЯ прочитана (License.txt, Tencent HY Community, 2025-12-30): территория БЕЗ ЕС/UK/Южной Кореи, >100M MAU нужна лицензия, нельзя использовать выходы для улучшения других ИИ-моделей (запрет для дистилляции/обучения!), military запрещён; для NOX вне ЕС ок, но не использовать как источник синтетики для обучения; temp0.7 top_k20 top_p0.6 rep1.05; fallback: Helsinki opus-mt, nllb-600m"
  },
  {
   "name": "qwen3guard-4b",
   "repo": "Qwen/Qwen3Guard-Gen-4B",
   "path": "models/guard/Qwen3Guard-Gen-4B",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
   "role": "guard 3 запрета сильный",
+  "fn_role": "guard",
+  "priority": 0,
   "note": "ПОДТВЕРЖДЕНО: arXiv 2510.14276 strict F1 4B: RTP-LX prompt ru 90.7 es 87.5; PolyGuard resp ru 79.0 es 79.0; EN prompt avg 89.3; apache-2.0; fallback: qwen3guard-0.6b (ru 85.7 / es 85.3)"
  },
  {
   "name": "qwen3-tts-1.7b",
   "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
   "path": "models/voice/qwen3-tts-1.7b",
+  "include": null,
   "class": "disk",
   "stream_ok": true,
   "role": "TTS с русским (fp16/sdpa, без FA2)",
+  "fn_role": "tts",
+  "priority": 0,
   "note": "fallback: kokoro-tts"
  },
  {
@@ -552,8 +740,11 @@
   "path": "models/body/unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
   "include": "*UD-Q4_K_M*.gguf",
   "class": "disk",
+  "stream_ok": false,
   "role": "ядро/тело с MTP-головой (замена body для --spec-type draft-mtp)",
-  "note": "mtp_num_hidden_layers=1 в config Qwen3.6; llama.cpp PR #22673 merged; ускорение на Turing [ПРОВЕРИТЬ] замером; fallback: body"
+  "fn_role": "body_mtp",
+  "priority": 0,
+  "note": "mtp_num_hidden_layers=1 в config Qwen3.6; llama.cpp PR #22673 merged; ускорение на Turing [ПРОВЕРИТЬ] замером; откат: body (не авто-замена: сперва замер на Turing)"
  },
  {
   "name": "draft-qwen3-0.6b",
@@ -563,6 +754,8 @@
   "class": "disk",
   "stream_ok": true,
   "role": "draft для dense Qwen3-32B/Qwen3-14B (-md)",
+  "fn_role": "draft",
+  "priority": 0,
   "note": "vocab_size 151936 = Qwen3-32B (config); fallback: draft-0.5b"
  },
  {
@@ -573,134 +766,175 @@
   "class": "disk",
   "stream_ok": true,
   "role": "улучшитель запроса (lex/vec/hyde)",
+  "fn_role": "query_expand",
+  "priority": 0,
   "note": "MIT, 94.5k загрузок, Qwen3-1.7B SFT+GRPO, 1.28 ГБ; ТОЛЬКО en по карте — ru/es [ПРОВЕРИТЬ]; fallback: общий нано (Qwen3-4B-Thinking) с промптом"
  },
-  {
-    "name": "paddleocr-vl-1.6",
-    "repo": "PaddlePaddle/PaddleOCR-VL-1.6",
-    "path": "models/vision/paddleocr-vl-1.6",
-    "class": "disk",
-    "role": "OCR/таблицы/печати (V10E-12-01)",
-    "note": "safetensors BF16 ~1.9 ГБ, НЕ GGUF; sm_75 без bf16 -> fp16/transformers>=5. ПОДТВЕРЖДЕНО (HF API, apache-2.0, 99k загр.): OmniDocBench v1.6 overall 96.33 (карта; по-категорийная таблица только картинкой). ru/es на карте не заявлены [ПРОВЕРИТЬ на RU/ES страницах]. fallback: qwen3-vl-8b"
-  },
-  {
-    "name": "qwen3-asr-0.6b",
-    "repo": "Qwen/Qwen3-ASR-0.6B",
-    "path": "models/voice/qwen3-asr-0.6b",
-    "class": "disk",
-    "role": "ASR RU/ES кандидат (V10E-12-02)",
-    "note": "safetensors 1.88 ГБ, apache-2.0. ПОДТВЕРЖДЕНО (карта): LibriSpeech 2.11/4.55, Fleurs-12 lang 7.57, Open ASR leaderboard mean 6.42; ru и es в 30 языках, WER по ru/es на карте нет. GGUF для 0.6B нет; fallback: gigaam-v3, whisper-large-v3-turbo"
-  },
-  {
-    "name": "qwen3-asr-1.7b-gguf",
-    "repo": "ggml-org/Qwen3-ASR-1.7B-GGUF",
-    "path": "models/voice/qwen3-asr-1.7b-gguf",
-    "include": "*Q8_0*.gguf",
-    "class": "disk",
-    "role": "ASR GGUF (llama.cpp) для Turing",
-    "note": "Q8_0 2.17 ГБ / BF16 4.07 ГБ; нужен llama.cpp со сборкой PR #32571. Цифр WER на карте нет [ПРОВЕРИТЬ]; семейство Qwen3-ASR см. qwen3-asr-0.6b"
-  },
-  {
-    "name": "coderankembed",
-    "repo": "nomic-ai/CodeRankEmbed",
-    "path": "models/memory/coderankembed",
-    "class": "disk",
-    "role": "поиск кода по смыслу (V10E-12-05)",
-    "note": "137M, MIT, 8192 ток., 149k загр. ПОДТВЕРЖДЕНО (карта): CSN MRR 77.9, CoIR NDCG@10 60.1 (лучше CodeSage-Large 71.2/59.4, Jina-Code-v2 67.2/58.4). GGUF-вариант (сообщество): brandtcormorant/CodeRankEmbed-Q8_0-GGUF coderankembed-q8_0.gguf. RU/ES запросы [ПРОВЕРИТЬ]. fallback: qwen3-embed-4b"
-  },
-  {
-    "name": "coderankembed-gguf",
-    "repo": "brandtcormorant/CodeRankEmbed-Q8_0-GGUF",
-    "path": "models/memory/coderankembed-gguf",
-    "include": "*q8_0*.gguf",
-    "class": "disk",
-    "role": "CodeRankEmbed GGUF Q8_0 (llama.cpp --embedding)",
-    "note": "сообщество, MIT, 250 загр.; существование проверено HF API"
-  },
-  {
-    "name": "sam2.1-hiera-tiny",
-    "repo": "facebook/sam2.1-hiera-tiny",
-    "path": "models/vision/sam2.1-hiera-tiny",
-    "class": "disk",
-    "role": "маска/трекинг объекта (V10E-12-06)",
-    "note": "38.9M, apache-2.0, 134k загр., model.safetensors; не GGUF (PyTorch/HF). Бенчмарк на карте не получен [ПРОВЕРИТЬ: SA-V/DAVIS в arXiv 2408.00714]"
-  },
-  {
-    "name": "qwen3-tts-0.6b",
-    "repo": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
-    "path": "models/voice/qwen3-tts-0.6b",
-    "class": "disk",
-    "role": "TTS малый, готовые голоса (V10E-12-07)",
-    "note": "apache-2.0, 738k загр.; 10 языков вкл. ru/es; 9 пресет-спикеров (ru-спикера нет, карта советует родной язык спикера); WER на карте нет (tech report arXiv 2601.15621 не читан). Не GGUF. fallback: qwen3-tts-1.7b, kokoro-tts"
-  },
-  {
-    "name": "qwen25-coder-7b",
-    "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
-    "path": "models/spec/qwen25-coder-7b",
-    "include": "*q4_k_m*.gguf",
-    "class": "disk",
-    "role": "код компактный, patch/diff (V10E-12-08)",
-    "note": "официальный GGUF, apache-2.0, 468k загр.; Q4_K_M есть (в 2 частях и цельный). Числа HumanEval/Aider только в блоге Qwen, карта их не даёт [ПРОВЕРИТЬ]. дополняет coder-30b, devstral-small-2-24b"
-  },
-  {
-    "name": "ui-tars-1.5-7b",
-    "repo": "mradermacher/UI-TARS-1.5-7B-GGUF",
-    "path": "models/vision/ui-tars-1.5-7b",
-    "include": "*Q4_K_M*.gguf",
-    "class": "disk",
-    "role": "понимание GUI, координаты контрола (V10E-12-09)",
-    "note": "оригинал ByteDance-Seed/UI-TARS-1.5-7B (apache-2.0, 228k загр.). ПОДТВЕРЖДЕНО (карта) для 7B: OSWorld 27.5, ScreenSpot-Pro 49.6 (UI-TARS-72B-DPO 24.6/38.1). В GGUF-репо есть UI-TARS-1.5-7B.mmproj-Q8_0.gguf / mmproj-f16.gguf - нужен отдельной записью"
-  },
-  {
-    "name": "ui-tars-1.5-7b-mmproj",
-    "repo": "mradermacher/UI-TARS-1.5-7B-GGUF",
-    "path": "models/vision/ui-tars-1.5-7b",
-    "include": "*mmproj-Q8_0*.gguf",
-    "class": "disk",
-    "role": "mmproj для ui-tars-1.5-7b"
-  },
-  {
-    "name": "mt5-xlsum",
-    "repo": "csebuetnlp/mT5_multilingual_XLSum",
-    "path": "models/spec/mt5-xlsum",
-    "class": "disk",
-    "role": "суммаризатор-нано (V10E-12-10)",
-    "note": "pytorch_model.bin, 2022, 3.4k загр.; лицензия cc-by-nc-sa-4.0 (справочно). Карта: ROUGE-1 36.50 / R2 13.93 / RL 28.99 (метка датасета xsum, не verified; XL-Sum-таблица по ru/es в README статьи [ПРОВЕРИТЬ]). Кандидат сравнения; сохранность чисел/отрицаний обязательна"
-  },
-  {
-    "name": "faster-whisper-small",
-    "repo": "Systran/faster-whisper-small",
-    "path": "models/voice/faster-whisper-small",
-    "class": "disk",
-    "stream_ok": true,
-    "role": "STT CPU INT8 (V10E-12-11)",
-    "note": "CTranslate2 model.bin, MIT, 7.4M загр. Бенчмарк: открытый Whisper small (карта openai/whisper-small) - на ru/es не мерено у нас [ПРОВЕРИТЬ]; основной ru: gigaam-v3"
-  },
-  {
-    "name": "dinov2-small",
-    "repo": "facebook/dinov2-small",
-    "path": "models/vision/dinov2-small",
-    "class": "disk",
-    "stream_ok": true,
-    "role": "визуальные признаки/дедуп кадров (V10E-12-12)",
-    "note": "ViT-S/14, apache-2.0, 2.7M загр., safetensors. Бенчмарк: arXiv 2304.07193 (линейный ImageNet) не читан [ПРОВЕРИТЬ]. SHA решает байтовые дубли"
-  },
-  {
-    "name": "sweep-next-edit-1.5b",
-    "repo": "sweepai/sweep-next-edit-1.5B",
-    "path": "models/spec/sweep-next-edit-1.5b",
-    "include": "*q8_0*.gguf",
-    "class": "disk",
-    "stream_ok": true,
-    "role": "next-edit подсказки (V10E-12-13)",
-    "note": "GGUF Q8_0 1.54 ГБ (sweep-next-edit-1.5b.q8_0.v2.gguf + run_model.py с шаблоном), apache-2.0. Карта: 'выше моделей в 4x больше' без чисел; цифры в blog.sweep.dev [ПРОВЕРИТЬ]. Только при активной кодовой студии"
-  },
-  {
-    "name": "mdeberta-mnli-xnli",
-    "repo": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
-    "path": "models/spec/nli-mnli-xnli",
-    "class": "disk",
-    "role": "NLI альтернативная ревизия (V10E-12-04)",
-    "note": "MIT, safetensors 558 МБ, 125k загр. ПОДТВЕРЖДЕНО (карта): XNLI acc ru 0.813, es 0.845, avg 0.808. Основной mdeberta-xnli (multilingual-nli-2mil7) остаётся; сравнить fingerprint/label2id перед заменой"
-  }
+ {
+  "name": "paddleocr-vl-1.6",
+  "repo": "PaddlePaddle/PaddleOCR-VL-1.6",
+  "path": "models/vision/paddleocr-vl-1.6",
+  "include": null,
+  "class": "disk",
+  "stream_ok": false,
+  "role": "OCR/таблицы/печати (V10E-12-01)",
+  "fn_role": "ocr",
+  "priority": 0,
+  "note": "safetensors BF16 ~1.9 ГБ, НЕ GGUF; sm_75 без bf16 -> fp16/transformers>=5. ПОДТВЕРЖДЕНО (HF API, apache-2.0, 99k загр.): OmniDocBench v1.6 overall 96.33 (карта; по-категорийная таблица только картинкой). ru/es на карте не заявлены [ПРОВЕРИТЬ на RU/ES страницах]. откат: qwen3-vl-8b"
+ },
+ {
+  "name": "qwen3-asr-0.6b",
+  "repo": "Qwen/Qwen3-ASR-0.6B",
+  "path": "models/voice/qwen3-asr-0.6b",
+  "include": null,
+  "class": "disk",
+  "stream_ok": false,
+  "role": "ASR RU/ES кандидат (V10E-12-02)",
+  "fn_role": "stt",
+  "priority": 2,
+  "note": "safetensors 1.88 ГБ, apache-2.0. ПОДТВЕРЖДЕНО (карта): LibriSpeech 2.11/4.55, Fleurs-12 lang 7.57, Open ASR leaderboard mean 6.42; ru и es в 30 языках, WER по ru/es на карте нет. GGUF для 0.6B нет; откат: gigaam-v3, whisper-large-v3-turbo (кандидат, не основной)"
+ },
+ {
+  "name": "qwen3-asr-1.7b-gguf",
+  "repo": "ggml-org/Qwen3-ASR-1.7B-GGUF",
+  "path": "models/voice/qwen3-asr-1.7b-gguf",
+  "include": "*Q8_0*.gguf",
+  "class": "disk",
+  "stream_ok": false,
+  "role": "ASR GGUF (llama.cpp) для Turing",
+  "fn_role": "stt",
+  "priority": 3,
+  "note": "Q8_0 2.17 ГБ / BF16 4.07 ГБ; нужен llama.cpp со сборкой PR #32571. Цифр WER на карте нет [ПРОВЕРИТЬ]; семейство Qwen3-ASR см. qwen3-asr-0.6b"
+ },
+ {
+  "name": "coderankembed-gguf",
+  "repo": "brandtcormorant/CodeRankEmbed-Q8_0-GGUF",
+  "path": "models/memory/coderankembed-gguf",
+  "include": "*q8_0*.gguf",
+  "class": "disk",
+  "stream_ok": false,
+  "role": "поиск кода по смыслу ОСНОВНОЙ (llama.cpp --embedding; V10E-12-05)",
+  "fn_role": "code_embed",
+  "priority": 0,
+  "note": "сообщество, MIT, 250 загр.; существование проверено HF API; ФОЛБЭК-репо (дубль, свёрнут из основных): nomic-ai/CodeRankEmbed (оригинал, safetensors, models/memory/coderankembed; CSN MRR 77.9, CoIR 60.1; существует, HF API)"
+ },
+ {
+  "name": "sam2.1-hiera-tiny",
+  "repo": "facebook/sam2.1-hiera-tiny",
+  "path": "models/vision/sam2.1-hiera-tiny",
+  "include": null,
+  "class": "disk",
+  "stream_ok": false,
+  "role": "маска/трекинг объекта (V10E-12-06)",
+  "fn_role": "segment",
+  "priority": 0,
+  "note": "38.9M, apache-2.0, 134k загр., model.safetensors; не GGUF (PyTorch/HF). Бенчмарк на карте не получен [ПРОВЕРИТЬ: SA-V/DAVIS в arXiv 2408.00714]"
+ },
+ {
+  "name": "qwen3-tts-0.6b",
+  "repo": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+  "path": "models/voice/qwen3-tts-0.6b",
+  "include": null,
+  "class": "disk",
+  "stream_ok": false,
+  "role": "TTS малый, готовые голоса (V10E-12-07)",
+  "fn_role": "tts",
+  "priority": 1,
+  "note": "apache-2.0, 738k загр.; 10 языков вкл. ru/es; 9 пресет-спикеров (ru-спикера нет, карта советует родной язык спикера); WER на карте нет (tech report arXiv 2601.15621 не читан). Не GGUF. откат: qwen3-tts-1.7b, kokoro-tts"
+ },
+ {
+  "name": "qwen25-coder-7b",
+  "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+  "path": "models/spec/qwen25-coder-7b",
+  "include": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+  "class": "disk",
+  "stream_ok": false,
+  "role": "код компактный, patch/diff (V10E-12-08)",
+  "fn_role": "code",
+  "priority": 3,
+  "note": "официальный GGUF, apache-2.0, 468k загр.; Q4_K_M есть (в 2 частях и цельный). Числа HumanEval/Aider только в блоге Qwen, карта их не даёт [ПРОВЕРИТЬ]. дополняет coder-30b, devstral-small-2-24b"
+ },
+ {
+  "name": "ui-tars-1.5-7b",
+  "repo": "mradermacher/UI-TARS-1.5-7B-GGUF",
+  "path": "models/vision/ui-tars-1.5-7b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": false,
+  "role": "понимание GUI, координаты контрола (V10E-12-09)",
+  "fn_role": "gui",
+  "priority": 0,
+  "note": "оригинал ByteDance-Seed/UI-TARS-1.5-7B (apache-2.0, 228k загр.). ПОДТВЕРЖДЕНО (карта) для 7B: OSWorld 27.5, ScreenSpot-Pro 49.6 (UI-TARS-72B-DPO 24.6/38.1). В GGUF-репо есть UI-TARS-1.5-7B.mmproj-Q8_0.gguf / mmproj-f16.gguf - нужен отдельной записью"
+ },
+ {
+  "name": "ui-tars-1.5-7b-mmproj",
+  "repo": "mradermacher/UI-TARS-1.5-7B-GGUF",
+  "path": "models/vision/ui-tars-1.5-7b-mmproj",
+  "include": "*mmproj-Q8_0*.gguf",
+  "class": "disk",
+  "stream_ok": false,
+  "role": "mmproj для ui-tars-1.5-7b",
+  "fn_role": "mmproj",
+  "priority": 1
+ },
+ {
+  "name": "mt5-xlsum",
+  "repo": "csebuetnlp/mT5_multilingual_XLSum",
+  "path": "models/spec/mt5-xlsum",
+  "include": null,
+  "class": "disk",
+  "stream_ok": false,
+  "role": "суммаризатор-нано (V10E-12-10)",
+  "fn_role": "summarizer",
+  "priority": 0,
+  "note": "pytorch_model.bin, 2022, 3.4k загр.; лицензия cc-by-nc-sa-4.0 (справочно). Карта: ROUGE-1 36.50 / R2 13.93 / RL 28.99 (метка датасета xsum, не verified; XL-Sum-таблица по ru/es в README статьи [ПРОВЕРИТЬ]). Кандидат сравнения; сохранность чисел/отрицаний обязательна"
+ },
+ {
+  "name": "faster-whisper-small",
+  "repo": "Systran/faster-whisper-small",
+  "path": "models/voice/faster-whisper-small",
+  "include": null,
+  "class": "disk",
+  "stream_ok": true,
+  "role": "STT CPU INT8 (V10E-12-11)",
+  "fn_role": "stt",
+  "priority": 5,
+  "note": "CTranslate2 model.bin, MIT, 7.4M загр. Бенчмарк: открытый Whisper small (карта openai/whisper-small) - на ru/es не мерено у нас [ПРОВЕРИТЬ]; основной ru: gigaam-v3"
+ },
+ {
+  "name": "dinov2-small",
+  "repo": "facebook/dinov2-small",
+  "path": "models/vision/dinov2-small",
+  "include": null,
+  "class": "disk",
+  "stream_ok": true,
+  "role": "визуальные признаки/дедуп кадров (V10E-12-12)",
+  "fn_role": "visfeat",
+  "priority": 0,
+  "note": "ViT-S/14, apache-2.0, 2.7M загр., safetensors. Бенчмарк: arXiv 2304.07193 (линейный ImageNet) не читан [ПРОВЕРИТЬ]. SHA решает байтовые дубли"
+ },
+ {
+  "name": "sweep-next-edit-1.5b",
+  "repo": "sweepai/sweep-next-edit-1.5B",
+  "path": "models/spec/sweep-next-edit-1.5b",
+  "include": "*q8_0*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "next-edit подсказки (V10E-12-13)",
+  "fn_role": "nextedit",
+  "priority": 0,
+  "note": "GGUF Q8_0 1.54 ГБ (sweep-next-edit-1.5b.q8_0.v2.gguf + run_model.py с шаблоном), apache-2.0. Карта: 'выше моделей в 4x больше' без чисел; цифры в blog.sweep.dev [ПРОВЕРИТЬ]. Только при активной кодовой студии"
+ },
+ {
+  "name": "mdeberta-mnli-xnli",
+  "repo": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "path": "models/spec/nli-mnli-xnli",
+  "include": null,
+  "class": "disk",
+  "stream_ok": false,
+  "role": "NLI альтернативная ревизия (V10E-12-04)",
+  "fn_role": "nli",
+  "priority": 1,
+  "note": "MIT, safetensors 558 МБ, 125k загр. ПОДТВЕРЖДЕНО (карта): XNLI acc ru 0.813, es 0.845, avg 0.808. Основной mdeberta-xnli (multilingual-nli-2mil7) остаётся; сравнить fingerprint/label2id перед заменой"
+ }
 ]

@@ -67,7 +67,7 @@
   "note": "AIME25 81.3"
  },
  "guard_3запрета": {
-  "model": "Qwen3Guard-Gen-4B + ShieldGemma-2B (fallback Qwen3Guard-0.6B)",
+  "model": "Qwen3Guard-Gen-4B (основной) > ShieldGemma-2B > Qwen3Guard-0.6B > Llama-Guard-3-1B; jailbreak: Prompt-Guard-2-86M",
   "status": "карта",
   "note": "ПОДТВЕРЖДЕНО strict F1 prompt ru 90.7 es 87.5, response ru/es 79.0 (arXiv 2510.14276)"
  },
@@ -124,7 +124,7 @@
  },
  "stt": {
   "model": "GigaAM-v3 e2e-RNNT (ru, ONNX/onnx-asr) + whisper-large-v3-turbo q5_0 (en/прочие, fallback whisper-small)",
-  "status": "карта",
+  "status": "есть/карта",
   "note": "ПОДТВЕРЖДЕНО (карта ai-sage/GigaAM-v3, MIT): ru avg WER 8.4 vs Whisper-large-v3 25.1; whisper turbo ru WER отдельно не найден [ПРОВЕРИТЬ]; роутинг по языку: ru -> GigaAM, иначе whisper"
  },
  "tts": {
@@ -148,7 +148,7 @@
   "note": "V10E-12-11; CPU-сравнение с Qwen3-ASR"
  },
  "поиск_кода_смысл": {
-  "model": "CodeRankEmbed (fallback Qwen3-Embedding-4B)",
+  "model": "CodeRankEmbed GGUF Q8_0 (brandtcormorant; оригинал nomic-ai/CodeRankEmbed в фолбэк-комментарии) (fallback Qwen3-Embedding-4B)",
   "status": "карта",
   "note": "V10E-12-05; CSN MRR 77.9, CoIR NDCG@10 60.1 (карта)"
  },
@@ -201,5 +201,10 @@
   "model": "-",
   "status": "код",
   "note": "V10E-12-17 OR-Tools CP-SAT: решатель, модель только извлекает условия; различать FEASIBLE/OPTIMAL/UNKNOWN"
+ },
+ "юр_эмбеддинги": {
+  "model": "legal-e5",
+  "status": "есть",
+  "note": "на диске по скрину сервера 2026-12-03; в model_map нет, repo не указан (не выдумываю) - добавить запись, когда будет известен repo/path"
  }
 }
