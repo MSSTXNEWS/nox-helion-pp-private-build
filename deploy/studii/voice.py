@@ -3,7 +3,8 @@
 Движки подключаются лениво; нет движка -> HOLD с причиной. Вся логика дуплекса — чистый конечный автомат (тестируется без звука).
 Аудио: PCM16 mono 16 кГц фреймами 30 мс."""
 import array, io, json, math, os, urllib.request, uuid, wave
-from common import ROOT, port, hold, have, trace, ask, sys_msg
+from common import ROOT, port, hold, have, trace, ask, sys_msg, ban
+import cascade
 SR = 16000; FRAME = int(SR * 0.03)
 
 class EnergyVAD:
@@ -37,7 +38,16 @@ def wav_bytes(pcm, sr=SR):
     b = io.BytesIO()
     with wave.open(b, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(pcm)
     return b.getvalue()
+def device():
+    """NOX_VOICE_DEVICE=cpu|gpu. cpu (по умолч.) — аренда GPU не нужна; gpu — TTS/STT идут через cascade.gpu('sound') (приоритет над советниками, выгрузка после)."""
+    return cascade.device("sound")
 def stt(pcm, lang="ru"):
+    """STT: на gpu-режиме под арендой sound; None если сервер не поднят или GPU занят другим генератором."""
+    if device() == "gpu":
+        with cascade.gpu("sound", "stt") as g:
+            return _stt(pcm, lang) if g.get("status") == "OK" else None
+    return _stt(pcm, lang)
+def _stt(pcm, lang="ru"):
     """whisper.cpp server (/inference). None+HOLD если сервер не поднят."""
     p = port("whisper")
     bd = uuid.uuid4().hex; wav = wav_bytes(pcm)
@@ -56,6 +66,14 @@ def tts_piper(text):
     r = subprocess.run(["piper", "-m", m[0], "--output-raw"], input=text.encode(), capture_output=True, timeout=120)
     return (r.stdout, 22050) if r.stdout else hold("piper пусто")
 def tts(text, lang="ru"):
+    """guard 3 запретов -> (gpu: аренда sound, выгрузка после) -> синтез. cpu: как раньше, без аренды."""
+    b = ban(text)
+    if b: return b
+    if device() == "gpu":
+        with cascade.gpu("sound") as g:
+            return g if g.get("status") != "OK" else _tts(text, lang)
+    return _tts(text, lang)
+def _tts(text, lang="ru"):
     if lang == "ru": return tts_piper(text)
     """kokoro-onnx (pip kokoro-onnx) -> (pcm16, sr) или hold. Голос ru: у Kokoro нет сильного ru — честно HOLD по качеству, см. NOTES."""
     try:

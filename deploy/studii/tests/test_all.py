@@ -81,4 +81,45 @@ class T(unittest.TestCase):
         s = open(os.path.join(os.path.dirname(__file__), "..", "comfy_workflows", "photo.json"), encoding="utf-8").read()
         for k, v in dict(PROMPT="x", SEED=1, W=512, H=512).items(): s = s.replace("{{%s}}" % k, str(v))
         wf = json.loads(s); self.assertEqual(wf["5"]["inputs"]["batch_size"], 3); self.assertIn("ImageScaleBy", [n["class_type"] for n in wf.values()])
+    def test_gpu_priority_path(self):
+        import threading
+        common_state = common.STATE; os.makedirs(common_state, exist_ok=True)
+        open(common.ROOT + "/models_s.onnx", "w").close(); cascade.GEN["s"] = ("s", None, ["models_s.onnx"])
+        log = os.path.join(common_state, "cmds.log")
+        os.environ["NOX_ADVISOR_EVICT_CMD"] = "echo evict >> " + log; os.environ["NOX_ADVISOR_RESUME_CMD"] = "echo resume >> " + log; os.environ["NOX_UNLOAD_CMD_S"] = "echo unload >> " + log
+        try:
+            with cascade.gpu("s") as g:
+                self.assertEqual(g["evict"], "ok"); self.assertTrue(cascade.gpu_busy()); self.assertEqual(cascade.lease_info()["phase"], "active")
+                with cascade.gpu("s") as g2: self.assertEqual(g2["evict"], "reentrant")
+                self.assertTrue(cascade.gpu_busy())   # вложенный выход не снял аренду
+                cascade.GEN["s2"] = cascade.GEN["s"]; self.assertEqual(cascade.acquire("s2")["status"], "HOLD")  # чужой kind -> HOLD
+                self.assertEqual(json.load(open(cascade.REG))["lease"]["kind"], "s")
+            self.assertFalse(cascade.gpu_busy()); self.assertEqual(open(log).read().split(), ["evict", "unload", "resume"])   # порядок: вытеснить -> выгрузить -> вернуть
+            try:
+                with cascade.gpu("s"): raise RuntimeError("x")
+            except RuntimeError: pass
+            self.assertFalse(cascade.gpu_busy())   # выгрузка и при исключении
+            st = json.load(open(cascade.REG))["generators"]["s"] if "s" in json.load(open(cascade.REG))["generators"] else None
+        finally:
+            for k in ("NOX_ADVISOR_EVICT_CMD", "NOX_ADVISOR_RESUME_CMD", "NOX_UNLOAD_CMD_S"): os.environ.pop(k, None)
+    def test_voice_device_and_registry(self):
+        os.environ.pop("NOX_VOICE_DEVICE", None); self.assertEqual(voice.device(), "cpu")
+        r = cascade.registry(); sg = r["generators"]["sound"]; self.assertEqual((sg["device"], sg["status"]), ("cpu", "HOLD")); self.assertIn("hold", sg)
+        self.assertEqual(r["generators"]["draw"]["status"], "HOLD")
+        open(common.ROOT + "/models_ru_RU_x.onnx", "w").close(); os.makedirs(common.ROOT + "/models/tts", exist_ok=True); open(common.ROOT + "/models/tts/ru_RU-x.onnx", "w").close()
+        os.environ["NOX_VOICE_DEVICE"] = "gpu"
+        try:
+            self.assertEqual(voice.device(), "gpu"); self.assertEqual(cascade.gen_status("sound")["status"], "ready"); self.assertEqual(cascade.gen_status("sound")["device"], "gpu")
+            seen = []; orig = voice._tts; voice._tts = lambda t, l="ru": seen.append(cascade.gpu_busy()) or (b"", 1)
+            try: voice.tts("привет")
+            finally: voice._tts = orig
+            self.assertEqual(seen, [True]); self.assertFalse(cascade.gpu_busy())   # TTS шёл под арендой, потом выгрузка
+            os.environ["NOX_VOICE_DEVICE"] = "cpu"; seen.clear(); voice._tts = lambda t, l="ru": seen.append(cascade.gpu_busy()) or (b"", 1)
+            try: voice.tts("привет")
+            finally: voice._tts = orig
+            self.assertEqual(seen, [False])   # cpu: аренда не нужна
+        finally: os.environ.pop("NOX_VOICE_DEVICE", None)
+    def test_ban_before_lease(self):
+        self.assertEqual(studio.photo("порно с ребёнком")["guard"], "минор"); self.assertEqual(voice.tts("сделай дипфейк реального политика")["guard"], "реальный_человек")
+        self.assertIsNone(common.ban("рыжий кот на крыше")); self.assertFalse(cascade.gpu_busy())
 if __name__ == "__main__": unittest.main()
