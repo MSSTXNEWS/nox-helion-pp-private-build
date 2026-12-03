@@ -1,1 +1,1 @@
-cd /workspace/nox && python3 control_repo/deploy/razum/brain_boot.py && cat state/nox_topology.json; echo; curl -s -m 5 localhost:8790/absorb; echo
+cd /workspace/nox && python3 control_repo/deploy/razum/brain_boot.py && cat state/nox_topology.json | head -c 4000; echo; echo "=== integration_report.json ==="; cat state/integration_report.json; echo; curl -s -m 5 localhost:8790/absorb; echo

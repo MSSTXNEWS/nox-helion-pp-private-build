@@ -6,7 +6,7 @@
 ДОПУЩЕНИЕ: формат событий панели сверить с web/ (Консилиум) — поправить в _ev()."""
 import json, os, time, urllib.request
 import concurrent.futures as cf
-from common import ask, trace, sys_msg, vram_plan, gather
+from common import ask, trace, sys_msg, vram_plan, gather, council_pool
 from svod import svod
 
 PROFILES = {"fast": (3, 1), "deep": (3, 5), "pro": (5, 7), "mega": (5, 12), "max": (5, 20)}
@@ -35,7 +35,8 @@ def run(q, profile="fast", max_stages=None):
             yield _ev("warn", text=f"движок недоступен ({e}); встроенный режим")
     n_exp, n_st = PROFILES.get(profile, PROFILES["fast"])
     n_st = min(n_st, max_stages or n_st)
-    experts = vram_plan(POOL, cap=min(5, n_exp)) or POOL[:n_exp]  # cap=min(5, VRAM); топология: down пропускаем
+    pool = council_pool(POOL)   # + новые живые советники из model_map (topology.extra_advisors)
+    experts = vram_plan(pool, cap=min(5, n_exp)) or pool[:n_exp]  # cap=min(5, VRAM); топология: down пропускаем
     yield _ev("start", profile=profile, experts=experts, stages=n_st)
     state = {"q": q}; prev = None; notes = ""
     for st in range(1, n_st + 1):

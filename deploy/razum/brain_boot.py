@@ -2,7 +2,8 @@
 """brain_boot: авто-разводка мозга NOX. Только stdlib. Ничего не выдумывает: не ответило -> status=down.
 Опрашивает swap (NOX_SWAP_URL, по умолчанию http://127.0.0.1:8200/v1/models), сканирует порты 8090-8200
 (/v1/models, /health), строит state/nox_topology.json:
- {body_url, body, advisors:{opus,glm,coder,qwq,cascade,ctx}, svod_models, ports, swap, ts}
+ {body_url, body, advisors:{opus,glm,coder,qwq,cascade,ctx,+<имя из model_map>}, by_role, svod_models, ports, swap, ts}
+by_role: функциональные роли из deploy/model_map.json (roles.py) -> лучшая ДОСТУПНАЯ модель (на диске/в swap). + state/integration_report.json
 advisor = {status: up|down, url, model, via: direct|swap, kind: resident|swap, vram_gb, port, why}
 razum_service/smart_chat/svod/council_bridge читают файл через common.topology() (env перекрывает)."""
 import json, os, re, sys, time, urllib.request
@@ -21,6 +22,10 @@ PAT = {  # роль по имени модели (нижний регистр)
     "ctx": r"\bctx\b|long|128k|256k|1m\b|context",
     "body": r"\bnox\b|helion|body|тело",
 }
+import roles as R
+REPORT = os.environ.get("NOX_INTEGRATION_REPORT") or (ROOT + "/state/integration_report.json")
+# ступени свода -> роль (what stage needs); svod_models остаётся для обратной совместимости (ключи старые)
+STAGE_ROLE = {"skywork": "reward", "nli": "nli", "bge": "embed", "reranker": "reranker", "genfuser": "fuser"}
 SVOD_DIRS = {"skywork": "models/svod/Skywork-Reward", "nli": "models/svod/mDeBERTa-xnli", "bge": "models/svod/bge-m3",
              "reranker": "models/svod/bge-reranker", "genfuser": "models/svod/genfuser"}
 
@@ -106,24 +111,90 @@ def build():
         topo["body"] = b; topo["body_url"] = b["url"]
     else:
         topo["body"] = {"status": "down", "why": "тело не найдено"}
-    # 3) модели свода (веса на диске)
+    # 3) model_map.json -> роли (by_role): лучшая ДОСТУПНАЯ модель на роль; live = swap/порты, disk = полные веса на диске
+    entries, map_path = R.load_map()
+    live_ids = {}   # id модели -> url (прямые порты первыми, swap — если нет прямого)
+    for k, v in sorted(ports.items(), key=lambda kv: int(kv[0])):
+        for m in (v["models"] or []):
+            if m.get("id") and int(k) != swap_port: live_ids.setdefault(m["id"], f"http://{HOST}:{k}")
+    for m in (swap_models or []): live_ids.setdefault(m["id"], SWAP)
+    by_role, rows = R.resolve(entries, ROOT, live_ids)
+    topo["by_role"] = by_role
+    topo["model_map"] = {"path": map_path, "n": len(entries)}
+    # 3a) живые советники из карты, которых нет среди фиксированных ролей -> advisors[<имя из карты>] (совет подхватит сам)
+    used = {(a.get("model"), a.get("port")) for a in topo["advisors"].values() if a.get("status") == "up"}
+    HINT = dict(PAT, cascade=PAT["cascade"] + r"|qwen3-30b-a3b", ctx=r"^ctx", coder=r"^coder-\d+b|^coder-30b|nemotron-code")
+    for r in sorted(rows, key=lambda r: -r["size_b"]):
+        if r["role"] not in ("advisor", "code") or not r["live_id"] or r["name"] in topo["advisors"]:
+            continue
+        ent = None
+        for k, v in sorted(ports.items(), key=lambda kv: int(kv[0])):
+            if int(k) != swap_port and any(m["id"] == r["live_id"] for m in (v["models"] or [])):
+                ms = next(m for m in v["models"] if m["id"] == r["live_id"])
+                vr, src = guess_vram(ms["id"], ms["size_gb"])
+                ent = {"status": "up", "url": f"http://{HOST}:{k}", "model": ms["id"], "via": "direct", "kind": "resident", "vram_gb": vr, "vram_src": src, "port": int(k), "why": "model_map"}
+                break
+        if ent is None:
+            ms = next((m for m in (swap_models or []) if m["id"] == r["live_id"]), None)
+            if ms:
+                vr, src = guess_vram(ms["id"], ms["size_gb"])
+                if src != "meta" and r["size_b"]: vr, src = round(r["size_b"] * 0.6, 1), "est"
+                ent = {"status": "up", "url": SWAP, "model": ms["id"], "via": "swap", "kind": "swap", "vram_gb": vr, "vram_src": src, "port": swap_port, "why": "model_map"}
+        if ent and (ent["model"], ent["port"]) not in used:
+            ent["map_name"] = r["name"]; ent["size_b"] = r["size_b"]
+            fixed = next((fr for fr in ROLES if topo["advisors"][fr].get("status") != "up" and re.search(HINT[fr], r["name"].lower())), None)
+            if fixed:   # карта знает, что эта живая модель = фиксированная роль, а по имени в swap роль не опознали
+                ent["why"] = "model_map->" + fixed; topo["advisors"][fixed] = ent
+            else:
+                topo["advisors"][r["name"]] = ent
+            used.add((ent["model"], ent["port"]))
+    topo["extra_advisors"] = sorted((k for k, v in topo["advisors"].items() if k not in ROLES and v.get("status") == "up"),
+                                    key=lambda k: -float(topo["advisors"][k].get("size_b") or 0))
+    # 3b) модели свода: ступень -> роль -> путь (веса на диске). Нет роли -> status down (HOLD в svod)
     topo["svod_models"] = {}
     for k, rel in SVOD_DIRS.items():
-        p = os.environ.get("NOX_SVOD_" + k.upper(), rel)
+        b = by_role.get(STAGE_ROLE[k])
+        p = os.environ.get("NOX_SVOD_" + k.upper()) or (b["path"] if b else rel)
         p = p if os.path.isabs(p) else f"{ROOT}/{p}"
-        topo["svod_models"][k] = {"path": p, "status": "up" if os.path.isdir(p) else "down"}
+        topo["svod_models"][k] = {"path": p, "status": "up" if os.path.isdir(p) else "down", "role": STAGE_ROLE[k],
+                                  "model": b["name"] if b else None}
+    topo["_rows"] = rows
     topo["took_s"] = round(time.time() - t0, 2)
     return topo
 
+def integration_report(topo):
+    """state/integration_report.json: какие роли закрыты какой моделью и что ждёт докачки/запуска."""
+    rows = topo.get("_rows") or []
+    by = topo.get("by_role") or {}
+    allroles = sorted({r["role"] for r in rows})
+    closed = {k: {"model": v["name"], "status": v["status"], "alternates": v["alternates"]} for k, v in by.items() if k not in ("voice", "svod")}
+    missing_roles = [r for r in allroles if r not in by]
+    waiting = [{"name": r["name"], "role": r["role"], "status": r["status"], "path": r["path"]} for r in rows if not r["available"]]
+    stages = {}
+    for st, role in (("rank", "reward"), ("rerank", "reranker"), ("nli", "nli"), ("dedup", "embed"), ("fuse", "fuser")):
+        stages[st] = {"role": role, "model": (by.get(role) or {}).get("name"), "state": "ACTIVE" if role in by else "HOLD:нет модели роли (ждёт докачки)"}
+    adv = {k: {"model": v.get("model"), "via": v.get("via"), "map_name": v.get("map_name")} for k, v in topo["advisors"].items() if v.get("status") == "up"}
+    return {"ts": time.time(), "model_map": topo.get("model_map"), "swap": topo["swap"]["status"], "body": "up" if topo.get("body_url") else "down",
+            "roles_closed": closed, "roles_missing": missing_roles, "waiting_for_download": waiting, "svod_stages": stages,
+            "council_advisors_live": adv, "extra_advisors_from_map": topo.get("extra_advisors", []),
+            "counts": {"map": len(rows), "available": sum(1 for r in rows if r["available"]), "waiting": len(waiting)}}
+
+def write_json(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    json.dump(obj, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
 def main():
     topo = build()
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    tmp = OUT + ".tmp"
-    json.dump(topo, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    os.replace(tmp, OUT)
+    rep = integration_report(topo)
+    topo.pop("_rows", None)
+    write_json(OUT, topo)
+    write_json(REPORT, rep)
     up = [k for k, v in topo["advisors"].items() if v["status"] == "up"]
     print(f"brain_boot: body={'up' if topo['body_url'] else 'DOWN'} swap={topo['swap']['status']} advisors up={up} "
           f"down={[k for k in topo['advisors'] if k not in up]} ports={len(topo['ports'])} -> {OUT}")
+    print(f"integration: roles closed={len(rep['roles_closed'])} missing={rep['roles_missing']} waiting={rep['counts']['waiting']} -> {REPORT}")
     return topo
 
 if __name__ == "__main__":

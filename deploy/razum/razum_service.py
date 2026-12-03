@@ -30,6 +30,9 @@ class H(BaseHTTPRequestHandler):
             return self._j(integrate_work.view(int(q.get("limit", ["50"])[0]), q.get("detail", ["0"])[0] == "1"))
         if u.path == "/topology":
             from common import topology; return self._j(topology() or {"status": "HOLD:no-topology (запусти brain_boot.py)"})
+        if u.path == "/integration":
+            try: return self._j(json.load(open(os.environ.get("NOX_INTEGRATION_REPORT") or (C.STATE + "/integration_report.json"), encoding="utf-8")))
+            except Exception: return self._j({"status": "HOLD:no-integration-report (запусти brain_boot.py)"})
         if u.path == "/absorb": return self._j(selfimprove.absorb())
         if u.path == "/memory/recall":
             return self._j(smart_chat.mem().context(parse_qs(u.query).get("q", [""])[0]))

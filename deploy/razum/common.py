@@ -45,6 +45,26 @@ def url(name):
 def port(name):
     return int(os.environ.get("NOX_PORT_" + name.upper(), PORTS.get(name, 0)) or 0)
 
+def by_role(role):
+    """topology.by_role[role] (лучшая доступная модель роли из model_map) или None = роли нет (HOLD, не выдумываем)."""
+    return (topology().get("by_role") or {}).get(role)
+
+def council_pool(fixed, body="body"):
+    """Пул советников: фиксированные (opus/glm/cascade/coder) + ВСЕ живые советники из topology (extra_advisors: новые крупные из model_map,
+    крупные первыми) + тело последним. Дубликаты по (model,port) убираются; down отсекает vram_plan. env NOX_COUNCIL_POOL (через запятую) перекрывает."""
+    e = os.environ.get("NOX_COUNCIL_POOL")
+    if e: return [x.strip() for x in e.split(",") if x.strip()]
+    t = topology(); adv = t.get("advisors") or {}
+    base = [n for n in fixed if n != body]
+    extra = [n for n in (t.get("extra_advisors") or []) if n in adv and n not in base and adv[n].get("status") == "up"]
+    seen, out = set(), []
+    for n in base + extra:
+        a = adv.get(n) or {}
+        key = (a.get("model"), a.get("port")) if a.get("status") == "up" else n
+        if key in seen: continue
+        seen.add(key); out.append(n)
+    return out + ([body] if body in fixed else [])
+
 def vram_plan(names, cap=5, budget_gb=None):
     """Какие советники можно звать разом: не больше cap и чтобы НЕрезидентные (swap, грузятся в VRAM) влезли в свободный VRAM.
     Резидентные уже в памяти -> бесплатны. Нет данных о размере -> считаем 20 ГБ для swap (крупные ~20ГБ на 48ГБ не ставим разом)."""
