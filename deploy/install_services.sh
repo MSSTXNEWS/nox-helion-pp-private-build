@@ -26,5 +26,15 @@ autorestart=true
 stdout_logfile=$R/agent/out/nox_night_absorb.log
 stderr_logfile=$R/agent/out/nox_night_absorb.err
 CFG
+cp "$D"/nox_control_poll.py "$OPS"/ 2>/dev/null
+cat > "$CONF/nox_control_poll.conf" <<CFG
+[program:nox_control_poll]
+command=/bin/bash -lc 'while true; do $R/venv/bin/python $OPS/nox_control_poll.py; sleep 30; done'
+directory=$R
+autostart=true
+autorestart=true
+stdout_logfile=$R/agent/out/nox_control_poll.log
+stderr_logfile=$R/agent/out/nox_control_poll.err
+CFG
 supervisorctl reread 2>&1 | tail -2; supervisorctl update 2>&1 | tail -3; supervisorctl start nox_model_manager 2>&1 | tail -1
 echo "служба nox_model_manager: $(supervisorctl status nox_model_manager 2>/dev/null)"
