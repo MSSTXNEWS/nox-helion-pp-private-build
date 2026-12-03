@@ -1,0 +1,17 @@
+[
+ {"name":"body","repo":"unsloth/Qwen3.6-35B-A3B-GGUF","path":"models/body/unsloth/Qwen3.6-35B-A3B-GGUF","include":"*UD-Q4_K_M*.gguf","class":"disk","role":"ядро/тело","gb":22},
+ {"name":"opus-35b","repo":"mradermacher/Huihui-Qwen3.6-35B-A3B-Claude-4.6-Opus-abliterated-i1-GGUF","path":"models/big/council/huihui-opus-35b","include":"*i1-Q4_K_M*.gguf","class":"disk","role":"совет старший","gb":21},
+ {"name":"glm-47","repo":"unsloth/GLM-4.7-Flash-GGUF","path":"models/big/council/glm-4.7-flash","include":"*UD-Q4_K_XL*.gguf","class":"disk","role":"совет агентный","gb":18},
+ {"name":"coder-30b","repo":"unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF","path":"models/agents/qwen3coder30b","include":"*IQ4_XS*.gguf","class":"disk","role":"код","gb":16},
+ {"name":"qwen3-30b-a3b","repo":"unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF","path":"models/subcores/qwen3-30b-a3b-instruct","include":"*Q4_K_M*.gguf","class":"disk","role":"каскад","gb":18},
+ {"name":"qwq-32b","repo":"bartowski/Qwen_QwQ-32B-GGUF","path":"models/warm/qwq-32b","include":"*Q4_K_M*.gguf","class":"disk","role":"дивергентный","gb":20},
+ {"name":"qwen3-32b","repo":"bartowski/Qwen_Qwen3-32B-GGUF","path":"models/warm/qwen3-32b","include":"*Q4_K_M*.gguf","class":"disk","role":"надёжный разум","gb":19},
+ {"name":"ctx-14b-1m","repo":"bartowski/Qwen2.5-14B-Instruct-1M-GGUF","path":"models/context/qwen25-14b-1m","include":"*Q4_K_M*.gguf","class":"disk","role":"контекст-держатель","gb":9},
+ {"name":"flux","repo":"","path":"models/flux","class":"disk","role":"рисование","gb":7},
+ {"name":"gen_fuser","repo":"llm-blender/gen_fuser_3b","path":"models/svod/gen_fuser_3b","class":"disk","role":"свод/слияние","gb":3},
+ {"name":"pairrm","repo":"llm-blender/PairRM","path":"models/svod/pairrm","class":"disk","role":"свод/ранг","gb":1},
+ {"name":"math-1.5b","repo":"bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF","path":"models/spec/math-1.5b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"математика","gb":1},
+ {"name":"reranker-0.6b","repo":"Qwen/Qwen3-Reranker-0.6B","path":"models/memory/qwen3-reranker-0.6b","class":"disk","stream_ok":true,"role":"ранжирование","gb":1},
+ {"name":"shieldgemma-2b","repo":"bartowski/shieldgemma-2b-GGUF","path":"models/spec/shieldgemma-2b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"guard","gb":2},
+ {"name":"ctx-7b-1m","repo":"bartowski/Qwen2.5-7B-Instruct-1M-GGUF","path":"models/context/qwen25-7b-1m","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"контекст лёгкий","gb":5}
+]
