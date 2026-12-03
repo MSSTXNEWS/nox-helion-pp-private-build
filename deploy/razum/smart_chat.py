@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
 """#11 SMART-ЧАТ: рефлекс -> память -> ТЕЛО (черновик) -> СОВЕТ (параллельно советники) -> СВОД -> ФИНАЛ голосом NOX.
 Глубина по роутеру (HOLD нет готовой модели -> эвристика в коде). Тело недоступно -> честная ошибка, не выдумка."""
+import os
 import concurrent.futures as cf
-from common import ask, sys_msg, trace
+from common import ask, sys_msg, trace, vram_plan, gather, topology
 from reflex import reflex
 from memory import Memory
 from svod import svod
 from ostatok import calibrate, VoiceKeeper
 
-ADVISORS = ["opus", "glm", "cascade"]
+ADVISORS = ["opus", "glm", "cascade", "qwq", "coder"]  # порядок приоритета; реально звать — vram_plan(topology)
+MAX_PAR = 5
 _mem = None
 def mem():
     global _mem
@@ -37,19 +39,19 @@ def chat(q, source="owner", force_depth=None, memory=True):
         out = {"final": VoiceKeeper().clean(body), "path": "body", "stages": {}}
     else:
         cands = {"body": body}
-        n = 2 if d == 1 else len(ADVISORS)
-        with cf.ThreadPoolExecutor(max_workers=n) as ex:
-            fs = {ex.submit(ask, a, msgs, 700): a for a in ADVISORS[:n]}
-            for f in cf.as_completed(fs):
-                try:
-                    r = f.result()
-                    if r: cands[fs[f]] = r
-                except Exception: pass
+        want = 2 if d == 1 else MAX_PAR
+        who = vram_plan(ADVISORS, cap=want)          # cap=min(5, влезает по VRAM); down в topology пропускаются
+        ex = cf.ThreadPoolExecutor(max_workers=max(1, len(who)))
+        fs = {ex.submit(ask, a, msgs, 700, 0.6, float(os.environ.get("NOX_ADVISOR_DEADLINE", 120)) + 30): a for a in who}
+        got, late = gather(fs)                        # свод по готовности: не ждём самого медленного
+        ex.shutdown(wait=False, cancel_futures=True)
+        cands.update(got)
         if len(cands) == 1:
             out = {"final": VoiceKeeper().clean(body), "path": "body(no-advisors)", "stages": {}}
         else:
             s = svod(q, cands, persona=extra)
-            out = {"final": VoiceKeeper().clean(s["final"]), "path": f"smart:d{d}", "stages": s["stages"], "ranking": s["ranking"]}
+            out = {"final": VoiceKeeper().clean(s["final"]), "path": f"smart:d{d}", "stages": s["stages"], "ranking": s["ranking"],
+                   "advisors": {"asked": who, "answered": list(got), "late": late}}
     out["confidence"] = calibrate(out["final"] or "")
     if memory and out["final"]:
         mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {out['final'][:400]}", src="nox")

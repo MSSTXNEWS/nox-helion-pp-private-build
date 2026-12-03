@@ -4,7 +4,7 @@
 Каждая ступень = плагин: если весов/библиотеки нет, ступень честно пропускается (stage.status='HOLD'),
 свод не падает. Модели грузятся лениво через transformers с локальных путей (models/svod, models/...)."""
 import os, re, math
-from common import ROOT, ask, sys_msg, trace
+from common import ROOT, ask, sys_msg, trace, topology
 
 MODELS = {  # env NOX_SVOD_<KEY> переопределяет путь
     "skywork": "models/svod/Skywork-Reward",
@@ -14,7 +14,8 @@ MODELS = {  # env NOX_SVOD_<KEY> переопределяет путь
     "genfuser": "models/svod/genfuser",
 }
 def mpath(k):
-    p = os.environ.get("NOX_SVOD_" + k.upper(), MODELS[k])
+    e = (topology().get("svod_models") or {}).get(k) or {}
+    p = os.environ.get("NOX_SVOD_" + k.upper()) or (e.get("path") if e.get("status") == "up" else None) or MODELS[k]
     p = p if os.path.isabs(p) else f"{ROOT}/{p}"
     return p if os.path.isdir(p) else None
 

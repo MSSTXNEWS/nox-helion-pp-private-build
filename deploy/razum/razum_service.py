@@ -5,7 +5,7 @@ import json, os, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import smart_chat, reflex, svod as S, council_bridge, integrate_work
+import selfimprove, smart_chat, reflex, svod as S, council_bridge, integrate_work
 from common import ask, sys_msg
 
 PORT = int(os.environ.get("NOX_RAZUM_PORT", "8790"))
@@ -27,6 +27,9 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/work":
             q = parse_qs(u.query)
             return self._j(integrate_work.view(int(q.get("limit", ["50"])[0]), q.get("detail", ["0"])[0] == "1"))
+        if u.path == "/topology":
+            from common import topology; return self._j(topology() or {"status": "HOLD:no-topology (запусти brain_boot.py)"})
+        if u.path == "/absorb": return self._j(selfimprove.absorb())
         if u.path == "/memory/recall":
             return self._j(smart_chat.mem().context(parse_qs(u.query).get("q", [""])[0]))
         self._j({"error": "not found"}, 404)
@@ -36,7 +39,11 @@ class H(BaseHTTPRequestHandler):
         p = urlparse(self.path).path
         try:
             if p == "/chat": return self._j(smart_chat.chat(b.get("q", ""), b.get("source", "owner"), b.get("depth")))
-            if p == "/svod": return self._j(S.svod(b.get("q", ""), b.get("cands", {})))
+            if p == "/svod":
+                c = b.get("cands") or b.get("candidates") or {}
+                if isinstance(c, list): c = {f"c{i+1}": t for i, t in enumerate(c)}
+                return self._j(S.svod(b.get("q", ""), c))
+            if p == "/feedback": return self._j(selfimprove.feedback(b.get("q", ""), b.get("answer", ""), b.get("vote"), b.get("better"), b.get("source", "web")))
             if p == "/reflex": return self._j(reflex.reflex(b.get("text", ""), b.get("source", "owner")))
             if p == "/memory/add": return self._j({"id": smart_chat.mem().add(int(b.get("lvl", 1)), b.get("text", ""), b.get("tags", ""), float(b.get("w", 1)), "api")})
             if p == "/memory/sleep": return self._j(smart_chat.mem().sleep(_sum))
@@ -70,12 +77,16 @@ def nightly():
     while True:  # сон раз в сутки ~04:00 локально; обучение НЕ трогаем
         t = time.localtime()
         if t.tm_hour == 4 and t.tm_min < 5:
-            try: smart_chat.mem().sleep(_sum)
+            try: smart_chat.mem().sleep(_sum); selfimprove.absorb()   # поглощение — GATED без state/TRAIN_OK
             except Exception: pass
             time.sleep(600)
         time.sleep(60)
 
 if __name__ == "__main__":
+    try:  # авто-разводка: если топологии нет — собрать (нет сервисов -> down, не выдумываем)
+        from common import TOPO_FILE
+        if not os.path.exists(TOPO_FILE): import brain_boot; brain_boot.main()
+    except Exception: pass
     try: seed_ya()
     except Exception: pass
     threading.Thread(target=nightly, daemon=True).start()

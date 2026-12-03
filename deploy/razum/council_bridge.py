@@ -6,7 +6,7 @@
 ДОПУЩЕНИЕ: формат событий панели сверить с web/ (Консилиум) — поправить в _ev()."""
 import json, os, time, urllib.request
 import concurrent.futures as cf
-from common import ask, trace, sys_msg
+from common import ask, trace, sys_msg, vram_plan, gather
 from svod import svod
 
 PROFILES = {"fast": (3, 1), "deep": (3, 5), "pro": (5, 7), "mega": (5, 12), "max": (5, 20)}
@@ -35,15 +35,16 @@ def run(q, profile="fast", max_stages=None):
             yield _ev("warn", text=f"движок недоступен ({e}); встроенный режим")
     n_exp, n_st = PROFILES.get(profile, PROFILES["fast"])
     n_st = min(n_st, max_stages or n_st)
-    experts = POOL[:n_exp]
+    experts = vram_plan(POOL, cap=min(5, n_exp)) or POOL[:n_exp]  # cap=min(5, VRAM); топология: down пропускаем
     yield _ev("start", profile=profile, experts=experts, stages=n_st)
     state = {"q": q}; prev = None; notes = ""
     for st in range(1, n_st + 1):
         prompt = q if not prev else f"{q}\n\nПредыдущий этап (улучши, найди дыры, не повторяй):\n{prev[:1500]}"
         msgs = [sys_msg(), {"role": "user", "content": prompt}]
-        with cf.ThreadPoolExecutor(max_workers=len(experts)) as ex:
-            res = dict(zip(experts, ex.map(lambda e: ask(e, msgs, 600), experts)))
-        res = {k: v for k, v in res.items() if v}
+        ex = cf.ThreadPoolExecutor(max_workers=len(experts))
+        res, late = gather({ex.submit(ask, e, msgs, 600): e for e in experts})   # по готовности, медленные -> late
+        ex.shutdown(wait=False, cancel_futures=True)
+        for w in late: yield _ev("late", stage=st, who=w, text="не успел к своду (ответ уйдёт в трассу)")
         for who, txt in res.items():
             yield _ev("opinion", stage=st, who=who, text=txt)
         if not res:

@@ -83,9 +83,17 @@ class Memory:
         if export:
             os.makedirs(STATE + "/distill", exist_ok=True)
             fn = STATE + "/distill/memory_m7.jsonl"
+            seen = set()
+            try: seen = {l.rstrip("\n") for l in open(fn, encoding="utf-8")}
+            except Exception: pass
             with open(fn, "a", encoding="utf-8") as f:
-                for id_, lvl, text in self.c.execute("SELECT id,lvl,text FROM m WHERE lvl IN (3,5,6) AND id NOT IN (SELECT id FROM m WHERE lvl=7)").fetchall():
-                    f.write(json.dumps({"lvl": lvl, "text": text}, ensure_ascii=False) + "\n"); rep["exported"] += 1
+                for id_, lvl, text in self.c.execute("SELECT id,lvl,text FROM m WHERE lvl IN (3,5,6)").fetchall():
+                    line = json.dumps({"lvl": lvl, "text": text}, ensure_ascii=False)
+                    if line in seen: continue   # не дублируем прошлые выгрузки
+                    f.write(line + "\n"); rep["exported"] += 1
+            try:
+                import selfimprove; selfimprove.manifest_all()   # MANIFEST(sha) для distill/ и train_corpus/
+            except Exception: pass
             self.add(7, f"sleep {time.strftime('%F %T')} exported={rep['exported']}", src="sleep")
         trace("sleep", rep)
         return rep

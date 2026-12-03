@@ -8,15 +8,90 @@ PORTS = {  # живые llama-серверы; переопределяются e
     "body": 8104, "opus": 8192, "glm": 8191, "coder": 8193, "cascade": 8194,
 }
 HOST = os.environ.get("NOX_HOST", "127.0.0.1")
+TOPO_FILE = os.environ.get("NOX_TOPOLOGY") or (STATE + "/nox_topology.json")
+_topo = {"mtime": None, "data": {}}
+def topology():
+    """state/nox_topology.json (его пишет brain_boot.py). Нет файла/битый -> {} (тогда дефолты). Перечитывается по mtime."""
+    try:
+        mt = os.path.getmtime(TOPO_FILE)
+        if _topo["mtime"] != mt:
+            _topo["data"] = json.load(open(TOPO_FILE, encoding="utf-8")); _topo["mtime"] = mt
+    except Exception:
+        _topo["data"], _topo["mtime"] = {}, None
+    return _topo["data"]
+def _tentry(name):
+    t = topology()
+    if name == "body":
+        b = t.get("body")
+        return b if isinstance(b, dict) else ({"url": t["body_url"], "status": "up"} if t.get("body_url") else None)
+    return (t.get("advisors") or {}).get(name)
+def model_of(name):
+    """Для моделей за swap: id модели, который надо передать в запросе (иначе None)."""
+    e = _tentry(name)
+    return (e or {}).get("model") if (e or {}).get("via") == "swap" else None
 def url(name):
-    """Адрес модели: env NOX_<NAME>_URL (полный base, напр. http://h:8104) -> иначе NOX_HOST:NOX_PORT_<NAME>/дефолт. None = модели нет."""
+    """Адрес модели. Приоритет: env NOX_<NAME>_URL -> env NOX_PORT_<NAME> -> topology (status up; down -> None, честно) -> дефолт-порт.
+    None = модели нет."""
     u = os.environ.get("NOX_" + name.upper() + "_URL")
     if u:
         return u.rstrip("/")
+    if os.environ.get("NOX_PORT_" + name.upper()):
+        return f"http://{HOST}:{port(name)}"
+    e = _tentry(name)
+    if e is not None:
+        return e["url"].rstrip("/") if e.get("status") == "up" and e.get("url") else None
     p = port(name)
     return f"http://{HOST}:{p}" if p else None
 def port(name):
     return int(os.environ.get("NOX_PORT_" + name.upper(), PORTS.get(name, 0)) or 0)
+
+def vram_plan(names, cap=5, budget_gb=None):
+    """Какие советники можно звать разом: не больше cap и чтобы НЕрезидентные (swap, грузятся в VRAM) влезли в свободный VRAM.
+    Резидентные уже в памяти -> бесплатны. Нет данных о размере -> считаем 20 ГБ для swap (крупные ~20ГБ на 48ГБ не ставим разом)."""
+    budget = float(budget_gb or os.environ.get("NOX_VRAM_GB", 48))
+    ents = {n: (_tentry(n) or {}) for n in names}
+    free = budget - sum(float(e.get("vram_gb") or 0) for e in ents.values() if e.get("kind") == "resident" and e.get("status") == "up")
+    out, used = [], 0.0
+    for n in names:
+        if len(out) >= cap: break
+        e = ents[n]
+        if e.get("status") == "down": continue
+        if e.get("kind") == "swap":
+            need = float(e.get("vram_gb") or 20)
+            if used + need > max(free, 0): continue
+            used += need
+        out.append(n)
+    return out
+
+def gather(futs, deadline=None, grace=None):
+    """Собирает результаты по готовности (as_completed). futs: {future: name}. Ждёт не дольше deadline с; после первого ответа
+    дожидается остальных не дольше grace с. Возвращает ({name: result}, [не успели]). Не успевшие НЕ блокируют: ответят позже -> trace late."""
+    deadline = float(deadline or os.environ.get("NOX_ADVISOR_DEADLINE", 120))
+    grace = float(grace if grace is not None else os.environ.get("NOX_SVOD_GRACE", 25))
+    t0 = time.time(); got, first = {}, None
+    import concurrent.futures as cf
+    pending = set(futs)
+    while pending:
+        lim = deadline if first is None else min(deadline, (first - t0) + grace)
+        left = lim - (time.time() - t0)
+        if left <= 0: break
+        done, pending = cf.wait(pending, timeout=left, return_when=cf.FIRST_COMPLETED)
+        for f in done:
+            try:
+                r = f.result()
+                if r:
+                    got[futs[f]] = r
+                    if first is None: first = time.time()
+            except Exception: pass
+    late = [futs[f] for f in pending]
+    for f in pending:
+        f.add_done_callback(lambda f, n=futs[f]: _late(n, f))
+    return got, late
+def _late(name, f):
+    try:
+        r = f.result()
+        if r: trace("late_advisor", {"who": name, "text": r[:1500]})
+    except Exception: pass
 
 _lock = threading.Lock()
 def trace(kind, rec):
@@ -34,7 +109,10 @@ def ask(name_or_port, messages, max_tokens=512, temp=0.6, timeout=300):
     base = f"http://{HOST}:{name_or_port}" if isinstance(name_or_port, int) else url(name_or_port)
     if not base:
         return None
-    body = json.dumps({"messages": messages, "max_tokens": max_tokens, "temperature": temp}).encode()
+    payload = {"messages": messages, "max_tokens": max_tokens, "temperature": temp}
+    mdl = None if isinstance(name_or_port, int) else model_of(name_or_port)
+    if mdl: payload["model"] = mdl   # swap маршрутизирует по полю model
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(base + "/v1/chat/completions", data=body,
                                  headers={"Content-Type": "application/json"})
     try:

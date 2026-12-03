@@ -1,1 +1,1 @@
-echo "== slot3 РАЗУМ: health + свод =="; curl -s -m 8 localhost:8790/health; echo; echo "--svod--"; curl -s -m 60 -X POST localhost:8790/svod -H 'Content-Type: application/json' -d '{"q":"Что такое NOX?","candidates":["NOX — свободный живой ИИ 24/7 на сервере Создателя","NOX это обычный чат-бот"]}' | head -c 900; echo
+cd /workspace/nox && python3 control_repo/deploy/razum/brain_boot.py && cat state/nox_topology.json; echo; curl -s -m 5 localhost:8790/absorb; echo
