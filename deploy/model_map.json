@@ -574,5 +574,133 @@
   "stream_ok": true,
   "role": "улучшитель запроса (lex/vec/hyde)",
   "note": "MIT, 94.5k загрузок, Qwen3-1.7B SFT+GRPO, 1.28 ГБ; ТОЛЬКО en по карте — ru/es [ПРОВЕРИТЬ]; fallback: общий нано (Qwen3-4B-Thinking) с промптом"
- }
+ },
+  {
+    "name": "paddleocr-vl-1.6",
+    "repo": "PaddlePaddle/PaddleOCR-VL-1.6",
+    "path": "models/vision/paddleocr-vl-1.6",
+    "class": "disk",
+    "role": "OCR/таблицы/печати (V10E-12-01)",
+    "note": "safetensors BF16 ~1.9 ГБ, НЕ GGUF; sm_75 без bf16 -> fp16/transformers>=5. ПОДТВЕРЖДЕНО (HF API, apache-2.0, 99k загр.): OmniDocBench v1.6 overall 96.33 (карта; по-категорийная таблица только картинкой). ru/es на карте не заявлены [ПРОВЕРИТЬ на RU/ES страницах]. fallback: qwen3-vl-8b"
+  },
+  {
+    "name": "qwen3-asr-0.6b",
+    "repo": "Qwen/Qwen3-ASR-0.6B",
+    "path": "models/voice/qwen3-asr-0.6b",
+    "class": "disk",
+    "role": "ASR RU/ES кандидат (V10E-12-02)",
+    "note": "safetensors 1.88 ГБ, apache-2.0. ПОДТВЕРЖДЕНО (карта): LibriSpeech 2.11/4.55, Fleurs-12 lang 7.57, Open ASR leaderboard mean 6.42; ru и es в 30 языках, WER по ru/es на карте нет. GGUF для 0.6B нет; fallback: gigaam-v3, whisper-large-v3-turbo"
+  },
+  {
+    "name": "qwen3-asr-1.7b-gguf",
+    "repo": "ggml-org/Qwen3-ASR-1.7B-GGUF",
+    "path": "models/voice/qwen3-asr-1.7b-gguf",
+    "include": "*Q8_0*.gguf",
+    "class": "disk",
+    "role": "ASR GGUF (llama.cpp) для Turing",
+    "note": "Q8_0 2.17 ГБ / BF16 4.07 ГБ; нужен llama.cpp со сборкой PR #32571. Цифр WER на карте нет [ПРОВЕРИТЬ]; семейство Qwen3-ASR см. qwen3-asr-0.6b"
+  },
+  {
+    "name": "coderankembed",
+    "repo": "nomic-ai/CodeRankEmbed",
+    "path": "models/memory/coderankembed",
+    "class": "disk",
+    "role": "поиск кода по смыслу (V10E-12-05)",
+    "note": "137M, MIT, 8192 ток., 149k загр. ПОДТВЕРЖДЕНО (карта): CSN MRR 77.9, CoIR NDCG@10 60.1 (лучше CodeSage-Large 71.2/59.4, Jina-Code-v2 67.2/58.4). GGUF-вариант (сообщество): brandtcormorant/CodeRankEmbed-Q8_0-GGUF coderankembed-q8_0.gguf. RU/ES запросы [ПРОВЕРИТЬ]. fallback: qwen3-embed-4b"
+  },
+  {
+    "name": "coderankembed-gguf",
+    "repo": "brandtcormorant/CodeRankEmbed-Q8_0-GGUF",
+    "path": "models/memory/coderankembed-gguf",
+    "include": "*q8_0*.gguf",
+    "class": "disk",
+    "role": "CodeRankEmbed GGUF Q8_0 (llama.cpp --embedding)",
+    "note": "сообщество, MIT, 250 загр.; существование проверено HF API"
+  },
+  {
+    "name": "sam2.1-hiera-tiny",
+    "repo": "facebook/sam2.1-hiera-tiny",
+    "path": "models/vision/sam2.1-hiera-tiny",
+    "class": "disk",
+    "role": "маска/трекинг объекта (V10E-12-06)",
+    "note": "38.9M, apache-2.0, 134k загр., model.safetensors; не GGUF (PyTorch/HF). Бенчмарк на карте не получен [ПРОВЕРИТЬ: SA-V/DAVIS в arXiv 2408.00714]"
+  },
+  {
+    "name": "qwen3-tts-0.6b",
+    "repo": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+    "path": "models/voice/qwen3-tts-0.6b",
+    "class": "disk",
+    "role": "TTS малый, готовые голоса (V10E-12-07)",
+    "note": "apache-2.0, 738k загр.; 10 языков вкл. ru/es; 9 пресет-спикеров (ru-спикера нет, карта советует родной язык спикера); WER на карте нет (tech report arXiv 2601.15621 не читан). Не GGUF. fallback: qwen3-tts-1.7b, kokoro-tts"
+  },
+  {
+    "name": "qwen25-coder-7b",
+    "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+    "path": "models/spec/qwen25-coder-7b",
+    "include": "*q4_k_m*.gguf",
+    "class": "disk",
+    "role": "код компактный, patch/diff (V10E-12-08)",
+    "note": "официальный GGUF, apache-2.0, 468k загр.; Q4_K_M есть (в 2 частях и цельный). Числа HumanEval/Aider только в блоге Qwen, карта их не даёт [ПРОВЕРИТЬ]. дополняет coder-30b, devstral-small-2-24b"
+  },
+  {
+    "name": "ui-tars-1.5-7b",
+    "repo": "mradermacher/UI-TARS-1.5-7B-GGUF",
+    "path": "models/vision/ui-tars-1.5-7b",
+    "include": "*Q4_K_M*.gguf",
+    "class": "disk",
+    "role": "понимание GUI, координаты контрола (V10E-12-09)",
+    "note": "оригинал ByteDance-Seed/UI-TARS-1.5-7B (apache-2.0, 228k загр.). ПОДТВЕРЖДЕНО (карта) для 7B: OSWorld 27.5, ScreenSpot-Pro 49.6 (UI-TARS-72B-DPO 24.6/38.1). В GGUF-репо есть UI-TARS-1.5-7B.mmproj-Q8_0.gguf / mmproj-f16.gguf - нужен отдельной записью"
+  },
+  {
+    "name": "ui-tars-1.5-7b-mmproj",
+    "repo": "mradermacher/UI-TARS-1.5-7B-GGUF",
+    "path": "models/vision/ui-tars-1.5-7b",
+    "include": "*mmproj-Q8_0*.gguf",
+    "class": "disk",
+    "role": "mmproj для ui-tars-1.5-7b"
+  },
+  {
+    "name": "mt5-xlsum",
+    "repo": "csebuetnlp/mT5_multilingual_XLSum",
+    "path": "models/spec/mt5-xlsum",
+    "class": "disk",
+    "role": "суммаризатор-нано (V10E-12-10)",
+    "note": "pytorch_model.bin, 2022, 3.4k загр.; лицензия cc-by-nc-sa-4.0 (справочно). Карта: ROUGE-1 36.50 / R2 13.93 / RL 28.99 (метка датасета xsum, не verified; XL-Sum-таблица по ru/es в README статьи [ПРОВЕРИТЬ]). Кандидат сравнения; сохранность чисел/отрицаний обязательна"
+  },
+  {
+    "name": "faster-whisper-small",
+    "repo": "Systran/faster-whisper-small",
+    "path": "models/voice/faster-whisper-small",
+    "class": "disk",
+    "stream_ok": true,
+    "role": "STT CPU INT8 (V10E-12-11)",
+    "note": "CTranslate2 model.bin, MIT, 7.4M загр. Бенчмарк: открытый Whisper small (карта openai/whisper-small) - на ru/es не мерено у нас [ПРОВЕРИТЬ]; основной ru: gigaam-v3"
+  },
+  {
+    "name": "dinov2-small",
+    "repo": "facebook/dinov2-small",
+    "path": "models/vision/dinov2-small",
+    "class": "disk",
+    "stream_ok": true,
+    "role": "визуальные признаки/дедуп кадров (V10E-12-12)",
+    "note": "ViT-S/14, apache-2.0, 2.7M загр., safetensors. Бенчмарк: arXiv 2304.07193 (линейный ImageNet) не читан [ПРОВЕРИТЬ]. SHA решает байтовые дубли"
+  },
+  {
+    "name": "sweep-next-edit-1.5b",
+    "repo": "sweepai/sweep-next-edit-1.5B",
+    "path": "models/spec/sweep-next-edit-1.5b",
+    "include": "*q8_0*.gguf",
+    "class": "disk",
+    "stream_ok": true,
+    "role": "next-edit подсказки (V10E-12-13)",
+    "note": "GGUF Q8_0 1.54 ГБ (sweep-next-edit-1.5b.q8_0.v2.gguf + run_model.py с шаблоном), apache-2.0. Карта: 'выше моделей в 4x больше' без чисел; цифры в blog.sweep.dev [ПРОВЕРИТЬ]. Только при активной кодовой студии"
+  },
+  {
+    "name": "mdeberta-mnli-xnli",
+    "repo": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+    "path": "models/spec/nli-mnli-xnli",
+    "class": "disk",
+    "role": "NLI альтернативная ревизия (V10E-12-04)",
+    "note": "MIT, safetensors 558 МБ, 125k загр. ПОДТВЕРЖДЕНО (карта): XNLI acc ru 0.813, es 0.845, avg 0.808. Основной mdeberta-xnli (multilingual-nli-2mil7) остаётся; сравнить fingerprint/label2id перед заменой"
+  }
 ]

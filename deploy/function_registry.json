@@ -131,5 +131,75 @@
   "model": "Qwen3-TTS-1.7B (ru) (fallback Kokoro-82M)",
   "status": "карта",
   "note": "Qwen3-TTS: ru в списке из 10 языков, Apache-2.0, ru WER 3.212 (Base-вариант, колонки таблицы читаются неоднозначно); 9 пресетов без русского спикера - на ru качество [ПРОВЕРИТЬ]; FA2 по карте опционален (только экономит память); sdpa на Turing [ПРОВЕРИТЬ]. Альт: F5-TTS_RUSSIAN (CC BY-NC 4.0 - некоммерч.)"
+ },
+ "ocr_документы": {
+  "model": "PaddleOCR-VL-1.6 (fallback Qwen3-VL-8B)",
+  "status": "карта",
+  "note": "V10E-12-01; OmniDocBench v1.6 96.33 (карта HF); не GGUF; ru/es не заявлены, приёмка на RU/ES страницах - HOLD до запуска"
+ },
+ "asr_кандидат": {
+  "model": "Qwen3-ASR-0.6B (+ GGUF ggml-org/Qwen3-ASR-1.7B-GGUF Q8_0) (основной ru: GigaAM-v3)",
+  "status": "карта",
+  "note": "V10E-12-02; Open ASR mean 6.42, Fleurs-12 7.57 (карта); WER ru/es нет; GGUF требует llama.cpp PR #32571"
+ },
+ "stt_cpu": {
+  "model": "faster-whisper-small (CTranslate2 INT8)",
+  "status": "карта",
+  "note": "V10E-12-11; CPU-сравнение с Qwen3-ASR"
+ },
+ "поиск_кода_смысл": {
+  "model": "CodeRankEmbed (fallback Qwen3-Embedding-4B)",
+  "status": "карта",
+  "note": "V10E-12-05; CSN MRR 77.9, CoIR NDCG@10 60.1 (карта)"
+ },
+ "индекс_кода": {
+  "model": "-",
+  "status": "код",
+  "note": "V10E-12-14 Tree-sitter + SQLite FTS5: инструмент без модели, реализует кодер; HF не применимо"
+ },
+ "next_edit": {
+  "model": "sweep-next-edit-1.5B GGUF Q8_0",
+  "status": "карта",
+  "note": "V10E-12-13; apache-2.0; чисел на карте нет"
+ },
+ "код_компактный": {
+  "model": "Qwen2.5-Coder-7B-Instruct GGUF Q4_K_M",
+  "status": "карта",
+  "note": "V10E-12-08; числа в блоге Qwen [ПРОВЕРИТЬ]"
+ },
+ "gui_агент": {
+  "model": "UI-TARS-1.5-7B GGUF + mmproj",
+  "status": "карта",
+  "note": "V10E-12-09; 7B: OSWorld 27.5, ScreenSpot-Pro 49.6 (карта)"
+ },
+ "сегментация": {
+  "model": "SAM 2.1 hiera-tiny",
+  "status": "карта",
+  "note": "V10E-12-06; не GGUF"
+ },
+ "визуальные_признаки": {
+  "model": "DINOv2-small",
+  "status": "карта",
+  "note": "V10E-12-12"
+ },
+ "суммаризатор_нано": {
+  "model": "mT5_multilingual_XLSum",
+  "status": "карта",
+  "note": "V10E-12-10; cc-by-nc-sa (справочно); extractive-fallback при потере чисел/оговорок"
+ },
+ "веб_трасса": {
+  "model": "-",
+  "status": "код",
+  "note": "V10E-12-15 Playwright Trace Viewer: инструмент, не модель"
+ },
+ "win_ui_automation": {
+  "model": "-",
+  "status": "код",
+  "note": "V10E-12-16 Windows UI Automation/winapp: инструмент, не модель"
+ },
+ "оптимизатор_расписаний": {
+  "model": "-",
+  "status": "код",
+  "note": "V10E-12-17 OR-Tools CP-SAT: решатель, модель только извлекает условия; различать FEASIBLE/OPTIMAL/UNKNOWN"
  }
 }
