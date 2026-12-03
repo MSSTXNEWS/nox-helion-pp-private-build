@@ -298,7 +298,7 @@ def stage_moa(q, parts):
 def svd04_status():
     return "HOLD:NX10-SVD-04 awaits generative weights (K1 open); результат не выдуман"
 
-def svod(q, cands, final_port="body", persona=""):
+def svod(q, cands, final_port="body", persona="", record_text=True):
     """cands: {имя: текст}. Возвращает dict(final, stages, ranking). Финал — голосом NOX (тело)."""
     cands = {k: v for k, v in cands.items() if v and v.strip()}
     names, texts = list(cands), list(cands.values())
@@ -352,5 +352,5 @@ def svod(q, cands, final_port="body", persona=""):
     if appended: stages["provenance_appended"] = True
     res = {"final": out_text, "provenance": prov, "stages": stages, "tag": "moa" if stages["fuse"] == "moa" else None,
            "ranking": [{"src": names[i], "score": round(adj[i], 4), "contra": ct[i]} for i in order]}
-    trace("svod", {"q": q, "cands": cands, **res})
+    trace("svod", {"q": q, "cands": cands, **res} if record_text else {"advisors": list(cands), "completed": bool(res.get("final"))})
     return res

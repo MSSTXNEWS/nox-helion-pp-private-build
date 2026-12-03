@@ -83,7 +83,7 @@ def vram_plan(names, cap=5, budget_gb=None):
         out.append(n)
     return out
 
-def gather(futs, deadline=None, grace=None):
+def gather(futs, deadline=None, grace=None, record_text=True):
     """Собирает результаты по готовности (as_completed). futs: {future: name}. Ждёт не дольше deadline с; после первого ответа
     дожидается остальных не дольше grace с. Возвращает ({name: result}, [не успели]). Не успевшие НЕ блокируют: ответят позже -> trace late."""
     deadline = float(deadline or os.environ.get("NOX_ADVISOR_DEADLINE", 120))
@@ -105,12 +105,12 @@ def gather(futs, deadline=None, grace=None):
             except Exception: pass
     late = [futs[f] for f in pending]
     for f in pending:
-        f.add_done_callback(lambda f, n=futs[f]: _late(n, f))
+        f.add_done_callback(lambda f, n=futs[f]: _late(n, f, record_text))
     return got, late
-def _late(name, f):
+def _late(name, f, record_text=True):
     try:
         r = f.result()
-        if r: trace("late_advisor", {"who": name, "text": r[:1500]})
+        if r: trace("late_advisor", {"who": name, "text": r[:1500]} if record_text else {"who": name, "completed": True})
     except Exception: pass
 
 _lock = threading.Lock()

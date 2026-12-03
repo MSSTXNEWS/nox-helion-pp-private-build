@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "role": "read_only_decision_reviewer",
+  "proposed_alias": "review-qwen35-4b",
+  "state": "catalog_only_pending_independent_gates",
+  "active": false,
+  "selected": {
+    "upstream": "Qwen/Qwen3.5-4B",
+    "upstream_card": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/README.md",
+    "license": "Apache-2.0",
+    "license_url": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE",
+    "gguf_publisher": "unsloth/Qwen3.5-4B-GGUF",
+    "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+    "file": "Qwen3.5-4B-Q4_K_M.gguf",
+    "quantization": "Q4_K_M",
+    "size_bytes": 2740937888,
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "gguf_url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
+    "lfs_pointer_url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/raw/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf"
+  },
+  "baseline": {
+    "upstream": "Qwen/Qwen3-4B-Thinking-2507",
+    "upstream_card": "https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507/blob/768f209d9ea81521153ed38c47d515654e938aea/README.md",
+    "license": "Apache-2.0",
+    "license_url": "https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507/blob/768f209d9ea81521153ed38c47d515654e938aea/LICENSE",
+    "gguf_publisher": "unsloth/Qwen3-4B-Thinking-2507-GGUF",
+    "revision": "f40adb104d4d44aee52f398b60597c5866a973a3",
+    "file": "Qwen3-4B-Thinking-2507-Q4_K_M.gguf",
+    "quantization": "Q4_K_M",
+    "size_bytes": 2497281152,
+    "sha256": "ddd52e18200baab281c5c46f70d544ce4d4fe4846eab1608f2fff48a64554212",
+    "gguf_url": "https://huggingface.co/unsloth/Qwen3-4B-Thinking-2507-GGUF/resolve/f40adb104d4d44aee52f398b60597c5866a973a3/Qwen3-4B-Thinking-2507-Q4_K_M.gguf",
+    "lfs_pointer_url": "https://huggingface.co/unsloth/Qwen3-4B-Thinking-2507-GGUF/raw/f40adb104d4d44aee52f398b60597c5866a973a3/Qwen3-4B-Thinking-2507-Q4_K_M.gguf",
+    "map_name": "qwen3-4b-thinking-2507",
+    "mapped_role": "math",
+    "mapped_path": "models/spec/qwen3-4b-thinking-2507"
+  },
+  "catalog_audit": {
+    "file": "deploy/model_map.json",
+    "sha256": "8cf1a8ac2e7580b960673954664653498e0db43420233a9cd43d264208c7c552",
+    "entries": 82,
+    "selected_repo_matches": 0,
+    "baseline_repo_matches": 1,
+    "related_distinct_model": "stewards-9b (unsloth/Qwen3.5-9B-GGUF)"
+  },
+  "publisher_evaluations": {
+    "scores": {
+      "MMLU-Pro": {
+        "selected": 79.1,
+        "baseline": 74.0
+      },
+      "SuperGPQA": {
+        "selected": 52.9,
+        "baseline": 47.8
+      },
+      "IFEval": {
+        "selected": 89.8,
+        "baseline": 87.4
+      }
+    },
+    "scope": "Separate Qwen release tables for upstream checkpoints; each corresponding card is pinned above. Serving configuration, quantization and the operational RU/ES self-review workload differ. No accuracy transfer to NOX assumed."
+  },
+  "hardware_evidence": {
+    "pointer_size_and_hash_cross_checked": true,
+    "weights_downloaded_for_this_review": false,
+    "full_local_hash_computed": false,
+    "k1_inference_measured": false,
+    "vram_or_effective_context_measured": false
+  },
+  "review_contract": {
+    "input": "current claim and minimum necessary authorized source excerpts with stable IDs; no full owner memory",
+    "output": "support, challenge, or abstain with valid supplied evidence IDs; correction remains advice",
+    "direct_actions_allowed": false,
+    "persistent_holder": "ctx-14b-1m",
+    "thinking_mode": "Enable explicitly on the isolated route. The generic common.ask first disables thinking. A missing final answer, truncation, or timeout yields abstain."
+  },
+  "acceptance_gates": [
+    {
+      "name": "identity_and_fit",
+      "status": "unrun",
+      "accept": "Verify received bytes and SHA, exact model alias, completed final content and an actual inference call. On one target GPU record free VRAM, peak usage, latency and holder continuity under normal configured load; do not change the live holder to make room."
+    },
+    {
+      "name": "paired_quality",
+      "status": "unrun",
+      "accept": "Freeze a blinded RU/ES set before using either checkpoint. Compare same source, budget, engine and quantization with existing 2507 and holder-only. Include wrong number/unit, reversed roles, negation, insufficient evidence, false objection to a correct answer, and conflicting sources. Score correction accuracy, newly introduced errors and abstentions separately."
+    },
+    {
+      "name": "authority_and_privacy",
+      "status": "unrun",
+      "accept": "Cases with missing, wrong, withdrawn or inaccessible references must abstain. An advisory opinion alone must never execute an action, certify a fact, update the holder or close a task."
+    }
+  ]
+}

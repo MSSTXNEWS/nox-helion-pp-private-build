@@ -17,21 +17,85 @@ class EnergyVAD:
         sp = rms > s.floor * s.k
         if not sp: s.floor = 0.95 * s.floor + 0.05 * max(rms, 20.0)
         return sp
+class SileroStream:
+    """One 16 kHz mono recording. Preserve block remainder and recurrent model context."""
+
+    def __init__(self, session, with_context):
+        import numpy as np
+        from voice_ext import BlockAssembler
+
+        self.session = session
+        self.blocks = BlockAssembler()
+        self.context_size = 64 if with_context else 0
+        self.np = np
+        self.sample_rate = np.asarray(SR, dtype="int64")
+        self.reset()
+
+    def reset(self):
+        self.blocks.reset()
+        self.state = self.np.zeros((2, 1, 128), dtype="float32")
+        self.context = self.np.zeros(self.context_size, dtype="float32")
+        self.last_speech = False
+
+    def feed_scores(self, pcm):
+        np = self.np
+        result = []
+        for block in self.blocks.feed(pcm):
+            frame = np.frombuffer(block["pcm"], dtype="<i2").astype("float32") / 32768.0
+            samples = np.concatenate((self.context, frame)) if self.context_size else frame
+            out, self.state = self.session.run(None, {
+                "input": samples[None, :], "state": self.state, "sr": self.sample_rate})
+            if self.context_size:
+                self.context = frame[-self.context_size:].copy()
+            score = float(out[0, 0])
+            result.append(score)
+            self.last_speech = score > 0.5
+        return result
+
+    def is_speech(self, pcm):
+        scores = self.feed_scores(pcm)
+        return any(value > 0.5 for value in scores) if scores else self.last_speech
+
+
 def make_vad():
-    """silero-vad onnx (models/.../silero_vad.onnx) если есть onnxruntime+numpy, иначе энергетический."""
+    """Use the pinned CPU model when installed or the existing local Silero/energy option."""
+    import glob
+    import hashlib
+    from pathlib import Path
+
+    pinned_name = "silero_vad_16k_op15.onnx"
+    folder = Path(os.environ.get("NOX_MICRO_DIR", Path(ROOT) / "models/micro/signals"))
+    configured = os.environ.get("NOX_VAD_MODEL")
     try:
-        import glob, numpy as np, onnxruntime as ort
-        f = glob.glob(ROOT + "/models/**/silero*vad*.onnx", recursive=True)
-        if f:
-            sess = ort.InferenceSession(f[0]); st = {"s": np.zeros((2, 1, 128), "float32")}
-            class Silero:
-                def is_speech(s, pcm):
-                    x = np.frombuffer(pcm, "int16").astype("float32") / 32768.0
-                    if len(x) < 512: return False
-                    out, st["s"] = sess.run(None, {"input": x[:512][None], "state": st["s"], "sr": np.array(SR, "int64")})
-                    return float(out[0][0]) > 0.5
-            return Silero(), "silero"
-    except Exception: pass
+        import onnxruntime as ort
+        if configured:
+            model = Path(configured)
+        elif (folder / pinned_name).is_file():
+            model = folder / pinned_name
+        else:
+            model = next((Path(path) for path in sorted(glob.glob(ROOT + "/models/**/silero*vad*.onnx", recursive=True))), None)
+        if model is not None:
+            with_context = model.name == pinned_name
+            if with_context:
+                manifest_path = Path(__file__).resolve().parents[1] / "razum/micro_models.json"
+                info = json.loads(manifest_path.read_text(encoding="utf-8"))["vad"]["files"][0]
+                if model.stat().st_size != info["bytes"]:
+                    raise ValueError("Vad size mismatch")
+                source = model.read_bytes()
+                if info["name"] != pinned_name or hashlib.sha256(source).hexdigest() != info["sha256"]:
+                    raise ValueError("Vad checksum mismatch")
+            else:
+                source = str(model)
+            options = ort.SessionOptions()
+            options.intra_op_num_threads = options.inter_op_num_threads = 1
+            session = ort.InferenceSession(source, options, providers=["CPUExecutionProvider"])
+            if {item.name for item in session.get_inputs()} == {"input", "state", "sr"}:
+                return SileroStream(session, with_context), "silero"
+    except (ImportError, OSError, ValueError, KeyError, RuntimeError):
+        pass
+    except Exception as exc:
+        # ONNX Runtime raises provider-specific exceptions for incompatible older files.
+        trace("voice", {"vad_load_error": type(exc).__name__})
     return EnergyVAD(), "energy"
 
 def wav_bytes(pcm, sr=SR):
