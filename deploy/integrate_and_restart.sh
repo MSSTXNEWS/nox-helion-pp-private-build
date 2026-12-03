@@ -9,19 +9,25 @@ exec >"$OUT" 2>&1
 echo "=== ИНТЕГРАЦИЯ + ПЕРЕЗАПУСК ЧАТА $(date -u +%FT%TZ) ==="
 
 RAMDIR=/dev/shm/nox_func; mkdir -p "$RAMDIR"
-echo "--- 1) CPU-модели в оперативку ($RAMDIR), только недостающие ---"
-dl(){ # name url dest
+echo "--- 1) CPU-модели в оперативку ($RAMDIR), 10 потоков параллельно, только недостающие ---"
+dl(){ # name url dest — запускается в фоне
   local d="$RAMDIR/$3"; mkdir -p "$(dirname "$d")"
   if [ -s "$d" ]; then echo "  есть: $1"; return; fi
-  echo "  качаю: $1"; curl -L -f -s --max-time 900 -o "$d" "$2" && echo "    ok $(du -h "$d" 2>/dev/null|cut -f1)" || echo "    FAIL $1"
+  if curl -L -f -s --max-time 1200 -o "$d" "$2"; then echo "  ok $1 $(du -h "$d" 2>/dev/null|cut -f1)"; else echo "  FAIL $1"; fi
 }
-dl e5-small        "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx/model_int8.onnx" "e5-small/model_int8.onnx"
-dl mmarco-rerank   "https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/1427fd652930e4ba29e8149678df786c240d8825/onnx/model_quint8_avx2.onnx" "mmarco-rerank/model.onnx"
-dl rubert-nli      "https://huggingface.co/Stepami/rubert-tiny-bilingual-nli-onnx/resolve/7af4923a3c2c4b6ffc633dbc37e0a2009337f4e2/model.onnx" "rubert-nli/model.onnx"
-dl qwen35-0.8b     "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf" "qwen35-0.8b/model.gguf"
-dl qwen35-4b-critic "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf" "qwen35-4b-critic/model.gguf"
-dl rubert-sentiment "https://huggingface.co/onnx-community/rubert-tiny-sentiment-balanced-ONNX/resolve/822213a162cb33e1ed632625a4433d327f0d6e10/onnx/model_int8.onnx" "rubert-sentiment/model.onnx"
-dl silero-vad      "https://raw.githubusercontent.com/snakers4/silero-vad/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4/src/silero_vad/data/silero_vad_16k_op15.onnx" "silero-vad/model.onnx"
+export -f dl; export RAMDIR
+cat > /tmp/dl_list.txt <<'LST'
+e5-small|https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx/model_int8.onnx|e5-small/model_int8.onnx
+mmarco-rerank|https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/1427fd652930e4ba29e8149678df786c240d8825/onnx/model_quint8_avx2.onnx|mmarco-rerank/model.onnx
+rubert-nli|https://huggingface.co/Stepami/rubert-tiny-bilingual-nli-onnx/resolve/7af4923a3c2c4b6ffc633dbc37e0a2009337f4e2/model.onnx|rubert-nli/model.onnx
+qwen35-0.8b|https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf|qwen35-0.8b/model.gguf
+qwen35-4b-critic|https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf|qwen35-4b-critic/model.gguf
+rubert-sentiment|https://huggingface.co/onnx-community/rubert-tiny-sentiment-balanced-ONNX/resolve/822213a162cb33e1ed632625a4433d327f0d6e10/onnx/model_int8.onnx|rubert-sentiment/model.onnx
+silero-vad|https://raw.githubusercontent.com/snakers4/silero-vad/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4/src/silero_vad/data/silero_vad_16k_op15.onnx|silero-vad/model.onnx
+LST
+cat /tmp/dl_list.txt | xargs -P10 -I{} bash -c 'IFS="|" read -r n u d <<< "{}"; dl "$n" "$u" "$d"'
+# полный арсенал (82 модели, недостающие) — отдельным 10-поточным загрузчиком в фоне (RAM+диск, что влезет)
+[ -x control_repo/deploy/download_all.sh ] && { echo "  + запускаю полный арсенал download_all.sh в фоне (10 потоков)"; NOX_DL_WORKERS=10 setsid nohup bash control_repo/deploy/download_all.sh >/workspace/nox/logs/download_all.log 2>&1 </dev/null & }
 # реестр для мозга: что добавлено на CPU
 $PY - <<P
 import json,glob,os
