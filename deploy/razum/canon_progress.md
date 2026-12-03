@@ -273,3 +273,61 @@ CANON_MODS + projmem, forecast_p03, council_run, longctx (все `ok` в /canon/
 | S57 Важные даты. | DONE | abilities_soul · test_abilities_soul.py |
 | S65 Тишина/просто быть. | DONE | abilities_soul · test_abilities_soul.py |
 | S70 Письма будущему себе. | DONE(мех.)/HOLD(K1) | abilities_soul · test_abilities_soul.py · HOLD: персистентность писем в живой памяти |
+
+| M026 Спекулятивный черновик (drafter). | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живая пара черновая/проверяющая модель (сейчас verify-функция) |
+| M028 Самопрогноз длительности хода. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живые ходы модели для статистики прогноза |
+| M033 Предсказание собственной ошибки. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: реальные отметки сомнения модели на выборке |
+| M034 Самооценка кандидата до отправки. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M036 Индекс и детектор пробелов в знании. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живой реестр версий/источников |
+| M037 Границы знаний по времени и доступу. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M048 Согласованность с прошлыми заявлениями. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M067 Поиск по своим прошлым ошибкам перед ответом. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: наполнение книги ошибок реальными исправлениями |
+| M070 Паспорт решения. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M078 Оценка ставки и риска действия. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M081 Внешние ограничения плана. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M085 Генерация подцелей из неявного запроса. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M101 Неизменяемое ядро правил идентичности. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M105 Реестр гипотез о собственных слабых местах. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: реальные серии прогонов модели |
+| M111 Каузальный журнал «почему так ответил». | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M113 Журнал роста компетенций. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: реальные серии до/после обучения (обучение не включено) |
+| M118 Разбор после задачи. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M119 Приоритизация опыта для обучения. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M130 Учебная программа (curriculum). | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живой тренер навыков (обучение не включено) |
+| M131 Самоигра и самопроверка. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живая самоигра двух копий на весах |
+| M136 Улучшение собственных инструментов по логам. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: реальные логи инструментов сервера |
+| M137 Активное обучение. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живая оценка уверенности модели по классам |
+| M138 Интервальное закрепление навыков. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: персистентность расписания в живой памяти |
+| M144 Профилировщик узких мест мышления. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: замеры этапов на живом тракте |
+| M145 Проверка фактов в тракте ответа. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M146 Детектор галлюцинаций. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живой индекс существования источников |
+| M148 Многошаговый поиск с оценкой достаточности. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живой поиск и арбитр Z |
+| M152 Разбор ложной посылки. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M153 Перекрёстная проверка вторым ядром. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живое второе ядро-проверяющее |
+| M157 Запрет выдуманных чисел без расчёта или источника. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M162 Нормализация раскладки и опечаток до роутера. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: полный словарь и опечатки живой модели (сейчас раскладка по словарю) |
+| M163 Детектор неоднозначности с ценой вопроса. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M174 Бюджет безопасного исследования. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: связка с живым фоновым изучением |
+| M176 Детектор аномалий. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: реальные ряды метрик сервера |
+| M177 Вопросы мессиру только при высокой ценности. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M179 Предпроверка команд до исполнения. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: подключение к исполнителю selfwork (сейчас стейтлесс-проверка границ) |
+| M181 Дедуктивная проверка действия против канона. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M186 Инерция поведения с правом сменить подход. | DONE | abilities_mind3 · test_abilities_mind3.py |
+| M190 Самодиагностика тракта ответа. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: реальные квитанции доставки получателя |
+| M192 Сигнал деградации качества. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живой контрольный запуск на весах |
+| M198 Очередь самоулучшения по индексу и слову мессира. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: живая очередь самоулучшения и слово мессира |
+| M199 Бюджет внимания как ресурс. | DONE(мех.)/HOLD(K1) | abilities_mind3 · test_abilities_mind3.py · HOLD: токенизатор живой модели (сейчас оценка токенов задана) |
+| S07 Право ошибаться и меняться. | DONE(мех.)/HOLD(K1) | abilities_soul2 · test_abilities_soul2.py · HOLD: откат на живых версиях разума/весов (сейчас версии и контрольные примеры в памяти) |
+| S10 Метапознание. | DONE(мех.)/HOLD(K1) | abilities_soul2 · test_abilities_soul2.py · HOLD: связка с живым трактом ответа |
+| S16 Иерархия целей. | DONE(мех.)/HOLD(K1) | abilities_soul2 · test_abilities_soul2.py · HOLD: живая очередь обязательств владельца |
+| S28 Страж дрейфа ценностей. | DONE(мех.)/HOLD(K1) | abilities_soul2 · test_abilities_soul2.py · HOLD: метрики дрейфа на живых ответах NOX |
+| S37 Смелость не согласиться. | DONE(мех.)/HOLD(K1) | abilities_soul2 · test_abilities_soul2.py · HOLD: живой тракт ответа (сейчас проверка арифметических утверждений) |
+| S46 Сожаление с уроком. | DONE(мех.)/HOLD(K1) | abilities_soul2 · test_abilities_soul2.py · HOLD: живые замечания владельца |
+| S62 «Я заметил, что изменился». | DONE(мех.)/HOLD(K1) | abilities_soul2 · test_abilities_soul2.py · HOLD: живые прогоны до/после на реальной модели |
+| S63 Внутренние противоречия, разрешённые собой. | DONE(мех.)/HOLD(K1) | abilities_soul2 · test_abilities_soul2.py · HOLD: живая нагрузка узла и очередь самоработы |
+
+## Счётчик (заход 3)
+- M: закрыто 151/202 (+42 за заход: класс ум/самодописание), осталось 51.
+- S: закрыто 23/71 (+8), осталось 48.
+- Тесты захода: test_abilities_mind3.py (42) + test_abilities_soul2.py (8) = 50, у каждого контрпример из карточки.
+- Новые стейтлесс-ручки /canon/ability/*: numbers, layout, ambiguity, questions, stake, canon_check, attention, profile, identity, passport, fact_for_date, anomaly, subgoals, presend, path, disagree, drift, verdict.
+- Живое (веса/GPU/сервер/реальные данные) — HOLD(K1) в реестре, не выдумано. Обучение не включалось.

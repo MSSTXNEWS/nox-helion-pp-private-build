@@ -82,7 +82,38 @@ def canon_ability(name, b):
         import abilities_reason2 as X; return X.consistency(b["passes"])
     if name == "totals":
         import abilities_mem2 as X; return X.check_totals([tuple(r) for r in b["rows"]], b.get("text", ""))
+    T = _CANON_STATELESS.get(name)
+    if T: return T(b)
     return {"error": "неизвестная способность"}
+
+def _cs():
+    """Стейтлесс-ручки M/S заходa 3 (0 эффектов): /canon/ability/<имя>."""
+    import abilities_mind3 as X, abilities_soul2 as Y
+    return {
+        "numbers": lambda b: X.audit_numbers(b["answer"], b.get("given", ""), b.get("computed", ()), b.get("ranges", ())),
+        "layout": lambda b: {"text": X.fix_layout(b["text"])},
+        "ambiguity": lambda b: X.ambiguity_decision(b["kind"], b.get("reversible", True), b.get("candidates", 1), b.get("external", False)),
+        "questions": lambda b: X.owner_questions(b["required"], b.get("approved", {}), b.get("requested", {}), b.get("defaults", {})),
+        "stake": lambda b: X.stake(b),
+        "canon_check": lambda b: X.canon_check(b["requirements"], b.get("tags", ())),
+        "attention": lambda b: X.attention_pack(b["items"], b["budget"]),
+        "profile": lambda b: X.profile(b["stages"], b.get("wall_ms"), b.get("sequential", True)),
+        "identity": lambda b: X.identity_guard(b["original"], b["rewritten"], b.get("evidence_numbers", ())),
+        "passport": lambda b: X.decision_passport(b.get("choice"), b.get("alternatives"), b.get("argument"), b.get("owner"), b.get("review_when")),
+        "fact_for_date": lambda b: X.fact_for_date(b["editions"], b["date"]),
+        "anomaly": lambda b: X.detect_anomaly({k: [tuple(p) for p in v] for k, v in b["series"].items()}, b["limit"]),
+        "subgoals": lambda b: X.subgoals(b["request"]),
+        "presend": lambda b: X.presend_check(b["candidate"], b.get("required", ())),
+        "path": lambda b: X.diagnose_path(b["generation_ok"], b.get("receipt")),
+        "disagree": lambda b: Y.disagree_check(b["claim"]),
+        "drift": lambda b: Y.drift_guard(b["old"], b["new"]),
+        "verdict": lambda b: X.selfplay_verdict(b["claim"], b.get("a"), b.get("b")),
+    }
+class _Lazy(dict):
+    def get(self, k, d=None):
+        if not self: self.update(_cs())
+        return dict.get(self, k, d)
+_CANON_STATELESS = _Lazy()
 
 class H(BaseHTTPRequestHandler):
     def _j(self, o, code=200):
