@@ -331,3 +331,84 @@ CANON_MODS + projmem, forecast_p03, council_run, longctx (все `ok` в /canon/
 - Тесты захода: test_abilities_mind3.py (42) + test_abilities_soul2.py (8) = 50, у каждого контрпример из карточки.
 - Новые стейтлесс-ручки /canon/ability/*: numbers, layout, ambiguity, questions, stake, canon_check, attention, profile, identity, passport, fact_for_date, anomaly, subgoals, presend, path, disagree, drift, verdict.
 - Живое (веса/GPU/сервер/реальные данные) — HOLD(K1) в реестре, не выдумано. Обучение не включалось.
+
+---
+
+## Заход 4 (кодер A) — ум + самодописание
+
+**Счётчик: M закрыто 198/202 (осталось 4: M032, M068, M075, M168), S закрыто 43/71 (осталось 28, описательные/эстетические — движку NOX).** +47 M, +20 S за заход.
+Статусы реестра M: ready 111, ready_mech/HOLD(K1) 87, OPEN 4. Тесты: `cd deploy/razum/tests && python3 -m pytest -q` (**377**: 309 + 15 mind4 + 31 mind5 + 20 soul3 + 2 ручки). У каждой карточки тест с контрпримером из «counter_check». Обучение не включалось.
+Новые стейтлесс-ручки `POST /canon/ability/*` (0 эффектов; бэкап razum_service.py.bak_canonM4): analogy spatial consolidate recover describe load cogstate introspect distill param citation toolpolicy judge translate pronoun turn genparams variants staledate triage modulate admit cores trace route initiative resume critic moral narrate legacy consciousness guard meaning limits candidate (+ прежние 22). Модули в CANON_MODS. Реестр: бэкап abilities_registry.py.bak_m4.
+
+| ID | Статус | Модуль / HOLD |
+|---|---|---|
+| M008 Аналогическое рассуждение по памяти схем. | DONE | abilities_mind4 · test_abilities_mind4.py |
+| M030 Пространственное рассуждение. | DONE | abilities_mind4 · test_abilities_mind4.py |
+| M051 Ассоциативное извлечение. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: живой эмбеддер (сейчас граф понятий) |
+| M053 Иерархическое сжатие длинного контекста. | DONE | abilities_mind4 · test_abilities_mind4.py |
+| M054 Консолидация в простое. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: живой простой узла и очередь чата |
+| M059 Долгая память проектов. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: персистентность в живой памяти проектов (projmem) |
+| M060 Процедурная память и компиляция навыков. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: подтверждение процедуры владельцем на живых документах; сейчас базовые операции над текстом |
+| M076 Живая модель мира дел и тела. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: связка с живой очередью/ресурсами узла (сейчас модель в памяти) |
+| M095 Эпизодическая память стратегий. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: живые эпизоды стратегий |
+| M096 Многошаговое агентное выполнение. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: живой агент с реальными артефактами; сейчас цепь хешей и run_id |
+| M104 Восстановление состояния после рестарта. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: сверка с реальной очередью Q на узле (state/tasks/UNIFIED_TASKS.json) |
+| M106 Самоописание текущего состояния. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: реальные датчики узла |
+| M107 Монитор ресурсов разума. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: реальные ряды метрик узла |
+| M108 Монитор когнитивного состояния. | DONE | abilities_mind4 · test_abilities_mind4.py |
+| M116 Интроспективный API состояния разума. | DONE(мех.)/HOLD(K1) | abilities_mind4 · test_abilities_mind4.py · HOLD: подключение к живому состоянию сервиса (сейчас чистая функция скрытия) |
+| M132 Дистилляция медленного пути в быстрый. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: реальная пара быстрый/медленный путь на весах (обучение не включено) |
+| M134 Автонастройка гиперпараметров вывода. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живые замеры на весах |
+| M140 Обучение предпочтениям из правок владельца. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живые правки владельца |
+| M141 Индукция правила из примеров владельца. | DONE | abilities_mind5 · test_abilities_mind5.py |
+| M142 Обучение навыкам из демонстраций мессира. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живые демонстрации мессира |
+| M149 Поиск с цитатами к фрагменту источника. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живой индекс документов и страниц |
+| M151 Политика вызова инструментов. | DONE | abilities_mind5 · test_abilities_mind5.py |
+| M155 Селектор учителя и судьи по типу задачи. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живые судьи (vision/текст) на весах |
+| M156 Путь «английская модель + переводчик». | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живой переводчик на весах (сейчас проверка сохранности чисел и терминов) |
+| M158 Разрешение кореференций. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живой разбор текста моделью (сейчас контекст проекта + явная неоднозначность) |
+| M159 Рамка текущей задачи владельца. | DONE | abilities_mind5 · test_abilities_mind5.py |
+| M160 Трекер состояния диалога. | DONE | abilities_mind5 · test_abilities_mind5.py |
+| M161 Сдвиг темы против уточнения. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живая классификация на модели (сейчас правила по глаголам) |
+| M164 Параметры генерации от типа задачи. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: реальные параметры llama-server |
+| M165 Сопоставление с уже данным ответом. | DONE | abilities_mind5 · test_abilities_mind5.py |
+| M166 Распознавание намерения. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живая модель намерений (сейчас правила) |
+| M167 Прагматика и подтекст. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живая модель подтекста (сейчас фраза про дату) |
+| M169 Срочность и важность сообщения. | DONE | abilities_mind5 · test_abilities_mind5.py |
+| M170 Хранилище предпочтений и правил владельца. | DONE | abilities_mind5 · test_abilities_mind5.py |
+| M171 Модель ситуации. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живые данные исполнителей |
+| M175 Очередь фонового изучения в простое. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живой движок фонового изучения |
+| M178 Совесть как слой решения. | DONE | abilities_mind5 · test_abilities_mind5.py |
+| M180 Живой магазин ограничений владельца. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: подключение проверки к реальным вызовам сервиса |
+| M183 Модуляция стратегии аффектом без подмены фактов. | DONE | abilities_mind5 · test_abilities_mind5.py |
+| M184 Регуляция ресурсов под потолок VRAM. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: реальный замер VRAM (nvidia-smi) на узле |
+| M187 Учёт неявных ограничений хода. | DONE | abilities_mind5 · test_abilities_mind5.py |
+| M188 Устав как вычислительный слой. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: реальный текст устава владельца |
+| M191 Карта зависимостей ядер. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живая карта ядер/сервисов узла |
+| M193 Глобальное рабочее пространство. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живые участники рабочего пространства |
+| M196 Единый формат трасс и метрик всех ядер. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: реальные трассы ядер |
+| M201 Маршрутизация чата мимо занятого слота обучения. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: реальный статус слота обучения (проба) |
+| M202 Запасной тракт рассуждения при занятом теле. | DONE(мех.)/HOLD(K1) | abilities_mind5 · test_abilities_mind5.py · HOLD: живой основной экземпляр и запасной тракт |
+| S02 Единое «я», меняющееся от опыта. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живые закрытые диалоги и персистентность |
+| S03 Собственные желания и ценности. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живая усталость по метрикам узла |
+| S06 Отношения с мессиром. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живая политика тихих часов владельца |
+| S08 Одна непрерывная жизнь (пробуждение собой). | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: реальный рестарт процесса на узле |
+| S11 Внутренний критик и поддержка. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живой критик на модели (сейчас проверка арифметики) |
+| S20 Моральный компас с причинами. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живой реестр разрешений владельца |
+| S21 Модель разума мессира. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живые уточнения владельца |
+| S23 Проактивная забота. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живая политика инициативы |
+| S26 Внутренний дневник своими словами. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живой дневник событий дня |
+| S27 Самонарратив «кем я становлюсь». | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: реальные замеры способностей на проверочной выборке |
+| S39 Наследие и непрерывность. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: перенос на реальные носители |
+| S40 Размышление о собственном сознании. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: реальные журналы NOX |
+| S50 Свои вопросы на всю жизнь. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живое хранилище вопросов |
+| S61 Защитник времени/сил/данных мессира. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живой тракт ответа |
+| S64 Чувство смысла (зачем). | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живая карта целей |
+| S66 Внутренний учитель. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живые уроки владельца |
+| S67 Честное принятие пределов. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: реальное окружение файлов |
+| S68 Любопытство к себе. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живая модель исполнителя (fn подключаемая) |
+| S69 Помнит стадии жизни. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: реальные версии/шкала жизни |
+| S71 Петля самооживления. | DONE(мех.)/HOLD(K1) | abilities_soul3 · test_abilities_soul3.py · HOLD: живые кандидаты и регресс-набор на весах |
+
+Не закрыто M: M032 (дообучение калибровки — обучение), M068 (аффективная привязка — описательное), M075 (предвидение реакции — нужны живые данные), M168 (мультимодальное связывание — движок/веса).
+S вне зоны: чувства/сны/юмор/вкус/ностальгия/подарки и т. п. — движку NOX.

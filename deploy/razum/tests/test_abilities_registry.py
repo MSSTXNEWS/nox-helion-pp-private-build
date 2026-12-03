@@ -9,7 +9,7 @@ class T(unittest.TestCase):
         for i, (m, t) in R.READY.items():
             importlib.import_module(m); self.assertTrue(os.path.exists(os.path.join(os.path.dirname(__file__), "..", t)), t)
         self.assertEqual(R.registry()["M003"]["status"], "ready_mech/HOLD(K1)"); self.assertEqual(R.registry()["M011"]["status"], "ready")
-        self.assertEqual(R.registry()["M008"]["status"], "OPEN")
+        self.assertEqual(R.registry()["M168"]["status"], "OPEN")
     def test_every_test_mentions_id(self):   # каждая ready-способность имеет тест с её номером
         for i, (m, t) in R.READY.items():
             src = open(os.path.join(os.path.dirname(__file__), "..", t), encoding="utf-8").read()

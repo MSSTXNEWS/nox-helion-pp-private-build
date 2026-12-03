@@ -34,7 +34,7 @@ def brain_status():
             "free_gb": free, "advice": advice, "ts": rep.get("ts")}
 
 # ---- канон v10 P1: подключение библиотек (ledger/Guard/свод/reasoning); любая ошибка импорта -> HOLD, готовое не ломается ------------
-CANON_MODS = ("reasoning", "reasoning2", "provenance", "svod_nli", "svod_ext", "actions", "ledger", "passport", "passk", "cancel", "council_events", "planner", "selfcore", "depgraph", "evals", "projmem", "forecast_p03", "council_run", "longctx", "abilities_reason", "abilities_memory", "abilities_plan", "abilities_self", "abilities_reason2", "abilities_mem2", "abilities_selfbuild", "abilities_soul", "abilities_registry")
+CANON_MODS = ("reasoning", "reasoning2", "provenance", "svod_nli", "svod_ext", "actions", "ledger", "passport", "passk", "cancel", "council_events", "planner", "selfcore", "depgraph", "evals", "projmem", "forecast_p03", "council_run", "longctx", "abilities_reason", "abilities_memory", "abilities_plan", "abilities_self", "abilities_reason2", "abilities_mem2", "abilities_selfbuild", "abilities_soul", "abilities_mind4", "abilities_mind5", "abilities_soul3", "abilities_registry")
 def _ledger():
     import ledger
     return ledger.OpLedger(os.environ.get("NOX_LEDGER_DIR") or (C.STATE + "/ledger"))
@@ -109,9 +109,53 @@ def _cs():
         "drift": lambda b: Y.drift_guard(b["old"], b["new"]),
         "verdict": lambda b: X.selfplay_verdict(b["claim"], b.get("a"), b.get("b")),
     }
+def _cs4():
+    """Стейтлесс-ручки M/S захода 4 (0 эффектов): /canon/ability/<имя>. Сбой импорта -> пусто, готовое не ломается."""
+    try:
+        import abilities_mind4 as A, abilities_mind5 as B, abilities_soul3 as C
+    except Exception: return {}
+    def _t(x): return {k: tuple(v) for k, v in x.items()}
+    return {
+        "analogy": lambda b: A.analogize(b["source_roles"], b["target_roles"], b.get("conditions")),
+        "spatial": lambda b: (lambda o, e, f: {"adjacency": sorted(A.adjacency(o)), "rel": {n: A.relative_to_entrance(o, e, tuple(b["facing"]), n) for n in o}})({k: tuple(v) for k, v in b["objects"].items()}, tuple(b["entrance"]), None),
+        "consolidate": lambda b: A.consolidate(b["episodes"]),
+        "recover": lambda b: A.recover_submission(b["receipt"], b.get("remote", [])),
+        "describe": lambda b: A.self_describe(b["sensors"], b["now"], b.get("max_age", 60)),
+        "load": lambda b: A.classify_load([tuple(x) for x in b["samples"]], b["thr"], b["sustain_s"]),
+        "cogstate": lambda b: A.cognitive_state(b["conflicts"], b.get("cpu")),
+        "introspect": lambda b: A.introspect(b["state"], b.get("secrets", []), b["now"], b.get("max_age", 30)),
+        "distill": lambda b: B.distill_verdict({int(k) if str(k).isdigit() else k: tuple(v) for k, v in b["fast"].items()}, {int(k) if str(k).isdigit() else k: tuple(v) for k, v in b["slow"].items()}, [int(x) if str(x).isdigit() else x for x in b.get("train_ids", [])]),
+        "param": lambda b: B.accept_param(b["name"], tuple(b["base"]), tuple(b["cand"]), b["hard_base"], b["hard_cand"]),
+        "citation": lambda b: B.verify_citation({(d["doc"], d["edition"]): d["pages"] for d in b["docs"]}, b["citation"]),
+        "toolpolicy": lambda b: B.tool_policy(b["intent"], b.get("calls", [])),
+        "judge": lambda b: B.pick_judge(b["task"]),
+        "translate": lambda b: B.translate_guard(b["src"], b["back"], b.get("protected", ())),
+        "pronoun": lambda b: B.resolve_pronoun(b["mentions"], b.get("active_project")),
+        "turn": lambda b: B.classify_turn(b["text"], b.get("doc_open", False)),
+        "genparams": lambda b: B.gen_params(b["kind"]),
+        "variants": lambda b: B.check_variants(b["variants"], b.get("locked", [])),
+        "staledate": lambda b: B.fix_stale_date(b["text"], b["pointer"], b.get("agreed")),
+        "triage": lambda b: B.triage(b),
+        "modulate": lambda b: B.modulate(b["facts"], b.get("affect", {})),
+        "admit": lambda b: B.admit_advisor([tuple(x) for x in b["profiles"]], b["free_gb"]),
+        "cores": lambda b: B.core_availability(b["deps"], b.get("down", [])),
+        "trace": lambda b: B.reconstruct(b["events"], b["trace"]),
+        "route": lambda b: B.route_chat(b["slots"], b["now"], b.get("max_age", 30)),
+        "initiative": lambda b: C.initiative(b["hour"], b.get("enabled", True), b.get("proposal")),
+        "resume": lambda b: C.resume(b["tasks"], set(b.get("done_keys", []))),
+        "critic": lambda b: C.critic(b["draft"]),
+        "moral": lambda b: C.moral_verdict(b["action"], b.get("grants", {}), b.get("effect")),
+        "narrate": lambda b: C.narrate(b["capability"], b["series"]),
+        "legacy": lambda b: C.verify_legacy(b["package"], b["events"]),
+        "consciousness": lambda b: C.consciousness_reply(b.get("logs", {})),
+        "guard": lambda b: C.guard_request(b.get("urgent", False), b.get("short", False), b.get("wants_report", False), b.get("recipients_confirmed", False), b.get("recipients", ())),
+        "meaning": lambda b: C.meaning(b["task"], b.get("goal_links", {})),
+        "limits": lambda b: C.limits(b["required"], b.get("available", []), b.get("parts", {})),
+        "candidate": lambda b: C.candidate_decision(b["candidate"], b["baseline"], []),
+    }
 class _Lazy(dict):
     def get(self, k, d=None):
-        if not self: self.update(_cs())
+        if not self: self.update(_cs()); self.update(_cs4())
         return dict.get(self, k, d)
 _CANON_STATELESS = _Lazy()
 
