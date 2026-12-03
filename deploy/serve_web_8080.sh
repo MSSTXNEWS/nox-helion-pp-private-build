@@ -1,5 +1,5 @@
 #!/bin/bash
-# NOX веб + прокси к мозгу, жёстко на 0.0.0.0:8080 (для SSH -L 8080). Идемпотентно.
+# NOX веб + АДАПТЕР протокола (веб ждёт /api/turn поток и /v7/*, мозг отвечает /chat). 0.0.0.0:8080. Идемпотентно.
 cd /workspace/nox 2>/dev/null || exit 1
 mkdir -p agent/out ops
 echo "== обновляю веб (web-live) =="
@@ -12,64 +12,152 @@ WEBROOT=/workspace/nox/webserve
 [ -f "$WEBROOT/index.html" ] || WEBROOT="$WEBROOT/dist"
 echo "WEBROOT=$WEBROOT ; index: $([ -f "$WEBROOT/index.html" ] && echo OK || echo MISSING)"
 pkill -f nox_web8080.py 2>/dev/null
-pkill -f nox_web_proxy.py 2>/dev/null   # старый прокси serve_web_public мог занять 8080
-fuser -k 8080/tcp 2>/dev/null           # освободить порт, если держит кто-то ещё
+pkill -f nox_web_proxy.py 2>/dev/null
+fuser -k 8080/tcp 2>/dev/null
 sleep 2
 cat > ops/nox_web8080.py <<'PY'
-import os,sys,http.server,socketserver,http.client
+import os,sys,json,http.server,socketserver,http.client
 WEBROOT=sys.argv[1]; PORT=8080
 RAZUM=("127.0.0.1",8790); STUDII=("127.0.0.1",8791)
+
+def call_json(host,method,path,body=None,timeout=180):
+    c=http.client.HTTPConnection(host[0],host[1],timeout=timeout)
+    data=json.dumps(body).encode() if body is not None else None
+    h={"Content-Type":"application/json"} if data else {}
+    c.request(method,path,body=data,headers=h)
+    r=c.getresponse(); raw=r.read()
+    try: j=json.loads(raw.decode("utf-8") or "null")
+    except Exception: j=None
+    return r.status,j,raw
+
+def depth_from(b):
+    if isinstance(b.get("depth"),int): return b["depth"]
+    m=(b.get("mode") or "").lower()
+    if m in ("instant","fast","мгновенно"): return 0
+    if m in ("deep","think","глубоко"): return 2
+    if m in ("council","совет"): return 3
+    return None  # auto -> мозг решит
+
 def backend(path):
     for p in ("/voice","/studio","/legal","/media","/sensorium","/persona"):
         if path.startswith(p): return STUDII
-    for p in ("/api","/v7","/chat","/turn","/council","/memory","/work","/integration","/canon","/health","/status","/soznanie","/reflex","/svod"):
+    for p in ("/council","/svod","/canon","/memory","/reflex","/soznanie","/integration","/work","/status","/absorb","/topology","/abilities"):
         if path.startswith(p): return RAZUM
     return None
+
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self,*a,**k): super().__init__(*a,directory=WEBROOT,**k)
-    def end_headers(self):
+    def _cors(self):
         self.send_header("Access-Control-Allow-Origin","*")
         self.send_header("Access-Control-Allow-Headers","*")
         self.send_header("Access-Control-Allow-Methods","GET,POST,PUT,DELETE,OPTIONS")
-        super().end_headers()
-    def _proxy(self):
-        be=backend(self.path.split("?")[0])
-        if not be: return False
+    def _json(self,obj,code=200):
+        d=json.dumps(obj,ensure_ascii=False).encode()
+        self.send_response(code); self.send_header("Content-Type","application/json; charset=utf-8")
+        self._cors(); self.send_header("Content-Length",str(len(d))); self.end_headers(); self.wfile.write(d)
+    def _ndjson_start(self):
+        self.send_response(200); self.send_header("Content-Type","application/x-ndjson; charset=utf-8")
+        self._cors(); self.send_header("Cache-Control","no-cache"); self.end_headers()
+    def _emit(self,obj):
+        try: self.wfile.write((json.dumps(obj,ensure_ascii=False)+"\n").encode()); self.wfile.flush()
+        except Exception: pass
+    def _read_body(self):
         try:
-            ln=int(self.headers.get("Content-Length",0) or 0); body=self.rfile.read(ln) if ln else None
-            c=http.client.HTTPConnection(be[0],be[1],timeout=180)
-            h={k:v for k,v in self.headers.items() if k.lower() not in ("host","content-length","connection")}
-            c.request(self.command,self.path,body=body,headers=h)
+            n=int(self.headers.get("Content-Length",0) or 0); raw=self.rfile.read(n) if n else b""
+            return json.loads(raw.decode("utf-8") or "{}")
+        except Exception: return {}
+    def _proxy(self,host):
+        try:
+            n=int(self.headers.get("Content-Length",0) or 0); body=self.rfile.read(n) if n else None
+            c=http.client.HTTPConnection(host[0],host[1],timeout=180)
+            hh={k:v for k,v in self.headers.items() if k.lower() not in ("host","content-length","connection")}
+            c.request(self.command,self.path,body=body,headers=hh)
             r=c.getresponse(); data=r.read()
             self.send_response(r.status)
             for k,v in r.getheaders():
                 if k.lower() not in ("transfer-encoding","connection","content-length","access-control-allow-origin"): self.send_header(k,v)
-            self.send_header("Content-Length",str(len(data))); self.end_headers(); self.wfile.write(data)
+            self._cors(); self.send_header("Content-Length",str(len(data))); self.end_headers(); self.wfile.write(data)
         except Exception as e:
-            self.send_response(502); self.send_header("Content-Type","application/json"); self.end_headers()
-            self.wfile.write(('{"error":"backend down: %s"}'%str(e)[:120]).encode())
-        return True
+            self._json({"error":"backend down: %s"%str(e)[:140]},502)
+
+    # ---------- АДАПТЕР: ход чата ----------
+    def _turn(self):
+        b=self._read_body()
+        msg=b.get("message") or b.get("q") or b.get("text") or ""
+        cid=b.get("conversation_id") or b.get("cid") or ""
+        payload={"q":msg,"source":"owner"}
+        d=depth_from(b)
+        if d is not None: payload["depth"]=d
+        self._ndjson_start()
+        self._emit({"t":"meta","cid":cid,"turn":"t1","model":"nox"})
+        try:
+            st,j,raw=call_json(RAZUM,"POST","/chat",payload,timeout=200)
+        except Exception as e:
+            self._emit({"t":"error","error":"мозг недоступен: %s"%str(e)[:140]})
+            self._emit({"t":"done","status":"error"}); return
+        if not isinstance(j,dict):
+            self._emit({"t":"error","error":"мозг вернул не JSON (%s)"%st})
+            self._emit({"t":"done","status":"error"}); return
+        final=j.get("final")
+        if not final:
+            self._emit({"t":"error","error":j.get("path") or "нет ответа (мозг: HOLD)"})
+            self._emit({"t":"done","status":"error","path":j.get("path")}); return
+        self._emit({"t":"delta","text":final})
+        self._emit({"t":"done","status":"ok","final":final,"confidence":j.get("confidence"),
+                    "path":j.get("path"),"advisors":j.get("advisors"),"stages":j.get("stages")})
+
     def do_OPTIONS(self):
-        self.send_response(204); self.end_headers()
+        self.send_response(204); self._cors(); self.end_headers()
+
     def do_GET(self):
-        if self._proxy(): return
         p=self.path.split("?")[0]
+        if p=="/v7/health" or p=="/health":
+            try:
+                st,j,raw=call_json(RAZUM,"GET","/health",None,timeout=15)
+                return self._json(j if isinstance(j,dict) else {"ok":False},200 if j else 502)
+            except Exception as e: return self._json({"ok":False,"error":str(e)[:120]},502)
+        if p=="/v7/state":
+            try:
+                st,j,raw=call_json(RAZUM,"GET","/health",None,timeout=15)
+                ok=bool(isinstance(j,dict) and j.get("ok"))
+                return self._json({"ok":ok,"state":"ACTIVE" if ok else "HOLD","brain":(j or {}).get("brain")},200)
+            except Exception: return self._json({"ok":False,"state":"HOLD"},200)
+        if p.startswith("/api/conv"): return self._json({"messages":[]},200)
+        if p.startswith("/v7/"): return self._json({"ok":True},200)
+        be=backend(p)
+        if be: return self._proxy(be)
         if "." not in p.rsplit("/",1)[-1] and not os.path.exists(WEBROOT+p): self.path="/index.html"
         return super().do_GET()
+
     def do_POST(self):
-        if self._proxy(): return
-        self.send_response(404); self.end_headers()
+        p=self.path.split("?")[0]
+        if p=="/api/turn": return self._turn()
+        if p=="/api/turn/stop": return self._json({"ok":True},200)
+        if p=="/api/draft": return self._json({"draft":"","suggest":""},200)
+        if p=="/api/feedback" or p=="/feedback":
+            try:
+                b=self._read_body(); call_json(RAZUM,"POST","/feedback",{"q":b.get("q",""),"answer":b.get("answer",""),"vote":b.get("vote"),"better":b.get("better"),"source":"web"},timeout=20)
+            except Exception: pass
+            return self._json({"ok":True},200)
+        if p.startswith("/v7/"): return self._json({"ok":True},200)
+        be=backend(p)
+        if be: return self._proxy(be)
+        return self._json({"error":"not found"},404)
     do_PUT=do_POST; do_DELETE=do_POST
     def log_message(self,*a): pass
-socketserver.TCPServer.allow_reuse_address=True
-with socketserver.TCPServer(("0.0.0.0",PORT),H) as s:
-    print("NOX web+chat on 0.0.0.0:%d root=%s"%(PORT,WEBROOT),flush=True)
+
+socketserver.ThreadingTCPServer.allow_reuse_address=True
+class S(socketserver.ThreadingTCPServer): daemon_threads=True
+with S(("0.0.0.0",PORT),H) as s:
+    print("NOX web+adapter on 0.0.0.0:%d root=%s (/api/turn->/chat, /v7/*)"%(PORT,WEBROOT),flush=True)
     s.serve_forever()
 PY
 nohup python3 ops/nox_web8080.py "$WEBROOT" > agent/out/nox_web8080.log 2>&1 &
 sleep 3
 echo "== РЕЗУЛЬТАТ 8080 =="; cat agent/out/nox_web8080.log
 echo "== проверка локально =="
-curl -s -o /dev/null -w "GET / -> %{http_code}\n" -m5 http://127.0.0.1:8080/ 2>&1
-curl -s -o /dev/null -w "GET /health -> %{http_code}\n" -m8 http://127.0.0.1:8080/health 2>&1
-echo "DONE"
+curl -s -o /dev/null -w "GET / -> %{http_code}\n" -m6 http://127.0.0.1:8080/ 2>&1
+curl -s -o /dev/null -w "GET /v7/health -> %{http_code}\n" -m10 http://127.0.0.1:8080/v7/health 2>&1
+echo "POST /api/turn (привет):"
+curl -s -m60 -H "Content-Type: application/json" -d '{"message":"привет","mode":"instant"}' http://127.0.0.1:8080/api/turn 2>&1 | head -c 600
+echo; echo "DONE"
