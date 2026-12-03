@@ -10,7 +10,7 @@ from memory import Memory
 from svod import svod
 from ostatok import calibrate, VoiceKeeper
 
-ADVISORS = ["opus", "glm", "cascade", "qwq", "coder"]  # порядок приоритета; реально звать — vram_plan(topology)
+ADVISORS = ["opus", "nemotron-nano-4b", "tlite-2.1", "qwq", "glm", "coder"]  # приоритет: 1 крупный + мелкие (влезают поверх тела по VRAM); vram_plan(topology) решает реально
 MAX_PAR = 5
 _mem = None
 def mem():
