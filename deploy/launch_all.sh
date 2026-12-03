@@ -8,6 +8,11 @@ export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
 echo "==== NOX LAUNCH ALL $(date -u +%FT%TZ) ===="
 echo "NOX_BODY_URL=$NOX_BODY_URL"
 
+echo "-- 0) ПОЛЛЕР GitHub (чтобы дальше всё шло через гит, без ручных вставок) --"
+bash control_repo/deploy/install_services.sh 2>&1 | tail -6
+supervisorctl start nox_control_poll 2>&1 | tail -1
+echo "поллер: $(supervisorctl status nox_control_poll 2>/dev/null | awk '{print $2}')"
+
 echo "-- 1) МОЗГ (razum :8790; не под supervisor — поднимаем сами) --"
 # живая папка мозга
 RZDIR=/workspace/nox/razum; [ -f "$RZDIR/razum_service.py" ] || RZDIR=/workspace/nox/deploy/razum
