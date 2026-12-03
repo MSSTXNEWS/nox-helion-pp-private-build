@@ -58,24 +58,62 @@ def stage_rank(q, cands):
     qt = _toks(q)
     return [len(qt & _toks(c)) / max(1, len(qt)) + min(len(c), 1500) / 3000 for c in cands], "HOLD:heuristic"
 
+def _label_id(value):
+    if type(value) is int and value >= 0:
+        return value
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+", value):
+        return int(value)
+    return None
+
+
+def _contradiction_id(config):
+    """Use explicit NLI metadata. Both common map orientations must agree."""
+    by_id = {}
+    for field in ("id2label", "label2id"):
+        mapping = getattr(config, field, None)
+        if mapping is None:
+            continue
+        if not isinstance(mapping, dict):
+            return None
+        for left, right in mapping.items():
+            index, label = _label_id(left), right
+            if index is None:
+                index, label = _label_id(right), left
+            if index is None or not isinstance(label, str) or _label_id(label) is not None:
+                return None
+            label = label.strip().casefold()
+            if index in by_id and by_id[index] != label:
+                return None
+            by_id[index] = label
+    matches = [index for index, label in by_id.items() if label == "contradiction"]
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
 def stage_nli(cands):
     """mDeBERTa-xnli: попарные противоречия -> штраф. Фолбэк: нет проверки."""
-    m = _load("cls", "nli")
     n = len(cands)
     contra = [0] * n
+    if n < 2:
+        return contra, "skip"
+    m = _load("cls", "nli")
     if not m:
         return contra, "HOLD:no-nli"
-    import torch
     tok, mod = m
-    lab = {k.lower(): v for k, v in mod.config.id2label.items()}
-    ci = [k for k, v in mod.config.id2label.items() if v.lower().startswith("contra")]
+    ci = _contradiction_id(getattr(mod, "config", None))
+    if ci is None:
+        return contra, "HOLD:nli-labels"
+    import torch
     for i in range(n):
         for j in range(n):
             if i == j: continue
             x = tok(cands[i][:600], cands[j][:600], return_tensors="pt", truncation=True)
             with torch.no_grad():
                 p = torch.softmax(mod(**x).logits, -1)[0]
-            if ci and float(p[ci[0]]) > 0.7:
+            if ci >= len(p):
+                return [0] * n, "HOLD:nli-labels"
+            if float(p[ci]) > 0.7:
                 contra[i] += 1
     return contra, "nli"
 

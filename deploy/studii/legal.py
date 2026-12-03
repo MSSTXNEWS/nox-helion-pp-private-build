@@ -14,7 +14,8 @@ class Corpus:
         s.jur = jur; s.docs = []   # (src, chunk)
         for f in glob.glob(f"{CORPUS}/{jur}/**/*", recursive=True):
             if os.path.isfile(f) and f.lower().endswith((".txt", ".md")):
-                t = open(f, encoding="utf-8", errors="ignore").read()
+                with open(f, encoding="utf-8", errors="ignore") as source:
+                    t = source.read()
                 for ch in re.split(r"\n\s*\n", t):
                     if len(ch.strip()) > 40: s.docs.append((os.path.basename(f), ch.strip()))
         s.toks = [_tok(c) for _, c in s.docs]; s.N = len(s.docs)
@@ -37,17 +38,19 @@ class Corpus:
         return [dict(src=s.docs[i][0], text=s.docs[i][1], score=round(v, 3)) for v, i in sc[:k]]
     def has_text(s, frag): return any(frag.lower() in c.lower() for _, c in s.docs)
 
-CITE = re.compile(r"(?:ст\.?|статья|статьи)\s*(\d+(?:\.\d+)?)|(?:art(?:ículo|\.)?)\s*(\d+(?:\.\d+)?)", re.I)
+CITE = re.compile(r"(?<!\w)(?:ст\.?|статья|статьи|art(?:[íi]culo|\.)?)\s*(\d+(?:\.\d+)*)(?!\w)", re.I)
 def guard(text, corpus):
-    """Проверяет каждую цитату статьи в тексте по корпусу. Нет в корпусе -> помечается [НЕ ПОДТВЕРЖДЕНО КОРПУСОМ]."""
+    """Проверяет наличие точного номера статьи в загруженном корпусе."""
     if corpus.N == 0: return dict(status="HOLD", reason="корпус %s пуст: загрузить нормы в state/legal_corpus/%s/" % (corpus.jur, corpus.jur), text=text, unverified=[m.group(0) for m in CITE.finditer(text)])
+    numbers = {m.group(1) for _, chunk in corpus.docs for m in CITE.finditer(chunk)}
     bad = []
-    def sub(m):
-        num = m.group(1) or m.group(2)
-        ok = any(re.search(r"(?:ст\.?|статья|art[íi]?culo|art\.)\s*" + re.escape(num) + r"\b", c, re.I) for _, c in corpus.docs)
-        if not ok: bad.append(m.group(0)); return m.group(0) + " [НЕ ПОДТВЕРЖДЕНО КОРПУСОМ]"
-        return m.group(0)
-    return dict(status="OK" if not bad else "FLAGGED", text=CITE.sub(sub, text), unverified=bad)
+    def sub(match):
+        if match.group(1) in numbers:
+            return match.group(0)
+        bad.append(match.group(0))
+        return match.group(0) + " [НЕ ПОДТВЕРЖДЕНО КОРПУСОМ]"
+    checked = CITE.sub(sub, text)
+    return dict(status="FLAGGED" if bad else "OK", text=checked, unverified=bad)
 
 def critic(draft, jur, corpus):
     """Критик: структурные проверки (без модели) + LLM-критик (opus) если доступен."""
