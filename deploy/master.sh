@@ -1,6 +1,7 @@
 #!/bin/bash
-cd /workspace/nox 2>/dev/null || exit 0; PY=venv/bin/python; [ -x "$PY" ]||PY=python3; mkdir -p state agent/out
 D=$(cd "$(dirname "$0")" && pwd)
+cd /workspace/nox 2>/dev/null || exit 0; PY=venv/bin/python; [ -x "$PY" ]||PY=python3; mkdir -p state agent/out
+echo "deploy-каталог: $D"
 echo "######## NOX MASTER — полный перезапуск логики ########"
 echo; echo "===== A. ЧИСТКА ЛИШНЕГО + РЕЕСТР ====="; $PY "$D/disk_registry.py"
 echo; echo "===== B. ДОКАЧКА (10 потоков, фон) ====="
