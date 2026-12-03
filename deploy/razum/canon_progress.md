@@ -85,3 +85,50 @@
 
 ### HOLD (общее)
 Живые веса (mDeBERTa, bge-m3/reranker, Skywork/PairRM, GenFuser, 7B/14B-1M держатель), GPU/сервер (:8777/:8104, очередь, UNIFIED_TASKS.json), реальный /council, пилоты на живой модели, внешние бенчмарки (LongMemEval-S, RULER v1, LoCoMo), 27 ID вечернего отчёта.
+
+---
+## P2 (18 ID code_razum) + ядровая пачка, кодер A — третий заход
+Обучение не затрагивалось; веса не нужны, всё на синтетике. Тесты: `cd deploy/razum/tests && python3 -m pytest -q` (**141**: 113 + 17 P2 + 11 ядро).
+
+### P2 — tests/test_canon_p2_projmem.py (модули projmem.py, forecast_p03.py)
+| ID | Статус | Где / тест |
+|---|---|---|
+| V10E-11-01 причина отказа | DONE(мех.)/HOLD(K1) | projmem.reject/revisit · test_01 (возврат только к «обстоятельству» при смене контекста, первый элемент; вкус/без причины — нет; другой проект — нет; рестарт; отзыв) |
+| V10E-11-02 монтаж двух будущих | DONE(мех.) | montage/edit_draft/undo_draft/diff · test_02 (суммы оригиналов не меняются, происхождение, отмена) |
+| V10E-11-03 возражение с образцом | DONE(мех.) | object/verdict/reopen_allowed · test_03 (без образца — гипотеза; закрытый вердикт не переоткрывается; другой проект открыт) |
+| V10E-11-04 возврат к услышанному | DONE(мех.) | heard/interrupt/resume · test_04 (4 состояния, с начала предложения, «я прочёл дальше», потеря позиции -> текстовый ориентир) |
+| V10E-11-05 отсрочка идей | DONE(мех.) | idea/defer/close_idea/event · test_05 (будит однократно; закрытая не возвращается; чужой проект не будится) |
+| V10E-11-06 правило из правки | DONE(мех.) | edit_rule/apply_rule · test_06 (одна правка помечена; применено один раз; противоположная -> оба кандидата; обновление весов заблокировано) |
+| V10E-11-07 пересмотр по новому факту | DONE(мех.) | advise/init_cursor/feed · test_07 (курсор = конец ленты, старое без волны; одноимённая из другого дела не трогает; одна версия с новым документом; арбитр) |
+| V10E-11-08 почерк автора | DONE(мех.)/HOLD(K1) | approve/style_pref · test_08 (общие признаки, область, отзыв исключает; слепая оценка на модели — HOLD) |
+| V10E-11-09 закладки | DONE(мех.) | bookmark/lookup/close_bookmark · test_09 |
+| V10E-11-10 общее внимание | DONE(мех.) | set_focus/point · test_10 (смена вкладки -> уточнение, оба состояния сохранены) |
+| V10E-11-11 два продолжения | DONE(мех.) | branch/compare/cancel/reopen · test_11 |
+| V10E-11-12 соавтор через неделю | DONE(мех.) | snapshot/restore · test_12 (изменился один источник -> старый вывод needs_check) |
+| V10E-11-13 как мы пришли | DONE(мех.) | link/replace_source/chain · test_13 (цепочка после замены источника; оригиналы только разрешённые) |
+| V10E-11-14 изоляция экзамена | DONE(мех.)/HOLD(K1) | projmem.ExamSpace · test_14 (X-NOX-Eval, до/после/абляция, purge, пересечение holdout∩train держит выпуск, хэш/версия). Живая модель — HOLD |
+| NX10-P03 + -01/-02/-03 | DONE(стенд)/HOLD(K1) | forecast_p03.Book/report/paired_ci · test_p03_* (заморозка p до исхода, поздняя не заменяет, void/late отдельно, Brier тело/совет/база, парный бутстреп 95%, «преимущество» только при hi<0, иначе «неопределённо»). 60 реальных вопросов с исходами — HOLD (нужны живые прогнозы и время) |
+
+### Ядровая пачка (30 C10G + 29 «-T» + родитель) — council_run.py, longctx.py · tests/test_canon_core_council_mem.py
+| ID (C10G-…) | Статус | Где |
+|---|---|---|
+| 6WOLC57TD47-8PFD32 панель 2–10×1–20, ёмкость | DONE | council_run.panel (35/60/100) · test_panel_cap |
+| …-13QJQ3R, C1QGAQ, 1W3PEKH первая волна: одна версия, исходный вопрос рядом | DONE | Run.first_wave/missing_input · test_first_wave_pin |
+| …-ZAHGTS, 1EBFPGJ, 16C1NGA положения, статусы, что изменилось/основание/часть ответа | DONE | Run.add_claim/evidence/record_wave · test_claims_waves |
+| …-183XO15, 1HO04O9 следующая волна только по проверяемому пробелу; повтор суммы -> ссылка; права/бюджет | DONE | Run.next_wave · test_next_wave |
+| …-1FUW3M1, 1C3IPCJ, NA97F8, YYL915 минимальный фрагмент старшему, спор владельца, суммаризатор с оригиналом, итог «ответ первым», единицы | DONE | senior_packet/dispute_kind/summarize/summary/reconcile_units · test_senior_dispute_summary |
+| …-DPVXGW, 17DFET5 7 волн/12 этапов, ранний выход с проверкой и синтезом | DONE | PRO7 (сверено с council_events.wave_plan), early_exit_plan · test_plan_deadline |
+| R47H3AXZU3GC-16TN8MZ, 1APDLYZ, 3TIIL4, 1LQZSGR дедлайн+резерв, один run_id, потолок 35, кэш по (проект, версия, диапазон, эпоха) | DONE(мех.)/HOLD(K1) | Run.wave_budget/run_id, conclusions_cap, longctx.MemCache · test_cache. Замер времени по узлам на живом сервере — HOLD |
+| A5KFT3VDPG7G-YQGAR5 кэш с TTL/отзывом/поправкой | DONE | MemCache |
+| …-1DRK2RX дневной цикл обещаний (полночь, закрытие, рестарт) | DONE | longctx.day_cycle · test_daycycle |
+| …-101VC3C, KTWMZ2MI35EN-IT6N2B, 1405R1M, 1E9WRJJ «ты это предвидел?», датированные версии, Brier | DONE | ForecastMemory + forecast_p03 · test_forecast_mem |
+| OAGOK963NWNM-17TO93G, 53W5J0 карта чтения по версиям, ёмкость вызова, права при загрузке | DONE | ReadMap/call_capacity · test_readmap |
+| …-1EC7AVL, Y1X5PQ, QRO3GR эпизоды, короткий ответ, «что делаешь» из снимка | DONE | Episodes/short_answer/status_reply · test_episodes_short |
+| V10E-11 (родитель), V10E-11-01-T…14-T | DONE(мех.) | закрыты тестами родителей P2 (14 «-T») |
+| V10E-04-01-T…05-T, 06-T, 07-T; V10E-05-01-T; V10E-07-01-T, 02-T; V10E-13-01-T…05-T | как у родителей | «-T» = «выполнить проверку» -> тесты P0/P1 родителей (статус тот же: DONE или DONE(мех.)/HOLD(K1)). V10E-13-06-T — не закрыт (родитель 13-06 не делался) |
+
+### Подключение (бэкап razum_service.py.bak_canonP2, не в git)
+CANON_MODS + projmem, forecast_p03, council_run, longctx (все `ok` в /canon/status); новые `POST /canon/panel` (проверка 2–10×1–20, ёмкость) и `POST /canon/next_wave` (решение о следующей волне по списку пробелов) — стейтлесс, 0 эффектов; provenance/svod/memory/selfwork/brain_boot не тронуты.
+
+### HOLD (этого захода)
+Живые модели (слепая оценка почерка, ответ-первым на текстах, экзамен на реальной памяти), 60 реальных прогнозов с исходами, замер времени по узлам, живое сравнение 5×7/5×12. Остаток ядровых непроставленных code_razum: ~389 из 449 (из них ~200 «M…» способности и 71 «S…» функции души, 126 C10G-описаний прочих разделов).

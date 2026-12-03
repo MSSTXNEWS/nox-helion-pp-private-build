@@ -34,7 +34,7 @@ def brain_status():
             "free_gb": free, "advice": advice, "ts": rep.get("ts")}
 
 # ---- канон v10 P1: подключение библиотек (ledger/Guard/свод/reasoning); любая ошибка импорта -> HOLD, готовое не ломается ------------
-CANON_MODS = ("reasoning", "reasoning2", "provenance", "svod_nli", "svod_ext", "actions", "ledger", "passport", "passk", "cancel", "council_events", "planner", "selfcore", "depgraph", "evals")
+CANON_MODS = ("reasoning", "reasoning2", "provenance", "svod_nli", "svod_ext", "actions", "ledger", "passport", "passk", "cancel", "council_events", "planner", "selfcore", "depgraph", "evals", "projmem", "forecast_p03", "council_run", "longctx")
 def _ledger():
     import ledger
     return ledger.OpLedger(os.environ.get("NOX_LEDGER_DIR") or (C.STATE + "/ledger"))
@@ -61,6 +61,16 @@ def canon_guard(b):
     import actions
     g = actions.Guard(b.get("project"), b.get("version"), b.get("granted") or ()); g.stopped = bool(b.get("stopped"))
     why = g.check(b.get("task") or {}); return {"allow": why is None, "why": why, "effects": 0}
+
+def canon_panel(b):
+    """Панель консилиума: проверка модели×волны (2..10 × 1..20) и ёмкость; стейтлесс, 0 эффектов."""
+    import council_run; return council_run.panel(b.get("models"), b.get("waves"))
+def canon_next_wave(b):
+    """Решение о следующей волне по списку пробелов (стейтлесс, 0 эффектов)."""
+    import council_run
+    r = council_run.Run(b.get("q", ""), sources=b.get("sources") or ())
+    for q in b.get("closed") or (): r.close_question(q)
+    return r.next_wave(b.get("gaps") or [], b.get("budget_left", 0), b.get("rights") or ())
 
 class H(BaseHTTPRequestHandler):
     def _j(self, o, code=200):
@@ -103,6 +113,8 @@ class H(BaseHTTPRequestHandler):
                 return self._j(S.svod(b.get("q", ""), c))
             if p == "/canon/ledger": return self._j(canon_ledger(b))
             if p == "/canon/guard": return self._j(canon_guard(b))
+            if p == "/canon/panel": return self._j(canon_panel(b))
+            if p == "/canon/next_wave": return self._j(canon_next_wave(b))
             if p == "/feedback": return self._j(selfimprove.feedback(b.get("q", ""), b.get("answer", ""), b.get("vote"), b.get("better"), b.get("source", "web")))
             if p == "/reflex": return self._j(reflex.reflex(b.get("text", ""), b.get("source", "owner")))
             if p == "/memory/add": return self._j({"id": smart_chat.mem().add(int(b.get("lvl", 1)), b.get("text", ""), b.get("tags", ""), float(b.get("w", 1)), "api")})
