@@ -1,1 +1,2 @@
-echo "slot6 idle 2026-12-03T15:50:45Z"
+# slot6 (Кодер B): READ-ONLY проба сервера перед установкой studii
+{ echo "== свободное место"; df -h /workspace | tail -1; echo "== порты"; ss -ltnp 2>/dev/null | grep -E ':(8104|8188|8300|8191|8192|8193|8194)\b' | awk '{print $4,$6}'; echo "== studii?"; ls -la studii 2>&1 | head; echo "== движки"; ls models 2>/dev/null | head -30; which ffmpeg piper whisper-server whisper-cli 2>&1; $( [ -x venv/bin/python ] && echo venv/bin/python || echo python3 ) -c "import importlib;[print(m,bool(importlib.util.find_spec(m))) for m in ('onnxruntime','numpy','kokoro_onnx','huggingface_hub')]"; echo "== TRAIN_OK"; ls state/TRAIN_OK 2>&1; echo "== models53"; python3 control_repo/deploy/studii/models53.py status 2>&1 | head -5; } 2>&1
