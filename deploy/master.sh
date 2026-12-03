@@ -47,4 +47,25 @@ if [ -n "$Z" ] && [ -f "$Z" ]; then rm -rf web_new && mkdir -p web_new && (cd we
 echo; echo "===== G. ТЕСТ ЧАТА ====="
 RESP=$(curl -s -m 120 -X POST http://127.0.0.1:8104/v1/chat/completions -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"Кратко по-русски: кто ты."}],"max_tokens":1024}')
 echo "тело :8104 — $(printf '%s' "$RESP"|wc -c) симв"
+echo; echo "===== H. КОД И ЗАДАЧИ НОКС (то что сделано) ====="
+$PY - <<'P3'
+import os,glob,json,time
+R="/workspace/nox"
+work={"ts":int(time.time()),"kod_nox":[],"zadachi_done":[],"zadachi_open":[]}
+for pat in ["agent/self_build/**/*.py","ops/claude/**/*.py","agent/nox_ops/**/*.py","runners/*.py","ops/**/self_*.py","ops/dispatch_brain/*.py"]:
+    for fp in glob.glob(R+"/"+pat,recursive=True)[:300]: work["kod_nox"].append(fp.replace(R+"/",""))
+for pat in ["state/*plan*.json*","state/*task*.json*","state/*exec*.json*","agent/**/plan*.json*"]:
+    for fp in glob.glob(R+"/"+pat,recursive=True)[:300]:
+        try:
+            t=open(fp,encoding="utf-8",errors="ignore").read()[:400]
+            (work["zadachi_done"] if ("done" in fp.lower() or '"done"' in t) else work["zadachi_open"]).append(fp.replace(R+"/",""))
+        except Exception: pass
+for fp in glob.glob(R+"/agent/done_*.sh"): work["zadachi_done"].append(fp.replace(R+"/",""))
+work["kod_nox"]=sorted(set(work["kod_nox"])); work["zadachi_done"]=sorted(set(work["zadachi_done"])); work["zadachi_open"]=sorted(set(work["zadachi_open"]))
+os.makedirs(R+"/state",exist_ok=True); json.dump(work,open(R+"/state/nox_work.json","w"),ensure_ascii=False,indent=1)
+print("код нокс:",len(work["kod_nox"]),"файлов | задачи done:",len(work["zadachi_done"]),"| open:",len(work["zadachi_open"]))
+print("-> state/nox_work.json (НОКС видит свой код и задачи)")
+P3
+echo; echo "===== I. УСТАНОВКА САМОРАЗУМНОГО МЕНЕДЖЕРА (24/7 внутри нокс) ====="
+bash "$D/install_services.sh"
 echo; echo "######## ИТОГ ########"; df -h /workspace|tail -1; echo "NOX 24/7. Хвост докачки: tail -f agent/out/dl_daemon.log"
