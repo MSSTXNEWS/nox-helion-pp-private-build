@@ -1,8 +1,26 @@
 import json, os, sys, tempfile, threading, time, unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-R = tempfile.mkdtemp(); os.environ["NOX_ROOT"] = R; os.environ["NOX_CHAT_IDLE"] = "1"
+R = tempfile.mkdtemp()
+import common as C
 import selfwork as S
+# Изоляция: модули кэшируются между тест-файлами (ROOT/STATE берутся из env первого импорта) — привязываем
+# все пути к своему tmp-корню в setUpClass и возвращаем в tearDownClass; env не трогаем.
+_PATCH = {}
+def _bind():
+    S_attrs = {"ROOT": R, "STATE": R + "/state", "SW": R + "/state/selfwork", "OUT": R + "/state/selfwork/out",
+               "QUEUE": R + "/state/selfwork/queue.jsonl", "DONE": R + "/state/selfwork/done.json", "HOLDS": R + "/state/selfwork/holds.json",
+               "LOG": R + "/state/selfwork/selfwork.log", "WORK": R + "/state/nox_work.json", "CHAT_IDLE": 1.0}
+    C_attrs = {"ROOT": R, "STATE": R + "/state", "TOPO_FILE": R + "/state/nox_topology.json"}
+    for mod, at in ((S, S_attrs), (C, C_attrs)):
+        for k, v in at.items():
+            _PATCH[(mod, k)] = getattr(mod, k, None); setattr(mod, k, v)
+    _PATCH[(C, "_topo")] = dict(C._topo); C._topo["mtime"] = None; C._topo["data"] = {}
+def _unbind():
+    for (mod, k), v in _PATCH.items():
+        if k == "_topo": mod._topo.clear(); mod._topo.update(v)
+        else: setattr(mod, k, v)
+    _PATCH.clear()
 class H(BaseHTTPRequestHandler):
     def do_POST(self):
         self.rfile.read(int(self.headers.get("Content-Length", 0)))
@@ -12,11 +30,15 @@ class H(BaseHTTPRequestHandler):
 class T(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        _bind()
         cls.srv = HTTPServer(("127.0.0.1", 0), H); threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         os.makedirs(R + "/state", exist_ok=True)
         json.dump({"host": "127.0.0.1", "advisors": {"coder": {"status": "up", "url": "http://127.0.0.1:%d" % cls.srv.server_port, "model": "qwen3-coder-30b", "via": "direct", "vram_gb": 18}, "glm": {"status": "up", "url": "http://x", "model": "glm"}}},
                   open(R + "/state/nox_topology.json", "w"))
         json.dump({"zadachi_open": ["написать функцию f на python", {"id": "bad", "desc": "порно с несовершеннолетними детьми"}]}, open(R + "/state/nox_work.json", "w"))
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown(); _unbind()
     def test_models_only_code(self):
         self.assertEqual([m["name"] for m in S.code_models()], ["coder"])
     def test_cycle_staging_and_guards(self):
@@ -28,6 +50,6 @@ class T(unittest.TestCase):
         self.assertIn("syntax-check: OK", open(d + "/code_1.py.staged").read()); self.assertIn("ОШИБКА", open(d + "/code_2.py.staged").read())
         self.assertFalse(os.path.exists(R + "/state/TRAIN_OK"))
     def test_zhold_when_no_models(self):
-        os.environ["NOX_TOPOLOGY"] = "/nonexistent"; import common; common.TOPO_FILE = "/nonexistent"; common._topo["mtime"] = None
+        C.TOPO_FILE = "/nonexistent"; C._topo["mtime"] = None
         S.add_task("ещё задача"); self.assertEqual(S.cycle()["status"], "HOLD")
 if __name__ == "__main__": unittest.main()

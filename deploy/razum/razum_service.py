@@ -13,6 +13,26 @@ PORT = int(os.environ.get("NOX_RAZUM_PORT", "8790"))
 def _sum(lines):
     return ask("body", [sys_msg(), {"role": "user", "content": "Сожми в 3-5 предложений:\n" + "\n".join(lines)[:6000]}], 300)
 
+def brain_status():
+    """Компактный живой статус мозга: роли ACTIVE/HOLD, докачка, свободно ГБ, совет. Нет данных -> честный HOLD."""
+    import shutil
+    def jl(p):
+        try: return json.load(open(p, encoding="utf-8"))
+        except Exception: return None
+    rep = jl(os.environ.get("NOX_INTEGRATION_REPORT") or (C.STATE + "/integration_report.json"))
+    if not rep: return {"state": "HOLD", "advice": "нет integration_report: запусти deploy/nox_bringup.sh"}
+    closed = rep.get("roles_closed") or {}; missing = rep.get("roles_missing") or []; wait = rep.get("waiting_for_download") or []
+    roles = {k: "ACTIVE" for k in closed}; roles.update({k: "HOLD" for k in missing})
+    try: free = round(shutil.disk_usage(C.ROOT if os.path.isdir(C.ROOT) else "/").free / 1e9, 1)
+    except Exception: free = None
+    if rep.get("swap") != "up": advice = "swap не отвечает: nox_bringup.sh (рестарт swap)"
+    elif missing: advice = "нет моделей ролей %s: докачка/вытеснение (nox_bringup.sh)" % ",".join(missing[:5])
+    elif wait: advice = "ждут докачки: %d" % len(wait)
+    else: advice = "всё закрыто"
+    return {"state": "ACTIVE" if rep.get("swap") == "up" and rep.get("body") == "up" else "HOLD", "body": rep.get("body"), "swap": rep.get("swap"),
+            "roles": roles, "active": len(closed), "hold": len(missing), "waiting_download": len(wait), "waiting_first": [w.get("name") for w in wait[:5]],
+            "free_gb": free, "advice": advice, "ts": rep.get("ts")}
+
 class H(BaseHTTPRequestHandler):
     def _j(self, o, code=200):
         b = json.dumps(o, ensure_ascii=False).encode()
@@ -24,14 +44,15 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         u = urlparse(self.path)
-        if u.path == "/health": return self._j({"ok": True, "ts": time.time()})
+        if u.path == "/health": return self._j({"ok": True, "ts": time.time(), "brain": brain_status()})
         if u.path == "/work":
             q = parse_qs(u.query)
             return self._j(integrate_work.view(int(q.get("limit", ["50"])[0]), q.get("detail", ["0"])[0] == "1"))
         if u.path == "/topology":
             from common import topology; return self._j(topology() or {"status": "HOLD:no-topology (запусти brain_boot.py)"})
         if u.path == "/integration":
-            try: return self._j(json.load(open(os.environ.get("NOX_INTEGRATION_REPORT") or (C.STATE + "/integration_report.json"), encoding="utf-8")))
+            try:
+                r = json.load(open(os.environ.get("NOX_INTEGRATION_REPORT") or (C.STATE + "/integration_report.json"), encoding="utf-8")); r["brain"] = brain_status(); return self._j(r)
             except Exception: return self._j({"status": "HOLD:no-integration-report (запусти brain_boot.py)"})
         if u.path == "/absorb": return self._j(selfimprove.absorb())
         if u.path == "/memory/recall":
