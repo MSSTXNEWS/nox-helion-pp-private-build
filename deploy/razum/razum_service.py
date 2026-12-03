@@ -34,7 +34,7 @@ def brain_status():
             "free_gb": free, "advice": advice, "ts": rep.get("ts")}
 
 # ---- канон v10 P1: подключение библиотек (ledger/Guard/свод/reasoning); любая ошибка импорта -> HOLD, готовое не ломается ------------
-CANON_MODS = ("reasoning", "reasoning2", "provenance", "svod_nli", "svod_ext", "actions", "ledger", "passport", "passk", "cancel", "council_events", "planner", "selfcore", "depgraph", "evals", "projmem", "forecast_p03", "council_run", "longctx", "abilities_reason", "abilities_memory", "abilities_plan", "abilities_self", "abilities_registry")
+CANON_MODS = ("reasoning", "reasoning2", "provenance", "svod_nli", "svod_ext", "actions", "ledger", "passport", "passk", "cancel", "council_events", "planner", "selfcore", "depgraph", "evals", "projmem", "forecast_p03", "council_run", "longctx", "abilities_reason", "abilities_memory", "abilities_plan", "abilities_self", "abilities_reason2", "abilities_mem2", "abilities_selfbuild", "abilities_soul", "abilities_registry")
 def _ledger():
     import ledger
     return ledger.OpLedger(os.environ.get("NOX_LEDGER_DIR") or (C.STATE + "/ledger"))
@@ -72,6 +72,18 @@ def canon_next_wave(b):
     for q in b.get("closed") or (): r.close_question(q)
     return r.next_wave(b.get("gaps") or [], b.get("budget_left", 0), b.get("rights") or ())
 
+def canon_ability(name, b):
+    """Стейтлесс-ворота самодописания/ума (0 побочных эффектов, кроме проверки зон): gate M121, zone M128 (только проверка), consistency M006, totals M200."""
+    if name == "gate":
+        import abilities_selfbuild as X; return X.gate(b["candidate"], b.get("threshold", 0.85), b.get("required", ()), b.get("baseline"), b.get("max_drop", 0.0))
+    if name == "zone":
+        import abilities_selfbuild as X; return X.zone_check(b["path"], b.get("allowed", []), b.get("denied", []))
+    if name == "consistency":
+        import abilities_reason2 as X; return X.consistency(b["passes"])
+    if name == "totals":
+        import abilities_mem2 as X; return X.check_totals([tuple(r) for r in b["rows"]], b.get("text", ""))
+    return {"error": "неизвестная способность"}
+
 class H(BaseHTTPRequestHandler):
     def _j(self, o, code=200):
         b = json.dumps(o, ensure_ascii=False).encode()
@@ -96,7 +108,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/canon/abilities":
             try:
                 import abilities_registry as AR
-                return self._j({"summary": AR.summary(), "abilities": AR.registry()})
+                return self._j({"summary": AR.summary(), "abilities": AR.registry(), "soul": AR.s_registry()})
             except Exception as e: return self._j({"error": "HOLD:" + type(e).__name__})
         if u.path == "/canon/status":
             try: return self._j(canon_status())
@@ -120,6 +132,9 @@ class H(BaseHTTPRequestHandler):
             if p == "/canon/guard": return self._j(canon_guard(b))
             if p == "/canon/panel": return self._j(canon_panel(b))
             if p == "/canon/next_wave": return self._j(canon_next_wave(b))
+            if p.startswith("/canon/ability/"):
+                try: return self._j(canon_ability(p.rsplit("/", 1)[1], b))
+                except Exception as e: return self._j({"error": "HOLD:" + type(e).__name__, "detail": str(e)[:200]})
             if p == "/feedback": return self._j(selfimprove.feedback(b.get("q", ""), b.get("answer", ""), b.get("vote"), b.get("better"), b.get("source", "web")))
             if p == "/reflex": return self._j(reflex.reflex(b.get("text", ""), b.get("source", "owner")))
             if p == "/memory/add": return self._j({"id": smart_chat.mem().add(int(b.get("lvl", 1)), b.get("text", ""), b.get("tags", ""), float(b.get("w", 1)), "api")})

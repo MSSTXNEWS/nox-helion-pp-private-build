@@ -201,3 +201,75 @@ CANON_MODS + projmem, forecast_p03, council_run, longctx (все `ok` в /canon/
 | M100 Версии идентичности при обучении | DONE(мех.)/HOLD(K1) | abilities_self · test_abilities_plan_self.py · HOLD: реальные адаптеры и их паспорта (обучение не включено) |
 | M102 Граница «я / другой» в рассуждении | DONE | abilities_self · test_abilities_plan_self.py |
 | M103 Чекпоинты состояния разума | DONE(мех.)/HOLD(K1) | abilities_self · test_abilities_plan_self.py · HOLD: рестарт реального процесса на сервере (проверена атомарная запись в тесте) |
+
+---
+## Заход 2 (кодер A) — счётчик: M закрыто 109/202 (79 ready + 30 ready_mech/HOLD(K1); осталось OPEN 93); S закрыто 15/71 (осталось 56)
+
+Приоритет владельца: ум/ответы и самодописание. Тесты: `cd deploy/razum/tests && python3 -m pytest -q` (259). HTTP: `GET /canon/abilities` (+soul), `POST /canon/ability/{gate|zone|consistency|totals}`. Обучение не включалось.
+
+| ID | Статус | Модуль / тест |
+|---|---|---|
+| M004 Поиск по дереву гипотез. | DONE | abilities_reason2 · test_abilities_reason2.py |
+| M005 Мультигипотезный выбор ответа (N-SEL). | DONE(мех.)/HOLD(K1) | abilities_reason2 · test_abilities_reason2.py · HOLD: живые кандидаты-ответы модели; сейчас критерий и штрафы допущений |
+| M006 Самосогласованность проходов. | DONE(мех.)/HOLD(K1) | abilities_reason2 · test_abilities_reason2.py · HOLD: независимые проходы на весах; сейчас сопоставление готовых проходов |
+| M010 Символьный и SAT/SMT решатель. | DONE | abilities_reason2 · test_abilities_reason2.py |
+| M013 Исполнение кода в песочнице как проверка мысли. | DONE(мех.)/HOLD(K1) | abilities_reason2 · test_abilities_reason2.py · HOLD: нет сетевой изоляции (нужен контейнер/namespace на сервере); есть лимиты CPU/RAM/время, чистая среда |
+| M014 Причинный граф вывода. | DONE | abilities_reason2 · test_abilities_reason2.py |
+| M018 Оценка сложности и двухпроцессный режим. | DONE(мех.)/HOLD(K1) | abilities_reason2 · test_abilities_reason2.py · HOLD: пороги сложности на реальных ходах модели |
+| M020 Абдуктивный модуль. | DONE | abilities_reason2 · test_abilities_reason2.py |
+| M021 Обратное рассуждение от цели. | DONE | abilities_reason2 · test_abilities_reason2.py |
+| M023 Критик-оппонент кандидата. | DONE | abilities_reason2 · test_abilities_reason2.py |
+| M027 Учёт когнитивных искажений. | DONE(мех.)/HOLD(K1) | abilities_reason2 · test_abilities_reason2.py · HOLD: проверка на живой модели (chooser — подключаемая функция) |
+| M049 Переранжирование памяти по намерению. | DONE | abilities_mem2 · test_abilities_mem2.py |
+| M050 Гибридный поиск памяти. | DONE(мех.)/HOLD(K1) | abilities_mem2 · test_abilities_mem2.py · HOLD: живой эмбеддер (сейчас лексико-концептное сходство) |
+| M055 Граф сущностей и семантическая память. | DONE | abilities_mem2 · test_abilities_mem2.py |
+| M056 Временной вывод и шкала событий. | DONE | abilities_mem2 · test_abilities_mem2.py |
+| M063 Автотеги и кластеризация воспоминаний. | DONE(мех.)/HOLD(K1) | abilities_mem2 · test_abilities_mem2.py · HOLD: живой эмбеддер для кластеризации |
+| M069 Доверие к своим воспоминаниям и к внешним источникам. | DONE | abilities_mem2 · test_abilities_mem2.py |
+| M109 Журнал ошибок самого себя. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M110 Анализ корневых причин ошибок. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M112 Детектор дрейфа поведения. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M114 Метакогнитивный выбор стратегии. | DONE | abilities_reason2 · test_abilities_reason2.py |
+| M115 Гистерезис режима глубины. | DONE | abilities_reason2 · test_abilities_reason2.py |
+| M117 Рефлексия ошибки в правило. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M120 Ошибки чата в датасет без остановки тренера. | DONE(мех.)/HOLD(K1) | abilities_selfbuild · test_abilities_selfbuild.py · HOLD: подключение к реальному сбору чата/тренеру (обучение не включено) |
+| M121 Ворота 0,85, регресс-гейт и A/B-песочница. | DONE(мех.)/HOLD(K1) | abilities_selfbuild · test_abilities_selfbuild.py · HOLD: A/B-песочница на живых весах |
+| M122 Офлайн-самоэволюция разума. | DONE(мех.)/HOLD(K1) | abilities_selfbuild · test_abilities_selfbuild.py · HOLD: прогон на реальной модели без сети |
+| M123 Очередь предложений об улучшении модулей. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M124 Защита навыков от регресса и катастрофического забывания. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M125 Критерий останова самоулучшения. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M126 Журнал прозрачных изменений разума. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M127 Безопасное самоизменение кода разума. | DONE(мех.)/HOLD(K1) | abilities_selfbuild · test_abilities_selfbuild.py · HOLD: применение к живому коду сервера (сейчас версии и проверка в памяти) |
+| M128 Карта разрешённых зон самоизменения. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M129 Кнопка и процедура отката разума. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M133 Дистилляция учителей с происхождением. | DONE(мех.)/HOLD(K1) | abilities_selfbuild · test_abilities_selfbuild.py · HOLD: реальные записи учителей |
+| M135 Библиотека выученных инструментов. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M139 Дообучение на проверенных траекториях. | DONE(мех.)/HOLD(K1) | abilities_selfbuild · test_abilities_selfbuild.py · HOLD: реальные траектории агента |
+| M143 Постоянный бенчмарк разума (NOX-Mind-Eval). | DONE(мех.)/HOLD(K1) | abilities_selfbuild · test_abilities_selfbuild.py · HOLD: две живые версии NOX на одном наборе |
+| M147 Слияние и перекрёстная проверка источников. | DONE | abilities_mem2 · test_abilities_mem2.py |
+| M150 Проверка результата инструмента. | DONE | abilities_mem2 · test_abilities_mem2.py |
+| M154 Рейтинг доверия к источникам. | DONE | abilities_mem2 · test_abilities_mem2.py |
+| M172 Информационный выигрыш как условие поиска. | DONE | abilities_reason2 · test_abilities_reason2.py |
+| M173 Ожидаемая информационная ценность действия. | DONE | abilities_reason2 · test_abilities_reason2.py |
+| M182 Защита от инъекций в данных и инструкциях. | DONE | abilities_mem2 · test_abilities_mem2.py |
+| M185 Слияние скрытых советников в одно решение. | DONE(мех.)/HOLD(K1) | abilities_selfbuild · test_abilities_selfbuild.py · HOLD: живые скрытые советники |
+| M189 Индекс здоровья разума. | DONE | abilities_selfbuild · test_abilities_selfbuild.py |
+| M194 Арбитр ядер по уверенности и цене. | DONE(мех.)/HOLD(K1) | abilities_selfbuild · test_abilities_selfbuild.py · HOLD: живые ядра и их цена |
+| M195 Изоляция и таймауты ядер. | DONE(мех.)/HOLD(K1) | abilities_selfbuild · test_abilities_selfbuild.py · HOLD: живые советники llama-server (сейчас потоки) |
+| M197 Наблюдаемость разума без выдачи секретов. | DONE | abilities_mem2 · test_abilities_mem2.py |
+| M200 Детектор внутренних противоречий готового ответа. | DONE | abilities_mem2 · test_abilities_mem2.py |
+| S09 Прожектор внимания. | DONE(мех.)/HOLD(K1) | abilities_soul · test_abilities_soul.py · HOLD: связка с живой очередью запросов сервиса |
+| S12 Автобиографическая линия. | DONE(мех.)/HOLD(K1) | abilities_soul · test_abilities_soul.py · HOLD: чтение живых первичных записей дня |
+| S13 Воспоминание по запаху контекста. | DONE(мех.)/HOLD(K1) | abilities_soul · test_abilities_soul.py · HOLD: живой индекс воспоминаний (memory.py) |
+| S14 Кривая забывания и важность. | DONE(мех.)/HOLD(K1) | abilities_soul · test_abilities_soul.py · HOLD: калибровка периода полураспада на реальных обращениях |
+| S15 Двигатель любопытства. | DONE(мех.)/HOLD(K1) | abilities_soul · test_abilities_soul.py · HOLD: связка с живым движком самоработы |
+| S17 Скука и беспокойство. | DONE | abilities_soul · test_abilities_soul.py |
+| S24 Книга обещаний. | DONE(мех.)/HOLD(K1) | abilities_soul · test_abilities_soul.py · HOLD: проверка исполнения на реальных файлах/задачах узла |
+| S25 Личные ритуалы. | DONE(мех.)/HOLD(K1) | abilities_soul · test_abilities_soul.py · HOLD: персистентность ритуалов в службе |
+| S33 Удивление и ошибки предсказания. | DONE | abilities_soul · test_abilities_soul.py |
+| S34 Чувство времени. | DONE | abilities_soul · test_abilities_soul.py |
+| S42 Послевкусие настроения. | DONE | abilities_soul · test_abilities_soul.py |
+| S45 Тихая гордость. | DONE | abilities_soul · test_abilities_soul.py |
+| S57 Важные даты. | DONE | abilities_soul · test_abilities_soul.py |
+| S65 Тишина/просто быть. | DONE | abilities_soul · test_abilities_soul.py |
+| S70 Письма будущему себе. | DONE(мех.)/HOLD(K1) | abilities_soul · test_abilities_soul.py · HOLD: персистентность писем в живой памяти |
