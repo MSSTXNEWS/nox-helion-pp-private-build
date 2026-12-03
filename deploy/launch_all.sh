@@ -25,10 +25,13 @@ echo "мозг запущен из $RZDIR"
 echo "-- 2) ВСЕ службы supervisor (код NOX 24/7) --"
 supervisorctl start all 2>&1 | tail -25
 
-echo "-- 3a) каскад: до-прописать советников в swap (proxy) — лечит «отдаёт 4» --"
+echo "-- 3a) bring-up: модели/топология/ускорения (ПЕРВЫМ, чтобы не откатил swap) --"
+NOX_BRINGUP_SWAP=0 bash control_repo/deploy/nox_bringup.sh 2>&1 | tail -15
+echo "-- 3b) каскад: советники в swap (ПОСЛЕДНИМ — консилиум остаётся) --"
 bash control_repo/deploy/fix_cascade.sh 2>&1 | tail -18
-echo "-- 3b) bring-up: модели/топология/ускорения --"
-bash control_repo/deploy/nox_bringup.sh 2>&1 | tail -15
+echo "-- 3c) топология с консилиумом (мозг подхватит по mtime) --"
+"$PY" control_repo/deploy/razum/brain_boot.py 2>&1 | tail -3
+"$PY" -c "import json;t=json.load(open('state/nox_topology.json'));a=t.get('advisors') or {};print('советники UP:',[k for k,v in a.items() if v.get('status')=='up'])" 2>/dev/null
 
 echo "-- 4) студии :8791 (в фоне с таймаутом, чтобы не вешать запуск) --"
 [ -f control_repo/deploy/studii/studii_bringup.sh ] && timeout 90 bash control_repo/deploy/studii/studii_bringup.sh 2>&1 | tail -5
