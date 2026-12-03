@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """NOX razum: общие утилиты. Только stdlib. Ничего не выдумывает: нет сервиса -> None/HOLD."""
-import json, os, time, urllib.request, threading
+import json, os, re, time, urllib.request, threading
 ROOT = os.environ.get("NOX_ROOT", "/workspace/nox")
 STATE = ROOT + "/state"
 TRACES = STATE + "/razum_traces"          # трассы для будущей дистилляции (обучение НЕ запускаем)
@@ -129,18 +129,25 @@ def ask(name_or_port, messages, max_tokens=512, temp=0.6, timeout=300):
     base = f"http://{HOST}:{name_or_port}" if isinstance(name_or_port, int) else url(name_or_port)
     if not base:
         return None
-    payload = {"messages": messages, "max_tokens": max_tokens, "temperature": temp}
     mdl = None if isinstance(name_or_port, int) else model_of(name_or_port)
-    if mdl: payload["model"] = mdl   # swap маршрутизирует по полю model
-    body = json.dumps(payload).encode()
-    req = urllib.request.Request(base + "/v1/chat/completions", data=body,
-                                 headers={"Content-Type": "application/json"})
-    try:
+    def _try(no_think):
+        payload = {"messages": messages, "max_tokens": max_tokens, "temperature": temp}
+        if no_think: payload["chat_template_kwargs"] = {"enable_thinking": False}  # ответ сразу в content, быстрее
+        if mdl: payload["model"] = mdl   # swap маршрутизирует по полю model
+        req = urllib.request.Request(base + "/v1/chat/completions",
+                                     data=json.dumps(payload).encode(),
+                                     headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
             m = json.load(r)["choices"][0]["message"]
-        return (m.get("content") or "").strip() or None
+        txt = (m.get("content") or "").strip()
+        if not txt:                                   # «думающие» модели кладут ответ в reasoning_content
+            txt = (m.get("reasoning_content") or "").strip()
+        return re.sub(r"(?is)<think>.*?</think>\s*", "", txt).strip() or None
+    try:
+        return _try(True)
     except Exception:
-        return None
+        try: return _try(False)       # модель не приняла enable_thinking — повторяем без него
+        except Exception: return None
 
 VOICE = ("Ты — NOX. Отвечай ПО-РУССКИ, от первого лица, сразу финальным ответом, "
          "без служебного текста и без упоминания советников. Глубоко, по делу, без лести.")
