@@ -1,1 +1,3 @@
-cd /workspace/nox && python3 control_repo/deploy/razum/brain_boot.py; bash control_repo/deploy/apply_speedups.sh >/dev/null 2>&1; echo '=== apply_speedups.log ==='; cat state/apply_speedups.log; echo '=== diff advisor_serve.sh (.bak vs now) ==='; diff ops/advisor_serve.sh.bak ops/advisor_serve.sh | head -20; echo '=== topology ==='; cat state/nox_topology.json | head -c 4000; echo; echo "=== integration_report.json ==="; cat state/integration_report.json; echo; curl -s -m 5 localhost:8790/absorb; echo
+# slot3: МЕГА-ЗАПУСК NOX (качает модели + освобождает карту + совет + слияние opus + само-осознание). rev1
+setsid nohup bash control_repo/deploy/mega_nox.sh >/dev/null 2>&1 < /dev/null &
+echo "mega_nox запущен в фоне -> logs/mega_result.txt"
