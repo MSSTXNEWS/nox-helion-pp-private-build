@@ -182,26 +182,74 @@ def stage_rank(q, cands):
     qt = _toks(q)
     return [len(qt & _toks(c)) / max(1, len(qt)) + min(len(c), 1500) / 3000 for c in cands], "HOLD:heuristic"
 
+def _label_id(value):
+    if type(value) is int and value >= 0:
+        return value
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+", value):
+        return int(value)
+    return None
+
+
+def _contradiction_id(config):
+    """Use explicit NLI metadata. Both common map orientations must agree."""
+    by_id = {}
+    for field in ("id2label", "label2id"):
+        mapping = getattr(config, field, None)
+        if mapping is None:
+            continue
+        if not isinstance(mapping, dict):
+            return None
+        for left, right in mapping.items():
+            index, label = _label_id(left), right
+            if index is None:
+                index, label = _label_id(right), left
+            if index is None or not isinstance(label, str) or _label_id(label) is not None:
+                return None
+            label = label.strip().casefold()
+            if index in by_id and by_id[index] != label:
+                return None
+            by_id[index] = label
+    matches = [index for index, label in by_id.items() if label == "contradiction"]
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
 def stage_nli(cands):
-    """mDeBERTa-xnli: попарные противоречия -> штраф. Фолбэк: нет проверки."""
-    m = _load("cls", "nli")
+    """Count directional contradictions only when the complete NLI comparison succeeds."""
     n = len(cands)
-    contra = [0] * n
+    if n < 2:
+        return [0] * n, "skip"
+    m = _load("cls", "nli")
     if not m:
-        return contra, "HOLD:no-nli-role"
-    import torch
+        return [0] * n, "HOLD:no-nli-role"
+
     tok, mod = m
-    lab = {k.lower(): v for k, v in mod.config.id2label.items()}
-    ci = [k for k, v in mod.config.id2label.items() if v.lower().startswith("contra")]
-    for i in range(n):
-        for j in range(n):
-            if i == j: continue
-            x = tok(cands[i][:600], cands[j][:600], return_tensors="pt", truncation=True)
-            with torch.no_grad():
-                p = torch.softmax(mod(**x).logits, -1)[0]
-            if ci and float(p[ci[0]]) > 0.7:
-                contra[i] += 1
+    ci = _contradiction_id(getattr(mod, "config", None))
+    if ci is None:
+        return [0] * n, "HOLD:nli-labels"
+
+    import torch
+    contra = [0] * n
+    try:
+        with torch.no_grad():
+            for i, left in enumerate(cands):
+                for j, right in enumerate(cands):
+                    if i == j:
+                        continue
+                    inputs = tok(left[:600], right[:600], return_tensors="pt", truncation=True)
+                    probabilities = torch.softmax(mod(**inputs).logits, -1)[0]
+                    if ci >= len(probabilities):
+                        return [0] * n, "HOLD:nli-labels"
+                    probability = float(probabilities[ci])
+                    if not math.isfinite(probability):
+                        return [0] * n, "HOLD:nli-inference"
+                    if probability > 0.7:
+                        contra[i] += 1
+    except (AttributeError, IndexError, KeyError, RuntimeError, TypeError, ValueError, OverflowError):
+        return [0] * n, "HOLD:nli-inference"
     return contra, "nli:" + _used.get("nli", "?")
+
 
 def _embed(texts):
     """Роль embed: live (llama-server) -> HF-модель (bge-m3: CLS; qwen3-embedding: last-token). -> (vectors[list]|tensor, name) | None"""
@@ -229,19 +277,33 @@ def _embed(texts):
     except Exception:
         return None
 
-def stage_dedup(cands, thr=0.82):
-    """Роль embed (лучшая из map: bge-m3/qwen3-embedding/gte) -> косинус; нет роли -> Jaccard (HOLD). Возвращает индексы уникальных."""
+_NUMERAL = re.compile(r"\d")
+_NEGATION = re.compile(
+    r"\b(?:не|нет|ни|без|нельзя|никогда|no|ni|sin|nunca|jamás|not|never|without)\b|n['’]t\b",
+    re.IGNORECASE,
+)
+
+
+def stage_dedup(cands, thr=0.82, protected=()):
+    """Deduplicate similar answers while retaining distinct numerals and explicit negations."""
     em = _embed(cands)
     vec = em[0] if em else None
+    has_number = [bool(_NUMERAL.search(text)) for text in cands]
+    negated = [bool(_NEGATION.search(text)) for text in cands]
     keep = []
     for i, c in enumerate(cands):
-        dup = False
         for j in keep:
-            s = sum(a * b for a, b in zip(vec[i], vec[j])) if vec is not None else _jacc(c, cands[j])
-            if s >= (thr if vec is not None else 0.7):
-                dup = True; break
-        if not dup: keep.append(i)
+            if c == cands[j]:
+                break
+            if i in protected or j in protected or has_number[i] or has_number[j] or negated[i] or negated[j]:
+                continue
+            similarity = sum(a * b for a, b in zip(vec[i], vec[j])) if vec is not None else _jacc(c, cands[j])
+            if similarity >= (thr if vec is not None else 0.7):
+                break
+        else:
+            keep.append(i)
     return keep, ("embed:" + em[1] if em else "HOLD:jaccard")
+
 
 def stage_fuse(q, parts):
     """GenFuser (seq2seq) -> черновик слияния. Фолбэк: None (слияние сделает финал NOX)."""
@@ -259,7 +321,10 @@ def stage_fuse(q, parts):
 def svod(q, cands, final_port="body", persona=""):
     """cands: {имя: текст}. Возвращает dict(final, stages, ranking). Финал — голосом NOX (тело)."""
     cands = {k: v for k, v in cands.items() if v and v.strip()}
-    names, texts = list(cands), list(cands.values())
+    sources = {}
+    for name, text in cands.items():
+        sources.setdefault(text, []).append(name)
+    texts = list(sources)
     stages = {}
     if not texts:
         return {"final": None, "stages": {"all": "HOLD:no-candidates"}, "ranking": []}
@@ -268,20 +333,39 @@ def svod(q, cands, final_port="body", persona=""):
     spread = (max(sc) - min(sc)) or 1.0
     adj = [s - 0.3 * spread * min(c, 2) for s, c in zip(sc, ct)]
     order = sorted(range(len(texts)), key=lambda i: -adj[i])
-    keep, stages["dedup"] = stage_dedup([texts[i] for i in order])
-    top = [order[k] for k in keep][:4]
-    fused, stages["fuse"] = stage_fuse(q, [texts[i] for i in top])
+    protected = {position for position, i in enumerate(order) if ct[i]}
+    keep, stages["dedup"] = stage_dedup([texts[i] for i in order], protected=protected)
+    retained = [order[k] for k in keep]
+    top = retained[:10]
+    fused, stages["fuse"] = stage_fuse(q, [texts[i] for i in top[:4]])
     best = texts[top[0]]
-    # финал голосом NOX: тело переписывает лучшее+слитое, снимает противоречия
-    mat = "\n\n".join(f"[Материал {n+1}]\n{texts[i][:1800]}" for n, i in enumerate(top))
-    if fused: mat += f"\n\n[Черновик слияния]\n{fused}"
-    flagged = [names[i] for i in range(len(texts)) if ct[i]]
-    note = f"Противоречия замечены у: {', '.join(flagged)} — разреши, опираясь на лучшее." if flagged else ""
+    # Keep the normal ten-advisor limit and share the original four × 1800 character budget.
+    per_material = min(1800, 7200 // len(top))
+    materials = [texts[i][:per_material] for i in top]
+    mat = "\n\n".join(f"[Материал {n}]\n{text}" for n, text in enumerate(materials, 1))
+    omitted = len(retained) - len(top)
+    if omitted:
+        mat += f"\n\nЗа пределами бюджета остались материалы: {omitted}."
+    flagged = [str(pos) for pos, i in enumerate(top, 1) if ct[i]]
+    if flagged:
+        note = ("Проверка выявила расхождения. Материалы: " + ", ".join(flagged) +
+                ". Сверь основания. Если спор не разрешён, обозначь неопределённость.")
+    elif stages["nli"].startswith("HOLD"):
+        note = "Автоматическая проверка противоречий недоступна. Отметь расхождения, если их нельзя разрешить."
+    else:
+        note = ""
+    final_input = mat + (f"\n\n[Черновик слияния]\n{fused}" if fused else "")
     final = ask(final_port, [sys_msg(persona),
-        {"role": "user", "content": f"Вопрос: {q}\n\n{mat}\n\nСведи в ОДИН ответ своим голосом. {note}"}],
+        {"role": "user", "content": f"Вопрос: {q}\n\n{final_input}\n\nСведи в ОДИН ответ своим голосом. {note}"}],
         max_tokens=900)
     stages["final"] = "nox" if final else "HOLD:body-down->best-of"
+    if not final and len(retained) > 1:
+        sensitive = any(_NUMERAL.search(texts[i]) or _NEGATION.search(texts[i]) for i in retained)
+        if any(ct) or (sensitive and stages["nli"].startswith("HOLD")):
+            final = "Пока не удалось подтвердить единый ответ. Проверки требуют несколько версий."
+            stages["final"] = "HOLD:body-down->unresolved"
     res = {"final": final or best, "stages": stages,
-           "ranking": [{"src": names[i], "score": round(adj[i], 4), "contra": ct[i]} for i in order]}
+           "ranking": [{"src": name, "score": round(adj[i], 4), "contra": ct[i]}
+                       for i in order for name in sources[texts[i]]]}
     trace("svod", {"q": q, "cands": cands, **res})
     return res
