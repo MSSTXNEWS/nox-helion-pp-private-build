@@ -7,6 +7,14 @@ TRACES = STATE + "/razum_traces"          # трассы для будущей �
 PORTS = {  # живые llama-серверы; переопределяются env NOX_PORT_<NAME>
     "body": 8104, "opus": 8192, "glm": 8191, "coder": 8193, "cascade": 8194,
 }
+HOST = os.environ.get("NOX_HOST", "127.0.0.1")
+def url(name):
+    """Адрес модели: env NOX_<NAME>_URL (полный base, напр. http://h:8104) -> иначе NOX_HOST:NOX_PORT_<NAME>/дефолт. None = модели нет."""
+    u = os.environ.get("NOX_" + name.upper() + "_URL")
+    if u:
+        return u.rstrip("/")
+    p = port(name)
+    return f"http://{HOST}:{p}" if p else None
 def port(name):
     return int(os.environ.get("NOX_PORT_" + name.upper(), PORTS.get(name, 0)) or 0)
 
@@ -23,11 +31,11 @@ def trace(kind, rec):
 
 def ask(name_or_port, messages, max_tokens=512, temp=0.6, timeout=300):
     """OpenAI-совместимый запрос к llama-server. None если недоступен (честный HOLD)."""
-    p = name_or_port if isinstance(name_or_port, int) else port(name_or_port)
-    if not p:
+    base = f"http://{HOST}:{name_or_port}" if isinstance(name_or_port, int) else url(name_or_port)
+    if not base:
         return None
     body = json.dumps({"messages": messages, "max_tokens": max_tokens, "temperature": temp}).encode()
-    req = urllib.request.Request(f"http://127.0.0.1:{p}/v1/chat/completions", data=body,
+    req = urllib.request.Request(base + "/v1/chat/completions", data=body,
                                  headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:

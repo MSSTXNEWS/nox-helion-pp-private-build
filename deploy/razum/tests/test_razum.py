@@ -28,4 +28,30 @@ class T(unittest.TestCase):
     def test_council_hold(self):
         ev = list(council_bridge.run("тест", "fast"))
         self.assertTrue(any("hold" in e for e in ev))
+    def test_env_urls(self):
+        import common
+        os.environ["NOX_OPUS_URL"] = "http://h:9/"; self.assertEqual(common.url("opus"), "http://h:9")
+        del os.environ["NOX_OPUS_URL"]
+        self.assertIsNone(common.ask("opus", [{"role": "user", "content": "x"}], timeout=2))
+    def test_work_both_formats(self):
+        import json, integrate_work as iw
+        os.environ["NOX_ROOT"] = os.environ["NOX_ROOT"]
+        p = os.path.join(os.environ["NOX_ROOT"], "w.json"); os.environ["NOX_WORK_FILE"] = p
+        self.assertEqual(iw.load()["status"], "HOLD:no-work-file")
+        json.dump({"ts": 1, "kod_nox": ["a.py"], "zadachi_done": [], "zadachi_open": ["state/x_plan.json"]}, open(p, "w"))
+        self.assertEqual(iw.view()["open"], ["state/x_plan.json"])
+        json.dump({"ts": 1, "kod": ["b.py"], "done": ["d"], "open": ["o"]}, open(p, "w"))
+        v = iw.view(); self.assertEqual((v["counts"]["code"], v["counts"]["done"]), (1, 1))
+    def test_seed_ya(self):
+        import json, razum_service as rs
+        m = memory.Memory(os.path.join(os.environ["NOX_ROOT"], "s.db"))
+        p = os.path.join(os.environ["NOX_ROOT"], "soz.json")
+        json.dump({"кто_я": "NOX", "цель_L0": "благо", "тело": {"x": 1}}, open(p, "w"), ensure_ascii=False)
+        self.assertEqual(rs.seed_ya(m, p), 2); self.assertEqual(rs.seed_ya(m, p), 0)
+        self.assertEqual(len(m.context("NOX")["core"]), 2)
+    def test_web_bridge_down(self):
+        import web_bridge
+        web_bridge.RAZUM = "http://127.0.0.1:1"
+        d, c = web_bridge.turn({"message": "hi"}, timeout=2)
+        self.assertEqual((c, d["path"]), (503, "HOLD:razum-down"))
 if __name__ == "__main__": unittest.main()

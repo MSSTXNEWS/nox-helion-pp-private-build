@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """Служба разума NOX (stdlib): :8790  POST /chat {q} | POST /svod {q,cands} | POST /reflex {text,source}
-POST /memory/add | GET /memory/recall?q= | POST /memory/sleep | POST /council {q,profile} (SSE) | GET /health"""
+POST /memory/add | GET /memory/recall?q= | POST /memory/sleep | POST /council {q,profile} (SSE) | GET /work[?detail=1] | GET /health"""
 import json, os, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import smart_chat, reflex, svod as S, council_bridge
+import smart_chat, reflex, svod as S, council_bridge, integrate_work
 from common import ask, sys_msg
 
 PORT = int(os.environ.get("NOX_RAZUM_PORT", "8790"))
@@ -24,6 +24,9 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         if u.path == "/health": return self._j({"ok": True, "ts": time.time()})
+        if u.path == "/work":
+            q = parse_qs(u.query)
+            return self._j(integrate_work.view(int(q.get("limit", ["50"])[0]), q.get("detail", ["0"])[0] == "1"))
         if u.path == "/memory/recall":
             return self._j(smart_chat.mem().context(parse_qs(u.query).get("q", [""])[0]))
         self._j({"error": "not found"}, 404)
@@ -47,6 +50,22 @@ class H(BaseHTTPRequestHandler):
         except Exception as e: return self._j({"error": str(e)}, 500)
         self._j({"error": "not found"}, 404)
 
+SEED_KEYS = ("кто_я", "цель_L0", "три_запрета")
+def seed_ya(mem=None, path=None):
+    """Сид «Я»: state/soznanie.json -> M5 (ядро Создателя). Идемпотентно (не дублирует). Нет файла -> 0."""
+    from common import STATE
+    p = path or STATE + "/soznanie.json"
+    try: soz = json.load(open(p, encoding="utf-8"))
+    except Exception: return 0
+    m = mem or smart_chat.mem(); n = 0
+    for k in SEED_KEYS:
+        v = soz.get(k)
+        if not v: continue
+        t = f"{k}: {v}"
+        if not m.c.execute("SELECT 1 FROM m WHERE lvl=5 AND text=?", (t,)).fetchone():
+            m.add(5, t, tags="soznanie", w=3.0, src="soznanie.json"); n += 1
+    return n
+
 def nightly():
     while True:  # сон раз в сутки ~04:00 локально; обучение НЕ трогаем
         t = time.localtime()
@@ -57,5 +76,7 @@ def nightly():
         time.sleep(60)
 
 if __name__ == "__main__":
+    try: seed_ya()
+    except Exception: pass
     threading.Thread(target=nightly, daemon=True).start()
-    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+    ThreadingHTTPServer((os.environ.get("NOX_RAZUM_HOST", "127.0.0.1"), PORT), H).serve_forever()
