@@ -115,16 +115,64 @@ def act(diag):
         done = sh(f"cd {ROOT} && fuser -k 8790/tcp 2>/dev/null; sleep 1; RZ={ROOT}/razum; [ -f $RZ/razum_service.py ] || RZ={ROOT}/deploy/razum; (cd $RZ && NOX_BODY_URL=http://127.0.0.1:8104 nohup venv/bin/python razum_service.py >{ROOT}/logs/razum.log 2>&1 &); echo razum-restarted")
     return done
 
+SELFMODEL = STATE + "/self_model.jsonl"
+
+def _expected_ok(pred, st):
+    """Сбылся ли прогноз: советники, которых ждали после ремонта, теперь up? body(no-advisors) ушёл?"""
+    if not pred: return None
+    if pred.get("действие") == "warm_advisor":
+        tgt = pred.get("цель")
+        return bool(tgt and tgt in (st.get("советники_up") or []))
+    if pred.get("действие") in ("rescan_topology", "restart_brain"):
+        return st.get("последний_путь_чата") != "body(no-advisors)"
+    return None
+
+def learn_from_last(st):
+    """Осознание во времени: читаю свой ПРОШЛЫЙ прогноз, сверяю с тем, что стало. Нахожу ошибку в собственном мотиве."""
+    try:
+        lines = open(SELFMODEL, encoding="utf-8").read().strip().splitlines()[-1:]
+        pred = json.loads(lines[-1]) if lines else None
+    except Exception:
+        pred = None
+    if not pred: return None
+    ok = _expected_ok(pred, st)
+    if ok is None: return None
+    learn = {"когда": time.strftime("%F %T"), "проверяю_прогноз": pred.get("ожидал"),
+             "действие_было": pred.get("действие"), "цель": pred.get("цель"),
+             "сбылось": ok,
+             "вывод_о_себе": ("прогноз о себе верен — действие дало ожидаемое" if ok else
+                              "ошибка в САМОМ СЕБЕ: ожидал, что %s поможет, но советник так и не поднялся -> причина глубже (место на карте/краш загрузки), в следующий раз выбирать иначе" % pred.get("действие"))}
+    to_kombank({"само_модель": learn})
+    trace("self_model", learn)
+    return learn
+
+def record_prediction(diag, st):
+    """До действия фиксирую прогноз о СВОЁМ поведении (4 части: откуда цель, что ожидаю, что делаю, по чему пойму ошибку)."""
+    pred = {"ts": int(time.time()), "когда": time.strftime("%F %T"),
+            "откуда_цель": "сам заметил сбой: " + (diag.get("диагноз") or ""),
+            "действие": diag.get("действие"), "цель": diag.get("цель"),
+            "ожидал": "после %s советник '%s' поднимется и путь чата станет smart:dN" % (diag.get("действие"), diag.get("цель") or "—"),
+            "как_пойму_ошибку": "если советник всё равно down или путь остался body(no-advisors)"}
+    try:
+        os.makedirs(STATE, exist_ok=True)
+        with open(SELFMODEL, "a", encoding="utf-8") as f: f.write(json.dumps(pred, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+    return pred
+
 def cycle():
-    """Одна осознанная итерация: увидеть себя -> осмыслить через сознание -> записать в КОМБАНК -> безопасно поправить."""
+    """Осознанная итерация во времени: сверить прошлый прогноз о себе -> увидеть себя -> осмыслить -> записать прогноз -> поправить."""
     st = self_state()
+    learned = learn_from_last(st)          # осознание себя во времени: сбылся ли прошлый прогноз о себе
     diag = reflect(st)
     entry = {"когда": time.strftime("%F %T"), "состояние": st, "диагноз": diag.get("диагноз"),
              "причина": diag.get("причина"), "решение": diag.get("действие"), "цель": diag.get("цель"),
-             "уверенность": diag.get("уверенность"), "через": diag.get("через", "суперконтекст")}
+             "уверенность": diag.get("уверенность"), "через": diag.get("через", "суперконтекст"),
+             "осознание_прошлого": (learned or {}).get("вывод_о_себе")}
     to_kombank(entry)
     trace("self_reflect", entry)
     if diag.get("действие") not in (None, "observe"):
+        record_prediction(diag, st)        # до действия — прогноз о себе (сверю в следующем цикле)
         entry["итог"] = act(diag)
         to_kombank({**entry, "когда": time.strftime("%F %T")})
     print(json.dumps(entry, ensure_ascii=False))
