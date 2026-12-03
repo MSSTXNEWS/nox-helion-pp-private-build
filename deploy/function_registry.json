@@ -27,7 +27,7 @@
  "код": {
   "model": "Qwen3-Coder-30B + Devstral-Small-2-24B + OpenCode-Nemotron-7B",
   "status": "есть/карта",
-  "note": "Devstral SWE-bench Verified 68.0"
+  "note": "Devstral Small 2 SWE-bench Verified 68.0 (mistral.ai/news/devstral-2-vibe-cli, Apache-2.0); у Qwen3-Coder-30B-A3B первичного числа SWE-bench на карте нет - прямое сравнение [ПРОВЕРИТЬ], Devstral остаётся добавкой для агентного SWE"
  },
  "контекст_держатель": {
   "model": "Qwen2.5-14B-1M / 7B-1M",
@@ -57,9 +57,9 @@
   "note": "MTEB-ML 69.45 vs 59.56"
  },
  "факт_чек": {
-  "model": "Bespoke-MiniCheck-7B (fallback MiniCheck-Flan-T5)",
+  "model": "MiniCheck-Flan-T5-Large (MIT) ; Bespoke-MiniCheck-7B только некоммерчески (CC BY-NC 4.0)",
   "status": "есть/карта",
-  "note": "уже в map"
+  "note": "оба en-only, GGUF нет; числа LLM-AggreFact только на картинках карт [ПРОВЕРИТЬ]; для ru/es - mDeBERTa-xnli"
  },
  "математика": {
   "model": "Qwen3-4B-Thinking-2507 (fallback Qwen2.5-Math-1.5B/7B)",
@@ -87,12 +87,12 @@
  "зрение": {
   "model": "Qwen3-VL-8B + Skywork-VL-Reward (fallback Qwen2.5-VL-7B)",
   "status": "карта",
-  "note": ""
+  "note": "ПОДТВЕРЖДЕНО (arXiv 2511.21631 Table 4, Apache-2.0): Qwen3-VL-8B MMMU 69.6, MathVista 77.2, DocVQA 96.1, OCRBench 896, ChartQA 89.6 vs Qwen2.5-VL-7B 58.6/68.2/95.7/864/87.3"
  },
  "перевод": {
   "model": "HY-MT1.5-7B (fallback Helsinki RU<->ES, NLLB)",
   "status": "карта",
-  "note": "ПОДТВЕРЖДЕНО ru/es в языках; FLORES EN<->XX XCOMET 0.9093; лицензия [ПРОВЕРИТЬ]"
+  "note": "ПОДТВЕРЖДЕНО ru/es; FLORES EN<->XX XCOMET 0.9093; лицензия Tencent HY Community: нет в ЕС/UK/Ю.Корея, запрет использовать выходы для улучшения других моделей, >100M MAU - лицензия"
  },
  "рисование": {
   "model": "flux + ComfyUI",
@@ -105,7 +105,7 @@
  "роутер_глубины": {
   "model": "Arch-Router-1.5B",
   "status": "карта",
-  "note": "ПОДТВЕРЖДЕНО routing acc 93.17 (arXiv 2506.16655); это роутинг доменов/действий, под глубину — заданием политик; лицензия katanemo-research"
+  "note": "ПОДТВЕРЖДЕНО routing acc 93.17 (arXiv 2506.16655); под глубину - заданием политик; ЛИЦЕНЗИЯ: DigitalOcean Community License - коммерция только по отдельной лицензии; личное/исследовательское ок"
  },
  "улучшитель_запроса": {
   "model": "tobil/qmd-query-expansion-1.7B (lex/vec/hyde) (fallback нано-LLM + промпт)",
@@ -123,12 +123,13 @@
   "note": "control-vector/анти-клише"
  },
  "stt": {
-  "model": "whisper-large-v3-turbo q5_0 (fallback whisper-small)",
-  "status": "карта"
+  "model": "GigaAM-v3 e2e-RNNT (ru, ONNX/onnx-asr) + whisper-large-v3-turbo q5_0 (en/прочие, fallback whisper-small)",
+  "status": "карта",
+  "note": "ПОДТВЕРЖДЕНО (карта ai-sage/GigaAM-v3, MIT): ru avg WER 8.4 vs Whisper-large-v3 25.1; whisper turbo ru WER отдельно не найден [ПРОВЕРИТЬ]; роутинг по языку: ru -> GigaAM, иначе whisper"
  },
  "tts": {
   "model": "Qwen3-TTS-1.7B (ru) (fallback Kokoro-82M)",
   "status": "карта",
-  "note": "[ПРОВЕРИТЬ] качество ru и работу без FA2"
+  "note": "Qwen3-TTS: ru в списке из 10 языков, Apache-2.0, ru WER 3.212 (Base-вариант, колонки таблицы читаются неоднозначно); 9 пресетов без русского спикера - на ru качество [ПРОВЕРИТЬ]; FA2 по карте опционален (только экономит память); sdpa на Turing [ПРОВЕРИТЬ]. Альт: F5-TTS_RUSSIAN (CC BY-NC 4.0 - некоммерч.)"
  }
 }

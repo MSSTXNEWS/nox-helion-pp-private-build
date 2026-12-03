@@ -1,69 +1,578 @@
 [
- {"name":"body","repo":"unsloth/Qwen3.6-35B-A3B-GGUF","path":"models/body/unsloth/Qwen3.6-35B-A3B-GGUF","include":"*UD-Q4_K_M*.gguf","class":"disk","role":"ядро/тело"},
- {"name":"opus-35b","repo":"mradermacher/Huihui-Qwen3.6-35B-A3B-Claude-4.6-Opus-abliterated-i1-GGUF","path":"models/big/council/huihui-opus-35b","include":"*i1-Q4_K_M*.gguf","class":"disk","role":"совет старший"},
- {"name":"glm-47","repo":"unsloth/GLM-4.7-Flash-GGUF","path":"models/big/council/glm-4.7-flash","include":"*UD-Q4_K_XL*.gguf","class":"disk","role":"совет агентный"},
- {"name":"coder-30b","repo":"unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF","path":"models/agents/qwen3coder30b","include":"*IQ4_XS*.gguf","class":"disk","role":"код старший"},
- {"name":"qwen3-30b-a3b","repo":"unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF","path":"models/subcores/qwen3-30b-a3b-instruct","include":"*Q4_K_M*.gguf","class":"disk","role":"каскад"},
- {"name":"qwq-32b","repo":"bartowski/Qwen_QwQ-32B-GGUF","path":"models/warm/qwq-32b","include":"*Q4_K_M*.gguf","class":"disk","role":"дивергентный"},
- {"name":"qwen3-32b","repo":"bartowski/Qwen_Qwen3-32B-GGUF","path":"models/warm/qwen3-32b","include":"*Q4_K_M*.gguf","class":"disk","role":"надёжный разум"},
- {"name":"gpt-oss-20b","repo":"ggml-org/gpt-oss-20b-GGUF","path":"models/warm/gpt-oss-20b","include":"*.gguf","class":"disk","stream_ok":true,"role":"учитель глубины"},
- {"name":"gemma3-12b","repo":"unsloth/gemma-3-12b-it-GGUF","path":"models/warm/gemma3-12b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"альтернативный взгляд"},
- {"name":"mistral-small-24b","repo":"bartowski/Mistral-Small-3.2-24B-Instruct-2506-GGUF","path":"models/warm/mistral-small-24b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"учитель"},
- {"name":"ctx-14b-1m","repo":"bartowski/Qwen2.5-14B-Instruct-1M-GGUF","path":"models/context/qwen25-14b-1m","include":"*Q4_K_M*.gguf","class":"disk","role":"контекст-держатель"},
- {"name":"ctx-7b-1m","repo":"bartowski/Qwen2.5-7B-Instruct-1M-GGUF","path":"models/context/qwen25-7b-1m","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"контекст лёгкий"},
- {"name":"gen_fuser","repo":"llm-blender/gen_fuser_3b","path":"models/svod/gen_fuser_3b","class":"disk","role":"свод/слияние (fallback)","note":"2023 T5-3B pytorch, 19 загрузок, не GGUF; основной свод теперь MoA-агрегатор на qwen3-30b-a3b (без докачки), см. UPGRADES.md"},
- {"name":"pairrm","repo":"llm-blender/PairRM","path":"models/svod/pairrm","class":"disk","role":"свод/ранг"},
- {"name":"skywork-reward","repo":"Skywork/Skywork-Reward-V2-Llama-3.1-8B","path":"models/judge/skywork-reward-v2-8b","class":"disk","stream_ok":true,"role":"критик/награда"},
- {"name":"skywork-reward-small","repo":"Skywork/Skywork-Reward-V2-Qwen3-1.7B","path":"models/judge/skywork-reward-1.7b","class":"disk","role":"критик лёгкий"},
- {"name":"bge-m3","repo":"BAAI/bge-m3","path":"models/memory/bge-m3","class":"disk","role":"эмбеддинги"},
- {"name":"bge-reranker","repo":"BAAI/bge-reranker-v2-m3","path":"models/memory/bge-reranker","class":"disk","role":"реранк"},
- {"name":"qwen3-reranker-0.6b","repo":"Qwen/Qwen3-Reranker-0.6B","path":"models/memory/qwen3-reranker-0.6b","class":"disk","stream_ok":true,"role":"реранк лёгкий"},
- {"name":"qwen3-embed-0.6b","repo":"Qwen/Qwen3-Embedding-0.6B","path":"models/memory/qwen3-embed-0.6b","class":"disk","stream_ok":true,"role":"эмбеддинги альт"},
- {"name":"gte-multilingual","repo":"Alibaba-NLP/gte-multilingual-base","path":"models/memory/gte-multilingual","class":"disk","stream_ok":true,"role":"эмбеддинги мультиязык"},
- {"name":"mdeberta-xnli","repo":"MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7","path":"models/spec/nli","class":"disk","role":"NLI противоречия"},
- {"name":"deberta-zeroshot","repo":"MoritzLaurer/deberta-v3-base-zeroshot-v2.0","path":"models/spec/zeroshot","class":"disk","stream_ok":true,"role":"zero-shot классиф"},
- {"name":"minicheck","repo":"lytang/MiniCheck-Flan-T5-Large","path":"models/spec/minicheck","class":"disk","stream_ok":true,"role":"факт-чек"},
- {"name":"bespoke-minicheck-7b","repo":"bespokelabs/Bespoke-MiniCheck-7B","path":"models/spec/bespoke-minicheck-7b","class":"disk","stream_ok":true,"role":"факт-чек сильный"},
- {"name":"lynx-8b","repo":"PatronusAI/Llama-3-Patronus-Lynx-8B-Instruct","path":"models/spec/lynx-8b","class":"disk","stream_ok":true,"role":"галлюцинации"},
- {"name":"math-1.5b","repo":"bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF","path":"models/spec/math-1.5b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"математика"},
- {"name":"math-7b","repo":"bartowski/Qwen2.5-Math-7B-Instruct-GGUF","path":"models/spec/math-7b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"математика сильная"},
- {"name":"coder-1.5b","repo":"bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF","path":"models/spec/coder-1.5b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"код лёгкий"},
- {"name":"nemotron-code-7b","repo":"bartowski/nvidia_OpenCodeReasoning-Nemotron-7B-GGUF","path":"models/big/bartowski/nvidia_OpenCodeReasoning-Nemotron-7B-GGUF","include":"*Q4_K_M*.gguf","class":"disk","role":"код-ревью"},
- {"name":"shieldgemma-2b","repo":"bartowski/shieldgemma-2b-GGUF","path":"models/spec/shieldgemma-2b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"guard"},
- {"name":"llama-guard-3-1b","repo":"bartowski/Llama-Guard-3-1B-GGUF","path":"models/spec/llama-guard-3-1b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"guard альт"},
- {"name":"prompt-guard","repo":"meta-llama/Llama-Prompt-Guard-2-86M","path":"models/spec/prompt-guard","class":"disk","stream_ok":true,"role":"анти-джейлбрейк"},
- {"name":"gliner","repo":"urchade/gliner_multi_pii-v1","path":"models/spec/gliner","class":"disk","role":"NER сущности"},
- {"name":"cedr-emotion","repo":"fyaronskiy/ruRoberta-large-ru-go-emotions","path":"models/emotion/fyaronskiy/ruRoberta-large-ru-go-emotions","class":"disk","role":"эмоция собеседника"},
- {"name":"rubert-tiny2","repo":"cointegrated/rubert-tiny2","path":"models/emotion/rubert-tiny2","class":"disk","stream_ok":true,"role":"ru классификатор"},
- {"name":"qwen-vl-7b","repo":"ggml-org/Qwen2.5-VL-7B-Instruct-GGUF","path":"models/vision/qwen-vl","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"зрение"},
- {"name":"skywork-vl-reward","repo":"Skywork/Skywork-VL-Reward-7B","path":"models/vision/skywork-vl-reward","class":"disk","stream_ok":true,"role":"судья графики"},
- {"name":"mt-ru-es","repo":"Helsinki-NLP/opus-mt-ru-es","path":"models/spec/mt-ru-es","class":"disk","stream_ok":true,"role":"перевод RU->ES"},
- {"name":"mt-es-ru","repo":"Helsinki-NLP/opus-mt-es-ru","path":"models/spec/mt-es-ru","class":"disk","stream_ok":true,"role":"перевод ES->RU"},
- {"name":"mt-ru-en","repo":"Helsinki-NLP/opus-mt-ru-en","path":"models/warm/Helsinki-NLP/opus-mt-ru-en","class":"disk","stream_ok":true,"role":"перевод RU->EN"},
- {"name":"mt-en-ru","repo":"Helsinki-NLP/opus-mt-en-ru","path":"models/warm/Helsinki-NLP/opus-mt-en-ru","class":"disk","stream_ok":true,"role":"перевод EN->RU"},
- {"name":"nllb-600m","repo":"facebook/nllb-200-distilled-600M","path":"models/spec/nllb-600m","class":"disk","stream_ok":true,"role":"перевод мультиязык"},
- {"name":"draft-0.5b","repo":"bartowski/Qwen2.5-0.5B-Instruct-GGUF","path":"models/draft/qwen05b","include":"*Q4_K_M*.gguf","class":"disk","role":"draft speculative (устар.)","note":"fallback; для Qwen3.x dense лучше draft-qwen3-0.6b (vocab 151936 совпадает с Qwen3-32B); для Qwen3.6-35B-A3B — MTP, см. body-mtp"},
- {"name":"whisper-small","repo":"ggml-org/whisper.cpp","path":"models/voice/whisper-small","include":"*small*.bin","class":"disk","stream_ok":true,"role":"STT распознавание"},
- {"name":"silero-vad","repo":"onnx-community/silero-vad","path":"models/voice/silero-vad","class":"disk","stream_ok":true,"role":"VAD активность голоса"},
- {"name":"kokoro-tts","repo":"onnx-community/Kokoro-82M-v1.0-ONNX","path":"models/voice/kokoro-tts","class":"disk","stream_ok":true,"role":"TTS синтез"},
- {"name":"nemotron-nano-4b","repo":"bartowski/nvidia_NVIDIA-Nemotron-3-Nano-4B-GGUF","path":"models/warm/nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF","include":"*Q4_K_M*.gguf","class":"disk","role":"советник нано"},
- {"name":"tlite-2.1","repo":"t-tech/T-lite-it-2.1-GGUF","path":"models/warm/t-tech/T-lite-it-2.1-GGUF","include":"*Q4_K_M*.gguf","class":"disk","role":"RU советник"},
- {"name":"stewards-9b","repo":"unsloth/Qwen3.5-9B-GGUF","path":"models/stewards/unsloth/Qwen3.5-9B-GGUF","include":"*Q4_K_M*.gguf","class":"disk","role":"распорядитель"},
- {"name":"nemotron-cascade-8b","repo":"mradermacher/Nemotron-Cascade-8B-Thinking-GGUF","path":"models/warm/nemotron-cascade-8b-thinking","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"каскад мышление"},
- {"name":"qwen3guard-0.6b","repo":"Qwen/Qwen3Guard-Gen-0.6B","path":"models/guard/Qwen3Guard-Gen-0.6B","class":"disk","role":"guard 3 запрета"},
- {"name":"math-prm","repo":"Qwen/Qwen2.5-Math-PRM-7B","path":"models/spec/math-prm-7b","class":"disk","stream_ok":true,"role":"процесс-награда шагов"},
- {"name":"qwen3-embed-4b","repo":"Qwen/Qwen3-Embedding-4B-GGUF","path":"models/memory/qwen3-embed-4b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"эмбеддинги ОСНОВНОЙ (MTEB-ML 69.45 vs bge-m3 59.56)","note":"fallback: bge-m3"},
- {"name":"qwen3-reranker-4b","repo":"mradermacher/Qwen3-Reranker-4B-GGUF","path":"models/memory/qwen3-reranker-4b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"реранк ОСНОВНОЙ (MMTEB-R 72.74 vs bge-v2-m3 58.36)","note":"fallback: bge-reranker, qwen3-reranker-0.6b"},
- {"name":"qwen3-vl-8b","repo":"Qwen/Qwen3-VL-8B-Instruct-GGUF","path":"models/vision/qwen3-vl-8b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"зрение ОСНОВНОЕ (замена Qwen2.5-VL)","note":"fallback: qwen-vl-7b; mmproj отдельной записью"},
- {"name":"qwen3-vl-8b-mmproj","repo":"Qwen/Qwen3-VL-8B-Instruct-GGUF","path":"models/vision/qwen3-vl-8b-mmproj","include":"*mmproj*Q8_0*.gguf","class":"disk","stream_ok":true,"role":"зрение mmproj"},
- {"name":"whisper-large-v3-turbo","repo":"ggerganov/whisper.cpp","path":"models/voice/whisper-large-v3-turbo","include":"*large-v3-turbo-q5_0.bin","class":"disk","stream_ok":true,"role":"STT ОСНОВНОЙ (809M, 4 decoder-слоя)","note":"fallback: whisper-small"},
- {"name":"devstral-small-2-24b","repo":"unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF","path":"models/agents/devstral-small-2-24b","include":"*Q4_K_M*.gguf","class":"disk","role":"код агентный SWE (SWE-bench Verified 68.0%)","note":"добавка к coder-30b, не замена"},
- {"name":"qwen3-4b-thinking-2507","repo":"unsloth/Qwen3-4B-Thinking-2507-GGUF","path":"models/spec/qwen3-4b-thinking-2507","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"математика/рассуждение нано (AIME25 81.3)","note":"fallback: math-1.5b, math-7b"},
- {"name":"arch-router-1.5b","repo":"katanemo/Arch-Router-1.5B.gguf","path":"models/spec/arch-router-1.5b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"роутер глубины/маршрутов (заполняет HOLD)","note":"ПОДТВЕРЖДЕНО: arXiv 2506.16655 Table 1 overall 93.17 vs GPT-4o 89.74, Claude-sonnet-3.7 92.79 (их датасет доменов/действий, не глубина); лицензия katanemo-research — проверить условия"},
- {"name":"hy-mt1.5-7b","repo":"tencent/HY-MT1.5-7B-GGUF","path":"models/spec/hy-mt1.5-7b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"перевод сильный RU/ES/EN","note":"ПОДТВЕРЖДЕНО: ru и es в списке языков карты; arXiv 2512.24092 XCOMET FLORES EN<->XX 0.9093, WMT25 0.6159 (по парам ru/es чисел нет); лицензия License.txt Tencent — [ПРОВЕРИТЬ] территориальные условия; temp0.7 top_k20 top_p0.6 rep1.05; fallback: Helsinki opus-mt, nllb-600m"},
- {"name":"qwen3guard-4b","repo":"Qwen/Qwen3Guard-Gen-4B","path":"models/guard/Qwen3Guard-Gen-4B","class":"disk","stream_ok":true,"role":"guard 3 запрета сильный","note":"ПОДТВЕРЖДЕНО: arXiv 2510.14276 strict F1 4B: RTP-LX prompt ru 90.7 es 87.5; PolyGuard resp ru 79.0 es 79.0; EN prompt avg 89.3; apache-2.0; fallback: qwen3guard-0.6b (ru 85.7 / es 85.3)"},
- {"name":"qwen3-tts-1.7b","repo":"Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice","path":"models/voice/qwen3-tts-1.7b","class":"disk","stream_ok":true,"role":"TTS с русским (fp16/sdpa, без FA2)","note":"fallback: kokoro-tts"},
- {"name":"body-mtp","repo":"unsloth/Qwen3.6-35B-A3B-MTP-GGUF","path":"models/body/unsloth/Qwen3.6-35B-A3B-MTP-GGUF","include":"*UD-Q4_K_M*.gguf","class":"disk","role":"ядро/тело с MTP-головой (замена body для --spec-type draft-mtp)","note":"mtp_num_hidden_layers=1 в config Qwen3.6; llama.cpp PR #22673 merged; ускорение на Turing [ПРОВЕРИТЬ] замером; fallback: body"},
- {"name":"draft-qwen3-0.6b","repo":"unsloth/Qwen3-0.6B-GGUF","path":"models/draft/qwen3-0.6b","include":"*Q8_0*.gguf","class":"disk","stream_ok":true,"role":"draft для dense Qwen3-32B/Qwen3-14B (-md)","note":"vocab_size 151936 = Qwen3-32B (config); fallback: draft-0.5b"},
- {"name":"query-expander-1.7b","repo":"tobil/qmd-query-expansion-1.7B-gguf","path":"models/spec/query-expander-1.7b","include":"*q4_k_m*.gguf","class":"disk","stream_ok":true,"role":"улучшитель запроса (lex/vec/hyde)","note":"MIT, 94.5k загрузок, Qwen3-1.7B SFT+GRPO, 1.28 ГБ; ТОЛЬКО en по карте — ru/es [ПРОВЕРИТЬ]; fallback: общий нано (Qwen3-4B-Thinking) с промптом"}
+ {
+  "name": "body",
+  "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+  "path": "models/body/unsloth/Qwen3.6-35B-A3B-GGUF",
+  "include": "*UD-Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "ядро/тело"
+ },
+ {
+  "name": "opus-35b",
+  "repo": "mradermacher/Huihui-Qwen3.6-35B-A3B-Claude-4.6-Opus-abliterated-i1-GGUF",
+  "path": "models/big/council/huihui-opus-35b",
+  "include": "*i1-Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "совет старший"
+ },
+ {
+  "name": "glm-47",
+  "repo": "unsloth/GLM-4.7-Flash-GGUF",
+  "path": "models/big/council/glm-4.7-flash",
+  "include": "*UD-Q4_K_XL*.gguf",
+  "class": "disk",
+  "role": "совет агентный"
+ },
+ {
+  "name": "coder-30b",
+  "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+  "path": "models/agents/qwen3coder30b",
+  "include": "*IQ4_XS*.gguf",
+  "class": "disk",
+  "role": "код старший"
+ },
+ {
+  "name": "qwen3-30b-a3b",
+  "repo": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+  "path": "models/subcores/qwen3-30b-a3b-instruct",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "каскад"
+ },
+ {
+  "name": "qwq-32b",
+  "repo": "bartowski/Qwen_QwQ-32B-GGUF",
+  "path": "models/warm/qwq-32b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "дивергентный"
+ },
+ {
+  "name": "qwen3-32b",
+  "repo": "bartowski/Qwen_Qwen3-32B-GGUF",
+  "path": "models/warm/qwen3-32b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "надёжный разум"
+ },
+ {
+  "name": "gpt-oss-20b",
+  "repo": "ggml-org/gpt-oss-20b-GGUF",
+  "path": "models/warm/gpt-oss-20b",
+  "include": "*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "учитель глубины"
+ },
+ {
+  "name": "gemma3-12b",
+  "repo": "unsloth/gemma-3-12b-it-GGUF",
+  "path": "models/warm/gemma3-12b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "альтернативный взгляд"
+ },
+ {
+  "name": "mistral-small-24b",
+  "repo": "bartowski/Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+  "path": "models/warm/mistral-small-24b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "учитель"
+ },
+ {
+  "name": "ctx-14b-1m",
+  "repo": "bartowski/Qwen2.5-14B-Instruct-1M-GGUF",
+  "path": "models/context/qwen25-14b-1m",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "контекст-держатель"
+ },
+ {
+  "name": "ctx-7b-1m",
+  "repo": "bartowski/Qwen2.5-7B-Instruct-1M-GGUF",
+  "path": "models/context/qwen25-7b-1m",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "контекст лёгкий"
+ },
+ {
+  "name": "gen_fuser",
+  "repo": "llm-blender/gen_fuser_3b",
+  "path": "models/svod/gen_fuser_3b",
+  "class": "disk",
+  "role": "свод/слияние (fallback)",
+  "note": "2023 T5-3B pytorch, 19 загрузок, не GGUF; основной свод теперь MoA-агрегатор на qwen3-30b-a3b (без докачки), см. UPGRADES.md"
+ },
+ {
+  "name": "pairrm",
+  "repo": "llm-blender/PairRM",
+  "path": "models/svod/pairrm",
+  "class": "disk",
+  "role": "свод/ранг"
+ },
+ {
+  "name": "skywork-reward",
+  "repo": "Skywork/Skywork-Reward-V2-Llama-3.1-8B",
+  "path": "models/judge/skywork-reward-v2-8b",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "критик/награда"
+ },
+ {
+  "name": "skywork-reward-small",
+  "repo": "Skywork/Skywork-Reward-V2-Qwen3-1.7B",
+  "path": "models/judge/skywork-reward-1.7b",
+  "class": "disk",
+  "role": "критик лёгкий"
+ },
+ {
+  "name": "bge-m3",
+  "repo": "BAAI/bge-m3",
+  "path": "models/memory/bge-m3",
+  "class": "disk",
+  "role": "эмбеддинги"
+ },
+ {
+  "name": "bge-reranker",
+  "repo": "BAAI/bge-reranker-v2-m3",
+  "path": "models/memory/bge-reranker",
+  "class": "disk",
+  "role": "реранк"
+ },
+ {
+  "name": "qwen3-reranker-0.6b",
+  "repo": "Qwen/Qwen3-Reranker-0.6B",
+  "path": "models/memory/qwen3-reranker-0.6b",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "реранк лёгкий"
+ },
+ {
+  "name": "qwen3-embed-0.6b",
+  "repo": "Qwen/Qwen3-Embedding-0.6B",
+  "path": "models/memory/qwen3-embed-0.6b",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "эмбеддинги альт"
+ },
+ {
+  "name": "gte-multilingual",
+  "repo": "Alibaba-NLP/gte-multilingual-base",
+  "path": "models/memory/gte-multilingual",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "эмбеддинги мультиязык"
+ },
+ {
+  "name": "mdeberta-xnli",
+  "repo": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+  "path": "models/spec/nli",
+  "class": "disk",
+  "role": "NLI противоречия"
+ },
+ {
+  "name": "deberta-zeroshot",
+  "repo": "MoritzLaurer/deberta-v3-base-zeroshot-v2.0",
+  "path": "models/spec/zeroshot",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "zero-shot классиф"
+ },
+ {
+  "name": "minicheck",
+  "repo": "lytang/MiniCheck-Flan-T5-Large",
+  "path": "models/spec/minicheck",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "факт-чек",
+  "note": "MIT, en-only, <1B; LLM-AggreFact: +4-10% abs над спец-фактчекерами, на уровне GPT-4 (карта, без таблицы)"
+ },
+ {
+  "name": "bespoke-minicheck-7b",
+  "repo": "bespokelabs/Bespoke-MiniCheck-7B",
+  "path": "models/spec/bespoke-minicheck-7b",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "факт-чек сильный",
+  "note": "ВНИМАНИЕ: лицензия CC BY-NC 4.0 (некоммерческая); база internlm2_5-7b-chat; GGUF нет; en-only; числа LLM-AggreFact только картинкой. Для коммерции - minicheck (Flan-T5-Large, MIT)"
+ },
+ {
+  "name": "lynx-8b",
+  "repo": "PatronusAI/Llama-3-Patronus-Lynx-8B-Instruct",
+  "path": "models/spec/lynx-8b",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "галлюцинации"
+ },
+ {
+  "name": "math-1.5b",
+  "repo": "bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF",
+  "path": "models/spec/math-1.5b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "математика"
+ },
+ {
+  "name": "math-7b",
+  "repo": "bartowski/Qwen2.5-Math-7B-Instruct-GGUF",
+  "path": "models/spec/math-7b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "математика сильная"
+ },
+ {
+  "name": "coder-1.5b",
+  "repo": "bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+  "path": "models/spec/coder-1.5b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "код лёгкий"
+ },
+ {
+  "name": "nemotron-code-7b",
+  "repo": "bartowski/nvidia_OpenCodeReasoning-Nemotron-7B-GGUF",
+  "path": "models/big/bartowski/nvidia_OpenCodeReasoning-Nemotron-7B-GGUF",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "код-ревью"
+ },
+ {
+  "name": "shieldgemma-2b",
+  "repo": "bartowski/shieldgemma-2b-GGUF",
+  "path": "models/spec/shieldgemma-2b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "guard"
+ },
+ {
+  "name": "llama-guard-3-1b",
+  "repo": "bartowski/Llama-Guard-3-1B-GGUF",
+  "path": "models/spec/llama-guard-3-1b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "guard альт"
+ },
+ {
+  "name": "prompt-guard",
+  "repo": "meta-llama/Llama-Prompt-Guard-2-86M",
+  "path": "models/spec/prompt-guard",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "анти-джейлбрейк"
+ },
+ {
+  "name": "gliner",
+  "repo": "urchade/gliner_multi_pii-v1",
+  "path": "models/spec/gliner",
+  "class": "disk",
+  "role": "NER сущности"
+ },
+ {
+  "name": "cedr-emotion",
+  "repo": "fyaronskiy/ruRoberta-large-ru-go-emotions",
+  "path": "models/emotion/fyaronskiy/ruRoberta-large-ru-go-emotions",
+  "class": "disk",
+  "role": "эмоция собеседника"
+ },
+ {
+  "name": "rubert-tiny2",
+  "repo": "cointegrated/rubert-tiny2",
+  "path": "models/emotion/rubert-tiny2",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "ru классификатор"
+ },
+ {
+  "name": "qwen-vl-7b",
+  "repo": "ggml-org/Qwen2.5-VL-7B-Instruct-GGUF",
+  "path": "models/vision/qwen-vl",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "зрение"
+ },
+ {
+  "name": "skywork-vl-reward",
+  "repo": "Skywork/Skywork-VL-Reward-7B",
+  "path": "models/vision/skywork-vl-reward",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "судья графики"
+ },
+ {
+  "name": "mt-ru-es",
+  "repo": "Helsinki-NLP/opus-mt-ru-es",
+  "path": "models/spec/mt-ru-es",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "перевод RU->ES"
+ },
+ {
+  "name": "mt-es-ru",
+  "repo": "Helsinki-NLP/opus-mt-es-ru",
+  "path": "models/spec/mt-es-ru",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "перевод ES->RU"
+ },
+ {
+  "name": "mt-ru-en",
+  "repo": "Helsinki-NLP/opus-mt-ru-en",
+  "path": "models/warm/Helsinki-NLP/opus-mt-ru-en",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "перевод RU->EN"
+ },
+ {
+  "name": "mt-en-ru",
+  "repo": "Helsinki-NLP/opus-mt-en-ru",
+  "path": "models/warm/Helsinki-NLP/opus-mt-en-ru",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "перевод EN->RU"
+ },
+ {
+  "name": "nllb-600m",
+  "repo": "facebook/nllb-200-distilled-600M",
+  "path": "models/spec/nllb-600m",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "перевод мультиязык"
+ },
+ {
+  "name": "draft-0.5b",
+  "repo": "bartowski/Qwen2.5-0.5B-Instruct-GGUF",
+  "path": "models/draft/qwen05b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "draft speculative (устар.)",
+  "note": "fallback; для Qwen3.x dense лучше draft-qwen3-0.6b (vocab 151936 совпадает с Qwen3-32B); для Qwen3.6-35B-A3B — MTP, см. body-mtp"
+ },
+ {
+  "name": "whisper-small",
+  "repo": "ggml-org/whisper.cpp",
+  "path": "models/voice/whisper-small",
+  "include": "*small*.bin",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "STT распознавание"
+ },
+ {
+  "name": "silero-vad",
+  "repo": "onnx-community/silero-vad",
+  "path": "models/voice/silero-vad",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "VAD активность голоса"
+ },
+ {
+  "name": "kokoro-tts",
+  "repo": "onnx-community/Kokoro-82M-v1.0-ONNX",
+  "path": "models/voice/kokoro-tts",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "TTS синтез"
+ },
+ {
+  "name": "nemotron-nano-4b",
+  "repo": "bartowski/nvidia_NVIDIA-Nemotron-3-Nano-4B-GGUF",
+  "path": "models/warm/nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "советник нано"
+ },
+ {
+  "name": "tlite-2.1",
+  "repo": "t-tech/T-lite-it-2.1-GGUF",
+  "path": "models/warm/t-tech/T-lite-it-2.1-GGUF",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "RU советник"
+ },
+ {
+  "name": "stewards-9b",
+  "repo": "unsloth/Qwen3.5-9B-GGUF",
+  "path": "models/stewards/unsloth/Qwen3.5-9B-GGUF",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "распорядитель"
+ },
+ {
+  "name": "nemotron-cascade-8b",
+  "repo": "mradermacher/Nemotron-Cascade-8B-Thinking-GGUF",
+  "path": "models/warm/nemotron-cascade-8b-thinking",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "каскад мышление"
+ },
+ {
+  "name": "qwen3guard-0.6b",
+  "repo": "Qwen/Qwen3Guard-Gen-0.6B",
+  "path": "models/guard/Qwen3Guard-Gen-0.6B",
+  "class": "disk",
+  "role": "guard 3 запрета"
+ },
+ {
+  "name": "math-prm",
+  "repo": "Qwen/Qwen2.5-Math-PRM-7B",
+  "path": "models/spec/math-prm-7b",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "процесс-награда шагов"
+ },
+ {
+  "name": "qwen3-embed-4b",
+  "repo": "Qwen/Qwen3-Embedding-4B-GGUF",
+  "path": "models/memory/qwen3-embed-4b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "эмбеддинги ОСНОВНОЙ (MTEB-ML 69.45 vs bge-m3 59.56)",
+  "note": "fallback: bge-m3"
+ },
+ {
+  "name": "qwen3-reranker-4b",
+  "repo": "mradermacher/Qwen3-Reranker-4B-GGUF",
+  "path": "models/memory/qwen3-reranker-4b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "реранк ОСНОВНОЙ (MMTEB-R 72.74 vs bge-v2-m3 58.36)",
+  "note": "fallback: bge-reranker, qwen3-reranker-0.6b"
+ },
+ {
+  "name": "qwen3-vl-8b",
+  "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+  "path": "models/vision/qwen3-vl-8b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "зрение ОСНОВНОЕ (замена Qwen2.5-VL)",
+  "note": "fallback: qwen-vl-7b; mmproj отдельной записью; ПОДТВЕРЖДЕНО: Apache-2.0; arXiv 2511.21631 Table 4 (извлечено WebFetch): Qwen3-VL-8B-Instruct MMMU 69.6, MathVista 77.2, DocVQA 96.1, OCRBench 896, ChartQA 89.6 vs Qwen2.5-VL-7B (карта) 58.6/68.2/95.7/864/87.3"
+ },
+ {
+  "name": "qwen3-vl-8b-mmproj",
+  "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+  "path": "models/vision/qwen3-vl-8b-mmproj",
+  "include": "*mmproj*Q8_0*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "зрение mmproj"
+ },
+ {
+  "name": "whisper-large-v3-turbo",
+  "repo": "ggerganov/whisper.cpp",
+  "path": "models/voice/whisper-large-v3-turbo",
+  "include": "*large-v3-turbo-q5_0.bin",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "STT ОСНОВНОЙ (809M, 4 decoder-слоя)",
+  "note": "fallback: whisper-small"
+ },
+ {
+  "name": "gigaam-v3",
+  "repo": "istupakov/gigaam-v3-onnx",
+  "path": "models/voice/gigaam-v3",
+  "include": "*e2e_rnnt*",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "STT ru ОСНОВНОЙ (Conformer 220-240M, onnx-asr)",
+  "note": "MIT; ONNX-конверт ai-sage/GigaAM-v3 (MIT, ru+en); WER ru (карта ai-sage/GigaAM-v3): avg 8.4 RNNT / 9.2 CTC vs Whisper 25.1 (Open 2.6 vs 12.0; Golos Farfield 3.9 vs 16.7; Callcenter 9.5 vs 23.9; Natural Speech 6.9 vs 13.6 - единственный набор, где Whisper близок); сравнение с Whisper-large-v3 (не turbo); e2e_rnnt = с пунктуацией; GGUF-конверты есть (handy-computer/gigaam-v3-e2e-rnnt-gguf, под transcribe.cpp, не llama.cpp); en/мульти-язык -> whisper-large-v3-turbo"
+ },
+ {
+  "name": "devstral-small-2-24b",
+  "repo": "unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF",
+  "path": "models/agents/devstral-small-2-24b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "код агентный SWE (SWE-bench Verified 68.0%)",
+  "note": "добавка к coder-30b, не замена"
+ },
+ {
+  "name": "qwen3-4b-thinking-2507",
+  "repo": "unsloth/Qwen3-4B-Thinking-2507-GGUF",
+  "path": "models/spec/qwen3-4b-thinking-2507",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "математика/рассуждение нано (AIME25 81.3)",
+  "note": "fallback: math-1.5b, math-7b"
+ },
+ {
+  "name": "arch-router-1.5b",
+  "repo": "katanemo/Arch-Router-1.5B.gguf",
+  "path": "models/spec/arch-router-1.5b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "роутер глубины/маршрутов (заполняет HOLD)",
+  "note": "ПОДТВЕРЖДЕНО: arXiv 2506.16655 Table 1 overall 93.17 vs GPT-4o 89.74, Claude-sonnet-3.7 92.79 (их датасет доменов/действий, не глубина); ЛИЦЕНЗИЯ прочитана: тег katanemo-research, но LICENSE = DigitalOcean Community License (на базе Llama 3.2 Community): коммерческое использование ТОЛЬКО по отдельной лицензии DigitalOcean; для личного/исследовательского ок. Если проект коммерческий - Arch-Router заменить на Qwen3-1.7B/4B + политики или получить лицензию"
+ },
+ {
+  "name": "hy-mt1.5-7b",
+  "repo": "tencent/HY-MT1.5-7B-GGUF",
+  "path": "models/spec/hy-mt1.5-7b",
+  "include": "*Q4_K_M*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "перевод сильный RU/ES/EN",
+  "note": "ПОДТВЕРЖДЕНО: ru и es в списке языков карты; arXiv 2512.24092 XCOMET FLORES EN<->XX 0.9093, WMT25 0.6159 (по парам ru/es чисел нет); ЛИЦЕНЗИЯ прочитана (License.txt, Tencent HY Community, 2025-12-30): территория БЕЗ ЕС/UK/Южной Кореи, >100M MAU нужна лицензия, нельзя использовать выходы для улучшения других ИИ-моделей (запрет для дистилляции/обучения!), military запрещён; для NOX вне ЕС ок, но не использовать как источник синтетики для обучения; temp0.7 top_k20 top_p0.6 rep1.05; fallback: Helsinki opus-mt, nllb-600m"
+ },
+ {
+  "name": "qwen3guard-4b",
+  "repo": "Qwen/Qwen3Guard-Gen-4B",
+  "path": "models/guard/Qwen3Guard-Gen-4B",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "guard 3 запрета сильный",
+  "note": "ПОДТВЕРЖДЕНО: arXiv 2510.14276 strict F1 4B: RTP-LX prompt ru 90.7 es 87.5; PolyGuard resp ru 79.0 es 79.0; EN prompt avg 89.3; apache-2.0; fallback: qwen3guard-0.6b (ru 85.7 / es 85.3)"
+ },
+ {
+  "name": "qwen3-tts-1.7b",
+  "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "path": "models/voice/qwen3-tts-1.7b",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "TTS с русским (fp16/sdpa, без FA2)",
+  "note": "fallback: kokoro-tts"
+ },
+ {
+  "name": "body-mtp",
+  "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+  "path": "models/body/unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+  "include": "*UD-Q4_K_M*.gguf",
+  "class": "disk",
+  "role": "ядро/тело с MTP-головой (замена body для --spec-type draft-mtp)",
+  "note": "mtp_num_hidden_layers=1 в config Qwen3.6; llama.cpp PR #22673 merged; ускорение на Turing [ПРОВЕРИТЬ] замером; fallback: body"
+ },
+ {
+  "name": "draft-qwen3-0.6b",
+  "repo": "unsloth/Qwen3-0.6B-GGUF",
+  "path": "models/draft/qwen3-0.6b",
+  "include": "*Q8_0*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "draft для dense Qwen3-32B/Qwen3-14B (-md)",
+  "note": "vocab_size 151936 = Qwen3-32B (config); fallback: draft-0.5b"
+ },
+ {
+  "name": "query-expander-1.7b",
+  "repo": "tobil/qmd-query-expansion-1.7B-gguf",
+  "path": "models/spec/query-expander-1.7b",
+  "include": "*q4_k_m*.gguf",
+  "class": "disk",
+  "stream_ok": true,
+  "role": "улучшитель запроса (lex/vec/hyde)",
+  "note": "MIT, 94.5k загрузок, Qwen3-1.7B SFT+GRPO, 1.28 ГБ; ТОЛЬКО en по карте — ru/es [ПРОВЕРИТЬ]; fallback: общий нано (Qwen3-4B-Thinking) с промптом"
+ }
 ]

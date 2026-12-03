@@ -45,3 +45,29 @@ P1: MTP (body-mtp) + флаги из SPEEDUPS.md; MoA-свод. P2: query-expand
 
 ## Ограничения скаута
 huggingface.co напрямую недоступен (proxy 403), проверка шла через WebFetch HF API; размеры квантов, кроме Qwen3-Embedding-4B, оценочные. Google Drive канон v10 не читался.
+
+## Заход 3 (2026-12-03)
+
+### Закрытые роли
+Непокрытых HOLD в function_registry нет (роутер, свод, улучшитель закрыты в заходах 1-2). Коды "калибровка", "хранитель_голоса" - логика, модель не нужна. Новое: **stt ru** - GigaAM-v3 (istupakov/gigaam-v3-onnx, MIT, 220-240M). WER ru (карта ai-sage/GigaAM-v3): avg RNNT 8.4 / CTC 9.2 vs Whisper-large-v3 25.1; Open 2.6 vs 12.0, Golos Farfield 3.9 vs 16.7, Callcenter 9.5 vs 23.9, Natural Speech 6.9 vs 13.6. Оговорка: сравнение с large-v3, не turbo; whisper-turbo ru WER отдельно не найден [ПРОВЕРИТЬ]. Вывод: ru -> GigaAM e2e-RNNT, остальное -> whisper turbo.
+
+### Верификация [ПРОВЕРИТЬ] из заходов 1-2
+| Пункт | Итог | Источник |
+|---|---|---|
+| Qwen3-VL-8B числа | ПОДТВЕРЖДЕНО: MMMU 69.6, MathVista 77.2, DocVQA 96.1, OCRBench 896, ChartQA 89.6 vs Qwen2.5-VL-7B 58.6/68.2/95.7/864/87.3 (текст извлечён WebFetch из PDF, перепроверить глазами) | arXiv 2511.21631 Table 4; карта Qwen2.5-VL-7B |
+| whisper ru vs GigaAM | GigaAM-v3 лучше (см. выше); whisper turbo ru WER [ПРОВЕРИТЬ] | карта ai-sage/GigaAM-v3 |
+| Devstral vs Coder-30B | Devstral Small 2: 68.0 (Apache-2.0); у Coder-30B-A3B первичного SWE-bench нет - сравнение НЕ подтверждено, [ПРОВЕРИТЬ]; Devstral остаётся добавкой | mistral.ai/news/devstral-2-vibe-cli; карта Qwen3-Coder-30B |
+| MiniCheck | LLM-AggreFact цифры только на картинках [ПРОВЕРИТЬ]. НОВОЕ: Bespoke-MiniCheck-7B = CC BY-NC 4.0 (некоммерч.), en-only, GGUF нет; Flan-T5-Large = MIT | карты HF |
+| Arch-Router лицензия | LICENSE = DigitalOcean Community License: коммерция только по отдельной лицензии. Для коммерческого NOX - риск | LICENSE в katanemo/Arch-Router-1.5B.gguf |
+| HY-MT лицензия | Tencent HY Community: не действует в ЕС/UK/Ю.Корея; >100M MAU - запрос лицензии; нельзя использовать выходы для улучшения других моделей (не для синтетики обучения!) | License.txt в tencent/HY-MT1.5-7B-GGUF |
+| Qwen3-TTS ru | ru в 10 языках, WER 3.212 (колонки неоднозначны); русского пресет-спикера нет; sdpa на Turing - [ПРОВЕРИТЬ] замером. F5-TTS_RUSSIAN - CC BY-NC | карта Qwen3-TTS-CustomVoice; HF API |
+
+### Кванты (диск/VRAM)
+Размеры по HF tree (GB): Qwen3.6-35B-A3B UD-IQ4_XS 17.73 / UD-Q4_K_M 22.13 / UD-Q4_K_XL 22.36 / UD-Q5_K_M 26.46; Coder-30B IQ4_XS 16.38 / UD-Q4_K_XL 17.67 / Q4_K_M 18.56 / Q5_K_M 21.73; Embedding-4B Q4_K_M 2.50 / Q8_0 4.28.
+- Тело Qwen3.6-35B: оставить UD-Q4_K_M. IQ4_XS экономит 4.4 ГБ, но KLD заметно хуже (замер Unsloth на Qwen3.5-35B-A3B: UD-Q4_K_XL mean KLD 0.0137, Q4_K_M 0.0192, bartowski IQ4_XS 0.0234; unsloth.ai/docs/models/qwen3.5/gguf-benchmarks, для 3.6 не мерено). UD-Q4_K_XL (+0.23 ГБ) - чуть лучше, но body-mtp завязан на UD-Q4_K_M, менять не нужно.
+- Coder-30B: IQ4_XS уже самый маленький; при 48 ГБ можно поднять до UD-Q4_K_XL (+1.3 ГБ, ниже KLD по аналогии с выше, на Coder не мерено [ПРОВЕРИТЬ]). Экономии диска нет - это апгрейд качества.
+- Эмбеддинги/реранк: Q4_K_M оставить. Статья (arXiv 2609.16391, fake-quant W4 g16, не K-кванты): Qwen3-Emb-0.6B retention W4 100.4%, W8 99.8%, но пересечение top-10 при W4 0.796 (W8 0.967) - для порядка выдачи Q8_0 (+1.8 ГБ) надёжнее; ресурсов хватает, решение: Q8_0 для embed-4b, если реранк-цепочка чувствительна. [ПРОВЕРИТЬ] на своём корпусе.
+- Остальное (gemma3-12b, mistral-small, QwQ, qwen3-32b Q4_K_M): данных для снижения/повышения нет, оставлено.
+
+### Топ-приоритеты захода 3
+P1: GigaAM-v3 для ru STT; решение по лицензиям (Arch-Router коммерция, Bespoke-MiniCheck NC, HY-MT запрет на синтетику) до включения в обучение. P2: Coder UD-Q4_K_XL, Q8_0 для embed. P3: серверинг - ничего не менять (llama.cpp).

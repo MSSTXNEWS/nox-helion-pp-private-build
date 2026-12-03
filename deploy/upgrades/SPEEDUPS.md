@@ -44,3 +44,14 @@
 
 ## 5. Порядок внедрения
 1. Пересобрать llama.cpp (sm_75, свежий master). 2. KV q8_0 + --cache-reuse везде. 3. MTP-слот body-mtp с --parallel 1, замер A/B (llama-bench / t/s в логах). 4. draft Qwen3-0.6B для Qwen3-32B. 5. macros/persistent группа в llama-swap.yaml.
+
+## 6. Заход 3: альтернативы llama.cpp под Turing sm_75 (2026-12-03)
+Вывод: **llama.cpp остаётся оптимальным**; vLLM/SGLang технически запускаются на sm_75, но не дают выигрыша для нашего профиля (1 GPU 48 ГБ, GGUF, много моделей со swap, нано-первыми).
+- vLLM: GPU-установка требует compute capability 7.5+ (docs.vllm.ai/en/latest/getting_started/installation/gpu/) - Turing проходит. FLASH_ATTN не работает на 7.5 (FA2 нужен >=8.0), доступны TRITON_ATTN и FLEX_ATTENTION (docs.vllm.ai/en/stable/design/attention_backends/); выбирать явно `--attention-backend TRITON_ATTN`; FlashInfer в основном >=8.x. Модели, требующие FA3/FlashInfer (gpt-oss), на T4 не взлетают (discuss.vllm.ai, тред 1673, ответ бота, мейнтейнером не подтверждён).
+- vLLM + GGUF: "highly experimental and under-optimized" (docs.vllm.ai/en/stable/features/quantization/gguf/), нужен out-of-tree vllm-gguf-plugin; наши модели - GGUF и MoE. Нет смысла.
+- SGLang: FlashInfer по умолчанию "only supports sm75 and above" (docs.sglang.io install), при проблемах `--attention-backend triton --sampling-backend pytorch`; нужен CUDA 13 toolkit. Модели в safetensors/fp8, GGUF не основной путь. Нет смысла.
+- Когда vLLM имел бы смысл: много одновременных запросов (десятки) к одной safetensors/AWQ-модели - у NOX такой нагрузки нет; решение: оставить llama.cpp + llama-swap. Бенчмарка vLLM vs llama.cpp на sm_75 не найдено [ПРОВЕРИТЬ] замером, если нагрузка вырастет.
+- Не проверялось: ik_llama.cpp и др. форки.
+
+## 7. STT-сервинг
+GigaAM-v3 не llama.cpp: ONNX через onnx-asr (istupakov/gigaam-v3-onnx, MIT) на CPU/onnxruntime-gpu; GGUF-конверты (handy-computer/gigaam-v3-e2e-rnnt-gguf) требуют transcribe.cpp, не llama.cpp. whisper-large-v3-turbo остаётся на whisper.cpp для не-ru.
