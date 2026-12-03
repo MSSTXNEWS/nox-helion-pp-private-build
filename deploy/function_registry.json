@@ -34,8 +34,9 @@
   "status": "есть/карта"
  },
  "свод_слияние": {
-  "model": "LLM-Blender GenFuser + PairRM",
-  "status": "карта"
+  "model": "MoA-агрегатор на Qwen3-30B-A3B-Instruct-2507 (+Skywork-Reward/PairRM ранг) (fallback LLM-Blender GenFuser 3B)",
+  "status": "есть/карта",
+  "note": "MoA arXiv 2406.04692: AlpacaEval2 LC 65.1 vs GPT-4o 57.5; промпт Aggregate-and-Synthesize; на своих моделях замерить [ПРОВЕРИТЬ]; SpecFuse без кода"
  },
  "критик_награда": {
   "model": "Skywork-Reward",
@@ -68,7 +69,7 @@
  "guard_3запрета": {
   "model": "Qwen3Guard-Gen-4B + ShieldGemma-2B (fallback Qwen3Guard-0.6B)",
   "status": "карта",
-  "note": ""
+  "note": "ПОДТВЕРЖДЕНО strict F1 prompt ru 90.7 es 87.5, response ru/es 79.0 (arXiv 2510.14276)"
  },
  "эмоция": {
   "model": "ruRoberta-CEDR/DUSHA",
@@ -79,8 +80,9 @@
   "status": "есть"
  },
  "draft_speculative": {
-  "model": "Qwen2.5-0.5B",
-  "status": "есть"
+  "model": "Qwen3.6-35B-A3B: MTP (body-mtp, --spec-type draft-mtp); dense Qwen3-32B: Qwen3-0.6B draft (fallback Qwen2.5-0.5B)",
+  "status": "карта",
+  "note": "tokenizer: vocab 248320 у Qwen3.5-0.8B = Qwen3.6-35B (подтверждено), но draft-model на гибриде нестабилен/без выигрыша на RTX3090 (PR #19493); приоритет MTP; Turing замер [ПРОВЕРИТЬ]"
  },
  "зрение": {
   "model": "Qwen3-VL-8B + Skywork-VL-Reward (fallback Qwen2.5-VL-7B)",
@@ -90,7 +92,7 @@
  "перевод": {
   "model": "HY-MT1.5-7B (fallback Helsinki RU<->ES, NLLB)",
   "status": "карта",
-  "note": ""
+  "note": "ПОДТВЕРЖДЕНО ru/es в языках; FLORES EN<->XX XCOMET 0.9093; лицензия [ПРОВЕРИТЬ]"
  },
  "рисование": {
   "model": "flux + ComfyUI",
@@ -103,12 +105,12 @@
  "роутер_глубины": {
   "model": "Arch-Router-1.5B",
   "status": "карта",
-  "note": "был HOLD; [ПРОВЕРИТЬ] качество под глубину, иначе классификатор"
+  "note": "ПОДТВЕРЖДЕНО routing acc 93.17 (arXiv 2506.16655); это роутинг доменов/действий, под глубину — заданием политик; лицензия katanemo-research"
  },
  "улучшитель_запроса": {
-  "model": "-",
-  "status": "HOLD",
-  "note": "Promptist-класс — нет готовой"
+  "model": "tobil/qmd-query-expansion-1.7B (lex/vec/hyde) (fallback нано-LLM + промпт)",
+  "status": "карта",
+  "note": "en-only по карте; ru/es [ПРОВЕРИТЬ]"
  },
  "калибровка_уверенности": {
   "model": "-",
