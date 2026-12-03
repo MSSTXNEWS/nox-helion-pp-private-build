@@ -23,5 +23,7 @@ done
 SH
 chmod +x /workspace/nox/ops/push_reports.sh
 pkill -f push_reports.sh 2>/dev/null; sleep 1
-cd /workspace/nox/reports_repo && REPO="$REPO" nohup bash /workspace/nox/ops/push_reports.sh > /workspace/nox/agent/out/push_reports.log 2>&1 &
+# синхронная первая публикация — чтобы в отчёте было видно, проходит ли push с сервера
+cd /workspace/nox/reports_repo 2>/dev/null && { mkdir -p reports; cp -r /workspace/nox/control_reports/* reports/ 2>/dev/null; echo "probe $(date -u +%FT%TZ)" > reports/_probe.txt; git add -A reports 2>/dev/null; git -c user.email=nox@local -c user.name=nox commit -m "probe" >/dev/null 2>&1; PR=$(git push "$REPO" HEAD:server-reports -f 2>&1 | tail -3); echo "PUSH-RESULT >>> $PR <<<"; }
+nohup bash /workspace/nox/ops/push_reports.sh > /workspace/nox/agent/out/push_reports.log 2>&1 &
 echo "report-pusher PID $! -> ветка server-reports"
