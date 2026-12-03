@@ -3,7 +3,10 @@
 cd /workspace/nox 2>/dev/null || exit 1
 PY=python3; [ -x venv/bin/python ] && PY=venv/bin/python
 mkdir -p logs ops
+# тело напрямую на :8104 (swap бывает отдаёт <8 моделей и не маршрутизирует тело) — работает всегда
+export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
 echo "==== NOX LAUNCH ALL $(date -u +%FT%TZ) ===="
+echo "NOX_BODY_URL=$NOX_BODY_URL"
 
 echo "-- 1) МОЗГ (razum :8790; не под supervisor — поднимаем сами) --"
 # живая папка мозга
@@ -34,6 +37,7 @@ cat > ops/razum_watchdog.sh <<'WD'
 #!/bin/bash
 cd /workspace/nox 2>/dev/null || exit 0
 PY=python3; [ -x venv/bin/python ] && PY=venv/bin/python
+export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
 RZDIR=/workspace/nox/razum; [ -f "$RZDIR/razum_service.py" ] || RZDIR=/workspace/nox/deploy/razum
 while true; do
   curl -s -m5 localhost:8790/health 2>/dev/null | grep -q '"ok"' || { ( cd "$RZDIR" && nohup "$PY" razum_service.py > /workspace/nox/logs/razum.log 2>&1 & ); }
