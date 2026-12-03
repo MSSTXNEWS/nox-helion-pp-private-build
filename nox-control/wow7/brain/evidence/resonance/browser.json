@@ -1,0 +1,35 @@
+{
+  "passed": 13,
+  "cases": [
+    "Real core rejects missing token; no browser retention",
+    "Real core returns 10 named streams and timestamp",
+    "Live RAM and GPU measurement scope rendered",
+    "Actual unconfigured disk is visible",
+    "Actual SQLite ledger row rendered",
+    "Aborted disk response cannot overwrite a tasks view",
+    "Default limits 5 x 7",
+    "Changed settings and total 36",
+    "375px layout does not overflow",
+    "Escape clears credential and restores keyboard focus",
+    "Classic and GLM carry identical limits without dashboard credentials",
+    "Credential never persisted in browser storage",
+    "Offline UI clears previous readings and allows retry"
+  ],
+  "surface": "Qt WebEngine/CDP; native web page/css, test shell navigation and fixtures for classic / GLM streaming; real local NOX core for read-only diagnostics",
+  "live_server": false,
+  "render": {
+    "engine": "GTK WebKit 4.1",
+    "dimensions": [
+      1400,
+      1040
+    ],
+    "path": "NOX_RESONANCE.png",
+    "endpoint": "/v1/chat/completions",
+    "command": "/резонанс",
+    "observed_unauthorized_then_authenticated": true,
+    "actual_lanes": 10,
+    "actual_active_health": 1,
+    "same_origin": true,
+    "credential_visible": false
+  }
+}

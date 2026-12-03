@@ -13,6 +13,31 @@
 <link rel="stylesheet" href="./nox-wow.css">
 <script src="./nox-theme.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","postprocessing":"./vendor/postprocessing/build/index.js"}}</script>
+<style>
+#resPanel {color-scheme:dark;box-sizing:border-box;width:min(48rem,calc(100vw - 1.5rem));max-height:88vh;max-height:88dvh;overflow:auto;padding:clamp(1rem,3vw,1.75rem);color:#eff5fa;background:#0e1822;border:1px solid #35505b;border-radius:1.2rem;box-shadow:0 16px 80px #0009;font:inherit}
+#resPanel::backdrop{background:#040a11c9}
+#resPanel [hidden]{display:none!important}
+#resPanel h2,#resPanel h3,#resPanel p{margin:0} #resPanel h2{font-size:clamp(1.6rem,5vw,2.2rem);letter-spacing:-.04em}
+#resPanel h3{font-size:1.2rem} #resPanel p,#resPanel summary,#resPanel .res-label{color:#b6c7d0;line-height:1.5}
+#resPanel button,#resPanel input{font:inherit} #resPanel button{min-height:40px;padding:.4rem .7rem;background:#182832;color:#eef8fb;border:1px solid #39525e;border-radius:.55rem;cursor:pointer}
+#resPanel button:focus-visible,#resPanel input:focus-visible,#resPanel summary:focus-visible{outline:3px solid #8bf1e2;outline-offset:3px}
+#resPanel .res-head,#resPanel .res-section-bar,#resPanel .res-range{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+#resPanel .res-head p{font-size:.88rem;margin-top:.25rem}
+#resTabs,#resPanel .res-tools{display:flex;align-items:start;gap:.4rem;flex-wrap:wrap} #resTabs{margin:1.1rem 0;padding-bottom:.8rem;border-bottom:1px solid #324650}
+#resTabs [aria-pressed=true]{background:#a4eddc;color:#12352e;border-color:#a4eddc}
+#resPanel .res-tools{justify-content:space-between;margin:.75rem 0} #resPanel summary{cursor:pointer}
+#resPanel input[type=checkbox],#resPanel input[type=range]{accent-color:#8ae2d0}
+#resAuthForm {display:grid;gap:.4rem;margin-top:.45rem} #resKey{box-sizing:border-box;max-width:100%;width:15rem;color:#eaf9ff;background:#09121a;border:1px solid #5b7984;padding:.5rem;border-radius:.4rem}
+#resStatus{font-size:.88rem;margin:.75rem 0!important}
+#resData .res-lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.55rem}
+#resData article,#resData dl{background:#14232d;border:1px solid #2c414d;border-radius:.7rem;padding:.65rem .85rem}
+#resData h4{margin:0;font-size:1rem} #resData article p{font-size:.82rem;margin-top:.25rem}
+#resData dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;margin:.75rem 0} #resData dd{margin:0;text-align:right}
+#resData pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55}
+#resCouncil p{margin:.6rem 0} #resCouncil input[type=range]{width:100%;margin:.4rem 0 1rem} #resCouncil output{font-size:1.3rem;color:#98e8d6}
+#resPanel #resEstimate{font-weight:650;color:#e2f6f2;margin:0 0 1rem} .res-launch-text{font-size:.8rem}
+@media(max-width:520px){#resPanel{border-radius:.8rem}#resTabs{column-gap:.3rem}#resTabs button{padding:.3rem .45rem}#resPanel button{min-height:44px}#resOpen sl-icon{display:none}}
+</style>
 </head>
 <body data-page="wow-chat">
 <!-- единая линза-преломление для стекла (SVG feDisplacementMap; где backdrop-filter:url() не поддержан - обычное размытие) -->
@@ -50,6 +75,7 @@
         <span class="seg tb2">
           <button id="btnThreads" type="button" aria-label="Диалоги" title="Диалоги"><sl-icon library="tabler" name="history"></sl-icon></button>
           <button id="btnPalette" type="button" aria-label="Команды, Ctrl+K" title="Команды  Ctrl+K"><sl-icon library="tabler" name="command"></sl-icon></button>
+          <button id="resOpen" type="button" aria-haspopup="dialog" aria-controls="resPanel" aria-label="Резонанс: потоки и консилиум" title="Потоки и консилиум"><sl-icon library="tabler" name="activity"></sl-icon><span class="res-launch-text">Потоки</span></button>
           <button id="btnSettings" type="button" aria-label="Параметры чата" title="Параметры чата: планета, голос, протокол"><sl-icon library="tabler" name="adjustments-horizontal"></sl-icon></button>
         </span>
       </div>
@@ -84,9 +110,37 @@
   <nav class="mnav" id="mnav" aria-label="Разделы (телефон)"></nav>
 </div>
 
+<dialog id="resPanel" aria-labelledby="resTitle">
+  <header class="res-head"><div><h2 id="resTitle">Резонанс</h2><p>Состояние NOX и настройки консилиума</p></div><button id="resClose" type="button" aria-label="Закрыть панель">Закрыть</button></header>
+  <nav id="resTabs" aria-label="Представление Резонанса">
+    <button type="button" data-res-view="lanes" aria-pressed="true">Потоки</button>
+    <button type="button" data-res-view="memory" aria-pressed="false">Память</button>
+    <button type="button" data-res-view="disk" aria-pressed="false">Диск</button>
+    <button type="button" data-res-view="tasks" aria-pressed="false">Задачи</button>
+    <button type="button" data-res-view="council" aria-pressed="false">Консилиум</button>
+  </nav>
+  <section id="resLive" aria-labelledby="resHeading"><div class="res-section-bar"><h3 id="resHeading">Потоки</h3><button id="resRefresh" type="button">Обновить</button></div>
+    <div class="res-tools"><label id="resWatchLabel"><input id="resWatch" type="checkbox" checked> Обновлять каждые 5 с</label>
+      <details id="resAuth"><summary>Доступ к проекту</summary><form id="resAuthForm" autocomplete="off">
+      <label for="resKey">Токен проекта</label><input id="resKey" type="password" maxlength="2048" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="submit">Подключиться</button>
+      </form></details></div>
+    <p id="resStatus" role="status" aria-live="polite" aria-atomic="true"></p><div id="resData" aria-busy="false"></div>
+  </section>
+  <section id="resCouncil" aria-labelledby="resCouncilTitle" hidden><h3 id="resCouncilTitle">Консилиум</h3>
+    <p>Запрашиваемые пределы для сообщений в этом браузере. Сервер применяет доступные модели и свои лимиты.</p>
+    <label class="res-range" for="resModels"><span>Количество моделей</span><output id="resModelsOut" for="resModels">5</output></label>
+    <input id="resModels" type="range" min="3" max="5" step="1" value="5">
+    <label class="res-range" for="resWaves"><span>Максимум волн</span><output id="resWavesOut" for="resWaves">7</output></label>
+    <input id="resWaves" type="range" min="1" max="20" step="1" value="7">
+    <p id="resEstimate">До 35 модельных экспертиз.</p>
+    <button id="resDefault" type="button">Вернуть 5 моделей и 7 волн</button>
+  </section>
+</dialog>
+
 <!-- Настройки (shoelace drawer) -->
 <sl-drawer id="drSettings" label="Настройки" placement="end" class="nox-dr">
   <div class="set">
+    <section><h3 class="mono">Консилиум</h3><div class="seg act"><button id="resSettings" type="button" aria-haspopup="dialog" aria-controls="resPanel">Модели и волны</button></div></section>
     <section><h3 class="mono">Планета</h3><div class="planets" id="planets" role="radiogroup" aria-label="Планета"></div><p class="note" id="planetNote"></p></section>
     <section><h3 class="mono">Космос</h3>
       <div class="seg opt" data-opt="space" role="radiogroup" aria-label="Яркость космоса"><button role="radio" data-v="eco">Эко</button><button role="radio" data-v="on">Мягко</button><button role="radio" data-v="high">Ярко</button></div>
@@ -122,6 +176,7 @@
 </sl-dialog>
 
 <script type="module" src="./nox-notify.js"></script>
+<script type="module" src="./nox-resonance.js"></script>
 <script type="module" src="./nox-wow.js"></script>
 </body>
 </html>

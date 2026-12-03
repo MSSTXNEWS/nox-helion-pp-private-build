@@ -1,0 +1,77 @@
+{
+  "schema": "nox.runtime-integration.evidence/v1",
+  "checkout": "MSSTXNEWS/nox-helion-pp-private-build@ef180f03ce39095f16fffa773e2f2da7aae9432b",
+  "layout": "nox-control/wow7/brain",
+  "tested_sha256": {
+    "adaptive_council.py": "3b867fd6b4c2a7f2777f43b06ee147d4b8ba0841b1fe72ae80577df22cd72642",
+    "nox_loadmap.py": "4eed399b66e4fb066764e8c4b2390fd43629aaf5bae7290b126f9b772dc4f95e",
+    "task_control.py": "f31c49a59da33bd25c7489bbb200179804fe78e2af541a79d2ccb2f1478fa505",
+    "nox_cpu_route.py": "5000a042985c1b7544eca421db0bfcc745a8a4cfbb061ef21c29468c0dcb61c8",
+    "test_task_control_chat.py": "f371620517a1095ac424c6e44522f34857bc916565a8b71b51c8cb06f036119b",
+    "executors.py": "216342ef787a1d4d8a652d01856c5020925fd7b74dfeff55dacd9c48da654941",
+    "test_cpu_route.py": "2d29ef6132a0d567dc011e3784f78c5e3d9a7fdde4d1b3477855b438ee4aa680",
+    "test_nox_storage.py": "2046116e3eb0cb2b220a8a5f0f9823af5a8b6f5ab7cecb42cd62115b4857c6a8",
+    "nox_core.py": "1ab5eec3857fa7a33b67d5e5896eadce5644ddf1bfcb1e72b635fa0f23dbb782",
+    "nox_storage.py": "11980e91cae4146d36a23c033869049d0a162b39d1053d673adb7f133941d9b0"
+  },
+  "log_sha256": "246b014de12e7aec9f94e4bdd12b9d9099a0b130c4f957e9b2bdbd5ac1babef4",
+  "complete_run": {
+    "total": 75,
+    "pass": 72,
+    "skip": 2,
+    "fail": 1,
+    "elapsed_s": 29.586,
+    "failure": "test_busy_intro_plus_fast_answer also failed on unchanged baseline at default NOX_INTRO=0",
+    "skips": [
+      "solver_policy missing from selected source subset",
+      "introspection_probe missing from selected source subset"
+    ]
+  },
+  "endpoint_cases_passed": [
+    "test_adaptive_verified_claim_reaches_body_and_live_lanes",
+    "test_authority_is_bound_to_server_and_role",
+    "test_council_settings_range_and_turn_replay",
+    "test_cpu_uses_operator_storage_without_legacy_bank_and_rejects_wrong_pin",
+    "test_disk_inventory_is_live_and_owner_scoped",
+    "test_existing_chat_and_stream_bypass_reserved_intents",
+    "test_live_host_health_and_image_boundary",
+    "test_natural_and_slash_stream_through_original_server_and_cli",
+    "test_original_act_runner_attaches_to_main_and_only_reads_receipt",
+    "test_real_ocr_through_chat",
+    "test_resource_admission_changes_real_upstream_and_skips_council",
+    "test_resubmitted_private_reply_never_reaches_public_model_history"
+  ],
+  "sources": {
+    "act_runner": "https://github.com/MSSTXNEWS/nox-helion-pp-private-build/blob/ef180f03ce39095f16fffa773e2f2da7aae9432b/nox-control/wow7/act/task_runner.py"
+  },
+  "measurements": "Real child processes of nox_core.py, original ACT ledger and journal, real packaged CPU langid and Tesseract. Body, verifier and worker generation upstreams in contract tests were deterministic HTTP fixtures. K1 deployment and generative quality not observed.",
+  "ram_integration": {
+    "real_models": [
+      "langid97",
+      "ocr-rus",
+      "ocr-spa"
+    ],
+    "confirmed_ocr": "Задача 27 готова",
+    "test_cases": "2/2",
+    "duration_seconds": 2.899,
+    "cold_vs_hot_benchmark": {
+      "schema": "nox.cpu.ram-bench/v1",
+      "env": "local test container, OPENBLAS_NUM_THREADS=1, operator local source, fresh tmpfs, brand-new Python process",
+      "real_weights_sha256": "b0354d8ec507c4ae59dad0502e372b68de628501e0887861b6215a4e3791248a",
+      "metric": "elapsed wall-clock milliseconds for classify_input including storage and initialization on first call",
+      "cold_ms": 1781.061,
+      "warm_40_p50_ms": 2.902,
+      "warm_40_p95_ms": 6.777,
+      "max_warm_ms": 14.322,
+      "ram_detector_cache": {
+        "hits": 40,
+        "misses": 1,
+        "maxsize": 1,
+        "currsize": 1
+      },
+      "correct": 41,
+      "total": 41,
+      "unique_texts": 2
+    }
+  }
+}

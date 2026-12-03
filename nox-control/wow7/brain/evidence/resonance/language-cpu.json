@@ -1,0 +1,19 @@
+{
+  "schema": "nox.cpu.ram-bench/v1",
+  "env": "local test container, OPENBLAS_NUM_THREADS=1, operator local source, fresh tmpfs, brand-new Python process",
+  "real_weights_sha256": "b0354d8ec507c4ae59dad0502e372b68de628501e0887861b6215a4e3791248a",
+  "metric": "elapsed wall-clock milliseconds for classify_input including storage and initialization on first call",
+  "cold_ms": 1781.061,
+  "warm_40_p50_ms": 2.902,
+  "warm_40_p95_ms": 6.777,
+  "max_warm_ms": 14.322,
+  "ram_detector_cache": {
+    "hits": 40,
+    "misses": 1,
+    "maxsize": 1,
+    "currsize": 1
+  },
+  "correct": 41,
+  "total": 41,
+  "unique_texts": 2
+}

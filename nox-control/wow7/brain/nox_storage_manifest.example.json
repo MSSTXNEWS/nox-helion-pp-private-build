@@ -1,0 +1,64 @@
+{
+  "format": "nox.storage.v1",
+  "profile": "Проектный реестр. Фактическое наличие проверяется на выбранном узле.",
+  "items": [
+    {
+      "id": "langid97",
+      "kind": "weights",
+      "ref": "4153583eaeeadd88212a69ab5fa61a41283ae59b",
+      "url": "https://raw.githubusercontent.com/saffsd/langid.py/4153583eaeeadd88212a69ab5fa61a41283ae59b/langid/langid.py",
+      "license": "BSD-2-Clause",
+      "bytes": 2529453,
+      "sha256": "b0354d8ec507c4ae59dad0502e372b68de628501e0887861b6215a4e3791248a",
+      "local_path": "models/cpu/langid97/langid.py",
+      "tier": "pinned",
+      "offline_required": true
+    },
+    {
+      "id": "ocr-rus",
+      "kind": "weights",
+      "ref": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/rus.traineddata",
+      "license": "Apache-2.0",
+      "bytes": 3861738,
+      "sha256": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225",
+      "local_path": "models/cpu/tessdata/rus.traineddata",
+      "tier": "pinned",
+      "offline_required": true
+    },
+    {
+      "id": "ocr-spa",
+      "kind": "weights",
+      "ref": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/spa.traineddata",
+      "license": "Apache-2.0",
+      "bytes": 2294433,
+      "sha256": "6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464",
+      "local_path": "models/cpu/tessdata/spa.traineddata",
+      "tier": "pinned",
+      "offline_required": true
+    },
+    {
+      "id": "nox-original-student",
+      "kind": "checkpoint",
+      "local_path": "models/student"
+    },
+    {
+      "id": "nox-dated-tasks",
+      "kind": "canon",
+      "local_path": "state/tasks/UNIFIED_TASKS.json"
+    },
+    {
+      "id": "nox-redownload-manifest",
+      "kind": "canon",
+      "local_path": "state/reDL_manifest.txt"
+    }
+  ],
+  "reconcile_on_k1": [
+    "Версия и путь действующего body, runtime, токенизатора и квантов",
+    "Пути единственных LoRA/датасетов, журналов, проектных материалов и резервных копий",
+    "Точные SHA крупных советников, сеть, стоимость повторной загрузки и частота использования",
+    "Локальная потребность в офлайн-моделях и действительные объёмы физической памяти и диска"
+  ],
+  "cleanup_policy": "Наличие одной записи не даёт разрешения на удаление других объектов; пользователю должны быть видны ссылки, уникальность, доказанная замена и выдержанный карантин."
+}

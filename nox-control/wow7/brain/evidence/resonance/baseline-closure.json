@@ -1,0 +1,74 @@
+{
+  "schema": "nox.runtime.baseline-closure/v1",
+  "upstream_revision": "ef180f03ce39095f16fffa773e2f2da7aae9432b",
+  "production_changes": false,
+  "fixture_layout": "Pinned files at their repository paths; local links MIND -> mind, RTE -> rte, COMMON -> common match the import spelling of unmodified upstream tests and organs.py.",
+  "sources": [
+    {
+      "path": "mind/M1_ARCH/solver_policy.py",
+      "sha": "1606f1f4b55238e81979299c95c98840c487a0d9",
+      "url": "https://github.com/MSSTXNEWS/nox-helion-pp-private-build/blob/ef180f03ce39095f16fffa773e2f2da7aae9432b/nox-control/wow7/mind/M1_ARCH/solver_policy.py",
+      "sha256": "8c2a96476d1a02ab7e71d2ae90937c53080314d48ccf43acfb3b61697c6aef57"
+    },
+    {
+      "path": "mind/M3_CONSCIOUS/introspection_probe.py",
+      "sha": "f3937acbcb323e8dd63d6906f2d08cc037dc0deb",
+      "url": "https://github.com/MSSTXNEWS/nox-helion-pp-private-build/blob/ef180f03ce39095f16fffa773e2f2da7aae9432b/nox-control/wow7/mind/M3_CONSCIOUS/introspection_probe.py",
+      "sha256": "dccda2e5a2f6d2d4d47c6bc46cbff922162106f371a71024b58ef8a919fa9adf"
+    },
+    {
+      "path": "mind/M3_CONSCIOUS/predictive_self.py",
+      "sha": "7169a7f6627bb41d0e8bf5a33b893f3734b28f05",
+      "url": "https://github.com/MSSTXNEWS/nox-helion-pp-private-build/blob/ef180f03ce39095f16fffa773e2f2da7aae9432b/nox-control/wow7/mind/M3_CONSCIOUS/predictive_self.py",
+      "sha256": "22c33d8bb9c0588a83ca599afddd060378e9dd4f22d4321fdeadaabe16f5008b"
+    },
+    {
+      "path": "rte/router.py",
+      "sha": "371fa85bc507035ba16d6dccb8466c7e3294d323",
+      "url": "https://github.com/MSSTXNEWS/nox-helion-pp-private-build/blob/ef180f03ce39095f16fffa773e2f2da7aae9432b/nox-control/wow7/rte/router.py",
+      "sha256": "5c226f9dcc3a87302dba67d0987e419484847cbbe4025dc115cd22efeabe477c"
+    },
+    {
+      "path": "rte/bridge_intro.py",
+      "sha": "7d7834b67c4b7ccc7f03a2f478b9a953b16f6b84",
+      "url": "https://github.com/MSSTXNEWS/nox-helion-pp-private-build/blob/ef180f03ce39095f16fffa773e2f2da7aae9432b/nox-control/wow7/rte/bridge_intro.py",
+      "sha256": "409f4b7b4ac7900dfde32d2b499371abf20902cc6d8ed1bdafc300a3687b74fd"
+    },
+    {
+      "path": "common/fastq.py",
+      "sha": "9530ef55512c95a6812b1add992b3fe6fe5048fe",
+      "url": "https://github.com/MSSTXNEWS/nox-helion-pp-private-build/blob/ef180f03ce39095f16fffa773e2f2da7aae9432b/nox-control/wow7/common/fastq.py",
+      "sha256": "45bcc6bc25491f1ff6d0c36900c4469abefc786c27fa8df65de930b9697bd7c9"
+    },
+    {
+      "path": "rte/aio.py",
+      "sha": "5c08c250dfbcc59f8d25176237898c784eb51d22",
+      "url": "https://github.com/MSSTXNEWS/nox-helion-pp-private-build/blob/ef180f03ce39095f16fffa773e2f2da7aae9432b/nox-control/wow7/rte/aio.py",
+      "sha256": "190ea04ef3f8ffe5d7e47a05b5e2dc04fe18fb9256e2f78285ba36553c02a6ac"
+    }
+  ],
+  "closure": {
+    "test_core.TestTraceAndDedup.test_trace_fields_for_introspection": "passed",
+    "test_core.TestRealMindModules.test_real_policy_and_predictive": "passed"
+  },
+  "test_core.TestGLMBusy.test_busy_intro_plus_fast_answer": {
+    "baseline_NOX_INTRO_0": "failed at test_core.py:263, expected intro on disabled profile",
+    "baseline_NOX_INTRO_1": "passed",
+    "candidate_NOX_INTRO_0": "same failure at line 263",
+    "candidate_NOX_INTRO_1": "passed"
+  },
+  "logs_sha256": {
+    "/tmp/vecher-closure0.log": "c65f9beca0da602cb8691fbe14abecd0546b38979b58f87510a66eed7781f0aa",
+    "/tmp/vecher-closure1.log": "c9b220d7787f02b3bb0603086559c4f22850517012c79199ac2802ae790833d6",
+    "/tmp/vecher-baseline-intro0.log": "dc4e71d84089007c05c6427e7e127019558d67c1867bcb614992de8828cc0bbe",
+    "/tmp/vecher-baseline-intro1.log": "d291467f27a29e96c8af7d792dd775d09ba5a761808cdbfe645772ab6565233c",
+    "/tmp/vecher-closure-full-default.log": "02d8818dd4afbd9328118e2e830f685d0d784ce3790cb075d01c68b0b10b8758"
+  },
+  "full_candidate_default": {
+    "total": 75,
+    "passed": 74,
+    "skipped": 0,
+    "failed": 1,
+    "elapsed_s": 28.819
+  }
+}

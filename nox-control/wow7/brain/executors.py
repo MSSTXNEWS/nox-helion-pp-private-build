@@ -411,11 +411,70 @@ class Council(Exec):
         except (KeyError, TypeError, ValueError):
             return None
 
+    async def adaptive(self, st):
+        # The operator binds workers and an independent verifier; the existing body authors the final answer.
+        if self.PERSONAL.search(st.user_text):
+            return self.note(st, "skipped:private")
+        try:
+            import adaptive_council
+            host = await asyncio.to_thread(adaptive_council.from_host_env)
+            if host is None or host.project != self.core.project_chat.project:
+                raise ValueError("unbound council")
+            def wave(w):
+                st.turn.emit_meta("phase", {"phase": "council", "wave": w["number"],
+                    "advisors": w["worker_ids"], "gain": w["gain"]})
+            async def verify(evidence_id, claim_text):
+                async with self.core.activity("verify", st.turn.id):
+                    return await host.verify(evidence_id, claim_text)
+            requested = st.opts.get("council_limits") or {"models": 5, "waves": 7}
+            limits = {"models": min(host.max_models, requested["models"]),
+                      "waves": min(host.max_waves, requested["waves"])}
+            async with self.core.activity("council", st.turn.id):
+                report = await adaptive_council.adaptive_run(st.user_text, host.registered, host.infer, verify,
+                    max_models=limits["models"], max_waves=limits["waves"],
+                    max_seconds=getattr(host, "max_seconds", 20.0), stop=lambda: st.turn.stop_requested,
+                    project=host.project, on_wave=wave)
+        except (ValueError, OSError, ImportError, RuntimeError, AttributeError):
+            st.degraded.append("adaptive_council_unavailable")
+            return self.note(st, "adaptive_unavailable")
+        waves = [{"number": w["number"], "worker_ids": w["worker_ids"], "gain": w["gain"]}
+                 for w in report["waves"]]
+        counts = {k: len(report[k]) for k in ("claims", "conflicts", "hypotheses", "unresolved_questions")}
+        meta = {"source": "adaptive", "author": "body", "reason": report["reason"], "waves": waves,
+                "requested": requested, "limits": limits,
+                "calls": report["calls"], "verification_calls": report["verification_calls"], "eligible_workers": report["eligible_workers"], "counts": counts}
+        if any(counts.values()):
+            packet = {"schema": "nox.council.synthesis/v1", "question": st.user_text, "omitted": {}}
+            for key, budget in (("claims", 8192), ("conflicts", 3072), ("hypotheses", 3072), ("unresolved_questions", 2048)):
+                packet[key] = []
+                for item in report[key]:
+                    size = len(json.dumps(item, ensure_ascii=False))
+                    if size <= budget:
+                        packet[key].append(item)
+                        budget -= size
+                packet["omitted"][key] = counts[key] - len(packet[key])
+            st.advice = json.dumps(packet, ensure_ascii=False, separators=(",", ":"))
+            st.advisors = [row["text"] for row in packet["claims"]]
+            meta["omitted"] = packet["omitted"]
+        else:
+            st.degraded.append("adaptive_council_no_material")
+        st.turn.trace["council"] = meta
+        st.turn.emit_meta("meta", {"council": meta})
+        self.note(st, "adaptive:" + str(report["reason"]))
+
     async def run(self, st):
+        if st.opts.get("admission"):
+            return self.note(st, "skipped:resource_budget")
         explicit = bool(getattr(st, "council", False))
         base = self.url()
         conf = self.confidence(st)
         if st.opts.get("eval") or st.path == "action" or st.intent not in ("question", "task"):
+            return self.note(st, "skipped")
+        if os.getenv("NOX_ADAPTIVE_COUNCIL") == "1":
+            deliberate = st.path == "deep" or explicit
+            predicted = conf is not None and conf < 0.55 and st.path != "reflex" and len(st.user_text.split()) >= 4
+            if deliberate or predicted:
+                return await self.adaptive(st)
             return self.note(st, "skipped")
         if not base:
             if explicit:
@@ -465,7 +524,8 @@ class Reason(Exec):
 
     async def run(self, st):
         st.cache_hit = None
-        if OPTL is not None:                                # c400: семантический кэш (explore-попадание: свежий ответ + суд)
+        fresh_council = os.getenv("NOX_ADAPTIVE_COUNCIL") == "1" and st.path in ("thought", "deep")
+        if OPTL is not None and not fresh_council:          # c400: семантический кэш (explore-попадание: свежий ответ + суд)
             try:
                 h = OPTL.get().lookup(st, self.core.organs.soul())
             except Exception:
@@ -690,7 +750,7 @@ class Chronicler(Exec):
                 g.after_turn(turn.id, reply, [])
             except Exception:
                 pass
-        if OPTL is not None and not st.opts.get("eval"):
+        if OPTL is not None and not st.opts.get("eval") and not st.turn.trace.get("council", {}).get("source") == "adaptive":
             core.bg.once("optpost:" + turn.id, lambda: self._cache_post(st))
         started = core.bg.once("chron:" + turn.id, lambda: self._job(st, reply))
         self.note(st, "scheduled" if started else "duplicate_skipped")

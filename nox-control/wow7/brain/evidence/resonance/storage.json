@@ -1,0 +1,36 @@
+{
+  "scope": "synthetic validation of nox_storage.py in this session",
+  "execution_utc": "2026-12-03T15:42:58.904997+00:00",
+  "tests": [
+    "test_callers_pin_digest_before_io_and_hot_readers_share",
+    "test_cap_and_stale_reservation_recovery",
+    "test_cgroup_visibility_and_unknown_id",
+    "test_cleanup_and_shared_lease",
+    "test_concurrent_processes_download_once",
+    "test_content_alias_protects_same_bytes",
+    "test_different_concurrent_downloads_reserve_pending_bytes",
+    "test_disk_retention_rank_and_hysteresis",
+    "test_hot_and_repair",
+    "test_killed_writer_is_recoverable",
+    "test_missing_and_read_only_inventory",
+    "test_offline_corruption_and_durable_separation",
+    "test_parent_cgroup_headroom_and_unreadable_limit",
+    "test_private_tmpfs_and_path_policy",
+    "test_sha_size_and_unexpected_redirect_rejected"
+  ],
+  "passed": true,
+  "transport": "in-process synthetic bytes, no external network",
+  "real_model_downloads_in_this_test": 0,
+  "k1_deployed_or_measured": false,
+  "hashes": {
+    "nox_storage.py": "c4d21121478d9764894480cb73613dc5d3ebb9566ab69029fdc557af375a99a8",
+    "test_nox_storage.py": "2fbf41277ef2a953431ded381d8a9a33a6516e81568a52c46bc8736b7de74e82",
+    "STORAGE_POLICY.md": "f9004297896f9f3d67a6dc8cbd1d22ab6441bb70eef2ac3543d76e1aae79083b"
+  },
+  "disk_watermarks_decimal_bytes": [
+    15000000000,
+    12000000000,
+    8000000000
+  ],
+  "cgroup_fallback": "explicit operator bound if cgroup invisible; real limit stays unknown"
+}

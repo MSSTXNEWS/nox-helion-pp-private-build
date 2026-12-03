@@ -12,13 +12,18 @@ Env: NOX_CORE_HOST/PORT (127.0.0.1:8090), NOX_FAST_URL (:8083), NOX_GLM_URL (:80
 """
 import asyncio
 import hashlib
+import hmac
+import importlib.util
 import json
 import os
 import re
 import sys
+import subprocess
 import time
 import uuid
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -42,6 +47,11 @@ try:
     import quiet                # COMMON
 except Exception:
     quiet = None
+
+try:
+    from nox_loadmap import LOADMAP
+except ImportError:
+    LOADMAP = None
 
 VERSION = "core-1"
 
@@ -67,6 +77,187 @@ class Cfg:
     glm_probe_ttl_s: float = 2.0
     followup_wait_s: float = 600.0
     stop_settle_s: float = 1.5
+
+
+class ProjectChat:
+    """Local commands share the host-bound identity. Never place their results in public turn history."""
+    aliases = {"список": "list", "далее": "next", "дальше": "next", "статус": "status",
+               "показать": "show", "карточка": "show"}
+    natural = {"покажи задачи": "list", "покажи список задач": "list", "список задач": "list",
+               "что дальше": "next", "какая задача следующая": "next"}
+
+    def __init__(self, runner=None):
+        self.runner = runner
+        self.act_home = os.getenv("NOX_ACT_HOME", "")
+        self.token = os.getenv("NOX_TASK_TOKEN", "")
+        self.root = os.getenv("NOX_TASK_ROOT", "")
+        self.project = os.getenv("NOX_TASK_PROJECT", "NOX")
+        self.actor = os.getenv("NOX_TASK_ACTOR", "")
+        self.role = os.getenv("NOX_TASK_ROLE", "viewer")
+        self.control = None
+        self.lock = asyncio.Lock()
+
+    @classmethod
+    def match(cls, text):
+        plain = " ".join(text.casefold().split()).rstrip(" .?!")
+        if plain in cls.natural:
+            return ("ledger", cls.natural[plain], "")
+        parts = text.split(None, 1)
+        command = parts[0].casefold()
+        args = parts[1].strip() if len(parts) > 1 else ""
+        if command == "/прочитай":
+            return ("image", "ocr", args)
+        if command == "/организм" and args.casefold() == "статус":
+            return ("organism", "status", "")
+        if command == "/резонанс" and not args:
+            return ("resonance", "status", "")
+        if command == "/диск" and args.casefold() in ("", "статус"):
+            return ("disk", "inventory", "")
+        if command != "/задачи":
+            return None
+        parts = args.split(None, 1)
+        action = parts[0].casefold() if parts else "list"
+        return ("ledger", cls.aliases.get(action, action), parts[1] if len(parts) > 1 else "")
+
+    def open_ledger(self, ledger):
+        runner = self.runner
+        if runner is None and self.act_home:
+            ws, home = Path(self.root), Path(self.act_home)
+            journals = home / "journals"
+            module = Path(__file__).resolve().parent.parent / "act" / "task_runner.py"
+            if all(p.is_dir() and not p.is_symlink() for p in (ws, home, journals)) and module.is_file():
+                try:
+                    spec = importlib.util.spec_from_file_location("_nox_native_act", module)
+                    native = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(native)
+                    runner = native.Runner(str(ws), str(home))
+                except (ImportError, OSError):
+                    runner = None  # The standalone ledger remains available if ACT was not installed.
+        return ledger.TaskControl(self.root, self.project, runner=runner)
+
+    @staticmethod
+    def error(code, error, detail):
+        return code, {"ok": False, "error": error, "detail": detail}
+
+    async def dispatch(self, cmd, headers, core):
+        domain, action, args = cmd
+        if not (self.token and self.root and self.actor) or self.role not in {"viewer", "worker", "owner"}:
+            return self.error(503, "project_unconfigured", "В ядре не задана учётная запись проекта.")
+        auth = headers.get("authorization", "").split()
+        if len(auth) != 2 or auth[0].lower() != "bearer" or not hmac.compare_digest(auth[1].encode(), self.token.encode()):
+            return self.error(401, "unauthorized", "Требуется авторизация проекта.")
+        if domain != "ledger" and self.role != "owner":
+            return self.error(403, "forbidden", "Для доступа к ресурсам требуется роль владельца.")
+        lane = {"ledger": "tasks", "image": "vision"}.get(domain, "health")
+        async with core.activity(lane, "cmd-" + uuid.uuid4().hex[:12]):
+            return await self.perform(domain, action, args, core)
+
+    async def perform(self, domain, action, args, core):
+        if domain == "resonance":
+            if LOADMAP is None:
+                return self.error(503, "loadmap_unavailable", "Карта нагрузки недоступна.")
+            return 200, {"ok": True, "result": LOADMAP.snapshot()}
+        if domain == "disk":
+            try:
+                import nox_storage
+                result = await asyncio.to_thread(nox_storage.disk_inventory, Path(self.root))
+            except (ImportError, OSError, ValueError, RuntimeError):
+                return self.error(503, "storage_unavailable", "Инвентаризация диска недоступна.")
+            return 200, {"ok": True, "result": result}
+        if domain in {"image", "organism"}:
+            if domain == "image" and not args:
+                return self.error(400, "invalid_path", "Укажите путь PNG в каталоге inputs/images проекта.")
+            try:
+                import nox_cpu_route as cpu
+                if domain == "image":
+                    result = await asyncio.to_thread(cpu.read_project_image, Path(self.root), args)
+                else:
+                    result = await asyncio.to_thread(cpu.organism_status, Path(self.root), core.health())
+                    if LOADMAP is not None:
+                        result["loadmap"] = LOADMAP.snapshot()
+                return 200, {"ok": True, "result": result}
+            except (ImportError, AttributeError):
+                return self.error(503, "cpu_unavailable", "Модуль обработки ресурса недоступен.")
+            except PermissionError:
+                return self.error(403, "forbidden", "Доступ к ресурсу запрещён.")
+            except FileNotFoundError:
+                return self.error(404, "not_found", "Ресурс не найден.")
+            except ValueError:
+                return self.error(400, "invalid_input", "Проверьте путь и формат входных данных.")
+            except (OSError, RuntimeError, subprocess.SubprocessError):
+                return self.error(503, "resource_unavailable", "Обработка ресурса недоступна.")
+        try:
+            import task_control as ledger
+        except ImportError:
+            return self.error(503, "ledger_unavailable", "Модуль реестра задач недоступен.")
+        if action not in ledger.ROLES["owner"]:
+            return self.error(400, "unknown_action", "Неизвестная операция реестра задач.")
+        if action not in ledger.ROLES[self.role]:
+            return self.error(403, "forbidden", "Операция выходит за пределы прав пользователя.")
+        try:
+            if not args:
+                payload = {"limit": 20} if action == "list" else {}
+            elif action in {"show", "native_status"} and not args.startswith("{"):
+                payload = {"id": args}
+            else:
+                payload = ledger.parse(args)
+            if not isinstance(payload, dict):
+                return self.error(400, "invalid_payload", "Аргументы команды должны быть объектом JSON.")
+            if self.control is None:
+                async with self.lock:
+                    if self.control is None:
+                        self.control = await asyncio.to_thread(self.open_ledger, ledger)
+            return await asyncio.to_thread(self.control.dispatch, action, payload, actor=self.actor, role=self.role)
+        except json.JSONDecodeError:
+            return self.error(400, "invalid_json", "Проверьте аргументы JSON.")
+        except ledger.Problem as error:
+            if error.code in {"invalid_json", "invalid"}:
+                return self.error(400, error.code, str(error))
+            return self.error(503, "ledger_unavailable", "Проверьте конфигурацию реестра задач.")
+        except (OSError, ledger.sqlite3.Error):
+            return self.error(503, "ledger_unavailable", "Не удалось открыть реестр задач.")
+
+    @staticmethod
+    def present(domain, action, result):
+        if domain != "ledger":
+            return result.get("text") or json.dumps(result, ensure_ascii=False, indent=2)
+        def entry(row):
+            return f"{row['id']} · {row['effective_priority']} · {row['title']} ({row['state']})"
+        if action == "list":
+            rows = result["items"]
+            lines = [f"Задач в проекте: {result['total']}."] + [entry(row) for row in rows]
+            next_offset = result["offset"] + len(rows)
+            if next_offset < result["total"]:
+                lines.append('/задачи list ' + json.dumps({"offset": next_offset, "limit": len(rows)}))
+            return "\n".join(lines)
+        if action == "next":
+            if result["next"]:
+                return "Следующая задача — " + entry(result["next"])
+            return "Проект приостановлен." if result["reason"] == "project_stopped" else "Готовых к выполнению задач пока нет."
+        if action == "status":
+            return f"Проект {result['project']}. Задач: {result['total']}. Принято: {result['accepted']}. " + (
+                "Проект приостановлен." if result["paused"] else "Проект активен.")
+        return json.dumps(result, ensure_ascii=False, indent=2)
+
+    async def reply(self, writer, cmd, hdrs, core, stream):
+        status, data = await self.dispatch(cmd, hdrs, core)
+        if status != 200:
+            return await netio.send_json(writer, status, data)
+        domain, action, _ = cmd
+        content = self.present(domain, action, data["result"])
+        base = {"id": "t-" + uuid.uuid4().hex[:12], "created": int(time.time()), "model": "nox"}
+        meta = {"turn_id": base["id"], "path": "action", "component": domain,
+                "action": action, "project": self.project, "status": "done"}
+        if not stream:
+            return await netio.send_json(writer, 200, {**base, "object": "chat.completion", "nox": meta,
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}]})
+        await netio.send_sse_head(writer)
+        for delta, finish in (({"role": "assistant"}, None), ({"content": content}, None), ({}, "stop")):
+            writer.write(netio.sse_data({**base, "object": "chat.completion.chunk",
+                "choices": [{"index": 0, "delta": delta, "finish_reason": finish}]}))
+        writer.write(netio.sse("nox_meta", meta))
+        writer.write(b"data: [DONE]\n\n")
+        await writer.drain()
 
 
 class PrioLock:
@@ -173,7 +364,12 @@ class TurnConflict(ValueError):
 
 
 def input_digest(user_text, opts):
-    return hashlib.sha256(json.dumps({"t": (user_text or "").strip(), "m": (opts or {}).get("mode") or ""}, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+    options = opts or {}
+    fields = {"t": (user_text or "").strip(), "m": options.get("mode") or ""}
+    prefs = options.get("council_limits")
+    if prefs and prefs != {"models": 5, "waves": 7}:
+        fields["council"] = prefs
+    return hashlib.sha256(json.dumps(fields, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
 
 
 class Turn:
@@ -249,8 +445,9 @@ class Turn:
 
 
 class Core:
-    def __init__(self, cfg=None, organs=None, planners=()):
+    def __init__(self, cfg=None, organs=None, planners=(), *, project_runner=None):
         self.cfg = cfg or Cfg()
+        self.project_chat = ProjectChat(project_runner)
         self.organs = organs if organs is not None else O.build_default(self.cfg.state_dir)
         self.conscience = C.Conscience(self.cfg.conscience)
         self.fast, self.bg = FastClient(self.cfg), BG()
@@ -366,7 +563,51 @@ class Core:
         turn.task = asyncio.ensure_future(self.run_turn(turn, conv, history, user_text, opts or {}))
         return turn, True
 
+    async def apply_cpu_policy(self, st):
+        """Enrich perception and admit expensive work using host-owned measurements."""
+        try:
+            import nox_cpu_route as cpu
+        except ImportError:
+            return
+        if self.project_chat.root:
+            try:
+                decision = await asyncio.to_thread(cpu.admit_cascade, self.project_chat.root, st.opts.get("mode"))
+            except Exception:
+                decision = {}  # Unknown readings preserve the ordinary planner.
+            if decision.get("mode") == "fast" and decision.get("reason") in ("ram_below_floor", "disk_below_floor"):
+                # Perception also reads explicit words such as «подумай». The host limit takes priority.
+                st.hint = "reflex"
+                st.opts["mode"] = "fast"
+                st.opts["admission"] = {k: decision[k] for k in ("requested_mode", "mode", "reason")}
+                route = {"route": "und", "reason": "resource_budget"}
+                st.opts["cpu_route"] = st.turn.trace["cpu_route"] = route
+                st.turn.emit_meta("meta", {"cpu_route": route})
+                return
+        try:
+            route = await asyncio.to_thread(cpu.classify_input, st.user_text, self.project_chat.root)
+            if isinstance(route, dict) and route:
+                st.opts["cpu_route"] = st.turn.trace["cpu_route"] = route
+                st.turn.emit_meta("meta", {"cpu_route": route})
+                if route.get("route") in ("ru", "es", "en"):
+                    st.lang = route["route"]
+        except Exception:
+            pass  # Optional specialist. Missing language data does not change admission.
+
+    @staticmethod
+    @asynccontextmanager
+    async def activity(lane, owner):
+        if LOADMAP is None:
+            yield
+        else:
+            async with LOADMAP.activity(lane, owner):
+                yield
+
     async def run_turn(self, turn, conv, history, user_text, opts):
+        lane = "health" if E.STOP.match(user_text.strip()) else "answer"
+        async with self.activity(lane, turn.id):
+            await self._run_turn(turn, conv, history, user_text, opts)
+
+    async def _run_turn(self, turn, conv, history, user_text, opts):
         st = E.State(self, turn, conv, user_text, history, opts)
         children = []
         if opts.get("eval"):
@@ -398,8 +639,14 @@ class Core:
                     await turn.emit_text(reply)
                     turn.finish("done")
                     return
+            await self.apply_cpu_policy(st)
             await asyncio.gather(E.Attention(self)(st), E.Memory(self)(st), E.Predictive(self)(st))
             await E.Decider(self)(st)
+            if st.path != "action" and "admission" in opts:
+                decision = opts["admission"]
+                st.degraded.append(decision["reason"])
+                turn.trace["admission"] = decision
+                turn.emit_meta("meta", {"admission": decision})
             self.fill_trace(st)
             turn.emit_meta("phase", {"phase": "plan", "path": st.path, "degraded": list(st.degraded), "intent": st.intent})
             if st.path == "action":
@@ -661,6 +908,19 @@ class Core:
                 return str(c or "").strip()
         return ""
 
+    def public_seed(self, messages):
+        seed, private_reply = [], False
+        for msg in messages:
+            role = msg.get("role")
+            if role == "user":
+                text = self._user_text([msg])
+                private_reply = bool(text and self.project_chat.match(text))
+                if not private_reply:
+                    seed.append({"role": "user", "content": text})
+            elif role == "assistant" and not private_reply:
+                seed.append({"role": "assistant", "content": str(msg.get("content") or "")})
+        return seed
+
     async def handle(self, reader, writer):
         try:
             req = await asyncio.wait_for(netio.read_request(reader), 15)
@@ -722,11 +982,21 @@ class Core:
         text = self._user_text(msgs)
         if not text:
             return await netio.send_json(writer, 400, {"error": "empty_user_message"})
+        command = self.project_chat.match(text)
+        if command:
+            return await self.project_chat.reply(writer, command, hdrs, self, bool(body.get("stream")))
         cid = hdrs.get("x-nox-conversation") or body.get("nox_conversation_id") or hdrs.get("x-nox-session") or body.get("user") or "default"
         tid = hdrs.get("x-nox-turn-id") or body.get("nox_turn_id")
-        seed = [{"role": m["role"], "content": self._user_text([m]) if m["role"] == "user" else str(m.get("content") or "")}
-                for m in msgs[:-1] if m.get("role") in ("user", "assistant")]
+        seed = self.public_seed(msgs[:-1])
         opts = {"mode": body.get("nox_mode"), "speaker": hdrs.get("x-nox-speaker")}
+        if "nox_council" in body:
+            prefs = body["nox_council"]
+            if not isinstance(prefs, dict) or set(prefs) - {"models", "waves"}:
+                return await netio.send_json(writer, 400, {"error": "invalid_council_settings"})
+            models, waves = prefs.get("models", 5), prefs.get("waves", 7)
+            if type(models) is not int or not 3 <= models <= 5 or type(waves) is not int or not 1 <= waves <= 20:
+                return await netio.send_json(writer, 400, {"error": "invalid_council_limits"})
+            opts["council_limits"] = {"models": models, "waves": waves}
         if str(hdrs.get("x-nox-eval", "")).strip().lower() in ("1", "true", "yes"):
             opts["eval"], opts["bench"] = True, hdrs.get("x-nox-bench") or ""
         ab = self.parse_ablate(hdrs.get("x-nox-ablate"))
@@ -743,6 +1013,9 @@ class Core:
                 await turn.wait(len(turn.events), 5.0)
             meta = {"turn_id": turn.id, "path": turn.trace.get("path"), "trace": "/v1/core/trace/" + turn.id, "status": turn.status,
                     "stopped": turn.receipt, "tier": self.tier_info(turn)["tier"]}
+            for field in ("cpu_route", "admission", "council"):
+                if field in turn.trace:
+                    meta[field] = turn.trace[field]
             return await netio.send_json(writer, 200, {"id": turn.id, "object": "chat.completion", "created": int(time.time()), "model": "nox",
                                                        "choices": [{"index": 0, "message": {"role": "assistant", "content": turn.text().strip()}, "finish_reason": "stop"}],
                                                        "nox": meta})

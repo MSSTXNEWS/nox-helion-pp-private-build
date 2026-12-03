@@ -1,6 +1,7 @@
 /* NOX WOW · «Резонанс»: один живой чат по центру, остальное - в выдвижных панелях и палитре Ctrl+K.
    Чат: старый протокол POST /api/chat (NDJSON) или шлюз GLM /glm/v1 (SSE). Голос: микрофон -> /stt/transcribe, ответ -> /tts/session (SSE/PCM).
    Библиотеки из /web/vendor: three+postprocessing (nox-wow-bg.js), motion, tsparticles, lottie-web, wavesurfer, driver.js, swiper, Shoelace, Tabler. Каждая подключается отдельно: сбой одной не ломает чат. */
+import { councilLimits } from './nox-resonance.js';
 import { PLANETS, byId } from './nox-wow-data.js';
 import { NAV, MORE, SET, mountShell, startTiers, tiers } from './nox-shell.js';
 mountShell(document.getElementById('app'), 'chat');
@@ -190,7 +191,7 @@ function tierLabel(nx, mode) {
 function showVia(el, m) { if (!m.via || !el) return; let v = $('.via', el); if (!v) { v = document.createElement('div'); v.className = 'via mono'; $('.bubble', el).appendChild(v); } v.textContent = m.via; v.classList.toggle('glm', /GLM/.test(m.via) && !/НЕ GLM/.test(m.via)); v.classList.toggle('fast', /БЫСТРЫЙ УРОВЕНЬ \(НЕ GLM\)/.test(m.via)); }
 async function streamClassic(history, ctrl, rid, onDelta, mode) {
   const nx = newVia();
-  const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal, body: JSON.stringify({ model: 'nox-helion:latest', messages: history, stream: true, request_id: rid, options: { num_predict: 2048 }, nox_mode: mode }) });
+  const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal, body: JSON.stringify({ model: 'nox-helion:latest', messages: history, stream: true, request_id: rid, options: { num_predict: 2048 }, nox_mode: mode, nox_council: councilLimits() }) });
   if (!r.ok) { let m = 'HTTP ' + r.status; try { const j = await r.json(); m = j.error || j.reason || m; } catch (e) { /* не JSON */ } throw new Error(m); }
   const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', done = false;
   for (;;) {
@@ -205,7 +206,7 @@ async function streamClassic(history, ctrl, rid, onDelta, mode) {
 }
 async function streamGlm(history, ctrl, onDelta, onRid, mode) {
   const nx = newVia();
-  const r = await fetch('/glm/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-NOX-Mode': mode }, signal: ctrl.signal, body: JSON.stringify({ messages: history, stream: true, nox_mode: mode }) });
+  const r = await fetch('/glm/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-NOX-Mode': mode }, signal: ctrl.signal, body: JSON.stringify({ messages: history, stream: true, nox_mode: mode, nox_council: councilLimits() }) });
   onRid && onRid(r.headers.get('X-NOX-Request-Id')); nx.hdrMode = r.headers.get('X-NOX-Mode') || '';
   if (!r.ok) { let m = 'HTTP ' + r.status; try { const j = await r.json(); m = (j.error && (j.error.message || j.error)) || m; } catch (e) { /* не JSON */ } throw new Error(m); }
   const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', done = false;
@@ -424,6 +425,7 @@ $('#palInput').addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') {
 $('#palList').addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) palRun(+li.dataset.i); });
 $('#btnPalette').addEventListener('click', palOpen);
 addEventListener('keydown', (e) => {
+  if ($('#resPanel').open) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palOpen(); return; }
   if (e.key === 'Escape' && busy && !$('#dlPalette').open && !$('#drSettings').open) { stopChat(); }
   if (e.key === '/' && document.activeElement === document.body) { e.preventDefault(); input.focus(); }
