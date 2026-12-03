@@ -5,6 +5,7 @@ import os
 import concurrent.futures as cf
 from common import ask, sys_msg, trace, vram_plan, gather, topology
 from reflex import reflex
+import router as _router
 from memory import Memory
 from svod import svod
 from ostatok import calibrate, VoiceKeeper
@@ -31,7 +32,11 @@ def chat(q, source="owner", force_depth=None, memory=True):
     if ctx["core"]: extra += " Ядро: " + " ".join(ctx["core"])[:600]
     if ctx["recall"]: extra += " Помню: " + " ; ".join(r["text"][:200] for r in ctx["recall"])
     msgs = [sys_msg(extra), {"role": "user", "content": q}]
-    d = force_depth if force_depth is not None else depth(q)
+    rt = None
+    if force_depth is None:
+        try: rt = _router.route(q)          # Arch-Router, если роль router доступна; иначе None -> эвристика
+        except Exception: rt = None
+    d = force_depth if force_depth is not None else (rt["depth"] if rt else depth(q))
     body = ask("body", msgs, max_tokens=700 if d == 0 else 900)
     if body is None:
         return {"final": None, "path": "HOLD:body-down", "stages": {}}
@@ -39,7 +44,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
         out = {"final": VoiceKeeper().clean(body), "path": "body", "stages": {}}
     else:
         cands = {"body": body}
-        want = 2 if d == 1 else MAX_PAR
+        want = 2 if d == 1 else MAX_PAR   # 2 Глубоко / 3 Совет -> весь совет
         who = vram_plan(ADVISORS, cap=want)          # cap=min(5, влезает по VRAM); down в topology пропускаются
         ex = cf.ThreadPoolExecutor(max_workers=max(1, len(who)))
         fs = {ex.submit(ask, a, msgs, 700, 0.6, float(os.environ.get("NOX_ADVISOR_DEADLINE", 120)) + 30): a for a in who}
@@ -50,7 +55,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
             out = {"final": VoiceKeeper().clean(body), "path": "body(no-advisors)", "stages": {}}
         else:
             s = svod(q, cands, persona=extra)
-            out = {"final": VoiceKeeper().clean(s["final"]), "path": f"smart:d{d}", "stages": s["stages"], "ranking": s["ranking"],
+            out = {"final": VoiceKeeper().clean(s["final"]), "path": f"smart:d{d}", "router": (rt or {}).get("by", "heuristic"), "stages": s["stages"], "ranking": s["ranking"],
                    "advisors": {"asked": who, "answered": list(got), "late": late}}
     out["confidence"] = calibrate(out["final"] or "")
     if memory and out["final"]:
