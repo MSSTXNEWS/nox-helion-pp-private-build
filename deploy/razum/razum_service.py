@@ -159,6 +159,19 @@ class _Lazy(dict):
         return dict.get(self, k, d)
 _CANON_STATELESS = _Lazy()
 
+def owner_peer(addr, headers):
+    import hmac
+    import ipaddress
+    token = os.getenv("NOX_OWNER_CHAT_TOKEN")
+    if token:
+        return hmac.compare_digest(headers.get("Authorization","").encode(), ("Bearer "+token).encode())
+    try:
+        return ipaddress.ip_address(addr).is_loopback and not any(
+            headers.get(name) for name in ("Forwarded","X-Forwarded-For","X-Real-IP"))
+    except ValueError:
+        return False
+
+
 class H(BaseHTTPRequestHandler):
     def _j(self, o, code=200):
         b = json.dumps(o, ensure_ascii=False).encode()
@@ -170,6 +183,21 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         u = urlparse(self.path)
+        if u.path.startswith("/night-studio/"):
+            if not owner_peer(self.client_address[0], self.headers):
+                return self._j({"error": "owner access required"}, 403)
+            import night_studio
+            path = night_studio.artifact(u.path.removeprefix("/night-studio/"))
+            if path is None:
+                return self._j({"error":"draft unavailable"}, 404)
+            body = path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type","text/html; charset=utf-8")
+            self.send_header("Cache-Control","no-store")
+            self.send_header("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; form-action 'none'; connect-src 'none'")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
         if u.path == "/health": return self._j({"ok": True, "ts": time.time(), "brain": brain_status()})
         if u.path == "/work":
             q = parse_qs(u.query)
@@ -198,7 +226,11 @@ class H(BaseHTTPRequestHandler):
         p = urlparse(self.path).path
         if p in ("/chat", "/council"): C.touch_chat()
         try:
-            if p == "/chat": return self._j(smart_chat.chat(b.get("q", ""), b.get("source", "owner"), b.get("depth")))
+            if p == "/chat":
+                source = b.get("source", "owner")
+                if source == "owner" and not owner_peer(self.client_address[0], self.headers):
+                    source = "external"
+                return self._j(smart_chat.chat(b.get("q", ""), source, b.get("depth"), memory=b.get("memory", True) is True))
             if p == "/svod":
                 c = b.get("cands") or b.get("candidates") or {}
                 if isinstance(c, list): c = {f"c{i+1}": t for i, t in enumerate(c)}

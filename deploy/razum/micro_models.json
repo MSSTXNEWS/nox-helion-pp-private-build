@@ -1,0 +1,68 @@
+{
+  "ru": {
+    "name": "PolSentiLex",
+    "revision": "2bbd23a917871f7797c255d918e673c15ab91cf4",
+    "repository": "https://github.com/hse-scila/PolSentiLex",
+    "license": "CC-BY-4.0",
+    "attribution": "O. Koltsova, S. Alexeeva, S. Pashakhin, S. Koltsov; HSE SCILA (see project citation)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "files": [
+      {
+        "name": "pol_ru.csv",
+        "bytes": 577622,
+        "sha256": "0b476e467938b5c1a3ea0908ae0427a37073b336b3e3387816df2c6ceb1decee",
+        "url": "https://raw.githubusercontent.com/hse-scila/PolSentiLex/2bbd23a917871f7797c255d918e673c15ab91cf4/PolSentiLex-raw.csv"
+      },
+      {
+        "name": "pol_license.txt",
+        "bytes": 18650,
+        "sha256": "7e7170e3cebf88a9f60c7b8421418323c09304da1af4d5e90f4da1dc1c8a2661",
+        "url": "https://raw.githubusercontent.com/hse-scila/PolSentiLex/2bbd23a917871f7797c255d918e673c15ab91cf4/LICENSE"
+      }
+    ]
+  },
+  "es": {
+    "name": "ML-SentiCon",
+    "revision": "59df28942e2f366dde7d4f9d6454648b69054dff",
+    "repository": "https://github.com/ITALIC-US/ML-Senticon",
+    "license": "MIT",
+    "attribution": "Fermín L. Cruz, José A. Troyano, Beatriz Pontes, F. Javier Ortega; Copyright (c) 2022 ITALIC-US",
+    "license_url": "https://github.com/ITALIC-US/ML-Senticon/blob/59df28942e2f366dde7d4f9d6454648b69054dff/LICENSE",
+    "files": [
+      {
+        "name": "senticon.es.xml",
+        "bytes": 718579,
+        "sha256": "3368dd643bcaec48fbe35bc8e642181f3f2e2a4655abf3fb95fb2ab202629043",
+        "url": "https://raw.githubusercontent.com/ITALIC-US/ML-Senticon/59df28942e2f366dde7d4f9d6454648b69054dff/senticon.es.xml"
+      },
+      {
+        "name": "es_license.txt",
+        "bytes": 1066,
+        "sha256": "26ac3ffa4b592967fbe116b859706a1914ba125e36cd9b1a7d21aee76c1cc2d8",
+        "url": "https://raw.githubusercontent.com/ITALIC-US/ML-Senticon/59df28942e2f366dde7d4f9d6454648b69054dff/LICENSE"
+      }
+    ]
+  },
+  "vad": {
+    "name": "Silero VAD 16 kHz opset 15",
+    "revision": "446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4",
+    "repository": "https://github.com/snakers4/silero-vad",
+    "license": "MIT",
+    "attribution": "Silero Team",
+    "license_url": "https://github.com/snakers4/silero-vad/blob/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4/LICENSE",
+    "files": [
+      {
+        "name": "silero_vad_16k_op15.onnx",
+        "bytes": 1250932,
+        "sha256": "59892301a48e373121ff29ef512598b4e5ff7ebba1a461e05d490fb3c21b354b",
+        "url": "https://raw.githubusercontent.com/snakers4/silero-vad/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4/src/silero_vad/data/silero_vad_16k_op15.onnx"
+      },
+      {
+        "name": "vad_license.txt",
+        "bytes": 1075,
+        "sha256": "2e63e9a38b6e8fc0c7bc37ce174caca1862870856c6daf5697cfb785e925520b",
+        "url": "https://raw.githubusercontent.com/snakers4/silero-vad/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4/LICENSE"
+      }
+    ]
+  }
+}

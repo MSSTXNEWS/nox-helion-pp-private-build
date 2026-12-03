@@ -118,6 +118,25 @@ def build():
         for m in (v["models"] or []):
             if m.get("id") and int(k) != swap_port: live_ids.setdefault(m["id"], f"http://{HOST}:{k}")
     for m in (swap_models or []): live_ids.setdefault(m["id"], SWAP)
+    # A 7B ctx and the chosen 14B holder can coexist; the generic role's discovery order is irrelevant.
+    holder_url = live_ids.get("ctx-14b-1m")
+    if holder_url:
+        via = "swap" if holder_url == SWAP else "direct"
+        holder = {"model":"ctx-14b-1m", "status":"up", "url":holder_url, "via":via,
+                  "evidence":"listed_in_route"}
+        if via == "direct":
+            status, props = get(holder_url + "/props", 2)
+            if status == 200 and isinstance(props,dict):
+                settings = props.get("default_generation_settings") or {}
+                count = settings.get("n_ctx") if isinstance(settings,dict) else None
+                port = holder_url.rsplit(":", 1)[-1]
+                listed = {m["id"] for m in ports[port]["models"]}
+                props_model = props.get("model")
+                belongs_to_holder = (props_model == holder["model"] or
+                                     (props_model is None and listed == {holder["model"]}))
+                if belongs_to_holder and type(count) is int and count > 0:
+                    holder["n_ctx"] = count
+        topo["context_holder"] = holder
     by_role, rows = R.resolve(entries, ROOT, live_ids)
     topo["by_role"] = by_role
     topo["model_map"] = {"path": map_path, "n": len(entries)}

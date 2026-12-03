@@ -17,8 +17,17 @@ command -v piper >/dev/null || $PY -c "import piper" 2>/dev/null || { echo "ВН
 PV=$HF/rhasspy/piper-voices/resolve/main/ru/ru_RU/dmitri/medium
 dl $PV/ru_RU-dmitri-medium.onnx $T/ru_RU-dmitri-medium.onnx
 dl $PV/ru_RU-dmitri-medium.onnx.json $T/ru_RU-dmitri-medium.onnx.json
-# silero-vad (voice.py ищет silero*vad*.onnx)
-dl $HF/onnx-community/silero-vad/resolve/main/onnx/model.onnx $V/silero_vad.onnx
+# Use the same pinned VAD, weights and license as the local speech studio.
+SIG_DIR=${NOX_MICRO_DIR:-$M/micro/signals}
+VD=${NOX_VAD_MODEL:-$SIG_DIR/silero_vad_16k_op15.onnx}
+if [ "$VD" = "$SIG_DIR/silero_vad_16k_op15.onnx" ]; then
+    MI="$(dirname "$0")/../razum/install_micro_models.py"
+    [ -f "$MI" ] || MI="$R/razum/install_micro_models.py"
+    "$PY" "$MI" --groups vad --directory "$SIG_DIR" || ERR=1
+elif [ ! -s "$VD" ]; then
+    echo "ОШИБКА: заданный NOX_VAD_MODEL отсутствует: $VD"
+    ERR=1
+fi
 $PY -m pip install -q onnxruntime numpy 2>&1 | tail -1
 # whisper-small (ggml для whisper.cpp)
 dl $HF/ggerganov/whisper.cpp/resolve/main/ggml-small.bin $W/ggml-small.bin
@@ -28,7 +37,7 @@ if [ -n "$GD" ]; then $PY -m pip install -q transformers torchaudio 2>&1 | tail 
 cat > $R/state/voice.env <<EOV
 NOX_GIGAAM_DIR=$GD
 NOX_TTS_RU_MODEL=$T/ru_RU-dmitri-medium.onnx
-NOX_VAD_MODEL=$V/silero_vad.onnx
+NOX_VAD_MODEL=$VD
 NOX_WHISPER_MODEL=$W/ggml-small.bin
 NOX_PORT_WHISPER=8300
 # EN: Kokoro-82M (onnx) — отдельно, models/**/kokoro*.onnx
