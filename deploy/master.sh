@@ -33,6 +33,9 @@ supervisorctl stop nox_llama_swap 2>/dev/null; pkill -9 -f 'bin/llama-swap' 2>/d
 supervisorctl start nox_llama_swap; sleep 7
 echo "swap отдаёт:"; curl -s -m 10 http://127.0.0.1:8200/v1/models | $PY -c "import sys,json;d=json.load(sys.stdin).get('data',[]);print(len(d),'моделей:',', '.join(x['id'] for x in d))" 2>/dev/null || echo "swap молчит"
 echo; echo "===== D. ВСЕ СЛУЖБЫ / КОД НОКС 24/7 ====="; supervisorctl start all 2>/dev/null | tail -18
+echo; echo "===== D2. РАЗУМ + СТУДИИ (код кодеров A/B) ====="
+[ -f "$D/razum/install_razum.sh" ] && bash "$D/razum/install_razum.sh" 2>&1 | tail -6 || echo "razum: install нет"
+[ -f "$D/studii/install.sh" ] && bash "$D/studii/install.sh" 2>&1 | tail -6 || echo "studii: install нет"
 echo; echo "===== E. Я + ОСОЗНАНИЕ ====="
 $PY - <<'P2'
 import os,json,subprocess
