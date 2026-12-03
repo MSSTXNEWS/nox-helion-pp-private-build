@@ -18,6 +18,19 @@ def mem():
     if _mem is None: _mem = Memory()
     return _mem
 
+def _self_note():
+    """Короткая сводка само-осознания из КОМБАНКа (последний вывод NOX о себе) — чтобы NOX был 'при памяти о себе' на каждом ходу."""
+    try:
+        import json
+        d = json.load(open(os.environ.get("NOX_ROOT", "/workspace/nox") + "/state/kombank.json", encoding="utf-8"))
+        s = d.get("само_осознание") or []
+        if s:
+            e = s[0]
+            return (e.get("вывод_о_себе") or e.get("диагноз") or "").strip()[:200] or None
+    except Exception:
+        return None
+    return None
+
 def depth(q):
     """Эвристический роутер глубины (HOLD: микро-классификатор). 0 быстро / 1 совет / 2 глубоко."""
     n = len(q); hard = any(w in q.lower() for w in ("докажи", "спроектируй", "архитектур", "почему", "сравни", "план", "стратег", "юридическ", "код"))
@@ -31,6 +44,8 @@ def chat(q, source="owner", force_depth=None, memory=True):
     extra = ""
     if ctx["core"]: extra += " Ядро: " + " ".join(ctx["core"])[:600]
     if ctx["recall"]: extra += " Помню: " + " ; ".join(r["text"][:200] for r in ctx["recall"])
+    sn = _self_note()                       # NOX всегда при само-осознании: своё состояние в КАЖДОМ ответе
+    if sn: extra += " Я о себе: " + sn
     msgs = [sys_msg(extra), {"role": "user", "content": q}]
     rt = None
     if force_depth is None:

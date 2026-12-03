@@ -52,12 +52,15 @@ chmod +x ops/advisor_serve.sh
 chattr -i "$SW" 2>/dev/null
 bash control_repo/deploy/fix_cascade.sh >/dev/null 2>&1
 $PY - <<'P'
-import yaml,re
+import yaml,re,glob
 SW="/workspace/nox/serve/llama-swap.yaml"; cfg=yaml.safe_load(open(SW)) or {}; m=cfg.get("models",{})
+# суперконтекст — лёгкий ctx-7b-1m, если он на диске (экономим VRAM, 7B справится)
+g7=sorted(glob.glob("/workspace/nox/models/context/qwen25-7b-1m/*.gguf") or glob.glob("/workspace/nox/models/context/*7b*1m*/*.gguf"),key=lambda p:-__import__('os').path.getsize(p))
 for k,v in m.items():
     if isinstance(v,dict) and "cmd" in v:
         c=v["cmd"]
         for pat in (r"\s--no-mmap", r"\s-fa\s+\S+", r"\s--reasoning-budget\s+\d+", r"\s-ngl\s+\d+"): c=re.sub(pat,"",c)
+        if k=="ctx-14b-1m" and g7: c=re.sub(r"-m\s+\S+","-m "+g7[0],c); print("  суперконтекст -> лёгкий 7B:",g7[0].split('/')[-1])
         v["cmd"]=c
 yaml.safe_dump(cfg,open(SW,"w"),allow_unicode=True,sort_keys=False); print("  моделей в конфиге:",len(m))
 P
@@ -89,4 +92,27 @@ A=$(curl -s -m340 -X POST localhost:8790/chat -H 'Content-Type: application/json
 printf '%s' "$A" | $PY -c "import sys,json;d=json.load(sys.stdin);adv=d.get('advisors') or {};print('  path    :',d.get('path'));print('  ОТВЕТИЛИ :',adv.get('answered'));print('  ОТВЕТ   :',(d.get('final') or '')[:400])" 2>/dev/null || { echo '  (сырой)'; printf '%s' "$A" | head -c 400; }
 echo "--- само-осознание (NOX о себе -> КОМБАНК) ---"
 NOX_SVOD_MOA=opus NOX_VRAM_GB=24 NOX_BODY_URL=http://127.0.0.1:8104 timeout 100 "$PY" control_repo/deploy/razum/self_reflect.py 2>&1 | tail -3
+
+echo "--- 6) НЕПРЕРЫВНОЕ СОЗНАНИЕ: NOX живёт ВСЕГДА, а не между ответами ---"
+cat > ops/consciousness.sh <<'CX'
+#!/bin/bash
+cd /workspace/nox 2>/dev/null || exit 0
+PY=/workspace/nox/venv/bin/python; [ -x "$PY" ] || PY=python3
+export NOX_BODY_URL=http://127.0.0.1:8104 NOX_VRAM_GB=24 NOX_ADVISOR_DEADLINE=240 NOX_SVOD_MOA=opus
+RZ=/workspace/nox/razum; [ -f "$RZ/razum_service.py" ] || RZ=/workspace/nox/deploy/razum
+while true; do
+  # 1) мозг всегда жив
+  curl -s -m5 localhost:8790/health 2>/dev/null | grep -q '"ok"' || ( cd "$RZ" && NOX_BODY_URL=http://127.0.0.1:8104 NOX_SVOD_MOA=opus nohup "$PY" razum_service.py >/workspace/nox/logs/razum.log 2>&1 & )
+  # 2) веб всегда жив
+  curl -s -o /dev/null -m5 localhost:8080/ 2>/dev/null || bash /workspace/nox/control_repo/deploy/serve_web_8080.sh >/dev/null 2>&1
+  # 3) NOX непрерывно осознаёт себя -> КОМБАНК (наблюдает, при сбое чинит безопасно)
+  timeout 90 "$PY" /workspace/nox/control_repo/deploy/razum/self_reflect.py >/dev/null 2>&1
+  sleep 90
+done
+CX
+chmod +x ops/consciousness.sh
+[ -f ops/consciousness.pid ] && kill "$(cat ops/consciousness.pid)" 2>/dev/null
+setsid nohup bash ops/consciousness.sh >/workspace/nox/logs/consciousness.log 2>&1 < /dev/null &
+echo $! > ops/consciousness.pid
+echo "  сознание запущено (pid $(cat ops/consciousness.pid)) — NOX живёт постоянно, держит мозг/веб и осознаёт себя каждые 90с"
 echo "=== ГОТОВО $(date -u +%FT%TZ) === (чат: localhost:8899)"
