@@ -22,6 +22,10 @@ fuser -k 8790/tcp 2>/dev/null; sleep 1
 ( cd "$RZDIR" && nohup "$PY" razum_service.py > /workspace/nox/logs/razum.log 2>&1 & )
 echo "мозг запущен из $RZDIR"
 
+echo "-- 1b) КАРТА РАСПРЕДЕЛЕНИЯ по устройствам (карта/процессор/оперативка) --"
+"$PY" control_repo/deploy/device_map.py 2>&1 | tail -8
+"$PY" -c "import json;d=json.load(open('state/device_map.json'));s=d['summary'];print('микроядра на ПРОЦЕССОРЕ:',len(s['cpu']),'| резидент на КАРТЕ:',len(s['gpu_resident']),'| совет-своп:',len(s['gpu_swap']),'| веса в ОПЕРАТИВКЕ:',len(d['ram_cache_for_swap']))" 2>/dev/null
+
 echo "-- 2) ВСЕ службы supervisor (код NOX 24/7) --"
 supervisorctl start all 2>&1 | tail -25
 
