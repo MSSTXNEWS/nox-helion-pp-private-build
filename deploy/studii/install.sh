@@ -9,3 +9,5 @@ $PY -m unittest discover -s tests 2>&1 | tail -4
 $PY voice.py; $PY models53.py status | head -3; $PY train_infra.py report
 # каскад: реестр tier'ов (disk/stream_ram/warm_gpu) и сбор трасс в корпус (обучение остаётся GATED без state/TRAIN_OK)
 NOX_ROOT=$R $PY cascade.py registry; NOX_ROOT=$R $PY train_infra.py collect | tr -d '\n '; echo
+# служба студий :8791 (supervisor/nohup) + регистрация + /health; обучение остаётся GATED
+bash $R/studii/studii_bringup.sh || echo "studii_bringup: HOLD (см. $R/logs/studii.log)"

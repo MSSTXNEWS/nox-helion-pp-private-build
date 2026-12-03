@@ -187,3 +187,19 @@
 
 ## Заход 2 (кодер B)
 Новые модули: workspace_ext.py, cinema_ext.py, voice_eval.py (+ tests/test_workspace_ext.py, test_cinema_ext.py, test_voice_eval.py). Переведено PART->DONE: 32 строк (уникальных ID: 28); PART с уточнённым покрытием: UJM03J, Глава 11. Новых ID сверх distribution.json нет (все 173 уже в таблице). Остаются PART/HOLD — только по живому (browser/server-live/audio-live/windows-vm/data/weights/corpus/vendor).
+
+
+## Заход 3 (кодер B): единая служба studii_service.py (:8791)
+Служба собрана поверх готовых модулей (без их изменения): `studii_service.py` (+ `studii_bringup.sh`, install.sh, slot7/slot8, tests/test_service.py — 8 интеграционных тестов на фейк-серверах). Три запрета (`common.ban`) проверяются по ВСЕМ текстовым полям тела ДО любого обработчика/генератора; нет весов/ComfyUI/сервера -> HOLD в JSON (служба не падает). /health: flux/GigaAM/piper/whisper/ComfyUI ready|HOLD, юр-корпус (ru/es), обучение GATED.
+
+Ручки -> модуль -> ID, которые служба замыкает как рабочую точку входа (живая часть остаётся HOLD с тем же тегом):
+| Ручка | Модуль | ID / что закрывает |
+|---|---|---|
+| /voice/stt /voice/tts /voice/vad /voice/respond | voice.py | #16 голос (STT GigaAM/whisper, Piper ru, VAD, диалог); HOLD:audio-live/server-live |
+| /studio/photo /studio/video /studio/write | studio.py | #17 студии (flux/ComfyUI/писатель); HOLD:server-live, weights |
+| /legal/search /legal/case /legal/oar /legal/guard | legal.py (Corpus/asylum_check/oar_dossier/guard) | #18 юр-студия РФ+ES (V10E-06-* как доступный сервис); HOLD:corpus |
+| /sensorium /persona /persona/initiative | sensorium.py | #20 сенсориум/персона (PAD, инициатива, тихие часы) |
+| /media/submit /media/get /media/profiles | media_orch.py | V10E-03, V10E-03-01 (идемпотентность request_id, проект-изоляция, дедлайн/resume); HOLD:server-live (:8500) |
+| /health | все | статус студий; обучение GATED (TRAIN_OK не создаётся) |
+Новых DONE-статусов в таблице не добавлено (служба — обвязка; живые части по-прежнему HOLD).
+Найдено и обойдено в обёртке (модуль не менялся): `legal.guard` вычисляет `status` до подстановки пометок — служба выравнивает на FLAGGED при `unverified`.
