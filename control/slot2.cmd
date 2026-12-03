@@ -1,1 +1,1 @@
-echo "slot2 idle 2026-12-03T15:50:45Z"
+cd /workspace/nox/control_repo/deploy/razum && python3 -m unittest discover -s tests 2>&1 | tail -8 && bash install_razum.sh; echo; curl -s --max-time 5 -X POST localhost:8790/chat -d '{"q":"привет"}'; echo; curl -s --max-time 120 -X POST localhost:8790/chat -d '{"q":"Объясни коротко, чем ты особенный","depth":0}' | head -c 1200

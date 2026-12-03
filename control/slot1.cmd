@@ -1,1 +1,1 @@
-echo "slot1 idle 2026-12-03T15:50:45Z"
+echo "== RECON razum (read-only) =="; ls -la /workspace/nox | head -50; for f in svod.py si_engine.py; do for p in $(find /workspace/nox -maxdepth 3 -name $f 2>/dev/null | head -2); do echo "--- $p"; head -60 "$p"; done; done; ls /workspace/nox/models/svod 2>&1 | head; ss -ltn | grep -oE ':(81|87|88)[0-9]+' | sort -u | tr '\n' ' '; ls /workspace/nox/state | head -40; ls /workspace/nox/state/TRAIN_OK 2>&1

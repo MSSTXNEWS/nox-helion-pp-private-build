@@ -1,0 +1,61 @@
+# -*- coding: utf-8 -*-
+"""Служба разума NOX (stdlib): :8790  POST /chat {q} | POST /svod {q,cands} | POST /reflex {text,source}
+POST /memory/add | GET /memory/recall?q= | POST /memory/sleep | POST /council {q,profile} (SSE) | GET /health"""
+import json, os, sys, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import smart_chat, reflex, svod as S, council_bridge
+from common import ask, sys_msg
+
+PORT = int(os.environ.get("NOX_RAZUM_PORT", "8790"))
+def _sum(lines):
+    return ask("body", [sys_msg(), {"role": "user", "content": "Сожми в 3-5 предложений:\n" + "\n".join(lines)[:6000]}], 300)
+
+class H(BaseHTTPRequestHandler):
+    def _j(self, o, code=200):
+        b = json.dumps(o, ensure_ascii=False).encode()
+        self.send_response(code); self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return json.loads(self.rfile.read(n) or b"{}")
+    def log_message(self, *a): pass
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path == "/health": return self._j({"ok": True, "ts": time.time()})
+        if u.path == "/memory/recall":
+            return self._j(smart_chat.mem().context(parse_qs(u.query).get("q", [""])[0]))
+        self._j({"error": "not found"}, 404)
+    def do_POST(self):
+        try: b = self._body()
+        except Exception: return self._j({"error": "bad json"}, 400)
+        p = urlparse(self.path).path
+        try:
+            if p == "/chat": return self._j(smart_chat.chat(b.get("q", ""), b.get("source", "owner"), b.get("depth")))
+            if p == "/svod": return self._j(S.svod(b.get("q", ""), b.get("cands", {})))
+            if p == "/reflex": return self._j(reflex.reflex(b.get("text", ""), b.get("source", "owner")))
+            if p == "/memory/add": return self._j({"id": smart_chat.mem().add(int(b.get("lvl", 1)), b.get("text", ""), b.get("tags", ""), float(b.get("w", 1)), "api")})
+            if p == "/memory/sleep": return self._j(smart_chat.mem().sleep(_sum))
+            if p == "/council":
+                self.send_response(200); self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Cache-Control", "no-cache"); self.end_headers()
+                for ev in council_bridge.run(b.get("q", ""), b.get("profile", "fast")):
+                    self.wfile.write(ev.encode()); self.wfile.flush()
+                return
+        except (BrokenPipeError, ConnectionResetError): return
+        except Exception as e: return self._j({"error": str(e)}, 500)
+        self._j({"error": "not found"}, 404)
+
+def nightly():
+    while True:  # сон раз в сутки ~04:00 локально; обучение НЕ трогаем
+        t = time.localtime()
+        if t.tm_hour == 4 and t.tm_min < 5:
+            try: smart_chat.mem().sleep(_sum)
+            except Exception: pass
+            time.sleep(600)
+        time.sleep(60)
+
+if __name__ == "__main__":
+    threading.Thread(target=nightly, daemon=True).start()
+    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

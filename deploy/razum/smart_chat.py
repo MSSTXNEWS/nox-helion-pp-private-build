@@ -1,0 +1,57 @@
+# -*- coding: utf-8 -*-
+"""#11 SMART-ЧАТ: рефлекс -> память -> ТЕЛО (черновик) -> СОВЕТ (параллельно советники) -> СВОД -> ФИНАЛ голосом NOX.
+Глубина по роутеру (HOLD нет готовой модели -> эвристика в коде). Тело недоступно -> честная ошибка, не выдумка."""
+import concurrent.futures as cf
+from common import ask, sys_msg, trace
+from reflex import reflex
+from memory import Memory
+from svod import svod
+from ostatok import calibrate, VoiceKeeper
+
+ADVISORS = ["opus", "glm", "cascade"]
+_mem = None
+def mem():
+    global _mem
+    if _mem is None: _mem = Memory()
+    return _mem
+
+def depth(q):
+    """Эвристический роутер глубины (HOLD: микро-классификатор). 0 быстро / 1 совет / 2 глубоко."""
+    n = len(q); hard = any(w in q.lower() for w in ("докажи", "спроектируй", "архитектур", "почему", "сравни", "план", "стратег", "юридическ", "код"))
+    return 2 if (n > 400 or (hard and n > 80)) else 1 if (n > 60 or hard) else 0
+
+def chat(q, source="owner", force_depth=None, memory=True):
+    rf = reflex(q, source)
+    if rf["action"] in ("block", "answer"):
+        return {"final": rf["reply"], "path": "reflex:" + rf["why"], "stages": {}}
+    ctx = mem().context(q) if memory else {"core": [], "recall": []}
+    extra = ""
+    if ctx["core"]: extra += " Ядро: " + " ".join(ctx["core"])[:600]
+    if ctx["recall"]: extra += " Помню: " + " ; ".join(r["text"][:200] for r in ctx["recall"])
+    msgs = [sys_msg(extra), {"role": "user", "content": q}]
+    d = force_depth if force_depth is not None else depth(q)
+    body = ask("body", msgs, max_tokens=700 if d == 0 else 900)
+    if body is None:
+        return {"final": None, "path": "HOLD:body-down", "stages": {}}
+    if d == 0:
+        out = {"final": VoiceKeeper().clean(body), "path": "body", "stages": {}}
+    else:
+        cands = {"body": body}
+        n = 2 if d == 1 else len(ADVISORS)
+        with cf.ThreadPoolExecutor(max_workers=n) as ex:
+            fs = {ex.submit(ask, a, msgs, 700): a for a in ADVISORS[:n]}
+            for f in cf.as_completed(fs):
+                try:
+                    r = f.result()
+                    if r: cands[fs[f]] = r
+                except Exception: pass
+        if len(cands) == 1:
+            out = {"final": VoiceKeeper().clean(body), "path": "body(no-advisors)", "stages": {}}
+        else:
+            s = svod(q, cands, persona=extra)
+            out = {"final": VoiceKeeper().clean(s["final"]), "path": f"smart:d{d}", "stages": s["stages"], "ranking": s["ranking"]}
+    out["confidence"] = calibrate(out["final"] or "")
+    if memory and out["final"]:
+        mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {out['final'][:400]}", src="nox")
+    trace("chat", {"q": q, "path": out["path"], "final": out["final"], "conf": out["confidence"]})
+    return out
