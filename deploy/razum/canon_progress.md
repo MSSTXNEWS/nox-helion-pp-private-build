@@ -132,3 +132,72 @@ CANON_MODS + projmem, forecast_p03, council_run, longctx (все `ok` в /canon/
 
 ### HOLD (этого захода)
 Живые модели (слепая оценка почерка, ответ-первым на текстах, экзамен на реальной памяти), 60 реальных прогнозов с исходами, замер времени по узлам, живое сравнение 5×7/5×12. Остаток ядровых непроставленных code_razum: ~389 из 449 (из них ~200 «M…» способности и 71 «S…» функции души, 126 C10G-описаний прочих разделов).
+
+
+## Способности разума M (202) — заход 1 · кодер A
+**Счётчик: закрыто 60 / 202, осталось 142** (DONE 47, DONE(мех.)/HOLD(K1) 13). Реестр: `abilities_registry.py`, GET `/canon/abilities` (способность -> ready / ready_mech/HOLD(K1) / OPEN). Подключено: CANON_MODS (+5 модулей), бэкап `razum_service.py.bak_canonM` (не в git). Всего тестов razum: 197.
+Группы: reason (18: ход, граф шагов, арифметика/единицы, софизмы, бюджет, циклы, fail-closed) · memory (15: эпизоды, битемпоральность, конфликты, карантин, целостность, изоляция, триггеры) · plan (17: откат, ветки, предусловия, ревизор, ресурсы, DoD) · self (10: ECE, воздержание, штампы, байес с зависимостью, карта возможностей, чекпоинты).
+Не сделано (OPEN, следующему заходу): остальные 142, в т.ч. живые на весах (M005/M006 N-SEL и самосогласованность на моделях, M013 песочница, M026 drafter, M032/M033 калибратор, M104+ и т.д.).
+
+| ID | Статус | Где |
+|---|---|---|
+| M001 Рабочая память хода | DONE | abilities_reason · test_abilities_reason.py |
+| M002 Граф шагов рассуждения | DONE | abilities_reason · test_abilities_reason.py |
+| M003 Пошаговый надзиратель процесса (PRM) | DONE(мех.)/HOLD(K1) | abilities_reason · test_abilities_reason.py · HOLD: PRM на весах (обученный пошаговый проверяющий); сейчас — арифметический проверяющий |
+| M007 Декомпозиция в граф задач | DONE | abilities_reason · test_abilities_reason.py |
+| M009 Контрфактическая проба вывода | DONE | abilities_reason · test_abilities_reason.py |
+| M011 Проверка чисел и арифметики | DONE | abilities_reason · test_abilities_reason.py |
+| M012 Проверка единиц и размерностей | DONE | abilities_reason · test_abilities_reason.py |
+| M015 Детектор логических софизмов | DONE | abilities_reason · test_abilities_reason.py |
+| M016 Детектор противоречий в цепочке шагов | DONE | abilities_reason · test_abilities_reason.py |
+| M017 Бюджет мышления на ход | DONE(мех.)/HOLD(K1) | abilities_reason · test_abilities_reason.py · HOLD: измерение на реальных ходах модели |
+| M019 Ранний выход по уверенности | DONE | abilities_reason · test_abilities_reason.py |
+| M022 Детектор зацикливания рассуждения | DONE | abilities_reason · test_abilities_reason.py |
+| M024 Счётчик явных допущений | DONE | abilities_reason · test_abilities_reason.py |
+| M025 Детектор подмены вопроса | DONE | abilities_reason · test_abilities_reason.py |
+| M029 Рассуждение под ограничениями задачи | DONE | abilities_reason · test_abilities_reason.py |
+| M031 Живая калибровка уверенности (ECE) | DONE(мех.)/HOLD(K1) | abilities_self · test_abilities_plan_self.py · HOLD: ECE на живых прогнозах NOX (нужны накопленные прогнозы) |
+| M035 Калибровка воздержания | DONE(мех.)/HOLD(K1) | abilities_self · test_abilities_plan_self.py · HOLD: наборы решаемых/недоопределённых задач и живая модель |
+| M038 Эпистемический штамп и типы убеждений | DONE | abilities_self · test_abilities_plan_self.py |
+| M039 Атомизация утверждений | DONE | abilities_reason · test_abilities_reason.py |
+| M040 Байесовское обновление убеждений | DONE | abilities_self · test_abilities_plan_self.py |
+| M041 Консервативный режим при деградации тракта | DONE | abilities_reason · test_abilities_reason.py |
+| M042 Fail-closed статусы звеньев | DONE | abilities_reason · test_abilities_reason.py |
+| M043 Эпизодическая память | DONE(мех.)/HOLD(K1) | abilities_memory · test_abilities_memory.py · HOLD: персистентность в живой памяти (memory.py) — подключение не включено |
+| M044 Якоря проверяемой памяти и индекс источников | DONE(мех.)/HOLD(K1) | abilities_memory · test_abilities_memory.py · HOLD: связка с живым индексом документов |
+| M045 Временная годность и версионирование фактов | DONE | abilities_memory · test_abilities_memory.py |
+| M046 Битемпоральный граф | DONE | abilities_memory · test_abilities_memory.py |
+| M047 Граф противоречий и разрешение конфликтов памяти | DONE | abilities_memory · test_abilities_memory.py |
+| M052 Защита критичной памяти от сжатия | DONE | abilities_memory · test_abilities_memory.py |
+| M057 Канонические имена, даты, пути и единицы | DONE | abilities_memory · test_abilities_memory.py |
+| M058 Кэш выводов с инвалидацией | DONE | abilities_memory · test_abilities_memory.py |
+| M061 Память неудач инструментов и обходов | DONE | abilities_memory · test_abilities_memory.py |
+| M062 Карантин против отравления памяти | DONE | abilities_memory · test_abilities_memory.py |
+| M064 Аудит целостности памяти | DONE(мех.)/HOLD(K1) | abilities_memory · test_abilities_memory.py · HOLD: аудит на реальной БД памяти, не in-memory |
+| M065 Изоляция памяти по человеку и проекту | DONE(мех.)/HOLD(K1) | abilities_memory · test_abilities_memory.py · HOLD: изоляция в живом сервисе памяти |
+| M066 Метапамять | DONE | abilities_memory · test_abilities_memory.py |
+| M071 Иерархический планировщик с откатом и перепланированием | DONE | abilities_plan · test_abilities_plan_self.py |
+| M072 Планировщик с ветками неопределённости | DONE | abilities_plan · test_abilities_plan_self.py |
+| M073 Проверка предусловий шага | DONE | abilities_plan · test_abilities_plan_self.py |
+| M074 Симуляция плана до исполнения | DONE | abilities_plan · test_abilities_plan_self.py |
+| M077 Планировщик приоритетов канона | DONE | abilities_plan · test_abilities_plan_self.py |
+| M079 Оценка стоимости плана | DONE | abilities_plan · test_abilities_plan_self.py |
+| M080 Ревизор плана | DONE | abilities_plan · test_abilities_plan_self.py |
+| M082 Контроль сроков и расписание работ | DONE | abilities_plan · test_abilities_plan_self.py |
+| M083 Проспективная память с триггерами | DONE | abilities_memory · test_abilities_memory.py |
+| M084 Отслеживание открытых рабочих петель | DONE | abilities_memory · test_abilities_memory.py |
+| M086 Детектор конфликта целей | DONE | abilities_plan · test_abilities_plan_self.py |
+| M087 Измерение прогресса к цели | DONE | abilities_plan · test_abilities_plan_self.py |
+| M088 Отказ от бесполезного продолжения (sunk cost) | DONE | abilities_plan · test_abilities_plan_self.py |
+| M089 Предложение следующих шагов после завершения | DONE | abilities_plan · test_abilities_plan_self.py |
+| M090 Мониторинг выполнения плана | DONE | abilities_plan · test_abilities_plan_self.py |
+| M091 Критерии готовности (DoD) | DONE | abilities_plan · test_abilities_plan_self.py |
+| M092 Параллелизация независимых шагов | DONE | abilities_plan · test_abilities_plan_self.py |
+| M093 Планировщик под ресурсы | DONE | abilities_plan · test_abilities_plan_self.py |
+| M094 Согласование цели с правилами владельца | DONE | abilities_plan · test_abilities_plan_self.py |
+| M097 Структурная модель своих возможностей | DONE(мех.)/HOLD(K1) | abilities_self · test_abilities_plan_self.py · HOLD: инвентаризация живых моделей/слотов с сервера |
+| M098 Модель своих инструментов | DONE(мех.)/HOLD(K1) | abilities_self · test_abilities_plan_self.py · HOLD: реестр реальных инструментов сервера |
+| M099 Онтология живых моделей и слотов | DONE(мех.)/HOLD(K1) | abilities_self · test_abilities_plan_self.py · HOLD: реальные слоты/экземпляры моделей |
+| M100 Версии идентичности при обучении | DONE(мех.)/HOLD(K1) | abilities_self · test_abilities_plan_self.py · HOLD: реальные адаптеры и их паспорта (обучение не включено) |
+| M102 Граница «я / другой» в рассуждении | DONE | abilities_self · test_abilities_plan_self.py |
+| M103 Чекпоинты состояния разума | DONE(мех.)/HOLD(K1) | abilities_self · test_abilities_plan_self.py · HOLD: рестарт реального процесса на сервере (проверена атомарная запись в тесте) |

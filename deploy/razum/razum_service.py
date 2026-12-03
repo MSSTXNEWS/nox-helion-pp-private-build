@@ -34,7 +34,7 @@ def brain_status():
             "free_gb": free, "advice": advice, "ts": rep.get("ts")}
 
 # ---- канон v10 P1: подключение библиотек (ledger/Guard/свод/reasoning); любая ошибка импорта -> HOLD, готовое не ломается ------------
-CANON_MODS = ("reasoning", "reasoning2", "provenance", "svod_nli", "svod_ext", "actions", "ledger", "passport", "passk", "cancel", "council_events", "planner", "selfcore", "depgraph", "evals", "projmem", "forecast_p03", "council_run", "longctx")
+CANON_MODS = ("reasoning", "reasoning2", "provenance", "svod_nli", "svod_ext", "actions", "ledger", "passport", "passk", "cancel", "council_events", "planner", "selfcore", "depgraph", "evals", "projmem", "forecast_p03", "council_run", "longctx", "abilities_reason", "abilities_memory", "abilities_plan", "abilities_self", "abilities_registry")
 def _ledger():
     import ledger
     return ledger.OpLedger(os.environ.get("NOX_LEDGER_DIR") or (C.STATE + "/ledger"))
@@ -93,6 +93,11 @@ class H(BaseHTTPRequestHandler):
             try:
                 r = json.load(open(os.environ.get("NOX_INTEGRATION_REPORT") or (C.STATE + "/integration_report.json"), encoding="utf-8")); r["brain"] = brain_status(); return self._j(r)
             except Exception: return self._j({"status": "HOLD:no-integration-report (запусти brain_boot.py)"})
+        if u.path == "/canon/abilities":
+            try:
+                import abilities_registry as AR
+                return self._j({"summary": AR.summary(), "abilities": AR.registry()})
+            except Exception as e: return self._j({"error": "HOLD:" + type(e).__name__})
         if u.path == "/canon/status":
             try: return self._j(canon_status())
             except Exception as e: return self._j({"status": "HOLD", "why": str(e)})
