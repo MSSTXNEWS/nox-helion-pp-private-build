@@ -5,15 +5,19 @@ PY=/workspace/nox/venv/bin/python; [ -x "$PY" ] || PY=$(command -v python3)
 mkdir -p logs ops
 # тело напрямую на :8104 (swap бывает отдаёт <8 моделей и не маршрутизирует тело) — работает всегда
 export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
+# советники свопаются через RAM (llama-swap чередует) — зовём ВСЕХ, иначе vram_plan при 48ГБ отбрасывает крупных -> body(no-advisors)
+export NOX_VRAM_GB="${NOX_VRAM_GB:-200}"
+export NOX_ADVISOR_DEADLINE="${NOX_ADVISOR_DEADLINE:-220}"
 echo "==== NOX LAUNCH ALL $(date -u +%FT%TZ) ===="
-echo "NOX_BODY_URL=$NOX_BODY_URL"
+echo "NOX_BODY_URL=$NOX_BODY_URL  NOX_VRAM_GB=$NOX_VRAM_GB  NOX_ADVISOR_DEADLINE=$NOX_ADVISOR_DEADLINE"
 
 
 echo "-- 1) МОЗГ (razum :8790; не под supervisor — поднимаем сами) --"
 # живая папка мозга
 RZDIR=/workspace/nox/razum; [ -f "$RZDIR/razum_service.py" ] || RZDIR=/workspace/nox/deploy/razum
-# свежий common.py (думающие модели) в живую папку
-[ -f control_repo/deploy/razum/common.py ] && cp -f control_repo/deploy/razum/common.py "$RZDIR/common.py" 2>/dev/null
+# свежие модули мозга — ВСЕ (иначе ModuleNotFoundError и старый список советников)
+cp -f control_repo/deploy/razum/*.py "$RZDIR/" 2>/dev/null
+echo "синхронизировано модулей мозга: $(ls control_repo/deploy/razum/*.py 2>/dev/null | wc -l)"
 fuser -k 8790/tcp 2>/dev/null; sleep 1
 ( cd "$RZDIR" && nohup "$PY" razum_service.py > /workspace/nox/logs/razum.log 2>&1 & )
 echo "мозг запущен из $RZDIR"
@@ -28,6 +32,12 @@ bash control_repo/deploy/fix_cascade.sh 2>&1 | tail -18
 echo "-- 3c) топология с консилиумом (мозг подхватит по mtime) --"
 "$PY" control_repo/deploy/razum/brain_boot.py 2>&1 | tail -3
 "$PY" -c "import json;t=json.load(open('state/nox_topology.json'));a=t.get('advisors') or {};print('советники UP:',[k for k,v in a.items() if v.get('status')=='up'])" 2>/dev/null
+
+echo "-- 3d) ПЕРЕЗАПУСК мозга с бюджетом VRAM=$NOX_VRAM_GB и свежей топологией (консилиум в своде) --"
+fuser -k 8790/tcp 2>/dev/null; sleep 1
+( cd "$RZDIR" && nohup "$PY" razum_service.py > /workspace/nox/logs/razum.log 2>&1 & )
+sleep 8
+curl -s -m8 localhost:8790/health >/dev/null 2>&1 && echo "мозг перезапущен (VRAM=$NOX_VRAM_GB, deadline=$NOX_ADVISOR_DEADLINE)" || echo "мозг не ответил — см logs/razum.log"
 
 echo "-- 4) студии :8791 (в фоне с таймаутом, чтобы не вешать запуск) --"
 [ -f control_repo/deploy/studii/studii_bringup.sh ] && timeout 90 bash control_repo/deploy/studii/studii_bringup.sh 2>&1 | tail -5
@@ -45,6 +55,8 @@ cat > ops/razum_watchdog.sh <<'WD'
 cd /workspace/nox 2>/dev/null || exit 0
 PY=/workspace/nox/venv/bin/python; [ -x "$PY" ] || PY=$(command -v python3)
 export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
+export NOX_VRAM_GB="${NOX_VRAM_GB:-200}"
+export NOX_ADVISOR_DEADLINE="${NOX_ADVISOR_DEADLINE:-220}"
 RZDIR=/workspace/nox/razum; [ -f "$RZDIR/razum_service.py" ] || RZDIR=/workspace/nox/deploy/razum
 while true; do
   curl -s -m5 localhost:8790/health 2>/dev/null | grep -q '"ok"' || { ( cd "$RZDIR" && nohup "$PY" razum_service.py > /workspace/nox/logs/razum.log 2>&1 & ); }
@@ -75,7 +87,8 @@ echo "-- мозг :8790 --"; curl -s -m10 localhost:8790/health; echo
 echo "-- студии :8791 --"; curl -s -m8 localhost:8791/health | head -c 160; echo
 echo "-- каскад моделей :8200 --"; curl -s -m10 localhost:8200/v1/models | grep -o '"id"' | wc -l
 echo "-- веб :8080 --"; curl -s -o /dev/null -w "%{http_code}\n" -m6 localhost:8080/
-echo "-- ТЕСТ ЧАТА (реальный вопрос) --"
-curl -s -m120 -X POST localhost:8790/chat -H 'Content-Type: application/json' -d '{"q":"кратко: что такое сингулярность","source":"owner","depth":0}' | $PY -c "import sys,json;d=json.load(sys.stdin);print('ОТВЕТ:',(d.get('final') or '(пусто)')[:320]);print('path:',d.get('path'))" 2>/dev/null || echo "(чат сырой)"
+echo "-- ТЕСТ СОВЕТА (depth=3) — КТО из советников ответил (первый зов медленный: грузятся) --"
+A=$(curl -s -m360 -X POST localhost:8790/chat -H 'Content-Type: application/json' -d '{"q":"в чём смысл жизни, кратко но глубоко","source":"owner","depth":3}')
+printf '%s' "$A" | $PY -c "import sys,json;d=json.load(sys.stdin);adv=d.get('advisors') or {};print('path   :',d.get('path'));print('спрошены:',adv.get('asked'));print('ОТВЕТИЛИ:',adv.get('answered'));print('ОТВЕТ  :',(d.get('final') or '(пусто)')[:300])" 2>/dev/null || { echo "(сырой)"; printf '%s' "$A" | head -c 300; }
 df -h /workspace | tail -1
 echo "==== LAUNCH ALL DONE ===="
