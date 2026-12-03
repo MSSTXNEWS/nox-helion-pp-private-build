@@ -163,7 +163,7 @@ def other_events(since):
 
 def _change_hint(since):
     """Когда впервые зафиксировано изменение: mtime топологии (brain_boot пишет её при смене состава) после действия; иначе None."""
-    for f in ("/topology.json", "/brain_topology.json"):
+    for f in ("/nox_topology.json", "/topology.json", "/brain_topology.json"):
         try:
             m = os.path.getmtime(STATE + f)
             if m >= since: return m
