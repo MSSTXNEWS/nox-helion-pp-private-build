@@ -11,7 +11,10 @@ fi
 WEBROOT=/workspace/nox/webserve
 [ -f "$WEBROOT/index.html" ] || WEBROOT="$WEBROOT/dist"
 echo "WEBROOT=$WEBROOT ; index: $([ -f "$WEBROOT/index.html" ] && echo OK || echo MISSING)"
-pkill -f nox_web8080.py 2>/dev/null; sleep 1
+pkill -f nox_web8080.py 2>/dev/null
+pkill -f nox_web_proxy.py 2>/dev/null   # старый прокси serve_web_public мог занять 8080
+fuser -k 8080/tcp 2>/dev/null           # освободить порт, если держит кто-то ещё
+sleep 2
 cat > ops/nox_web8080.py <<'PY'
 import os,sys,http.server,socketserver,http.client
 WEBROOT=sys.argv[1]; PORT=8080

@@ -16,9 +16,6 @@ echo "-- мозг :8790 --"; curl -s -m8 localhost:8790/health 2>&1 | head -c 50
 echo "-- студии :8791 --"; curl -s -m8 localhost:8791/health 2>&1 | head -c 500; echo
 echo "-- каскад моделей --"; curl -s -m8 localhost:8200/v1/models | grep -o '"id"' | wc -l
 df -h /workspace | tail -1
-echo "-- раздача веба+чат на 127.0.0.1:8080 (для SSH -L туннеля) --"
-pkill -f "http.server 8080" 2>/dev/null
+echo "-- раздача веба+чат на 0.0.0.0:8080 (для SSH -L туннеля; сам убивает старый процесс на 8080) --"
 bash control_repo/deploy/serve_web_8080.sh 2>&1 | tail -20
-echo "-- (доп.) раздача на внешнем порту Vast.ai --"
-bash control_repo/deploy/serve_web_public.sh 2>&1 | tail -8
 echo "==== NOX LAUNCH DONE ===="
