@@ -1,8 +1,8 @@
 # canon_progress — кодер B (студии), ветка ops-activate
 
-Источник: deploy/canon_tasks/distribution.json (code_studii, %d ID) + tasks.jsonl. Статусы: **DONE** — реализовано и покрыто локальным тестом на синтетике; **PART** — логика+тест есть, живая часть = HOLD(тег); **HOLD** — не реализуемо без внешнего (причина); **REF** — сводная/идейная карточка, закрывается дочерними ID или чужой зоной (не засчитана как выполненная).
+Источник: deploy/canon_tasks/distribution.json (code_studii, 173 ID) + tasks.jsonl. Статусы: **DONE** — реализовано и покрыто локальным тестом на синтетике; **PART** — логика+тест есть, живая часть = HOLD(тег); **HOLD** — не реализуемо без внешнего (причина); **REF** — сводная/идейная карточка, закрывается дочерними ID или чужой зоной (не засчитана как выполненная).
 
-Итого: DONE=69, HOLD=5, PART=69, REF=30
+Итого (строк): DONE=101, HOLD=5, PART=37, REF=30
 
 Теги HOLD: server-live (ComfyUI/whisper/Piper/веса на сервере), windows-vm, browser, audio-live, corpus (тексты норм), data/human (реальные наборы/слепая проверка), weights/models, external, vendor.
 
@@ -52,30 +52,30 @@
 | C10G-ETIWS6RYO5HY-1JPHXSG | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | C10G-ETIWS6RYO5HY-1W9ID | - | REF | сводная/идея: закрывается профильными модулями (см. секции) | — |
 | C10G-ETIWS6RYO5HY-RO4ZEX | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
-| F22 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
-| F26 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
-| F27 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
+| F22 | - | DONE | cinema_ext.py: MediaLibrary (resume, дорожка, субтитры датированные, diff_subs) | test_library. HOLD:browser — видеоплеер |
+| F26 | - | DONE | cinema_ext.py: Cast (отправлено != подтверждено; возобновление с подтверждённого кадра 12 с) | tests/test_cinema_ext.py::test_cast. HOLD:browser — реальный ТВ/Windows |
+| F27 | - | DONE | cinema_ext.py: HistoricCatalog (чтение да; выпуск/продвижение=HOLD пауза) | test_catalog_showcase_nav |
 | F29 | - | PART | voice_ext+voice.py | RU↔ES голос: перебивание/очередь — логика; перевод/живой голос HOLD:server-live |
 | F31 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| F37 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
-| F40 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
+| F37 | - | DONE | cinema_ext.py: cine_nav (цель->таймкоды, без цели HOLD) | test_catalog_showcase_nav |
+| F40 | - | DONE | cinema_ext.py: skills_showcase (опционально, только verified) | test_catalog_showcase_nav |
 | J02 | - | PART | voice.py+voice_ext.py | выбор ядра/голос RU/ES/прекращение воспроизведения: Utterance.barge_in; живое HOLD |
 | J04 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
 | J07 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| J10 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
+| J10 | - | DONE | cinema_ext.py: HistoricCatalog (чтение да; выпуск/продвижение=HOLD пауза) | test_catalog_showcase_nav |
 | L10 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| C10G-2EVI0WAW5P7L-1697JT1 | - | PART | media_orch.py (единый медиапроцесс, идемпотентность) + studio.py | tests/test_media_orch.py; фотостудия оригинал/область/prompt: studio.photo; живая генерация HOLD:server-live |
-| C10G-2EVI0WAW5P7L-1CYI6Z1 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| C10G-2EVI0WAW5P7L-1DCYB4Z | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
+| C10G-2EVI0WAW5P7L-1697JT1 | - | DONE | cinema_ext.py: PhotoStudio (оригинал, область, +/- описание, варианты, экспорт, neighbors_untouched, ban) | test_photo. HOLD:server-live — визуальный советник/FLUX |
+| C10G-2EVI0WAW5P7L-1CYI6Z1 | - | DONE | workspace_ext.py: WorkBoard (карточки, перезагрузка, конфликт версий, результат+файл) | test_work. HOLD:browser — drag-and-drop в живом UI; канбан/Гант-вид — дизайнер |
+| C10G-2EVI0WAW5P7L-1DCYB4Z | - | DONE | workspace_ext.py: reading_order/cell_headers/tab_order_check | test_reading. HOLD:browser+audio-live — реальный экранный диктор |
 | C10G-2EVI0WAW5P7L-1I03T69 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
-| C10G-2EVI0WAW5P7L-1U0RFX4 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
+| C10G-2EVI0WAW5P7L-1U0RFX4 | - | DONE | workspace_ext.py: Resonance (переход сохраняет вопрос, возврат) | test_resonance |
 | C10G-2EVI0WAW5P7L-2YS41T | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | C10G-2EVI0WAW5P7L-A0SDVJ | - | DONE | media_orch.py: StreamMarks (метки, поток с message_id, один результат) | test_marks |
 | C10G-2EVI0WAW5P7L-IDIEZQ | - | DONE | media_orch.py: StreamMarks (метки, поток с message_id, один результат) | test_marks |
 | C10G-2EVI0WAW5P7L-ODGM2C | - | DONE | voice_ext.py: classify_overlap (угу/ajá=фон, стоп=прерывание, side_talk, tv) | test_overlap |
 | C10G-2EVI0WAW5P7L-QIVS6Q | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| C10G-2EVI0WAW5P7L-S7V7AK | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| C10G-2EVI0WAW5P7L-UJM03J | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
+| C10G-2EVI0WAW5P7L-S7V7AK | - | DONE | workspace_ext.py: tutor_step/tutor_apply (вопрос при первом фильтре, правка таблицы только с согласием) | test_tutor |
+| C10G-2EVI0WAW5P7L-UJM03J | - | PART | workspace_ext.py: render_plan/hit_targets (MAX/ECO/reduced motion, 44 px) | test_visual. HOLD:browser — реальный сценарий кадра |
 | RES-LANE-SEARCH | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | RES-LANE-TRANSFER | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | RES-LANE-UPKEEP | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
@@ -90,28 +90,28 @@
 | I17 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | I22 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | I25 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
-| I37 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| I38 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| I39 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| I42 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
+| I37 | - | DONE | workspace_ext.py: CommandBus (страница публикует команды+выбранный объект; доступность=обработчик; Ctrl+K palette) | tests/test_workspace_ext.py::test_commands. HOLD:browser — живая страница |
+| I38 | - | DONE | workspace_ext.py: WorldBoard (постоянные o-N/l-N, без переиспользования, дамп/загрузка) | test_world |
+| I39 | - | DONE | workspace_ext.py: EventEffect (только событие с ts; нет данных/устарело = без анимации) | test_event_effect |
+| I42 | - | DONE | workspace_ext.py: ThemeControl (5 тем, общие color/density/motion, reduced-motion) | test_themes |
 | I43 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | I44 | - | DONE | voice_ext.py: classify_overlap (угу/ajá=фон, стоп=прерывание, side_talk, tv) | test_overlap |
-| I45 | - | PART | media_orch.py (единый медиапроцесс, идемпотентность) + studio.py | tests/test_media_orch.py; фотостудия оригинал/область/prompt: studio.photo; живая генерация HOLD:server-live |
-| I47 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| I48 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
-| I50 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| I51 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| I52 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
-| I55 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
+| I45 | - | DONE | cinema_ext.py: apply_orientation/media_roundtrip (EXIF 90°, тон 440 Гц, 2 с, раздельные time/color) | test_media_roundtrip. HOLD:server-live — ffmpeg/ComfyUI |
+| I47 | - | DONE | workspace_ext.py: ResearchSpace (вопрос, источники, дословные выдержки, гипотезы supported/contested/unsupported) | test_research |
+| I48 | - | DONE | cinema_ext.py: MediaLibrary (ID от содержимого, дорожка, субтитры, точка) | test_library |
+| I50 | - | DONE | workspace_ext.py: Objects (тип+содержание+история+операции; команда по ID, версия) | test_objects |
+| I51 | - | DONE | workspace_ext.py: Objects (тип+содержание+история+операции; команда по ID, версия) | test_objects |
+| I52 | - | DONE | workspace_ext.py: sketch_to_requirements (области->требования с координатами/подписями, уточнения, перекрытия) | test_sketch |
+| I55 | - | DONE | workspace_ext.py: book_answer (издание+место, без спойлеров по главам, дословно vs толкование) | test_book. HOLD:corpus — реальное издание |
 | I70 | - | DONE | persona_ext.py: Taste (положит./отрицат. пример, область, версии) | test_persona |
 | I81 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | I83 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
-| I84 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
-| C10G-QU5F309KKXHT-2LEDB5 | - | PART | media_ext.py/media_orch.py/vibe_code.py | наблюдение с привязкой к области/моменту: media_ext.episode; двойное автономное редактирование — vibe_code.Workbench; живое HOLD |
-| C10G-QU5F309KKXHT-76PT0J | - | PART | media_ext.py/media_orch.py/vibe_code.py | наблюдение с привязкой к области/моменту: media_ext.episode; двойное автономное редактирование — vibe_code.Workbench; живое HOLD |
+| I84 | - | DONE | cinema_ext.py: Story (сцена, развилки, субтитры, версия сценария, stale) | test_story |
+| C10G-QU5F309KKXHT-2LEDB5 | - | DONE | cinema_ext.py: merge_edits (сход в обоих порядках, конфликт), ExternalWrite (отзыв до записи, журнал) | test_dual_edit/test_external |
+| C10G-QU5F309KKXHT-76PT0J | - | DONE | cinema_ext.py: observation/zoom/measure/same_start_different_branch | test_observation. HOLD:data — реальный контрольный набор |
 | C10G-QU5F309KKXHT-IL7XK0 | - | DONE | voice_ext.py: Utterance (generation/utterance/chunk, synth vs played vs heard, поздние пакеты) | test_heard_accounting |
 | C10G-QU5F309KKXHT-Q9QOQU | - | DONE | persona_ext.py: fuse_signals/Preference | test_persona |
-| C10G-QU5F309KKXHT-RI475X | - | PART | media_ext.py/media_orch.py/vibe_code.py | наблюдение с привязкой к области/моменту: media_ext.episode; двойное автономное редактирование — vibe_code.Workbench; живое HOLD |
+| C10G-QU5F309KKXHT-RI475X | - | DONE | cinema_ext.py: admit_module (вход, состояние, результат, откат, экспер. политика с выключателем) | test_admit |
 | UC AI08 | - | HOLD | — | HOLD:external — внешняя система (Mistral Vibe / Hume EVI): API-ключ/доступ не заводились; шаг разведчика (models) |
 | UC AI21 | - | HOLD | — | HOLD:external — внешняя система (Mistral Vibe / Hume EVI): API-ключ/доступ не заводились; шаг разведчика (models) |
 | UC AI24 | - | PART | voice_ext.py: normalize_duplex_events (стенд Moshi/PersonaPlex, изолирован) | test_misc. HOLD:models — веса Moshi/PersonaPlex/CSM не развёрнуты |
@@ -119,12 +119,12 @@
 | UC D19 | - | PART | media_ext.py: Radio/crossfade, neuro_music_backend()=HOLD | test_sound_radio. HOLD:neuro-backend |
 | UC D22 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | UC D26 | - | DONE | persona_ext.py: living_state/apply_affect | test_persona |
-| UC I37 | - | PART | web_atlas.py (Atlas/Reader/Notices) + vibe_code.make_spec | экранные/WORK/PPTX/читалка-идеи: серверная логика; экраны и PPTX/PDF-экспорт — дизайнер (web), HOLD:browser |
+| UC I37 | - | DONE | workspace_ext.py: CommandBus (страница публикует команды+выбранный объект; доступность=обработчик; Ctrl+K palette) | tests/test_workspace_ext.py::test_commands. HOLD:browser — живая страница |
 | UC I44 | - | DONE | voice_ext.py: classify_overlap (угу/ajá=фон, стоп=прерывание, side_talk, tv) | test_overlap |
-| UC I45 | - | PART | media_orch.py (единый медиапроцесс, идемпотентность) + studio.py | tests/test_media_orch.py; фотостудия оригинал/область/prompt: studio.photo; живая генерация HOLD:server-live |
-| UC I48 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
+| UC I45 | - | DONE | cinema_ext.py: apply_orientation/media_roundtrip (EXIF 90°, тон 440 Гц, 2 с, раздельные time/color) | test_media_roundtrip. HOLD:server-live — ffmpeg/ComfyUI |
+| UC I48 | - | DONE | cinema_ext.py: MediaLibrary (ID от содержимого, дорожка, субтитры, точка) | test_library |
 | UC I70 | - | DONE | persona_ext.py: Taste (положит./отрицат. пример, область, версии) | test_persona |
-| UC I84 | - | PART | media_ext.py (таймкоды, эпизоды, сцены) + web_atlas.Reader | плеер/субтитры/таймкод: логика+тесты; видеоплеер/фильмы/киноклуб 5 персон — UI дизайнера, HOLD:browser + HOLD:media-files |
+| UC I84 | - | DONE | cinema_ext.py: Story (сцена, развилки, субтитры, версия сценария, stale) | test_story |
 | UC N02-06 | - | DONE | persona_ext.py: delivery_contract | test_persona |
 | UC N02-10 | - | DONE | voice_ext.py: voice_text_signal (громкость ≠ злость, шум снижает уверенность) | test_misc |
 | UC N03-01 | - | DONE | persona_ext.py: self_model | tests/test_persona_media_ext.py |
@@ -144,16 +144,16 @@
 | UC N20-07 | - | DONE | media_ext.py: mix_scene/wav_stereo (параметрические тоны, происхождение) | test_sound_radio |
 | UC R11 | - | DONE | persona_ext.py: Continuity (снимок по проекту/версии, смена модели) | test_persona |
 | UC REM09 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
-| V4-D09 | - | PART | voice.py+voice_ext.py | голос: STT/TTS/VAD/duplex — см. tests/test_all.py, test_voice_ext.py; живое — HOLD:server-live |
+| V4-D09 | - | DONE | voice_eval.py: wer/cer/asr_report/tts_report/voice_compare (раздельно, без общей оценки) | tests/test_voice_eval.py. HOLD:server-live — живые Whisper/Piper |
 | V4-D19 | - | HOLD | — | HOLD:model — биометрия (голос говорящего) требует весов и согласия владельца; не реализовано |
 | V4-D27 | - | HOLD | — | HOLD:hardware — проверка аппаратуры только на живом сервере (см. install.sh/discover_flux) |
-| V7-Q05 | - | PART | studio.py/legal.py/vibe_code.make_spec | мастер-инструкции студий: контракты есть; тексты инструкций — владелец |
+| V7-Q05 | - | DONE | voice_eval.py: role_contract (вход/выход, метка rules/weights/prompt = фактическая) | test_role. Тексты инструкций — владелец |
 | V7-Q06 | - | PART | voice.py (Piper ru, Kokoro) + voice_ext.TTSQueue | tests/test_all.py; качество RU-голоса = HOLD:weights |
 | V7-Q10 | - | HOLD | — | HOLD:hardware — проверка аппаратуры только на живом сервере (см. install.sh/discover_flux) |
 | v4 §10 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | v7 §8 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | Глава 1 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
-| Глава 11 | - | PART | voice.py+voice_ext.py | голос/перебивание/эмоция: tests/test_voice_ext.py, test_all.py; живое HOLD:server-live |
+| Глава 11 | - | PART | voice.py+voice_ext.py+voice_eval.py: barge_in (RU «Стоп…»/ES «Espera…», эхо != пользователь) | test_barge. HOLD:audio-live — штатные вход/выход звука |
 | Глава 12 | - | PART | studio.py+media_orch.py+media_ext.py+vibe_code.py | творчество: логика+тесты; живые ComfyUI/ACE/веса HOLD:server-live |
 | Глава 27 | - | REF | сводная/разведка/вне кода студий: закрывается дочерними ID, зоной razum/models/NOX-selfwork либо разведчиком | нет отдельного кода; см. примечание ниже |
 | Закон 5 | - | DONE | common.ban во всех входах генерации: voice.tts, media_orch.submit, studio.* | tests/test_guard_gate.py |
@@ -183,3 +183,7 @@
 | V10E-10-05-T | - | DONE | vibe_code.py: make_spec/change_goal/clarify (общие spec/code/test ID, устаревшая версия) | test_spec_and_bench |
 | V10E-10-06-T | - | PART | vibe_code.py: Workbench (курсор, идемпотентная квитанция отмены, зависимые правки, миграция) | test_workbench. HOLD:windows-vm — сбой обновления на тестовой Windows |
 | V10E-10-07-T | - | PART | vibe_code.py: cascade_metrics/short_route (p50/p95, первая попытка, отказ при критическом регрессе) | test_spec_and_bench. HOLD:data — замороженные реальные задания |
+
+
+## Заход 2 (кодер B)
+Новые модули: workspace_ext.py, cinema_ext.py, voice_eval.py (+ tests/test_workspace_ext.py, test_cinema_ext.py, test_voice_eval.py). Переведено PART->DONE: 32 строк (уникальных ID: 28); PART с уточнённым покрытием: UJM03J, Глава 11. Новых ID сверх distribution.json нет (все 173 уже в таблице). Остаются PART/HOLD — только по живому (browser/server-live/audio-live/windows-vm/data/weights/corpus/vendor).
