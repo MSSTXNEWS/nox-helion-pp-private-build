@@ -16,7 +16,10 @@ if free()<10:
 try:
     mp=json.load(open(OPS+"/model_map.json"))
     miss=[e for e in mp if e.get("class")=="disk" and e.get("repo") and not(glob.glob(e["path"]+"/*.gguf") or glob.glob(e["path"]+"/*.safetensors") or glob.glob(e["path"]+"/*.bin"))]
-    if miss and free()>6 and not sh("pgrep -f nox_manager/dl_daemon.py"):
+    DA=R+"/control_repo/deploy/download_all.sh"
+    if miss and os.path.exists(DA) and not sh("pgrep -f download_all"):  # предпочитаем download_all (RAM+диск, манифест)
+        sh("nohup setsid timeout 6h bash %s >> %s/logs/download_all.log 2>&1 < /dev/null &"%(DA,R)); log.append("download_all:%d недост."%len(miss))
+    elif miss and free()>6 and not sh("pgrep -f nox_manager/dl_daemon.py"):
         sh("cp %s/model_map.json %s/state/model_map.json; HF_HUB_ENABLE_HF_TRANSFER=1 nohup %s/venv/bin/python %s/dl_daemon.py >%s/agent/out/dl_daemon.log 2>&1 &"%(OPS,R,R,OPS,R))
         log.append("докачка:%d недост."%len(miss))
     elif not miss: log.append("карта полна")
