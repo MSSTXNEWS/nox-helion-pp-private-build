@@ -127,6 +127,7 @@ export function userHtml(text) {
 
 /* ---------- панель действий под ответом (WEB 02) ---------- */
 const ACTS = [
+  ['discuss', 'users-group', 'Открыть обсуждение (детали хода)'],
   ['copy', 'copy', 'Копировать ответ'], ['quote', 'messages', 'Цитировать в ввод'], ['pin', 'pin', 'Закрепить'], ['branch', 'route', 'Продолжить отсюда (новая ветка)'],
   ['note', 'notes', 'Сохранить в заметки'], ['card', 'download', 'Карточка PNG'], ['cmp', 'scale', 'Сравнить с другим ответом']
 ];
@@ -148,6 +149,45 @@ async function runAct(id, m, i, chat, btn) {
     else { n.unshift({ t: m.content, ts: Date.now(), src: 'chat:' + chat.cid.slice(0, 6), mid }); LSW('nox.notes', n); flash('Сохранено в «Заметки» (этот браузер)'); journal(chat, 'Сохранить в заметки', true, 'заметка ' + mid.slice(-8), obj); } }
   else if (id === 'card') { await cardPng(m, chat); flash('Карточка сохранена как PNG'); journal(chat, 'Экспорт карточки PNG', true, 'файл', obj); }
   else if (id === 'cmp') compareSelect(m, i, chat, btn);
+  else if (id === 'discuss') { openDiscussion(m, i, chat); journal(chat, 'Открыть обсуждение хода', true, 'панель деталей', obj); }
+}
+
+/* ---------- «Открыть обсуждение»: развёрнутые детали хода — кадры meta/level/done, советники, свод (канон B04/CONSILIUM, WEB 02).
+   Данные берутся ТОЛЬКО из реальных кадров /api/turn, сохранённых на сообщении (m.turn). Чего сервер не передал — честный HOLD. ---------- */
+function openDiscussion(m, i, chat) {
+  const t = m.turn || {}, meta = t.meta || {}, done = t.done || {}, lvl = t.level || {};
+  const row = (k, v) => v == null || v === '' ? '' : `<div class="dsc-r"><span class="dsc-k mono">${esc(k)}</span><span class="dsc-v mono">${esc(String(v))}</span></div>`;
+  const level = done.level || lvl.level || meta.level;
+  const kadry = [
+    row('ступень', `${t.depth || '—'} (mode=${t.mode || '—'})`),
+    row('turn_id', m.turn_id || meta.turn_id || done.turn_id),
+    row('уровень (level)', level),
+    row('backend', done.backend || lvl.backend),
+    row('fallback', (done.fallback ?? lvl.fallback) === undefined ? '' : String(done.fallback ?? lvl.fallback)),
+    row('status', done.status || (t.error && t.error.status)),
+    row('via', m.via)
+  ].join('');
+  const haveKadry = /dsc-r/.test(kadry);
+  const advisors = Array.isArray(t.advisors) ? t.advisors : null;
+  const advBlock = advisors && advisors.length
+    ? `<ul class="dsc-adv">${advisors.map((a) => `<li><b>${esc(a.name || a.id || String(a))}</b>${a.role ? ` <span class="dim">· ${esc(a.role)}</span>` : ''}${a.text || a.answer ? `<div class="dsc-at">${esc((a.text || a.answer).slice(0, 600))}</div>` : ''}</li>`).join('')}</ul>`
+    : `<nox-state status="HOLD" reason="сервер не передал советников в кадрах этого хода (CR-043); при mode=council ответы советников приходят в разделе «Консилиум»" source="/api/turn meta.advisors" compact></nox-state>`;
+  const svod = t.summary
+    ? `<div class="dsc-svod md">${md(String(t.summary))}</div>`
+    : `<nox-state status="HOLD" reason="свод консилиума не передан в кадре done этого хода; запустите задачу в разделе «Консилиум» для живого свода" source="/api/turn done.summary" compact></nox-state>`;
+  const err = t.error ? `<nox-state status="${esc(t.error.status)}" reason="${esc(t.error.reason || '')}" source="${esc(t.error.source || '/api/turn')}" compact></nox-state>` : '';
+  const d = document.createElement('wa-dialog'); d.label = 'Обсуждение хода'; d.className = 'cmp-dlg dsc-dlg'; d.lightDismiss = true;
+  d.innerHTML = `
+    <div class="dsc">
+      ${err ? `<section class="dsc-s"><h3>Состояние хода</h3>${err}</section>` : ''}
+      <section class="dsc-s"><h3>Кадры хода</h3>${haveKadry ? `<div class="dsc-grid">${kadry}</div>` : '<nox-state status="NA" reason="кадры хода не сохранены (ход не состоялся)" compact></nox-state>'}</section>
+      <section class="dsc-s"><h3>Советники</h3>${advBlock}</section>
+      <section class="dsc-s"><h3>Свод</h3>${svod}</section>
+      <div class="dsc-foot"><wa-button size="s" appearance="outlined" id="dscCns"><span slot="start">${icon('users-group', 16)}</span>Открыть раздел «Консилиум»</wa-button></div>
+    </div>`;
+  document.body.append(d); d.addEventListener('wa-after-hide', () => d.remove());
+  d.querySelector('#dscCns')?.addEventListener('click', () => { d.open = false; location.hash = '#/consilium'; });
+  requestAnimationFrame(() => { d.open = true; });
 }
 
 /* ---------- карточка-изображение (WEB 58): чистый canvas, без библиотек ---------- */

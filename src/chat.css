@@ -183,3 +183,17 @@ nox-chat .col-chat{height:100%;min-height:0}
 nox-chat .feed{flex:1 1 0;min-height:0;overflow-y:auto}
 nox-chat .composer{flex:0 0 auto}
 @media (max-width:1179px){nox-chat .ch-mid.solo,nox-chat .ch-mid{height:100%;min-height:0}}
+
+/* ---- «Открыть обсуждение»: панель деталей хода (кадры / советники / свод) ---- */
+.dsc-dlg{--width:min(640px,94vw)}
+.dsc{display:flex;flex-direction:column;gap:14px}
+.dsc-s>h3{font:600 11px var(--nox-font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--nox-text-dim);margin:0 0 6px}
+.dsc-grid{display:flex;flex-direction:column;gap:2px;border:1px solid var(--nox-line);border-radius:10px;padding:8px 10px;background:var(--nox-bg)}
+.dsc-r{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding:2px 0}
+.dsc-k{color:var(--nox-text-dim);font-size:11px;letter-spacing:.04em;white-space:nowrap}
+.dsc-v{font-size:12px;text-align:right;overflow-wrap:anywhere}
+.dsc-adv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.dsc-adv li{border:1px solid var(--nox-line);border-radius:10px;padding:8px 10px;background:var(--nox-surface-2)}
+.dsc-at{margin-top:4px;font-size:12.5px;line-height:1.5;color:var(--nox-text)}
+.dsc-svod{line-height:1.6}.dsc-svod>:first-child{margin-top:0}.dsc-svod>:last-child{margin-bottom:0}
+.dsc-foot{display:flex;justify-content:flex-end}

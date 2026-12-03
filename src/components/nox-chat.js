@@ -2,7 +2,7 @@
    Раскладка: ≥1180 px — две wa-split-panel (кластеры слева/справа тянутся); уже — лента+ввод, остальные колонки в wa-drawer.
    Образец разметки: prompt-kit / assistant-ui (React) → реализовано на web-components + Web Awesome. Markdown: marked 18 + DOMPurify 3.
    Протокол хода — из сборки web_unify: POST /api/turn (NDJSON meta/delta/level/error/done), STOP: POST /api/turn/stop, история GET /api/conv/<id>.
-   ЧЕСТНО: нет сервера → OFFLINE в ленте, ничего не имитируется. «Совет» (ступень 4) = HOLD: /council на сервере нет (CR-021), ход идёт как «Глубоко» с видимой пометкой. */
+   ЧЕСТНО: нет сервера → OFFLINE в ленте, ничего не имитируется. «Совет» (ступень 4) шлёт mode:'council' на /api/turn (бэкенд-консилиум подключён); нет сервера → честный OFFLINE/HOLD. */
 import { marked } from '../../vendor/marked.esm.js';
 import DOMPurify from '../../vendor/purify.es.mjs';
 import { streamTurn, stopTurn, call, poll, classify } from '../api.js';
@@ -18,12 +18,12 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const LS = { j(k, d) { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? d; } catch { return d; } }, w(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } }, g(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, s(k, v) { try { localStorage.setItem(k, v); } catch { /* нет хранилища */ } } };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9));
 
-/* 4 ступени глубины → mode протокола сборки (auto|fast|deep). Четвёртая — HOLD. */
+/* 4 ступени глубины → mode протокола сборки (fast|auto|deep|council). Четвёртая — консилиум (бэкенд работает). */
 export const DEPTHS = [
-  { id: 'instant', label: 'Мгновенно', mode: 'fast', hint: 'быстрый тир, ответ сразу' },
-  { id: 'think',   label: 'Обдуманно', mode: 'auto', hint: 'роутер выбирает сам' },
-  { id: 'deep',    label: 'Глубоко',   mode: 'deep', hint: 'основная модель, без спешки' },
-  { id: 'council', label: 'Совет',     mode: 'deep', hint: 'консилиум советников (волнами)', hold: '/council на сервере не реализован (CR-021): ход пойдёт как «Глубоко»' }
+  { id: 'instant', label: 'Мгновенно', mode: 'fast',    hint: 'быстрый тир, ответ сразу' },
+  { id: 'think',   label: 'Обдуманно', mode: 'auto',    hint: 'роутер выбирает сам' },
+  { id: 'deep',    label: 'Глубоко',   mode: 'deep',    hint: 'основная модель, без спешки' },
+  { id: 'council', label: 'Совет',     mode: 'council', hint: 'консилиум советников (волнами), свод' }
 ];
 const LEVEL_RU = { glm: 'GLM', nox: 'NOX (ЯДРО)', fast: 'БЫСТРЫЙ' };
 const levelLabel = (d) => { if (!d) return 'УРОВЕНЬ НЕ ПЕРЕДАН'; let t = d.level ? 'УРОВЕНЬ: ' + (LEVEL_RU[d.level] || String(d.level).toUpperCase()) : 'УРОВЕНЬ НЕ ПЕРЕДАН'; if (d.backend === 'core' && d.fallback) t += ' · RTE НЕДОСТУПЕН, ХОД ЧЕРЕЗ ЯДРО'; return t; };
@@ -238,12 +238,16 @@ export class NoxChat extends HTMLElement {
       if (d.hold) am.state = { status: 'HOLD', reason: d.hold, source: 'CR-021' };
       if (done.status === 'stopped') am.via += ' · ОСТАНОВЛЕНО';
       this.querySelector('#chSrv').apply({ status: 'LIVE', reason: '', source: '/api/turn', ts: Date.now() });
+      am.turn = { mode: d.mode, depth: d.label, meta, level, done,
+        advisors: (meta && Array.isArray(meta.advisors)) ? meta.advisors : (done && Array.isArray(done.advisors) ? done.advisors : null),
+        summary: (done && (done.summary || done.svod || done.council_summary)) || null };
       this.#advTurn(text, am, d, done);
     } catch (e) {
       am.pending = false; const aborted = e.name === 'AbortError';
       am.content = (e.partial || am.content || '') ; am.via = aborted ? 'ОСТАНОВЛЕНО' : 'ОШИБКА';
       const net = !e.http && !aborted; am.state = { status: aborted ? 'NA' : net ? 'OFFLINE' : e.http === 503 ? 'HOLD' : 'FAIL', reason: aborted ? 'остановлено пользователем' : (net ? 'нет связи с сервером: ' : '') + (e.message || 'ошибка'), source: '/api/turn' };
       if (!am.content && !aborted) am.content = '_Ответа нет._ ' + am.state.reason;
+      am.turn = { mode: d.mode, depth: d.label, meta, level, done: null, advisors: null, summary: null, error: am.state };
       this.querySelector('#chSrv').apply({ ...am.state, ts: Date.now() }); this.#advTurn(text, am, d, null, am.state.status);
     } finally { clearTimeout(raf); this.#setBusy(false); this.ctl = null; el.replaceWith(this.#msgEl(am, this.msgs.indexOf(am))); this.#cache(); this.#head(); }
   }
