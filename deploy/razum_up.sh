@@ -7,7 +7,9 @@ export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
 export NOX_VRAM_GB="${NOX_VRAM_GB:-200}"
 export NOX_ADVISOR_DEADLINE="${NOX_ADVISOR_DEADLINE:-220}"
 RZDIR=/workspace/nox/razum; [ -f "$RZDIR/razum_service.py" ] || RZDIR=/workspace/nox/deploy/razum
-for f in common.py smart_chat.py; do [ -f "control_repo/deploy/razum/$f" ] && cp -f "control_repo/deploy/razum/$f" "$RZDIR/$f" 2>/dev/null; done
+# синхронизировать ВСЕ модули мозга из GitHub (иначе обновлённый smart_chat не найдёт router и др.)
+cp -f control_repo/deploy/razum/*.py "$RZDIR/" 2>/dev/null
+echo "синхронизировано модулей мозга: $(ls control_repo/deploy/razum/*.py 2>/dev/null | wc -l)"
 echo "PY=$PY  RZDIR=$RZDIR  NOX_BODY_URL=$NOX_BODY_URL  NOX_VRAM_GB=$NOX_VRAM_GB"
 # убить старый кривой вотчдог (мог рестартить с относительным venv/bin/python)
 [ -f ops/wd.pid ] && kill "$(cat ops/wd.pid)" 2>/dev/null
