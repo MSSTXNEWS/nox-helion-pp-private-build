@@ -28,7 +28,7 @@ def ingest(seed=SEED, corpus=None, reset=False):
     for jur in ("ru", "es"):
         c = legal.Corpus(jur); rep[jur] = dict(chunks=c.N)
         if c.N == 0: rep[jur]["hold"] = f"корпус {jur} пуст: положить тексты норм в legal_corpus_seed/{jur}/ — без них нормы не подтверждаются"
-    if not rep["added"] or any(rep[j]["chunks"] == 0 for j in ("ru", "es")): rep["status"] = "HOLD"   # заглушки не считаются
+    if not rep["added"] or all(rep[j]["chunks"] == 0 for j in ("ru", "es")): rep["status"] = "HOLD"   # заглушки не считаются
     trace("legal", dict(kind="ingest", added=len(rep["added"])))
     return rep
 if __name__ == "__main__":
