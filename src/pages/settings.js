@@ -38,6 +38,7 @@ export function mount(el, { scene }) {
     <section class="panel" style="margin-top:14px"><h2 style="font-size:18px">Звук · присутствие · тихие часы · ECO-расписание</h2>
       <p><nox-state status="HOLD" reason="нужны soundscape.js (SELF), /presence/state (WOW :8096) и серверное расписание; в этой оболочке не подключены" source="MAP.md"></nox-state> <span class="dim">Настройки не имитируются; подключить на живом S1.</span></p></section></div>`;
   const $ = (s) => el.querySelector(s), press = (box, attr, val) => box.querySelectorAll('.tile').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset[attr] === val)));
+  import('../canon.js').then((c) => c.settingsPanel(el));
   let pend = null;
   const cmsg = (t, alt) => { $('#cmpMsg').textContent = t; $('#cmpAlt').hidden = !alt; pend = alt || null; };
   const refreshCompat = () => {

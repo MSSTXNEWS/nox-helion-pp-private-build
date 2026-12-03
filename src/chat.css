@@ -83,3 +83,94 @@ nox-chat .ch-drawer{--size:min(92vw,380px)}
 nox-chat.busy .chat-h b::after{content:'';display:inline-block;width:6px;height:6px;margin-inline-start:8px;border-radius:50%;background:var(--nox-accent);animation:nox-blink 1s infinite}
 @keyframes nox-blink{50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){nox-chat.busy .chat-h b::after{animation:none}}
+
+/* ---- расширения Резонанса (канон WEB V29.3 №01–18): действия, код, формулы, диаграммы, таблицы, поиск, черновики ---- */
+nox-chat .acts{display:flex;gap:2px;flex-wrap:wrap;opacity:.55;transition:opacity .15s}
+nox-chat .msg:hover .acts,nox-chat .msg:focus-within .acts{opacity:1}
+nox-chat .act{all:unset;box-sizing:border-box;cursor:pointer;min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--nox-text-dim)}
+nox-chat .act:hover,nox-chat .act.on,nox-chat .act[aria-pressed="true"]{color:var(--nox-text);background:var(--nox-accent-soft)}
+nox-chat .act:focus-visible,nox-chat .cb-btn:focus-visible,nox-chat .sel-pop button:focus-visible,nox-chat .dr button:focus-visible,nox-chat summary:focus-visible,nox-chat .tbl-q:focus-visible,nox-chat .fnd-q:focus-visible{outline:2px solid var(--nox-accent);outline-offset:1px}
+@media (pointer:coarse){nox-chat .act{min-width:44px;min-height:44px}nox-chat .acts{opacity:1}}
+nox-chat .msg.pinned .bub{box-shadow:inset 3px 0 0 var(--nox-accent)}
+nox-chat .msg.user .acts{justify-content:flex-end}
+nox-chat .cb-btn{all:unset;box-sizing:border-box;cursor:pointer;font:600 11px var(--nox-font-body);letter-spacing:.04em;padding:4px 9px;min-height:26px;border:1px solid var(--nox-line);border-radius:7px;color:var(--nox-text-dim);display:inline-flex;gap:6px;align-items:center}
+nox-chat .cb-btn:hover,nox-chat .cb-btn[aria-pressed="true"]{color:var(--nox-text);border-color:var(--nox-line-strong)}
+nox-chat .user .bub blockquote{margin:0 0 6px;padding:2px 10px;border-inline-start:3px solid var(--nox-line-strong);color:var(--nox-text-dim)}
+nox-chat .md blockquote{margin:6px 0;padding:2px 10px;border-inline-start:3px solid var(--nox-line-strong)}
+nox-chat .code-box{margin:8px 0;border:1px solid var(--nox-line);border-radius:10px;overflow:hidden;background:var(--nox-bg)}
+nox-chat .code-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid var(--nox-line);flex-wrap:wrap}
+nox-chat .code-l{font-size:11px;color:var(--nox-text-dim)}nox-chat .code-a{display:flex;gap:6px;flex-wrap:wrap}
+nox-chat .code-box pre{margin:0!important;border-radius:0!important;max-height:none;font:12.5px/1.55 var(--nox-font-mono)}
+nox-chat .code-box.folded pre{max-height:360px;overflow:hidden}
+nox-chat .code-box.wrapped pre{white-space:pre-wrap;overflow-wrap:anywhere}
+nox-chat .math-d{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;text-align:center}nox-chat .math-err{color:var(--nox-warn);font-family:var(--nox-font-mono)}
+nox-chat .katex{font-size:1.08em}
+nox-chat .mermaid-host{margin:8px 0;padding:8px;border:1px solid var(--nox-line);border-radius:10px;background:var(--nox-bg)}
+nox-chat .mm-svg{overflow:auto}nox-chat .mm-cap{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:11px}
+nox-chat .mm-src{margin:6px 0 0;font:12px/1.5 var(--nox-font-mono);overflow:auto}nox-chat .mm-fail{border-color:var(--nox-warn)}
+nox-chat .tbl-box{margin:8px 0}nox-chat .tbl-h{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+nox-chat .tbl-q{flex:1;min-width:0;max-width:260px;font:12px var(--nox-font-body);padding:4px 8px;border-radius:7px;border:1px solid var(--nox-line);background:var(--nox-bg);color:var(--nox-text);min-height:28px;box-sizing:border-box}
+nox-chat .tbl-w{overflow-x:auto}nox-chat th.sortable{cursor:pointer;user-select:none}
+nox-chat th.sortable[aria-sort="ascending"]::after{content:" ▲";font-size:9px}nox-chat th.sortable[aria-sort="descending"]::after{content:" ▼";font-size:9px}
+nox-chat th.sortable:focus-visible{outline:2px solid var(--nox-accent)}
+nox-chat .wait{font-size:11px;color:var(--nox-text-dim)}
+nox-chat .live-ind{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--nox-text-dim)}
+nox-chat .live-ind .caret{width:8px;height:14px;background:var(--nox-accent);border-radius:2px;animation:noxCaret 1s steps(2,jump-none) infinite}
+@keyframes noxCaret{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){nox-chat .live-ind .caret{animation:none}}
+nox-chat{position:relative}
+nox-chat .sel-pop{position:absolute;z-index:30;display:flex;gap:2px;padding:4px;border-radius:10px;background:var(--nox-surface-2);border:1px solid var(--nox-line-strong);box-shadow:var(--nox-shadow)}
+nox-chat .sel-pop[hidden]{display:none}
+nox-chat .sel-pop button{all:unset;cursor:pointer;padding:6px 10px;min-height:28px;box-sizing:border-box;border-radius:7px;font:600 12px var(--nox-font-body);color:var(--nox-text)}
+nox-chat .sel-pop button:hover{background:var(--nox-accent-soft)}
+nox-chat .fnd{display:flex;gap:6px;align-items:center;padding:6px 14px;border-bottom:1px solid var(--nox-line)}nox-chat .fnd[hidden]{display:none}
+nox-chat .fnd-q{flex:1;min-width:0;font:13px var(--nox-font-body);padding:5px 9px;border-radius:7px;border:1px solid var(--nox-line);background:var(--nox-bg);color:var(--nox-text);min-height:30px;box-sizing:border-box}
+nox-chat .fnd-n{font-size:11px;color:var(--nox-text-dim);min-width:44px;text-align:center}
+::highlight(nox-find){background:oklch(.55 .14 85 / .55);color:inherit}::highlight(nox-find-cur){background:oklch(.78 .16 60);color:#000}
+nox-chat .drafts{font-size:12px;color:var(--nox-text-dim);position:relative}nox-chat .drafts summary{cursor:pointer;padding:4px 6px;min-height:24px;list-style:none;display:inline-block}
+nox-chat .drafts[open] .dr-list{position:absolute;bottom:32px;left:0;z-index:20;width:min(420px,86vw);max-height:240px;overflow:auto;padding:6px;border-radius:10px;background:var(--nox-surface-2);border:1px solid var(--nox-line-strong);box-shadow:var(--nox-shadow)}
+nox-chat .dr{display:flex;gap:4px;align-items:center}nox-chat .dr-use{all:unset;cursor:pointer;flex:1;min-width:0;padding:6px 8px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--nox-text)}
+nox-chat .dr-use:hover{background:var(--nox-accent-soft)}nox-chat .dr-del{all:unset;cursor:pointer;padding:4px 8px;color:var(--nox-text-dim)}
+.cmp-dlg::part(body){max-height:70vh;overflow:auto}.cmp-sum{font-size:12px;color:var(--nox-text-dim);margin-bottom:8px}
+.cmp-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.cmp-del{background:oklch(.4 .12 25 / .55);text-decoration:line-through}.cmp-ins{background:oklch(.42 .11 150 / .55);text-decoration:none}
+/* тихая корона на ожидающем ответе (WEB 67) — только пока ждём; вспышка подтверждённой квитанции (WEB 70/78) */
+nox-chat .msg.crown .bub{position:relative;box-shadow:0 0 0 1px var(--nox-line-strong),0 0 22px -6px var(--nox-accent);animation:noxCrown 2.4s ease-in-out infinite}
+@keyframes noxCrown{50%{box-shadow:0 0 0 1px var(--nox-accent),0 0 30px -2px var(--nox-accent)}}
+nox-chat .fb wa-button.flash-ok{animation:noxFlash .7s ease-out 1}
+@keyframes noxFlash{0%{box-shadow:0 0 0 0 var(--nox-accent)}60%{box-shadow:0 0 0 10px transparent}}
+@media (prefers-reduced-motion:reduce){nox-chat .msg.crown .bub,nox-chat .fb wa-button.flash-ok{animation:none}nox-chat .fb wa-button.flash-ok{outline:2px solid var(--nox-accent)}}
+:root[data-nox-reduce="1"] nox-chat .msg.crown .bub{animation:none}
+nox-chat .vc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}nox-chat .vc-p{flex-basis:100%;display:grid;gap:6px;padding:8px;border:1px solid var(--nox-line);border-radius:10px;background:var(--nox-bg)}nox-chat .vc-p[hidden]{display:none}
+nox-chat .vc-p canvas{width:100%;max-width:480px;height:56px}nox-chat .vc-p audio{width:100%;max-width:480px}nox-chat .vc-b{display:flex;gap:6px;flex-wrap:wrap}nox-chat .vc-i{color:var(--nox-text-dim)}
+nox-chat .cb-btn[disabled]{opacity:.55;cursor:not-allowed}
+nox-chat .in-foot{flex-wrap:wrap;gap:6px}
+/* длинные ленты: невидимые сообщения не рисуются (content-visibility), прокрутка и ввод остаются отзывчивыми */
+nox-chat .msg{content-visibility:auto;contain-intrinsic-size:auto 160px}
+/* лента должна скроллиться внутри колонки, а не растягивать её (раньше при длинной истории композер уходил за экран): высота split-panel и колонок ограничена */
+nox-chat wa-split-panel{height:100%;min-height:0}
+nox-chat .cluster,nox-chat .ch-mid{min-height:0;height:100%;overflow:hidden}
+nox-chat .col-chat{min-height:0}
+nox-chat .dl:focus-visible{outline:2px solid var(--nox-accent);outline-offset:-2px;border-radius:8px}
+nox-chat .depth wa-slider:focus-within{outline:2px solid var(--nox-accent);outline-offset:4px;border-radius:8px}
+
+/* ======== варианты компоновки Резонанса (html[data-nox-layout]); A — эталон без правок ======== */
+:root[data-nox-layout="b"][data-route="chat"] #scene{transform:scale(1.12);filter:saturate(1.15)}
+:root[data-nox-layout="b"] .vignette{opacity:.55}
+:root[data-nox-layout="b"] nox-chat .col-chat{background:oklch(0 0 0 / .18);backdrop-filter:blur(10px) saturate(1.2);border-color:var(--nox-line);box-shadow:0 0 90px -30px var(--nox-accent)}
+:root[data-nox-layout="b"] nox-chat .ch-mid{justify-content:center}
+:root[data-nox-layout="b"] nox-chat .col-chat{width:min(760px,100%);margin-inline:auto}
+:root[data-nox-layout="b"] nox-chat .assistant .bub{background:oklch(0 0 0 / .38);backdrop-filter:blur(8px)}
+:root[data-nox-layout="b"] nox-chat .cluster .col{background:oklch(0 0 0 / .22);opacity:.5;transition:opacity .25s}
+:root[data-nox-layout="b"] nox-chat .cluster .col:hover,:root[data-nox-layout="b"] nox-chat .cluster .col:focus-within{opacity:1}
+:root[data-nox-layout="b"] nox-chat .col-h{font-size:11px}
+:root[data-nox-layout="c"]{--nox-accent:oklch(.84 .24 var(--h));--nox-accent-2:oklch(.9 .2 calc(var(--h) + var(--w-shift,20)));--nox-accent-soft:oklch(.84 .24 var(--h) / .22);--nox-line-strong:oklch(.84 .24 var(--h) / .6)}
+:root[data-nox-layout="c"][data-route="chat"] #scene{opacity:.42;filter:blur(3px) saturate(1.3)}
+:root[data-nox-layout="c"] nox-chat .col-chat{background:oklch(.08 .02 var(--h) / .78);box-shadow:0 0 0 1px var(--nox-line-strong),0 0 60px -20px var(--nox-accent)}
+:root[data-nox-layout="c"] nox-chat .bub{font-size:1.06em;line-height:1.6}
+:root[data-nox-layout="c"] nox-chat .msg{max-width:min(860px,94%)}
+:root[data-nox-layout="c"] nox-chat .cluster .col{font-size:12.5px}
+:root[data-nox-layout="c"] nox-chat .cluster{grid-template-columns:1fr;grid-auto-rows:min-content;overflow:auto}
+:root[data-nox-layout="c"] nox-chat .cluster .col:nth-child(n+2) .note{display:none}
+:root[data-nox-layout="b"] nox-chat .cluster{grid-template-columns:1fr;grid-auto-rows:min-content;overflow:auto;gap:8px}
+:root[data-nox-layout="b"] nox-chat .cluster .col{font-size:12px}
+:root[data-nox-layout="b"] nox-chat .cluster .note{display:none}

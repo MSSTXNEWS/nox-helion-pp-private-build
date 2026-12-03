@@ -1,0 +1,1347 @@
+{
+ "NX10-P04": {
+  "status": "OPEN",
+  "note": "якоря TextQuote/TextPosition для документов не сделаны",
+  "test": ""
+ },
+ "NX10-P04-01": {
+  "status": "OPEN",
+  "note": "якорь цитаты с SHA редакции не сделан",
+  "test": ""
+ },
+ "NX10-P04-02": {
+  "status": "OPEN",
+  "note": "переоткрытие после вставки абзаца не сделано",
+  "test": ""
+ },
+ "NX10-P04-03": {
+  "status": "OPEN",
+  "note": "неоднозначные/удалённые якоря не сделаны",
+  "test": ""
+ },
+ "WEB 462": {
+  "status": "PART",
+  "note": "память: карточки фактов; сервер HOLD",
+  "test": "smoke_sections"
+ },
+ "WEB 19": {
+  "status": "HOLD(сжатие длинного чата — LLM на сервере)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 68": {
+  "status": "HOLD(эхо recall — событие памяти с сервера)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-UZJWJ2F2HEQU-1N44RYW": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "C10G-JYPE0SY95B5-17ZCH1M": {
+  "status": "PART",
+  "note": "сопоставлено 29 из 30 дочерних WEB ID; остальные — функции без индивидуальной карточки в web-списке",
+  "test": "web_canon_map"
+ },
+ "C10G-JYPE0SY95B5-1C32UZM": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-JYPE0SY95B5-O3CHJY": {
+  "status": "DONE",
+  "note": "навигация полна: 15 дочерних WEB ID сопоставлены, у каждого статус/причина (этот файл)",
+  "test": "web_canon_map"
+ },
+ "WEB 001": {
+  "status": "DONE",
+  "note": "главная: сцена + статусы + рабочий стол",
+  "test": "smoke_canon2"
+ },
+ "WEB 001–015": {
+  "status": "PART",
+  "note": "главная: сцена, статусы, рабочий стол",
+  "test": "smoke_atlas"
+ },
+ "WEB 002": {
+  "status": "DONE",
+  "note": "приветствие по времени суток",
+  "test": "smoke_canon2"
+ },
+ "WEB 003": {
+  "status": "PART",
+  "note": "сцена HELION реагирует на ввод/настроение; привязка к реальному состоянию ядра — HOLD",
+  "test": "smoke_worlds"
+ },
+ "WEB 004": {
+  "status": "PART",
+  "note": "8 основных разделов в радиальном меню; CoreID С01–С08 без источника",
+  "test": "smoke_canon2"
+ },
+ "WEB 005": {
+  "status": "DONE",
+  "note": "быстрые действия на главной",
+  "test": "smoke_canon2"
+ },
+ "WEB 007": {
+  "status": "DONE",
+  "note": "центр уведомлений nox-notify",
+  "test": "smoke_presence"
+ },
+ "WEB 008": {
+  "status": "DONE",
+  "note": "«Продолжить работу»",
+  "test": "smoke_canon2"
+ },
+ "WEB 009": {
+  "status": "PART",
+  "note": "локальные счётчики; активность сервера н/д",
+  "test": "smoke_canon2"
+ },
+ "WEB 010": {
+  "status": "PART",
+  "note": "полоса статусов; полный STATUS — HOLD по данным",
+  "test": "smoke_hubs"
+ },
+ "WEB 011": {
+  "status": "DONE",
+  "note": "Ctrl+K",
+  "test": "smoke_wow"
+ },
+ "WEB 012": {
+  "status": "DONE",
+  "note": "избранное на главной и в разделе",
+  "test": "smoke_canon2"
+ },
+ "WEB 013": {
+  "status": "DONE",
+  "note": "5 миров как сцены",
+  "test": "smoke_worlds"
+ },
+ "WEB 014": {
+  "status": "DONE",
+  "note": "ECO/BALANCED/MAX + адаптация",
+  "test": "smoke_worlds"
+ },
+ "WEB 015": {
+  "status": "DONE",
+  "note": "скрыть/показать рабочий стол",
+  "test": "smoke_canon2"
+ },
+ "WEB 016": {
+  "status": "DONE",
+  "note": "атлас 151 экран",
+  "test": "smoke_atlas"
+ },
+ "WEB 016–025": {
+  "status": "PART",
+  "note": "радиальное/плиточное меню, палитра, избранное; дерево функций без сворачивания",
+  "test": "smoke_atlas"
+ },
+ "WEB 017": {
+  "status": "DONE",
+  "note": "радиальное меню",
+  "test": "smoke_canon2"
+ },
+ "WEB 018": {
+  "status": "DONE",
+  "note": "плиточное меню",
+  "test": "smoke_canon2"
+ },
+ "WEB 019": {
+  "status": "PART",
+  "note": "атлас сгруппирован по разделам; дерево со сворачиванием нет",
+  "test": "smoke_atlas"
+ },
+ "WEB 020": {
+  "status": "DONE",
+  "note": "поиск функций в Ctrl+K",
+  "test": "smoke_atlas"
+ },
+ "WEB 021": {
+  "status": "DONE",
+  "note": "недавние в Ctrl+K/главной",
+  "test": "smoke_canon2"
+ },
+ "WEB 022": {
+  "status": "DONE",
+  "note": "избранные разделы",
+  "test": "smoke_sections"
+ },
+ "WEB 023": {
+  "status": "PART",
+  "note": "избранное+недавние в меню; настройка состава нет",
+  "test": "smoke_canon2"
+ },
+ "WEB 024": {
+  "status": "DONE",
+  "note": "Ctrl+K",
+  "test": "smoke_wow"
+ },
+ "WEB 025": {
+  "status": "DONE",
+  "note": "hash-роутер, skip-ссылка, g-навигация, Back/Forward",
+  "test": "smoke_canon"
+ },
+ "WEB 026": {
+  "status": "PART",
+  "note": "#/status и «Я/Устройство» — карточки с честным н/д",
+  "test": "smoke_sections"
+ },
+ "WEB 026–040": {
+  "status": "DONE",
+  "note": "навигация полна: 15 дочерних WEB ID сопоставлены, у каждого статус/причина (этот файл)",
+  "test": "web_canon_map"
+ },
+ "WEB 027": {
+  "status": "PART",
+  "note": "имя модели берётся из ответа сервера; без сервера н/д",
+  "test": "smoke_chat"
+ },
+ "WEB 028": {
+  "status": "HOLD(внешний провайдер/ключи — сервер)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 029": {
+  "status": "HOLD(локальная LLM — веса и сервер)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 030": {
+  "status": "PART",
+  "note": "4 ступени глубины → mode; роутер на сервере; «Совет» HOLD",
+  "test": "smoke_chat"
+ },
+ "WEB 031": {
+  "status": "PART",
+  "note": "ветки и снимки контекста; окно контекста — сервер",
+  "test": "smoke_canon"
+ },
+ "WEB 032": {
+  "status": "HOLD(инструменты ИИ — сервер)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 033": {
+  "status": "PART",
+  "note": "глубина ответа; рассуждение — сервер",
+  "test": "smoke_chat"
+ },
+ "WEB 034": {
+  "status": "PART",
+  "note": "доска и диспетчер",
+  "test": "smoke_wow"
+ },
+ "WEB 035": {
+  "status": "PART",
+  "note": "OCR/PDF/изображения локально; мультимодальные модели — HOLD",
+  "test": "smoke_studio"
+ },
+ "WEB 036": {
+  "status": "PART",
+  "note": "документы/книги/граф; provenance — HOLD",
+  "test": "smoke_hubs"
+ },
+ "WEB 037": {
+  "status": "PART",
+  "note": "👍/👎 локально + /api/feedback; метрики качества — сервер",
+  "test": "smoke_chat"
+ },
+ "WEB 038": {
+  "status": "HOLD(телеметрия производительности модели — сервер)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 039": {
+  "status": "PART",
+  "note": "nox-state/health с честным н/д",
+  "test": "smoke_hubs"
+ },
+ "WEB 040": {
+  "status": "HOLD(управление ядром — сервер+согласие владельца)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 041–060": {
+  "status": "PART",
+  "note": "Persona Hub, 5 карточек; паспорта/лица — HOLD (Диск)",
+  "test": "smoke_atlas"
+ },
+ "WEB 061–078": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "WEB 079": {
+  "status": "DONE",
+  "note": "чат с протоколом /api/turn, честный OFFLINE",
+  "test": "smoke_chat"
+ },
+ "WEB 079–098": {
+  "status": "PART",
+  "note": "Резонанс: рендер, действия, поиск, голос; серверные части HOLD",
+  "test": "smoke_atlas"
+ },
+ "WEB 080": {
+  "status": "DONE",
+  "note": "новый диалог",
+  "test": "smoke_chat"
+ },
+ "WEB 081": {
+  "status": "DONE",
+  "note": "история диалогов (браузер); серверный список — HOLD",
+  "test": "smoke_chat"
+ },
+ "WEB 082": {
+  "status": "DONE",
+  "note": "поиск по диалогам и в диалоге",
+  "test": "smoke_canon"
+ },
+ "WEB 083": {
+  "status": "PART",
+  "note": "группы по проекту есть, назначения проекта в UI нет",
+  "test": "smoke_chat"
+ },
+ "WEB 084": {
+  "status": "OPEN",
+  "note": "многооконный чат не сделан",
+  "test": ""
+ },
+ "WEB 086": {
+  "status": "PART",
+  "note": "устройства, голосовая запись; STT/TTS — HOLD",
+  "test": "smoke_canon2"
+ },
+ "WEB 087": {
+  "status": "PART",
+  "note": "PDF локально; вопрос по документу — через цитату в чат (LLM на сервере)",
+  "test": "smoke_studio"
+ },
+ "WEB 088": {
+  "status": "PART",
+  "note": "OCR; vision-модель — HOLD",
+  "test": "smoke_studio"
+ },
+ "WEB 089": {
+  "status": "HOLD(чтение сайта — серверный браузер)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 090": {
+  "status": "PART",
+  "note": "глубина/совет; исследовательский контур — сервер",
+  "test": "smoke_consilium"
+ },
+ "WEB 091": {
+  "status": "PART",
+  "note": "Код-студия; отряд — сервер",
+  "test": "smoke_code"
+ },
+ "WEB 092": {
+  "status": "PART",
+  "note": "раздел «Обучение» с честной паузой",
+  "test": "smoke_sections"
+ },
+ "WEB 093": {
+  "status": "OPEN",
+  "note": "редактор отправленных сообщений не сделан",
+  "test": ""
+ },
+ "WEB 094": {
+  "status": "OPEN",
+  "note": "вложения в чат не сделаны",
+  "test": ""
+ },
+ "WEB 095": {
+  "status": "PART",
+  "note": "цитаты и действия готовы; боковая панель источников нет",
+  "test": "smoke_canon"
+ },
+ "WEB 096": {
+  "status": "DONE",
+  "note": "экспорт JSON и Markdown",
+  "test": "smoke_canon2"
+ },
+ "WEB 097": {
+  "status": "PART",
+  "note": "глубина, мир; параметры модели — сервер",
+  "test": "smoke_chat"
+ },
+ "WEB 098": {
+  "status": "DONE",
+  "note": "STOP/глубина",
+  "test": "smoke_presence"
+ },
+ "WEB 099–117": {
+  "status": "PART",
+  "note": "карточки памяти; сервер HOLD",
+  "test": "smoke_atlas"
+ },
+ "WEB 118–135": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "WEB 136–155": {
+  "status": "PART",
+  "note": "устройства, запись; STT/TTS HOLD",
+  "test": "smoke_atlas"
+ },
+ "WEB 156–175": {
+  "status": "HOLD(песочница браузера/Companion)",
+  "note": "",
+  "test": "smoke_atlas"
+ },
+ "WEB 176–195": {
+  "status": "PART",
+  "note": "локальный Ctrl+K; веб-поиск — сервер",
+  "test": "smoke_atlas"
+ },
+ "WEB 196–215": {
+  "status": "PART",
+  "note": "Shaka, субтитры, PiP, ambilight; поиск фильмов/источники — HOLD",
+  "test": "smoke_atlas"
+ },
+ "WEB 216–230": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "WEB 231–250": {
+  "status": "PART",
+  "note": "книги epub/pdf, музыка",
+  "test": "smoke_atlas"
+ },
+ "WEB 251–270": {
+  "status": "PART",
+  "note": "документы, OCR, граф; Docling HOLD",
+  "test": "smoke_atlas"
+ },
+ "WEB 271–290": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "WEB 291–310": {
+  "status": "PART",
+  "note": "документы/шаблоны/экспорт; серверные файлы HOLD",
+  "test": "smoke_atlas"
+ },
+ "WEB 311–330": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "WEB 331–350": {
+  "status": "HOLD(почта/мессенджеры/звонки — аккаунты и сервер)",
+  "note": "",
+  "test": "smoke_atlas"
+ },
+ "WEB 351–365": {
+  "status": "PART",
+  "note": "редактор, холст, шаблоны; генерация изображений HOLD (NOX_IMG)",
+  "test": "smoke_atlas"
+ },
+ "WEB 366–380": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "WEB 381–395": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "WEB 396–415": {
+  "status": "PART",
+  "note": "5 миров, 12 атмосфер, 6 материалов, полировка; lensing HOLD; GPU/FPS не измерены",
+  "test": "smoke_atlas"
+ },
+ "WEB 416–430": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "WEB 431–450": {
+  "status": "PART",
+  "note": "консилиум, код-студия; серверные агенты HOLD",
+  "test": "smoke_atlas"
+ },
+ "WEB 451": {
+  "status": "DONE",
+  "note": "настройки",
+  "test": "smoke_worlds"
+ },
+ "WEB 451–470": {
+  "status": "PART",
+  "note": "оформление, шрифты, копия/сброс; интеграции/модели HOLD",
+  "test": "smoke_atlas"
+ },
+ "WEB 452": {
+  "status": "OPEN",
+  "note": "переключателя языка интерфейса нет (только русский; справочник языков в «Страны и языки»)",
+  "test": ""
+ },
+ "WEB 453": {
+  "status": "DONE",
+  "note": "5 миров × 6 цветов",
+  "test": "smoke_worlds"
+ },
+ "WEB 454": {
+  "status": "DONE",
+  "note": "7 шрифтов",
+  "test": "smoke_canon2"
+ },
+ "WEB 455": {
+  "status": "DONE",
+  "note": "масштаб 85–140%",
+  "test": "smoke_canon2"
+ },
+ "WEB 456": {
+  "status": "DONE",
+  "note": "качество графики",
+  "test": "smoke_worlds"
+ },
+ "WEB 457": {
+  "status": "DONE",
+  "note": "уменьшить движение",
+  "test": "smoke_worlds"
+ },
+ "WEB 458": {
+  "status": "PART",
+  "note": "звук — HOLD (soundscape не подключён)",
+  "test": ""
+ },
+ "WEB 459": {
+  "status": "PART",
+  "note": "голос — устройства; синтез/распознавание HOLD",
+  "test": ""
+ },
+ "WEB 460": {
+  "status": "HOLD(выбор моделей ИИ — сервер)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 463": {
+  "status": "PART",
+  "note": "раздел «Обучение»",
+  "test": "smoke_sections"
+ },
+ "WEB 464": {
+  "status": "PART",
+  "note": "адрес сервера в config.runtime.js; режим «офлайн» автоматический",
+  "test": "smoke_offline"
+ },
+ "WEB 465": {
+  "status": "HOLD(интеграции — сервер/аккаунты)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 466": {
+  "status": "PART",
+  "note": "центр уведомлений; тихие часы — HOLD",
+  "test": "smoke_presence"
+ },
+ "WEB 467": {
+  "status": "HOLD(автоматизация — оркестратор задач на сервере)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 468": {
+  "status": "PART",
+  "note": "журнал согласий локально; серверные политики — HOLD",
+  "test": "smoke_consent"
+ },
+ "WEB 469": {
+  "status": "DONE",
+  "note": "JSON-копия настроек и таблиц (без бинарных книг/треков)",
+  "test": "smoke_canon2"
+ },
+ "WEB 470": {
+  "status": "DONE",
+  "note": "сброс оформления с Undo, данные целы",
+  "test": "smoke_canon2"
+ },
+ "WEB 471–490": {
+  "status": "PART",
+  "note": "карточки статусов с честным н/д",
+  "test": "smoke_atlas"
+ },
+ "WEB 491–510": {
+  "status": "PART",
+  "note": "журнал согласий; серверные политики HOLD",
+  "test": "smoke_atlas"
+ },
+ "WEB 511": {
+  "status": "DONE",
+  "note": "«Правда о сборке»",
+  "test": "smoke_hubs"
+ },
+ "WEB 511–525": {
+  "status": "PART",
+  "note": "правда о сборке, копия, диагностика; модели/обновления HOLD",
+  "test": "smoke_atlas"
+ },
+ "WEB 512": {
+  "status": "PART",
+  "note": "проверка возможностей браузера; требования ПК — нет данных",
+  "test": "smoke_hubs"
+ },
+ "WEB 513": {
+  "status": "DONE",
+  "note": "первый запуск: карточка и тур",
+  "test": "smoke_canon2"
+ },
+ "WEB 514": {
+  "status": "HOLD(установка моделей — веса/сервер)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 515": {
+  "status": "PART",
+  "note": "список библиотек и версий в «Правде о сборке»",
+  "test": "smoke_hubs"
+ },
+ "WEB 516": {
+  "status": "PART",
+  "note": "SW обновляется; серверные релизы — HOLD",
+  "test": "smoke_offline"
+ },
+ "WEB 517": {
+  "status": "PART",
+  "note": "sha в «Правде о сборке»; подпись релиза нет",
+  "test": "smoke_hubs"
+ },
+ "WEB 518": {
+  "status": "DONE",
+  "note": "восстановление из копии (импорт целиком/отказ)",
+  "test": "smoke_canon2"
+ },
+ "WEB 519": {
+  "status": "DONE",
+  "note": "импорт проверяется целиком",
+  "test": "smoke_canon2"
+ },
+ "WEB 520": {
+  "status": "DONE",
+  "note": "экспорт копии и скина",
+  "test": "smoke_canon2"
+ },
+ "WEB 521": {
+  "status": "PART",
+  "note": "локальный журнал + ошибки сессии",
+  "test": "smoke_hubs"
+ },
+ "WEB 522": {
+  "status": "DONE",
+  "note": "живые проверки SW/manifest/внешних запросов",
+  "test": "smoke_hubs"
+ },
+ "WEB 523": {
+  "status": "DONE",
+  "note": "ECO/BALANCED/MAX",
+  "test": "smoke_worlds"
+ },
+ "WEB 524": {
+  "status": "PART",
+  "note": "STOP глобален в UI; серверная квитанция — HOLD",
+  "test": "smoke_presence"
+ },
+ "WEB 525": {
+  "status": "PART",
+  "note": "перезагрузка есть; выхода нет (веб)",
+  "test": ""
+ },
+ "WEB 526–540": {
+  "status": "PART",
+  "note": "тур, сочетания, атлас",
+  "test": "smoke_atlas"
+ },
+ "C10G-ETIWS6RYO5HY-1DX95SL": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "C10G-ETIWS6RYO5HY-1H3RXYL": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-ETIWS6RYO5HY-1IWWWJ1": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "C10G-ETIWS6RYO5HY-74XVDL": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-ETIWS6RYO5HY-GIKGI8": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "C10G-ETIWS6RYO5HY-R7HLCA": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "F39": {
+  "status": "HOLD(пять PersonaID и паузы — манифесты на сервере/Диске)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 01": {
+  "status": "DONE",
+  "note": "индикатор ожидания/потока со временем и числом символов, снимается при отмене",
+  "test": "smoke_canon"
+ },
+ "WEB 02": {
+  "status": "PART",
+  "note": "панель действий под ответом (7 действий, журнал); квитанции серверных операций — HOLD",
+  "test": "smoke_canon+smoke_canon2"
+ },
+ "WEB 03": {
+  "status": "OPEN",
+  "note": "плавающий редактор запроса не сделан",
+  "test": ""
+ },
+ "WEB 04": {
+  "status": "PART",
+  "note": "запись MediaRecorder, волна и паузы по файлу, сохранение в Dexie — есть; отправка — HOLD (STT на сервере)",
+  "test": "smoke_canon2"
+ },
+ "WEB 05": {
+  "status": "DONE",
+  "note": "история 10 локальных черновиков, не отправляются сами",
+  "test": "smoke_canon"
+ },
+ "WEB 06": {
+  "status": "DONE",
+  "note": "пословный diff двух ответов",
+  "test": "smoke_canon"
+ },
+ "WEB 07": {
+  "status": "DONE",
+  "note": "выделение → «Спросить NOX», цитата сохраняется",
+  "test": "smoke_canon"
+ },
+ "WEB 08": {
+  "status": "DONE",
+  "note": "сортировка/фильтр/CSV, исходные данные не меняются",
+  "test": "smoke_canon"
+ },
+ "WEB 09": {
+  "status": "DONE",
+  "note": "Mermaid локально, ошибка синтаксиса → сообщение+исходник",
+  "test": "smoke_canon+smoke_canon2"
+ },
+ "WEB 10": {
+  "status": "DONE",
+  "note": "KaTeX локально, ошибка локализована",
+  "test": "smoke_canon+smoke_canon2"
+ },
+ "WEB 11": {
+  "status": "DONE",
+  "note": "hljs, копирование точного текста, сворачивание",
+  "test": "smoke_canon"
+ },
+ "WEB 12": {
+  "status": "DONE",
+  "note": "поиск по диалогу (CSS Highlight), порядок совпадений",
+  "test": "smoke_canon"
+ },
+ "WEB 13": {
+  "status": "OPEN",
+  "note": "карта темы разговора не сделана",
+  "test": ""
+ },
+ "WEB 14": {
+  "status": "PART",
+  "note": "вложенные цитаты рендерятся; переход по уровням к ID сообщения не сделан",
+  "test": "smoke_canon"
+ },
+ "WEB 15": {
+  "status": "DONE",
+  "note": "закрепление/снятие, переживает перезагрузку",
+  "test": "smoke_canon+smoke_canon2"
+ },
+ "WEB 16": {
+  "status": "DONE",
+  "note": "ветка с выбранного сообщения, прежняя доступна",
+  "test": "smoke_canon"
+ },
+ "WEB 17": {
+  "status": "PART",
+  "note": "снимок: настройки+место+черновик; открытые документ/задача — не входят",
+  "test": "smoke_canon"
+ },
+ "WEB 18": {
+  "status": "DONE",
+  "note": "сохранение ответа в заметки без дублей",
+  "test": "smoke_canon2"
+ },
+ "WEB 20": {
+  "status": "DONE",
+  "note": "Alt+F, Esc, ввод сохраняется",
+  "test": "smoke_canon"
+ },
+ "WEB 21": {
+  "status": "PART",
+  "note": "плавающая мини-панель nox-mini есть; перемещение/ресайз-проверка не сделаны",
+  "test": "smoke_presence"
+ },
+ "WEB 22": {
+  "status": "PART",
+  "note": "wa-split-panel в Резонансе; два документа рядом не реализованы",
+  "test": "smoke_layout"
+ },
+ "WEB 23": {
+  "status": "PART",
+  "note": "drag-drop доски (pdnd) работает; запрещённых колонок нет",
+  "test": "smoke_wow"
+ },
+ "WEB 24": {
+  "status": "OPEN",
+  "note": "рабочие столы режимов не сделаны",
+  "test": ""
+ },
+ "WEB 25": {
+  "status": "DONE",
+  "note": "Ctrl+K по маршрутам, Esc возвращает фокус",
+  "test": "smoke_wow+smoke_canon"
+ },
+ "WEB 26": {
+  "status": "OPEN",
+  "note": "цепочки команд не сделаны",
+  "test": ""
+ },
+ "WEB 27": {
+  "status": "DONE",
+  "note": "избранное в localStorage, удаление из списка не удаляет раздел",
+  "test": "smoke_sections+smoke_canon2"
+ },
+ "WEB 28": {
+  "status": "PART",
+  "note": "недавние страницы по ID в Ctrl+K и на главной; объекты с одинаковым заголовком — нет",
+  "test": "smoke_canon+smoke_canon2"
+ },
+ "WEB 29": {
+  "status": "PART",
+  "note": "локальный журнал с инициатором/объектом/исходом; серверные квитанции — HOLD",
+  "test": "smoke_canon2"
+ },
+ "WEB 30": {
+  "status": "PART",
+  "note": "Undo в доске/заметках/сбросе; единого стека нет",
+  "test": "smoke_consent+smoke_canon2"
+ },
+ "WEB 31": {
+  "status": "OPEN",
+  "note": "панель текущего действия не сделана",
+  "test": ""
+ },
+ "WEB 32": {
+  "status": "PART",
+  "note": "лента событий; дедупликация по времени не проверена",
+  "test": "smoke_sections"
+ },
+ "WEB 33": {
+  "status": "OPEN",
+  "note": "граф проект→задача→документ не сделан",
+  "test": ""
+ },
+ "WEB 34": {
+  "status": "PART",
+  "note": "nox-consent: предпросмотр→согласие→журнал→undo",
+  "test": "smoke_consent"
+ },
+ "WEB 35": {
+  "status": "DONE",
+  "note": "nox-state показывает причину HOLD/OFFLINE, успех не рисуется",
+  "test": "smoke_consent+smoke_hubs"
+ },
+ "WEB 36": {
+  "status": "DONE",
+  "note": "поиск функций (151 пункт атласа + разделы + команды), пустой ничего не создаёт",
+  "test": "smoke_atlas+smoke_canon"
+ },
+ "WEB 37": {
+  "status": "PART",
+  "note": "GridStack-виджеты; перезагрузочная проверка порядка не написана",
+  "test": "smoke_wow"
+ },
+ "WEB 38": {
+  "status": "DONE",
+  "note": "g,<буква>, ?, M, Alt+F/P; набор в поле не вызывает команд",
+  "test": "smoke_canon+smoke_canon2"
+ },
+ "WEB 39": {
+  "status": "DONE",
+  "note": "Alt+P, панели скрыты, Esc восстанавливает",
+  "test": "smoke_canon"
+ },
+ "WEB 40": {
+  "status": "DONE",
+  "note": "driver.js, пройденные шаги, возобновление",
+  "test": "smoke_canon2"
+ },
+ "WEB 41": {
+  "status": "PART",
+  "note": "PDF открывается в «Анализе документа»; перетаскивание в чат и вопрос по байтам — нет",
+  "test": "smoke_studio"
+ },
+ "WEB 42": {
+  "status": "OPEN",
+  "note": "вопрос по выделению PDF со страницей/диапазоном не сделан",
+  "test": ""
+ },
+ "WEB 43": {
+  "status": "PART",
+  "note": "просмотр изображений и OCR; выбор области с меткой — нет",
+  "test": "smoke_studio"
+ },
+ "WEB 44": {
+  "status": "PART",
+  "note": "Excalidraw-холст (пометки, экспорт)",
+  "test": "smoke_draw"
+ },
+ "WEB 45": {
+  "status": "PART",
+  "note": "Excalidraw/litegraph: связи и undo штатные; приёмочный тест привязки стрелок не написан",
+  "test": "smoke_draw+smoke_wow"
+ },
+ "WEB 46": {
+  "status": "PART",
+  "note": "уровень/статус хода виден; этапы ответа не хранятся",
+  "test": ""
+ },
+ "WEB 47": {
+  "status": "HOLD(загрузки живут на S2)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 48": {
+  "status": "OPEN",
+  "note": "сравнение двух документов не сделано (wordDiff готов для ответов)",
+  "test": ""
+ },
+ "WEB 49": {
+  "status": "PART",
+  "note": "Cytoscape-граф по локальным данным",
+  "test": "smoke_hubs"
+ },
+ "WEB 50": {
+  "status": "PART",
+  "note": "CodeMirror 6 в Код-студии",
+  "test": "smoke_code"
+ },
+ "WEB 51": {
+  "status": "HOLD(права и файлы на сервере)",
+  "note": "",
+  "test": ""
+ },
+ "WEB 52": {
+  "status": "PART",
+  "note": "запись и сохранение есть; привязка к карточке доски нет",
+  "test": "smoke_canon2"
+ },
+ "WEB 53": {
+  "status": "DONE",
+  "note": "WaveSurfer: волна и перемотка кликом",
+  "test": "smoke_wow"
+ },
+ "WEB 54": {
+  "status": "DONE",
+  "note": "Media Chrome + Shaka, пауза/позиция",
+  "test": "smoke_wow+smoke_canon2"
+ },
+ "WEB 55": {
+  "status": "DONE",
+  "note": "SRT/VTT: список реплик, клик ставит время начала",
+  "test": "smoke_canon2"
+ },
+ "WEB 56": {
+  "status": "PART",
+  "note": "кнопка PiP есть; вход/возврат в PiP в headless не проверяется",
+  "test": "smoke_canon2"
+ },
+ "WEB 57": {
+  "status": "PART",
+  "note": "превью PDF без скачивания; отзыв прав — серверный",
+  "test": "smoke_studio"
+ },
+ "WEB 58": {
+  "status": "DONE",
+  "note": "карточка → PNG (canvas)",
+  "test": "smoke_canon"
+ },
+ "WEB 59": {
+  "status": "OPEN",
+  "note": "боковая панель источников не сделана",
+  "test": ""
+ },
+ "WEB 60": {
+  "status": "OPEN",
+  "note": "единая медиатека с фильтрами не сделана",
+  "test": ""
+ },
+ "WEB 61": {
+  "status": "DONE",
+  "note": "свет следует за курсором, hitbox не меняется",
+  "test": "smoke_canon2"
+ },
+ "WEB 62": {
+  "status": "DONE",
+  "note": "запаздывание блика, ECO/reduce без запаздывания",
+  "test": "smoke_canon2"
+ },
+ "WEB 63": {
+  "status": "DONE",
+  "note": "световая дорожка только после состоявшегося перехода",
+  "test": "smoke_canon2"
+ },
+ "WEB 64": {
+  "status": "DONE",
+  "note": "один подсвеченный объект, виден при reduce",
+  "test": "smoke_canon2"
+ },
+ "WEB 65": {
+  "status": "DONE",
+  "note": "FLIP в избранном, порядок = модель",
+  "test": "smoke_canon2"
+ },
+ "WEB 66": {
+  "status": "OPEN",
+  "note": "контекстный подсвет операций по квитанциям не сделан",
+  "test": ""
+ },
+ "WEB 67": {
+  "status": "PART",
+  "note": "корона на ожидающем ответе (CSS) — авто-теста нет",
+  "test": ""
+ },
+ "WEB 69": {
+  "status": "PART",
+  "note": "wa-toast и центр уведомлений; одновременные два уведомления не проверены",
+  "test": "smoke_presence"
+ },
+ "WEB 70": {
+  "status": "DONE",
+  "note": "вспышка только после квитанции 200",
+  "test": "smoke_canon2"
+ },
+ "WEB 71": {
+  "status": "PART",
+  "note": "позиция сплита Резонанса сохраняется; остальные панели — нет",
+  "test": "smoke_layout"
+ },
+ "WEB 72": {
+  "status": "OPEN",
+  "note": "плавающий инспектор объектов не сделан",
+  "test": ""
+ },
+ "WEB 73": {
+  "status": "PART",
+  "note": "сцена приглушается при наборе; тест восстановления яркости нет",
+  "test": "smoke_chat"
+ },
+ "WEB 74": {
+  "status": "DONE",
+  "note": "боковые панели Резонанса уходят в фон, данные целы",
+  "test": "smoke_canon2"
+ },
+ "WEB 75": {
+  "status": "DONE",
+  "note": "порядок появления = порядок DOM, reduce → без анимации",
+  "test": "smoke_canon2"
+ },
+ "WEB 76": {
+  "status": "DONE",
+  "note": "скелетон при медленной загрузке, снимается",
+  "test": "smoke_canon"
+ },
+ "WEB 77": {
+  "status": "DONE",
+  "note": "подсказка клавиатуре/мыши называет действие и не выполняет его",
+  "test": "smoke_canon2"
+ },
+ "WEB 78": {
+  "status": "DONE",
+  "note": "вспышка только при подтверждённой квитанции",
+  "test": "smoke_canon2"
+ },
+ "WEB 79": {
+  "status": "PART",
+  "note": "3 профиля плотности, сохраняются в браузере; профилей пользователей нет",
+  "test": "smoke_canon"
+ },
+ "WEB 80": {
+  "status": "PART",
+  "note": "позиция ленты и снимок возвращаются; камера сцены — нет",
+  "test": "smoke_canon+smoke_canon2"
+ },
+ "C10G-10FZ9ZQ58S8K-189DW3L": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "C10G-10FZ9ZQ58S8K-COWRDC": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "I41": {
+  "status": "PART",
+  "note": "предпросмотр в nox-consent и diff ответов; обновлённое сравнение при смене версии — сервер",
+  "test": "smoke_canon"
+ },
+ "I80": {
+  "status": "PART",
+  "note": "компоновки A/B/C, снимок контекста, режимы",
+  "test": "smoke_canon"
+ },
+ "I89": {
+  "status": "DONE",
+  "note": "локальный поиск Ctrl+K работает без сети, офлайн-прогон PWA",
+  "test": "smoke_offline"
+ },
+ "C10G-QU5F309KKXHT-7PVWC2": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-QU5F309KKXHT-D56Z5Z": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-QU5F309KKXHT-N2BRE0": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-QU5F309KKXHT-TBCGS": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "C10G-QU5F309KKXHT-YYIG0M": {
+  "status": "PART",
+  "note": "указатель отражён в «Атласе разделов» и этом файле; сверка по оригиналу — приёмка",
+  "test": "smoke_atlas"
+ },
+ "UC AI04": {
+  "status": "HOLD(сравнение режимов глубины с ответом провайдера — сервер)",
+  "note": "",
+  "test": ""
+ },
+ "UC BLK09": {
+  "status": "PART",
+  "note": "стабильное ядро — сервер; веб-слои готовы",
+  "test": ""
+ },
+ "UC D06": {
+  "status": "PART",
+  "note": "измерен рендер/ввод чата (longtask ≤400 мс); GPU-бюджет не измерен",
+  "test": "measure_chat_perf"
+ },
+ "UC I41": {
+  "status": "PART",
+  "note": "см. I41",
+  "test": "smoke_canon"
+ },
+ "UC I80": {
+  "status": "PART",
+  "note": "см. I80",
+  "test": "smoke_canon"
+ },
+ "UC I89": {
+  "status": "DONE",
+  "note": "см. I89",
+  "test": "smoke_offline"
+ },
+ "UC N01-02": {
+  "status": "PART",
+  "note": "abort + /api/turn/stop на клиенте; хвост prefill/decode — сервер",
+  "test": "smoke_presence"
+ },
+ "UC N01-05": {
+  "status": "PART",
+  "note": "метка «РЕЗЕРВ: ход через ядро» из ответа сервера",
+  "test": "smoke_chat"
+ },
+ "UC N01-08": {
+  "status": "PART",
+  "note": "длинный ответ: время/ввод/куча измерены; STOP под нагрузкой не проверен",
+  "test": "measure_chat_perf"
+ },
+ "UC N03-03": {
+  "status": "HOLD(валидатор KV пяти персонажей — сервер)",
+  "note": "",
+  "test": ""
+ },
+ "UC N07-04": {
+  "status": "HOLD(чтение страницы — серверный браузер)",
+  "note": "",
+  "test": ""
+ },
+ "UC N14-05": {
+  "status": "HOLD(паспорт возможностей интеграции — сервер)",
+  "note": "",
+  "test": ""
+ },
+ "UC N14-07": {
+  "status": "HOLD(управление браузером — песочница)",
+  "note": "",
+  "test": ""
+ },
+ "UC N23-07": {
+  "status": "HOLD(трасса request_id по proxy/8098/tool — сервер)",
+  "note": "",
+  "test": ""
+ },
+ "UC OF10": {
+  "status": "PART",
+  "note": "куча +5 МБ/12 ходов, ввод ≤300 мс; STOP при тяжёлом выводе не проверен",
+  "test": "measure_chat_perf"
+ },
+ "UC OF40": {
+  "status": "HOLD(наблюдаемость backend)",
+  "note": "",
+  "test": ""
+ },
+ "UC R1": {
+  "status": "PART",
+  "note": "Резонанс как присутствие: орб, мини-чат, сцена; формулировка приёмки — Диск",
+  "test": "smoke_presence"
+ },
+ "UC R2": {
+  "status": "HOLD(сквозной контур модель↔S03)",
+  "note": "",
+  "test": ""
+ },
+ "UC R24": {
+  "status": "HOLD(хаос-тест убийства процесса модели)",
+  "note": "",
+  "test": ""
+ },
+ "UC R8": {
+  "status": "PART",
+  "note": "статусы только из реальных проб клиента; суточный аудит — сервер",
+  "test": "smoke_hubs"
+ },
+ "UC R9": {
+  "status": "PART",
+  "note": "имя модели из ответа сервера; сверка с логом — сервер",
+  "test": "smoke_chat"
+ },
+ "UC WP00": {
+  "status": "HOLD(фактический host — серверный паспорт)",
+  "note": "",
+  "test": ""
+ },
+ "UC WP01": {
+  "status": "PART",
+  "note": "видимый чат, отмена, перенос контекста (ветка); восстановление потока — сервер",
+  "test": "smoke_chat"
+ },
+ "UC WP02A.1": {
+  "status": "HOLD(реестр советников и free-доступ — сервер/ключи)",
+  "note": "",
+  "test": ""
+ },
+ "UC WP02A.4": {
+  "status": "PART",
+  "note": "каталог советников, без ключей в UI; ручная передача — сервер",
+  "test": "smoke_sections"
+ },
+ "UC WP02A.6": {
+  "status": "HOLD(AC01–AC06 на host)",
+  "note": "",
+  "test": ""
+ },
+ "V4-D02": {
+  "status": "HOLD(режим 18+ — серверные настройки профиля)",
+  "note": "",
+  "test": ""
+ },
+ "V4-D16": {
+  "status": "HOLD(внешние советники — API-ключи и серверный маршрут)",
+  "note": "",
+  "test": ""
+ },
+ "V4-D29": {
+  "status": "HOLD(хеши образов персон — исходники на Диске)",
+  "note": "",
+  "test": ""
+ },
+ "V4-D30": {
+  "status": "PART",
+  "note": "панели мозга рисуют только входящие данные, без источника «н/д»; воспроизводимость PAD — HOLD",
+  "test": "smoke_brain"
+ },
+ "Глава 15": {
+  "status": "HOLD(еженедельный экзамен живости — ночной серверный цикл)",
+  "note": "",
+  "test": ""
+ },
+ "Глава 4": {
+  "status": "PART",
+  "note": "«н/д» при обрыве; возраст измерения показывает nox-state",
+  "test": "smoke_hubs"
+ },
+ "Принцип 3": {
+  "status": "PART",
+  "note": "человеческие подписи состояний с источником",
+  "test": "smoke_hubs"
+ },
+ "C10G-FQ91B8MY2BX7-1821HPG": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-FQ91B8MY2BX7-1HNVJ83": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-FQ91B8MY2BX7-1SUKAMH": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-FQ91B8MY2BX7-WK6WD6": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "C10G-FQ91B8MY2BX7-WOFVJG": {
+  "status": "HOLD(сверка с документами Google Диска — работа приёмки/кодеров, не веб-функция)",
+  "note": "",
+  "test": ""
+ },
+ "K1:1A04": {
+  "status": "PART",
+  "note": "STOP разведён с отменой в UI; медиа/поручение — сервер",
+  "test": "smoke_presence"
+ },
+ "ORG-BREATH": {
+  "status": "HOLD(допуск/резерв ресурсов — сервер)",
+  "note": "",
+  "test": ""
+ },
+ "ORG-BREATH-T": {
+  "status": "HOLD(отказ и восстановление резерва — сервер)",
+  "note": "",
+  "test": ""
+ },
+ "ORG-NERVES": {
+  "status": "HOLD(квитанция STOP по адаптерам — сервер)",
+  "note": "",
+  "test": ""
+ }
+}

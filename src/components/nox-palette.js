@@ -8,6 +8,7 @@ import { inventory } from '../pages/atlas.js';
 import { byId } from '../routes.js';
 import { db } from '../lib/db.js';
 import { call } from '../api.js';
+import { commands as wsCommands, recent as wsRecent } from '../canon.js';
 const LSJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 /* локальные источники поиска (память/чаты/файлы этого браузера): треды чата, заметки, документы редактора, холсты, книги, схемы, карточки доски, треки */
 async function localItems() {
@@ -26,6 +27,7 @@ async function localItems() {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let INV = []; const invItems = () => INV.map((i) => ({ kind: i.group.toLowerCase(), id: 'a-' + i.slug, title: i.name, hay: `${i.where} ${i.group} ${i.type}`, icon: 'list-check', status: i.status === 'нет' ? 'HOLD' : i.status, go: () => { location.hash = i.route && byId(i.route) && i.status !== 'нет' ? '#/' + i.route : '#/atlas/' + i.slug; } }));
 const items = () => [
+  ...wsCommands(),
   ...invItems(),
   ...ROUTES.filter((r) => r.id !== 'search').map((r) => ({ kind: 'раздел', id: r.id, title: r.title, hay: `${r.title} ${r.label} ${r.pkg || ''} ${r.next || ''}`, icon: r.icon, status: r.page ? 'готов каркас' : 'HOLD', go: () => { location.hash = '#/' + r.id; } })),
   ...WORLDS.map((w) => ({ kind: 'мир', id: 'w-' + w.id, title: 'Мир: ' + w.name, hay: `мир тема ${w.name} ${w.note}`, icon: 'color-swatch', status: 'готов', go: () => setWorld(w.id) }))
@@ -54,7 +56,7 @@ export class NoxPalette extends HTMLElement {
       this.#srv = Array.isArray(arr) && arr.length ? arr.slice(0, 6).map((x, i) => ({ kind: 'память', id: 'm-' + i, title: String(typeof x === 'object' ? x.text || x.fact || x.title || JSON.stringify(x) : x).slice(0, 110), icon: 'database', status: 'сервер', go: () => { location.hash = '#/memory'; } })) : [{ kind: 'память', id: 'm-none', title: r.cls.status === 'LIVE' ? 'память сервера: совпадений нет' : 'память сервера недоступна: ' + r.cls.status, icon: 'database', status: 'HOLD', go: () => { location.hash = '#/memory'; } }];
       this.#render(true); }, 350); }
   #render(keep) {
-    const q = (this.#q.value || '').trim(); if (!keep) this.#server(q); const own = q ? this.#fuse.search(q).map((r) => r.item) : items().filter((x) => x.id.startsWith('consilium') || !x.id.startsWith('a-')); this.#list = [...own.slice(0, 12), ...this.#srv]; if (!keep) this.#sel = 0;
+    const q = (this.#q.value || '').trim(); if (!keep) this.#server(q); const own = q ? this.#fuse.search(q).map((r) => r.item) : [...wsRecent().slice(0, 5).map((r) => { const R = byId(r.id); return { kind: 'недавнее', id: 'rc-' + r.id, title: R.title, icon: R.icon, status: 'готов', go: () => { location.hash = '#/' + r.id; } }; }), ...items().filter((x) => x.id.startsWith('consilium') || x.id.startsWith('ws-') || !x.id.startsWith('a-'))]; this.#list = [...own.slice(0, 12), ...this.#srv]; if (!keep) this.#sel = 0;
     this.#ul.innerHTML = this.#list.length ? this.#list.map((it, i) => `<li role="option" data-i="${i}"><span class="pi">${icon(it.icon, 16)}</span><span class="pt">${esc(it.title)}</span><span class="pk">${it.kind}</span><span class="ps ${it.status === 'HOLD' ? 'hold' : ''}">${it.status}</span></li>`).join('') : '<li class="none">ничего не найдено</li>';
     this.#mark();
   }

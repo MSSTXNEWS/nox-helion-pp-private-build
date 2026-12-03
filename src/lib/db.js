@@ -15,3 +15,5 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const loadScript = (src) => new Promise((ok, no) => { if (document.querySelector(`script[data-src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.dataset.src = src; s.onload = ok; s.onerror = () => no(new Error('не загрузился ' + src)); document.head.append(s); });
 /* v3: закладки и история просмотра (кино: «продолжить») */
 db.version(3).stores({ bookmarks: 'id, addedAt', watch: 'key, ts' });
+/* v4: голосовые сообщения чата (Blob + длительность + пики волны) */
+db.version(4).stores({ voice: 'id, ts' });

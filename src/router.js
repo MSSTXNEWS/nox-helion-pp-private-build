@@ -13,14 +13,14 @@ export function startRouter({ view, scene, live }) {
     if (!r) { r = { ...byId('home'), id: 'home' }; history.replaceState(null, '', '#/home'); }
     if (r.action) { document.dispatchEvent(new CustomEvent('nox:' + r.action)); history.replaceState(null, '', '#/' + (cur || 'home')); return; }
     const key = keyFromHash(); if (r.id === cur && key === curKey) return;
-    const my = ++seq, mod = await PAGES[r.page || 'hold']();
+    const my = ++seq; const skT = setTimeout(() => { if (my === seq && !view.querySelector('.skel')) { const s = document.createElement('div'); s.className = 'skel'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i><i></i><i></i><i></i>'; view.append(s); } }, 140); let mod; try { mod = await PAGES[r.page || 'hold'](); } finally { clearTimeout(skT); }
     const swap = async () => {
-      if (my !== seq) return; cleanup?.(); cleanup = null; view.replaceChildren(); view.scrollTop = 0; cur = r.id; curKey = key;
+      if (my !== seq) return; cleanup?.(); cleanup = null; view.replaceChildren(); /* скелетон снимается вместе с содержимым */ view.scrollTop = 0; cur = r.id; curKey = key;
       const host = document.createElement('div'); host.style.cssText = 'height:100%'; view.append(host);
       cleanup = (await mod.mount(host, { route: r, scene })) || null;
       markActive(r.id); scene?.setCue?.(r.cue); document.title = `${r.title} · NOX HELION`;
       view.setAttribute('aria-label', r.title); live && (live.textContent = 'Раздел: ' + r.title);
-      view.focus({ preventScroll: true });
+      view.focus({ preventScroll: true }); document.dispatchEvent(new CustomEvent('nox:route-ready', { detail: r.id }));
     };
     const vt = document.startViewTransition && !isReduce() && cur !== null;
     if (vt) { const t = document.startViewTransition(swap); t.ready.catch(() => {}); t.finished.catch(() => {}); await t.updateCallbackDone.catch(() => {}); } else await swap();

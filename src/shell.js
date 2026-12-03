@@ -10,6 +10,7 @@ import './components/nox-palette.js';
 import './components/nox-mini.js';
 import './components/nox-presence.js';
 import { startRouter } from './router.js';
+import { initCanon } from './canon.js';
 
 const $ = (s) => document.querySelector(s);
 const LS = { g: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } } };
@@ -65,6 +66,9 @@ window.__noxErrs = []; addEventListener('error', (e) => window.__noxErrs.push(St
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) navigator.serviceWorker.register('./sw.js', { scope: './' }).then((r) => { window.__noxSW = r; }).catch((e) => { window.__noxSW = { error: String(e.message || e) }; });
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__noxInstall = e; document.dispatchEvent(new CustomEvent('nox:installable')); });
 addEventListener('appinstalled', () => { window.__noxInstall = null; document.dispatchEvent(new CustomEvent('nox:installable')); });
+
+/* ---- рабочее место: плотность, режимы, клавиши, недавние ---- */
+initCanon();
 
 /* ---- роутер ---- */
 startRouter({ view: $('#view'), scene, live: $('#live') });

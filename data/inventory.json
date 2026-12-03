@@ -171,7 +171,7 @@
    "name": "chat",
    "type": "R",
    "status": "есть",
-   "where": "chat.html, resonance.html",
+   "where": "chat.html, resonance.html; #/chat: KaTeX/Mermaid/hljs, интерактивные таблицы, 7 действий под ответом, поиск по диалогу, выделение→спросить, ветки, черновики, голос с волной, 3 компоновки (A/B/C); smoke_canon/smoke_canon2",
    "group": "ИНТЕЛЛЕКТ",
    "route": "chat",
    "no": "3.2.1"
@@ -279,7 +279,7 @@
    "name": "cinema, cinema-player",
    "type": "R",
    "status": "есть",
-   "where": "cinema.html (Shaka по MAP)",
+   "where": "cinema.html (Shaka по MAP); + субтитры SRT/VTT с переходом к реплике, кнопка PiP (вход в PiP в headless не проверен)",
    "group": "ЗНАНИЯ",
    "route": "cinema",
    "no": null
@@ -1036,7 +1036,7 @@
    "name": "PWA: установка и офлайн-оболочка",
    "type": "R",
    "status": "есть",
-   "where": "manifest.webmanifest + sw.js (workbox-precaching 7, MIT); Настройки → «Приложение»; API в кэш не кладётся",
+   "where": "manifest.webmanifest + sw.js (workbox-precaching 7, MIT); Настройки → «Приложение»; API в кэш не кладётся; ОФЛАЙН-ПРОГОН ВЫПОЛНЕН (tests/smoke_offline.py): предкэш 884 файла/20 МБ, 15 разделов, KaTeX/Mermaid/hljs/тур без сети; Excalidraw (22 МБ) и OCR (17 МБ) — только по первому использованию",
    "group": "СИСТЕМА",
    "route": "scene",
    "no": "3.8.3",
@@ -1108,6 +1108,86 @@
     "scale": "10+10+10 — числовая оценка не выставляется без замера; здесь только измеренное",
     "perf": "Lighthouse perf 0.35/0.38 (tools/docs) в SwiftShader без GPU: LCP 23 с, TBT 1.3–1.6 с, CLS 0.176 — это НЕ оценка на железе, NOT_MEASURED на реальном GPU"
    }
+  },
+  {
+   "slug": "resonance-rich-render",
+   "name": "Резонанс: рендер ответа",
+   "type": "R",
+   "status": "есть",
+   "where": "#/chat: KaTeX 0.16, Mermaid 11, highlight.js 11 (vendor, лениво), таблицы сортировка/фильтр/CSV, код копировать/свернуть; ошибки локализованы",
+   "group": "ЧАТ",
+   "route": "chat",
+   "no": "3.2.1"
+  },
+  {
+   "slug": "resonance-message-tools",
+   "name": "Резонанс: действия с сообщениями",
+   "type": "R",
+   "status": "есть",
+   "where": "панель действий (копия, цитата, закрепить, ветка, заметки без дублей, PNG), сравнение ответов, поиск по диалогу, выделение→спросить, черновики, журнал действий",
+   "group": "ЧАТ",
+   "route": "chat",
+   "no": "3.2.1"
+  },
+  {
+   "slug": "resonance-voice-message",
+   "name": "Голосовое сообщение с волной",
+   "type": "R",
+   "status": "частично",
+   "where": "MediaRecorder + волна/паузы по файлу + Dexie.voice; отправка/распознавание — HOLD (STT на сервере)",
+   "group": "ЧАТ",
+   "route": "chat",
+   "no": "3.5.1"
+  },
+  {
+   "slug": "resonance-layout-variants",
+   "name": "Компоновки Резонанса A/B/C",
+   "type": "R",
+   "status": "есть",
+   "where": "?home=a|b|c, Настройки → «Компоновка», Ctrl+K; screenshots/resonance_*_1440.png",
+   "group": "ЧАТ",
+   "route": "chat",
+   "no": "3.2.1"
+  },
+  {
+   "slug": "workbench-modes",
+   "name": "Рабочее место: режимы, плотность, клавиши, тур",
+   "type": "R",
+   "status": "есть",
+   "where": "Alt+F концентрация, Alt+P презентация, ?, g-навигация, M-меню, плотность, шрифт/масштаб, driver.js тур с возобновлением, снимок контекста",
+   "group": "СИСТЕМА",
+   "route": "settings",
+   "no": "3.8.3"
+  },
+  {
+   "slug": "backup-restore-reset",
+   "name": "Резервная копия, импорт, сброс оформления",
+   "type": "R",
+   "status": "есть",
+   "where": "JSON-копия nox.* + 7 таблиц Dexie (книги/треки без), импорт проверяется целиком, сброс с Undo",
+   "group": "СИСТЕМА",
+   "route": "settings",
+   "no": "3.8.7"
+  },
+  {
+   "slug": "home-desk",
+   "name": "Главная: рабочий стол",
+   "type": "R",
+   "status": "есть",
+   "where": "приветствие, продолжить, быстрые действия, недавние, избранное, первый запуск, скрытие",
+   "group": "СИСТЕМА",
+   "route": "home",
+   "no": "3.8.1"
+  },
+  {
+   "slug": "tactile-fx",
+   "name": "Тактильная полировка",
+   "type": "R",
+   "status": "есть",
+   "where": "свет без сдвига hitbox, запаздывающий блик (ECO/reduce без), световая дорожка, живой фокус, FLIP, стаггер, подсказки",
+   "group": "WOW",
+   "route": "scene",
+   "no": "3.8.3"
   }
  ],
  "blocks": {

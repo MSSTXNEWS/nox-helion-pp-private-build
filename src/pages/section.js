@@ -87,13 +87,22 @@ const CUSTOM = {
   cinema(el, sig, { scene }) {
     const b = el.querySelector('.cb'); scene?.setCue?.('media');
     b.innerHTML = `<section class="panel"><h2 style="font-size:16px">Плеер</h2><p class="dim">Media Chrome + Shaka (HLS/DASH/mp4). Источник — URL или локальный файл; на сервер не уходит.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><wa-input id="u" placeholder="https://…/manifest.m3u8 или .mpd/.mp4" style="flex:1;min-width:220px" aria-label="URL"></wa-input><wa-button id="go">Открыть</wa-button><input type="file" id="f" accept="video/*" aria-label="Файл"></div>
-      <div id="ambH"><media-controller style="width:100%;aspect-ratio:16/9;background:#000"><video slot="media" id="v" crossorigin="anonymous" playsinline></video><media-control-bar><media-play-button></media-play-button><media-mute-button></media-mute-button><media-volume-range></media-volume-range><media-time-range></media-time-range><media-time-display show-duration></media-time-display><media-fullscreen-button></media-fullscreen-button></media-control-bar></media-controller></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><wa-input id="u" class="sr-label" label="Адрес видео (URL)" placeholder="https://…/manifest.m3u8 или .mpd/.mp4" style="flex:1;min-width:220px"></wa-input><wa-button id="go">Открыть</wa-button><input type="file" id="f" accept="video/*" aria-label="Файл"></div>
+      <div id="ambH"><media-controller style="width:100%;aspect-ratio:16/9;background:#000"><video slot="media" id="v" crossorigin="anonymous" playsinline></video><media-control-bar><media-play-button></media-play-button><media-mute-button></media-mute-button><media-volume-range></media-volume-range><media-time-range></media-time-range><media-time-display show-duration></media-time-display><media-pip-button></media-pip-button><media-fullscreen-button></media-fullscreen-button></media-control-bar></media-controller></div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px"><wa-switch id="amb">Ambilight (свет от кадра)</wa-switch><wa-switch id="cm">Кино-режим (сцена гаснет)</wa-switch></div>
+      <div class="sub-box"><label class="dim" for="sub">Субтитры (.vtt / .srt, локально)</label> <input type="file" id="sub" accept=".vtt,.srt,text/vtt" aria-label="Файл субтитров"><div id="subList" class="sub-list" role="list" aria-label="Реплики субтитров"></div></div>
       <p id="m" class="mono dim"></p></section>`;
     const v = $(b, '#v'), msg = (t) => ($(b, '#m').textContent = t); let player = null; const amb = ambilight(v, $(b, '#ambH'));
     $(b, '#amb').addEventListener('change', (e) => { if (e.target.checked && REDUCE()) { e.target.checked = false; return msg('ambilight выключен: включено «уменьшить движение»'); } amb.set(e.target.checked); }, { signal: sig });
     $(b, '#cm').addEventListener('change', (e) => scene?.setDim?.(e.target.checked ? .85 : 0), { signal: sig });
+    /* субтитры с переходом к реплике (WEB 55): SRT/VTT → список; клик ставит currentTime на начало реплики; дорожка <track> строится из тех же реплик */
+    const hhmm = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`; let cues = [], trk = null;
+    const parseSub = (t) => { const out = []; for (const blk of t.replace(/\r/g, '').replace(/^\ufeff/, '').split(/\n\n+/)) { const ls = blk.split('\n'), i = ls.findIndex((l) => /-->/.test(l)); if (i < 0) continue; const m = ls[i].match(/(?:(\d+):)?(\d+):(\d+)[.,](\d+)\s*-->\s*(?:(\d+):)?(\d+):(\d+)[.,](\d+)/); if (!m) continue; const sec = (h, mi, s, ms) => (+h || 0) * 3600 + +mi * 60 + +s + +String(ms).padEnd(3, '0').slice(0, 3) / 1000; out.push({ a: sec(m[1], m[2], m[3], m[4]), b: sec(m[5], m[6], m[7], m[8]), t: ls.slice(i + 1).join(' ').replace(/<[^>]+>/g, '').trim() }); } return out; };
+    const vtt = (cs) => 'WEBVTT\n\n' + cs.map((c) => { const f = (x) => new Date(x * 1000).toISOString().slice(11, 23); return `${f(c.a)} --> ${f(c.b)}\n${c.t}`; }).join('\n\n');
+    const drawSub = () => { $(b, '#subList').innerHTML = cues.map((c, i) => `<button type="button" class="sub-c" role="listitem" data-i="${i}"><span class="mono">${hhmm(c.a)}</span> ${esc(c.t)}</button>`).join(''); };
+    $(b, '#sub').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; cues = parseSub(await f.text()); if (!cues.length) { msg('субтитры не распознаны (нужны строки «00:00:01,000 --> 00:00:03,000»)'); drawSub(); return; } drawSub(); msg('реплик: ' + cues.length); trk?.remove(); trk = document.createElement('track'); trk.kind = 'subtitles'; trk.label = f.name; trk.srclang = 'ru'; trk.default = true; trk.src = URL.createObjectURL(new Blob([vtt(cues)], { type: 'text/vtt' })); v.append(trk); }, { signal: sig });
+    $(b, '#subList').addEventListener('click', (e) => { const c = e.target.closest('.sub-c'); if (!c) return; const q = cues[+c.dataset.i]; v.currentTime = q.a; v.play?.().catch?.(() => {}); }, { signal: sig });
+    v.addEventListener('timeupdate', () => { const t = v.currentTime, i = cues.findIndex((c) => t >= c.a && t < c.b); $(b, '#subList').querySelectorAll('.sub-c').forEach((x, k) => x.classList.toggle('on', k === i)); }, { signal: sig });
     const load = async () => { await Promise.all([loadScript('./vendor/media-chrome/media-chrome.iife.js'), loadScript('./vendor/shaka/shaka-player.compiled.js')]); };
     /* «продолжить просмотр» (3.3.7): позиция в Dexie.watch; ключ = URL или имя+размер локального файла */
     let wkey = null, wtitle = '', wurl = '', lastSave = 0;
@@ -118,13 +127,13 @@ const CUSTOM = {
   favorites(el, sig) {
     const b = el.querySelector('.cb'), get = () => LS.g('nox.fav', []);
     const draw = () => { const f = get(); b.innerHTML = `<section class="panel"><p class="dim">Закрепляйте разделы звездой. Хранится локально в браузере (nox.fav). Порядок — стрелками.</p>
-      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">${f.map((id, i) => { const r = ROUTES.find((x) => x.id === id); return r ? `<li class="panel" style="display:flex;gap:8px;align-items:center"><a href="#/${r.id}" style="flex:1">${esc(r.title)}</a><wa-button size="s" data-up="${i}" aria-label="Выше">↑</wa-button><wa-button size="s" data-dn="${i}" aria-label="Ниже">↓</wa-button><wa-button size="s" data-rm="${id}">убрать</wa-button></li>` : ''; }).join('') || '<li class="dim">пусто</li>'}</ul>
+      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">${f.map((id, i) => { const r = ROUTES.find((x) => x.id === id); return r ? `<li class="panel" data-flip="${id}" data-id="${id}" style="display:flex;gap:8px;align-items:center"><a href="#/${r.id}" style="flex:1">${esc(r.title)}</a><wa-button size="s" data-up="${i}" aria-label="Выше">↑</wa-button><wa-button size="s" data-dn="${i}" aria-label="Ниже">↓</wa-button><wa-button size="s" data-rm="${id}">убрать</wa-button></li>` : ''; }).join('') || '<li class="dim">пусто</li>'}</ul>
       <h2 style="font-size:16px;margin-top:16px">Добавить</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${ROUTES.filter((r) => r.id !== 'home' && r.id !== 'search' && !f.includes(r.id)).map((r) => `<wa-button size="s" appearance="outlined" data-add="${r.id}">★ ${esc(r.label)}</wa-button>`).join('')}</div></section>`; };
     b.addEventListener('click', (e) => { const t = e.target.closest('[data-add],[data-rm],[data-up],[data-dn]'); if (!t) return; const f = get(), d = t.dataset;
       if (d.add) f.push(d.add); if (d.rm) f.splice(f.indexOf(d.rm), 1);
       if (d.up != null && +d.up > 0) [f[+d.up - 1], f[+d.up]] = [f[+d.up], f[+d.up - 1]];
       if (d.dn != null && +d.dn < f.length - 1) [f[+d.dn + 1], f[+d.dn]] = [f[+d.dn], f[+d.dn + 1]];
-      LS.s('nox.fav', f); draw(); }, { signal: sig }); draw();
+      LS.s('nox.fav', f); (window.noxFx ? window.noxFx.flip(b, draw) : draw()); }, { signal: sig }); draw();
   },
   notes(el, sig) {
     const b = el.querySelector('.cb'), get = () => LS.g('nox.notes', []);

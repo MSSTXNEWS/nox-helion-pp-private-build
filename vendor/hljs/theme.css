@@ -1,0 +1,4 @@
+/* тема подсветки: цвета через токены оболочки (highlight.js, BSD-3) */
+.hljs{color:var(--nox-text,#eee)}.hljs-comment,.hljs-quote{color:#8a8f98;font-style:italic}.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-doctag,.hljs-meta .hljs-keyword{color:#ff9d66}
+.hljs-string,.hljs-regexp,.hljs-addition,.hljs-attribute{color:#a8d98a}.hljs-number,.hljs-symbol,.hljs-bullet,.hljs-variable.constant_{color:#79c0ff}.hljs-title,.hljs-section,.hljs-title.function_,.hljs-title.class_{color:#e6c07b}
+.hljs-built_in,.hljs-type,.hljs-class .hljs-title{color:#d2a8ff}.hljs-name,.hljs-tag,.hljs-selector-id,.hljs-selector-class{color:#ff7b72}.hljs-deletion{color:#ff7b72}.hljs-meta{color:#8fb8ff}.hljs-emphasis{font-style:italic}.hljs-strong{font-weight:700}
