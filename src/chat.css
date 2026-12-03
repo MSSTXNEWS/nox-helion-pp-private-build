@@ -174,3 +174,12 @@ nox-chat .depth wa-slider:focus-within{outline:2px solid var(--nox-accent);outli
 :root[data-nox-layout="b"] nox-chat .cluster{grid-template-columns:1fr;grid-auto-rows:min-content;overflow:auto;gap:8px}
 :root[data-nox-layout="b"] nox-chat .cluster .col{font-size:12px}
 :root[data-nox-layout="b"] nox-chat .cluster .note{display:none}
+
+
+/* ФИКС: чат сам управляет прокруткой; внешний #view не прокручивает и не обрезает композер */
+#view:has(nox-chat){overflow:hidden;padding:0}
+nox-chat{height:100%;max-height:100%;overflow:hidden}
+nox-chat .col-chat{height:100%;min-height:0}
+nox-chat .feed{flex:1 1 0;min-height:0;overflow-y:auto}
+nox-chat .composer{flex:0 0 auto}
+@media (max-width:1179px){nox-chat .ch-mid.solo,nox-chat .ch-mid{height:100%;min-height:0}}
