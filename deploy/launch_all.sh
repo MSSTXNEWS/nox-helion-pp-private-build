@@ -25,8 +25,9 @@ bash control_repo/deploy/fix_cascade.sh 2>&1 | tail -18
 echo "-- 3b) bring-up: модели/топология/ускорения --"
 bash control_repo/deploy/nox_bringup.sh 2>&1 | tail -15
 
-echo "-- 4) студии :8791 --"
-[ -f control_repo/deploy/studii/studii_bringup.sh ] && bash control_repo/deploy/studii/studii_bringup.sh 2>&1 | tail -5
+echo "-- 4) студии :8791 (в фоне с таймаутом, чтобы не вешать запуск) --"
+[ -f control_repo/deploy/studii/studii_bringup.sh ] && timeout 90 bash control_repo/deploy/studii/studii_bringup.sh 2>&1 | tail -5
+echo "(студии: если не успели за 90с — догрузятся сами, чат от них не зависит)"
 
 echo "-- 5) саморабота NOX (очередь канона на своих моделях, стейджинг) --"
 supervisorctl start nox_selfwork 2>/dev/null | tail -1
