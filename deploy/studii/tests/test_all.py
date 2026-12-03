@@ -1,7 +1,7 @@
 import os, sys, tempfile, unittest, struct, json
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 os.environ["NOX_ROOT"] = tempfile.mkdtemp()
-import legal_ingest, studio_photo_test, common, voice, legal, sensorium, train_infra, models53, studio
+import cascade, legal_ingest, studio_photo_test, common, voice, legal, sensorium, train_infra, models53, studio
 def fr(a): return struct.pack("<%dh" % voice.FRAME, *([a, -a] * (voice.FRAME // 2)))
 class T(unittest.TestCase):
     def test_duplex_bargein(self):
@@ -53,6 +53,21 @@ class T(unittest.TestCase):
         self.assertLessEqual(pad["a"], sensorium.PAD_CEIL["a"][1]); self.assertEqual(sensorium.pad_mood(dict(p=-.6, a=.5, d=0)), "tense")
         ex = json.load(open(os.path.join(os.path.dirname(__file__), "..", "persona.json.example"), encoding="utf-8"))
         self.assertEqual(set(sensorium.hexaco(ex)), set(sensorium.HEXACO_KEYS))
+    def test_cascade(self):
+        self.assertEqual(cascade.check("draw")["status"], "HOLD"); self.assertEqual(cascade.check("zzz")["status"], "HOLD")
+        r = cascade.registry(); self.assertEqual(len(r["models"]), len(models53.load())); self.assertTrue(os.path.exists(cascade.REG))
+        cascade.GEN["t"] = ("t", None, ["*.nonexistent"]); self.assertEqual(cascade.acquire("t")["status"], "HOLD")
+        os.makedirs(common.STATE, exist_ok=True); open(common.ROOT + "/models_x.onnx", "w").close(); cascade.GEN["t"] = ("t", None, ["models_x.onnx"])
+        with cascade.gpu("t") as g: self.assertEqual(g["status"], "OK"); self.assertEqual(g["evict"], "lease_only"); self.assertTrue(cascade.gpu_busy())
+        self.assertFalse(cascade.gpu_busy())
+    def test_dl_daemon_order(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+        os.environ["NOX_ROOT"] = common.ROOT
+        import importlib.util; sp = importlib.util.spec_from_file_location("dl", os.path.join(os.path.dirname(__file__), "..", "..", "dl_daemon.py"))
+        src = open(sp.origin, encoding="utf-8").read(); self.assertIn("def plan", src)
+        ns = {}; exec(compile(src.split("def free()")[0].replace("os.chdir(R);", ""), "dl", "exec"), ns)
+        m = models53.load(); got = [e["name"] for e in ns["plan"](m)]; self.assertEqual(got, models53.priority(only_missing=True))
+        self.assertLess(got.index("draft-0.5b"), got.index("qwq-32b"))
     def test_photo_hold(self):
         os.environ["NOX_PORT_COMFY"] = "1"; self.assertEqual(studio_photo_test.main()["status"], "HOLD")
     def test_photo_template(self):

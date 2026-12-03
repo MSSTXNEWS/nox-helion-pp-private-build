@@ -7,3 +7,5 @@ cp -a $S/*.py $S/*.sh $S/persona.json.example $R/studii/; cp -a $S/legal_corpus_
 cd $R/studii; PY=$R/venv/bin/python; [ -x $PY ] || PY=python3
 $PY -m unittest discover -s tests 2>&1 | tail -4
 $PY voice.py; $PY models53.py status | head -3; $PY train_infra.py report
+# каскад: реестр tier'ов (disk/stream_ram/warm_gpu) и сбор трасс в корпус (обучение остаётся GATED без state/TRAIN_OK)
+NOX_ROOT=$R $PY cascade.py registry; NOX_ROOT=$R $PY train_infra.py collect | tr -d '\n '; echo

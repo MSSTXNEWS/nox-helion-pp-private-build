@@ -3,6 +3,7 @@
 Нет движка -> HOLD. Рабочие workflow ComfyUI кладутся владельцем в state/comfy_workflows/{photo,video}.json с плейсхолдерами {{PROMPT}} {{SEED}} {{W}} {{H}}."""
 import json, os, random, subprocess, time, urllib.request
 from common import ROOT, STATE, port, ask, sys_msg, hold, have, trace
+import cascade
 
 # ---- писатель ----
 def write(brief, kind="статья", words=600, rounds=2, author="body", critic="opus"):
@@ -42,7 +43,9 @@ def comfy_run(wf, wait=600):
 def photo(prompt, w=1024, h=1024, seed=None):
     wf = _wf("photo", prompt=prompt, seed=seed if seed is not None else random.randint(0, 2**31), w=w, h=h)
     if wf is None: return hold("нет state/comfy_workflows/photo.json (положить рабочий flux-workflow с {{PROMPT}})")
-    out = comfy_run(wf); trace("photo", dict(prompt=prompt, ok=not (isinstance(out, dict) and out.get("status") == "HOLD")))
+    with cascade.gpu("draw") as g:   # тёплые веса: аренда GPU, вытеснение советников, выгрузка после
+        out = g if g.get("status") != "OK" else comfy_run(wf)
+    trace("photo", dict(prompt=prompt, ok=not (isinstance(out, dict) and out.get("status") == "HOLD")))
     return out
 def video_from_frames(frames_glob, out, fps=24, audio=None):
     """ffmpeg-сборка из готовых кадров (+аудио). Честно: это сборка, не генеративная модель."""
@@ -53,4 +56,5 @@ def video_from_frames(frames_glob, out, fps=24, audio=None):
 def video(prompt, seed=None):
     wf = _wf("video", prompt=prompt, seed=seed if seed is not None else random.randint(0, 2**31), w=768, h=512)
     if wf is None: return hold("нет state/comfy_workflows/video.json — сильной готовой видео-модели в карте нет (HOLD); доступна сборка video_from_frames")
-    return comfy_run(wf, wait=3600)
+    with cascade.gpu("draw") as g:
+        return g if g.get("status") != "OK" else comfy_run(wf, wait=3600)

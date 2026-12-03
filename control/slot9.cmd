@@ -1,1 +1,2 @@
-echo "== slot9 ДОКАЧКА/ДИСК =="; df -h /workspace | tail -1; echo "--dl log--"; tail -18 /workspace/nox/agent/out/dl_daemon.log 2>&1; echo "--крупное на диске--"; du -sh /workspace/nox/models/* 2>/dev/null | sort -h | tail -15
+# slot9 (Кодер B): статус докачки (изменить строку-метку для повторного запуска): rev 1
+cd /workspace/nox; echo "== slot9 ДОКАЧКА $(date +%F_%T)"; df -h /workspace|tail -1; pgrep -fc dl_daemon.py; python3 control_repo/deploy/studii/models53.py status | head -60; echo "--лог--"; tail -15 agent/out/dl_daemon.log 2>&1

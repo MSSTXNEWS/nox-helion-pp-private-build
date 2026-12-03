@@ -12,7 +12,7 @@ def collect():
             t = f"{out}/{os.path.basename(os.path.dirname(f))}__{os.path.basename(f)}"
             shutil.copyfile(f, t); h = hashlib.sha256(open(t, "rb").read()).hexdigest()[:16]
             lines = sum(1 for _ in open(t, encoding="utf-8")); n += lines; idx.append(dict(file=t, sha=h, lines=lines))
-    json.dump(idx, open(out + "/MANIFEST.json", "w"), ensure_ascii=False, indent=1)
+    json.dump(dict(day=day, files=idx, total_sha=hashlib.sha256("".join(sorted(i["sha"] for i in idx)).encode()).hexdigest()[:16], gate="GATED" if not train_ok() else "OPEN"), open(out + "/MANIFEST.json", "w"), ensure_ascii=False, indent=1)
     return dict(day=day, files=len(idx), examples=n)
 def report():
     r = dict(train_gate="OPEN" if train_ok() else "CLOSED (state/TRAIN_OK нет — обучение не запускается)")
