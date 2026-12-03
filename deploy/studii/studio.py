@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """#17 Студии: писатель (план->черновик->критик->правка), фото (ComfyUI/flux), видео (ComfyUI-workflow или ffmpeg-сборка кадров).
 Нет движка -> HOLD. Рабочие workflow ComfyUI кладутся владельцем в state/comfy_workflows/{photo,video}.json с плейсхолдерами {{PROMPT}} {{SEED}} {{W}} {{H}}."""
-import json, os, random, subprocess, time, urllib.request
+import glob, json, os, random, subprocess, sys, time, urllib.request
 from common import ROOT, STATE, port, ask, sys_msg, hold, have, trace, ban
 import cascade
 
@@ -22,8 +22,62 @@ def write(brief, kind="статья", words=600, rounds=2, author="body", critic
     return dict(status="OK", text=draft, plan=plan, log=log)
 
 # ---- ComfyUI ----
+HERE = os.path.dirname(os.path.abspath(__file__))
+def discover_flux():
+    """Находит на диске (ROOT/models/**) flux-веса и спутники. -> dict(kind=unet|gguf|ckpt, unet, t5, clip_l, vae, missing=[...]) либо None если flux нет.
+    Размер: единый чекпойнт flux ~17 ГБ (ckpt); ~11-13 ГБ = раздельный UNet (нужны t5xxl, clip_l, ae/vae); .gguf = UNETLoaderGGUF."""
+    files = [f for f in glob.glob(ROOT + "/models/**/*", recursive=True) if os.path.isfile(f) and f.lower().endswith((".safetensors", ".gguf", ".sft"))]
+    def pick(pred): 
+        c = sorted(f for f in files if pred(os.path.basename(f).lower())); return c[0] if c else None
+    unet = pick(lambda n: "flux" in n and not any(x in n for x in ("vae", "ae.", "clip", "t5", "lora")))
+    if not unet: return None
+    big = [f for f in files if f == unet and os.path.getsize(f) > 15 * 2**30]
+    t5 = pick(lambda n: "t5xxl" in n); cl = pick(lambda n: "clip_l" in n or n.startswith("clip-l")); vae = pick(lambda n: n in ("ae.safetensors", "ae.sft") or ("flux" in n and "vae" in n) or n.startswith("ae."))
+    kind = "gguf" if unet.endswith(".gguf") else "ckpt" if big else "unet"
+    miss = [] if kind == "ckpt" else [n for n, v in (("t5xxl", t5), ("clip_l", cl), ("ae/vae", vae)) if not v]
+    return dict(kind=kind, unet=unet, t5=t5, clip_l=cl, vae=vae, missing=miss)
+def comfy_dir():
+    for d in [os.environ.get("NOX_COMFY_DIR"), ROOT + "/ComfyUI", ROOT + "/comfyui", ROOT + "/apps/ComfyUI", "/opt/ComfyUI"]:
+        if d and os.path.isfile(d + "/main.py"): return d
+    return None
+def link_models(fx, cdir):
+    """Симлинки весов в каталоги ComfyUI (unet/clip/vae/checkpoints) — без копирования 11 ГБ. -> имена для workflow."""
+    sub = {"unet": ("unet" if fx["kind"] != "ckpt" else "checkpoints"), "t5": "clip", "clip_l": "clip", "vae": "vae"}; names = {}
+    for k, d in sub.items():
+        src = fx["unet"] if k == "unet" else fx.get(k)
+        if not src: continue
+        dst = f"{cdir}/models/{d}"; os.makedirs(dst, exist_ok=True); t = f"{dst}/{os.path.basename(src)}"
+        if not os.path.lexists(t):
+            try: os.symlink(src, t)
+            except OSError: pass
+        names[k] = os.path.basename(src)
+    return names
+def comfy_up():
+    return cascade._up(port("comfy"))
+def ensure_comfy(wait=90):
+    """Автозапуск ComfyUI если бинарь (main.py) есть; иначе честный HOLD. -> None если поднят, иначе HOLD."""
+    if comfy_up(): return None
+    cdir = comfy_dir()
+    if not cdir: return hold("поднять ComfyUI :%d (нет main.py: положить в %s/ComfyUI или NOX_COMFY_DIR)" % (port("comfy"), ROOT))
+    py = ROOT + "/venv/bin/python"; py = py if os.path.exists(py) else sys.executable
+    try:
+        os.makedirs(STATE, exist_ok=True)
+        subprocess.Popen([py, "main.py", "--listen", "127.0.0.1", "--port", str(port("comfy"))], cwd=cdir, stdout=open(STATE + "/comfyui.log", "ab"), stderr=subprocess.STDOUT, start_new_session=True)
+    except Exception as e: return hold("ComfyUI не запустился: %s" % str(e)[:80])
+    t0 = time.time()
+    while time.time() - t0 < wait:
+        if comfy_up(): return None
+        time.sleep(2)
+    return hold("ComfyUI запущен, но :%d не отвечает за %dс (см. state/comfyui.log)" % (port("comfy"), wait))
+def photo_status():
+    """Готовность рисования без запуска: веса, workflow, ComfyUI. -> dict."""
+    fx = discover_flux(); wfname = {"unet": "photo", "gguf": "photo_gguf", "ckpt": "photo_ckpt"}.get(fx["kind"]) if fx else None
+    return dict(flux=fx, workflow=wfname, comfy_up=comfy_up(), comfy_dir=comfy_dir(),
+                hold=None if (fx and not fx["missing"] and comfy_up()) else ("нет flux-весов в models/" if not fx else ("нет спутников flux: " + ",".join(fx["missing"])) if fx["missing"] else "поднять ComfyUI :%d" % port("comfy")))
 def _wf(name, **kw):
+    """Workflow: владельческий state/comfy_workflows/<name>.json приоритетнее встроенного (рядом с кодом)."""
     p = f"{STATE}/comfy_workflows/{name}.json"
+    if not os.path.exists(p): p = f"{HERE}/comfy_workflows/{name}.json"
     if not os.path.exists(p): return None
     s = open(p, encoding="utf-8").read()
     for k, v in kw.items(): s = s.replace("{{%s}}" % k.upper(), json.dumps(str(v))[1:-1])
@@ -41,11 +95,18 @@ def comfy_run(wf, wait=600):
     except Exception as e:
         return hold("ComfyUI недоступен: %s" % str(e)[:80])
 def photo(prompt, w=1024, h=1024, seed=None):
-    """запрос -> guard 3 запретов -> аренда GPU (советники уступают) -> ComfyUI -> /free + снятие аренды -> возврат советников."""
+    """запрос -> guard 3 запретов -> flux на диске? -> ComfyUI (автозапуск) -> аренда GPU (советники уступают) -> генерация -> /free + снятие аренды -> возврат советников."""
     b = ban(prompt)
     if b: return b
-    wf = _wf("photo", prompt=prompt, seed=seed if seed is not None else random.randint(0, 2**31), w=w, h=h)
-    if wf is None: return hold("нет state/comfy_workflows/photo.json (положить рабочий flux-workflow с {{PROMPT}})")
+    fx = discover_flux()
+    if not fx: return hold("нет flux-весов в %s/models (докачать flux)" % ROOT)
+    if fx["missing"]: return hold("flux найден (%s), но нет спутников: %s — докачать (t5xxl_fp8, clip_l, ae.safetensors)" % (os.path.basename(fx["unet"]), ", ".join(fx["missing"])))
+    hh = ensure_comfy()
+    if hh: return hh
+    cdir = comfy_dir(); names = link_models(fx, cdir) if cdir else {k: os.path.basename(fx[k]) for k in ("t5", "clip_l", "vae") if fx.get(k)} | {"unet": os.path.basename(fx["unet"])}
+    wf = _wf({"unet": "photo", "gguf": "photo_gguf", "ckpt": "photo_ckpt"}[fx["kind"]], prompt=prompt, seed=seed if seed is not None else random.randint(0, 2**31), w=w, h=h,
+             unet=names.get("unet", ""), t5=names.get("t5", ""), clip_l=names.get("clip_l", ""), vae=names.get("vae", ""))
+    if wf is None: return hold("нет workflow для flux-типа %s" % fx["kind"])
     with cascade.gpu("draw") as g:   # тёплые веса: аренда GPU, вытеснение советников, выгрузка после
         out = g if g.get("status") != "OK" else comfy_run(wf)
     trace("photo", dict(prompt=prompt, ok=not (isinstance(out, dict) and out.get("status") == "HOLD")))

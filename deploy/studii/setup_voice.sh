@@ -22,7 +22,11 @@ dl $HF/onnx-community/silero-vad/resolve/main/onnx/model.onnx $V/silero_vad.onnx
 $PY -m pip install -q onnxruntime numpy 2>&1 | tail -1
 # whisper-small (ggml для whisper.cpp)
 dl $HF/ggerganov/whisper.cpp/resolve/main/ggml-small.bin $W/ggml-small.bin
+# GigaAM-v3 (RU ASR, приоритет для ru): веса уже в models/big/ai-sage/GigaAM-v3; ставим только python-зависимости (лёгкие, без загрузки весов)
+GD=$(find $M -type d -name GigaAM-v3 2>/dev/null | head -1)
+if [ -n "$GD" ]; then $PY -m pip install -q transformers torchaudio 2>&1 | tail -1; $PY -c "import transformers" 2>/dev/null || { echo "ВНИМАНИЕ: transformers не встал — GigaAM HOLD, STT откатится на whisper"; ERR=1; }; else echo "ВНИМАНИЕ: GigaAM-v3 не найден в $M — STT ru на whisper"; fi
 cat > $R/state/voice.env <<EOV
+NOX_GIGAAM_DIR=$GD
 NOX_TTS_RU_MODEL=$T/ru_RU-dmitri-medium.onnx
 NOX_VAD_MODEL=$V/silero_vad.onnx
 NOX_WHISPER_MODEL=$W/ggml-small.bin

@@ -41,8 +41,54 @@ def wav_bytes(pcm, sr=SR):
 def device():
     """NOX_VOICE_DEVICE=cpu|gpu. cpu (по умолч.) — аренда GPU не нужна; gpu — TTS/STT идут через cascade.gpu('sound') (приоритет над советниками, выгрузка после)."""
     return cascade.device("sound")
+# ---- GigaAM-v3 (RU ASR, приоритет над whisper для ru) ----
+_GIGA = {"m": None, "tried": False}
+def gigaam_dir():
+    import glob
+    d = os.environ.get("NOX_GIGAAM_DIR")
+    if d and os.path.isdir(d): return d
+    c = sorted(glob.glob(ROOT + "/models/**/GigaAM-v3", recursive=True)); return c[0] if c else None
+def _gigaam_model():
+    """Ленивая загрузка (transformers trust_remote_code из локальной папки, офлайн) или pip gigaam. None если нет весов/библиотек."""
+    if _GIGA["m"] is not None or _GIGA["tried"]: return _GIGA["m"]
+    _GIGA["tried"] = True; d = gigaam_dir()
+    if not d: return None
+    try:
+        from transformers import AutoModel
+        m = AutoModel.from_pretrained(d, revision=os.environ.get("NOX_GIGAAM_REV") or None, trust_remote_code=True, local_files_only=True)
+        if device() == "gpu":
+            try: m = m.to("cuda")
+            except Exception: pass
+        _GIGA["m"] = m
+    except Exception as e:
+        trace("voice", dict(gigaam_load_fail=str(e)[:160]))
+    return _GIGA["m"]
+def gigaam_status():
+    d = gigaam_dir()
+    if not d: return hold("GigaAM-v3 не найден в models/")
+    try: import transformers  # noqa
+    except Exception: return hold("GigaAM-v3 на диске (%s), но нет python-пакета transformers/torch (pip install transformers torch torchaudio)" % d)
+    return dict(status="OK", dir=d, loaded=_GIGA["m"] is not None)
+def _stt_gigaam(pcm):
+    """-> текст | None. Модель принимает путь к wav (до ~25 с; длиннее режем и склеиваем)."""
+    m = _gigaam_model()
+    if m is None: return None
+    import tempfile
+    try:
+        seg = SR * 25 * 2; parts = []
+        for i in range(0, max(len(pcm), 1), seg):
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f: f.write(wav_bytes(pcm[i:i + seg]))
+            try:
+                r = m.transcribe(f.name); parts.append((r if isinstance(r, str) else getattr(r, "text", "") or str(r)).strip())
+            finally: os.unlink(f.name)
+        return " ".join(p for p in parts if p)
+    except Exception as e:
+        trace("voice", dict(gigaam_fail=str(e)[:160])); return None
 def stt(pcm, lang="ru"):
-    """STT: на gpu-режиме под арендой sound; None если сервер не поднят или GPU занят другим генератором."""
+    """STT: ru -> GigaAM-v3 (если на диске и грузится), иначе whisper.cpp. gpu-режим — под арендой sound; None если нет ни одного движка."""
+    if lang == "ru":
+        t = _stt_gigaam(pcm)
+        if t is not None: return t
     if device() == "gpu":
         with cascade.gpu("sound", "stt") as g:
             return _stt(pcm, lang) if g.get("status") == "OK" else None
@@ -120,7 +166,7 @@ class Duplex:
 def respond(pcm, history=None):
     """STT -> тело NOX (порт body) -> текст. Трасса пишется для будущей дистилляции."""
     t = stt(pcm)
-    if t is None: return hold("STT: whisper-сервер не отвечает (порт %d)" % port("whisper"))
+    if t is None: return hold("STT: GigaAM-v3 не загрузился и whisper-сервер не отвечает (порт %d)" % port("whisper"))
     if not t: return dict(status="OK", text="", reply="")
     msgs = [sys_msg("Голосовой диалог: отвечай коротко, разговорно, 1–3 фразы.")] + (history or []) + [{"role": "user", "content": t}]
     r = ask("body", msgs, max_tokens=300)
