@@ -8,10 +8,6 @@ export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
 echo "==== NOX LAUNCH ALL $(date -u +%FT%TZ) ===="
 echo "NOX_BODY_URL=$NOX_BODY_URL"
 
-echo "-- 0) ПОЛЛЕР GitHub (чтобы дальше всё шло через гит, без ручных вставок) --"
-bash control_repo/deploy/install_services.sh 2>&1 | tail -6
-supervisorctl start nox_control_poll 2>&1 | tail -1
-echo "поллер: $(supervisorctl status nox_control_poll 2>/dev/null | awk '{print $2}')"
 
 echo "-- 1) МОЗГ (razum :8790; не под supervisor — поднимаем сами) --"
 # живая папка мозга
@@ -63,6 +59,10 @@ chmod +x ops/razum_watchdog.sh
 nohup bash ops/razum_watchdog.sh > logs/razum_watchdog.log 2>&1 &
 echo $! > ops/razum_watchdog.pid
 echo "вотчдог 24/7 запущен (pid $(cat ops/razum_watchdog.pid))"
+
+echo "-- 7b) ПОЛЛЕР GitHub (в фоне, с таймаутом — чтобы не вешал запуск) --"
+( timeout 60 bash control_repo/deploy/install_services.sh >/workspace/nox/logs/install_services.log 2>&1; supervisorctl start nox_control_poll >/dev/null 2>&1 ) &
+echo "поллер ставится в фоне (лог logs/install_services.log)"
 
 echo "-- 8) возобновляю докачку моделей в фоне --"
 pkill -CONT -f dl_daemon.py 2>/dev/null
