@@ -1,2 +1,13 @@
-# slot6 (Кодер B): ВЫТЕСНЕНИЕ fallback (манифест+sha обязателен) -> докачка апгрейдов нано-первыми -> df + status. rev 2
-cd /workspace/nox && python3 control_repo/deploy/disk_registry.py | head -3; cp control_repo/deploy/model_map.json state/model_map.json; echo "== ПЛАН (сухой)"; python3 control_repo/deploy/vacate.py; echo "== APPLY"; python3 control_repo/deploy/vacate.py --apply; echo "== докачка"; pkill -f dl_daemon.py; nohup venv/bin/python control_repo/deploy/dl_daemon.py >agent/out/dl_daemon.log 2>&1 & sleep 6; cd /workspace/nox; df -h /workspace|tail -1; python3 control_repo/deploy/studii/models53.py status; tail -8 agent/out/dl_daemon.log
+# slot6: освобождение места + докачка апгрейдов (исполняется поллером). rev4
+cd /workspace/nox || exit 0
+echo "== vacate --apply (освободить место под апгрейды, с sha-манифестом) =="
+venv/bin/python control_repo/deploy/studii/vacate.py --apply 2>&1 | tail -18
+echo "== свободно после vacate =="; df -h /workspace | tail -1
+echo "== старт докачки (нано первыми, 10 потоков) =="
+cp control_repo/deploy/model_map.json state/model_map.json 2>/dev/null
+pkill -f dl_daemon.py 2>/dev/null; sleep 1
+nohup venv/bin/python control_repo/deploy/dl_daemon.py > agent/out/dl_daemon.log 2>&1 &
+echo "ЗАГРУЗЧИК PID $!"
+sleep 6; echo "== хвост лога докачки =="; tail -12 agent/out/dl_daemon.log
+echo "== статус моделей =="; venv/bin/python control_repo/deploy/studii/models53.py status 2>&1 | head -6
+df -h /workspace | tail -1
