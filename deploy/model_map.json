@@ -51,5 +51,16 @@
  {"name":"stewards-9b","repo":"unsloth/Qwen3.5-9B-GGUF","path":"models/stewards/unsloth/Qwen3.5-9B-GGUF","include":"*Q4_K_M*.gguf","class":"disk","role":"распорядитель"},
  {"name":"nemotron-cascade-8b","repo":"mradermacher/Nemotron-Cascade-8B-Thinking-GGUF","path":"models/warm/nemotron-cascade-8b-thinking","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"каскад мышление"},
  {"name":"qwen3guard-0.6b","repo":"Qwen/Qwen3Guard-Gen-0.6B","path":"models/guard/Qwen3Guard-Gen-0.6B","class":"disk","role":"guard 3 запрета"},
- {"name":"math-prm","repo":"Qwen/Qwen2.5-Math-PRM-7B","path":"models/spec/math-prm-7b","class":"disk","stream_ok":true,"role":"процесс-награда шагов"}
+ {"name":"math-prm","repo":"Qwen/Qwen2.5-Math-PRM-7B","path":"models/spec/math-prm-7b","class":"disk","stream_ok":true,"role":"процесс-награда шагов"},
+ {"name":"qwen3-embed-4b","repo":"Qwen/Qwen3-Embedding-4B-GGUF","path":"models/memory/qwen3-embed-4b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"эмбеддинги ОСНОВНОЙ (MTEB-ML 69.45 vs bge-m3 59.56)","note":"fallback: bge-m3"},
+ {"name":"qwen3-reranker-4b","repo":"mradermacher/Qwen3-Reranker-4B-GGUF","path":"models/memory/qwen3-reranker-4b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"реранк ОСНОВНОЙ (MMTEB-R 72.74 vs bge-v2-m3 58.36)","note":"fallback: bge-reranker, qwen3-reranker-0.6b"},
+ {"name":"qwen3-vl-8b","repo":"Qwen/Qwen3-VL-8B-Instruct-GGUF","path":"models/vision/qwen3-vl-8b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"зрение ОСНОВНОЕ (замена Qwen2.5-VL)","note":"fallback: qwen-vl-7b; mmproj отдельной записью"},
+ {"name":"qwen3-vl-8b-mmproj","repo":"Qwen/Qwen3-VL-8B-Instruct-GGUF","path":"models/vision/qwen3-vl-8b-mmproj","include":"*mmproj*Q8_0*.gguf","class":"disk","stream_ok":true,"role":"зрение mmproj"},
+ {"name":"whisper-large-v3-turbo","repo":"ggerganov/whisper.cpp","path":"models/voice/whisper-large-v3-turbo","include":"*large-v3-turbo-q5_0.bin","class":"disk","stream_ok":true,"role":"STT ОСНОВНОЙ (809M, 4 decoder-слоя)","note":"fallback: whisper-small"},
+ {"name":"devstral-small-2-24b","repo":"unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF","path":"models/agents/devstral-small-2-24b","include":"*Q4_K_M*.gguf","class":"disk","role":"код агентный SWE (SWE-bench Verified 68.0%)","note":"добавка к coder-30b, не замена"},
+ {"name":"qwen3-4b-thinking-2507","repo":"unsloth/Qwen3-4B-Thinking-2507-GGUF","path":"models/spec/qwen3-4b-thinking-2507","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"математика/рассуждение нано (AIME25 81.3)","note":"fallback: math-1.5b, math-7b"},
+ {"name":"arch-router-1.5b","repo":"katanemo/Arch-Router-1.5B.gguf","path":"models/spec/arch-router-1.5b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"роутер глубины/маршрутов (заполняет HOLD)"},
+ {"name":"hy-mt1.5-7b","repo":"tencent/HY-MT1.5-7B-GGUF","path":"models/spec/hy-mt1.5-7b","include":"*Q4_K_M*.gguf","class":"disk","stream_ok":true,"role":"перевод сильный RU/ES/EN","note":"fallback: Helsinki opus-mt, nllb-600m"},
+ {"name":"qwen3guard-4b","repo":"Qwen/Qwen3Guard-Gen-4B","path":"models/guard/Qwen3Guard-Gen-4B","class":"disk","stream_ok":true,"role":"guard 3 запрета сильный","note":"fallback: qwen3guard-0.6b"},
+ {"name":"qwen3-tts-1.7b","repo":"Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice","path":"models/voice/qwen3-tts-1.7b","class":"disk","stream_ok":true,"role":"TTS с русским (fp16/sdpa, без FA2)","note":"fallback: kokoro-tts"}
 ]
