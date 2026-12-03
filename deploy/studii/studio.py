@@ -33,6 +33,12 @@ def discover_flux():
     if not unet: return None
     big = [f for f in files if f == unet and os.path.getsize(f) > 15 * 2**30]
     t5 = pick(lambda n: "t5xxl" in n); cl = pick(lambda n: "clip_l" in n or n.startswith("clip-l")); vae = pick(lambda n: n in ("ae.safetensors", "ae.sft") or ("flux" in n and "vae" in n) or n.startswith("ae."))
+    cd = comfy_dir()   # спутники, уже лежащие в ComfyUI/models/{clip,vae} (скачаны setup_flux.sh или руками)
+    if cd:
+        cf = [f for f in glob.glob(cd + "/models/clip/*") + glob.glob(cd + "/models/vae/*") if f.lower().endswith((".safetensors", ".sft")) and os.path.exists(f)]
+        def pc(pred):
+            c = sorted(f for f in cf if pred(os.path.basename(f).lower())); return c[0] if c else None
+        t5 = t5 or pc(lambda n: "t5xxl" in n); cl = cl or pc(lambda n: "clip_l" in n); vae = vae or pc(lambda n: n.startswith("ae.") or ("flux" in n and "vae" in n))
     kind = "gguf" if unet.endswith(".gguf") else "ckpt" if big else "unet"
     miss = [] if kind == "ckpt" else [n for n, v in (("t5xxl", t5), ("clip_l", cl), ("ae/vae", vae)) if not v]
     return dict(kind=kind, unet=unet, t5=t5, clip_l=cl, vae=vae, missing=miss)
@@ -73,7 +79,7 @@ def photo_status():
     """Готовность рисования без запуска: веса, workflow, ComfyUI. -> dict."""
     fx = discover_flux(); wfname = {"unet": "photo", "gguf": "photo_gguf", "ckpt": "photo_ckpt"}.get(fx["kind"]) if fx else None
     return dict(flux=fx, workflow=wfname, comfy_up=comfy_up(), comfy_dir=comfy_dir(),
-                hold=None if (fx and not fx["missing"] and comfy_up()) else ("нет flux-весов в models/" if not fx else ("нет спутников flux: " + ",".join(fx["missing"])) if fx["missing"] else "поднять ComfyUI :%d" % port("comfy")))
+                hold=None if (fx and not fx["missing"] and comfy_up()) else ("нет flux-весов в models/" if not fx else ("нет спутников flux: " + ",".join(fx["missing"])) if fx["missing"] else "поднять ComfyUI :%d%s" % (port("comfy"), "" if comfy_dir() else " (нет ComfyUI: setup_comfy.sh)")))
 def _wf(name, **kw):
     """Workflow: владельческий state/comfy_workflows/<name>.json приоритетнее встроенного (рядом с кодом)."""
     p = f"{STATE}/comfy_workflows/{name}.json"
@@ -100,7 +106,7 @@ def photo(prompt, w=1024, h=1024, seed=None):
     if b: return b
     fx = discover_flux()
     if not fx: return hold("нет flux-весов в %s/models (докачать flux)" % ROOT)
-    if fx["missing"]: return hold("flux найден (%s), но нет спутников: %s — докачать (t5xxl_fp8, clip_l, ae.safetensors)" % (os.path.basename(fx["unet"]), ", ".join(fx["missing"])))
+    if fx["missing"]: return hold("flux найден (%s), но нет спутников: %s — запустить deploy/studii/setup_flux.sh (t5xxl_fp8, clip_l, ae.safetensors)" % (os.path.basename(fx["unet"]), ", ".join(fx["missing"])))
     hh = ensure_comfy()
     if hh: return hh
     cdir = comfy_dir(); names = link_models(fx, cdir) if cdir else {k: os.path.basename(fx[k]) for k in ("t5", "clip_l", "vae") if fx.get(k)} | {"unet": os.path.basename(fx["unet"])}
