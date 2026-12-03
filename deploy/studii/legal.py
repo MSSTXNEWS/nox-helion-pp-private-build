@@ -7,6 +7,7 @@ from common import ROOT, STATE, ask, sys_msg, hold, trace
 CORPUS = STATE + "/legal_corpus"
 DISCLAIMER = ("Материал подготовлен инструментом NOX как черновик для адвоката. Не является юридической консультацией; "
               "нормы приведены только из загруженного корпуса; решение и позиция — за адвокатом.")
+STUB = "[НУЖЕН ОФИЦИАЛЬНЫЙ ТЕКСТ]"
 _tok = lambda t: re.findall(r"[\wёÀ-ÿ]+", t.lower())
 
 class Corpus:
@@ -17,6 +18,7 @@ class Corpus:
         for f in glob.glob(f"{CORPUS}/{jur}/**/*", recursive=True):
             if os.path.isfile(f) and f.lower().endswith((".txt", ".md")):
                 t = open(f, encoding="utf-8", errors="ignore").read()
+                if STUB in t: continue   # заглушка без официального текста не индексируется (не подтверждает норм)
                 for ch in re.split(r"\n\s*\n", t):
                     if len(ch.strip()) > 40: s.docs.append((os.path.basename(f), ch.strip()))
         s.toks = [_tok(c) for _, c in s.docs]; s.N = len(s.docs)

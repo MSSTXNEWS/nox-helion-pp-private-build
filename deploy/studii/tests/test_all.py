@@ -45,6 +45,13 @@ class T(unittest.TestCase):
             self.assertEqual(legal_ingest.ingest(sd, corpus=legal.CORPUS)["status"], "OK")
             h = legal.Corpus("es").search("asilo procedimiento")[0]; self.assertEqual(h["source"], "тест BOE")
         finally: legal.CORPUS = old
+        sd2 = common.STATE + "/seed_stub"; os.makedirs(sd2 + "/ru"); os.makedirs(sd2 + "/es")
+        open(sd2 + "/ru/x.md", "w", encoding="utf-8").write("# source: t\n\n[НУЖЕН ОФИЦИАЛЬНЫЙ ТЕКСТ] норма про постройку, текст не получен, вставить дословно.\n")
+        old = legal.CORPUS; legal.CORPUS = common.STATE + "/lc4"
+        try:
+            r = legal_ingest.ingest(sd2, corpus=legal.CORPUS); self.assertEqual(r["stubs"], ["ru/x.md"]); self.assertEqual(legal.Corpus("ru").N, 0)
+            self.assertEqual(legal.guard("ст. 222", legal.Corpus("ru"))["status"], "HOLD")
+        finally: legal.CORPUS = old
         md = open(os.path.join(os.path.dirname(__file__), "..", "legal_corpus_seed", "asylum_checklist.md"), encoding="utf-8").read()
         self.assertEqual(len([l for l in md.splitlines() if l[:2] in ("1.", "2.", "3.", "4.", "5.", "6.", "7.", "8.", "9.")]), len(legal.ASYLUM_CHECKLIST))
     def test_pad_persona(self):
