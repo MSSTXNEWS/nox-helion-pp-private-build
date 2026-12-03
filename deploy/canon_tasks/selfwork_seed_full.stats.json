@@ -1,0 +1,18 @@
+{
+ "units": 207,
+ "ids_covered": 951,
+ "previously_covered": 1127,
+ "skipped": {
+  "code_razum|уже засеян": 84,
+  "models|уже засеян": 26,
+  "code_studii|уже засеян": 29,
+  "web|уже засеян": 7,
+  "code_studii|живое (сервер/браузер/внешний API)": 5,
+  "models|живое (сервер/браузер/внешний API)": 1,
+  "nox_selfwork|уже засеян": 853,
+  "nox_selfwork|historical": 46,
+  "web|живое (сервер/браузер/внешний API)": 4,
+  "code_razum|живое (сервер/браузер/внешний API)": 2,
+  "web|historical": 1
+ }
+}
