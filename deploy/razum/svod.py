@@ -5,7 +5,7 @@
 свод не падает. Модели грузятся лениво через transformers с локальных путей (models/svod, models/...)."""
 import os, re, math, json, time, urllib.request
 from common import ROOT, ask, sys_msg, trace, topology
-import provenance
+import provenance, svod_nli
 
 MODELS = {  # легаси-дефолты (последний фолбэк); env NOX_SVOD_<KEY> перекрывает. Основной путь — роль из topology.by_role
     "skywork": "models/svod/Skywork-Reward",
@@ -183,26 +183,19 @@ def stage_rank(q, cands):
     qt = _toks(q)
     return [len(qt & _toks(c)) / max(1, len(qt)) + min(len(c), 1500) / 3000 for c in cands], "HOLD:heuristic"
 
-def stage_nli(cands):
-    """mDeBERTa-xnli: попарные противоречия -> штраф. Фолбэк: нет проверки."""
-    m = _load("cls", "nli")
+def stage_nli(cands, names=None):
+    """mDeBERTa-xnli: попарные противоречия -> штраф (NX10-SVD-01/02: метки нормализуются, дословные копии группируются,
+    штрафы атомарны: сбой/NaN -> нули + HOLD). Нет роли -> HOLD:no-nli-role."""
     n = len(cands)
-    contra = [0] * n
-    if not m:
-        return contra, "HOLD:no-nli-role"
+    m = _load("cls", "nli")
+    if not m: return [0] * n, "HOLD:no-nli-role"
     import torch
     tok, mod = m
-    lab = {k.lower(): v for k, v in mod.config.id2label.items()}
-    ci = [k for k, v in mod.config.id2label.items() if v.lower().startswith("contra")]
-    for i in range(n):
-        for j in range(n):
-            if i == j: continue
-            x = tok(cands[i][:600], cands[j][:600], return_tensors="pt", truncation=True)
-            with torch.no_grad():
-                p = torch.softmax(mod(**x).logits, -1)[0]
-            if ci and float(p[ci[0]]) > 0.7:
-                contra[i] += 1
-    return contra, "nli:" + _used.get("nli", "?")
+    def scorer(a, b):
+        x = tok(a, b, return_tensors="pt", truncation=True)
+        with torch.no_grad(): return torch.softmax(mod(**x).logits, -1)[0].tolist()
+    pen, tag, _ = svod_nli.nli_penalties(names or [str(i) for i in range(n)], cands, scorer, mod.config.id2label)
+    return pen, (tag if tag.startswith("HOLD") else "nli:" + _used.get("nli", "?"))
 
 def _nli_entail(pairs):
     """Роль nli: P(entailment) для (premise, hypothesis). -> [float] | None (нет роли -> provenance работает на эвристике, HOLD)."""
@@ -256,7 +249,7 @@ def stage_dedup(cands, thr=0.82):
         dup = False
         for j in keep:
             s = sum(a * b for a, b in zip(vec[i], vec[j])) if vec is not None else _jacc(c, cands[j])
-            if s >= (thr if vec is not None else 0.7):
+            if s >= (thr if vec is not None else 0.7) and not svod_nli.materially_different(c, cands[j]):   # SVD-02: 27 кг != 27 г, «да» != «нет»
                 dup = True; break
         if not dup: keep.append(i)
     return keep, ("embed:" + em[1] if em else "HOLD:jaccard")
@@ -318,7 +311,8 @@ def svod(q, cands, final_port="body", persona=""):
         prov = {"tag": "HOLD:provenance-error:" + type(e).__name__, "edges": {}, "clusters": [], "claims": [], "dissent": []}
     stages["provenance"] = prov["tag"]; stages["NX10-SVD-04"] = svd04_status()
     sc, stages["rank"] = stage_rank(q, texts)
-    ct, stages["nli"] = stage_nli(texts) if len(texts) > 1 else ([0], "skip")
+    ct, stages["nli"] = stage_nli(texts, names) if len(texts) > 1 else ([0], "skip")
+    stages["verbatim_groups"] = [g["names"] for g in svod_nli.group_verbatim(names, texts) if len(g["names"]) > 1]
     spread = (max(sc) - min(sc)) or 1.0
     adj = [s - 0.3 * spread * min(c, 2) for s, c in zip(sc, ct)]
     order = sorted(range(len(texts)), key=lambda i: -adj[i])
@@ -328,6 +322,9 @@ def svod(q, cands, final_port="body", persona=""):
         for v in d["variants"]:
             car = [i for i in order if names[i] in v["supporters"]]
             if car and not any(i in top for i in car): top.append(car[0])
+    for i in order:   # SVD-02/03: существенно иной вариант (другие числа/единицы/полярность) не режется срезом top-4 (не более +3)
+        if len(top) >= 7: break
+        if i not in top and all(svod_nli.materially_different(texts[i], texts[k]) for k in top): top.append(i)
     best = texts[top[0]]
     moa, stages["moa"] = stage_moa(q, [texts[i] for i in top])
     fused = None
@@ -340,7 +337,8 @@ def svod(q, cands, final_port="body", persona=""):
     if fused is None:   # fallback: gen_fuser_3b
         fused, stages["fuse"] = stage_fuse(q, [texts[i] for i in top])
     # финал голосом NOX: тело переписывает лучшее+слитое, снимает противоречия
-    mat = "\n\n".join(f"[Материал {n+1}]\n{texts[i][:1800]}" for n, i in enumerate(top))
+    mat, in_body = svod_nli.build_materials(names, texts, top, prov, budget=int(os.environ.get("NOX_SVOD_CTX_CHARS", 6000)))   # SVD-03
+    stages["body_input"] = [names[i] for i in in_body]
     if fused: mat += f"\n\n[Черновик слияния{' (MoA)' if stages['fuse'] == 'moa' else ''}]\n{fused}"
     flagged = [names[i] for i in range(len(texts)) if ct[i]]
     note = f"Противоречия замечены у: {', '.join(flagged)} — разреши, опираясь на лучшее." if flagged else ""
@@ -348,8 +346,9 @@ def svod(q, cands, final_port="body", persona=""):
     final = ask(final_port, [sys_msg(persona),
         {"role": "user", "content": f"Вопрос: {q}\n\n{mat}\n\nСведи в ОДИН ответ своим голосом. {note}" + (f"\n\n[Независимость источников и расхождения]\n{pn}" if pn else "")}],
         max_tokens=900)
-    stages["final"] = "nox" if final else "HOLD:body-down->best-of"
-    out_text, appended = provenance.ensure_in_final(final or best, prov)
+    if final: stages["final"] = "nox"; base = final
+    else: base, stages["final"] = svod_nli.unresolved_answer(prov, best)   # SVD-03: тело недоступно -> спорное не объявляется установленным
+    out_text, appended = provenance.ensure_in_final(base, prov) if (final or not prov["dissent"]) else (base, False)
     if appended: stages["provenance_appended"] = True
     res = {"final": out_text, "provenance": prov, "stages": stages, "tag": "moa" if stages["fuse"] == "moa" else None,
            "ranking": [{"src": names[i], "score": round(adj[i], 4), "contra": ct[i]} for i in order]}

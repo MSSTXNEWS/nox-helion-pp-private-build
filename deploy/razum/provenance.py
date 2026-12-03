@@ -91,17 +91,22 @@ def analyze(names, texts, embed=None, nli_entail=None):
         while out[-1] in edges and edges[out[-1]][0] not in seen:
             out.append(edges[out[-1]][0]); seen.add(out[-1])
         return out
+    def rootless(i):   # цепочка замкнулась в цикл (E цитирует F, F цитирует E): настоящего первоисточника нет
+        c = chain(i); return c[-1] in edges
     groups = {}
     for i in range(n): groups.setdefault(find(i), []).append(i)
-    clusters = [{"origin": names[chain(m[0])[-1]], "members": [names[i] for i in m],
-                 "chains": [" <- ".join(names[k] for k in chain(i)) + f" ({edges[i][1]})" for i in m if i in edges]}
-                for m in groups.values()]
+    clusters = []
+    for m in groups.values():
+        rl = all(rootless(i) for i in m) and any(i in edges for i in m)
+        clusters.append({"origin": None if rl else names[chain(m[0])[-1]], "members": [names[i] for i in m],
+                         "n_roots": 0 if rl else 1, "status": "происхождение не установлено" if rl else ("корень установлен" if len(m) > 1 else "одиночный источник"),
+                         "chains": [" <- ".join(names[k] for k in chain(i)) + f" ({edges[i][1]})" for i in m if i in edges]})
     # claims: значения, по которым есть согласие >=2 кандидатов или конфликт
     sup = {}
     for i in range(n):
         for v in nums[i]: sup.setdefault(v, []).append(i)
     def grounds(idx):
-        return sorted({chain(i)[-1] for i in idx})
+        return sorted({chain(i)[-1] for i in idx if not rootless(i)})
     dissent, in_conflict = _dissent(names, texts, nums, grounds, sup)
     for d in dissent:
         for v in d["variants"]: in_conflict.add(v["value"])
@@ -111,7 +116,8 @@ def analyze(names, texts, embed=None, nli_entail=None):
         g = grounds(idx); derived = [names[i] for i in idx if i in edges]
         cl = {"value": v, "supporters": [names[i] for i in idx], "independent": [names[k] for k in g],
               "n_independent": len(g), "derived": derived, "closed": len(g) >= 2}
-        cl["verdict"] = (f"закрыт: {len(g)} независимых основания ({', '.join(cl['independent'])})" +
+        cl["rootless"] = [names[i] for i in idx if rootless(i)]
+        cl["verdict"] = ("происхождение не установлено: 0 подтверждённых корней (" + ", ".join(cl["rootless"]) + " цитируют друг друга)") if not g and cl["rootless"] else (f"закрыт: {len(g)} независимых основания ({', '.join(cl['independent'])})" +
                          (f"; {', '.join(derived)} восходят к основаниям выше" if derived else "")) if cl["closed"] else \
                         "одно основание, нужна проверка" + (f" ({', '.join(cl['independent'])}; {', '.join(derived)} лишь повторяют)" if derived else "")
         out_claims.append(cl)

@@ -22,8 +22,9 @@ def proxy_engine(url, q, profile):
         for line in r:
             yield line.decode("utf-8", "replace")
 
-def run(q, profile="fast", max_stages=None):
-    """Генератор SSE-строк."""
+def run(q, profile="fast", max_stages=None, scope=None):
+    """Генератор SSE-строк. scope=(Coordinator, rid) — NX10-B12: отмена запроса останавливает этапы и не пускает опоздавшие ответы в свод."""
+    cancelled = lambda: bool(scope) and scope[0].req[scope[1]]["state"] != "ACTIVE"
     eng = os.environ.get("NOX_COUNCIL_ENGINE")
     if eng:
         try:
@@ -40,11 +41,13 @@ def run(q, profile="fast", max_stages=None):
     yield _ev("start", profile=profile, experts=experts, stages=n_st)
     state = {"q": q}; prev = None; notes = ""
     for st in range(1, n_st + 1):
+        if cancelled(): yield _ev("cancelled", stage=st, text="запрос отменён"); return
         prompt = q if not prev else f"{q}\n\nПредыдущий этап (улучши, найди дыры, не повторяй):\n{prev[:1500]}"
         msgs = [sys_msg(), {"role": "user", "content": prompt}]
         ex = cf.ThreadPoolExecutor(max_workers=len(experts))
         res, late = gather({ex.submit(ask, e, msgs, 600): e for e in experts})   # по готовности, медленные -> late
         ex.shutdown(wait=False, cancel_futures=True)
+        if cancelled(): yield _ev("cancelled", stage=st, text="запрос отменён; результаты этапа отброшены"); return
         for w in late: yield _ev("late", stage=st, who=w, text="не успел к своду (ответ уйдёт в трассу)")
         for who, txt in res.items():
             yield _ev("opinion", stage=st, who=who, text=txt)
