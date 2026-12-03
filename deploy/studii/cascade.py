@@ -122,6 +122,7 @@ def registry(write=True):
     for e in models53.load():
         od = models53.present(e); so = bool(e.get("stream_ok"))
         tier = "disk" if od and not so else "disk+stream" if od else "stream_ram" if so else "disk_missing"
+        if not od and os.path.exists(STATE + "/vacated/%s.manifest.json" % e["name"]): tier = "vacated"   # вытеснен ради апгрейда, манифест+sha есть, vacate.py restore
         rows.append(dict(name=e["name"], tier=tier, on_disk=od, stream_ok=so, repo=e.get("repo"), role=e.get("role", "")))
     reg = dict(ts=time.time(), models=rows, generators={k: gen_status(k) for k in GEN}, lease=lease_info(),
                policy="disk: тяжёлые/ядро — постоянно; stream_ram: /dev/shm по вызову, TTL %ds (NOX_SHM_TTL), после ребута снова из HF; warm_gpu: генераторы по аренде state/gpu_lease.json" % models53.TTL)

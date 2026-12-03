@@ -16,10 +16,10 @@ def present(e):
 def status():
     m = load(); rows = []
     for e in m:
-        rows.append(dict(name=e["name"], on_disk=present(e), stream_ok=bool(e.get("stream_ok")), role=e.get("role", "")))
+        rows.append(dict(name=e["name"], on_disk=present(e), vacated=os.path.exists(STATE + "/vacated/%s.manifest.json" % e["name"]), stream_ok=bool(e.get("stream_ok")), role=e.get("role", "")))
     return rows
 def missing(stream_only=False):
-    return [r["name"] for r in status() if not r["on_disk"] and (r["stream_ok"] or not stream_only)]
+    return [r["name"] for r in status() if not r["on_disk"] and not r["vacated"] and (r["stream_ok"] or not stream_only)]
 _SZ = re.compile(r"(\d+(?:\.\d+)?)\s*([BbMm])(?![a-z])")
 def size_hint(e):
     """Оценка размера в млрд параметров по name/repo (первое совпадение = общий размер; 35B-A3B -> 35). Нет -> 999 (в конец)."""
@@ -61,7 +61,7 @@ if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     if c == "status":
         s = status(); print("моделей в карте: %d, на диске: %d, нет: %d; своб %.1f ГБ" % (len(s), sum(r["on_disk"] for r in s), sum(not r["on_disk"] for r in s), free_gb()))
-        for r in s: print(("OK  " if r["on_disk"] else "--  ") + r["name"] + ("  [stream]" if r["stream_ok"] else ""))
+        for r in s: print(("OK  " if r["on_disk"] else "VAC " if r["vacated"] else "--  ") + r["name"] + ("  [stream]" if r["stream_ok"] else ""))
     elif c == "missing": print("\n".join(missing()))
     elif c == "priority": print("\n".join(priority()))
     elif c == "stream": print(stream(sys.argv[2]) or "HOLD: не stream_ok/нет в карте/ошибка")

@@ -23,7 +23,7 @@ def load_map():
         if os.path.exists(p): return json.load(open(p))
     return []
 def plan(m):
-    es=[e for e in m if e.get("class")=="disk" and e.get("repo") and not present(e)]
+    es=[e for e in m if e.get("class")=="disk" and e.get("repo") and not present(e) and not os.path.exists(R+"/state/vacated/%s.manifest.json"%e["name"])]  # вытесненные fallback не докачиваем (vacate.py restore)
     return sorted(es,key=lambda e:(size_hint(e),not e.get("stream_ok"),e["name"]))
 def free(): return shutil.disk_usage("/workspace").free/1e9
 _lock=threading.Lock(); _reserved=0.0

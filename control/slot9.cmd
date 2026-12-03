@@ -1,2 +1,2 @@
-# slot9 (Кодер B): статус докачки (изменить строку-метку для повторного запуска): rev 1
-cd /workspace/nox; echo "== slot9 ДОКАЧКА $(date +%F_%T)"; df -h /workspace|tail -1; pgrep -fc dl_daemon.py; python3 control_repo/deploy/studii/models53.py status | head -60; echo "--лог--"; tail -15 agent/out/dl_daemon.log 2>&1
+# slot9 (Кодер B): статус вытеснения/докачки (изменить метку для повторного запуска): rev 2
+cd /workspace/nox; echo "== slot9 $(date +%F_%T)"; df -h /workspace|tail -1; echo "dl_daemon процессов: $(pgrep -fc dl_daemon.py)"; echo "--вытеснено--"; python3 control_repo/deploy/vacate.py status; echo "--models53--"; python3 control_repo/deploy/studii/models53.py status | head -60; echo "--лог--"; tail -15 agent/out/dl_daemon.log 2>&1
