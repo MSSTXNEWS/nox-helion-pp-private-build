@@ -1,7 +1,7 @@
 #!/bin/bash
 # NOX: единый запуск ВСЕГО 24/7 — мозг + службы + каскад/модели + студии + саморабота + веб + вотчдог. Идемпотентно.
 cd /workspace/nox 2>/dev/null || exit 1
-PY=python3; [ -x venv/bin/python ] && PY=venv/bin/python
+PY=/workspace/nox/venv/bin/python; [ -x "$PY" ] || PY=$(command -v python3)
 mkdir -p logs ops
 # тело напрямую на :8104 (swap бывает отдаёт <8 моделей и не маршрутизирует тело) — работает всегда
 export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
@@ -43,7 +43,7 @@ echo "-- 7) ВОТЧДОГ мозга 24/7 (если упал — поднять
 cat > ops/razum_watchdog.sh <<'WD'
 #!/bin/bash
 cd /workspace/nox 2>/dev/null || exit 0
-PY=python3; [ -x venv/bin/python ] && PY=venv/bin/python
+PY=/workspace/nox/venv/bin/python; [ -x "$PY" ] || PY=$(command -v python3)
 export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
 RZDIR=/workspace/nox/razum; [ -f "$RZDIR/razum_service.py" ] || RZDIR=/workspace/nox/deploy/razum
 while true; do

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Быстро поднять консилиум: вписать советников в swap + обновить топологию. Без bringup/поллера (не виснет).
 cd /workspace/nox 2>/dev/null || exit 1
-PY=venv/bin/python; [ -x "$PY" ] || PY=python3
+PY=/workspace/nox/venv/bin/python; [ -x "$PY" ] || PY=$(command -v python3)
 export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
 # советники свопаются по очереди через RAM (llama-swap), поэтому бюджет большой — зовём всех, swap их чередует
 export NOX_VRAM_GB="${NOX_VRAM_GB:-200}"
