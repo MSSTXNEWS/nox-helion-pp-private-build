@@ -15,8 +15,15 @@ done
 echo "== перезапуск мозга =="
 RZNAME=$(supervisorctl status 2>/dev/null | grep -iE 'razum' | awk '{print $1}' | head -1)
 if [ -n "$RZNAME" ]; then supervisorctl restart "$RZNAME" 2>&1 | tail -1
-else pkill -f razum_service.py 2>/dev/null; sleep 2; echo "(razum не под supervisor — убил процесс, автозапуск поднимет; если нет — запусти службу)"; fi
-sleep 6
+else
+  # razum не под supervisor: перезапускаем сами из живой папки (как install_razum.sh)
+  LIVE="${RZDIR:-/workspace/nox/razum}"; [ -f "$LIVE/razum_service.py" ] || LIVE=/workspace/nox/razum
+  pkill -f razum_service.py 2>/dev/null; sleep 1
+  mkdir -p /workspace/nox/logs
+  ( cd "$LIVE" && nohup "$PY" razum_service.py > /workspace/nox/logs/razum.log 2>&1 & )
+  echo "запустил $LIVE/razum_service.py (nohup $PY)"
+fi
+sleep 7
 echo "== здоровье мозга =="
 curl -s -m10 localhost:8790/health 2>&1 | head -c 200; echo
 echo "== РЕАЛЬНЫЙ вопрос (/chat depth=0 быстрый, enable_thinking=false) =="
