@@ -7,6 +7,7 @@ from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import selfimprove, smart_chat, reflex, svod as S, council_bridge, integrate_work
 from common import ask, sys_msg
+import common as C
 
 PORT = int(os.environ.get("NOX_RAZUM_PORT", "8790"))
 def _sum(lines):
@@ -37,6 +38,7 @@ class H(BaseHTTPRequestHandler):
         try: b = self._body()
         except Exception: return self._j({"error": "bad json"}, 400)
         p = urlparse(self.path).path
+        if p in ("/chat", "/council"): C.touch_chat()
         try:
             if p == "/chat": return self._j(smart_chat.chat(b.get("q", ""), b.get("source", "owner"), b.get("depth")))
             if p == "/svod":

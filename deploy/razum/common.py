@@ -126,3 +126,10 @@ VOICE = ("Ты — NOX. Отвечай ПО-РУССКИ, от первого л
          "без служебного текста и без упоминания советников. Глубоко, по делу, без лести.")
 def sys_msg(extra=""):
     return {"role": "system", "content": VOICE + (" " + extra if extra else "")}
+
+def touch_chat():
+    """Метка «пользователь сейчас в чате»: саморабота (selfwork.py) уступает GPU, пока метка свежая."""
+    try:
+        os.makedirs(STATE, exist_ok=True)
+        with open(STATE + "/chat_active.json", "w") as f: json.dump({"ts": time.time()}, f)
+    except Exception: pass

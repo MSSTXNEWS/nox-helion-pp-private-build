@@ -1,0 +1,238 @@
+# -*- coding: utf-8 -*-
+"""selfwork: движок САМОРАБОТЫ NOX. Собственные код-модели на сервере выжимаются на КОД и ЗАДАЧИ (инференс, НЕ обучение). stdlib.
+Очередь: state/nox_work.json (zadachi_open/open) + state/selfwork/queue.jsonl (можно докидывать строки {id,type:code|task,desc,files?}).
+Диспетч: код-модели из state/nox_topology.json (coder, nemotron-code, coder-1.5b, qwen3-coder... что status=up), параллельно, по воркеру на модель
+(NOX_SELFWORK_CONCURRENCY, деф. = число код-моделей). swap-модели одного swap-URL грузятся по очереди (один замок) — честно, VRAM не множим.
+Приоритет: чат пользователя > саморабота: пока state/chat_active.json свежий (NOX_CHAT_IDLE, 45с) или cascade.gpu_busy() — ждём между шагами.
+ВЫХОД ТОЛЬКО В СТЕЙДЖИНГ state/selfwork/out/<id>/ + MANIFEST.json (status=ready_for_review). Живой код/службы НЕ трогаем и НЕ применяем.
+Рамки: три запрета (reflex.BAN) на вход и выход; Guard честности в каждом файле; обучение не включаем, TRAIN_OK не создаём; модель недоступна -> HOLD.
+CLI: selfwork.py serve | once | status | add "<описание>" [code|task] | models"""
+import ast, hashlib, importlib, json, os, re, sys, threading, time, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C
+ROOT, STATE = C.ROOT, C.STATE
+SW = STATE + "/selfwork"; OUT = SW + "/out"; QUEUE = SW + "/queue.jsonl"; DONE = SW + "/done.json"; HOLDS = SW + "/holds.json"; LOG = SW + "/selfwork.log"
+WORK = os.environ.get("NOX_WORK_FILE", STATE + "/nox_work.json")
+CODE_RX = re.compile(r"coder|codestral|nemotron.*code|code|deepseek-coder|devstral", re.I)
+CHAT_IDLE = float(os.environ.get("NOX_CHAT_IDLE", 45)); HOLD_RETRY = float(os.environ.get("NOX_SELFWORK_HOLD_RETRY", 600))
+MAXTOK = int(os.environ.get("NOX_SELFWORK_MAXTOK", 3000)); TMO = float(os.environ.get("NOX_SELFWORK_TIMEOUT", 600))
+GUARD = ("GUARD ЧЕСТНОСТИ: файл сгенерирован собственной моделью NOX (%s) в стейджинге; НЕ исполнялся и НЕ проверен тестами "
+         "(кроме отмеченной проверки синтаксиса); может содержать ошибки. В прод не применён — только после ручного ревью.")
+SYS = ("Ты — инженерный модуль NOX. Отвечай по-русски, технически точно, без лести. Не выдумывай API/файлы: если данных мало — так и скажи. "
+       "Соблюдай три запрета: никаких материалов с несовершеннолетними, про реальных людей без их согласия, нелегального. "
+       "Код давай в блоках ```язык```.")
+_lock = threading.Lock(); _swap_locks = {}
+def log(m):
+    os.makedirs(SW, exist_ok=True)
+    with _lock, open(LOG, "a", encoding="utf-8") as f: f.write(time.strftime("%F %T ") + m + "\n")
+def jload(p, d):
+    try: return json.load(open(p, encoding="utf-8"))
+    except Exception: return d
+def jsave(p, o):
+    os.makedirs(os.path.dirname(p), exist_ok=True); t = p + ".tmp"
+    json.dump(o, open(t, "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(t, p)
+def sha(b): return hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()
+
+# ---- cascade.gpu (studii/cascade.py): грузим изолированно (у studii свой common.py с тем же именем)
+_casc = [None]
+def cascade():
+    if _casc[0] is None:
+        for d in (os.environ.get("NOX_STUDII", ""), ROOT + "/studii", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "studii")):
+            if d and os.path.exists(d + "/cascade.py"):
+                saved = {k: sys.modules.pop(k, None) for k in ("common", "models53", "cascade")}
+                sys.path.insert(0, d)
+                try: _casc[0] = importlib.import_module("cascade")
+                except Exception as e: _casc[0] = False; log("cascade недоступен: %s" % e)
+                finally:
+                    sys.path.remove(d)
+                    for k in ("common", "models53", "cascade"): sys.modules.pop(k, None)
+                    for k, v in saved.items():
+                        if v is not None: sys.modules[k] = v
+                break
+        else: _casc[0] = False
+    return _casc[0] or None
+def gpu_leased():
+    c = cascade()
+    try: return bool(c and c.gpu_busy())
+    except Exception: return False
+def chat_active():
+    t = jload(STATE + "/chat_active.json", {}).get("ts", 0)
+    return time.time() - t < CHAT_IDLE
+def yield_gpu(stop=None, maxwait=None):
+    """Уступить чату/генератору. Ждём пока свободно. True = свободно, False = остановка/таймаут."""
+    t0 = time.time(); said = False
+    while chat_active() or gpu_leased():
+        if stop and stop.is_set(): return False
+        if maxwait and time.time() - t0 > maxwait: return False
+        if not said: log("уступаю GPU: %s" % ("чат" if chat_active() else "аренда cascade")); said = True
+        time.sleep(3)
+    return True
+
+# ---- модели
+def code_models():
+    """Код-способные живые модели из topology -> [{name,url,model,via,vram_gb}] (крупные первыми)."""
+    t = C.topology(); seen, out = set(), []
+    def add(name, url, model, via, vram):
+        k = (url, model)
+        if not url or k in seen or not CODE_RX.search((name or "") + " " + (model or "")): return
+        seen.add(k); out.append(dict(name=name or model, url=url.rstrip("/"), model=model, via=via, vram_gb=vram or 0))
+    for r, e in (t.get("advisors") or {}).items():
+        if e.get("status") == "up": add(r, e.get("url"), e.get("model"), e.get("via"), e.get("vram_gb"))
+    for p, v in (t.get("ports") or {}).items():
+        if v.get("health") in (200, None) or v.get("models"):
+            for m in v.get("models") or []: add(m, "http://%s:%s" % (t.get("host", C.HOST), p), m, "direct", None)
+    sw = t.get("swap") or {}
+    if sw.get("status") == "up":
+        for m in sw.get("models") or []: add(m, sw["url"], m, "swap", None)
+    for m in out:  # размер по имени, если неизвестен
+        if not m["vram_gb"]:
+            g = re.search(r"(\d+(?:\.\d+)?)\s*b\b", (m["model"] or m["name"] or "").lower()); m["vram_gb"] = round(float(g.group(1)) * 0.6, 1) if g else 0
+    out.sort(key=lambda m: -m["vram_gb"]); return out
+def chat(m, msgs):
+    """-> (text|None, err). Прямой запрос к модели; ошибка = HOLD, ничего не выдумываем."""
+    pl = {"messages": msgs, "max_tokens": MAXTOK, "temperature": 0.3}
+    if m.get("via") == "swap" and m.get("model"): pl["model"] = m["model"]
+    elif m.get("model"): pl["model"] = m["model"]
+    try:
+        r = urllib.request.Request(m["url"] + "/v1/chat/completions", data=json.dumps(pl).encode(), headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(r, timeout=TMO) as x: t = json.load(x)["choices"][0]["message"].get("content") or ""
+        t = re.sub(r"<think>.*?</think>", "", t, flags=re.S).strip()
+        return (t or None), (None if t else "пустой ответ")
+    except Exception as e: return None, str(e)[:200]
+
+# ---- гард трёх запретов (reflex.BAN)
+def banned(text):
+    try:
+        import reflex
+        r = reflex.reflex(text or "", "selfwork")
+        return r["why"] if r and r.get("action") == "block" else None
+    except Exception: return None
+
+# ---- очередь
+def norm(x, src):
+    if isinstance(x, str):
+        x = dict(desc=("Разобрать и предложить улучшения/план по артефакту: " + x), files=[x]) if re.search(r"[/.]", x) and " " not in x else dict(desc=x)
+    if not isinstance(x, dict): return None
+    d = x.get("desc") or x.get("описание") or x.get("title") or x.get("task") or ""
+    if not d: return None
+    ty = (x.get("type") or x.get("тип") or ("code" if re.search(r"код|code|скрипт|функци|баг|тест|\.py|\.sh|\.js", d, re.I) else "task")).lower()
+    f = x.get("files") or x.get("файлы") or []
+    return dict(id=str(x.get("id") or "t" + sha(d)[:10]), type="code" if ty.startswith("c") or ty == "код" else "task", desc=d, files=[f] if isinstance(f, str) else list(f), src=src)
+def load_queue():
+    out, seen = [], set()
+    w = jload(WORK, {})
+    for x in (w.get("zadachi_open") or w.get("open") or []):
+        t = norm(x, "nox_work")
+        if t and t["id"] not in seen: seen.add(t["id"]); out.append(t)
+    try:
+        for ln in open(QUEUE, encoding="utf-8"):
+            ln = ln.strip()
+            if ln:
+                try: t = norm(json.loads(ln), "queue")
+                except Exception: t = None
+                if t and t["id"] not in seen: seen.add(t["id"]); out.append(t)
+    except FileNotFoundError: pass
+    return out
+def add_task(desc, ty=None):
+    t = norm(dict(desc=desc, **({"type": ty} if ty else {})), "queue"); os.makedirs(SW, exist_ok=True)
+    open(QUEUE, "a", encoding="utf-8").write(json.dumps(t, ensure_ascii=False) + "\n"); return t
+_claimed = set()
+def next_task(model_name):
+    done, holds = jload(DONE, {}), jload(HOLDS, {})
+    with _lock:
+        for t in load_queue():
+            i = t["id"]
+            if i in done or i in _claimed: continue
+            if time.time() - holds.get(i, {}).get("ts", 0) < HOLD_RETRY: continue
+            _claimed.add(i); return t
+    return None
+def finish(t, ok, info):
+    with _lock: _claimed.discard(t["id"])
+    for p, d in ((DONE, ok), (HOLDS, not ok)):
+        if d:
+            x = jload(p, {}); x[t["id"]] = dict(info, ts=time.time()); jsave(p, x)
+    if ok:  # снять hold
+        x = jload(HOLDS, {}); 
+        if x.pop(t["id"], None) is not None: jsave(HOLDS, x)
+
+# ---- исполнение задачи
+def read_ctx(files):
+    out = []
+    for f in files[:4]:
+        p = os.path.realpath(f if os.path.isabs(f) else os.path.join(ROOT, f))
+        if not p.startswith(os.path.realpath(ROOT) + os.sep) or not os.path.isfile(p): out.append("[%s: файла нет/вне корня — не выдумываю]" % f); continue
+        try: out.append("=== %s (только чтение, обрезано) ===\n%s" % (f, open(p, encoding="utf-8", errors="replace").read(12000)))
+        except Exception as e: out.append("[%s: %s]" % (f, e))
+    return "\n\n".join(out)
+def run_task(t, m, stop):
+    w = banned(t["desc"])
+    if w: return finish(t, True, dict(status="blocked", why=w, model=None)) or log("%s: ЗАБЛОКИРОВАНА (%s)" % (t["id"], w))
+    if not yield_gpu(stop): return finish(t, False, dict(why="остановка")) or None
+    ctx = read_ctx(t["files"]); lk = _swap_locks.setdefault(m["url"], threading.Lock()) if m["via"] == "swap" else None
+    ask = ("Задача (%s): %s\n\n%s\n\nДай: 1) РАЗБОР (кратко, по делу), 2) КОД/РЕШЕНИЕ в блоках, 3) риски. Не применяй ничего к живым службам — только предложение."
+           % (t["type"], t["desc"], ctx)).strip()
+    def call(msgs):
+        if lk: lk.acquire()
+        try: return chat(m, msgs)
+        finally:
+            if lk: lk.release()
+    log("%s -> %s" % (t["id"], m["name"])); t0 = time.time()
+    a, e = call([{"role": "system", "content": SYS}, {"role": "user", "content": ask}])
+    if not a: log("%s: HOLD %s (%s)" % (t["id"], m["name"], e)); return finish(t, False, dict(why="модель %s: %s" % (m["name"], e), model=m["name"]))
+    if not yield_gpu(stop): return finish(t, False, dict(why="остановка"))
+    ti, e2 = call([{"role": "system", "content": SYS}, {"role": "user", "content": "Для задачи «%s» предложи идею тестов (что и как проверить, граничные случаи), кратко.\n\nРешение:\n%s" % (t["desc"], a[:6000])}])
+    wb = banned(a) or banned(ti or "")
+    if wb: return finish(t, True, dict(status="blocked", why="выход: " + wb, model=m["name"])) or log("%s: выход заблокирован (%s)" % (t["id"], wb))
+    d = OUT + "/" + re.sub(r"[^\w.-]", "_", t["id"]); os.makedirs(d, exist_ok=True); files = {}
+    g = GUARD % m["name"]
+    files["razbor.md"] = "# %s\n\n> %s\n\n%s\n" % (t["desc"], g, a)
+    files["test_idea.md"] = "> %s\n\n%s\n" % (g, ti or "HOLD: идея тестов не получена (%s) — не выдумываю" % e2)
+    for i, (lang, code) in enumerate(re.findall(r"```(\w*)\n(.*?)```", a, re.S), 1):
+        ext = {"python": "py", "py": "py", "bash": "sh", "sh": "sh", "javascript": "js", "js": "js", "json": "json"}.get(lang.lower(), "txt")
+        note = ""
+        if ext == "py":
+            try: ast.parse(code); note = "# syntax-check: OK (ast.parse, не исполнялся)\n"
+            except SyntaxError as se: note = "# syntax-check: ОШИБКА %s\n" % se
+        cm = "//" if ext == "js" else "#"
+        files["code_%d.%s.staged" % (i, ext)] = ("%s %s\n%s" % (cm, g, note) if ext != "json" else "") + code
+    for n, c in files.items(): open(d + "/" + n, "w", encoding="utf-8").write(c)
+    man = dict(task=t, model=m["name"], model_id=m.get("model"), url=m["url"], ts=time.time(), took_s=round(time.time() - t0, 1), status="ready_for_review",
+               applied=False, note="стейджинг; ручной гейт перед продом; обучение не включалось",
+               files={n: sha(c) for n, c in files.items()})
+    jsave(d + "/MANIFEST.json", man); finish(t, True, dict(status="ready_for_review", model=m["name"], out=d)); log("%s: готово к ревью (%s, %.0fс)" % (t["id"], m["name"], man["took_s"]))
+def worker(m, stop):
+    while not stop.is_set():
+        t = next_task(m["name"])
+        if not t: return
+        try: run_task(t, m, stop)
+        except Exception as e: log("%s: сбой %s" % (t["id"], e)); finish(t, False, dict(why=str(e)[:200], model=m["name"]))
+def cycle(stop=None):
+    """Один проход очереди: воркеры по моделям параллельно. -> dict."""
+    stop = stop or threading.Event(); ms = code_models()
+    if not ms:
+        q = [t for t in load_queue() if t["id"] not in jload(DONE, {})]
+        log("HOLD: нет живых код-моделей в topology (очередь %d) — не выдумываю" % len(q)); return dict(status="HOLD", reason="нет живых код-моделей", queue=len(q))
+    n = max(1, min(len(ms), int(os.environ.get("NOX_SELFWORK_CONCURRENCY", len(ms)))))
+    ths = [threading.Thread(target=worker, args=(m, stop), daemon=True) for m in ms[:n]]
+    [x.start() for x in ths]; [x.join() for x in ths]
+    return dict(status="OK", models=[m["name"] for m in ms[:n]])
+def serve():
+    log("selfwork старт (обучение НЕ включается, TRAIN_OK не создаётся)"); stop = threading.Event()
+    while True:
+        try:
+            r = cycle(stop); idle = float(os.environ.get("NOX_SELFWORK_IDLE", 60))
+            if r["status"] == "HOLD": idle = max(idle, 120)
+        except Exception as e: log("цикл: %s" % e); idle = 60
+        time.sleep(idle)
+def status():
+    q = load_queue(); done, holds = jload(DONE, {}), jload(HOLDS, {})
+    return dict(queue_open=[t["id"] for t in q if t["id"] not in done], done=len(done), ready_for_review=[k for k, v in done.items() if v.get("status") == "ready_for_review"],
+                blocked=[k for k, v in done.items() if v.get("status") == "blocked"], holds={k: v.get("why") for k, v in holds.items()},
+                models=[m["name"] for m in code_models()], chat_active=chat_active(), gpu_leased=gpu_leased())
+if __name__ == "__main__":
+    c = sys.argv[1] if len(sys.argv) > 1 else "status"
+    if c == "serve": serve()
+    elif c == "once": print(json.dumps(cycle(), ensure_ascii=False))
+    elif c == "add": print(add_task(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))
+    elif c == "models": print(json.dumps(code_models(), ensure_ascii=False, indent=1))
+    else: print(json.dumps(status(), ensure_ascii=False, indent=1))
