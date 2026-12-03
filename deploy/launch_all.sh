@@ -20,7 +20,9 @@ echo "мозг запущен из $RZDIR"
 echo "-- 2) ВСЕ службы supervisor (код NOX 24/7) --"
 supervisorctl start all 2>&1 | tail -25
 
-echo "-- 3) bring-up: каскад/модели/топология/ускорения --"
+echo "-- 3a) каскад: до-прописать советников в swap (proxy) — лечит «отдаёт 4» --"
+bash control_repo/deploy/fix_cascade.sh 2>&1 | tail -18
+echo "-- 3b) bring-up: модели/топология/ускорения --"
 bash control_repo/deploy/nox_bringup.sh 2>&1 | tail -15
 
 echo "-- 4) студии :8791 --"
