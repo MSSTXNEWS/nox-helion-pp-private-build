@@ -17,11 +17,17 @@ def worker():
         try: e=Q.get_nowait()
         except queue.Empty: return
         if free()<MARGIN: print("стоп: мало места %.1fГБ"%free(),flush=True); return
-        try:
-            print("качаю:",e["repo"],"(своб %.1fГБ)"%free(),flush=True)
-            snapshot_download(repo_id=e["repo"],allow_patterns=[e["include"]] if e.get("include") else None,local_dir=e["path"])
-            print("готово:",e["path"],flush=True)
-        except Exception as ex: print("err:",e["repo"],str(ex)[:120],flush=True)
+        inc=[e["include"]] if e.get("include") else None
+        ok=False
+        for endpoint in ["", "https://hf-mirror.com"]:
+            try:
+                if endpoint: os.environ["HF_ENDPOINT"]=endpoint
+                else: os.environ.pop("HF_ENDPOINT",None)
+                print("качаю:",e["repo"],("(зеркало)" if endpoint else ""),"своб %.1fГБ"%free(),flush=True)
+                snapshot_download(repo_id=e["repo"],allow_patterns=inc,local_dir=e["path"])
+                print("готово:",e["path"],flush=True); ok=True; break
+            except Exception as ex: print("err",("зеркало" if endpoint else "hf"),e["repo"],str(ex)[:90],flush=True)
+        os.environ.pop("HF_ENDPOINT",None)
 print("КАРТА: %d disk-моделей, качаю недостающие в %d потоков"%(len(m),WORKERS),flush=True)
 ts=[threading.Thread(target=worker) for _ in range(WORKERS)]
 [t.start() for t in ts]; [t.join() for t in ts]
