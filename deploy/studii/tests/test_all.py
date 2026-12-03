@@ -1,7 +1,7 @@
 import os, sys, tempfile, unittest, struct, json
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 os.environ["NOX_ROOT"] = tempfile.mkdtemp()
-import common, voice, legal, sensorium, train_infra, models53, studio
+import legal_ingest, studio_photo_test, common, voice, legal, sensorium, train_infra, models53, studio
 def fr(a): return struct.pack("<%dh" % voice.FRAME, *([a, -a] * (voice.FRAME // 2)))
 class T(unittest.TestCase):
     def test_duplex_bargein(self):
@@ -31,4 +31,32 @@ class T(unittest.TestCase):
         self.assertEqual(train_infra.run_night()["status"], "GATED"); self.assertFalse(os.path.exists(common.STATE + "/TRAIN_OK"))
         common.trace("t", {"a": 1}); self.assertGreaterEqual(train_infra.collect()["files"], 1)
     def test_models(self): self.assertIsInstance(models53.status(), list)
+    def test_models_priority(self):
+        pr = models53.priority(only_missing=False); self.assertEqual(len(pr), len(models53.load()))
+        self.assertLess(pr.index("qwen3-embed-0.6b"), pr.index("body")); self.assertLess(pr.index("draft-0.5b"), pr.index("qwq-32b"))
+        self.assertIsInstance(models53.missing(), list)
+    def test_ingest_and_checklist(self):
+        r = legal_ingest.ingest(corpus=common.STATE + "/lc2")
+        self.assertEqual(r["status"], "HOLD"); self.assertIn("hold", r["ru"])   # сид пуст: честный HOLD
+        import tempfile; sd = tempfile.mkdtemp(); os.makedirs(sd + "/es")
+        open(sd + "/es/x.txt", "w").write("# source: тест BOE\n\nArtículo 7. Texto largo de prueba sobre el derecho de asilo y su procedimiento.")
+        old = legal.CORPUS; legal.CORPUS = common.STATE + "/lc3"
+        try:
+            self.assertEqual(legal_ingest.ingest(sd, corpus=legal.CORPUS)["status"], "OK")
+            h = legal.Corpus("es").search("asilo procedimiento")[0]; self.assertEqual(h["source"], "тест BOE")
+        finally: legal.CORPUS = old
+        md = open(os.path.join(os.path.dirname(__file__), "..", "legal_corpus_seed", "asylum_checklist.md"), encoding="utf-8").read()
+        self.assertEqual(len([l for l in md.splitlines() if l[:2] in ("1.", "2.", "3.", "4.", "5.", "6.", "7.", "8.", "9.")]), len(legal.ASYLUM_CHECKLIST))
+    def test_pad_persona(self):
+        pad = dict(p=0.0, a=0.0, d=0.0)
+        for _ in range(50): pad = sensorium.pad_step(pad, "anger")
+        self.assertLessEqual(pad["a"], sensorium.PAD_CEIL["a"][1]); self.assertEqual(sensorium.pad_mood(dict(p=-.6, a=.5, d=0)), "tense")
+        ex = json.load(open(os.path.join(os.path.dirname(__file__), "..", "persona.json.example"), encoding="utf-8"))
+        self.assertEqual(set(sensorium.hexaco(ex)), set(sensorium.HEXACO_KEYS))
+    def test_photo_hold(self):
+        os.environ["NOX_PORT_COMFY"] = "1"; self.assertEqual(studio_photo_test.main()["status"], "HOLD")
+    def test_photo_template(self):
+        s = open(os.path.join(os.path.dirname(__file__), "..", "comfy_workflows", "photo.json"), encoding="utf-8").read()
+        for k, v in dict(PROMPT="x", SEED=1, W=512, H=512).items(): s = s.replace("{{%s}}" % k, str(v))
+        wf = json.loads(s); self.assertEqual(wf["5"]["inputs"]["batch_size"], 3); self.assertIn("ImageScaleBy", [n["class_type"] for n in wf.values()])
 if __name__ == "__main__": unittest.main()

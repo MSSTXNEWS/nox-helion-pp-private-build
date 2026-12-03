@@ -12,6 +12,8 @@ _tok = lambda t: re.findall(r"[\wёÀ-ÿ]+", t.lower())
 class Corpus:
     def __init__(s, jur):
         s.jur = jur; s.docs = []   # (src, chunk)
+        try: s.man = json.load(open(f"{CORPUS}/{jur}/_sources.json", encoding="utf-8"))
+        except Exception: s.man = {}
         for f in glob.glob(f"{CORPUS}/{jur}/**/*", recursive=True):
             if os.path.isfile(f) and f.lower().endswith((".txt", ".md")):
                 t = open(f, encoding="utf-8", errors="ignore").read()
@@ -34,7 +36,7 @@ class Corpus:
                     v += idf * tf[w] * 2.2 / (tf[w] + 1.2 * (.25 + .75 * len(t) / s.avg))
             if v > 0: sc.append((v, i))
         sc.sort(reverse=True)
-        return [dict(src=s.docs[i][0], text=s.docs[i][1], score=round(v, 3)) for v, i in sc[:k]]
+        return [dict(src=s.docs[i][0], source=s.man.get(s.docs[i][0], {}).get("source"), text=s.docs[i][1], score=round(v, 3)) for v, i in sc[:k]]
     def has_text(s, frag): return any(frag.lower() in c.lower() for _, c in s.docs)
 
 CITE = re.compile(r"(?:ст\.?|статья|статьи)\s*(\d+(?:\.\d+)?)|(?:art(?:ículo|\.)?)\s*(\d+(?:\.\d+)?)", re.I)
@@ -57,6 +59,7 @@ def critic(draft, jur, corpus):
     llm = ask("opus", [sys_msg("Ты юридический критик. Не выдумывай норм."), {"role": "user", "content": f"Юрисдикция {jur}. Найди слабые места, противоречия, пробелы в доказательствах (без новых ссылок на нормы):\n{draft}"}], 600)
     return dict(issues=issues, llm_critic=llm, guard=g["status"])
 
+# каноническая копия — legal_corpus_seed/asylum_checklist.md
 ASYLUM_CHECKLIST = [  # вопросы для сбора фактов (не нормы); привязка к нормам — только через корпус
     "Кто заявитель (гражданство, дата рождения, семья), когда и как въехал в Испанию?",
     "Хронология событий преследования: даты, места, участники.",
