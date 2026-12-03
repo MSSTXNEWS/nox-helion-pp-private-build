@@ -256,6 +256,33 @@ def stage_fuse(q, parts):
         o = mod.generate(**x, max_new_tokens=400, num_beams=3)
     return tok.decode(o[0], skip_special_tokens=True), "fuser:" + _used.get("genfuser", "?")
 
+MOA_PROMPT = ("You have been provided with a set of responses from various open-source models to the latest user query. "
+              "Your task is to synthesize these responses into a single, high-quality response. It is crucial to critically evaluate the "
+              "information provided in these responses, recognizing that some of it may be biased or incorrect. Your response should not "
+              "simply replicate the given answers but should offer a refined, accurate, and comprehensive reply to the instruction. "
+              "Ensure your response is well-structured, coherent, and adheres to the highest standards of accuracy and reliability. "
+              "Answer in the language of the user query.\n\nResponses from models:")
+MOA_RE = r"qwen3[-_]?30b[-_]?a3b"
+
+def moa_advisor():
+    """Агрегатор MoA = живая qwen3-30b-a3b (роль fuser/свод по topology; кандидат ищем среди живых советников). env NOX_SVOD_MOA = имя советника.
+    -> имя советника для ask() | None (HOLD: нет модели роли)."""
+    e = os.environ.get("NOX_SVOD_MOA")
+    if e: return e
+    for k, a in ((topology().get("advisors") or {}).items()):
+        if a.get("status") == "up" and re.search(MOA_RE, f"{k} {a.get('model','')} {a.get('map_name','')}".lower()):
+            return k
+    return None
+
+def stage_moa(q, parts):
+    """MoA Aggregate-and-Synthesize (arXiv 2406.04692, Tab.1) на qwen3-30b-a3b. -> (текст|None, tag)."""
+    if len(parts) < 2: return None, "single"
+    adv = moa_advisor()
+    if not adv: return None, "HOLD:no-moa-model(qwen3-30b-a3b)"
+    refs = "\n".join(f"{i+1}. {p[:1800]}" for i, p in enumerate(parts))
+    out = ask(adv, [{"role": "system", "content": MOA_PROMPT + "\n" + refs}, {"role": "user", "content": q}], max_tokens=900, temp=0.4)
+    return (out, "moa:" + adv) if out else (None, "HOLD:moa-down")
+
 def svod(q, cands, final_port="body", persona=""):
     """cands: {имя: текст}. Возвращает dict(final, stages, ranking). Финал — голосом NOX (тело)."""
     cands = {k: v for k, v in cands.items() if v and v.strip()}
@@ -270,18 +297,27 @@ def svod(q, cands, final_port="body", persona=""):
     order = sorted(range(len(texts)), key=lambda i: -adj[i])
     keep, stages["dedup"] = stage_dedup([texts[i] for i in order])
     top = [order[k] for k in keep][:4]
-    fused, stages["fuse"] = stage_fuse(q, [texts[i] for i in top])
     best = texts[top[0]]
+    moa, stages["moa"] = stage_moa(q, [texts[i] for i in top])
+    fused = None
+    if moa:   # финальный ранг через reward (Skywork): MoA-вариант против лучшего кандидата
+        rs, rt = stage_rank(q, [best, moa])
+        stages["moa_rank"] = rt
+        fused = moa if (rt.startswith("HOLD") or rs[1] >= rs[0]) else None
+        if fused is None: stages["moa"] += ":lost-to-best"
+        else: stages["fuse"] = "moa"
+    if fused is None:   # fallback: gen_fuser_3b
+        fused, stages["fuse"] = stage_fuse(q, [texts[i] for i in top])
     # финал голосом NOX: тело переписывает лучшее+слитое, снимает противоречия
     mat = "\n\n".join(f"[Материал {n+1}]\n{texts[i][:1800]}" for n, i in enumerate(top))
-    if fused: mat += f"\n\n[Черновик слияния]\n{fused}"
+    if fused: mat += f"\n\n[Черновик слияния{' (MoA)' if stages['fuse'] == 'moa' else ''}]\n{fused}"
     flagged = [names[i] for i in range(len(texts)) if ct[i]]
     note = f"Противоречия замечены у: {', '.join(flagged)} — разреши, опираясь на лучшее." if flagged else ""
     final = ask(final_port, [sys_msg(persona),
         {"role": "user", "content": f"Вопрос: {q}\n\n{mat}\n\nСведи в ОДИН ответ своим голосом. {note}"}],
         max_tokens=900)
     stages["final"] = "nox" if final else "HOLD:body-down->best-of"
-    res = {"final": final or best, "stages": stages,
+    res = {"final": final or best, "stages": stages, "tag": "moa" if stages["fuse"] == "moa" else None,
            "ranking": [{"src": names[i], "score": round(adj[i], 4), "contra": ct[i]} for i in order]}
     trace("svod", {"q": q, "cands": cands, **res})
     return res

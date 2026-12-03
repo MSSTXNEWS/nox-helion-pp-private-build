@@ -65,6 +65,20 @@ class T(unittest.TestCase):
         self.assertTrue(r["stages"]["rank"].startswith("HOLD")); self.assertTrue(r["stages"]["nli"].startswith("HOLD"))
         self.assertTrue(r["stages"]["fuse"].startswith("HOLD"))   # не падает
 
+    def test_svod_moa_tag_and_hold(self):
+        self.boot([]); calls = []
+        orig = svod.ask
+        svod.ask = lambda n, m, **k: (calls.append(n), "MOA-ответ" if n == "q30" else "финал")[1]
+        try:
+            os.environ.pop("NOX_SVOD_MOA", None)
+            r = svod.svod("q?", {"a": "один ответ про NOX", "b": "совсем другое про дом"})
+            self.assertTrue(r["stages"]["moa"].startswith("HOLD:no-moa-model")); self.assertIsNone(r["tag"])   # нет модели роли -> HOLD
+            os.environ["NOX_SVOD_MOA"] = "q30"
+            r = svod.svod("q?", {"a": "один ответ про NOX", "b": "совсем другое про дом"})
+            self.assertEqual(r["tag"], "moa"); self.assertEqual(r["stages"]["fuse"], "moa"); self.assertIn("q30", calls)
+        finally:
+            svod.ask = orig; os.environ.pop("NOX_SVOD_MOA", None)
+
     def test_shards_partial(self):
         put("sh", "m-00001-of-00002.gguf")
         self.assertEqual(roles.disk_state(ROOT + "/sh")[0], "partial")
