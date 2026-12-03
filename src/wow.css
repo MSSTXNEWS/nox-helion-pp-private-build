@@ -1,0 +1,45 @@
+/* NOX · ВАУ-страницы: конструктор (litegraph), доска (pragmatic-dnd), музыка (WaveSurfer), Persona Hub, кино-ambilight, PWA, cross-document View Transitions. Только токены мира. */
+@view-transition{navigation:auto}                              /* cross-document View Transitions (Chrome 126+): полные переходы между документами того же origin */
+::view-transition-old(root){animation:nox-out calc(var(--nox-dur) * .5) var(--nox-ease) both}::view-transition-new(root){animation:nox-in var(--nox-dur) var(--nox-ease) both}
+.wow-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.wow-bar .sp{flex:1}
+.wow-in{background:var(--nox-surface-2);color:var(--nox-text);border:1px solid var(--nox-line-strong);border-radius:var(--nox-radius);padding:0 12px;min-height:var(--nox-tap);font:inherit;min-width:0}
+.wow-cols{display:grid;gap:14px;grid-template-columns:minmax(0,260px) minmax(0,1fr)}@media (max-width:800px){.wow-cols{grid-template-columns:minmax(0,1fr)}}
+.wow-list{display:grid;gap:6px;align-content:start;grid-template-columns:minmax(0,1fr)}.wow-list input[type=file],input[hidden]{display:none!important}
+.wow-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:transparent;color:var(--nox-text);border:1px solid var(--nox-line);border-radius:var(--nox-radius);padding:8px 12px;min-height:var(--nox-tap);cursor:pointer;font:inherit;width:100%}
+.wow-item[aria-current="true"]{border-color:var(--nox-accent);background:var(--nox-accent-soft)}
+/* --- конструктор --- */
+.gx-stage{position:relative;height:min(68vh,760px);min-height:340px;border-radius:var(--nox-radius);overflow:hidden;border:var(--nox-edge);background:oklch(.1 .02 var(--h) / .72)}
+.gx-stage canvas{display:block;width:100%;height:100%}.gx-3d{position:absolute;inset:0;background:oklch(.08 .02 var(--h))}
+.gx-tbl{width:100%;border-collapse:collapse;font-size:13px}.gx-tbl th,.gx-tbl td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--nox-line)}
+/* --- доска --- */
+.bd-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:14px;overflow-x:auto;padding-bottom:8px;align-items:start}
+@media (max-width:700px){.bd-cols{grid-auto-flow:row;grid-auto-columns:auto}}
+.bd-col{padding:12px;min-height:140px}.bd-col[data-over="true"]{box-shadow:0 0 0 2px var(--nox-accent),var(--nox-glow)}
+.bd-col h2{font-size:15px;display:flex;gap:8px;align-items:center}.bd-n{font:11px var(--nox-font-mono);color:var(--nox-text-dim)}
+.bd-cards{display:grid;gap:8px;margin-top:10px;min-height:48px;align-content:start}
+.bd-card{position:relative;background:var(--nox-surface-2);border:1px solid var(--nox-line-strong);border-radius:calc(var(--nox-radius) * .7);padding:10px 12px;cursor:grab;touch-action:none}
+.bd-card[data-drag="true"]{opacity:.35}.bd-card[data-edge="top"]::before,.bd-card[data-edge="bottom"]::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--nox-accent);border-radius:2px}
+.bd-card[data-edge="top"]::before{top:-6px}.bd-card[data-edge="bottom"]::after{bottom:-6px}
+.bd-card .tl{display:flex;gap:4px;margin-top:6px}.bd-card p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* --- музыка --- */
+.ms-wave{border-radius:var(--nox-radius);background:oklch(0 0 0 / .3);padding:8px;min-height:140px}.ms-spec{margin-top:8px;border-radius:8px;overflow:hidden}
+.ms-viz{width:100%;height:56px;display:block;border-radius:8px;margin-top:8px;background:oklch(0 0 0 / .25)}
+.ms-tr{display:flex;gap:8px;align-items:center}.ms-tr .wow-item{flex:1}
+/* --- Persona Hub --- */
+.ph-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));perspective:900px}
+.ph-card{display:block;width:100%;--rx:0deg;--ry:0deg;position:relative;text-align:left;color:var(--nox-text);font:inherit;cursor:pointer;padding:0;overflow:hidden;border-radius:calc(var(--nox-radius) * 1.3);border:var(--nox-edge);background:var(--nox-surface);transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s var(--nox-ease),box-shadow .25s;will-change:transform}
+.ph-card:hover,.ph-card:focus-visible{box-shadow:var(--nox-glow)}
+.ph-ph{height:200px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,oklch(.4 .12 var(--ph-h)),oklch(.14 .03 var(--ph-h)));position:relative}
+.ph-ph b{font:700 64px var(--nox-font-head);color:oklch(.92 .06 var(--ph-h) / .85);transform:translate(calc(var(--ry) * -1.2),calc(var(--rx) * 1.2))}
+.ph-ph i{position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(0deg,var(--nox-surface),transparent)}
+.ph-b{padding:12px 14px 14px;display:grid;gap:6px}.ph-b h2{font-size:17px}
+/* --- ambilight (кино) --- */
+.amb{position:relative;isolation:isolate}.amb-c{position:absolute;inset:-7%;width:114%;height:114%;z-index:-1;filter:blur(46px) saturate(1.7) brightness(1.1);opacity:0;transition:opacity .6s;pointer-events:none}
+.amb[data-on="true"] .amb-c{opacity:.9}
+/* --- PWA / прочее --- */
+.wow-ok{color:var(--nox-ok)}.wow-no{color:var(--nox-warn)}
+.wow-chk{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin:0;padding:0;list-style:none}
+.wow-chk li{display:contents}.wow-chk .v{font:12px var(--nox-font-mono);color:var(--nox-text-dim);text-align:right;overflow-wrap:anywhere}
+.mat-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.atm-prev{height:34px;border-radius:calc(var(--nox-radius) * .6);margin-bottom:8px;position:relative;overflow:hidden;background:oklch(.12 .02 var(--h));border:1px solid var(--nox-line)}
+.cr-1{display:grid;gap:14px}

@@ -1,0 +1,8 @@
+NOX HELION cinematic living worlds v3 — 8 November 2026
+NASA 3D asteroid Bennu STL, NASA science public 3D assets:
+https://science.nasa.gov/3d-resources/asteroid-101955-bennu/
+Solar System Scope planetary surface maps (Mercury, Mars, Venus, Earth, Jupiter, Saturn, Uranus, Neptune): CC BY 4.0
+https://www.solarsystemscope.com/textures/
+Runtime mirrored through https://github.com/Sanghel/solar-system-3d/tree/develop/public/textures
+Original project references retained: Genesis and Gravitas (MIT), Realtime Planet Shader (GPL-3.0 source retained, not running), Three.js Starfield. This version uses original WebGL shaders and NASA actual crater geometry. Exact NASA/Web texture sources should be preserved in downstream distributions.
+Existing NOX nucleus is restored as an independent WebGL layer; NOX model, local files, Windows, SQLite, weights, privileged actions and hardware telemetry unchanged.

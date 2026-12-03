@@ -1,0 +1,134 @@
+/* NOX HELION · токены 5 миров (ТЗ: HELION, CHRONOS, SOMNIUM, FORGE, SYNAPSE).
+   Единый источник: UI читает var(--nox-*), сцена three читает var(--scene-*) через worlds.js.
+   Цвета только OKLCH. Оттенок (--h) = цвет мира, либо 1 из 6 цветов (data-nox-color), либо настроение (mood_ui). */
+@property --h { syntax: '<number>'; inherits: true; initial-value: 40; }
+@property --nox-dim { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+:root {
+  /* общие, не зависят от мира */
+  --nox-ok: oklch(0.78 0.16 150);
+  --nox-warn: oklch(0.82 0.15 85);
+  --nox-bad: oklch(0.66 0.21 25);
+  --nox-hold: oklch(0.78 0.10 250);
+  --nox-na: oklch(0.62 0.01 260);
+  --nox-tap: 44px;
+  --nox-z-scene: 0; --nox-z-content: 10; --nox-z-bar: 40; --nox-z-modal: 100;
+  --nox-pad: clamp(12px, 2vw, 24px);
+  color-scheme: dark;
+}
+
+/* ---------- 6 цветов ТЗ V6 (палитры оригинала V29.3: gold/copper/glacier/ion/amethyst/platinum; OKLCH-оттенок из RGB оригинала; пусто = цвет мира) ---------- */
+:root[data-nox-color="gold"]     { --nox-hue-user: 76; }
+:root[data-nox-color="copper"]   { --nox-hue-user: 42; }
+:root[data-nox-color="glacier"]  { --nox-hue-user: 244; }
+:root[data-nox-color="ion"]      { --nox-hue-user: 185; }
+:root[data-nox-color="amethyst"] { --nox-hue-user: 303; }
+:root[data-nox-color="platinum"] { --nox-hue-user: 242; --nox-cs: .12; }
+
+/* ---------- производные от мира (одинаковая формула, разные параметры); работает и на корне, и на плитке-превью [data-nox-world] ---------- */
+:root, [data-nox-world] {
+  --h: var(--nox-hue-user, var(--w-hue));
+  --cc: calc(var(--w-c) * var(--nox-cs, 1));
+  transition: --h 1.2s ease;
+  --nox-accent:   oklch(var(--w-l) var(--cc) var(--h));
+  --nox-accent-2: oklch(calc(var(--w-l) + .08) calc(var(--cc) * .9) calc(var(--h) + var(--w-shift)));
+  --nox-accent-soft: oklch(var(--w-l) var(--cc) var(--h) / .16);
+  --nox-bg:       oklch(var(--w-bg-l) var(--w-bg-c) var(--h));
+  --nox-surface:  oklch(calc(var(--w-bg-l) + .045) var(--w-bg-c) var(--h) / var(--w-surface-a));
+  --nox-surface-2: oklch(calc(var(--w-bg-l) + .09) var(--w-bg-c) var(--h) / var(--w-surface-a));
+  --nox-line:     oklch(.86 .02 var(--h) / .13);
+  --nox-line-strong: oklch(var(--w-l) var(--cc) var(--h) / .45);
+  --nox-text:     oklch(.95 .012 var(--h));
+  --nox-text-dim: oklch(.76 .02 var(--h));
+  --nox-shadow:   0 10px 40px -12px oklch(0 0 0 / .8), 0 0 0 1px var(--nox-line);
+  --nox-glow:     0 0 28px -4px oklch(var(--w-l) var(--cc) var(--h) / .45);
+  /* сцена читает эти токены (worlds.js) */
+  --scene-cor:   oklch(.68 calc(.24 * var(--nox-cs, 1)) var(--h));
+  --scene-hot:   oklch(.86 calc(.17 * var(--nox-cs, 1)) calc(var(--h) + var(--w-shift)));
+  --scene-lava:  oklch(.70 calc(.23 * var(--nox-cs, 1)) calc(var(--h) + 6));
+  --scene-neb-a: oklch(.24 calc(.12 * var(--nox-cs, 1)) var(--h));
+  --scene-neb-b: oklch(.17 calc(.09 * var(--nox-cs, 1)) calc(var(--h) - 20));
+  --nox-font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --nox-font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  /* Web Awesome: цвета бренда следуют миру */
+  --wa-color-brand-fill-loud: var(--nox-accent);
+  --wa-color-brand-fill-normal: var(--nox-accent-soft);
+  --wa-color-brand-border-loud: var(--nox-accent);
+  --wa-color-brand-border-normal: var(--nox-line-strong);
+  --wa-color-brand-on-loud: oklch(.14 .02 var(--h));
+  --wa-color-brand-on-normal: var(--nox-text);
+  --wa-color-brand-on-quiet: var(--nox-accent-2);
+  --wa-color-brand-border-quiet: var(--nox-line-strong);
+  --wa-color-brand-fill-quiet: var(--nox-accent-soft);
+  --wa-color-surface-default: var(--nox-surface-2);
+  --wa-color-surface-raised: var(--nox-surface-2);
+  --wa-color-surface-lowered: var(--nox-bg);
+  --wa-color-surface-border: var(--nox-line);
+  --wa-color-text-normal: var(--nox-text);
+  --wa-color-text-quiet: var(--nox-text-dim);
+  --wa-border-radius-m: var(--nox-radius);
+  --wa-border-radius-l: calc(var(--nox-radius) * 1.4);
+  --wa-font-family-body: var(--nox-font-head);
+  --wa-focus-ring: 2px solid var(--nox-accent);
+  --wa-form-control-border-color: var(--nox-line-strong);
+  --wa-form-control-background-color: oklch(0 0 0 / .28);
+  --wa-form-control-value-color: var(--nox-text);
+  --wa-form-control-activated-color: var(--nox-accent);
+  --wa-color-neutral-border-normal: var(--nox-line-strong);
+  --wa-color-neutral-border-quiet: var(--nox-line);
+}
+
+/* ===== 1. HELION — чёрное солнце: жидкий обсидиан, янтарные кромки ===== */
+:root, [data-nox-world="helion"] {
+  --w-hue: 40; --w-l: .76; --w-c: .17; --w-shift: 24;
+  --w-bg-l: .125; --w-bg-c: .02; --w-surface-a: .62;
+  --nox-font-head: 'Manrope Variable', 'Manrope', var(--nox-font-body);
+  --nox-heading-track: .01em; --nox-heading-weight: 650; --nox-heading-case: none;
+  --nox-radius: 14px; --nox-edge: 1px solid var(--nox-line);
+  --nox-ease: cubic-bezier(.22, .8, .24, 1); --nox-dur: .42s;
+  --nox-blur: 18px; --scene-pulse-hz: .55;
+}
+/* ===== 2. CHRONOS — латунь и время: тонкие рамки, антиква ===== */
+[data-nox-world="chronos"] {
+  --w-hue: 78; --w-l: .78; --w-c: .12; --w-shift: 18;
+  --w-bg-l: .14; --w-bg-c: .018; --w-surface-a: .70;
+  --nox-font-head: 'Cormorant Variable', 'Cormorant', Georgia, serif;
+  --nox-heading-track: .03em; --nox-heading-weight: 600; --nox-heading-case: none;
+  --nox-radius: 4px; --nox-edge: 1px solid oklch(.8 .1 78 / .35);
+  --nox-ease: cubic-bezier(.45, 0, .25, 1); --nox-dur: .7s;
+  --nox-blur: 10px; --scene-pulse-hz: .2;
+}
+/* ===== 3. SOMNIUM — сон: перламутровое стекло, мягкие формы ===== */
+[data-nox-world="somnium"] {
+  --w-hue: 285; --w-l: .78; --w-c: .14; --w-shift: -45;
+  --w-bg-l: .135; --w-bg-c: .03; --w-surface-a: .42;
+  --nox-font-head: 'Comfortaa Variable', 'Comfortaa', var(--nox-font-body);
+  --nox-heading-track: .02em; --nox-heading-weight: 500; --nox-heading-case: none;
+  --nox-radius: 26px; --nox-edge: 1px solid oklch(.9 .06 calc(var(--h) + 40) / .28);
+  --nox-ease: cubic-bezier(.3, .7, .2, 1); --nox-dur: .9s;
+  --nox-blur: 28px; --scene-pulse-hz: .12;
+}
+/* ===== 4. FORGE — кузня: угловой титан, жар ===== */
+[data-nox-world="forge"] {
+  --w-hue: 28; --w-l: .70; --w-c: .21; --w-shift: 30;
+  --w-bg-l: .115; --w-bg-c: .012; --w-surface-a: .82;
+  --nox-font-head: 'Tektur Variable', 'Tektur', var(--nox-font-body);
+  --nox-heading-track: .04em; --nox-heading-weight: 600; --nox-heading-case: uppercase;
+  --nox-radius: 2px; --nox-edge: 1px solid oklch(.7 .02 260 / .35);
+  --nox-ease: cubic-bezier(.7, 0, .2, 1); --nox-dur: .28s;
+  --nox-blur: 4px; --scene-pulse-hz: 1.1;
+}
+/* ===== 5. SYNAPSE — нейро-мембрана: сеть, холодный электрик ===== */
+[data-nox-world="synapse"] {
+  --w-hue: 205; --w-l: .78; --w-c: .15; --w-shift: 40;
+  --w-bg-l: .12; --w-bg-c: .03; --w-surface-a: .55;
+  --nox-font-head: 'Exo 2 Variable', 'Exo 2', var(--nox-font-body);
+  --nox-heading-track: .02em; --nox-heading-weight: 600; --nox-heading-case: none;
+  --nox-radius: 18px 6px 18px 6px; --nox-edge: 1px solid oklch(.8 .1 var(--h) / .3);
+  --nox-ease: cubic-bezier(.16, 1, .3, 1); --nox-dur: .5s;
+  --nox-blur: 14px; --scene-pulse-hz: .8;
+}
+
+/* ---------- Reduce motion / ECO: длительности гасим, смысл не теряем ---------- */
+:root[data-nox-reduce="1"] { --nox-dur: .01s; transition: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-nox-motion="always"]) { --nox-dur: .01s; transition: none; } }

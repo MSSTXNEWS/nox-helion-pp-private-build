@@ -1,0 +1,85 @@
+/* NOX · чат «Резонанс» (канон §10): 5 колонок на ≥1180 px; уже — лента+ввод, остальное в wa-drawer. */
+nox-chat{display:flex;flex-direction:column;height:100%;min-height:0;position:relative}
+nox-chat .ch-desk{flex:1;min-height:0;display:flex}
+nox-chat .ch-desk>*{flex:1;min-height:0}
+nox-chat wa-split-panel{--divider-width:10px;--min:240px;height:100%;--divider-hit-area:14px}
+nox-chat wa-split-panel::part(divider){background:transparent;color:var(--nox-line-strong)}
+nox-chat wa-split-panel::part(divider):hover{background:var(--nox-accent-soft)}
+nox-chat .cluster{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:100%;min-height:0;padding-inline-end:6px}
+nox-chat .cl-right{padding-inline:6px 0}
+nox-chat .ch-mid{height:100%;min-height:0;min-width:0;display:flex}
+nox-chat .ch-bar{display:flex;justify-content:flex-end;padding:2px 0}
+nox-chat.wide .ch-bar{display:none}
+nox-chat{min-width:0}
+nox-chat .col{display:flex;flex-direction:column;min-height:0;min-width:0;background:oklch(calc(var(--w-bg-l) + .045) var(--w-bg-c) var(--h) / .88);backdrop-filter:blur(var(--nox-blur));border:var(--nox-edge);border-radius:var(--nox-radius);overflow:hidden}
+nox-chat .col-h{padding:10px 12px;border-bottom:1px solid var(--nox-line)}
+nox-chat .col-t{font:600 11px var(--nox-font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--nox-text-dim)}
+nox-chat .col-b{padding:10px 12px;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0;flex:1}
+nox-chat .row{display:flex;gap:8px;align-items:center}
+nox-chat .note{font-size:12px;color:var(--nox-text-dim);margin-top:auto}
+nox-chat .th-list{display:flex;flex-direction:column;gap:2px}
+nox-chat .th-g{font:600 10.5px var(--nox-font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--nox-text-dim);margin:10px 0 4px}
+nox-chat .th{all:unset;display:flex;justify-content:space-between;gap:8px;cursor:pointer;padding:8px 10px;border-radius:8px;min-height:var(--nox-tap);align-items:center;font-size:13.5px;box-sizing:border-box}
+nox-chat .th span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.th time{font-size:11px;flex:none}
+nox-chat .th:hover{background:var(--nox-accent-soft)}nox-chat .th[aria-current="true"]{background:var(--nox-accent-soft);box-shadow:inset 2px 0 var(--nox-accent)}
+nox-chat .cmd-list{display:flex;flex-direction:column;gap:6px}nox-chat .cmd-list wa-button::part(base){justify-content:flex-start;min-height:var(--nox-tap)}
+nox-chat .cmd-out{white-space:pre-wrap;font:12px/1.5 var(--nox-font-mono);padding:10px;border-radius:8px;border:1px dashed var(--nox-line-strong);min-height:56px}
+nox-chat .tpl{display:flex;align-items:center;gap:2px;border-radius:8px}.tpl:hover{background:var(--nox-accent-soft)}
+nox-chat .tpl-use{all:unset;flex:1;cursor:pointer;padding:8px 10px;font-size:13px;min-height:var(--nox-tap);box-sizing:border-box;display:flex;align-items:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+nox-chat .tpl wa-button[aria-pressed="true"]{color:var(--nox-accent)}
+nox-chat .adv-h{display:flex;justify-content:space-between;align-items:center}.adv-log{margin:8px 0 0;padding:0;list-style:none;font-size:12px;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+nox-chat .adv-log .k{font:600 10px var(--nox-font-mono);color:var(--nox-accent)}.adv-hint{font-size:12px;color:var(--nox-text-dim)}
+nox-chat wa-card{--spacing:12px}
+
+/* центр */
+nox-chat .col-chat{flex:1}
+nox-chat .chat-h{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--nox-line)}
+nox-chat .chat-t{display:flex;gap:6px;align-items:baseline;min-width:0;flex:1;flex-wrap:nowrap}nox-chat .chat-t .mono{flex:none;white-space:nowrap}nox-chat .chat-t b{font:var(--nox-heading-weight) 15px var(--nox-font-head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nox-chat .chat-st{display:flex;gap:10px;align-items:center}
+nox-chat .feed{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px;min-height:0;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){nox-chat .feed{scroll-behavior:auto}}
+nox-chat .empty{margin:auto;max-width:420px;text-align:center;color:var(--nox-text-dim)}
+nox-chat .msg{display:flex;flex-direction:column;gap:4px;max-width:min(760px,92%)}
+nox-chat .msg.user{align-self:flex-end}nox-chat .msg.assistant{align-self:flex-start}
+nox-chat .bub{padding:10px 14px;border-radius:var(--nox-radius);border:var(--nox-edge);overflow-wrap:anywhere}
+nox-chat .user .bub{background:var(--nox-accent-soft);border-color:var(--nox-line-strong)}
+nox-chat .assistant .bub{background:var(--nox-surface-2)}
+nox-chat .md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}nox-chat .md pre{background:var(--nox-bg);padding:10px;border-radius:8px;overflow:auto}
+nox-chat .md table{border-collapse:collapse}.md td,.md th{border:1px solid var(--nox-line);padding:4px 8px}
+nox-chat .md a{color:var(--nox-accent-2)}
+nox-chat .meta{display:flex;gap:10px;align-items:center;min-height:28px;color:var(--nox-text-dim)}.via{font-size:10.5px;letter-spacing:.06em}
+nox-chat .fb{margin-inline-start:auto;display:inline-flex}nox-chat .fb wa-button[aria-pressed="true"]{color:var(--nox-accent)}
+
+/* ввод */
+nox-chat .composer{padding:10px 14px 12px;border-top:1px solid var(--nox-line);display:flex;flex-direction:column;gap:8px}
+nox-chat .depth{display:flex;flex-direction:column;gap:2px}
+nox-chat .depth wa-slider{--track-size:4px;margin:0 8px}
+nox-chat .depth wa-slider::part(label){display:none}
+nox-chat .depth-l{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+nox-chat .dl{all:unset;cursor:pointer;font:600 11px var(--nox-font-body);letter-spacing:.06em;color:var(--nox-text-dim);padding:6px 2px;min-height:var(--nox-tap);box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;transition:color var(--nox-dur),text-shadow var(--nox-dur)}
+nox-chat .dl[aria-pressed="true"]{color:var(--nox-text);text-shadow:0 0 14px var(--nox-accent)}
+nox-chat .hold-dot{width:6px;height:6px;border-radius:50%;background:var(--nox-warn)}
+nox-chat .depth-note{font-size:12px;color:var(--nox-text-dim);min-height:18px;display:flex;gap:8px;align-items:center}
+nox-chat .inwrap{position:relative;display:flex;gap:8px;align-items:flex-end}
+nox-chat .inwrap textarea,nox-chat .inwrap .ghost{font:15px/1.5 var(--nox-font-body);padding:10px 12px;border-radius:var(--nox-radius);border:var(--nox-edge);box-sizing:border-box;width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+nox-chat .inwrap textarea{position:relative;z-index:1;background:transparent;color:var(--nox-text);resize:none;max-height:220px;outline:none;min-height:var(--nox-tap)}
+nox-chat .inwrap textarea:focus{border-color:var(--nox-accent);box-shadow:var(--nox-glow)}
+nox-chat .inwrap .ghost{position:absolute;inset:0 calc(44px + 8px) 0 0;width:auto;background:var(--nox-surface-2);color:transparent;overflow:hidden;border-color:transparent;pointer-events:none}
+nox-chat .gh-text{color:var(--nox-text-dim);opacity:.65}
+nox-chat .inwrap textarea{flex:1}
+nox-chat .in-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;min-height:20px}
+
+/* мобильный режим: лента + ввод */
+@media (max-width:760px){
+  nox-chat .col-chat{border-radius:0;border-inline:0}
+  nox-chat .composer{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  nox-chat .msg{max-width:96%}
+  nox-chat .depth-l .dl{font-size:10px;letter-spacing:0}
+  nox-chat .in-foot #inHint{display:none}
+}
+nox-chat .ch-drawer .col{border:0;border-radius:0;background:transparent}
+nox-chat .ch-drawer::part(body){padding:0}
+nox-chat .ch-drawer{--size:min(92vw,380px)}
+nox-chat.busy .chat-h b::after{content:'';display:inline-block;width:6px;height:6px;margin-inline-start:8px;border-radius:50%;background:var(--nox-accent);animation:nox-blink 1s infinite}
+@keyframes nox-blink{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){nox-chat.busy .chat-h b::after{animation:none}}

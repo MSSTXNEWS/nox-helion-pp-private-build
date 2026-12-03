@@ -1,0 +1,90 @@
+/* ЦВЕТ СЦЕНЫ / НАСТРОЙКИ (частично: B09, G05, G06, G11, G21): плитки 5 миров и 6 цветов с живым превью, качество, reduce-motion.
+   Остальные секции S03 (звук, присутствие, экспорт скина, ECO-расписание) — для проверяющего. */
+import { WORLDS, COLORS, getWorld, setWorld, getColor, setColor, isReduce, setReduce, getMood, MATS, ATMS, WORLD_MAT, getMat, setMat, getAtm, setAtm, getLayer, setLayer, checkNow, getStyle, getStyleLog, getPresets, savePreset, deletePreset, applyStyle } from '../worlds.js';
+import { LAYERS, check } from '../compat.js';
+import { esc } from '../lib/db.js';
+const LS = { g: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, s: (k, v) => { try { v === '' ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* нет хранилища */ } } };
+const HUES = { gold: 76, copper: 42, glacier: 244, ion: 185, amethyst: 303, platinum: 242 };
+const QUALITY = [['auto', 'АВТО', 'по GPU + адаптивный бюджет FPS'], ['eco', 'ECO', '½ разрешения, 30 к/с, без частиц'], ['on', 'BALANCED', 'DPR ≤ 1.5, частицы'], ['high', 'MAX', 'DPR ≤ 2, bloom (postprocessing)']];
+export function mount(el, { scene }) {
+  const q = LS.g('nox.quality', 'auto');
+  el.innerHTML = `<div class="page"><div class="page-h"><h1>Миры и сцена</h1><nox-state id="sSc" label="Сцена"></nox-state></div>
+    <section class="panel" aria-labelledby="hW"><h2 id="hW" style="font-size:18px">5 миров</h2><p class="dim">Мир — набор токенов: цвета, шрифт, формы, ритм движения. Сцена и интерфейс читают одни и те же токены.</p>
+      <div class="tiles" id="worlds" role="group" aria-label="Миры">${WORLDS.map((w) => `<button type="button" class="tile" data-nox-world="${w.id}" data-w="${w.id}" aria-pressed="${w.id === getWorld()}"><span class="sw"></span><b>${w.name}</b><small>${w.note}</small></button>`).join('')}</div></section>
+    <section class="panel" style="margin-top:14px" aria-labelledby="hC"><h2 id="hC" style="font-size:18px">6 цветов</h2><p class="dim">Цвет не зависит от мира. «Цвет мира» возвращает родной оттенок. Если включено «следовать настроению», а данных настроения нет — остаётся цвет мира.</p>
+      <div class="tiles" id="colors" role="group" aria-label="Цвета">${COLORS.map((c) => `<button type="button" class="tile ctile" data-c="${c.id}" style="--ch:${HUES[c.id] ?? 'var(--w-hue)'};--cs:${c.id === 'platinum' ? .12 : 1}" aria-pressed="${c.id === getColor()}"><span class="sw"></span><b>${c.name}</b></button>`).join('')}</div>
+      <p style="margin-top:12px"><wa-switch id="follow" ${LS.g('nox.mood.follow', '1') === '1' ? 'checked' : ''}>Следовать настроению NOX (mood_ui)</wa-switch> <nox-state id="sMood" compact></nox-state></p></section>
+    <section class="panel" style="margin-top:14px" aria-labelledby="hQ"><h2 id="hQ" style="font-size:18px">Качество и движение</h2>
+      <div class="tiles" id="quality" role="group" aria-label="Качество">${QUALITY.map(([id, n, d]) => `<button type="button" class="tile" data-q="${id}" aria-pressed="${id === q}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+      <p style="margin-top:12px"><wa-switch id="reduce" ${isReduce() ? 'checked' : ''}>Уменьшить движение (сцена — один кадр, переходы отключены)</wa-switch></p>
+      <p class="mono dim" id="sInfo"></p></section>
+    <section class="panel" style="margin-top:14px" aria-labelledby="hM"><h2 id="hM" style="font-size:18px">6 материалов кнопок</h2><p class="dim">Материал не зависит от мира. «Авто» — материал по миру (${WORLDS.map((w) => w.name + ' → ' + (MATS.find((m) => m.id === WORLD_MAT[w.id])?.name)).join(', ')}). Живой образец — реальная кнопка в каждой плитке.</p>
+      <div class="mat-grid" id="mats" role="group" aria-label="Материалы кнопок"><button type="button" class="tile" data-m="" aria-pressed="${getMat() === ''}"><b>Авто</b><small>по миру</small></button>${MATS.map((m) => `<button type="button" class="tile" data-m="${m.id}" aria-pressed="${m.id === getMat()}"><span class="mat-btn" data-mat-prev="${m.id}" style="margin-bottom:8px" aria-hidden="true">Кнопка</span><b>${m.name}</b><small>${m.note}</small></button>`).join('')}</div>
+      <p style="margin-top:12px"><wa-button variant="brand">Пример</wa-button> <wa-button appearance="outlined">Пример</wa-button> <wa-button disabled>Отключена</wa-button> <wa-button variant="danger" appearance="outlined">Опасная</wa-button></p></section>
+    <section class="panel" style="margin-top:14px" aria-labelledby="hL"><h2 id="hL" style="font-size:18px">Слой FX (один из пяти)</h2><p class="dim">Дополнительный слой поверх живой сцены мира; матрица совместимости из ТЗ V6: слой подходит не всем мирам, дорогие слои запрещены в ECO. Несовместимое не применяется — показывается причина и одна согласованная альтернатива.</p>
+      <div class="tiles" id="layers" role="group" aria-label="Слой FX">${LAYERS.map((l) => `<button type="button" class="tile" data-l="${l.id}" aria-pressed="${l.id === getLayer()}"><b>${l.name}</b><small>${l.note}${l.worlds ? ' · ' + l.worlds.join(', ').toUpperCase() : ''}</small></button>`).join('')}</div>
+      <p class="mono" id="cmpMsg" role="status" aria-live="polite" style="margin-top:10px"></p><p><wa-button id="cmpAlt" appearance="outlined" size="s" hidden>Применить альтернативу</wa-button></p></section>
+    <section class="panel" style="margin-top:14px" aria-labelledby="hA"><h2 id="hA" style="font-size:18px">12 атмосфер</h2><p class="dim">Слой света/частиц над сценой, под интерфейсом. Не перекрывает управление (pointer-events: none), при «уменьшить движение» не анимируется.</p>
+      <div class="tiles" id="atms" role="group" aria-label="Атмосферы"><button type="button" class="tile" data-a="" aria-pressed="${getAtm() === ''}"><b>Ясно</b><small>без атмосферы</small></button>${ATMS.map((a) => `<button type="button" class="tile" data-a="${a.id}" aria-pressed="${a.id === getAtm()}"><span class="atm-prev"><span style="position:absolute;inset:0;background:var(--ap-${a.id})"></span></span><b>${a.name}</b></button>`).join('')}</div></section>
+    <section class="panel" style="margin-top:14px" aria-labelledby="hP"><h2 id="hP" style="font-size:18px">Приложение (PWA)</h2><p class="dim">Service worker на workbox-precaching: оболочка работает без сети после первого открытия; ответы сервера (/api, /v7, /memory…) в кэш не кладутся.</p>
+      <p><wa-button id="pwaInst" appearance="outlined" disabled>Установить как приложение</wa-button> <wa-button id="pwaClr" appearance="outlined" size="s">Сбросить кэш оболочки</wa-button></p><p class="mono dim" id="pwaInfo" role="status"></p></section>
+    <section class="panel" style="margin-top:14px" aria-labelledby="hSt"><h2 id="hSt" style="font-size:18px">Стиль: пресеты, границы, история</h2><p class="dim">Пресет — именованный снимок оформления (мир, цвет, материал, атмосфера, слой FX, качество). Границы — матрица совместимости ТЗ V6: несовместимое не применяется, причина показывается. История — последние 50 изменений, только в этом браузере.</p>
+      <div class="wow-bar"><label class="dim" for="stN">Имя пресета</label><input id="stN" class="mono" maxlength="30" style="min-width:160px"><wa-button id="stS" size="s" appearance="outlined">Сохранить текущий</wa-button></div>
+      <ul id="stL" style="margin:6px 0;padding:0;list-style:none"></ul><p class="mono dim" id="stM" role="status" aria-live="polite"></p>
+      <h3 style="font-size:15px;margin:10px 0 4px">Границы текущего мира</h3><p class="mono" id="stB"></p>
+      <h3 style="font-size:15px;margin:10px 0 4px">История</h3><ol id="stH" class="mono" style="margin:0;padding-left:22px;max-height:200px;overflow:auto"></ol></section>
+    <section class="panel" style="margin-top:14px" aria-labelledby="hX"><h2 id="hX" style="font-size:18px">Скин: экспорт / импорт</h2><p class="dim">JSON с миром, цветом, качеством, reduce и «следовать настроению». Хранится только у вас.</p>
+      <wa-button id="skExp">Экспорт JSON</wa-button> <wa-button id="skImp" appearance="outlined">Импорт JSON…</wa-button><input type="file" id="skFile" accept="application/json" hidden><p class="mono dim" id="skMsg" role="status"></p></section>
+    <section class="panel" style="margin-top:14px"><h2 style="font-size:18px">Звук · присутствие · тихие часы · ECO-расписание</h2>
+      <p><nox-state status="HOLD" reason="нужны soundscape.js (SELF), /presence/state (WOW :8096) и серверное расписание; в этой оболочке не подключены" source="MAP.md"></nox-state> <span class="dim">Настройки не имитируются; подключить на живом S1.</span></p></section></div>`;
+  const $ = (s) => el.querySelector(s), press = (box, attr, val) => box.querySelectorAll('.tile').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset[attr] === val)));
+  let pend = null;
+  const cmsg = (t, alt) => { $('#cmpMsg').textContent = t; $('#cmpAlt').hidden = !alt; pend = alt || null; };
+  const refreshCompat = () => {
+    const mark = (box, attr, fn) => box.querySelectorAll('.tile').forEach((t) => { const r = fn(t.dataset[attr]); t.dataset.blocked = r.ok ? '' : '1'; t.title = r.ok ? '' : r.reasons.join('; '); t.setAttribute('aria-disabled', String(!r.ok)); t.style.opacity = r.ok ? '' : '.45'; });
+    mark($('#worlds'), 'w', (v) => checkNow({ world: v })); mark($('#mats'), 'm', (v) => checkNow({ mat: v })); mark($('#layers'), 'l', (v) => checkNow({ layer: v }));
+  };
+  /* применить с проверкой матрицы: при отказе — причина + одна альтернатива (кнопка) */
+  const tryApply = (kind, val) => {
+    const r = kind === 'w' ? setWorld(val) : kind === 'm' ? setMat(val) : setLayer(val);
+    if (r.ok === false) { const a = r.alt || {}, parts = []; if ('mat' in a) parts.push(['m', a.mat, 'материал «' + (MATS.find((m) => m.id === a.mat)?.name || 'Авто') + '»']); if ('layer' in a) parts.push(['l', a.layer, 'без слоя FX']);
+      cmsg('Заблокировано: ' + r.reasons.join('; ') + (parts.length ? '. Альтернатива: ' + parts[0][2] + '.' : ''), parts.length ? () => { const [k, v] = parts[0]; k === 'm' ? setMat(v) : setLayer(v); const r2 = kind === 'w' ? setWorld(val) : kind === 'm' ? setMat(val) : setLayer(val); sync(); cmsg(r2.ok === false ? 'Всё ещё заблокировано: ' + r2.reasons.join('; ') : 'Применено вместе с альтернативой', null); } : null);
+    } else cmsg('Применено', null);
+    sync();
+  };
+  const sync = () => { press($('#worlds'), 'w', getWorld()); press($('#mats'), 'm', getMat()); press($('#layers'), 'l', getLayer()); refreshCompat(); };
+  $('#cmpAlt').addEventListener('click', () => pend && pend());
+  $('#worlds').addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (b) tryApply('w', b.dataset.w); });
+  $('#layers').addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (b) tryApply('l', b.dataset.l); });
+  document.addEventListener('nox:quality', refreshCompat); setTimeout(refreshCompat, 0);
+  $('#colors').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { setColor(b.dataset.c); press($('#colors'), 'c', b.dataset.c); } });
+  $('#mats').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) tryApply('m', b.dataset.m); });
+  $('#atms').addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) { setAtm(b.dataset.a); press($('#atms'), 'a', b.dataset.a); } });
+  const pwa = async () => { const r = await navigator.serviceWorker?.getRegistration?.(), keys = await (caches?.keys?.() || []); $('#pwaInfo').textContent = `service worker: ${r ? (r.active ? 'активен' : 'устанавливается') : window.__noxSW?.error ? 'FAIL ' + window.__noxSW.error : 'не зарегистрирован (нужен https/localhost)'} · кэши: ${keys.join(', ') || 'нет'} · режим: ${matchMedia('(display-mode: standalone)').matches ? 'установлено' : 'вкладка браузера'}`; $('#pwaInst').disabled = !window.__noxInstall; };
+  document.addEventListener('nox:installable', pwa); pwa(); setTimeout(pwa, 1500);
+  $('#pwaInst').addEventListener('click', async () => { const e = window.__noxInstall; if (!e) return; e.prompt(); await e.userChoice; pwa(); });
+  $('#pwaClr').addEventListener('click', async () => { for (const k of await caches.keys()) await caches.delete(k); (await navigator.serviceWorker?.getRegistration?.())?.unregister(); $('#pwaInfo').textContent = 'кэш сброшен, service worker снят; перезагрузите страницу'; });
+  $('#quality').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b) return; LS.s('nox.quality', b.dataset.q); press($('#quality'), 'q', b.dataset.q); document.dispatchEvent(new CustomEvent('nox:quality', { detail: b.dataset.q })); });
+  $('#follow').addEventListener('change', (e) => { LS.s('nox.mood.follow', e.target.checked ? '1' : '0'); document.dispatchEvent(new CustomEvent('nox:mood-follow')); });
+  $('#reduce').addEventListener('change', (e) => setReduce(e.target.checked));
+  const info = () => { const sc = scene; $('#sSc').apply({ status: sc?.ok ? 'LIVE' : 'FAIL', reason: sc?.ok ? '' : sc?.reason || 'сцена не запущена', source: 'three r186 / WebGL', ts: Date.now() }); $('#sInfo').textContent = sc?.ok ? `уровень: ${sc.level} · ${sc.fps || '—'} к/с · камера: ${sc.cue}` : ''; };
+  const msg = (t) => ($('#skMsg').textContent = t), SK = ['nox.world', 'nox.color', 'nox.quality', 'nox.reduce', 'nox.mood.follow'];
+  $('#skExp').addEventListener('click', () => { const o = { nox_skin: 1, world: getWorld(), color: getColor(), quality: LS.g('nox.quality', 'auto'), reduce: isReduce(), mat: getMat(), layer: getLayer(), atm: getAtm(), follow: LS.g('nox.mood.follow', '1') === '1' }; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2)], { type: 'application/json' })); a.download = 'nox-skin.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); msg('экспортировано'); });
+  $('#skImp').addEventListener('click', () => $('#skFile').click());
+  $('#skFile').addEventListener('change', async (e) => { try { const o = JSON.parse(await e.target.files[0].text()); if (!o.nox_skin || !WORLDS.some((w) => w.id === o.world)) throw new Error('не скин NOX или неизвестный мир');
+    const qv = ['eco', 'on', 'high'].includes(o.quality) ? o.quality : 'on', cr = check({ world: o.world, mat: o.mat || '', layer: o.layer || '', quality: qv }, WORLD_MAT); if (!cr.ok) throw new Error('сочетание запрещено матрицей: ' + cr.reasons.join('; '));
+    setLayer(''); setMat(''); setWorld(o.world); setLayer(o.layer || ''); setColor(COLORS.some((c) => c.id === o.color) ? o.color : ''); if (['auto', 'eco', 'on', 'high'].includes(o.quality)) { LS.s('nox.quality', o.quality); document.dispatchEvent(new CustomEvent('nox:quality', { detail: o.quality })); }
+    setMat(o.mat || ''); setAtm(o.atm || ''); sync(); press($('#mats'), 'm', getMat()); press($('#atms'), 'a', getAtm()); setReduce(!!o.reduce); LS.s('nox.mood.follow', o.follow ? '1' : '0'); press($('#worlds'), 'w', o.world); msg('импортировано: мир ' + o.world); } catch (err) { msg('FAIL: ' + err.message); } e.target.value = ''; });
+  const WN = Object.fromEntries(WORLDS.map((w) => [w.id, w.name])), fmt = (x) => `${WN[x.world] || x.world} · цвет ${x.color || 'мира'} · мат ${x.mat || 'авто'} · атм ${x.atm || '—'} · слой ${x.layer || '—'} · ${x.quality}`;
+  const paintStyle = () => { const pl = getPresets(); $('#stL').innerHTML = pl.map((p, i) => `<li class="wow-bar" style="margin:2px 0"><b>${esc(p.name)}</b><span class="dim">${esc(fmt(p))}</span><wa-button size="s" appearance="outlined" data-ap="${i}">Применить</wa-button><wa-button size="s" appearance="outlined" variant="danger" data-dp="${i}" aria-label="Удалить пресет ${esc(p.name)}">Удалить</wa-button></li>`).join('') || '<li class="dim">пресетов нет</li>';
+    const w = getWorld(), bad = LAYERS.filter((l) => !check({ world: w, mat: getMat(), layer: l.id, quality: 'on' }, WORLD_MAT).ok).map((l) => l.name), badM = MATS.filter((m) => !check({ world: w, mat: m.id, layer: '', quality: 'on' }, WORLD_MAT).ok).map((m) => m.name);
+    $('#stB').textContent = `${WN[w]}: запрещённые слои — ${bad.join(', ') || 'нет'}; запрещённые материалы — ${badM.join(', ') || 'нет'}; в ECO запрещены дорогие слои (prism, lensing); максимум один слой.`;
+    $('#stH').innerHTML = getStyleLog().slice().reverse().map((x) => `<li>${new Date(x.ts).toLocaleString('ru')} · ${esc(fmt(x))}</li>`).join('') || '<li class="dim">записей нет</li>'; };
+  $('#stS').addEventListener('click', () => { $('#stM').textContent = savePreset($('#stN').value) ? 'пресет сохранён' : 'введите имя пресета'; paintStyle(); });
+  $('#stL').addEventListener('click', (e) => { const a = e.target.closest('[data-ap]'), d = e.target.closest('[data-dp]'); if (a) { const r = applyStyle(getPresets()[+a.dataset.ap]); press($('#colors'), 'c', getColor()); press($('#atms'), 'a', getAtm()); sync(); $('#stM').textContent = r.ok ? 'пресет применён' : 'применён частично, не применено: ' + r.skipped.join(' | '); } else if (d) { deletePreset(getPresets()[+d.dataset.dp]?.name); paintStyle(); } paintStyle(); });
+  paintStyle(); document.addEventListener('nox:style', paintStyle);
+  info(); const t = setInterval(info, 1500);
+  const mood = () => { const m = getMood(); $('#sMood').apply({ status: m ? 'LIVE' : 'NA', reason: m ? '' : 'данных настроения нет — действует цвет мира', source: '/v7/state/mood_ui', ts: Date.now() }); };
+  mood(); document.addEventListener('nox:mood', mood);
+  return () => { clearInterval(t); document.removeEventListener('nox:mood', mood); document.removeEventListener('nox:style', paintStyle); document.removeEventListener('nox:installable', pwa); };
+}
