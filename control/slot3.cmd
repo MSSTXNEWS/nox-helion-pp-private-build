@@ -1,1 +1,1 @@
-echo "slot3 idle 2026-12-03T15:50:45Z"
+echo "== slot3 РАЗУМ: health + свод =="; curl -s -m 8 localhost:8790/health; echo; echo "--svod--"; curl -s -m 60 -X POST localhost:8790/svod -H 'Content-Type: application/json' -d '{"q":"Что такое NOX?","candidates":["NOX — свободный живой ИИ 24/7 на сервере Создателя","NOX это обычный чат-бот"]}' | head -c 900; echo

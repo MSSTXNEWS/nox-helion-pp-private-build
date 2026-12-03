@@ -1,1 +1,1 @@
-echo "slot8 idle 2026-12-03T15:50:45Z"
+echo "== slot8 СТУДИИ: состав + самотест =="; ls -la /workspace/nox/studii 2>&1 | head -20; echo "--legal corpus--"; ls -R /workspace/nox/state/legal_corpus 2>&1 | head -10; echo "--models53 status--"; python3 /workspace/nox/control_repo/deploy/studii/models53.py status 2>&1 | head -10

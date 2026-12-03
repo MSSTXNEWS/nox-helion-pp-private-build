@@ -1,1 +1,1 @@
-echo "slot4 idle 2026-12-03T15:50:45Z"
+echo "== slot4 ПАМЯТЬ M0-M7 =="; curl -s -m 8 localhost:8790/memory/stats; echo; curl -s -m 10 -X POST localhost:8790/memory/recall -H 'Content-Type: application/json' -d '{"q":"Создатель"}' | head -c 600; echo

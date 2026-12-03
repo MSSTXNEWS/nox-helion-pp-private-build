@@ -1,1 +1,1 @@
-echo "slot5 idle 2026-12-03T15:50:45Z"
+echo "== slot5 РЕФЛЕКС + КОНСИЛИУМ =="; curl -s -m 8 -X POST localhost:8790/reflex -H 'Content-Type: application/json' -d '{"q":"который час"}'; echo; echo "--council fast head--"; curl -s -m 12 -N "localhost:8790/council?q=привет&profile=fast" | head -c 500; echo

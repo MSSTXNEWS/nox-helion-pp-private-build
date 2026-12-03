@@ -1,1 +1,1 @@
-echo "slot9 idle 2026-12-03T15:50:45Z"
+echo "== slot9 ДОКАЧКА/ДИСК =="; df -h /workspace | tail -1; echo "--dl log--"; tail -18 /workspace/nox/agent/out/dl_daemon.log 2>&1; echo "--крупное на диске--"; du -sh /workspace/nox/models/* 2>/dev/null | sort -h | tail -15
