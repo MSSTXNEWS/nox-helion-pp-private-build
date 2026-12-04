@@ -1,5 +1,5 @@
 # nox_channels_daemon.py — служба «каналы навсегда» (24/7, под supervisor: программа nox_channels, autostart/autorestart).
-# Каждые 30-60с проверяет 10 каналов управления/отчётов (процесс/порт/свежесть файла) и перезапускает упавшие.
+# Каждые 30-60с проверяет 11 каналов (11-й — ЛИМФА nox_lymph) управления/отчётов (процесс/порт/свежесть файла) и перезапускает упавшие.
 # Каждый канал — в своём try/except с таймаутом и backoff: один канал не роняет демон. Идемпотентен (flock), запуск под `python3 -I`.
 # Пишет control_reports/channels.txt, state/channels.json и channels.html (в served-папку веба). Ничего не удаляет, ключи не трогает,
 # обучение не запускает (никаких train/distill/finetune/lora/sft/dpo). Drive без creds = HOLD (не рестартуем впустую).
@@ -124,6 +124,21 @@ def c_watch():
         sh("cp -f %s/nox_bringup_all.py %s/nox_bringup_all.py" % (REPO_D, OPS), 10)
         spawn("cd %s && NOX_DEPLOY_DIR=%s nohup setsid python3 -I ops/nox_bringup_all.py --watch >>control_reports/bringup_watch.txt 2>&1 &" % (R, REPO_D), "watch"); return "nohup nox_bringup_all.py --watch"
     return check, revive
+def c_lymph():
+    """канал 11: ЛИМФА (авто-очистка диска). Жива = supervisor RUNNING и heartbeat state/lymph.hb свежий (демон бьёт ~каждые 30с)."""
+    def check():
+        s = sup_state("nox_lymph"); a = age(ST + "/lymph.hb")
+        if s == "ABSENT" and not os.path.exists(OPS + "/nox_lymph_daemon.py"): return "HOLD", "Лимфа ещё не ставилась (slot175 / nox_lymph_install.py) — HOLD"
+        mode = "?"
+        try: mode = json.load(open(ST + "/lymph.json")).get("enabled") is True and "LIVE" or "DRY-RUN"
+        except Exception: pass
+        return ("ALIVE" if (s == "RUNNING" and a < 240) else "DEAD"), "supervisor=%s heartbeat=%ds режим=%s отчёт=lymph.txt %dмин" % (s, min(a, 99999), mode, min(age(CR + "/lymph.txt"), 9e6) // 60)
+    def revive():
+        s = sup_state("nox_lymph")
+        if s == "ABSENT":
+            spawn("cd %s && timeout 170 bash %s/slot175.cmd" % (R, REPO_C), "lymph"); return "повтор slot175.cmd (установка Лимфы)"
+        sup("restart nox_lymph" if s == "RUNNING" else "start nox_lymph", 40); return "supervisorctl (re)start nox_lymph"
+    return check, revive
 def c_self():
     def check():
         a = age(CR + "/channels.txt")
@@ -139,7 +154,8 @@ CH = [("poller", "Поллер nox_control_poll (приём команд)") + c_
       ("drive", "Google Drive sync (NOX_SERVER_REPORT.*)") + c_drive(),
       ("upcycle", "up_status.txt / all_up.txt (цикл сводки)") + c_upcycle(),
       ("watch", "nox_bringup_watch (сторож подъёма)") + c_watch(),
-      ("channels", "channels.html + channels.txt (сводка 10 каналов)") + c_self()]
+      ("channels", "channels.html + channels.txt (сводка каналов)") + c_self(),
+      ("lymph", "ЛИМФА nox_lymph (авто-очистка диска, lymph.txt)") + c_lymph()]
 FAILS = {}; LASTREV = {}
 def bridge_beat():
     try:
@@ -167,7 +183,7 @@ def cycle():
     return rows
 def write_out(rows):
     al = sum(r["state"] == "ALIVE" for r in rows); ho = sum(r["state"] == "HOLD" for r in rows); de = sum(r["state"] == "DEAD" for r in rows)
-    head = "ЖИВО %d/10, HOLD %d, МЁРТВО %d" % (al, ho, de)
+    head = "ЖИВО %d/%d, HOLD %d, МЁРТВО %d" % (al, len(rows), ho, de)
     t = "=== NOX CHANNELS %s ===\n%s  (обновление каждые ~%dс)\n" % (now(), head, PERIOD)
     for i, r in enumerate(rows, 1):
         t += "%02d %-6s %-52s %s%s\n" % (i, r["state"], r["title"], r["detail"][:160], ("  -> " + r["action"]) if r["action"] else "")
