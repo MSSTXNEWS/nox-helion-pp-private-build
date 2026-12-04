@@ -219,6 +219,55 @@ def prune_cache():
         log("prune кэша загрузок:", sh("%s -I %s %s 2>&1 | tail -3" % (sys.executable or "python3", pr, CACHE), 300))
     else: log("prune кэша: нечего (нет", CACHE, "или hf_cache_prune.py)")
 
+CACHE_PAT = re.compile(r"cache|torch|inductor|triton|compile|numba|\.tmp|^tmp|psm_|sem\.|__KMP|\.part$|\.incomplete$|huggingface|xet", re.I)
+WEIGHT_EXT = (".gguf", ".safetensors", ".bin", ".onnx", ".pt", ".pth", ".ckpt")
+MIN_AGE_S = 3600
+def prune_extra_caches(stat):
+    """агрессивно, но безопасно: (а) пересоздаваемые кэши под /dev/shm и torch/compile-кэши, (б) осиротевшие файлы в /dev/shm вне корней моделей, которые никто не держит:
+    кэш-мусор удаляем; веса — сначала копия на диск (models/shm_offload/orphans) с побайтной сверкой. Возраст > 1 ч, держатели через /proc, защищённые пути не трогаем."""
+    h, cmd = holders(); prot = protected_paths(); now = time.time(); known = tuple(r.rstrip("/") + "/" for r in SHM_ROOTS)
+    cands = []
+    try:
+        for e in os.listdir("/dev/shm"):
+            p = os.path.join("/dev/shm", e)
+            if p.rstrip("/") + "/" in known or any(p.rstrip("/") == r.rstrip("/") for r in SHM_ROOTS) or p.rstrip("/") == CACHE.rstrip("/"): continue
+            cands.append(p)
+    except OSError: pass
+    for g in glob.glob("/tmp/torchinductor_*") + glob.glob("/tmp/triton*") + glob.glob("/root/.cache/torch/inductor*") + glob.glob("/root/.triton/cache"):
+        cands.append(g)
+    freed = 0
+    for p in cands:
+        if time.time() > DEADLINE: break
+        files = [os.path.join(dp, f) for dp, dn, fn in os.walk(p) for f in fn] if os.path.isdir(p) else [p]
+        for f in files:
+            try: st = os.lstat(f)
+            except OSError: continue
+            if not os.path.isfile(f) or os.path.islink(f): continue
+            if f in h or any(f.startswith(x) or x.startswith(f) for x in prot): continue
+            if now - st.st_mtime < MIN_AGE_S: continue
+            if os.path.basename(f).startswith("nox_") and f.endswith((".lock", ".pid")): continue
+            is_cache = bool(CACHE_PAT.search(f)) and not f.lower().endswith(WEIGHT_EXT)
+            if is_cache:
+                if DRY: log("  [dry] rm кэш", f, "%.2f ГБ" % (st.st_size / GB)); continue
+                try: os.unlink(f); freed += st.st_size; man("cache_removed", f, "", st.st_size)
+                except OSError: pass
+            elif f.lower().endswith(WEIGHT_EXT):
+                dst = os.path.join(R, "models", "shm_offload", "orphans", os.path.relpath(f, "/dev/shm") if f.startswith("/dev/shm/") else os.path.basename(f))
+                if shutil.disk_usage(R).free / GB - st.st_size / GB < FLOOR: stat["failed"].append("%s: нет места для копии сироты" % f); continue
+                if DRY: log("  [dry] сирота-вес -> диск", f, "%.2f ГБ" % (st.st_size / GB)); continue
+                try:
+                    if not (os.path.isfile(dst) and same_bytes(f, dst)) and not copy_to_disk(f, dst): raise RuntimeError("сверка не совпала")
+                    os.unlink(f); freed += st.st_size; stat["copied"] += st.st_size; man("orphan_moved", f, dst, st.st_size)
+                except Exception as ex: stat["failed"].append("%s: %s" % (f, str(ex)[:80]))
+    if not DRY:
+        for p in cands:
+            if os.path.isdir(p):
+                for dp, dn, fn in os.walk(p, topdown=False):
+                    try:
+                        if not os.listdir(dp): os.rmdir(dp)
+                    except OSError: pass
+    stat["freed"] += freed; log("доп. кэши/сироты: освобождено %.2f ГБ (кэши torch/compile, не-модельные файлы /dev/shm старше 1 ч; сироты-веса сохранены на диске)" % (freed / GB))
+
 def write_policy():
     pol = {k: os.environ.get(k, v) for k, v in POLICY.items()}
     pol["_ts"] = time.strftime("%F %T"); pol["_doc"] = "docs/NOX_COMPUTE_ARCHITECTURE.md"
@@ -265,12 +314,12 @@ def main():
     before = snap("ДО")
     for sz, p in top_shm()[:12]: log("  tmpfs: %8.2f ГБ  %s" % (sz / GB, p))
     st = {"freed": 0, "copied": 0, "kept_busy": [], "kept_core": [], "kept_hot": [], "deleted_redundant": 0, "failed": []}
-    prune_cache()
+    prune_cache(); prune_extra_caches(st)
     log("--- выгрузка tmpfs -> диск (проход 1)"); offload_pass("1", st)
     pol = write_policy()
     run_loader()
     log("--- выгрузка tmpfs -> диск (проход 2, после перевода CPU-служб на диск-пути)"); st["kept_busy"] = []; offload_pass("2", st)
-    prune_cache(); drop_caches()
+    prune_cache(); prune_extra_caches(st); drop_caches()
     after = snap("ПОСЛЕ")
     roles = read_json(ST + "/cpu_roles.json") or {}; rep = read_json(ST + "/load_all_models_report.json") or {}
     log("--- ИТОГ")
@@ -281,7 +330,7 @@ def main():
     rr = (roles.get("roles") or {})
     log("CPU-роли (state/cpu_roles.json): " + (", ".join("%s:%s:%s" % (k, v.get("model"), v.get("status")) for k, v in rr.items()) or "нет данных (служб не запускалось)"))
     if rep: log("роли ACTIVE: %s -> %s | стали ACTIVE: %s" % (len(rep.get("active_before") or []), len(rep.get("active_after") or []), ", ".join(rep.get("newly_active") or []) or "нет"))
-    log("GPU: до=%s после=%s (МБ used,total) — VRAM этим скриптом не трогался; GPU-тир (flux/ace-step/gpt-oss-120b) без слова Создателя не включать" % (before.get("gpu_mb"), after.get("gpu_mb")))
+    log("GPU свободно для решений Создателя: см. total-used; до=%s после=%s (МБ used,total) — VRAM этим скриптом не трогался; GPU-тир (flux/ace-step/gpt-oss-120b) без слова Создателя не включать" % (before.get("gpu_mb"), after.get("gpu_mb")))
     b0 = (before.get("budget_default_headroom") or {}).get("budget_gb"); b1 = (after.get("budget_default_headroom") or {}).get("budget_gb"); b2 = (after.get("budget_policy_headroom") or {}).get("budget_gb")
     log("ram_budget: ДО=%s ГБ -> ПОСЛЕ=%s ГБ (headroom по умолчанию) / %s ГБ (headroom политики %s)" % (b0, b1, b2, os.environ.get("NOX_RAM_HEADROOM_GB")))
     if (b1 or 0) < 1 and (b2 or 0) < 1: log("ВНИМАНИЕ: бюджет всё ещё <1 ГБ — остаток держат процессы (см. 'занято'), тело :8104 не тронуто. Нужно решение Создателя: перевести эти службы на диск/остановить.")
