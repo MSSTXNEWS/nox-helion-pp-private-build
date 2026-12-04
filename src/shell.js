@@ -12,6 +12,7 @@ import './components/nox-mini.js';
 import './components/nox-presence.js';
 import { startRouter } from './router.js';
 import { initCanon } from './canon.js';
+import './a11y.js';
 
 const $ = (s) => document.querySelector(s);
 const LS = { g: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } } };

@@ -48,10 +48,6 @@ nox-dock{display:flex;justify-content:center;padding:6px var(--nox-pad) calc(10p
 .dk-row{display:flex;justify-content:center;gap:2px}
 .dk-btn::part(base){flex-direction:column;gap:2px;min-width:78px;min-height:var(--nox-tap);padding:4px 6px}.dk-btn::part(label){font-size:9.5px;letter-spacing:.07em}
 .dk-btn::part(start){margin:0}
-html:not([data-route="home"]) .dk-pill{opacity:.62}
-html:not([data-route="home"]) .dk-pill:hover,html:not([data-route="home"]) .dk-pill:focus-within{opacity:1}
-html:not([data-route="home"]) .dk-btn::part(base){min-width:56px}
-@media (max-width:760px){.dk-pill{width:100%;padding:4px}.dk-row{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.dk-btn::part(base){min-width:64px}}
 
 /* ---------- страницы ---------- */
 .page{max-width:1200px;margin:0 auto;padding:8px 0 24px}

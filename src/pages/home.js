@@ -17,11 +17,11 @@ export function mount(el) {
     <span class="chip">Мир <b>${w.name}</b></span>
     <span class="chip">Тело <nox-state id="hBody" src="/v7/health" every="20000" compact></nox-state></span>
     <span class="chip">Настроение <b id="hMood">н/д</b></span>
-    <span class="chip dim">Ctrl+K — поиск · «?» — клавиши · M — меню · солнце — главная</span>
-    <button type="button" class="chip hm-tg" id="hmTg" aria-expanded="${!hide}" aria-controls="hmDesk">${hide ? 'Показать рабочий стол' : 'Скрыть рабочий стол'}</button></div>
+    <span class="chip dim hint">Ctrl+K — поиск · «?» — клавиши · M — меню</span>
+    ${tour.done ? '' : `<button type="button" class="chip hm-first-chip" id="hmTour" aria-label="Первый запуск: ${tour.seen?.length ? 'продолжить тур' : 'начать тур'}">Первый запуск · ${tour.seen?.length ? 'продолжить' : 'тур'}</button>`}
+    <button type="button" class="chip hm-tg" id="hmTg" aria-expanded="${!hide}" aria-controls="hmDesk">${hide ? 'Рабочий стол' : 'Скрыть стол'}</button></div>
     <section class="home-desk" id="hmDesk" aria-label="Рабочий стол" ${hide ? 'hidden' : ''}>
       <h1 class="hm-h">${greet()}, Создатель</h1>
-      ${tour.done ? '' : `<div class="hm-card hm-first" role="note"><b>Первый запуск</b><span class="dim">Короткий тур по оболочке: ${tour.seen?.length ? 'пройдено шагов ' + tour.seen.length : 'займёт минуту'}.</span><button type="button" class="hm-b" id="hmTour">${tour.seen?.length ? 'Продолжить тур' : 'Начать тур'}</button></div>`}
       <div class="hm-row" role="group" aria-label="Быстрые действия">${QUICK.map(([id, t]) => `<a class="hm-b" href="#/${id}" data-quick="${id}">${t}</a>`).join('')}<button type="button" class="hm-b" id="hmMenu">Меню разделов</button></div>
       <div class="hm-grid">
         <div class="hm-card" id="hmCont"><b>Продолжить работу</b>${contR ? `<a href="#/${contR.id}" class="hm-l">${esc(contR.title)}</a><span class="dim">там вы остановились</span>` : '<span class="dim">пока нечего продолжать</span>'}</div>
@@ -31,7 +31,7 @@ export function mount(el) {
       </div></section></div>`;
   const on = (e) => { const d = e.detail?.data?.data; el.querySelector('#hMood').textContent = d && (d.label || d.mood) ? (d.label || d.mood) : 'н/д'; };
   document.addEventListener('nox:mood', on); if (window.__noxMood) on({ detail: window.__noxMood });
-  el.querySelector('#hmTg').addEventListener('click', (e) => { const d = el.querySelector('#hmDesk'), h = !d.hidden; d.hidden = h; try { localStorage.setItem('nox.home.hide', h ? '1' : ''); } catch { /* */ } e.currentTarget.textContent = h ? 'Показать рабочий стол' : 'Скрыть рабочий стол'; e.currentTarget.setAttribute('aria-expanded', String(!h)); });
+  el.querySelector('#hmTg').addEventListener('click', (e) => { const d = el.querySelector('#hmDesk'), h = !d.hidden; d.hidden = h; try { localStorage.setItem('nox.home.hide', h ? '1' : ''); } catch { /* */ } e.currentTarget.textContent = h ? 'Рабочий стол' : 'Скрыть стол'; e.currentTarget.setAttribute('aria-expanded', String(!h)); });
   el.querySelector('#hmMenu').addEventListener('click', () => showMenu());
   el.querySelector('#hmTour')?.addEventListener('click', () => startTour());
   return () => document.removeEventListener('nox:mood', on);

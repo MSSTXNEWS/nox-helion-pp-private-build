@@ -31,7 +31,7 @@ export function mountMini(host, opts = {}) {
 export class NoxMini extends HTMLElement {
   connectedCallback() {
     this.setAttribute("role", "complementary"); this.setAttribute("aria-label", "Мини-чат");
-    this.innerHTML = `<wa-button class="mn-fab" variant="brand" size="m" aria-label="Мини-чат НОКС" aria-expanded="false" title="Мини-чат НОКС"><span slot="start">${icon('message-chatbot', 20)}</span><span class="mn-fab-t">НОКС</span></wa-button>
+    this.innerHTML = `<wa-button class="mn-fab" variant="brand" size="m" aria-expanded="false"><span class="sr-only">Мини-чат </span><span slot="start" aria-hidden="true">${icon('message-chatbot', 20)}</span><span class="mn-fab-t">НОКС</span></wa-button>
       <section class="mn-panel panel" hidden aria-label="Мини-чат НОКС"><header><b>Мини-чат НОКС</b><span class="dim mono">диалог как в «Резонансе»</span><span style="flex:1"></span><wa-button class="mn-x" appearance="plain" size="s" aria-label="Свернуть"><span slot="start">${icon('x', 16)}</span><span class="sr-only">Свернуть</span></wa-button></header><div class="mn-host"></div></section>`;
     const fab = this.querySelector('.mn-fab'), pan = this.querySelector('.mn-panel'); let clean = null;
     const set = (open) => { const was = !pan.hidden; pan.hidden = !open; if (was && !open) setTimeout(() => fab.focus(), 0); fab.setAttribute('aria-expanded', open); if (open && !clean) clean = mountMini(this.querySelector('.mn-host')); if (open) setTimeout(() => pan.querySelector('.mn-q')?.focus(), 80); };

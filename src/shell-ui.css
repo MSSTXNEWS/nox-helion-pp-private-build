@@ -1,0 +1,155 @@
+/* NOX · оболочка UI (Дизайн-B): верхнее меню, нижний док/мобильная панель, лист разделов, главная-HUD, страницы разделов, доска, плеер, A11Y.
+   Грузится после buttons.css. Только токены (--btn-*, --hud-*, --nox-*). Цели ≥44px, подписи ≥11px, reduced-motion учтён. */
+
+/* ---------- верхнее меню ---------- */
+.nx-btn::part(base){min-height:var(--nox-tap);font:600 11px var(--nox-font-body);letter-spacing:.08em;color:var(--btn-ghost-fg);padding-inline:10px}
+.nx-btn:hover::part(base){background:var(--btn-ghost-bg-h)}
+.nx-btn[aria-current="page"]::part(base){box-shadow:inset 0 -2px 0 var(--btn-pri-bg);color:var(--btn-ghost-fg)}
+.nx-i .nx-btn::part(base){min-width:var(--nox-tap);padding-inline:9px}
+nox-topbar{padding-block:6px}
+.tb-name{font-size:13px}
+wa-tooltip{--wa-tooltip-font-size:12px;--max-width:240px}
+.tb-menu::part(base){min-width:var(--nox-tap)}
+@media (max-width:900px){nox-topbar{grid-template-columns:var(--nox-tap) 1fr var(--nox-tap)}.tb-right{display:flex;justify-content:flex-end}.tb-right>*:not(#tt-stop){display:none}.tb-right #tt-stop .nx-lb{display:none}.tb-stop::part(base){min-width:var(--nox-tap);padding-inline:10px}}
+@media (min-width:901px){.tb-menu{display:none!important}}
+
+/* ---------- нижний док (≥901px): одна пилюля, подписи 11px ---------- */
+.dk-pill{flex-direction:row;padding:4px 8px;max-width:100%;opacity:1!important;background:var(--hud-bg);border:1px solid var(--hud-bd);backdrop-filter:blur(var(--hud-blur)) saturate(1.3)}
+.dk-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+.dk-btn::part(base){min-width:72px;min-height:52px;padding:4px 6px;flex-direction:column;gap:2px;color:var(--hud-fg)}
+.dk-btn::part(label){font-size:11px;letter-spacing:.05em;line-height:1.2}
+.dk-btn[aria-current="page"]::part(base){background:var(--btn-ghost-bg-h);box-shadow:inset 0 -2px 0 var(--btn-pri-bg)}
+.dk-btn:hover::part(base){background:var(--btn-ghost-bg-h)}
+
+/* ---------- мобильная нижняя панель: 4 вкладки + центральная кнопка ---------- */
+.mb-bar{display:none}
+@media (max-width:900px){
+  .dk-pill{display:none}
+  nox-dock{padding:0}
+  .mb-bar{display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:end;width:100%;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--hud-bg);border-top:1px solid var(--hud-bd);backdrop-filter:blur(var(--hud-blur)) saturate(1.3);-webkit-backdrop-filter:blur(var(--hud-blur)) saturate(1.3);border-radius:20px 20px 0 0}
+  .mb-tab{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;min-width:var(--nox-tap);cursor:pointer;color:var(--hud-fg);border-radius:14px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .mb-ic{display:inline-flex}
+  .mb-lb{font:600 11.5px/1.1 var(--nox-font-body);letter-spacing:.02em}
+  .mb-tab[aria-current]{color:var(--btn-pri-bg)}
+  .mb-tab[aria-current] .mb-lb{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+  .mb-tab:focus-visible,.mb-fab:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+  .mb-fab{all:unset;box-sizing:border-box;justify-self:center;width:60px;height:60px;margin-top:-26px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--btn-pri-bg);color:var(--btn-pri-fg);border:2px solid var(--btn-pri-bd);box-shadow:0 8px 22px -6px var(--btn-pri-bg),0 0 0 5px var(--hud-bg);-webkit-tap-highlight-color:transparent}
+  .mb-fab:active{filter:brightness(.92)}
+  #sceneChip{display:none!important}
+}
+
+/* ---------- лист разделов (плитки, не список) ---------- */
+#noxSheet{--size:min(74vh,560px)}
+#noxSheet::part(dialog),#noxSheet::part(panel){background:var(--nox-bg);color:var(--nox-text);border-radius:22px 22px 0 0;border:1px solid var(--nox-line-strong);box-shadow:0 -20px 60px -10px oklch(0 0 0 / .6)}
+#noxSheet::part(header-actions) {min-width:var(--nox-tap)}
+#noxSheet::part(body){padding:6px 14px calc(18px + env(safe-area-inset-bottom))}
+#noxSheet::part(title){font-size:16px}
+.sh-tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 0 12px;scrollbar-width:none}
+.sh-tab{all:unset;box-sizing:border-box;flex:none;scroll-snap-align:start;min-height:var(--nox-tap);padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;font:600 13px var(--nox-font-body);cursor:pointer;color:var(--btn-sec-fg);background:var(--btn-sec-bg);border:1px solid var(--btn-sec-bd)}
+.sh-tab[aria-selected="true"]{background:var(--btn-pri-bg);color:var(--btn-pri-fg);border-color:var(--btn-pri-bd)}
+.sh-tab:focus-visible,.sh-tile:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+.sh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (min-width:600px){.sh-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.sh-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 6px;border-radius:16px;text-decoration:none;text-align:center;color:var(--nox-text);background:var(--nox-surface-2);border:1px solid var(--nox-line-strong)}
+.sh-tile[aria-current="page"]{border-color:var(--btn-pri-bg);box-shadow:0 0 0 1px var(--btn-pri-bg)}
+.sh-tile:hover{background:var(--nox-accent-soft)}
+.sh-ic{display:inline-flex;color:var(--nox-accent)}
+:root[data-nox-scheme="light"] .sh-ic{color:var(--btn-pri-bg)}
+.sh-lb{font:600 12px/1.2 var(--nox-font-body);overflow-wrap:break-word;hyphens:auto}
+
+/* ---------- главная: HUD поверх ядра ---------- */
+.home-strip{gap:8px;padding:8px 0}
+.home-strip .chip{background:var(--hud-bg);color:var(--hud-fg);border:1px solid var(--hud-bd);border-radius:999px;padding:4px 12px;min-height:32px;font:600 12px var(--nox-font-body);backdrop-filter:blur(var(--hud-blur)) saturate(1.3);-webkit-backdrop-filter:blur(var(--hud-blur)) saturate(1.3)}
+.home-strip .chip.dim{color:var(--hud-dim)}
+.home-strip .chip b{font-weight:700}
+.home-strip button.chip{cursor:pointer;min-height:var(--nox-tap);padding:0 16px}
+.hm-first-chip{background:var(--btn-pri-bg)!important;color:var(--btn-pri-fg)!important;border-color:var(--btn-pri-bd)!important}
+.home-desk{background:var(--hud-bg);border:1px solid var(--hud-bd);backdrop-filter:blur(var(--hud-blur)) saturate(1.3);-webkit-backdrop-filter:blur(var(--hud-blur)) saturate(1.3);color:var(--hud-fg);box-shadow:0 12px 40px -16px oklch(0 0 0 / .7)}
+.home-desk .dim{color:var(--hud-dim)}.hm-h{color:var(--hud-fg)}
+.hm-card{background:var(--btn-ghost-bg-h);border-color:var(--hud-bd);color:var(--hud-fg)}
+.hm-card>b{color:var(--hud-dim)}
+.hm-l{color:var(--hud-fg)}
+@media (max-width:900px){.home-strip .chip.hint{display:none}}
+@media (pointer:coarse){.home-strip .chip.hint{display:none}}
+.home-carousel{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.home-carousel>*{scroll-snap-align:start;flex:none}
+@media (max-width:700px){.hm-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;scrollbar-width:none}.hm-grid>.hm-card{flex:0 0 78%;scroll-snap-align:start}}
+
+/* ---------- страницы разделов ---------- */
+.page{padding-bottom:28px}
+@media (max-width:900px){.page{padding-bottom:calc(28px + env(safe-area-inset-bottom))}#view{scroll-padding-bottom:96px}}
+.pg-note{color:var(--nox-text-dim)}
+.source-ep{font:11.5px var(--nox-font-mono);color:var(--nox-text-dim)}
+
+/* кинотеатр: сцена плеера */
+.pl-stage{position:relative;border-radius:calc(var(--nox-radius) * .9);overflow:hidden;border:1px solid var(--nox-line-strong);background:radial-gradient(ellipse at 50% 40%,oklch(.28 .06 var(--h)),oklch(.12 .02 var(--h)) 75%)}
+.pl-stage media-controller{display:block;width:100%;aspect-ratio:16/9;background:transparent;--media-primary-color:#fff;--media-secondary-color:oklch(0 0 0 / .55);--media-accent-color:var(--nox-accent)}
+.pl-stage video{background:transparent}
+.pl-empty{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;color:oklch(.96 .01 var(--h));pointer-events:none}
+.pl-empty>*{pointer-events:auto}
+.pl-empty .pl-ic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:oklch(1 0 0 / .12);border:1px solid oklch(1 0 0 / .3)}
+.pl-empty b{font:var(--nox-heading-weight) clamp(15px,2.4vw,20px) var(--nox-font-head)}
+.pl-empty span.sub{font-size:13px;color:oklch(.86 .015 var(--h));max-width:34ch}
+.pl-stage[data-has-src] .pl-empty{display:none}
+.pl-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pl-bar wa-input{flex:1;min-width:200px}
+.pl-opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pl-opts wa-switch{min-height:var(--nox-tap);display:inline-flex;align-items:center}
+.sub-box{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sub-list{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;width:100%;scrollbar-width:thin;padding-bottom:6px}
+.sub-c{all:unset;box-sizing:border-box;flex:none;scroll-snap-align:start;max-width:260px;min-height:var(--nox-tap);padding:8px 14px;border-radius:12px;cursor:pointer;border:1px solid var(--nox-line-strong);background:var(--nox-surface-2);color:var(--nox-text);font-size:13px;display:flex;gap:8px;align-items:center}
+.sub-c.on{border-color:var(--btn-pri-bg);box-shadow:0 0 0 1px var(--btn-pri-bg)}
+.sub-c:focus-visible{outline:2px solid var(--nox-accent)}
+
+/* карточки вместо списков (избранное/заметки/журнал/очередь) */
+.cardrow{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));margin-top:10px}
+.cardrow>.mc{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:var(--nox-radius);background:var(--nox-surface-2);border:1px solid var(--nox-line);min-width:0}
+.mc .mc-t{font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+.mc .mc-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips>.cp{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:999px;background:var(--nox-surface-2);border:1px solid var(--nox-line);font:12px var(--nox-font-mono);max-width:100%;overflow-wrap:anywhere}
+.kvchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.kvchips .kc{display:inline-flex;gap:6px;align-items:baseline;padding:4px 12px;border-radius:12px;background:var(--nox-surface-2);border:1px solid var(--nox-line);max-width:100%}
+.kvchips .kc i{font-style:normal;color:var(--nox-text-dim);font:11.5px var(--nox-font-mono)}
+.kvchips .kc b{font:12px var(--nox-font-mono);font-weight:500;overflow-wrap:anywhere}
+
+/* доска: табы + снап-скролл колонок на мобильном */
+.bd-tabs{display:none}
+@media (max-width:900px){
+  .bd-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+  .bd-tab{all:unset;box-sizing:border-box;flex:1 0 auto;min-height:var(--nox-tap);padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 13px var(--nox-font-body);cursor:pointer;color:var(--btn-sec-fg);background:var(--btn-sec-bg);border:1px solid var(--btn-sec-bd)}
+  .bd-tab[aria-selected="true"]{background:var(--btn-pri-bg);color:var(--btn-pri-fg);border-color:var(--btn-pri-bd)}
+  .bd-tab:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+  .bd-cols{grid-auto-flow:column!important;grid-auto-columns:92%!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .bd-col{scroll-snap-align:center;min-height:260px}
+}
+.bd-card .tl wa-button::part(base){min-width:var(--nox-tap)}
+
+/* миры/цвета (плитки): на мобильном 2 в ряд */
+@media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- A11Y ---------- */
+a,button,[role=button],wa-button::part(base),.tile,.hm-b,.hm-tg{touch-action:manipulation}
+@media (pointer:coarse){a.hm-l,.hm-l{display:inline-flex;align-items:center;min-height:var(--nox-tap)}}
+:root[data-nox-reduce="1"] *,:root[data-nox-reduce="1"] *::before,:root[data-nox-reduce="1"] *::after{scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* палитра команд: карточки-результаты (не список) */
+nox-palette .pal-cards{margin-top:10px;max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+nox-palette .pal-cards>[role=option]{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;cursor:pointer;min-height:var(--nox-tap);border:1px solid var(--nox-line);background:var(--nox-surface-2)}
+nox-palette .pal-cards>[role=option][aria-selected="true"],nox-palette .pal-cards>[role=option]:hover{background:var(--nox-accent-soft);border-color:var(--nox-line-strong)}
+@media (max-width:520px){nox-palette .pal-cards>[role=option]{grid-template-columns:22px 1fr auto}nox-palette .pal-cards .pk{display:none}}
+.pl-stage:not([data-has-src]) media-control-bar{display:none}
+
+/* ---- A11Y: все интерактивные цели ≥44px (tests: /home/claude/dBshots/tap.py → 0) ---- */
+wa-switch{display:inline-flex;align-items:center;min-height:var(--nox-tap)}
+wa-input::part(base),wa-select::part(combobox),wa-textarea::part(base){min-height:var(--nox-tap)}
+.page select,.page input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),.wow-in{min-height:var(--nox-tap);box-sizing:border-box}
+.page input[type=range]{min-height:var(--nox-tap);margin-block:0;background:transparent}
+.page input[type=checkbox],.page input[type=radio]{min-width:22px;min-height:22px}
+:root wa-button:not(.nx-btn):not(.dk-btn)::part(base){min-width:var(--nox-tap)}
+.page select{min-height:var(--nox-tap)!important}
+.page button:not(.excalidraw *):not([class*="ToolIcon"]):not(.dropdown-menu-button){min-height:var(--nox-tap)}
+.page input#stBx{min-width:var(--nox-tap)}
+@media (min-width:901px){#sceneChip{bottom:calc(88px + env(safe-area-inset-bottom));background:var(--hud-bg);color:var(--hud-fg);border:1px solid var(--hud-bd);border-radius:999px;padding:2px 10px;backdrop-filter:blur(var(--hud-blur))}}
+wa-button[data-prof] .dim{color:inherit;opacity:.9}

@@ -17,3 +17,6 @@ export const loadScript = (src) => new Promise((ok, no) => { if (document.queryS
 db.version(3).stores({ bookmarks: 'id, addedAt', watch: 'key, ts' });
 /* v4: голосовые сообщения чата (Blob + длительность + пики волны) */
 db.version(4).stores({ voice: 'id, ts' });
+
+/* v5: «Доска мира» (I38): объекты, связи, группы с постоянными id */
+db.version(5).stores({ wboards: 'id, updatedAt' });

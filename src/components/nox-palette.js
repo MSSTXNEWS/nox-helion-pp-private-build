@@ -35,8 +35,8 @@ const items = () => [
 export class NoxPalette extends HTMLElement {
   #fuse; #list = []; #sel = 0; #d; #q; #ul; #srv = []; #t = 0; #seq = 0;
   connectedCallback() {
-    this.innerHTML = `<wa-dialog label="Поиск и команды" light-dismiss id="pd"><wa-input id="pq" placeholder="Раздел, мир, команда…" autocomplete="off" with-clear></wa-input>
-      <ul id="pl" role="listbox" aria-label="Результаты"></ul><div class="pal-foot">↑↓ выбрать · Enter открыть · Esc закрыть · чаты, заметки, документы, холсты, книги, схемы, доска, треки — этого браузера; память сервера — если отвечает</div></wa-dialog>`;
+    this.innerHTML = `<wa-dialog label="Поиск и команды" light-dismiss id="pd"><wa-input id="pq" class="sr-label" label="Поиск по разделам и командам" placeholder="Раздел, мир, команда…" autocomplete="off" with-clear></wa-input>
+      <div id="pl" class="pal-cards" tabindex="0" role="listbox" aria-label="Результаты"></div><div class="pal-foot">↑↓ выбрать · Enter открыть · Esc закрыть · чаты, заметки, документы, холсты, книги, схемы, доска, треки — этого браузера; память сервера — если отвечает</div></wa-dialog>`;
     this.#d = this.querySelector('#pd'); this.#q = this.querySelector('#pq'); this.#ul = this.querySelector('#pl');
     const mk = () => new Fuse(items(), { keys: ['title', 'hay'], threshold: .38, ignoreLocation: true }); this.#fuse = mk(); inventory().then((d) => { INV = d?.items || []; this.#fuse = mk(); });
     document.addEventListener('nox:palette', () => this.open());
@@ -47,7 +47,7 @@ export class NoxPalette extends HTMLElement {
       else if (e.key === 'ArrowUp') { this.#sel = Math.max(0, this.#sel - 1); this.#mark(); e.preventDefault(); }
       else if (e.key === 'Enter') { this.#run(this.#sel); e.preventDefault(); }
     });
-    this.#ul.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) this.#run(+li.dataset.i); });
+    this.#ul.addEventListener('click', (e) => { const li = e.target.closest('[role=option]'); if (li) this.#run(+li.dataset.i); });
   }
   async open() { this.#d.open = true; this.#q.value = ''; this.#srv = []; this.#render(); setTimeout(() => this.#q.focus(), 60);
     const loc = await localItems(); this.#fuse = new Fuse([...items(), ...loc], { keys: ['title', 'hay'], threshold: .36, ignoreLocation: true }); if (this.#q.value) this.#render(); }
@@ -57,7 +57,7 @@ export class NoxPalette extends HTMLElement {
       this.#render(true); }, 350); }
   #render(keep) {
     const q = (this.#q.value || '').trim(); if (!keep) this.#server(q); const own = q ? this.#fuse.search(q).map((r) => r.item) : [...wsRecent().slice(0, 5).map((r) => { const R = byId(r.id); return { kind: 'недавнее', id: 'rc-' + r.id, title: R.title, icon: R.icon, status: 'готов', go: () => { location.hash = '#/' + r.id; } }; }), ...items().filter((x) => x.id.startsWith('consilium') || x.id.startsWith('ws-') || !x.id.startsWith('a-'))]; this.#list = [...own.slice(0, 12), ...this.#srv]; if (!keep) this.#sel = 0;
-    this.#ul.innerHTML = this.#list.length ? this.#list.map((it, i) => `<li role="option" data-i="${i}"><span class="pi">${icon(it.icon, 16)}</span><span class="pt">${esc(it.title)}</span><span class="pk">${it.kind}</span><span class="ps ${it.status === 'HOLD' ? 'hold' : ''}">${it.status}</span></li>`).join('') : '<li class="none">ничего не найдено</li>';
+    this.#ul.innerHTML = this.#list.length ? this.#list.map((it, i) => `<div role="option" tabindex="-1" data-i="${i}"><span class="pi">${icon(it.icon, 16)}</span><span class="pt">${esc(it.title)}</span><span class="pk">${it.kind}</span><span class="ps ${it.status === 'HOLD' ? 'hold' : ''}">${it.status}</span></div>`).join('') : '<div class="none">ничего не найдено</div>';
     this.#mark();
   }
   #mark() { [...this.#ul.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === this.#sel))); }
