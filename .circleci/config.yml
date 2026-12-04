@@ -1,0 +1,21 @@
+version: 2.1
+jobs:
+  nox-offline-integration:
+    docker:
+      - image: cimg/python:3.12-node
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Pinned Exec3 integration tests (offline fixtures)
+          command: python3 -B publish/09-ops/exec3-integrated-ci/run.py
+          no_output_timeout: 5m
+workflows:
+  nox-validation:
+    jobs:
+      - nox-offline-integration:
+          filters:
+            branches:
+              only:
+                - ops-activate
+                - nox-integrated-validation
