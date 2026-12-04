@@ -200,6 +200,12 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
                    "advisors": {"asked": who, "answered": list(got) + list(cgot) + ["★" + k for k in srgot], "council": list(cgot), "seniors": list(srgot), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
                    "selected": s.get("selected"), "selfconsist": sc_used, "verified": verified, "saturated": sat}
     if is_cancelled(rid): return {"final": None, "path": "cancelled", "stages": {}}   # отменён — не пишем в память
+    if d >= 1 and out.get("final"):                  # иллюстрация (диаграмма/фото) дописывается к готовому ответу; сбой -> без неё
+        try:
+            from illustrate import illustrate
+            _ill = illustrate(q, out["final"])
+            if _ill: out["final"] += "\n\n" + _ill; out["illustrated"] = True
+        except Exception: pass
     out["confidence"] = calibrate(out["final"] or "")
     if memory and out["final"]:
         mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {out['final'][:400]}", src="nox")
@@ -240,6 +246,13 @@ def chat_stream(q, source="owner", d=0, memory=True, rid=None):
             yield {"t": "done", "status": "error", "path": "HOLD:body-down"}; return
         parts = [body]; yield {"t": "delta", "text": body}
     final = VoiceKeeper().clean("".join(parts))
+    if final and not is_cancelled(rid):             # иллюстрация — отдельной финальной дельтой ПОСЛЕ текста (стрим токенов не задерживается)
+        try:
+            from illustrate import illustrate
+            _ill = illustrate(q, final)
+            if _ill:
+                yield {"t": "delta", "text": "\n\n" + _ill}; final += "\n\n" + _ill
+        except Exception: pass
     conf = calibrate(final or "")
     if memory and final:
         mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {final[:400]}", src="nox")
