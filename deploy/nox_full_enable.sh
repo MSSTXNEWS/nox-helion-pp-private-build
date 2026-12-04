@@ -25,7 +25,7 @@ DRY=0; [ "$1" = "--dry" ] && DRY=1
 R="${NOX_ROOT:-/workspace/nox}"; export NOX_ROOT="$R"
 D="${NOX_DEPLOY_DIR:-$R/control_repo/deploy}"; [ -f "$D/fix_cascade_reliable.sh" ] || D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${NOX_ENABLE_STREAMING:=1}" "${NOX_PAR_ADV:=1}" "${NOX_ACCEL:=1}" "${NOX_ILLUSTRATE:=1}" "${NOX_ENABLE_REDESIGN:=1}" "${NOX_LOAD_HEAVY:=0}" "${NOX_ENABLE_CRITIC:=0}"
-: "${NOX_SKIP_LOAD:=0}" "${NOX_SKIP_FEATURES:=0}" "${NOX_SKIP_SELFWORK:=0}" "${NOX_REDESIGN_SHA:=6387bd76341587adda9ca0323bb475bf64403c2a}" "${NOX_STAGE_PORT:=8081}"
+: "${NOX_SKIP_LOAD:=0}" "${NOX_SKIP_FEATURES:=0}" "${NOX_SKIP_SELFWORK:=0}" "${NOX_REDESIGN_SHA:=23ca59741979891b06032232252ba58b8b4ce8da}" "${NOX_STAGE_PORT:=8081}"
 REPO="https://github.com/MSSTXNEWS/nox-helion-pp-private-build"
 O="$R/state/full_enable"; TS=$(date +%Y%m%d_%H%M%S); RUN="$O/run_$TS"; DN="$RUN/done"; REP="$R/control_reports/full_enable.txt"
 mkdir -p "$DN" "$R/logs" "$R/control_reports" "$R/state/staging"; cd "$R" || exit 0

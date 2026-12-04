@@ -149,6 +149,12 @@ def trace(kind, rec):
     except Exception:
         pass
 
+# NOX_BRINGUP_P3
+import threading as _th
+_TL = _th.local()
+def last_logprobs():
+    return getattr(_TL, "lp", None)
+
 def ask(name_or_port, messages, max_tokens=512, temp=0.6, timeout=300):
     """OpenAI-совместимый запрос к llama-server. None если недоступен (честный HOLD)."""
     base = f"http://{HOST}:{name_or_port}" if isinstance(name_or_port, int) else url(name_or_port)
@@ -160,11 +166,16 @@ def ask(name_or_port, messages, max_tokens=512, temp=0.6, timeout=300):
         if no_think: payload["chat_template_kwargs"] = {"enable_thinking": False}  # ответ сразу в content, быстрее
         if mdl: payload["model"] = mdl   # swap маршрутизирует по полю model
         if os.environ.get("NOX_KV_REUSE", "1") == "1": payload["cache_prompt"] = True   # ACCEL: переиспользование KV общего префикса (llama.cpp); выкл NOX_KV_REUSE=0
+        if os.environ.get("NOX_LOGPROBS", "1") == "1": payload["logprobs"] = True
         req = urllib.request.Request(base + "/v1/chat/completions",
                                      data=json.dumps(payload).encode(),
                                      headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            m = json.load(r)["choices"][0]["message"]
+            _c = json.load(r)["choices"][0]; m = _c["message"]
+            try:
+                _l = [x["logprob"] for x in ((_c.get("logprobs") or {}).get("content") or []) if "logprob" in x]
+                _TL.lp = _l or None
+            except Exception: _TL.lp = None
         txt = (m.get("content") or "").strip()
         if not txt:                                   # «думающие» модели кладут ответ в reasoning_content
             txt = (m.get("reasoning_content") or "").strip()

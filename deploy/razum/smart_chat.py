@@ -118,6 +118,10 @@ def _saturated(cands):
 def depth(q):
     """Эвристический роутер глубины (HOLD: микро-классификатор). 0 быстро / 1 совет / 2 глубоко."""
     n = len(q); hard = any(w in q.lower() for w in ("докажи", "спроектируй", "архитектур", "почему", "сравни", "план", "стратег", "юридическ", "код"))
+# NOX_BRINGUP_P2
+    ql = q.lower()
+    if os.environ.get("NOX_DEPTH3", "1") == "1" and (n > 1500 or (hard and n > 700) or any(w in ql for w in ("консилиум", "созови совет", "мнение старших", "/council"))):
+        return 3
     return 2 if (n > 400 or (hard and n > 80)) else 1 if (n > 60 or hard) else 0
 
 def _build_ctx(q, memory=True):
@@ -137,6 +141,16 @@ def _build_ctx(q, memory=True):
     if sn: extra += " Я о себе: " + sn
     msgs = [sys_msg(extra), {"role": "user", "content": q}]
     return ctx, extra, msgs
+
+# NOX_BRINGUP_P1
+def _live_advisors():
+    """Реальные советники: только реально ответившие на пробе (state/live_advisors.json) и существующие в ADVISORS."""
+    try:
+        import json as _j
+        d = _j.load(open(os.environ.get("NOX_ROOT", "/workspace/nox") + "/state/live_advisors.json", encoding="utf-8"))
+        return [a for a in d.get("live", []) if a in ADVISORS][:MAX_PAR]
+    except Exception:
+        return []
 
 def chat(q, source="owner", force_depth=None, memory=True, rid=None):
     rf = reflex(q, source)
@@ -168,7 +182,7 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
     else:
         cands = {"body": body}
         want = MAX_PAR
-        who = []                                          # swap-советники мертвы -> совет идёт через рабочий шлюз :8793 (ниже), не через swap
+        who = _live_advisors()                            # BRINGUP: проверенные живые (было [] — swap-советники мертвы -> совет идёт через рабочий шлюз :8793 (ниже), не через swap
         if brief is None: brief = _decompose(q, extra) if d >= 2 else ""   # разложение для совета -> на «Глубоко» и «Совет»
         amsgs = msgs if not brief else [msgs[0], {"role": "user", "content": q + "\n\nУГЛЫ ДЛЯ ГЛУБИНЫ (учти все):\n" + brief}]
         if is_cancelled(rid): return {"final": None, "path": "cancelled", "stages": {}}
@@ -223,8 +237,11 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
             _ill = illustrate(q, out["final"])
             if _ill: out["final"] += "\n\n" + _ill; out["illustrated"] = True
         except Exception: pass
-    out["confidence"] = calibrate(out["final"] or "")
-    if memory and out["final"]:
+    try:
+        from common import last_logprobs as _llp; _lp = _llp()
+    except Exception: _lp = None
+    out["confidence"] = calibrate(out["final"] or "", _lp)   # NOX_BRINGUP_P3c
+    if memory and out["final"] and (os.environ.get("NOX_MEM_WRITE") == "1" or os.path.exists(os.environ.get("NOX_ROOT", "/workspace/nox") + "/state/memory_consent")):   # NOX_BRINGUP_P4 гейт согласия
         mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {out['final'][:400]}", src="nox")
     trace("chat", {"q": q, "path": out["path"], "final": out["final"], "conf": out["confidence"]})
     return out
