@@ -5,22 +5,37 @@
         python3 tests/e2e.py                       → проверки + скриншоты в tests/shots/
   2) REAL: настоящий веб+адаптер (staging :8081 с настоящим мозгом). НИЧЕГО не подменяется.
         python3 tests/e2e.py --url http://127.0.0.1:8081/#/chat --real --shots tests/shots-real
-        (--real отключает проверки, зависящие от конкретного сценария replay: типы блоков, обрыв fence, ожидаемые тексты.)
+        (--real отключает проверки, зависящие от конкретного сценария replay: типы блоков, обрыв fence, ожидаемые тексты; добавляет ходы «диаграмма»/«фото»,
+         проверку контракта NDJSON-кадров (tools/ndjson_lint.py) и WARN вместо FAIL там, где реальный мозг мог просто не выдать нужный блок.)
+  3) РЕПЕТИЦИЯ --real без сервера NOX: python3 tools/replay-server.py --port 8099 &  затем  python3 tests/e2e.py --url 'http://127.0.0.1:8099/index.html#/chat' --real
 
 Проверки: нет pageerror; композер закреплён и не уезжает при прокрутке; поток идёт ИНКРЕМЕНТАЛЬНО (замороженные блоки); карточка → done; каскад-панель; чипы продолжения;
 панель артефактов; правка → новая ветка и переключатель вариантов; STOP; светлая тема (шапка чата, mermaid); история 160 сообщений (окно 60 + автодогрузка); мобильная ширина без горизонтального скролла.
 Код выхода 0 = всё прошло, 1 = есть FAIL (для web_smoke / nox_full_enable: --require-browser)."""
 import argparse, os, sys, time, json
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tools'))
+from ndjson_lint import lint
 
 ap = argparse.ArgumentParser(); ap.add_argument('--url'); ap.add_argument('--real', action='store_true'); ap.add_argument('--shots'); ap.add_argument('--timeout', type=int, default=240)
 ap.add_argument('--prompt', default='Сравни PostgreSQL и SQLite в таблице и покажи пример запроса'); ap.add_argument('--browser', default='chromium', choices=['chromium', 'firefox', 'webkit'])
 a = ap.parse_args(); ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = a.url or 'file://' + os.path.join(ROOT, 'preview', 'rezonans_redesign.html'); SHOTS = a.shots or os.path.join(ROOT, 'tests', 'shots'); os.makedirs(SHOTS, exist_ok=True)
-REAL = a.real; res = []; errs = []
+REAL = a.real; res = []; errs = []; warns = []
+# REAL: «прокладка» fetch копирует NDJSON-кадры /api/turn в window.__turns (ничего не меняя в ответе) → после прогона кадры проверяются контракт-линтером (tools/ndjson_lint.py)
+TEE = """(() => { const f = window.fetch; window.__turns = []; window.fetch = async function (i, o) { const r = await f.apply(this, arguments);
+  try { const u = new URL(typeof i === 'string' ? i : i.url, location.href); if (u.pathname === '/api/turn' && ((o && o.method) || 'GET').toUpperCase() === 'POST') { const rec = { prompt: null, frames: [], bad: [] }; try { rec.prompt = JSON.parse(o.body).message; } catch (e) {} window.__turns.push(rec); const c = r.clone();
+    (async () => { const rd = c.body.getReader(), dec = new TextDecoder(); let buf = ''; for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let k; while ((k = buf.indexOf('\\n')) >= 0) { const l = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if (!l) continue; try { rec.frames.push(JSON.parse(l)); } catch (e) { rec.bad.push(l.slice(0, 80)); } } } rec.ended = true; })().catch((e) => { rec.err = String(e); }); } } catch (e) {} return r; }; })();"""
+turns = []   # собранные потоки по всем страницам прогона (REAL)
+def collect(pg):
+    if not REAL: return
+    try: turns.extend(pg.evaluate('window.__turns || []'))
+    except Exception: pass
 
+class Warn(Exception): pass   # не провал, но заметно в отчёте: проверку нельзя было выполнить на этом ответе (например, нет блока-артефакта у реального мозга)
 def check(name, fn):
     try: info = fn(); res.append((name, True, info or '')); print('PASS', name, ('· ' + str(info)) if info else '')
+    except Warn as e: res.append((name, True, 'WARN')); warns.append(name + ': ' + str(e)); print('WARN', name, '·', str(e)[:300])
     except Exception as e: res.append((name, False, str(e))); print('FAIL', name, '·', str(e).split('\n')[0][:300])
 
 def run_turn(pg, text, scenario=None, wait=True):
@@ -33,6 +48,7 @@ with sync_playwright() as p:
     br = getattr(p, a.browser).launch()
     def newpage(w=1440, h=900, scheme='dark', init=None):
         ctx = br.new_context(viewport={'width': w, 'height': h}, color_scheme=scheme, device_scale_factor=1)
+        if REAL: ctx.add_init_script(TEE)
         if init: ctx.add_init_script(init)
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e))); pg.on('console', lambda m: errs.append('console.error: ' + m.text[:200]) if m.type == 'error' and 'favicon' not in m.text and 'Failed to load resource' not in m.text else None)
         pg.goto(URL); pg.wait_for_selector('nox-chat .feed', timeout=30000); time.sleep(.6); return pg
@@ -70,9 +86,14 @@ with sync_playwright() as p:
 
     # --- панель артефактов ---
     def panel():
-        btn = pg.locator('nox-chat .msg.assistant .cb[data-type="table"] .cb-open').first; btn.scroll_into_view_if_needed(); btn.click(force=True); pg.wait_for_selector('nox-chat .art:not([hidden])', timeout=4000)
+        sel = 'nox-chat .msg.assistant .cb[data-type="table"] .cb-open'
+        if REAL and pg.locator(sel).count() == 0:
+            sel = 'nox-chat .msg.assistant .cb-open'      # у реального мозга таблицы может не быть — берём любой артефакт (схема/код/фото/график)
+            if pg.locator(sel).count() == 0: raise Warn('в ответах реального мозга нет блоков-артефактов (схема/таблица/код) — панель не проверена; задайте --prompt с таблицей/кодом')
+        btn = pg.locator(sel).first; btn.scroll_into_view_if_needed(); btn.click(force=True); pg.wait_for_selector('nox-chat .art:not([hidden])', timeout=4000)
         n = pg.locator('nox-chat .art-t').count(); title = pg.inner_text('nox-chat .art-ttl'); shot(pg, '04_artifact_panel')
-        pg.locator('nox-chat .art-seg [data-tab="src"]').click(); assert pg.locator('nox-chat .art-src').count() == 1, 'нет вкладки «Исходник»'
+        if pg.locator('nox-chat .art-seg [data-tab="src"]').count() and pg.locator('nox-chat .art-body[data-type="photo"]').count() == 0:
+            pg.locator('nox-chat .art-seg [data-tab="src"]').click(); assert pg.locator('nox-chat .art-src').count() == 1, 'нет вкладки «Исходник»'
         pg.keyboard.press('Escape'); pg.wait_for_selector('nox-chat .art', state='hidden', timeout=3000); return f'{n} артефактов, «{title}»'
     check('панель артефактов: открывается из блока, вкладки Вид/Исходник, Esc закрывает', panel)
 
@@ -89,7 +110,13 @@ with sync_playwright() as p:
 
     # --- STOP ---
     def stop():
-        run_turn(pg, a.prompt if REAL else 'Какую базу данных выбрать для отчётов? подробно', 'long', wait=False); time.sleep(1.4 if not REAL else 2.0); assert pg.evaluate("document.querySelector('nox-chat').busy"), 'ход уже закончился'
+        sp = a.prompt if not REAL else 'Напиши очень подробный план миграции монолита на микросервисы: не менее 15 пунктов, у каждого описание и риски'
+        run_turn(pg, sp if REAL else 'Какую базу данных выбрать для отчётов? подробно', 'long', wait=False)
+        if REAL: pg.wait_for_function("(() => { const c = document.querySelector('nox-chat'); const m = document.querySelector('nox-chat .msg.assistant:last-child .card-b'); return !c.busy || (m && m.textContent.length > 40); })()", timeout=90000)
+        else: time.sleep(1.4)
+        if not pg.evaluate("document.querySelector('nox-chat').busy"):
+            if REAL: raise Warn('ход закончился раньше, чем удалось нажать STOP (быстрый мозг) — честность STOP не проверена')
+            raise AssertionError('ход уже закончился')
         pg.locator('nox-chat #chStop').click(); pg.wait_for_function("!document.querySelector('nox-chat').busy", timeout=15000); time.sleep(.6)
         via = pg.inner_text('nox-chat .msg.assistant:last-child .via'); assert 'ОСТАНОВЛЕНО' in via or 'ОШИБКА' in via, 'via: ' + via; return via
     check('STOP посреди хода: ответ остановлен, состояние честное', stop)
@@ -109,7 +136,7 @@ with sync_playwright() as p:
         fill = pg.evaluate("() => { const r = document.querySelector('nox-chat .mermaid-host svg .node rect, nox-chat .mermaid-host svg path.pieCircle, nox-chat .mermaid-host svg .slice'); return r ? getComputedStyle(r).fill : null; }")
         txt = pg.evaluate("() => { const t = document.querySelector('nox-chat .mermaid-host svg text'); return t ? getComputedStyle(t).fill : null; }"); shot(pg, '07_light_mermaid_pie'); assert pg.locator('nox-chat .mermaid-host svg').count() >= 1, 'mermaid не построился'; return f'pie fill={fill}, text fill={txt}'
     check('светлая схема: mermaid перерисован светлой темой', mm_light)
-    pg.close()
+    collect(pg); pg.close()
 
     # --- история 160 сообщений ---
     def history():
@@ -135,16 +162,42 @@ with sync_playwright() as p:
         def lt18():
             c = newpage(); run_turn(c, 'Покажи график аудитории по возрасту', 'chart'); time.sleep(1.5); ok = c.locator('nox-chat .ec-host:not(.mm-fail) svg').count() >= 1; st = c.inner_text('nox-chat .ec-st') if c.locator('nox-chat .ec-st').count() else ''; shot(c, '11_chart_lt18'); c.context.close(); assert ok, 'график с «<18» не построился: ' + st; return st
         check('ECharts: график со строкой «<18» / «x < y» строится (регрессия фильтра)', lt18)
+        def srv_cancel():
+            c = newpage(); run_turn(c, 'Останови и покажи, что успело прийти', 'stopped'); time.sleep(.8); via = c.inner_text('nox-chat .msg.assistant:last-child .via'); casc = c.inner_text('nox-chat .msg.assistant:last-child details.casc summary'); txt = c.inner_text('nox-chat .msg.assistant:last-child .card-b'); shot(c, '14_server_cancelled'); c.context.close()
+            assert 'ОСТАНОВЛЕНО' in via, 'done.status=cancelled от сервера не показан как остановка: ' + via; assert len(txt.strip()) > 20, 'пустая карточка после cancelled'; return via + ' · ' + casc.replace('\n', ' ')[:60]
+        check('сервер оборвал ход (done.status=cancelled, как serve_web_8080): честное «ОСТАНОВЛЕНО», текст сохранён', srv_cancel)
+        def flow():
+            c = newpage(); run_turn(c, 'Нарисуй схему: как устроен конвейер выкатки', 'flow'); time.sleep(1.6); ok = c.locator('nox-chat .mermaid-host .mm-svg svg').count() >= 1 and c.locator('nox-chat .mermaid-host.mm-fail').count() == 0; shot(c, '15_flowchart'); c.context.close(); assert ok, 'flowchart не построился'; return 'flowchart → svg'
+        check('схема flowchart (авто-иллюстрация backend) строится настоящим mermaid', flow)
         def worlds():
             c = newpage(1440, 900); run_turn(c, a.prompt, 'council'); time.sleep(1.0); out = []
             for w in ['chronos', 'somnium', 'forge', 'synapse']:
                 c.locator(f'#pvW [data-w="{w}"]').click(); time.sleep(1.5); shot(c, '12_world_' + w); out.append(w)
             c.locator('#pvW [data-w="helion"]').click(); c.context.close(); return ', '.join(out)
         check('5 миров V29.3: смена мира перекрашивает карточки/графики/диаграммы (скриншоты по мирам)', worlds)
+    if REAL:
+        # дополнительные ходы по сценариям: схема и фото (то, что шлёт illustrate.py) — проверяем контракт потока и что UI построил блоки
+        for nm, prm, sel in [('диаграмма', 'Нарисуй схему: как устроен конвейер выкатки (коммит, сборка, тесты, canary, релиз)', '.cb[data-type="diagram"], .cb[data-type="chart"]'), ('фото', 'Как выглядит аргонавт? Покажи фото', '.cb[data-type="photo"]')]:
+            def extra(prm=prm, sel=sel, nm=nm):
+                x = newpage(); run_turn(x, prm); time.sleep(1.2); got = x.locator('nox-chat .msg.assistant:last-child ' + sel.replace(', ', ', nox-chat .msg.assistant:last-child ')).count(); collect(x); shot(x, '13_real_' + nm); x.context.close()
+                if not got: raise Warn(f'в ответе реального мозга на «{prm[:40]}…» нет блока ({nm}); иллюстрации — best-effort бэкенда (illustrate.py), это не поломка UI')
+                return f'блок есть ({got})'
+            check(f'REAL: сценарий «{nm}» — ход завершается, блок строится', extra)
+        def contract():
+            if not turns: raise Warn('кадры не перехвачены (адаптер без /api/turn?)')
+            bad = []; allw = []; kinds = set(); tot = 0
+            for t in turns:
+                E, W, st = lint(t['frames']); W = [w for w in W if not ('нет done' in w and (t.get('err') or not t.get('ended')))]; tot += st['frames'];   # у STOP клиент сам обрывает чтение — «нет done» там норма
+                kinds |= set(st['kinds']); bad += [f"«{(t['prompt'] or '')[:30]}»: {x}" for x in E + [f'не-JSON: {z}' for z in t['bad']]]; allw += [f"«{(t['prompt'] or '')[:30]}»: {x}" for x in W]
+            assert not bad, '; '.join(bad[:5])
+            if allw: warns.extend(['контракт: ' + w for w in allw[:6]])
+            return f'{len(turns)} потоков, {tot} кадров, виды: {",".join(sorted(kinds)) or "-"}; предупреждений линтера: {len(allw)}'
+        check('REAL: кадры реального NDJSON соответствуют контракту (meta…delta…done)', contract)
     errs2 = [e for e in errs if not ('upload.wikimedia' in e)]
     check('в консоли нет JS-ошибок за весь прогон', lambda: (len(errs2) == 0) or (_ for _ in ()).throw(Exception('; '.join(errs2[:5]))))
     br.close()
 
 bad = [r for r in res if not r[1]]
-print(f"\n{len(res) - len(bad)}/{len(res)} проверок прошло" + (' — ЕСТЬ FAIL' if bad else '') + f"; скриншоты: {SHOTS}")
+if warns: print('\nПРЕДУПРЕЖДЕНИЯ (не провал):'); [print('  -', w) for w in warns]
+print(f"\n{len(res) - len(bad)}/{len(res)} проверок прошло" + (' — ЕСТЬ FAIL' if bad else '') + (f", предупреждений: {len(warns)}" if warns else '') + f"; скриншоты: {SHOTS}")
 sys.exit(1 if bad else 0)

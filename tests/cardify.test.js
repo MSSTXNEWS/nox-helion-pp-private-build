@@ -1,7 +1,7 @@
 /* Автотесты РЕЗОНАНСА (раунд 2): cardify, инкрементальный стрим, фильтр ECharts, каскад, подсказки, схема, панель артефактов.
    Выполняются в РЕАЛЬНОМ Chromium (tests/run.py), на фикстурах реальной формы NDJSON (tests/fixtures/*.ndjson; записи с сервера — tests/fixtures/recorded/). */
 import { md } from '../src/md.js';
-import { cardify, safeEchartsOption, ChartRejected, createCardifier } from '../src/cards.js';
+import { cardify, safeEchartsOption, safeTip, ChartRejected, createCardifier } from '../src/cards.js';
 import { StreamRenderer, splitChunks } from '../src/stream-render.js';
 import { Cascade } from '../src/cascade.js';
 import { followups } from '../src/followups.js';
@@ -83,13 +83,20 @@ t('фото + подпись разных чанков: подпись не те
 /* ---------- ECharts: фильтр строк ---------- */
 t('ECharts: «<18», «x < y», «<=», «<<» разрешены (регрессия /<\\s*\\w/)', async () => {
   const mk = (s) => JSON.stringify({ title: { text: s }, xAxis: { type: 'category', data: [s] }, yAxis: {}, series: [{ type: 'bar', data: [1] }] });
-  for (const s of ['<18', 'x < y', 'Рост < 5%', 'возраст <18 лет', '5 < 10 > 3', 'a <= b', '1 << 2']) { const o = safeEchartsOption(mk(s)); eq(o.title.text, s); }
+  for (const s of ['<18', 'x < y', 'Рост < 5%', 'возраст <18 лет', '5 < 10 > 3', 'a <= b', '1 << 2', 'a<b', 'p<0.05', 'if a<b then c', 'x<y and y<z']) { const o = safeEchartsOption(mk(s)); eq(o.title.text, s); }
   const fr = await load('lt18_chart'); const code = textOf(fr).match(/```echarts\n([\s\S]*?)\n```/)[1]; const o = safeEchartsOption(code); has(o.xAxis.data, '<18'); ok(o.title.text.includes('x < y'), 'заголовок из реального стрима');
 });
 t('ECharts: HTML-подобные строки по-прежнему отклоняются', async () => {
-  for (const s of ['<script>alert(1)</script>', '<img src=x onerror=1>', '</div>', '<!-- x -->', '<a href=x>', 'ok <b>bold</b>', '<SVG onload=1>', 'a<b']) throwsRej(() => safeEchartsOption(JSON.stringify({ title: { text: s }, series: [{ type: 'bar', data: [1] }] })), /запрещённое значение/, s);
+  for (const s of ['<script>alert(1)</script>', '<img src=x onerror=1>', '</div>', '<!-- x -->', '<a href=x>', 'ok <b>bold</b>', '<SVG onload=1>', '<img src=x onerror=alert(1)//']) throwsRej(() => safeEchartsOption(JSON.stringify({ title: { text: s }, series: [{ type: 'bar', data: [1] }] })), /запрещённое значение/, s);
   throwsRej(() => safeEchartsOption(JSON.stringify({ series: [{ type: 'custom' }] })), /не разрешён/, 'custom series'); throwsRej(() => safeEchartsOption(JSON.stringify({ graphic: {}, series: [{ type: 'bar' }] })), /не разрешён/, 'graphic top-level');
   throwsRej(() => safeEchartsOption(JSON.stringify({ title: { text: 'image://x' }, series: [{ type: 'bar' }] })), /запрещённое/, 'image://'); throwsRej(() => safeEchartsOption('{bad'), /не JSON/, 'не JSON');
+});
+t('ECharts: безопасный tooltip экранирует данные (единственный HTML-приёмник ECharts)', async () => {
+  const h = safeTip({ name: 'a<img src=x onerror=1>', value: 5, marker: '' }); ok(!/<img/.test(h) && h.includes('&lt;img'), 'name не экранирован: ' + h);
+  const h2 = safeTip([{ seriesName: '<b>s</b>', value: ['x', '<i>7</i>'], axisValueLabel: '<script>1</script>', marker: '<span class="m"></span>' }]); ok(!/<script|<i>|<b>/.test(h2.replace('<b>', '').replace(/<\/b>/g, '')) && h2.includes('&lt;script&gt;') && h2.includes('<span class="m">'), 'axis: ' + h2);
+});
+t('ECharts: __proto__/constructor тоже перечисляются, а не пропадают молча', async () => {
+  const info = {}; safeEchartsOption('{"series":[{"type":"bar","data":[1],"constructor":{"x":1}}],"title":{"text":"t"}}', info); has(info.dropped, 'constructor');
 });
 t('ECharts: тихо убранные ключи теперь перечисляются (info.dropped)', async () => {
   const info = {}; const o = safeEchartsOption(JSON.stringify({ tooltip: { formatter: 'x', position: 'top' }, series: [{ type: 'line', data: [1], link: 'x' }] }), info); has(info.dropped, 'formatter'); has(info.dropped, 'position'); has(info.dropped, 'link'); ok(!('formatter' in o.tooltip), 'ключ вырезан');

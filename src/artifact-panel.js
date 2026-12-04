@@ -27,18 +27,21 @@ export function describe(cb) {
 export class ArtifactPanel {
   constructor(col) {
     this.col = col; this.list = []; this.cur = -1; this.tab = 'view'; this.opener = null;
-    const a = document.createElement('aside'); a.className = 'art'; a.hidden = true; a.setAttribute('aria-label', 'Панель артефактов');
+    const a = document.createElement('div'); a.className = 'art'; a.hidden = true; a.setAttribute('role', 'region'); a.setAttribute('aria-label', 'Панель артефактов');   /* region, не aside: aside внутри section.col — вложенный landmark (axe) */
     a.innerHTML = `<header class="art-h"><div class="art-tabs" role="tablist" aria-label="Артефакты диалога"></div><div class="art-act">
       <button type="button" class="art-b" data-a="copy" title="Копировать исходник">${icon('copy', 15)}<span>Копировать</span></button>
       <button type="button" class="art-b" data-a="dl" title="Скачать">${icon('download', 15)}<span>Скачать</span></button>
       <button type="button" class="art-b art-x" data-a="close" aria-label="Закрыть панель">${icon('x', 16)}</button></div></header>
-      <div class="art-sub"><div class="art-ttl"></div><div class="art-seg" role="tablist"><button type="button" role="tab" data-tab="view" aria-selected="true">Вид</button><button type="button" role="tab" data-tab="src" aria-selected="false">Исходник</button></div></div>
+      <div class="art-sub"><div class="art-ttl"></div><div class="art-seg" role="tablist" aria-label="Режим просмотра"><button type="button" role="tab" data-tab="view" aria-selected="true" tabindex="0">Вид</button><button type="button" role="tab" data-tab="src" aria-selected="false" tabindex="-1">Исходник</button></div></div>
       <div class="art-body" tabindex="0"></div>`;
     col.append(a); this.el = a;
     a.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.a === 'close') this.close(); else if (b.dataset.a === 'copy') this.#copy(); else if (b.dataset.a === 'dl') this.#download();
       else if (b.dataset.tab) { this.tab = b.dataset.tab; this.#show(); } else if (b.dataset.k != null) this.#select(+b.dataset.k); });
-    a.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); this.close(); } });
+    a.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); this.close(); return; }
+      const tl = e.target.closest?.('[role=tablist]'); if (!tl || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;   /* WAI-ARIA tabs: стрелки/Home/End, roving tabindex */
+      const tabs = [...tl.querySelectorAll('[role=tab]')]; const i = tabs.indexOf(e.target.closest('[role=tab]')); if (i < 0) return; e.preventDefault();
+      const n = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length; tabs[n].click(); (tl.querySelector('[role=tab][aria-selected=true]') || tabs[n]).focus(); });
     col.addEventListener('click', (e) => { const o = e.target.closest('.cb-open'); if (o) { e.preventDefault(); this.open(o.closest('.cb'), o); } });
     this.ro = new ResizeObserver(() => this.#layout()); this.ro.observe(col);
   }
@@ -50,12 +53,12 @@ export class ArtifactPanel {
     this.el.hidden = false; this.col.classList.add('art-open'); this.#layout(); this.#tabs(); this.#show(); requestAnimationFrame(() => this.el.querySelector('.art-x')?.focus({ preventScroll: true }));
   }
   close() { this.el.hidden = true; this.col.classList.remove('art-open', 'art-side', 'art-over'); this.el.querySelector('.art-body').replaceChildren(); this.opener?.isConnected && this.opener.focus?.({ preventScroll: true }); }
-  #tabs() { this.el.querySelector('.art-tabs').innerHTML = this.list.map((a, k) => `<button type="button" role="tab" class="art-t" data-k="${k}" aria-selected="${k === this.cur}" title="${esc(a.title)}">${icon(ICON[a.type] || 'sparkles', 14)}<span>${esc(a.title.length > 26 ? a.title.slice(0, 25) + '…' : a.title)}</span></button>`).join(''); }
+  #tabs() { this.el.querySelector('.art-tabs').innerHTML = this.list.map((a, k) => `<button type="button" role="tab" class="art-t" data-k="${k}" aria-selected="${k === this.cur}" tabindex="${k === this.cur ? 0 : -1}" title="${esc(a.title)}">${icon(ICON[a.type] || 'sparkles', 14)}<span>${esc(a.title.length > 26 ? a.title.slice(0, 25) + '…' : a.title)}</span></button>`).join(''); }
   #select(k) { this.cur = k; this.tab = 'view'; this.#tabs(); this.#show(); this.list[k]?.cb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   async #show() {
     const a = this.list[this.cur]; const body = this.el.querySelector('.art-body'); if (!a) { body.innerHTML = '<p class="dim art-none">В этом диалоге пока нет артефактов (схем, графиков, кода, таблиц, фото).</p>'; return; }
     this.el.querySelector('.art-ttl').textContent = a.title + (a.idx >= 0 ? ` · сообщение ${a.idx + 1}` : '');
-    this.el.querySelectorAll('.art-seg button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === this.tab)));
+    this.el.querySelectorAll('.art-seg button').forEach((b) => { const on = b.dataset.tab === this.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
     this.el.querySelector('[data-a=dl] span').textContent = { diagram: 'SVG', chart: 'PNG', code: 'Файл', table: 'CSV', photo: 'Открыть' }[a.type] || 'Скачать';
     this.el.querySelector('[data-a=copy]').hidden = a.type === 'photo';
     body.dataset.type = a.type;

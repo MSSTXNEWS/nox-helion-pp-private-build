@@ -1,0 +1,65 @@
+[
+ {
+  "id": "pie_diagram",
+  "file": "pie_diagram.ndjson",
+  "kind": "diagram",
+  "about": "illustrate.make_chart pie",
+  "synthetic": true
+ },
+ {
+  "id": "diagram_flowchart",
+  "file": "diagram_flowchart.ndjson",
+  "kind": "diagram",
+  "about": "illustrate.make_chart flowchart",
+  "synthetic": true
+ },
+ {
+  "id": "photo_wikipedia",
+  "file": "photo_wikipedia.ndjson",
+  "kind": "photo",
+  "about": "illustrate.make_photo",
+  "synthetic": true
+ },
+ {
+  "id": "long_stream",
+  "file": "long_stream.ndjson",
+  "kind": "long",
+  "about": "таблица+код+схема+источники, 1114 кадров",
+  "synthetic": true
+ },
+ {
+  "id": "unclosed_fence",
+  "file": "unclosed_fence.ndjson",
+  "kind": "unclosed_fence",
+  "about": "обрыв посреди ```mermaid",
+  "synthetic": true
+ },
+ {
+  "id": "error_midstream",
+  "file": "error_midstream.ndjson",
+  "kind": "error",
+  "about": "error+done(error) посреди ответа",
+  "synthetic": true
+ },
+ {
+  "id": "stopped_midstream",
+  "file": "stopped_midstream.ndjson",
+  "kind": "stop",
+  "about": "done cancelled посреди ответа",
+  "synthetic": true
+ },
+ {
+  "id": "lt18_chart",
+  "file": "lt18_chart.ndjson",
+  "kind": "echarts",
+  "about": "график со строкой «<18»",
+  "synthetic": true
+ },
+ {
+  "id": "cascade_council",
+  "file": "cascade_council.ndjson",
+  "kind": "cascade",
+  "about": "расширенный контракт: level/advisors/followups",
+  "synthetic": true
+ }
+]

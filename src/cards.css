@@ -24,7 +24,7 @@ nox-chat .rz-av{width:26px;height:26px;border-radius:50%;margin-top:2px;backgrou
 nox-chat .rz-av::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--nox-bg)}
 nox-chat .msg.crown .rz-av{animation:rzSpin 2.2s linear infinite}
 @keyframes rzSpin{to{--rz-ang:360deg}}
-@property --rz-ang{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --rz-ang{syntax:'<angle>';inherits:false;initial-value:0deg}  /* inherits:false — иначе анимация угла пересчитывает стили ВСЕГО поддерева карточки на каждый кадр (R3: -~35% RecalcStyle на стриме) */
 nox-chat .rz-main{min-width:0;display:flex;flex-direction:column;gap:2px}
 
 /* ---------- карточка ---------- */
@@ -100,7 +100,7 @@ nox-chat .src-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%
 nox-chat a.src-chip:hover{border-color:var(--nox-accent);transform:translateY(-1px)}
 nox-chat .src-n{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--nox-font-body);background:var(--nox-accent-soft);color:var(--nox-accent)}
 nox-chat .src-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}nox-chat .src-h{color:var(--rz-dim);font-size:10.5px}
-.rz-lb{border:0;padding:0;background:transparent;max-width:94vw;max-height:94vh;color:#fff}.rz-lb::backdrop{background:oklch(0 0 0 / .78);backdrop-filter:blur(6px)}
+.rz-lb{border:0;padding:0;background:transparent;max-width:94vw;max-height:94vh;color:#fff}.rz-lb::backdrop{background:oklch(0 0 0 / .78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .rz-lb img{max-width:94vw;max-height:86vh;border-radius:10px;display:block}.rz-lb-c{text-align:center;font-size:13px;margin:6px 0 0}
 .rz-lb-x{position:absolute;top:6px;right:6px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:oklch(0 0 0 / .6);color:#fff;font-size:20px;cursor:pointer}
 

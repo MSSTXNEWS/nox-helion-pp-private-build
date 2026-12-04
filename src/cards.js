@@ -11,7 +11,7 @@ const BASE = new URL('../vendor/', import.meta.url).href;
 
 /* ---------- ярлыки типов ---------- */
 export const BLOCK_LABEL = { diagram: 'Диаграмма', chart: 'График', photo: 'Фото', code: 'Код', table: 'Таблица', callout: 'Заметка', sources: 'Источники' };
-const BLOCK_ICON = { diagram: 'topology-star-ring-3', chart: 'chart-line', photo: 'palette', code: 'terminal', table: 'layout-kanban', callout: 'sparkles', sources: 'external-link' };
+export const BLOCK_ICON = { diagram: 'topology-star-ring-3', chart: 'chart-line', photo: 'palette', code: 'terminal', table: 'layout-kanban', callout: 'sparkles', sources: 'external-link' };
 const ALERTS = { NOTE: ['Заметка', 'note'], TIP: ['Совет', 'tip'], IMPORTANT: ['Важно', 'important'], WARNING: ['Внимание', 'warn'], CAUTION: ['Осторожно', 'warn'] };
 const SRC_HEAD = /^(источники?|ссылки|sources?|references?|литература|использованные источники)\s*:?$/i;
 
@@ -147,6 +147,16 @@ const EC_TOP = new Set(['title', 'legend', 'grid', 'xAxis', 'yAxis', 'polar', 'r
 const EC_SERIES = new Set(['line', 'bar', 'pie', 'scatter', 'radar', 'gauge', 'funnel', 'heatmap']);
 const EC_DENY_KEY = new Set(['formatter', 'rich', 'richText', 'renderMode', 'extraCssText', 'graphic', 'toolbox', 'media', 'baseOption', 'options', 'link', 'sublink', 'target', 'subtarget', 'symbolSize_fn', 'position', 'backgroundColor', 'appendToBody', 'confine_']);
 export class ChartRejected extends Error {}
+/* R3: «a<b», «p<0.05», «x < y» — обычный текст графика и допустимы. Отклоняется то, что похоже на HTML: законченный тег <tag …>/</tag>, <!…, <?…, либо начатый тег с атрибутом (<img src=x onerror=…).
+   Безопасность не держится на этом фильтре: единственный HTML-приёмник ECharts (tooltip) мы форматируем СВОЕЙ функцией с экранированием (safeTip), formatter из ответа вырезается. */
+const HTML_LIKE = /<\/?[a-zA-Z][^<>]*>|<[!?]|<[a-zA-Z][\w:-]*\s+[\w:-]+\s*=/;
+const escH = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** безопасный tooltip: все данные экранируются; marker — генерируется самим ECharts из нашей палитры */
+export function safeTip(p) {
+  const arr = Array.isArray(p) ? p : [p]; if (!arr.length || !arr[0]) return ''; const axis = Array.isArray(p) && arr[0].axisValueLabel != null;
+  const val = (x) => (Array.isArray(x.value) ? x.value[x.value.length - 1] : x.value);
+  return (axis ? `<div style="font-weight:600;margin-bottom:2px">${escH(arr[0].axisValueLabel)}</div>` : '') + arr.map((x) => `<div>${x.marker || ''}${axis ? escH(x.seriesName) : escH(x.name || x.seriesName)}: <b>${escH(val(x))}</b>${x.percent != null ? ` (${escH(x.percent)}%)` : ''}</div>`).join('');
+}
 export function safeEchartsOption(text, info = {}) {
   info.dropped = [];
   if (text.length > 60000) throw new ChartRejected('слишком большой JSON (>60 КБ)');
@@ -155,9 +165,9 @@ export function safeEchartsOption(text, info = {}) {
   let nodes = 0;
   const walk = (v, d) => {
     if (++nodes > 6000) throw new ChartRejected('слишком много узлов (>6000)'); if (d > 9) throw new ChartRejected('слишком глубокая вложенность');
-    if (typeof v === 'string') { if (v.length > 600) throw new ChartRejected('слишком длинная строка'); if (/^(image|path|data|javascript):/i.test(v.trim()) || /<[a-zA-Z/!]/.test(v)) throw new ChartRejected('запрещённое значение строки'); return v; }
+    if (typeof v === 'string') { if (v.length > 600) throw new ChartRejected('слишком длинная строка'); if (/^(image|path|data|javascript):/i.test(v.trim()) || HTML_LIKE.test(v)) throw new ChartRejected('запрещённое значение строки'); return v; }
     if (Array.isArray(v)) return v.map((x) => walk(x, d + 1));
-    if (v && typeof v === 'object') { const out = {}; for (const k of Object.keys(v)) { if (k === '__proto__' || k === 'constructor') continue; if (EC_DENY_KEY.has(k)) { if (!info.dropped.includes(k)) info.dropped.push(k); continue; } out[k] = walk(v[k], d + 1); } return out; }
+    if (v && typeof v === 'object') { const out = {}; for (const k of Object.keys(v)) { if (k === '__proto__' || k === 'constructor') { if (!info.dropped.includes(k)) info.dropped.push(k); continue; } if (EC_DENY_KEY.has(k)) { if (!info.dropped.includes(k)) info.dropped.push(k); continue; } out[k] = walk(v[k], d + 1); } return out; }
     return v;
   };
   const out = {};
@@ -184,7 +194,7 @@ export async function renderCharts(root) {
       const info = {}; const opt = safeEchartsOption(src, info); const ec = await loadEcharts(); const P = palette(host);
       cv.setAttribute('aria-label', 'График' + (opt.title?.text ? ': ' + opt.title.text : ''));
       chart = ec.init(cv, null, { renderer: 'svg' });
-      const build = (P) => ({ color: P.series, textStyle: { color: P.dim, fontFamily: 'inherit' }, tooltip: { trigger: opt.series[0].type === 'pie' ? 'item' : 'axis', confine: true, backgroundColor: 'rgba(20,20,24,.92)', borderColor: P.line, textStyle: { color: '#eee' } }, grid: { left: 8, right: 16, top: 48, bottom: 8, containLabel: true }, ...opt, title: opt.title && { left: 0, top: 0, ...opt.title, textStyle: { color: P.text, fontSize: 13, fontWeight: 600 } }, legend: opt.legend && { right: 0, top: 0, ...opt.legend, textStyle: { color: P.dim } },
+      const build = (P) => ({ color: P.series, textStyle: { color: P.dim, fontFamily: 'inherit' }, grid: { left: 8, right: 16, top: 48, bottom: 8, containLabel: true }, ...opt, tooltip: { trigger: opt.series[0].type === 'pie' ? 'item' : 'axis', confine: true, backgroundColor: 'rgba(20,20,24,.92)', borderColor: P.line, textStyle: { color: '#eee' }, ...(opt.tooltip || {}), formatter: safeTip }, title: opt.title && { left: 0, top: 0, ...opt.title, textStyle: { color: P.text, fontSize: 13, fontWeight: 600 } }, legend: opt.legend && { right: 0, top: 0, ...opt.legend, textStyle: { color: P.dim } },
         xAxis: opt.xAxis && styleAxis(opt.xAxis, P), yAxis: opt.yAxis && styleAxis(opt.yAxis, P) });
       chart.setOption(build(P));
       let rt = 0; const repaint = () => { clearTimeout(rt); rt = setTimeout(() => { if (cv.isConnected) chart.setOption(build(palette(host)), true); }, 1300); }; /* мир меняет --h плавно (1.2 с) — перекрашиваем после */ const mo = new MutationObserver(() => { if (!cv.isConnected) { mo.disconnect(); return; } chart.setOption(build(palette(host)), true); repaint(); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-nox-scheme', 'data-nox-world', 'data-nox-color'] });
@@ -205,4 +215,7 @@ export async function enhanceCards(root) {
 }
 
 /* краткая сводка карточки для шапки/доков: какие типы блоков в ответе */
+const CHIP_N = { diagram: 'схема', chart: 'график', photo: 'фото', code: 'код', table: 'таблица', callout: 'заметка', sources: 'источники' };
+/** чипы видов блоков в шапке карточки (с иконкой; иконка декоративна) */
+export const chipsHtml = (kinds) => kinds.map((k) => `<span class="chip" data-k="${k}" title="${esc(CHIP_N[k] || k)}"><i aria-hidden="true">${icon(BLOCK_ICON[k] || 'sparkles', 12)}</i>${esc(CHIP_N[k] || k)}</span>`).join('');
 export const kindsOf = (model) => [...new Set(model.blocks.map((b) => b.type).filter((t) => t !== 'prose'))];

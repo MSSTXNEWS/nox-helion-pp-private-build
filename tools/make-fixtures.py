@@ -85,3 +85,17 @@ write('cascade_council', [{"t": "meta", "cid": CID, "turn": "t1", "model": "nox"
     {"t": "level", "level": "glm", "backend": "rte"}, {"t": "level", "level": "nox", "backend": "core", "fallback": False}] + [delta(t) for t in tokens(body, 21)] +
     [done(body, confidence=0.77, path="council", advisors=["Инженер", "Скептик", "Архитектор"], stages={"route": 0.3, "wave1": 6.4, "wave2": 4.9, "judge": 2.2},
           followups=["Как замерить p99 до переписывания?", "Сравни PyO3 и cffi", "Оцени стоимость сопровождения"])])
+
+# 8. R3: STOP посреди хода. Форма — как serve_web_8080.sh/_finish_json при отмене: {"t":"done","status":"cancelled","path":"cancelled"} (клиент трактует и stopped)
+stop_body = "## План миграции на новую схему\n\nНачнём с инвентаризации: список таблиц, размеров, зависимостей между сервисами и окон обслуживания. Затем — профиль нагрузки по часам, чтобы выбрать окно переключения. Дальше\n"
+write('stopped_midstream', [meta('5707000057a0')] + [delta(t) for t in tokens(stop_body, 33, 3, 8)] + [{"t": "done", "status": "cancelled", "path": "cancelled"}])
+
+# 9. R3: схема-flowchart как авто-иллюстрация (illustrate.make_chart: flowchart TD, до 8 узлов) — отдельной последней дельтой
+body = "## Как устроен конвейер выкатки\n\nКод проходит четыре этапа: сборка, тесты, canary и полный выпуск. На каждом этапе есть условие остановки.\n"
+ill = '\n\n```mermaid\nflowchart TD\n    A[Коммит] --> B[Сборка]\n    B --> C{Тесты}\n    C -- да --> D[Canary 5%]\n    C -- нет --> A\n    D --> E{Метрики в норме}\n    E -- да --> F[Полный выпуск]\n    E -- нет --> G[Откат]\n```'
+write('diagram_flowchart', [meta('f10f10f10f10')] + [delta(t) for t in tokens(body, 41)] + [delta(ill)] + [done(body + ill)])
+
+# манифест фикстур (какой файл — какой сценарий; synthetic=true пока не заменён записью tools/record-ndjson.py)
+MAN = [('pie_diagram', 'diagram', 'illustrate.make_chart pie'), ('diagram_flowchart', 'diagram', 'illustrate.make_chart flowchart'), ('photo_wikipedia', 'photo', 'illustrate.make_photo'), ('long_stream', 'long', 'таблица+код+схема+источники, 1114 кадров'),
+       ('unclosed_fence', 'unclosed_fence', 'обрыв посреди ```mermaid'), ('error_midstream', 'error', 'error+done(error) посреди ответа'), ('stopped_midstream', 'stop', 'done cancelled посреди ответа'), ('lt18_chart', 'echarts', 'график со строкой «<18»'), ('cascade_council', 'cascade', 'расширенный контракт: level/advisors/followups')]
+json.dump([{'id': n, 'file': n + '.ndjson', 'kind': k, 'about': d, 'synthetic': True} for n, k, d in MAN], open(os.path.join(OUT, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)

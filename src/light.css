@@ -28,8 +28,24 @@
 :root[data-nox-scheme="light"] nox-topbar{background:linear-gradient(to bottom,oklch(.99 .006 var(--h) / .85),transparent)}
 :root[data-nox-scheme="light"] .tb-sun{background:radial-gradient(circle,oklch(.2 .02 var(--h)) 38%,oklch(.62 .2 var(--h)) 44%,oklch(.6 .2 var(--h) / 0) 72%);box-shadow:0 0 12px oklch(.6 .2 var(--h) / .45)}
 :root[data-nox-scheme="light"] .skip{color:#fff}
-:root[data-nox-scheme="light"] .dk-pill,:root[data-nox-scheme="light"] .panel{backdrop-filter:blur(var(--nox-blur)) saturate(1.1)}
+:root[data-nox-scheme="light"] .dk-pill,:root[data-nox-scheme="light"] .panel{-webkit-backdrop-filter:blur(var(--nox-blur)) saturate(1.1);backdrop-filter:blur(var(--nox-blur)) saturate(1.1)}
 :root[data-nox-scheme="light"] code{background:oklch(.93 .02 var(--h))}
 /* Mermaid / ECharts / код получают светлую палитру через cards.css (--rz-*); у mermaid тема переинициализируется (chat-extras.js: mermaidTheme()) */
 :root[data-nox-scheme="light"] .mermaid-host svg text,:root[data-nox-scheme="light"] .mermaid-host svg .label{fill:var(--rz-text)}
 :root[data-nox-scheme="light"] ::selection{background:oklch(.85 .08 var(--h))}
+
+/* ---------- R3 · контраст WCAG AA в светлой схеме (аудит tests/contrast-audit.js) ----------
+   Акцент как ТЕКСТ (заголовки h3, ссылки, ярлык NOX, номера источников) берёт тёмный «чернильный» тон --rz-ink; акцент как ЗАЛИВКА/кромка остаётся прежним. */
+:root[data-nox-scheme="light"] nox-chat{--rz-ink:oklch(.42 calc(var(--cc) * .85) var(--h))}
+:root[data-nox-scheme="light"] nox-chat .card-k,:root[data-nox-scheme="light"] nox-chat .cb-prose h3,:root[data-nox-scheme="light"] nox-chat .cb-prose a,:root[data-nox-scheme="light"] nox-chat .cb-prose ol>li::before,
+:root[data-nox-scheme="light"] nox-chat .adv-log .k,:root[data-nox-scheme="light"] nox-chat .casc-i,:root[data-nox-scheme="light"] nox-chat .cb-i{color:var(--rz-ink)}
+:root[data-nox-scheme="light"] nox-chat .src-n{background:var(--rz-ink);color:#fff}
+/* подсветка кода: свой светлый набор (тёмный набор из vendor/hljs/theme.css на светлом фоне давал 1.3–1.7:1) */
+:root[data-nox-scheme="light"] .hljs-comment,:root[data-nox-scheme="light"] .hljs-quote{color:#566070}
+:root[data-nox-scheme="light"] .hljs-keyword,:root[data-nox-scheme="light"] .hljs-selector-tag,:root[data-nox-scheme="light"] .hljs-literal,:root[data-nox-scheme="light"] .hljs-doctag,:root[data-nox-scheme="light"] .hljs-meta .hljs-keyword{color:#a8400a}
+:root[data-nox-scheme="light"] .hljs-string,:root[data-nox-scheme="light"] .hljs-regexp,:root[data-nox-scheme="light"] .hljs-addition,:root[data-nox-scheme="light"] .hljs-attribute,:root[data-nox-scheme="light"] .hljs-variable{color:#2a6516}
+:root[data-nox-scheme="light"] .hljs-number,:root[data-nox-scheme="light"] .hljs-symbol,:root[data-nox-scheme="light"] .hljs-bullet,:root[data-nox-scheme="light"] .hljs-variable.constant_{color:#0a5aa6}
+:root[data-nox-scheme="light"] .hljs-title,:root[data-nox-scheme="light"] .hljs-section,:root[data-nox-scheme="light"] .hljs-title.function_,:root[data-nox-scheme="light"] .hljs-title.class_{color:#7d5200}
+:root[data-nox-scheme="light"] .hljs-built_in,:root[data-nox-scheme="light"] .hljs-type,:root[data-nox-scheme="light"] .hljs-class .hljs-title{color:#6a3aad}
+:root[data-nox-scheme="light"] .hljs-name,:root[data-nox-scheme="light"] .hljs-tag,:root[data-nox-scheme="light"] .hljs-selector-id,:root[data-nox-scheme="light"] .hljs-selector-class,:root[data-nox-scheme="light"] .hljs-deletion{color:#b0221a}
+:root[data-nox-scheme="light"] .hljs-meta{color:#1d4fa6}

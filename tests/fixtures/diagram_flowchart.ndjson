@@ -1,0 +1,29 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "f10f10f10f10"}
+{"t": "delta", "text": "## Как у"}
+{"t": "delta", "text": "строен "}
+{"t": "delta", "text": "конве"}
+{"t": "delta", "text": "йер "}
+{"t": "delta", "text": "выкатки\n"}
+{"t": "delta", "text": "\nКод п"}
+{"t": "delta", "text": "роходи"}
+{"t": "delta", "text": "т четыре"}
+{"t": "delta", "text": " э"}
+{"t": "delta", "text": "тапа:"}
+{"t": "delta", "text": " с"}
+{"t": "delta", "text": "борка, те"}
+{"t": "delta", "text": "сты,"}
+{"t": "delta", "text": " can"}
+{"t": "delta", "text": "ary и п"}
+{"t": "delta", "text": "олны"}
+{"t": "delta", "text": "й выпу"}
+{"t": "delta", "text": "ск"}
+{"t": "delta", "text": ". Н"}
+{"t": "delta", "text": "а "}
+{"t": "delta", "text": "каждом э"}
+{"t": "delta", "text": "тапе е"}
+{"t": "delta", "text": "сть у"}
+{"t": "delta", "text": "сло"}
+{"t": "delta", "text": "вие ост"}
+{"t": "delta", "text": "ановки.\n"}
+{"t": "delta", "text": "\n\n```mermaid\nflowchart TD\n    A[Коммит] --> B[Сборка]\n    B --> C{Тесты}\n    C -- да --> D[Canary 5%]\n    C -- нет --> A\n    D --> E{Метрики в норме}\n    E -- да --> F[Полный выпуск]\n    E -- нет --> G[Откат]\n```"}
+{"t": "done", "status": "ok", "final": "## Как устроен конвейер выкатки\n\nКод проходит четыре этапа: сборка, тесты, canary и полный выпуск. На каждом этапе есть условие остановки.\n\n\n```mermaid\nflowchart TD\n    A[Коммит] --> B[Сборка]\n    B --> C{Тесты}\n    C -- да --> D[Canary 5%]\n    C -- нет --> A\n    D --> E{Метрики в норме}\n    E -- да --> F[Полный выпуск]\n    E -- нет --> G[Откат]\n```", "confidence": 0.82, "path": "body", "advisors": null, "stages": {}}
