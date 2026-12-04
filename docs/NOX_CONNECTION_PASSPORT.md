@@ -11,7 +11,7 @@
 ## 2. GitHub-канал управления (основной, автономный)
 - Репо `MSSTXNEWS/nox-helion-pp-private-build`, ветка `ops-activate`.
 - Исполнитель кладёт команду в `control/slotN.cmd` и пушит: `git fetch -q origin ops-activate && git reset --hard -q origin/ops-activate`, правка, `git commit`, `git push origin HEAD:ops-activate` (на reject повторить). В `web-live` не пушить.
-- Поллер `deploy/nox_control_poll.py` в supervisor, служба `nox_control_poll`: `while true; do /workspace/nox/venv/bin/python /workspace/nox/ops/nox_control_poll.py; sleep 30; done`. Каждый проход: `git fetch --depth 1 origin ops-activate && git reset --hard origin/ops-activate` в `/workspace/nox/control_repo`; исполняет изменённые (по sha256) `control/slot*.cmd` в числовом порядке из `/workspace/nox`; таймаут слота 900с (env `NOX_SLOT_TIMEOUT`), убивает process-group; слот, начатый >=2 раз без завершения, пропускается; `--skip=slotN.cmd` помечает выполненным без запуска.
+- Поллер `deploy/nox_control_poll.py` в supervisor, служба `nox_control_poll`: `while true; do /workspace/nox/venv/bin/python /workspace/nox/ops/nox_control_poll.py; sleep 30; done`. Каждый проход: `git fetch --depth 1 origin ops-activate && git reset --hard origin/ops-activate` в `/workspace/nox/control_repo`; исполняет изменённые (по sha256) `control/slot*.cmd` в числовом порядке из `/workspace/nox`; таймаут слота 900с (env `NOX_SLOT_TIMEOUT`), убивает process-group; слот, начатый >=2 раз без завершения, пропускается; v3: heartbeat `state/poller.hb` и flock `state/poller.lock` (один проход одновременно); `--skip=slotN.cmd` помечает выполненным без запуска.
 - Вывод слота: `/workspace/nox/control_reports/slotN.txt`; журнал поллера: `/workspace/nox/control_reports/poller.log`; курсор: `/workspace/nox/state/control_hashes.json`, `control_inflight.json`. Логи службы: `/workspace/nox/agent/out/nox_control_poll.log|.err`.
 - Долгие задачи в слоте запускать через `nohup ... &`, иначе упрётся в таймаут 900с.
 - Токен GitHub: ИМЯ переменной `GH_TOKEN` (окружение исполнителя; значение не записывать). У исполнителя доступ write (push слотов). На сервере доступ только на чтение (pull); поллер использует URL без токена в коде, учётные данные read-only лежат в git-конфигурации сервера (проверка без раскрытия: `git -C /workspace/nox/control_repo config --get remote.origin.url | sed 's#//[^@]*@#//***@#'`). Никогда не коммитить и не печатать токен.
@@ -29,7 +29,7 @@ $d="C:\Users\user1\NOX\PCLINK\server"; New-Item -ItemType Directory -Force $d | 
 ## 4. Десять каналов
 | # | Канал | Что / где | Проверка жив ли |
 |---|---|---|---|
-| 1 | Поллер | `deploy/nox_control_poll.py`, supervisor `nox_control_poll`, цикл 30с | `supervisorctl status nox_control_poll`; `tail /workspace/nox/control_reports/poller.log` |
+| 1 | Поллер | `deploy/nox_control_poll.py` (v3), supervisor `nox_control_poll`, цикл 30с; heartbeat `/workspace/nox/state/poller.hb` | `supervisorctl status nox_control_poll`; `tail /workspace/nox/control_reports/poller.log` |
 | 2 | control_reports | `/workspace/nox/control_reports/slotN.txt` и др. | `ls -lt /workspace/nox/control_reports | head` |
 | 3 | /status.html | slot21, страница статуса в webserve, автообновление | `curl -sI localhost:8080/status.html` |
 | 4 | /tasks.html | slot22, канбан: колонка на исполнителя + карта слотов | `curl -sI localhost:8080/tasks.html` |
@@ -38,7 +38,7 @@ $d="C:\Users\user1\NOX\PCLINK\server"; New-Item -ItemType Directory -Force $d | 
 | 7 | Drive-sync | slot33, `/workspace/nox/ops/drive_sync.py`, цикл 30с, состояние `state/drive_sync.json` | маркер `NOX_DRIVE_PIPE_OK.txt` на Диске; `cat state/drive_sync.json` |
 | 8 | up_status / all_up | `deploy/nox_up_status.sh` -> `control_reports/up_status.txt` (порты, роли :8790/health, совет /chat); `deploy/nox_all_up.sh <inventory|list2|report>` | свежий mtime `up_status.txt`; файл `.up_bad` = что лежит |
 | 9 | nox_bringup_watch | supervisor-служба сторожа 24/7 (`deploy/nox_bringup_all.py --watch`), автоподъём после рестарта, лог `agent/out/nox_bringup_watch.log`, lock `bringup_watch.lock` | `supervisorctl status nox_bringup_watch` |
-| 10 | channels.html | сводная страница каналов в webserve (состояние 1-9 одной страницей) | `curl -sI localhost:8080/channels.html`; если 404 — HOLD, слот ещё не выложен |
+| 10 | channels.html + демон nox_channels | `deploy/nox_channels_daemon.py` (supervisor `nox_channels`, проверка 10 каналов каждые ~45с, перезапуск упавших; Drive без creds = HOLD); пишет `control_reports/channels.txt`, `state/channels.json`, `webserve/channels.html`; лог `/workspace/nox/logs/nox_channels.log`; установка: `bash /workspace/nox/control_repo/deploy/nox_channels_bootstrap.sh` (`deploy/nox_channels_install.py`) | `supervisorctl status nox_channels`; `curl -sI localhost:8080/channels.html`; `cat control_reports/channels.txt` |
 
 ## 5. Отчётные файлы на сервере
 - `/workspace/nox/control_reports/`: `bringup.txt`, `up_status.txt`, `all_up.txt`, `inventory_all.txt`, `disk_cleanup.txt`, `full_enable.txt`, `load_all_models.txt` (+ `list2_load.txt`, `poller.log`, `slotN.txt`).
