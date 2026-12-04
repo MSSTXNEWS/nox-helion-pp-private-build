@@ -1,16 +1,11 @@
 /* NOX · чат: единая система кнопок/чипов, шапка «⋯», композер-поле, карусели, нижние листы (ревью: контраст ≥4.5:1, без списков, мобильный 390).
    Токены кнопок — в :where(:root) (нулевая специфичность): раздел «токены» может переопределить их, не плодя второй набор. Загружается ПОСЛЕ r4.css. */
-:where(:root){
-  --nox-btn-pri-bg:var(--nox-accent); --nox-btn-pri-fg:oklch(.16 .02 var(--h)); --nox-btn-pri-bd:transparent;
-  --nox-btn-sec-bg:oklch(1 0 0 / .09); --nox-btn-sec-fg:var(--nox-text); --nox-btn-sec-bd:var(--nox-line-strong);
-  --nox-btn-gh-bg:transparent; --nox-btn-gh-fg:var(--nox-text); --nox-btn-gh-hover:var(--nox-accent-soft);
-  --nox-btn-danger-bg:oklch(.46 .17 25); --nox-btn-danger-fg:oklch(.98 .01 25); --nox-btn-danger-bd:oklch(.62 .19 25);
-  --nox-btn-h:44px; --nox-btn-h-sm:36px; --nox-btn-r:12px;
-}
-:where(:root[data-nox-scheme="light"]){
-  --nox-btn-pri-bg:oklch(.5 calc(var(--cc,.15) * 1.05) var(--h)); --nox-btn-pri-fg:oklch(.99 .005 var(--h));
-  --nox-btn-sec-bg:oklch(1 0 0 / .85); --nox-btn-sec-fg:oklch(.23 .022 var(--h));
-  --nox-btn-danger-bg:oklch(.5 .19 25); --nox-btn-danger-fg:#fff;
+:where(:root){ /* общие токены кнопок — src/buttons.css (--btn-*); здесь только алиасы чата, второго набора нет */
+  --nox-btn-pri-bg:var(--btn-pri-bg);--nox-btn-pri-fg:var(--btn-pri-fg);--nox-btn-pri-bd:var(--btn-pri-bd);
+  --nox-btn-sec-bg:var(--btn-sec-bg);--nox-btn-sec-fg:var(--btn-sec-fg);--nox-btn-sec-bd:var(--btn-sec-bd);
+  --nox-btn-gh-bg:transparent;--nox-btn-gh-fg:var(--btn-ghost-fg);--nox-btn-gh-hover:var(--btn-ghost-bg-h);
+  --nox-btn-danger-bg:var(--btn-dng-bg);--nox-btn-danger-fg:var(--btn-dng-fg);--nox-btn-danger-bd:var(--btn-dng-bd);
+  --nox-btn-h:var(--btn-h,44px);--nox-btn-h-sm:36px;--nox-btn-r:var(--btn-r,12px);
 }
 /* ---- кнопки ---- */
 nox-chat .nxb,nox-chat .chip,nox-chat .mn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--nox-btn-h);padding:0 16px;border-radius:var(--nox-btn-r);font:600 13.5px/1 var(--nox-font-body);background:var(--nox-btn-sec-bg);color:var(--nox-btn-sec-fg);border:1px solid var(--nox-btn-sec-bd);white-space:nowrap;transition:background .15s,transform .12s,border-color .15s}
@@ -30,12 +25,8 @@ nox-chat .nxb[disabled]{opacity:.55;cursor:not-allowed}
 nox-chat .chip{min-height:36px;padding:0 13px;border-radius:99px;font-size:12.5px;gap:6px}
 nox-chat .chip[aria-pressed="true"],nox-chat .chip[aria-expanded="true"]{background:var(--nox-accent-soft);border-color:var(--nox-accent)}
 @media (pointer:coarse){nox-chat .chip{min-height:44px}nox-chat .nxb.sm{min-height:44px}}
-/* wa-button в панелях чата: текст берёт токен, а не тёмный brand-on (контраст ~1.2:1 → ≥7:1) */
-nox-chat wa-button::part(base){color:var(--nox-text)}
-nox-chat wa-button[appearance="plain"]::part(base){color:var(--nox-text)}
-nox-chat wa-button[variant="brand"]:not([appearance])::part(base),nox-chat #send::part(base){color:var(--nox-btn-pri-fg)}
-nox-chat #send::part(base){background:var(--nox-btn-pri-bg);}
-nox-chat.busy #send::part(base){color:var(--nox-btn-danger-fg);background:var(--nox-btn-danger-bg)}
+nox-chat #send::part(base){color:var(--btn-pri-fg);background:var(--btn-pri-bg)}
+nox-chat.busy #send::part(base){color:var(--btn-dng-fg);background:var(--btn-dng-bg)}
 
 /* ---- шапка чата: заголовок не обрезается; на телефоне всё лишнее — в «⋯» ---- */
 nox-chat .hd-btn{min-width:36px;min-height:36px;color:var(--nox-text);border-radius:10px}
