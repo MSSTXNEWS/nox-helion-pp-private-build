@@ -13,6 +13,19 @@ M=$(ls -S models/subcores/qwen3-30b-a3b-instruct/*.gguf 2>/dev/null | head -1)
 echo "модель советника: $M"
 [ -z "$M" ] && { echo "нет файла советника"; exit 1; }
 
+echo "-- освобождаю VRAM: стоп llama-swap + призраки llama-server (тело :8104 сохраняю) --"
+BODY_PID=$(ss -lptnH 'sport = :8104' 2>/dev/null | grep -oE 'pid=[0-9]+' | head -1 | cut -d= -f2)
+[ -z "$BODY_PID" ] && BODY_PID=$(fuser 8104/tcp 2>/dev/null | tr -d ' ')
+echo "тело(:8104) pid=$BODY_PID — НЕ трогаю"
+supervisorctl stop nox_llama_swap 2>/dev/null || true
+for pid in $(pgrep -f '/workspace/nox/bin/llama-server'); do
+  [ "$pid" = "$BODY_PID" ] && continue
+  echo "  kill ghost llama-server pid=$pid ($(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader 2>/dev/null | awk -F, -v p=$pid '$1+0==p{print $2}'))"
+  kill "$pid" 2>/dev/null
+done
+sleep 5
+echo "свободно VRAM после чистки: $(nvidia-smi --query-gpu=memory.free --format=csv,noheader 2>/dev/null)"
+
 echo "-- поднимаю советника отдельным процессом на :8192 (alias=opus) --"
 fuser -k 8192/tcp 2>/dev/null; sleep 1
 # БЕЗ -ngl: этот билд сам подгоняет слои под свободный VRAM (common_fit_params). С -ngl 999 он пропускает авто-подбор и падает OOM.
