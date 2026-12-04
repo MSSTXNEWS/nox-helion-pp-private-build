@@ -1,0 +1,66 @@
+/* NOX · СИСТЕМА КНОПОК (токены). Владелец: дизайн-оболочка (nav/sections/effects/tokens/a11y). Три вида — primary / secondary (стекло) / ghost (+ danger).
+   Все пары «текст на фоне» ≥ 4.5:1 в тёмной и светлой схемах (проверка: tests/btn-contrast.py). Цвет следует миру (--h) и 6 цветам.
+   Применение:  <wa-button variant="brand"> = primary · <wa-button> / appearance=outlined = secondary · appearance=plain = ghost · variant=danger = danger.
+                Нативные: <button class="btn btn-primary|btn-secondary|btn-ghost|btn-danger">, ссылки <a class="btn …">.
+   Токены: --btn-{pri,sec,ghost,dng}-{bg,fg,bd,bg-h}, --btn-h (мин. высота = --nox-tap 44px), --btn-r. Материалы кнопок (materials.css) остаются для .mat-btn и превью, но НЕ перекрашивают эти три вида — иначе тёмный текст на тёмном. */
+:root{
+  --btn-h:var(--nox-tap,44px);--btn-r:calc(var(--nox-radius,14px) * .8);
+  --btn-pri-bg:oklch(var(--w-l,.76) var(--cc,.17) var(--h,40));--btn-pri-bg-h:oklch(calc(var(--w-l,.76) + .07) var(--cc,.17) var(--h,40));
+  --btn-pri-fg:oklch(.15 .02 var(--h,40));--btn-pri-bd:oklch(calc(var(--w-l,.76) + .12) var(--cc,.17) var(--h,40));
+  --btn-sec-bg:oklch(.2 .02 var(--h,40) / .66);--btn-sec-bg-h:oklch(.28 .03 var(--h,40) / .78);--btn-sec-fg:oklch(.96 .01 var(--h,40));--btn-sec-bd:oklch(1 0 0 / .30);
+  --btn-ghost-fg:oklch(.93 .012 var(--h,40));--btn-ghost-bg-h:oklch(1 0 0 / .10);
+  --btn-dng-bg:oklch(.72 .17 25);--btn-dng-bg-h:oklch(.78 .17 25);--btn-dng-fg:oklch(.15 .03 25);--btn-dng-bd:oklch(.82 .14 25);
+  /* HUD: стеклянная подложка для подписей поверх сцены/ядра */
+  --hud-bg:oklch(.14 .02 var(--h,40) / .66);--hud-fg:oklch(.96 .01 var(--h,40));--hud-dim:oklch(.82 .015 var(--h,40));--hud-bd:oklch(1 0 0 / .22);--hud-blur:14px;
+}
+:root[data-nox-scheme="light"]{
+  --btn-pri-bg:oklch(.47 .17 var(--h,40));--btn-pri-bg-h:oklch(.41 .17 var(--h,40));--btn-pri-fg:#fff;--btn-pri-bd:oklch(.38 .15 var(--h,40));
+  --btn-sec-bg:oklch(1 0 0 / .78);--btn-sec-bg-h:oklch(1 0 0 / .95);--btn-sec-fg:oklch(.2 .02 var(--h,40));--btn-sec-bd:oklch(0 0 0 / .28);
+  --btn-ghost-fg:oklch(.24 .02 var(--h,40));--btn-ghost-bg-h:oklch(0 0 0 / .08);
+  --btn-dng-bg:oklch(.5 .2 25);--btn-dng-bg-h:oklch(.44 .2 25);--btn-dng-fg:#fff;--btn-dng-bd:oklch(.38 .17 25);
+  --hud-bg:oklch(1 0 0 / .74);--hud-fg:oklch(.2 .02 var(--h,40));--hud-dim:oklch(.38 .02 var(--h,40));--hud-bd:oklch(0 0 0 / .2);
+}
+
+/* ---- общая геометрия: цель ≥44px, фокус виден ---- */
+:root wa-button:not(.nx-btn):not(.dk-btn)::part(base),.btn{min-height:var(--btn-h);border-radius:var(--btn-r);font-weight:600;letter-spacing:.01em;transition:background-color .18s,border-color .18s,color .18s,box-shadow .18s}
+.btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--btn-h);min-width:var(--btn-h);padding:0 18px;border:1px solid transparent;border-radius:var(--btn-r);font:600 14px/1 var(--nox-font-body);cursor:pointer;text-decoration:none;white-space:nowrap;user-select:none}
+.btn:focus-visible,wa-button:focus-visible::part(base){outline:2px solid var(--nox-accent);outline-offset:2px}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+
+/* ---- primary ---- */
+.btn-primary,:root wa-button[variant="brand"]:not([appearance="plain"]):not([appearance="outlined"]):not(.nx-btn):not(.dk-btn)::part(base){background:var(--btn-pri-bg);background-image:none;color:var(--btn-pri-fg);border:1px solid var(--btn-pri-bd);box-shadow:0 6px 18px -8px var(--btn-pri-bg);backdrop-filter:none}
+.btn-primary:hover,:root wa-button[variant="brand"]:not([appearance="plain"]):not([appearance="outlined"]):not(.nx-btn):not(.dk-btn):hover::part(base){background:var(--btn-pri-bg-h);filter:none;transform:none}
+/* ---- secondary (стекло) ---- */
+.btn-secondary,:root wa-button:not([variant="brand"]):not([variant="danger"]):not([appearance="plain"]):not(.nx-btn):not(.dk-btn)::part(base),:root wa-button[variant="brand"][appearance="outlined"]:not(.nx-btn)::part(base){background:var(--btn-sec-bg);background-image:none;color:var(--btn-sec-fg);border:1px solid var(--btn-sec-bd);box-shadow:none;backdrop-filter:blur(var(--hud-blur)) saturate(1.2)}
+.btn-secondary:hover,:root wa-button:not([variant="brand"]):not([variant="danger"]):not([appearance="plain"]):not(.nx-btn):not(.dk-btn):hover::part(base){background:var(--btn-sec-bg-h);filter:none;transform:none}
+/* ---- ghost ---- */
+.btn-ghost,:root wa-button[appearance="plain"]:not(.nx-btn):not(.dk-btn)::part(base){background:transparent;background-image:none;color:var(--btn-ghost-fg);border:1px solid transparent;box-shadow:none}
+.btn-ghost:hover,:root wa-button[appearance="plain"]:not(.nx-btn):not(.dk-btn):hover::part(base){background:var(--btn-ghost-bg-h);filter:none;transform:none}
+/* ---- danger ---- */
+.btn-danger,:root wa-button[variant="danger"]:not([appearance="plain"]):not(.nx-btn)::part(base){background:var(--btn-dng-bg);background-image:none;color:var(--btn-dng-fg);border:1px solid var(--btn-dng-bd);box-shadow:none}
+.btn-danger:hover,:root wa-button[variant="danger"]:not([appearance="plain"]):not(.nx-btn):hover::part(base){background:var(--btn-dng-bg-h);filter:none}
+:root wa-button[disabled]::part(base){filter:none;opacity:.55}
+/* старые кнопки главной → secondary */
+.hm-b,.hm-tg{background:var(--btn-sec-bg)!important;color:var(--btn-sec-fg)!important;border:1px solid var(--btn-sec-bd)!important;backdrop-filter:blur(var(--hud-blur))}
+.hm-b:hover,.hm-tg:hover{background:var(--btn-sec-bg-h)!important}
+
+/* ---- HUD-тег / подложка: подписи поверх ядра читаемы ---- */
+.hud{background:var(--hud-bg);color:var(--hud-fg);border:1px solid var(--hud-bd);backdrop-filter:blur(var(--hud-blur)) saturate(1.3);-webkit-backdrop-filter:blur(var(--hud-blur)) saturate(1.3)}
+.hud-tag{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;font:600 12px/1.2 var(--nox-font-body);background:var(--hud-bg);color:var(--hud-fg);border:1px solid var(--hud-bd);backdrop-filter:blur(var(--hud-blur)) saturate(1.3);-webkit-backdrop-filter:blur(var(--hud-blur)) saturate(1.3)}
+.hud-tag .dim,.hud .dim{color:var(--hud-dim)}
+
+/* ---- нативный file-input → стилизованная кнопка + имя файла (.file-pick > input[type=file] + .btn + .file-name) ---- */
+.file-pick{position:relative;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}
+.file-pick input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.file-pick .btn{pointer-events:none}
+.file-pick:focus-within .btn{outline:2px solid var(--nox-accent);outline-offset:2px}
+.file-pick .file-name{font:12px var(--nox-font-mono);color:var(--nox-text-dim);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---- «никаких списков»: ul/ol в страницах разделов → чипы/карточки ---- */
+.page :is(ul,ol):not(.md *){list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.page :is(ul,ol):not(.md *)>li{list-style:none;padding:8px 12px;border-radius:12px;background:var(--nox-surface-2);border:1px solid var(--nox-line);min-width:0;overflow-wrap:anywhere;max-width:100%}
+.page :is(ul,ol):not(.md *)>li::marker{content:""}
+
+/* ---- reduced motion: никаких трансформаций/анимаций на кнопках и HUD ---- */
+@media (prefers-reduced-motion:reduce){.btn,wa-button::part(base){transition:none!important}}
+:root[data-nox-reduce="1"] .btn,:root[data-nox-reduce="1"] wa-button::part(base){transition:none!important}
