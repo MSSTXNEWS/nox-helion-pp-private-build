@@ -26,8 +26,10 @@ async function localItems() {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let INV = []; const invItems = () => INV.map((i) => ({ kind: i.group.toLowerCase(), id: 'a-' + i.slug, title: i.name, hay: `${i.where} ${i.group} ${i.type}`, icon: 'list-check', status: i.status === 'нет' ? 'HOLD' : i.status, go: () => { location.hash = i.route && byId(i.route) && i.status !== 'нет' ? '#/' + i.route : '#/atlas/' + i.slug; } }));
+import { ACTIONS as WOW } from '../wow-fx.js';
 const items = () => [
   ...wsCommands(),
+  ...WOW.map((a) => ({ kind: 'действие', id: a.id, title: a.title(), hay: a.hay, icon: a.icon, status: 'готов', go: a.run })),
   ...invItems(),
   ...ROUTES.filter((r) => r.id !== 'search').map((r) => ({ kind: 'раздел', id: r.id, title: r.title, hay: `${r.title} ${r.label} ${r.pkg || ''} ${r.next || ''}`, icon: r.icon, status: r.page ? 'готов каркас' : 'HOLD', go: () => { location.hash = '#/' + r.id; } })),
   ...WORLDS.map((w) => ({ kind: 'мир', id: 'w-' + w.id, title: 'Мир: ' + w.name, hay: `мир тема ${w.name} ${w.note}`, icon: 'color-swatch', status: 'готов', go: () => setWorld(w.id) }))

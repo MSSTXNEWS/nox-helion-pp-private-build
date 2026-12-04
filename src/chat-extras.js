@@ -11,6 +11,7 @@ const LSW = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 
 /* ---------- тост и журнал действий (WEB 29): запись в nox.journal в формате nox-consent ---------- */
 export async function toast(text, variant = 'neutral') {
+  try { const w = await import('./wow-fx.js'); if (await w.toast(text, variant)) return; } catch { /* откат на wa-toast */ }
   let t = document.querySelector('wa-toast#nox-toast'); if (!t) { t = document.createElement('wa-toast'); t.id = 'nox-toast'; t.placement = 'bottom-center'; document.body.append(t); await customElements.whenDefined('wa-toast'); }
   t.create?.(String(text), { variant, duration: 4000 })?.catch?.(() => {}); const l = document.getElementById('live'); if (l) l.textContent = text;
 }

@@ -230,6 +230,7 @@ export class NoxChat extends HTMLElement {
       <div class="sug">${SUGGEST.map((x, k) => `<button type="button" data-k="${k}"><b>${icon(x[0], 15)}${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}</div>
       <p class="fine">Ответ — от реального ядра NOX; если связи нет, вы увидите это, а не имитацию.</p>`;
     e.querySelector('.sug').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; const i = this.$('#inp'); i.value = SUGGEST[+b.dataset.k][2]; i.dispatchEvent(new Event('input')); i.focus(); });
+    import('../wow-fx.js').then((w) => w.decorateEmpty(e)).catch(() => {});
     return e;
   }
   #earlierEl(from) {
@@ -322,6 +323,7 @@ export class NoxChat extends HTMLElement {
       am.pending = false; am.turn_id = done.turn_id || this.turnId; am.via = levelLabel({ ...(level || {}), level: done.level || level?.level, backend: done.backend, fallback: done.fallback }) + ' · ' + (d.hold ? 'СОВЕТ → ВЫПОЛНЕНО КАК ГЛУБОКО' : d.label.toUpperCase());
       if (done.nox) am.via = `${done.nox.via || ''} ${done.nox.tier || ''} ${done.nox.mode || ''}`.trim() + ' · ' + (d.hold ? 'СОВЕТ → ВЫПОЛНЕНО КАК ГЛУБОКО' : d.label.toUpperCase());
       if (d.hold) am.state = { status: 'HOLD', reason: d.hold, source: 'CR-021' };
+      if (d.mode === 'council' && done.status !== 'stopped' && !done.error) import('../wow-fx.js').then((w) => w.celebrate()).catch(() => {});
       if (done.status === 'stopped') am.via += ' · ОСТАНОВЛЕНО';
       this.querySelector('#chSrv').apply({ status: 'LIVE', reason: '', source: '/api/turn', ts: Date.now() });
       am.turn = { mode: d.mode, depth: d.label, meta, level, done,

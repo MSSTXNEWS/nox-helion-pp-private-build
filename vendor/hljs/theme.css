@@ -1,4 +1,13 @@
-/* тема подсветки: цвета через токены оболочки (highlight.js, BSD-3) */
-.hljs{color:var(--nox-text,#eee)}.hljs-comment,.hljs-quote{color:#8a8f98;font-style:italic}.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-doctag,.hljs-meta .hljs-keyword{color:#ff9d66}
-.hljs-string,.hljs-regexp,.hljs-addition,.hljs-attribute{color:#a8d98a}.hljs-number,.hljs-symbol,.hljs-bullet,.hljs-variable.constant_{color:#79c0ff}.hljs-title,.hljs-section,.hljs-title.function_,.hljs-title.class_{color:#e6c07b}
-.hljs-built_in,.hljs-type,.hljs-class .hljs-title{color:#d2a8ff}.hljs-name,.hljs-tag,.hljs-selector-id,.hljs-selector-class{color:#ff7b72}.hljs-deletion{color:#ff7b72}.hljs-meta{color:#8fb8ff}.hljs-emphasis{font-style:italic}.hljs-strong{font-weight:700}
+/* NOX · тема подсветки (v2): палитра по мотивам Atom One (dark/light) из highlight.js styles (BSD-3-Clause, см. vendor/licenses/highlightjs.LICENSE).
+   Цвет текста — токен оболочки; светлый вариант — nox-chat[data-scheme=light]. Контраст ≥ 4.5:1 на тёмной карточке. */
+.hljs{color:var(--nox-text,#e6e6e6);--hl-kw:#ff9d66;--hl-str:#a8d98a;--hl-num:#79c0ff;--hl-fn:#e6c07b;--hl-ty:#d2a8ff;--hl-cm:#8f96a3;--hl-at:#f2a1b6;--hl-op:#7fd6d0;--hl-del:#ff8b8b}
+nox-chat[data-scheme="light"] .hljs{--hl-kw:#b4440b;--hl-str:#2f6f1a;--hl-num:#0b5cad;--hl-fn:#8a5a00;--hl-ty:#7a3fb0;--hl-cm:#5d6470;--hl-at:#b02a55;--hl-op:#0b6b66;--hl-del:#b3261e}
+.hljs-comment,.hljs-quote{color:var(--hl-cm);font-style:italic}
+.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-doctag,.hljs-meta .hljs-keyword,.hljs-name{color:var(--hl-kw)}
+.hljs-string,.hljs-regexp,.hljs-addition,.hljs-meta .hljs-string{color:var(--hl-str)}
+.hljs-number,.hljs-symbol,.hljs-bullet,.hljs-variable.constant_,.hljs-link{color:var(--hl-num)}
+.hljs-title,.hljs-section,.hljs-title.function_,.hljs-title.class_,.hljs-title.class_.inherited__{color:var(--hl-fn)}
+.hljs-built_in,.hljs-type,.hljs-class .hljs-title,.hljs-template-variable,.hljs-selector-class,.hljs-selector-id{color:var(--hl-ty)}
+.hljs-attr,.hljs-attribute,.hljs-variable,.hljs-property,.hljs-params{color:var(--hl-at)}
+.hljs-operator,.hljs-punctuation,.hljs-meta,.hljs-subst{color:var(--hl-op)}
+.hljs-deletion{color:var(--hl-del)}.hljs-emphasis{font-style:italic}.hljs-strong{font-weight:700}

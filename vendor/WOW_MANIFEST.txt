@@ -1,0 +1,9 @@
+# NOX WOW vendor manifest (npm registry packages, built in a clean dir; ESM bundles by esbuild 0.28.2 --minify where noted)
+# file  sha256  package@version  license
+ogl/ogl.mjs  19f1999499cafc6cb40c533efa77344441f43295f37e6aa53f78a0c34b1d1043  ogl@1.0.11 Unlicense (esbuild bundle: Renderer,Program,Mesh,Triangle)
+floating-ui/floating-ui-dom.mjs  ac72eeda3a8833d8996d395bd212e6dc95b8ba27bfbd24a78fa0a39e50df454b  @floating-ui/dom@1.8.0 MIT (esbuild bundle)
+confetti/confetti.mjs  d29dc7b2dae5d04baf55666e4f677bbf7f8b0bf587e1ace6098823c4363e7589  canvas-confetti@1.9.4 ISC (dist/confetti.module.mjs verbatim)
+countup/countup.mjs  da5c8050a873bf8fc6645d72e5f3347694e88b3e1c7a4ba74d63331824db85ac  countup.js@2.10.1 MIT (esbuild bundle)
+notyf/notyf.es.js  d7645ddf5472be0fb96ada87140be1e5af86bfab79f16ad45594d736dd0f9b6b  notyf@3.10.0 MIT (verbatim)
+notyf/notyf.min.css  23092f64d442ff74b6e8ed605b08c120d9ab3d9e3362f3d7e33ffdf0e2961e44  notyf@3.10.0 MIT (verbatim)
+auto-animate/auto-animate.mjs  21a0cc786cceed46ade05eaf8d1f2fa030270b45a5d1fbe48f5dce1cd10ffba4  @formkit/auto-animate@0.11.0 MIT (esbuild bundle)

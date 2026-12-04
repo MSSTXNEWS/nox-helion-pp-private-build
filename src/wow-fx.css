@@ -1,0 +1,14 @@
+/* NOX · WOW-слой: aurora (OGL), подсказки (Floating UI), тосты (Notyf), числа. Токены оболочки; reduce-motion / ECO — без анимаций. */
+nox-chat .empty{position:relative;isolation:isolate}
+.wow-aurora{position:absolute;inset:-70px -90px;width:calc(100% + 180px);height:calc(100% + 140px);z-index:-1;pointer-events:none;opacity:.75;-webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent 100%);mask-image:radial-gradient(closest-side,#000 35%,transparent 100%)}
+nox-chat[data-scheme="light"] .wow-aurora{opacity:.4;mix-blend-mode:multiply}
+.wow-stats{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font-size:11.5px;color:var(--nox-text-dim,#aaa);font-variant-numeric:tabular-nums}
+.wow-stats b{color:var(--nox-text,#eee);font-weight:650}
+.nx-tip{position:fixed;left:0;top:0;z-index:10001;max-width:260px;padding:4px 9px;border-radius:8px;font:500 12px/1.35 system-ui,sans-serif;pointer-events:none;color:var(--nox-text,#eee);background:oklch(.2 .02 var(--h,40) / .94);border:1px solid oklch(1 0 0 / .12);box-shadow:0 8px 24px -10px #000;backdrop-filter:blur(8px);opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s}
+.nx-tip[data-show="1"]{opacity:1;transform:none}.nx-tip[hidden]{display:none}
+.notyf{z-index:10000;font-family:inherit}
+.notyf__toast{max-width:min(92vw,420px);border-radius:10px;padding:0;box-shadow:0 10px 30px -12px #000;background:oklch(.22 .02 var(--h,40) / .96);color:var(--nox-text,#eee);border:1px solid oklch(1 0 0 / .1)}
+.notyf__wrapper{padding:9px 14px;font-size:13px;line-height:1.4}.notyf__ripple{display:none}
+.notyf__toast.nx-t-s{border-color:oklch(.7 .15 150 / .7)}.notyf__toast.nx-t-w{border-color:oklch(.78 .15 80 / .7)}.notyf__toast.nx-t-d{border-color:oklch(.65 .2 25 / .7)}
+:root[data-nox-reduce="1"] .wow-aurora,:root[data-nox-qeff="eco"] .wow-aurora{display:none}
+@media (prefers-reduced-motion:reduce){.wow-aurora{display:none}.nx-tip,.notyf__toast{transition:none;animation:none}.notyf__toast{animation:none!important}}
