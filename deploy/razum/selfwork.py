@@ -160,20 +160,26 @@ def add_task(desc, ty=None):
     t = norm(dict(desc=desc, **({"type": ty} if ty else {})), "queue"); os.makedirs(SW, exist_ok=True)
     open(QUEUE, "a", encoding="utf-8").write(json.dumps(t, ensure_ascii=False) + "\n"); return t
 _claimed = set()
+def _untried(h, model_name):
+    """v4: провал ОДНОЙ модели не вешает задачу на HOLD_RETRY, пока её не пробовал другой специалист (смена исполнителя при ошибке, а не повтор того же)."""
+    return bool(V4 and model_name and h.get("models") and model_name not in h["models"])
 def next_task(model_name):
     done, holds = jload(DONE, {}), jload(HOLDS, {})
     with _lock:
         for t in load_queue():
             i = t["id"]
             if i in done or i in _claimed: continue
-            if time.time() - holds.get(i, {}).get("ts", 0) < HOLD_RETRY: continue
+            h = holds.get(i, {})
+            if time.time() - h.get("ts", 0) < HOLD_RETRY and not _untried(h, model_name): continue
             _claimed.add(i); return t
     return None
 def finish(t, ok, info):
     with _lock: _claimed.discard(t["id"])
     for p, d in ((DONE, ok), (HOLDS, not ok)):
         if d:
-            x = jload(p, {}); x[t["id"]] = dict(info, ts=time.time()); jsave(p, x)
+            x = jload(p, {}); inf = dict(info, ts=time.time())
+            if p == HOLDS and V4 and info.get("model"): inf["models"] = sorted(set(x.get(t["id"], {}).get("models", [])) | {info["model"]})
+            x[t["id"]] = inf; jsave(p, x)
     if ok:  # снять hold
         x = jload(HOLDS, {}); 
         if x.pop(t["id"], None) is not None: jsave(HOLDS, x)
@@ -251,8 +257,12 @@ def cycle(stop=None):
         q = [t for t in load_queue() if t["id"] not in jload(DONE, {})]
         log("HOLD: нет живых код-моделей в topology (очередь %d) — не выдумываю" % len(q)); return dict(status="HOLD", reason="нет живых код-моделей", queue=len(q))
     n = max(1, min(len(ms), int(os.environ.get("NOX_SELFWORK_CONCURRENCY", len(ms)))))
-    ths = [threading.Thread(target=worker, args=(m, stop), daemon=True) for m in ms[:n]]
-    [x.start() for x in ths]; [x.join() for x in ths]
+    for _pass in range(len(ms) if V4 else 1):   # v4: задача, на которой упал один специалист, добирается другим в следующем проходе
+        ths = [threading.Thread(target=worker, args=(m, stop), daemon=True) for m in ms[:n]]
+        [x.start() for x in ths]; [x.join() for x in ths]
+        if not V4 or stop.is_set(): break
+        done, holds = jload(DONE, {}), jload(HOLDS, {})
+        if not any(t["id"] not in done and holds.get(t["id"]) and any(_untried(holds[t["id"]], m["name"]) for m in ms[:n]) for t in load_queue()): break
     return dict(status="OK", models=[m["name"] for m in ms[:n]])
 def serve():
     log("selfwork старт (обучение НЕ включается, TRAIN_OK не создаётся)"); stop = threading.Event()

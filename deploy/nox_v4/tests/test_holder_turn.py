@@ -12,6 +12,9 @@ class T(unittest.TestCase):
         self.assertFalse(H.plan_turn(dict(text="привет"))["critic"]); self.assertTrue(H.plan_turn(dict(text="привет"), dict(conflict=True))["critic"])
         r = H.plan_turn(dict(text="составь иск и договор")); self.assertTrue(r["critic"]); self.assertEqual(r["stages"], ["holder_answer", "critic"])
         self.assertEqual(H.plan_turn(dict(text="созови совет по теме"))["path"], "council")
+    def test_risk_regex_no_false_positive_on_plain_words(self):
+        for t in ("Выпиши ключевые пункты из текста", "включи свет на кухне", "выключи звук"): self.assertFalse(H.plan_turn(dict(text=t))["critic"], t)
+        for t in ("покажи мой пароль", "сгенерируй api key", "сними приватный ключ"): self.assertTrue(H.plan_turn(dict(text=t))["critic"], t)
     def test_mechanical_no_llm(self):
         for t in ("stop", "deliver_accepted"): self.assertEqual(H.plan_turn(dict(type=t))["holder_calls"], 0)
     def test_ledger_fields_and_depth(self):

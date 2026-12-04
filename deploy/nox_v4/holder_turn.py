@@ -17,7 +17,7 @@ import v4common as V
 
 AUTOMATIC_STAGES_FORBIDDEN = ("rewrite", "summary", "decomposer", "fuser", "style_pass", "critic")
 MECHANICAL = {"stop", "deliver_accepted", "cancel"}
-RISK_RX = re.compile(r"юридическ|договор|иск\b|суд|медицин|диагноз|дозировк|финанс|налог|необратим|удалени|удали\b|drop\s+table|rm\s+-rf|безопасност|пароль|ключ", re.I)
+RISK_RX = re.compile(r"юридическ|договор|иск\b|суд|медицин|диагноз|дозировк|финанс|налог|необратим|удалени|удали\b|drop\s+table|rm\s+-rf|безопасност|парол[ьяею]|api[-_ ]?key|секретн\w*\s+ключ|приватн\w*\s+ключ", re.I)
 COUNCIL_RX = re.compile(r"консилиум|созови совет|мнение старших|/council|/совет", re.I)
 
 # Прежняя последовательность стадий smart_chat (статически из кода chat(), НЕ измерение): [(stage, group)] — один group = параллельно.

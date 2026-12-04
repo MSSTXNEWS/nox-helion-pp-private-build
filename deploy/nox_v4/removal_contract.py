@@ -279,7 +279,9 @@ def build_plan(env, items, mp, mpath):
                 if a["status"] in ("INCOMPLETE", "NO_WEIGHTS") and g["files"]: blocked.append("artifact set снимаемой позиции %s: %s" % (a["status"], a["problems"][:2]))
         busy = [f["real"] for f in g["files"] if f["real"] in opened or f["path"] in opened]
         if busy: blocked.append("набор частично занят (%d файлов открыто) — блок ВСЕЙ позиции" % len(busy))
-        for f in g["files"]:           # sha256 на точном плане; ERR блокирует позицию
+        for f in g["files"]:           # sha256 на точном плане (только для позиций, прошедших остальные проверки); ERR блокирует позицию
+            if blocked:
+                hashed.append(dict(f, sha256="NOT_COMPUTED(blocked)")); continue
             try: h = env.sha(f["path"])
             except OSError: h = "ERR"; blocked.append("ошибка SHA: " + f["path"])
             hashed.append(dict(f, sha256=h))

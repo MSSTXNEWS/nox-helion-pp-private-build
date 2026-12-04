@@ -42,6 +42,11 @@ class T(unittest.TestCase):
         ws = tempfile.mkdtemp(); r = W.sandbox_run([sys.executable, "-I", "-c", "open('/etc/zz_x','w')"], ws); self.assertEqual(r["status"], "FAIL")
         r = W.sandbox_run([sys.executable, "-I", "-c", "open('a.txt','w').write('1')"], ws); self.assertEqual(r["status"], "PASS"); self.assertTrue(os.path.exists(ws + "/a.txt"))
         r = W.sandbox_run(["sh", "-c", "sleep 5"], ws, timeout=1); self.assertEqual(r["status"], "TIMEOUT")
+    def test_integration_inside_sandbox(self):
+        W._PROFILE.clear()
+        if not W.sandbox_profile()["tool"]: self.skipTest("нет unshare")
+        repo = mkrepo(); root = tempfile.mkdtemp(); branch(repo, "S", {"ser.py": "def ser(x): return {'value': x}\n"}, root)
+        r = W.integrate_branches(repo, "main", ["S"], ["python3 t_contract.py"], sandbox=True, root=root); self.assertTrue(r["merge_ok"], r); self.assertTrue(r["sandboxed"])
     def test_sandbox_fail_closed_without_isolation(self):
         W._PROFILE.clear(); W._PROFILE.update(tool=None, net=False, fs=False, why=["нет unshare"]); ws = tempfile.mkdtemp()
         try:
