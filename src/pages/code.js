@@ -29,6 +29,7 @@ export async function mount(el) {
   el.innerHTML = `<div class="page cd"><div class="page-h"><h1>Код-студия</h1>
     <span class="cd-st"><span class="dim">Планировщик :8777</span><nox-state id="stPlan" compact></nox-state></span><span class="cd-st"><span class="dim">Каскад</span><nox-state id="stCouncil" compact></nox-state></span><span id="cdSave" class="dim mono" role="status"></span></div>
     <p class="dim cd-lead">Spec-driven: человек задаёт архитектуру и ворота приёмки, агенты реализуют, ревизор и критик проверяют, зелёные тесты открывают выкатку. Живых запусков агентов здесь нет: ${NA}.</p>
+    <section class="panel cd-vibe" aria-labelledby="hVibe"><h2 id="hVibe" class="cd-h">Вайб-цикл <span class="dim">замысел, работающая вещь, точечная правка</span></h2><ol class="vb" id="vibe" aria-label="Шаги вайб-цикла"></ol><p class="vb-note dim">Статусы считаются из состояния этой страницы. Нет данных - «Н/Д». Последняя рабочая версия остаётся доступной, а правку можно откатить к базе.</p></section>
     <div class="cd-grid">
      <section class="panel cd-spec" aria-labelledby="hSpec"><h2 id="hSpec" class="cd-h">1 · Спек <span class="dim">исполнительный пакет</span></h2><div id="spec"></div></section>
      <section class="panel cd-squad" aria-labelledby="hSquad"><h2 id="hSquad" class="cd-h">2 · Отряд <span class="dim">2 программиста + ревизор</span></h2><div id="squad"></div></section>
@@ -45,7 +46,17 @@ export async function mount(el) {
   let CM, view = null, vmode = 'code', saveT = 0, refT = 0, runT = 0, runId = '', aiCtl = null, destroyed = false;
   const cur = () => S.files.find((f) => f.name === S.cur) || S.files[0];
   const stale = () => !!S.run && S.run.hash !== M.filesHash(S.files);
-  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ spec: S.spec, files: S.files, cur: S.cur, cascade: S.cascade, ship: S.ship, run: S.run, checks: S.checks })); $('#cdSave').textContent = 'сохранено локально ' + new Date().toLocaleTimeString('ru'); } catch { $('#cdSave').textContent = 'хранилище браузера недоступно'; } };
+  const renderVibe = () => {
+    const box = $('#vibe'); if (!box) return; const items = S.spec.items || [], changed = S.files.filter((f) => (f.text || '') !== (f.base || '')).length, conf = items.filter((i) => S.checks[i.id]).length;
+    const hasIdea = S.spec.src && S.spec.src !== 'template', based = S.files.length && S.files.every((f) => f.base != null);
+    const st = [['1', 'Замысел', hasIdea ? 'задан своим текстом' : 'пока шаблон-пример', hasIdea ? 'ok' : 'na', '#hSpec', 'К замыслу'],
+      ['2', 'Работающая вещь', S.ship?.running || S.run?.id ? 'запуск был: ' + (S.run?.id || 'превью') : 'превью не запущено: Н/Д', S.ship?.running || S.run?.id ? 'ok' : 'na', '#hShip', 'К финалу'],
+      ['3', 'Точечная правка', changed ? 'изменено файлов: ' + changed : 'правок относительно базы нет', changed ? 'ok' : 'na', '#hEd', 'К редактору'],
+      ['4', 'Проверка', items.length ? 'принято пунктов: ' + conf + ' из ' + items.length : 'пунктов нет: Н/Д', conf && conf === items.length ? 'ok' : conf ? 'warn' : 'na', '#hTest', 'К тестам'],
+      ['5', 'Откат', based ? 'база сохранена, можно вернуться' : 'базы нет: Н/Д', based ? 'ok' : 'na', '#hEd', 'К базе']];
+    box.innerHTML = st.map(([n, t, d, c, h, a]) => `<li class="vb-s" data-c="${c}"><span class="vb-n" aria-hidden="true">${n}</span><div><b>${t}</b><span>${esc(d)}</span></div><a class="vb-a" href="${h}" data-go="${h}">${a}</a></li>`).join('');
+  };
+  const persist = () => { try { renderVibe(); } catch { /* */ } try { localStorage.setItem(KEY, JSON.stringify({ spec: S.spec, files: S.files, cur: S.cur, cascade: S.cascade, ship: S.ship, run: S.run, checks: S.checks })); $('#cdSave').textContent = 'сохранено локально ' + new Date().toLocaleTimeString('ru'); } catch { $('#cdSave').textContent = 'хранилище браузера недоступно'; } };
   const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(persist, 500); };
   const st = (n, status, reason, source) => { n.setAttribute('status', status); n.setAttribute('reason', reason); source && n.setAttribute('source', source); };
   const chip = (c, t) => `<span class="cd-chip" data-c="${c}">${t}</span>`;
@@ -248,7 +259,7 @@ export async function mount(el) {
   /* ================= общий цикл ================= */
   function refreshAll() { if (destroyed) return; paintGates(); renderSquad(); renderTests(); renderCrit(); renderShip(); renderCasc(); renderFiles(); }
   const refreshSoon = () => { clearTimeout(refT); refT = setTimeout(() => { if (destroyed) return; paintGates(); renderSquad(); renderCrit(); renderShip(); renderCasc(); renderTests(); renderFiles(); }, 450); };
-  renderSpec(); renderSquad(); renderTests(); renderCrit(); renderShip(); renderCasc(); renderFiles(); persist();
+  renderSpec(); renderSquad(); renderTests(); renderCrit(); renderShip(); renderCasc(); renderFiles(); persist(); renderVibe(); on($('#vibe'), 'click', (e) => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); const t = $(a.dataset.go); t?.scrollIntoView({ block: 'start' }); t?.closest('section')?.querySelector('button,[tabindex],wa-button')?.focus?.({ preventScroll: true }); });
   try { CM = await import('../../vendor/codemirror/codemirror.js'); buildEditor(); } catch (er) { $('#cm').innerHTML = `<p class="hold-note"><nox-state status="FAIL" reason="${esc(er.message)}" compact></nox-state> Редактор не загрузился: ${esc(er.message)}</p>`; }
   probe();
   return () => { destroyed = true; ac.abort(); clearTimeout(saveT); clearTimeout(refT); clearTimeout(runT); aiCtl?.abort(); view?.destroy(); persist(); };
