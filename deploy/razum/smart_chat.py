@@ -132,16 +132,17 @@ def chat(q, source="owner", force_depth=None, memory=True):
         try: rt = _router.route(q)          # Arch-Router, если роль router доступна; иначе None -> эвристика
         except Exception: rt = None
     d = force_depth if force_depth is not None else (rt["depth"] if rt else depth(q))
-    body = ask("body", msgs, max_tokens=500 if d == 0 else 700)
+    mt = 900 if d == 0 else 1200
+    body = ask("body", msgs, max_tokens=mt)       # локальное тело по умолчанию; внешние старшие — ТОЛЬКО в «Совет»
     if body is None:
         return {"final": None, "path": "HOLD:body-down", "stages": {}}
     if d == 0:
         out = {"final": VoiceKeeper().clean(body), "path": "body", "stages": {}}
     else:
         cands = {"body": body}
-        want = 2 if d == 1 else MAX_PAR   # 2 Глубоко / 3 Совет -> весь совет
-        who = vram_plan(ADVISORS, cap=want)          # cap=min(5, влезает по VRAM); down в topology пропускаются
-        brief = _decompose(q, extra)                     # разложение — ВСЕГДА (на всех думающих режимах)
+        want = MAX_PAR
+        who = vram_plan(ADVISORS, cap=want) if d >= 3 else []   # swap-советники ненадёжны (виснут) -> только на «Совет»; «Глубоко» без них
+        brief = _decompose(q, extra) if d >= 3 else ""   # разложение нужно советникам/старшим -> только «Совет»
         amsgs = msgs if not brief else [msgs[0], {"role": "user", "content": q + "\n\nУГЛЫ ДЛЯ ГЛУБИНЫ (учти все):\n" + brief}]
         ex = cf.ThreadPoolExecutor(max_workers=max(1, len(who)))
         fs = {ex.submit(ask, a, amsgs, 700, 0.6, float(os.environ.get("NOX_ADVISOR_DEADLINE", 120)) + 30): a for a in who}
@@ -162,7 +163,9 @@ def chat(q, source="owner", force_depth=None, memory=True):
             cands.update({("★" + k): v for k, v in srgot.items()})   # помечаем старших, чтобы видеть в ОТВЕТИЛИ
         verified = _verify(q, cands)                  # критик: проверенные кандидаты получат приоритет в своде
         if len(cands) == 1:
-            out = {"final": VoiceKeeper().clean(body), "path": "body(no-advisors)", "stages": {}}
+            fin = _refine(q, body, extra) if d >= 2 else body   # «Глубоко»: локальное тело улучшает свой ответ (глубже, без внешних/swap — не виснет)
+            out = {"final": VoiceKeeper().clean(fin), "path": "body+refine" if (d >= 2 and fin != body) else "body",
+                   "stages": {}, "refined": bool(d >= 2 and fin != body)}
         else:
             s = svod(q, cands, persona=extra, prefer=verified)
             fused = s["final"]
