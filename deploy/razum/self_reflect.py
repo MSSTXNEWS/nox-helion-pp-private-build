@@ -200,7 +200,9 @@ def learn_from_last(st):
     if self_skill is not None and pred.get("навык"):
         try:
             sk = pred["навык"]; kparts = sk["key"].split("|")
-            learn["навык_обновлён"] = self_skill.update(kparts[0], kparts[1], kparts[2], ok, credit)
+            receipt = "%s:%s" % (pred.get("ts"), pred.get("action_start") or pred.get("ts"))  # id попытки: один исход = один раз
+            learn["receipt"] = receipt
+            learn["навык_обновлён"] = self_skill.update(kparts[0], kparts[1], kparts[2], ok, credit, receipt=receipt)
         except Exception:
             pass
     if credit == "self" and ok:

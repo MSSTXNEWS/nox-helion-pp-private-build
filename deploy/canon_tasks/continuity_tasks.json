@@ -1,0 +1,191 @@
+{
+ "schema": "NOX_CONTINUITY_TASKS_V1",
+ "saved": "2026-12-04",
+ "safety": "только стейджинг; обучение НЕ запускается; stdlib",
+ "honesty": "done/partial = механизм готов в коде; live-валидация на K1 отдельно (HOLD); SCX-* без текста в репозитории помечены hold и требуют сверки с каноном",
+ "tasks": [
+  {
+   "id": "SMX-04",
+   "title": "Постоянная жизнь (continuity): NOX продолжает работу при закрытом чате «Резонанс» без сообщений владельца",
+   "status": "hold",
+   "acceptance": "24ч без входящих сообщений: сам доходит до плановой самопроверки, обрабатывает 3 контрольных события, переживает 2 рестарта, предъявляет проверяемый результат; дубль доставки события оставляет РОВНО ОДИН артефакт",
+   "module": "ops/consciousness.sh (self_reflect каждые 90с) + слой цель/дедлайн/выбор задачи в простое (не реализован)",
+   "note": "HOLD: нужен 24ч-тест на K1. Механизм-основа (цикл) есть; слой: текущая цель, незавершённая работа, дедлайн следующей самопроверки; по дедлайну — выбрать разрешённую задачу, проверить результат, оставить владельцу. Идемпотентность по event-id обязательна (тот же приём, что receipt в self_skill)."
+  },
+  {
+   "id": "SMX-01",
+   "title": "Предсказать исход до действия",
+   "status": "partial",
+   "acceptance": "прогноз P успеха и «как пойму ошибку» записан ДО действия; сверка после",
+   "module": "deploy/razum/self_reflect.py record_prediction/learn_from_last",
+   "note": "mechanism-ready; live на K1 не валидирован"
+  },
+  {
+   "id": "SMX-02",
+   "title": "Перформанс-проба самооценки",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SMX-03",
+   "title": "Слепая оценка впечатления (blind-eval impression)",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SA-1/A1",
+   "title": "Beta-Bernoulli навык: приёмка A1",
+   "status": "done",
+   "acceptance": "Beta(1,1)->успех+провал=0.50; replay receipt не меняет P; обновление только credit==self",
+   "module": "deploy/razum/self_skill.py",
+   "note": "mechanism-ready (self-test зелёный); live K1 HOLD"
+  },
+  {
+   "id": "SA-2/A1",
+   "title": "Оценка (appraisal OCC/FAtiMA-стиль): приёмка A1",
+   "status": "done",
+   "acceptance": "оценка учитывает важность, P и подтверждённость авторства",
+   "module": "deploy/razum/self_appraisal.py",
+   "note": "mechanism-ready; live K1 HOLD"
+  },
+  {
+   "id": "SA-3/A1",
+   "title": "Агентность (credit assignment): приёмка A1",
+   "status": "done",
+   "acceptance": "credit==self только при строгих условиях; иначе заслуга не присваивается",
+   "module": "deploy/razum/self_agency.py",
+   "note": "mechanism-ready; live K1 HOLD"
+  },
+  {
+   "id": "SA-4/A1",
+   "title": "Самоосознание во времени (цикл прогноз->действие->сверка): приёмка A1",
+   "status": "partial",
+   "acceptance": "цикл пишет самомодель в КОМБАНК; вывод о себе честен",
+   "module": "deploy/razum/self_reflect.py",
+   "note": "mechanism-ready; полный семантический энтропийный зонд — HOLD"
+  },
+  {
+   "id": "SA-4b/A1",
+   "title": "Semantic Entropy Probe (полный)",
+   "status": "hold",
+   "acceptance": "зонд по скрытым состояниям, калиброван на отказ/неуверенность",
+   "note": "HOLD: нужны hidden states + обучение зонда; обучение НЕ запускать до явного 'обучение можно'"
+  },
+  {
+   "id": "SCX-RTE-02/A1",
+   "title": "SCX RTE-02",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-NIGHT-01/A1",
+   "title": "SCX NIGHT-01",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-NIGHT-02/A1",
+   "title": "SCX NIGHT-02",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-NIGHT-03/A1",
+   "title": "SCX NIGHT-03",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-MEM-03/A1",
+   "title": "Память E5: приёмка A1",
+   "status": "done",
+   "acceptance": "память на эмбеддере E5 работает (живой эмбеддер НЕ менять)",
+   "note": "mechanism-ready; live K1 не перепроверен здесь"
+  },
+  {
+   "id": "SCX-MEM-03/A2",
+   "title": "Память E5: приёмка A2",
+   "status": "partial",
+   "acceptance": "альтернатива Potion multilingual принимается только при победе на 200 RU/ES запросах",
+   "note": "кандидат Potion multilingual — pending"
+  },
+  {
+   "id": "SCX-CHOICE-01/A1",
+   "title": "SCX CHOICE-01",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-CHOICE-02/A1",
+   "title": "SCX CHOICE-02",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-CPU-01/A1",
+   "title": "SCX CPU-01",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-CPU-08/A1",
+   "title": "SCX CPU-08",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-KV-01/A1",
+   "title": "SCX KV-01",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-DTL-02/A1",
+   "title": "SCX DTL-02",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-GC-02/A1",
+   "title": "SCX GC-02",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "SCX-DEP-02/A1",
+   "title": "SCX DEP-02",
+   "status": "hold",
+   "acceptance": "не определено в репозитории",
+   "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  }
+ ],
+ "candidates": [
+  {
+   "id": "VOICE-TURN-01",
+   "title": "Smart Turn v3.2 CPU — детектор конца реплики (кандидат)",
+   "status": "hold",
+   "url": "https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/f766f81d3cfdf7737ac64aad813d91bbfd56bf93/smart-turn-v3.2-cpu.onnx",
+   "size_mb": 8.68,
+   "acceptance": "держать ЗА Silero VAD; включать только после валидации на живом человеческом голосе (Smart Turn human-voice validation)"
+  },
+  {
+   "id": "MEM-EMB-ALT-01",
+   "title": "Potion multilingual — альтернатива E5 (кандидат)",
+   "status": "hold",
+   "acceptance": "заменить E5 только если выиграет на 200 RU/ES запросах; живой эмбеддер памяти НЕ менять"
+  }
+ ]
+}

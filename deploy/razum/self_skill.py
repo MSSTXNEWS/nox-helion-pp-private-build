@@ -49,17 +49,45 @@ def predict(skill, context, version, path=None):
             "evidence": ("нет подтверждённых попыток — неопределённость максимальна" if n_obs == 0 and not frm else
                          "%d подтверждённых попыток самого NOX%s" % (n_obs, "; опыт с версии %s ослаблен, нужна перепроверка" % frm if frm else ""))}
 
-def update(skill, context, version, success, credit="self", path=None):
-    """ПОСЛЕ: учитывает попытку только при credit=='self' и определённом исходе. Иначе — честно пропускает."""
+RECEIPT_KEEP = 500  # сколько последних receipt хранить на ключ
+
+def update(skill, context, version, success, credit="self", path=None, receipt=None):
+    """ПОСЛЕ: учитывает ТОЛЬКО свежий подтверждённый исход (credit=='self', success True/False) и ОДИН раз на receipt.
+    receipt обязателен (id попытки: ts прогноза/действия или хэш). Повтор того же receipt, голый observe/rescan без
+    исхода или без receipt — не меняют убеждение. Подтверждённый провал увеличивает beta (P падает)."""
     if credit != "self" or success is None:
         return {"updated": False, "reason": "авторство не подтверждено (credit=%s) или исход неизвестен — не учитываю" % credit}
+    if receipt is None or str(receipt) == "":
+        return {"updated": False, "reason": "нет receipt (id попытки) — исход не может быть засчитан ровно один раз"}
+    receipt = str(receipt)
     d = _load(path); k = key(skill, context, version)
     if k not in d:
         a, b, rv, frm = _carry(d, skill, context, version)
         d[k] = {"skill": skill, "context": context or "-", "version": version or "v0", "alpha": a, "beta": b, "n": 0,
-                "needs_reverify": rv, "carried_from": frm}
+                "needs_reverify": rv, "carried_from": frm, "receipts": []}
     r = d[k]
+    seen = r.setdefault("receipts", [])
+    if receipt in seen:
+        return {"updated": False, "duplicate": True, "reason": "receipt %s уже учтён — повтор не меняет убеждение" % receipt,
+                "p": round(_stats(r["alpha"], r["beta"])[0], 3), "n": r["n"]}
     r["alpha" if success else "beta"] += 1.0; r["n"] += 1; r["updated"] = int(time.time())
+    seen.append(receipt); del seen[:-RECEIPT_KEEP]
     if r["n"] >= 3: r["needs_reverify"] = False
     _save(d, path)
     return {"updated": True, "p": round(_stats(r["alpha"], r["beta"])[0], 3), "n": r["n"]}
+
+if __name__ == "__main__":
+    import tempfile
+    pth = os.path.join(tempfile.mkdtemp(), "b.json")
+    assert predict("s", "c", "v1", pth)["p"] == 0.5
+    assert update("s", "c", "v1", True, "self", pth, receipt="t1")["updated"]
+    assert update("s", "c", "v1", None, "self", pth, receipt="t0")["updated"] is False      # observe без исхода
+    assert update("s", "c", "v1", True, "self_uncertain", pth, receipt="t9")["updated"] is False
+    assert update("s", "c", "v1", True, "self", pth)["updated"] is False                      # без receipt
+    assert predict("s", "c", "v1", pth)["p"] == 0.667
+    assert update("s", "c", "v1", False, "self", pth, receipt="t2")["p"] == 0.5               # Beta(2,2)
+    for rc, ok in (("t1", True), ("t2", False), ("t1", True)):                                # replay
+        assert update("s", "c", "v1", ok, "self", pth, receipt=rc)["updated"] is False
+    p = predict("s", "c", "v1", pth)
+    assert p["p"] == 0.5 and p["n_confirmed"] == 2, p
+    print("self_skill self-test OK: Beta(2,2) -> P=0.50, replay no-op")
