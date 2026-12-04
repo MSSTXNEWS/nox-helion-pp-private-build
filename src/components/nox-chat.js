@@ -11,6 +11,7 @@ import { NoxConsent } from './nox-consent.js';
 import { icon } from '../icons.js';
 import { enhanceMessage, actionBar, userHtml, installChatTools, liveIndicator, toast } from '../chat-extras.js';
 import { cardify } from '../cards.js';
+import { createNotesPanel } from '../lib/chat-notes.js';
 
 marked.setOptions({ gfm: true, breaks: true });
 DOMPurify.addHook('afterSanitizeAttributes', (n) => { if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); } });
@@ -45,6 +46,7 @@ const TEMPLATE = `
     <wa-button appearance="plain" size="s" data-tg="commands" aria-label="Быстрые команды">${icon('command', 18)}</wa-button>
     <wa-button appearance="plain" size="s" data-tg="templates" aria-label="Заготовки">${icon('pin', 18)}</wa-button>
     <wa-button appearance="plain" size="s" data-tg="widgets" aria-label="Виджеты и советники">${icon('layout-dashboard', 18)}</wa-button>
+    <wa-button appearance="plain" size="s" data-tg="notes" aria-label="Заметки (Alt+N)">${icon('notes', 18)}</wa-button>
   </div>
 </div>
 <div class="ch-desk"></div>
@@ -65,6 +67,7 @@ export class NoxChat extends HTMLElement {
     this.#loadConv(); this.#renderThreads(); this.#renderTpl(); this.#renderCmds(); this.#renderAdv(); installChatTools(this);
     this.#onLay = () => this.#layout(); document.addEventListener('nox:layout', this.#onLay);
     this.#initPrefs(); this.#initScroll();
+    this.$('#hdNotes').addEventListener('click', () => this.toggleNotes()); document.addEventListener('nox:notes-toggle', this.#onNotesKey); this.#syncNotesBtn();
   }
   #scT = 0;
   /* публичные действия для панели под сообщением (канон WEB V29.3 №02, 14–16, 18) */
@@ -74,8 +77,18 @@ export class NoxChat extends HTMLElement {
   branch(i) { if (this.busy || !this.msgs[i]) return null; const keep = this.msgs.slice(0, i + 1).map((m) => ({ ...m, pin: !!m.pin })); const id = uid(); const src = this.threads.find((t) => t.id === this.cid); LS.w('nox.chat.msgs.' + id, keep); this.threads.unshift({ id, title: 'Ветка: ' + (src?.title || 'диалог').slice(0, 36), project: src?.project || '', ts: Date.now(), from: this.cid }); this.#saveThreads(); this.switchThread(id); return id; }
   pins() { return this.msgs.map((m, i) => ({ m, i })).filter((x) => x.m.pin); }
 
+  /* правая панель «Заметки»: Alt+N / кнопка в шапке. wide — колонка справа (разворачивается вместе с правой панелью), узкий экран — drawer */
+  notesApi = null;
+  toggleNotes(force) {
+    const wide = this.classList.contains('wide');
+    if (wide) { if (this.classList.contains('rail-off')) { this.#setRail?.(true); LS.s('nox.chat.rail', '1'); } const on = this.notesApi.toggle(force); if (on) this.notesApi.refresh(); }
+    else { const d = this.drawers?.notes; if (d) { d.open = force ?? !d.open; } }
+    this.#syncNotesBtn();
+  }
+  #syncNotesBtn() { const b = this.$('#hdNotes'); if (!b) return; const wide = this.classList.contains('wide'); b.setAttribute('aria-pressed', String(wide ? this.notesApi.open && !this.classList.contains('rail-off') : !!this.drawers?.notes?.open)); }
+  #onNotesKey = () => { if (document.documentElement.dataset.route === 'chat') this.toggleNotes(); };
   #onLay; #mq; #onStop; #onMood; #stopPoll = [];
-  disconnectedCallback() { document.removeEventListener('nox:stop', this.#onStop); document.removeEventListener('nox:layout', this.#onLay); document.removeEventListener('nox:mood', this.#onMood); this.#stopPoll.forEach((s) => s()); this.ctl?.abort(); }
+  disconnectedCallback() { document.removeEventListener('nox:stop', this.#onStop); document.removeEventListener('nox:layout', this.#onLay); document.removeEventListener('nox:mood', this.#onMood); document.removeEventListener('nox:notes-toggle', this.#onNotesKey); this.notesApi?.destroy(); this.#stopPoll.forEach((s) => s()); this.ctl?.abort(); }
   $(sel) { return this.querySelector(sel); }
   #flash(name) { const c = this.cols[name]; c?.animate([{ outlineColor: 'transparent' }, { outlineColor: 'var(--nox-accent)' }, { outlineColor: 'transparent' }], { duration: 700 }); }
   setDraftProvider(fn) { this.draftProvider = fn; this.ghost = ''; this.#drawGhost(); }
@@ -98,6 +111,7 @@ export class NoxChat extends HTMLElement {
        <wa-card appearance="outlined"><div slot="header"><b>Тело NOX</b></div><nox-state id="wHealth" src="" label="/v7/health"></nox-state></wa-card>
        <wa-card appearance="outlined"><div slot="header"><b>Настроение</b></div><div id="wMood">н/д</div></wa-card>
        <wa-card appearance="outlined"><div slot="header"><b>Диалог</b></div><div id="wConv" class="mono"></div></wa-card>`);
+    this.notesApi = createNotesPanel(this, { onToggle: () => this.#syncNotesBtn() }); this.cols.notes = this.notesApi.el;
     const wire = (c, fn) => fn(c);
     wire(this.cols.projects, (c) => { c.querySelector('#thNew').addEventListener('click', () => this.newThread()); c.querySelector('#thSearch').addEventListener('input', () => this.#renderThreads()); });
     wire(this.cols.templates, (c) => { const add = () => { const i = c.querySelector('#tplIn'), v = i.value.trim(); if (!v) return; const a = LS.j('nox.chat.tpl', []); a.push({ id: uid(), text: v, pinned: false, ts: Date.now() }); LS.w('nox.chat.tpl', a); i.value = ''; this.#renderTpl(); }; c.querySelector('#tplAdd').addEventListener('click', add); c.querySelector('#tplIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); }); });
@@ -112,15 +126,16 @@ export class NoxChat extends HTMLElement {
         <div slot="start" class="cluster cl-left"></div>
         <wa-split-panel slot="end" class="sp-in" position-in-pixels="320" primary="end" snap="0px 280px 320px 440px">
           <div slot="start" class="ch-mid"></div><div slot="end" class="cluster cl-right"></div></wa-split-panel></wa-split-panel>`;
-      desk.querySelector('.cl-left').append(C.projects, C.commands); desk.querySelector('.ch-mid').append(C.chat); desk.querySelector('.cl-right').append(C.templates, C.widgets);
+      desk.querySelector('.cl-left').append(C.projects, C.commands); desk.querySelector('.ch-mid').append(C.chat); desk.querySelector('.cl-right').append(C.notes, C.templates, C.widgets); this.notesApi.show(LS.g('nox.chat.notes', '1') !== '0');
       this.#setRail?.(LS.g('nox.chat.rail', '1') !== '0'); const L = document.documentElement.dataset.noxLayout || 'a', SZ = { b: [250, 250], c: [270, 290] }[L]; if (SZ) { const si = desk.querySelector('.sp-in'); desk.querySelector('.sp-out').setAttribute('position-in-pixels', SZ[0]); si.setAttribute('position-in-pixels', SZ[1]); }
       const sp = desk.querySelector('.sp-out'); sp.addEventListener('wa-reposition', () => LS.s('nox.chat.splitL', String(sp.positionInPixels || '')));
     } else {
       desk.innerHTML = '<div class="ch-mid solo"></div>'; desk.querySelector('.ch-mid').append(C.chat);
       this.drawers = {}; sh.replaceChildren();
-      for (const [name, place] of [['projects', 'start'], ['commands', 'start'], ['templates', 'end'], ['widgets', 'end']]) {
-        const d = document.createElement('wa-drawer'); d.placement = place; d.label = C[name].getAttribute('aria-label'); d.lightDismiss = true; d.className = 'ch-drawer'; d.append(C[name]); sh.append(d); this.drawers[name] = d;
+      for (const [name, place] of [['projects', 'start'], ['commands', 'start'], ['templates', 'end'], ['widgets', 'end'], ['notes', 'end']]) {
+        const d = document.createElement('wa-drawer'); d.placement = place; d.label = C[name].getAttribute('aria-label'); d.lightDismiss = true; d.className = 'ch-drawer'; d.append(C[name]); sh.append(d); this.drawers[name] = d; if (name === 'notes') { d.addEventListener('wa-after-show', () => { this.notesApi.refresh(); this.notesApi.focus(); this.#syncNotesBtn(); }); d.addEventListener('wa-after-hide', () => this.#syncNotesBtn()); }
       }
+      this.notesApi.show(true);
     }
   }
 
@@ -132,6 +147,7 @@ export class NoxChat extends HTMLElement {
         <div class="chat-st"><nox-state id="chSrv" status="NA" label="Ответчик" reason="ещё не было ходов"></nox-state>
         <button type="button" class="hd-btn" id="hdDens" aria-label="Плотность: компактно / просторно" title="Плотность текста">${DENS_ICON}</button>
         <button type="button" class="hd-btn" id="hdScheme" aria-label="Тема: тёмная / светлая / авто" title="Тема">${icon('sun', 17)}</button>
+        <button type="button" class="hd-btn" id="hdNotes" aria-label="Заметки (Alt+N)" aria-pressed="false" title="Заметки (Alt+N)">${icon('notes', 17)}</button>
         <button type="button" class="hd-btn wide-only" id="hdRail" aria-label="Правая панель (заготовки, виджеты)" aria-pressed="true" title="Правая панель">${icon('layout-sidebar-right', 17)}</button>
         <wa-button id="chStop" size="s" variant="danger" appearance="outlined" hidden aria-label="Остановить ответ">${icon('player-stop', 16)}<span style="margin-left:6px">STOP</span></wa-button></div></header>
       <div id="feed" class="feed" role="log" aria-live="polite" aria-label="Лента сообщений" tabindex="-1"></div>
@@ -265,7 +281,7 @@ export class NoxChat extends HTMLElement {
     apply();
     this.$('#hdDens').addEventListener('click', () => { LS.s('nox.chat.density', LS.g('nox.chat.density', 'compact') === 'compact' ? 'cozy' : 'compact'); apply(); this.notify('Плотность: ' + (this.dataset.density === 'compact' ? 'компактно' : 'просторно')); });
     this.$('#hdScheme').addEventListener('click', () => { const o = ['auto', 'dark', 'light'], n = o[(o.indexOf(LS.g('nox.chat.scheme', 'auto')) + 1) % 3]; LS.s('nox.chat.scheme', n); apply(); this.notify('Тема: ' + { auto: 'авто', dark: 'тёмная', light: 'светлая' }[n]); });
-    const rail = this.$('#hdRail'); const setRail = (on) => { this.classList.toggle('rail-off', !on); rail.setAttribute('aria-pressed', String(on)); const si = this.$('.sp-in'); if (si) { si.setAttribute('position-in-pixels', on ? '320' : '0'); si.position = undefined; } };
+    const rail = this.$('#hdRail'); const setRail = (on) => { this.classList.toggle('rail-off', !on); rail.setAttribute('aria-pressed', String(on)); const si = this.$('.sp-in'); if (si) { si.setAttribute('position-in-pixels', on ? '320' : '0'); si.position = undefined; } this.#syncNotesBtn?.(); };
     rail.addEventListener('click', () => { const on = this.classList.contains('rail-off'); LS.s('nox.chat.rail', on ? '1' : '0'); setRail(on); });
     this.#setRail = setRail; if (this.#mq?.matches) setRail(LS.g('nox.chat.rail', '1') !== '0');
   }

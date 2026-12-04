@@ -7,6 +7,7 @@ export const ROUTES = [
   /* --- нижняя пилюля, 2 ряда (B01–B11) --- */
   { id: 'constructor', label: 'КОНСТРУКТОР', title: 'Конструктор вселенной', area: 'dock', row: 1, icon: 'topology-star-ring-3', cue: 'work', tpl: 'T4', page: 'graph', pkg: 'B01,W04', next: 'litegraph (схема) + 3d-force-graph (3D-вид); исполнение графа — HOLD' },
   { id: 'cinema', label: 'КИНОТЕАТР', title: 'Кинотеатр', area: 'dock', row: 1, icon: 'movie', cue: 'media', tpl: 'T5', page: 'section', pkg: 'B02,K04', next: 'Shaka + Media Chrome, кино-режим (сцена гаснет)' },
+  { id: 'worldboard', label: 'ДОСКА МИРА', title: 'Доска мира', area: 'dock', row: 1, icon: 'topology-star-ring-3', cue: 'work', tpl: 'T4', page: 'worldboard', pkg: 'I38', next: 'объекты и связи с постоянными id, группы сворачиваются; серверное хранилище — HOLD (нужен эндпоинт)' },
   { id: 'atelier', label: 'АТЕЛЬЕ', title: 'Ателье (графика)', area: 'dock', row: 1, icon: 'palette', cue: 'media', tpl: 'T6', page: 'section', pkg: 'B03,A01', next: 'ComfyUI API, 3 поля промпта, варианты 2–3' },
   { id: 'advisors', label: 'ПОМОЩНИК', title: 'Помощник (советники)', area: 'dock', row: 1, icon: 'message-chatbot', cue: 'work', tpl: 'T8', page: 'section', pkg: 'B04', next: 'карточки советников + волны + журнал' },
   { id: 'board', label: 'ДОСКА', title: 'Доска', area: 'dock', row: 1, icon: 'layout-kanban', cue: 'work', tpl: 'T3', page: 'board', pkg: 'B05,W01', next: 'pragmatic-drag-and-drop; серверный move — HOLD (квитанция)' },
@@ -16,6 +17,7 @@ export const ROUTES = [
   { id: 'voice', label: 'ГОЛОС', title: 'Голос', area: 'dock', row: 2, icon: 'microphone', cue: 'chat', tpl: 'T8', page: 'section', pkg: 'B08,P01', next: 'устройства плитками, push-to-talk, орб' },
   { id: 'scene', label: 'ЦВЕТ СЦЕНЫ', title: 'Цвет сцены · миры', area: 'dock', row: 2, icon: 'color-swatch', cue: 'settings', tpl: 'T8', page: 'settings', pkg: 'B09,G05,G06' },
   { id: 'effects', label: 'ЭФФЕКТЫ', title: 'Эффекты', area: 'dock', row: 2, icon: 'sparkles', cue: 'settings', tpl: 'T8', page: 'section', pkg: 'B10,G18', next: 'каталог cue, ECO/BALANCED/MAX плитками' },
+  { id: 'news', label: 'НОВОСТИ', title: 'Новости (ваши источники)', area: 'dock', row: 2, icon: 'file-text', cue: 'data', tpl: 'T8', page: 'news', pkg: 'I49,W44', next: 'RSS/Atom только из источников владельца; серверный прокси /v7/feed — HOLD' },
   { id: 'widgets', label: 'ВИДЖЕТЫ', title: 'Виджеты', area: 'dock', row: 2, icon: 'layout-dashboard', cue: 'work', tpl: 'T2', page: 'widgets', pkg: 'B11', next: 'GridStack 14 подключён' },
 
   /* --- верхнее меню (T01–T16): слева 4 + 3, справа 5 + 4 --- */

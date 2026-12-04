@@ -45,7 +45,7 @@ function track() {
 /* ---------- сочетания клавиш (WEB 38, 77) ---------- */
 const NAV = { h: 'home', c: 'chat', s: 'settings', b: 'board', m: 'memory', e: 'editor', d: 'dispatcher', n: 'notes', p: 'projects', k: 'consilium', t: 'tools', a: 'atlas' };
 export const SHORTCUTS = [
-  ['Ctrl+K', 'поиск и команды (разделы, чаты, заметки, команды рабочего места)'], ['?', 'эта панель сочетаний'], ['Alt+F', 'режим концентрации (панели скрыты), Esc — выход'], ['Alt+P', 'режим презентации (на весь экран), Esc — выход'], ['M', 'меню разделов (радиальное / плитки)'],
+  ['Ctrl+K', 'поиск и команды (разделы, чаты, заметки, команды рабочего места)'], ['?', 'эта панель сочетаний'], ['Alt+F', 'режим концентрации (панели скрыты), Esc — выход'], ['Alt+N (в чате)', 'правая панель «Заметки»: показать/свернуть'], ['Alt+P', 'режим презентации (на весь экран), Esc — выход'], ['M', 'меню разделов (радиальное / плитки)'],
   ...Object.entries(NAV).map(([k, id]) => ['g, ' + k, 'перейти: ' + byId(id)?.title]), ['Ctrl+F (в чате)', 'поиск по открытому диалогу'], ['Enter / Shift+Enter (в чате)', 'отправить / перенос строки'], ['Tab (в чате)', 'принять серую подсказку'], ['Esc', 'закрыть окно, выйти из режима']
 ];
 const typing = (e) => { const t = e.composedPath?.()[0] || e.target; return !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable || /^WA-(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); };
@@ -61,7 +61,7 @@ export function showShortcuts() {
 addEventListener('keydown', (e) => {
   if (e.defaultPrevented) return;
   if (e.key === 'Escape' && (isFocus() || document.fullscreenElement)) { exitModes(); return; }
-  if (e.altKey && !e.ctrlKey && !e.metaKey) { const k = e.code; if (k === 'KeyF') { e.preventDefault(); setFocus(!isFocus(), 'focus'); } else if (k === 'KeyP') { e.preventDefault(); setPresent(root.dataset.noxMode !== 'present'); } return; }
+  if (e.altKey && !e.ctrlKey && !e.metaKey) { const k = e.code; if (k === 'KeyF') { e.preventDefault(); setFocus(!isFocus(), 'focus'); } else if (k === 'KeyN') { if (root.dataset.route === 'chat') { e.preventDefault(); document.dispatchEvent(new CustomEvent('nox:notes-toggle')); } } else if (k === 'KeyP') { e.preventDefault(); setPresent(root.dataset.noxMode !== 'present'); } return; }
   if (e.ctrlKey || e.metaKey || typing(e)) return;
   if (e.key === '?') { e.preventDefault(); showShortcuts(); return; }
   if (e.key === 'm') { e.preventDefault(); showMenu(); return; }

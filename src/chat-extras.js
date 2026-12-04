@@ -3,6 +3,7 @@
    Ответ не меняется: обогащается только отрисовка (исходный текст остаётся в m.content и в экспорте). Ошибка рендера → показан исходник и причина. */
 import { icon } from './icons.js';
 import { enhanceCards } from './cards.js';
+import * as noteStore from './lib/notes-store.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BASE = new URL('../vendor/', import.meta.url).href;
@@ -145,9 +146,10 @@ async function runAct(id, m, i, chat, btn) {
   else if (id === 'quote') { chat.quote(m.content); journal(chat, 'Цитата в ввод', true, 'локально', obj); }
   else if (id === 'pin') { chat.pin(i); journal(chat, m.pin ? 'Сообщение закреплено' : 'Закрепление снято', true, 'локально', obj); }
   else if (id === 'branch') { const id2 = chat.branch(i); flash(id2 ? 'Создана ветка диалога с этого сообщения' : 'Сначала дождитесь конца ответа'); journal(chat, 'Продолжить с сообщения', !!id2, id2 ? 'ветка ' + id2.slice(0, 6) : 'отклонено: идёт ответ', obj); }
-  else if (id === 'note') { const mid = `${chat.cid}:${m.turn_id || m.ts}:${i}`, n = LSJ('nox.notes', []); const dup = n.find((x) => x.mid === mid);
-    if (dup) { dup.ts = Date.now(); LSW('nox.notes', n); flash('Уже сохранено в «Заметки» — повтор не создал копию'); journal(chat, 'Сохранить в заметки', true, 'повтор: копия не создана', obj); }
-    else { n.unshift({ t: m.content, ts: Date.now(), src: 'chat:' + chat.cid.slice(0, 6), mid }); LSW('nox.notes', n); flash('Сохранено в «Заметки» (этот браузер)'); journal(chat, 'Сохранить в заметки', true, 'заметка ' + mid.slice(-8), obj); } }
+  else if (id === 'note') { const mid = `${chat.cid}:${m.turn_id || m.ts}:${i}`, was = noteStore.list().some((x) => x.mid === mid);
+    noteStore.add({ t: m.content, src: 'chat:' + chat.cid.slice(0, 6), cid: chat.cid, mid });
+    if (was) { flash('Уже сохранено в «Заметки» — повтор не создал копию'); journal(chat, 'Сохранить в заметки', true, 'повтор: копия не создана', obj); }
+    else { flash('Сохранено в «Заметки» (правая панель, этот браузер + /api/notes при наличии)'); journal(chat, 'Сохранить в заметки', true, 'заметка ' + mid.slice(-8), obj); } }
   else if (id === 'card') { await cardPng(m, chat); flash('Карточка сохранена как PNG'); journal(chat, 'Экспорт карточки PNG', true, 'файл', obj); }
   else if (id === 'cmp') compareSelect(m, i, chat, btn);
   else if (id === 'discuss') { openDiscussion(m, i, chat); journal(chat, 'Открыть обсуждение хода', true, 'панель деталей', obj); }

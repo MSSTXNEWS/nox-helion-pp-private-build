@@ -216,3 +216,38 @@ nox-chat .composer{flex:0 0 auto}
 .dsc-at{margin-top:4px;font-size:12.5px;line-height:1.5;color:var(--nox-text)}
 .dsc-svod{line-height:1.6}.dsc-svod>:first-child{margin-top:0}.dsc-svod>:last-child{margin-bottom:0}
 .dsc-foot{display:flex;justify-content:flex-end}
+
+/* ---- правая панель «Заметки» (web-live-sections) ---- */
+nox-chat .col-notes{flex:none}
+nox-chat .nt-h{display:flex;align-items:center;gap:8px}
+nox-chat .nt-h .col-t{flex:1}
+nox-chat .nt-fold{margin-inline-start:auto}
+nox-chat:not(.wide) .nt-fold{display:none}
+nox-chat .nt-b{max-height:min(54vh,520px);gap:8px}
+nox-chat .nt-b[hidden]{display:none}
+nox-chat .nt-new{display:flex;flex-direction:column;gap:6px}
+nox-chat .nt-in,nox-chat .nt-q{width:100%;box-sizing:border-box;resize:vertical;min-height:44px;font:inherit;font-size:13px;line-height:1.45;color:var(--nox-text);background:var(--rz-card2);border:1px solid var(--rz-line2);border-radius:8px;padding:7px 9px}
+nox-chat .nt-q{min-height:30px;resize:none;padding:4px 9px}
+nox-chat .nt-in:focus-visible,nox-chat .nt-q:focus-visible,nox-chat .nt-btn:focus-visible,nox-chat .nt-ic:focus-visible,nox-chat .nt-seg button:focus-visible{outline:2px solid var(--nox-accent);outline-offset:1px}
+nox-chat .nt-row{display:flex;gap:6px;flex-wrap:wrap}
+nox-chat .nt-btn{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:3px 10px;font:600 12px var(--nox-font-body);color:var(--nox-text);background:transparent;border:1px solid var(--rz-line2);border-radius:99px;cursor:pointer}
+nox-chat .nt-btn:hover{background:var(--nox-accent-soft)}
+nox-chat .nt-primary{background:var(--nox-accent-soft);border-color:var(--nox-accent)}
+nox-chat .nt-flt{display:flex;gap:6px;align-items:center}
+nox-chat .nt-flt .nt-q{flex:1;min-width:0}
+nox-chat .nt-seg{display:inline-flex;border:1px solid var(--rz-line2);border-radius:99px;overflow:hidden;flex:none}
+nox-chat .nt-seg button{all:unset;cursor:pointer;padding:3px 9px;font:600 11px var(--nox-font-body);color:var(--nox-text-dim)}
+nox-chat .nt-seg button[aria-pressed="true"]{background:var(--nox-accent-soft);color:var(--nox-text)}
+nox-chat .nt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0}
+nox-chat .nt-item{position:relative;padding:7px 9px;border:1px solid var(--rz-line);border-radius:8px;background:var(--rz-card2);display:flex;flex-direction:column;gap:4px}
+nox-chat .nt-t{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.45;max-height:9.5em;overflow:auto}
+nox-chat .nt-m{font-size:11px}
+nox-chat .nt-acts{display:flex;gap:2px;opacity:.55;transition:opacity .15s}
+nox-chat .nt-item:hover .nt-acts,nox-chat .nt-item:focus-within .nt-acts{opacity:1}
+nox-chat .nt-ic{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;color:var(--nox-text-dim)}
+nox-chat .nt-ic:hover{background:var(--nox-accent-soft);color:var(--nox-text)}
+nox-chat .nt-empty{font-size:12.5px;padding:6px 2px}
+nox-chat .nt-foot{margin:0;font-size:11px}
+nox-chat .nt-undo{font-size:12.5px;display:flex;align-items:center;gap:6px}
+@media (hover:none){nox-chat .nt-acts{opacity:1}nox-chat .nt-ic{width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){nox-chat .nt-acts{transition:none}}

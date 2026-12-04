@@ -8,6 +8,7 @@ import { marked } from '../../vendor/marked.esm.js';
 import DOMPurify from '../../vendor/purify.es.mjs';
 import { ambilight } from '../lib/ambilight.js';
 import { REDUCE, db } from '../lib/db.js';
+import * as notes from '../lib/notes-store.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = { g(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, s(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } } };
@@ -88,10 +89,12 @@ const CUSTOM = {
     const b = el.querySelector('.cb'); scene?.setCue?.('media');
     b.innerHTML = `<section class="panel"><h2 style="font-size:16px">Плеер</h2><p class="dim">Media Chrome + Shaka (HLS/DASH/mp4). Источник — URL или локальный файл; на сервер не уходит.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><wa-input id="u" class="sr-label" label="Адрес видео (URL)" placeholder="https://…/manifest.m3u8 или .mpd/.mp4" style="flex:1;min-width:220px"></wa-input><wa-button id="go">Открыть</wa-button><input type="file" id="f" accept="video/*" aria-label="Файл"></div>
-      <div id="ambH"><media-controller style="width:100%;aspect-ratio:16/9;background:#000"><video slot="media" id="v" crossorigin="anonymous" playsinline></video><media-control-bar><media-play-button></media-play-button><media-mute-button></media-mute-button><media-volume-range></media-volume-range><media-time-range></media-time-range><media-time-display show-duration></media-time-display><media-pip-button></media-pip-button><media-fullscreen-button></media-fullscreen-button></media-control-bar></media-controller></div>
+      <div id="ambH"><media-controller style="width:100%;aspect-ratio:16/9;max-height:60vh;background:#000"><video slot="media" id="v" crossorigin="anonymous" playsinline></video><media-control-bar><media-play-button></media-play-button><media-mute-button></media-mute-button><media-volume-range></media-volume-range><media-time-range></media-time-range><media-time-display show-duration></media-time-display><media-pip-button></media-pip-button><media-fullscreen-button></media-fullscreen-button></media-control-bar></media-controller></div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px"><wa-switch id="amb">Ambilight (свет от кадра)</wa-switch><wa-switch id="cm">Кино-режим (сцена гаснет)</wa-switch></div>
       <div class="sub-box"><label class="dim" for="sub">Субтитры (.vtt / .srt, локально)</label> <input type="file" id="sub" accept=".vtt,.srt,text/vtt" aria-label="Файл субтитров"><div id="subList" class="sub-list" role="list" aria-label="Реплики субтитров"></div></div>
-      <p id="m" class="mono dim"></p></section>`;
+      <p id="m" class="mono dim"></p></section>
+      <section class="panel" id="shelf" style="margin-top:14px" aria-label="Продолжить просмотр"></section>
+      <section class="panel" id="srvlib" style="margin-top:14px" aria-label="Медиатека сервера"></section>`;
     const v = $(b, '#v'), msg = (t) => ($(b, '#m').textContent = t); let player = null; const amb = ambilight(v, $(b, '#ambH'));
     $(b, '#amb').addEventListener('change', (e) => { if (e.target.checked && REDUCE()) { e.target.checked = false; return msg('ambilight выключен: включено «уменьшить движение»'); } amb.set(e.target.checked); }, { signal: sig });
     $(b, '#cm').addEventListener('change', (e) => scene?.setDim?.(e.target.checked ? .85 : 0), { signal: sig });
@@ -110,6 +113,22 @@ const CUSTOM = {
     const resume = async () => { if (!wkey) return; const w = await db.watch.get(wkey); if (w && w.pos > 5 && (!v.duration || w.pos < v.duration - 5)) { v.currentTime = w.pos; msg('продолжено с ' + Math.floor(w.pos / 60) + ':' + String(Math.floor(w.pos % 60)).padStart(2, '0')); } };
     v.addEventListener('timeupdate', () => saveW(false), { signal: sig }); v.addEventListener('pause', () => saveW(true), { signal: sig }); v.addEventListener('loadedmetadata', resume, { signal: sig });
     const play = async (url, key, title) => { wkey = key || url; wtitle = title || url.slice(0, 80); wurl = /^https?:/i.test(url) ? url : ''; try { await load(); if (/\.(m3u8|mpd)(\?|$)/i.test(url) && window.shaka?.Player.isBrowserSupported()) { player ||= new shaka.Player(); await player.attach(v); await player.load(url); } else v.src = url; msg('источник: ' + url.slice(0, 80)); } catch (e) { msg('FAIL: ' + (e.message || e.code || e)); } };
+    /* «Продолжить просмотр» (I48/F22): реальная история из Dexie.watch; сервер-медиатека — /v7/media/catalog (эндпоинта пока нет → честный HOLD) */
+    const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    const drawShelf = async () => {
+      const W = (await db.watch.orderBy('ts').reverse().limit(8).toArray().catch(() => [])), box = $(b, '#shelf');
+      box.innerHTML = `<h2 style="font-size:16px">Продолжить просмотр</h2>` + (W.length ? `<ul style="list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px">${W.map((w) => `<li style="display:flex;gap:8px;align-items:center"><button type="button" class="tile" data-w="${esc(w.key)}" style="flex:1;text-align:left"><b>${esc(w.title)}</b><small class="dim">${fmt(w.pos)} из ${fmt(w.dur)}${w.url ? '' : ' · локальный файл: выберите его снова (позиция подхватится)'}</small><progress max="${Math.round(w.dur)}" value="${Math.round(w.pos)}" style="width:100%;height:4px" aria-label="Просмотрено"></progress></button><wa-button size="s" appearance="plain" data-wd="${esc(w.key)}" aria-label="Убрать из списка">убрать</wa-button></li>`).join('')}</ul>` : '<p class="dim" style="margin:6px 0 0">Пусто: позиции появятся после первого просмотра (хранятся только в этом браузере).</p>');
+      box._w = W;
+    };
+    $(b, '#shelf').addEventListener('click', async (e) => { const d = e.target.closest('[data-wd]'); if (d) { await db.watch.delete(d.dataset.wd); drawShelf(); return; } const t = e.target.closest('[data-w]'); if (!t) return; const w = (e.currentTarget._w || []).find((x) => x.key === t.dataset.w); if (w?.url) { $(b, '#u').value = w.url; play(w.url, w.key, w.title); } else $(b, '#f').click(); }, { signal: sig });
+    drawShelf(); v.addEventListener('pause', () => setTimeout(drawShelf, 300), { signal: sig });
+    (async () => {
+      const box = $(b, '#srvlib'); box.innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">Медиатека сервера</h2><nox-state compact id="ls"></nox-state></div><div class="lb"></div>';
+      const r = await call('/v7/media/catalog'); if (sig.aborted) return; $(box, '#ls').apply(r.cls); const lb = $(box, '.lb'), items = Array.isArray(r.data?.items) ? r.data.items.filter((x) => x && typeof x.title === 'string' && /^https?:\/\//i.test(x.url || '')) : null;
+      if (r.cls.status === 'LIVE' && items) lb.innerHTML = items.length ? `<div class="tiles" style="margin-top:8px">${items.slice(0, 60).map((x, i) => `<button type="button" class="tile" data-i="${i}"><b>${esc(x.title)}</b><small class="dim">${esc(x.kind || '')}</small></button>`).join('')}</div>` : '<p class="dim">Каталог пуст.</p>';
+      else lb.innerHTML = `<p class="hold-note" style="margin:8px 0 0">${esc(r.cls.status)}: ${esc(r.cls.reason)}. Нужен серверный эндпоинт <code>GET /v7/media/catalog</code> → <code>{items:[{id,title,url,kind}]}</code> (авторизованный медиасервер). Пока источник видео — URL или локальный файл выше.</p>`;
+      lb.addEventListener('click', (e) => { const t = e.target.closest('[data-i]'); const x = items?.[+t?.dataset.i]; if (x) { $(b, '#u').value = x.url; play(x.url, 'srv:' + (x.id || x.url), x.title); } }, { signal: sig });
+    })();
     load().catch((e) => msg('не загрузились плеер-модули: ' + e.message));
     { const o = sessionStorage.getItem('nox.cinema.open'); if (o) { sessionStorage.removeItem('nox.cinema.open'); $(b, '#u').value = o; play(o); } }
     $(b, '#go').addEventListener('click', () => { const u = $(b, '#u').value.trim(); if (u) play(u); }, { signal: sig });
@@ -136,12 +155,16 @@ const CUSTOM = {
       LS.s('nox.fav', f); (window.noxFx ? window.noxFx.flip(b, draw) : draw()); }, { signal: sig }); draw();
   },
   notes(el, sig) {
-    const b = el.querySelector('.cb'), get = () => LS.g('nox.notes', []);
-    const draw = () => { const n = get(); b.innerHTML = `<section class="panel"><p class="dim">Быстрые заметки. Хранятся только в этом браузере (nox.notes) — на сервер не отправляются.</p>
-      <wa-textarea id="nt" rows="3" resize="auto" label="Новая заметка"></wa-textarea><p><wa-button id="add" variant="brand">Сохранить</wa-button></p>
-      <ul style="list-style:none;padding:0;display:grid;gap:8px">${n.map((x, i) => `<li class="panel"><div style="white-space:pre-wrap">${esc(x.t)}</div><small class="dim">${new Date(x.ts).toLocaleString('ru-RU')}</small> <wa-button size="s" data-del="${i}">удалить</wa-button></li>`).join('') || '<li class="dim">заметок нет</li>'}</ul></section>`; };
-    b.addEventListener('click', (e) => { if (e.target.closest('#add')) { const t = $(b, '#nt').value.trim(); if (t) { const n = get(); n.unshift({ t, ts: Date.now() }); LS.s('nox.notes', n); draw(); } }
-      const d = e.target.closest('[data-del]'); if (d) { const n = get(), [x] = n.splice(+d.dataset.del, 1); LS.s('nox.notes', n); draw(); toastUndo(() => { const m = get(); m.splice(+d.dataset.del, 0, x); LS.s('nox.notes', m); draw(); }); } }, { signal: sig }); draw();
+    /* общее хранилище с правой панелью чата (lib/notes-store.js); сервер: /api/notes (HOLD, если эндпоинта нет) */
+    const b = el.querySelector('.cb');
+    const draw = () => { const n = notes.list(), S = notes.syncState, keep = $(b, '#nt')?.value || ''; b.innerHTML = `<section class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">Заметки</h2><nox-state id="ns" status="${S.status === 'LOCAL' ? 'NA' : S.status}" reason="${esc(S.reason || 'локально, сервер не опрошен')}" source="/api/notes" compact></nox-state><a href="#/chat" class="dim">панель заметок рядом с чатом: Alt+N</a></div>
+      <p class="dim">Быстрые заметки: хранятся в этом браузере (nox.notes) и синхронизируются с сервером через /api/notes, если он отвечает. Те же заметки — в правой панели чата.</p>
+      <wa-textarea id="nt" rows="3" resize="auto" label="Новая заметка" maxlength="4000"></wa-textarea><p><wa-button id="add" variant="brand">Сохранить</wa-button> <wa-button id="syn" appearance="outlined">Синхронизировать</wa-button></p>
+      <ul style="list-style:none;padding:0;display:grid;gap:8px">${n.map((x) => `<li class="panel"><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.t)}</div><small class="dim">${new Date(x.ts).toLocaleString('ru-RU')}</small> <wa-button size="s" data-del="${esc(x.id)}">удалить</wa-button></li>`).join('') || '<li class="dim">заметок нет</li>'}</ul></section>`; if (keep) $(b, '#nt').value = keep; };
+    b.addEventListener('click', (e) => { if (e.target.closest('#add')) { const t = $(b, '#nt').value.trim(); if (t) notes.add({ t, src: 'notes' }); }
+      if (e.target.closest('#syn')) notes.sync();
+      const d = e.target.closest('[data-del]'); if (d) { const r = notes.remove(d.dataset.del); if (r) toastUndo(() => notes.restore(r)); } }, { signal: sig });
+    const off = notes.onChange(draw); sig.addEventListener('abort', off); draw(); notes.sync();
   },
   editor(el, sig) {
     const b = el.querySelector('.cb'); b.innerHTML = `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))"><section class="panel"><h2 style="font-size:16px">Markdown (локально)</h2><wa-textarea id="src" rows="16" resize="auto" label="Текст"></wa-textarea><p class="dim">Автосохранение в браузере (nox.editor). Tiptap/CodeMirror — следующий заход.</p></section><section class="panel"><h2 style="font-size:16px">Просмотр</h2><div id="pv" class="md"></div></section></div>`;
