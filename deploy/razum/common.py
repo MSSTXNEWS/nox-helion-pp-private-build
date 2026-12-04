@@ -160,3 +160,29 @@ def touch_chat():
         os.makedirs(STATE, exist_ok=True)
         with open(STATE + "/chat_active.json", "w") as f: json.dump({"ts": time.time()}, f)
     except Exception: pass
+
+# ── ВНЕШНИЕ СТАРШИЕ СОВЕТНИКИ (через штатный шлюз :8793, model=provider/model) ──
+# Только для сложных/глубоких запросов. Лимит/занятость -> None (молча), локальная база всё равно отвечает.
+GW8793 = os.environ.get("NOX_ADVISORS_GW", "http://127.0.0.1:8793/v1/chat/completions")
+SENIORS = [s.strip() for s in os.environ.get("NOX_SENIORS", "").split(",") if s.strip()]
+def _seniors_map():
+    """alias -> 'provider/model'. Пишется активатором из ALIAS_PM роутера (с учётом блок-листа/лимитов)."""
+    try:
+        return json.load(open(STATE + "/seniors_map.json", encoding="utf-8"))
+    except Exception:
+        return {}
+def senior_ask(alias, messages, max_tokens=700, temp=0.6, timeout=None):
+    pm = _seniors_map().get(alias)
+    if not pm:
+        return None
+    timeout = timeout or float(os.environ.get("NOX_SENIOR_DEADLINE", "45"))
+    payload = {"model": pm, "messages": messages, "max_tokens": max_tokens, "temperature": temp}
+    try:
+        req = urllib.request.Request(GW8793, data=json.dumps(payload).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            m = json.load(r)["choices"][0]["message"]
+        txt = (m.get("content") or "").strip() or (m.get("reasoning_content") or "").strip()
+        return re.sub(r"(?is)<think>.*?</think>\s*", "", txt).strip() or None
+    except Exception:
+        return None   # лимит выжат / занят / ошибка -> пропускаем, база отвечает

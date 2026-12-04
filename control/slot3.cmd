@@ -1,3 +1,3 @@
-# slot3: GPU-СТРАЖ + СОВЕТ (держит карту чистой 24/7, грузит советника, слияние opus). rev3
-setsid nohup bash control_repo/deploy/fix_council_guard.sh >/dev/null 2>&1 < /dev/null &
-echo "fix_council_guard запущен -> logs/council_guard.txt"
+# slot3: КОНСИЛИУМ СО СТАРШИМИ (локальная база :8104 + внешние старшие через шлюз :8793, только глубокое/сложное). rev4
+setsid nohup bash control_repo/deploy/activate_seniors.sh >/dev/null 2>&1 < /dev/null &
+echo "activate_seniors запущен -> logs/activate_seniors.txt"

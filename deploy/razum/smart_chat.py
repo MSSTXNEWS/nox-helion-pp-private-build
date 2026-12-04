@@ -3,7 +3,7 @@
 Глубина по роутеру (HOLD нет готовой модели -> эвристика в коде). Тело недоступно -> честная ошибка, не выдумка."""
 import os
 import concurrent.futures as cf
-from common import ask, sys_msg, trace, vram_plan, gather, topology
+from common import ask, sys_msg, trace, vram_plan, gather, topology, senior_ask, SENIORS
 from reflex import reflex
 import router as _router
 from memory import Memory
@@ -142,6 +142,13 @@ def chat(q, source="owner", force_depth=None, memory=True):
         if strong + "+sc" in got:
             sc_used = True; got[strong] = got.pop(strong + "+sc")   # лучший из N заменяет единичный ответ сильного
         cands.update(got)
+        srgot = {}
+        if d >= 2 and SENIORS:                        # СТАРШИЕ: внешние модели через шлюз :8793, только на глубоком/сложном; лимит -> молча пропуск
+            sx = cf.ThreadPoolExecutor(max_workers=min(3, len(SENIORS)))
+            sfs = {sx.submit(senior_ask, a, amsgs, 700, 0.6): a for a in SENIORS[:3]}
+            srgot, srlate = gather(sfs)
+            sx.shutdown(wait=False, cancel_futures=True)
+            cands.update({("★" + k): v for k, v in srgot.items()})   # помечаем старших, чтобы видеть в ОТВЕТИЛИ
         verified = _verify(q, cands)                  # критик: проверенные кандидаты получат приоритет в своде
         if len(cands) == 1:
             out = {"final": VoiceKeeper().clean(body), "path": "body(no-advisors)", "stages": {}}
@@ -150,7 +157,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
             fused = s["final"]
             final = _refine(q, fused, extra)              # ВАУ-финиш: один проход улучшения слитого ответа
             out = {"final": VoiceKeeper().clean(final), "path": f"smart:d{d}", "router": (rt or {}).get("by", "heuristic"), "stages": s["stages"], "ranking": s["ranking"],
-                   "advisors": {"asked": who, "answered": list(got), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
+                   "advisors": {"asked": who, "answered": list(got) + ["★" + k for k in srgot], "seniors": list(srgot), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
                    "selected": s.get("selected"), "selfconsist": sc_used, "verified": verified}
     out["confidence"] = calibrate(out["final"] or "")
     if memory and out["final"]:
