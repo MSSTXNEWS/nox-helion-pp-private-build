@@ -1,0 +1,120 @@
+--- a/deploy/razum/selfwork.py
++++ b/deploy/razum/selfwork.py
+@@ -25,6 +25,7 @@
+ # ---- Лист 4 (v4): capability-назначение, карта репозитория, пакет задачи, общий GPU admission. За флагом NOX_SELFWORK_V4=1 (по умолчанию ВЫКЛ; staging applied=false не меняется)
+ V4 = os.environ.get("NOX_SELFWORK_V4", "0") == "1"; _v4m = {}
+ FAST90 = os.environ.get("NOX_SELFWORK_FAST90", "0") == "1"
++TASK_TEAM = os.environ.get("NOX_SELFWORK_TEAM", "0") == "1"
+ def v4(name):
+     """Модуль nox_v4/<name> или None (любой сбой = откат на прежнее поведение)."""
+     if not V4: return None
+@@ -41,11 +42,21 @@
+     os.makedirs(SW, exist_ok=True)
+     with _lock, open(LOG, "a", encoding="utf-8") as f: f.write(time.strftime("%F %T ") + m + "\n")
+ def jload(p, d):
+-    try: return json.load(open(p, encoding="utf-8"))
++    try:
++        with open(p, encoding="utf-8") as src: return json.load(src)
+     except Exception: return d
+ def jsave(p, o):
+-    os.makedirs(os.path.dirname(p), exist_ok=True); t = p + ".tmp"
+-    json.dump(o, open(t, "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(t, p)
++    import tempfile
++    folder = os.path.dirname(p)
++    os.makedirs(folder, exist_ok=True)
++    fd, t = tempfile.mkstemp(prefix=".selfwork-", dir=folder)
++    try:
++        with os.fdopen(fd, "w", encoding="utf-8") as out:
++            json.dump(o, out, ensure_ascii=False, indent=1)
++            out.flush(); os.fsync(out.fileno())
++        os.replace(t, p)
++    finally:
++        if os.path.exists(t): os.unlink(t)
+ def sha(b): return hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()
+ 
+ # ---- cascade.gpu (studii/cascade.py): грузим изолированно (у studii свой common.py с тем же именем)
+@@ -175,15 +186,16 @@
+             _claimed.add(i); return t
+     return None
+ def finish(t, ok, info):
+-    with _lock: _claimed.discard(t["id"])
+-    for p, d in ((DONE, ok), (HOLDS, not ok)):
+-        if d:
+-            x = jload(p, {}); inf = dict(info, ts=time.time())
+-            if p == HOLDS and V4 and info.get("model"): inf["models"] = sorted(set(x.get(t["id"], {}).get("models", [])) | {info["model"]})
+-            x[t["id"]] = inf; jsave(p, x)
+-    if ok:  # снять hold
+-        x = jload(HOLDS, {}); 
+-        if x.pop(t["id"], None) is not None: jsave(HOLDS, x)
++    with _lock:
++        _claimed.discard(t["id"])
++        for p, d in ((DONE, ok), (HOLDS, not ok)):
++            if d:
++                x = jload(p, {}); inf = dict(info, ts=time.time())
++                if p == HOLDS and V4 and info.get("model"): inf["models"] = sorted(set(x.get(t["id"], {}).get("models", [])) | {info["model"]})
++                x[t["id"]] = inf; jsave(p, x)
++        if ok:  # снять hold
++            x = jload(HOLDS, {})
++            if x.pop(t["id"], None) is not None: jsave(HOLDS, x)
+ 
+ # ---- исполнение задачи
+ def read_ctx(files, desc=""):
+@@ -221,18 +233,43 @@
+         try:
+             st = tp.Store(SW); pk = st.get(t["packet_id"])
+             if not (pk and st.verify(t["packet_id"]) and not tp.validate_packet(pk)): return finish(t, False, dict(why="пакет %s неполон/повреждён — не выдаю исполнителю" % t["packet_id"], model=m["name"]))
+-        except Exception as e: log("%s: проверка пакета: %s" % (t["id"], e))
++        except Exception as e:
++            if TASK_TEAM: return finish(t, False, dict(why="пакет команды не подтверждён"))
++            log("%s: проверка пакета: %s" % (t["id"], e))
+     log("%s -> %s" % (t["id"], m["name"])); t0 = time.time()
+-    a, e = call([{"role": "system", "content": SYS}, {"role": "user", "content": ask}])
+-    if not a: log("%s: HOLD %s (%s)" % (t["id"], m["name"], e)); return finish(t, False, dict(why="модель %s: %s" % (m["name"], e), model=m["name"]))
+-    if not yield_gpu(stop): return finish(t, False, dict(why="остановка"))
+-    ti, e2 = call([{"role": "system", "content": SYS}, {"role": "user", "content": "Для задачи «%s» предложи идею тестов (что и как проверить, граничные случаи), кратко.\n\nРешение:\n%s" % (t["desc"], a[:6000])}])
++    team = None
++    if TASK_TEAM:
++        origin = t.get("provenance")
++        allowed_intake = (isinstance(origin, dict) and origin.get("source") == "NOX_EXEC_3_CODE_v4"
++                          and origin.get("scope") == "staging_proposal_only")
++        if not (FAST90 and v4("worktrees") and (allowed_intake or t.get("packet_id"))):
++            return finish(t, False, dict(why="команда требует утверждённую задачу и общий admission"))
++        try:
++            from nox_task_team import run_team
++            team = run_team(t["id"], ask[:20000], m.get("model") or m["name"], call, stop=stop,
++                            roles=int(os.environ.get("NOX_SELFWORK_TEAM_ROLES", "3")))
++        except (ImportError, ValueError, TypeError):
++            return finish(t, False, dict(why="профиль или вход команды не подтверждён"))
++        if team["status"] != "STAGED_PROPOSAL":
++            return finish(t, False, dict(why="роль не завершила подзадачу", team=team))
++        a, ti, e2 = team["artifacts"]["implement"], team["artifacts"].get("design_tests", team["artifacts"]["review"]), None
++    else:
++        a, e = call([{"role": "system", "content": SYS}, {"role": "user", "content": ask}])
++        if not a: log("%s: HOLD %s (%s)" % (t["id"], m["name"], e)); return finish(t, False, dict(why="модель %s: %s" % (m["name"], e), model=m["name"]))
++        if not yield_gpu(stop): return finish(t, False, dict(why="остановка"))
++        ti, e2 = call([{"role": "system", "content": SYS}, {"role": "user", "content": "Для задачи «%s» предложи идею тестов (что и как проверить, граничные случаи), кратко.\n\nРешение:\n%s" % (t["desc"], a[:6000])}])
+     wb = banned(a) or banned(ti or "")
+     if wb: return finish(t, True, dict(status="blocked", why="выход: " + wb, model=m["name"])) or log("%s: выход заблокирован (%s)" % (t["id"], wb))
+     d = OUT + "/" + re.sub(r"[^\w.-]", "_", t["id"]); os.makedirs(d, exist_ok=True); files = {}
+     g = GUARD % m["name"]
+     files["razbor.md"] = "# %s\n\n> %s\n\n%s\n" % (t["desc"], g, a)
+     files["test_idea.md"] = "> %s\n\n%s\n" % (g, ti or "HOLD: идея тестов не получена (%s) — не выдумываю" % e2)
++    if team:
++        if any(banned(output) for output in team["artifacts"].values()):
++            return finish(t, True, dict(status="blocked", why="артефакт роли не прошёл проверку"))
++        for role, output in team["artifacts"].items():
++            files["role_"+role+".md"] = output
++        files["TEAM.json"] = json.dumps({k:v for k,v in team.items() if k != "artifacts"}, ensure_ascii=False)
+     for i, (lang, code) in enumerate(re.findall(r"```(\w*)\n(.*?)```", a, re.S), 1):
+         ext = {"python": "py", "py": "py", "bash": "sh", "sh": "sh", "javascript": "js", "js": "js", "json": "json"}.get(lang.lower(), "txt")
+         note = ""
+@@ -241,7 +278,8 @@
+             except SyntaxError as se: note = "# syntax-check: ОШИБКА %s\n" % se
+         cm = "//" if ext == "js" else "#"
+         files["code_%d.%s.staged" % (i, ext)] = ("%s %s\n%s" % (cm, g, note) if ext != "json" else "") + code
+-    for n, c in files.items(): open(d + "/" + n, "w", encoding="utf-8").write(c)
++    for n, c in files.items():
++        with open(d + "/" + n, "w", encoding="utf-8") as out: out.write(c)
+     man = dict(task=t, model=m["name"], model_id=m.get("model"), url=m["url"], ts=time.time(), took_s=round(time.time() - t0, 1), status="ready_for_review",
+                applied=False, note="стейджинг; ручной гейт перед продом; обучение не включалось", v4=dict(enabled=V4, packet_id=t.get("packet_id"), provenance=t.get("provenance"), picked=m.get("_v4")),
+                files={n: sha(c) for n, c in files.items()})
