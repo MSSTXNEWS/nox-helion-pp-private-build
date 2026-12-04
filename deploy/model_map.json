@@ -2045,28 +2045,5 @@
   "size_gb": 10.1,
   "tier": "vram",
   "load_rank": 100
- },
- {
-  "name": "gpt-oss-120b",
-  "repo": "ggml-org/gpt-oss-120b-GGUF",
-  "path": "models/big/council/gpt-oss-120b",
-  "include": "gpt-oss-120b-MXFP4.gguf",
-  "class": "disk",
-  "stream_ok": false,
-  "role": "глубокое рассуждение (канон v10: банк моделей, исторический кандидат)",
-  "fn_role": "advisor",
-  "priority": 3,
-  "note": "КАНОН-ПРОПУСК (исторический кандидат банка v7; карточка требует измеренной памяти/пробы на узле). Apache-2.0, не gated. ~63 ГБ MXFP4 (usedStorage репо 192 ГБ из-за eagle3). repo ПРОВЕРЕН HF API 2026-12-04, размер файла UNVERIFIED. GPU/swap-тир: не авто; диск почти полон -> только по слову Создателя (NOX_LOAD_GPU_TIER=1)",
-  "sources": {
-   "hf": "ggml-org/gpt-oss-120b-GGUF",
-   "modelscope": null,
-   "modelscope_verified": false,
-   "mirror": "hf-mirror",
-   "direct": null,
-   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
-  },
-  "size_gb": 63.0,
-  "tier": "vram",
-  "load_rank": 100
  }
 ]
