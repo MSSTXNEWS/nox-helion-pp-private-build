@@ -16,9 +16,10 @@ pkill -f nox_web_proxy.py 2>/dev/null
 fuser -k 8080/tcp 2>/dev/null
 sleep 2
 cat > ops/nox_web8080.py <<'PY'
-import os,sys,json,uuid,threading,http.server,socketserver,http.client
+import os,sys,json,uuid,threading,http.server,socketserver,http.client,socket
 WEBROOT=sys.argv[1]; PORT=8080
 RAZUM=("127.0.0.1",8790); STUDII=("127.0.0.1",8791)
+BRAIN_T=float(os.environ.get("NOX_BRAIN_TIMEOUT","420"))   # глубокие режимы (Глубоко/Совет) отвечают одним JSON после всего каскада; 200с было впритык
 STREAM=os.environ.get("NOX_STREAM","1")!="0"   # PERF-02: стрим от мозга (выкл -> один delta как раньше)
 ACTIVE={}; ALOCK=threading.Lock()              # PERF-03: активные ходы rid -> cid (для /api/turn/stop)
 
@@ -34,7 +35,7 @@ def call_json(host,method,path,body=None,timeout=180):
 
 def depth_from(b):
     if isinstance(b.get("depth"),int): return b["depth"]
-    m=(b.get("mode") or b.get("level") or b.get("glubina") or b.get("depth_label") or b.get("glubinaLabel") or "").strip().lower()
+    m=(b.get("mode") or b.get("level") or b.get("glubina") or b.get("depth_label") or b.get("glubinaLabel") or (str(b["depth"]) if b.get("depth") is not None else "")).strip().lower()
     if m in ("instant","fast","мгновенно","0"): return 0
     if m in ("think","considered","обдуманно","1"): return 1   # БЫЛО потеряно -> уровень не передавался
     if m in ("deep","глубоко","2"): return 2
@@ -102,7 +103,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         """PERF-02: pipe-through NDJSON мозга -> браузер. True = ответ отдан (в т.ч. отмена/ошибка после начала);
         False = мозг ответил обычным JSON/потока нет -> вызывающий сам обработает (resp в self._brain_json)."""
         self._brain_json=None
-        c=http.client.HTTPConnection(RAZUM[0],RAZUM[1],timeout=200)
+        c=http.client.HTTPConnection(RAZUM[0],RAZUM[1],timeout=BRAIN_T)
         c.request("POST","/chat",body=json.dumps(dict(payload,stream=True)).encode(),headers={"Content-Type":"application/json"})
         r=c.getresponse()
         if "ndjson" not in (r.getheader("Content-Type") or ""):
@@ -125,7 +126,8 @@ class H(http.server.SimpleHTTPRequestHandler):
                     except Exception: pass
                     return True
                 if ev.get("t")=="done": return True
-        except Exception:
+        except Exception as e:
+            if not got and isinstance(e,(TimeoutError,socket.timeout)): raise   # таймаут: мозг ещё считает -> НЕ перезапускать ход вторым /chat
             if not got: return False   # ничего не отдали -> фолбэк на обычный путь
             self._emit({"t":"error","error":"поток мозга оборвался"}); self._emit({"t":"done","status":"error"}); return True
         finally: c.close()
@@ -138,12 +140,15 @@ class H(http.server.SimpleHTTPRequestHandler):
         if STREAM:
             try:
                 if self._stream_from_brain(payload,rid): return
+            except (TimeoutError,socket.timeout):
+                self._emit({"t":"error","error":"мозг не ответил за %dс (каскад ещё считает); повтори или выбери «Обдуманно»"%int(BRAIN_T)})
+                self._emit({"t":"done","status":"error"}); return
             except Exception: pass
             j0=getattr(self,"_brain_json",None)
             if isinstance(j0,dict):   # глубокий режим: мозг вернул обычный JSON -> один delta как раньше
                 return self._finish_json(j0)
         try:
-            st,j,raw=call_json(RAZUM,"POST","/chat",payload,timeout=200)
+            st,j,raw=call_json(RAZUM,"POST","/chat",payload,timeout=BRAIN_T)
         except Exception as e:
             self._emit({"t":"error","error":"мозг недоступен: %s"%str(e)[:140]})
             self._emit({"t":"done","status":"error"}); return
