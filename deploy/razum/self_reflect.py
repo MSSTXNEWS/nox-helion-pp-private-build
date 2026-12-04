@@ -195,6 +195,9 @@ def learn_from_last(st):
     if self_appraisal is not None and pred.get("навык"):
         try:
             learn["оценка"] = self_appraisal.appraise(pred.get("важность", 0.5), pred["навык"].get("p", 0.5), ok, credit)
+            try:
+                import self_character; self_character.record_appraisal(pred.get("действие"), learn["оценка"], pred.get("важность", 0.5))
+            except Exception: pass
         except Exception:
             pass
     if self_skill is not None and pred.get("навык"):

@@ -39,6 +39,15 @@ def pick_task(done):
         except Exception: continue
     return None
 
+def model_used():
+    """Какая модель РЕАЛЬНО сделала выбор: env NOX_ACTIVE_MODEL (пишет мозг/swap) -> иначе honest 'unknown' (не выдумываем)."""
+    return os.environ.get("NOX_ACTIVE_MODEL") or "unknown"
+
+def pick_ideas(task):
+    """S32: две обдуманные идеи, делается ОДНА (по умолчанию первая, безопасная); вторая сохраняется для следующего выбора."""
+    return [{"kind": "explanation", "idea": "объяснение: " + (task.get("title") or task["id"])},
+            {"kind": "experiment", "idea": "дешёвый эксперимент по: " + (task.get("title") or task["id"])}]
+
 def event_id(task):
     return hashlib.sha256(("task:%s" % task["id"]).encode()).hexdigest()[:16]
 
@@ -50,7 +59,9 @@ def run_event(eid, task, c):
     pred = {"ts": int(time.time()), "откуда_цель": "плановая самопроверка в простое", "действие": "staging-заготовка по " + task["id"],
             "ожидал": "будет составлен план шагов без изменения живого", "как_пойму_ошибку": "артефакта нет или applied=true"}
     step = {"plan": (task.get("action") or task.get("desc") or "")[:600], "close_criterion": (task.get("close_criterion") or "")[:300]}
-    art = {"event_id": eid, "task": task["id"], "prediction": pred, "step": step, "result": "план-заготовка составлена; не проверено",
+    ideas = pick_ideas(task); step["ideas"] = ideas; step["chosen_idea"] = 0
+    art = {"event_id": eid, "model": model_used(), "reasons": "самопроверка по дедлайну; задача первая из разрешённых канона; владелец не писал %d с" % int(idle_for()),
+           "project_scope": os.environ.get("NOX_PROJECT", "current"), "knowledge_for_next": {"unused_idea": ideas[1]}, "task": task["id"], "prediction": pred, "step": step, "result": "план-заготовка составлена; не проверено",
            "applied": False, "staging_only": True, "когда": time.strftime("%F %T"),
            "honesty": "артефакт — черновик плана; выполнение и проверка за владельцем/конвейером"}
     tmp = path + ".tmp"; json.dump(art, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(tmp, path)
@@ -66,7 +77,7 @@ def cycle(now=None):
     t = pick_task({k: v["task"] for k, v in c["done"].items()})
     if not t:
         c["next_review"] = now + INTERVAL_S; _save(c); return {"skipped": True, "reason": "нет разрешённых задач"}
-    eid = event_id(t); c["goal"] = t["id"]; c["unfinished"] = [t["id"]]
+    eid = event_id(t); c["goal"] = t["id"]; c["unfinished"] = [t["id"]]; c["reasons"] = "дедлайн самопроверки; модель: " + model_used(); c["model"] = model_used()
     r = run_event(eid, t, c)
     c["unfinished"] = []; c["next_review"] = now + INTERVAL_S; c["last_event"] = eid; _save(c)
     print(json.dumps({"continuity": eid, **r}, ensure_ascii=False)); return r

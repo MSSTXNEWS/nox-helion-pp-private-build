@@ -40,8 +40,15 @@ def chat(q, source="owner", force_depth=None, memory=True):
     rf = reflex(q, source)
     if rf["action"] in ("block", "answer"):
         return {"final": rf["reply"], "path": "reflex:" + rf["why"], "stages": {}}
-    ctx = mem().context(q) if memory else {"core": [], "recall": []}
+    ctx = mem().context(q) if memory else {"core": [], "recall": [], "corrections": []}
     extra = ""
+    try:                                    # GAP B: подтверждённые поправки владельца — первыми и безусловно
+        if ctx.get("corrections"): extra += " ПОПРАВКИ ВЛАДЕЛЬЦА (применить): " + " ; ".join(c["text"][:200] for c in ctx["corrections"])
+    except Exception: pass
+    try:                                    # GAP A: оценка состояния ДО выбора действия меняет вход тела
+        import self_character; an = self_character.state_note()
+        if an: extra += " " + an
+    except Exception: pass
     if ctx["core"]: extra += " Ядро: " + " ".join(ctx["core"])[:600]
     if ctx["recall"]: extra += " Помню: " + " ; ".join(r["text"][:200] for r in ctx["recall"])
     sn = _self_note()                       # NOX всегда при само-осознании: своё состояние в КАЖДОМ ответе

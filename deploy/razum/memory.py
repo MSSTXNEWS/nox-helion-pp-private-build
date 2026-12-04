@@ -51,10 +51,25 @@ class Memory:
         self.c.commit()
         return [{"id": i, "lvl": l, "text": t} for _, i, l, t in out[:k]]
 
+    def add_correction(self, text, src="owner"):
+        """Подтверждённая поправка владельца: высокий приоритет (lvl3, tag=correction, w=10), не затухает."""
+        return self.add(3, text, tags="correction", w=10.0, src=src)
+
+    @staticmethod
+    def _stem(s): return {w[:5] for w in re.findall(r"\w{4,}", s.lower())}
+
+    def corrections_for(self, q, k=4):
+        """Поправки, пересекающиеся с запросом по основам слов (обложка/обложку), свежие первыми."""
+        qs = self._stem(q); out = []
+        for id_, ts, text in self.c.execute("SELECT id,ts,text FROM m WHERE tags='correction' ORDER BY ts DESC"):
+            if qs & self._stem(text): out.append({"id": id_, "lvl": 3, "text": text})
+        return out[:k]
+
     def context(self, q, k=6):
         core = [r[0] for r in self.c.execute("SELECT text FROM m WHERE lvl=5 ORDER BY w DESC LIMIT 5")]
-        rec = self.recall(q, k)
-        return {"core": core, "recall": rec}
+        cor = self.corrections_for(q); rec = self.recall(q, k)
+        ids = {c["id"] for c in cor}
+        return {"core": core, "recall": cor + [r for r in rec if r["id"] not in ids][:k], "corrections": cor}
 
     # --- сон -------------------------------------------------------------
     def sleep(self, summarize=None, export=True):

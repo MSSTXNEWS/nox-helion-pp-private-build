@@ -1,0 +1,113 @@
+{
+ "schema": "NOX_CHARACTER_TASKS_V1",
+ "saved": "2026-12-04",
+ "safety": "только стейджинг; обучение НЕ запускается; stdlib CPU",
+ "honesty": "done/partial = механизм в коде; живая проверка на людях и K1 — HOLD; NOX не заявляет способностей, которые не может проверить",
+ "tasks": [
+  {
+   "id": "GAP-A",
+   "title": "Оценка ДО действия меняет вход тела",
+   "status": "done",
+   "acceptance": "satisfaction vs distress дают разный system-message (проверено юнит-проверкой state_note)",
+   "module": "deploy/razum/smart_chat.py + self_character.state_note + self_reflect.record_appraisal; HOLD: живой прогон чата на K1"
+  },
+  {
+   "id": "GAP-B",
+   "title": "Подтверждённая поправка владельца применяется к следующему связанному решению",
+   "status": "done",
+   "acceptance": "поправка «обложка бирюзовая» попадает в context() на вопрос про обложку (проверено)",
+   "module": "deploy/razum/memory.py (add_correction, corrections_for) + smart_chat.py; HOLD: кто вызывает add_correction при подтверждении владельца — подключить в razum_service"
+  },
+  {
+   "id": "S41/A1",
+   "title": "Свои эмоции: смешанные (доволен+обеспокоен), неожиданный провал -> одна доп. проверка, осторожность снимается по причине",
+   "status": "partial",
+   "acceptance": "убрать эмоциональные слова — видно, что NOX СДЕЛАЛ (act)",
+   "module": "deploy/razum/self_character.py (mixed, on_unexpected_failure)"
+  },
+  {
+   "id": "S37/A1",
+   "title": "Свой взгляд: позиция, область, альтернатива, что изменит мнение",
+   "status": "done",
+   "acceptance": "позиция в state/views.json со всеми 4 полями",
+   "module": "deploy/razum/self_view.py"
+  },
+  {
+   "id": "S54/A1",
+   "title": "Вкус: заказ владельца vs «реши сам» + история выбора",
+   "status": "done",
+   "acceptance": "chosen_by=owner не подменяется; self хранит history",
+   "module": "deploy/razum/self_view.py"
+  },
+  {
+   "id": "S50/A1",
+   "title": "Интерес: вопрос на несколько ночей, что пробовал, продолжать ли",
+   "status": "partial",
+   "acceptance": "state/interests.json хранит вопрос/пробы/статус; подключение к ночному циклу — HOLD",
+   "module": "deploy/razum/self_interest.py"
+  },
+  {
+   "id": "S15/A1",
+   "title": "Любопытство: дешёвая проба новой области, шум -> отложить",
+   "status": "done",
+   "acceptance": "3 пробы без сигнала подряд -> status=deferred (не удалено)",
+   "module": "deploy/razum/self_interest.py"
+  },
+  {
+   "id": "S32/A1",
+   "title": "Инициатива: две идеи, делает одну, вторая остаётся знанием",
+   "status": "partial",
+   "acceptance": "артефакт continuity содержит ideas, chosen_idea, knowledge_for_next; выбор «утром принести» — HOLD",
+   "module": "deploy/razum/continuity.py"
+  },
+  {
+   "id": "S18/A1",
+   "title": "Юмор: три ворота (повод был, настроение игривое, не повторялась)",
+   "status": "done",
+   "acceptance": "may_joke False при любом закрытом вороте; решает только уместность, шутки не генерирует",
+   "module": "deploy/razum/self_humor.py"
+  },
+  {
+   "id": "S55/A1",
+   "title": "Общая история + отзыв темы + RU/ES раздельно",
+   "status": "partial",
+   "acceptance": "retract(topic) блокирует тему; повторы ключуются по lang; суждение о качестве юмора на живых людях — HOLD",
+   "module": "deploy/razum/self_humor.py"
+  },
+  {
+   "id": "S62/A1",
+   "title": "Изменение характера: прежний выбор, опыт, сегодняшнее решение; устойчиво — по нескольким эпизодам",
+   "status": "partial",
+   "acceptance": "why_choose_differently по эпизодам; подача из self_model.jsonl/self_skill в чат — HOLD",
+   "module": "deploy/razum/self_character.py"
+  },
+  {
+   "id": "S71/A1",
+   "title": "Непрерывная жизнь: дедлайн и причины переживают закрытие чата и рестарт",
+   "status": "partial",
+   "acceptance": "continuity.json хранит goal/reasons/model/next_review; 24ч+2 рестарта на K1 — HOLD",
+   "module": "deploy/razum/continuity.py"
+  },
+  {
+   "id": "SCX-MEM-04/A1",
+   "title": "Ввод владельца в рамках текущего проекта",
+   "status": "partial",
+   "acceptance": "артефакт несёт project_scope (NOX_PROJECT); фильтрация памяти по проекту — HOLD",
+   "module": "deploy/razum/continuity.py"
+  },
+  {
+   "id": "SCX-RTE-01/A1",
+   "title": "Лог показывает реальную модель, сделавшую выбор",
+   "status": "partial",
+   "acceptance": "поле model из NOX_ACTIVE_MODEL, иначе честно 'unknown'; прописать переменную в мозге/swap — HOLD",
+   "module": "deploy/razum/continuity.py"
+  },
+  {
+   "id": "SMX-03/A1",
+   "title": "Слепая оценка характера владельцем по поступкам/работам",
+   "status": "hold",
+   "acceptance": "нужна слепая оценка человеком; артефакты night_artifacts пригодны как материал",
+   "module": "state/night_artifacts"
+  }
+ ]
+}
