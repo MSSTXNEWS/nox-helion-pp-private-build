@@ -27,6 +27,6 @@ sleep 8
 
 echo "-- ТЕСТ СОВЕТА depth=3 --"
 A=$(curl -s -m300 -X POST localhost:8790/chat -H 'Content-Type: application/json' -d '{"q":"в чём смысл жизни, кратко но глубоко","source":"owner","depth":3}')
-printf '%s' "$A" | $PY -c "import sys,json;d=json.load(sys.stdin);adv=d.get('advisors') or {};print('  path    :',d.get('path'));print('  ОТВЕТИЛИ :',adv.get('answered'));print('  ОТВЕТ   :',(d.get('final') or '')[:500])" 2>/dev/null || { echo '  (сырой ответ):'; printf '%s' "$A" | head -c 500; }
+printf '%s' "$A" | $PY -c "import sys,json;d=json.load(sys.stdin);adv=d.get('advisors') or {};print('  path    :',d.get('path'));print('  ОТВЕТИЛИ :',adv.get('answered'));print('  РАЗЛОЖИЛ :',(d.get('decomp') or '')[:160]);print('  РЕФАЙН  :',d.get('refined'));print('  ОТВЕТ   :',(d.get('final') or '')[:600])" 2>/dev/null || { echo '  (сырой ответ):'; printf '%s' "$A" | head -c 500; }
 echo
 echo "=== ГОТОВО $(date -u +%FT%TZ) ==="

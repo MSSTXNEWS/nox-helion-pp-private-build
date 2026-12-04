@@ -46,6 +46,20 @@ def _decompose(q, extra=""):
     except Exception:
         return ""
 
+def _refine(q, draft, extra=""):
+    """ВАУ-финиш: MoA-советник (opus/:8097) один раз улучшает слитый черновик — глубже, без воды, добавляет упущенное.
+    При сбое -> исходный черновик. Выкл: env NOX_REFINE=0."""
+    if os.environ.get("NOX_REFINE", "1") != "1" or not draft:
+        return draft
+    try:
+        m = [sys_msg(extra + " Ты — редактор-финишёр NOX. Улучши ответ: глубже и точнее, убери воду и повторы, "
+                     "добавь важное упущенное, сохрани смысл и голос. Верни ТОЛЬКО улучшенный ответ, без комментариев."),
+             {"role": "user", "content": "ВОПРОС: " + q + "\n\nЧЕРНОВИК:\n" + draft + "\n\nУлучшенная версия:"}]
+        r = ask(os.environ.get("NOX_SVOD_MOA", "opus"), m, max_tokens=1000, temp=0.5)
+        return (r or "").strip() or draft
+    except Exception:
+        return draft
+
 def depth(q):
     """Эвристический роутер глубины (HOLD: микро-классификатор). 0 быстро / 1 совет / 2 глубоко."""
     n = len(q); hard = any(w in q.lower() for w in ("докажи", "спроектируй", "архитектур", "почему", "сравни", "план", "стратег", "юридическ", "код"))
@@ -94,8 +108,10 @@ def chat(q, source="owner", force_depth=None, memory=True):
             out = {"final": VoiceKeeper().clean(body), "path": "body(no-advisors)", "stages": {}}
         else:
             s = svod(q, cands, persona=extra)
-            out = {"final": VoiceKeeper().clean(s["final"]), "path": f"smart:d{d}", "router": (rt or {}).get("by", "heuristic"), "stages": s["stages"], "ranking": s["ranking"],
-                   "advisors": {"asked": who, "answered": list(got), "late": late}, "decomp": (brief or "")[:200]}
+            fused = s["final"]
+            final = _refine(q, fused, extra)              # ВАУ-финиш: один проход улучшения слитого ответа
+            out = {"final": VoiceKeeper().clean(final), "path": f"smart:d{d}", "router": (rt or {}).get("by", "heuristic"), "stages": s["stages"], "ranking": s["ranking"],
+                   "advisors": {"asked": who, "answered": list(got), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused)}
     out["confidence"] = calibrate(out["final"] or "")
     if memory and out["final"]:
         mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {out['final'][:400]}", src="nox")
