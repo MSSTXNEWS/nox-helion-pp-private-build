@@ -3,7 +3,7 @@
 Глубина по роутеру (HOLD нет готовой модели -> эвристика в коде). Тело недоступно -> честная ошибка, не выдумка."""
 import os
 import concurrent.futures as cf
-from common import ask, sys_msg, trace, vram_plan, gather, topology, senior_ask, SENIORS
+from common import ask, sys_msg, trace, vram_plan, gather, topology, senior_ask, SENIORS, COUNCIL
 from reflex import reflex
 import router as _router
 from memory import Memory
@@ -141,8 +141,8 @@ def chat(q, source="owner", force_depth=None, memory=True):
     else:
         cands = {"body": body}
         want = MAX_PAR
-        who = vram_plan(ADVISORS, cap=want) if d >= 3 else []   # swap-советники ненадёжны (виснут) -> только на «Совет»; «Глубоко» без них
-        brief = _decompose(q, extra) if d >= 3 else ""   # разложение нужно советникам/старшим -> только «Совет»
+        who = []                                          # swap-советники мертвы -> совет идёт через рабочий шлюз :8793 (ниже), не через swap
+        brief = _decompose(q, extra) if d >= 2 else ""   # разложение для совета -> на «Глубоко» и «Совет»
         amsgs = msgs if not brief else [msgs[0], {"role": "user", "content": q + "\n\nУГЛЫ ДЛЯ ГЛУБИНЫ (учти все):\n" + brief}]
         ex = cf.ThreadPoolExecutor(max_workers=max(1, len(who)))
         fs = {ex.submit(ask, a, amsgs, 700, 0.6, float(os.environ.get("NOX_ADVISOR_DEADLINE", 120)) + 30): a for a in who}
@@ -154,8 +154,15 @@ def chat(q, source="owner", force_depth=None, memory=True):
         if strong + "+sc" in got:
             sc_used = True; got[strong] = got.pop(strong + "+sc")   # лучший из N заменяет единичный ответ сильного
         cands.update(got)
+        cgot = {}                                                # ПОСТОЯННЫЙ СОВЕТ через шлюз :8793 (локальные llm7) — «Глубоко» и «Совет»
+        if d >= 2 and COUNCIL:
+            cx = cf.ThreadPoolExecutor(max_workers=min(3, len(COUNCIL)))
+            cfs = {cx.submit(senior_ask, a, amsgs, 700, 0.6, float(os.environ.get("NOX_COUNCIL_DEADLINE", "25"))): a for a in COUNCIL[:3]}
+            cgot, clate = gather(cfs)
+            cx.shutdown(wait=False, cancel_futures=True)
+            cands.update(cgot)
         srgot = {}; sat = _saturated(cands)
-        if d >= 3 and SENIORS and not sat:                      # СТАРШИЕ (внешние): ТОЛЬКО на «Совет» (d3). «Глубоко» рассуждает локально, без ожидания внешних
+        if d >= 3 and SENIORS and not sat:                      # СТАРШИЕ (внешние): ТОЛЬКО на «Совет» (d3). «Глубоко» — локальный совет через шлюз
             sx = cf.ThreadPoolExecutor(max_workers=min(3, len(SENIORS)))
             sfs = {sx.submit(senior_ask, a, amsgs, 700, 0.6): a for a in SENIORS[:3]}
             srgot, srlate = gather(sfs)
@@ -171,7 +178,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
             fused = s["final"]
             final = _refine(q, fused, extra) if d >= 3 else fused   # рефайн — только «Совет» (d3): на Глубоко это лишний вызов тела = задержка
             out = {"final": VoiceKeeper().clean(final), "path": f"smart:d{d}", "router": (rt or {}).get("by", "heuristic"), "stages": s["stages"], "ranking": s["ranking"],
-                   "advisors": {"asked": who, "answered": list(got) + ["★" + k for k in srgot], "seniors": list(srgot), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
+                   "advisors": {"asked": who, "answered": list(got) + list(cgot) + ["★" + k for k in srgot], "council": list(cgot), "seniors": list(srgot), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
                    "selected": s.get("selected"), "selfconsist": sc_used, "verified": verified, "saturated": sat}
     out["confidence"] = calibrate(out["final"] or "")
     if memory and out["final"]:

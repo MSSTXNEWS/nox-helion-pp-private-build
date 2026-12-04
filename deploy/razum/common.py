@@ -184,6 +184,8 @@ SENIORS = [s.strip() for s in os.environ.get("NOX_SENIORS", "").split(",") if s.
 if not SENIORS:                      # нет env -> берём из сохранённой карты (первые 3), чтобы старшие жили сами
     try: SENIORS = list(_seniors_map())[:3]
     except Exception: SENIORS = []
+# ПОСТОЯННЫЙ СОВЕТ через рабочий шлюз :8793 (локальные провайдеры, напр. llm7: gemma3/mistral-nemo/codestral) — замена сломанного swap.
+COUNCIL = [s.strip() for s in os.environ.get("NOX_COUNCIL_LOCAL", "").split(",") if s.strip()]
 def senior_ask(alias, messages, max_tokens=700, temp=0.6, timeout=None):
     pm = _seniors_map().get(alias)
     if not pm:
