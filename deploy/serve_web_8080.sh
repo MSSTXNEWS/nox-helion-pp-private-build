@@ -32,10 +32,11 @@ def call_json(host,method,path,body=None,timeout=180):
 
 def depth_from(b):
     if isinstance(b.get("depth"),int): return b["depth"]
-    m=(b.get("mode") or "").lower()
-    if m in ("instant","fast","мгновенно"): return 0
-    if m in ("deep","think","глубоко"): return 2
-    if m in ("council","совет"): return 3
+    m=(b.get("mode") or b.get("level") or b.get("glubina") or b.get("depth_label") or b.get("glubinaLabel") or "").strip().lower()
+    if m in ("instant","fast","мгновенно","0"): return 0
+    if m in ("think","considered","обдуманно","1"): return 1   # БЫЛО потеряно -> уровень не передавался
+    if m in ("deep","глубоко","2"): return 2
+    if m in ("council","совет","3"): return 3
     return None  # auto -> мозг решит
 
 def backend(path):
