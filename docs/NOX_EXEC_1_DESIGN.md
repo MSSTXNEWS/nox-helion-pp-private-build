@@ -89,6 +89,17 @@
 
 Профиль применимости: у каждой задачи ниже уже выписаны только применимые правила с конкретной проверкой; остальные — N/A по основаниям легенды (авто-PASS запрещён).
 
+## ПУТИ УПРАВЛЕНИЯ И ИСПОЛНЕНИЯ СЕРВЕРА NOX
+**A. GitHub control-slot канал (основной, автономный).** Репо MSSTXNEWS/nox-helion-pp-private-build, ветка ops-activate. Исполнитель пушит `control/slotN.cmd`; поллер `deploy/nox_control_poll.py` (в supervisor) каждые ~30с делает `git fetch --depth1 && git reset --hard origin/ops-activate` в `/workspace/nox/control_repo`, исполняет новые/изменённые слоты (таймаут 900с, числовой порядок), пишет вывод в `/workspace/nox/control_reports/slotN.txt`. Сервер только ТЯНЕТ (push read-only). Долгие задачи — через `nohup ... &` с прогрессом в control_reports.
+**B. SSH с ПК владельца.** `ssh -p 24445 root@ssh7.vast.ai` — прямой доступ с его ПК.
+**C. PC-мост (readback, активен).** PowerShell-цикл на ПК владельца тянет по scp `control_reports/*` и `reports.html` в `C:\Users\user1\NOX\PCLINK\server` каждые 30с; основная сессия читает эту папку через мост устройства → видит реальный статус сервера без скриншотов.
+**D. Страницы статуса в обслуживаемой веб-директории.** `slot21→/status.html`, `slot22→/tasks.html`, `slot32→/reports.html`; открываются на Резонансе владельца (`localhost:8899`).
+**E. Google Drive труба (slot33).** Сервер пишет `NOX_SERVER_REPORT.md/.json` + маркер `NOX_DRIVE_PIPE_OK.txt` на Диск владельца (если на сервере есть Drive-creds); основная сессия читает коннектором.
+**F. Резонанс `localhost:8899`.** Живой web-UI нокса на ПК владельца через его SSH-туннель к серверу.
+**G. supervisor (24/7).** `autostart/autorestart`; `supervisorctl status/reread/update` — самоподъём сервисов после перезапуска контейнера.
+**Правило исполнения задач:** любое изменение идёт каналом **A** (слот, или правка кода → слот); проверка (Verify) — через **C/D** (control_reports, страницы статуса) и, при наличии creds, **E**. Деньги/ключи/удаление/отправка — только владелец (Создатель).
+
+
 ## Оглавление по тирам
 - **P0:** `DES-TOK-006`, `DES-TOK-015`, `DES-CARD-018`, `DES-CARD-024`, `DES-CARD-028`, `DES-CARD-008`, `DES-CMD-007`, `DES-CMD-008`, `DES-CMD-006`, `DES-FX-013`, `DES-SEC-002`, `DES-SEC-053`, `DES-SEC-072`, `DES-SEC-073`, `DES-SEC-102`, `DES-SEC-059`, `DES-A11Y-004`, `DES-A11Y-006`, `DES-A11Y-008`, `DES-A11Y-009`, `DES-A11Y-012`, `DES-FEAT-004`, `DES-FEAT-006`, `DES-FEAT-008`, `DES-FEAT-009`, `DES-FEAT-020`, `DES-FEAT-023`, `DES-BRAIN-002`, `DES-BRAIN-003`, `DES-BRAIN-004`, `DES-BRAIN-005`, `DES-BRAIN-006`, `DES-BRAIN-011`, `DES-BRAIN-013`, `DES-LIFE-001`, `DES-LIFE-004`, `DES-LIFE-005`, `DES-LIFE-009`, `DES-LIFE-010`, `DES-LIFE-011`, `DES-LIFE-019`, `DES-LIFE-020`, `DES-LIFE-021`, `DES-CANON-006`, `DES-CANON-009`, `DES-CANON-017`, `DES-CANON-020`, `DES-CANON-021`, `DES-CANON-001`
 - **P1:** `SRV-LIFE-006`, `SRV-LIFE-021`, `SRV-LIFE-039`, `SRV-FEAT-016`, `SRV-FEAT-017`, `SRV-FEAT-035`, `DES-TOK-009`, `DES-TOK-010`, `DES-TOK-012`, `DES-TOK-013`, `DES-TOK-017`, `DES-TOK-019`, `DES-TOK-022`, `DES-TOK-007`, `DES-CARD-011`, `DES-CARD-014`, `DES-CARD-015`, `DES-CARD-025`, `DES-CARD-009`, `DES-CARD-020`, `DES-CARD-022`, `DES-CARD-010`, `DES-CMD-004`, `DES-CMD-005`, `DES-CMD-009`, `DES-CMD-012`, `DES-FX-010`, `DES-FX-011`, `DES-FX-012`, `DES-FX-018`, `DES-FX-019`, `DES-FX-004`, `DES-SEC-001`, `DES-SEC-003`, `DES-SEC-009`, `DES-SEC-019`, `DES-SEC-021`, `DES-SEC-027`, `DES-SEC-049`, `DES-SEC-055`, `DES-SEC-056`, `DES-SEC-061`, `DES-SEC-062`, `DES-SEC-101`, `DES-SEC-067`, `DES-SEC-069`, `DES-SEC-075`, `DES-SEC-076`, `DES-SEC-113`, `DES-A11Y-002`, `DES-A11Y-003`, `DES-A11Y-005`, `DES-A11Y-007`, `DES-A11Y-010`, `DES-A11Y-011`, `DES-A11Y-013`, `DES-FEAT-003`, `DES-FEAT-007`, `DES-FEAT-010`, `DES-FEAT-011`, `DES-FEAT-012`, `DES-FEAT-019`, `DES-FEAT-032`, `DES-FEAT-013`, `DES-FEAT-014`, `DES-FEAT-021`, `DES-FEAT-022`, `DES-FEAT-027`, `DES-FEAT-030`, `DES-FEAT-038`, `DES-FEAT-040`, `DES-FEAT-041`, `DES-BRAIN-007`, `DES-BRAIN-008`, `DES-BRAIN-009`, `DES-BRAIN-010`, `DES-BRAIN-014`, `DES-LIFE-002`, `DES-LIFE-006`, `DES-LIFE-008`, `DES-LIFE-012`, `DES-LIFE-013`, `DES-LIFE-014`, `DES-LIFE-016`, `DES-LIFE-017`, `DES-LIFE-023`, `DES-LIFE-025`, `DES-LIFE-027`, `DES-LIFE-028`, `DES-CANON-008`, `DES-CANON-019`, `DES-TRANS-001`, `DES-TRANS-002`, `DES-TRANS-006`, `DES-TRANS-008`
@@ -125,7 +136,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточки чата различимы по мирам (R3).
 
-**Verify.** ворота из свода: tests/tok-006.test.js + e2e/tok-006.spec.js + снимки tests/shots/tok-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-006.test.js + e2e/tok-006.spec.js + снимки tests/shots/tok-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-015 · Гигиена токенов: запрет жёстких цветов и мост --rz-*
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -151,7 +162,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Линт (скрипт в tests/) на hex/rgb в новых CSS; план удаления моста --rz-* после миграции секций.
 
-**Verify.** ворота из свода: tests/tok-015.test.js + e2e/tok-015.spec.js + снимки tests/shots/tok-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-015.test.js + e2e/tok-015.spec.js + снимки tests/shots/tok-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-018 · Reasoning/Tool-карточки на реальных событиях
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -178,7 +189,7 @@
 
 **Результат / где наблюдать.** «Думал 12 с» разворачивается в реальные шаги; на быстрых ответах карточка не мигает (порог 400 мс).
 
-**Verify.** ворота из свода: tests/card-018.test.js + e2e/card-018.spec.js + снимки tests/shots/card-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-018.test.js + e2e/card-018.spec.js + снимки tests/shots/card-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-024 · Стрим-курсор, мягкое проявление токенов, Stop/Continue
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -205,7 +216,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Печать ответа с курсором и мягким fade-in токенов, остановка и «продолжить»; без reflow всей ленты.
 
-**Verify.** ворота из свода: tests/card-024.test.js + e2e/card-024.spec.js + снимки tests/shots/card-024-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-024.test.js + e2e/card-024.spec.js + снимки tests/shots/card-024-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-028 · Streamdown: стрим-безопасный рендер markdown/кода/таблиц
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -232,7 +243,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Рендер незавершённого markdown без мерцания на полусимволах.
 
-**Verify.** ворота из свода: tests/card-028.test.js + e2e/card-028.spec.js + снимки tests/shots/card-028-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-028.test.js + e2e/card-028.spec.js + снимки tests/shots/card-028-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-008 · Тюнинг селектора на реальных ответах мозга
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -259,7 +270,7 @@
 
 **Результат / где наблюдать.** Сравнение приходит таблицей, шаги — списком, объяснение — карточкой без ручного выбора в 9 из 10 случаев.
 
-**Verify.** ворота из свода: tests/card-008.test.js + e2e/card-008.spec.js + снимки tests/shots/card-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-008.test.js + e2e/card-008.spec.js + снимки tests/shots/card-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-007 · Слэш-команды «/» в композере
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -286,7 +297,7 @@
 
 **Результат / где наблюдать.** Пользователь пишет «/», видит стеклянное меню с группами и клавишами, стрелками выбирает, Enter — команда исполняется или открывает форму.
 
-**Verify.** ворота из свода: tests/cmd-007.test.js + e2e/cmd-007.spec.js + снимки tests/shots/cmd-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-007.test.js + e2e/cmd-007.spec.js + снимки tests/shots/cmd-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-008 · Переключатель модель/режим/глубина в композере
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -314,7 +325,7 @@
 
 **Результат / где наблюдать.** Один тап меняет глубину; над композером видно «Про · 5 советников · 7 волн», стрим-орб ускоряется по весу (BRAIN-004).
 
-**Verify.** ворота из свода: tests/cmd-008.test.js + e2e/cmd-008.spec.js + снимки tests/shots/cmd-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-008.test.js + e2e/cmd-008.spec.js + снимки tests/shots/cmd-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-006 · Слить реестры: wow-fx ACTIONS и nox-palette в cmdk
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION · **Многотиповая, кросс-ссылки:** `DES-SEC-048` -> лист 2
@@ -340,7 +351,7 @@
 
 **Результат / где наблюдать.** Cmd+K показывает один список без дублей, все 47 маршрутов + HOLD с причиной.
 
-**Verify.** ворота из свода: tests/cmd-006.test.js + e2e/cmd-006.spec.js + снимки tests/shots/cmd-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-006.test.js + e2e/cmd-006.spec.js + снимки tests/shots/cmd-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-013 · Сцена/орб реагирует на реальные состояния
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -370,7 +381,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Idle/typing/thinking/streaming/error/stop → токены FX через общую шину событий; без изменения защищённого nox-home.mjs.
 
-**Verify.** ворота из свода: tests/fx-013.test.js + e2e/fx-013.spec.js + снимки tests/shots/fx-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-013.test.js + e2e/fx-013.spec.js + снимки tests/shots/fx-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-002 · Резонанс / чат (chat)
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -396,7 +407,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Интегрирован с /api/turn NDJSON.
 
-**Verify.** ворота из свода: tests/sec-002.test.js + e2e/sec-002.spec.js + снимки tests/shots/sec-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-002.test.js + e2e/sec-002.spec.js + снимки tests/shots/sec-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-053 · Единый компонент honest-HOLD для заглушек
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -421,7 +432,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Один компонент: состояние (HOLD/OFFLINE/AUTH/ERROR/STALE), причина, контракт эндпоинта, время источника, ссылка на задачу; заменяет разрозненные заглушки.
 
-**Verify.** ворота из свода: tests/sec-053.test.js + e2e/sec-053.spec.js + снимки tests/shots/sec-053-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-053.test.js + e2e/sec-053.spec.js + снимки tests/shots/sec-053-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-072 · Approval Inbox: очередь рискованных действий в один тап
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -447,7 +458,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Список запросов на одобрение с планом, риском, откатом; «да/нет» + авто-политики; автономность L0–L3. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-072.test.js + e2e/sec-072.spec.js + снимки tests/shots/sec-072-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-072.test.js + e2e/sec-072.spec.js + снимки tests/shots/sec-072-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-073 · Красная кнопка / kill-switch в Мостике
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -473,7 +484,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Глобальный стоп всех агентов с аварийной сводкой; два уровня (мягкий/жёсткий) по DES-CANON-008. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-073.test.js + e2e/sec-073.spec.js + снимки tests/shots/sec-073-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-073.test.js + e2e/sec-073.spec.js + снимки tests/shots/sec-073-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-102 · Консилиум: видимый диспут ролей и параллельные ветки решений
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -500,7 +511,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Совет «умов» (критик/строитель/безопасник) спорит в UI; ветки-близнецы, владелец сливает лучшую; Парето-выбор. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-102.test.js + e2e/sec-102.spec.js + снимки tests/shots/sec-102-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-102.test.js + e2e/sec-102.spec.js + снимки tests/shots/sec-102-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-059 · Единая карта навигации: 8 плиток / 10 миров / 13 ссылок / 47 маршрутов
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -526,7 +537,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Это проекции одного RouteID/FunctionID.
 
-**Verify.** ворота из свода: tests/sec-059.test.js + e2e/sec-059.spec.js + снимки tests/shots/sec-059-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-059.test.js + e2e/sec-059.spec.js + снимки tests/shots/sec-059-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-004 · Клавиатура и фокус в новых разделах
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -552,7 +563,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Панель заметок, доска мира (перемещение/связь), новости, плеер кинотеатра, тосты Notyf, подсказки Floating UI: порядок табуляции, видимый фокус, Esc.
 
-**Verify.** ворота из свода: tests/a11y-004.test.js + e2e/a11y-004.spec.js + снимки tests/shots/a11y-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-004.test.js + e2e/a11y-004.spec.js + снимки tests/shots/a11y-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-006 · Reduced-motion/ECO для всех слоёв эффектов
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -577,7 +588,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Распространить проверку бесконечных анимаций на wow-fx, ripple, worldboard, плеер.
 
-**Verify.** ворота из свода: tests/a11y-006.test.js + e2e/a11y-006.spec.js + снимки tests/shots/a11y-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-006.test.js + e2e/a11y-006.spec.js + снимки tests/shots/a11y-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-008 · Контраст и axe на всех секциях и мирах
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -603,7 +614,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Расширить contrast-audit с чата на 47 секций × 5 миров × 2 схемы (статусные бейджи HOLD/LIVE/OFFLINE не только цветом).
 
-**Verify.** ворота из свода: tests/a11y-008.test.js + e2e/a11y-008.spec.js + снимки tests/shots/a11y-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-008.test.js + e2e/a11y-008.spec.js + снимки tests/shots/a11y-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-009 · Landmarks, skip-link, фокус при смене маршрута
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -628,7 +639,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Единые landmarks shell; при смене маршрута фокус на заголовок; skip-link в shell.
 
-**Verify.** ворота из свода: tests/a11y-009.test.js + e2e/a11y-009.spec.js + снимки tests/shots/a11y-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-009.test.js + e2e/a11y-009.spec.js + снимки tests/shots/a11y-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-012 · Мастер-переключатель «Спокойный режим»: движение, звук, вибро, орб, проактивность
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -658,7 +669,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Один переключатель выключает анимации/звук/haptics/орб-эффекты/проактивные уведомления; тонкая настройка.
 
-**Verify.** ворота из свода: tests/a11y-012.test.js + e2e/a11y-012.spec.js + снимки tests/shots/a11y-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-012.test.js + e2e/a11y-012.spec.js + снимки tests/shots/a11y-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-004 · Полнотекстовый поиск по чатам + переход к сообщению
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -686,7 +697,7 @@
 
 **Результат / где наблюдать.** Cmd+K → ввод → мгновенный список сообщений с контекстом; клик скроллит к сообщению и мягко подсвечивает его.
 
-**Verify.** ворота из свода: tests/feat-004.test.js + e2e/feat-004.spec.js + снимки tests/shots/feat-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-004.test.js + e2e/feat-004.spec.js + снимки tests/shots/feat-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-006 · Карточки шагов/инструментов + общий Stop + таймер
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -714,7 +725,7 @@
 
 **Результат / где наблюдать.** Пока NOX работает, пользователь видит живую ленту реальных шагов с таймером и красной кнопкой Stop, которая правда останавливает.
 
-**Verify.** ворота из свода: tests/feat-006.test.js + e2e/feat-006.spec.js + снимки tests/shots/feat-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-006.test.js + e2e/feat-006.spec.js + снимки tests/shots/feat-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-008 · Экспорт Markdown/PDF и копирование как Markdown
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -740,7 +751,7 @@
 
 **Результат / где наблюдать.** Кнопка «Экспорт» отдаёт .md и PDF, структура карточек сохранена.
 
-**Verify.** ворота из свода: tests/feat-008.test.js + e2e/feat-008.spec.js + снимки tests/shots/feat-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-008.test.js + e2e/feat-008.spec.js + снимки tests/shots/feat-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-009 · Шаблоны промптов с {{переменными}} и «превратить в таблицу/список»
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -766,7 +777,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Чипы «в CSV/график» есть.
 
-**Verify.** ворота из свода: tests/feat-009.test.js + e2e/feat-009.spec.js + снимки tests/shots/feat-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-009.test.js + e2e/feat-009.spec.js + снимки tests/shots/feat-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-020 · Память: «что ты обо мне знаешь» и использованные воспоминания
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -794,7 +805,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Таблица фактов с удалением, чип «память: N» в ответе → список, «запомни/забудь». До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-020.test.js + e2e/feat-020.spec.js + снимки tests/shots/feat-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-020.test.js + e2e/feat-020.spec.js + снимки tests/shots/feat-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-023 · Блок «Что я делаю сейчас» (selfwork) и дневной обзор
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -821,7 +832,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Лента из очереди selfwork со ссылкой на kanban; утренняя карточка. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-023.test.js + e2e/feat-023.spec.js + снимки tests/shots/feat-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-023.test.js + e2e/feat-023.spec.js + снимки tests/shots/feat-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-002 · Вид консилиума: живой диспут волн, ролей и позиций
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -851,7 +862,7 @@
 
 **Результат / где наблюдать.** Пользователь видит, КТО из советников что ответил, на какой волне, где они разошлись и как сложился итог; может перемотать спор.
 
-**Verify.** ворота из свода: tests/brain-002.test.js + e2e/brain-002.spec.js + снимки tests/shots/brain-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-002.test.js + e2e/brain-002.spec.js + снимки tests/shots/brain-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-003 · Вид мышления: внутренний монолог и шаги вместо спиннера
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -880,7 +891,7 @@
 
 **Результат / где наблюдать.** Пока NOX думает, пользователь читает живые шаги и видит, на чём система остановилась, а не крутящееся колёсико.
 
-**Verify.** ворота из свода: tests/brain-003.test.js + e2e/brain-003.spec.js + снимки tests/shots/brain-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-003.test.js + e2e/brain-003.spec.js + снимки tests/shots/brain-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-004 · Живой орб, ведомый реальным состоянием и вычислением
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -997,7 +1008,7 @@
 
 **Результат / где наблюдать.** Орб в шапке и композере показывает, ЧТО происходит: думает глубоко (медленный тяжёлый ритм), собран совет (кольца), ждёт (покой), недоступен (серый).
 
-**Verify.** ворота из свода: tests/brain-004.test.js + e2e/brain-004.spec.js + снимки tests/shots/brain-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-004.test.js + e2e/brain-004.spec.js + снимки tests/shots/brain-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-005 · Линза памяти: «что я знаю о тебе» и «что использовал в этом ответе»
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1095,7 +1106,7 @@
 
 **Результат / где наблюдать.** Пользователь открывает «Что я знаю», видит каждый факт с источником, правит или забывает его, и в ответе видит, какие воспоминания реально пошли в контекст.
 
-**Verify.** ворота из свода: tests/brain-005.test.js + e2e/brain-005.spec.js + снимки tests/shots/brain-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-005.test.js + e2e/brain-005.spec.js + снимки tests/shots/brain-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-006 · Страница /self: честная самомодель и состояние
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1188,7 +1199,7 @@
 
 **Результат / где наблюдать.** Пользователь открывает /self и получает ясный, неприкрашенный портрет системы: что она есть, как измерено, насколько свежо и чего не знает.
 
-**Verify.** ворота из свода: tests/brain-006.test.js + e2e/brain-006.spec.js + снимки tests/shots/brain-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-006.test.js + e2e/brain-006.spec.js + снимки tests/shots/brain-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-011 · Ритуалы доверия: согласие, мандат, откат, kill-switch как один пакет
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1285,7 +1296,7 @@
 
 **Результат / где наблюдать.** Любое опасное действие выглядит и ощущается одинаково серьёзно: план, дифф, зажать, отменить.
 
-**Verify.** ворота из свода: tests/brain-011.test.js + e2e/brain-011.spec.js + снимки tests/shots/brain-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-011.test.js + e2e/brain-011.spec.js + снимки tests/shots/brain-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-013 · Деградация и «разум недоступен»: честные состояния
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1337,7 +1348,7 @@
 
 **Результат / где наблюдать.** Когда мозг недоступен, интерфейс ясно говорит это и что можно делать без него.
 
-**Verify.** ворота из свода: tests/brain-013.test.js + e2e/brain-013.spec.js + снимки tests/shots/brain-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-013.test.js + e2e/brain-013.spec.js + снимки tests/shots/brain-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-001 · Живой орб-присутствие: дыхание и 4 состояния idle/listening/thinking/speaking
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -1367,7 +1378,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Компонент nox-orb в шапке и на фоне: «дышит» в покое, раскрывается при слушании, пульсирует при размышлении, колышется в ритме речи.
 
-**Verify.** ворота из свода: tests/life-001.test.js + e2e/life-001.spec.js + снимки tests/shots/life-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-001.test.js + e2e/life-001.spec.js + снимки tests/shots/life-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-004 · Визуализация «мышления»: граф шагов и внутренний монолог вместо спиннера
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1396,7 +1407,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Во время работы показывается живой граф шагов/инструментов/источников и (опционально) лента «внутреннего монолога» — краткие реальные заметки хода работы, а не театральная имитация. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-004.test.js + e2e/life-004.spec.js + снимки tests/shots/life-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-004.test.js + e2e/life-004.spec.js + снимки tests/shots/life-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-005 · Экран «Что я о тебе знаю»: просмотр, правка, удаление, источник каждого факта
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1425,7 +1436,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Таблица/граф запомненного: факты, предпочтения, договорённости; у каждого — источник, дата, «забыть», «исправить»; чип «использовано в ответе». До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-005.test.js + e2e/life-005.spec.js + снимки tests/shots/life-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-005.test.js + e2e/life-005.spec.js + снимки tests/shots/life-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-009 · Ритуал согласия на опасное: hold-to-confirm, показ плана, dry-run diff
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1452,7 +1463,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Необратимое действие = удержание для подтверждения + план + dry-run/симуляция последствий (мировая модель) + путь отката. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-009.test.js + e2e/life-009.spec.js + снимки tests/shots/life-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-009.test.js + e2e/life-009.spec.js + снимки tests/shots/life-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-010 · Undo/Rollback на каждое действие агента
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1479,7 +1490,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: После каждого действия агента — карточка с кнопкой Undo (время жизни видно); откат фиксируется в журнале; необратимые помечены. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-010.test.js + e2e/life-010.spec.js + снимки tests/shots/life-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-010.test.js + e2e/life-010.spec.js + снимки tests/shots/life-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-011 · Открытый журнал действий («чёрный ящик»): неизменяемый, с таймлайном и фильтрами
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1506,7 +1517,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Append-only лента: что, зачем, чем, результат, откат; фильтры по агенту/риску/времени; экспорт; цепочка хэшей для целостности. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-011.test.js + e2e/life-011.spec.js + снимки tests/shots/life-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-011.test.js + e2e/life-011.spec.js + снимки tests/shots/life-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-019 · /self: честная самомодель «что я такое и в каком я состоянии»
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1533,7 +1544,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Экран и компактная карточка: я ИИ (модель, версия, ресурсы, ограничения, текущие сбои, чего не умею), без претензий на человеческое сознание; ответы на «ты живой?» ссылаются сюда. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-019.test.js + e2e/life-019.spec.js + снимки tests/shots/life-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-019.test.js + e2e/life-019.spec.js + снимки tests/shots/life-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-020 · Здоровые границы: поддержка без зависимости
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1559,7 +1570,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Набор правил интерфейса против нездоровой привязанности: мягкие напоминания о перерыве, нет «я скучаю/ты бросаешь меня», нет streak-механик и вины, предложение живого общения/помощи при признаках одиночества или кризиса. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-020.test.js + e2e/life-020.spec.js + снимки tests/shots/life-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-020.test.js + e2e/life-020.spec.js + снимки tests/shots/life-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-021 · Панель владельца «Присутствие»: главный выключатель и интенсивность
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1589,7 +1600,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Единая панель: орб вкл/выкл/размер, голос, окраска настроения, проактивность, брифинги, юмор, «сны», звуки; режим «Минимум» = инструмент без тепла; профили интенсивности. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-021.test.js + e2e/life-021.spec.js + снимки tests/shots/life-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-021.test.js + e2e/life-021.spec.js + снимки tests/shots/life-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-006 · Правдивость: нет фальшивых LIVE/ONLINE/процентов; каждая кнопка → route/action/HOLD
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -1614,7 +1625,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Аудит всех 47 разделов на выдуманные метрики; общий компонент HOLD (DES-SEC-053).
 
-**Verify.** ворота из свода: tests/canon-006.test.js + e2e/canon-006.spec.js + снимки tests/shots/canon-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-006.test.js + e2e/canon-006.spec.js + снимки tests/shots/canon-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-009 · Матрица приёмки 10+10+10 (A01–A10, R01–R10, U01–U10)
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -1639,7 +1650,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Статусы SOURCE/PARTIAL/HOLD/ACCEPTED/NOT_MEASURED со ссылками на квитанции; не выдавать список за PASS; 180 комбинаций V13 — не production acceptance.
 
-**Verify.** ворота из свода: tests/canon-009.test.js + e2e/canon-009.spec.js + снимки tests/shots/canon-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-009.test.js + e2e/canon-009.spec.js + снимки tests/shots/canon-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-017 · Принцип «HAL-честность»: прозрачность вместо сокрытия
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -1664,7 +1675,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Сквозной принцип: NOX говорит об ограничениях, сбоях и собственных решениях; нет скрытых действий.
 
-**Verify.** ворота из свода: tests/canon-017.test.js + e2e/canon-017.spec.js + снимки tests/shots/canon-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-017.test.js + e2e/canon-017.spec.js + снимки tests/shots/canon-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-020 · Самообучение: по умолчанию ВЫКЛ, только с явного разрешения
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -1689,7 +1700,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Политика UI: LoRA/самообучение запускаются владельцем, данные видны, остановка в 1 клик.
 
-**Verify.** ворота из свода: tests/canon-020.test.js + e2e/canon-020.spec.js + снимки tests/shots/canon-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-020.test.js + e2e/canon-020.spec.js + снимки tests/shots/canon-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-021 · Приватность сенсоров: камера/микрофон/экран — opt-in, локально, с индикатором
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -1715,7 +1726,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Единый компонент согласия и индикатор активного сенсора; по умолчанию выключено.
 
-**Verify.** ворота из свода: tests/canon-021.test.js + e2e/canon-021.spec.js + снимки tests/shots/canon-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-021.test.js + e2e/canon-021.spec.js + снимки tests/shots/canon-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-001 · Порядок приоритета источников
 `P0` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -1741,7 +1752,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Любое решение дизайна сверять по этому порядку; конфликты фиксировать в этом списке.
 
-**Verify.** ворота из свода: tests/canon-001.test.js + e2e/canon-001.spec.js + снимки tests/shots/canon-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-001.test.js + e2e/canon-001.spec.js + снимки tests/shots/canon-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 
 ---
@@ -1775,7 +1786,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Каждая запись с источником и датой.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-021 · Слайдеры характера: честность, юмор, краткость, теплота
 `P1` · **Тип исполнения:** дизайн · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -1803,7 +1814,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Значения 0-100, сохраняются в профиле и видны в UI.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-039 · Витрина «чего я НЕ вижу»
 `P1` · **Тип исполнения:** дизайн · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2, `SRV-LIFE-027` -> лист 2, `SRV-LIFE-028` -> лист 3
@@ -1832,7 +1843,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Каждый доступ к камере/микрофону/коннектору пишется в журнал; видим владельцу.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-016 · Единый мультимодальный вход
 `P1` · **Тип исполнения:** дизайн · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1862,7 +1873,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Типы: изображение, PDF, аудио, видео-кадры, текст.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-017 · Generative UI: ответ как компонент
 `P1` · **Тип исполнения:** дизайн · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-CASCADE-018` -> лист 3, `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1892,7 +1903,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Только компоненты из белого списка.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-035 · Пресеты «5 миров»
 `P1` · **Тип исполнения:** дизайн · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1922,7 +1933,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Пять пресетов по канону Диска.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-009 · Glass-пресеты regular/clear и prefers-reduced-transparency
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -1948,7 +1959,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Стекло только для шапки, композера, палитры, поповеров (не для ленты); --glass-regular (текст) / --glass-clear (над aurora); при prefers-reduced-transparency/contrast — сплошной слой Carbon; -webkit-backdrop-filter уже стоит.
 
-**Verify.** ворота из свода: tests/tok-009.test.js + e2e/tok-009.spec.js + снимки tests/shots/tok-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-009.test.js + e2e/tok-009.spec.js + снимки tests/shots/tok-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-010 · Режим повышенного контраста (третий вход темы)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -1974,7 +1985,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: prefers-contrast: more и ручной переключатель увеличивают --contrast; границы 2px, фокус усилен.
 
-**Verify.** ворота из свода: tests/tok-010.test.js + e2e/tok-010.spec.js + снимки tests/shots/tok-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-010.test.js + e2e/tok-010.spec.js + снимки tests/shots/tok-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-012 · Светлая тема без «белого ожога»
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2000,7 +2011,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Фон #fafafa-класса вместо #fff, проверить карточки/графики/mermaid.
 
-**Verify.** ворота из свода: tests/tok-012.test.js + e2e/tok-012.spec.js + снимки tests/shots/tok-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-012.test.js + e2e/tok-012.spec.js + снимки tests/shots/tok-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-013 · Масштаб шрифта и профили плотности (Compact/Cozy/+слайдер)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2026,7 +2037,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Есть 2 режима.
 
-**Verify.** ворота из свода: tests/tok-013.test.js + e2e/tok-013.spec.js + снимки tests/shots/tok-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-013.test.js + e2e/tok-013.spec.js + снимки tests/shots/tok-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-017 · Open Props как база глубины, теней, easing, градиентов
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2052,7 +2063,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Подключить готовые CSS-токены Open Props (тени, глубина, easing, градиенты) как нижний слой токенов; миры/схемы поверх них.
 
-**Verify.** ворота из свода: tests/tok-017.test.js + e2e/tok-017.spec.js + снимки tests/shots/tok-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-017.test.js + e2e/tok-017.spec.js + снимки tests/shots/tok-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-019 · Миры как data-theme слои (подход daisyUI): смена мира одним атрибутом
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2079,7 +2090,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: 5 миров = 5 тем через [data-theme] на <html>; компоненты читают только роли токенов.
 
-**Verify.** ворота из свода: tests/tok-019.test.js + e2e/tok-019.spec.js + снимки tests/shots/tok-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-019.test.js + e2e/tok-019.spec.js + снимки tests/shots/tok-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-022 · Единый компонент кнопки: 8 состояний с общим временем и easing
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2105,7 +2116,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: default/hover/active/focus-visible/loading/success/error/disabled у каждой кнопки одним компонентом; длительности из --dur-*, easing из токенов.
 
-**Verify.** ворота из свода: tests/tok-022.test.js + e2e/tok-022.spec.js + снимки tests/shots/tok-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-022.test.js + e2e/tok-022.spec.js + снимки tests/shots/tok-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-007 · Пара Sans+Mono и заголовочный гарнитур
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -2131,7 +2142,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Выбрать шрифты (локальный vendor, без CDN, лицензия); mono + tabular-nums для кода/метрик; заголовки мира берут --nox-font-head (уже есть).
 
-**Verify.** ворота из свода: tests/tok-007.test.js + e2e/tok-007.spec.js + снимки tests/shots/tok-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-007.test.js + e2e/tok-007.spec.js + снимки tests/shots/tok-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-011 · Ручной выбор вида и персистентность
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2157,7 +2168,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Проверить сохранение выбора при reload/ветвлении/экспорте и доступность чипа (aria-pressed, подсказка kbd).
 
-**Verify.** ворота из свода: tests/card-011.test.js + e2e/card-011.spec.js + снимки tests/shots/card-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-011.test.js + e2e/card-011.spec.js + снимки tests/shots/card-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-014 · Блок кода: имя файла и Wrap/Copy в шапке
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2183,7 +2194,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: copy/wrap/свернуть есть; добавить синтаксис ```lang:filename и шапку с именем.
 
-**Verify.** ворота из свода: tests/card-014.test.js + e2e/card-014.spec.js + снимки tests/shots/card-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-014.test.js + e2e/card-014.spec.js + снимки tests/shots/card-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-015 · Copy as Markdown / текст / только код
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2209,7 +2220,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Исходный markdown хранить в данных сообщения (не брать из DOM); меню копирования у действий ответа.
 
-**Verify.** ворота из свода: tests/card-015.test.js + e2e/card-015.spec.js + снимки tests/shots/card-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-015.test.js + e2e/card-015.spec.js + снимки tests/shots/card-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-025 · Скелетоны, оптимистичный UI, stagger появления списков
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2235,7 +2246,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Скелетоны вместо спиннеров в чате и дашбордах; оптимистичное добавление сообщения/действия с откатом при ошибке; stagger ≤40 мс на элемент.
 
-**Verify.** ворота из свода: tests/card-025.test.js + e2e/card-025.spec.js + снимки tests/shots/card-025-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-025.test.js + e2e/card-025.spec.js + снимки tests/shots/card-025-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-009 · Подсказка шаблона от бэкенда
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -2261,7 +2272,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Необязательное поле meta.template (или ```echarts для числовых рядов вместо mermaid в illustrate.py); UI уважает подсказку, но чип «вид» сильнее. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/card-009.test.js + e2e/card-009.spec.js + снимки tests/shots/card-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-009.test.js + e2e/card-009.spec.js + снимки tests/shots/card-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-020 · Generative UI: ответ NOX = компонент (график, форма, таблица, доска)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-PERF-011` -> лист 2
@@ -2288,7 +2299,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Ответ модели может содержать декларативную схему компонента из белого списка, чат рендерит нативные компоненты NOX вместо текста. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/card-020.test.js + e2e/card-020.spec.js + снимки tests/shots/card-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-020.test.js + e2e/card-020.spec.js + снимки tests/shots/card-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-022 · Провенанс утверждения: «откуда это» в один клик
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -2315,7 +2326,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: У фактического утверждения — иконка источника/модели/уверенности; клик показывает пруф (цитата, документ, трейс-шаг). До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/card-022.test.js + e2e/card-022.spec.js + снимки tests/shots/card-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-022.test.js + e2e/card-022.spec.js + снимки tests/shots/card-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-010 · Дополнительные шаблоны (Код/решение, Исследование/отчёт, Хронология, Уточнение)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -2341,7 +2352,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Решить, какие виды нужны сверх пяти; для каждого — признаки в featuresOf, раскладка, фикстура tpl_*.ndjson.
 
-**Verify.** ворота из свода: tests/card-010.test.js + e2e/card-010.spec.js + снимки tests/shots/card-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-010.test.js + e2e/card-010.spec.js + снимки tests/shots/card-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-004 · Контекстное меню: лента, сайдбар, список чатов
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2367,7 +2378,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Добавить ПКМ/долгое нажатие для чатов в сайдбаре и блоков карточки; клэмп по viewport.
 
-**Verify.** ворота из свода: tests/cmd-004.test.js + e2e/cmd-004.spec.js + снимки tests/shots/cmd-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-004.test.js + e2e/cmd-004.spec.js + снимки tests/shots/cmd-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-005 · Палитра покрывает все 47 маршрутов + HOLD с причиной
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2394,7 +2405,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Каждый routes.js-маршрут (и worldboard/news после слияния) — действие; HOLD-разделы показываются disabled с причиной.
 
-**Verify.** ворота из свода: tests/cmd-005.test.js + e2e/cmd-005.spec.js + снимки tests/shots/cmd-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-005.test.js + e2e/cmd-005.spec.js + снимки tests/shots/cmd-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-009 · «+»-меню композера и режимы-чипы
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2420,7 +2431,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Один «+» вместо ряда кнопок (вложение, шаблон, режим); чипы Search/Think/Research aria-pressed над textarea.
 
-**Verify.** ворота из свода: tests/cmd-009.test.js + e2e/cmd-009.spec.js + снимки tests/shots/cmd-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-009.test.js + e2e/cmd-009.spec.js + снимки tests/shots/cmd-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-012 · Поиск в палитре по чатам, заметкам, памяти
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2449,7 +2460,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: После появления индекса чатов (FEAT) — группа результатов «Чаты/Заметки/Память» с переходом к сообщению.
 
-**Verify.** ворота из свода: tests/cmd-012.test.js + e2e/cmd-012.spec.js + снимки tests/shots/cmd-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-012.test.js + e2e/cmd-012.spec.js + снимки tests/shots/cmd-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-010 · View Transitions для смены экранов и мира
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2477,7 +2488,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Единые токены длительности, fallback без API, согласование с reduced-motion.
 
-**Verify.** ворота из свода: tests/fx-010.test.js + e2e/fx-010.spec.js + снимки tests/shots/fx-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-010.test.js + e2e/fx-010.spec.js + снимки tests/shots/fx-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-011 · Press-and-hold подтверждение опасных действий
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2504,7 +2515,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Кольцо 600 мс (pointerdown/up + conic-gradient) для удаления чата/сброса; клавиатурный эквивалент.
 
-**Verify.** ворота из свода: tests/fx-011.test.js + e2e/fx-011.spec.js + снимки tests/shots/fx-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-011.test.js + e2e/fx-011.spec.js + снимки tests/shots/fx-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-012 · Уровни иммерсии Compact/Focus/Ambient
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2530,7 +2541,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Переключатель вида: Focus скрывает хром до ввода; Ambient — аврора только на пустом экране.
 
-**Verify.** ворота из свода: tests/fx-012.test.js + e2e/fx-012.spec.js + снимки tests/shots/fx-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-012.test.js + e2e/fx-012.spec.js + снимки tests/shots/fx-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-018 · Шейдерное «ядро» и фон миров: WebGPU/TSL → WebGL → CSS fallback
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-PERF-010` -> лист 3
@@ -2558,7 +2569,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Один слой «ядро NOX» + фон мира: Three.js (TSL/WebGPU) либо OGL, fallback tsparticles/Vanta, затем CSS-градиент.
 
-**Verify.** ворота из свода: tests/fx-018.test.js + e2e/fx-018.spec.js + снимки tests/shots/fx-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-018.test.js + e2e/fx-018.spec.js + снимки tests/shots/fx-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-019 · GSAP: кинематографичные входы и переходы между мирами
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2586,7 +2597,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Таймлайны, ScrollTrigger, Flip, SplitText для входа в мир и заставки; только на «событийных» экранах, не в рабочем чате.
 
-**Verify.** ворота из свода: tests/fx-019.test.js + e2e/fx-019.spec.js + снимки tests/shots/fx-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-019.test.js + e2e/fx-019.spec.js + снимки tests/shots/fx-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-004 · Тосты Notyf + Undo
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -2614,7 +2625,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Принцип «готовое»: оставить Notyf как движок, поверх добавить тонкий адаптер Undo 5 с и promise-тост; aria-live #live сохраняется.
 
-**Verify.** ворота из свода: tests/fx-004.test.js + e2e/fx-004.spec.js + снимки tests/shots/fx-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-004.test.js + e2e/fx-004.spec.js + снимки tests/shots/fx-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-001 · Главная (home)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2640,7 +2651,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Счётчики из localStorage; добавить счётчик заметок с сервера.
 
-**Verify.** ворота из свода: tests/sec-001.test.js + e2e/sec-001.spec.js + снимки tests/shots/sec-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-001.test.js + e2e/sec-001.spec.js + снимки tests/shots/sec-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-003 · Консилиум (consilium)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2667,7 +2678,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Интеграция с /council частично; без движка — автономный режим «Н/Д».
 
-**Verify.** ворота из свода: tests/sec-003.test.js + e2e/sec-003.spec.js + снимки tests/shots/sec-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-003.test.js + e2e/sec-003.spec.js + снимки tests/shots/sec-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-009 · Доска / канбан (board)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2693,7 +2704,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: pragmatic-dnd + Dexie работают; POST /v7/act/move (квитанция) не отправляется UI.
 
-**Verify.** ворота из свода: tests/sec-009.test.js + e2e/sec-009.spec.js + снимки tests/shots/sec-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-009.test.js + e2e/sec-009.spec.js + снимки tests/shots/sec-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-019 · Память (memory)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2720,7 +2731,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточка POST /memory/api op:list; нужна таблица фактов + provenance (S03 item_id, источник, дата).
 
-**Verify.** ворота из свода: tests/sec-019.test.js + e2e/sec-019.spec.js + снимки tests/shots/sec-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-019.test.js + e2e/sec-019.spec.js + снимки tests/shots/sec-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-021 · Статус NOX (status)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2746,7 +2757,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточка-источник; вкладки STATUS; состояния READY/BUSY/AUTH/HOLD/ERROR/STOP/STALE.
 
-**Verify.** ворота из свода: tests/sec-021.test.js + e2e/sec-021.spec.js + снимки tests/shots/sec-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-021.test.js + e2e/sec-021.spec.js + снимки tests/shots/sec-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-027 · Заметки (notes, страница)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2771,7 +2782,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Хранилище lib/notes-store.js с синхронизацией /api/notes — на ветке sections.
 
-**Verify.** ворота из свода: tests/sec-027.test.js + e2e/sec-027.spec.js + снимки tests/shots/sec-027-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-027.test.js + e2e/sec-027.spec.js + снимки tests/shots/sec-027-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-049 · Правая панель «Заметки» в чате
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2797,7 +2808,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: На ветке sections: сворачиваемая колонка (Alt+N, Ctrl+Enter сохранить, «Из выделения», поиск, фильтр «Этот диалог/Все», правка, копирование, «в ввод как цитату», удаление с отменой), синхронизация /api/notes (слияние по id, новее ts выигрывает, POST только после успешного GET).
 
-**Verify.** ворота из свода: tests/sec-049.test.js + e2e/sec-049.spec.js + снимки tests/shots/sec-049-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-049.test.js + e2e/sec-049.spec.js + снимки tests/shots/sec-049-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-055 · Чат в пять колонок (диалоги / быстрые команды / чат / заготовки / виджеты)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2824,7 +2835,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: R1–R4: слева 270 px, справа 320 px (заготовки/виджеты), сворачиваемые панели.
 
-**Verify.** ворота из свода: tests/sec-055.test.js + e2e/sec-055.spec.js + снимки tests/shots/sec-055-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-055.test.js + e2e/sec-055.spec.js + снимки tests/shots/sec-055-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-056 · Ползунок глубины и монитор «Советники»
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2851,7 +2862,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Сегмент глубины есть (Авто/Быстро/Глубоко/Максимум); канон требует 4 ступени и монитор (статус, что подсказал, журнал, закрепить) — данные сервера.
 
-**Verify.** ворота из свода: tests/sec-056.test.js + e2e/sec-056.spec.js + снимки tests/shots/sec-056-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-056.test.js + e2e/sec-056.spec.js + снимки tests/shots/sec-056-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-061 · Верхнее меню: липкое, стеклянное, сжимается при скролле, живой пульс статуса
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2879,7 +2890,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Единая шапка всех страниц: glass-blur, компактная при скролле, индикатор статуса сервера/модели/обучения живым пульсом (по реальным данным).
 
-**Verify.** ворота из свода: tests/sec-061.test.js + e2e/sec-061.spec.js + снимки tests/shots/sec-061-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-061.test.js + e2e/sec-061.spec.js + снимки tests/shots/sec-061-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-062 · Нижнее меню мобильное: 5 вкладок, safe-area, активная «капля»
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2906,7 +2917,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Чат, Миры, Пульт, Память, Ещё; safe-area-inset, морфинг индикатора, скрытие при скролле вниз; ориентиры Framework7/Konsta по тач-откликам.
 
-**Verify.** ворота из свода: tests/sec-062.test.js + e2e/sec-062.spec.js + снимки tests/shots/sec-062-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-062.test.js + e2e/sec-062.spec.js + снимки tests/shots/sec-062-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-101 · «5 миров» как сцены-пресеты: тема + голос + инструменты + память
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2936,7 +2947,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Мир = пресет: токены, голос, набор инструментов, область памяти; сверка с ТЗ V29.3; PersonaID не менять.
 
-**Verify.** ворота из свода: tests/sec-101.test.js + e2e/sec-101.spec.js + снимки tests/shots/sec-101-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-101.test.js + e2e/sec-101.spec.js + снимки tests/shots/sec-101-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-067 · Мостик (Mission Control): единый экран и многопанельный режим командира
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-063` -> лист 2
@@ -2963,7 +2974,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Один экран: живые агенты, очереди, задачи, GPU/сервер, лента решений; пресеты раскладки и drag-resize панелей; режим командира. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-067.test.js + e2e/sec-067.spec.js + снимки tests/shots/sec-067-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-067.test.js + e2e/sec-067.spec.js + снимки tests/shots/sec-067-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-069 · Trace Everything: проигрываемая трасса шага ИИ (вход, инструменты, токены, стоимость)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -2991,7 +3002,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Таймлайн всех вызовов с раскрытием; фильтры; ссылка из карточки/провенанса; встраивание Langfuse или собственный вид по OTel. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-069.test.js + e2e/sec-069.spec.js + снимки tests/shots/sec-069-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-069.test.js + e2e/sec-069.spec.js + снимки tests/shots/sec-069-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-075 · Бюджет и «топливо»: лимиты токенов/денег/GPU, прогноз стоимости
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3018,7 +3029,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Индикатор остатка топлива на задачу/день; прогноз до запуска; жёсткий лимит с остановкой. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-075.test.js + e2e/sec-075.spec.js + снимки tests/shots/sec-075-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-075.test.js + e2e/sec-075.spec.js + снимки tests/shots/sec-075-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-076 · PWA-пульт на телефоне: установка, офлайн-оболочка, push, ntfy/Telegram-уведомления
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-PERF-006` -> лист 2
@@ -3044,7 +3055,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Установка пульта, офлайн-оболочка, push о конце обучения/решениях; ntfy/webhook как канал; голосовой ответ на уведомление. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-076.test.js + e2e/sec-076.spec.js + снимки tests/shots/sec-076-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-076.test.js + e2e/sec-076.spec.js + снимки tests/shots/sec-076-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-113 · Экран памяти: diff/blame/revert/ветки
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-LIFE-030` -> лист 2
@@ -3071,7 +3082,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Просмотр коммитов памяти, автор, откат отравленной записи, ветки «что если». До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-113.test.js + e2e/sec-113.spec.js + снимки tests/shots/sec-113-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-113.test.js + e2e/sec-113.spec.js + снимки tests/shots/sec-113-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-002 · Шапка/навигация shell (nox-nav, nox-mini)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -3097,7 +3108,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Тот же дефект «button-name» вне ветки редизайна: текст внутри кнопки (sr-only) вместо aria-label на wa-button.
 
-**Verify.** ворота из свода: tests/a11y-002.test.js + e2e/a11y-002.spec.js + снимки tests/shots/a11y-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-002.test.js + e2e/a11y-002.spec.js + снимки tests/shots/a11y-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-003 · Проверка реальным скринридером
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -3122,7 +3133,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: NVDA + VoiceOver (+TalkBack): чат (поток читается один раз через #srStatus), палитра, каскад, панель артефактов, панель заметок, режим перевода.
 
-**Verify.** ворота из свода: tests/a11y-003.test.js + e2e/a11y-003.spec.js + снимки tests/shots/a11y-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-003.test.js + e2e/a11y-003.spec.js + снимки tests/shots/a11y-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-005 · Цели касания ≥44 px
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -3147,7 +3158,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Довести тач-цели до 44 px на мобильных; плотность desktop не менять.
 
-**Verify.** ворота из свода: tests/a11y-005.test.js + e2e/a11y-005.spec.js + снимки tests/shots/a11y-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-005.test.js + e2e/a11y-005.spec.js + снимки tests/shots/a11y-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-007 · prefers-contrast / reduced-transparency / масштаб / dyslexia / RTL / i18n
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -3172,7 +3183,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Тумблеры в Настройках дублируют media queries; dir=auto на сообщениях; словари data-i18n; шрифт для дислексии (локальный).
 
-**Verify.** ворота из свода: tests/a11y-007.test.js + e2e/a11y-007.spec.js + снимки tests/shots/a11y-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-007.test.js + e2e/a11y-007.spec.js + снимки tests/shots/a11y-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-010 · Гейт качества: axe-core в CI + высококонтрастный режим + фокус-кольца
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -3197,7 +3208,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Обязательный гейт: axe-core на каждой странице в dark/light × 5 миров; high-contrast; фокус-кольцо единое.
 
-**Verify.** ворота из свода: tests/a11y-010.test.js + e2e/a11y-010.spec.js + снимки tests/shots/a11y-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-010.test.js + e2e/a11y-010.spec.js + снимки tests/shots/a11y-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-011 · Живые регионы и текстовые эквиваленты: стрим, статусы, голос, графы
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -3225,7 +3236,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: aria-live для стрима/статусов; транскрипт для голоса; текстовая альтернатива графам/графикам/орбу.
 
-**Verify.** ворота из свода: tests/a11y-011.test.js + e2e/a11y-011.spec.js + снимки tests/shots/a11y-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-011.test.js + e2e/a11y-011.spec.js + снимки tests/shots/a11y-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-013 · Keyboard-first всё
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -3250,7 +3261,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Все действия доступны с клавиатуры; единая карта горячих клавиш.
 
-**Verify.** ворота из свода: tests/a11y-013.test.js + e2e/a11y-013.spec.js + снимки tests/shots/a11y-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-013.test.js + e2e/a11y-013.spec.js + снимки tests/shots/a11y-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-003 · Переключатель модель/режим/effort в композере
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -3276,7 +3287,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: См.
 
-**Verify.** ворота из свода: tests/feat-003.test.js + e2e/feat-003.spec.js + снимки tests/shots/feat-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-003.test.js + e2e/feat-003.spec.js + снимки tests/shots/feat-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-007 · Панель артефактов и песочница превью
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -3302,7 +3313,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Добавить превью HTML/JS в iframe sandbox без allow-same-origin, версии артефакта v1/v2 + diff.
 
-**Verify.** ворота из свода: tests/feat-007.test.js + e2e/feat-007.spec.js + снимки tests/shots/feat-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-007.test.js + e2e/feat-007.spec.js + снимки tests/shots/feat-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-010 · Reshape-меню: Короче / Длиннее / Проще / Подробнее
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -3329,7 +3340,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Кнопки у действий ответа шлют шаблон follow-up.
 
-**Verify.** ворота из свода: tests/feat-010.test.js + e2e/feat-010.spec.js + снимки tests/shots/feat-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-010.test.js + e2e/feat-010.spec.js + снимки tests/shots/feat-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-011 · Выделение → Спросить / Проверить источники / Цитата
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -3356,7 +3367,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Плавающий мини-тулбар у выделения; чип цитаты в композере.
 
-**Verify.** ворота из свода: tests/feat-011.test.js + e2e/feat-011.spec.js + снимки tests/shots/feat-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-011.test.js + e2e/feat-011.spec.js + снимки tests/shots/feat-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-012 · Автосохранение черновика и ↑ правка последнего
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -3382,7 +3393,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Проверить наличие в nox-chat.js; черновик на чат (debounce 300 мс), очистка при отправке.
 
-**Verify.** ворота из свода: tests/feat-012.test.js + e2e/feat-012.spec.js + снимки tests/shots/feat-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-012.test.js + e2e/feat-012.spec.js + снимки tests/shots/feat-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-019 · Оглавление чата, мульти-выбор сообщений, checkpoint, undo
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -3409,7 +3420,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: TOC по вопросам пользователя, shift-диапазон, маркер checkpoint, Ctrl+Z на уровне чата.
 
-**Verify.** ворота из свода: tests/feat-019.test.js + e2e/feat-019.spec.js + снимки tests/shots/feat-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-019.test.js + e2e/feat-019.spec.js + снимки tests/shots/feat-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-032 · Карточка уточняющего вопроса и контекстные suggestion-чипы
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -3435,7 +3446,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Follow-up чипы готовы; добавить choices[] от ассистента как кнопки.
 
-**Verify.** ворота из свода: tests/feat-032.test.js + e2e/feat-032.spec.js + снимки tests/shots/feat-032-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-032.test.js + e2e/feat-032.spec.js + снимки tests/shots/feat-032-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-013 · Вложения: drop, paste-изображение, чипы, прогресс
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3461,7 +3472,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Чипы с превью/размером/кольцом прогресса, dropzone, paste, валидация size/type. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-013.test.js + e2e/feat-013.spec.js + снимки tests/shots/feat-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-013.test.js + e2e/feat-013.spec.js + снимки tests/shots/feat-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-014 · Голос: диктовка, push-to-talk, hands-free, барж-ин, озвучка
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3490,7 +3501,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: VAD 800 мс, выбор микрофона/голоса, орб по амплитуде PCM, RU/ES. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-014.test.js + e2e/feat-014.spec.js + снимки tests/shots/feat-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-014.test.js + e2e/feat-014.spec.js + снимки tests/shots/feat-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-021 · Проекты/знания и RAG (в т.ч. ТЗ с Диска)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3516,7 +3527,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: projectId, загруженные документы как контекст, индикатор «в контексте». До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-021.test.js + e2e/feat-021.spec.js + снимки tests/shots/feat-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-021.test.js + e2e/feat-021.spec.js + снимки tests/shots/feat-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-022 · Агентный режим: план, пауза, take-over, разрешения, фон
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3542,7 +3553,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточки шагов по SSE, пауза/частичный результат, waiting_human, «Разрешить/Всегда/Нет», защита от prompt injection (рамка внешнего контента), уведомления. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-022.test.js + e2e/feat-022.spec.js + снимки tests/shots/feat-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-022.test.js + e2e/feat-022.spec.js + снимки tests/shots/feat-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-027 · Deep Research: план → шаги → отчёт с источниками
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3569,7 +3580,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Прогресс-карточка шагов и итоговый документ. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-027.test.js + e2e/feat-027.spec.js + снимки tests/shots/feat-027-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-027.test.js + e2e/feat-027.spec.js + снимки tests/shots/feat-027-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-030 · Data controls: экспорт, удаление, журнал действий агента
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3596,7 +3607,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Кнопки «скачать архив»/«удалить всё», append-only журнал. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-030.test.js + e2e/feat-030.spec.js + снимки tests/shots/feat-030-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-030.test.js + e2e/feat-030.spec.js + снимки tests/shots/feat-030-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-038 · Agent Mode с прозрачным экраном: смотреть как работает + take-over
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-090` -> лист 2
@@ -3622,7 +3633,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Окно «смотреть как ИИ ведёт браузер/IDE/терминал» с живым кадром и журналом; кнопка «перехватить» мгновенно передаёт управление человеку. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-038.test.js + e2e/feat-038.spec.js + снимки tests/shots/feat-038-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-038.test.js + e2e/feat-038.spec.js + снимки tests/shots/feat-038-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-040 · Режим «Спроси сам»: порог уверенности → решить или спросить
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3649,7 +3660,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: ИИ спрашивает только при высокой цене ошибки; порог и политика задаются владельцем; карточка вопроса объясняет, почему спрашивает. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-040.test.js + e2e/feat-040.spec.js + снимки tests/shots/feat-040-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-040.test.js + e2e/feat-040.spec.js + снимки tests/shots/feat-040-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-041 · Selfwork-цикл: ночной отчёт и список «что я делал»
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3676,7 +3687,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Блок «что делал ночью»: ревизия, чистка, улучшения, результаты; тянется в утренний брифинг. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-041.test.js + e2e/feat-041.spec.js + снимки tests/shots/feat-041-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-041.test.js + e2e/feat-041.spec.js + снимки tests/shots/feat-041-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-007 · Уверенность и воздержание: калибровка в интерфейсе
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3747,7 +3758,7 @@
 
 **Результат / где наблюдать.** Рядом с ответом тонкая шкала устойчивости; при низкой — чип «уточнить».
 
-**Verify.** ворота из свода: tests/brain-007.test.js + e2e/brain-007.spec.js + снимки tests/shots/brain-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-007.test.js + e2e/brain-007.spec.js + снимки tests/shots/brain-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-008 · Источники и журнал: «откуда это» и чёрный ящик
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3811,7 +3822,7 @@
 
 **Результат / где наблюдать.** Каждое утверждение можно проследить; каждое действие — проверить по квитанции.
 
-**Verify.** ворота из свода: tests/brain-008.test.js + e2e/brain-008.spec.js + снимки tests/shots/brain-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-008.test.js + e2e/brain-008.spec.js + снимки tests/shots/brain-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-009 · Стражи и остановка: Guard/Reflex/STOP на виду
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3863,7 +3874,7 @@
 
 **Результат / где наблюдать.** Видно, почему отказали или остановили, и что остановка дошла до всех.
 
-**Verify.** ворота из свода: tests/brain-009.test.js + e2e/brain-009.spec.js + снимки tests/shots/brain-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-009.test.js + e2e/brain-009.spec.js + снимки tests/shots/brain-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-010 · Сон и сны: ночная консолидация и саморабота в интерфейсе
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3916,7 +3927,7 @@
 
 **Результат / где наблюдать.** Пользователь просыпается и читает честный «что я делала ночью» с кнопками Принять/Откатить.
 
-**Verify.** ворота из свода: tests/brain-010.test.js + e2e/brain-010.spec.js + снимки tests/shots/brain-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-010.test.js + e2e/brain-010.spec.js + снимки tests/shots/brain-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-014 · Позиция и несогласие: «мой взгляд» и объяснимое возражение
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3958,7 +3969,7 @@
 
 **Результат / где наблюдать.** NOX спорит по делу, объясняет, что изменит его позицию, и подчиняется решению.
 
-**Verify.** ворота из свода: tests/brain-014.test.js + e2e/brain-014.spec.js + снимки tests/shots/brain-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/brain-014.test.js + e2e/brain-014.spec.js + снимки tests/shots/brain-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-002 · Эмоциональная окраска интерфейса по тону беседы и состоянию системы
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3986,7 +3997,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Цвет/пульс орба и акцент оболочки плавно меняются: спокойно / сосредоточенно / тревога / успех — по реальному тону диалога (sentiment с сервера) и статусу сервера/обучения. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-002.test.js + e2e/life-002.spec.js + снимки tests/shots/life-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-002.test.js + e2e/life-002.spec.js + снимки tests/shots/life-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-006 · Таймлайн «год назад ты…» и возврат к точке проекта
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4012,7 +4023,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Лента воспоминаний по датам; карточка «год назад»; восстановление состояния проекта на выбранную дату (через Time-Travel). До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-006.test.js + e2e/life-006.spec.js + снимки tests/shots/life-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-006.test.js + e2e/life-006.spec.js + снимки tests/shots/life-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-008 · Регуляторы характера (TARS-слайдеры): честность, юмор, краткость, теплота
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4038,7 +4049,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Живые ползунки характера в профиле и быстрой панели; значения попадают в system prompt; сухой уместный юмор отключаемый. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-008.test.js + e2e/life-008.spec.js + снимки tests/shots/life-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-008.test.js + e2e/life-008.spec.js + снимки tests/shots/life-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-012 · Объяснимое несогласие: «не советую, вот почему» + решение владельца
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4065,7 +4076,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточка возражения: что ИИ предлагает вместо, риски, кнопки «всё равно сделать»/«как советуешь»; решение фиксируется в журнале; NOX подчиняется владельцу, кроме запретов безопасности. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-012.test.js + e2e/life-012.spec.js + снимки tests/shots/life-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-012.test.js + e2e/life-012.spec.js + снимки tests/shots/life-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-013 · Редактируемая «конституция»: свод правил NOX, версии, влияние на prompt
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4092,7 +4103,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Экран правил NOX: ценности, границы, тон; версионирование и diff; изменения применяются после подтверждения; неизменяемое ядро безопасности отмечено. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-013.test.js + e2e/life-013.spec.js + снимки tests/shots/life-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-013.test.js + e2e/life-013.spec.js + снимки tests/shots/life-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-014 · Утренний брифинг: что сделано ночью, что сломано, что ждёт решения
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4119,7 +4130,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточка при первом открытии за день (и по расписанию/пушу): ночные дела, сбои, решения, один совет дня; можно прочитать голосом; можно отключить. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-014.test.js + e2e/life-014.spec.js + снимки tests/shots/life-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-014.test.js + e2e/life-014.spec.js + снимки tests/shots/life-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-016 · «Сон дня»: итоги ночной консолидации памяти — инсайты и странные связи
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4148,7 +4159,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Опциональная карточка в утреннем брифинге: что NOX «переосмыслил» за ночь (реальные результаты консолидации), оформлена поэтично, помечена как рабочий отчёт ИИ, не как переживание. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-016.test.js + e2e/life-016.spec.js + снимки tests/shots/life-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-016.test.js + e2e/life-016.spec.js + снимки tests/shots/life-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-017 · Тихие часы, бюджет внимания и «пакетные» уведомления
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4174,7 +4185,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Уместность вместо навязчивости: NOX копит неважное в пакет, прерывает только критичное; владелец задаёт тихие часы и дневной бюджет уведомлений. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-017.test.js + e2e/life-017.spec.js + снимки tests/shots/life-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-017.test.js + e2e/life-017.spec.js + снимки tests/shots/life-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-023 · Орб-состояние attending: «слушающее лицо»
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4204,7 +4215,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Состояние орба: кивок/мягкий импульс при backchannel, не перебивая. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-023.test.js + e2e/life-023.spec.js + снимки tests/shots/life-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-023.test.js + e2e/life-023.spec.js + снимки tests/shots/life-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-025 · Вес мысли: ритм орба по реальной сложности
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-LIFE-035` -> лист 3
@@ -4234,7 +4245,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Взгляд/пульс орба и статус-текст масштабируются с реальной работой. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-025.test.js + e2e/life-025.spec.js + снимки tests/shots/life-025-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-025.test.js + e2e/life-025.spec.js + снимки tests/shots/life-025-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-027 · Чип источника памяти и «тут дыра»
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-LIFE-038` -> лист 3
@@ -4263,7 +4274,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Источник каждого «вспомнил» («диалог 12.11») и честное «не помню». До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-027.test.js + e2e/life-027.spec.js + снимки tests/shots/life-027-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-027.test.js + e2e/life-027.spec.js + снимки tests/shots/life-027-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-028 · Карточка мандата с TTL и cool-off необратимого
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-OPS-045` -> лист 3
@@ -4290,7 +4301,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Именованный мандат: цель/срок/бюджет/отзыв; обратный отсчёт 60 с для необратимого, двойной ключ. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-028.test.js + e2e/life-028.spec.js + снимки tests/shots/life-028-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-028.test.js + e2e/life-028.spec.js + снимки tests/shots/life-028-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-008 · STOP двухуровневый и ≤10 с
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -4316,7 +4327,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Локальный abort + серверный STOP по request_id, видимый отсчёт и квитанция.
 
-**Verify.** ворота из свода: tests/canon-008.test.js + e2e/canon-008.spec.js + снимки tests/shots/canon-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-008.test.js + e2e/canon-008.spec.js + снимки tests/shots/canon-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-019 · Политика клонирования голоса: только с согласием
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -4344,7 +4355,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Любой клон — только собственный голос/с письменным согласием, метка «синтез», запрет имитации третьих лиц.
 
-**Verify.** ворота из свода: tests/canon-019.test.js + e2e/canon-019.spec.js + снимки tests/shots/canon-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-019.test.js + e2e/canon-019.spec.js + снимки tests/shots/canon-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-001 · Режим «Присяжный перевод»: 3-колоночная раскладка
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -4370,7 +4381,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Вариант/режим Резонанса: ЛЕВО — оригинал (вставка текста или загрузка файла), СЕРЕДИНА — перевод с встроенными пояснениями, ПРАВО — обратный перевод.
 
-**Verify.** ворота из свода: tests/trans-001.test.js + e2e/trans-001.spec.js + снимки tests/shots/trans-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-001.test.js + e2e/trans-001.spec.js + снимки tests/shots/trans-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-002 · Сегментация оригинала и выравнивание строк
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -4394,7 +4405,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Оригинал делится на предложения/абзацы (стабильные segment_id); строки выровнены по высоте между тремя колонками (grid-строки), синхронный скролл, клик по сегменту подсвечивает пары в других колонках.
 
-**Verify.** ворота из свода: tests/trans-002.test.js + e2e/trans-002.spec.js + снимки tests/shots/trans-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-002.test.js + e2e/trans-002.spec.js + снимки tests/shots/trans-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-006 · Выбор языков (исходный/целевой)
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -4418,7 +4429,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Селекторы source/target (RU↔ES/EN как минимум по канону юр-студии РФ+Испания), автоопределение исходного, смена местами; список языков из реестра, а не захардкожен в разметке.
 
-**Verify.** ворота из свода: tests/trans-006.test.js + e2e/trans-006.spec.js + снимки tests/shots/trans-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-006.test.js + e2e/trans-006.spec.js + снимки tests/shots/trans-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-008 · Экспорт: заверенный перевод, с пояснениями, обратный перевод
 `P1` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -4443,7 +4454,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Форматы: чистый перевод (без пояснений), аннотированный (с пояснениями), с обратным переводом; MD/DOCX/PDF (print-стиль), параллельная таблица 3 колонки.
 
-**Verify.** ворота из свода: tests/trans-008.test.js + e2e/trans-008.spec.js + снимки tests/shots/trans-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-008.test.js + e2e/trans-008.spec.js + снимки tests/shots/trans-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 
 ---
@@ -4478,7 +4489,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Выбор имени/обращения сохраняется в identity; можно изменить позже.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-025 · Присяжный перевод: память переводов и QA
 `P2` · **Тип исполнения:** дизайн · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-011` -> лист 3, `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -4507,7 +4518,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Импорт и экспорт TMX/XLIFF.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-034 · Gallery of proof: сценарные демо
 `P2` · **Тип исполнения:** дизайн · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -4537,7 +4548,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: >=5 сценариев, каждый <=60 с.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-038 · Предиктивные чипы следующей команды
 `P2` · **Тип исполнения:** дизайн · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -4567,7 +4578,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Топ-3 подсказки <=100 мс.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-008 · Пресеты материалов (--mat-flat/raised/overlay)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -4593,7 +4604,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Свести радиусы/обводки/заливки поверхностей к 3–4 пресетам; миры переопределяют пресеты, а не отдельные селекторы.
 
-**Verify.** ворота из свода: tests/tok-008.test.js + e2e/tok-008.spec.js + снимки tests/shots/tok-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-008.test.js + e2e/tok-008.spec.js + снимки tests/shots/tok-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-011 · Три состояния темы system/light/dark и круговой reveal
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -4619,7 +4630,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Проверить/доделать system-режим (prefers-color-scheme) + ручной override; круговая смена от кнопки через View Transitions (fallback без анимации).
 
-**Verify.** ворота из свода: tests/tok-011.test.js + e2e/tok-011.spec.js + снимки tests/shots/tok-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-011.test.js + e2e/tok-011.spec.js + снимки tests/shots/tok-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-014 · Бюджет стоимости токенов (style-recalc)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -4645,7 +4656,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Сократить число наследуемых зарегистрированных свойств, убрать неиспользуемые токены; @property только где нужна анимация.
 
-**Verify.** ворота из свода: tests/tok-014.test.js + e2e/tok-014.spec.js + снимки tests/shots/tok-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-014.test.js + e2e/tok-014.spec.js + снимки tests/shots/tok-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-018 · Единый источник темы: Style Dictionary / Tokens Studio → CSS/JSON
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -4672,7 +4683,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Токены 5 миров × 6 цветов × 2 схемы описываются один раз в tokens/*.json (из ТЗ V29.3) и собираются в CSS-переменные; ручные правки theme.css запрещены.
 
-**Verify.** ворота из свода: tests/tok-018.test.js + e2e/tok-018.spec.js + снимки tests/shots/tok-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-018.test.js + e2e/tok-018.spec.js + снимки tests/shots/tok-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-021 · Fluid-типографика clamp() и контейнерные запросы @container
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -4698,7 +4709,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Единая шкала адаптива: clamp()-типографика, контейнерные запросы вместо медиа-запросов для карточек; раскладка 1 колонка → 2 → 3-панель; сайдбар → bottom-nav на 390.
 
-**Verify.** ворота из свода: tests/tok-021.test.js + e2e/tok-021.spec.js + снимки tests/shots/tok-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-021.test.js + e2e/tok-021.spec.js + снимки tests/shots/tok-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-016 · Пользовательский акцентный цвет
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -4724,7 +4735,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Нужен ли произвольный акцент помимо 6 канонических цветов (канон: 6 независимых цветов).
 
-**Verify.** ворота из свода: tests/tok-016.test.js + e2e/tok-016.spec.js + снимки tests/shots/tok-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-016.test.js + e2e/tok-016.spec.js + снимки tests/shots/tok-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-023 · Headless-примитивы: Base UI / Ark UI / React Aria
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -4750,7 +4761,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Единый слой примитивов (popover, combobox, tabs, dialog) нового поколения с a11y; выбор одного основного и фиксация.
 
-**Verify.** ворота из свода: tests/tok-023.test.js + e2e/tok-023.spec.js + снимки tests/shots/tok-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-023.test.js + e2e/tok-023.spec.js + снимки tests/shots/tok-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-012 · Фото Wikipedia: успешная загрузка
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -4776,7 +4787,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Проверена только ветка fallback и встроенная картинка; нужна проверка загрузки upload.wikimedia.org, лайтбокса и подписи на реальном мозге.
 
-**Verify.** ворота из свода: tests/card-012.test.js + e2e/card-012.spec.js + снимки tests/shots/card-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-012.test.js + e2e/card-012.spec.js + снимки tests/shots/card-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-016 · Вкладки ответа Answer / Links / Images
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -4802,7 +4813,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Ряд источников/ссылок и изображений выносятся в три панели одного ответа.
 
-**Verify.** ворота из свода: tests/card-016.test.js + e2e/card-016.spec.js + снимки tests/shots/card-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-016.test.js + e2e/card-016.spec.js + снимки tests/shots/card-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-017 · Экспорт карточки как изображение
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -4828,7 +4839,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Canvas/SVG-рендер карточки в PNG (с токенами текущего мира).
 
-**Verify.** ворота из свода: tests/card-017.test.js + e2e/card-017.spec.js + снимки tests/shots/card-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-017.test.js + e2e/card-017.spec.js + снимки tests/shots/card-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-013 · Графики ECharts за защитой — реальные данные
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-PERF-011` -> лист 2
@@ -4855,7 +4866,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: UI-защита (white-list, лимиты, SVG-рендер) готова и «спит»; бэкенд пока не шлёт ```echarts. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/card-013.test.js + e2e/card-013.spec.js + снимки tests/shots/card-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-013.test.js + e2e/card-013.spec.js + снимки tests/shots/card-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-021 · Мини-приложения в чате + галерея (песочница, сохранение, переиспользование)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4881,7 +4892,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: ИИ собирает мини-инструмент на лету; запускается в sandbox-iframe, сохраняется, появляется в галерее nox-gallery. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/card-021.test.js + e2e/card-021.spec.js + снимки tests/shots/card-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-021.test.js + e2e/card-021.spec.js + снимки tests/shots/card-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-023 · Второе мнение: переспросить другую модель и сравнить рядом
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4907,7 +4918,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Тумблер на ответе «Второе мнение»: тот же запрос уходит другой модели, два ответа рядом с подсветкой расхождений. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/card-023.test.js + e2e/card-023.spec.js + снимки tests/shots/card-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-023.test.js + e2e/card-023.spec.js + снимки tests/shots/card-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-029 · Рендер AG-UI: interrupt/approval-карточки и генеративные компоненты
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-CASCADE-019` -> лист 2
@@ -4934,7 +4945,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Клиент событий AG-UI: approval-карточки, shared state, генеративный UI «из коробки» вместо самописных каналов. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/card-029.test.js + e2e/card-029.spec.js + снимки tests/shots/card-029-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-029.test.js + e2e/card-029.spec.js + снимки tests/shots/card-029-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-030 · Диалог passkey step-up для необратимого
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-014` -> лист 2
@@ -4960,7 +4971,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Подтверждение необратимого ключом/биометрией: понятный диалог, суть действия и хэш, запасной ключ. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/card-030.test.js + e2e/card-030.spec.js + снимки tests/shots/card-030-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-030.test.js + e2e/card-030.spec.js + снимки tests/shots/card-030-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-010 · Быстрое переключение чатов
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -4985,7 +4996,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Ctrl+Tab / Alt+цифра по MRU-списку.
 
-**Verify.** ворота из свода: tests/cmd-010.test.js + e2e/cmd-010.spec.js + снимки tests/shots/cmd-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-010.test.js + e2e/cmd-010.spec.js + снимки tests/shots/cmd-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-011 · Примитивы меню: roving tabindex, typeahead, безопасный треугольник
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5013,7 +5024,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Свести меню/поповеры к 3 vanilla-классам поведения (Radix-подход), общий возврат фокуса.
 
-**Verify.** ворота из свода: tests/cmd-011.test.js + e2e/cmd-011.spec.js + снимки tests/shots/cmd-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-011.test.js + e2e/cmd-011.spec.js + снимки tests/shots/cmd-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-014 · Предиктивные чипы следующей команды
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5040,7 +5051,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Над композером 2–3 чипа с вероятной следующей командой по контексту; можно скрыть.
 
-**Verify.** ворота из свода: tests/cmd-014.test.js + e2e/cmd-014.spec.js + снимки tests/shots/cmd-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-014.test.js + e2e/cmd-014.spec.js + снимки tests/shots/cmd-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-015 · Anchor Positioning + popover=hint: тултипы и меню
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5067,7 +5078,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Тултипы/контекст-меню/подсказки палитры привязаны к якорю нативно с авто-переворотом, без Floating UI.
 
-**Verify.** ворота из свода: tests/cmd-015.test.js + e2e/cmd-015.spec.js + снимки tests/shots/cmd-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-015.test.js + e2e/cmd-015.spec.js + снимки tests/shots/cmd-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-013 · Единый ввод: палитра + голос + текст, роутер намерений
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -5096,7 +5107,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Cmd-K «сделай…»: один вход принимает текст, голос, слэш; intent router выбирает действие/чат/студию; история команд. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/cmd-013.test.js + e2e/cmd-013.spec.js + снимки tests/shots/cmd-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-013.test.js + e2e/cmd-013.spec.js + снимки tests/shots/cmd-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-003 · Подсказки Floating UI с kbd
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5123,7 +5134,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Слить installTips(): одна подсказка на страницу, flip/shift, задержка 400 мс/мгновенно после прогрева, kbd-бейдж; native title переносится в data-tip.
 
-**Verify.** ворота из свода: tests/fx-003.test.js + e2e/fx-003.spec.js + снимки tests/shots/fx-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-003.test.js + e2e/fx-003.spec.js + снимки tests/shots/fx-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-007 · AutoAnimate для списков
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5150,7 +5161,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Только список подсказок/чипов; не применять к ленте сообщений (конфликт со scroll-anchoring).
 
-**Verify.** ворота из свода: tests/fx-007.test.js + e2e/fx-007.spec.js + снимки tests/shots/fx-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-007.test.js + e2e/fx-007.spec.js + снимки tests/shots/fx-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-008 · Тема hljs v2 и светлый вариант
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5176,7 +5187,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Две правки одного файла конфликтуют по смыслу: сохранить AA-палитру R3 для светлой схемы, взять токены --hl-* из wow-ветки.
 
-**Verify.** ворота из свода: tests/fx-008.test.js + e2e/fx-008.spec.js + снимки tests/shots/fx-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-008.test.js + e2e/fx-008.spec.js + снимки tests/shots/fx-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-015 · HUD-уголки и моно-метки статусов [STREAMING]
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5204,7 +5215,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Статусная строка: уголки-рамки, моно-цифры, метки в скобках; скелеты-линии вместо спиннера.
 
-**Verify.** ворота из свода: tests/fx-015.test.js + e2e/fx-015.spec.js + снимки tests/shots/fx-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-015.test.js + e2e/fx-015.spec.js + снимки tests/shots/fx-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-016 · Микро-интеракции: press-scale, spotlight, shine, ripple
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5230,7 +5241,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Press-scale и focus-свечение есть; остальное — по решению (ripple из Notyf выкл.
 
-**Verify.** ворота из свода: tests/fx-016.test.js + e2e/fx-016.spec.js + снимки tests/shots/fx-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-016.test.js + e2e/fx-016.spec.js + снимки tests/shots/fx-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-020 · Motion (WAAPI) для упругих микровзаимодействий
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5256,7 +5267,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Spring-анимации кнопок, панелей, листов на лёгкой Motion; основа для press-scale и sheet-модалок.
 
-**Verify.** ворота из свода: tests/fx-020.test.js + e2e/fx-020.spec.js + снимки tests/shots/fx-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-020.test.js + e2e/fx-020.spec.js + снимки tests/shots/fx-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-021 · Lenis: плавный скролл ленты чата и доков
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-PERF-005` -> лист 2
@@ -5283,7 +5294,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Плавная инерция скролла в ленте/доках; не конфликтует с вложенными скроллерами и автоскроллом стрима.
 
-**Verify.** ворота из свода: tests/fx-021.test.js + e2e/fx-021.spec.js + снимки tests/shots/fx-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-021.test.js + e2e/fx-021.spec.js + снимки tests/shots/fx-021-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-022 · Scroll-driven animations и View Transitions с обязательным fallback
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5311,7 +5322,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Нативные scroll-driven animations/View Transitions для появления блоков и смены экранов; @supports-гейт, без них — мгновенная смена.
 
-**Verify.** ворота из свода: tests/fx-022.test.js + e2e/fx-022.spec.js + снимки tests/shots/fx-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-022.test.js + e2e/fx-022.spec.js + снимки tests/shots/fx-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-023 · Lottie/dotLottie для иконок и состояний
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5338,7 +5349,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Векторные анимированные иконки/лоадеры состояний (думает, ошибка, успех); для персонажных состояний — Rive (DES-LIFE-001).
 
-**Verify.** ворота из свода: tests/fx-023.test.js + e2e/fx-023.spec.js + снимки tests/shots/fx-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-023.test.js + e2e/fx-023.spec.js + снимки tests/shots/fx-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-024 · Звуковой дизайн и haptics: выключаемо, по умолчанию тихо
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5365,7 +5376,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Тихие UI-звуки (вход в мир, ответ готов, ошибка), ambient по миру, вибро на мобиле.
 
-**Verify.** ворота из свода: tests/fx-024.test.js + e2e/fx-024.spec.js + снимки tests/shots/fx-024-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-024.test.js + e2e/fx-024.spec.js + снимки tests/shots/fx-024-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-025 · Материальность: слои, стекло, внутреннее свечение, noise, градиентные границы, spotlight
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5392,7 +5403,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Единый набор материалов для карточек миров и панелей: многослойные тени, inner-glow, noise-текстура, градиентная граница, cursor-spotlight.
 
-**Verify.** ворота из свода: tests/fx-025.test.js + e2e/fx-025.spec.js + снимки tests/shots/fx-025-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-025.test.js + e2e/fx-025.spec.js + снимки tests/shots/fx-025-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-031 · Animated-registry слой (React Bits, Magic UI, Aceternity, Motion Primitives)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5418,7 +5429,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Копируемые анимированные блоки (текстовые эффекты, hero-фоны, bento, border-beam, marquee) через shadcn-registry для витрин миров, hero «Мостика», карточек.
 
-**Verify.** ворота из свода: tests/fx-031.test.js + e2e/fx-031.spec.js + снимки tests/shots/fx-031-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-031.test.js + e2e/fx-031.spec.js + снимки tests/shots/fx-031-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-032 · Paper Shaders: живые шейдерные фоны
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-PERF-010` -> лист 3
@@ -5446,7 +5457,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Готовые WebGL-шейдеры (mesh-gradient, grain-gradient, dithering, metaballs, liquid-metal, warp) как React-компоненты для фона миров, орба, hero.
 
-**Verify.** ворота из свода: tests/fx-032.test.js + e2e/fx-032.spec.js + снимки tests/shots/fx-032-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-032.test.js + e2e/fx-032.spec.js + снимки tests/shots/fx-032-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-036 · scroll-state() container queries: sticky/snapped шапка
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5474,7 +5485,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Стили по состоянию stuck/snapped/scrollable: шапка сжимается при прилипании без JS.
 
-**Verify.** ворота из свода: tests/fx-036.test.js + e2e/fx-036.spec.js + снимки tests/shots/fx-036-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-036.test.js + e2e/fx-036.spec.js + снимки tests/shots/fx-036-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-037 · interpolate-size + @starting-style: плавное раскрытие auto-высоты
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5502,7 +5513,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Аккордеоны/попапы/карточки задач раскрываются без JS-измерений высоты.
 
-**Verify.** ворота из свода: tests/fx-037.test.js + e2e/fx-037.spec.js + снимки tests/shots/fx-037-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-037.test.js + e2e/fx-037.spec.js + снимки tests/shots/fx-037-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-038 · sibling-index()/sibling-count(): CSS-stagger списков
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5530,7 +5541,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Каскадная задержка появления карточек/сообщений в чистом CSS.
 
-**Verify.** ворота из свода: tests/fx-038.test.js + e2e/fx-038.spec.js + снимки tests/shots/fx-038-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-038.test.js + e2e/fx-038.spec.js + снимки tests/shots/fx-038-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-039 · Текст-эффекты токенов: blur→sharp и shimmer «думаю»
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5556,7 +5567,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Мягкое проявление по токену и shimmer статуса «думает»; ответ выглядит осмысленным.
 
-**Verify.** ворота из свода: tests/fx-039.test.js + e2e/fx-039.spec.js + снимки tests/shots/fx-039-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-039.test.js + e2e/fx-039.spec.js + снимки tests/shots/fx-039-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-002 · WebGL-аврора OGL (ветка web-live-wow-assets)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION · **Многотиповая, кросс-ссылки:** `DES-PERF-010` -> лист 3
@@ -5584,7 +5595,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Дублирует CSS-аврору R4 и добавляет второй WebGL-контекст рядом с three-сценой.
 
-**Verify.** ворота из свода: tests/fx-002.test.js + e2e/fx-002.spec.js + снимки tests/shots/fx-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-002.test.js + e2e/fx-002.spec.js + снимки tests/shots/fx-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-005 · Кинотеатр (cinema)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5610,7 +5621,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Плеер (Shaka + Media Chrome, субтитры, ambilight, кино-режим) работает.
 
-**Verify.** ворота из свода: tests/sec-005.test.js + e2e/sec-005.spec.js + снимки tests/shots/sec-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-005.test.js + e2e/sec-005.spec.js + снимки tests/shots/sec-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-006 · Доска мира (worldboard, I38)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5637,7 +5648,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: pages/worldboard.js на ветке sections: холст объектов и связей, постоянные id, группы, экспорт/импорт JSON, Dexie wboards.
 
-**Verify.** ворота из свода: tests/sec-006.test.js + e2e/sec-006.spec.js + снимки tests/shots/sec-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-006.test.js + e2e/sec-006.spec.js + снимки tests/shots/sec-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-012 · Цвет сцены / Настройки / Миры (scene, settings)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5664,7 +5675,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Два маршрута на одну страницу — оставить один; убедиться, что выбор «миров» = 5 канонических миров × 6 цветов.
 
-**Verify.** ворота из свода: tests/sec-012.test.js + e2e/sec-012.spec.js + снимки tests/shots/sec-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-012.test.js + e2e/sec-012.spec.js + снимки tests/shots/sec-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-013 · Эффекты (effects)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5691,7 +5702,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Локально (cue, качество); каталог шейдеров «следующий заход».
 
-**Verify.** ворота из свода: tests/sec-013.test.js + e2e/sec-013.spec.js + снимки tests/shots/sec-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-013.test.js + e2e/sec-013.spec.js + снимки tests/shots/sec-013-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-014 · Виджеты (widgets)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5718,7 +5729,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: GridStack работает; виджеты погода/новости/курсы (W44) отсутствуют.
 
-**Verify.** ворота из свода: tests/sec-014.test.js + e2e/sec-014.spec.js + снимки tests/shots/sec-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-014.test.js + e2e/sec-014.spec.js + снимки tests/shots/sec-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-015 · Новости (news)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5743,7 +5754,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: pages/news.js на ветке sections: только свои RSS/Atom; прокси /v7/feed — HOLD.
 
-**Verify.** ворота из свода: tests/sec-015.test.js + e2e/sec-015.spec.js + снимки tests/shots/sec-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-015.test.js + e2e/sec-015.spec.js + снимки tests/shots/sec-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-016 · Диспетчер (dispatcher)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5769,7 +5780,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточка-источник (/v7/state/dsp_state, /v7/health); нужна таблица служб (Cytoscape/таблица).
 
-**Verify.** ворота из свода: tests/sec-016.test.js + e2e/sec-016.spec.js + снимки tests/shots/sec-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-016.test.js + e2e/sec-016.spec.js + снимки tests/shots/sec-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-018 · Обучение (training)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5794,7 +5805,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточка /api/nox/morning; обучение остаётся OFF по решению владельца.
 
-**Verify.** ворота из свода: tests/sec-018.test.js + e2e/sec-018.spec.js + снимки tests/shots/sec-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-018.test.js + e2e/sec-018.spec.js + снимки tests/shots/sec-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-020 · CPU/GPU/VRAM (hw)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5820,7 +5831,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: GET /api/pc-metrics есть на сервере — подключить uPlot/ECharts; без данных «н/д».
 
-**Verify.** ворота из свода: tests/sec-020.test.js + e2e/sec-020.spec.js + снимки tests/shots/sec-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-020.test.js + e2e/sec-020.spec.js + снимки tests/shots/sec-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-022 · Я / Устройство (me)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5845,7 +5856,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Атлас, фаза; TRAITS = HOLD.
 
-**Verify.** ворота из свода: tests/sec-022.test.js + e2e/sec-022.spec.js + снимки tests/shots/sec-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-022.test.js + e2e/sec-022.spec.js + снимки tests/shots/sec-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-028 · Система (system)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5871,7 +5882,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточка-источник (eval_top, атлас, health).
 
-**Verify.** ворота из свода: tests/sec-028.test.js + e2e/sec-028.spec.js + снимки tests/shots/sec-028-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-028.test.js + e2e/sec-028.spec.js + снимки tests/shots/sec-028-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-032 · Панели мозга (brain)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5897,7 +5908,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: ECharts только от данных сервера.
 
-**Verify.** ворота из свода: tests/sec-032.test.js + e2e/sec-032.spec.js + снимки tests/shots/sec-032-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-032.test.js + e2e/sec-032.spec.js + снимки tests/shots/sec-032-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-036 · Безопасность (security)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5923,7 +5934,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Журнал согласий локально; серверные части HOLD.
 
-**Verify.** ворота из свода: tests/sec-036.test.js + e2e/sec-036.spec.js + снимки tests/shots/sec-036-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-036.test.js + e2e/sec-036.spec.js + снимки tests/shots/sec-036-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-039 · Код-студия (code)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5949,7 +5960,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Интеграция с планировщиком :8777 при наличии; канон: spec-driven (СПЕК → отряд → критик → тесты → финал → vibe-ship).
 
-**Verify.** ворота из свода: tests/sec-039.test.js + e2e/sec-039.spec.js + снимки tests/shots/sec-039-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-039.test.js + e2e/sec-039.spec.js + снимки tests/shots/sec-039-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-046 · Атлас разделов (atlas)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5974,7 +5985,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Справочник пакета (151 экран); обновить статусы после слияния sections.
 
-**Verify.** ворота из свода: tests/sec-046.test.js + e2e/sec-046.spec.js + снимки tests/shots/sec-046-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-046.test.js + e2e/sec-046.spec.js + снимки tests/shots/sec-046-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-050 · Новости: свои RSS/Atom
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -5999,7 +6010,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: pages/news.js: 0 источников по умолчанию, добавление https RSS/Atom, частота (15 мин/час/6 ч/вручную), видимость, удаление с отменой, кэш; получение через /v7/feed (HOLD) затем прямой fetch (только CORS).
 
-**Verify.** ворота из свода: tests/sec-050.test.js + e2e/sec-050.spec.js + снимки tests/shots/sec-050-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-050.test.js + e2e/sec-050.spec.js + снимки tests/shots/sec-050-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-051 · Доска мира (I38)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -6026,7 +6037,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: pages/worldboard.js: объекты и связи с постоянными id, перетаскивание мышью/пальцем/клавиатурой, группы (раскрытие восстанавливает координаты/связи/выбор), правка названий, удаление с отменой, экспорт/импорт JSON с валидацией, автосохранение Dexie v5 (wboards).
 
-**Verify.** ворота из свода: tests/sec-051.test.js + e2e/sec-051.spec.js + снимки tests/shots/sec-051-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-051.test.js + e2e/sec-051.spec.js + снимки tests/shots/sec-051-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-052 · Кинотеатр: библиотека и источник каталога
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -6053,7 +6064,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Полка «Продолжить просмотр» (Dexie, прогресс, убрать) и карточка «Медиатека сервера» GET /v7/media/catalog → {items:[{id,title,url,kind}]} (HOLD).
 
-**Verify.** ворота из свода: tests/sec-052.test.js + e2e/sec-052.spec.js + снимки tests/shots/sec-052-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-052.test.js + e2e/sec-052.spec.js + снимки tests/shots/sec-052-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-054 · Дубль маршрутов scene/settings и сверка orphan=0
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -6079,7 +6090,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Оставить один маршрут, редирект для старого; проверка достижимости каждого маршрута из Dock/верхнего меню/палитры.
 
-**Verify.** ворота из свода: tests/sec-054.test.js + e2e/sec-054.spec.js + снимки tests/shots/sec-054-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-054.test.js + e2e/sec-054.spec.js + снимки tests/shots/sec-054-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-058 · Мини-NOX на всех страницах — один слой и одна сессия
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -6105,7 +6116,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: nox-mini.js присутствует; проверить общий session_id с большим Резонансом, отсутствие второго AI/Dock.
 
-**Verify.** ворота из свода: tests/sec-058.test.js + e2e/sec-058.spec.js + снимки tests/shots/sec-058-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-058.test.js + e2e/sec-058.spec.js + снимки tests/shots/sec-058-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-066 · Аудит чата по эталону Open WebUI / LibreChat
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -6131,7 +6142,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Сверка нашего чата с зрелым эталоном (стриминг, история, markdown, голос, RAG); заимствуем паттерны, код не копируем; проверка лицензии/брендинга.
 
-**Verify.** ворота из свода: tests/sec-066.test.js + e2e/sec-066.spec.js + снимки tests/shots/sec-066-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-066.test.js + e2e/sec-066.spec.js + снимки tests/shots/sec-066-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-004 · Конструктор (constructor)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6158,7 +6169,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: litegraph + 3d-force-graph локально (Dexie); исполнение графа — HOLD. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-004.test.js + e2e/sec-004.spec.js + снимки tests/shots/sec-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-004.test.js + e2e/sec-004.spec.js + снимки tests/shots/sec-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-007 · Ателье (atelier)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6183,7 +6194,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Форма есть, отправка отключена; нужен ComfyUI-прокси POST /v7/graphics/submit (канон: flux q4_0, ComfyUI :8500). До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-007.test.js + e2e/sec-007.spec.js + снимки tests/shots/sec-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-007.test.js + e2e/sec-007.spec.js + снимки tests/shots/sec-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-008 · Помощник (advisors)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6208,7 +6219,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Статический advisors_free.json вместо живого статуса; нужен GET /v7/advisors/status; канон CR-043: монитор «Советники» (статус, что подсказал, журнал, закрепить). До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-008.test.js + e2e/sec-008.spec.js + снимки tests/shots/sec-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-008.test.js + e2e/sec-008.spec.js + снимки tests/shots/sec-008-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-011 · Голос (voice)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6235,7 +6246,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Только список устройств; push-to-talk HOLD, voice_server :8098 не подключён; канон: barge-in, RU/ES, никакого фальшивого PCM. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-011.test.js + e2e/sec-011.spec.js + снимки tests/shots/sec-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-011.test.js + e2e/sec-011.spec.js + снимки tests/shots/sec-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-017 · Загрузки (downloads)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6260,7 +6271,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Заглушка «панель S2 выключена»; нужен /downloads и sha-квитанции. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-017.test.js + e2e/sec-017.spec.js + снимки tests/shots/sec-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-017.test.js + e2e/sec-017.spec.js + снимки tests/shots/sec-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-029 · Проекты (projects)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6286,7 +6297,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Заглушка; доска мира покрывает визуальную часть; нужен /projects. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-029.test.js + e2e/sec-029.spec.js + снимки tests/shots/sec-029-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-029.test.js + e2e/sec-029.spec.js + снимки tests/shots/sec-029-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-030 · Установка (install)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6311,7 +6322,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Заглушка + версия из health; откат через <nox-consent> требует сервера. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-030.test.js + e2e/sec-030.spec.js + снимки tests/shots/sec-030-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-030.test.js + e2e/sec-030.spec.js + снимки tests/shots/sec-030-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-037 · Граф доказательств (evidence)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6337,7 +6348,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Заглушка без серверных данных; Cytoscape только от данных. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-037.test.js + e2e/sec-037.spec.js + снимки tests/shots/sec-037-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-037.test.js + e2e/sec-037.spec.js + снимки tests/shots/sec-037-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-057 · Серый черновик + Tab (mini-nox)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6363,7 +6374,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Подсказка продолжения серым текстом в композере; Tab принимает; нужен быстрый эндпоинт mini-nox. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-057.test.js + e2e/sec-057.spec.js + снимки tests/shots/sec-057-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-057.test.js + e2e/sec-057.spec.js + снимки tests/shots/sec-057-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-068 · Agent Graph Live: граф оркестрации в реальном времени
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6391,7 +6402,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Кто кому передал, что делает каждый исполнитель; узлы стримятся из событий; клик — вход/выход шага. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-068.test.js + e2e/sec-068.spec.js + снимки tests/shots/sec-068-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-068.test.js + e2e/sec-068.spec.js + снимки tests/shots/sec-068-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-070 · Time-Travel / Replay: перемотка состояния и форк ветки
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6419,7 +6430,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Слайдер по снимкам состояния, кнопка «Вернуться/Ветвить»; сравнение состояний. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-070.test.js + e2e/sec-070.spec.js + снимки tests/shots/sec-070-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-070.test.js + e2e/sec-070.spec.js + снимки tests/shots/sec-070-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-074 · Инспектор-страж: часовой аудит и самолечение — UI отчётов
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6444,7 +6455,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Лента часовых отчётов: застрявшие задачи, дрейф, аномалии, что починил сам; кнопка «запустить сейчас». До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-074.test.js + e2e/sec-074.spec.js + снимки tests/shots/sec-074-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-074.test.js + e2e/sec-074.spec.js + снимки tests/shots/sec-074-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-082 · Граф знаний/памяти: Cytoscape/sigma, правка пользователем
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6472,7 +6483,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карта людей, проектов, решений, причин; живые связи; пользователь правит/удаляет узлы. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-082.test.js + e2e/sec-082.spec.js + снимки tests/shots/sec-082-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-082.test.js + e2e/sec-082.spec.js + снимки tests/shots/sec-082-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-084 · Живые графики обучения/сервера: uPlot / ECharts
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-PERF-011` -> лист 2
@@ -6499,7 +6510,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: «Пульс» GPU/loss/токенов в реальном времени, Grafana-подход. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-084.test.js + e2e/sec-084.spec.js + снимки tests/shots/sec-084-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-084.test.js + e2e/sec-084.spec.js + снимки tests/shots/sec-084-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-091 · Панель роутера моделей: локально/облако, «хорошие недорогие»
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6524,7 +6535,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Показ маршрута запроса, бюджета, выбор модели; подсветка локальных (vLLM) против облака. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-091.test.js + e2e/sec-091.spec.js + снимки tests/shots/sec-091-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-091.test.js + e2e/sec-091.spec.js + снимки tests/shots/sec-091-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-104 · Витальность NOX: полоска «здоровья» системы
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6550,7 +6561,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Живой пульс: роли/VRAM/диск/очередь одной полосой в шапке. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-104.test.js + e2e/sec-104.spec.js + снимки tests/shots/sec-104-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-104.test.js + e2e/sec-104.spec.js + снимки tests/shots/sec-104-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-111 · Карта риска сессии и провенанс аргументов (trifecta + CaMeL)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-OPS-041` -> лист 3
@@ -6576,7 +6587,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Индикатор RED/AMBER/GREEN по трём факторам и просмотр «откуда пришёл каждый аргумент» в Мостике. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-111.test.js + e2e/sec-111.spec.js + снимки tests/shots/sec-111-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-111.test.js + e2e/sec-111.spec.js + снимки tests/shots/sec-111-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-112 · Инспектор окна контекста (X-ray)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-CASCADE-020` -> лист 3
@@ -6602,7 +6613,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Цветная карта блоков контекста с токенами; закрепить/вытеснить блок; системные блоки защищены. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-112.test.js + e2e/sec-112.spec.js + снимки tests/shots/sec-112-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-112.test.js + e2e/sec-112.spec.js + снимки tests/shots/sec-112-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-114 · Рекордер «показать один раз» → Рецепт
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-FEAT-042` -> лист 3
@@ -6627,7 +6638,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: UI записи демонстрации, правка параметров и шагов Рецепта, подтверждение шагов. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-114.test.js + e2e/sec-114.spec.js + снимки tests/shots/sec-114-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-114.test.js + e2e/sec-114.spec.js + снимки tests/shots/sec-114-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-115 · Страница «мой словарь» (лексикон владельца)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-FEAT-043` -> лист 3
@@ -6653,7 +6664,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Правка словаря для STT и интентов, отметки использования. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-115.test.js + e2e/sec-115.spec.js + снимки tests/shots/sec-115-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-115.test.js + e2e/sec-115.spec.js + снимки tests/shots/sec-115-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-116 · Баннер away-режима и handoff-отчёт
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-OPS-043` -> лист 3
@@ -6678,7 +6689,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Показ понижения автономии, диф-дайджест и отчёт при возврате владельца. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-116.test.js + e2e/sec-116.spec.js + снимки tests/shots/sec-116-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-116.test.js + e2e/sec-116.spec.js + снимки tests/shots/sec-116-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-001 · Слэш-команды
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -6705,7 +6716,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: См.
 
-**Verify.** ворота из свода: tests/feat-001.test.js + e2e/feat-001.spec.js + снимки tests/shots/feat-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-001.test.js + e2e/feat-001.spec.js + снимки tests/shots/feat-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-015 · Read-aloud (TTS) ответа
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -6732,7 +6743,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: speechSynthesis с очередью по предложениям; кнопка стоп.
 
-**Verify.** ворота из свода: tests/feat-015.test.js + e2e/feat-015.spec.js + снимки tests/shots/feat-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-015.test.js + e2e/feat-015.spec.js + снимки tests/shots/feat-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-016 · Закрепление сообщений и чатов, недавние
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -6758,7 +6769,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Флаги pinned/starred; секции в сайдбаре; «Избранное» в палитре.
 
-**Verify.** ворота из свода: tests/feat-016.test.js + e2e/feat-016.spec.js + снимки tests/shots/feat-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-016.test.js + e2e/feat-016.spec.js + снимки tests/shots/feat-016-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-018 · Temporary chat / incognito
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -6784,7 +6795,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Флаг ephemeral: не пишем в хранилище, значок-призрак.
 
-**Verify.** ворота из свода: tests/feat-018.test.js + e2e/feat-018.spec.js + снимки tests/shots/feat-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-018.test.js + e2e/feat-018.spec.js + снимки tests/shots/feat-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-026 · Kanban и status-дашборд внутри чата
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** PARTIAL · **Многотиповая, кросс-ссылки:** `DES-PERF-011` -> лист 2
@@ -6812,7 +6823,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Страница board локально; встроить карточку/статус в чат, PATCH на razum.
 
-**Verify.** ворота из свода: tests/feat-026.test.js + e2e/feat-026.spec.js + снимки tests/shots/feat-026-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-026.test.js + e2e/feat-026.spec.js + снимки tests/shots/feat-026-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-028 · Данные → таблица/график, скачать CSV
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** PARTIAL · **Многотиповая, кросс-ссылки:** `DES-PERF-011` -> лист 2
@@ -6839,7 +6850,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Таблица (сорт/фильтр/CSV) и ECharts-защита есть; расчёт — серверный.
 
-**Verify.** ворота из свода: tests/feat-028.test.js + e2e/feat-028.spec.js + снимки tests/shots/feat-028-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-028.test.js + e2e/feat-028.spec.js + снимки tests/shots/feat-028-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-031 · Тумблеры доступности и плотности в UI
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -6865,7 +6876,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: См.
 
-**Verify.** ворота из свода: tests/feat-031.test.js + e2e/feat-031.spec.js + снимки tests/shots/feat-031-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-031.test.js + e2e/feat-031.spec.js + снимки tests/shots/feat-031-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-033 · Diff-просмотр, сравнение ответов, related questions
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -6891,7 +6902,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: LCS-diff ~40 строк, два ответа рядом, связанные вопросы после ответа.
 
-**Verify.** ворота из свода: tests/feat-033.test.js + e2e/feat-033.spec.js + снимки tests/shots/feat-033-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-033.test.js + e2e/feat-033.spec.js + снимки tests/shots/feat-033-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-034 · Обучающий тур и пустой экран с подсказками
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -6917,7 +6928,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Подсказки на пустом экране есть; добавить тур Driver.js.
 
-**Verify.** ворота из свода: tests/feat-034.test.js + e2e/feat-034.spec.js + снимки tests/shots/feat-034-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-034.test.js + e2e/feat-034.spec.js + снимки tests/shots/feat-034-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-044 · Онбординг первого запуска: тур, подсказки, пустые состояния
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -6943,7 +6954,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Короткий тур по ключевым зонам, контекстные подсказки, пустые состояния с иллюстрациями; расширяет DES-FEAT-034.
 
-**Verify.** ворота из свода: tests/feat-044.test.js + e2e/feat-044.spec.js + снимки tests/shots/feat-044-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-044.test.js + e2e/feat-044.spec.js + снимки tests/shots/feat-044-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-045 · field-sizing: content в композере чата
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -6970,7 +6981,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Поле ввода растёт по тексту само, без JS-авторазмера.
 
-**Verify.** ворота из свода: tests/feat-045.test.js + e2e/feat-045.spec.js + снимки tests/shots/feat-045-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-045.test.js + e2e/feat-045.spec.js + снимки tests/shots/feat-045-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-017 · Папки/проекты/теги
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -6996,7 +7007,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: folderId на чате, drag в папку; серверное хранение. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-017.test.js + e2e/feat-017.spec.js + снимки tests/shots/feat-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-017.test.js + e2e/feat-017.spec.js + снимки tests/shots/feat-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-029 · Редактор system prompt и параметров + метры токенов/стоимости
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7022,7 +7033,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Панель параметров, счётчик контекста (длина/4 приближённо), токены/с под ответом. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-029.test.js + e2e/feat-029.spec.js + снимки tests/shots/feat-029-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-029.test.js + e2e/feat-029.spec.js + снимки tests/shots/feat-029-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-039 · Единый вход «брось что угодно»: файлы, экран, камера, звук
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7049,7 +7060,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Один вход принимает файл/скриншот/камеру/звук; ИИ показывает, что увидел, до отправки; выход — картинки, диаграммы, интерфейсы. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-039.test.js + e2e/feat-039.spec.js + снимки tests/shots/feat-039-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-039.test.js + e2e/feat-039.spec.js + снимки tests/shots/feat-039-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-042 · Каталог навыков, пополняемый selfwork
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7076,7 +7087,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Каталог созданных/обкатанных навыков: версия, тесты, использование; включить/выключить. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-042.test.js + e2e/feat-042.spec.js + снимки tests/shots/feat-042-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-042.test.js + e2e/feat-042.spec.js + снимки tests/shots/feat-042-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-003 · Голосовая персона и «Her»-режим: ambient-разговор, перебивание, ночной шёпот
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7104,7 +7115,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Режим разговора без кнопки: full-duplex, barge-in, паузы, тембр на выбор, тихий «ночной» голос; визуализация дыхания в такт речи. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-003.test.js + e2e/life-003.spec.js + снимки tests/shots/life-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-003.test.js + e2e/life-003.spec.js + снимки tests/shots/life-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-007 · Запомненный стиль и договорённости: журнал отношений в интерфейсе
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7131,7 +7142,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Видимый и редактируемый список «как с тобой общаться»: язык, длина, формат, тон, договорённости («не предлагай X»); ссылки на то, что ИИ применил. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-007.test.js + e2e/life-007.spec.js + снимки tests/shots/life-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-007.test.js + e2e/life-007.spec.js + снимки tests/shots/life-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-015 · Вечерний брифинг и «что изменилось, пока тебя не было» (diff-дайджест)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7158,7 +7169,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Вечером — итог дня и план; при возвращении после отсутствия — дифф «было → стало» по проектам/серверу/памяти. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-015.test.js + e2e/life-015.spec.js + снимки tests/shots/life-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-015.test.js + e2e/life-015.spec.js + снимки tests/shots/life-015-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-018 · Любопытство: «открытые вопросы» NOX к владельцу
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7184,7 +7195,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Список вопросов, которые NOX хочет уточнить (не хватает контекста); задаются по одному в уместный момент, в брифинге; ответ сохраняется в память с согласия. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-018.test.js + e2e/life-018.spec.js + снимки tests/shots/life-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-018.test.js + e2e/life-018.spec.js + снимки tests/shots/life-018-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-022 · Кнопка «а если бы…» (контрфактическая атрибуция)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-LIFE-029` -> лист 3
@@ -7210,7 +7221,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: В ответе выбор элемента контекста -> перегон без него и честный diff «изменился/нет». До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-022.test.js + e2e/life-022.spec.js + снимки tests/shots/life-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-022.test.js + e2e/life-022.spec.js + снимки tests/shots/life-022-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-024 · Чип «уточнить» (ремонт беседы)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-LIFE-034` -> лист 3
@@ -7236,7 +7247,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Предложение двух вариантов понимания, выбор одним тапом. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-024.test.js + e2e/life-024.spec.js + снимки tests/shots/life-024-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-024.test.js + e2e/life-024.spec.js + снимки tests/shots/life-024-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-026 · Карточка «Дрейф: N%» в Мостике
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-LIFE-037` -> лист 2
@@ -7263,7 +7274,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Показ baseline-drift, история, порог. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-026.test.js + e2e/life-026.spec.js + снимки tests/shots/life-026-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-026.test.js + e2e/life-026.spec.js + снимки tests/shots/life-026-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-029 · Витрина «чего я НЕ вижу» и sensor-LED
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-085` -> лист 2
@@ -7289,7 +7300,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Список несобираемого, LED активных сенсоров, «последний доступ». До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-029.test.js + e2e/life-029.spec.js + снимки tests/shots/life-029-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-029.test.js + e2e/life-029.spec.js + снимки tests/shots/life-029-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-032 · «Наши слова» и слайдер разговорчивости
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-LIFE-042` -> лист 3
@@ -7315,7 +7326,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Общий лексикон пары и регулировка молчания/разговорчивости. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-032.test.js + e2e/life-032.spec.js + снимки tests/shots/life-032-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-032.test.js + e2e/life-032.spec.js + снимки tests/shots/life-032-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-010 · Два показателя прогресса WEB
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -7340,7 +7351,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Source Reuse Coverage и Accepted Web Implementation раздельно; принятый процент = Н/Д до frozen ledger.
 
-**Verify.** ворота из свода: tests/canon-010.test.js + e2e/canon-010.spec.js + снимки tests/shots/canon-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-010.test.js + e2e/canon-010.spec.js + снимки tests/shots/canon-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-011 · Персоны на паузе; 5 PersonaID / 8 CoreID не менять
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -7367,7 +7378,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Persona Hub и Social остаются HOLD (V2+/P3); не подменять утверждённых персонажей.
 
-**Verify.** ворота из свода: tests/canon-011.test.js + e2e/canon-011.spec.js + снимки tests/shots/canon-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-011.test.js + e2e/canon-011.spec.js + снимки tests/shots/canon-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-012 · Визуальное производство: DESIGN_HOLD
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -7396,7 +7407,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Новое художественное производство (видео/сцены) возобновляется только по OWNER_APPROVED_FINAL_CONCEPT; в этом свод только процедурные эффекты.
 
-**Verify.** ворота из свода: tests/canon-012.test.js + e2e/canon-012.spec.js + снимки tests/shots/canon-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-012.test.js + e2e/canon-012.spec.js + снимки tests/shots/canon-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-010 · Доступность и тесты режима
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -7420,7 +7431,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Роли region/grid, подписи колонок, aria-current для активного сегмента, синхронный скролл без ловушки фокуса, SR-объявление по готовности.
 
-**Verify.** ворота из свода: tests/trans-010.test.js + e2e/trans-010.spec.js + снимки tests/shots/trans-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-010.test.js + e2e/trans-010.spec.js + снимки tests/shots/trans-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-003 · Пояснения терминов внутри перевода (стиль присяжного переводчика)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7445,7 +7456,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Жаргон, правовые и культурно-специфичные термины передаются буквально/транслитерацией и сразу сопровождаются пояснением в скобках (значение, употребление, контекст). До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/trans-003.test.js + e2e/trans-003.spec.js + снимки tests/shots/trans-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-003.test.js + e2e/trans-003.spec.js + снимки tests/shots/trans-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-004 · Честность пояснений и юридических терминов
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7470,7 +7481,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Пояснения и юридические термины не выдумываются. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/trans-004.test.js + e2e/trans-004.spec.js + снимки tests/shots/trans-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-004.test.js + e2e/trans-004.spec.js + снимки tests/shots/trans-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-005 · Обратный перевод (правая колонка)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7495,7 +7506,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Перевод средней колонки (без пояснений) переводится обратно на язык оригинала для проверки точности; сегменты привязаны к тем же segment_id; расхождения с оригиналом (опционально) подсвечиваются. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/trans-005.test.js + e2e/trans-005.spec.js + снимки tests/shots/trans-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-005.test.js + e2e/trans-005.spec.js + снимки tests/shots/trans-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-007 · Ввод оригинала: вставка и загрузка файла
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7519,7 +7530,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Вставка текста и загрузка txt/docx/pdf (разбор PDF.js/сервер); прогресс и статус «принят» только по server receipt; личные документы не кладутся в незащищённый кэш. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/trans-007.test.js + e2e/trans-007.spec.js + снимки tests/shots/trans-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-007.test.js + e2e/trans-007.spec.js + снимки tests/shots/trans-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-009 · Бэкенд-конвейер перевода и пояснений
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7544,7 +7555,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Контракт: сегментация → перевод → извлечение терминов → пояснения с источником и confidence → обратный перевод; NDJSON-стрим по сегментам. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/trans-009.test.js + e2e/trans-009.spec.js + снимки tests/shots/trans-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-009.test.js + e2e/trans-009.spec.js + снимки tests/shots/trans-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-011 · Панель памяти переводов и глоссария (TMX/XLIFF)
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7570,7 +7581,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Встроенная панель глоссария и translation-memory: совпадения, % совпадения, применить/отклонить. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/trans-011.test.js + e2e/trans-011.spec.js + снимки tests/shots/trans-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-011.test.js + e2e/trans-011.spec.js + снимки tests/shots/trans-011-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TRANS-012 · OCR-скан → перевод в той же вёрстке + лист заверения
 `P2` · **Тип исполнения:** дизайн · **Домен:** DES-TRANS (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -7595,7 +7606,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Превью исходного скана с наложением перевода; лист заверения; юридическое заверение остаётся за человеком-присяжным. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/trans-012.test.js + e2e/trans-012.spec.js + снимки tests/shots/trans-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/trans-012.test.js + e2e/trans-012.spec.js + снимки tests/shots/trans-012-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 
 ---
@@ -7630,7 +7641,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Слайдер 0–3; при 0 речь без вставок; по умолчанию 0–1.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-033 · Бэкченнел и «слушающее лицо»
 `P3` · **Тип исполнения:** дизайн · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-010` -> лист 2, `SRV-LIFE-026` -> лист 2, `SRV-LIFE-028` -> лист 3
@@ -7660,7 +7671,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Микросигналы только в паузах, ≤1 на 8 с, не перекрывают речь.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-043 · Молчание как навык
 `P3` · **Тип исполнения:** дизайн · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-024` -> лист 3, `SRV-LIFE-026` -> лист 2, `SRV-LIFE-028` -> лист 3
@@ -7688,7 +7699,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Порог решения «говорить/молчать» логируется с причиной.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-006 · Визуальные ответы: больше типов mermaid, markmap/graphviz/cytoscape, stable-diffusion.cpp на CPU
 `P3` · **Тип исполнения:** дизайн · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -7717,7 +7728,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: probe illustrate принимает новые типы.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-007 · Карточный UI на staging-оверлее (`nox-plus.css/js`) vs редизайн ветки
 `P3` · **Тип исполнения:** дизайн · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -7746,7 +7757,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: один источник карточного UI.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-008 · WOW-слой (`docs/NOX_WOW_INTEGRATION.md`): OGL aurora, Floating UI, Notyf, CountUp, confetti, AutoAnimate
 `P3` · **Тип исполнения:** дизайн · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** DONE (в ветке, тест `tests/wow_e2e.py`) · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-MERGE-002` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -7776,7 +7787,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: входит в SRV-MERGE-002.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-013 · Ambient-режим: wake-word и киоск-фид
 `P3` · **Тип исполнения:** дизайн · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -7806,7 +7817,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Wake-word локально, аудио не уходит наружу.
 
-**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра.
+**Verify.** Playwright e2e + снимки 390/768/1200/1920 (dark/light × 5 миров), axe без критичных, замер p95 кадра. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-001 · Тема из 3 входов (accent мира/цвета, база, contrast)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -7833,7 +7844,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Вся палитра выводится из трёх входов через oklch/color-mix; мост к старым --rz-*. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/tok-001.test.js + e2e/tok-001.spec.js + снимки tests/shots/tok-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-001.test.js + e2e/tok-001.spec.js + снимки tests/shots/tok-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-002 · Шкалы Radix 1–12 и alpha-шкалы
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -7859,7 +7870,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: --gray-1..12, --accent-1..12 и альфа-варианты; назначение ступеней: фон 1–2, интерактив 3–5, бордер 6–8, solid 9–10, текст 11–12. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/tok-002.test.js + e2e/tok-002.spec.js + снимки tests/shots/tok-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-002.test.js + e2e/tok-002.spec.js + снимки tests/shots/tok-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-003 · Роли Primer (--bgColor-*, --fgColor-*, --borderColor-*) и общий --ring
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -7885,7 +7896,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Токены по роли/состоянию, единое focus-кольцо. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/tok-003.test.js + e2e/tok-003.spec.js + снимки tests/shots/tok-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-003.test.js + e2e/tok-003.spec.js + снимки tests/shots/tok-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-004 · Слои фона Carbon --layer-0..4 вместо теней
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -7911,7 +7922,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Elevation = ступень фона: сайдбар → лента → карточка → поповер. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/tok-004.test.js + e2e/tok-004.spec.js + снимки tests/shots/tok-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-004.test.js + e2e/tok-004.spec.js + снимки tests/shots/tok-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-005 · Токены движения --ease-out, --dur-1..3 от мира
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -7938,7 +7949,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Длительность/кривая берутся из мира; prefers-reduced-motion обнуляет. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/tok-005.test.js + e2e/tok-005.spec.js + снимки tests/shots/tok-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-005.test.js + e2e/tok-005.spec.js + снимки tests/shots/tok-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-024 · Токен формы углов: corner-shape squircle
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -7965,7 +7976,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Суперэллипс-углы как у iOS на карточках/кнопках; токен `--shape` на всех компонентах.
 
-**Verify.** ворота из свода: tests/tok-024.test.js + e2e/tok-024.spec.js + снимки tests/shots/tok-024-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-024.test.js + e2e/tok-024.spec.js + снимки tests/shots/tok-024-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-025 · Variable & optical fonts (оси шрифта)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -7991,7 +8002,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Вес/ширина/оптический размер плавно по состоянию: hover утолщает, активное сжимает; tabular-nums в метриках.
 
-**Verify.** ворота из свода: tests/tok-025.test.js + e2e/tok-025.spec.js + снимки tests/shots/tok-025-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-025.test.js + e2e/tok-025.spec.js + снимки tests/shots/tok-025-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-TOK-020 · Адаптер Figma Dev Mode MCP → токены → CSS
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-TOK (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -8017,7 +8028,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Чтение макета/стилей из Figma через официальный Dev Mode MCP и преобразование в токены (Style Dictionary), чтобы дизайнер правит в Figma, а UI подхватывает. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/tok-020.test.js + e2e/tok-020.spec.js + снимки tests/shots/tok-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/tok-020.test.js + e2e/tok-020.spec.js + снимки tests/shots/tok-020-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-001 · Система блоков карточки ответа
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8043,7 +8054,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: prose/diagram/chart/photo/code/table/callout/sources; cardify() не меняет m.content и экспорт. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/card-001.test.js + e2e/card-001.spec.js + снимки tests/shots/card-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-001.test.js + e2e/card-001.spec.js + снимки tests/shots/card-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-002 · Инкрементальный стрим-рендер
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8069,7 +8080,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Заморозка блоков, перерисовка хвоста, .cb-pending для незакрытого fence, канонический cardify на done. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/card-002.test.js + e2e/card-002.spec.js + снимки tests/shots/card-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-002.test.js + e2e/card-002.spec.js + снимки tests/shots/card-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-003 · Шаблон «Объяснение»
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8095,7 +8106,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Заголовок, фото-обложка (если есть), текст, mermaid, тезисы из **жирного**. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/card-003.test.js + e2e/card-003.spec.js + снимки tests/shots/card-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-003.test.js + e2e/card-003.spec.js + снимки tests/shots/card-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-004 · Шаблон «Сравнение»
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8121,7 +8132,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Таблица первой, бейджи A/B/C, ✓/✕ только у ячеек да/нет, разделы ### в 2 колонки. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/card-004.test.js + e2e/card-004.spec.js + снимки tests/shots/card-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-004.test.js + e2e/card-004.spec.js + снимки tests/shots/card-004-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-005 · Шаблон «Данные»
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8147,7 +8158,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Плитки из чисел текста (до 3), график ECharts/диаграмма, вывод-callout; плитка без внятной подписи не рисуется. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/card-005.test.js + e2e/card-005.spec.js + снимки tests/shots/card-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-005.test.js + e2e/card-005.spec.js + снимки tests/shots/card-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-006 · Шаблон «Шаги»
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8174,7 +8185,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Нумерованный список → карточки шагов (CSS-счётчик); картинка шага только если есть в шаге. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/card-006.test.js + e2e/card-006.spec.js + снимки tests/shots/card-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-006.test.js + e2e/card-006.spec.js + снимки tests/shots/card-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-007 · Шаблон «Сводка»
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8200,7 +8211,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Тезисы, фото узкой колонкой справа, ряд источников. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/card-007.test.js + e2e/card-007.spec.js + снимки tests/shots/card-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-007.test.js + e2e/card-007.spec.js + снимки tests/shots/card-007-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-019 · Inline-цитаты [n] и hover-карточка источника
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8227,7 +8238,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: [n] → кнопка-цитата, hover/focus-карточка только если источник с номером есть в ответе; favicon-ов нет по дизайну (без сети). Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/card-019.test.js + e2e/card-019.spec.js + снимки tests/shots/card-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-019.test.js + e2e/card-019.spec.js + снимки tests/shots/card-019-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-026 · 3D-модель в ответе: крутить, масштабировать
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8254,7 +8265,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Блок «3D» в карточке: загрузка glTF/GLB, вращение, AR-кнопка на мобильных.
 
-**Verify.** ворота из свода: tests/card-026.test.js + e2e/card-026.spec.js + снимки tests/shots/card-026-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-026.test.js + e2e/card-026.spec.js + снимки tests/shots/card-026-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-027 · Мультимодальный вывод: аудио/видео/диаграммы в карточке
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8280,7 +8291,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Блоки audio (waveform), video, диаграмма, интерфейс-превью в ответе; единый плеер с транскриптом.
 
-**Verify.** ворота из свода: tests/card-027.test.js + e2e/card-027.spec.js + снимки tests/shots/card-027-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-027.test.js + e2e/card-027.spec.js + снимки tests/shots/card-027-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CARD-031 · Отчёт-карточки студий: LUFS, QC субтитров, подпись, C2PA-бейдж
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CARD (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-FEAT-047` -> лист 2
@@ -8306,7 +8317,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточки результата: нормы громкости, ошибки субтитров, статус ЭЦП/штампа, бейдж Content Credentials; честные «не подтверждено». До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/card-031.test.js + e2e/card-031.spec.js + снимки tests/shots/card-031-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/card-031.test.js + e2e/card-031.spec.js + снимки tests/shots/card-031-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-001 · Единый реестр ACTIONS[]
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8333,7 +8344,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Один массив (id, label, kbd, run) питает палитру, контекстное меню сообщения и оверлей «?». Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/cmd-001.test.js + e2e/cmd-001.spec.js + снимки tests/shots/cmd-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-001.test.js + e2e/cmd-001.spec.js + снимки tests/shots/cmd-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-002 · Cmd/Ctrl+K палитра
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8360,7 +8371,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: dialog, combobox/listbox, нечёткий поиск с подсветкой, недавние, группы, kbd-бейджи, фокус-ловушка. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/cmd-002.test.js + e2e/cmd-002.spec.js + снимки tests/shots/cmd-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-002.test.js + e2e/cmd-002.spec.js + снимки tests/shots/cmd-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CMD-003 · Оверлей горячих клавиш «?» и g-последовательности
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CMD (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8385,7 +8396,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Таблица хоткеев из реестра; последовательности g 1…5 с буфером. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/cmd-003.test.js + e2e/cmd-003.spec.js + снимки tests/shots/cmd-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/cmd-003.test.js + e2e/cmd-003.spec.js + снимки tests/shots/cmd-003-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-001 · CSS-аврора на пустом чате (R4)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** DONE · **Многотиповая, кросс-ссылки:** `DES-PERF-010` -> лист 3
@@ -8413,7 +8424,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Три радиальных пятна, анимация только transform, contain:paint, окраска/скорость по миру, статично при reduced-motion. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/fx-001.test.js + e2e/fx-001.spec.js + снимки tests/shots/fx-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-001.test.js + e2e/fx-001.spec.js + снимки tests/shots/fx-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-005 · Счётчики CountUp на пустом экране
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8440,7 +8451,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Слить ticker(): диалоги/заметки/журнал; при reduced-motion — число сразу; tabular-nums.
 
-**Verify.** ворота из свода: tests/fx-005.test.js + e2e/fx-005.spec.js + снимки tests/shots/fx-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-005.test.js + e2e/fx-005.spec.js + снимки tests/shots/fx-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-006 · Салют только на подтверждённых событиях
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8467,7 +8478,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Оставить на успешном «Совете» и завершении долгой задачи selfwork; запрет на «ложный успех» без квитанции.
 
-**Verify.** ворота из свода: tests/fx-006.test.js + e2e/fx-006.spec.js + снимки tests/shots/fx-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-006.test.js + e2e/fx-006.spec.js + снимки tests/shots/fx-006-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-014 · Spotlight и лёгкий tilt на карточках миров
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8493,7 +8504,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Только крупные карточки миров, (pointer:fine), tilt ≤4°.
 
-**Verify.** ворота из свода: tests/fx-014.test.js + e2e/fx-014.spec.js + снимки tests/shots/fx-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-014.test.js + e2e/fx-014.spec.js + снимки tests/shots/fx-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-026 · Голографические панели: слои в глубине и параллакс
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-PERF-010` -> лист 3
@@ -8520,7 +8531,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточки в 3D-слоях, параллакс по мыши/гироскопу, живой рабочий стол; режим «лёгкий» для слабых устройств.
 
-**Verify.** ворота из свода: tests/fx-026.test.js + e2e/fx-026.spec.js + снимки tests/shots/fx-026-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-026.test.js + e2e/fx-026.spec.js + снимки tests/shots/fx-026-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-028 · «Net-dive»: вход в мир как ныряние через слои
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8548,7 +8559,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Переход между мирами: камера «ныряет» через слои памяти/мира (шейдер или CSS 3D), заканчивается в целевом мире; пропускаемый.
 
-**Verify.** ворота из свода: tests/fx-028.test.js + e2e/fx-028.spec.js + снимки tests/shots/fx-028-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-028.test.js + e2e/fx-028.spec.js + снимки tests/shots/fx-028-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-029 · Жесты/внимание камерой (MediaPipe): opt-in, локально
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8574,7 +8585,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Опциональное управление рукой/взглядом: «отодвинуть панель», навигация по 3D-миру.
 
-**Verify.** ворота из свода: tests/fx-029.test.js + e2e/fx-029.spec.js + снимки tests/shots/fx-029-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-029.test.js + e2e/fx-029.spec.js + снимки tests/shots/fx-029-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-030 · Реестр WOW-референсов и приёмов (Active Theory, Resn, Locomotive, Darkroom, Awwwards, Godly, Mobbin)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8600,7 +8611,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Еженедельный сбор референсов в docs/NOX_WOW_REFERENCES.md с пометкой «приём, не копия» и проверкой атрибуций [U].
 
-**Verify.** ворота из свода: tests/fx-030.test.js + e2e/fx-030.spec.js + снимки tests/shots/fx-030-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-030.test.js + e2e/fx-030.spec.js + снимки tests/shots/fx-030-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-033 · Dither/ASCII/halftone пост-эффекты
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8626,7 +8637,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Ретро-фактурная подача живой картинки: фирменный киберпанк-оттенок для мира «Бункер/Терминал».
 
-**Verify.** ворота из свода: tests/fx-033.test.js + e2e/fx-033.spec.js + снимки tests/shots/fx-033-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-033.test.js + e2e/fx-033.spec.js + снимки tests/shots/fx-033-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-034 · Gaussian Splat сцены (вход в «мир»)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8652,7 +8663,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Фотореальное 3D-пространство из видео/фото в браузере: net-dive переход, лобби мира.
 
-**Verify.** ворота из свода: tests/fx-034.test.js + e2e/fx-034.spec.js + снимки tests/shots/fx-034-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-034.test.js + e2e/fx-034.spec.js + снимки tests/shots/fx-034-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-035 · Theatre.js: визуальный секвенсор интро и переходов
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8678,7 +8689,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Визуальный таймлайн-редактор поверх Three/DOM для интро миров и онбординг-ролика.
 
-**Verify.** ворота из свода: tests/fx-035.test.js + e2e/fx-035.spec.js + снимки tests/shots/fx-035-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-035.test.js + e2e/fx-035.spec.js + снимки tests/shots/fx-035-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-040 · Аудио-реактивный UI
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -8705,7 +8716,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Орб/фон реагируют на спектр голоса NOX и музыки.
 
-**Verify.** ворота из свода: tests/fx-040.test.js + e2e/fx-040.spec.js + снимки tests/shots/fx-040-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-040.test.js + e2e/fx-040.spec.js + снимки tests/shots/fx-040-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-027 · JARVIS-HUD: радиальные индикаторы и телеметрия вокруг ядра
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -8732,7 +8743,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Полупрозрачный HUD на главном экране Мостика: GPU/VRAM, обучение, очереди, радиальные индикаторы (SVG/Canvas). До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/fx-027.test.js + e2e/fx-027.spec.js + снимки tests/shots/fx-027-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-027.test.js + e2e/fx-027.spec.js + снимки tests/shots/fx-027-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-009 · Фиксация отвергнутых библиотек
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -8758,7 +8769,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Lenis — только пустой экран/палитра (не лента); GSAP — не тянуть, Flip на WAAPI; Rive и WebGL fluid — по решению; Shiki/vanta — нет.
 
-**Verify.** ворота из свода: tests/fx-009.test.js + e2e/fx-009.spec.js + снимки tests/shots/fx-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-009.test.js + e2e/fx-009.spec.js + снимки tests/shots/fx-009-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FX-017 · Опциональные «вау» без приоритета
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FX (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -8784,7 +8795,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Вибро-отклик, звук (выкл.
 
-**Verify.** ворота из свода: tests/fx-017.test.js + e2e/fx-017.spec.js + снимки tests/shots/fx-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/fx-017.test.js + e2e/fx-017.spec.js + снимки tests/shots/fx-017-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-010 · Музыка (music)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8809,7 +8820,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Файловый плеер локально; студия/плейлисты сервера — HOLD. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-010.test.js + e2e/sec-010.spec.js + снимки tests/shots/sec-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-010.test.js + e2e/sec-010.spec.js + снимки tests/shots/sec-010-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-023 · Редактор (editor)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8834,7 +8845,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Tiptap/Dexie локально. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-023.test.js + e2e/sec-023.spec.js + снимки tests/shots/sec-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-023.test.js + e2e/sec-023.spec.js + снимки tests/shots/sec-023-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-024 · Поиск (search)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8860,7 +8871,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Действие → палитра Ctrl+K. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-024.test.js + e2e/sec-024.spec.js + снимки tests/shots/sec-024-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-024.test.js + e2e/sec-024.spec.js + снимки tests/shots/sec-024-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-025 · Избранное (favorites)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8885,7 +8896,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Локально; закрепление, drag-сортировка. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-025.test.js + e2e/sec-025.spec.js + снимки tests/shots/sec-025-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-025.test.js + e2e/sec-025.spec.js + снимки tests/shots/sec-025-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-026 · События (events)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8910,7 +8921,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Кнопка-действие notify; страница — journal. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-026.test.js + e2e/sec-026.spec.js + снимки tests/shots/sec-026-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-026.test.js + e2e/sec-026.spec.js + снимки tests/shots/sec-026-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-031 · Книги (books)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8935,7 +8946,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: epub.js/PDF.js/Dexie локально. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-031.test.js + e2e/sec-031.spec.js + снимки tests/shots/sec-031-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-031.test.js + e2e/sec-031.spec.js + снимки tests/shots/sec-031-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-033 · Журнал событий (journal)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8961,7 +8972,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Локальный nox.journal + /v7/state/notify. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-033.test.js + e2e/sec-033.spec.js + снимки tests/shots/sec-033-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-033.test.js + e2e/sec-033.spec.js + снимки tests/shots/sec-033-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-034 · Холст (draw)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -8987,7 +8998,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Excalidraw + Dexie. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-034.test.js + e2e/sec-034.spec.js + снимки tests/shots/sec-034-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-034.test.js + e2e/sec-034.spec.js + снимки tests/shots/sec-034-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-038 · Правда о сборке (release)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9012,7 +9023,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Честная страница: sha, ACCEPTED только с квитанцией. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-038.test.js + e2e/sec-038.spec.js + снимки tests/shots/sec-038-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-038.test.js + e2e/sec-038.spec.js + снимки tests/shots/sec-038-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-041 · Инструменты (tools)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9038,7 +9049,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: math.js/ECharts локально; PPTX/PDF-шаблоны — HOLD. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-041.test.js + e2e/sec-041.spec.js + снимки tests/shots/sec-041-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-041.test.js + e2e/sec-041.spec.js + снимки tests/shots/sec-041-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-042 · Анализ документа (docs)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9063,7 +9074,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: PDF.js: sha, текст, поиск; Docling — HOLD. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-042.test.js + e2e/sec-042.spec.js + снимки tests/shots/sec-042-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-042.test.js + e2e/sec-042.spec.js + снимки tests/shots/sec-042-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-043 · История (history)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9088,7 +9099,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Dexie + Fuse. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-043.test.js + e2e/sec-043.spec.js + снимки tests/shots/sec-043-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-043.test.js + e2e/sec-043.spec.js + снимки tests/shots/sec-043-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-044 · Шаблоны/бренд (studio)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9113,7 +9124,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: PptxGenJS + qrcode-generator локально. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-044.test.js + e2e/sec-044.spec.js + снимки tests/shots/sec-044-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-044.test.js + e2e/sec-044.spec.js + снимки tests/shots/sec-044-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-045 · Страны и языки (world)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9138,7 +9149,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: world-atlas статические данные; не путать с Доской мира. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-045.test.js + e2e/sec-045.spec.js + снимки tests/shots/sec-045-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-045.test.js + e2e/sec-045.spec.js + снимки tests/shots/sec-045-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-047 · Ctrl+K палитра (раздел 47)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9165,7 +9176,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: R4 cmdk.js. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/sec-047.test.js + e2e/sec-047.spec.js + снимки tests/shots/sec-047-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-047.test.js + e2e/sec-047.spec.js + снимки tests/shots/sec-047-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-092 · Gallery of proof: 5–7 живых демо-сценариев в один клик
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -9192,7 +9203,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Apple-style демо-ленты «посмотри, что он умеет»; сценарии на реальных данных или честные записи.
 
-**Verify.** ворота из свода: tests/sec-092.test.js + e2e/sec-092.spec.js + снимки tests/shots/sec-092-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-092.test.js + e2e/sec-092.spec.js + снимки tests/shots/sec-092-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-106 · Редактор тем мира (tweakcn)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -9219,7 +9230,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Визуальный редактор токенов shadcn-темы с экспортом CSS-переменных на `/settings`: владелец правит тему мира без кода.
 
-**Verify.** ворота из свода: tests/sec-106.test.js + e2e/sec-106.spec.js + снимки tests/shots/sec-106-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-106.test.js + e2e/sec-106.spec.js + снимки tests/shots/sec-106-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-035 · PC CONTROL (pc)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9245,7 +9256,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Хаб-заглушка; нужен NOX Companion; канон: только через локальный Companion с согласием и журналом, отдельный экран внутри СИСТЕМА. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-035.test.js + e2e/sec-035.spec.js + снимки tests/shots/sec-035-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-035.test.js + e2e/sec-035.spec.js + снимки tests/shots/sec-035-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-060 · Доменные студии (юридическая РФ+Испания и др.)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9270,7 +9281,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Шаблон «страница-студия + каскад + доменные модели/корпус/шаблоны», реестр domain_registry; юр-студия: критик/защитник, проверка кейса OAR, guard честности (нормы только из корпуса, иначе «Н/Д · проверить источник»). До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-060.test.js + e2e/sec-060.spec.js + снимки tests/shots/sec-060-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-060.test.js + e2e/sec-060.spec.js + снимки tests/shots/sec-060-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-081 · Ambient-дисплей / kiosk: экран-часы со статусом и пульсом NOX
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9297,7 +9308,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Полноэкранный минимальный режим для второго монитора/планшета: статус, прогресс обучения, пульс; wake-word опционально. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-081.test.js + e2e/sec-081.spec.js + снимки tests/shots/sec-081-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-081.test.js + e2e/sec-081.spec.js + снимки tests/shots/sec-081-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-093 · Video Studio: монтаж из текста и таймлайна + автодубляж
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9323,7 +9334,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Вкладка студии шлёт JSON-сцену в Remotion-воркер; результат в галерею; дубляж Whisper+NLLB+TTS+FFmpeg; генерация клипов — через адаптеры моделей. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-093.test.js + e2e/sec-093.spec.js + снимки tests/shots/sec-093-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-093.test.js + e2e/sec-093.spec.js + снимки tests/shots/sec-093-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-094 · Music Studio и DAW в браузере
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9348,7 +9359,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Генерация музыки и стемов; многодорожечный редактор на таймлайне; плеер-вейвформа. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-094.test.js + e2e/sec-094.spec.js + снимки tests/shots/sec-094-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-094.test.js + e2e/sec-094.spec.js + снимки tests/shots/sec-094-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-095 · Голосовая студия: тембры, клон только с согласия, предпрослушка
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9375,7 +9386,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Выбор провайдера TTS, тембров, предпрослушка; клонирование голоса — только собственный голос/с письменного согласия. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-095.test.js + e2e/sec-095.spec.js + снимки tests/shots/sec-095-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-095.test.js + e2e/sec-095.spec.js + снимки tests/shots/sec-095-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-097 · Image Studio: ComfyUI под капотом, пресеты кнопками
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9400,7 +9411,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Генерация/inpaint/апскейл/удаление фона; ComfyUI workflow по имени; галерея результатов. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-097.test.js + e2e/sec-097.spec.js + снимки tests/shots/sec-097-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-097.test.js + e2e/sec-097.spec.js + снимки tests/shots/sec-097-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-098 · Doc Studio: генерация и правка DOCX/XLSX/PPTX/PDF
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9425,7 +9436,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Готовый документ вместо текста: превью, правка, скачивание. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-098.test.js + e2e/sec-098.spec.js + снимки tests/shots/sec-098-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-098.test.js + e2e/sec-098.spec.js + снимки tests/shots/sec-098-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-099 · 3D/мир-студия: «5 миров» как интерактивные сцены
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9451,7 +9462,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Генеративные 3D-сцены миров; просмотр; редактор сцен-пресетов. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-099.test.js + e2e/sec-099.spec.js + снимки tests/shots/sec-099-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-099.test.js + e2e/sec-099.spec.js + снимки tests/shots/sec-099-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-100 · Данные/дашборд-студия: отчёты и дашборды из данных
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-PERF-011` -> лист 2
@@ -9478,7 +9489,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: ИИ строит отчёты и дашборды; публикация как артефакты. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-100.test.js + e2e/sec-100.spec.js + снимки tests/shots/sec-100-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-100.test.js + e2e/sec-100.spec.js + снимки tests/shots/sec-100-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-103 · Умный дом/устройства: реакция света/экрана/звука на NOX [S]
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9504,7 +9515,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Опционально через Home Assistant API: сцены по статусу NOX; экспериментально. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-103.test.js + e2e/sec-103.spec.js + снимки tests/shots/sec-103-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-103.test.js + e2e/sec-103.spec.js + снимки tests/shots/sec-103-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-105 · Рецепты/воркфлоу: сохранённые цепочки действий агента
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-089` -> лист 2
@@ -9529,7 +9540,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Сохранить успешную цепочку как «рецепт»; запуск кнопкой или по расписанию; редактирование шагов. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-105.test.js + e2e/sec-105.spec.js + снимки tests/shots/sec-105-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-105.test.js + e2e/sec-105.spec.js + снимки tests/shots/sec-105-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-117 · Режим «лицо»: 3D-аватар VRM вместо орба (опция)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-FEAT-054` -> лист 2
@@ -9558,7 +9569,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Аватар с виземами и эмоциями из реального состояния ядра; переключатель с орбом. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-117.test.js + e2e/sec-117.spec.js + снимки tests/shots/sec-117-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-117.test.js + e2e/sec-117.spec.js + снимки tests/shots/sec-117-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-118 · Про-студии: панели таймлайна OTIO, Resolve-статуса, OBS-режиссёра, Kitsu-ревью
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-FEAT-044` -> лист 2
@@ -9585,7 +9596,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Единые панели студий: экспорт/импорт OTIO, статус Resolve-очереди, пульт OBS, комментарии на таймкоде. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-118.test.js + e2e/sec-118.spec.js + снимки tests/shots/sec-118-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-118.test.js + e2e/sec-118.spec.js + снимки tests/shots/sec-118-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-120 · Энролмент голоса владельца (speaker-ID)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-FEAT-041` -> лист 2
@@ -9612,7 +9623,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Запись образцов, порог, тест совпадения, удаление эмбеддинга. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/sec-120.test.js + e2e/sec-120.spec.js + снимки tests/shots/sec-120-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-120.test.js + e2e/sec-120.spec.js + снимки tests/shots/sec-120-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-040 · Persona Hub (persona)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -9637,7 +9648,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Честные HOLD (лица — только с Диска).
 
-**Verify.** ворота из свода: tests/sec-040.test.js + e2e/sec-040.spec.js + снимки tests/shots/sec-040-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/sec-040.test.js + e2e/sec-040.spec.js + снимки tests/shots/sec-040-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-A11Y-001 · axe + контраст AA: 5 миров × 2 схемы
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-A11Y (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9663,7 +9674,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: axe-core 4.10.2 + собственный пиксельный/DOM-контраст по палитре, чату, каскаду, цитатам, меню, 5 шаблонам. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/a11y-001.test.js + e2e/a11y-001.spec.js + снимки tests/shots/a11y-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/a11y-001.test.js + e2e/a11y-001.spec.js + снимки tests/shots/a11y-001-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-002 · Edit → ветка и Regenerate с N/N
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9689,7 +9700,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Контекст ветки уходит префиксом-дайджестом (сервер ветвления не знает). Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/feat-002.test.js + e2e/feat-002.spec.js + снимки tests/shots/feat-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-002.test.js + e2e/feat-002.spec.js + снимки tests/shots/feat-002-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-005 · «Thought for Ns» + сворачиваемое рассуждение
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9716,7 +9727,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Таймер до первого токена, <details>. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/feat-005.test.js + e2e/feat-005.spec.js + снимки tests/shots/feat-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-005.test.js + e2e/feat-005.spec.js + снимки tests/shots/feat-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-036 · Якорь «К последнему», follow-up чипы, Send→Stop
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9743,7 +9754,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Якорь с бейджем новых и kbd; чипы 1…4 отправляют; Send→Stop без сдвига вёрстки. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/feat-036.test.js + e2e/feat-036.spec.js + снимки tests/shots/feat-036-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-036.test.js + e2e/feat-036.spec.js + снимки tests/shots/feat-036-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-037 · Пустое состояние с подсказками
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -9769,7 +9780,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Плитки в стиле мира с акцентной полосой. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/feat-037.test.js + e2e/feat-037.spec.js + снимки tests/shots/feat-037-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-037.test.js + e2e/feat-037.spec.js + снимки tests/shots/feat-037-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-043 · Самоулучшение под контролем: PR на себя и обучение с разрешения
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9795,7 +9806,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карточка «NOX предлагает изменение»: diff, тесты, CI, откат; обучение (LoRA) по логам — отдельная карточка с явным разрешением (по умолчанию ВЫКЛ). До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-043.test.js + e2e/feat-043.spec.js + снимки tests/shots/feat-043-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-043.test.js + e2e/feat-043.spec.js + снимки tests/shots/feat-043-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-046 · Капсула-статус (Dynamic-Island стиль)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-OPS-018` -> лист 3
@@ -9822,7 +9833,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Прилипающая «капсула» с живой задачей (прогресс обучения, запись), расширяется при тапе; iOS-ощущение. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/feat-046.test.js + e2e/feat-046.spec.js + снимки tests/shots/feat-046-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-046.test.js + e2e/feat-046.spec.js + снимки tests/shots/feat-046-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-035 · Прочее по решению: коллаборация, коннекторы, геймификация, i18n
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -9848,7 +9859,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Шаринг ссылкой, роли, комментарии, мультиплеер, Gmail/Drive-коннекторы, серии/достижения, перевод интерфейса.
 
-**Verify.** ворота из свода: tests/feat-035.test.js + e2e/feat-035.spec.js + снимки tests/shots/feat-035-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/feat-035.test.js + e2e/feat-035.spec.js + снимки tests/shots/feat-035-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-035 · Кнопки «не сейчас / полезно» для бюджета внимания
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** покрыто существующим · **Многотиповая, кросс-ссылки:** `SRV-FEAT-037` -> лист 2, `SRV-LIFE-031` -> лист 3
@@ -9874,7 +9885,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: ПОКРЫТО существующей DES-FX-029 и SRV-FEAT-037; в R2 добавлена лишь идея parallax от головы — внести как подпункт в DES-FX-029.
 
-**Verify.** ворота из свода: tests/life-035.test.js + e2e/life-035.spec.js + снимки tests/shots/life-035-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-035.test.js + e2e/life-035.spec.js + снимки tests/shots/life-035-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-030 · Сцена знакомства и выбор имени
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9901,7 +9912,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Онбординг-сцена: имя, обращение, первая страница дневника. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-030.test.js + e2e/life-030.spec.js + снимки tests/shots/life-030-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-030.test.js + e2e/life-030.spec.js + снимки tests/shots/life-030-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-031 · Поток прощания/передачи (режим завещания)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-LIFE-044` -> лист 3
@@ -9927,7 +9938,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Экспорт «я», архивация/удаление с cool-off и passkey; без давления. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-031.test.js + e2e/life-031.spec.js + снимки tests/shots/life-031-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-031.test.js + e2e/life-031.spec.js + снимки tests/shots/life-031-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-033 · Экран церемонии смены модели (diff «до/после»)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-LIFE-036` -> лист 3
@@ -9953,7 +9964,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Diff конституции/якорных ответов, подтверждение «это всё ещё ты», откат. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-033.test.js + e2e/life-033.spec.js + снимки tests/shots/life-033-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-033.test.js + e2e/life-033.spec.js + снимки tests/shots/life-033-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-LIFE-034 · Слайдер живой неидеальности речи (0–3)
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-LIFE (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -9980,7 +9991,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Настройка disfluency-режима в слайдерах характера. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/life-034.test.js + e2e/life-034.spec.js + снимки tests/shots/life-034-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/life-034.test.js + e2e/life-034.spec.js + снимки tests/shots/life-034-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-005 · Защита HOME: не переписывать, D02 и 8 CoreID неизменны
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -10005,7 +10016,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Визуальные расширения — только отдельным слоем; защищённые файлы не трогаются. Уже работает; держим регресс-ворота.
 
-**Verify.** ворота из свода: tests/canon-005.test.js + e2e/canon-005.spec.js + снимки tests/shots/canon-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-005.test.js + e2e/canon-005.spec.js + снимки tests/shots/canon-005-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-014 · Самодописание: показывать план/diff, только через очередь с ревью
 `P3` · **Тип исполнения:** дизайн · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -10033,4 +10044,4 @@
 
 **Результат / где наблюдать.** Пользователь видит: Код-студия и «улучшить NOX» не переписывают JS втихую. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** ворота из свода: tests/canon-014.test.js + e2e/canon-014.spec.js + снимки tests/shots/canon-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live.
+**Verify.** ворота из свода: tests/canon-014.test.js + e2e/canon-014.spec.js + снимки tests/shots/canon-014-{390,768,1200,1920}.png (dark и light × 5 миров, AA); CPU/GPU-бюджет DES-PERF-001; канон V29.3/5 миров на Drive приоритетнее; ветка ops-activate, не web-live. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.

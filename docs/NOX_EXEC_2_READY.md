@@ -89,6 +89,17 @@
 
 Профиль применимости: у каждой задачи ниже уже выписаны только применимые правила с конкретной проверкой; остальные — N/A по основаниям легенды (авто-PASS запрещён).
 
+## ПУТИ УПРАВЛЕНИЯ И ИСПОЛНЕНИЯ СЕРВЕРА NOX
+**A. GitHub control-slot канал (основной, автономный).** Репо MSSTXNEWS/nox-helion-pp-private-build, ветка ops-activate. Исполнитель пушит `control/slotN.cmd`; поллер `deploy/nox_control_poll.py` (в supervisor) каждые ~30с делает `git fetch --depth1 && git reset --hard origin/ops-activate` в `/workspace/nox/control_repo`, исполняет новые/изменённые слоты (таймаут 900с, числовой порядок), пишет вывод в `/workspace/nox/control_reports/slotN.txt`. Сервер только ТЯНЕТ (push read-only). Долгие задачи — через `nohup ... &` с прогрессом в control_reports.
+**B. SSH с ПК владельца.** `ssh -p 24445 root@ssh7.vast.ai` — прямой доступ с его ПК.
+**C. PC-мост (readback, активен).** PowerShell-цикл на ПК владельца тянет по scp `control_reports/*` и `reports.html` в `C:\Users\user1\NOX\PCLINK\server` каждые 30с; основная сессия читает эту папку через мост устройства → видит реальный статус сервера без скриншотов.
+**D. Страницы статуса в обслуживаемой веб-директории.** `slot21→/status.html`, `slot22→/tasks.html`, `slot32→/reports.html`; открываются на Резонансе владельца (`localhost:8899`).
+**E. Google Drive труба (slot33).** Сервер пишет `NOX_SERVER_REPORT.md/.json` + маркер `NOX_DRIVE_PIPE_OK.txt` на Диск владельца (если на сервере есть Drive-creds); основная сессия читает коннектором.
+**F. Резонанс `localhost:8899`.** Живой web-UI нокса на ПК владельца через его SSH-туннель к серверу.
+**G. supervisor (24/7).** `autostart/autorestart`; `supervisorctl status/reread/update` — самоподъём сервисов после перезапуска контейнера.
+**Правило исполнения задач:** любое изменение идёт каналом **A** (слот, или правка кода → слот); проверка (Verify) — через **C/D** (control_reports, страницы статуса) и, при наличии creds, **E**. Деньги/ключи/удаление/отправка — только владелец (Создатель).
+
+
 ## Оглавление по тирам
 - **P0:** `SRV-OPS-005`, `SRV-OPS-001`, `SRV-OPS-002`, `SRV-OPS-044`, `SRV-OPS-019`, `SRV-DISK-001`, `SRV-DISK-003`, `SRV-DISK-002`, `SRV-MODEL-001`, `SRV-MODEL-004`, `SRV-MODEL-003`, `SRV-MODEL-002`, `SRV-MODEL-017`, `SRV-MODEL-016`, `SRV-LIFE-027`, `SRV-LIFE-026`, `SRV-LIFE-002`, `SRV-MERGE-001`, `SRV-MERGE-002`, `SRV-MERGE-003`, `SRV-MERGE-004`, `SRV-MERGE-005`, `DES-SEC-048`, `DES-PERF-002`, `DES-CANON-002`, `DES-CANON-003`, `DES-CANON-004`, `DES-CANON-016`, `DES-QA-001`, `DES-QA-002`, `DES-QA-003`, `DES-QA-004`, `DES-QA-007`
 - **P1:** `SRV-OPS-003`, `SRV-OPS-004`, `SRV-OPS-006`, `SRV-OPS-007`, `SRV-OPS-008`, `SRV-OPS-009`, `SRV-OPS-010`, `SRV-OPS-016`, `SRV-OPS-021`, `SRV-OPS-026`, `SRV-OPS-030`, `SRV-OPS-032`, `SRV-DISK-004`, `SRV-DISK-006`, `SRV-DISK-007`, `SRV-MODEL-005`, `SRV-MODEL-006`, `SRV-MODEL-009`, `SRV-MODEL-010`, `SRV-MODEL-014`, `SRV-MODEL-015`, `SRV-LIFE-003`, `SRV-MERGE-006`, `SRV-MERGE-007`, `SRV-MERGE-008`, `SRV-MERGE-009`, `SRV-MERGE-010`, `SRV-CASCADE-004`, `SRV-CASCADE-010`, `SRV-CASCADE-011`, `SRV-CASCADE-019`, `SRV-BACKEND-012`, `SRV-BACKEND-014`, `SRV-FEAT-001`, `SRV-FEAT-004`, `SRV-FEAT-005`, `SRV-FEAT-010`, `SRV-FEAT-011`, `SRV-FEAT-033`, `DES-PERF-003`, `DES-PERF-006`, `DES-PERF-007`, `DES-PERF-009`, `DES-PERF-005`, `DES-CANON-013`, `DES-CANON-018`, `DES-CANON-022`, `DES-QA-005`, `DES-QA-006`, `DES-QA-008`, `DES-QA-009`
@@ -129,7 +140,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: строки `VERIFY ...` внизу `/status.html`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-001 · Поллер `deploy/nox_control_poll.py` + receipt `nox_control_receipt.py`: git pull каждые 30 с, исполнение…
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** DONE
@@ -160,7 +171,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: отчёт `control_reports/slotN.txt` появляется после push.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-002 · Мастер-скрипт `deploy/nox_full_enable.sh` (flock, бэкап `nox_env.json`/`web_branch`, `ROLLBACK.txt`,…
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** DONE (код)
@@ -191,7 +202,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: `s1..s6` в `full_enable.txt` со статусами ok/held.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-044 · Закрытый удалённый доступ к 24/7 серверу
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -223,7 +234,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Ни один порт сервера не опубликован в интернет; проверка внешним сканом.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-044` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-044` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-019 · Trace Everything: Langfuse + OpenTelemetry GenAI
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -255,7 +266,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: >=99% вызовов имеют trace-id.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-019` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-019` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-DISK-001 · Полная чистка: карантин 123 ГБ unmapped с sha+манифестом, затем реальное освобождение `_to_delete` (одобрено владельцем)
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-DISK (NOX_CODE_TASKS) · **Статус:** RUNNING
@@ -286,7 +297,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (диск, `VERIFY disk`). Что: `диск ДО/после` в `full_enable.txt`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-DISK-003 · Семантика Tier B: rename в `_to_delete` на той же ФС (место не освобождается)
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-DISK (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -317,7 +328,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (диск, `VERIFY disk`). Что: `df /workspace` реально уменьшился.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-DISK-002 · Защита hot-набора: тело `:8104`, ACTIVE-роли, всё открытое процессами (`/proc/*/fd`, `maps`), моложе 15 мин
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-DISK (NOX_CODE_TASKS) · **Статус:** DONE (код)
@@ -348,7 +359,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (диск, `VERIFY disk`). Что: после slot31 `итог: тело :8104 не тронуто`, `/health` те же ACTIVE-роли.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-001 · Загрузка моделей в RAM (`/dev/shm/nox`) с hf-mirror (основной) -> huggingface.co (запасной); ModelScope выключен
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY (по последнему снимку 10 ролей ACTIVE, ~36 ГБ)
@@ -381,7 +392,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: `PROBE hf-mirror ... OK`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-004 · RAM-бюджет по cgroup (`deploy/ram_budget.py`), сторож тела каждые 5 с
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** DONE (код); живой факт в VERIFY
@@ -412,7 +423,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: строка `RAM budget: NNG {... cgroup_limit_gb ...}` без `WARNING: лимит cgroup не определён`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-003 · Независимые эталоны sha в `deploy/model_pins.json` (сейчас пусто) для моделей активных ролей
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION (D2)
@@ -445,7 +456,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: для каждой ACTIVE-роли запись в pins.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-002 · Перезагрузка на версии с независимой сверкой sha
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** PARKED
@@ -476,7 +487,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: `роли ACTIVE: a -> b`, b>a.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-017 · Эмбеддинги и реранкер для памяти
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** TODO
@@ -509,7 +520,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: Выбор по замеру recall@5 на 100 парах RU/EN.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-017` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-017` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-016 · Лицензионный аудит моделей и китов
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** TODO
@@ -541,7 +552,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: Каждая модель и кит в манифесте с SPDX/ссылкой.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-016` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-016` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-027 · Управление данными «я»: шифрование, экспорт, удаление
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-013` -> лист 3
@@ -573,7 +584,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Шифрование бэкапов.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-027` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-027` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-026 · Оценка «живости» и безопасности: eval-сьют
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -605,7 +616,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: >=200 тест-кейсов по 5 осям.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-026` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-026` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-002 · Долговременная память: Mem0 + pgvector
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -636,7 +647,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Запись факта с источником, датой и уверенностью.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MERGE-001 · Создать интеграционную ветку `web-live-merge` от `origin/web-live-redesign` (не от `web-live`, его не трогаем)
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MERGE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -668,7 +679,7 @@
 
 **Результат / где наблюдать.** Где: `/new/` (превью-сборка). Что: ветка существует, `web-live` без изменений.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MERGE-002 · Влить `web-live-wow-assets`
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MERGE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -700,7 +711,7 @@
 
 **Результат / где наблюдать.** Где: `/new/` (превью-сборка). Что: конфликты (проверено пробным слиянием): `src/components/nox-chat.js`, `src/pages/chat.js`, `sw.js`, `tools/build-preview.mjs`. Правило: брать R4 как основу, подключать вызовы `wow-fx` (`decorateEmpty`, `celebrate`, `toast`) поверх.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MERGE-003 · Влить `web-live-sections`
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MERGE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -732,7 +743,7 @@
 
 **Результат / где наблюдать.** Где: `/new/` (превью-сборка). Что: конфликты: `src/chat-extras.js`, `src/components/nox-chat.js`, `sw.js`. Правило: панель «Заметки» и `notes-store` подключить в R4-вёрстку, сохранить дедуп по `mid`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MERGE-004 · Пересчитать ревизии service worker
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MERGE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -764,7 +775,7 @@
 
 **Результат / где наблюдать.** Где: `/new/` (превью-сборка). Что: `sw.js` предкэш содержит `wow-fx.*`, `worldboard.js`, `news.js`, `notes-store.js`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MERGE-005 · Прогон проверок на объединённой ветке
 `P0` · **Тип исполнения:** готовое · **Домен:** SRV-MERGE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -799,7 +810,7 @@
 
 **Результат / где наблюдать.** Где: `/new/` (превью-сборка). Что: все проходят.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-048 · Слить ветку web-live-sections в web-live-redesign
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-CMD-006` -> лист 1, `DES-FX-002` -> лист 1
@@ -828,7 +839,7 @@
 
 **Результат / где наблюдать.** Владелец открывает кандидат-страницу и видит ВСЕ разделы (панель заметок, новости, доска мира, кинотеатр) и эффекты в одном билде, тесты зелёные, боевой web-live не тронут.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-048` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-048` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-002 · Бюджет после слияния wow/sections
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -855,7 +866,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Перемерить stream/idle/пустой экран после слияния: OGL, Notyf, Floating UI, панель заметок.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-002 · Принцип «работаем с готовым»
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -881,7 +892,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Каждое самописное — сверить с готовой библиотекой (топ-3), заменить целиком; тонкий адаптер.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-003 · Эталон V29.3: доступ к исходнику
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -909,7 +920,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Отдельный документ «V29.3» не найден; ZIP бинарный и недоступен через коннектор Drive.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-004 · «5 миров»: исходный документ
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -938,7 +949,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Опорой служат WEB MASTER V13 + канон §10; если у владельца есть отдельный документ — указать id.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-016 · Доступ к Drive-оригиналам для дизайна
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -964,7 +975,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Прочитать ещё не просмотренные WOW-документы (10.11, 23.10), распределить их требования по DES-задачам.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-016` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-016` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-QA-001 · Firefox: unit + e2e + a11y
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-QA (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -993,7 +1004,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: playwright install firefox на машине с доступом; python3 tests/run_all.py --browsers firefox; ручная проверка рисков: :has(), @property, dialog::backdrop, scrollTop при подгрузке истории, mermaid/ECharts SVG.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-QA-002 · WebKit / iOS Safari
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-QA (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -1022,7 +1033,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: То же на WebKit + реальный iOS Safari: backdrop-filter с префиксом, safe-area, viewport 100dvh, жесты панели.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-QA-003 · Real-brain smoke (--real) на :8081
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-QA (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1054,7 +1065,7 @@
 
 **Результат / где наблюдать.** Одна команда выдаёт таблицу «сценарий — PASS/HOLD/FAIL» с реальным мозгом; PASS — условие переключения боевой ветки.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-QA-004 · Заменить синтетические фикстуры записями реального мозга
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-QA (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -1083,7 +1094,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Записать diagram, photo, long, stop, error + 5 шаблонов в tests/fixtures/recorded/; токен только из NOX_TOKEN. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-QA-007 · Ворота переключения web-live: пин SHA и одобрение
 `P0` · **Тип исполнения:** готовое · **Домен:** DES-QA (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -1116,7 +1127,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Пин в deploy/nox_full_enable.sh = 6387bd7 (R3), текущий tip редизайна 23ca597 (R4) — обновить пин после слияния; ff-merge в web-live только после real smoke PASS и слова владельца; веб-ветка web-live в этой задаче не трогается.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 
 ---
@@ -1153,7 +1164,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: см. SRV-CASCADE-001/003.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-004 · `slot28` (A10): повтор full_enable на редизайне
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** RUNNING
@@ -1184,7 +1195,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: то же.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-006 · `slot21` (status.html), `slot22` (tasks.html канбан)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** DONE
@@ -1216,7 +1227,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: `/status.html` и `/tasks.html` открываются, автообновление.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-007 · D6: публичность `/status.html`, `/tasks.html` (адаптер на `0.0.0.0:8080`; логи, пути, роли)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION
@@ -1247,7 +1258,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: решение записано.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-008 · `slot23`: деплой `/new/`; делает `rm -rf "$WD/new"`, самотест с `NOX_STREAM=0` (D7)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION
@@ -1278,7 +1289,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: заменить на slot24-подобное (сохраняет `new.old`) либо принять.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-008` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-008` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-009 · `slot24`: редеплой `/new/` на tip `web-live-redesign` (клонирует tip ветки, без пина)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** DONE (но показывает R4, а не 6387bd7)
@@ -1309,7 +1320,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: `/new/` отдаёт ожидаемый HEAD.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-010 · `slot27`/`slot14`: загрузчик (старый и с cgroup-бюджетом)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** DONE (отработали раньше); перезапуск = SRV-MODEL-006
@@ -1340,7 +1351,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: см. SRV-MODEL-001.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-016 · Решение D9: поэтапное включение флагов с A/B вместо одного прогона
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION
@@ -1371,7 +1382,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: записано решение.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-016` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-016` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-021 · Живой Kanban задач (Planka/Plane + синхронизация)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1404,7 +1415,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Двусторонняя синхронизация статусов <=30 с.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-021` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-021` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-026 · Пуши и PWA: Web Push, ntfy, Telegram
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-024` -> лист 3
@@ -1436,7 +1447,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Подписка и отписка работают, ключи VAPID вне репо.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-026` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-026` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-030 · Sandbox-исполнение для кода и selfwork
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1467,7 +1478,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Код не видит файлы хоста и секреты.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-030` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-030` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-032 · MCP-хаб: реестр коннекторов с правами
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1498,7 +1509,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Каждый коннектор: статус, права, последний вызов.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-032` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-032` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-DISK-004 · План чистки (dry-run)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-DISK (NOX_CODE_TASKS) · **Статус:** DONE
@@ -1529,7 +1540,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (диск, `VERIFY disk`). Что: `ПЛАН ЧИСТКИ` в `logs/disk_cleanup.txt`, ничего не изменено.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-DISK-006 · Регистр диска / кэш HF: `disk_registry.py`, `hf_cache_prune.py`, `disk_audit.sh`
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-DISK (NOX_CODE_TASKS) · **Статус:** DONE (код)
@@ -1560,7 +1571,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (диск, `VERIFY disk`). Что: `VERIFY quarantine` без неожиданных путей.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-DISK-007 · Квоты и жизненный цикл артефактов студий
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-DISK (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1592,7 +1603,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (диск, `VERIFY disk`). Что: Квота на тип с алертом на 80%.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-005 · Карантин битой модели внутри tmpfs (`/dev/shm/nox/_to_delete`), не на диск
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** DONE (код)
@@ -1623,7 +1634,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: в `state/` нет роста `/workspace` при карантине.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-006 · Остаток загрузки по карте: 92 записи, 53 MISSING, 45 в авто-прогоне (~83.2 ГБ)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** RUNNING
@@ -1656,7 +1667,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: `state/NOX_DOWNLOAD_MAP.live.md` без MISSING для авто-набора, либо SKIP с причиной «too big for RAM budget».
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-009 · CPU-рантаймы: Qwen3-Reranker (`llama-server --reranking`), Qwen3-VL на CPU, порты 8301-8309
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY (C15)
@@ -1688,7 +1699,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: `СЛУЖБА <роль> up` для каждой.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-010 · Не-LFS файлы (json/токенайзеры) без проверки целостности
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION (C14)
@@ -1719,7 +1730,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: запись решения.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-014 · Локальные open-модели: vLLM + LiteLLM, роутинг локально/облако
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1752,7 +1763,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: Маршрутизация по роли/длине/бюджету в конфиге.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-014` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-014` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-015 · Набор моделей мультимодальности и голоса (пины и sha)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1784,7 +1795,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: Роли записаны с версией и лицензией.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-015` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-015` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-003 · Эпизодическая и темпоральная память: граф Graphiti
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1815,7 +1826,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Бивременные факты (valid_at/invalid_at).
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MERGE-006 · Убрать дубль маршрутов `scene`/`settings` (одна страница на два маршрута) и обновить `atlas`
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MERGE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1847,7 +1858,7 @@
 
 **Результат / где наблюдать.** Где: `/new/` (превью-сборка). Что: один маршрут, ссылки не ломаются.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MERGE-007 · Новый пин и деплой на `/new/`: новый слот (например `slot32`) по образцу `slot24` с клонированием…
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MERGE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1882,7 +1893,7 @@
 
 **Результат / где наблюдать.** Где: `/new/` (превью-сборка). Что: `/new/` отдаёт HEAD = SHA интеграционной ветки.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MERGE-008 · Переключение живого веба на объединённую сборку
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MERGE (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION
@@ -1914,7 +1925,7 @@
 
 **Результат / где наблюдать.** Где: `/new/` (превью-сборка). Что: `[s3] -> ok ЖИВОЙ ВЕБ = web-live-merge (<sha>)`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-008` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-008` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MERGE-009 · Сверить `NOX_WOW_REFERENCES.md` (есть в ops-activate) и канон Диска (I38, I48, I49, WEB 18/27/29) с итогом
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MERGE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1946,7 +1957,7 @@
 
 **Результат / где наблюдать.** Где: `/new/` (превью-сборка). Что: расхождения перечислены и закрыты.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MERGE-010 · Токены темы: Style Dictionary из ТЗ V29.3
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-MERGE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1978,7 +1989,7 @@
 
 **Результат / где наблюдать.** Где: `/new/` (превью-сборка). Что: Токены 5 миров из ТЗ.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MERGE-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-004 · KV/prompt-кэш (`cache_prompt`, `--cache-reuse`, `--slot-save-path` через llama-swap)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION
@@ -2010,7 +2021,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: `VERIFY flags KV_REUSE=1`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-CASCADE-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-CASCADE-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-010 · Роли без резидентной службы (stt/tts/ocr/segment/visfeat/summarizer/pairrank/jailbreak/factcheck) остаются…
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2042,7 +2053,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: `СЛУЖБА <роль> ... up` в отчёте загрузчика.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-CASCADE-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-CASCADE-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-011 · Спекулятивное декодирование и prefix-cache (скорость как ощущение)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2074,7 +2085,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: Базовые замеры TTFT и ток/с до/после (>=30 прогонов, 4 режима) в `state/night/perf_spec.json`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-CASCADE-011` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-CASCADE-011` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-019 · Поток агент↔UI по стандарту AG-UI
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-CARD-029` -> лист 1, `SRV-FEAT-017` -> лист 1
@@ -2105,7 +2116,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: Бэкенд эмитит события AG-UI (RUN_STARTED, TEXT_MESSAGE_*, TOOL_CALL_*, STATE_SNAPSHOT/DELTA, RUN_FINISHED/ERROR); контрактный тест на схему.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-CASCADE-019` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-CASCADE-019` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-012 · OpenAPI и контрактные тесты для всех `/v7/*`
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2136,7 +2147,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: Все `/v7/*` в схеме.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-BACKEND-012` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-BACKEND-012` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-014 · Passkey/WebAuthn как «рука владельца» для необратимого (step-up)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-CARD-030` -> лист 1, `SRV-BACKEND-013` -> лист 3, `SRV-OPS-022` -> лист 3
@@ -2168,7 +2179,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: Регистрация нескольких ключей (телефон + резервный), список/отзыв ключей владельцем.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-BACKEND-014` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-BACKEND-014` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-001 · P0-фичи в staging (66 позиций каталога; `wired=18`): rerank (`deploy/features/rerank_svc.py`), voice…
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** DONE (код)
@@ -2199,7 +2210,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: `CHECK_OK MODE=staging`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-001` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-004 · Качество: реранк (FlashRank/Qwen3-Reranker CPU) + гибрид BM25+вектор + verifier (MiniCheck/NLI) + json-repair…
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2231,7 +2242,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: замер до/после (ragas/deepeval, P1).
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-004` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-005 · Голос на CPU: STT GigaAM (ru), faster-whisper (en/es); TTS Piper/Kokoro; VAD Silero; запасной sherpa-onnx
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2264,7 +2275,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: `/voice/*` отвечает.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-010 · Голос full-duplex: перебивание, паузы, без кнопки
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-009` -> лист 3, `SRV-FEAT-014` -> лист 3
@@ -2296,7 +2307,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Barge-in прерывает TTS <=300 мс.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-011 · Провайдеры TTS и фирменный голос NOX
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-019` -> лист 3
@@ -2329,7 +2340,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Смена провайдера без изменения клиента.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-011` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-011` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-033 · Google Workspace как источник правды (ТЗ, концепция)
 `P1` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2361,7 +2372,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Список канон-документов в конфиге.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-033` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-033` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-003 · Измерение на реальном GPU и мобильном
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2387,7 +2398,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Мерить FPS/long task на реальном железе и телефоне (320/390).
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-006 · Ленивая загрузка и precache service worker
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2415,7 +2426,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: sw.js конфликтует на всех ветках; добавить проверку «все новые файлы в precache и ревизии актуальны» в run_all.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-007 · Перф- и тестовые ворота в CI
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2442,7 +2453,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Запуск run_all.py --browsers chromium,firefox,webkit + perf --budget на каждом PR в web-live-redesign.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-009 · Скорость как ощущение: стриминг, оптимистичный UI, prefetch
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-CARD-025` -> лист 1
@@ -2468,7 +2479,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Первый токен/кадр ≤ порога, оптимистичные действия, prefetch следующей страницы по наведению.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-005 · Большая история и виртуализация
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION
@@ -2496,7 +2507,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Достаточно ли окна; виртуализация при 1000+ сообщений не делалась.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-013 · Вендор: закреплённые версии, лицензии, SHA, офлайн
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2523,7 +2534,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Каждая библиотека: версия, SHA (V29.3 требует SHA-512), LICENSE, точка подключения, нет дубля рантайма; CDN не обязателен.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-013` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-013` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-018 · Аудит лицензий готовых китов
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2551,7 +2562,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Проверить лицензии: GSAP, Open WebUI (брендинг), tldraw, n8n, XTTS/F5/ElevenLabs, Penpot, Tabler, CoreUI, Preline; зафиксировать версии и SHA.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-018` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-018` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-022 · Каталог готовых блоков: 21st.dev и shadcn directory
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2577,7 +2588,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Шаг «найти готовое» в каждой задаче дизайна: поиск блока по описанию в 21st.dev / ui.shadcn.com/docs/directory, установка одной командой, фиксация выбора.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-022` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-022` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-QA-005 · Визуальная регрессия: скриншоты миров/схем/шаблонов
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-QA (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2607,7 +2618,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Эталонные скриншоты 5 миров × 2 схемы × 5 шаблонов + секции; сравнение с допуском.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-QA-006 · e2e для секций (заметки, доска мира, новости, кинотеатр)
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-QA (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-049` -> лист 1
@@ -2637,7 +2648,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Перенести моки в tests/, добавить в run_all; проверить реальный :8080 и CORS-ленту.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-006` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-QA-008 · XSS/CSP и безопасность богатых ответов
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-QA (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2668,7 +2679,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Тесты на вредоносные ответы (HTML/JS в markdown, mermaid, пояснения перевода), CSP без unsafe-inline где возможно.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-008` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-008` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-QA-009 · Матрица Playwright 390/768/1200/1920 на ключевых страницах
 `P1` · **Тип исполнения:** готовое · **Домен:** DES-QA (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2700,7 +2711,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Единый прогон скриншотов и a11y на четырёх ширинах для всех новых компонентов.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-QA-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 
 ---
@@ -2739,7 +2750,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Создание доски из `NOX_UNIFIED_CONCEPT`/миров.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-027` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-027` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-028 · Uptime Kuma: статус и SLO
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2772,7 +2783,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Монитор на каждую службу из реестра.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-028` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-028` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-031 · n8n «нервы» и рецепты
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2804,7 +2815,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Рецепт сохраняется из истории действий агента.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-031` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-031` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-033 · Каналы Telegram/Slack/Email и непрерывность сессии
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2836,7 +2847,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Разрешён только белый список владельца.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-033` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-033` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-035 · GitHub: PR-бот и статус-бейджи
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-SELFWORK-017` -> лист 3
@@ -2867,7 +2878,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Создание ветки и PR без push в `web-live`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-035` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-035` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-036 · Vercel: только превью-ссылки
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2898,7 +2909,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Только preview-деплой, prod запрещён кодом.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-036` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-036` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-037 · Метрики реального времени: Prometheus/DCGM
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2930,7 +2941,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Ряды GPU util/VRAM/RAM/диск/QPS/токены.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-037` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-037` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-038 · Веб-консоль сервера (xterm.js + Monaco): бэкенд
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2962,7 +2973,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Режим read-only по умолчанию.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-038` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-038` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-039 · CI-гейты качества UI: a11y, вьюпорты, reduced-motion
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2994,7 +3005,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: 0 critical/serious нарушений axe.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-039` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-039` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-040 · Шина событий MQTT
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3026,7 +3037,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Топики описаны и версионированы.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-040` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-040` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-030 · Память как git-репозиторий (blame/revert/ветки)
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-113` -> лист 1, `SRV-LIFE-028` -> лист 3
@@ -3058,7 +3069,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Любая запись памяти = коммит с автором и причиной; индексы Mem0/Graphiti пересобираются из git.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-030` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-030` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-037 · Тест Бейслайна (baseline drift)
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-026` -> лист 1, `SRV-LIFE-028` -> лист 3
@@ -3092,7 +3103,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Эталонные ответы фиксируются владельцем; метрика дрейфа считается детерминированно.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-037` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-037` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-010 · `GET /api/pc-metrics` (уже есть) -> подключить в «CPU/GPU/VRAM» на фронте (uPlot)
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** TODO (фронт; эндпоинт есть)
@@ -3123,7 +3134,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: график в разделе hw.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-BACKEND-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-BACKEND-010` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-018 · Артефакты-приложения в чате: песочница и галерея
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3155,7 +3166,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Запуск в sandbox без сети и без доступа к куки.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-018` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-018` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-021 · Video Studio на Remotion
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3187,7 +3198,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Рендер 30 с видео <=3 мин на сервере.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-021` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-021` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-022 · Генерация видео и обложек: GPU-очередь
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3220,7 +3231,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Очередь с приоритетом и отменой.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-022` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-022` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-023 · Image Studio: ComfyUI с пресетами
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-006` -> лист 3
@@ -3252,7 +3263,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: >=6 пресетов (gen, inpaint, upscale, rembg, style, variations).
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-023` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-023` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-026 · Doc Studio: офис-инструменты
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3283,7 +3294,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Создание и правка каждого из 4 форматов.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-026` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-026` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-028 · Код-студия: code-server и деплой в превью
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3315,7 +3326,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Доступ по токену владельца.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-028` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-028` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-029 · Data/Dashboard-студия
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3346,7 +3357,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Дашборд метрик NOX создаётся командой.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-029` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-029` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-031 · Figma Dev Mode MCP -> токены дизайн-системы
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3378,7 +3389,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Токены цвет/типографика/отступы экспортируются.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-031` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-031` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-032 · Notion: двусторонняя синхронизация страниц проекта
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3410,7 +3421,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Односторонний режим по умолчанию.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-032` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-032` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-036 · Цифровой двойник проекта и граф знаний
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3442,7 +3453,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Узлы: сервисы, репо, документы, задачи, модели.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-036` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-036` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-041 · Голосовая верификация владельца (speaker-ID)
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-120` -> лист 1, `SRV-FEAT-013` -> лист 1
@@ -3474,7 +3485,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Эмбеддинг владельца хранится локально, шифруется (LIFE-027); запись/удаление по явному согласию.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-041` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-041` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-057 · Типографика-движок Typst + Pandoc + Gotenberg
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3505,7 +3516,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Шаблон + данные -> PDF без участия LLM в верстке; побайтово повторяемо на 3 шаблонах.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-057` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-057` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-058 · Досье-сборщик (OCR -> индекс -> пакет)
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3536,7 +3547,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Пачка сканов -> PDF/A с текстовым слоем; точность OCR в отчёте.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-058` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-058` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-059 · Content Credentials (C2PA) на всё сгенерированное
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-CARD-031` -> лист 1
@@ -3568,7 +3579,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Все выходы студий получают манифест C2PA как финальный узел.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-059` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-059` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-062 · Нейтральные протоколы: CalDAV/CardDAV, IMAP/SMTP, WebDAV, Obsidian-vault
 `P2` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-OPS-022` -> лист 3, `SRV-OPS-041` -> лист 3
@@ -3602,7 +3613,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Чтение/запись событий и контактов через CalDAV/CardDAV; тест на Radicale.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-062` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-062` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-063 · Каркас панели Control на Tabler (запасной — CoreUI)
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-067` -> лист 1
@@ -3630,7 +3641,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Оболочка «Мостика»/админ-страниц на готовом Tabler (карточки, таблицы, формы, графики), без сборщика; CoreUI как запасной каркас, если Tabler не подойдёт.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-063` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-063` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-064 · Боевые виджеты: AdminLTE info-box/timeline + плитки в стиле Home Assistant
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-011` -> лист 1
@@ -3658,7 +3669,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Плиточный пульт с кликабельными сущностями (статус сервера/обучения/очередей), timeline событий, info-box; готовые виджеты, не самопис.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-064` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-064` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-065 · Готовые примитивы: Shoelace/Web Awesome + Preline (drawer, dialog, tabs, stepper, tooltip)
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-CMD-011` -> лист 1
@@ -3685,7 +3696,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Заменить самописные drawer/dialog/tabs/stepper/color-picker веб-компонентами; Preline — степперы/модалки там, где нужно.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-065` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-065` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-109 · Dockable-рабочее пространство (dockview)
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-FX-012` -> лист 1, `DES-SEC-081` -> лист 1
@@ -3713,7 +3724,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Перетаскиваемые/плавающие панели с сохранением раскладки для Мостика и студий (видео/музыка).
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-109` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-109` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-110 · Chart-кит дашбордов телеметрии
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-104` -> лист 1
@@ -3741,7 +3752,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Плотные графики и спарклайны для Витальности, GPU/VRAM, обучения.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-110` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-110` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-071 · Kanban живых задач: карточки двигает ИИ, человек меняет приоритет
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-FEAT-026` -> лист 1, `DES-SEC-009` -> лист 1
@@ -3768,7 +3779,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Реальная доска (Planka/Plane/Focalboard или GitHub Projects) с drag-n-drop; очередь исполнителей = колонки; статусы пишет сервер. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-071` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-071` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-079 · Статус-страница и SLO в стиле Uptime Kuma
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-021` -> лист 1
@@ -3796,7 +3807,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Публичная/приватная страница здоровья всех сервисов с SLO и инцидентами; усиливает /status.html. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-079` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-079` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-083 · Консоль сервера и код-студия: xterm.js + Monaco
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-039` -> лист 1, `DES-SEC-072` -> лист 1
@@ -3823,7 +3834,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Терминал и редактор в браузере: логи, команды, просмотр кода; деплой одной кнопкой только в preview. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-083` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-083` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-085 · MCP-хаб: реестр коннекторов-«органов» с правами на каждый
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3850,7 +3861,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Страница «Connectors»: включить/выключить, права, журнал использования; подключил сервер — получил инструменты. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-085` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-085` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-086 · Карточки коннекторов: Notion, GitHub, Google Workspace, Figma
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3878,7 +3889,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Готовые карточки подключения и состояния (Notion MCP, GitHub MCP, Google Drive/Docs MCP, Figma MCP); ТЗ с Диска подтягиваются в контекст. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-086` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-086` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-087 · Каналы Telegram/Slack/Email и единая беседа
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-LIFE-017` -> лист 1, `DES-SEC-076` -> лист 1
@@ -3906,7 +3917,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Настройки каналов, единая сессия между вебом/Telegram/голосом/CLI, уведомления, отчёты в Telegram. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-087` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-087` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-088 · Деплой-коннектор: превью-ссылка для каждой версии, только preview
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -3933,7 +3944,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Каждый результат — ссылка превью (Vercel); прод закрыт правилом «never web-live» без ручного разрешения. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-088` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-088` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-089 · Workflow-автоматизации: визуальные сценарии «если X → NOX делает Y»
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-LIFE-011` -> лист 1
@@ -3961,7 +3972,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Встроенный/ссылочный редактор n8n/Activepieces как «нервы» NOX; шаблоны. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-089` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-089` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-090 · Sandbox-исполнение: окно безопасного запуска кода/экспериментов
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-035` -> лист 1
@@ -3989,7 +4000,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Экран изолированных окружений: что запущено, вывод, лимиты; журнал действий браузер-агента. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-090` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-090` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-011 · Бюджет живых графиков и потоков
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-084` -> лист 1
@@ -4017,7 +4028,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Ограничение частоты, кольцевые буферы, пауза вне viewport.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-011` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-011` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-012 · Offline-first PWA и бесшовная докачка
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-076` -> лист 1
@@ -4045,7 +4056,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Оболочка и последние данные доступны офлайн; докачка/повторная отправка очереди.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-012` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-012` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-013 · Pretext: раскладка текста без DOM для виртуального чата
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-CARD-028` -> лист 1
@@ -4073,7 +4084,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Измерение многострочного текста вне reflow (~120 fps): виртуальный чат без «прыжков» высоты при стриме.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-013` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-PERF-013` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-024 · MCP-клиент: подключение инструментов
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4101,7 +4112,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Список серверов в настройках, tool-call карточки, MCP-приложения в iframe sandbox. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-FEAT-024` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-FEAT-024` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-FEAT-025 · Запуск кода и терминал-карточка
 `P2` · **Тип исполнения:** готовое · **Домен:** DES-FEAT (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -4128,7 +4139,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Изолированный воркер/контейнер, stdout по SSE, ANSI-парсер. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-FEAT-025` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-FEAT-025` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 
 ---
@@ -4164,7 +4175,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: `playwright chromium launch OK`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-011` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-011` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-012 · Парковка A1 (web_live_redesign), A2, A3, A4, A5, A11
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** PARKED
@@ -4195,7 +4206,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: A2/A3/A1 подменены флагами full_enable (закрыть как superseded).
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-012` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-OPS-012` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-DISK-005 · `slot16` (A8b) дублирует slot31
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-DISK (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION
@@ -4226,7 +4237,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (диск, `VERIFY disk`). Что: `control/` не содержит двух разных реальных чисток.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-DISK-005` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-007 · VRAM-тяжёлые (skywork-reward, math-prm, bespoke-minicheck-7b, lynx-8b, skywork-vl-reward, ace-step,…
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION (D1)
@@ -4259,7 +4270,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: свободная VRAM >= нужной.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-007` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-008 · GPU-тир (совет/тело, gpt-oss-120b, body-mtp)
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION (D1)
@@ -4290,7 +4301,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: то же + отсутствие деградации тела.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-008` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-008` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-011 · Баг `deploy/download_mx_models.sh`: у Chatterbox пустой include (скачал бы 23,6 ГБ вместо 3,4)
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4321,7 +4332,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: grep по скрипту: у всех моделей непустой include.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-011` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-011` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-012 · Док `docs/NOX_DOWNLOAD_MAP.md`: итог «82» устарел (92), часть записей «запись не проверена»
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4352,7 +4363,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: число записей в итоге = числу в `model_map.json`.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-012` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-012` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-MODEL-013 · Если исходящий путь к hf-mirror закрыт (все `PROBE FAIL`): side-load
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-MODEL (NOX_CODE_TASKS) · **Статус:** TODO (условная)
@@ -4385,7 +4396,7 @@
 
 **Результат / где наблюдать.** Где: `/status.html` (роли ACTIVE, `VERIFY integrity`). Что: модели появляются в карте как загруженные с sha в манифесте.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-013` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-MODEL-013` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-016 · On-device LoRA-самообучение: OFF по умолчанию
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4417,7 +4428,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: `NOX_TRAINING=off` по умолчанию, проверка `nox_training_off.sh` зелёная.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-016` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-LIFE-016` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-002 · Применение P0 к живому (`NOX_APPLY=1 NOX_STAGING=0`)
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** PARKED / NEEDS-DECISION (D8)
@@ -4448,7 +4459,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: после: рестарт тела не требуется или согласован.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-002` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-003 · llama-swap: `--cache-reuse`, `--slot-save-path`, поле `proxy:`
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION
@@ -4480,7 +4491,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: = SRV-CASCADE-004.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-003` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-009 · Мульти-сервинг без llama-swap: gateway `:8793` + резидентные CPU llama-server (8301-8309) + LiteLLM опцией (P1)
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4512,7 +4523,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: службы up, брейн-скан не видит порты 8301-8309.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-009` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-019 · Совместная доска tldraw с курсором ИИ
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4544,7 +4555,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Два клиента и ИИ в одной комнате.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-019` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-019` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-020 · Penpot: дизайн-студия через API
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4575,7 +4586,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Penpot запущен за прокси, данные локально.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-020` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-020` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-024 · Music Studio: генерация, стемы, DAW-данные
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4607,7 +4618,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Трек 60 с <=2 мин.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-024` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-024` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-027 · 3D-студия: просмотр и генерация
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4639,7 +4650,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Картинка -> GLB <=2 мин.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-027` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-027` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-030 · Dub-pipeline: автодубляж
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-012` -> лист 3
@@ -4673,7 +4684,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Субтитры и дубляж отдельными дорожками.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-030` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-030` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-037 · Жесты и внимание (MediaPipe, opt-in)
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-CASCADE-018` -> лист 3
@@ -4705,7 +4716,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Выключено по умолчанию, явное согласие.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-037` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-037` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-039 · Home Assistant: умный дом как орган
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4736,7 +4747,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Allowlist сущностей.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-039` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-039` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-044 · Resolve-мост «финиш в DaVinci»
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4768,7 +4779,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Сервер NOX шлёт задачу, агент на машине с Resolve принимает; без Resolve — честный HOLD.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-044` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-044` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-045 · OTIO-обмен таймлайнами
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-118` -> лист 1
@@ -4800,7 +4811,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Round-trip OTIO -> EDL/FCPXML -> OTIO без потери клипов/таймкодов на 5 эталонных проектах.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-045` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-045` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-046 · Цвет-пайплайн (видео + печать)
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4831,7 +4842,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Пресеты LUT применяются в ffmpeg-графе; контрольный кадр совпадает с эталоном (ΔE ≤2).
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-046` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-046` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-047 · Громкость и мастеринг по стандартам
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION — решение владельца: Matchering GPL-3 (способ интеграции или отказ)
@@ -4863,7 +4874,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Целевые профили (ТВ, YouTube, подкаст) дают измеренный LUFS в пределах ±0.5 и true-peak ≤ -1 dBTP.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-047` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-047` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-048 · Диаризация + пословное выравнивание + QC субтитров
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION — решение владельца: pyannote gated-веса (принять условия или заменить)
@@ -4897,7 +4908,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Выходной JSON: слова с таймингами и спикерами; DER на тестовых записях в отчёте.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-048` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-048` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-049 · Липсинк-дубляж
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION — решение владельца: Лицензии весов липсинка (коммерческое использование)
@@ -4930,7 +4941,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Работает как хвост Dub-pipeline на GPU-очереди; без GPU — HOLD.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-049` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-049` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-050 · Клик-вырезание и ротоскопия видео
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4961,7 +4972,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Клик (x,y,кадр) -> маска по клипу; IoU ≥0.85 на 3 тестовых клипах.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-050` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-050` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-051 · Интерполяция кадров и видео-реставрация
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -4992,7 +5003,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Режимы: x2/x4 fps, слоумо, апскейл x2; отчёт VMAF/PSNR.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-051` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-051` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-052 · Нотная студия
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -5024,7 +5035,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Аудио -> MIDI (Basic Pitch) с F-мерой на тестовой монофонии ≥0.8.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-052` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-052` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-053 · Код-CAD: параметрическое 3D для реальных деталей
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -5055,7 +5066,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Модель из текста с параметрами (допуск, размеры); экспорт STEP/STL/DXF.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-053` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-053` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-054 · Говорящий 3D-аватар (VRM + виземы)
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-117` -> лист 1, `SRV-LIFE-018` -> лист 3
@@ -5087,7 +5098,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Виземы синхронизированы с аудио (задержка ≤80 мс).
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-054` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-054` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-055 · RAW-фото и DAM (медиатека)
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION — решение владельца: Immich AGPL-3 (отдельный сервис или альтернатива)
@@ -5118,7 +5129,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Пакетная проявка RAW стилем; EXIF/IPTC читаются/пишутся без потери.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-055` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-055` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-056 · Сертифицируемый перевод: ЭЦП + штамп времени + TBX
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -5149,7 +5160,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: PDF подписывается PAdES + метка времени; проверка в Acrobat/pyHanko проходит.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-056` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-056` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-060 · OBS/трансляция: NOX-режиссёр
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO
@@ -5180,7 +5191,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Список разрешённых действий (сцена, титр, запись); «Старт стрима наружу» — только hold-to-confirm.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-060` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-060` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-061 · Продакшн-трекинг и таймкод-ревью (Kitsu)
 `P3` · **Тип исполнения:** готовое · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION — решение владельца: Kitsu AGPL-3
@@ -5214,7 +5225,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Публикация рендера из студии в Kitsu как версии; статус зеркалится на канбан.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-061` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY SRV-FEAT-061` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-077 · Доска миров в Miro (MCP): карта 5 миров как живая доска
 `P3` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-006` -> лист 1, `DES-SEC-051` -> лист 1
@@ -5243,7 +5254,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Вкладка «Доска»: NOX как MCP-клиент рисует карту миров/задач в Miro; изменения человека читаются обратно. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-077` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-077` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-078 · Совместный холст tldraw/Excalidraw: курсор ИИ, скриншот → vision → действие
 `P3` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-034` -> лист 1
@@ -5271,7 +5282,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Бесконечный холст, где человек и ИИ правят одновременно, виден курсор ИИ; «make real»-сценарий. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-078` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-078` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-080 · Digital twin: 3D/граф-карта инфраструктуры и проекта в реальном времени
 `P3` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-082` -> лист 1
@@ -5300,7 +5311,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карта сервера, репо, документов Диска, обучения, зависимостей; обновляется сама; клик → деталь. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-080` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-080` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-096 · Design Studio: Penpot + tldraw, правка макета словами
 `P3` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-007` -> лист 1, `DES-TOK-018` -> лист 1
@@ -5328,7 +5339,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Penpot в iframe + адаптер «NOX → Penpot API»; наброски на tldraw; экспорт в код/токены. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-096` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-096` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-108 · Карта инфраструктуры и «география» задач (MapLibre + deck.gl)
 `P3` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-SEC-104` -> лист 1
@@ -5355,7 +5366,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Карта/гео-слои, 3D-колонки, потоки: активность агентов/серверов, показывается при ≥2 хостах. До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-108` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-108` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-119 · Пульт-PWA: удалённый доступ, устройства и ACL
 `P3` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND
@@ -5383,7 +5394,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Список устройств tailnet, отзыв доступа, passkey-вход, статус «сервер невидим из интернета». До появления серверной части — честный HOLD «нет данных» с причиной (DES-SEC-053), без имитации.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-119` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-119` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-SEC-107 · Админ-экраны на HeroUI/Mantine (логи, очередь)
 `P3` · **Тип исполнения:** готовое · **Домен:** DES-SEC (NOX_DESIGN_TASKS) · **Статус:** NEEDS-DECISION · **Многотиповая, кросс-ссылки:** `DES-SEC-060` -> лист 1
@@ -5410,7 +5421,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Готовые наборы с формами/датапикерами/нотификациями для служебных страниц, где эффекты не нужны.
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-107` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-SEC-107` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-015 · Проверка атрибуций [U] в WOW_REFERENCES
 `P3` · **Тип исполнения:** готовое · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -5436,4 +5447,4 @@
 
 **Результат / где наблюдать.** Пользователь видит: Перед показом владельцу «у X сделано так» перепроверить на самом продукте; пометить [U].
 
-**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-015` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`.
+**Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-015` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.

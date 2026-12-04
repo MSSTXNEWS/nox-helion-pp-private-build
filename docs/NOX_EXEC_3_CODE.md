@@ -86,6 +86,17 @@
 
 Профиль применимости: у каждой задачи ниже уже выписаны только применимые правила с конкретной проверкой; остальные — N/A по основаниям легенды (авто-PASS запрещён).
 
+## ПУТИ УПРАВЛЕНИЯ И ИСПОЛНЕНИЯ СЕРВЕРА NOX
+**A. GitHub control-slot канал (основной, автономный).** Репо MSSTXNEWS/nox-helion-pp-private-build, ветка ops-activate. Исполнитель пушит `control/slotN.cmd`; поллер `deploy/nox_control_poll.py` (в supervisor) каждые ~30с делает `git fetch --depth1 && git reset --hard origin/ops-activate` в `/workspace/nox/control_repo`, исполняет новые/изменённые слоты (таймаут 900с, числовой порядок), пишет вывод в `/workspace/nox/control_reports/slotN.txt`. Сервер только ТЯНЕТ (push read-only). Долгие задачи — через `nohup ... &` с прогрессом в control_reports.
+**B. SSH с ПК владельца.** `ssh -p 24445 root@ssh7.vast.ai` — прямой доступ с его ПК.
+**C. PC-мост (readback, активен).** PowerShell-цикл на ПК владельца тянет по scp `control_reports/*` и `reports.html` в `C:\Users\user1\NOX\PCLINK\server` каждые 30с; основная сессия читает эту папку через мост устройства → видит реальный статус сервера без скриншотов.
+**D. Страницы статуса в обслуживаемой веб-директории.** `slot21→/status.html`, `slot22→/tasks.html`, `slot32→/reports.html`; открываются на Резонансе владельца (`localhost:8899`).
+**E. Google Drive труба (slot33).** Сервер пишет `NOX_SERVER_REPORT.md/.json` + маркер `NOX_DRIVE_PIPE_OK.txt` на Диск владельца (если на сервере есть Drive-creds); основная сессия читает коннектором.
+**F. Резонанс `localhost:8899`.** Живой web-UI нокса на ПК владельца через его SSH-туннель к серверу.
+**G. supervisor (24/7).** `autostart/autorestart`; `supervisorctl status/reread/update` — самоподъём сервисов после перезапуска контейнера.
+**Правило исполнения задач:** любое изменение идёт каналом **A** (слот, или правка кода → слот); проверка (Verify) — через **C/D** (control_reports, страницы статуса) и, при наличии creds, **E**. Деньги/ключи/удаление/отправка — только владелец (Создатель).
+
+
 ## Оглавление по тирам
 - **P0:** `SRV-CASCADE-006`, `SRV-CASCADE-001`, `SRV-CASCADE-008`, `SRV-CASCADE-002`, `SRV-CASCADE-003`, `SRV-CASCADE-012`, `SRV-CASCADE-016`, `SRV-OPS-014`, `SRV-OPS-023`, `SRV-OPS-022`, `SRV-OPS-029`, `SRV-BACKEND-013`, `SRV-LIFE-028`, `SRV-LIFE-025`, `SRV-LIFE-001`, `SRV-LIFE-005`, `SRV-LIFE-017`, `SRV-LIFE-012`, `SRV-SELFWORK-001`, `SRV-SELFWORK-002`, `SRV-SELFWORK-008`, `DES-PERF-004`, `DES-BRAIN-012`, `DES-BRAIN-001`, `DES-QA-010`
 - **P1:** `SRV-CASCADE-005`, `SRV-CASCADE-007`, `SRV-CASCADE-013`, `SRV-CASCADE-014`, `SRV-CASCADE-015`, `SRV-CASCADE-017`, `SRV-CASCADE-018`, `SRV-CASCADE-020`, `SRV-OPS-013`, `SRV-OPS-015`, `SRV-OPS-017`, `SRV-OPS-018`, `SRV-OPS-020`, `SRV-OPS-024`, `SRV-OPS-025`, `SRV-OPS-041`, `SRV-OPS-042`, `SRV-OPS-043`, `SRV-OPS-045`, `SRV-OPS-046`, `SRV-BACKEND-001`, `SRV-BACKEND-002`, `SRV-BACKEND-003`, `SRV-BACKEND-011`, `SRV-LIFE-004`, `SRV-LIFE-008`, `SRV-LIFE-009`, `SRV-LIFE-010`, `SRV-LIFE-011`, `SRV-LIFE-013`, `SRV-LIFE-015`, `SRV-LIFE-018`, `SRV-LIFE-019`, `SRV-LIFE-020`, `SRV-LIFE-022`, `SRV-LIFE-023`, `SRV-LIFE-024`, `SRV-LIFE-038`, `SRV-LIFE-040`, `SRV-SELFWORK-003`, `SRV-SELFWORK-004`, `SRV-SELFWORK-005`, `SRV-SELFWORK-006`, `SRV-SELFWORK-007`, `SRV-SELFWORK-012`, `SRV-SELFWORK-013`, `SRV-SELFWORK-016`, `SRV-SELFWORK-017`, `SRV-FEAT-014`, `SRV-FEAT-015`, `SRV-FEAT-040`, `DES-PERF-008`, `DES-PERF-010`, `DES-CANON-007`
@@ -126,7 +137,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: `VERIFY flags NOX_VRAM_GB=N` с N <= реального `nvidia-smi memory.total`.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_006.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-006` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_006.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-006` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-001 · Каскад в `deploy/razum/smart_chat.py`: декомпозиция всегда; локальный совет только при d>=2 через `:8793`, по…
 `P0` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY (в коде DONE)
@@ -159,7 +170,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: `/status.html`: `VERIFY cascade_council PASS`.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-001` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-001` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-008 · Блокер llm7 за `:8793` (если совет не отвечает)
 `P0` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -191,7 +202,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: `cascade_council PASS`.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_008.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-008` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_008.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-008` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-002 · `NOX_PAR_ADV=1`: тело и декомпозиция параллельно, старшие стартуют вместе с советом при d>=3
 `P0` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -223,7 +234,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: `VERIFY flags ... PAR_ADV=1`.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_002.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-002` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_002.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-002` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-003 · Потоковая отдача `NOX_STREAM=1`
 `P0` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY · **Многотиповая, кросс-ссылки:** `SRV-CASCADE-019` -> лист 2
@@ -256,7 +267,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: `VERIFY flags STREAM=1`.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_003.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-003` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_003.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-003` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-012 · Видимый диспут совета: поток реплик
 `P0` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -289,7 +300,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: Событие на каждую реплику с id голоса и раундом.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_012.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-012` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_012.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-012` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-016 · Провенанс на каждом утверждении
 `P0` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -321,7 +332,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: >=90% фактических утверждений имеют источник на тестовом наборе.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_016.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-016` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_016.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-016` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-014 · Смок `deploy/web_smoke.py`: нет playwright = FAIL, 2 реальных хода, сравнение `/v7/health` с заведомо…
 `P0` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** DONE (код) · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -352,7 +363,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: `VERIFY web_smoke PASS` на staging и на live.
 
-**Verify.** юнит-тест `tests/test_srv_ops_014.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-014` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_014.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-014` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-023 · Kill-switch и «красная кнопка»
 `P0` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -384,7 +395,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Остановка всех агентов <=5 с.
 
-**Verify.** юнит-тест `tests/test_srv_ops_023.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-023` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_023.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-023` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-022 · Approval Inbox, hold-to-confirm, dry-run, Undo, уровни автономии
 `P0` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -416,7 +427,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Необратимое действие не выполняется без подтверждения.
 
-**Verify.** юнит-тест `tests/test_srv_ops_022.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-022` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_022.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-022` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-029 · Неизменяемый журнал «чёрный ящик»
 `P0` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -447,7 +458,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Запись невозможно изменить без разрыва цепочки.
 
-**Verify.** юнит-тест `tests/test_srv_ops_029.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-029` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_029.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-029` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-013 · Аутентификация и скоупы владельца для чувствительных эндпоинтов
 `P0` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2
@@ -478,7 +489,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: Без токена 401 на чувствительных.
 
-**Verify.** юнит-тест `tests/test_srv_backend_013.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-013` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_013.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-013` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-028 · Главный переключатель и поэтапный запуск «жизни»
 `P0` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -509,7 +520,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: По умолчанию `off`, включение по этапам.
 
-**Verify.** юнит-тест `tests/test_srv_life_028.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-028` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_028.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-028` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-025 · Здоровые границы: защита от зависимости
 `P0` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -540,7 +551,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Ни одной фразы вида «не уходи», «мне без тебя плохо», вины и шантажа (тест на 100 прогонах).
 
-**Verify.** юнит-тест `tests/test_srv_life_025.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-025` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_025.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-025` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-001 · Непрерывность «я»: постоянное ядро идентичности
 `P0` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -572,7 +583,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Идентичность грузится до первого токена, проверено трассой.
 
-**Verify.** юнит-тест `tests/test_srv_life_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-001` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-001` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-005 · `/self`: честная самомодель
 `P0` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -604,7 +615,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Содержит версии, роли, ресурсы, последние ошибки, ограничения.
 
-**Verify.** юнит-тест `tests/test_srv_life_005.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-005` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_005.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-005` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-017 · Метапознание: калибровка уверенности и «не знаю»
 `P0` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -636,7 +647,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: ECE <=0.1 на 200 вопросах.
 
-**Verify.** юнит-тест `tests/test_srv_life_017.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-017` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_017.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-017` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-012 · Консилиум внутренних голосов
 `P0` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -668,7 +679,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: >=4 голоса с различимыми системными ролями.
 
-**Verify.** юнит-тест `tests/test_srv_life_012.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-012` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_012.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-012` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-001 · Исполнитель `deploy/razum/selfwork.py` + `selfwork_install.sh`, очередь `state/selfwork/queue.jsonl`
 `P0` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** RUNNING
@@ -699,7 +710,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: служба `nox_selfwork` RUNNING.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-001` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-001` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-002 · night-01 council_reliability: советники через `:8793`
 `P0` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -730,7 +741,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: на каждом из 3 повторов d2 и d3 final != null, <120 с, совет непуст, >=2 разных семейств (`seniors_map.json`).
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_002.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-002` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_002.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-002` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-008 · night-07 perf_baseline
 `P0` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -761,7 +772,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: 72 прогона (4 режима x 6 вопросов x 3) без исключений.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_008.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-008` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_008.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-008` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-004 · Правило «один WebGL-контекст + один FX-слой»
 `P0` · **Тип исполнения:** код · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -790,7 +801,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Сцена three.js + возможная OGL-аврора + ECharts-canvas: не более одного WebGL, пауза в фоне/вне экрана, MAX/BALANCED/ECO.
 
-**Verify.** юнит-тест `tests/test_des_perf_004.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-PERF-004` на `/status.html`.
+**Verify.** юнит-тест `tests/test_des_perf_004.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-PERF-004` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-012 · Лексикон честности: «функциональное состояние» и линтер формулировок
 `P0` · **Тип исполнения:** код · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-A11Y-012` -> лист 1, `DES-LIFE-019` -> лист 1, `DES-LIFE-020` -> лист 1, `DES-LIFE-021` -> лист 1
@@ -873,7 +884,7 @@
 
 **Результат / где наблюдать.** Во всём интерфейсе единый честный язык; CI блокирует фразы, имитирующие чувства/человека.
 
-**Verify.** юнит-тест `tests/test_des_brain_012.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-BRAIN-012` на `/status.html`.
+**Verify.** юнит-тест `tests/test_des_brain_012.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-BRAIN-012` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-BRAIN-001 · BrainBus: единая шина «мозг → интерфейс» (SSE + REST + телеметрия)
 `P0` · **Тип исполнения:** код · **Домен:** DES-BRAIN (NOX_DESIGN_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `DES-A11Y-012` -> лист 1, `DES-LIFE-001` -> лист 1, `DES-LIFE-004` -> лист 1, `DES-LIFE-021` -> лист 1, `DES-SEC-102` -> лист 1
@@ -904,7 +915,7 @@
 
 **Результат / где наблюдать.** Пользователь видит в шапке крошечный честный индикатор связи с разумом (подключён / переподключаюсь / недоступен) и ощущение, что весь интерфейс «дышит» от одних и тех же настоящих событий.
 
-**Verify.** юнит-тест `tests/test_des_brain_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-BRAIN-001` на `/status.html`.
+**Verify.** юнит-тест `tests/test_des_brain_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-BRAIN-001` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-QA-010 · Автотесты честности: «это ИИ», нет фальшивых LIVE, нет манипулятивных паттернов
 `P0` · **Тип исполнения:** код · **Домен:** DES-QA (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -930,7 +941,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Линтер строк и e2e: метка ИИ на присутствии, запрет фраз «я живой/чувствую по-настоящему», запрет streak/вины в уведомлениях.
 
-**Verify.** юнит-тест `tests/test_des_qa_010.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-QA-010` на `/status.html`.
+**Verify.** юнит-тест `tests/test_des_qa_010.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-QA-010` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 
 ---
@@ -966,7 +977,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: `VERIFY cascade_lock`: один владелец.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_005.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-005` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_005.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-005` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-007 · `illustrate.py`: mermaid/ECharts с валидацией, фоллбек Википедии
 `P1` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -997,7 +1008,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: `make_chart` принимает валидный mermaid pie, отвергает диаграмму с `<script>`.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_007.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-007` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_007.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-007` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-013 · Ветви-близнецы совета (мультивселенная решений)
 `P1` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1030,7 +1041,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: N от 2 до 4 ветвей, лимит по бюджету SRV-OPS-025.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_013.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-013` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_013.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-013` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-014 · Второе мнение другой моделью
 `P1` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1063,7 +1074,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: Выбор модели из другого семейства автоматически.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_014.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-014` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_014.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-014` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-015 · Политика «спросить или решить сам»
 `P1` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1094,7 +1105,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: Матрица риск x уверенность в YAML, версионируется.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_015.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-015` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_015.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-015` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-017 · Протокол потока: stop/continue/regenerate
 `P1` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2
@@ -1125,7 +1136,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: Stop срабатывает <=500 мс и освобождает GPU-слот.
 
-**Verify.** юнит-тест `tests/test_srv_cascade_017.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-017` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_017.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-017` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-018 · Единый интент-роутер ввода (Cmd+K, голос, текст)
 `P1` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO
@@ -1158,7 +1169,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: >=12 типов намерений (мир, студия, агент, память, настройка…).
 
-**Verify.** юнит-тест `tests/test_srv_cascade_018.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-018` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_018.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-018` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-CASCADE-020 · Инспектор окна контекста (context X-ray)
 `P1` · **Тип исполнения:** код · **Домен:** SRV-CASCADE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-112` -> лист 1
@@ -1190,7 +1201,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: Раскладка блоков суммируется с реальным размером окна ±1% (сверка с токенайзером модели).
 
-**Verify.** юнит-тест `tests/test_srv_cascade_020.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-020` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_020.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-020` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-013 · Ночной оркестратор: `deploy/night/nox_overnight.sh`, `nox_night_probe.sh`, `nox_live_verify.sh`,…
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** DONE (код) · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1221,7 +1232,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: `bash -n` OK.
 
-**Verify.** юнит-тест `tests/test_srv_ops_013.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-013` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_013.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-013` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-015 · Расширить смок: Chromium+Firefox+WebKit, живой NDJSON, 150+ сообщений, иллюстрации (C16)
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1252,7 +1263,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: три движка на всех страницах смока.
 
-**Verify.** юнит-тест `tests/test_srv_ops_015.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-015` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_015.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-015` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-017 · «Мостик»: агрегирующее API состояния
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1284,7 +1295,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Снимок содержит агентов, очереди, ресурсы, последние 20 решений.
 
-**Verify.** юнит-тест `tests/test_srv_ops_017.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-017` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_017.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-017` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-018 · Agent Graph Live: стрим графа исполнения
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1316,7 +1327,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Событие узла: id, родитель, тип, статус, длительность.
 
-**Verify.** юнит-тест `tests/test_srv_ops_018.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-018` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_018.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-018` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-020 · Time-travel и ветвление состояния
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1348,7 +1359,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Точка создаётся автоматически перед рискованным действием.
 
-**Verify.** юнит-тест `tests/test_srv_ops_020.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-020` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_020.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-020` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-024 · Часовой Инспектор-страж
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1379,7 +1390,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Находит задачу без движения >2 ч.
 
-**Verify.** юнит-тест `tests/test_srv_ops_024.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-024` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_024.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-024` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-025 · Бюджеты и «топливо»
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1410,7 +1421,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Лимит на задачу, на день, на исполнителя.
 
-**Verify.** юнит-тест `tests/test_srv_ops_025.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-025` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_025.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-025` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-041 · Защита потока данных в стиле CaMeL: capability + planner/quarantined
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-111` -> лист 1, `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1442,7 +1453,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Планировщик получает только доверенный ввод; карантинная модель не имеет доступа к инструментам с побочными эффектами.
 
-**Verify.** юнит-тест `tests/test_srv_ops_041.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-041` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_041.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-041` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-042 · Линтер «смертельной тройки» на сессию
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-111` -> лист 1, `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1473,7 +1484,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Для каждой сессии считаются три флага (private/untrusted/exfil) по реальным событиям, не по догадке.
 
-**Verify.** юнит-тест `tests/test_srv_ops_042.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-042` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_042.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-042` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-043 · Режим «владелец недоступен» (away / dead-man's)
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-116` -> лист 1, `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1504,7 +1515,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Пороги N (часы) и список «что разрешено» задаёт владелец; по умолчанию авто-понижение до L1.
 
-**Verify.** юнит-тест `tests/test_srv_ops_043.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-043` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_043.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-043` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-045 · Мандат с самоистечением (Daemon-пакт)
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-028` -> лист 1, `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1535,7 +1546,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Мандат без TTL/бюджета не создаётся; по истечении действие останавливается само.
 
-**Verify.** юнит-тест `tests/test_srv_ops_045.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-045` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_045.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-045` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-OPS-046 · Остывание необратимого (cool-off) и аудит самообхода
 `P1` · **Тип исполнения:** код · **Домен:** SRV-OPS (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-028` -> лист 1, `SRV-BACKEND-014` -> лист 2, `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -1566,7 +1577,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Классы необратимого перечислены; задержка ≥60 с, отмена в любой момент.
 
-**Verify.** юнит-тест `tests/test_srv_ops_046.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-046` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_046.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-046` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-001 · `GET /v7/media/catalog`
 `P1` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2
@@ -1598,7 +1609,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: раздел «Кинотеатр»: карточка «Медиатека сервера» LIVE, список показан.
 
-**Verify.** юнит-тест `tests/test_srv_backend_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-001` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-001` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-002 · `GET /v7/feed?url=<https RSS/Atom>`
 `P1` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2
@@ -1629,7 +1640,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: «Новости»: ленты без CORS читаются, прокси LIVE.
 
-**Verify.** юнит-тест `tests/test_srv_backend_002.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-002` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_002.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-002` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-003 · `GET/POST /v7/state/world_board`
 `P1` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2
@@ -1660,7 +1671,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: «Доска мира»: проба LIVE, сохранённая доска возвращается после перезагрузки.
 
-**Verify.** юнит-тест `tests/test_srv_backend_003.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-003` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_003.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-003` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-011 · Присяжный перевод (режим Резонанса): `POST /v7/translate/sworn` на razum
 `P1` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** NEEDS-BACKEND (TODO) · **Многотиповая, кросс-ссылки:** `SRV-FEAT-057` -> лист 2, `SRV-MODEL-001` -> лист 2
@@ -1692,7 +1703,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: (1) на тестовом тексте ru->es, es->ru, ru->en, en->ru ответ 200, у каждого сегмента непустые `src`, `translation`, `back`, одинаковый стабильный `id` во всех трёх полях, число сегментов = числу предложений/абзацев.
 
-**Verify.** юнит-тест `tests/test_srv_backend_011.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-011` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_011.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-011` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-004 · Консолидация и забывание
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -1724,7 +1735,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Каждая запись имеет score и дату пересмотра.
 
-**Verify.** юнит-тест `tests/test_srv_life_004.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-004` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_004.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-004` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-008 · Поток внутреннего монолога
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -1757,7 +1768,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Лента отдельным каналом, по умолчанию свернута.
 
-**Verify.** юнит-тест `tests/test_srv_life_008.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-008` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_008.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-008` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-009 · Собственные интересы и любопытство: очередь открытых вопросов
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -1788,7 +1799,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Очередь с причиной и приоритетом.
 
-**Verify.** юнит-тест `tests/test_srv_life_009.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-009` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_009.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-009` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-010 · Сон и сновидения: консолидация и рекомбинация
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -1819,7 +1830,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Запуск только при простое ночью.
 
-**Verify.** юнит-тест `tests/test_srv_life_010.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-010` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_010.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-010` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-011 · Рефлексия: обобщения из эпизодов
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -1850,7 +1861,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Каждый вывод ссылается на >=2 эпизода.
 
-**Verify.** юнит-тест `tests/test_srv_life_011.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-011` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_011.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-011` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-013 · Мировая модель: dry-run последствий
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2, `SRV-OPS-030` -> лист 2
@@ -1881,7 +1892,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Для действий уровня «опасно» dry-run обязателен.
 
-**Verify.** юнит-тест `tests/test_srv_life_013.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-013` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_013.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-013` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-015 · Учёба на траекториях без изменения весов (Reflexion)
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -1912,7 +1923,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Урок: ситуация, ошибка, правило, проверка.
 
-**Verify.** юнит-тест `tests/test_srv_life_015.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-015` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_015.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-015` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-018 · Модель эмоционального состояния
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -1944,7 +1955,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: 6-8 переменных с диапазонами и затуханием.
 
-**Verify.** юнит-тест `tests/test_srv_life_018.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-018` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_018.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-018` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-019 · Тон ответа из эмоционального состояния
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-011` -> лист 2, `SRV-LIFE-026` -> лист 2
@@ -1975,7 +1986,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Стиль меняется измеримо на A/B (судья).
 
-**Verify.** юнит-тест `tests/test_srv_life_019.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-019` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_019.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-019` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-020 · Личность как редактируемая конституция
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -2006,7 +2017,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Принципы в репо с версией и diff.
 
-**Verify.** юнит-тест `tests/test_srv_life_020.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-020` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_020.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-020` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-022 · Объяснимое несогласие и подчинение владельцу
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -2037,7 +2048,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Возражение с причиной и рисками <=5 строк.
 
-**Verify.** юнит-тест `tests/test_srv_life_022.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-022` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_022.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-022` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-023 · Чувство времени
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -2068,7 +2079,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Блок времени в каждом запросе.
 
-**Verify.** юнит-тест `tests/test_srv_life_023.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-023` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_023.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-023` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-024 · Проактивность с бюджетом внимания и тихими часами
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2, `SRV-OPS-026` -> лист 2
@@ -2099,7 +2110,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Триггеры: баг, срок, идея по вчерашнему, сбой.
 
-**Verify.** юнит-тест `tests/test_srv_life_024.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-024` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_024.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-024` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-038 · Честные пробелы памяти
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-027` -> лист 1, `SRV-LIFE-002` -> лист 2, `SRV-LIFE-026` -> лист 2
@@ -2130,7 +2141,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Утверждение «я помню…» допустимо только с ссылкой на запись памяти; иначе «не помню».
 
-**Verify.** юнит-тест `tests/test_srv_life_038.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-038` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_038.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-038` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-040 · «Знать ≠ говорить»: такт раскрытия
 `P1` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -2161,7 +2172,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Чувствительные категории и третьи лица редактируются в выводе по правилам владельца.
 
-**Verify.** юнит-тест `tests/test_srv_life_040.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-040` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_040.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-040` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-003 · night-02 cascade_invariants: тесты дизайна каскада
 `P1` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -2192,7 +2203,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: тесты проходят или красным показано конкретное нарушение. Проверка не машинная (долг).
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_003.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-003` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_003.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-003` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-004 · night-03 illustrate_selfcheck
 `P1` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -2223,7 +2234,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: `probe_illustrate.json`: валидный mermaid принят, `<script>` отвергнут, `wikipedia_reachable` true/false записан.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_004.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-004` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_004.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-004` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-005 · night-04 post_load_roles_check
 `P1` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -2254,7 +2265,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: `probe_roles.json` `ok=true`, статус ролей из живого `/health`.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_005.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-005` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_005.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-005` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-006 · night-05 review_integrate_features_P0
 `P1` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -2285,7 +2296,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: `bash -n` OK, `--check` -> `MODE=staging`, нет `VIOLATION`.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_006.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-006` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_006.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-006` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-007 · night-06 review_web_redesign
 `P1` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -2316,7 +2327,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: линт http://-ресурсов и ключеподобных строк в исходниках ветки чист.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_007.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-007` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_007.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-007` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-012 · night-11 canon_audit
 `P1` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -2347,7 +2358,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: grep на push в `web-live`/auto-commit/`rm -rf` в `deploy/razum` даёт 0 нарушений.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_012.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-012` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_012.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-012` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-013 · Собрать и свести результаты NOX: `state/selfwork/out/*`, ветки, `razbor.md`, `state/night/probe_*.json` (в git их нет)
 `P1` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** NEEDS-SERVER-VERIFY
@@ -2378,7 +2389,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: сводка по каждой из 11 задач: ok/fail, ссылка на артефакт.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_013.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-013` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_013.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-013` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-016 · Ночной цикл v2: простой, фазы, утренний отчёт
 `P1` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** TODO
@@ -2411,7 +2422,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: Запуск только при простое и в окно ночи.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_016.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-016` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_016.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-016` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-017 · Самоулучшение под контролем: агент -> PR -> CI -> человек
 `P1` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-OPS-030` -> лист 2, `SRV-OPS-035` -> лист 2
@@ -2443,7 +2454,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: Каждый PR содержит тесты и описание причины.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_017.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-017` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_017.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-017` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-014 · Шина состояния присутствия (орб)
 `P1` · **Тип исполнения:** код · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -2475,7 +2486,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: События <=100 мс от причины.
 
-**Verify.** юнит-тест `tests/test_srv_feat_014.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-014` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_feat_014.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-014` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-015 · Генератор брифингов утро/вечер с «что изменилось»
 `P1` · **Тип исполнения:** код · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -2507,7 +2518,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Собирается из журнала, инспектора, selfwork.
 
-**Verify.** юнит-тест `tests/test_srv_feat_015.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-015` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_feat_015.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-015` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-040 · Чат-бэкенд паритет с Open WebUI/LibreChat
 `P1` · **Тип исполнения:** код · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-MODEL-016` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -2541,7 +2552,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Список/поиск/удаление диалогов.
 
-**Verify.** юнит-тест `tests/test_srv_feat_040.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-040` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_feat_040.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-040` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-008 · Утечки при смене маршрутов
 `P1` · **Тип исполнения:** код · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** TODO
@@ -2568,7 +2579,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Проверить, что IntersectionObserver/ResizeObserver/rAF/WebGL снимаются при уходе со страницы.
 
-**Verify.** юнит-тест `tests/test_des_perf_008.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-PERF-008` на `/status.html`.
+**Verify.** юнит-тест `tests/test_des_perf_008.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-PERF-008` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-010 · Quality-tier по возможностям устройства: ядро/частицы/WebGPU/параллакс
 `P1` · **Тип исполнения:** код · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-PERF-003` -> лист 2
@@ -2597,7 +2608,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Автодетект (память, GPU, батарея, сеть) → tier high/mid/low; ручной выбор; low = статика.
 
-**Verify.** юнит-тест `tests/test_des_perf_010.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-PERF-010` на `/status.html`.
+**Verify.** юнит-тест `tests/test_des_perf_010.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-PERF-010` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-CANON-007 · Единая state-машина статусов
 `P1` · **Тип исполнения:** код · **Домен:** DES-CANON (NOX_DESIGN_TASKS) · **Статус:** PARTIAL
@@ -2625,7 +2636,7 @@
 
 **Результат / где наблюдать.** Пользователь видит: Каскад/статус частично; свести в один модуль-источник событий для UI/FX.
 
-**Verify.** юнит-тест `tests/test_des_canon_007.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-CANON-007` на `/status.html`.
+**Verify.** юнит-тест `tests/test_des_canon_007.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-CANON-007` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 
 ---
@@ -2662,7 +2673,7 @@
 
 **Результат / где наблюдать.** Где: Мостик и `/status.html`. Что: Видео-поток экрана задержка <=1 с.
 
-**Verify.** юнит-тест `tests/test_srv_ops_034.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-034` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_ops_034.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-OPS-034` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-004 · `/api/notes` upsert/delete по id (сейчас POST = полная замена, `text` <= 4000)
 `P2` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** NEEDS-BACKEND (опционально) · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2
@@ -2693,7 +2704,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: два устройства: заметки не затирают друг друга.
 
-**Verify.** юнит-тест `tests/test_srv_backend_004.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-004` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_004.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-004` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-005 · `GET /v7/advisors/status`
 `P2` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2
@@ -2724,7 +2735,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: раздел «Помощник» читает не статический `advisors_free.json`.
 
-**Verify.** юнит-тест `tests/test_srv_backend_005.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-005` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_005.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-005` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-006 · `POST /v7/graphics/submit` (ComfyUI-прокси; `deploy/studii/comfy_workflows/*`)
 `P2` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2
@@ -2756,7 +2767,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: форма отправляется, `/v7/graphics/status` показывает задачу.
 
-**Verify.** юнит-тест `tests/test_srv_backend_006.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-006` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_006.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-006` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-007 · `POST /v7/act/move` (контракт есть, UI не шлёт)
 `P2` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** NEEDS-BACKEND (фронт + сервер) · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2
@@ -2787,7 +2798,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: перемещение в «Доске» возвращает квитанцию.
 
-**Verify.** юнит-тест `tests/test_srv_backend_007.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-007` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_007.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-007` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-008 · `/downloads` (sha-квитанции), `/projects`
 `P2` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2
@@ -2818,7 +2829,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: разделы не показывают «панель S2 выключена».
 
-**Verify.** юнит-тест `tests/test_srv_backend_008.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-008` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_008.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-008` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-BACKEND-009 · Голос: `voice_server :8098`, `/voice/barge`
 `P2` · **Тип исполнения:** код · **Домен:** SRV-BACKEND (NOX_CODE_TASKS) · **Статус:** NEEDS-BACKEND · **Многотиповая, кросс-ссылки:** `SRV-BACKEND-012` -> лист 2, `SRV-FEAT-010` -> лист 2
@@ -2850,7 +2861,7 @@
 
 **Результат / где наблюдать.** Где: экран раздела (HOLD -> LIVE) и `curl`. Что: «Голос» не только список устройств.
 
-**Verify.** юнит-тест `tests/test_srv_backend_009.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-009` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_backend_009.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-BACKEND-009` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-007 · Журнал отношений и память-ностальгия
 `P2` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2
@@ -2881,7 +2892,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Договорённости с датой и статусом.
 
-**Verify.** юнит-тест `tests/test_srv_life_007.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-007` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_007.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-007` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-014 · Рост навыков в стиле Voyager
 `P2` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-LIFE-026` -> лист 2, `SRV-OPS-030` -> лист 2
@@ -2912,7 +2923,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Навык = описание, вход/выход, тесты.
 
-**Verify.** юнит-тест `tests/test_srv_life_014.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-014` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_014.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-014` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-029 · Контрфактическая атрибуция «почему ты так сказал»
 `P2` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-022` -> лист 1, `SRV-LIFE-026` -> лист 2
@@ -2943,7 +2954,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Выбранный элемент исключается, остальной контекст и seed идентичны; сравнение ответов по смыслу (эмбеддинг + diff).
 
-**Verify.** юнит-тест `tests/test_srv_life_029.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-029` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_029.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-029` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-031 · Самообучающийся бюджет внимания (бандит по реакциям)
 `P2` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-035` -> лист 1, `SRV-LIFE-026` -> лист 2
@@ -2974,7 +2985,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Тихие часы и лимиты владельца — жёсткий потолок, бандит их не нарушает.
 
-**Verify.** юнит-тест `tests/test_srv_life_031.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-031` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_031.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-031` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-034 · Ремонт беседы вслух (conversational repair)
 `P2` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-024` -> лист 1, `SRV-LIFE-026` -> лист 2
@@ -3006,7 +3017,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Триггер: низкая уверенность ASR/интента ниже порога, а не случайно.
 
-**Verify.** юнит-тест `tests/test_srv_life_034.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-034` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_034.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-034` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-009 · night-08 perf_parallel_advisors (A/B)
 `P2` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3037,7 +3048,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: `py_compile` OK.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_009.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-009` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_009.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-009` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-010 · night-09 perf_prompt_kv_cache
 `P2` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3068,7 +3079,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: `py_compile` OK.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_010.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-010` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_010.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-010` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-011 · night-10 perf_streaming_polish
 `P2` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3099,7 +3110,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: `py_compile` OK.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_011.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-011` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_011.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-011` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-042 · Обучение по показу (teach-by-demonstration)
 `P2` · **Тип исполнения:** код · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-114` -> лист 1, `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -3130,7 +3141,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Запись идёт только по явному включению, с индикатором; пароли/поля secret маскируются.
 
-**Verify.** юнит-тест `tests/test_srv_feat_042.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-042` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_feat_042.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-042` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-043 · Личный лексикон владельца для STT и интентов
 `P2` · **Тип исполнения:** код · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-SEC-115` -> лист 1, `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -3161,7 +3172,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Словарь версионируется, хранится локально, правится владельцем.
 
-**Verify.** юнит-тест `tests/test_srv_feat_043.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-043` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_feat_043.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-043` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 
 ---
@@ -3197,7 +3208,7 @@
 
 **Результат / где наблюдать.** Где: ответ чата `/chat` (поле `stages/advisors`) и `/status.html`. Что: решение по приоритету (D10).
 
-**Verify.** юнит-тест `tests/test_srv_cascade_009.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-009` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_cascade_009.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-CASCADE-009` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-035 · Вес мысли (thinking weight)
 `P3` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-025` -> лист 1, `SRV-LIFE-026` -> лист 2
@@ -3229,7 +3240,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Запрещены искусственные sleep(): пауза = реальная работа (тест на отсутствие sleep в пути ответа).
 
-**Verify.** юнит-тест `tests/test_srv_life_035.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-035` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_035.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-035` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-036 · Церемония смены модели (continuity ceremony)
 `P3` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-033` -> лист 1, `SRV-LIFE-026` -> лист 2, `SRV-LIFE-037` -> лист 2
@@ -3260,7 +3271,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Миграция не активируется без подтверждения владельца.
 
-**Verify.** юнит-тест `tests/test_srv_life_036.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-036` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_036.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-036` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-042 · Общие слова (shared lexicon)
 `P3` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-032` -> лист 1, `SRV-LIFE-026` -> лист 2
@@ -3291,7 +3302,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Слово добавляется только после подтверждения владельца.
 
-**Verify.** юнит-тест `tests/test_srv_life_042.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-042` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_042.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-042` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-LIFE-044 · Протокол прощания/передачи («режим завещания»)
 `P3` · **Тип исполнения:** код · **Домен:** SRV-LIFE (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `DES-LIFE-031` -> лист 1, `SRV-LIFE-026` -> лист 2, `SRV-LIFE-027` -> лист 2
@@ -3322,7 +3333,7 @@
 
 **Результат / где наблюдать.** Где: `/self`, брифинг и орб. Что: Экспорт полный и проверяемый (хеш); удаление необратимо только после cool-off и passkey.
 
-**Verify.** юнит-тест `tests/test_srv_life_044.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-044` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_life_044.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-LIFE-044` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-014 · Ужесточённые пробы: ранее зелёные перегнать (условия стали строже)
 `P3` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3353,7 +3364,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: все `ok:true`.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_014.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-014` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_014.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-014` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-015 · Канон-задачи сборки: RECALL_BEFORE_RESPONSE+UNKNOWN, цитаты `[m:id]`/Graphiti, фазы сна, control vectors,…
 `P3` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** NEEDS-DECISION (D10)
@@ -3384,7 +3395,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: приоритет от владельца.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_015.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-015` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_015.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-015` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-018 · Недельный сборщик WOW-референсов
 `P3` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3415,7 +3426,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: >=10 новых ссылок с описанием приёма.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_018.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-018` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_018.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-018` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-SELFWORK-019 · Приём каталога NOX_AI_MINDS в задачи
 `P3` · **Тип исполнения:** код · **Домен:** SRV-SELFWORK (NOX_CODE_TASKS) · **Статус:** TODO
@@ -3446,7 +3457,7 @@
 
 **Результат / где наблюдать.** Где: утренний отчёт и `/status.html`. Что: Все 385 пунктов классифицированы.
 
-**Verify.** юнит-тест `tests/test_srv_selfwork_019.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-019` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_selfwork_019.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-SELFWORK-019` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### SRV-FEAT-012 · Клонирование голоса только с согласия
 `P3` · **Тип исполнения:** код · **Домен:** SRV-FEAT (NOX_CODE_TASKS) · **Статус:** TODO · **Многотиповая, кросс-ссылки:** `SRV-FEAT-022` -> лист 2, `SRV-OPS-032` -> лист 2
@@ -3479,7 +3490,7 @@
 
 **Результат / где наблюдать.** Где: раздел студии в вебе владельца. Что: Без consent_id вызов отклоняется.
 
-**Verify.** юнит-тест `tests/test_srv_feat_012.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-012` на `/status.html`.
+**Verify.** юнит-тест `tests/test_srv_feat_012.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS SRV-FEAT-012` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
 ### DES-PERF-001 · Бюджет CPU на стриме
 `P3` · **Тип исполнения:** код · **Домен:** DES-PERF (NOX_DESIGN_TASKS) · **Статус:** DONE
@@ -3505,4 +3516,4 @@
 
 **Результат / где наблюдать.** Пользователь видит: Task 1539 мс, longtask ≤120 мс на 1114 кадрах; perf.py --budget. Уже работает; держим регресс-ворота.
 
-**Verify.** юнит-тест `tests/test_des_perf_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-PERF-001` на `/status.html`.
+**Verify.** юнит-тест `tests/test_des_perf_001.py` (baseline до правки + кейс после); `python3 -I -m pytest -q`; смок мозга: 3 запроса глубины 0/1/2+ через `/chat` (путь ответа виден в `path`), совпадение с ожиданием; `deploy/web_smoke.py`; строка `VERIFY PASS DES-PERF-001` на `/status.html`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
