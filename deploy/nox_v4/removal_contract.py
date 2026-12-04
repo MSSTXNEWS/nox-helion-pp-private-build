@@ -74,9 +74,21 @@ def http_health(port, timeout=0.8):
         except OSError: pass
 
 
+PF_KTHREAD = 0x00200000
+
+
+def is_kthread(pd):
+    """Ядровой тред (kthreadd и дети): флаг PF_KTHREAD в /proc/<pid>/stat (поле 9, читается без root). Не читается/не распознан -> False (остаётся блокирующим)."""
+    try:
+        with open(pd + "/stat") as f: st = f.read()
+        return bool(int(st[st.rindex(")") + 2:].split()[6]) & PF_KTHREAD)
+    except (OSError, ValueError, IndexError):
+        return False
+
+
 def open_files_vis(proc="/proc"):
     """-> (set(realpath), visibility). visibility FULL только если прочитаны fd и maps ВСЕХ процессов; иначе PARTIAL/UNKNOWN (позиции блокируются)."""
-    out, bad, seen = set(), 0, 0
+    out, bad, seen, kth = set(), 0, 0, 0
     if not os.path.isdir(proc):
         return out, dict(status="UNKNOWN", unreadable=0, seen=0, why="нет /proc")
     me = str(os.getpid())
@@ -96,8 +108,11 @@ def open_files_vis(proc="/proc"):
         except (ProcessLookupError, FileNotFoundError):
             seen -= 1                                          # процесс завершился между glob и чтением: видимость не потеряна
         except OSError:                                        # PermissionError и пр.: чужой процесс не прочитан -> видимость неполная
-            bad += 1
-    vis = dict(status="FULL" if bad == 0 else "PARTIAL", unreadable=bad, seen=seen)
+            if is_kthread(pd):                                 # ядровой тред не держит файлы модели: не даёт ложный UNKNOWN (проверка занятости остальных НЕ ослаблена)
+                kth += 1
+            else:
+                bad += 1
+    vis = dict(status="FULL" if bad == 0 else "PARTIAL", unreadable=bad, seen=seen, kthreads_skipped=kth)
     return out, vis
 
 

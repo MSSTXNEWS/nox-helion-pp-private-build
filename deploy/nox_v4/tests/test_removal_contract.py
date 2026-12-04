@@ -111,4 +111,16 @@ class T(unittest.TestCase):
             self.assertEqual(RC.main([item()], ["x", "--apply", "--i-understand-physical-removal"], env), 0); self.assertEqual(moved, []); self.assertTrue(os.path.exists(env.R + "/models/old/a.gguf"))
             self.assertEqual(RC.main([item()], ["x"], env), 0); self.assertEqual(moved, [])
         finally: os.environ.pop("NOX_MODEL_MAP", None)
+    def test_kernel_threads_do_not_cause_unknown_but_real_unreadable_process_does(self):
+        proc = tempfile.mkdtemp()
+        def mkp(pid, flags, readable):
+            d = os.path.join(proc, str(pid)); os.makedirs(d)
+            open(d + "/stat", "w").write("%d (kworker/0:1) S 2 0 0 0 -1 %d 0 0 0 0 0 0 0 0 20 0 1 0 1 0 0" % (pid, flags))
+            if readable: os.makedirs(d + "/fd"); open(d + "/maps", "w").write("")
+            else: open(d + "/fd", "w").write("")                           # listdir -> NotADirectoryError (OSError): имитация нечитаемого процесса без зависимости от root
+        mkp(901, RC.PF_KTHREAD, False); mkp(902, 0x400000, True)          # ядровой нечитаемый + обычный читаемый
+        out, vis = RC.open_files_vis(proc); self.assertEqual((vis["status"], vis["unreadable"], vis["kthreads_skipped"]), ("FULL", 0, 1))
+        mkp(903, 0x400000, False)                                          # реальный процесс не прочитан -> блок сохраняется
+        out, vis = RC.open_files_vis(proc); self.assertEqual((vis["status"], vis["unreadable"]), ("PARTIAL", 1))
+        shutil.rmtree(proc)
 if __name__ == "__main__": unittest.main()
