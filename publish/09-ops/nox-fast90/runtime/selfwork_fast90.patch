@@ -1,0 +1,56 @@
+--- a/deploy/razum/selfwork.py
++++ b/deploy/razum/selfwork.py
+@@ -24,6 +24,7 @@
+ _lock = threading.Lock(); _swap_locks = {}
+ # ---- Лист 4 (v4): capability-назначение, карта репозитория, пакет задачи, общий GPU admission. За флагом NOX_SELFWORK_V4=1 (по умолчанию ВЫКЛ; staging applied=false не меняется)
+ V4 = os.environ.get("NOX_SELFWORK_V4", "0") == "1"; _v4m = {}
++FAST90 = os.environ.get("NOX_SELFWORK_FAST90", "0") == "1"
+ def v4(name):
+     """Модуль nox_v4/<name> или None (любой сбой = откат на прежнее поведение)."""
+     if not V4: return None
+@@ -205,9 +206,10 @@
+     ask = ("Задача (%s): %s\n\n%s\n\nДай: 1) РАЗБОР (кратко, по делу), 2) КОД/РЕШЕНИЕ в блоках, 3) риски. Не применяй ничего к живым службам — только предложение."
+            % (t["type"], t["desc"], ctx)).strip()
+     def call(msgs):
++        if not _fast90_allows(m): return None, "нет свежего FAST90 admission или активен чат"
+         lease = None; wt = v4("worktrees")
+         if wt:   # v4: ОДИН межпроцессный GPU admission; чат/отмена перепроверяются ПОСЛЕ ожидания lease (прямые endpoints не обходят лимит)
+-            lease = wt.GpuAdmission(STATE + "/admission").acquire("selfwork:" + m["name"], t["id"], timeout=TMO, recheck=lambda: not (chat_active() or gpu_leased()) and not (stop and stop.is_set()), cancel=stop)
++            lease = wt.GpuAdmission(STATE + "/admission").acquire("selfwork:" + m["name"], t["id"], timeout=TMO, recheck=lambda: not (chat_active() or gpu_leased()) and not (stop and stop.is_set()) and _fast90_allows(m), cancel=stop)
+             if lease is None: return None, "нет GPU admission (чат/отмена/таймаут)"
+         if lk: lk.acquire()
+         try: return chat(m, msgs)
+@@ -244,8 +246,24 @@
+                applied=False, note="стейджинг; ручной гейт перед продом; обучение не включалось", v4=dict(enabled=V4, packet_id=t.get("packet_id"), provenance=t.get("provenance"), picked=m.get("_v4")),
+                files={n: sha(c) for n, c in files.items()})
+     jsave(d + "/MANIFEST.json", man); finish(t, True, dict(status="ready_for_review", model=m["name"], out=d)); log("%s: готово к ревью (%s, %.0fс)" % (t["id"], m["name"], man["took_s"]))
++def _fast90_models(models):
++    if not FAST90:
++        return models, "off"
++    try:
++        from nox_fast_runtime import selection
++        return selection(STATE, models, active_chat=chat_active(), broker_ready=v4("worktrees") is not None)
++    except (ImportError, OSError, ValueError):
++        return [], "fast90_profile_unavailable"
++
++def _fast90_allows(model):
++    if not FAST90:
++        return True
++    models, _ = _fast90_models(code_models())
++    return any(m["url"] == model["url"] and m.get("model") == model.get("model") for m in models)
++
+ def worker(m, stop):
+     while not stop.is_set():
++        if not _fast90_allows(m): return
+         t = next_task(m["name"])
+         if not t: return
+         try: run_task(t, m, stop)
+@@ -253,6 +271,8 @@
+ def cycle(stop=None):
+     """Один проход очереди: воркеры по моделям параллельно. -> dict."""
+     stop = stop or threading.Event(); ms = code_models()
++    ms, fast_reason = _fast90_models(ms)
++    if FAST90 and not ms: return dict(status="HOLD", reason=fast_reason, models=[])
+     if not ms:
+         q = [t for t in load_queue() if t["id"] not in jload(DONE, {})]
+         log("HOLD: нет живых код-моделей в topology (очередь %d) — не выдумываю" % len(q)); return dict(status="HOLD", reason="нет живых код-моделей", queue=len(q))
