@@ -10,6 +10,7 @@ import { WORLDS, getWorld, setWorld } from '../worlds.js';
 import { NoxConsent } from './nox-consent.js';
 import { icon } from '../icons.js';
 import { enhanceMessage, actionBar, userHtml, installChatTools, liveIndicator, toast } from '../chat-extras.js';
+import { cardify } from '../cards.js';
 
 marked.setOptions({ gfm: true, breaks: true });
 DOMPurify.addHook('afterSanitizeAttributes', (n) => { if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); } });
@@ -28,6 +29,15 @@ export const DEPTHS = [
 const LEVEL_RU = { glm: 'GLM', nox: 'NOX (ЯДРО)', fast: 'БЫСТРЫЙ' };
 const levelLabel = (d) => { if (!d) return 'УРОВЕНЬ НЕ ПЕРЕДАН'; let t = d.level ? 'УРОВЕНЬ: ' + (LEVEL_RU[d.level] || String(d.level).toUpperCase()) : 'УРОВЕНЬ НЕ ПЕРЕДАН'; if (d.backend === 'core' && d.fallback) t += ' · RTE НЕДОСТУПЕН, ХОД ЧЕРЕЗ ЯДРО'; return t; };
 
+const DENS_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>';
+const JUMP_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+const SUGGEST = [
+  ['sparkles', 'Объясни со схемой', 'Почему небо голубое? Объясни просто и нарисуй схему'],
+  ['layout-kanban', 'Сравни в таблице', 'Сравни Python и Rust в таблице: скорость, безопасность, порог входа'],
+  ['terminal', 'Код с разбором', 'Напиши функцию на Python для чисел Фибоначчи и разбери её по шагам'],
+  ['chart-line', 'Данные и график', 'Покажи на графике рост вклада 12% годовых за 10 лет']
+];
+const WINDOW = 60;   // сообщений в ленте за раз; выше — «Показать ранее» (и автодогрузка при прокрутке вверх)
 const TEMPLATE = `
 <div class="ch-bar" part="bar">
   <div class="ch-tg" role="group" aria-label="Колонки">
@@ -54,7 +64,7 @@ export class NoxChat extends HTMLElement {
     this.#onMood = (e) => this.#mood(e.detail); document.addEventListener('nox:mood', this.#onMood); if (window.__noxMood) this.#mood(window.__noxMood);
     this.#loadConv(); this.#renderThreads(); this.#renderTpl(); this.#renderCmds(); this.#renderAdv(); installChatTools(this);
     this.#onLay = () => this.#layout(); document.addEventListener('nox:layout', this.#onLay);
-    this.$('#feed').addEventListener('scroll', () => { clearTimeout(this.#scT); this.#scT = setTimeout(() => { const f = this.$('#feed'); LS.w('nox.chat.scroll.' + this.cid, { top: f.scrollTop, bottom: f.scrollHeight - f.scrollTop - f.clientHeight < 60 }); }, 250); }, { passive: true });
+    this.#initPrefs(); this.#initScroll();
   }
   #scT = 0;
   /* публичные действия для панели под сообщением (канон WEB V29.3 №02, 14–16, 18) */
@@ -98,12 +108,12 @@ export class NoxChat extends HTMLElement {
     this.querySelector('.ch-tg')?.toggleAttribute('hidden', wide);
     if (wide) {
       sh.replaceChildren(); this.drawers = null;
-      desk.innerHTML = `<wa-split-panel class="sp-out" position-in-pixels="480" primary="start" snap="320px 480px 640px">
+      desk.innerHTML = `<wa-split-panel class="sp-out" position-in-pixels="270" primary="start" snap="220px 270px 380px">
         <div slot="start" class="cluster cl-left"></div>
-        <wa-split-panel slot="end" class="sp-in" position-in-pixels="520" primary="end" snap="360px 520px 680px">
+        <wa-split-panel slot="end" class="sp-in" position-in-pixels="320" primary="end" snap="0px 280px 320px 440px">
           <div slot="start" class="ch-mid"></div><div slot="end" class="cluster cl-right"></div></wa-split-panel></wa-split-panel>`;
       desk.querySelector('.cl-left').append(C.projects, C.commands); desk.querySelector('.ch-mid').append(C.chat); desk.querySelector('.cl-right').append(C.templates, C.widgets);
-      const L = document.documentElement.dataset.noxLayout || 'a', SZ = { b: [250, 250], c: [270, 290] }[L]; if (SZ) { const si = desk.querySelector('.sp-in'); desk.querySelector('.sp-out').setAttribute('position-in-pixels', SZ[0]); si.setAttribute('position-in-pixels', SZ[1]); }
+      this.#setRail?.(LS.g('nox.chat.rail', '1') !== '0'); const L = document.documentElement.dataset.noxLayout || 'a', SZ = { b: [250, 250], c: [270, 290] }[L]; if (SZ) { const si = desk.querySelector('.sp-in'); desk.querySelector('.sp-out').setAttribute('position-in-pixels', SZ[0]); si.setAttribute('position-in-pixels', SZ[1]); }
       const sp = desk.querySelector('.sp-out'); sp.addEventListener('wa-reposition', () => LS.s('nox.chat.splitL', String(sp.positionInPixels || '')));
     } else {
       desk.innerHTML = '<div class="ch-mid solo"></div>'; desk.querySelector('.ch-mid').append(C.chat);
@@ -120,9 +130,14 @@ export class NoxChat extends HTMLElement {
     s.innerHTML = `
       <header class="chat-h"><div class="chat-t"><b id="chTitle">Новый диалог</b><span class="mono dim" id="chCid"></span></div>
         <div class="chat-st"><nox-state id="chSrv" status="NA" label="Ответчик" reason="ещё не было ходов"></nox-state>
+        <button type="button" class="hd-btn" id="hdDens" aria-label="Плотность: компактно / просторно" title="Плотность текста">${DENS_ICON}</button>
+        <button type="button" class="hd-btn" id="hdScheme" aria-label="Тема: тёмная / светлая / авто" title="Тема">${icon('sun', 17)}</button>
+        <button type="button" class="hd-btn wide-only" id="hdRail" aria-label="Правая панель (заготовки, виджеты)" aria-pressed="true" title="Правая панель">${icon('layout-sidebar-right', 17)}</button>
         <wa-button id="chStop" size="s" variant="danger" appearance="outlined" hidden aria-label="Остановить ответ">${icon('player-stop', 16)}<span style="margin-left:6px">STOP</span></wa-button></div></header>
-      <div id="feed" class="feed" role="log" aria-live="polite" aria-label="Лента сообщений"></div>
+      <div id="feed" class="feed" role="log" aria-live="polite" aria-label="Лента сообщений" tabindex="-1"></div>
+      <button type="button" class="jump" id="jump" hidden aria-label="К последнему сообщению">${JUMP_ICON}<span>К последнему</span></button>
       <div class="composer">
+       <div class="dock">
         <div class="depth" role="group" aria-label="Глубина ответа">
           <wa-slider id="depth" min="0" max="3" step="1" value="1" with-markers with-tooltip label="Глубина" aria-label="Глубина ответа: 4 ступени"></wa-slider>
           <div class="depth-l" id="depthL">${DEPTHS.map((d, i) => `<button type="button" class="dl" data-i="${i}" title="${d.hint}">${d.label}${d.hold ? ' <span class="hold-dot" aria-hidden="true"></span>' : ''}</button>`).join('')}</div>
@@ -131,6 +146,7 @@ export class NoxChat extends HTMLElement {
         <div class="inwrap"><div class="ghost" id="ghost" aria-hidden="true"></div>
           <textarea id="inp" rows="1" placeholder="Сообщение…" aria-label="Сообщение"></textarea>
           <wa-button id="send" variant="brand" size="m" aria-label="Отправить">${icon('send', 18)}<span class="sr-only">Отправить</span></wa-button></div>
+       </div>
         <div class="in-foot"><nox-state id="draftState" status="HOLD" reason="источник подсказок (mini-nox) ещё не опрашивался" source="POST /api/draft (предложенный контракт)" label="Черновик (mini-nox)"></nox-state>
           <span class="dim" id="inHint"></span></div>
       </div>`;
@@ -138,7 +154,7 @@ export class NoxChat extends HTMLElement {
     const depth = $('#depth'); depth.value = LS.g('nox.depth', '1'); this.#depthUi(+depth.value);
     depth.addEventListener('input', () => this.#depthUi(+depth.value)); depth.addEventListener('change', () => this.#depthUi(+depth.value));
     $('#depthL').addEventListener('click', (e) => { const b = e.target.closest('.dl'); if (b) { depth.value = b.dataset.i; this.#depthUi(+b.dataset.i); } });
-    $('#send').addEventListener('click', () => this.send()); $('#chStop').addEventListener('click', () => this.stop());
+    $('#send').addEventListener('click', () => (this.busy ? this.stop() : this.send())); $('#chStop').addEventListener('click', () => this.stop());
     inp.value = LS.g('nox.chat.draft', ''); this.#autosize();
     inp.addEventListener('input', () => { LS.s('nox.chat.draft', inp.value); this.#autosize(); this.ghost = ''; this.#drawGhost(); this.#scheduleGhost(); document.dispatchEvent(new CustomEvent('nox:typing')); });
     inp.addEventListener('scroll', () => { $('#ghost').scrollTop = inp.scrollTop; });
@@ -151,7 +167,7 @@ export class NoxChat extends HTMLElement {
   }
   #depthUi(i) {
     const d = DEPTHS[i] || DEPTHS[1]; LS.s('nox.depth', String(i)); this.depth = i;
-    this.querySelectorAll('#depthL .dl').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
+    this.querySelector('#depthL')?.style.setProperty('--i', String(i)); this.querySelectorAll('#depthL .dl').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
     const n = this.querySelector('#depthNote'); if (n) n.innerHTML = d.hold ? `<nox-state status="HOLD" reason="${esc(d.hold)}" source="CR-021" compact></nox-state> ${esc(d.hold)}` : esc(d.hint);
   }
   #autosize() { const t = this.querySelector('#inp'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(220, t.scrollHeight) + 'px'; this.#drawGhost(); }
@@ -199,18 +215,88 @@ export class NoxChat extends HTMLElement {
   }
 
   /* ---------- лента ---------- */
-  #renderFeed() { const f = this.$('#feed'); if (!f) return; f.replaceChildren(); if (!this.msgs.length) f.innerHTML = '<div class="empty"><b>Диалог пуст.</b><br>Напишите сообщение. Ответ придёт от реального ядра NOX; если связи нет — вы увидите это, а не имитацию.</div>'; else this.msgs.forEach((m, i) => f.append(this.#msgEl(m, i))); const sv = LS.j('nox.chat.scroll.' + this.cid, null); f.scrollTop = sv && !sv.bottom ? sv.top : f.scrollHeight; this.refreshFind?.(); }
+  #win = WINDOW;
+  #renderFeed(keepWin) {
+    const f = this.$('#feed'); if (!f) return; if (!keepWin) this.#win = WINDOW; f.replaceChildren();
+    if (!this.msgs.length) { f.append(this.#emptyEl()); this.#syncJump(); this.refreshFind?.(); return; }
+    const from = Math.max(0, this.msgs.length - this.#win); if (from > 0) f.append(this.#earlierEl(from));
+    for (let i = from; i < this.msgs.length; i++) f.append(this.#msgEl(this.msgs[i], i));
+    const sv = LS.j('nox.chat.scroll.' + this.cid, null); this.#stick = !(sv && !sv.bottom);
+    f.scrollTop = this.#stick ? f.scrollHeight : sv.top; this.#watchLast(); this.#syncJump(); this.refreshFind?.();
+  }
+  #emptyEl() {
+    const e = document.createElement('div'); e.className = 'empty';
+    e.innerHTML = `<div class="hero-orb" aria-hidden="true"></div><h2 class="hero-t">Чем займёмся?</h2><p class="hero-s">Ответ придёт карточкой: текст, схема, таблица, код, фото — по смыслу вопроса.</p>
+      <div class="sug">${SUGGEST.map((x, k) => `<button type="button" data-k="${k}"><b>${icon(x[0], 15)}${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}</div>
+      <p class="fine">Ответ — от реального ядра NOX; если связи нет, вы увидите это, а не имитацию.</p>`;
+    e.querySelector('.sug').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; const i = this.$('#inp'); i.value = SUGGEST[+b.dataset.k][2]; i.dispatchEvent(new Event('input')); i.focus(); });
+    return e;
+  }
+  #earlierEl(from) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cb-btn earlier'; b.textContent = `Показать ранее (${from})`; b.addEventListener('click', () => this.#loadEarlier());
+    this.#io?.disconnect(); this.#io = new IntersectionObserver((en) => { if (en[0].isIntersecting) this.#loadEarlier(); }, { root: this.$('#feed'), rootMargin: '300px 0px 0px 0px' }); queueMicrotask(() => b.isConnected && this.#io.observe(b)); return b;
+  }
+  #io = null;
+  #loadEarlier() {   /* дорисовать более старые сообщения НАД текущими, не сдвигая видимое место */
+    const f = this.$('#feed'); const first = f.querySelector('.msg'); if (!first) return; const have = +first.dataset.i; if (have <= 0) return;
+    const from = Math.max(0, have - WINDOW), h0 = f.scrollHeight, t0 = f.scrollTop, btn = f.querySelector('.earlier'); const frag = document.createDocumentFragment();
+    for (let i = from; i < have; i++) frag.append(this.#msgEl(this.msgs[i], i));
+    this.#win = this.msgs.length - from; btn?.remove(); if (from > 0) frag.prepend(this.#earlierEl(from)); f.prepend(frag); f.scrollTop = t0 + (f.scrollHeight - h0);
+  }
+
+  /* ---------- прокрутка: свободно вверх к истории; автоприлипание к низу — только если пользователь у низа ---------- */
+  #stick = true; #unseen = false;
+  #nearBottom() { const f = this.$('#feed'); return f.scrollHeight - f.scrollTop - f.clientHeight < 90; }
+  #initScroll() {
+    const f = this.$('#feed'), j = this.$('#jump'); let t = 0;
+    let last = 0; f.addEventListener('scroll', () => { const top = f.scrollTop, up = top < last - 2; last = top; if (up) this.#stick = this.#nearBottom(); else if (this.#nearBottom()) this.#stick = true; if (this.#stick) this.#unseen = false; this.#syncJump(); clearTimeout(t); t = setTimeout(() => LS.w('nox.chat.scroll.' + this.cid, { top: f.scrollTop, bottom: this.#nearBottom() }), 250); }, { passive: true });
+    f.addEventListener('wheel', (e) => { if (e.deltaY < 0) this.#stick = false; }, { passive: true });          // жест вверх = «я читаю историю»: стрим не тянет вниз
+    f.addEventListener('touchmove', () => { if (!this.#nearBottom()) this.#stick = false; }, { passive: true });
+    f.addEventListener('keydown', (e) => { if (['PageUp', 'ArrowUp', 'Home'].includes(e.key)) this.#stick = false; });
+    j.addEventListener('click', () => { this.#stick = true; this.#unseen = false; f.scrollTo({ top: f.scrollHeight, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches || f.scrollHeight - f.scrollTop > 5000 ? 'auto' : 'smooth' }); });
+    new ResizeObserver(() => { if (this.#stick) f.scrollTop = f.scrollHeight; this.#syncJump(); }).observe(f);   // ресайз окна / рост композера не теряет низ
+  }
+  #ro2 = null;
+  #watchLast() { const l = this.$('#feed')?.lastElementChild; if (!l || !l.classList.contains('msg')) return; this.#ro2 ||= new ResizeObserver(() => { const f = this.$('#feed'); if (this.#stick && f) f.scrollTop = f.scrollHeight; }); this.#ro2.disconnect(); this.#ro2.observe(l); }
+  #follow() { this.#watchLast(); const f = this.$('#feed'); if (this.#stick) f.scrollTop = f.scrollHeight; else if (this.busy) { this.#unseen = true; this.#syncJump(); } }
+  #syncJump() { const j = this.$('#jump'); if (!j) return; const far = !this.#nearBottom(); j.hidden = !far; j.classList.toggle('new', far && this.#unseen); const c = this.$('.composer'); if (c) j.style.setProperty('--rz-jump', (c.offsetHeight + 10) + 'px'); }
+  #initPrefs() {
+    const apply = () => { const sc = LS.g('nox.chat.scheme', 'auto'); this.dataset.density = LS.g('nox.chat.density', 'compact'); this.dataset.scheme = sc === 'auto' ? 'dark' : sc; const b = this.$('#hdScheme'); if (b) b.title = 'Тема: ' + ({ auto: 'авто (тёмная)', dark: 'тёмная', light: 'светлая' }[sc]); };
+    apply();
+    this.$('#hdDens').addEventListener('click', () => { LS.s('nox.chat.density', LS.g('nox.chat.density', 'compact') === 'compact' ? 'cozy' : 'compact'); apply(); this.notify('Плотность: ' + (this.dataset.density === 'compact' ? 'компактно' : 'просторно')); });
+    this.$('#hdScheme').addEventListener('click', () => { const o = ['auto', 'dark', 'light'], n = o[(o.indexOf(LS.g('nox.chat.scheme', 'auto')) + 1) % 3]; LS.s('nox.chat.scheme', n); apply(); this.notify('Тема: ' + { auto: 'авто', dark: 'тёмная', light: 'светлая' }[n]); });
+    const rail = this.$('#hdRail'); const setRail = (on) => { this.classList.toggle('rail-off', !on); rail.setAttribute('aria-pressed', String(on)); const si = this.$('.sp-in'); if (si) { si.setAttribute('position-in-pixels', on ? '320' : '0'); si.position = undefined; } };
+    rail.addEventListener('click', () => { const on = this.classList.contains('rail-off'); LS.s('nox.chat.rail', on ? '1' : '0'); setRail(on); });
+    this.#setRail = setRail; if (this.#mq?.matches) setRail(LS.g('nox.chat.rail', '1') !== '0');
+  }
+  #setRail = null;
+
+  /* ---------- лента ---------- */
   #msgEl(m, i) {
     const el = document.createElement('article'); el.className = 'msg ' + m.role; el.dataset.i = i;
     if (m.pin) el.classList.add('pinned');
     if (m.role === 'user') { el.innerHTML = `<div class="bub">${userHtml(m.content)}</div>`; el.append(actionBar(m, i, this)); return el; }
     if (m.pending) el.classList.add('crown');
-    el.innerHTML = `<div class="bub md">${m.pending && !m.content ? '<wa-spinner></wa-spinner> <span class="dim">думает…</span> ' + liveIndicator(m) : md(m.content)}</div>
+    el.innerHTML = `<div class="rz-av" aria-hidden="true"></div><div class="rz-main"><section class="card" data-state="${m.pending ? 'streaming' : 'done'}" aria-label="Ответ NOX">
+      <header class="card-h"><span class="card-k">NOX</span><h3 class="card-t" hidden></h3><span class="card-chips"></span></header>
+      <div class="card-b bub md"></div></section>
       <div class="meta"><span class="via mono">${esc(m.via || '')}</span>${m.state ? `<nox-state status="${m.state.status}" reason="${esc(m.state.reason)}" source="${esc(m.state.source || '/api/turn')}" compact></nox-state>` : ''}
-      ${m.pending ? '' : `<span class="fb"><wa-button size="s" appearance="plain" data-fb="up" aria-label="Хороший ответ" aria-pressed="${m.fb === 1}">${icon('thumb-up', 16)}<span class="sr-only">Хороший ответ</span></wa-button><wa-button size="s" appearance="plain" data-fb="down" aria-label="Плохой ответ" aria-pressed="${m.fb === -1}">${icon('thumb-down', 16)}<span class="sr-only">Плохой ответ</span></wa-button></span>`}</div>`;
+      ${m.pending ? '' : `<span class="fb"><wa-button size="s" appearance="plain" data-fb="up" aria-label="Хороший ответ" aria-pressed="${m.fb === 1}">${icon('thumb-up', 16)}<span class="sr-only">Хороший ответ</span></wa-button><wa-button size="s" appearance="plain" data-fb="down" aria-label="Плохой ответ" aria-pressed="${m.fb === -1}">${icon('thumb-down', 16)}<span class="sr-only">Плохой ответ</span></wa-button></span>`}</div></div>`;
+    this.#fillCard(el, m);
     el.querySelectorAll('[data-fb]').forEach((b) => b.addEventListener('click', () => this.#feedback(m, b.dataset.fb === 'up' ? 1 : -1, el)));
-    if (!m.pending) { el.append(actionBar(m, i, this)); enhanceMessage(el, m).catch((e) => { el.dataset.enhanceError = String(e.message || e); }); }
+    if (!m.pending) { el.querySelector('.rz-main').append(actionBar(m, i, this)); enhanceMessage(el, m).catch((e) => { el.dataset.enhanceError = String(e.message || e); }); }
     return el;
+  }
+  /* текст ответа → карточка: заголовок в шапку, остальное — типизированные блоки (cards.js). Работает и на каждом кадре стрима. */
+  #fillCard(el, m) {
+    const card = el.querySelector('.card'), body = card.querySelector('.card-b');
+    if (m.pending && !m.content) { body.innerHTML = '<div class="sk" aria-hidden="true"><i></i><i></i><i></i></div><div class="live-ind"><span class="dim">думает…</span> ' + liveIndicator(m) + '</div>'; card.dataset.bare = '1'; return; }
+    body.innerHTML = md(m.content); const model = cardify(body); const t = card.querySelector('.card-t');
+    t.hidden = !model.title; t.textContent = model.title; card.dataset.bare = model.title ? '0' : '1'; card.dataset.kinds = model.blocks.map((b) => b.type).filter((x) => x !== 'prose').join(' ');
+    const chips = card.querySelector('.card-chips'); const kinds = [...new Set(model.blocks.map((b) => b.type).filter((x) => x !== 'prose'))]; const N = { diagram: 'схема', chart: 'график', photo: 'фото', code: 'код', table: 'таблица', callout: 'заметка', sources: 'источники' };
+    chips.innerHTML = kinds.map((k) => `<span class="chip">${esc(N[k] || k)}</span>`).join('');
+    el.dataset.model = JSON.stringify(model.blocks.map((b) => b.type));
+    return model;
   }
   async #feedback(m, v, el) {   // 👍/👎 = мгновенный сигнал обучения (канон §5): пишем локально + пробуем сервер (контракт POST /api/feedback — предложение)
     m.fb = m.fb === v ? 0 : v; const a = LS.j('nox.feedback', []); a.push({ cid: this.cid, ts: Date.now(), v: m.fb, text: (m.content || '').slice(0, 200) }); LS.w('nox.feedback', a.slice(-500)); this.#cache();
@@ -218,7 +304,7 @@ export class NoxChat extends HTMLElement {
     m.state = r.cls.status === 'LIVE' ? null : { status: 'HOLD', reason: 'оценка сохранена в браузере; сервер: ' + (r.cls.reason || r.cls.status), source: '/api/feedback' };
     const ne = this.#msgEl(m, +el.dataset.i); el.replaceWith(ne); if (r.cls.status === 'LIVE' && m.fb) ne.querySelector(`[data-fb="${m.fb === 1 ? 'up' : 'down'}"]`)?.classList.add('flash-ok');   /* вспышка — только после подтверждённой квитанции (WEB 70/78) */
   }
-  #paint(el, m) { const b = el.querySelector('.bub'); b.innerHTML = md(m.content) + `<div class="live-ind"><span class="caret" aria-hidden="true"></span>${liveIndicator(m)}</div>`; const f = this.$('#feed'); if (f.scrollHeight - f.scrollTop - f.clientHeight < 140) f.scrollTop = f.scrollHeight; }
+  #paint(el, m) { this.#fillCard(el, m); const body = el.querySelector('.card-b'); body.insertAdjacentHTML('beforeend', `<div class="live-ind"><span class="caret" aria-hidden="true"></span>${liveIndicator(m)}</div>`); this.#follow(); }
 
   /* ---------- отправка / STOP ---------- */
   async send() {
@@ -226,8 +312,8 @@ export class NoxChat extends HTMLElement {
     if (text.startsWith('/')) { if (await this.#runSlash(text)) { inp.value = ''; LS.s('nox.chat.draft', ''); this.#autosize(); return; } }
     const d = DEPTHS[this.depth ?? 1]; this.ghost = ''; this.#drawGhost(); this.clearDraftOnSend?.(text);
     this.msgs.push({ role: 'user', content: text, ts: Date.now() }); const am = { role: 'assistant', content: '', pending: true, via: '', ts: Date.now() }; this.msgs.push(am);
-    inp.value = ''; LS.s('nox.chat.draft', ''); this.#autosize(); this.#renderFeed(); this.#setBusy(true); this.ctl = new AbortController();
-    const el = this.$('#feed').lastElementChild; let raf = 0, last = 0; const repaint = () => { if (raf) return; /* длинный ответ: перерисовка реже (O(n²) разбор markdown) — шаг растёт с длиной, 16…450 мс */ const gap = Math.min(450, Math.max(0, am.content.length / 350)); raf = setTimeout(() => { raf = 0; last = performance.now(); am.pending = !am.content; if (am.content) this.#paint(el, am); }, Math.max(0, gap - (performance.now() - last))); };
+    inp.value = ''; LS.s('nox.chat.draft', ''); this.#autosize(); this.#renderFeed(true); this.#stick = true; this.$('#feed').scrollTop = this.$('#feed').scrollHeight; this.#setBusy(true); this.ctl = new AbortController();
+    const el = this.$('#feed').lastElementChild; el.querySelector('.card-b')?.setAttribute('aria-busy', 'true'); let raf = 0, last = 0; const repaint = () => { if (raf) return; /* длинный ответ: перерисовка реже (O(n²) разбор markdown) — шаг растёт с длиной, 16…450 мс */ const gap = Math.min(450, Math.max(0, am.content.length / 350)); raf = setTimeout(() => { raf = 0; last = performance.now(); am.pending = !am.content; if (am.content) this.#paint(el, am); }, Math.max(0, gap - (performance.now() - last))); };
     let level = null, meta = null;
     try {
       const done = await streamTurn({ cid: this.cid, message: text, mode: d.mode, signal: this.ctl.signal,
@@ -249,9 +335,9 @@ export class NoxChat extends HTMLElement {
       if (!am.content && !aborted) am.content = '_Ответа нет._ ' + am.state.reason;
       am.turn = { mode: d.mode, depth: d.label, meta, level, done: null, advisors: null, summary: null, error: am.state };
       this.querySelector('#chSrv').apply({ ...am.state, ts: Date.now() }); this.#advTurn(text, am, d, null, am.state.status);
-    } finally { clearTimeout(raf); this.#setBusy(false); this.ctl = null; el.replaceWith(this.#msgEl(am, this.msgs.indexOf(am))); this.#cache(); this.#head(); }
+    } finally { clearTimeout(raf); this.#setBusy(false); this.ctl = null; el.replaceWith(this.#msgEl(am, this.msgs.indexOf(am))); this.#cache(); this.#head(); this.#follow(); setTimeout(() => this.#follow(), 600); }
   }
-  #setBusy(b) { this.busy = b; this.$('#chStop').hidden = !b; this.$('#send').disabled = b; this.classList.toggle('busy', b); document.dispatchEvent(new CustomEvent('nox:busy', { detail: b })); }
+  #setBusy(b) { this.busy = b; this.$('#chStop').hidden = !b; const sb = this.$('#send'); sb.setAttribute('aria-label', b ? 'Остановить ответ' : 'Отправить'); sb.innerHTML = b ? icon('player-stop', 18) + '<span class="sr-only">Остановить</span>' : icon('send', 18) + '<span class="sr-only">Отправить</span>'; this.classList.toggle('busy', b); document.dispatchEvent(new CustomEvent('nox:busy', { detail: b })); }
   async stop() {
     const was = this.busy; this.ctl?.abort(); const r = await stopTurn(this.cid, this.turnId);
     document.dispatchEvent(new CustomEvent('nox:stop-done', { detail: { ok: was || (r.cls.status === 'LIVE' && r.data?.ok !== false), receipt: r.data || null } }));

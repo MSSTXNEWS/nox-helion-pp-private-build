@@ -2,6 +2,7 @@
    KaTeX 0.16 (MIT), Mermaid 11 (MIT), highlight.js 11 (BSD-3) — грузятся лениво, только когда в ответе есть формула/диаграмма/код.
    Ответ не меняется: обогащается только отрисовка (исходный текст остаётся в m.content и в экспорте). Ошибка рендера → показан исходник и причина. */
 import { icon } from './icons.js';
+import { enhanceCards } from './cards.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BASE = new URL('../vendor/', import.meta.url).href;
@@ -11,7 +12,7 @@ const LSW = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 /* ---------- тост и журнал действий (WEB 29): запись в nox.journal в формате nox-consent ---------- */
 export async function toast(text, variant = 'neutral') {
   let t = document.querySelector('wa-toast#nox-toast'); if (!t) { t = document.createElement('wa-toast'); t.id = 'nox-toast'; t.placement = 'bottom-center'; document.body.append(t); await customElements.whenDefined('wa-toast'); }
-  t.create?.(`<span>${esc(text)}</span>`, { variant, duration: 4000 })?.catch?.(() => {}); const l = document.getElementById('live'); if (l) l.textContent = text;
+  t.create?.(String(text), { variant, duration: 4000 })?.catch?.(() => {}); const l = document.getElementById('live'); if (l) l.textContent = text;
 }
 export function journal(chat, title, ok, receipt, object) {
   try { const a = LSJ('nox.journal', []); a.push({ ts: Date.now(), cat: 'chat', title, ok, receipt: receipt ?? null, initiator: 'владелец', object: object || chat.cid }); LSW('nox.journal', a.slice(-200)); document.dispatchEvent(new CustomEvent('nox:journal')); } catch { /* журнал недоступен */ }
@@ -53,11 +54,11 @@ async function renderMath(root) {
 /* ---------- код (WEB 11): подсветка, копирование, перенос строк, сворачивание длинного ---------- */
 const HL_LIMIT = 120000;
 async function renderCode(root) {
-  const pres = [...root.querySelectorAll('pre')].filter((p) => !p.closest('.code-box') && p.querySelector('code')); if (!pres.length) return;
+  const pres = [...root.querySelectorAll('pre')].filter((p) => !p.closest('.code-box') && !p.classList.contains('mm-src') && p.querySelector('code')); if (!pres.length) return;
   let hljs = null; try { hljs = await loadHljs(); } catch { /* без подсветки */ }
   for (const pre of pres) {
     const code = pre.querySelector('code'), lang = ((code.className.match(/language-([\w+-]+)/) || [])[1] || '').toLowerCase(), text = code.textContent;
-    if (lang === 'mermaid') continue;
+    if (lang === 'mermaid' || lang === 'echarts' || lang === 'chart') continue;
     const lines = text.replace(/\n$/, '').split('\n').length;
     const hl = (src) => { const r = lang && hljs.getLanguage(lang) ? hljs.highlight(src, { language: lang, ignoreIllegals: true }) : hljs.highlightAuto(src); code.innerHTML = r.value; code.classList.add('hljs'); code.dataset.lang = r.language || lang; return r; };
     /* длинный блок (>28 строк, свёрнут): подсвечиваются первые 40 строк, остальное — при «Развернуть» (экономия DOM и времени на больших ответах) */
@@ -228,7 +229,7 @@ function compareSelect(m, i, chat, btn) {
 /* ---------- обогащение готового сообщения ---------- */
 export async function enhanceMessage(el, m) {
   const bub = el.querySelector('.bub.md'); if (!bub || m.pending) return;
-  renderTables(bub); await renderMermaid(bub); await renderCode(bub); await renderMath(bub);
+  renderTables(bub); await renderMermaid(bub); await renderCode(bub); await renderMath(bub); await enhanceCards(bub);
   bub.dataset.enhanced = '1';
 }
 
