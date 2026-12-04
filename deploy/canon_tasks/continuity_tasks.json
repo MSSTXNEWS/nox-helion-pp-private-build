@@ -7,10 +7,10 @@
   {
    "id": "SMX-04",
    "title": "Постоянная жизнь (continuity): NOX продолжает работу при закрытом чате «Резонанс» без сообщений владельца",
-   "status": "hold",
+   "status": "partial",
    "acceptance": "24ч без входящих сообщений: сам доходит до плановой самопроверки, обрабатывает 3 контрольных события, переживает 2 рестарта, предъявляет проверяемый результат; дубль доставки события оставляет РОВНО ОДИН артефакт",
-   "module": "ops/consciousness.sh (self_reflect каждые 90с) + слой цель/дедлайн/выбор задачи в простое (не реализован)",
-   "note": "HOLD: нужен 24ч-тест на K1. Механизм-основа (цикл) есть; слой: текущая цель, незавершённая работа, дедлайн следующей самопроверки; по дедлайну — выбрать разрешённую задачу, проверить результат, оставить владельцу. Идемпотентность по event-id обязательна (тот же приём, что receipt в self_skill)."
+   "module": "deploy/razum/continuity.py (state/continuity.json, night_artifacts/) + вызов в ops/consciousness.sh после self_reflect",
+   "note": "partial: цель/незавершённое/дедлайн + одна задача из канона в простое + идемпотентность по event-id реализованы; HOLD: 24ч-тест с 2 рестартами на K1"
   },
   {
    "id": "SMX-01",
@@ -113,7 +113,7 @@
    "title": "Память E5: приёмка A2",
    "status": "partial",
    "acceptance": "альтернатива Potion multilingual принимается только при победе на 200 RU/ES запросах",
-   "note": "кандидат Potion multilingual — pending"
+   "note": "кандидат Potion multilingual скачивается (mega_nox, potion/model.safetensors); pending: победа на 200 RU/ES запросах; живой E5 не заменён"
   },
   {
    "id": "SCX-CHOICE-01/A1",
@@ -170,6 +170,30 @@
    "status": "hold",
    "acceptance": "не определено в репозитории",
    "note": "unknown-in-repo: сверить формулировку с каноном на Google Диске"
+  },
+  {
+   "id": "CPU-SVC-01",
+   "title": "CPU-службы функциональных моделей (8120-8126), GPU не трогают",
+   "status": "done",
+   "acceptance": "supervisor-программы nox_cpu_* с CUDA_VISIBLE_DEVICES пусто; llama-server -ngl 0",
+   "module": "deploy/install_cpu_services.sh + deploy/cpu_serve/onnx_role.py",
+   "note": "код готов; запуск install_cpu_services.sh на K1 и проверку портов делает оператор (HOLD: live). /embed,/score требуют tokenizer.json рядом с моделью, иначе 501 (/infer работает всегда)"
+  },
+  {
+   "id": "VOICE-TURN-01",
+   "title": "Smart Turn v3.2 (кандидат): конец реплики и перебивание",
+   "status": "partial",
+   "acceptance": "на живых человеческих голосах не хуже Silero по ложным отсечкам",
+   "module": "deploy/cpu_serve/turn_detect.py",
+   "note": "механизм готов; HOLD: живая валидация на людях; Silero VAD остаётся первичным, при недоступности модели fallback vad_only"
+  },
+  {
+   "id": "NIGHT-CHOICE-01",
+   "title": "Ночной цикл: night_preference + night_distill под гейтом",
+   "status": "hold",
+   "acceptance": "запускаются только при state/TRAIN_OK",
+   "module": "deploy/night_absorb.py",
+   "note": "вызов под гейтом добавлен; самих модулей night_preference.py/night_distill.py в репозитории нет — не выдумано; обучение НЕ включено"
   }
  ],
  "candidates": [

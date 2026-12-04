@@ -23,6 +23,9 @@ qwen35-0.8b|https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2
 qwen35-4b-critic|https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf|qwen35-4b-critic/model.gguf
 rubert-sentiment|https://huggingface.co/onnx-community/rubert-tiny-sentiment-balanced-ONNX/resolve/822213a162cb33e1ed632625a4433d327f0d6e10/onnx/model_int8.onnx|rubert-sentiment/model.onnx
 silero-vad|https://raw.githubusercontent.com/snakers4/silero-vad/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4/src/silero_vad/data/silero_vad_16k_op15.onnx|silero-vad/model.onnx
+# КАНДИДАТЫ (за валидацией; живой E5 и живой Silero НЕ заменяются):
+smart-turn-v3.2|https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/f766f81d3cfdf7737ac64aad813d91bbfd56bf93/smart-turn-v3.2-cpu.onnx|smart-turn/model.onnx
+potion-multilingual|https://huggingface.co/minishlab/potion-multilingual-128M/resolve/73908c3438cf03b6a01bcb9611d62b23d0726f08/model.safetensors|potion/model.safetensors
 LST
 cat /tmp/dl.txt | xargs -P10 -I{} bash -c 'IFS="|" read -r n u d <<< "{}"; dl "$n" "$u" "$d"'
 [ -x control_repo/deploy/download_all.sh ] && { echo "  + арсенал download_all в фоне"; NOX_DL_WORKERS=10 setsid nohup bash control_repo/deploy/download_all.sh >/workspace/nox/logs/download_all.log 2>&1 </dev/null & }
@@ -107,6 +110,8 @@ while true; do
   curl -s -o /dev/null -m5 localhost:8080/ 2>/dev/null || bash /workspace/nox/control_repo/deploy/serve_web_8080.sh >/dev/null 2>&1
   # 3) NOX непрерывно осознаёт себя -> КОМБАНК (наблюдает, при сбое чинит безопасно)
   timeout 90 "$PY" /workspace/nox/control_repo/deploy/razum/self_reflect.py >/dev/null 2>&1
+  # 4) SMX-04 непрерывная жизнь: в простое по дедлайну — одна задача канона в стейджинг (идемпотентно)
+  timeout 60 "$PY" -c "import sys;sys.path.insert(0,'/workspace/nox/control_repo/deploy/razum');import continuity;continuity.cycle()" >/dev/null 2>&1
   sleep 90
 done
 CX

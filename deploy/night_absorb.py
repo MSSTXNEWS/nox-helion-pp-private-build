@@ -13,6 +13,12 @@ if dist:
     print("дистилляция:",dist); print(sh(("%s/venv/bin/python %s" if dist.endswith(".py") else "bash %s")%((R,dist) if dist.endswith(".py") else (dist,)))[-1500:])
 else:
     print("конвейер distill/self_build не найден — ночную дистилляцию ведёт существующая служба nox_self_build (сейчас в ERROR, починим при включении)")
+# 1b выбор (night_preference) и дистилляция ученика (night_distill) — только внутри гейта TRAIN_OK (см. выше); модулей нет -> честный пропуск, учителя остаются
+for m in ("night_preference.py","night_distill.py"):
+    f=None
+    for d in (R+"/ops/nox_manager",R+"/control_repo/deploy/razum",R+"/razum"):
+        if os.path.exists(d+"/"+m): f=d+"/"+m; break
+    print(m, "->", (sh("%s/venv/bin/python %s"%(R,f))[-800:] if f else "модуля нет в репозитории — пропуск, учителя сохранены"))
 # 2 ворота капсулы (канон: душа>=0.90, ядро>=0.85) — проверяет обучающий конвейер; здесь только лог
 # 3 удаление ОТРАБОТАННОГО учителя: с sha + манифест возврата (канон: ничего без sha и копии)
 spent=R+"/state/teachers_spent.json"; MAN=R+"/state/reDL_manifest.txt"
