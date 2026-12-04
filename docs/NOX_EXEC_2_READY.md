@@ -8,6 +8,8 @@
 
 Границы (канон): обучение OFF до согласия; саморабота только стейджинг; деньги/ключи/удаление/отправка — только владелец; веб-флип через web_smoke + откат; AI-код не автокоммитит в web-live; три запрета; скачанное из интернета = недоверенные данные. Документ-план: ничего на сервере не запускалось и не удалялось.
 
+> **Слито 2026-12-05 из `docs/NOX_EXEC_CHAT_DETAIL.md`: +58 ссылочных строк готовых движков** (раздел «Чат: готовые движки», перед приложением v3). Лист по-прежнему содержит 173 собственные задачи; карточки этих 58 ID — в листах 1 (40 DES) и 3 (18 SRV), всего уникальных ID в трёх листах 693.
+
 > Источник блока: внешний обзор v3 (Notion NOX EXEC v3, 2026-12-04); исходные ID и тексты ниже не изменены, v3-пункты добавлены.
 
 ## Редакция v3 · постоянная жизнь, Qwen и измеримое развитие
@@ -118,7 +120,7 @@
 
 ## Сводка
 
-Задач в листе: **173** из 635 (лист 1: дизайн; лист 2: готовое; лист 3: код — каждая задача ровно в одном листе). Многотиповых (есть кросс-ссылки на другие листы): **41**.
+Задач в листе: **173** из 635 (лист 1: дизайн; лист 2: готовое; лист 3: код — каждая задача ровно в одном листе). Дополнительно +58 ссылочных строк движков из NOX_EXEC_CHAT_DETAIL (в счёт уникальных ID не входят). Многотиповых (есть кросс-ссылки на другие листы): **41**.
 
 | Тир | Задач |
 |---|---|
@@ -6516,6 +6518,316 @@
 
 **Verify.** установленная версия закреплена (`pip show`/`npm ls`/sha), лицензия внесена в аудит MODEL-016; read-only снимок `slot30`/`deploy/nox_live_verify.sh` -> строка `VERIFY DES-CANON-015` на `/status.html`; `deploy/web_smoke.py` зелёный до и после; откат: `ROLLBACK.txt`. Исполнение: канал A (слот `control/slotN.cmd`, правка кода -> слот); проверка: C/D (`control_reports/slotN.txt`, `/status.html`), при наличии creds — E; сервис живёт под G.
 
+
+---
+
+# Чат: готовые движки (из EXEC_CHAT_DETAIL)
+
+Слито 2026-12-05. По каждой из 58 задач — строка(и) готового движка так, как они перечислены в карточке («Путь решения — готовый движок 2026»): название, лицензия, ссылка, роль. Версия 2026, sha и лицензия не выдумываются: каждая закрепляется онлайн на шаге 0 соответствующей карточки (запись в `deploy/web_pins.json`/`requirements.txt`). Сами карточки лежат в листе 1 (DES-*) и листе 3 (SRV-*) под теми же ID; здесь они ссылочные и в счётчик уникальных ID листа не входят.
+
+## 1. Присяжный переводчик (DES-TRANS-*-DETAIL, SRV-BACKEND-011-*)
+
+- `DES-TRANS-013-DETAIL` · `P1` · Ввод оригинала: PDF.js (текстовый слой) -> OCR (Tesseract.js / PaddleOCR-VL) -> чистый текст с координатами (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **PDF.js** — лицензия: Apache-2.0; https://github.com/mozilla/pdf.js; роль: текстовый слой PDF, рендер страниц, координаты строк.
+  - **Tesseract.js (WASM) / Tesseract 5** — лицензия: Apache-2.0; https://github.com/naptha/tesseract.js; роль: клиентский OCR запасной путь для коротких сканов.
+  - **PaddleOCR-VL-1.6 (в model_map.json: paddleocr-vl-1.6)** — лицензия: Apache-2.0 (сверить карточку модели на шаге 0); https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6; роль: серверный OCR/разметка страниц для сложных сканов, таблиц, печатей.
+  - **mammoth.js (DOCX -> HTML)** — лицензия: BSD-2-Clause; https://github.com/mwilliamson/mammoth.js; роль: текст из .docx без своего парсера.
+- `DES-TRANS-014-DETAIL` · `P1` · Сегментация и стабильные id сегментов (Intl.Segmenter + pySBD), выравнивание трёх колонок, синхронная прокрутка (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Intl.Segmenter (нативный, ECMAScript Intl)** — лицензия: стандарт, вне лицензий; https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter; роль: разбиение на предложения/слова в браузере для ru/es/en.
+  - **pySBD (Python Sentence Boundary Disambiguation)** — лицензия: MIT; https://github.com/nipunsadvilkar/pySBD; роль: серверная сегментация юридических текстов с сокращениями (ст., п., ч., art., núm.).
+  - **IntersectionObserver + scrollend (нативные)** — лицензия: веб-стандарт; https://developer.mozilla.org/docs/Web/API/IntersectionObserver; роль: синхронная прокрутка по видимому id без библиотек.
+- `DES-TRANS-015-DETAIL` · `P1` · Слой 2: локальный машинный перевод (Bergamot в браузере + Opus-MT/CTranslate2 на сервере) как мгновенный черновик и контроль (лист 1: NOX_EXEC_1_DESIGN.md). **NEEDS-DECISION:** NLLB-200 distilled 600M — лицензия CC-BY-NC-4.0 (НЕКОММЕРЧЕСКАЯ); остаётся выключенным, пока владелец не примет решение.
+  - **Bergamot Translator (WASM) + модели Firefox Translations** — лицензия: MPL-2.0 (код и модели; сверить на шаге 0); https://github.com/mozilla/bergamot-translator; роль: слой 2: мгновенный локальный перевод в браузере без сервера (пары через en-пивот: ru<->en, es<->en).
+  - **Opus-MT (Helsinki-NLP) через CTranslate2; веса mt-ru-es, mt-es-ru, mt-ru-en, mt-en-ru уже в deploy/model_map.json** — лицензия: веса CC-BY-4.0, CTranslate2 MIT; https://github.com/OpenNMT/CTranslate2; роль: слой 2 на сервере CPU: прямые пары ru<->es без пивота, черновик и контроль для слоя 3.
+  - **NLLB-200 distilled 600M (nllb-600m в model_map)** — лицензия: CC-BY-NC-4.0 (НЕКОММЕРЧЕСКАЯ); https://huggingface.co/facebook/nllb-200-distilled-600M; роль: только как запасной сравнительный движок; NEEDS-DECISION по лицензии, по умолчанию выключен.
+- `DES-TRANS-016-DETAIL` · `P1` · Слой 3 (razum): присяжный перевод с вставными пояснениями («автозак» и др.) и структурой clarifications (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **razum :8790 / каскад (body :8104, советники по d>=2)** — лицензия: внутренний сервис NOX; deploy/razum/smart_chat.py; роль: слой 3: присяжный перевод с пояснениями и обратный перевод, решение по спорным местам.
+  - **MiniCheck-Flan-T5-Large (minicheck в model_map)** — лицензия: MIT; https://huggingface.co/lytang/MiniCheck-Flan-T5-Large; роль: проверка, что пояснение/перевод поддержан оригиналом (NLI-подобная оценка).
+  - **Глоссарий (JSON/TMX) — DES-TRANS-018-DETAIL** — лицензия: внутренний; docs/NOX_EXEC_CHAT_DETAIL.md; роль: источник дословных форм и пояснений.
+- `DES-TRANS-017-DETAIL` · `P1` · Обратный перевод (правая колонка) и спорные места: jsdiff + back_mismatch (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **jsdiff (diff)** — лицензия: BSD-3-Clause; https://github.com/kpdecker/jsdiff; роль: слово-/символьный дифф оригинала и обратного перевода, подсветка спорных мест.
+  - **Opus-MT (Helsinki-NLP) через CTranslate2; веса mt-ru-es, mt-es-ru, mt-ru-en, mt-en-ru уже в deploy/model_map.json** — лицензия: веса CC-BY-4.0, CTranslate2 MIT; https://github.com/OpenNMT/CTranslate2; роль: слой 2 на сервере CPU: прямые пары ru<->es без пивота, черновик и контроль для слоя 3.
+  - **razum :8790 / каскад (body :8104, советники по d>=2)** — лицензия: внутренний сервис NOX; deploy/razum/smart_chat.py; роль: слой 3: присяжный перевод с пояснениями и обратный перевод, решение по спорным местам.
+  - **rapidfuzz (семантическая близость строк)** — лицензия: MIT; https://github.com/rapidfuzz/RapidFuzz; роль: нормализованная метрика близости слов после лемматизации.
+- `DES-TRANS-018-DETAIL` · `P2` · Глоссарий и память переводов: TMX/XLIFF импорт-экспорт, принудительная терминология (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **fast-xml-parser** — лицензия: MIT; https://github.com/NaturalIntelligence/fast-xml-parser; роль: разбор/запись TMX 1.4 и XLIFF 2.1 без GPL translate-toolkit.
+  - **Dexie.js (IndexedDB)** — лицензия: Apache-2.0; https://github.com/dexie/Dexie.js; роль: локальное хранение глоссария и памяти переводов.
+  - **MiniSearch (поиск по глоссарию)** — лицензия: MIT; https://github.com/lucaong/minisearch; роль: быстрый нечёткий поиск терминов на клиенте.
+  - **sqlite-vec (на сервере, TM-эмбеддинги qwen3-embed-0.6b)** — лицензия: MIT/Apache-2.0; https://github.com/asg017/sqlite-vec; роль: семантическое TM-совпадение <95% как подсказка.
+- `DES-TRANS-019-DETAIL` · `P1` · Режим «Присяжный перевод»: оболочка, маршрут, мобильные вкладки, состояния и честность (HOLD/ошибки) (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Shoelace / Web Awesome (sl-tab-group, sl-split-panel)** — лицензия: MIT; https://github.com/shoelace-style/shoelace; роль: вкладки на мобильном и регулируемые колонки.
+  - **Floating UI** — лицензия: MIT; https://github.com/floating-ui/floating-ui; роль: поповеры пояснений.
+  - **нативный EventSource + sse-starlette** — лицензия: браузерный стандарт; sse-starlette BSD-3-Clause; https://github.com/sysid/sse-starlette; роль: потоковая выдача сегментов с Last-Event-ID.
+- `DES-TRANS-020-DETAIL` · `P2` · Экспорт: заверенный лист, перевод с пояснениями, обратный перевод (Typst/Gotenberg) + honest-блок «заверяет человек» (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Typst CLI** — лицензия: Apache-2.0; https://github.com/typst/typst; роль: вёрстка листа заверения и таблицы трёх колонок в PDF.
+  - **Gotenberg** — лицензия: MIT; https://github.com/gotenberg/gotenberg; роль: HTML/DOCX -> PDF, запасной путь экспорта.
+  - **docx (docx.js)** — лицензия: MIT; https://github.com/dolanmiu/docx; роль: генерация DOCX в браузере/Node.
+- `DES-TRANS-021-DETAIL` · `P1` · Gold-набор и оценка качества присяжного перевода (ru<->es, ru<->en, терминология, обратный перевод, честность) (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **sacreBLEU (chrF++)** — лицензия: Apache-2.0; https://github.com/mjpost/sacrebleu; роль: воспроизводимая метрика качества MT.
+  - **pytest** — лицензия: MIT; https://github.com/pytest-dev/pytest; роль: запуск набора как тестов.
+  - **COMET (опционально, сверить лицензию весов)** — лицензия: Apache-2.0 код; веса сверить; https://github.com/Unbabel/COMET; роль: нейрометрика при наличии GPU-окна.
+- `SRV-BACKEND-011-A` · `P1` · Контракт `POST /v7/translate/sworn`: схема, OpenAPI, версии, ошибки (лист 3: NOX_EXEC_3_CODE.md).
+  - **FastAPI/Pydantic v2 (или текущий http.server razum + jsonschema)** — лицензия: MIT; https://github.com/fastapi/fastapi; роль: схемы и генерация OpenAPI; если razum остаётся на http.server — jsonschema (MIT).
+  - **Schemathesis** — лицензия: MIT; https://github.com/schemathesis/schemathesis; роль: контрактные property-based тесты по OpenAPI.
+  - **нативный EventSource + sse-starlette** — лицензия: браузерный стандарт; sse-starlette BSD-3-Clause; https://github.com/sysid/sse-starlette; роль: потоковая выдача сегментов с Last-Event-ID.
+- `SRV-BACKEND-011-B` · `P1` · Конвейер перевода на razum: ingest -> сегментация -> MT -> присяжный слой -> back -> QA (оркестрация, кэш, отмена) (лист 3: NOX_EXEC_3_CODE.md).
+  - **razum :8790 / каскад (body :8104, советники по d>=2)** — лицензия: внутренний сервис NOX; deploy/razum/smart_chat.py; роль: слой 3: присяжный перевод с пояснениями и обратный перевод, решение по спорным местам.
+  - **Opus-MT (Helsinki-NLP) через CTranslate2; веса mt-ru-es, mt-es-ru, mt-ru-en, mt-en-ru уже в deploy/model_map.json** — лицензия: веса CC-BY-4.0, CTranslate2 MIT; https://github.com/OpenNMT/CTranslate2; роль: слой 2 на сервере CPU: прямые пары ru<->es без пивота, черновик и контроль для слоя 3.
+  - **pySBD (Python Sentence Boundary Disambiguation)** — лицензия: MIT; https://github.com/nipunsadvilkar/pySBD; роль: серверная сегментация юридических текстов с сокращениями (ст., п., ч., art., núm.).
+  - **diskcache / sqlite (кэш)** — лицензия: Apache-2.0 / публичный домен; https://github.com/grantjenks/python-diskcache; роль: кэш результатов по хешу.
+- `SRV-BACKEND-011-C` · `P1` · QA присяжного перевода: MiniCheck/NLI, числа и даты, LanguageTool, guard честности (нормы только из корпуса) (лист 3: NOX_EXEC_3_CODE.md).
+  - **MiniCheck-Flan-T5-Large (minicheck в model_map)** — лицензия: MIT; https://huggingface.co/lytang/MiniCheck-Flan-T5-Large; роль: проверка, что пояснение/перевод поддержан оригиналом (NLI-подобная оценка).
+  - **LanguageTool (отдельный процесс, HTTP)** — лицензия: LGPL-2.1 (не линковать в код NOX); https://github.com/languagetool-org/languagetool; роль: орфография/грамматика целевого текста ru/es/en.
+  - **bm25s + qwen3-embed-0.6b (корпус норм, RAG)** — лицензия: MIT / Apache-2.0; https://github.com/xhluca/bm25s; роль: поиск нормы в локальном корпусе.
+  - **dateparser** — лицензия: BSD-3-Clause; https://github.com/scrapinghub/dateparser; роль: нормализация дат ru/es/en.
+- `SRV-BACKEND-011-D` · `P1` · Потоковая выдача по сегментам (SSE), возобновление, отмена, телеметрия конвейера (лист 3: NOX_EXEC_3_CODE.md).
+  - **нативный EventSource + sse-starlette** — лицензия: браузерный стандарт; sse-starlette BSD-3-Clause; https://github.com/sysid/sse-starlette; роль: потоковая выдача сегментов с Last-Event-ID.
+  - **council_events.EventLog (есть в репо: deploy/razum/council_events.py)** — лицензия: внутренний; deploy/razum/council_events.py; роль: готовый класс журнала событий с stream(last_event_id) — переиспользовать.
+  - **AG-UI события (SRV-CASCADE-019)** — лицензия: MIT; https://github.com/ag-ui-protocol/ag-ui; роль: стандарт имён событий; использовать при готовности SRV-CASCADE-019.
+
+## 2. Правая панель заметок (DES-NOTES-*, SRV-NOTES-001)
+
+- `DES-NOTES-001` · `P1` · Правая панель заметок в чате: закреплённая колонка, раскладка, режимы (закреплена/плавающая/свёрнута) (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Shoelace sl-split-panel / Web Awesome** — лицензия: MIT; https://github.com/shoelace-style/shoelace; роль: закреплённая правая колонка с регулируемой шириной.
+  - **Floating UI** — лицензия: MIT; https://github.com/floating-ui/floating-ui; роль: плавающий режим и поповеры.
+  - **Motion (motion.dev)** — лицензия: MIT; https://github.com/motiondivision/motion; роль: пружины раскрытия колонки; нативные View Transitions как основа.
+- `DES-NOTES-002` · `P1` · Карточки-заметки: модель данных, редактор Tiptap, цвета/теги/закрепление, хранение IndexedDB (Dexie) (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Tiptap (ProseMirror)** — лицензия: MIT (ядро); https://github.com/ueberdosis/tiptap; роль: редактор карточки-заметки: заголовки, списки, цитаты, ссылки.
+  - **Dexie.js** — лицензия: Apache-2.0; https://github.com/dexie/Dexie.js; роль: локальное хранилище заметок, ревизий, связей.
+  - **@tanstack/virtual** — лицензия: MIT; https://github.com/TanStack/virtual; роль: виртуализация списка карточек.
+  - **DOMPurify** — лицензия: Apache-2.0/MPL-2.0; https://github.com/cure53/DOMPurify; роль: санитаризация HTML/markdown карточки.
+- `DES-NOTES-003` · `P1` · Drag из ответа в заметки: выделение -> «в заметки», перетаскивание карточки-цитаты, сохранение провенанса (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Pragmatic drag and drop (Atlassian)** — лицензия: Apache-2.0; https://github.com/atlassian/pragmatic-drag-and-drop; роль: drag из ответа в панель и сортировка карточек; нативный HTML5 DnD + доступные альтернативы.
+  - **Selection API + Range (нативный)** — лицензия: веб-стандарт; https://developer.mozilla.org/docs/Web/API/Selection; роль: сохранение диапазона и якоря в сообщении.
+  - **text-fragments (URL #:~:text=)** — лицензия: веб-стандарт; https://developer.mozilla.org/docs/Web/URI/Fragment/Text_fragments; роль: возврат к цитате внутри сообщения.
+- `DES-NOTES-004` · `P1` · Автосвязь заметок с диалогом: backlinks, подсветка в ленте, deep-link, привязка к чату (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **CSS Custom Highlight API (нативный)** — лицензия: веб-стандарт; https://developer.mozilla.org/docs/Web/API/CSS_Custom_Highlight_API; роль: подсветка цитат без изменения DOM.
+  - **Dexie.js** — лицензия: Apache-2.0; https://github.com/dexie/Dexie.js; роль: локальное хранилище заметок, ревизий, связей.
+  - **URL Fragment / History API** — лицензия: веб-стандарт; https://developer.mozilla.org/docs/Web/API/History_API; роль: deep-link и Back.
+- `DES-NOTES-005` · `P2` · Поиск, теги, закрепление и смысловая связь заметок (MiniSearch + эмбеддинги qwen3-embed) (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **MiniSearch** — лицензия: MIT; https://github.com/lucaong/minisearch; роль: поиск по заметкам на клиенте.
+  - **sqlite-vec** — лицензия: MIT/Apache-2.0; https://github.com/asg017/sqlite-vec; роль: векторный поиск на сервере.
+  - **qwen3-embed-0.6b (в model_map)** — лицензия: Apache-2.0; https://huggingface.co/Qwen/Qwen3-Embedding-0.6B; роль: эмбеддинги заметок.
+- `SRV-NOTES-001` · `P1` · Серверное хранилище заметок: `/api/notes` upsert/delete по id, ревизии, синхронизация (Yjs опционально) (лист 3: NOX_EXEC_3_CODE.md).
+  - **SQLite (WAL)** — лицензия: Public Domain; https://sqlite.org; роль: хранилище.
+  - **Yjs (CRDT)** — лицензия: MIT; https://github.com/yjs/yjs; роль: необязательная синхронизация/слияние правок между устройствами.
+  - **y-sqlite / pycrdt (опц.)** — лицензия: MIT; https://github.com/y-crdt/pycrdt; роль: серверная часть CRDT, если включена совместная правка.
+- `DES-NOTES-006` · `P2` · Автопредложение заметки: «сохранить в заметки?» из ответа (mini-nox/razum), без автосохранения (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **mini-nox эндпоинт (SRV-MINI-001)** — лицензия: внутренний; docs/NOX_EXEC_CHAT_DETAIL.md; роль: быстрая генерация заголовка/тегов.
+  - **Intl.Segmenter** — лицензия: стандарт; https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter; роль: эвристика «ответ-итог».
+- `DES-NOTES-007` · `P1` · Тесты, a11y и честность панели заметок: сквозной набор e2e (десктоп/мобильный/офлайн) (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Playwright** — лицензия: Apache-2.0; https://github.com/microsoft/playwright; роль: e2e и снимки.
+  - **axe-core** — лицензия: MPL-2.0; https://github.com/dequelabs/axe-core; роль: автопроверка доступности.
+  - **Lighthouse CI** — лицензия: Apache-2.0; https://github.com/GoogleChrome/lighthouse-ci; роль: производительность.
+
+## 3. Ответ-статья с веб-поиском, новостями и глубоким ответом + виджет W44 (SRV-SEARCH-*, SRV-CASCADE-021, DES-CARD-032/033, DES-WIDGET-044-*)
+
+- `SRV-SEARCH-001` · `P1` · Слой веб-поиска: провайдер-абстракция (SearXNG / Brave / Tavily), флаги лицензий, кеш, лимиты (лист 3: NOX_EXEC_3_CODE.md). **NEEDS-DECISION:** SearXNG — AGPL-3.0, только отдельным процессом (общение по HTTP, не линковать в код NOX); Brave Search API и Tavily — коммерческие условия API (платный тариф/ключ владельца). Провайдер включается только после решения владельца.
+  - **SearXNG (self-host, отдельный процесс)** — лицензия: AGPL-3.0 — не линковать в код NOX, общаться по HTTP; NEEDS-DECISION (лицензия); https://github.com/searxng/searxng; роль: метапоиск без ключей, JSON-формат, категории general/news.
+  - **Brave Search API** — лицензия: коммерческие условия API (платный тариф, ключ владельца); NEEDS-DECISION; https://brave.com/search/api/; роль: запасной провайдер с хорошим индексом и news.
+  - **Tavily Search API** — лицензия: коммерческие условия (ключ, лимиты); NEEDS-DECISION; https://tavily.com; роль: провайдер, заточенный под LLM; запасной.
+  - **httpx** — лицензия: BSD-3-Clause; https://github.com/encode/httpx; роль: клиент провайдеров.
+  - **diskcache** — лицензия: Apache-2.0; https://github.com/grantjenks/python-diskcache; роль: кеш выдачи.
+- `SRV-SEARCH-002` · `P1` · Чтение источников: trafilatura + Readability, безопасная выборка страниц, очистка, метаданные, дедуп фрагментов (лист 3: NOX_EXEC_3_CODE.md).
+  - **trafilatura** — лицензия: Apache-2.0; https://github.com/adbar/trafilatura; роль: извлечение чистого текста и метаданных страниц.
+  - **@mozilla/readability** — лицензия: Apache-2.0; https://github.com/mozilla/readability; роль: запасное извлечение статьи (jsdom/linkedom на сервере или в Worker).
+  - **extruct (OpenGraph/JSON-LD)** — лицензия: BSD-3-Clause; https://github.com/scrapinghub/extruct; роль: метаданные страниц для link-preview.
+  - **simhash / datasketch** — лицензия: MIT; https://github.com/ekzhu/datasketch; роль: детект дубликатов/перепечаток.
+  - **model2vec / bm25s** — лицензия: MIT; https://github.com/MinishLab/model2vec; роль: быстрое ранжирование чанков на CPU.
+- `SRV-SEARCH-003` · `P1` · Новости: свежесть, RSS (feedparser), кластеризация сюжетов, API для статьи и виджета W44 (лист 3: NOX_EXEC_3_CODE.md). **NEEDS-DECISION:** SearXNG — AGPL-3.0, только отдельным процессом; включение — после решения владельца.
+  - **feedparser** — лицензия: BSD-2-Clause; https://github.com/kurtmckee/feedparser; роль: RSS/Atom для новостей.
+  - **model2vec (potion-multilingual)** — лицензия: MIT; https://github.com/MinishLab/model2vec; роль: быстрые эмбеддинги для кластеризации на CPU.
+  - **hdbscan / простая агломеративная кластеризация (scikit-learn)** — лицензия: BSD-3-Clause; https://github.com/scikit-learn/scikit-learn; роль: сюжеты.
+  - **SearXNG (self-host, отдельный процесс)** — лицензия: AGPL-3.0 — не линковать в код NOX, общаться по HTTP; NEEDS-DECISION (лицензия); https://github.com/searxng/searxng; роль: метапоиск без ключей, JSON-формат, категории general/news.
+- `SRV-CASCADE-021` · `P1` · Синтез ответа-статьи на razum: план -> под-вопросы -> поиск -> чтение -> синтез -> проверка -> провенанс [n] (лист 3: NOX_EXEC_3_CODE.md).
+  - **razum :8790 (каскад, цитаты [n], SRV-CASCADE-016)** — лицензия: внутренний; deploy/razum/smart_chat.py; роль: синтез ответа-статьи и проверка утверждений.
+  - **llama.cpp grammar / JSON schema constrained decoding** — лицензия: MIT; https://github.com/ggml-org/llama.cpp; роль: гарантия валидного JSON статьи.
+  - **MiniCheck-Flan-T5-Large** — лицензия: MIT; https://huggingface.co/lytang/MiniCheck-Flan-T5-Large; роль: проверка утверждений по чанкам.
+  - **AG-UI (SRV-CASCADE-019)** — лицензия: MIT; https://github.com/ag-ui-protocol/ag-ui; роль: потоковые события этапов для UI.
+- `DES-CARD-032` · `P1` · Шаблон «Статья»: карточка ответа как статья новостного сайта (заголовок, лид, секции, факты, источники, дата актуальности) (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Streamdown (Vercel)** — лицензия: Apache-2.0; https://github.com/vercel/streamdown; роль: стрим-безопасный рендер markdown (DES-CARD-028).
+  - **Apache ECharts** — лицензия: Apache-2.0; https://github.com/apache/echarts; роль: графики статьи по числовым рядам.
+  - **Mermaid** — лицензия: MIT; https://github.com/mermaid-js/mermaid; роль: диаграммы процессов в статье.
+  - **marked + DOMPurify** — лицензия: MIT / Apache-2.0; https://github.com/markedjs/marked; роль: рендер текста секций и безопасность.
+- `DES-CARD-033` · `P2` · Источники статьи: link-preview (favicon, заголовок, og:image), hover-цитаты, безопасный unfurl на сервере (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **extruct** — лицензия: BSD-3-Clause; https://github.com/scrapinghub/extruct; роль: метаданные og/JSON-LD.
+  - **Pillow / libvips (pyvips)** — лицензия: HPND / LGPL-2.1+; https://github.com/libvips/pyvips; роль: превью-миниатюры.
+  - **Floating UI** — лицензия: MIT; https://github.com/floating-ui/floating-ui; роль: hover-карточка.
+- `DES-WIDGET-044-DETAIL` · `P2` · Новостной виджет W44 (+ погода/курсы): GridStack-плитки, ленты, кластеры сюжетов, honest-HOLD (лист 1: NOX_EXEC_1_DESIGN.md). **NEEDS-DECISION:** Open-Meteo — данные CC-BY-4.0, бесплатно для некоммерческого использования; при коммерческом использовании — платный план, решение владельца.
+  - **GridStack** — лицензия: MIT; https://github.com/gridstack/gridstack.js; роль: сетка плиток (уже используется).
+  - **Open-Meteo API** — лицензия: данные CC-BY-4.0; бесплатно для некоммерческого использования; NEEDS-DECISION при коммерческом; https://open-meteo.com; роль: погода без ключа.
+  - **Frankfurter** — лицензия: MIT; https://github.com/hakanensari/frankfurter; роль: курсы ЕЦБ; плюс ЦБ РФ XML_daily.
+  - **uPlot** — лицензия: MIT; https://github.com/leeoniya/uPlot; роль: мини-спарклайны курсов.
+- `DES-WIDGET-044-DETAIL-B` · `P2` · Разбор сюжета: из плитки новостей — в статью-ответ с источниками и сравнением позиций (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Внутренние: SRV-CASCADE-021 + DES-CARD-032/036** — лицензия: внутренний; docs/NOX_EXEC_CHAT_DETAIL.md; роль: синтез и рендер.
+  - **Tabulator / нативная таблица** — лицензия: MIT; https://github.com/olifolkerd/tabulator; роль: таблица сравнения позиций.
+
+## 4. Движок выбора шаблона ответа по содержанию (DES-CARD-034..040, SRV-CASCADE-022)
+
+- `DES-CARD-034-TEMPLATE-SELECTOR` · `P0` · Движок выбора шаблона ответа по содержанию (адаптивно): правило выбора, сигналы, приоритеты, ручная смена (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Правила на сигналах (детерминированные, без LLM на клиенте)** — лицензия: внутренний; docs/NOX_EXEC_CHAT_DETAIL.md; роль: воспроизводимый селектор; LLM лишь подсказывает meta.template на сервере.
+  - **Apache ECharts** — лицензия: Apache-2.0; https://github.com/apache/echarts; роль: график, если в ответе есть числовой ряд.
+  - **uPlot** — лицензия: MIT; https://github.com/leeoniya/uPlot; роль: лёгкий график временных рядов/спарклайн.
+  - **Mermaid** — лицензия: MIT; https://github.com/mermaid-js/mermaid; роль: диаграмма, если ответ — процесс/последовательность/связи.
+  - **Tabulator (или нативная <table> + CSS)** — лицензия: MIT; https://github.com/olifolkerd/tabulator; роль: таблица, если ответ — сравнение.
+  - **MapLibre GL JS + Protomaps (PMTiles)** — лицензия: BSD-3-Clause / BSD-3-Clause; данные OSM — ODbL (атрибуция обязательна); https://github.com/maplibre/maplibre-gl-js; роль: карта, если в ответе места/адреса с координатами.
+  - **marked + DOMPurify** — лицензия: MIT / Apache-2.0 (MPL-2.0); https://github.com/markedjs/marked; роль: чистый текстовый ответ-статья без визуала.
+- `DES-CARD-035-TPL-CHART` · `P1` · Шаблон T1 «Статья + график» (ECharts/uPlot): когда есть числовой ряд; правила осей, подписей и честности данных (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Apache ECharts** — лицензия: Apache-2.0; https://github.com/apache/echarts; роль: график, если в ответе есть числовой ряд.
+  - **uPlot** — лицензия: MIT; https://github.com/leeoniya/uPlot; роль: лёгкий график временных рядов/спарклайн.
+  - **ECharts aria + decal** — лицензия: Apache-2.0; https://echarts.apache.org/en/option.html#aria; роль: доступность и различимость без цвета.
+- `DES-CARD-036-TPL-COMPARE` · `P1` · Шаблон T3 «Статья + таблица-сравнение»: таблица критериев, подсветка различий, рекомендация без навязывания (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Tabulator (или нативная <table> + CSS)** — лицензия: MIT; https://github.com/olifolkerd/tabulator; роль: таблица, если ответ — сравнение.
+  - **Floating UI** — лицензия: MIT; https://github.com/floating-ui/floating-ui; роль: поповеры источников в ячейках.
+- `DES-CARD-037-TPL-FACTS` · `P1` · Шаблон T2 «Статья + факты»: блок мини-статов (число/дата/имя/итог), без графика (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **CSS Grid / container queries (нативные)** — лицензия: веб-стандарт; https://developer.mozilla.org/docs/Web/CSS/CSS_Container_Queries; роль: адаптивная сетка без библиотек.
+  - **Intl.NumberFormat / DateTimeFormat** — лицензия: стандарт; https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl; роль: локализация чисел/дат.
+- `DES-CARD-038-TPL-PLACES` · `P2` · Шаблон T4 «Статья + места/карта» (MapLibre + PMTiles): адреса и маршруты только при валидных координатах (лист 1: NOX_EXEC_1_DESIGN.md). **NEEDS-DECISION:** Nominatim — GPL-2.0, только отдельным процессом (Photon — Apache-2.0; данные OSM ODbL); выбор геокодера — решение владельца.
+  - **MapLibre GL JS + Protomaps (PMTiles)** — лицензия: BSD-3-Clause / BSD-3-Clause; данные OSM — ODbL (атрибуция обязательна); https://github.com/maplibre/maplibre-gl-js; роль: карта, если в ответе места/адреса с координатами.
+  - **Photon / Nominatim (геокодирование)** — лицензия: Apache-2.0 / GPL-2.0 (отдельный процесс); данные OSM ODbL; https://github.com/komoot/photon; роль: адрес -> координаты, self-host; NEEDS-DECISION по развёртыванию.
+  - **PMTiles** — лицензия: BSD-3-Clause; https://github.com/protomaps/PMTiles; роль: один файл тайлов региона.
+- `DES-CARD-039-TPL-PLAIN-PROCESS` · `P1` · Шаблон T5 «Сухой ответ» (чистая статья) и подшаблон T1p «Статья + диаграмма процесса» (Mermaid) (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **marked + DOMPurify** — лицензия: MIT / Apache-2.0 (MPL-2.0); https://github.com/markedjs/marked; роль: чистый текстовый ответ-статья без визуала.
+  - **Mermaid** — лицензия: MIT; https://github.com/mermaid-js/mermaid; роль: диаграмма, если ответ — процесс/последовательность/связи.
+  - **Streamdown** — лицензия: Apache-2.0; https://github.com/vercel/streamdown; роль: стрим-безопасный рендер (DES-CARD-028).
+  - **DOMPurify** — лицензия: Apache-2.0/MPL-2.0; https://github.com/cure53/DOMPurify; роль: безопасность.
+- `SRV-CASCADE-022` · `P0` · Серверный подготовитель структуры ответа: meta.template, series/facts/places/compare + валидатор и запрет выдуманных чисел (лист 3: NOX_EXEC_3_CODE.md).
+  - **llama.cpp grammar / JSON schema** — лицензия: MIT; https://github.com/ggml-org/llama.cpp; роль: валидный JSON структур.
+  - **jsonschema (Python)** — лицензия: MIT; https://github.com/python-jsonschema/jsonschema; роль: валидация структур.
+  - **dateparser** — лицензия: BSD-3-Clause; https://github.com/scrapinghub/dateparser; роль: нормализация дат в ряды.
+- `DES-CARD-040-TEMPLATE-GATE` · `P1` · Гейт качества шаблонов: корпус, метрики выбора, визуальная регрессия, переключатель в настройках (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Playwright** — лицензия: Apache-2.0; https://github.com/microsoft/playwright; роль: снимки и e2e.
+  - **axe-core** — лицензия: MPL-2.0; https://github.com/dequelabs/axe-core; роль: a11y.
+  - **pixelmatch** — лицензия: ISC; https://github.com/mapbox/pixelmatch; роль: сравнение снимков.
+
+## 5. Движок Консилиума в репо (SRV-CASCADE-COUNCIL-*, DES-COUNCIL-*)
+
+- `SRV-CASCADE-COUNCIL-001` · `P0` · Внести движок Консилиума в репозиторий: deploy/consilium/ (код, реестр, тесты, лог сборки) без мусора и без секретов (лист 3: NOX_EXEC_3_CODE.md).
+  - **FastAPI + uvicorn + sse-starlette + httpx** — лицензия: MIT / BSD-3 / BSD-3 / BSD-3; https://github.com/fastapi/fastapi; роль: стек уже использован в consilium_build (requirements.txt).
+  - **pytest + pytest-asyncio** — лицензия: MIT / Apache-2.0; https://github.com/pytest-dev/pytest; роль: 12 существующих тестов как исходная гарантия.
+  - **pip-tools (pip-compile --generate-hashes)** — лицензия: BSD-3-Clause; https://github.com/jazzband/pip-tools; роль: воспроизводимая фиксация зависимостей.
+- `SRV-CASCADE-COUNCIL-002` · `P0` · Единый контракт событий: адаптер событий engine (wave/advisor/final) -> EventLog (sequence, wave_id, claim_id, model_id, state) (лист 3: NOX_EXEC_3_CODE.md).
+  - **council_events.EventLog (репо)** — лицензия: внутренний; deploy/razum/council_events.py; роль: контракт SSE: sequence, wave_id, claim_id, model_id, state, event_id; Last-Event-ID.
+  - **council_bridge.py: NOX_COUNCIL_ENGINE (репо)** — лицензия: внутренний; deploy/razum/council_bridge.py; роль: уже умеет проксировать SSE внешнего движка и журналировать трассу.
+  - **jsonschema** — лицензия: MIT; https://github.com/python-jsonschema/jsonschema; роль: контракт событий и тесты соответствия.
+- `SRV-CASCADE-COUNCIL-003` · `P0` · SSE-эндпоинт /council с журналом на диске: replay по run_id, Last-Event-ID, лимиты и ретенция (лист 3: NOX_EXEC_3_CODE.md).
+  - **council_events.EventLog (репо)** — лицензия: внутренний; deploy/razum/council_events.py; роль: контракт SSE: sequence, wave_id, claim_id, model_id, state, event_id; Last-Event-ID.
+  - **FastAPI + uvicorn + sse-starlette + httpx** — лицензия: MIT / BSD-3 / BSD-3 / BSD-3; https://github.com/fastapi/fastapi; роль: стек уже использован в consilium_build (requirements.txt).
+  - **JSON Lines** — лицензия: формат; https://jsonlines.org; роль: журнал, пригодный для tail/replay.
+- `DES-COUNCIL-001` · `P0` · SSE-монитор дебата: оси волн, граф claim->модель (Cytoscape), лента реплик, состояния call/start/answer/done (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Cytoscape.js + dagre** — лицензия: MIT; https://github.com/cytoscape/cytoscape.js; роль: граф claim->модель по волнам (DES-BRAIN-002).
+  - **EventSource (нативный) + Last-Event-ID** — лицензия: веб-стандарт; https://developer.mozilla.org/docs/Web/API/EventSource; роль: подписка и возобновление.
+  - **Motion** — лицензия: MIT; https://github.com/motiondivision/motion; роль: переходы узлов и ленты.
+  - **Shoelace** — лицензия: MIT; https://github.com/shoelace-style/shoelace; роль: вкладки и панели.
+- `DES-COUNCIL-002` · `P1` · Replay дебата: ползунок по sequence, скорость, шаги вперёд/назад, сравнение двух запусков (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Cytoscape.js** — лицензия: MIT; https://github.com/cytoscape/cytoscape.js; роль: граф состояния на момент sequence.
+  - **jsdiff** — лицензия: BSD-3-Clause; https://github.com/kpdecker/jsdiff; роль: сравнение итогов двух запусков.
+  - **<input type=range> + WAI-ARIA slider** — лицензия: веб-стандарт; https://www.w3.org/WAI/ARIA/apg/patterns/slider/; роль: доступный ползунок.
+- `SRV-CASCADE-COUNCIL-004` · `P0` · Подключение движка к каскаду: NOX_COUNCIL_ENGINE, маршрут d>=2, арбитр/судья, деградации и фоллбек (лист 3: NOX_EXEC_3_CODE.md).
+  - **council_bridge.py: NOX_COUNCIL_ENGINE (репо)** — лицензия: внутренний; deploy/razum/council_bridge.py; роль: уже умеет проксировать SSE внешнего движка и журналировать трассу.
+  - **FastAPI + uvicorn + sse-starlette + httpx** — лицензия: MIT / BSD-3 / BSD-3 / BSD-3; https://github.com/fastapi/fastapi; роль: стек уже использован в consilium_build (requirements.txt).
+  - **llama-swap / llama.cpp server (OpenAI-совместимый API)** — лицензия: MIT; https://github.com/ggml-org/llama.cpp; роль: рабочие советники через :8793/:8200.
+- `SRV-CASCADE-COUNCIL-005` · `P1` · Этап 2 движка (из BUILD_LOG «На ЭТАП 2»): держатель контекста, CouncilMemory, extract_claims, арбитр, адаптивный стоп, параллель по VRAM (лист 3: NOX_EXEC_3_CODE.md).
+  - **sqlite-vec** — лицензия: MIT/Apache-2.0; https://github.com/asg017/sqlite-vec; роль: векторная память claims/evidence.
+  - **qwen3-embed-0.6b / 4b (model_map)** — лицензия: Apache-2.0; https://huggingface.co/Qwen/Qwen3-Embedding-0.6B; роль: эмбеддинги для usefulness и поиска.
+  - **MiniCheck-Flan-T5-Large** — лицензия: MIT; https://huggingface.co/lytang/MiniCheck-Flan-T5-Large; роль: проверка claim по evidence.
+- `SRV-CASCADE-COUNCIL-006` · `P1` · Приёмка и безопасность консилиума: e2e, нагрузка, приватность журналов, лицензии зависимостей, VERIFY (лист 3: NOX_EXEC_3_CODE.md).
+  - **Playwright** — лицензия: Apache-2.0; https://github.com/microsoft/playwright; роль: e2e UI.
+  - **pip-licenses** — лицензия: MIT; https://github.com/raimon49/pip-licenses; роль: отчёт лицензий зависимостей.
+  - **gitleaks** — лицензия: MIT; https://github.com/gitleaks/gitleaks; роль: поиск секретов.
+
+## 6. Подсказки ghost по Tab, источник mini-nox (SRV-MINI-*, DES-GHOST-*)
+
+- `SRV-MINI-001` · `P1` · Эндпоинт mini-nox: `POST /v7/suggest` — короткое продолжение ввода, отдельный быстрый сервис на CPU (лист 3: NOX_EXEC_3_CODE.md).
+  - **llama.cpp server (/completion, --cache-reuse, slots)** — лицензия: MIT; https://github.com/ggml-org/llama.cpp; роль: быстрый инференс малой модели, повторное использование KV-кеша префикса.
+  - **Qwen3-0.6B (draft-qwen3-0.6b в model_map)** — лицензия: Apache-2.0; https://huggingface.co/Qwen/Qwen3-0.6B; роль: кандидат mini-nox по умолчанию, CPU.
+  - **Qwen2.5-0.5B-Instruct (draft-0.5b в model_map)** — лицензия: Apache-2.0; https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct; роль: запасной мини-вариант.
+  - **Qwen3Guard-Gen-0.6B (qwen3guard-0.6b в model_map)** — лицензия: Apache-2.0; https://huggingface.co/Qwen/Qwen3Guard-Gen-0.6B; роль: опциональная проверка безопасности подсказки.
+- `SRV-MINI-002` · `P2` · Качество и безопасность mini-nox: оффлайн-оценка, A/B моделей, приватность контекста, лимиты (лист 3: NOX_EXEC_3_CODE.md).
+  - **llama.cpp server (/completion, --cache-reuse, slots)** — лицензия: MIT; https://github.com/ggml-org/llama.cpp; роль: быстрый инференс малой модели, повторное использование KV-кеша префикса.
+  - **Qwen3-0.6B (draft-qwen3-0.6b в model_map)** — лицензия: Apache-2.0; https://huggingface.co/Qwen/Qwen3-0.6B; роль: кандидат mini-nox по умолчанию, CPU.
+  - **Qwen2.5-0.5B-Instruct (draft-0.5b в model_map)** — лицензия: Apache-2.0; https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct; роль: запасной мини-вариант.
+  - **qmd query-expansion 1.7B (query-expander-1.7b в model_map)** — лицензия: сверить карточку (на шаге 0); https://huggingface.co/tobil/qmd-query-expansion-1.7B-gguf; роль: кандидат для режима «улучшить запрос».
+  - **sacreBLEU / rapidfuzz (метрики)** — лицензия: Apache-2.0 / MIT; https://github.com/rapidfuzz/RapidFuzz; роль: оценка близости подсказки и фактического продолжения.
+- `DES-GHOST-001` · `P1` · Ghost-текст в композере: серая подсказка продолжения, Tab принимает, Esc отклоняет, IME-безопасно (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **textarea-caret** — лицензия: MIT; https://github.com/component/textarea-caret; роль: координаты каретки для overlay-подсказки в обычном <textarea>.
+  - **Floating UI (позиционирование мини-подсказки на мобильных)** — лицензия: MIT; https://github.com/floating-ui/floating-ui; роль: якорение подсказки.
+  - **AbortController (нативный)** — лицензия: веб-стандарт; https://developer.mozilla.org/docs/Web/API/AbortController; роль: отмена устаревших запросов.
+  - **Intl.Segmenter** — лицензия: стандарт; https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter; роль: частичное принятие по слову.
+- `DES-GHOST-002` · `P1` · Политика подсказок: когда показывать, приватность контекста, переключатели, «не пишем в память», честный HOLD (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Настройки NOX (DES-SET-*) и localStorage** — лицензия: внутренний; docs/NOX_DESIGN_TASKS.md; роль: хранение предпочтений.
+  - **Dexie (локальная статистика)** — лицензия: Apache-2.0; https://github.com/dexie/Dexie.js; роль: счётчики принятия без текстов.
+- `DES-GHOST-003` · `P2` · Метрики и контроль качества подсказок: принятие, латентность, регрессия, отчёт (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Playwright** — лицензия: Apache-2.0; https://github.com/microsoft/playwright; роль: e2e.
+  - **web-vitals** — лицензия: Apache-2.0; https://github.com/GoogleChrome/web-vitals; роль: INP композера.
+
+## 7. Студийные чаты по ролям (DES-STUDIO-CHAT-*)
+
+- `DES-STUDIO-CHAT-000` · `P0` · Каркас студийного чата: реестр студий, схема «роль -> структура чата -> карточки -> движок», общий компонент (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Web Components (нативные) + Shoelace** — лицензия: MIT; https://github.com/shoelace-style/shoelace; роль: каркас и вкладки.
+  - **Ajv (JSON Schema)** — лицензия: MIT; https://github.com/ajv-validator/ajv; роль: валидация карточек студий.
+  - **razum :8790 + domain_registry (каскад с доменными ролями)** — лицензия: внутренний; deploy/razum/smart_chat.py; роль: роли студии: критик/защитник, редактор, арт-директор.
+  - **GridStack / split-panel** — лицензия: MIT; https://github.com/gridstack/gridstack.js; роль: раскладка чат + поверхность.
+- `DES-STUDIO-CHAT-001-WRITER` · `P1` · Студия «Писатель»: структура чата (проект -> главы -> сцены), карточки (идея, план, сцена, правка, персонаж), движок Tiptap + LanguageTool (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Tiptap (ProseMirror)** — лицензия: MIT (ядро); https://github.com/ueberdosis/tiptap; роль: редактор документа.
+  - **LanguageTool (отдельный процесс)** — лицензия: LGPL-2.1; https://github.com/languagetool-org/languagetool; роль: проверка орфографии/грамматики.
+  - **jsdiff** — лицензия: BSD-3-Clause; https://github.com/kpdecker/jsdiff; роль: режим «было -> стало» и версии.
+  - **Yjs (опц.)** — лицензия: MIT; https://github.com/yjs/yjs; роль: совместная правка/ветки текста.
+  - **razum :8790 + domain_registry (каскад с доменными ролями)** — лицензия: внутренний; deploy/razum/smart_chat.py; роль: роли студии: критик/защитник, редактор, арт-директор.
+- `DES-STUDIO-CHAT-002-DESIGNER` · `P1` · Студия «Дизайнер»: структура чата (бриф -> направления -> макет -> ревью), карточки (бриф, мудборд, токены, макет, ревью), движок Penpot + Excalidraw (лист 1: NOX_EXEC_1_DESIGN.md). **NEEDS-DECISION:** tldraw SDK — лицензия tldraw, коммерческое использование требует ключ; решение владельца.
+  - **Penpot (embed)** — лицензия: MPL-2.0; https://github.com/penpot/penpot; роль: макеты, компоненты, дизайн-токены; открытый стандарт.
+  - **Excalidraw** — лицензия: MIT; https://github.com/excalidraw/excalidraw; роль: быстрые схемы/вайрфреймы.
+  - **tldraw SDK** — лицензия: лицензия tldraw (коммерческое использование требует ключ); NEEDS-DECISION; https://github.com/tldraw/tldraw; роль: холст-альтернатива; по умолчанию НЕ включать до решения.
+  - **Style Dictionary v4** — лицензия: Apache-2.0; https://github.com/amzn/style-dictionary; роль: токены -> CSS/JSON.
+  - **Culori / colorjs.io (контраст oklch)** — лицензия: MIT; https://github.com/Evercoder/culori; роль: палитры и проверка контраста WCAG/APCA.
+  - **razum :8790 + domain_registry (каскад с доменными ролями)** — лицензия: внутренний; deploy/razum/smart_chat.py; роль: роли студии: критик/защитник, редактор, арт-директор.
+- `DES-STUDIO-CHAT-003-LAWYER` · `P0` · Студия «Юрист»: структура чата (дело -> позиции -> документы), карточки (факты, нормы, позиция, риск, проект документа, перевод), guard «нормы только из корпуса» (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Tiptap (ProseMirror)** — лицензия: MIT (ядро); https://github.com/ueberdosis/tiptap; роль: редактор документа.
+  - **Typst** — лицензия: Apache-2.0; https://github.com/typst/typst; роль: вёрстка договоров/писем.
+  - **bm25s** — лицензия: MIT; https://github.com/xhluca/bm25s; роль: поиск по корпусу норм.
+  - **MiniCheck-Flan-T5-Large** — лицензия: MIT; https://huggingface.co/lytang/MiniCheck-Flan-T5-Large; роль: проверка тезиса по норме.
+  - **sqlite-vec + qwen3-embed/reranker** — лицензия: MIT/Apache-2.0; https://github.com/asg017/sqlite-vec; роль: RAG по корпусу.
+  - **razum :8790 + domain_registry (каскад с доменными ролями)** — лицензия: внутренний; deploy/razum/smart_chat.py; роль: роли студии: критик/защитник, редактор, арт-директор.
+- `DES-STUDIO-CHAT-004-PHOTO` · `P1` · Студия «Фото»: структура чата (исходник -> версии -> маски -> финал), карточки (задача, вариации, маска, до/после, экспорт), движки ComfyUI+FLUX.2-klein, SAM 2.1 (лист 1: NOX_EXEC_1_DESIGN.md). **NEEDS-DECISION:** ComfyUI — GPL-3.0, только отдельным процессом; решение владельца.
+  - **ComfyUI (отдельный процесс)** — лицензия: GPL-3.0 — только как отдельный процесс; https://github.com/comfyanonymous/ComfyUI; роль: граф генерации изображений (SRV-BACKEND-006).
+  - **FLUX.2-klein-4B (flux2-klein-4b в model_map)** — лицензия: Apache-2.0 (сверить карточку); https://huggingface.co/black-forest-labs/FLUX.2-klein-4B; роль: генерация изображений в GPU-окне по согласию владельца.
+  - **SAM 2.1 hiera-tiny (sam2.1-hiera-tiny в model_map)** — лицензия: Apache-2.0; https://github.com/facebookresearch/sam2; роль: маски/выделение объектов.
+  - **img-comparison-slider** — лицензия: MIT; https://github.com/sneas/img-comparison-slider; роль: сравнение до/после.
+  - **Cropper.js** — лицензия: MIT; https://github.com/fengyuanchen/cropperjs; роль: кадрирование/поворот.
+  - **c2pa-node / c2patool (Content Credentials)** — лицензия: MIT/Apache-2.0; https://github.com/contentauth/c2pa-rs; роль: метка происхождения (опция).
+  - **Pica / browser-image-compression** — лицензия: MIT; https://github.com/nodeca/pica; роль: превью на клиенте.
+- `DES-STUDIO-CHAT-005-VIDEO` · `P1` · Студия «Видео»: структура чата (идея -> сценарий -> раскадровка -> таймлайн -> рендер), карточки, движки Revideo + FFmpeg + Whisper/Qwen3-ASR (лист 1: NOX_EXEC_1_DESIGN.md). **NEEDS-DECISION:** Remotion — компанийная лицензия при >3 сотрудников; решение владельца.
+  - **Revideo** — лицензия: MIT; https://github.com/redotvideo/revideo; роль: видео из кода/таймлайна.
+  - **Remotion** — лицензия: компанийная лицензия при >3 сотрудников — NEEDS-DECISION; https://github.com/remotion-dev/remotion; роль: альтернатива; по умолчанию Revideo.
+  - **FFmpeg (LGPL-сборка, отдельный процесс)** — лицензия: LGPL-2.1+ (без --enable-gpl/nonfree); https://ffmpeg.org; роль: монтаж, экспорт, мультиплексирование.
+  - **wavesurfer.js** — лицензия: BSD-3-Clause; https://github.com/katspaugh/wavesurfer.js; роль: форма волны/таймлайн/регионы.
+  - **faster-whisper / Qwen3-ASR-0.6B (qwen3-asr-0.6b в model_map)** — лицензия: MIT / Apache-2.0; https://github.com/SYSTRAN/faster-whisper; роль: транскрипция и субтитры.
+  - **Qwen3-TTS (0.6B/1.7B в model_map)** — лицензия: Apache-2.0 (сверить); https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice; роль: озвучка/вокальные демо.
+- `DES-STUDIO-CHAT-006-MUSIC` · `P2` · Студия «Музыка»: структура чата (идея -> стиль -> аранжировка -> дорожки -> мастер), карточки, движки ACE-Step 1.5 + Tone.js + wavesurfer.js (лист 1: NOX_EXEC_1_DESIGN.md). **NEEDS-DECISION:** ACE-Step 1.5 — сверить лицензию по карточке модели на шаге 0; решение владельца.
+  - **ACE-Step 1.5 (ace-step-1.5 в model_map)** — лицензия: Apache-2.0 (сверить карточку модели); https://huggingface.co/ACE-Step/Ace-Step1.5; роль: генерация музыки; GPU-окно по согласию (канон: тир Создателя).
+  - **Tone.js** — лицензия: MIT; https://github.com/Tonejs/Tone.js; роль: секвенсор/синт в браузере.
+  - **wavesurfer.js** — лицензия: BSD-3-Clause; https://github.com/katspaugh/wavesurfer.js; роль: форма волны/таймлайн/регионы.
+  - **pyloudnorm / ffmpeg loudnorm** — лицензия: MIT / LGPL; https://github.com/csteinmetz1/pyloudnorm; роль: измерение/нормализация громкости (LUFS).
+  - **Qwen3-TTS (0.6B/1.7B в model_map)** — лицензия: Apache-2.0 (сверить); https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice; роль: озвучка/вокальные демо.
+  - **Magenta Music / @tonejs/midi (MIDI)** — лицензия: Apache-2.0 / MIT; https://github.com/Tonejs/Midi; роль: ввод/вывод MIDI.
+- `DES-STUDIO-CHAT-007-GATE` · `P1` · Приёмка студийных чатов: общий пакет e2e, честность/лицензии, производительность, сводка по 6 студиям (лист 1: NOX_EXEC_1_DESIGN.md).
+  - **Playwright** — лицензия: Apache-2.0; https://github.com/microsoft/playwright; роль: e2e.
+  - **axe-core** — лицензия: MPL-2.0; https://github.com/dequelabs/axe-core; роль: a11y.
+  - **pip-licenses / license-checker** — лицензия: MIT / BSD-3; https://github.com/davglass/license-checker; роль: отчёт лицензий npm/pip.
+
+## Список NEEDS-DECISION владельца (лицензии)
+
+- `DES-TRANS-015-DETAIL` — NLLB-200 distilled 600M — лицензия CC-BY-NC-4.0 (НЕКОММЕРЧЕСКАЯ); остаётся выключенным, пока владелец не примет решение.
+- `SRV-SEARCH-001` — SearXNG — AGPL-3.0, только отдельным процессом (общение по HTTP, не линковать в код NOX); Brave Search API и Tavily — коммерческие условия API (платный тариф/ключ владельца). Провайдер включается только после решения владельца.
+- `SRV-SEARCH-003` — SearXNG — AGPL-3.0, только отдельным процессом; включение — после решения владельца.
+- `DES-WIDGET-044-DETAIL` — Open-Meteo — данные CC-BY-4.0, бесплатно для некоммерческого использования; при коммерческом использовании — платный план, решение владельца.
+- `DES-CARD-038-TPL-PLACES` — Nominatim — GPL-2.0, только отдельным процессом (Photon — Apache-2.0; данные OSM ODbL); выбор геокодера — решение владельца.
+- `DES-STUDIO-CHAT-002-DESIGNER` — tldraw SDK — лицензия tldraw, коммерческое использование требует ключ; решение владельца.
+- `DES-STUDIO-CHAT-004-PHOTO` — ComfyUI — GPL-3.0, только отдельным процессом; решение владельца.
+- `DES-STUDIO-CHAT-005-VIDEO` — Remotion — компанийная лицензия при >3 сотрудников; решение владельца.
+- `DES-STUDIO-CHAT-006-MUSIC` — ACE-Step 1.5 — сверить лицензию по карточке модели на шаге 0; решение владельца.
+
+---
 
 ---
 
