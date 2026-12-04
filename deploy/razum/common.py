@@ -163,14 +163,27 @@ def touch_chat():
 
 # ── ВНЕШНИЕ СТАРШИЕ СОВЕТНИКИ (через штатный шлюз :8793, model=provider/model) ──
 # Только для сложных/глубоких запросов. Лимит/занятость -> None (молча), локальная база всё равно отвечает.
-GW8793 = os.environ.get("NOX_ADVISORS_GW", "http://127.0.0.1:8793/v1/chat/completions")
-SENIORS = [s.strip() for s in os.environ.get("NOX_SENIORS", "").split(",") if s.strip()]
+def _load_persist_env():
+    """ПЕРСИСТ: конфиг старших/каскада с диска переживает любой рестарт мозга (гварды/manager_loop).
+    env из launcher-а имеет приоритет (setdefault), файл заполняет пропуски."""
+    try:
+        d = json.load(open(STATE + "/nox_env.json", encoding="utf-8"))
+        for k, v in (d or {}).items():
+            if v is not None: os.environ.setdefault(k, str(v))
+    except Exception:
+        pass
+_load_persist_env()
 def _seniors_map():
     """alias -> 'provider/model'. Пишется активатором из ALIAS_PM роутера (с учётом блок-листа/лимитов)."""
     try:
         return json.load(open(STATE + "/seniors_map.json", encoding="utf-8"))
     except Exception:
         return {}
+GW8793 = os.environ.get("NOX_ADVISORS_GW", "http://127.0.0.1:8793/v1/chat/completions")
+SENIORS = [s.strip() for s in os.environ.get("NOX_SENIORS", "").split(",") if s.strip()]
+if not SENIORS:                      # нет env -> берём из сохранённой карты (первые 3), чтобы старшие жили сами
+    try: SENIORS = list(_seniors_map())[:3]
+    except Exception: SENIORS = []
 def senior_ask(alias, messages, max_tokens=700, temp=0.6, timeout=None):
     pm = _seniors_map().get(alias)
     if not pm:

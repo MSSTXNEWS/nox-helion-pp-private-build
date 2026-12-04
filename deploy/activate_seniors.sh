@@ -40,7 +40,9 @@ fi
 echo
 
 echo "-- перезапуск мозга: локальная база + старшие (свод=тело, надёжно) --"
-ENVS="NOX_BODY_URL=http://127.0.0.1:8104 NOX_ADVISORS_GW=http://127.0.0.1:8793/v1/chat/completions NOX_SENIORS=$SENIORS NOX_SENIOR_DEADLINE=45 NOX_SVOD_MOA=body NOX_SVOD_SELECT=1 NOX_VERIFY=1 NOX_DECOMP=1 NOX_REFINE=1 NOX_SELFCONSIST=0"
+ENVS="NOX_BODY_URL=http://127.0.0.1:8104 NOX_ADVISORS_GW=http://127.0.0.1:8793/v1/chat/completions NOX_SENIORS=$SENIORS NOX_SENIOR_DEADLINE=45 NOX_SVOD_MOA=body NOX_SVOD_SELECT=1 NOX_VERIFY=1 NOX_DECOMP=1 NOX_REFINE=1 NOX_SATURATE_STOP=1 NOX_SELFCONSIST=0"
+# ПЕРСИСТ: кладём конфиг на диск -> common.py подхватит его при ЛЮБОМ рестарте мозга (гварды/manager_loop не откатят старших)
+$PY -c "import json,sys;d=dict(kv.split('=',1) for kv in sys.argv[1:]);json.dump(d,open('/workspace/nox/state/nox_env.json','w'),ensure_ascii=False,indent=1);print('  персист: state/nox_env.json <-',len(d),'ключей')" $ENVS
 export $ENVS
 $PY control_repo/deploy/razum/brain_boot.py >/dev/null 2>&1
 RZDIR=/workspace/nox/razum; [ -f "$RZDIR/razum_service.py" ] || RZDIR=/workspace/nox/deploy/razum
