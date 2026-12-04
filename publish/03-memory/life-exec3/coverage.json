@@ -35,12 +35,14 @@
   {
     "id": "DES-BRAIN-012",
     "priority": "P0",
-    "status": "NOT_RUN"
+    "status": "PARTIAL_LOCAL_TEST",
+    "scope": "authored copy linter ru/en; CI integration and browser acceptance not run"
   },
   {
     "id": "DES-BRAIN-001",
     "priority": "P0",
-    "status": "NOT_RUN"
+    "status": "PARTIAL_LOCAL_TEST",
+    "scope": "pure UI bus: schema, deduplication, separate link state, timestamp-based TTL; SSE/REST and UI adapters not wired"
   },
   {
     "id": "SRV-LIFE-004",

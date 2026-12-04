@@ -1,0 +1,97 @@
+[
+  {
+    "id": "SRV-SELFWORK-001",
+    "priority": "P0",
+    "status": "PARTIAL_STAGED"
+  },
+  {
+    "id": "SRV-SELFWORK-002",
+    "priority": "P0",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-008",
+    "priority": "P0",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-003",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-004",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-005",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-006",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-007",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-012",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-013",
+    "priority": "P1",
+    "status": "PARTIAL_STAGED"
+  },
+  {
+    "id": "SRV-SELFWORK-016",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-017",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-009",
+    "priority": "P2",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-010",
+    "priority": "P2",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-011",
+    "priority": "P2",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-014",
+    "priority": "P3",
+    "status": "PARTIAL_STAGED"
+  },
+  {
+    "id": "SRV-SELFWORK-015",
+    "priority": "P3",
+    "status": "PARTIAL_STAGED"
+  },
+  {
+    "id": "SRV-SELFWORK-018",
+    "priority": "P3",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-SELFWORK-019",
+    "priority": "P3",
+    "status": "PARTIAL_STAGED"
+  }
+]
