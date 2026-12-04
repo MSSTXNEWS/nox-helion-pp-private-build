@@ -19,6 +19,10 @@ import { registerActions, installCmdk, bindActs, openMenu, byId as actById, kbdH
 import { linkCitations, installSrcPop } from '../r4-ui.js';
 import { applyTemplate, TPL_ORDER, tplLabel } from '../templates.js';
 import '../icons-extra.js';
+import { ICONS } from '../icons.js';
+const P = (d) => `<path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="${d}" />`;
+Object.assign(ICONS, { dots: ICONS.dots || P('M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'), gauge: ICONS.gauge || P('M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0M12 12l3.5 -3.5M12 7v1M7 12h1M17 12h-1'), 'chevron-up': ICONS['chevron-up'] || P('M6 15l6 -6l6 6') });
+import { orbSet, weightOf } from '../orb.js';
 
 const LS = { j(k, d) { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? d; } catch { return d; } }, w(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } }, g(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, s(k, v) { try { localStorage.setItem(k, v); } catch { /* нет хранилища */ } } };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9));
@@ -62,7 +66,7 @@ export class NoxChat extends HTMLElement {
     this.innerHTML = TEMPLATE; this.cid = LS.g('nox.wow.cur', '') || (LS.s('nox.wow.cur', uid()), LS.g('nox.wow.cur'));
     this.threads = LS.j('nox.chat.threads', []); if (!this.threads.find((t) => t.id === this.cid)) { this.threads.unshift({ id: this.cid, title: 'Новый диалог', project: '', ts: Date.now() }); this.#saveThreads(); }
     this.$('#skipIn').addEventListener('click', (e) => { e.preventDefault(); this.$('#inp')?.focus(); });
-    this.#buildCols(); this.#layout(); this.#mq = matchMedia('(min-width:1180px)'); this.#mq.addEventListener('change', () => this.#layout());
+    this.#buildCols(); this.#layout(); this.#mq = matchMedia('(min-width:1180px)'); this.#mq.addEventListener('change', () => this.#layout()); this.#mqP = matchMedia('(max-width:760px)'); this.#mqP.addEventListener('change', () => this.#layout());
     this.querySelectorAll('[data-tg]').forEach((b) => b.addEventListener('click', () => { const d = this.drawers?.[b.dataset.tg]; if (d) d.open = !d.open; else this.#flash(b.dataset.tg); }));
     this.draftProvider = (text) => this.#httpDraft(text);
     this.#onStop = () => this.stop(); document.addEventListener('nox:stop', this.#onStop);
@@ -104,7 +108,7 @@ export class NoxChat extends HTMLElement {
   }
   pins() { return this.msgs.map((m, i) => ({ m, i })).filter((x) => x.m.pin); }
 
-  #onLay; #mq; #onStop; #onMood; #stopPoll = [];
+  #onLay; #mq; #mqP; #onStop; #onMood; #stopPoll = [];
   disconnectedCallback() { this.#offR4?.(); this.#offR4 = null; document.removeEventListener('nox:stop', this.#onStop); document.removeEventListener('nox:layout', this.#onLay); document.removeEventListener('nox:mood', this.#onMood); this.#stopPoll.forEach((s) => s()); this.ctl?.abort(); }
   $(sel) { return this.querySelector(sel); }
   #flash(name) { const c = this.cols[name]; c?.animate([{ outlineColor: 'transparent' }, { outlineColor: 'var(--nox-accent)' }, { outlineColor: 'transparent' }], { duration: 700 }); }
@@ -115,12 +119,12 @@ export class NoxChat extends HTMLElement {
     const mk = (name, title, html, extra = '') => { const s = document.createElement('section'); s.className = 'col'; s.dataset.col = name; s.setAttribute('aria-label', title); s.innerHTML = `<header class="col-h"><span class="col-t">${title}</span>${extra}</header><div class="col-b">${html}</div>`; return s; };
     this.cols.projects = mk('projects', 'Диалоги и проекты',
       `<wa-input class="srch sr-label" id="thSearch" size="s" label="Поиск по диалогам" placeholder="Поиск по диалогам" with-clear></wa-input><div id="thList" class="th-list" role="group" aria-label="Диалоги"></div>
-       <div class="row"><wa-button size="s" id="thNew" variant="brand" appearance="outlined"><span slot="start">${icon('plus', 16)}</span>Новый диалог</wa-button></div>
+       <div class="row"><button type="button" class="nxb sec" id="thNew">${icon('plus', 16)}<span>Новый диалог</span></button></div>
        <div class="note"><nox-state status="HOLD" reason="серверный список диалогов не подключён: показан список этого браузера; сообщения читаются с /api/conv/&lt;id&gt;" source="localStorage nox.chat.threads" label="Список"></nox-state></div>`);
-    this.cols.commands = mk('commands', 'Быстрые команды', `<div id="cmdList" class="cmd-list"></div><div id="cmdOut" class="cmd-out" aria-live="polite">Результат команды — здесь, в чат не попадает.</div>
+    this.cols.commands = mk('commands', 'Быстрые команды', `<div id="cmdList" class="cmd-list chips" role="group" aria-label="Быстрые команды"></div><div id="cmdOut" class="cmd-out" aria-live="polite">Результат команды — здесь, в чат не попадает.</div>
        <div class="note">Или в строке ввода: <code>/status /new /clear /world /stop /export /memory</code></div>`);
     this.cols.chat = this.#buildChat();
-    this.cols.templates = mk('templates', 'Заготовки', `<div class="row"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка" style="flex:1;min-width:0"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}<span class="sr-only">Добавить заготовку</span></wa-button></div><div id="tplList" class="tpl-list"></div>
+    this.cols.templates = mk('templates', 'Заготовки', `<div class="row"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка" style="flex:1;min-width:0"></wa-input><button type="button" id="tplAdd" class="nxb sec icon" aria-label="Добавить заготовку">${icon('plus', 16)}</button></div><div id="tplList" class="tpl-list"></div>
        <div class="note">Клик — вставить в ввод. Закрепить — вверх списка.</div>`);
     this.cols.widgets = mk('widgets', 'Виджеты', `
        <wa-card class="adv" appearance="outlined"><div slot="header" class="adv-h"><b>Советники</b><nox-state id="advState" status="HOLD" reason="сервер не передаёт данные о советниках в ходе (CR-043); показаны только реальные кадры хода" source="/api/turn (meta/level/done)" compact></nox-state></div>
@@ -149,34 +153,49 @@ export class NoxChat extends HTMLElement {
       desk.innerHTML = '<div class="ch-mid solo"></div>'; desk.querySelector('.ch-mid').append(C.chat);
       this.drawers = {}; sh.replaceChildren();
       for (const [name, place] of [['projects', 'start'], ['commands', 'start'], ['templates', 'end'], ['widgets', 'end']]) {
-        const d = document.createElement('wa-drawer'); d.placement = place; d.label = C[name].getAttribute('aria-label'); d.lightDismiss = true; d.className = 'ch-drawer'; d.append(C[name]); sh.append(d); this.drawers[name] = d;
+        const d = document.createElement('wa-drawer'); d.placement = matchMedia('(max-width:760px)').matches ? 'bottom' : place; d.label = C[name].getAttribute('aria-label'); d.lightDismiss = true; d.className = 'ch-drawer'; d.append(C[name]); sh.append(d); this.drawers[name] = d;
       }
+      sh.append(this.#menuDrawer());
     }
   }
+
+  /* ---------- меню «⋯» (телефон): все действия шапки + панели — плитками в нижнем листе ---------- */
+  #menuDr = null;
+  #menuDrawer() {
+    if (this.#menuDr) return this.#menuDr;
+    const d = document.createElement('wa-drawer'); d.placement = 'bottom'; d.label = 'Меню чата'; d.lightDismiss = true; d.className = 'ch-drawer ch-menu';
+    const T = [['ui.palette', 'command', 'Палитра команд', '#hdCmd'], ['ui.density', 'list-details', 'Плотность текста', '#hdDens'], ['ui.scheme', 'sun', 'Тема', '#hdScheme'], ['chat.artifacts', 'layout-dashboard', 'Артефакты диалога', '#hdArt'], ['', 'search', 'Поиск по диалогу', '#chFind'], ['', 'plus', 'Новый диалог', 'new'], ['', 'folders', 'Диалоги и проекты', 'projects'], ['', 'command', 'Быстрые команды', 'commands'], ['', 'pin', 'Заготовки', 'templates'], ['', 'layout-dashboard', 'Виджеты и советники', 'widgets']];
+    d.innerHTML = `<div class="mn-grid">${T.map((t, i) => `<button type="button" class="mn" data-i="${i}">${icon(t[1], 20)}<span>${t[2]}</span></button>`).join('')}</div>`;
+    d.addEventListener('click', (e) => { const b = e.target.closest('.mn'); if (!b) return; const t = T[+b.dataset.i]; d.open = false; setTimeout(() => { if (t[3] === 'new') this.newThread(); else if (t[3][0] === '#') this.$(t[3])?.click(); else if (this.drawers?.[t[3]]) this.drawers[t[3]].open = true; }, 120); });
+    return (this.#menuDr = d);
+  }
+  #openMenu() { const d = this.#menuDrawer(); if (!d.isConnected) this.$('.ch-sheets')?.append(d); d.open = true; }
 
   /* ---------- центральная колонка ---------- */
   #buildChat() {
     const s = document.createElement('section'); s.className = 'col col-chat'; s.dataset.col = 'chat'; s.setAttribute('aria-label', 'Чат');
     s.innerHTML = `
       <header class="chat-h"><div class="chat-t"><b id="chTitle">Новый диалог</b><span class="mono dim" id="chCid"></span></div>
-        <div class="chat-st"><nox-state id="chSrv" status="NA" label="Ответчик" reason="ещё не было ходов"></nox-state>
-        <button type="button" class="hd-btn hd-cmd" id="hdCmd" data-act="ui.palette" aria-label="Палитра команд">${icon('command', 16)}<span class="hd-k" aria-hidden="true"></span></button>
-        <button type="button" class="hd-btn" id="hdDens" data-act="ui.density" aria-label="Плотность: компактно / просторно" title="Плотность текста">${DENS_ICON}</button>
-        <button type="button" class="hd-btn" id="hdScheme" data-act="ui.scheme" aria-label="Тема: тёмная / светлая / авто" title="Тема">${icon('sun', 17)}</button>
-        <button type="button" class="hd-btn" id="hdArt" data-act="chat.artifacts" aria-label="Панель артефактов (схемы, графики, код, таблицы, фото)" aria-pressed="false" title="Артефакты диалога">${icon('list-details', 17)}</button>
-        <button type="button" class="hd-btn wide-only" id="hdRail" aria-label="Правая панель (заготовки, виджеты)" aria-pressed="true" title="Правая панель">${icon('layout-sidebar-right', 17)}</button>
-        <wa-button id="chStop" size="s" variant="danger" appearance="outlined" hidden>${icon('player-stop', 16)}<span style="margin-left:6px">STOP<span class="sr-only"> — остановить ответ</span></span></wa-button></div></header>
+        <div class="chat-st"><a class="hd-orb" href="#/self" aria-label="Нокс: функциональное состояние и экран /self"><nox-life-orb data-size="sm" id="chOrb"></nox-life-orb></a><nox-state id="chSrv" status="NA" label="Ответчик" reason="ещё не было ходов"></nox-state>
+        <button type="button" class="hd-btn hd-opt hd-cmd" id="hdCmd" data-act="ui.palette" aria-label="Палитра команд">${icon('command', 16)}<span class="hd-k" aria-hidden="true"></span></button>
+        <button type="button" class="hd-btn hd-opt" id="hdDens" data-act="ui.density" aria-label="Плотность: компактно / просторно" title="Плотность текста">${DENS_ICON}</button>
+        <button type="button" class="hd-btn hd-opt" id="hdScheme" data-act="ui.scheme" aria-label="Тема: тёмная / светлая / авто" title="Тема">${icon('sun', 17)}</button>
+        <button type="button" class="hd-btn hd-opt" id="hdArt" data-act="chat.artifacts" aria-label="Панель артефактов (схемы, графики, код, таблицы, фото)" aria-pressed="false" title="Артефакты диалога">${icon('list-details', 17)}</button>
+        <button type="button" class="hd-btn hd-opt wide-only" id="hdRail" aria-label="Правая панель (заготовки, виджеты)" aria-pressed="true" title="Правая панель">${icon('layout-sidebar-right', 17)}</button>
+        <button type="button" id="chStop" class="nxb danger sm" hidden>${icon('player-stop', 16)}<span>STOP<span class="sr-only"> — остановить ответ</span></span></button>
+        <button type="button" class="hd-btn hd-more" id="hdMore" aria-haspopup="dialog" aria-label="Меню чата: команды, тема, панели" title="Меню">${icon('dots', 18)}</button></div></header>
       <div id="feed" class="feed" role="log" aria-live="off" aria-label="Лента сообщений" tabindex="-1"></div><div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
       <button type="button" class="jump" id="jump" hidden data-act="chat.latest" aria-label="К последнему сообщению">${JUMP_ICON}<span>К последнему</span><span class="jump-n" aria-hidden="true"></span><span class="jump-k" aria-hidden="true"></span></button>
       <div class="composer">
        <div class="dock">
-        <div class="depth" role="group" aria-label="Глубина ответа">
-          <wa-slider id="depth" min="0" max="3" step="1" value="1" with-markers with-tooltip label="Глубина" aria-label="Глубина ответа: 4 ступени"></wa-slider>
-          <div class="depth-l" id="depthL">${DEPTHS.map((d, i) => `<button type="button" class="dl" data-i="${i}" title="${d.hint}">${d.label}${d.hold ? ' <span class="hold-dot" aria-hidden="true"></span>' : ''}</button>`).join('')}</div>
-          <div class="depth-note" id="depthNote" role="status"></div>
-        </div>
-        <div class="inwrap"><div class="ghost" id="ghost" aria-hidden="true"></div>
-          <textarea id="inp" rows="1" placeholder="Сообщение…" aria-label="Сообщение"></textarea>
+        <div class="inwrap">
+          <div class="depth" role="group" aria-label="Глубина ответа">
+            <wa-slider id="depth" min="0" max="3" step="1" value="1" label="Глубина" aria-label="Глубина ответа: 4 ступени"></wa-slider>
+            <button type="button" class="chip dchip" id="depthChip" title="Глубина ответа" aria-haspopup="true" aria-expanded="false" aria-controls="depthL">${icon('gauge', 15)}<span class="dchip-t" id="depthChipT">Обдуманно</span>${icon('chevron-up', 13)}</button>
+            <div class="depth-l" id="depthL" hidden>${DEPTHS.map((d, i) => `<button type="button" class="dl chip" data-i="${i}" title="${d.hint}">${d.label}${d.hold ? ' <span class="hold-dot" aria-hidden="true"></span>' : ''}</button>`).join('')}<div class="depth-note" id="depthNote" role="status"></div></div>
+          </div>
+          <div class="ta"><div class="ghost" id="ghost" aria-hidden="true"></div>
+            <textarea id="inp" rows="1" placeholder="Сообщение…" aria-label="Сообщение"></textarea></div>
           <wa-button id="send" variant="brand" size="m" data-state="send" title="Отправить (Enter)"><span class="mph" aria-hidden="true"><span class="mph-s">${icon('send', 18)}</span><span class="mph-x">${icon('player-stop', 18)}</span></span><span class="sr-only sr-t">Отправить</span></wa-button></div>
        </div>
         <div class="in-foot"><nox-state id="draftState" status="HOLD" reason="источник подсказок (mini-nox) ещё не опрашивался" source="POST /api/draft (предложенный контракт)" label="Черновик (mini-nox)"></nox-state>
@@ -185,7 +204,10 @@ export class NoxChat extends HTMLElement {
     const $ = (q) => s.querySelector(q), inp = $('#inp');
     const depth = $('#depth'); depth.value = LS.g('nox.depth', '1'); this.#depthUi(+depth.value);
     depth.addEventListener('input', () => this.#depthUi(+depth.value)); depth.addEventListener('change', () => this.#depthUi(+depth.value));
-    $('#depthL').addEventListener('click', (e) => { const b = e.target.closest('.dl'); if (b) { depth.value = b.dataset.i; this.#depthUi(+b.dataset.i); } });
+    const dl = $('#depthL'), dc = $('#depthChip'), dOpen = (o) => { dl.hidden = !o; dc.setAttribute('aria-expanded', String(o)); };
+    dc.addEventListener('click', () => dOpen(dl.hidden)); s.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dl.hidden) { dOpen(false); dc.focus(); } }); document.addEventListener('pointerdown', (e) => { if (!dl.hidden && !e.composedPath().includes($('.depth'))) dOpen(false); });
+    dl.addEventListener('click', (e) => { const b = e.target.closest('.dl'); if (b) { depth.value = b.dataset.i; this.#depthUi(+b.dataset.i); dOpen(false); dc.focus(); } });
+    $('#hdMore').addEventListener('click', () => this.#openMenu());
     $('#send').addEventListener('click', () => (this.busy ? this.stop() : this.send())); $('#chStop').addEventListener('click', () => this.stop());
     inp.value = LS.g('nox.chat.draft', ''); this.#autosize();
     inp.addEventListener('input', () => { LS.s('nox.chat.draft', inp.value); this.#autosize(); this.ghost = ''; this.#drawGhost(); this.#scheduleGhost(); document.dispatchEvent(new CustomEvent('nox:typing')); });
@@ -203,9 +225,9 @@ export class NoxChat extends HTMLElement {
   #depthUi(i) {
     const d = DEPTHS[i] || DEPTHS[1]; LS.s('nox.depth', String(i)); this.depth = i;
     this.querySelector('#depthL')?.style.setProperty('--i', String(i)); this.querySelectorAll('#depthL .dl').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
-    const n = this.querySelector('#depthNote'); if (n) n.innerHTML = d.hold ? `<nox-state status="HOLD" reason="${esc(d.hold)}" source="CR-021" compact></nox-state> ${esc(d.hold)}` : esc(d.hint);
+    const ct = this.querySelector('#depthChipT'); if (ct) ct.textContent = d.label; const n = this.querySelector('#depthNote'); if (n) n.innerHTML = d.hold ? `<nox-state status="HOLD" reason="${esc(d.hold)}" source="CR-021" compact></nox-state> ${esc(d.hold)}` : esc(d.hint);
   }
-  #autosize() { const t = this.querySelector('#inp'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(220, t.scrollHeight) + 'px'; this.#drawGhost(); }
+  #autosize() { const t = this.querySelector('#inp'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(88, t.scrollHeight) + 'px'; this.#drawGhost(); }
 
   /* ---------- серый черновик + Tab (C04): механизм готов; источник — mini-nox (контракт предложен, без сервера = HOLD) ---------- */
   #drawGhost() {
@@ -261,8 +283,8 @@ export class NoxChat extends HTMLElement {
   }
   #emptyEl() {
     const e = document.createElement('div'); e.className = 'empty';
-    e.innerHTML = `<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-orb" aria-hidden="true"></div><h2 class="hero-t">Чем займёмся?</h2><p class="hero-s">Ответ придёт карточкой: текст, схема, таблица, код, фото — по смыслу вопроса.</p>
-      <div class="sug">${SUGGEST.map((x, k) => `<button type="button" data-k="${k}"><b>${icon(x[0], 15)}${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}</div>
+    e.innerHTML = `<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><nox-life-orb class="hero-life" data-size="lg" data-follow="off" state="idle"></nox-life-orb><h2 class="hero-t">Чем займёмся?</h2><p class="hero-s">Ответ придёт карточкой: текст, схема, таблица, код, фото — по смыслу вопроса.</p>
+      <div class="sug car" role="group" aria-roledescription="карусель" aria-label="Подсказки для начала" tabindex="0">${SUGGEST.map((x, k) => `<button type="button" data-k="${k}"><b>${icon(x[0], 15)}${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}</div>
       <p class="fine">Ответ — от реального ядра NOX; если связи нет, вы увидите это, а не имитацию.</p>`;
     e.querySelector('.sug').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; const i = this.$('#inp'); i.value = SUGGEST[+b.dataset.k][2]; i.dispatchEvent(new Event('input')); i.focus(); });
     return e;
@@ -417,14 +439,14 @@ export class NoxChat extends HTMLElement {
     if (text.startsWith('/')) { if (await this.#runSlash(text)) { inp.value = ''; LS.s('nox.chat.draft', ''); this.#autosize(); return; } }
     const d = DEPTHS[this.depth ?? 1]; this.ghost = ''; this.#drawGhost(); this.clearDraftOnSend?.(text);
     this.msgs.push({ role: 'user', content: text, ts: Date.now() }); const am = { role: 'assistant', content: '', pending: true, via: '', ts: Date.now() }; this.msgs.push(am);
-    inp.value = ''; LS.s('nox.chat.draft', ''); this.#autosize(); this.#renderFeed(true); this.#stick = true; this.$('#feed').scrollTop = this.$('#feed').scrollHeight; this.#setBusy(true); this.ctl = new AbortController();
+    inp.value = ''; LS.s('nox.chat.draft', ''); this.#autosize(); this.#renderFeed(true); this.#stick = true; this.$('#feed').scrollTop = this.$('#feed').scrollHeight; this.#setBusy(true); this.ctl = new AbortController(); orbSet(d.hold ? 'holding' : d.mode === 'council' ? 'council' : 'thinking', d.mode === 'council' ? .5 : .3, d.hold || '');
     const el = this.$('#feed').lastElementChild; el.querySelector('.card-b')?.setAttribute('aria-busy', 'true'); let tm = 0, rf = 0, last = 0; const repaint = () => { if (tm || rf) return; /* длинный ответ: перерисовка реже (O(n²) разбор markdown) — шаг растёт с длиной, 16…450 мс */ const gap = Math.min(450, Math.max(0, am.content.length / 350)); tm = setTimeout(() => { tm = 0; rf = requestAnimationFrame(() => { rf = 0; last = performance.now(); am.pending = !am.content; if (am.content) this.#paint(el, am); }); }, Math.max(0, gap - (performance.now() - last))); };
     let level = null, meta = null; const casc = new Cascade(); const slot = el.querySelector('.casc-slot'); let cN = 0, cT = 0; const cpaint = (force) => { if (force || casc.steps.length !== cN || performance.now() - cT > 700) { cN = casc.steps.length; cT = performance.now(); paintCascade(slot, casc.snapshot(), { live: true }); } };
     const th = this.threads.find((t) => t.id === this.cid); let wire = text; if (th?.needCtx) { const dg = this.#digest(this.msgs.length - 2); if (dg) { wire = dg + text; am.ctx = true; } th.needCtx = false; this.#saveThreads(); }
     try {
       const done = await streamTurn({ cid: this.cid, message: wire, mode: d.mode, signal: this.ctl.signal,
-        onMeta: (f) => { meta = f; this.turnId = f.turn_id || f.rid || this.turnId; casc.meta(f); cpaint(); if (Array.isArray(f.advisors)) this.#adv(f.advisors); }, onLevel: (lv, f) => { level = f; casc.level(lv, f); cpaint(); },
-        onDelta: (t) => { am.content += t; casc.delta(t); cpaint(); repaint(); } });
+        onMeta: (f) => { meta = f; this.turnId = f.turn_id || f.rid || this.turnId; casc.meta(f); cpaint(); if (Array.isArray(f.advisors)) { this.#adv(f.advisors); orbSet(d.hold ? 'holding' : 'council', weightOf(f.advisors.length), 'советников: ' + f.advisors.length); } }, onLevel: (lv, f) => { level = f; casc.level(lv, f); cpaint(); },
+        onDelta: (t) => { if (!am.content) orbSet('speaking', .5, ''); am.content += t; casc.delta(t); cpaint(); repaint(); } });
       casc.done(done);
       am.pending = false; am.turn_id = done.turn_id || this.turnId; am.via = levelLabel({ ...(level || {}), level: done.level || level?.level, backend: done.backend, fallback: done.fallback }) + ' · ' + (d.hold ? 'СОВЕТ → ВЫПОЛНЕНО КАК ГЛУБОКО' : d.label.toUpperCase());
       if (done.nox) am.via = `${done.nox.via || ''} ${done.nox.tier || ''} ${done.nox.mode || ''}`.trim() + ' · ' + (d.hold ? 'СОВЕТ → ВЫПОЛНЕНО КАК ГЛУБОКО' : d.label.toUpperCase());
@@ -441,8 +463,8 @@ export class NoxChat extends HTMLElement {
       const net = !e.http && !aborted; am.state = { status: aborted ? 'NA' : net ? 'OFFLINE' : e.http === 503 ? 'HOLD' : 'FAIL', reason: aborted ? 'остановлено пользователем' : (net ? 'нет связи с сервером: ' : '') + (e.message || 'ошибка'), source: '/api/turn' };
       if (!am.content && !aborted) am.content = '_Ответа нет._ ' + am.state.reason;
       am.turn = { mode: d.mode, depth: d.label, meta, level, done: null, advisors: null, summary: null, error: am.state }; if (aborted) casc.done({ status: 'cancelled' }); else casc.error(am.state.reason);
-      this.querySelector('#chSrv').apply({ ...am.state, ts: Date.now() }); this.#advTurn(text, am, d, null, am.state.status);
-    } finally { clearTimeout(tm); cancelAnimationFrame(rf); this.#setBusy(false); this.ctl = null; if (!this.#stick) { this.#unseenN++; this.#unseen = true; } am.cascade = casc.snapshot(); const userOpen = el.querySelector('details.casc')?.dataset.user === 'open'; const ne = this.#msgEl(am, this.msgs.indexOf(am)); el.replaceWith(ne); this.#announce(am, ne); if (userOpen) { const dd = ne.querySelector('details.casc'); if (dd) { dd.open = true; dd.dataset.user = 'open'; } } this.#cache(); this.#head(); this.#follow(); setTimeout(() => this.#follow(), 600); }
+      this.querySelector('#chSrv').apply({ ...am.state, ts: Date.now() }); this.#advTurn(text, am, d, null, am.state.status); orbSet(aborted ? 'idle' : am.state.status === 'HOLD' ? 'holding' : 'error', 0, am.state.reason);
+    } finally { clearTimeout(tm); cancelAnimationFrame(rf); this.#setBusy(false); if (am.via && !/ОШИБКА/.test(am.via) && am.state?.status !== 'HOLD') orbSet('idle', 0, ''); this.ctl = null; if (!this.#stick) { this.#unseenN++; this.#unseen = true; } am.cascade = casc.snapshot(); const userOpen = el.querySelector('details.casc')?.dataset.user === 'open'; const ne = this.#msgEl(am, this.msgs.indexOf(am)); el.replaceWith(ne); this.#announce(am, ne); if (userOpen) { const dd = ne.querySelector('details.casc'); if (dd) { dd.open = true; dd.dataset.user = 'open'; } } this.#cache(); this.#head(); this.#follow(); setTimeout(() => this.#follow(), 600); }
   }
   /* ветка: у сервера нет истории нового conversation_id — передаём сжатый контекст предыдущих реплик (виден по чипу под ответом; контракт /api/turn не менялся) */
   #digest(end) { const a = this.msgs.slice(0, Math.max(0, end)).filter((m) => m.content && !m.pending).slice(-6); if (!a.length) return ''; return '[Контекст: продолжение ветки диалога. Предыдущие реплики:]\n' + a.map((m) => (m.role === 'user' ? 'Пользователь: ' : 'NOX: ') + m.content.replace(/\s+/g, ' ').slice(0, 500)).join('\n') + '\n[Конец контекста. Новое сообщение пользователя:]\n'; }
@@ -467,7 +489,7 @@ export class NoxChat extends HTMLElement {
     { id: 'exportmd', label: 'Экспорт в Markdown', icon: 'file-text', run: () => { const md = `# Диалог ${this.cid.slice(0, 6)}\n\n_Экспорт ${new Date().toISOString()}_\n\n` + this.msgs.map((m) => `## ${m.role === 'user' ? 'Вы' : 'NOX'} · ${new Date(m.ts || Date.now()).toLocaleString('ru-RU')}${m.pin ? ' · закреплено' : ''}\n\n${m.content}\n`).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })); a.download = `nox-${this.cid.slice(0, 6)}.md`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return `Экспортировано в Markdown: ${this.msgs.length}`; } },
     { id: 'memory', label: 'К памяти', icon: 'database', run: () => { location.hash = '#/memory'; return 'Открываю «Память».'; } }
   ]; }
-  #renderCmds() { const box = this.$('#cmdList'); box.innerHTML = this.#cmds().map((c) => `<wa-button size="s" appearance="outlined" data-cmd="${c.id}"><span slot="start">${icon(c.icon, 16)}</span>${c.label}</wa-button>`).join('');
+  #renderCmds() { const box = this.$('#cmdList'); box.innerHTML = this.#cmds().map((c) => `<button type="button" class="chip" data-cmd="${c.id}">${icon(c.icon, 15)}<span>${c.label}</span></button>`).join('');
     box.addEventListener('click', async (e) => { const b = e.target.closest('[data-cmd]'); if (b) this.#out(await this.#cmds().find((c) => c.id === b.dataset.cmd).run()); }); }
   #out(t) { const o = this.$('#cmdOut'); o.textContent = t; o.animate([{ background: 'var(--nox-accent-soft)' }, { background: 'transparent' }], { duration: 900 }); }
   async #runSlash(text) { const name = text.slice(1).split(/\s+/)[0].toLowerCase(), c = this.#cmds().find((x) => x.id === name); if (!c) { this.#out(`Команда «/${name}» не найдена. Доступны: ${this.#cmds().map((x) => '/' + x.id).join(' ')}`); if (this.drawers?.commands) this.drawers.commands.open = true; return true; } this.#out(await c.run()); return true; }

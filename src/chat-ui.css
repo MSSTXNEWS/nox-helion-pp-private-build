@@ -1,0 +1,112 @@
+/* NOX · чат: единая система кнопок/чипов, шапка «⋯», композер-поле, карусели, нижние листы (ревью: контраст ≥4.5:1, без списков, мобильный 390).
+   Токены кнопок — в :where(:root) (нулевая специфичность): раздел «токены» может переопределить их, не плодя второй набор. Загружается ПОСЛЕ r4.css. */
+:where(:root){
+  --nox-btn-pri-bg:var(--nox-accent); --nox-btn-pri-fg:oklch(.16 .02 var(--h)); --nox-btn-pri-bd:transparent;
+  --nox-btn-sec-bg:oklch(1 0 0 / .09); --nox-btn-sec-fg:var(--nox-text); --nox-btn-sec-bd:var(--nox-line-strong);
+  --nox-btn-gh-bg:transparent; --nox-btn-gh-fg:var(--nox-text); --nox-btn-gh-hover:var(--nox-accent-soft);
+  --nox-btn-danger-bg:oklch(.46 .17 25); --nox-btn-danger-fg:oklch(.98 .01 25); --nox-btn-danger-bd:oklch(.62 .19 25);
+  --nox-btn-h:44px; --nox-btn-h-sm:36px; --nox-btn-r:12px;
+}
+:where(:root[data-nox-scheme="light"]){
+  --nox-btn-pri-bg:oklch(.5 calc(var(--cc,.15) * 1.05) var(--h)); --nox-btn-pri-fg:oklch(.99 .005 var(--h));
+  --nox-btn-sec-bg:oklch(1 0 0 / .85); --nox-btn-sec-fg:oklch(.23 .022 var(--h));
+  --nox-btn-danger-bg:oklch(.5 .19 25); --nox-btn-danger-fg:#fff;
+}
+/* ---- кнопки ---- */
+nox-chat .nxb,nox-chat .chip,nox-chat .mn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--nox-btn-h);padding:0 16px;border-radius:var(--nox-btn-r);font:600 13.5px/1 var(--nox-font-body);background:var(--nox-btn-sec-bg);color:var(--nox-btn-sec-fg);border:1px solid var(--nox-btn-sec-bd);white-space:nowrap;transition:background .15s,transform .12s,border-color .15s}
+nox-chat .nxb:hover,nox-chat .chip:hover,nox-chat .mn:hover{background:var(--nox-btn-gh-hover);border-color:var(--nox-accent)}
+nox-chat .nxb:active,nox-chat .chip:active,nox-chat .mn:active{transform:scale(.97)}
+nox-chat .nxb:focus-visible,nox-chat .chip:focus-visible,nox-chat .mn:focus-visible,nox-chat .hd-btn:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+nox-chat .nxb.pri{background:var(--nox-btn-pri-bg);color:var(--nox-btn-pri-fg);border-color:var(--nox-btn-pri-bd)}
+nox-chat .nxb.pri:hover{filter:brightness(1.08);background:var(--nox-btn-pri-bg)}
+nox-chat .nxb.gh{background:var(--nox-btn-gh-bg);color:var(--nox-btn-gh-fg);border-color:transparent}
+nox-chat .nxb.danger{background:var(--nox-btn-danger-bg);color:var(--nox-btn-danger-fg);border-color:var(--nox-btn-danger-bd)}
+nox-chat .nxb.danger:hover{background:var(--nox-btn-danger-bg);filter:brightness(1.12)}
+nox-chat .nxb.sm{min-height:var(--nox-btn-h-sm);padding:0 12px;font-size:12.5px}
+nox-chat .nxb.icon{width:var(--nox-btn-h);padding:0;flex:none}
+nox-chat .nxb[hidden]{display:none}
+nox-chat .nxb[disabled]{opacity:.55;cursor:not-allowed}
+/* чипы: компактные, мин. цель 36px (44 на сенсорных) */
+nox-chat .chip{min-height:36px;padding:0 13px;border-radius:99px;font-size:12.5px;gap:6px}
+nox-chat .chip[aria-pressed="true"],nox-chat .chip[aria-expanded="true"]{background:var(--nox-accent-soft);border-color:var(--nox-accent)}
+@media (pointer:coarse){nox-chat .chip{min-height:44px}nox-chat .nxb.sm{min-height:44px}}
+/* wa-button в панелях чата: текст берёт токен, а не тёмный brand-on (контраст ~1.2:1 → ≥7:1) */
+nox-chat wa-button::part(base){color:var(--nox-text)}
+nox-chat wa-button[appearance="plain"]::part(base){color:var(--nox-text)}
+nox-chat wa-button[variant="brand"]:not([appearance])::part(base),nox-chat #send::part(base){color:var(--nox-btn-pri-fg)}
+nox-chat #send::part(base){background:var(--nox-btn-pri-bg);}
+nox-chat.busy #send::part(base){color:var(--nox-btn-danger-fg);background:var(--nox-btn-danger-bg)}
+
+/* ---- шапка чата: заголовок не обрезается; на телефоне всё лишнее — в «⋯» ---- */
+nox-chat .hd-btn{min-width:36px;min-height:36px;color:var(--nox-text);border-radius:10px}
+nox-chat .hd-more{display:none}
+nox-chat .chat-h{flex-wrap:wrap;row-gap:4px}
+nox-chat .chat-t b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}
+@media (max-width:760px){
+  nox-chat .chat-h{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  nox-chat .chat-t{flex:1 1 auto;min-width:0}
+  nox-chat .hd-opt,nox-chat .ch-bar,nox-chat .chat-st #chFind,nox-chat .chat-st nox-state{display:none!important}
+  nox-chat .hd-more{display:inline-grid;width:44px;height:44px;min-width:44px;background:var(--nox-btn-sec-bg);border:1px solid var(--nox-btn-sec-bd);color:var(--nox-btn-sec-fg)}
+  nox-chat .hd-orb{width:36px;height:36px}
+  nox-chat .chat-st{gap:6px}
+}
+
+/* ---- композер: единое поле; глубина — чип; иконки внутри; общая высота ≤120px ---- */
+nox-chat .dock{position:relative;display:block}
+nox-chat .inwrap{display:flex;align-items:flex-end;gap:6px;padding:6px 6px 6px 8px}
+nox-chat .ta{position:relative;flex:1;min-width:0;align-self:stretch;display:flex}
+nox-chat .ta textarea{max-height:88px;min-height:40px;padding:10px 4px;width:100%}
+nox-chat .inwrap .ta .ghost{inset:0;width:auto;padding:10px 4px}
+nox-chat .depth{position:static;display:flex;flex:none;align-self:flex-end;gap:0}
+nox-chat .depth wa-slider{display:none}
+nox-chat .dchip{min-height:40px;padding:0 10px;color:var(--nox-text)}
+nox-chat .dchip svg:last-child{opacity:.7}
+nox-chat .depth-l{position:absolute;z-index:8;left:8px;right:8px;bottom:calc(100% + 8px);display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:16px;border:1px solid var(--nox-line-strong);background:var(--nox-surface-2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--nox-shadow);isolation:auto;grid-template-columns:none}
+nox-chat .depth-l[hidden]{display:none}
+nox-chat .depth-l::before{display:none}
+nox-chat .depth-l .dl{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:36px;padding:0 13px;border-radius:99px;font:600 12.5px var(--nox-font-body);color:var(--nox-text);border:1px solid var(--nox-line-strong);display:inline-flex;align-items:center;gap:6px}
+nox-chat .depth-l .dl[aria-pressed="true"]{background:var(--nox-accent-soft);border-color:var(--nox-accent)}
+nox-chat .depth-l .depth-note{flex-basis:100%;font-size:11.5px;color:var(--nox-text-dim);white-space:normal}
+nox-chat .in-foot{padding:0 4px;min-height:0;max-height:20px;overflow:hidden;flex-wrap:nowrap}
+nox-chat .composer{padding-top:4px;gap:4px}
+@media (max-width:760px){
+  nox-chat .inwrap{padding:5px 5px 5px 6px}
+  nox-chat .dchip-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  nox-chat .dchip{width:44px;min-height:44px;padding:0;gap:2px}
+  nox-chat .dchip svg:last-child{display:none}
+  nox-chat #send::part(base){width:44px;height:44px}
+  nox-chat .in-foot{display:none}
+  nox-chat .composer{padding:4px 8px calc(8px + env(safe-area-inset-bottom))}
+}
+
+/* ---- карусели: быстрые команды и подсказки пустого состояния (никаких вертикальных списков) ---- */
+nox-chat .chips,nox-chat .car{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 28px),transparent)}
+nox-chat .chips::-webkit-scrollbar,nox-chat .car::-webkit-scrollbar{display:none}
+nox-chat .chips>.chip,nox-chat .car>button{flex:none;scroll-snap-align:start}
+nox-chat .chips:focus-visible,nox-chat .car:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px;border-radius:12px}
+nox-chat .cmd-list.chips{flex-direction:row;gap:6px}
+nox-chat .sug.car{display:flex;grid-template-columns:none;width:100%;margin-top:10px;text-align:left}
+nox-chat .sug.car button{flex:none;width:min(236px,72vw);min-height:0;justify-content:flex-start}
+@media (max-width:760px){nox-chat .hero-life{width:92px;height:92px}nox-chat .empty{gap:6px;padding:4px 0}nox-chat .hero-t{font-size:21px}nox-chat .empty .fine{display:none}nox-chat .sug.car{grid-template-columns:none}nox-chat .sug.car button{width:min(260px,78vw)}}
+nox-chat .col-b .row .nxb:not(.icon){flex:1}
+
+/* ---- пустое состояние: орб с объёмом (в светлой теме — шар со светом и тенью) ---- */
+nox-chat .hero-life{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle at 34% 28%,oklch(.34 .06 var(--h)),oklch(.15 .03 var(--h)) 62%,oklch(.1 .02 var(--h)));box-shadow:inset -8px -12px 22px oklch(0 0 0 / .55),inset 5px 7px 12px oklch(1 0 0 / .08),0 0 46px -10px var(--nox-accent)}
+:root[data-nox-scheme="light"] nox-chat .hero-life{background:radial-gradient(circle at 33% 27%,#fff 0,oklch(.94 .04 var(--h)) 30%,oklch(.78 .1 var(--h)) 72%,oklch(.64 .13 var(--h)) 100%);box-shadow:inset -10px -14px 26px oklch(.42 .13 var(--h) / .5),inset 7px 9px 16px #fffc,0 26px 30px -16px oklch(.35 .1 var(--h) / .6),0 6px 12px -6px oklch(.35 .1 var(--h) / .4)}
+:root[data-nox-scheme="light"] nox-chat .hero-life canvas{mix-blend-mode:multiply}
+nox-chat .hero-life::after{content:"";position:absolute;inset:8% 22% 52% 18%;border-radius:50%;background:radial-gradient(ellipse at 40% 30%,oklch(1 0 0 / .5),transparent 70%);pointer-events:none}
+nox-chat .empty .fine{opacity:1;color:var(--nox-text-dim)}
+
+/* ---- боковые панели → нижний лист на телефоне; меню «⋯» — плитки 2×N ---- */
+nox-chat .ch-drawer[placement="bottom"]{--size:min(78dvh,640px)}
+nox-chat .ch-drawer[placement="bottom"]::part(dialog),nox-chat .ch-drawer[placement="bottom"]::part(panel){border-radius:22px 22px 0 0}
+nox-chat .ch-drawer[placement="bottom"]::part(body){padding:0 0 env(safe-area-inset-bottom)}
+nox-chat .ch-drawer[placement="bottom"] .col-b{padding:12px 14px 16px}
+nox-chat .ch-drawer.ch-menu{--size:auto}
+nox-chat .mn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:6px 14px calc(16px + env(safe-area-inset-bottom))}
+nox-chat .mn{flex-direction:column;gap:8px;min-height:84px;padding:12px 8px;text-align:center;white-space:normal;font-size:12.5px}
+nox-chat .mn svg{color:var(--nox-accent)}
+:root[data-nox-scheme="light"] nox-chat .mn svg{color:var(--rz-ink,var(--nox-text))}
+nox-chat .th{min-height:44px}
+@media (prefers-reduced-motion:reduce){nox-chat .nxb,nox-chat .chip,nox-chat .mn{transition:none}nox-chat .chips,nox-chat .car{scroll-behavior:auto}}
+nox-chat .ch-drawer[placement="bottom"] .col-h{display:none}

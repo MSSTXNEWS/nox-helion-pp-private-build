@@ -1,0 +1,34 @@
+/* NOX · живой орб + экраны мозга/жизни (DES-BRAIN, DES-LIFE). Только токены --nox-*. */
+nox-life-orb{display:inline-block;position:relative;flex:none;line-height:0;border-radius:50%}
+nox-life-orb canvas{width:100%;height:100%;display:block}
+nox-life-orb[data-size="sm"]{width:28px;height:28px}
+nox-life-orb[data-size="md"]{width:48px;height:48px}
+nox-life-orb[data-size="lg"]{width:112px;height:112px}
+nox-life-orb[data-size="xl"]{width:176px;height:176px}
+nox-chat .hd-orb{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px}
+nox-chat .hd-orb:hover{background:var(--nox-accent-soft)}nox-chat .hd-orb:focus-visible{outline:2px solid var(--nox-accent)}
+nox-chat .hero-life{margin:0 auto}
+
+/* общая раскладка экранов мозга (self / знания / перевод) */
+.lf{display:flex;flex-direction:column;gap:12px;padding:var(--nox-pad);max-width:1180px;margin:0 auto;font-size:13.5px;line-height:1.5}
+.lf h1{font:700 20px/1.2 var(--nox-font-body);margin:0}.lf h2{font:600 11px var(--nox-font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--nox-text-dim);margin:0 0 8px}
+.lf-h{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.lf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.lf-card{border:1px solid var(--nox-line);border-radius:12px;background:var(--nox-surface);padding:12px 14px;min-width:0}
+.lf-kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}.lf-kv dt{color:var(--nox-text-dim)}.lf-kv dd{margin:0;overflow-wrap:anywhere}
+.lf-note{font-size:12px;color:var(--nox-text-dim);margin:6px 0 0}
+.lf-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lf-btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:30px;padding:4px 12px;border-radius:8px;border:1px solid var(--nox-line-strong);font:600 12px var(--nox-font-body);color:var(--nox-text);display:inline-flex;align-items:center;gap:6px}
+.lf-btn:hover{background:var(--nox-accent-soft)}.lf-btn:focus-visible{outline:2px solid var(--nox-accent)}.lf-btn[disabled]{opacity:.5;cursor:not-allowed}
+.lf-btn.bad{border-color:var(--nox-bad)}
+.lf-in{box-sizing:border-box;min-height:32px;padding:5px 9px;border-radius:8px;border:1px solid var(--nox-line);background:var(--nox-bg);color:var(--nox-text);font:13px var(--nox-font-body)}
+.lf-in:focus-visible{outline:2px solid var(--nox-accent)}
+.lf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lf-list li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 10px;border:1px solid var(--nox-line);border-radius:10px;background:var(--nox-bg)}
+.lf-list li .t{min-width:0;overflow-wrap:anywhere}.lf-list li .m{font:11px var(--nox-font-mono);color:var(--nox-text-dim)}
+.lf-conf{display:inline-flex;gap:4px;align-items:center;font:600 10.5px var(--nox-font-mono);padding:1px 7px;border-radius:99px;border:1px solid var(--nox-line-strong)}
+.lf-conf[data-c="high"]{color:var(--nox-ok)}.lf-conf[data-c="mid"]{color:var(--nox-warn)}.lf-conf[data-c="low"]{color:var(--nox-bad)}.lf-conf[data-c="abstain"]{color:var(--nox-hold)}
+.lf-guard{border-inline-start:3px solid var(--nox-hold);padding:6px 12px;font-size:12px;color:var(--nox-text-dim);background:var(--nox-accent-soft);border-radius:0 8px 8px 0}
+.lf-tabs{display:flex;gap:4px;flex-wrap:wrap}.lf-tabs button{all:unset;cursor:pointer;padding:5px 12px;border-radius:8px;font:600 12px var(--nox-font-body);color:var(--nox-text-dim);min-height:28px;box-sizing:border-box}
+.lf-tabs button[aria-selected="true"]{background:var(--nox-accent-soft);color:var(--nox-text);box-shadow:inset 0 0 0 1px var(--nox-line-strong)}.lf-tabs button:focus-visible{outline:2px solid var(--nox-accent)}
+@media (prefers-reduced-motion:reduce){nox-life-orb canvas{transition:none}}
