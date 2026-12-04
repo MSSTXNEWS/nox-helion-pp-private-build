@@ -188,7 +188,7 @@ def senior_ask(alias, messages, max_tokens=700, temp=0.6, timeout=None):
     pm = _seniors_map().get(alias)
     if not pm:
         return None
-    timeout = timeout or float(os.environ.get("NOX_SENIOR_DEADLINE", "45"))
+    timeout = timeout or float(os.environ.get("NOX_SENIOR_DEADLINE", "12"))
     payload = {"model": pm, "messages": messages, "max_tokens": max_tokens, "temperature": temp}
     try:
         req = urllib.request.Request(GW8793, data=json.dumps(payload).encode(),
