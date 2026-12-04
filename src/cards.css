@@ -11,19 +11,12 @@ nox-chat{
   --rz-ang:0deg;
 }
 nox-chat[data-density="cozy"]{--rz-fs:16px;--rz-lh:1.68;--rz-gap:18px;--rz-pad:16px 18px;--rz-bw:1px}
-nox-chat[data-scheme="light"] .col-chat{
-  --rz-text:oklch(.24 .02 var(--h)); --rz-dim:oklch(.46 .02 var(--h)); --rz-line:oklch(.3 .02 var(--h) / .12); --rz-line2:oklch(.3 .02 var(--h) / .22);
-  --rz-card:oklch(.985 .006 var(--h) / .92); --rz-card2:oklch(.96 .01 var(--h) / .95); --rz-code:oklch(.95 .008 var(--h));
-  --nox-text:var(--rz-text); --nox-text-dim:var(--rz-dim); --nox-surface-2:var(--rz-card2); --nox-bg:oklch(.97 .008 var(--h)); --nox-line:var(--rz-line); --nox-accent-soft:oklch(.7 .13 var(--h) / .16);
-  color:var(--rz-text);background:oklch(.975 .008 var(--h))!important;
-}
 
 /* ---------- сообщение ---------- */
 nox-chat .msg{display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:10px;max-width:var(--rz-measure);width:100%;align-self:center;font-size:var(--rz-fs);line-height:var(--rz-lh);animation:rzIn .32s var(--nox-ease,ease) both}
 @keyframes rzIn{from{opacity:0;translate:0 6px}}
 nox-chat .msg.user{display:flex;justify-content:flex-end;align-self:center}
 nox-chat .msg.user .bub{max-width:min(86%,620px);padding:7px 12px;border-radius:14px 14px 4px 14px;background:linear-gradient(135deg,oklch(.5 .09 var(--h) / .38),oklch(.42 .08 calc(var(--h) + 20) / .3));border:var(--rz-bw) solid var(--rz-line2);box-shadow:none}
-nox-chat[data-scheme="light"] .col-chat .msg.user .bub{background:oklch(.92 .04 var(--h))}
 nox-chat .msg.user .acts{position:static}
 nox-chat .msg.user{flex-wrap:wrap;gap:2px}
 nox-chat .msg.user .bub{margin:0}

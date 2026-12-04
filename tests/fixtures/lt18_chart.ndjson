@@ -1,0 +1,64 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "7e7e7e7e7e7e"}
+{"t": "delta", "text": "## Аудитори"}
+{"t": "delta", "text": "я по возр"}
+{"t": "delta", "text": "асту\n\nОс"}
+{"t": "delta", "text": "новная"}
+{"t": "delta", "text": " масса"}
+{"t": "delta", "text": " — 2"}
+{"t": "delta", "text": "5–34; мол"}
+{"t": "delta", "text": "одёжь **<18*"}
+{"t": "delta", "text": "* почти не "}
+{"t": "delta", "text": "плати"}
+{"t": "delta", "text": "т.\n\n```ec"}
+{"t": "delta", "text": "harts\n{\"titl"}
+{"t": "delta", "text": "e\": "}
+{"t": "delta", "text": "{\"text\": \""}
+{"t": "delta", "text": "Доля п"}
+{"t": "delta", "text": "ользователе"}
+{"t": "delta", "text": "й: возраст"}
+{"t": "delta", "text": " <18 и"}
+{"t": "delta", "text": " x < y"}
+{"t": "delta", "text": "\"}, \"le"}
+{"t": "delta", "text": "gend"}
+{"t": "delta", "text": "\": {}"}
+{"t": "delta", "text": ", \"xAx"}
+{"t": "delta", "text": "is\": {\"type\""}
+{"t": "delta", "text": ": \"ca"}
+{"t": "delta", "text": "tegory\", \""}
+{"t": "delta", "text": "data\""}
+{"t": "delta", "text": ": [\"<18\""}
+{"t": "delta", "text": ", \"18–2"}
+{"t": "delta", "text": "4\", \"25"}
+{"t": "delta", "text": "–34\", \"35+"}
+{"t": "delta", "text": "\"]}, "}
+{"t": "delta", "text": "\"yAxis\":"}
+{"t": "delta", "text": " {\"type"}
+{"t": "delta", "text": "\": \"value\""}
+{"t": "delta", "text": ", \"name\""}
+{"t": "delta", "text": ": \"доля, "}
+{"t": "delta", "text": "%\"},"}
+{"t": "delta", "text": " \"serie"}
+{"t": "delta", "text": "s\": "}
+{"t": "delta", "text": "[{\"name\": "}
+{"t": "delta", "text": "\"Пол"}
+{"t": "delta", "text": "ьзователи\""}
+{"t": "delta", "text": ", \"type\": \""}
+{"t": "delta", "text": "bar\", "}
+{"t": "delta", "text": "\"dat"}
+{"t": "delta", "text": "a\": [12"}
+{"t": "delta", "text": ", 31, 38, "}
+{"t": "delta", "text": "19]},"}
+{"t": "delta", "text": " {\"n"}
+{"t": "delta", "text": "ame\":"}
+{"t": "delta", "text": " \"Платя"}
+{"t": "delta", "text": "щие\", \""}
+{"t": "delta", "text": "type\": \"l"}
+{"t": "delta", "text": "ine\""}
+{"t": "delta", "text": ", \"sm"}
+{"t": "delta", "text": "ooth\":"}
+{"t": "delta", "text": " true, \"data"}
+{"t": "delta", "text": "\": ["}
+{"t": "delta", "text": "2, 9, 15, 11"}
+{"t": "delta", "text": "]}]}\n"}
+{"t": "delta", "text": "```\n"}
+{"t": "done", "status": "ok", "final": "## Аудитория по возрасту\n\nОсновная масса — 25–34; молодёжь **<18** почти не платит.\n\n```echarts\n{\"title\": {\"text\": \"Доля пользователей: возраст <18 и x < y\"}, \"legend\": {}, \"xAxis\": {\"type\": \"category\", \"data\": [\"<18\", \"18–24\", \"25–34\", \"35+\"]}, \"yAxis\": {\"type\": \"value\", \"name\": \"доля, %\"}, \"series\": [{\"name\": \"Пользователи\", \"type\": \"bar\", \"data\": [12, 31, 38, 19]}, {\"name\": \"Платящие\", \"type\": \"line\", \"smooth\": true, \"data\": [2, 9, 15, 11]}]}\n```\n", "confidence": 0.82, "path": "body", "advisors": null, "stages": {}}

@@ -1,0 +1,59 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "9f8e7d6c5b4a"}
+{"t": "delta", "text": "## Ар"}
+{"t": "delta", "text": "гона"}
+{"t": "delta", "text": "вт — «б"}
+{"t": "delta", "text": "умажный н"}
+{"t": "delta", "text": "аут"}
+{"t": "delta", "text": "ил"}
+{"t": "delta", "text": "ус»\n\nАрго"}
+{"t": "delta", "text": "навты "}
+{"t": "delta", "text": "— род"}
+{"t": "delta", "text": " пела"}
+{"t": "delta", "text": "гических "}
+{"t": "delta", "text": "осьминого"}
+{"t": "delta", "text": "в. Самка"}
+{"t": "delta", "text": " стр"}
+{"t": "delta", "text": "оит т"}
+{"t": "delta", "text": "онку"}
+{"t": "delta", "text": "ю **яйце"}
+{"t": "delta", "text": "ву"}
+{"t": "delta", "text": "ю р"}
+{"t": "delta", "text": "аков"}
+{"t": "delta", "text": "ин"}
+{"t": "delta", "text": "у** из"}
+{"t": "delta", "text": " с"}
+{"t": "delta", "text": "екрета"}
+{"t": "delta", "text": " рук и де"}
+{"t": "delta", "text": "ржит в н"}
+{"t": "delta", "text": "ей кладк"}
+{"t": "delta", "text": "у; самцы"}
+{"t": "delta", "text": " мельче в"}
+{"t": "delta", "text": " дес"}
+{"t": "delta", "text": "ятки ра"}
+{"t": "delta", "text": "з.\n"}
+{"t": "delta", "text": "\n-"}
+{"t": "delta", "text": " Жив"}
+{"t": "delta", "text": "ут в откр"}
+{"t": "delta", "text": "ытом "}
+{"t": "delta", "text": "океане"}
+{"t": "delta", "text": ", у пове"}
+{"t": "delta", "text": "рхност"}
+{"t": "delta", "text": "и.\n- Рак"}
+{"t": "delta", "text": "овина — "}
+{"t": "delta", "text": "не наст"}
+{"t": "delta", "text": "оящая, а"}
+{"t": "delta", "text": " выде"}
+{"t": "delta", "text": "ляемая "}
+{"t": "delta", "text": "ру"}
+{"t": "delta", "text": "кой.\n-"}
+{"t": "delta", "text": " Пит"}
+{"t": "delta", "text": "аются п"}
+{"t": "delta", "text": "лан"}
+{"t": "delta", "text": "ктоно"}
+{"t": "delta", "text": "м и ме"}
+{"t": "delta", "text": "лкими "}
+{"t": "delta", "text": "мол"}
+{"t": "delta", "text": "люс"}
+{"t": "delta", "text": "ками.\n"}
+{"t": "delta", "text": "\n\n![Argonauta argo](https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Argonauta_argo_%28Linnaeus%2C_1758%29.jpg/640px-Argonauta_argo_%28Linnaeus%2C_1758%29.jpg)\n\n*Argonauta argo — Wikipedia*"}
+{"t": "done", "status": "ok", "final": "## Аргонавт — «бумажный наутилус»\n\nАргонавты — род пелагических осьминогов. Самка строит тонкую **яйцевую раковину** из секрета рук и держит в ней кладку; самцы мельче в десятки раз.\n\n- Живут в открытом океане, у поверхности.\n- Раковина — не настоящая, а выделяемая рукой.\n- Питаются планктоном и мелкими моллюсками.\n\n\n![Argonauta argo](https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Argonauta_argo_%28Linnaeus%2C_1758%29.jpg/640px-Argonauta_argo_%28Linnaeus%2C_1758%29.jpg)\n\n*Argonauta argo — Wikipedia*", "confidence": 0.82, "path": "body", "advisors": null, "stages": {}}

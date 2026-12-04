@@ -3,19 +3,20 @@
    Образец разметки: prompt-kit / assistant-ui (React) → реализовано на web-components + Web Awesome. Markdown: marked 18 + DOMPurify 3.
    Протокол хода — из сборки web_unify: POST /api/turn (NDJSON meta/delta/level/error/done), STOP: POST /api/turn/stop, история GET /api/conv/<id>.
    ЧЕСТНО: нет сервера → OFFLINE в ленте, ничего не имитируется. «Совет» (ступень 4) шлёт mode:'council' на /api/turn (бэкенд-консилиум подключён); нет сервера → честный OFFLINE/HOLD. */
-import { marked } from '../../vendor/marked.esm.js';
-import DOMPurify from '../../vendor/purify.es.mjs';
+import { md, esc } from '../md.js';
 import { streamTurn, stopTurn, call, poll, classify } from '../api.js';
 import { WORLDS, getWorld, setWorld } from '../worlds.js';
 import { NoxConsent } from './nox-consent.js';
 import { icon } from '../icons.js';
 import { enhanceMessage, actionBar, userHtml, installChatTools, liveIndicator, toast } from '../chat-extras.js';
 import { cardify } from '../cards.js';
+import { StreamRenderer } from '../stream-render.js';
+import { Cascade, paintCascade } from '../cascade.js';
+import { followups, followupsHtml } from '../followups.js';
+import { ArtifactPanel } from '../artifact-panel.js';
+import { getScheme, effective, cycleScheme } from '../scheme.js';
+import '../icons-extra.js';
 
-marked.setOptions({ gfm: true, breaks: true });
-DOMPurify.addHook('afterSanitizeAttributes', (n) => { if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); } });
-const md = (t) => DOMPurify.sanitize(marked.parse(t || ''), { USE_PROFILES: { html: true } });
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = { j(k, d) { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? d; } catch { return d; } }, w(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } }, g(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, s(k, v) { try { localStorage.setItem(k, v); } catch { /* нет хранилища */ } } };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9));
 
@@ -71,7 +72,31 @@ export class NoxChat extends HTMLElement {
   notify(t) { toast(t); }
   quote(text, pre = '') { const i = this.$('#inp'); const q = String(text).trim().split('\n').map((l) => '> ' + l).join('\n'); i.value = (i.value ? i.value.replace(/\s*$/, '\n\n') : '') + q + '\n\n' + pre; i.dispatchEvent(new Event('input')); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
   pin(i) { const m = this.msgs[i]; if (!m) return; m.pin = !m.pin; this.#cache(); const el = this.$(`#feed [data-i="${i}"]`); el?.replaceWith(this.#msgEl(m, i)); this.notify(m.pin ? 'Сообщение закреплено' : 'Закрепление снято'); }
-  branch(i) { if (this.busy || !this.msgs[i]) return null; const keep = this.msgs.slice(0, i + 1).map((m) => ({ ...m, pin: !!m.pin })); const id = uid(); const src = this.threads.find((t) => t.id === this.cid); LS.w('nox.chat.msgs.' + id, keep); this.threads.unshift({ id, title: 'Ветка: ' + (src?.title || 'диалог').slice(0, 36), project: src?.project || '', ts: Date.now(), from: this.cid }); this.#saveThreads(); this.switchThread(id); return id; }
+  /* ветки (канон V29.3 №09: «edit/regenerate создаёт новую ветку, не переписывает старую; оригинал не теряется») */
+  #fork(count, title) {
+    if (this.busy) return null; const keep = this.msgs.slice(0, count).filter((m) => !m.pending).map((m) => ({ ...m, pin: !!m.pin })); const id = uid(); const src = this.threads.find((t) => t.id === this.cid);
+    LS.w('nox.chat.msgs.' + id, keep); this.threads.unshift({ id, title: (title || 'Ветка') + ': ' + (src?.title || 'диалог').slice(0, 34), project: src?.project || '', ts: Date.now(), from: this.cid, fork: count, needCtx: keep.length > 0 }); this.#saveThreads(); this.switchThread(id); return id;
+  }
+  branch(i) { if (!this.msgs[i]) return null; return this.#fork(i + 1, 'Ветка'); }
+  regen(i) { const u = this.msgs[i - 1]; if (this.busy || !u || u.role !== 'user') return null; const id = this.#fork(i - 1, 'Заново'); if (id) { const inp = this.$('#inp'); inp.value = u.content; this.send(); } return id; }
+  editMsg(i) {
+    const m = this.msgs[i]; const el = this.$(`#feed [data-i="${i}"]`); if (this.busy || !m || m.role !== 'user' || !el || el.querySelector('.ed')) return;
+    const bub = el.querySelector('.bub'); const ed = document.createElement('div'); ed.className = 'ed';
+    ed.innerHTML = `<textarea rows="2" aria-label="Правка сообщения"></textarea><div class="ed-r"><span class="dim">Правка создаст новую ветку — оригинал останется.</span><button type="button" class="ed-b" data-x="cancel">Отмена</button><button type="button" class="ed-b ed-ok" data-x="ok">${icon('git-fork', 14)} Отправить в новой ветке</button></div>`;
+    const ta = ed.querySelector('textarea'); ta.value = m.content; bub.hidden = true; bub.after(ed); const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(260, ta.scrollHeight) + 'px'; }; fit(); ta.addEventListener('input', fit); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    const close = () => { ed.remove(); bub.hidden = false; };
+    const ok = () => { const t = ta.value.trim(); if (!t) return; if (t === m.content.trim()) { close(); this.notify('Текст не изменён'); return; } const id = this.#fork(i, 'Правка'); if (id) { const inp = this.$('#inp'); inp.value = t; this.send(); } };
+    ed.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; b.dataset.x === 'ok' ? ok() : close(); });
+    ta.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ok(); } });
+  }
+  ask(text) { if (this.busy) return; const inp = this.$('#inp'); inp.value = text; inp.dispatchEvent(new Event('input')); this.send(); }
+  /* варианты одного места диалога: исходник + ветки, ответвлённые на этом же сообщении */
+  #variants(i) {
+    const cur = this.threads.find((t) => t.id === this.cid); let key = this.cid, base = cur;
+    if (cur?.from && cur.fork === i) { key = cur.from; base = this.threads.find((t) => t.id === cur.from); }
+    const kids = this.threads.filter((t) => t.from === key && t.fork === i).sort((a, b) => a.ts - b.ts); const list = [...(base ? [base] : []), ...kids.filter((t) => t !== base)];
+    return list.length > 1 ? list : null;
+  }
   pins() { return this.msgs.map((m, i) => ({ m, i })).filter((x) => x.m.pin); }
 
   #onLay; #mq; #onStop; #onMood; #stopPoll = [];
@@ -132,6 +157,7 @@ export class NoxChat extends HTMLElement {
         <div class="chat-st"><nox-state id="chSrv" status="NA" label="Ответчик" reason="ещё не было ходов"></nox-state>
         <button type="button" class="hd-btn" id="hdDens" aria-label="Плотность: компактно / просторно" title="Плотность текста">${DENS_ICON}</button>
         <button type="button" class="hd-btn" id="hdScheme" aria-label="Тема: тёмная / светлая / авто" title="Тема">${icon('sun', 17)}</button>
+        <button type="button" class="hd-btn" id="hdArt" aria-label="Панель артефактов (схемы, графики, код, таблицы, фото)" aria-pressed="false" title="Артефакты диалога">${icon('list-details', 17)}</button>
         <button type="button" class="hd-btn wide-only" id="hdRail" aria-label="Правая панель (заготовки, виджеты)" aria-pressed="true" title="Правая панель">${icon('layout-sidebar-right', 17)}</button>
         <wa-button id="chStop" size="s" variant="danger" appearance="outlined" hidden aria-label="Остановить ответ">${icon('player-stop', 16)}<span style="margin-left:6px">STOP</span></wa-button></div></header>
       <div id="feed" class="feed" role="log" aria-live="polite" aria-label="Лента сообщений" tabindex="-1"></div>
@@ -163,6 +189,9 @@ export class NoxChat extends HTMLElement {
       if (e.key === 'Escape' && this.ghost) { this.ghost = ''; this.#drawGhost(); return; }
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.send(); }
     });
+    this.panel = new ArtifactPanel(s);
+    $('#hdArt').addEventListener('click', () => { if (this.panel.isOpen) this.panel.close(); else { const l = this.panel.collect(); const last = l[l.length - 1]; if (last) this.panel.open(last.cb, $('#hdArt')); else this.notify('В диалоге пока нет схем, графиков, кода, таблиц или фото'); } });
+    new MutationObserver(() => $('#hdArt').setAttribute('aria-pressed', String(this.panel.isOpen))).observe(this.panel.el, { attributes: true, attributeFilter: ['hidden'] });
     return s;
   }
   #depthUi(i) {
@@ -222,7 +251,7 @@ export class NoxChat extends HTMLElement {
     const from = Math.max(0, this.msgs.length - this.#win); if (from > 0) f.append(this.#earlierEl(from));
     for (let i = from; i < this.msgs.length; i++) f.append(this.#msgEl(this.msgs[i], i));
     const sv = LS.j('nox.chat.scroll.' + this.cid, null); this.#stick = !(sv && !sv.bottom);
-    f.scrollTop = this.#stick ? f.scrollHeight : sv.top; this.#watchLast(); this.#syncJump(); this.refreshFind?.();
+    f.scrollTop = this.#stick ? f.scrollHeight : sv.top; if (this.#goto >= 0) { const g = f.querySelector(`[data-i="${this.#goto}"]`); this.#goto = -1; if (g) { this.#stick = false; g.scrollIntoView({ block: 'center' }); } } this.#watchLast(); this.#syncJump(); this.refreshFind?.();
   }
   #emptyEl() {
     const e = document.createElement('div'); e.className = 'empty';
@@ -261,10 +290,11 @@ export class NoxChat extends HTMLElement {
   #follow() { this.#watchLast(); const f = this.$('#feed'); if (this.#stick) f.scrollTop = f.scrollHeight; else if (this.busy) { this.#unseen = true; this.#syncJump(); } }
   #syncJump() { const j = this.$('#jump'); if (!j) return; const far = !this.#nearBottom(); j.hidden = !far; j.classList.toggle('new', far && this.#unseen); const c = this.$('.composer'); if (c) j.style.setProperty('--rz-jump', (c.offsetHeight + 10) + 'px'); }
   #initPrefs() {
-    const apply = () => { const sc = LS.g('nox.chat.scheme', 'auto'); this.dataset.density = LS.g('nox.chat.density', 'compact'); this.dataset.scheme = sc === 'auto' ? 'dark' : sc; const b = this.$('#hdScheme'); if (b) b.title = 'Тема: ' + ({ auto: 'авто (тёмная)', dark: 'тёмная', light: 'светлая' }[sc]); };
+    const apply = () => { const sc = getScheme(); this.dataset.density = LS.g('nox.chat.density', 'compact'); this.dataset.scheme = effective(); const b = this.$('#hdScheme'); if (b) { b.title = 'Тема: ' + ({ auto: 'авто (по системе)', dark: 'тёмная', light: 'светлая' }[sc]); b.innerHTML = icon(effective() === 'light' ? 'sun' : 'moon', 17); } };
+    document.addEventListener('nox:scheme', apply);
     apply();
     this.$('#hdDens').addEventListener('click', () => { LS.s('nox.chat.density', LS.g('nox.chat.density', 'compact') === 'compact' ? 'cozy' : 'compact'); apply(); this.notify('Плотность: ' + (this.dataset.density === 'compact' ? 'компактно' : 'просторно')); });
-    this.$('#hdScheme').addEventListener('click', () => { const o = ['auto', 'dark', 'light'], n = o[(o.indexOf(LS.g('nox.chat.scheme', 'auto')) + 1) % 3]; LS.s('nox.chat.scheme', n); apply(); this.notify('Тема: ' + { auto: 'авто', dark: 'тёмная', light: 'светлая' }[n]); });
+    this.$('#hdScheme').addEventListener('click', () => { cycleScheme(); apply(); this.notify('Тема: ' + { auto: 'авто (по системе)', dark: 'тёмная', light: 'светлая' }[getScheme()]); });
     const rail = this.$('#hdRail'); const setRail = (on) => { this.classList.toggle('rail-off', !on); rail.setAttribute('aria-pressed', String(on)); const si = this.$('.sp-in'); if (si) { si.setAttribute('position-in-pixels', on ? '320' : '0'); si.position = undefined; } };
     rail.addEventListener('click', () => { const on = this.classList.contains('rail-off'); LS.s('nox.chat.rail', on ? '1' : '0'); setRail(on); });
     this.#setRail = setRail; if (this.#mq?.matches) setRail(LS.g('nox.chat.rail', '1') !== '0');
@@ -275,16 +305,24 @@ export class NoxChat extends HTMLElement {
   #msgEl(m, i) {
     const el = document.createElement('article'); el.className = 'msg ' + m.role; el.dataset.i = i;
     if (m.pin) el.classList.add('pinned');
-    if (m.role === 'user') { el.innerHTML = `<div class="bub">${userHtml(m.content)}</div>`; el.append(actionBar(m, i, this)); return el; }
+    if (m.role === 'user') {
+      el.innerHTML = `<div class="bub">${userHtml(m.content)}</div>`; el.append(actionBar(m, i, this));
+      const vr = this.#variants(i); if (vr) { const k = vr.findIndex((t) => t.id === this.cid); const bar = document.createElement('div'); bar.className = 'vr'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Варианты сообщения (ветки)');
+        bar.innerHTML = `<button type="button" data-d="-1" aria-label="Предыдущий вариант" ${k <= 0 ? 'disabled' : ''}>${icon('chevron-left', 14)}</button><span>${icon('git-fork', 13)} вариант ${k + 1} / ${vr.length}</span><button type="button" data-d="1" aria-label="Следующий вариант" ${k >= vr.length - 1 ? 'disabled' : ''}>${icon('chevron-right', 14)}</button>`;
+        bar.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b || b.disabled) return; const t = vr[k + +b.dataset.d]; if (t) { this.#goto = i; this.switchThread(t.id); } }); el.append(bar); }
+      return el; }
     if (m.pending) el.classList.add('crown');
     el.innerHTML = `<div class="rz-av" aria-hidden="true"></div><div class="rz-main"><section class="card" data-state="${m.pending ? 'streaming' : 'done'}" aria-label="Ответ NOX">
       <header class="card-h"><span class="card-k">NOX</span><h3 class="card-t" hidden></h3><span class="card-chips"></span></header>
-      <div class="card-b bub md"></div></section>
+      <div class="casc-slot"></div><div class="card-b bub md"></div></section>
       <div class="meta"><span class="via mono">${esc(m.via || '')}</span>${m.state ? `<nox-state status="${m.state.status}" reason="${esc(m.state.reason)}" source="${esc(m.state.source || '/api/turn')}" compact></nox-state>` : ''}
       ${m.pending ? '' : `<span class="fb"><wa-button size="s" appearance="plain" data-fb="up" aria-label="Хороший ответ" aria-pressed="${m.fb === 1}">${icon('thumb-up', 16)}<span class="sr-only">Хороший ответ</span></wa-button><wa-button size="s" appearance="plain" data-fb="down" aria-label="Плохой ответ" aria-pressed="${m.fb === -1}">${icon('thumb-down', 16)}<span class="sr-only">Плохой ответ</span></wa-button></span>`}</div></div>`;
-    this.#fillCard(el, m);
+    this.#fillCard(el, m); if (m.cascade) paintCascade(el.querySelector('.casc-slot'), m.cascade, { live: false });
     el.querySelectorAll('[data-fb]').forEach((b) => b.addEventListener('click', () => this.#feedback(m, b.dataset.fb === 'up' ? 1 : -1, el)));
-    if (!m.pending) { el.querySelector('.rz-main').append(actionBar(m, i, this)); enhanceMessage(el, m).catch((e) => { el.dataset.enhanceError = String(e.message || e); }); }
+    if (!m.pending) { el.querySelector('.rz-main').append(actionBar(m, i, this)); enhanceMessage(el, m).catch((e) => { el.dataset.enhanceError = String(e.message || e); });
+      if (m.ctx) el.querySelector('.meta').insertAdjacentHTML('beforeend', '<span class="chip" title="Ветка: серверу передан сжатый контекст предыдущих реплик, т. к. у новой ветки на сервере нет истории">↳ контекст ветки передан</span>');
+      if (i === this.msgs.length - 1 && m.content && !m.state?.status?.match?.(/FAIL|OFFLINE/)) { const kinds = (el.querySelector('.card')?.dataset.kinds || '').split(' ').filter(Boolean); const list = followups(m, kinds, m.turn?.done); const html = followupsHtml(list, esc);
+        if (html) { const box = document.createElement('div'); box.innerHTML = html; const row = box.firstElementChild; row.addEventListener('click', (e) => { const b = e.target.closest('[data-fu]'); if (b) this.ask(list[+b.dataset.fu].text); }); el.querySelector('.rz-main').append(row); } } }
     return el;
   }
   /* текст ответа → карточка: заголовок в шапку, остальное — типизированные блоки (cards.js). Работает и на каждом кадре стрима. */
@@ -304,7 +342,16 @@ export class NoxChat extends HTMLElement {
     m.state = r.cls.status === 'LIVE' ? null : { status: 'HOLD', reason: 'оценка сохранена в браузере; сервер: ' + (r.cls.reason || r.cls.status), source: '/api/feedback' };
     const ne = this.#msgEl(m, +el.dataset.i); el.replaceWith(ne); if (r.cls.status === 'LIVE' && m.fb) ne.querySelector(`[data-fb="${m.fb === 1 ? 'up' : 'down'}"]`)?.classList.add('flash-ok');   /* вспышка — только после подтверждённой квитанции (WEB 70/78) */
   }
-  #paint(el, m) { this.#fillCard(el, m); const body = el.querySelector('.card-b'); body.insertAdjacentHTML('beforeend', `<div class="live-ind"><span class="caret" aria-hidden="true"></span>${liveIndicator(m)}</div>`); this.#follow(); }
+  /* поток: ИНКРЕМЕНТАЛЬНЫЙ рендер (stream-render.js) — завершённые блоки рисуются один раз, перерисовывается только хвост; незакрытый ``` — «строящийся блок» без мерцания */
+  #paint(el, m) {
+    const card = el.querySelector('.card'), body = card.querySelector('.card-b');
+    if (!el._sr) { body.replaceChildren(); el._sr = new StreamRenderer(body, md); card.querySelector('.live-ind')?.remove(); }
+    const model = el._sr.update(m.content); const t = card.querySelector('.card-t'); t.hidden = !model.title; t.textContent = model.title; card.dataset.bare = model.title ? '0' : '1';
+    this.#chips(card, model.blocks.map((b) => b.type));
+    let li = card.querySelector(':scope > .live-ind'); if (!li) { li = document.createElement('div'); li.className = 'live-ind'; card.append(li); }
+    li.innerHTML = `<span class="caret" aria-hidden="true"></span>${liveIndicator(m)}`; this.#follow();
+  }
+  #chips(card, types) { const N = { diagram: 'схема', chart: 'график', photo: 'фото', code: 'код', table: 'таблица', callout: 'заметка', sources: 'источники' }; const kinds = [...new Set(types.filter((x) => x !== 'prose'))]; card.dataset.kinds = kinds.join(' '); card.querySelector('.card-chips').innerHTML = kinds.map((k) => `<span class="chip">${esc(N[k] || k)}</span>`).join(''); }
 
   /* ---------- отправка / STOP ---------- */
   async send() {
@@ -314,11 +361,13 @@ export class NoxChat extends HTMLElement {
     this.msgs.push({ role: 'user', content: text, ts: Date.now() }); const am = { role: 'assistant', content: '', pending: true, via: '', ts: Date.now() }; this.msgs.push(am);
     inp.value = ''; LS.s('nox.chat.draft', ''); this.#autosize(); this.#renderFeed(true); this.#stick = true; this.$('#feed').scrollTop = this.$('#feed').scrollHeight; this.#setBusy(true); this.ctl = new AbortController();
     const el = this.$('#feed').lastElementChild; el.querySelector('.card-b')?.setAttribute('aria-busy', 'true'); let raf = 0, last = 0; const repaint = () => { if (raf) return; /* длинный ответ: перерисовка реже (O(n²) разбор markdown) — шаг растёт с длиной, 16…450 мс */ const gap = Math.min(450, Math.max(0, am.content.length / 350)); raf = setTimeout(() => { raf = 0; last = performance.now(); am.pending = !am.content; if (am.content) this.#paint(el, am); }, Math.max(0, gap - (performance.now() - last))); };
-    let level = null, meta = null;
+    let level = null, meta = null; const casc = new Cascade(); const slot = el.querySelector('.casc-slot'); let cN = 0, cT = 0; const cpaint = (force) => { if (force || casc.steps.length !== cN || performance.now() - cT > 700) { cN = casc.steps.length; cT = performance.now(); paintCascade(slot, casc.snapshot(), { live: true }); } };
+    const th = this.threads.find((t) => t.id === this.cid); let wire = text; if (th?.needCtx) { const dg = this.#digest(this.msgs.length - 2); if (dg) { wire = dg + text; am.ctx = true; } th.needCtx = false; this.#saveThreads(); }
     try {
-      const done = await streamTurn({ cid: this.cid, message: text, mode: d.mode, signal: this.ctl.signal,
-        onMeta: (f) => { meta = f; this.turnId = f.turn_id || this.turnId; if (Array.isArray(f.advisors)) this.#adv(f.advisors); }, onLevel: (lv, f) => { level = f; },
-        onDelta: (t) => { am.content += t; repaint(); } });
+      const done = await streamTurn({ cid: this.cid, message: wire, mode: d.mode, signal: this.ctl.signal,
+        onMeta: (f) => { meta = f; this.turnId = f.turn_id || f.rid || this.turnId; casc.meta(f); cpaint(); if (Array.isArray(f.advisors)) this.#adv(f.advisors); }, onLevel: (lv, f) => { level = f; casc.level(lv, f); cpaint(); },
+        onDelta: (t) => { am.content += t; casc.delta(t); cpaint(); repaint(); } });
+      casc.done(done);
       am.pending = false; am.turn_id = done.turn_id || this.turnId; am.via = levelLabel({ ...(level || {}), level: done.level || level?.level, backend: done.backend, fallback: done.fallback }) + ' · ' + (d.hold ? 'СОВЕТ → ВЫПОЛНЕНО КАК ГЛУБОКО' : d.label.toUpperCase());
       if (done.nox) am.via = `${done.nox.via || ''} ${done.nox.tier || ''} ${done.nox.mode || ''}`.trim() + ' · ' + (d.hold ? 'СОВЕТ → ВЫПОЛНЕНО КАК ГЛУБОКО' : d.label.toUpperCase());
       if (d.hold) am.state = { status: 'HOLD', reason: d.hold, source: 'CR-021' };
@@ -333,10 +382,13 @@ export class NoxChat extends HTMLElement {
       am.content = (e.partial || am.content || '') ; am.via = aborted ? 'ОСТАНОВЛЕНО' : 'ОШИБКА';
       const net = !e.http && !aborted; am.state = { status: aborted ? 'NA' : net ? 'OFFLINE' : e.http === 503 ? 'HOLD' : 'FAIL', reason: aborted ? 'остановлено пользователем' : (net ? 'нет связи с сервером: ' : '') + (e.message || 'ошибка'), source: '/api/turn' };
       if (!am.content && !aborted) am.content = '_Ответа нет._ ' + am.state.reason;
-      am.turn = { mode: d.mode, depth: d.label, meta, level, done: null, advisors: null, summary: null, error: am.state };
+      am.turn = { mode: d.mode, depth: d.label, meta, level, done: null, advisors: null, summary: null, error: am.state }; if (aborted) casc.done({ status: 'cancelled' }); else casc.error(am.state.reason);
       this.querySelector('#chSrv').apply({ ...am.state, ts: Date.now() }); this.#advTurn(text, am, d, null, am.state.status);
-    } finally { clearTimeout(raf); this.#setBusy(false); this.ctl = null; el.replaceWith(this.#msgEl(am, this.msgs.indexOf(am))); this.#cache(); this.#head(); this.#follow(); setTimeout(() => this.#follow(), 600); }
+    } finally { clearTimeout(raf); this.#setBusy(false); this.ctl = null; am.cascade = casc.snapshot(); const userOpen = el.querySelector('details.casc')?.dataset.user === 'open'; const ne = this.#msgEl(am, this.msgs.indexOf(am)); el.replaceWith(ne); if (userOpen) { const dd = ne.querySelector('details.casc'); if (dd) { dd.open = true; dd.dataset.user = 'open'; } } this.#cache(); this.#head(); this.#follow(); setTimeout(() => this.#follow(), 600); }
   }
+  /* ветка: у сервера нет истории нового conversation_id — передаём сжатый контекст предыдущих реплик (виден по чипу под ответом; контракт /api/turn не менялся) */
+  #digest(end) { const a = this.msgs.slice(0, Math.max(0, end)).filter((m) => m.content && !m.pending).slice(-6); if (!a.length) return ''; return '[Контекст: продолжение ветки диалога. Предыдущие реплики:]\n' + a.map((m) => (m.role === 'user' ? 'Пользователь: ' : 'NOX: ') + m.content.replace(/\s+/g, ' ').slice(0, 500)).join('\n') + '\n[Конец контекста. Новое сообщение пользователя:]\n'; }
+  #goto = -1;
   #setBusy(b) { this.busy = b; this.$('#chStop').hidden = !b; const sb = this.$('#send'); sb.setAttribute('aria-label', b ? 'Остановить ответ' : 'Отправить'); sb.innerHTML = b ? icon('player-stop', 18) + '<span class="sr-only">Остановить</span>' : icon('send', 18) + '<span class="sr-only">Отправить</span>'; this.classList.toggle('busy', b); document.dispatchEvent(new CustomEvent('nox:busy', { detail: b })); }
   async stop() {
     const was = this.busy; this.ctl?.abort(); const r = await stopTurn(this.cid, this.turnId);

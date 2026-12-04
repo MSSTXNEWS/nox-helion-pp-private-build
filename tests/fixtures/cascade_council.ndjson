@@ -1,0 +1,78 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "c0c0c0c0c0c0", "advisors": [{"id": "a1", "name": "Инженер"}, {"id": "a2", "name": "Скептик"}, {"id": "a3", "name": "Архитектор"}]}
+{"t": "level", "level": "glm", "backend": "rte"}
+{"t": "level", "level": "nox", "backend": "core", "fallback": false}
+{"t": "delta", "text": "## С"}
+{"t": "delta", "text": "тоит ли "}
+{"t": "delta", "text": "переписы"}
+{"t": "delta", "text": "вать с"}
+{"t": "delta", "text": "ервис на "}
+{"t": "delta", "text": "Rust?"}
+{"t": "delta", "text": "\n\nКоротко"}
+{"t": "delta", "text": ": **"}
+{"t": "delta", "text": "не ср"}
+{"t": "delta", "text": "аз"}
+{"t": "delta", "text": "у*"}
+{"t": "delta", "text": "*. Снач"}
+{"t": "delta", "text": "ала изме"}
+{"t": "delta", "text": "рьт"}
+{"t": "delta", "text": "е уз"}
+{"t": "delta", "text": "кие м"}
+{"t": "delta", "text": "еста "}
+{"t": "delta", "text": "— "}
+{"t": "delta", "text": "выигрыш "}
+{"t": "delta", "text": "даёт пер"}
+{"t": "delta", "text": "енос горя"}
+{"t": "delta", "text": "чи"}
+{"t": "delta", "text": "х участ"}
+{"t": "delta", "text": "ков, а не"}
+{"t": "delta", "text": " вс"}
+{"t": "delta", "text": "его сер"}
+{"t": "delta", "text": "ви"}
+{"t": "delta", "text": "са.\n"}
+{"t": "delta", "text": "\n1."}
+{"t": "delta", "text": " Пр"}
+{"t": "delta", "text": "оф"}
+{"t": "delta", "text": "илировани"}
+{"t": "delta", "text": "е: н"}
+{"t": "delta", "text": "айдите "}
+{"t": "delta", "text": "2–3 функ"}
+{"t": "delta", "text": "ции, на к"}
+{"t": "delta", "text": "отор"}
+{"t": "delta", "text": "ые у"}
+{"t": "delta", "text": "хо"}
+{"t": "delta", "text": "дит >50% "}
+{"t": "delta", "text": "време"}
+{"t": "delta", "text": "ни."}
+{"t": "delta", "text": "\n2. П"}
+{"t": "delta", "text": "ротот"}
+{"t": "delta", "text": "ип "}
+{"t": "delta", "text": "гор"}
+{"t": "delta", "text": "ячего пут"}
+{"t": "delta", "text": "и на Rus"}
+{"t": "delta", "text": "t (че"}
+{"t": "delta", "text": "рез PyO"}
+{"t": "delta", "text": "3/FF"}
+{"t": "delta", "text": "I).\n3. С"}
+{"t": "delta", "text": "равнен"}
+{"t": "delta", "text": "ие: зад"}
+{"t": "delta", "text": "ержка p99"}
+{"t": "delta", "text": ", память"}
+{"t": "delta", "text": ", стоим"}
+{"t": "delta", "text": "ость сопр"}
+{"t": "delta", "text": "овождени"}
+{"t": "delta", "text": "я.\n\n> "}
+{"t": "delta", "text": "Со"}
+{"t": "delta", "text": "вет"}
+{"t": "delta", "text": ": ес"}
+{"t": "delta", "text": "ли команд"}
+{"t": "delta", "text": "а "}
+{"t": "delta", "text": "не знает "}
+{"t": "delta", "text": "Rus"}
+{"t": "delta", "text": "t, за"}
+{"t": "delta", "text": "кладыва"}
+{"t": "delta", "text": "йте"}
+{"t": "delta", "text": " 2–3"}
+{"t": "delta", "text": " мес"}
+{"t": "delta", "text": "яца на "}
+{"t": "delta", "text": "вход.\n"}
+{"t": "done", "status": "ok", "final": "## Стоит ли переписывать сервис на Rust?\n\nКоротко: **не сразу**. Сначала измерьте узкие места — выигрыш даёт перенос горячих участков, а не всего сервиса.\n\n1. Профилирование: найдите 2–3 функции, на которые уходит >50% времени.\n2. Прототип горячего пути на Rust (через PyO3/FFI).\n3. Сравнение: задержка p99, память, стоимость сопровождения.\n\n> Совет: если команда не знает Rust, закладывайте 2–3 месяца на вход.\n", "confidence": 0.77, "path": "council", "advisors": ["Инженер", "Скептик", "Архитектор"], "stages": {"route": 0.3, "wave1": 6.4, "wave2": 4.9, "judge": 2.2}, "followups": ["Как замерить p99 до переписывания?", "Сравни PyO3 и cffi", "Оцени стоимость сопровождения"]}

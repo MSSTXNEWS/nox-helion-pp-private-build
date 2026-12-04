@@ -3,6 +3,9 @@
    Ответ не меняется: обогащается только отрисовка (исходный текст остаётся в m.content и в экспорте). Ошибка рендера → показан исходник и причина. */
 import { icon } from './icons.js';
 import { enhanceCards } from './cards.js';
+import { addOpenButtons } from './artifact-panel.js';
+import './icons-extra.js';
+import { onWorld } from './worlds.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BASE = new URL('../vendor/', import.meta.url).href;
@@ -21,11 +24,36 @@ export function journal(chat, title, ok, receipt, object) {
 /* ---------- ленивые загрузчики ---------- */
 const once = new Map();
 const lazy = (key, fn) => { if (!once.has(key)) once.set(key, fn().catch((e) => { once.delete(key); throw e; })); return once.get(key); };
+const INL = () => window.__noxLib || {};   /* одиночный preview-файл подкладывает сюда встроенные библиотеки; в боевой сборке пусто */
 const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('не загрузился ' + src)); document.head.append(s); });
 const loadCss = (href) => new Promise((ok) => { if (document.querySelector(`link[href="${href}"]`)) return ok(); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = ok; l.onerror = ok; document.head.append(l); });
 export const loadKatex = () => lazy('katex', async () => { await loadCss(BASE + 'katex/katex.min.css'); await loadScript(BASE + 'katex/katex.min.js'); return window.katex; });
-export const loadMermaid = () => lazy('mermaid', async () => { await loadScript(BASE + 'mermaid/mermaid.min.js'); window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'dark', fontFamily: 'inherit' }); return window.mermaid; });
-export const loadHljs = () => lazy('hljs', async () => { await loadCss(BASE + 'hljs/theme.css'); return (await import(BASE + 'hljs/hljs.mjs')).default; });
+let mmSeq = 0;
+/* цвет любого CSS-значения (в т.ч. oklch) → #rrggbb через canvas: Mermaid (khroma) oklch не понимает */
+const _cv = document.createElement('canvas'); _cv.width = _cv.height = 1; const _cx = _cv.getContext('2d', { willReadFrequently: true });
+const hexOf = (css) => { _cx.clearRect(0, 0, 1, 1); _cx.fillStyle = '#000'; _cx.fillStyle = css; _cx.fillRect(0, 0, 1, 1); const d = _cx.getImageData(0, 0, 1, 1).data; return '#' + [d[0], d[1], d[2]].map((x) => x.toString(16).padStart(2, '0')).join(''); };
+/* тема Mermaid из токенов чата (мир + схема + цвет) — одна и та же палитра у карточек, графиков и диаграмм */
+export function mermaidTheme() {
+  const host = document.querySelector('nox-chat') || document.documentElement; const cs = getComputedStyle(host); const g = (n) => cs.getPropertyValue(n).trim();
+  const probe = document.createElement('i'); probe.style.cssText = 'position:fixed;visibility:hidden'; host.append(probe);
+  const col = (n, d) => { probe.style.color = ''; probe.style.color = `var(${n})`; const v = getComputedStyle(probe).color; return hexOf(v || d); };
+  const v = { text: col('--rz-text', '#eee'), dim: col('--rz-dim', '#aaa'), card: col('--rz-card2', '#222'), acc: col('--nox-accent', '#f90'), acc2: col('--nox-accent-2', '#fa6'), line: col('--rz-line2', '#555'), c: [1, 2, 3, 4, 5, 6].map((i) => col('--rz-c' + i, '#888')) };
+  probe.remove(); const light = document.documentElement.dataset.noxScheme === 'light';
+  const tv = { darkMode: !light, background: 'transparent', fontFamily: 'inherit', primaryColor: v.card, primaryBorderColor: v.acc, primaryTextColor: v.text, secondaryColor: v.card, secondaryBorderColor: v.acc2, secondaryTextColor: v.text, tertiaryColor: v.card, tertiaryBorderColor: v.line, tertiaryTextColor: v.text,
+    lineColor: v.dim, textColor: v.text, mainBkg: v.card, nodeBorder: v.acc, clusterBkg: 'transparent', clusterBorder: v.line, edgeLabelBackground: 'transparent', titleColor: v.text, noteBkgColor: v.card, noteTextColor: v.text, pieStrokeColor: light ? '#ffffff' : '#00000066', pieOuterStrokeColor: 'transparent', pieTitleTextColor: v.text, pieSectionTextColor: light ? '#14110e' : '#14110e', pieLegendTextColor: v.text };
+  v.c.forEach((c, i) => { tv['pie' + (i + 1)] = c; tv['cScale' + i] = c; });
+  return { startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: tv, fontFamily: 'inherit' };
+}
+export const loadMermaid = () => lazy('mermaid', async () => { if (!window.mermaid) { if (INL().mermaid) window.mermaid = INL().mermaid; else await loadScript(BASE + 'mermaid/mermaid.min.js'); } window.mermaid.initialize(mermaidTheme()); return window.mermaid; });
+/* смена схемы/мира/цвета: переинициализировать тему и перерисовать уже построенные диаграммы из их исходника */
+export async function rethemeMermaid() {
+  const hosts = [...document.querySelectorAll('.mermaid-host:not(.mm-fail)')]; if (!hosts.length || !window.mermaid) return;
+  window.mermaid.initialize(mermaidTheme());
+  for (const h of hosts) { const src = h.querySelector('.mm-src code')?.textContent; const out = h.querySelector('.mm-svg'); if (!src || !out) continue;
+    try { const id = 'mm' + (++mmSeq) + Date.now().toString(36); const { svg } = await window.mermaid.render(id, src); out.innerHTML = svg; const sv = out.querySelector('svg'); if (sv) { sv.removeAttribute('height'); sv.style.maxWidth = '100%'; sv.style.height = 'auto'; } document.getElementById('d' + id)?.remove(); } catch { /* оставить прежнюю */ } }
+}
+document.addEventListener('nox:scheme', () => setTimeout(rethemeMermaid, 60)); onWorld(() => setTimeout(rethemeMermaid, 1300));
+export const loadHljs = () => lazy('hljs', async () => { if (INL().hljs) return INL().hljs; await loadCss(BASE + 'hljs/theme.css'); return (await import(BASE + 'hljs/hljs.mjs')).default; });
 
 /* ---------- формулы (WEB 10): $$…$$, \[…\], \(…\), $…$ (только если внутри явная математика) ---------- */
 const MATH_RE = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(?<![\\$\w])\$(?=\S)([^$\n]+?)(?<=\S)\$(?![\w$])/g;
@@ -78,7 +106,7 @@ async function renderCode(root) {
 }
 
 /* ---------- диаграммы Mermaid (WEB 09) ---------- */
-let mmSeq = 0;
+
 async function renderMermaid(root) {
   const blocks = [...root.querySelectorAll('pre > code.language-mermaid')]; if (!blocks.length) return;
   let mm = null, err = ''; try { mm = await loadMermaid(); } catch (e) { err = String(e.message); }
@@ -130,11 +158,11 @@ export function userHtml(text) {
 const ACTS = [
   ['discuss', 'users-group', 'Открыть обсуждение (детали хода)'],
   ['copy', 'copy', 'Копировать ответ'], ['quote', 'messages', 'Цитировать в ввод'], ['pin', 'pin', 'Закрепить'], ['branch', 'route', 'Продолжить отсюда (новая ветка)'],
-  ['note', 'notes', 'Сохранить в заметки'], ['card', 'download', 'Карточка PNG'], ['cmp', 'scale', 'Сравнить с другим ответом']
+  ['edit', 'pencil', 'Править (в новой ветке)'], ['regen', 'refresh', 'Ответить заново (новая ветка)'], ['note', 'notes', 'Сохранить в заметки'], ['card', 'download', 'Карточка PNG'], ['cmp', 'scale', 'Сравнить с другим ответом']
 ];
 export function actionBar(m, i, chat) {
   const bar = document.createElement('div'); bar.className = 'acts'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Действия с сообщением');
-  const list = m.role === 'user' ? ACTS.filter((a) => ['copy', 'quote', 'pin', 'branch'].includes(a[0])) : ACTS;
+  const list = m.role === 'user' ? ACTS.filter((a) => ['copy', 'quote', 'pin', 'branch', 'edit'].includes(a[0])) : ACTS.filter((a) => a[0] !== 'edit');
   bar.innerHTML = list.map(([id, ic, label]) => `<button type="button" class="act" data-act="${id}" title="${label}" aria-label="${label}" ${id === 'pin' ? `aria-pressed="${!!m.pin}"` : ''}>${icon(ic, 16)}</button>`).join('');
   bar.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) runAct(b.dataset.act, m, i, chat, b); });
   return bar;
@@ -145,6 +173,8 @@ async function runAct(id, m, i, chat, btn) {
   else if (id === 'quote') { chat.quote(m.content); journal(chat, 'Цитата в ввод', true, 'локально', obj); }
   else if (id === 'pin') { chat.pin(i); journal(chat, m.pin ? 'Сообщение закреплено' : 'Закрепление снято', true, 'локально', obj); }
   else if (id === 'branch') { const id2 = chat.branch(i); flash(id2 ? 'Создана ветка диалога с этого сообщения' : 'Сначала дождитесь конца ответа'); journal(chat, 'Продолжить с сообщения', !!id2, id2 ? 'ветка ' + id2.slice(0, 6) : 'отклонено: идёт ответ', obj); }
+  else if (id === 'edit') chat.editMsg(i);
+  else if (id === 'regen') { const id2 = chat.regen(i); flash(id2 ? 'Новая ветка: ответ генерируется заново' : 'Сначала дождитесь конца ответа'); journal(chat, 'Ответить заново', !!id2, id2 ? 'ветка ' + id2.slice(0, 6) : 'отклонено', obj); }
   else if (id === 'note') { const mid = `${chat.cid}:${m.turn_id || m.ts}:${i}`, n = LSJ('nox.notes', []); const dup = n.find((x) => x.mid === mid);
     if (dup) { dup.ts = Date.now(); LSW('nox.notes', n); flash('Уже сохранено в «Заметки» — повтор не создал копию'); journal(chat, 'Сохранить в заметки', true, 'повтор: копия не создана', obj); }
     else { n.unshift({ t: m.content, ts: Date.now(), src: 'chat:' + chat.cid.slice(0, 6), mid }); LSW('nox.notes', n); flash('Сохранено в «Заметки» (этот браузер)'); journal(chat, 'Сохранить в заметки', true, 'заметка ' + mid.slice(-8), obj); } }
@@ -229,7 +259,7 @@ function compareSelect(m, i, chat, btn) {
 /* ---------- обогащение готового сообщения ---------- */
 export async function enhanceMessage(el, m) {
   const bub = el.querySelector('.bub.md'); if (!bub || m.pending) return;
-  renderTables(bub); await renderMermaid(bub); await renderCode(bub); await renderMath(bub); await enhanceCards(bub);
+  renderTables(bub); await renderMermaid(bub); await renderCode(bub); await renderMath(bub); await enhanceCards(bub); addOpenButtons(bub);
   bub.dataset.enhanced = '1';
 }
 

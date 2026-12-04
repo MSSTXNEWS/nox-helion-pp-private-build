@@ -4,6 +4,7 @@
    Типы блоков: prose · diagram (mermaid) · chart (echarts, за защитой) · photo · code · table · callout · sources.
    Существующие рендеры (mermaid, hljs, KaTeX, таблицы CSV) продолжают работать по тем же селекторам внутри блоков. Ничего не имитируется. */
 import { icon } from './icons.js';
+import './icons-extra.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BASE = new URL('../vendor/', import.meta.url).href;
@@ -79,43 +80,55 @@ function calloutBlock(bq) {
   let kind = 'note', label = BLOCK_LABEL.callout;
   const first = bq.querySelector('p'); const m = first && first.textContent.trim().match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i);
   if (m) { [label, kind] = ALERTS[m[1].toUpperCase()]; first.innerHTML = first.innerHTML.replace(/^\s*\[!\w+\]\s*(<br\s*\/?>)?\s*/i, ''); if (!first.textContent.trim()) first.remove(); }
-  else if (/^(важно|внимание|примечание|совет|note|warning|tip)\b[:!]/i.test(bq.textContent.trim())) { /* обычная цитата с ключевым словом */ const w = bq.textContent.trim().match(/^(\S+?)[:!]/)[1].toLowerCase(); kind = /внимани|warning/.test(w) ? 'warn' : /совет|tip/.test(w) ? 'tip' : 'note'; label = w[0].toUpperCase() + w.slice(1); }
+  else if (/^(важно|внимание|примечание|совет|note|warning|tip)[:!]/i.test(bq.textContent.trim())) { /* обычная цитата с ключевым словом */ const w = bq.textContent.trim().match(/^(\S+?)[:!]/)[1].toLowerCase(); kind = /внимани|warning/.test(w) ? 'warn' : /совет|tip/.test(w) ? 'tip' : 'note'; label = w[0].toUpperCase() + w.slice(1); }
   else return null;                                           // обычная цитата остаётся цитатой в прозе
   const b = block('callout', label); b.dataset.kind = kind; b.querySelector('.cb-b').append(...bq.childNodes); return b;
 }
 
 /* ---------- ГЛАВНОЕ: HTML ответа → типизированные блоки ----------
-   root: контейнер с уже санитизированным HTML. Меняет root на месте. Возвращает модель карточки (для тестов/экспорта/доков). */
-export function cardify(root, { max = 6000 } = {}) {
-  const kids = [...root.children]; const frag = document.createDocumentFragment(); const model = { title: '', blocks: [] };
-  let prose = null, i = 0;
+   createCardifier() — СОСТОЯТЕЛЬНЫЙ построитель: add(nodes) можно вызывать порциями (инкрементальный стрим, см. stream-render.js);
+   проза продолжается в том же .cb-prose между порциями. cardify(root) — разовый вызов для готового ответа (канонический результат).
+   streaming:true — заголовок берётся сразу (до того, как пришло остальное). Возвращаемая модель: {title, blocks:[{type,...}]}. */
+const IMG_LINES = /^(\s*!\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\)\s*)+$/;
+export const needsLookahead = (md) => IMG_LINES.test(md.trim()) || /^#{1,6}\s*(источники?|ссылки|sources?|references?|литература|использованные источники)\s*:?\s*$/i.test(md.trim());
+export function createCardifier({ streaming = false, first: startFirst = true } = {}) {
+  const frag = document.createDocumentFragment(); const model = { title: '', blocks: [] };
+  let prose = null, first = startFirst;
   const push = (b, type, extra = {}) => { frag.append(b); prose = null; model.blocks.push({ type, ...extra }); };
   const proseB = () => { if (!prose) { prose = el('div', 'cb-prose'); prose.dataset.type = 'prose'; frag.append(prose); model.blocks.push({ type: 'prose' }); } return prose; };
-  for (; i < kids.length && i < max; i++) {
-    const k = kids[i]; const tag = k.tagName;
-    if (i === 0 && /^H[1-3]$/.test(tag) && kids.length > 1) { model.title = k.textContent.trim(); continue; }           // заголовок → шапка карточки
-    if (tag === 'PRE') {
-      const l = lang(k);
-      if (l === 'mermaid') { const b = block('diagram'); b.querySelector('.cb-b').append(k); push(b, 'diagram'); }
-      else if (l === 'echarts' || l === 'chart') { const b = block('chart'); b.querySelector('.cb-b').append(k); push(b, 'chart'); }
-      else { const b = el('section', 'cb cb-code'); b.dataset.type = 'code'; b.append(k); push(b, 'code', { lang: l }); }
-      continue;
+  /* kids — массив уже санитизированных элементов; подпись к фото / список источников ищутся в этом же массиве (lookahead) */
+  function add(kids) {
+    for (let i = 0; i < kids.length; i++) {
+      const k = kids[i]; const tag = k.tagName; const isFirst = first; first = false;
+      if (isFirst && /^H[1-3]$/.test(tag) && (streaming || kids.length > 1)) { model.title = k.textContent.trim(); continue; }      // заголовок → шапка карточки
+      if (tag === 'PRE') {
+        const l = lang(k);
+        if (l === 'mermaid') { const b = block('diagram'); b.querySelector('.cb-b').append(k); push(b, 'diagram'); }
+        else if (l === 'echarts' || l === 'chart') { const b = block('chart'); b.querySelector('.cb-b').append(k); push(b, 'chart'); }
+        else { const b = el('section', 'cb cb-code'); b.dataset.type = 'code'; b.append(k); push(b, 'code', { lang: l }); }
+        continue;
+      }
+      if (tag === 'TABLE') { const b = block('table'); b.querySelector('.cb-b').append(k); push(b, 'table'); continue; }
+      const imgs = imageOnly(k);
+      if (imgs) {
+        let cap = null; const c = captionOf(kids[i + 1]); if (c) { cap = c; i++; }
+        push(photoBlock(imgs, cap), 'photo', { count: imgs.length, source: cap?.source || '' }); continue;
+      }
+      if (/^H[1-6]$/.test(tag) && SRC_HEAD.test(k.textContent.trim()) && kids[i + 1] && /^[OU]L$/.test(kids[i + 1].tagName) && kids[i + 1].querySelector('a[href]')) {
+        push(sourcesBlock(kids[i + 1], k), 'sources', { count: kids[i + 1].children.length }); i++; continue;
+      }
+      if (tag === 'BLOCKQUOTE') { const c = calloutBlock(k); if (c) { push(c, 'callout'); continue; } }
+      proseB().append(k);
     }
-    if (tag === 'TABLE') { const b = block('table'); b.querySelector('.cb-b').append(k); push(b, 'table'); continue; }
-    const imgs = imageOnly(k);
-    if (imgs) {
-      let cap = null; const nx = kids[i + 1]; const c = captionOf(nx); if (c) { cap = c; i++; }
-      push(photoBlock(imgs, cap), 'photo', { count: imgs.length, source: cap?.source || '' }); continue;
-    }
-    if (/^H[1-6]$/.test(tag) && SRC_HEAD.test(k.textContent.trim()) && kids[i + 1] && /^[OU]L$/.test(kids[i + 1].tagName) && kids[i + 1].querySelector('a[href]')) {
-      push(sourcesBlock(kids[i + 1], k), 'sources', { count: kids[i + 1].children.length }); i++; continue;
-    }
-    if (tag === 'BLOCKQUOTE') { const c = calloutBlock(k); if (c) { push(c, 'callout'); continue; } }
-    proseB().append(k);
   }
-  for (let j = i; j < kids.length; j++) proseB().append(kids[j]);        // сверхдлинный ответ: остаток — просто проза
-  root.replaceChildren(frag);
-  return model;
+  return { frag, model, add };
+}
+export function cardify(root, { max = 6000 } = {}) {
+  const kids = [...root.children]; const cf = createCardifier();
+  cf.add(kids.slice(0, max));
+  if (kids.length > max) cf.add(kids.slice(max).map((k) => { const p = el('div'); p.append(k); return p; }));   // сверхдлинный ответ: остаток — проза
+  root.replaceChildren(cf.frag);
+  return cf.model;
 }
 
 /* ---------- лайтбокс для фото (нативный <dialog>, без зависимостей) ---------- */
@@ -134,7 +147,8 @@ const EC_TOP = new Set(['title', 'legend', 'grid', 'xAxis', 'yAxis', 'polar', 'r
 const EC_SERIES = new Set(['line', 'bar', 'pie', 'scatter', 'radar', 'gauge', 'funnel', 'heatmap']);
 const EC_DENY_KEY = new Set(['formatter', 'rich', 'richText', 'renderMode', 'extraCssText', 'graphic', 'toolbox', 'media', 'baseOption', 'options', 'link', 'sublink', 'target', 'subtarget', 'symbolSize_fn', 'position', 'backgroundColor', 'appendToBody', 'confine_']);
 export class ChartRejected extends Error {}
-export function safeEchartsOption(text) {
+export function safeEchartsOption(text, info = {}) {
+  info.dropped = [];
   if (text.length > 60000) throw new ChartRejected('слишком большой JSON (>60 КБ)');
   let o; try { o = JSON.parse(text); } catch (e) { throw new ChartRejected('не JSON: ' + String(e.message).slice(0, 80)); }
   if (!o || typeof o !== 'object' || Array.isArray(o)) throw new ChartRejected('ожидается объект option');
@@ -143,7 +157,7 @@ export function safeEchartsOption(text) {
     if (++nodes > 6000) throw new ChartRejected('слишком много узлов (>6000)'); if (d > 9) throw new ChartRejected('слишком глубокая вложенность');
     if (typeof v === 'string') { if (v.length > 600) throw new ChartRejected('слишком длинная строка'); if (/^(image|path|data|javascript):/i.test(v.trim()) || /<[a-zA-Z/!]/.test(v)) throw new ChartRejected('запрещённое значение строки'); return v; }
     if (Array.isArray(v)) return v.map((x) => walk(x, d + 1));
-    if (v && typeof v === 'object') { const out = {}; for (const k of Object.keys(v)) { if (k === '__proto__' || k === 'constructor' || EC_DENY_KEY.has(k)) continue; out[k] = walk(v[k], d + 1); } return out; }
+    if (v && typeof v === 'object') { const out = {}; for (const k of Object.keys(v)) { if (k === '__proto__' || k === 'constructor') continue; if (EC_DENY_KEY.has(k)) { if (!info.dropped.includes(k)) info.dropped.push(k); continue; } out[k] = walk(v[k], d + 1); } return out; }
     return v;
   };
   const out = {};
@@ -167,14 +181,14 @@ export async function renderCharts(root) {
     host.querySelector('.mm-src code').textContent = src; const cv = host.querySelector('.ec-cv'), st = host.querySelector('.ec-st'); let chart = null;
     pre.replaceWith(host);
     try {
-      const opt = safeEchartsOption(src); const ec = await loadEcharts(); const P = palette(host);
+      const info = {}; const opt = safeEchartsOption(src, info); const ec = await loadEcharts(); const P = palette(host);
       cv.setAttribute('aria-label', 'График' + (opt.title?.text ? ': ' + opt.title.text : ''));
       chart = ec.init(cv, null, { renderer: 'svg' });
       const build = (P) => ({ color: P.series, textStyle: { color: P.dim, fontFamily: 'inherit' }, tooltip: { trigger: opt.series[0].type === 'pie' ? 'item' : 'axis', confine: true, backgroundColor: 'rgba(20,20,24,.92)', borderColor: P.line, textStyle: { color: '#eee' } }, grid: { left: 8, right: 16, top: 48, bottom: 8, containLabel: true }, ...opt, title: opt.title && { left: 0, top: 0, ...opt.title, textStyle: { color: P.text, fontSize: 13, fontWeight: 600 } }, legend: opt.legend && { right: 0, top: 0, ...opt.legend, textStyle: { color: P.dim } },
         xAxis: opt.xAxis && styleAxis(opt.xAxis, P), yAxis: opt.yAxis && styleAxis(opt.yAxis, P) });
       chart.setOption(build(P));
-      const chatEl = host.closest('nox-chat') || document.documentElement; new MutationObserver(() => { if (!cv.isConnected) return; chart.setOption(build(palette(host)), true); }).observe(chatEl, { attributes: true, attributeFilter: ['data-scheme', 'data-density'] });
-      st.textContent = 'график построен локально (echarts ' + (ec.version || '') + ')';
+      let rt = 0; const repaint = () => { clearTimeout(rt); rt = setTimeout(() => { if (cv.isConnected) chart.setOption(build(palette(host)), true); }, 1300); }; /* мир меняет --h плавно (1.2 с) — перекрашиваем после */ const mo = new MutationObserver(() => { if (!cv.isConnected) { mo.disconnect(); return; } chart.setOption(build(palette(host)), true); repaint(); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-nox-scheme', 'data-nox-world', 'data-nox-color'] });
+      st.textContent = 'график построен локально (echarts ' + (ec.version || '') + ')' + (info.dropped.length ? ' · по правилам безопасности убрано: ' + info.dropped.join(', ') : '');
       const ro = new ResizeObserver(() => { if (!cv.isConnected) { ro.disconnect(); chart.dispose(); return; } chart.resize(); }); ro.observe(cv);
     } catch (e) { host.classList.add('mm-fail'); host.querySelector('.mm-src').hidden = false; cv.hidden = true; st.textContent = 'график не построен: ' + String(e.message || e).split('\n')[0].slice(0, 140) + ' — показан исходник'; }
     host.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;

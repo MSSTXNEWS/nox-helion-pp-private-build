@@ -1,4 +1,5 @@
 /* NOX · оболочка (K7): один документ, постоянная сцена, роутер, компоненты. Точка входа index.html. */
+import './scheme.js';
 import { initWorlds, onWorld, setMood, isReduce } from './worlds.js';
 import { startScene } from './scene.js';
 import { initCinematic } from './cinematic.js';

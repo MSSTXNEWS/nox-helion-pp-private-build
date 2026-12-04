@@ -1,0 +1,1114 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "1a2b3c4d5e6f"}
+{"t": "delta", "text": "## Вы"}
+{"t": "delta", "text": "бор ба"}
+{"t": "delta", "text": "зы да"}
+{"t": "delta", "text": "нных "}
+{"t": "delta", "text": "для се"}
+{"t": "delta", "text": "рвиса "}
+{"t": "delta", "text": "отч"}
+{"t": "delta", "text": "ёто"}
+{"t": "delta", "text": "в\n\nКор"}
+{"t": "delta", "text": "откий"}
+{"t": "delta", "text": " вывод"}
+{"t": "delta", "text": ": д"}
+{"t": "delta", "text": "ля"}
+{"t": "delta", "text": " **ан"}
+{"t": "delta", "text": "алит"}
+{"t": "delta", "text": "ики"}
+{"t": "delta", "text": " п"}
+{"t": "delta", "text": "о боль"}
+{"t": "delta", "text": "ши"}
+{"t": "delta", "text": "м объё"}
+{"t": "delta", "text": "мам**"}
+{"t": "delta", "text": " бери"}
+{"t": "delta", "text": "те кол"}
+{"t": "delta", "text": "оно"}
+{"t": "delta", "text": "чное х"}
+{"t": "delta", "text": "ра"}
+{"t": "delta", "text": "нилище"}
+{"t": "delta", "text": ", "}
+{"t": "delta", "text": "дл"}
+{"t": "delta", "text": "я "}
+{"t": "delta", "text": "**т"}
+{"t": "delta", "text": "ран"}
+{"t": "delta", "text": "закций"}
+{"t": "delta", "text": "**"}
+{"t": "delta", "text": " — ре"}
+{"t": "delta", "text": "ляци"}
+{"t": "delta", "text": "онную"}
+{"t": "delta", "text": " СУБД."}
+{"t": "delta", "text": " Ни"}
+{"t": "delta", "text": "же — с"}
+{"t": "delta", "text": "рав"}
+{"t": "delta", "text": "нени"}
+{"t": "delta", "text": "е и п"}
+{"t": "delta", "text": "ри"}
+{"t": "delta", "text": "ме"}
+{"t": "delta", "text": "р зап"}
+{"t": "delta", "text": "роса"}
+{"t": "delta", "text": ".\n\n##"}
+{"t": "delta", "text": "# Срав"}
+{"t": "delta", "text": "не"}
+{"t": "delta", "text": "ние\n"}
+{"t": "delta", "text": "\n| К"}
+{"t": "delta", "text": "рит"}
+{"t": "delta", "text": "ерий |"}
+{"t": "delta", "text": " Pos"}
+{"t": "delta", "text": "tg"}
+{"t": "delta", "text": "re"}
+{"t": "delta", "text": "SQL | "}
+{"t": "delta", "text": "Cl"}
+{"t": "delta", "text": "ickHo"}
+{"t": "delta", "text": "us"}
+{"t": "delta", "text": "e | "}
+{"t": "delta", "text": "SQLit"}
+{"t": "delta", "text": "e "}
+{"t": "delta", "text": "|\n"}
+{"t": "delta", "text": "|-"}
+{"t": "delta", "text": "--|"}
+{"t": "delta", "text": "---"}
+{"t": "delta", "text": "|-"}
+{"t": "delta", "text": "--|--"}
+{"t": "delta", "text": "-|\n| "}
+{"t": "delta", "text": "Тип н"}
+{"t": "delta", "text": "агруз"}
+{"t": "delta", "text": "ки"}
+{"t": "delta", "text": " | OLT"}
+{"t": "delta", "text": "P +"}
+{"t": "delta", "text": " уме"}
+{"t": "delta", "text": "ренн"}
+{"t": "delta", "text": "ый"}
+{"t": "delta", "text": " OLA"}
+{"t": "delta", "text": "P | "}
+{"t": "delta", "text": "OL"}
+{"t": "delta", "text": "AP | "}
+{"t": "delta", "text": "вс"}
+{"t": "delta", "text": "тра"}
+{"t": "delta", "text": "ива"}
+{"t": "delta", "text": "ем"}
+{"t": "delta", "text": "ая"}
+{"t": "delta", "text": " |"}
+{"t": "delta", "text": "\n| Ма"}
+{"t": "delta", "text": "сштаб"}
+{"t": "delta", "text": " да"}
+{"t": "delta", "text": "нных |"}
+{"t": "delta", "text": " до"}
+{"t": "delta", "text": " ~10 "}
+{"t": "delta", "text": "ТБ | с"}
+{"t": "delta", "text": "отн"}
+{"t": "delta", "text": "и Т"}
+{"t": "delta", "text": "Б | д"}
+{"t": "delta", "text": "о ~1 "}
+{"t": "delta", "text": "ТБ"}
+{"t": "delta", "text": " |\n| "}
+{"t": "delta", "text": "Транз"}
+{"t": "delta", "text": "акц"}
+{"t": "delta", "text": "ии"}
+{"t": "delta", "text": " | п"}
+{"t": "delta", "text": "олноце"}
+{"t": "delta", "text": "нные"}
+{"t": "delta", "text": " A"}
+{"t": "delta", "text": "CID"}
+{"t": "delta", "text": " | "}
+{"t": "delta", "text": "огран"}
+{"t": "delta", "text": "иченны"}
+{"t": "delta", "text": "е | AC"}
+{"t": "delta", "text": "ID"}
+{"t": "delta", "text": ", "}
+{"t": "delta", "text": "оди"}
+{"t": "delta", "text": "н п"}
+{"t": "delta", "text": "исате"}
+{"t": "delta", "text": "ль |"}
+{"t": "delta", "text": "\n|"}
+{"t": "delta", "text": " Порог"}
+{"t": "delta", "text": " вхо"}
+{"t": "delta", "text": "да |"}
+{"t": "delta", "text": " сред"}
+{"t": "delta", "text": "ни"}
+{"t": "delta", "text": "й "}
+{"t": "delta", "text": "| "}
+{"t": "delta", "text": "выс"}
+{"t": "delta", "text": "окий |"}
+{"t": "delta", "text": " ни"}
+{"t": "delta", "text": "зк"}
+{"t": "delta", "text": "ий |\n\n"}
+{"t": "delta", "text": "### "}
+{"t": "delta", "text": "Прим"}
+{"t": "delta", "text": "ер зап"}
+{"t": "delta", "text": "роса\n"}
+{"t": "delta", "text": "\n``"}
+{"t": "delta", "text": "`sql\nS"}
+{"t": "delta", "text": "ELECT"}
+{"t": "delta", "text": " date_"}
+{"t": "delta", "text": "tru"}
+{"t": "delta", "text": "nc('d"}
+{"t": "delta", "text": "ay'"}
+{"t": "delta", "text": ", c"}
+{"t": "delta", "text": "reat"}
+{"t": "delta", "text": "ed_"}
+{"t": "delta", "text": "at) AS"}
+{"t": "delta", "text": " da"}
+{"t": "delta", "text": "y,\n"}
+{"t": "delta", "text": "   "}
+{"t": "delta", "text": "    co"}
+{"t": "delta", "text": "unt"}
+{"t": "delta", "text": "(*)  "}
+{"t": "delta", "text": "     "}
+{"t": "delta", "text": "      "}
+{"t": "delta", "text": "  "}
+{"t": "delta", "text": "     "}
+{"t": "delta", "text": "AS"}
+{"t": "delta", "text": " o"}
+{"t": "delta", "text": "rd"}
+{"t": "delta", "text": "er"}
+{"t": "delta", "text": "s,\n   "}
+{"t": "delta", "text": "    "}
+{"t": "delta", "text": "sum"}
+{"t": "delta", "text": "(tota"}
+{"t": "delta", "text": "l)  "}
+{"t": "delta", "text": "     "}
+{"t": "delta", "text": "      "}
+{"t": "delta", "text": "     "}
+{"t": "delta", "text": "AS r"}
+{"t": "delta", "text": "evenue"}
+{"t": "delta", "text": "\nFR"}
+{"t": "delta", "text": "OM"}
+{"t": "delta", "text": "   "}
+{"t": "delta", "text": "ord"}
+{"t": "delta", "text": "ers\nW"}
+{"t": "delta", "text": "HERE  "}
+{"t": "delta", "text": "create"}
+{"t": "delta", "text": "d_at >"}
+{"t": "delta", "text": "= "}
+{"t": "delta", "text": "now("}
+{"t": "delta", "text": ") -"}
+{"t": "delta", "text": " in"}
+{"t": "delta", "text": "te"}
+{"t": "delta", "text": "rv"}
+{"t": "delta", "text": "al '"}
+{"t": "delta", "text": "30 da"}
+{"t": "delta", "text": "ys'\nG"}
+{"t": "delta", "text": "ROU"}
+{"t": "delta", "text": "P "}
+{"t": "delta", "text": " B"}
+{"t": "delta", "text": "Y 1"}
+{"t": "delta", "text": "\nORD"}
+{"t": "delta", "text": "ER  "}
+{"t": "delta", "text": "BY 1;\n"}
+{"t": "delta", "text": "```\n\n#"}
+{"t": "delta", "text": "## "}
+{"t": "delta", "text": "Ка"}
+{"t": "delta", "text": "к вн"}
+{"t": "delta", "text": "едр"}
+{"t": "delta", "text": "ять\n\n"}
+{"t": "delta", "text": "1. С"}
+{"t": "delta", "text": "нимите"}
+{"t": "delta", "text": " профи"}
+{"t": "delta", "text": "ль "}
+{"t": "delta", "text": "нагруз"}
+{"t": "delta", "text": "ки"}
+{"t": "delta", "text": ": "}
+{"t": "delta", "text": "чтени"}
+{"t": "delta", "text": "е/за"}
+{"t": "delta", "text": "пись"}
+{"t": "delta", "text": ", "}
+{"t": "delta", "text": "ра"}
+{"t": "delta", "text": "змер в"}
+{"t": "delta", "text": "ыб"}
+{"t": "delta", "text": "орок."}
+{"t": "delta", "text": "\n2"}
+{"t": "delta", "text": ". По"}
+{"t": "delta", "text": "дним"}
+{"t": "delta", "text": "ите"}
+{"t": "delta", "text": " р"}
+{"t": "delta", "text": "еп"}
+{"t": "delta", "text": "лику "}
+{"t": "delta", "text": "для от"}
+{"t": "delta", "text": "чёто"}
+{"t": "delta", "text": "в "}
+{"t": "delta", "text": "— н"}
+{"t": "delta", "text": "е на"}
+{"t": "delta", "text": "груж"}
+{"t": "delta", "text": "ай"}
+{"t": "delta", "text": "те ос"}
+{"t": "delta", "text": "но"}
+{"t": "delta", "text": "вную "}
+{"t": "delta", "text": "ба"}
+{"t": "delta", "text": "зу.\n3"}
+{"t": "delta", "text": ". Выне"}
+{"t": "delta", "text": "си"}
+{"t": "delta", "text": "те тяж"}
+{"t": "delta", "text": "ёлые "}
+{"t": "delta", "text": "агрег"}
+{"t": "delta", "text": "аты в "}
+{"t": "delta", "text": "ма"}
+{"t": "delta", "text": "териал"}
+{"t": "delta", "text": "из"}
+{"t": "delta", "text": "ов"}
+{"t": "delta", "text": "ан"}
+{"t": "delta", "text": "ны"}
+{"t": "delta", "text": "е пр"}
+{"t": "delta", "text": "едста"}
+{"t": "delta", "text": "влен"}
+{"t": "delta", "text": "ия.\n4"}
+{"t": "delta", "text": ". Наст"}
+{"t": "delta", "text": "ройте"}
+{"t": "delta", "text": " мони"}
+{"t": "delta", "text": "торин"}
+{"t": "delta", "text": "г медл"}
+{"t": "delta", "text": "ен"}
+{"t": "delta", "text": "ных за"}
+{"t": "delta", "text": "просов"}
+{"t": "delta", "text": " ("}
+{"t": "delta", "text": "`pg_"}
+{"t": "delta", "text": "stat_s"}
+{"t": "delta", "text": "ta"}
+{"t": "delta", "text": "temen"}
+{"t": "delta", "text": "ts"}
+{"t": "delta", "text": "`)."}
+{"t": "delta", "text": "\n5"}
+{"t": "delta", "text": ". Раз"}
+{"t": "delta", "text": " в ква"}
+{"t": "delta", "text": "ртал "}
+{"t": "delta", "text": "пере"}
+{"t": "delta", "text": "см"}
+{"t": "delta", "text": "атри"}
+{"t": "delta", "text": "вайт"}
+{"t": "delta", "text": "е и"}
+{"t": "delta", "text": "ндексы"}
+{"t": "delta", "text": ".\n\n"}
+{"t": "delta", "text": "> [!WA"}
+{"t": "delta", "text": "RNI"}
+{"t": "delta", "text": "NG]\n"}
+{"t": "delta", "text": "> Не "}
+{"t": "delta", "text": "запус"}
+{"t": "delta", "text": "кай"}
+{"t": "delta", "text": "те т"}
+{"t": "delta", "text": "яжёлы"}
+{"t": "delta", "text": "е от"}
+{"t": "delta", "text": "чёт"}
+{"t": "delta", "text": "ы на "}
+{"t": "delta", "text": "осн"}
+{"t": "delta", "text": "овн"}
+{"t": "delta", "text": "ой ба"}
+{"t": "delta", "text": "зе "}
+{"t": "delta", "text": "в часы"}
+{"t": "delta", "text": " пик"}
+{"t": "delta", "text": " — "}
+{"t": "delta", "text": "это"}
+{"t": "delta", "text": " бь"}
+{"t": "delta", "text": "ёт по"}
+{"t": "delta", "text": " зад"}
+{"t": "delta", "text": "ер"}
+{"t": "delta", "text": "жк"}
+{"t": "delta", "text": "ам т"}
+{"t": "delta", "text": "ран"}
+{"t": "delta", "text": "за"}
+{"t": "delta", "text": "кций."}
+{"t": "delta", "text": "\n\n###"}
+{"t": "delta", "text": " Арх"}
+{"t": "delta", "text": "ите"}
+{"t": "delta", "text": "ктура"}
+{"t": "delta", "text": "\n\n```"}
+{"t": "delta", "text": "mermai"}
+{"t": "delta", "text": "d\nflo"}
+{"t": "delta", "text": "wcha"}
+{"t": "delta", "text": "rt TD\n"}
+{"t": "delta", "text": "    A"}
+{"t": "delta", "text": "[При"}
+{"t": "delta", "text": "ло"}
+{"t": "delta", "text": "же"}
+{"t": "delta", "text": "ние]"}
+{"t": "delta", "text": " --> B"}
+{"t": "delta", "text": "[("}
+{"t": "delta", "text": "Post"}
+{"t": "delta", "text": "greSQL"}
+{"t": "delta", "text": ")]\n "}
+{"t": "delta", "text": "   B"}
+{"t": "delta", "text": " --> C"}
+{"t": "delta", "text": "[Р"}
+{"t": "delta", "text": "епл"}
+{"t": "delta", "text": "ика д"}
+{"t": "delta", "text": "ля от"}
+{"t": "delta", "text": "чёт"}
+{"t": "delta", "text": "ов"}
+{"t": "delta", "text": "]\n  "}
+{"t": "delta", "text": "  C"}
+{"t": "delta", "text": " --"}
+{"t": "delta", "text": "> "}
+{"t": "delta", "text": "D["}
+{"t": "delta", "text": "Click"}
+{"t": "delta", "text": "Ho"}
+{"t": "delta", "text": "use]\n "}
+{"t": "delta", "text": "   D"}
+{"t": "delta", "text": " -"}
+{"t": "delta", "text": "-> "}
+{"t": "delta", "text": "E[Д"}
+{"t": "delta", "text": "ашбор"}
+{"t": "delta", "text": "ды]\n"}
+{"t": "delta", "text": "```"}
+{"t": "delta", "text": "\n\n"}
+{"t": "delta", "text": "Если "}
+{"t": "delta", "text": "данных"}
+{"t": "delta", "text": " м"}
+{"t": "delta", "text": "ень"}
+{"t": "delta", "text": "ше "}
+{"t": "delta", "text": "тера"}
+{"t": "delta", "text": "байт"}
+{"t": "delta", "text": "а, Cli"}
+{"t": "delta", "text": "ckHous"}
+{"t": "delta", "text": "e почт"}
+{"t": "delta", "text": "и наве"}
+{"t": "delta", "text": "рня"}
+{"t": "delta", "text": "ка из"}
+{"t": "delta", "text": "быт"}
+{"t": "delta", "text": "оч"}
+{"t": "delta", "text": "ен: х"}
+{"t": "delta", "text": "ватит"}
+{"t": "delta", "text": " Po"}
+{"t": "delta", "text": "stgre"}
+{"t": "delta", "text": "SQL с"}
+{"t": "delta", "text": " па"}
+{"t": "delta", "text": "рт"}
+{"t": "delta", "text": "ициям"}
+{"t": "delta", "text": "и. Есл"}
+{"t": "delta", "text": "и данн"}
+{"t": "delta", "text": "ых мен"}
+{"t": "delta", "text": "ьше "}
+{"t": "delta", "text": "тераб"}
+{"t": "delta", "text": "айта"}
+{"t": "delta", "text": ", C"}
+{"t": "delta", "text": "li"}
+{"t": "delta", "text": "ck"}
+{"t": "delta", "text": "Hou"}
+{"t": "delta", "text": "se "}
+{"t": "delta", "text": "почти"}
+{"t": "delta", "text": " н"}
+{"t": "delta", "text": "авер"}
+{"t": "delta", "text": "няка и"}
+{"t": "delta", "text": "збыт"}
+{"t": "delta", "text": "очен"}
+{"t": "delta", "text": ": "}
+{"t": "delta", "text": "хват"}
+{"t": "delta", "text": "ит Pos"}
+{"t": "delta", "text": "tg"}
+{"t": "delta", "text": "re"}
+{"t": "delta", "text": "SQL с"}
+{"t": "delta", "text": " пар"}
+{"t": "delta", "text": "тициям"}
+{"t": "delta", "text": "и. Ес"}
+{"t": "delta", "text": "ли д"}
+{"t": "delta", "text": "анных"}
+{"t": "delta", "text": " м"}
+{"t": "delta", "text": "ень"}
+{"t": "delta", "text": "ше"}
+{"t": "delta", "text": " тера"}
+{"t": "delta", "text": "ба"}
+{"t": "delta", "text": "йта"}
+{"t": "delta", "text": ", Clic"}
+{"t": "delta", "text": "kHou"}
+{"t": "delta", "text": "se "}
+{"t": "delta", "text": "почти"}
+{"t": "delta", "text": " на"}
+{"t": "delta", "text": "верняк"}
+{"t": "delta", "text": "а избы"}
+{"t": "delta", "text": "точен"}
+{"t": "delta", "text": ": хва"}
+{"t": "delta", "text": "тит Po"}
+{"t": "delta", "text": "st"}
+{"t": "delta", "text": "gre"}
+{"t": "delta", "text": "SQL с"}
+{"t": "delta", "text": " парти"}
+{"t": "delta", "text": "циями."}
+{"t": "delta", "text": " \n\n#"}
+{"t": "delta", "text": "## Рис"}
+{"t": "delta", "text": "ки "}
+{"t": "delta", "text": "миграц"}
+{"t": "delta", "text": "ии\n\nГл"}
+{"t": "delta", "text": "авный "}
+{"t": "delta", "text": "риск"}
+{"t": "delta", "text": " — р"}
+{"t": "delta", "text": "асхож"}
+{"t": "delta", "text": "дение "}
+{"t": "delta", "text": "дан"}
+{"t": "delta", "text": "ных "}
+{"t": "delta", "text": "меж"}
+{"t": "delta", "text": "ду ста"}
+{"t": "delta", "text": "рой и "}
+{"t": "delta", "text": "ново"}
+{"t": "delta", "text": "й сист"}
+{"t": "delta", "text": "емой "}
+{"t": "delta", "text": "во "}
+{"t": "delta", "text": "время"}
+{"t": "delta", "text": " перек"}
+{"t": "delta", "text": "лю"}
+{"t": "delta", "text": "чения."}
+{"t": "delta", "text": " С"}
+{"t": "delta", "text": "нижайт"}
+{"t": "delta", "text": "е его"}
+{"t": "delta", "text": " д"}
+{"t": "delta", "text": "войной"}
+{"t": "delta", "text": " з"}
+{"t": "delta", "text": "аписью"}
+{"t": "delta", "text": " и по"}
+{"t": "delta", "text": "строчн"}
+{"t": "delta", "text": "ой све"}
+{"t": "delta", "text": "рк"}
+{"t": "delta", "text": "ой ко"}
+{"t": "delta", "text": "нт"}
+{"t": "delta", "text": "рол"}
+{"t": "delta", "text": "ьн"}
+{"t": "delta", "text": "ых сум"}
+{"t": "delta", "text": "м. Гл"}
+{"t": "delta", "text": "авный"}
+{"t": "delta", "text": " риск"}
+{"t": "delta", "text": " — р"}
+{"t": "delta", "text": "асх"}
+{"t": "delta", "text": "ожден"}
+{"t": "delta", "text": "ие да"}
+{"t": "delta", "text": "нны"}
+{"t": "delta", "text": "х ме"}
+{"t": "delta", "text": "жду с"}
+{"t": "delta", "text": "тарой"}
+{"t": "delta", "text": " и нов"}
+{"t": "delta", "text": "ой с"}
+{"t": "delta", "text": "ис"}
+{"t": "delta", "text": "тем"}
+{"t": "delta", "text": "ой во"}
+{"t": "delta", "text": " время"}
+{"t": "delta", "text": " п"}
+{"t": "delta", "text": "ерек"}
+{"t": "delta", "text": "люч"}
+{"t": "delta", "text": "ен"}
+{"t": "delta", "text": "ия"}
+{"t": "delta", "text": ". Г"}
+{"t": "delta", "text": "лав"}
+{"t": "delta", "text": "ный"}
+{"t": "delta", "text": " р"}
+{"t": "delta", "text": "иск "}
+{"t": "delta", "text": "— ра"}
+{"t": "delta", "text": "схож"}
+{"t": "delta", "text": "ден"}
+{"t": "delta", "text": "ие дан"}
+{"t": "delta", "text": "ных м"}
+{"t": "delta", "text": "еж"}
+{"t": "delta", "text": "ду ст"}
+{"t": "delta", "text": "арой и"}
+{"t": "delta", "text": " н"}
+{"t": "delta", "text": "овой с"}
+{"t": "delta", "text": "истемо"}
+{"t": "delta", "text": "й во"}
+{"t": "delta", "text": " вр"}
+{"t": "delta", "text": "емя пе"}
+{"t": "delta", "text": "реклю"}
+{"t": "delta", "text": "че"}
+{"t": "delta", "text": "ния. "}
+{"t": "delta", "text": "\n\n- П"}
+{"t": "delta", "text": "ункт о"}
+{"t": "delta", "text": "дин: к"}
+{"t": "delta", "text": "оро"}
+{"t": "delta", "text": "тко и "}
+{"t": "delta", "text": "по "}
+{"t": "delta", "text": "делу.\n"}
+{"t": "delta", "text": "- П"}
+{"t": "delta", "text": "ункт д"}
+{"t": "delta", "text": "ва:"}
+{"t": "delta", "text": " с `in"}
+{"t": "delta", "text": "line-к"}
+{"t": "delta", "text": "одом` "}
+{"t": "delta", "text": "и *"}
+{"t": "delta", "text": "*вы"}
+{"t": "delta", "text": "деле"}
+{"t": "delta", "text": "ние"}
+{"t": "delta", "text": "м**."}
+{"t": "delta", "text": "\n  - В"}
+{"t": "delta", "text": "ложе"}
+{"t": "delta", "text": "нны"}
+{"t": "delta", "text": "й п"}
+{"t": "delta", "text": "унк"}
+{"t": "delta", "text": "т "}
+{"t": "delta", "text": "с п"}
+{"t": "delta", "text": "ояс"}
+{"t": "delta", "text": "нен"}
+{"t": "delta", "text": "ие"}
+{"t": "delta", "text": "м.\n-"}
+{"t": "delta", "text": " Пунк"}
+{"t": "delta", "text": "т "}
+{"t": "delta", "text": "три: "}
+{"t": "delta", "text": "[ссыл"}
+{"t": "delta", "text": "ка](ht"}
+{"t": "delta", "text": "tps"}
+{"t": "delta", "text": "://"}
+{"t": "delta", "text": "examp"}
+{"t": "delta", "text": "le"}
+{"t": "delta", "text": ".o"}
+{"t": "delta", "text": "rg/"}
+{"t": "delta", "text": "0).\n\n#"}
+{"t": "delta", "text": "## С"}
+{"t": "delta", "text": "тоим"}
+{"t": "delta", "text": "ос"}
+{"t": "delta", "text": "ть вла"}
+{"t": "delta", "text": "дени"}
+{"t": "delta", "text": "я\n\nСчи"}
+{"t": "delta", "text": "тай"}
+{"t": "delta", "text": "те"}
+{"t": "delta", "text": " не т"}
+{"t": "delta", "text": "ол"}
+{"t": "delta", "text": "ьк"}
+{"t": "delta", "text": "о "}
+{"t": "delta", "text": "лиценз"}
+{"t": "delta", "text": "ии и ж"}
+{"t": "delta", "text": "елезо,"}
+{"t": "delta", "text": " но и "}
+{"t": "delta", "text": "время"}
+{"t": "delta", "text": " де"}
+{"t": "delta", "text": "жур"}
+{"t": "delta", "text": "ных"}
+{"t": "delta", "text": " и"}
+{"t": "delta", "text": "нже"}
+{"t": "delta", "text": "нер"}
+{"t": "delta", "text": "ов."}
+{"t": "delta", "text": " Для"}
+{"t": "delta", "text": " н"}
+{"t": "delta", "text": "ебольш"}
+{"t": "delta", "text": "их"}
+{"t": "delta", "text": " ко"}
+{"t": "delta", "text": "манд "}
+{"t": "delta", "text": "ре"}
+{"t": "delta", "text": "ша"}
+{"t": "delta", "text": "ющим"}
+{"t": "delta", "text": " факт"}
+{"t": "delta", "text": "ором "}
+{"t": "delta", "text": "часто"}
+{"t": "delta", "text": " стано"}
+{"t": "delta", "text": "витс"}
+{"t": "delta", "text": "я про"}
+{"t": "delta", "text": "сто"}
+{"t": "delta", "text": "та рез"}
+{"t": "delta", "text": "ервн"}
+{"t": "delta", "text": "ог"}
+{"t": "delta", "text": "о "}
+{"t": "delta", "text": "коп"}
+{"t": "delta", "text": "иро"}
+{"t": "delta", "text": "вания"}
+{"t": "delta", "text": ". Счи"}
+{"t": "delta", "text": "тайт"}
+{"t": "delta", "text": "е не"}
+{"t": "delta", "text": " толь"}
+{"t": "delta", "text": "ко "}
+{"t": "delta", "text": "лиценз"}
+{"t": "delta", "text": "ии "}
+{"t": "delta", "text": "и "}
+{"t": "delta", "text": "железо"}
+{"t": "delta", "text": ", "}
+{"t": "delta", "text": "но и"}
+{"t": "delta", "text": " в"}
+{"t": "delta", "text": "ремя "}
+{"t": "delta", "text": "дежурн"}
+{"t": "delta", "text": "ых инж"}
+{"t": "delta", "text": "ене"}
+{"t": "delta", "text": "ров. С"}
+{"t": "delta", "text": "читайт"}
+{"t": "delta", "text": "е не"}
+{"t": "delta", "text": " тол"}
+{"t": "delta", "text": "ько "}
+{"t": "delta", "text": "ли"}
+{"t": "delta", "text": "цен"}
+{"t": "delta", "text": "зии и"}
+{"t": "delta", "text": " же"}
+{"t": "delta", "text": "лезо"}
+{"t": "delta", "text": ", но и"}
+{"t": "delta", "text": " вре"}
+{"t": "delta", "text": "мя де"}
+{"t": "delta", "text": "жур"}
+{"t": "delta", "text": "ных и"}
+{"t": "delta", "text": "нже"}
+{"t": "delta", "text": "нер"}
+{"t": "delta", "text": "ов"}
+{"t": "delta", "text": ". \n\n"}
+{"t": "delta", "text": "- Пу"}
+{"t": "delta", "text": "нкт о"}
+{"t": "delta", "text": "ди"}
+{"t": "delta", "text": "н:"}
+{"t": "delta", "text": " кор"}
+{"t": "delta", "text": "отко и"}
+{"t": "delta", "text": " п"}
+{"t": "delta", "text": "о д"}
+{"t": "delta", "text": "елу."}
+{"t": "delta", "text": "\n- П"}
+{"t": "delta", "text": "ункт"}
+{"t": "delta", "text": " дв"}
+{"t": "delta", "text": "а: с "}
+{"t": "delta", "text": "`inlin"}
+{"t": "delta", "text": "e-к"}
+{"t": "delta", "text": "одом` "}
+{"t": "delta", "text": "и "}
+{"t": "delta", "text": "**выд"}
+{"t": "delta", "text": "еление"}
+{"t": "delta", "text": "м**.\n"}
+{"t": "delta", "text": "  -"}
+{"t": "delta", "text": " В"}
+{"t": "delta", "text": "ложен"}
+{"t": "delta", "text": "ный пу"}
+{"t": "delta", "text": "нк"}
+{"t": "delta", "text": "т "}
+{"t": "delta", "text": "с пояс"}
+{"t": "delta", "text": "не"}
+{"t": "delta", "text": "ние"}
+{"t": "delta", "text": "м.\n-"}
+{"t": "delta", "text": " Пунк"}
+{"t": "delta", "text": "т три"}
+{"t": "delta", "text": ": [ссы"}
+{"t": "delta", "text": "лк"}
+{"t": "delta", "text": "а]("}
+{"t": "delta", "text": "https"}
+{"t": "delta", "text": ":/"}
+{"t": "delta", "text": "/e"}
+{"t": "delta", "text": "xamp"}
+{"t": "delta", "text": "le.o"}
+{"t": "delta", "text": "rg/1"}
+{"t": "delta", "text": ").\n\n"}
+{"t": "delta", "text": "### Мо"}
+{"t": "delta", "text": "нитори"}
+{"t": "delta", "text": "нг\n\nМи"}
+{"t": "delta", "text": "нимал"}
+{"t": "delta", "text": "ьный н"}
+{"t": "delta", "text": "абор м"}
+{"t": "delta", "text": "ет"}
+{"t": "delta", "text": "рик: "}
+{"t": "delta", "text": "за"}
+{"t": "delta", "text": "держка"}
+{"t": "delta", "text": " p50/p"}
+{"t": "delta", "text": "99"}
+{"t": "delta", "text": ", чис"}
+{"t": "delta", "text": "ло "}
+{"t": "delta", "text": "соеди"}
+{"t": "delta", "text": "нений"}
+{"t": "delta", "text": ", р"}
+{"t": "delta", "text": "азмер"}
+{"t": "delta", "text": " WAL, "}
+{"t": "delta", "text": "доля к"}
+{"t": "delta", "text": "эш-поп"}
+{"t": "delta", "text": "ад"}
+{"t": "delta", "text": "аний,"}
+{"t": "delta", "text": " длин"}
+{"t": "delta", "text": "а оче"}
+{"t": "delta", "text": "реде"}
+{"t": "delta", "text": "й репл"}
+{"t": "delta", "text": "икаци"}
+{"t": "delta", "text": "и. Мин"}
+{"t": "delta", "text": "имал"}
+{"t": "delta", "text": "ьный"}
+{"t": "delta", "text": " набор"}
+{"t": "delta", "text": " мет"}
+{"t": "delta", "text": "рик: "}
+{"t": "delta", "text": "заде"}
+{"t": "delta", "text": "ржка p"}
+{"t": "delta", "text": "50/p"}
+{"t": "delta", "text": "99, "}
+{"t": "delta", "text": "чи"}
+{"t": "delta", "text": "сл"}
+{"t": "delta", "text": "о с"}
+{"t": "delta", "text": "оедине"}
+{"t": "delta", "text": "ни"}
+{"t": "delta", "text": "й, "}
+{"t": "delta", "text": "разме"}
+{"t": "delta", "text": "р WAL"}
+{"t": "delta", "text": ", "}
+{"t": "delta", "text": "доля"}
+{"t": "delta", "text": " кэш-"}
+{"t": "delta", "text": "по"}
+{"t": "delta", "text": "падани"}
+{"t": "delta", "text": "й, д"}
+{"t": "delta", "text": "ли"}
+{"t": "delta", "text": "на "}
+{"t": "delta", "text": "очере"}
+{"t": "delta", "text": "дей р"}
+{"t": "delta", "text": "епли"}
+{"t": "delta", "text": "кац"}
+{"t": "delta", "text": "ии"}
+{"t": "delta", "text": ". Мини"}
+{"t": "delta", "text": "ма"}
+{"t": "delta", "text": "льный"}
+{"t": "delta", "text": " на"}
+{"t": "delta", "text": "бор"}
+{"t": "delta", "text": " метри"}
+{"t": "delta", "text": "к:"}
+{"t": "delta", "text": " з"}
+{"t": "delta", "text": "адержк"}
+{"t": "delta", "text": "а p50"}
+{"t": "delta", "text": "/p99,"}
+{"t": "delta", "text": " ч"}
+{"t": "delta", "text": "исл"}
+{"t": "delta", "text": "о "}
+{"t": "delta", "text": "соед"}
+{"t": "delta", "text": "инений"}
+{"t": "delta", "text": ", р"}
+{"t": "delta", "text": "аз"}
+{"t": "delta", "text": "мер "}
+{"t": "delta", "text": "WAL, "}
+{"t": "delta", "text": "дол"}
+{"t": "delta", "text": "я кэш"}
+{"t": "delta", "text": "-попа"}
+{"t": "delta", "text": "даний,"}
+{"t": "delta", "text": " дли"}
+{"t": "delta", "text": "на оче"}
+{"t": "delta", "text": "редей"}
+{"t": "delta", "text": " реп"}
+{"t": "delta", "text": "ликаци"}
+{"t": "delta", "text": "и. "}
+{"t": "delta", "text": "\n\n- "}
+{"t": "delta", "text": "Пун"}
+{"t": "delta", "text": "кт "}
+{"t": "delta", "text": "один:"}
+{"t": "delta", "text": " к"}
+{"t": "delta", "text": "оротко"}
+{"t": "delta", "text": " и п"}
+{"t": "delta", "text": "о делу"}
+{"t": "delta", "text": ".\n- Пу"}
+{"t": "delta", "text": "нкт "}
+{"t": "delta", "text": "два:"}
+{"t": "delta", "text": " с `"}
+{"t": "delta", "text": "inline"}
+{"t": "delta", "text": "-кодом"}
+{"t": "delta", "text": "` и **"}
+{"t": "delta", "text": "выд"}
+{"t": "delta", "text": "елен"}
+{"t": "delta", "text": "ием"}
+{"t": "delta", "text": "**."}
+{"t": "delta", "text": "\n  "}
+{"t": "delta", "text": "- Влож"}
+{"t": "delta", "text": "енн"}
+{"t": "delta", "text": "ый"}
+{"t": "delta", "text": " п"}
+{"t": "delta", "text": "ун"}
+{"t": "delta", "text": "кт с"}
+{"t": "delta", "text": " поя"}
+{"t": "delta", "text": "снени"}
+{"t": "delta", "text": "ем"}
+{"t": "delta", "text": ".\n- Пу"}
+{"t": "delta", "text": "нк"}
+{"t": "delta", "text": "т "}
+{"t": "delta", "text": "три"}
+{"t": "delta", "text": ": [ссы"}
+{"t": "delta", "text": "лка]"}
+{"t": "delta", "text": "(h"}
+{"t": "delta", "text": "tt"}
+{"t": "delta", "text": "ps:"}
+{"t": "delta", "text": "//exam"}
+{"t": "delta", "text": "ple"}
+{"t": "delta", "text": ".org"}
+{"t": "delta", "text": "/2).\n"}
+{"t": "delta", "text": "\n### "}
+{"t": "delta", "text": "Резе"}
+{"t": "delta", "text": "рвн"}
+{"t": "delta", "text": "ое к"}
+{"t": "delta", "text": "опир"}
+{"t": "delta", "text": "овани"}
+{"t": "delta", "text": "е\n\n"}
+{"t": "delta", "text": "Пр"}
+{"t": "delta", "text": "ов"}
+{"t": "delta", "text": "еряйт"}
+{"t": "delta", "text": "е не ф"}
+{"t": "delta", "text": "акт"}
+{"t": "delta", "text": " созд"}
+{"t": "delta", "text": "ания "}
+{"t": "delta", "text": "копи"}
+{"t": "delta", "text": "и, а "}
+{"t": "delta", "text": "фак"}
+{"t": "delta", "text": "т во"}
+{"t": "delta", "text": "сст"}
+{"t": "delta", "text": "ановле"}
+{"t": "delta", "text": "ния:"}
+{"t": "delta", "text": " раз"}
+{"t": "delta", "text": " в мес"}
+{"t": "delta", "text": "яц "}
+{"t": "delta", "text": "разво"}
+{"t": "delta", "text": "рачи"}
+{"t": "delta", "text": "вайте "}
+{"t": "delta", "text": "ко"}
+{"t": "delta", "text": "пию н"}
+{"t": "delta", "text": "а от"}
+{"t": "delta", "text": "де"}
+{"t": "delta", "text": "льном "}
+{"t": "delta", "text": "ст"}
+{"t": "delta", "text": "енде "}
+{"t": "delta", "text": "и прог"}
+{"t": "delta", "text": "оняйте"}
+{"t": "delta", "text": " конт"}
+{"t": "delta", "text": "рольн"}
+{"t": "delta", "text": "ые з"}
+{"t": "delta", "text": "ап"}
+{"t": "delta", "text": "ро"}
+{"t": "delta", "text": "сы. "}
+{"t": "delta", "text": "Про"}
+{"t": "delta", "text": "веряйт"}
+{"t": "delta", "text": "е "}
+{"t": "delta", "text": "не ф"}
+{"t": "delta", "text": "акт с"}
+{"t": "delta", "text": "озда"}
+{"t": "delta", "text": "ния "}
+{"t": "delta", "text": "коп"}
+{"t": "delta", "text": "ии,"}
+{"t": "delta", "text": " а ф"}
+{"t": "delta", "text": "акт "}
+{"t": "delta", "text": "восс"}
+{"t": "delta", "text": "та"}
+{"t": "delta", "text": "новл"}
+{"t": "delta", "text": "ения:"}
+{"t": "delta", "text": " раз в"}
+{"t": "delta", "text": " месяц"}
+{"t": "delta", "text": " раз"}
+{"t": "delta", "text": "ворач"}
+{"t": "delta", "text": "ивайте"}
+{"t": "delta", "text": " коп"}
+{"t": "delta", "text": "ию на"}
+{"t": "delta", "text": " отд"}
+{"t": "delta", "text": "ель"}
+{"t": "delta", "text": "ном с"}
+{"t": "delta", "text": "тенде "}
+{"t": "delta", "text": "и п"}
+{"t": "delta", "text": "ро"}
+{"t": "delta", "text": "гоня"}
+{"t": "delta", "text": "йте "}
+{"t": "delta", "text": "ко"}
+{"t": "delta", "text": "нтро"}
+{"t": "delta", "text": "льные"}
+{"t": "delta", "text": " запро"}
+{"t": "delta", "text": "сы. П"}
+{"t": "delta", "text": "ров"}
+{"t": "delta", "text": "еряйте"}
+{"t": "delta", "text": " не "}
+{"t": "delta", "text": "факт "}
+{"t": "delta", "text": "создан"}
+{"t": "delta", "text": "ия "}
+{"t": "delta", "text": "копии,"}
+{"t": "delta", "text": " а фак"}
+{"t": "delta", "text": "т в"}
+{"t": "delta", "text": "осс"}
+{"t": "delta", "text": "та"}
+{"t": "delta", "text": "новле"}
+{"t": "delta", "text": "ния:"}
+{"t": "delta", "text": " р"}
+{"t": "delta", "text": "аз "}
+{"t": "delta", "text": "в меся"}
+{"t": "delta", "text": "ц "}
+{"t": "delta", "text": "развор"}
+{"t": "delta", "text": "ачи"}
+{"t": "delta", "text": "вайте "}
+{"t": "delta", "text": "копи"}
+{"t": "delta", "text": "ю "}
+{"t": "delta", "text": "на от"}
+{"t": "delta", "text": "де"}
+{"t": "delta", "text": "льном "}
+{"t": "delta", "text": "стенде"}
+{"t": "delta", "text": " и п"}
+{"t": "delta", "text": "рогоня"}
+{"t": "delta", "text": "йт"}
+{"t": "delta", "text": "е ко"}
+{"t": "delta", "text": "нт"}
+{"t": "delta", "text": "роль"}
+{"t": "delta", "text": "ны"}
+{"t": "delta", "text": "е за"}
+{"t": "delta", "text": "пр"}
+{"t": "delta", "text": "ос"}
+{"t": "delta", "text": "ы. "}
+{"t": "delta", "text": "\n\n"}
+{"t": "delta", "text": "- Пун"}
+{"t": "delta", "text": "кт "}
+{"t": "delta", "text": "оди"}
+{"t": "delta", "text": "н: ко"}
+{"t": "delta", "text": "ротко "}
+{"t": "delta", "text": "и по"}
+{"t": "delta", "text": " делу"}
+{"t": "delta", "text": ".\n- П"}
+{"t": "delta", "text": "ункт"}
+{"t": "delta", "text": " два"}
+{"t": "delta", "text": ": с "}
+{"t": "delta", "text": "`in"}
+{"t": "delta", "text": "line-"}
+{"t": "delta", "text": "кодом"}
+{"t": "delta", "text": "` и **"}
+{"t": "delta", "text": "вы"}
+{"t": "delta", "text": "делени"}
+{"t": "delta", "text": "ем"}
+{"t": "delta", "text": "**.\n "}
+{"t": "delta", "text": " - В"}
+{"t": "delta", "text": "ло"}
+{"t": "delta", "text": "женны"}
+{"t": "delta", "text": "й "}
+{"t": "delta", "text": "пункт"}
+{"t": "delta", "text": " с поя"}
+{"t": "delta", "text": "сн"}
+{"t": "delta", "text": "ением."}
+{"t": "delta", "text": "\n- П"}
+{"t": "delta", "text": "ун"}
+{"t": "delta", "text": "кт"}
+{"t": "delta", "text": " три:"}
+{"t": "delta", "text": " [ссы"}
+{"t": "delta", "text": "лка"}
+{"t": "delta", "text": "](h"}
+{"t": "delta", "text": "ttp"}
+{"t": "delta", "text": "s://e"}
+{"t": "delta", "text": "xam"}
+{"t": "delta", "text": "ple."}
+{"t": "delta", "text": "org"}
+{"t": "delta", "text": "/3).\n"}
+{"t": "delta", "text": "\n### "}
+{"t": "delta", "text": "Итогов"}
+{"t": "delta", "text": "ая т"}
+{"t": "delta", "text": "абли"}
+{"t": "delta", "text": "ца"}
+{"t": "delta", "text": " риск"}
+{"t": "delta", "text": "ов\n\n"}
+{"t": "delta", "text": "| "}
+{"t": "delta", "text": "Риск"}
+{"t": "delta", "text": " | "}
+{"t": "delta", "text": "Вер"}
+{"t": "delta", "text": "оя"}
+{"t": "delta", "text": "тност"}
+{"t": "delta", "text": "ь "}
+{"t": "delta", "text": "| Влия"}
+{"t": "delta", "text": "ние |"}
+{"t": "delta", "text": " М"}
+{"t": "delta", "text": "ера "}
+{"t": "delta", "text": "|\n"}
+{"t": "delta", "text": "|--"}
+{"t": "delta", "text": "-|-"}
+{"t": "delta", "text": "--|-"}
+{"t": "delta", "text": "--|"}
+{"t": "delta", "text": "---|\n|"}
+{"t": "delta", "text": " По"}
+{"t": "delta", "text": "теря д"}
+{"t": "delta", "text": "анных"}
+{"t": "delta", "text": " | низ"}
+{"t": "delta", "text": "кая | "}
+{"t": "delta", "text": "выс"}
+{"t": "delta", "text": "окое "}
+{"t": "delta", "text": "| с"}
+{"t": "delta", "text": "верк"}
+{"t": "delta", "text": "а кон"}
+{"t": "delta", "text": "тро"}
+{"t": "delta", "text": "льны"}
+{"t": "delta", "text": "х сумм"}
+{"t": "delta", "text": " |\n| Р"}
+{"t": "delta", "text": "ост з"}
+{"t": "delta", "text": "адер"}
+{"t": "delta", "text": "жек |"}
+{"t": "delta", "text": " сред"}
+{"t": "delta", "text": "няя "}
+{"t": "delta", "text": "| сред"}
+{"t": "delta", "text": "не"}
+{"t": "delta", "text": "е | р"}
+{"t": "delta", "text": "епл"}
+{"t": "delta", "text": "ика п"}
+{"t": "delta", "text": "од"}
+{"t": "delta", "text": " от"}
+{"t": "delta", "text": "чёт"}
+{"t": "delta", "text": "ы |\n|"}
+{"t": "delta", "text": " Блоки"}
+{"t": "delta", "text": "ровки "}
+{"t": "delta", "text": "DDL "}
+{"t": "delta", "text": "| "}
+{"t": "delta", "text": "сре"}
+{"t": "delta", "text": "дн"}
+{"t": "delta", "text": "яя | "}
+{"t": "delta", "text": "высо"}
+{"t": "delta", "text": "кое |"}
+{"t": "delta", "text": " ми"}
+{"t": "delta", "text": "граци"}
+{"t": "delta", "text": "и вне "}
+{"t": "delta", "text": "час"}
+{"t": "delta", "text": "ов пи"}
+{"t": "delta", "text": "к |"}
+{"t": "delta", "text": "\n\n##"}
+{"t": "delta", "text": "# С"}
+{"t": "delta", "text": "крип"}
+{"t": "delta", "text": "т пров"}
+{"t": "delta", "text": "ерк"}
+{"t": "delta", "text": "и\n\n```"}
+{"t": "delta", "text": "bash"}
+{"t": "delta", "text": "\n#!/us"}
+{"t": "delta", "text": "r/bin/"}
+{"t": "delta", "text": "en"}
+{"t": "delta", "text": "v b"}
+{"t": "delta", "text": "ash\nse"}
+{"t": "delta", "text": "t -"}
+{"t": "delta", "text": "eu"}
+{"t": "delta", "text": "o p"}
+{"t": "delta", "text": "ipe"}
+{"t": "delta", "text": "fai"}
+{"t": "delta", "text": "l\n"}
+{"t": "delta", "text": "psql"}
+{"t": "delta", "text": " \"$D"}
+{"t": "delta", "text": "SN\" -c"}
+{"t": "delta", "text": " 'SELE"}
+{"t": "delta", "text": "CT"}
+{"t": "delta", "text": " coun"}
+{"t": "delta", "text": "t(*) "}
+{"t": "delta", "text": "FR"}
+{"t": "delta", "text": "OM ord"}
+{"t": "delta", "text": "ers;'\n"}
+{"t": "delta", "text": "psql \""}
+{"t": "delta", "text": "$DSN"}
+{"t": "delta", "text": "_R"}
+{"t": "delta", "text": "EPL"}
+{"t": "delta", "text": "ICA\" "}
+{"t": "delta", "text": "-c "}
+{"t": "delta", "text": "'S"}
+{"t": "delta", "text": "ELECT"}
+{"t": "delta", "text": " co"}
+{"t": "delta", "text": "un"}
+{"t": "delta", "text": "t(*) F"}
+{"t": "delta", "text": "ROM o"}
+{"t": "delta", "text": "rders;"}
+{"t": "delta", "text": "'\n```"}
+{"t": "delta", "text": "\n\n#"}
+{"t": "delta", "text": "## И"}
+{"t": "delta", "text": "сточ"}
+{"t": "delta", "text": "ники"}
+{"t": "delta", "text": "\n\n- ["}
+{"t": "delta", "text": "До"}
+{"t": "delta", "text": "кумент"}
+{"t": "delta", "text": "ация"}
+{"t": "delta", "text": " Post"}
+{"t": "delta", "text": "gr"}
+{"t": "delta", "text": "eSQL"}
+{"t": "delta", "text": "]("}
+{"t": "delta", "text": "htt"}
+{"t": "delta", "text": "ps"}
+{"t": "delta", "text": "://ww"}
+{"t": "delta", "text": "w.pos"}
+{"t": "delta", "text": "tg"}
+{"t": "delta", "text": "resql"}
+{"t": "delta", "text": ".o"}
+{"t": "delta", "text": "rg/do"}
+{"t": "delta", "text": "cs/)\n"}
+{"t": "delta", "text": "- ["}
+{"t": "delta", "text": "Clic"}
+{"t": "delta", "text": "kHouse"}
+{"t": "delta", "text": " d"}
+{"t": "delta", "text": "ocs]("}
+{"t": "delta", "text": "ht"}
+{"t": "delta", "text": "tps"}
+{"t": "delta", "text": "://cli"}
+{"t": "delta", "text": "ckh"}
+{"t": "delta", "text": "ouse"}
+{"t": "delta", "text": ".com/"}
+{"t": "delta", "text": "docs)\n"}
+{"t": "delta", "text": "- [S"}
+{"t": "delta", "text": "QLit"}
+{"t": "delta", "text": "e: wh"}
+{"t": "delta", "text": "en to "}
+{"t": "delta", "text": "us"}
+{"t": "delta", "text": "e](h"}
+{"t": "delta", "text": "ttp"}
+{"t": "delta", "text": "s:/"}
+{"t": "delta", "text": "/sqli"}
+{"t": "delta", "text": "te"}
+{"t": "delta", "text": ".org"}
+{"t": "delta", "text": "/whe"}
+{"t": "delta", "text": "ntou"}
+{"t": "delta", "text": "se.htm"}
+{"t": "delta", "text": "l)\n"}
+{"t": "done", "status": "ok", "final": "## Выбор базы данных для сервиса отчётов\n\nКороткий вывод: для **аналитики по большим объёмам** берите колоночное хранилище, для **транзакций** — реляционную СУБД. Ниже — сравнение и пример запроса.\n\n### Сравнение\n\n| Критерий | PostgreSQL | ClickHouse | SQLite |\n|---|---|---|---|\n| Тип нагрузки | OLTP + умеренный OLAP | OLAP | встраиваемая |\n| Масштаб данных | до ~10 ТБ | сотни ТБ | до ~1 ТБ |\n| Транзакции | полноценные ACID | ограниченные | ACID, один писатель |\n| Порог входа | средний | высокий | низкий |\n\n### Пример запроса\n\n```sql\nSELECT date_trunc('day', created_at) AS day,\n       count(*)                    AS orders,\n       sum(total)                  AS revenue\nFROM   orders\nWHERE  created_at >= now() - interval '30 days'\nGROUP  BY 1\nORDER  BY 1;\n```\n\n### Как внедрять\n\n1. Снимите профиль нагрузки: чтение/запись, размер выборок.\n2. Поднимите реплику для отчётов — не нагружайте основную базу.\n3. Вынесите тяжёлые агрегаты в материализованные представления.\n4. Настройте мониторинг медленных запросов (`pg_stat_statements`).\n5. Раз в квартал пересматривайте индексы.\n\n> [!WARNING]\n> Не запускайте тяжёлые отчёты на основной базе в часы пик — это бьёт по задержкам транзакций.\n\n### Архитектура\n\n```mermaid\nflowchart TD\n    A[Приложение] --> B[(PostgreSQL)]\n    B --> C[Реплика для отчётов]\n    C --> D[ClickHouse]\n    D --> E[Дашборды]\n```\n\nЕсли данных меньше терабайта, ClickHouse почти наверняка избыточен: хватит PostgreSQL с партициями. Если данных меньше терабайта, ClickHouse почти наверняка избыточен: хватит PostgreSQL с партициями. Если данных меньше терабайта, ClickHouse почти наверняка избыточен: хватит PostgreSQL с партициями. \n\n### Риски миграции\n\nГлавный риск — расхождение данных между старой и новой системой во время переключения. Снижайте его двойной записью и построчной сверкой контрольных сумм. Главный риск — расхождение данных между старой и новой системой во время переключения. Главный риск — расхождение данных между старой и новой системой во время переключения. \n\n- Пункт один: коротко и по делу.\n- Пункт два: с `inline-кодом` и **выделением**.\n  - Вложенный пункт с пояснением.\n- Пункт три: [ссылка](https://example.org/0).\n\n### Стоимость владения\n\nСчитайте не только лицензии и железо, но и время дежурных инженеров. Для небольших команд решающим фактором часто становится простота резервного копирования. Считайте не только лицензии и железо, но и время дежурных инженеров. Считайте не только лицензии и железо, но и время дежурных инженеров. \n\n- Пункт один: коротко и по делу.\n- Пункт два: с `inline-кодом` и **выделением**.\n  - Вложенный пункт с пояснением.\n- Пункт три: [ссылка](https://example.org/1).\n\n### Мониторинг\n\nМинимальный набор метрик: задержка p50/p99, число соединений, размер WAL, доля кэш-попаданий, длина очередей репликации. Минимальный набор метрик: задержка p50/p99, число соединений, размер WAL, доля кэш-попаданий, длина очередей репликации. Минимальный набор метрик: задержка p50/p99, число соединений, размер WAL, доля кэш-попаданий, длина очередей репликации. \n\n- Пункт один: коротко и по делу.\n- Пункт два: с `inline-кодом` и **выделением**.\n  - Вложенный пункт с пояснением.\n- Пункт три: [ссылка](https://example.org/2).\n\n### Резервное копирование\n\nПроверяйте не факт создания копии, а факт восстановления: раз в месяц разворачивайте копию на отдельном стенде и прогоняйте контрольные запросы. Проверяйте не факт создания копии, а факт восстановления: раз в месяц разворачивайте копию на отдельном стенде и прогоняйте контрольные запросы. Проверяйте не факт создания копии, а факт восстановления: раз в месяц разворачивайте копию на отдельном стенде и прогоняйте контрольные запросы. \n\n- Пункт один: коротко и по делу.\n- Пункт два: с `inline-кодом` и **выделением**.\n  - Вложенный пункт с пояснением.\n- Пункт три: [ссылка](https://example.org/3).\n\n### Итоговая таблица рисков\n\n| Риск | Вероятность | Влияние | Мера |\n|---|---|---|---|\n| Потеря данных | низкая | высокое | сверка контрольных сумм |\n| Рост задержек | средняя | среднее | реплика под отчёты |\n| Блокировки DDL | средняя | высокое | миграции вне часов пик |\n\n### Скрипт проверки\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\npsql \"$DSN\" -c 'SELECT count(*) FROM orders;'\npsql \"$DSN_REPLICA\" -c 'SELECT count(*) FROM orders;'\n```\n\n### Источники\n\n- [Документация PostgreSQL](https://www.postgresql.org/docs/)\n- [ClickHouse docs](https://clickhouse.com/docs)\n- [SQLite: when to use](https://sqlite.org/whentouse.html)\n", "confidence": 0.9, "path": "body", "advisors": null, "stages": {"route": 0.4, "gen": 11.8, "judge": 2.1}}

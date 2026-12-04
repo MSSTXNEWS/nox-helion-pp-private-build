@@ -60,12 +60,41 @@
 ```
 git fetch origin web-live web-live-redesign && git checkout web-live && git merge --ff-only origin/web-live-redesign && git push origin web-live
 ```
+**Условие: сначала real smoke PASS (см. выше) и одобрение владельца.** После слияния пересчитать sw: `python3 tools/update-sw-revisions.py index.html src/*.js src/*.css src/components/nox-chat.js src/pages/chat.js` (если ff невозможен).
 (если `web-live` ушла вперёд и ff невозможен: `git merge origin/web-live-redesign`, затем перегнать sw: `python3 tools/update-sw-revisions.py src/cards.js src/cards.css src/chat.css src/chat-extras.js src/components/nox-chat.js src/pages/chat.js`).
 Откат: `git revert -m 1 <merge>` либо `git push origin <прежний_хэш_web-live>:web-live --force-with-lease` (по решению владельца). Пользователям после выкатки один раз обновить страницу (service worker подхватит новые ревизии).
 
+## ROUND 2 (вау-проход) — что добавлено
+Канон: V29.3 и «5 миров» (HELION/CHRONOS/SOMNIUM/FORGE/SYNAPSE × 6 цветов через `data-nox-world`/`data-nox-color`) — все новые поверхности берут только токены (`--nox-*`, OKLCH), без жёстких цветов; смена мира/цвета перекрашивает карточки, графики, mermaid (тема строится из токенов и перерисовывается по событию `nox:scheme`/смене мира).
+| Что | Где | Суть |
+|---|---|---|
+| Настоящий инкрементальный стрим | `src/stream-render.js` | блоки замораживаются на пустых строках вне fence; каждый кадр перерисовывается только хвост (O(n), а не весь ответ); незакрытый fence = `.cb-pending` («Диаграмма строится…») без мерцания; канонический полный `cardify` один раз на `done`. Тест: символов обработано < 12% от наивного |
+| Каскад рассуждений | `src/cascade.js` | `<details class="casc">` из `meta/level/delta/error/done` (advisors, stages, path); раскрыт на ходу, свёрнут по `done` |
+| Чипы продолжения | `src/followups.js` | локальные эвристики по видам блоков (таблица → «в CSV/график», код → «объясни/тесты» …), только под последним ответом |
+| Панель артефактов | `src/artifact-panel.js` | кнопка «открыть» на блоке/в шапке, вкладки, «Вид/Исходник», копировать/скачать, Esc |
+| Правка → ветка | `nox-chat.js` | правка пользовательского сообщения создаёт НОВЫЙ тред (`from`/`fork`), оригинал цел, переключатель вариантов `.vr`; «Перегенерировать» у ответа. Контекст ветки уходит на сервер префиксом-дайджестом (клиентский обход: сервер ветвления не знает) |
+| Светлая тема целиком | `src/light.css`, `src/scheme.js` | глобально через `html[data-nox-scheme]`: шапка, чат, mermaid (darkMode false/true по схеме), ECharts |
+| Карточки 2026 | `src/cards2.css`, `src/icons-extra.js` | диаграмма/график/фото/источники/таблица/код/callout — плотная компактная система, мягкие градиентные рамки, «живая» кромка на стриме |
+| Фикс фильтра ECharts | `src/cards.js` | `/<\s*\w/` → `/<[a-zA-Z/!]/` (строки «<18», «x < y» теперь допустимы; HTML-теги по-прежнему отклоняются). Известное ограничение: «a<b» без пробела тоже режется. **Согласовать** с агентом backend-hardening, если он правит ту же функцию |
+| Фикс callout | `src/cards.js` | «Важно:» на кириллице не срабатывало из-за ASCII `\b` |
+
+## Тестовый стенд
+- `python3 tests/run.py` — 21 автотест `cardify`/стрима в настоящем Chromium (фикстуры `tests/fixtures/*.ndjson` реальной формы: диаграмма, фото, длинный поток 1114 кадров, обрыв в ```` ```mermaid ````, ошибка, график «<18», совет).
+- `python3 tests/e2e.py` — 20 проверок на реальном `<nox-chat>` (replay-бэкенд): поток, каскад, чипы, панель, правка→ветка, STOP, светлая тема+mermaid, история 160, мобильные 390px, миры, консоль без ошибок; скриншоты в `tests/shots/`.
+- `preview/rezonans_redesign.html` — собирается `node tools/build-preview.mjs` (esbuild 0.25.0, `npm i esbuild@0.25.0 --no-save`); панель сценариев/миров/скорости, fetch подменяется только для бэкенда.
+- Фикстуры сейчас синтезированы по реальным формам `smart_chat.py`/`illustrate.py`; заменить настоящими: `python3 tools/record-ndjson.py --base http://127.0.0.1:8081 --prompt "…" --out tests/fixtures/real_x.ndjson` (токен — из `NOX_TOKEN`, в файл не пишется).
+
+### Прогон против НАСТОЯЩЕГО мозга (staging :8081), без :8080 и без web-live
+```
+git checkout web-live-redesign
+python3 tools/replay-server.py --port 8099 --proxy http://127.0.0.1:8081   # статика этой ветки, /api/* → реальный мозг
+python3 tests/e2e.py --url http://127.0.0.1:8099/index.html#/chat --real --shots tests/shots-real
+```
+(либо открыть `http://127.0.0.1:8099/#/chat` руками). `--real` отключает проверки, привязанные к сценариям replay. Код выхода 0 = PASS — это и есть «real smoke PASS» для переключения ниже.
+
 ## Не проверено / нужно знать
-- Тестировал в Chrome (headless) с мок-бэкендом `/api/turn`; на реальном :8080 и на iOS Safari/Firefox не гонял.
+- Round 2: Chromium (Playwright) на replay NDJSON; на реальном мозге :8081/:8080, Firefox, WebKit/iOS, при медленном железе — НЕ гонял; a11y-аудит (axe) не делал.
 - Mermaid/KaTeX/hljs в моём прогоне: mermaid и таблицы/код проверены в реальной сборке; KaTeX — существующий код, не менял. Фото с upload.wikimedia.org в песочнице не грузится (нет сети) — проверен fallback «открыть по ссылке»; успешная загрузка проверена в превью на встроенной картинке.
-- Светлая тема действует внутри чата; сцена three.js и шапка остаются тёмными. Диаграммы mermaid остаются в тёмной теме (светлую тему mermaid не вводил).
+- (Round 2) светлая тема теперь глобальная, включая шапку и mermaid; сцена three.js фоновая остаётся как есть.
 - Режимы раскладки `data-nox-layout` b/c сохранены, но визуально не перепроверялись.
 - Бэкенд менять не требуется.

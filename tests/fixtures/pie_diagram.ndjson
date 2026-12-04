@@ -1,0 +1,94 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "a1b2c3d4e5f6"}
+{"t": "delta", "text": "## Сост"}
+{"t": "delta", "text": "ав а"}
+{"t": "delta", "text": "тмосферы"}
+{"t": "delta", "text": " З"}
+{"t": "delta", "text": "емл"}
+{"t": "delta", "text": "и\n\n"}
+{"t": "delta", "text": "Атмосфе"}
+{"t": "delta", "text": "ра"}
+{"t": "delta", "text": " — см"}
+{"t": "delta", "text": "ес"}
+{"t": "delta", "text": "ь г"}
+{"t": "delta", "text": "азов; по"}
+{"t": "delta", "text": " объёму "}
+{"t": "delta", "text": "сух"}
+{"t": "delta", "text": "ого в"}
+{"t": "delta", "text": "озд"}
+{"t": "delta", "text": "уха на у"}
+{"t": "delta", "text": "ро"}
+{"t": "delta", "text": "вне"}
+{"t": "delta", "text": " моря"}
+{"t": "delta", "text": " *"}
+{"t": "delta", "text": "*азот ≈ "}
+{"t": "delta", "text": "78"}
+{"t": "delta", "text": "%**, "}
+{"t": "delta", "text": "**"}
+{"t": "delta", "text": "кисл"}
+{"t": "delta", "text": "ород ≈"}
+{"t": "delta", "text": " 21%**, "}
+{"t": "delta", "text": "арго"}
+{"t": "delta", "text": "н ≈"}
+{"t": "delta", "text": " 0,9%,"}
+{"t": "delta", "text": " ост"}
+{"t": "delta", "text": "аль"}
+{"t": "delta", "text": "ное —"}
+{"t": "delta", "text": " доли п"}
+{"t": "delta", "text": "роц"}
+{"t": "delta", "text": "ент"}
+{"t": "delta", "text": "а "}
+{"t": "delta", "text": "(угле"}
+{"t": "delta", "text": "кислый га"}
+{"t": "delta", "text": "з, неон,"}
+{"t": "delta", "text": " гелий,"}
+{"t": "delta", "text": " метан).\n"}
+{"t": "delta", "text": "\n### Поче"}
+{"t": "delta", "text": "му это "}
+{"t": "delta", "text": "важно\n"}
+{"t": "delta", "text": "\n1. К"}
+{"t": "delta", "text": "исло"}
+{"t": "delta", "text": "род п"}
+{"t": "delta", "text": "одд"}
+{"t": "delta", "text": "ержива"}
+{"t": "delta", "text": "ет дыхани"}
+{"t": "delta", "text": "е и гор"}
+{"t": "delta", "text": "ение.\n2. "}
+{"t": "delta", "text": "Азот р"}
+{"t": "delta", "text": "азб"}
+{"t": "delta", "text": "авл"}
+{"t": "delta", "text": "яет кисл"}
+{"t": "delta", "text": "ород"}
+{"t": "delta", "text": " и дела"}
+{"t": "delta", "text": "ет г"}
+{"t": "delta", "text": "орение уп"}
+{"t": "delta", "text": "равляемы"}
+{"t": "delta", "text": "м."}
+{"t": "delta", "text": "\n3."}
+{"t": "delta", "text": " Следов"}
+{"t": "delta", "text": "ые газы"}
+{"t": "delta", "text": " влияют"}
+{"t": "delta", "text": " на клима"}
+{"t": "delta", "text": "т: CO₂ и "}
+{"t": "delta", "text": "мет"}
+{"t": "delta", "text": "ан "}
+{"t": "delta", "text": "удержи"}
+{"t": "delta", "text": "вают тепл"}
+{"t": "delta", "text": "о.\n"}
+{"t": "delta", "text": "\n>"}
+{"t": "delta", "text": " Важно"}
+{"t": "delta", "text": ": доли ук"}
+{"t": "delta", "text": "азаны "}
+{"t": "delta", "text": "для **су"}
+{"t": "delta", "text": "хого** "}
+{"t": "delta", "text": "во"}
+{"t": "delta", "text": "здуха; во"}
+{"t": "delta", "text": "дяной п"}
+{"t": "delta", "text": "ар м"}
+{"t": "delta", "text": "еня"}
+{"t": "delta", "text": "ет картин"}
+{"t": "delta", "text": "у "}
+{"t": "delta", "text": "от 0 "}
+{"t": "delta", "text": "до 4%."}
+{"t": "delta", "text": "\n"}
+{"t": "delta", "text": "\n\n```mermaid\npie title Состав атмосферы, %\n    \"Азот\" : 78\n    \"Кислород\" : 21\n    \"Аргон\" : 0.9\n    \"Прочее\" : 0.1\n```"}
+{"t": "done", "status": "ok", "final": "## Состав атмосферы Земли\n\nАтмосфера — смесь газов; по объёму сухого воздуха на уровне моря **азот ≈ 78%**, **кислород ≈ 21%**, аргон ≈ 0,9%, остальное — доли процента (углекислый газ, неон, гелий, метан).\n\n### Почему это важно\n\n1. Кислород поддерживает дыхание и горение.\n2. Азот разбавляет кислород и делает горение управляемым.\n3. Следовые газы влияют на климат: CO₂ и метан удерживают тепло.\n\n> Важно: доли указаны для **сухого** воздуха; водяной пар меняет картину от 0 до 4%.\n\n\n```mermaid\npie title Состав атмосферы, %\n    \"Азот\" : 78\n    \"Кислород\" : 21\n    \"Аргон\" : 0.9\n    \"Прочее\" : 0.1\n```", "confidence": 0.82, "path": "body", "advisors": null, "stages": {}}

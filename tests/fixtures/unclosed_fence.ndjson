@@ -1,0 +1,32 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "0c0c0c0c0c0c"}
+{"t": "delta", "text": "## Пла"}
+{"t": "delta", "text": "н мигра"}
+{"t": "delta", "text": "ци"}
+{"t": "delta", "text": "и\n\nШаги н"}
+{"t": "delta", "text": "иже.\n"}
+{"t": "delta", "text": "\n1"}
+{"t": "delta", "text": ". За"}
+{"t": "delta", "text": "мор"}
+{"t": "delta", "text": "озить с"}
+{"t": "delta", "text": "хему.\n2. "}
+{"t": "delta", "text": "Прогн"}
+{"t": "delta", "text": "ать на к"}
+{"t": "delta", "text": "опи"}
+{"t": "delta", "text": "и.\n\n`"}
+{"t": "delta", "text": "``"}
+{"t": "delta", "text": "merma"}
+{"t": "delta", "text": "id\nflowc"}
+{"t": "delta", "text": "hart L"}
+{"t": "delta", "text": "R\n  "}
+{"t": "delta", "text": "  A[Стар"}
+{"t": "delta", "text": "ая Б"}
+{"t": "delta", "text": "Д] "}
+{"t": "delta", "text": "--> "}
+{"t": "delta", "text": "B[Дамп]\n "}
+{"t": "delta", "text": "   B"}
+{"t": "delta", "text": " -->"}
+{"t": "delta", "text": " C"}
+{"t": "delta", "text": "[Н"}
+{"t": "delta", "text": "овая"}
+{"t": "error", "error": "поток мозга оборвался"}
+{"t": "done", "status": "error"}
