@@ -2,7 +2,7 @@
 """nox_sequence: цепочка «разгрузить -> догрузить ВСЁ на диск -> включить тяжёлое/GPU-тир (on-demand)». Только stdlib, запуск `python3 -I`.
 Идемпотентна (flock state/sequence.lock), состояние state/sequence.json, отчёт control_reports/sequence.txt. Обучение OFF, веса не удаляются.
 ЭТАП 1  nox_mem_arch.py --apply (если ещё не прогнан: нет «MEM ARCH конец» в mem_arch.txt или нет state/nox_compute.env; --force-stage1 — прогнать заново).
-ЭТАП 2  докачка недостающих МАПНУТЫХ моделей (model_map.json/роли) ТОЛЬКО НА ДИСК; gpt-oss-120b и HEAVY, не закрывающие роль, НЕ качаем (слово владельца) (NOX_PLACEMENT=disk, CUDA_VISIBLE_DEVICES='', службы не поднимаем, зеркало hf-mirror.com
+ЭТАП 2  (тяжёлые HEAVY/body-mtp/gated качаются ТОЛЬКО при разрешении владельца в state/owner_consent.json) докачка недостающих МАПНУТЫХ моделей (model_map.json/роли) ТОЛЬКО НА ДИСК; gpt-oss-120b и HEAVY, не закрывающие роль, НЕ качаем (слово владельца) (NOX_PLACEMENT=disk, CUDA_VISIBLE_DEVICES='', службы не поднимаем, зеркало hf-mirror.com
         задаёт load_all_models до импорта huggingface_hub). Фазы по приоритету: 2a лёгкие роли -> 2b GPU-тир (совет) -> 2c HEAVY, но только те, без которых мапнутая роль остаётся HOLD. Защита диска: пол NOX_DL_FLOOR_GB (по умолч. 12) внутри загрузчика + сторож: свободно < NOX_SEQ_STOP_GB (10) -> стоп.
 ЭТАП 3  GPU-тир ON-DEMAND: state/nox_gpu_ondemand.env + блок в state/nox_compute.env + state/gpu_ondemand.json. НЕ резидент: тело :8104 и каскад
         не вытесняются; модель, не влезающая в свободную VRAM рядом с телом, помечается «грузится с временным вытеснением по запросу».
@@ -77,7 +77,7 @@ def py_consts():
     out = {}
     try:
         for n in ast.parse(open(HERE + "/load_all_models.py", encoding="utf-8").read()).body:
-            if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and n.targets[0].id in ("GPU_TIER", "HEAVY", "KNOWN_GB"):
+            if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and n.targets[0].id in ("GPU_TIER", "HEAVY", "KNOWN_GB", "GATED"):
                 try: out[n.targets[0].id] = ast.literal_eval(n.value)
                 except Exception: pass
     except Exception: pass
@@ -86,6 +86,16 @@ def model_names():
     try: return [e["name"] for e in json.load(open(HERE + "/model_map.json", encoding="utf-8")) if e.get("repo")]
     except Exception: return []
 BASE_SKIP = "gpt-oss-120b"   # владелец не использует; не качать
+GATE_EXTRA = {"body-mtp"}    # GPU-тир, 22.7 ГБ: в реестре «тяжёлая по согласию»
+CONSENT = ST + "/owner_consent.json"   # пишет ТОЛЬКО владелец: {"heavy": true, "gated": true, "names": ["flux2-klein-4b", ...]}
+def hold_names(K):
+    """что НЕ качаем без отдельного согласия владельца: gpt-oss-120b + HEAVY + body-mtp + GATED (кроме явно разрешённых в state/owner_consent.json)."""
+    try: c = json.load(open(CONSENT, encoding="utf-8"))
+    except Exception: c = {}
+    H = set(K.get("HEAVY", {})) | GATE_EXTRA; G = set(K.get("GATED", {})); ok = set(c.get("names") or [])
+    if c.get("heavy") is True: ok |= H
+    if c.get("gated") is True: ok |= G
+    return ({BASE_SKIP} | H | G) - (ok - {BASE_SKIP})
 def heavy_split(miss_names):
     """HEAVY из недостающих делим: нужные (роль мапнута и больше нечем закрыть) / лишние (роль закрывает другая модель или роли нет)."""
     K = py_consts(); H = set(K.get("HEAVY", {})); need, extra = [], []
@@ -130,11 +140,12 @@ def stage1(S):
 def stage2(S):
     log("=== ЭТАП 2/4: ДОКАЧКА ВСЕХ МОДЕЛЕЙ НА ДИСК (NOX_PLACEMENT=disk, VRAM не трогаем; пол %s ГБ, стоп <%.0f ГБ) ===" % (FLOOR_GB, STOP_GB))
     d0 = free_gb(); K = py_consts(); known = K.get("KNOWN_GB", {})
-    raw = plan_missing(True, True, BASE_SKIP); need_h, extra_h = heavy_split([n for n, _ in raw])
+    hold = hold_names(K); log("ПО СОГЛАСИЮ (не качаем, нет разрешения в %s): %s" % (CONSENT, ", ".join(sorted(hold))))
+    raw = plan_missing(True, True, ",".join(sorted(hold))); need_h, extra_h = heavy_split([n for n, _ in raw])
     all_miss = [(n, g) for n, g in raw if n not in extra_h]
     if extra_h: log("HEAVY не качаем (роль закрыта другой моделью или нет в картах ролей): %s" % ", ".join(extra_h))
     if need_h: log("HEAVY нужны для мапнутых ролей: %s" % ", ".join(need_h))
-    HSKIP = ",".join([BASE_SKIP] + extra_h)
+    HSKIP = ",".join(sorted(hold | set(extra_h)))
     log("недостающих моделей: %d (~%.1f ГБ по KNOWN_GB); диск свободно %.1f ГБ" % (len(all_miss), sum(known.get(n, 0) for n, _ in all_miss), d0))
     for n, g in all_miss: log("  MISSING %-26s ~%s ГБ" % (n, g))
     phases = [("2a лёгкие роли (CPU)", False, False, HSKIP), ("2b GPU-тир мапнутый (совет, без gpt-oss-120b) только на диск", True, False, HSKIP)]
@@ -175,8 +186,9 @@ BEGIN = "# >>> nox_sequence gpu-ondemand (не править; пишет deploy
 def stage3(S):
     log("=== ЭТАП 3/4: ВКЛЮЧЕНИЕ ТЯЖЁЛОГО/GPU-ТИРА В РЕЖИМЕ ПО ЗАПРОСУ (не резидент) ===")
     K = py_consts(); gpu = set(K.get("GPU_TIER", [])); heavy = set(K.get("HEAVY", {})); known = K.get("KNOWN_GB", {})
-    miss = {n for n, _ in plan_missing(True, True, BASE_SKIP)} if not DRY else set()
-    names = [n for n in model_names() if (n in gpu or n in heavy) and n not in miss and n != BASE_SKIP and not n.startswith("body")]  # тело резидент, не on-demand
+    hold = hold_names(K); HS = ",".join(sorted(hold))
+    miss = {n for n, _ in plan_missing(True, True, HS)} if not DRY else set()
+    names = [n for n in model_names() if (n in gpu or n in heavy) and n not in miss and n not in hold and not n.startswith("body")]  # тело резидент, не on-demand
     q = sh("nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | head -1")
     try: used, total = [float(x) for x in q.split(",")]
     except Exception: used = total = None
@@ -191,7 +203,7 @@ def stage3(S):
     envtxt = [BEGIN, "# режим on-demand: тяжёлые/GPU-тир ДОСТУПНЫ на диске и грузятся в VRAM только на время запроса, постоянно резидентными НЕ становятся.",
               "# Тело :8104 и каскад не вытесняются навсегда; после генерации модель выгружается. Обучение OFF.",
               'export NOX_GPU_ONDEMAND=1', 'export NOX_GPU_RESIDENT=0', 'export NOX_GPU_EVICT_BODY=0', 'export NOX_GPU_UNLOAD_AFTER=1',
-              'export NOX_LOAD_GPU_TIER=1', 'export NOX_LOAD_HEAVY=0', 'export NOX_LOAD_SKIP="gpt-oss-120b"', 'export NOX_LOAD_SERVE=1', 'export NOX_PLACEMENT=disk',
+              'export NOX_LOAD_GPU_TIER=1', 'export NOX_LOAD_HEAVY=0', 'export NOX_LOAD_SKIP="%s"' % HS, 'export NOX_LOAD_SERVE=1', 'export NOX_PLACEMENT=disk',
               'export NOX_GPU_REGISTRY="${NOX_ROOT:-/workspace/nox}/state/gpu_ondemand.json"', END]
     if DRY: log("[dry] блок env:\n" + "\n".join(envtxt))
     else:
@@ -204,13 +216,14 @@ def stage3(S):
         try:
             pj = json.load(open(ST + "/compute_policy.json", encoding="utf-8"))
         except Exception: pj = {}
-        pj.update({"NOX_GPU_ONDEMAND": "1", "NOX_GPU_RESIDENT": "0", "NOX_GPU_EVICT_BODY": "0", "NOX_LOAD_GPU_TIER": "1", "NOX_LOAD_HEAVY": "0", "NOX_LOAD_SKIP": BASE_SKIP, "_gpu_mode": "on-demand"})
+        pj.update({"NOX_GPU_ONDEMAND": "1", "NOX_GPU_RESIDENT": "0", "NOX_GPU_EVICT_BODY": "0", "NOX_LOAD_GPU_TIER": "1", "NOX_LOAD_HEAVY": "0", "NOX_LOAD_SKIP": HS, "_gpu_mode": "on-demand"})
         json.dump(pj, open(ST + "/compute_policy.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         json.dump({"ts": time.strftime("%F %T"), "mode": "on-demand", "resident": False, "vram_free_mb_at_enable": free_mb, "body_port": 8104, "models": rows},
                   open(ST + "/gpu_ondemand.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log("GPU-тир включён on-demand: ДА (резидент: НЕТ; VRAM при включении свободно %s МБ; тело :8104 не тронуто)" % (int(free_mb) if free_mb is not None else "n/a"))
     for r in rows: log("  доступна %-22s %-5s ~%s ГБ — %s" % (r["name"], r["tier"], r["gb"], r["mode"]))
     for n in sorted((gpu | heavy) & miss): log("  НЕ на диске (недоступна): %s" % n)
+    for n in sorted(hold - {BASE_SKIP}): log("  ПО СОГЛАСИЮ (не качалась, не включена): %s" % n)
     log("  gpt-oss-120b: исключена (владелец не использует), не качается и не включается")
     S["stage3"] = {"models": [r["name"] for r in rows], "evict_marked": [r["name"] for r in rows if "вытеснением" in r["mode"]]}; return True
 
