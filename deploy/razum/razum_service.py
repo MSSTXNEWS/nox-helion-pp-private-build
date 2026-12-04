@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Служба разума NOX (stdlib): :8790  POST /chat {q} | POST /svod {q,cands} | POST /reflex {text,source}
+"""Служба разума NOX (stdlib): :8790  POST /chat {q[,stream,id]} | POST /chat/stop {id} | POST /svod {q,cands} | POST /reflex {text,source}
 POST /memory/add | GET /memory/recall?q= | POST /memory/sleep | POST /council {q,profile} (SSE) | GET /work[?detail=1] | GET /health"""
-import json, os, sys, threading, time
+import json, os, sys, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -10,6 +10,7 @@ from common import ask, sys_msg
 import common as C
 
 PORT = int(os.environ.get("NOX_RAZUM_PORT", "8790"))
+STREAM_ON = os.environ.get("NOX_STREAM", "1") != "0"   # PERF-02: потоковый /chat (выкл -> как раньше)
 def _sum(lines):
     return ask("body", [sys_msg(), {"role": "user", "content": "Сожми в 3-5 предложений:\n" + "\n".join(lines)[:6000]}], 300)
 
@@ -168,6 +169,20 @@ class H(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         return json.loads(self.rfile.read(n) or b"{}")
     def log_message(self, *a): pass
+    def _stream_chat(self, b, rid, d):
+        """NDJSON-поток событий smart_chat.chat_stream. Обрыв клиента -> отмена генерации."""
+        self.send_response(200); self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache"); self.send_header("X-Accel-Buffering", "no"); self.end_headers()
+        g = smart_chat.chat_stream(b.get("q", ""), b.get("source", "owner"), d, rid=rid)
+        try:
+            for ev in g:
+                self.wfile.write((json.dumps(ev, ensure_ascii=False) + "\n").encode()); self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            C.cancel(rid)
+        except Exception as e:
+            try: self.wfile.write((json.dumps({"t": "error", "error": str(e)[:140]}) + "\n" + json.dumps({"t": "done", "status": "error"}) + "\n").encode())
+            except Exception: pass
+        finally: g.close()
     def do_GET(self):
         u = urlparse(self.path)
         if u.path == "/health": return self._j({"ok": True, "ts": time.time(), "brain": brain_status()})
@@ -198,7 +213,17 @@ class H(BaseHTTPRequestHandler):
         p = urlparse(self.path).path
         if p in ("/chat", "/council"): C.touch_chat()
         try:
-            if p == "/chat": return self._j(smart_chat.chat(b.get("q", ""), b.get("source", "owner"), b.get("depth")))
+            if p == "/chat/stop":                       # PERF-03: выставить флаг отмены по id запроса
+                return self._j({"ok": bool(C.cancel(b.get("id") or b.get("rid"))), "id": b.get("id") or b.get("rid")})
+            if p == "/chat":
+                rid = str(b.get("id") or b.get("rid") or uuid.uuid4().hex[:12]); fd = b.get("depth")
+                try:
+                    if b.get("stream") and STREAM_ON:   # PERF-02: простой путь (d 0/1) — NDJSON-поток; глубже — обычный JSON
+                        d, _rt = smart_chat.resolve_depth(b.get("q", ""), fd)
+                        if d <= 1: return self._stream_chat(b, rid, d)
+                        fd = d                          # глубина уже решена роутером — не гоняем его второй раз
+                    return self._j(smart_chat.chat(b.get("q", ""), b.get("source", "owner"), fd, rid=rid))
+                finally: C.cancel_clear(rid)
             if p == "/svod":
                 c = b.get("cands") or b.get("candidates") or {}
                 if isinstance(c, list): c = {f"c{i+1}": t for i, t in enumerate(c)}

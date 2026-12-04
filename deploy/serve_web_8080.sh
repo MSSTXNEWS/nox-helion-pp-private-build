@@ -16,9 +16,11 @@ pkill -f nox_web_proxy.py 2>/dev/null
 fuser -k 8080/tcp 2>/dev/null
 sleep 2
 cat > ops/nox_web8080.py <<'PY'
-import os,sys,json,http.server,socketserver,http.client
+import os,sys,json,uuid,threading,http.server,socketserver,http.client
 WEBROOT=sys.argv[1]; PORT=8080
 RAZUM=("127.0.0.1",8790); STUDII=("127.0.0.1",8791)
+STREAM=os.environ.get("NOX_STREAM","1")!="0"   # PERF-02: стрим от мозга (выкл -> один delta как раньше)
+ACTIVE={}; ALOCK=threading.Lock()              # PERF-03: активные ходы rid -> cid (для /api/turn/stop)
 
 def call_json(host,method,path,body=None,timeout=180):
     c=http.client.HTTPConnection(host[0],host[1],timeout=timeout)
@@ -89,8 +91,57 @@ class H(http.server.SimpleHTTPRequestHandler):
         payload={"q":msg,"source":"owner"}
         d=depth_from(b)
         if d is not None: payload["depth"]=d
+        rid=str(b.get("request_id") or b.get("rid") or b.get("turn_id") or uuid.uuid4().hex[:12])
+        payload["id"]=rid
+        with ALOCK: ACTIVE[rid]=cid
+        try: return self._turn_run(payload,cid,rid)
+        finally:
+            with ALOCK: ACTIVE.pop(rid,None)
+
+    def _stream_from_brain(self,payload,rid):
+        """PERF-02: pipe-through NDJSON мозга -> браузер. True = ответ отдан (в т.ч. отмена/ошибка после начала);
+        False = мозг ответил обычным JSON/потока нет -> вызывающий сам обработает (resp в self._brain_json)."""
+        self._brain_json=None
+        c=http.client.HTTPConnection(RAZUM[0],RAZUM[1],timeout=200)
+        c.request("POST","/chat",body=json.dumps(dict(payload,stream=True)).encode(),headers={"Content-Type":"application/json"})
+        r=c.getresponse()
+        if "ndjson" not in (r.getheader("Content-Type") or ""):
+            raw=r.read()
+            try: self._brain_json=json.loads(raw.decode("utf-8") or "null")
+            except Exception: self._brain_json=None
+            c.close(); return False
+        got=False
+        try:
+            while True:
+                line=r.readline()
+                if not line: break
+                try: ev=json.loads(line.decode("utf-8"))
+                except Exception: continue
+                if ev.get("t")=="delta": got=True
+                try:
+                    self.wfile.write((json.dumps(ev,ensure_ascii=False)+"\n").encode()); self.wfile.flush()
+                except Exception:   # браузер ушёл -> остановить генерацию в мозге
+                    try: call_json(RAZUM,"POST","/chat/stop",{"id":rid},timeout=5)
+                    except Exception: pass
+                    return True
+                if ev.get("t")=="done": return True
+        except Exception:
+            if not got: return False   # ничего не отдали -> фолбэк на обычный путь
+            self._emit({"t":"error","error":"поток мозга оборвался"}); self._emit({"t":"done","status":"error"}); return True
+        finally: c.close()
+        if got: self._emit({"t":"done","status":"ok"}); return True
+        return False
+
+    def _turn_run(self,payload,cid,rid):
         self._ndjson_start()
-        self._emit({"t":"meta","cid":cid,"turn":"t1","model":"nox"})
+        self._emit({"t":"meta","cid":cid,"turn":"t1","model":"nox","rid":rid})
+        if STREAM:
+            try:
+                if self._stream_from_brain(payload,rid): return
+            except Exception: pass
+            j0=getattr(self,"_brain_json",None)
+            if isinstance(j0,dict):   # глубокий режим: мозг вернул обычный JSON -> один delta как раньше
+                return self._finish_json(j0)
         try:
             st,j,raw=call_json(RAZUM,"POST","/chat",payload,timeout=200)
         except Exception as e:
@@ -99,6 +150,11 @@ class H(http.server.SimpleHTTPRequestHandler):
         if not isinstance(j,dict):
             self._emit({"t":"error","error":"мозг вернул не JSON (%s)"%st})
             self._emit({"t":"done","status":"error"}); return
+        self._finish_json(j)
+
+    def _finish_json(self,j):
+        if j.get("path")=="cancelled":
+            self._emit({"t":"done","status":"cancelled","path":"cancelled"}); return
         final=j.get("final")
         if not final:
             self._emit({"t":"error","error":j.get("path") or "нет ответа (мозг: HOLD)"})
@@ -133,7 +189,13 @@ class H(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
         p=self.path.split("?")[0]
         if p=="/api/turn": return self._turn()
-        if p=="/api/turn/stop": return self._json({"ok":True},200)
+        if p=="/api/turn/stop":   # PERF-03: дойти до мозга и выставить флаг отмены
+            b=self._read_body(); rid=b.get("request_id") or b.get("rid") or b.get("turn_id"); cid=b.get("conversation_id") or b.get("cid")
+            with ALOCK: rids=[rid] if rid else [r for r,c in ACTIVE.items() if not cid or c==cid]
+            for r in rids:
+                try: call_json(RAZUM,"POST","/chat/stop",{"id":r},timeout=5)
+                except Exception: pass
+            return self._json({"ok":True,"stopped":rids},200)
         if p=="/api/draft": return self._json({"draft":"","suggest":""},200)
         if p=="/api/feedback" or p=="/feedback":
             try:

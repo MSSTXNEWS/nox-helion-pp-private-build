@@ -143,11 +143,99 @@ def ask(name_or_port, messages, max_tokens=512, temp=0.6, timeout=300):
         if not txt:                                   # «думающие» модели кладут ответ в reasoning_content
             txt = (m.get("reasoning_content") or "").strip()
         return re.sub(r"(?is)<think>.*?</think>\s*", "", txt).strip() or None
+    if os.environ.get("NOX_ASK_CLASSIFY", "1") == "0":     # старое поведение: ретрай без think на ЛЮБУЮ ошибку
+        try:
+            return _try(True)
+        except Exception:
+            try: return _try(False)
+            except Exception: return None
     try:
         return _try(True)
-    except Exception:
-        try: return _try(False)       # модель не приняла enable_thinking — повторяем без него
+    except Exception as e:
+        # PERF-04: повтор без enable_thinking — только если параметр отвергнут (400/«unknown»/«unexpected»/enable_thinking).
+        # 429/503/таймаут/сеть -> None (без шторма повторов).
+        if not _think_rejected(e): return None
+        try: return _try(False)
         except Exception: return None
+
+def _think_rejected(e):
+    """True, если ошибка говорит, что сервер не принял enable_thinking/chat_template_kwargs."""
+    import urllib.error
+    code = getattr(e, "code", None)
+    if code in (429, 502, 503, 504): return False
+    if not isinstance(e, urllib.error.HTTPError):
+        return False                       # таймаут/сеть/разбор ответа — причина не в параметре
+    try: body = e.read().decode("utf-8", "ignore").lower()
+    except Exception: body = ""
+    if code == 400: return True
+    return any(w in body for w in ("enable_thinking", "chat_template", "unknown", "unexpected"))
+
+# ── PERF-03: отмена запросов по id. Флаг в словаре; проверяется между токенами стрима и между стадиями каскада.
+# ОГРАНИЧЕНИЕ: уже идущий блокирующий urlopen (не-стрим ask/senior_ask) принудительно не прервать — он дорабатывает,
+# но новые вызовы моделей после отмены не стартуют. Стрим прерывается закрытием соединения (llama-server останавливает генерацию).
+_cancel = {}
+_cancel_lock = threading.Lock()
+def cancel(rid):
+    if not rid: return False
+    with _cancel_lock:
+        now = time.time()
+        for k in [k for k, t in _cancel.items() if now - t > 900]: _cancel.pop(k, None)   # чистка старых флагов
+        _cancel[str(rid)] = now
+    return True
+def is_cancelled(rid):
+    return bool(rid) and str(rid) in _cancel
+def cancel_clear(rid):
+    with _cancel_lock: _cancel.pop(str(rid), None)
+
+def ask_stream(name_or_port, messages, max_tokens=512, temp=0.6, timeout=300, rid=None):
+    """PERF-02: потоковый запрос (SSE /v1/chat/completions stream:true). Генератор текстовых дельт.
+    Любая ошибка -> молча ничего не отдаёт (вызывающий откатывается на ask). <think>-блоки вырезаются."""
+    base = f"http://{HOST}:{name_or_port}" if isinstance(name_or_port, int) else url(name_or_port)
+    if not base:
+        return
+    mdl = None if isinstance(name_or_port, int) else model_of(name_or_port)
+    payload = {"messages": messages, "max_tokens": max_tokens, "temperature": temp, "stream": True,
+               "chat_template_kwargs": {"enable_thinking": False}}
+    if mdl: payload["model"] = mdl
+    try:
+        req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(payload).encode(),
+                                     headers={"Content-Type": "application/json", "Accept": "text/event-stream"})
+        r = urllib.request.urlopen(req, timeout=timeout)
+    except Exception:
+        return
+    pend, inthink, OPEN, CLOSE = "", False, "<think>", "</think>"
+    try:
+        with r:                                   # закрытие генератора закрывает сокет -> сервер прекращает генерацию
+            for raw in r:
+                if rid and is_cancelled(rid): return
+                line = raw.decode("utf-8", "ignore").strip()
+                if not line.startswith("data:"): continue
+                data = line[5:].strip()
+                if data == "[DONE]": break
+                try: t = (json.loads(data)["choices"][0].get("delta") or {}).get("content") or ""
+                except Exception: continue
+                if not t: continue
+                pend += t
+                while True:                       # фильтр <think>…</think> (теги могут рваться между чанками)
+                    if inthink:
+                        i = pend.find(CLOSE)
+                        if i < 0: pend = pend[-len(CLOSE):]; break
+                        pend = pend[i + len(CLOSE):].lstrip(); inthink = False; continue
+                    i = pend.find(OPEN)
+                    if i >= 0:
+                        if pend[:i]: yield pend[:i]
+                        pend = pend[i + len(OPEN):]; inthink = True; continue
+                    k = 0
+                    for n in range(min(len(OPEN) - 1, len(pend)), 0, -1):
+                        if OPEN.startswith(pend[-n:]): k = n; break
+                    out, pend = pend[:len(pend) - k], pend[len(pend) - k:]
+                    if out: yield out
+                    break
+            if pend and not inthink: yield pend
+    except GeneratorExit:
+        raise
+    except Exception:
+        return
 
 VOICE = ("Ты — NOX. Отвечай ПО-РУССКИ, от первого лица, сразу финальным ответом, "
          "без служебного текста и без упоминания советников. Глубоко, по делу, без лести.")

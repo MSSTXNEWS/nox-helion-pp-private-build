@@ -3,7 +3,7 @@
 Глубина по роутеру (HOLD нет готовой модели -> эвристика в коде). Тело недоступно -> честная ошибка, не выдумка."""
 import os
 import concurrent.futures as cf
-from common import ask, sys_msg, trace, vram_plan, gather, topology, senior_ask, SENIORS, COUNCIL
+from common import ask, ask_stream, is_cancelled, sys_msg, trace, vram_plan, gather, topology, senior_ask, SENIORS, COUNCIL
 from reflex import reflex
 import router as _router
 from memory import Memory
@@ -109,10 +109,8 @@ def depth(q):
     n = len(q); hard = any(w in q.lower() for w in ("докажи", "спроектируй", "архитектур", "почему", "сравни", "план", "стратег", "юридическ", "код"))
     return 2 if (n > 400 or (hard and n > 80)) else 1 if (n > 60 or hard) else 0
 
-def chat(q, source="owner", force_depth=None, memory=True):
-    rf = reflex(q, source)
-    if rf["action"] in ("block", "answer"):
-        return {"final": rf["reply"], "path": "reflex:" + rf["why"], "stages": {}}
+def _build_ctx(q, memory=True):
+    """Контекст ответа: (ctx, extra, msgs). Общий для chat и chat_stream."""
     ctx = mem().context(q) if memory else {"core": [], "recall": [], "corrections": []}
     extra = ""
     try:                                    # GAP B: подтверждённые поправки владельца — первыми и безусловно
@@ -127,6 +125,13 @@ def chat(q, source="owner", force_depth=None, memory=True):
     sn = _self_note()                       # NOX всегда при само-осознании: своё состояние в КАЖДОМ ответе
     if sn: extra += " Я о себе: " + sn
     msgs = [sys_msg(extra), {"role": "user", "content": q}]
+    return ctx, extra, msgs
+
+def chat(q, source="owner", force_depth=None, memory=True, rid=None):
+    rf = reflex(q, source)
+    if rf["action"] in ("block", "answer"):
+        return {"final": rf["reply"], "path": "reflex:" + rf["why"], "stages": {}}
+    ctx, extra, msgs = _build_ctx(q, memory)
     rt = None
     if force_depth is None:
         try: rt = _router.route(q)          # Arch-Router, если роль router доступна; иначе None -> эвристика
@@ -134,6 +139,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
     d = force_depth if force_depth is not None else (rt["depth"] if rt else depth(q))
     mt = 900 if d == 0 else 1200
     body = ask("body", msgs, max_tokens=mt)       # локальное тело по умолчанию; внешние старшие — ТОЛЬКО в «Совет»
+    if is_cancelled(rid): return {"final": None, "path": "cancelled", "stages": {}}   # PERF-03: отмена между стадиями (идущий блокирующий вызов не прервать)
     if body is None:
         return {"final": None, "path": "HOLD:body-down", "stages": {}}
     if d == 0:
@@ -144,6 +150,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
         who = []                                          # swap-советники мертвы -> совет идёт через рабочий шлюз :8793 (ниже), не через swap
         brief = _decompose(q, extra) if d >= 2 else ""   # разложение для совета -> на «Глубоко» и «Совет»
         amsgs = msgs if not brief else [msgs[0], {"role": "user", "content": q + "\n\nУГЛЫ ДЛЯ ГЛУБИНЫ (учти все):\n" + brief}]
+        if is_cancelled(rid): return {"final": None, "path": "cancelled", "stages": {}}
         ex = cf.ThreadPoolExecutor(max_workers=max(1, len(who)))
         fs = {ex.submit(ask, a, amsgs, 700, 0.6, float(os.environ.get("NOX_ADVISOR_DEADLINE", 120)) + 30): a for a in who}
         sc_n = int(os.environ.get("NOX_SELFCONSIST", "3") or 0); strong = os.environ.get("NOX_SVOD_MOA", "opus"); sc_used = False
@@ -155,33 +162,75 @@ def chat(q, source="owner", force_depth=None, memory=True):
             sc_used = True; got[strong] = got.pop(strong + "+sc")   # лучший из N заменяет единичный ответ сильного
         cands.update(got)
         cgot = {}                                                # ПОСТОЯННЫЙ СОВЕТ через шлюз :8793 (локальные llm7) — «Глубоко» и «Совет»
-        if d >= 2 and COUNCIL:
+        if d >= 2 and COUNCIL and not is_cancelled(rid):
             cx = cf.ThreadPoolExecutor(max_workers=min(3, len(COUNCIL)))
             cfs = {cx.submit(senior_ask, a, amsgs, 700, 0.6, float(os.environ.get("NOX_COUNCIL_DEADLINE", "25"))): a for a in COUNCIL[:3]}
             cgot, clate = gather(cfs)
             cx.shutdown(wait=False, cancel_futures=True)
             cands.update(cgot)
         srgot = {}; sat = _saturated(cands)
-        if d >= 3 and SENIORS and not sat:                      # СТАРШИЕ (внешние): ТОЛЬКО на «Совет» (d3). «Глубоко» — локальный совет через шлюз
+        if d >= 3 and SENIORS and not sat and not is_cancelled(rid):                      # СТАРШИЕ (внешние): ТОЛЬКО на «Совет» (d3). «Глубоко» — локальный совет через шлюз
             sx = cf.ThreadPoolExecutor(max_workers=min(3, len(SENIORS)))
             sfs = {sx.submit(senior_ask, a, amsgs, 700, 0.6): a for a in SENIORS[:3]}
             srgot, srlate = gather(sfs)
             sx.shutdown(wait=False, cancel_futures=True)
             cands.update({("★" + k): v for k, v in srgot.items()})   # помечаем старших, чтобы видеть в ОТВЕТИЛИ
+        if is_cancelled(rid): return {"final": None, "path": "cancelled", "stages": {}}
         verified = _verify(q, cands)                  # критик: проверенные кандидаты получат приоритет в своде
         if len(cands) == 1:
-            fin = _refine(q, body, extra) if d >= 2 else body   # «Глубоко»: локальное тело улучшает свой ответ (глубже, без внешних/swap — не виснет)
+            fin = _refine(q, body, extra) if (d >= 2 and not is_cancelled(rid)) else body   # «Глубоко»: локальное тело улучшает свой ответ (глубже, без внешних/swap — не виснет)
             out = {"final": VoiceKeeper().clean(fin), "path": "body+refine" if (d >= 2 and fin != body) else "body",
                    "stages": {}, "refined": bool(d >= 2 and fin != body)}
         else:
             s = svod(q, cands, persona=extra, prefer=verified)
             fused = s["final"]
-            final = _refine(q, fused, extra) if d >= 3 else fused   # рефайн — только «Совет» (d3): на Глубоко это лишний вызов тела = задержка
+            final = _refine(q, fused, extra) if (d >= 3 and not is_cancelled(rid)) else fused   # рефайн — только «Совет» (d3): на Глубоко это лишний вызов тела = задержка
             out = {"final": VoiceKeeper().clean(final), "path": f"smart:d{d}", "router": (rt or {}).get("by", "heuristic"), "stages": s["stages"], "ranking": s["ranking"],
                    "advisors": {"asked": who, "answered": list(got) + list(cgot) + ["★" + k for k in srgot], "council": list(cgot), "seniors": list(srgot), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
                    "selected": s.get("selected"), "selfconsist": sc_used, "verified": verified, "saturated": sat}
+    if is_cancelled(rid): return {"final": None, "path": "cancelled", "stages": {}}   # отменён — не пишем в память
     out["confidence"] = calibrate(out["final"] or "")
     if memory and out["final"]:
         mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {out['final'][:400]}", src="nox")
     trace("chat", {"q": q, "path": out["path"], "final": out["final"], "conf": out["confidence"]})
     return out
+
+
+def resolve_depth(q, force_depth=None):
+    """Глубина как в chat(): (d, router_result). Нужна службе, чтобы решить, можно ли стримить (d<=1)."""
+    rt = None
+    if force_depth is None:
+        try: rt = _router.route(q)
+        except Exception: rt = None
+    return (force_depth if force_depth is not None else (rt["depth"] if rt else depth(q))), rt
+
+def chat_stream(q, source="owner", d=0, memory=True, rid=None):
+    """PERF-02: потоковый ответ для простого пути (d 0/1: одно тело). Генератор событий NDJSON:
+    {"t":"delta","text"} ... затем {"t":"done",...}. Нет стрима у тела -> откат на блокирующий ask (одна дельта).
+    PERF-03: отмена проверяется между токенами (закрытие потока останавливает генерацию в llama-server)."""
+    rf = reflex(q, source)
+    if rf["action"] in ("block", "answer"):
+        yield {"t": "delta", "text": rf["reply"]}
+        yield {"t": "done", "status": "ok", "final": rf["reply"], "path": "reflex:" + rf["why"], "stages": {}}
+        return
+    ctx, extra, msgs = _build_ctx(q, memory)
+    mt = 900 if d == 0 else 1200
+    parts = []
+    for tok in ask_stream("body", msgs, mt, 0.6, 300, rid=rid):
+        parts.append(tok); yield {"t": "delta", "text": tok}
+    if is_cancelled(rid):
+        yield {"t": "done", "status": "cancelled", "path": "cancelled"}; return
+    if not parts:                                      # стрим не удался -> как раньше, одним блоком
+        body = ask("body", msgs, max_tokens=mt)
+        if is_cancelled(rid):
+            yield {"t": "done", "status": "cancelled", "path": "cancelled"}; return
+        if body is None:
+            yield {"t": "error", "error": "HOLD:body-down"}
+            yield {"t": "done", "status": "error", "path": "HOLD:body-down"}; return
+        parts = [body]; yield {"t": "delta", "text": body}
+    final = VoiceKeeper().clean("".join(parts))
+    conf = calibrate(final or "")
+    if memory and final:
+        mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {final[:400]}", src="nox")
+    trace("chat", {"q": q, "path": "body", "final": final, "conf": conf, "stream": True})
+    yield {"t": "done", "status": "ok", "final": final, "confidence": conf, "path": "body", "stages": {}}
