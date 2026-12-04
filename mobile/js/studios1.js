@@ -2,10 +2,11 @@
 import { $, $$, esc, ic, uid, state, licBlock, sheet, closeSheet, toast, route, ACTS, header, tbl, md, share, download, pickFile } from './core.js';
 import { ask, call, v7 } from './api.js';
 import { lib } from './lib.js';
+import { studioHead } from './studiokit.js';
 
 export const STUDIOS = {};
 route('studio', { render(v, rest) { const s = STUDIOS[rest[0]]; if (!s) { v.innerHTML = `<div class="pad" style="padding-top:40px">${state('NA', 'студия не найдена')}</div>`; return; } return s(v); } });
-const shellHtml = (t, sub, body) => `${header(t, sub)}${body}`;
+const shellHtml = studioHead;
 const needLib = async (v, name, fn) => { try { return await lib(name); } catch (e) { const b = $('#libstate', v); if (b) b.innerHTML = state('OFFLINE', 'движок «' + name + '» не загрузился: ' + e.message); throw e; } };
 
 /* ---- общий DOCX: PizZip (MIT) + минимальный OOXML. paras: [{t, b, h}] ---- */

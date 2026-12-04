@@ -2,9 +2,10 @@
 import { $, $$, esc, ic, uid, state, licBlock, sheet, closeSheet, toast, route, ACTS, header, tbl, share, download, pickFile } from './core.js';
 import { ask, v7 } from './api.js';
 import { lib } from './lib.js';
+import { studioHead } from './studiokit.js';
 import { STUDIOS, makeDocx, docxBlob, docXml, saveDocx } from './studios1.js';
 
-const sh = (t, sub, body) => `${header(t, sub)}${body}`;
+const sh = studioHead;
 const needLib = async (v, name) => { try { return await lib(name); } catch (e) { const b = $('#libstate', v); if (b) b.innerHTML = state('OFFLINE', 'движок «' + name + '» не загрузился: ' + e.message); throw e; } };
 
 /* текст из файла: txt/md, PDF (PDF.js, Apache-2.0), изображение (Tesseract.js, Apache-2.0), docx (PizZip). Возвращает [{page, text}] */
@@ -42,7 +43,7 @@ STUDIOS.design = async (v) => {
   const build = () => {
     const t = TPL[tpl]; cv?.dispose(); const w = Math.min($('#dw', v).clientWidth || 340, 560); scale = w / t.w;
     cv = new F.Canvas($('#dc1', v), { width: t.w * scale, height: t.h * scale, backgroundColor: t.bg, preserveObjectStacking: true }); cv.setZoom(scale); $('#dc', v).value = t.bg;
-    t.items(f).forEach(([ty, o, extra, key]) => { if (ty === 'rect') cv.add(new F.Rect(o)); else { const tx = new F.Textbox(o, { fontFamily: 'Inter, sans-serif', ...extra }); cv.add(tx); if (key) named[key] = tx; } });
+    t.items(f).forEach(([ty, o, extra, key]) => { if (ty === 'rect') cv.add(new F.Rect({ originX: 'left', originY: 'top', ...o })); else { const tx = new F.Textbox(o, { originX: 'left', originY: 'top', fontFamily: 'Inter, sans-serif', ...extra }); cv.add(tx); if (key) named[key] = tx; } });
     cv.requestRenderAll();
   };
   $('.stack', v).addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) { tpl = b.dataset.k; build(); } });
@@ -52,7 +53,7 @@ STUDIOS.design = async (v) => {
   const png = () => cv.toDataURL({ format: 'png', multiplier: 1 / scale });
   v.addEventListener('click', async (e) => { const b = e.target.closest('[data-d]'); if (!b) return; const a = b.dataset.d;
     if (a === 'txt') { const tx = new F.Textbox('Новый текст', { left: 80, top: 80, width: 500, fontSize: 64, fontFamily: 'Inter, sans-serif', fill: '#14161c' }); cv.add(tx); cv.setActiveObject(tx); cv.requestRenderAll(); }
-    else if (a === 'img') { const file = await pickFile('image/*'); if (!file) return; const u = URL.createObjectURL(file); const im = await F.FabricImage.fromURL(u); const k = Math.min(600 / im.width, 600 / im.height); im.set({ left: 100, top: 100, scaleX: k, scaleY: k }); cv.add(im); cv.setActiveObject(im); }
+    else if (a === 'img') { const file = await pickFile('image/*'); if (!file) return; const u = URL.createObjectURL(file); const im = await F.FabricImage.fromURL(u); const k = Math.min(600 / im.width, 600 / im.height); im.set({ originX: 'left', originY: 'top', left: 100, top: 100, scaleX: k, scaleY: k }); cv.add(im); cv.setActiveObject(im); }
     else if (a === 'del') { cv.getActiveObjects().forEach((o) => cv.remove(o)); cv.discardActiveObject(); cv.requestRenderAll(); }
     else if (a === 'png') { const r = await fetch(png()); download('nox-design.png', await r.blob()); }
     else if (a === 'pdf') { try { const J = await needLib(v, 'jspdf'); const t = TPL[tpl]; const d = new J.jsPDF({ unit: 'px', format: [t.w, t.h], orientation: t.w > t.h ? 'l' : 'p' }); d.addImage(png(), 'PNG', 0, 0, t.w, t.h); d.save('nox-design.pdf'); } catch (er) { toast('PDF: ' + er.message); } }

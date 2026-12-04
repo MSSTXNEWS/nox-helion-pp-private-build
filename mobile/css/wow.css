@@ -72,3 +72,24 @@ cropper-canvas{display:block;width:100%;height:min(58dvh,420px);border-radius:20
 .shh a{min-width:44px;justify-content:flex-end}
 label.f:has(input[type=checkbox]){min-height:44px}input[type=checkbox]{margin:10px;flex:none}
 .quote-c::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,8,40,.55),rgba(10,8,40,.25));pointer-events:none}.quote-c q{z-index:1}
+/* студии: шапка-сцена, шаги, честная плашка */
+.shero{position:relative;margin:0 20px 16px;border-radius:24px;overflow:hidden;border:1px solid var(--ln);box-shadow:var(--sh);min-height:150px;display:grid;align-content:space-between;gap:10px;padding:14px}
+.shero .scn.bg{position:absolute;inset:0;z-index:0}
+.shero::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.72) 100%)}
+.shero.dk::after{background:linear-gradient(180deg,rgba(10,8,40,.1),rgba(10,8,40,.78) 100%)}
+.shero>*:not(.scn){position:relative;z-index:1}
+.steps{list-style:none;display:flex;gap:8px}
+.steps li{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 6px;border-radius:999px;background:rgba(255,255,255,.92);font:600 13px/18px Inter;color:#14161c}
+.steps li b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:#1c0f03;font:700 13px Inter}
+.snote{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font:500 13px/18px Inter;color:var(--tx)}
+.shero.dk .snote{color:#fff;text-shadow:0 1px 4px rgba(8,6,30,.7)}
+.bdg.loc{background:rgba(13,122,69,.14);color:#0a5c34}.bdg.warn{background:rgba(194,87,10,.16);color:#8f3f05}
+/* структура студий: карточки-шаги и результаты */
+.stack>.card,.pad>.card{border-radius:22px}
+.canvas-wrap{border-radius:22px;overflow:hidden;border:1px solid var(--ln);background:linear-gradient(160deg,var(--s2),var(--s1))}
+@media (prefers-reduced-motion:reduce){.steps li{transition:none}}
+.shero.dk .bdg{background:#fff;color:#8f3f05;text-shadow:none}.shero.dk .bdg.loc{color:#0a5c34}
+.row2>.btn{flex:1 1 140px;min-width:0;white-space:normal;text-align:center;line-height:20px;padding-top:10px;padding-bottom:10px;height:auto;min-height:48px}
+.stack{grid-template-columns:minmax(0,1fr)}.stack>*,.pad>*{min-width:0}
+.cite{border-left:4px solid var(--fill);border-radius:14px}
+.bdg{color:#9a4205}[data-theme=dark] .bdg{color:var(--ac)}
