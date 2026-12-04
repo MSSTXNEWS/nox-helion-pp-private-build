@@ -141,7 +141,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
         cands = {"body": body}
         want = 2 if d == 1 else MAX_PAR   # 2 Глубоко / 3 Совет -> весь совет
         who = vram_plan(ADVISORS, cap=want)          # cap=min(5, влезает по VRAM); down в topology пропускаются
-        brief = _decompose(q, extra)                 # ВАУ: раскладываем вопрос на углы -> советники бьют глубже
+        brief = _decompose(q, extra) if d >= 3 else ""   # разложение — только «Совет» (d3): лишний вызов тела на Обдуманно/Глубоко = задержка
         amsgs = msgs if not brief else [msgs[0], {"role": "user", "content": q + "\n\nУГЛЫ ДЛЯ ГЛУБИНЫ (учти все):\n" + brief}]
         ex = cf.ThreadPoolExecutor(max_workers=max(1, len(who)))
         fs = {ex.submit(ask, a, amsgs, 700, 0.6, float(os.environ.get("NOX_ADVISOR_DEADLINE", 120)) + 30): a for a in who}
@@ -166,7 +166,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
         else:
             s = svod(q, cands, persona=extra, prefer=verified)
             fused = s["final"]
-            final = _refine(q, fused, extra)              # ВАУ-финиш: один проход улучшения слитого ответа
+            final = _refine(q, fused, extra) if d >= 3 else fused   # рефайн — только «Совет» (d3): на Глубоко это лишний вызов тела = задержка
             out = {"final": VoiceKeeper().clean(final), "path": f"smart:d{d}", "router": (rt or {}).get("by", "heuristic"), "stages": s["stages"], "ranking": s["ranking"],
                    "advisors": {"asked": who, "answered": list(got) + ["★" + k for k in srgot], "seniors": list(srgot), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
                    "selected": s.get("selected"), "selfconsist": sc_used, "verified": verified, "saturated": sat}
