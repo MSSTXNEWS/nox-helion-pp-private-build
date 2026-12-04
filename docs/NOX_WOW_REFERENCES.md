@@ -250,3 +250,86 @@
 Безопасность/производительность: анимировать только transform/opacity, `will-change` точечно, `IntersectionObserver` для остановки, `prefers-reduced-motion` и `prefers-reduced-transparency` обязательны, тяжёлое (three.js, fluid) подгружать лениво после первого простоя.
 
 Не подтверждено: победители Awwwards после июля 2025 (в снимке нет), URL сайтов-победителей, авторство/лицензия WebGL Fluid Simulation, размер Rive-рантайма, dot-matrix у Nothing, реализация конкретных эффектов в Cuberto/Dogstudio/Resn (смотрелась только разметка).
+
+---
+
+# Раздел 4. Фичи и функции («полезно И вау»)
+
+Источники проверки (fetch, 2026-12-04): aiuxplayground.com (сравнения output/composer, [A]), saasui.design/ai-chat-interface-design ([S], заявления страницы, не независимо проверены), eug.github.io разбор интерфейса ассистента ([E]), elements.ai-sdk.dev (список компонентов, [AE]). [U] = UNVERIFIED: фича широко известна, но в этих источниках не подтверждена. ★ = высокая ценность (Pareto). Уже покрытое в разделах 1-3 и каталоге из 100 пунктов (Cmd+K, `?`-оверлей, g-последовательности, shimmer, Reasoning-блок, toast Undo, follow-up чипы, source hover-card, copy->галочка, stop/send, inline-rename, scroll-to-latest) не повторяется.
+Стек: vanilla JS, marked, DOMPurify; данные в `localStorage`/IndexedDB; без новых зависимостей.
+
+## 4.1 Ввод и композер
+1. ★ **Слэш-команды `/`** (меню с фильтром: /model, /summarize, /table, /clear) · Claude/ChatGPT [U] · полезно: действия без мыши · `input` слушает начало строки `/`, показ списка из реестра ACTIONS, Enter выполняет.
+2. ★ **Шаблоны/сниппеты промптов с переменными `{{тема}}`** · ChatGPT prompt starters [S], Notion AI starters [S] · один клик вместо набора · массив шаблонов в `localStorage`, подстановка и курсор на первую `{{}}`.
+3. ★ **Быстрый переключатель модель/режим/effort в композере** · Claude (model и effort видны до отправки) [A], ChatGPT picker с тирами [S] · цена/качество под контролем · `<button>` + popover, значение уходит в payload запроса и в `data-*` строки.
+4. **Режимы-чипы внутри поля (Search, Think, Research)** · Perplexity focus modes [S], DeepSeek DeepThink/Search [A-список] · один тоггл вместо промпта · набор `aria-pressed` чипов над textarea.
+5. **Quote-chip из выделения** · Claude: выделенный текст становится чипом цитаты в композере [A] · точечные правки · `selectionchange` -> плавающая кнопка «Ответить на это» -> чип в композере с `> ` цитатой.
+6. **Выделение -> «Спросить / Проверить источники / Добавить в follow-up»** · ChatGPT Ask ChatGPT, Perplexity Add to follow-up [A] · wow: действие у самой строки · `mouseup` + `getSelection().getRangeAt(0).getBoundingClientRect()` -> мини-тулбар 3 кнопки.
+7. **↑ в пустом поле = править последнее сообщение** · общее руководство, ChatGPT [S] · скорость · keydown ArrowUp при пустом value.
+8. **Автосохранение черновика** · [U] · не теряется текст при перезагрузке · `input` с debounce 300мс -> `localStorage[chatId]`, очистка при отправке.
+9. **Вложения-чипы с превью и размером, drag-and-drop** · Perplexity (имя и размер файла) [A] · `dragover/drop` + FileReader, чип с кольцом прогресса.
+10. **Голосовой ввод (диктовка) и push-to-talk** · диктовка у большинства, live-voice у всех кроме DeepSeek, у DeepSeek push-to-talk [E] · руки свободны · `webkitSpeechRecognition` (если есть) -> текст в textarea; hold-to-talk по `pointerdown/up`.
+11. **Прикреплённые контекст-чипы (system/проект)** · Claude context chips [A] · видно, что «в контексте» · строка чипов над полем, удаляемые, попадают в системный промпт.
+12. **Temporary chat (без сохранения)** · Claude, ChatGPT, DeepSeek, Grok [E] · приватность · флаг `ephemeral`, не пишем в хранилище, значок-призрак в шапке.
+
+## 4.2 Действия над сообщением
+13. ★ **Edit -> ветка (версии N/N)** · Claude: правка пользовательского сообщения ветвит тред, «Try again» с навигацией 1/N [A]; ChatGPT: regenerate с N/N [A] · не теряешь варианты · у сообщения массив `variants[]`, стрелки ‹ 2/3 ›, в запрос идёт активная ветка.
+14. ★ **Regenerate / Try again** · ChatGPT, Claude [A] · один клик перегенерации с сохранением старого · см. п.13.
+15. ★ **Reshape-меню: Короче / Длиннее / Проще / Объясни подробнее** · Gemini (Longer, Shorter) [A] · правка без набора промпта · кнопки отправляют шаблон `«сделай короче: …»` как follow-up.
+16. **Copy as Markdown / как текст / только код** · [U] (copy у Claude подтверждён [A]) · под нужный приёмник · исходный markdown сохраняется в данных сообщения, не берём из DOM.
+17. **Read-aloud (TTS)** · Claude read-aloud [A] · wow: слушаешь ответ · `speechSynthesis.speak(new SpeechSynthesisUtterance(plainText))`, кнопка стоп.
+18. **Pin / Star сообщения** · [U] · быстрый возврат к важному · `starred:true` в данных, раздел «Избранное» в палитре.
+19. **Continue (дописать оборванное)** · [U] · спасает обрыв стрима · кнопка шлёт «продолжи с последнего слова» с хвостом ответа.
+20. **Feedback 👍/👎 + причина** · Claude (feedback в output) [A-список] · улучшение моделей/обучение NOX · запись в журнал рядом с `messageId`.
+21. **Реакции-эмодзи на сообщение** · [U] · лёгкая обратная связь · popover из 6 эмодзи, счётчик в чипе.
+22. **Share одного ответа как ссылка с превью-карточкой** · ChatGPT [A], Perplexity sharing [S] · wow: делишься одним ответом · на сервере сохранить снимок, `og:`-карточка; локально в виде exported HTML.
+
+## 4.3 Разговоры: навигация и хранение
+23. ★ **Полнотекстовый поиск по всем чатам с переходом к сообщению** · ChatGPT, Claude (поиск по истории) [S] · находишь за секунды · индекс в IndexedDB/простой инвертированный Map, результат -> `#chat/msg` + flash.
+24. ★ **Экспорт в Markdown / PDF / DOCX** · Perplexity per-answer export PDF/MD/DOCX [A] · работа уходит наружу · MD из данных; PDF через `window.print()` со стилем `@media print`.
+25. **Оглавление чата (TOC по вопросам пользователя)** · [U] · навигация по длинному чату · правая мини-панель из `.msg.user` + IntersectionObserver для текущего.
+26. **Папки/проекты/коллекции + теги** · Perplexity collections [S], Claude/ChatGPT projects [U] · порядок в десятках чатов · поле `folderId`, drag чата в папку.
+27. **Закреплённые чаты и недавние** · ChatGPT/Claude sidebar [S] · скорость доступа · секции по флагам `pinned`, `lastTs`.
+28. **Memory / персонализация (профиль, тон, память)** · ChatGPT, Claude, Perplexity [A-список] · ответы «про тебя» · хранилище фактов + toggle «использовать память», показывать в чипах.
+29. **Local-first + оффлайн-очередь с повтором** · [U] · работает без сети · запись сначала в IndexedDB, неотправленные в очередь, `online` event -> retry.
+30. **Мульти-выбор сообщений/чатов (удалить, экспорт, слить)** · [U] · массовые операции · `shift+click` диапазон, панель действий снизу.
+
+## 4.4 Стрим и прозрачность работы
+31. ★ **«Thought for Ns» + сворачиваемое рассуждение** · ChatGPT «Thought» [A], Grok «Thought for 20s» [S] · доверие без шума · таймер между отправкой и первым токеном, `<details>` свёрнут.
+32. ★ **Карточки шагов/инструментов (running/done) + рабочий таймер и Stop** · Manus: working timer и stop [S]; v0 шаги [S]; AI Elements Tool/Queue/Plan [AE] · агент «виден» · массив шагов в данных, рендер статусных строк, общий Stop через `AbortController`.
+33. ★ **Inline-цитаты [1] + список источников** · Perplexity inline numbered [S], ChatGPT source cards [S], Gemini inline source chips [A], AI Elements Inline Citation/Sources [AE] · проверяемость · `marked` расширение `[n]` -> sup-ссылка, после DOMPurify; список источников под ответом.
+34. **Clarifying-question карточка** · Claude [S] · меньше промахов · ответ ассистента с `choices[]` рисуется кнопками, клик отправляет выбор.
+35. **Tokens/sec и стоимость на сообщение** · Groq Cloud tokens-per-second [S] · прозрачность · счётчик по чанкам стрима, показ в тултипе под ответом.
+36. **Context meter (сколько окна занято)** · AI Elements Context [AE] · предупреждение до обрыва · тонкая полоса в композере из оценки токенов (длина/4).
+37. **Подтверждение действий агента (human-in-the-loop)** · Perplexity tool permissions [A-список], Claude Code permission mode [S], AI Elements Confirmation [AE] · безопасность · карточка «Разрешить / Всегда / Отклонить» перед запуском шага.
+
+## 4.5 Артефакты и power-функции
+38. ★ **Side-panel/Artifacts: код, документ, превью** · Claude split-pane (preview, code, publish) [A]; v0/Lovable live-превью рядом с чатом [S] · wow и экономия места в ленте · блок `<artifact>` выносится в правую панель, превью в `<iframe sandbox srcdoc>`.
+39. **Запуск/превью кода (HTML/JS) в песочнице** · v0, Lovable [S], Claude artifacts [A] · мгновенный результат · `iframe sandbox="allow-scripts"` без `allow-same-origin`.
+40. **Diff-просмотр правок** · Cursor inline diffs [S] · видно, что изменилось · построчный diff (LCS ~40 строк) с `<ins>/<del>`.
+41. **Copy code с именем файла и кнопка Wrap** · [U] · удобный перенос · renderer `marked` для ```lang:filename, шапка блока с кнопками.
+42. **Canvas/редактор «Писать вместе»** · ChatGPT writing blocks, Google AI Mode Canvas [A-список/S] · правка документа рядом с чатом · `contenteditable` в панели п.38.
+43. **Checkpoint (откат разговора к точке)** · AI Elements Checkpoint [AE] · безопасные эксперименты · маркер в ленте, «вернуть» обрезает `variants` после него.
+44. **Undo/Redo на уровне чата** · [U] · страховка от ошибок · стек операций над данными чата, Ctrl+Z вне поля ввода.
+
+## 4.6 Утилиты-«вау»
+45. ★ **«Превратить в таблицу/график/список»** · Gemini таблицы и Sheets-handoff [A], Perplexity tabs Answer/Links/Images [A] · структурирует ответ · кнопка шлёт шаблон-follow-up, ответ в таблице `marked` -> DOMPurify, кнопка «CSV».
+46. **Summarize-this / TL;DR длинного ответа или вставленного текста** · [U] · экономия времени · кнопка у блока >N слов, шаблон-запрос.
+47. **Translate на лету (кнопка + выбор языка)** · [U] · мультиязычность · реестр языков, запрос с шаблоном.
+48. **Handoff в Docs/Gmail/Sheets-подобные цели** · Gemini overflow actions Docs/Gmail/Sheets [A] · работа продолжается в инструментах · `navigator.share`/`mailto:`/скачать CSV.
+49. **Prompt starters на пустом экране (3-4 чипа)** · Gemini и Grok quickstart chips [E], ChatGPT prompt starters [S] · быстрый старт · массив чипов, клик отправляет.
+50. **Reasoning/Think-режимы и Deep Research как отдельный режим** · GLM Deep Think, DeepSeek DeepThink, Perplexity Pro Search [A/S] · глубина по запросу · флаг в запросе + прогресс-карточка шагов (п.32).
+
+## ★ Топ-10 для приоритета (Pareto)
+1. Слэш-команды `/` (п.1) + реестр ACTIONS общий с Cmd+K.
+2. Edit -> ветка и Regenerate с N/N (п.13-14).
+3. Быстрый переключатель модель/режим/effort в композере (п.3).
+4. Полнотекстовый поиск по чатам с jump-to-message (п.23).
+5. «Thought for Ns» + сворачиваемое рассуждение (п.31).
+6. Карточки шагов/инструментов + Stop + таймер (п.32).
+7. Inline-цитаты [n] + источники (п.33).
+8. Side-panel/artifacts с превью в sandbox (п.38).
+9. Экспорт MD/PDF (п.24) + Copy as Markdown (п.16).
+10. Шаблоны промптов + «превратить в таблицу/список» (п.2, п.45).
+
+Не подтверждено прямой проверкой: почти все «как сделать» (это инженерные предложения); наличие у конкретного продукта п.7, 8, 12-ГПТ-детали, 16, 18-19, 21, 25-27, 29-30, 41, 44, 46-47 помечено [U] или опирается на заявления страниц-обзоров ([S]). Продукты в разборах менялись; перед показом владельцу как «у X именно так» перепроверить на самом продукте (прямой fetch claude.ai/chatgpt.com недоступен).
