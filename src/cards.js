@@ -141,7 +141,7 @@ export function safeEchartsOption(text) {
   let nodes = 0;
   const walk = (v, d) => {
     if (++nodes > 6000) throw new ChartRejected('слишком много узлов (>6000)'); if (d > 9) throw new ChartRejected('слишком глубокая вложенность');
-    if (typeof v === 'string') { if (v.length > 600) throw new ChartRejected('слишком длинная строка'); if (/^(image|path|data|javascript):/i.test(v.trim()) || /<\s*\w/.test(v)) throw new ChartRejected('запрещённое значение строки'); return v; }
+    if (typeof v === 'string') { if (v.length > 600) throw new ChartRejected('слишком длинная строка'); if (/^(image|path|data|javascript):/i.test(v.trim()) || /<[a-zA-Z/!]/.test(v)) throw new ChartRejected('запрещённое значение строки'); return v; }
     if (Array.isArray(v)) return v.map((x) => walk(x, d + 1));
     if (v && typeof v === 'object') { const out = {}; for (const k of Object.keys(v)) { if (k === '__proto__' || k === 'constructor' || EC_DENY_KEY.has(k)) continue; out[k] = walk(v[k], d + 1); } return out; }
     return v;
