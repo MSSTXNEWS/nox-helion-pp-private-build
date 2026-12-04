@@ -120,6 +120,13 @@ export function registerR4(t, { eq, ok, has }) {
     eq(sel(await fx('photo_wikipedia'), 'Аргонавт'), 'summary', 'фото без схемы/цифр → summary');
     eq(sel('## Привет\n\nКороткий ответ без структуры.', 'Привет'), null, 'проза без блоков → обычная карточка');
   });
+  t('шаблоны: «Исследование» (поиск+новости) и сухой текст без визуала', async () => {
+    eq(sel(await fx('tpl_research'), 'Что известно о выпуске нового датчика'), 'research', '≥3 источника + ссылки [n] + новостные признаки → research');
+    const dry = await fx('tpl_dry'); eq(sel(dry, 'Что такое фотосинтез'), null, 'определение без данных → сухой текст');
+    const { card } = mkCard(dry); eq(applyTemplate(card, { text: dry, title: 'Фотосинтез', pref: 'auto', final: true }), null); ok(!card.querySelector('.tpl-top') && !card.dataset.tpl, 'нет плиток/слотов на сухом ответе'); ok(/сухой/.test(card.dataset.tplWhy || ''), 'причина записана: ' + card.dataset.tplWhy); card.remove();
+    const r = await fx('tpl_research'); const c2 = mkCard(r).card; eq(applyTemplate(c2, { text: r, title: 'Что известно о выпуске нового датчика', pref: 'auto', final: true }), 'research'); ok(/источник/.test(c2.dataset.tplWhy), 'причина: ' + c2.dataset.tplWhy);
+    const kp = [...c2.querySelectorAll('.tpl-kp li')].map((x) => x.textContent); ok(kp.some((x) => /^Источников: 4$/.test(x)), 'счётчик источников из реальных чипов: ' + kp.join('|')); c2.remove();
+  });
   t('шаблоны: extractStats берёт только то, что есть в тексте (число+единица), без выдумки', async () => {
     const s = extractStats('Загрузка упала с **42 с** до 11 с. Кэш дал 63% запросов, нагрузка снизилась на 38%.'); ok(s.length >= 2 && s.length <= 3, 'до 3 плиток: ' + s.length); ok(s.some((x) => x.unit === '%' && x.value === '63'), '63%');
     eq(extractStats('Просто текст без чисел, но есть версия 3 и 2024 год.'), [], 'нет числа с единицей → нет плиток');

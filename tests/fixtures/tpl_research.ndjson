@@ -1,0 +1,82 @@
+{"t": "meta", "cid": "f1xture-0002", "turn": "t1", "model": "nox", "rid": "7c0c7c0c7c0c"}
+{"t": "delta", "text": "## Что из"}
+{"t": "delta", "text": "вестно о "}
+{"t": "delta", "text": "выпуске н"}
+{"t": "delta", "text": "ового дат"}
+{"t": "delta", "text": "чика\n\nПо "}
+{"t": "delta", "text": "данным от"}
+{"t": "delta", "text": "раслевого"}
+{"t": "delta", "text": " обзора, "}
+{"t": "delta", "text": "выпуск се"}
+{"t": "delta", "text": "рии начал"}
+{"t": "delta", "text": "ся в нояб"}
+{"t": "delta", "text": "ре [1]. П"}
+{"t": "delta", "text": "роизводит"}
+{"t": "delta", "text": "ель сообщ"}
+{"t": "delta", "text": "ил, что д"}
+{"t": "delta", "text": "атчик рас"}
+{"t": "delta", "text": "считан на"}
+{"t": "delta", "text": " работу п"}
+{"t": "delta", "text": "ри низких"}
+{"t": "delta", "text": " температ"}
+{"t": "delta", "text": "урах [2]."}
+{"t": "delta", "text": " Независи"}
+{"t": "delta", "text": "мые лабор"}
+{"t": "delta", "text": "атории по"}
+{"t": "delta", "text": "дтвердили"}
+{"t": "delta", "text": " заявленн"}
+{"t": "delta", "text": "ую точнос"}
+{"t": "delta", "text": "ть [3], а"}
+{"t": "delta", "text": " согласно"}
+{"t": "delta", "text": " отчёту р"}
+{"t": "delta", "text": "егулятора"}
+{"t": "delta", "text": ", сертифи"}
+{"t": "delta", "text": "кация зав"}
+{"t": "delta", "text": "ершена [4"}
+{"t": "delta", "text": "].\n\n### Ч"}
+{"t": "delta", "text": "то остаёт"}
+{"t": "delta", "text": "ся неясны"}
+{"t": "delta", "text": "м\n\nЦена и"}
+{"t": "delta", "text": " сроки по"}
+{"t": "delta", "text": "ставок в "}
+{"t": "delta", "text": "открытых "}
+{"t": "delta", "text": "источника"}
+{"t": "delta", "text": "х не назв"}
+{"t": "delta", "text": "аны, а да"}
+{"t": "delta", "text": "нные в ис"}
+{"t": "delta", "text": "точниках "}
+{"t": "delta", "text": "расходятс"}
+{"t": "delta", "text": "я [2][3]."}
+{"t": "delta", "text": " Выводов "}
+{"t": "delta", "text": "сверх ска"}
+{"t": "delta", "text": "занного в"}
+{"t": "delta", "text": " них дела"}
+{"t": "delta", "text": "ть нельзя"}
+{"t": "delta", "text": ".\n\n### Ис"}
+{"t": "delta", "text": "точники\n\n"}
+{"t": "delta", "text": "1. [Отрас"}
+{"t": "delta", "text": "левой обз"}
+{"t": "delta", "text": "ор](https"}
+{"t": "delta", "text": "://exampl"}
+{"t": "delta", "text": "e.org/obz"}
+{"t": "delta", "text": "or)\n2. [П"}
+{"t": "delta", "text": "ресс-рели"}
+{"t": "delta", "text": "з произво"}
+{"t": "delta", "text": "дителя](h"}
+{"t": "delta", "text": "ttps://ex"}
+{"t": "delta", "text": "ample.com"}
+{"t": "delta", "text": "/release)"}
+{"t": "delta", "text": "\n3. [Отчё"}
+{"t": "delta", "text": "т независ"}
+{"t": "delta", "text": "имой лабо"}
+{"t": "delta", "text": "ратории]("}
+{"t": "delta", "text": "https://e"}
+{"t": "delta", "text": "xample.ne"}
+{"t": "delta", "text": "t/lab)\n4."}
+{"t": "delta", "text": " [Реестр "}
+{"t": "delta", "text": "сертифика"}
+{"t": "delta", "text": "тов](http"}
+{"t": "delta", "text": "s://examp"}
+{"t": "delta", "text": "le.gov/re"}
+{"t": "delta", "text": "g)\n"}
+{"t": "done", "status": "ok", "turn": "t1"}
