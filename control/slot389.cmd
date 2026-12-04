@@ -24,10 +24,12 @@ e0cbf9f42eec472359a21f77bbd65d5d93f51c64a04a3c84ebdedc8593a07bef  publish/04-cas
 43bf2abed5aa6e3e033af8836418c02fa57f87badd67ff1415f3c7af18a05388  publish/08-tests/selfwork-exec3/contracts.py
 63e32d3502da259fe2a6bad07cd68e822a9b405f2fab21fe7bdab91ac7569417  publish/08-tests/selfwork-exec3/inventory.json
 9e7a7d041ff1149768e1540ca92a3670b994f1433b01369f5043aff023e5e074  publish/08-tests/selfwork-exec3/test_contracts.py
+1cce8c556e71d998893cbc34c38fe86f052e9746592f51a3a43942579ace4e59  publish/09-ops/ops-exec3/ops_browser.py
 32b06eb7457987b96db84c7816692066ce015919ae842355316818a303288645  publish/09-ops/ops-exec3/ops_core.py
 3d56e0bcb3a7236db04ab7747285a042c4dd1fa51be2f42beaa1e9edbe5bf49a  publish/09-ops/ops-exec3/ops_mission.py
+38f4635fac971bc6a22857d785ede360d72a2d14749a411cc59755c94f74d84a  publish/09-ops/ops-exec3/test_ops_browser.py
 2a5452a5bc086ad891fbbc5523737860c175e2c806c572d13e73c18b8f53d028  publish/09-ops/ops-exec3/test_ops_core.py
 6e702fef46ac323e338a37faa39a087a4fb177e52abaa246d259509a6d0d8fec  publish/09-ops/ops-exec3/test_ops_mission.py
-42c0727e9d9452f0414a2aef5adcaf2166a99bc4d292de54a6080bce2b03ec3a  publish/10-docs/exec3-wave1.json
+726a5dd5e12df4f81ad4096d2fb6bee17761b4374682cdbdae1323a2581b10f7  publish/10-docs/exec3-wave1.json
 NOX_EXEC3_WAVE1_HASHES
-printf 'NOX_EXEC3_WAVE1_STAGED_FILES=%s\n' '28'
+printf 'NOX_EXEC3_WAVE1_STAGED_FILES=%s\n' '30'

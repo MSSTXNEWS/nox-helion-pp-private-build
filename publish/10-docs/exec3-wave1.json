@@ -7,8 +7,8 @@
     "production": "NOT_DEPLOYED"
   },
   "summary": {
-    "PARTIAL_LOCAL_TEST": 35,
-    "NOT_RUN": 70,
+    "PARTIAL_LOCAL_TEST": 37,
+    "NOT_RUN": 68,
     "EXISTING_STATIC_ONLY": 2
   },
   "ids": [
@@ -150,7 +150,7 @@
     },
     {
       "id": "SRV-OPS-015",
-      "status": "NOT_RUN"
+      "status": "PARTIAL_LOCAL_TEST"
     },
     {
       "id": "SRV-OPS-017",
@@ -330,7 +330,7 @@
     },
     {
       "id": "SRV-OPS-034",
-      "status": "NOT_RUN"
+      "status": "PARTIAL_LOCAL_TEST"
     },
     {
       "id": "SRV-BACKEND-004",
