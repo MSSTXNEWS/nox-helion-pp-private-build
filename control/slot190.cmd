@@ -88,7 +88,7 @@ def stop_dedicated(target,st):
                 os.close(fd); raise
             fds.append(fd)
             if not used or not dedicated: finish('hold',reason='process_identity_changed')
-        if time.time() >= 1796427840: finish('hold',reason='request_expired')
+        if time.time() >= 1796429100: finish('hold',reason='request_expired')
         poll=select.poll()
         pending=set()
         for fd in fds:
@@ -109,7 +109,7 @@ def stop_dedicated(target,st):
     finally:
         for fd in fds: os.close(fd)
 def main():
-    if time.time() >= 1796427840: finish('hold', reason='request_expired')
+    if time.time() >= 1796429100: finish('hold', reason='request_expired')
     d = root/rel
     target = d/filename
     if d.resolve() != d or target.resolve() != target: finish('hold',reason='symlink')
@@ -132,13 +132,13 @@ def main():
         if (os.fstat(f.fileno()).st_dev,os.fstat(f.fileno()).st_ino) != (st.st_dev,st.st_ino): finish('hold',reason='file_changed')
         h=hashlib.sha256()
         for chunk in iter(lambda: f.read(8*1024*1024),b''):
-            if time.time() >= 1796427840: finish('hold',reason='request_expired')
+            if time.time() >= 1796429100: finish('hold',reason='request_expired')
             h.update(chunk)
         digest=h.hexdigest()
     def unchanged(p):
         s=p.lstat()
         return (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_nlink)==(st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,1)
-    if time.time() >= 1796427840: finish('hold',reason='request_expired')
+    if time.time() >= 1796429100: finish('hold',reason='request_expired')
     if not unchanged(target): finish('hold',reason='weight_changed')
     vac=root/'state'/'vacated'
     if vac.resolve()!=vac: finish('hold',reason='state_symlink')
@@ -158,7 +158,7 @@ def main():
     if m.get('name')!=name or m.get('path')!=rel or not any(x.get('rel')==filename and x.get('sha256')==digest for x in m.get('files',[])):
         finish('hold',reason='manifest_mismatch')
     stop_dedicated(target,st)
-    if time.time() >= 1796427840: finish('hold',reason='request_expired')
+    if time.time() >= 1796429100: finish('hold',reason='request_expired')
     if not unchanged(target) or holders(target,st): finish('hold',reason='weight_changed_or_in_use')
     td=Path(tempfile.mkdtemp(prefix='.nox-vacate-',dir=d))
     try:
@@ -182,10 +182,27 @@ try: main()
 except Exception as e: finish('hold',reason=str(e) if isinstance(e,RuntimeError) else type(e).__name__)
 PY
 cat "$t/receipt.json"
+# Durable result for the existing K1-to-PC report mirror, independent of Drive.
+reports=/workspace/nox/control_reports
+if [ -d "$reports" ] && [ ! -L "$reports" ] && [ -s "$t/receipt.json" ]; then
+  result=$(mktemp "$reports/.slot190-result.XXXXXXXX")
+  if cat "$t/receipt.json" > "$result" && mv -fT -- "$result" "$reports/slot190-result.txt"; then
+    printf '%s\n' 'PC_STORE_REPORT_READY'
+  else
+    rm -f -- "$result"
+    printf '%s\n' 'PC_STORE_REPORT_WRITE_FAILED'
+  fi
+fi
+delivery=drive_not_configured
 if command -v rclone >/dev/null 2>&1 && timeout 8s rclone listremotes --long > "$t/remotes.txt" 2>/dev/null; then
   remote=$(awk -v wanted="${GDRIVE_REMOTE:-}" '$1 ~ /^[A-Za-z0-9_][A-Za-z0-9_-]*:$/ && $2=="drive" && (wanted=="" || wanted==$1 || wanted ":"==$1) { count++; name=$1 } END { if (count==1) print name }' "$t/remotes.txt")
   if [ -n "$remote" ] && [ -s "$t/receipt.json" ]; then
-    timeout 18s rclone copyto --immutable --retries 1 --low-level-retries 1 --contimeout 5s --timeout 8s --drive-root-folder-id 1A8z443yyIVPebUT4xyDCyYwsvPp4mldc "$t/receipt.json" "${remote}NOX-K1-slot190-oss120b-stop-receipt.json" >/dev/null 2>&1 || true
+    if timeout 18s rclone copyto --immutable --retries 1 --low-level-retries 1 --contimeout 5s --timeout 8s --drive-root-folder-id 1A8z443yyIVPebUT4xyDCyYwsvPp4mldc "$t/receipt.json" "${remote}NOX-K1-slot190-oss120b-retry-receipt.json" >/dev/null 2>&1; then
+      delivery=drive_delivered
+    else
+      delivery=drive_write_failed
+    fi
   fi
 fi
+printf '%s\n' "$delivery"
 exit "$rc"
