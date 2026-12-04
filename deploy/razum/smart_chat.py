@@ -149,7 +149,17 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
         except Exception: rt = None
     d = force_depth if force_depth is not None else (rt["depth"] if rt else depth(q))
     mt = 900 if d == 0 else 1200
-    body = ask("body", msgs, max_tokens=mt)       # локальное тело по умолчанию; внешние старшие — ТОЛЬКО в «Совет»
+    PAR = os.environ.get("NOX_PAR_ADV", "0") == "1"   # ACCEL NOX_PAR_ADV: тело и разложение идут одновременно; совет и старшие — одним веером. Выкл (по умолч. в коде) = прежний порядок
+    brief = None
+    if PAR and d >= 2 and os.environ.get("NOX_DECOMP", "1") == "1":
+        _px = cf.ThreadPoolExecutor(max_workers=2)
+        _fb = _px.submit(ask, "body", msgs, mt); _fd = _px.submit(_decompose, q, extra)
+        body = _fb.result()
+        try: brief = _fd.result(timeout=float(os.environ.get("NOX_DECOMP_DEADLINE", "30")))
+        except Exception: brief = ""
+        _px.shutdown(wait=False)
+    else:
+        body = ask("body", msgs, max_tokens=mt)   # локальное тело по умолчанию; внешние старшие — ТОЛЬКО в «Совет»
     if is_cancelled(rid): return {"final": None, "path": "cancelled", "stages": {}}   # PERF-03: отмена между стадиями (идущий блокирующий вызов не прервать)
     if body is None:
         return {"final": None, "path": "HOLD:body-down", "stages": {}}
@@ -159,7 +169,7 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
         cands = {"body": body}
         want = MAX_PAR
         who = []                                          # swap-советники мертвы -> совет идёт через рабочий шлюз :8793 (ниже), не через swap
-        brief = _decompose(q, extra) if d >= 2 else ""   # разложение для совета -> на «Глубоко» и «Совет»
+        if brief is None: brief = _decompose(q, extra) if d >= 2 else ""   # разложение для совета -> на «Глубоко» и «Совет»
         amsgs = msgs if not brief else [msgs[0], {"role": "user", "content": q + "\n\nУГЛЫ ДЛЯ ГЛУБИНЫ (учти все):\n" + brief}]
         if is_cancelled(rid): return {"final": None, "path": "cancelled", "stages": {}}
         ex = cf.ThreadPoolExecutor(max_workers=max(1, len(who)))
@@ -172,6 +182,10 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
         if strong + "+sc" in got:
             sc_used = True; got[strong] = got.pop(strong + "+sc")   # лучший из N заменяет единичный ответ сильного
         cands.update(got)
+        sx_pre = None; sfs_pre = {}
+        if PAR and d >= 3 and SENIORS and COUNCIL and not is_cancelled(rid):   # PAR_ADV: старшие (только d3) стартуют одновременно с локальным советом
+            sx_pre = cf.ThreadPoolExecutor(max_workers=min(3, len(SENIORS)))
+            sfs_pre = {sx_pre.submit(senior_ask, a, amsgs, 700, 0.6): a for a in SENIORS[:3]}
         cgot = {}                                                # ПОСТОЯННЫЙ СОВЕТ через шлюз :8793 (локальные llm7) — «Глубоко» и «Совет»
         if d >= 2 and COUNCIL and not is_cancelled(rid):
             cx = cf.ThreadPoolExecutor(max_workers=min(3, len(COUNCIL)))
@@ -180,7 +194,10 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
             cx.shutdown(wait=False, cancel_futures=True)
             cands.update(cgot)
         srgot = {}; sat = _saturated(cands)
-        if d >= 3 and SENIORS and not sat and not is_cancelled(rid):                      # СТАРШИЕ (внешние): ТОЛЬКО на «Совет» (d3). «Глубоко» — локальный совет через шлюз
+        if sx_pre is not None:                                                         # PAR_ADV: старшие уже в полёте — собираем (насыщение тут только информативно)
+            srgot, srlate = gather(sfs_pre); sx_pre.shutdown(wait=False, cancel_futures=True)
+            cands.update({("★" + k): v for k, v in srgot.items()})
+        elif d >= 3 and SENIORS and not sat and not is_cancelled(rid):                      # СТАРШИЕ (внешние): ТОЛЬКО на «Совет» (d3). «Глубоко» — локальный совет через шлюз
             sx = cf.ThreadPoolExecutor(max_workers=min(3, len(SENIORS)))
             sfs = {sx.submit(senior_ask, a, amsgs, 700, 0.6): a for a in SENIORS[:3]}
             srgot, srlate = gather(sfs)

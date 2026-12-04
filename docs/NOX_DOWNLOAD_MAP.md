@@ -115,3 +115,22 @@
 - Рантайм не проверен на сервере (нет доступа): llama-server `--reranking` для Qwen3-Reranker GGUF и CPU-инференс Qwen3-VL-8B/Qwen3-TTS/PaddleOCR-VL — UNVERIFIED до первого запуска; скрипт честно помечает службу down и роль остаётся ACTIVE по весам.
 - stt/tts/ocr/segment/visfeat/summarizer/pairrank/jailbreak/factcheck: резидентной службы в этой задаче нет (нужны библиотеки onnx-asr / whisper.cpp-server / transformers) — веса на диске+RAM, роль ACTIVE по весам (так считает brain_boot).
 - Побочное наблюдение: `download_all.py`/`dl_daemon.py` переключают зеркало через `os.environ['HF_ENDPOINT']` во время работы, а huggingface_hub читает его при импорте — зеркало, вероятно, не срабатывало; `load_all_models.py` передаёт `endpoint=` явно.
+
+## Дополнение 2026-12-04 (forgotten-sweep): MX-7 + пропуски канона v10
+
+Существующие записи не менялись; добавлено 10 записей в `deploy/model_map.json` (итого 92) — `deploy/load_all_models.py` подхватывает их сам. Репозитории проверены по HF API (через WebFetch) 2026-12-04; все не gated. `include` теперь может быть списком шаблонов через `|` (изменены `load_all_models.select_allow` и `download_all.files_of`; прежние записи без `|` ведут себя как раньше).
+
+| модель | роль | repo | ГБ (оценка) | тир | проверка |
+|---|---|---|---|---|---|
+| gliner25-multi | ner (запасной, priority 9) | fastino/gliner2.5-multi-v1 | 1.2 | CPU/RAM авто | repo VERIFIED; Apache-2.0 |
+| llmlingua2-mbert | prompt_compress | microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank | 0.8 | CPU/RAM авто | repo VERIFIED; нужен ли именно mBERT-вариант — подтвердить у владельца |
+| siglip2-base | visfeat (после dinov2) | google/siglip2-base-patch16-224 | 1.6 | CPU/RAM авто | repo VERIFIED; Apache-2.0 |
+| tabicl-v2-clf | tabular | jingang/TabICL (`tabicl-classifier-v2-20260212.ckpt`) | 0.12 | CPU/RAM авто | repo+файл VERIFIED; BSD-3; `.ckpt` = pickle, недоверенный: загружать только после ревью |
+| compassverifier-3b | critic | opencompass/CompassVerifier-3B | 6.8 | CPU/RAM авто (веса); служба opt-in | repo VERIFIED; Apache-2.0 |
+| chatterbox-mtl | tts (после kokoro, priority 9) | ResembleAI/chatterbox (только файлы V3) | 3.4 | CPU/RAM авто | repo VERIFIED (MIT); **состав файлов V3 UNVERIFIED** (репо 23.6 ГБ, pt+safetensors) |
+| protectai-rejection | factcheck (запасной) | protectai/distilroberta-base-rejection-v1 | 0.35 | CPU/RAM авто | repo VERIFIED; Apache-2.0; из канона v10 (банк моделей) |
+| flux2-klein-4b | image_gen | black-forest-labs/FLUX.2-klein-4B | 23.7 | **ТИР СОЗДАТЕЛЯ (VRAM)**, только `NOX_LOAD_HEAVY=1` на диск | repo VERIFIED; Apache-2.0 |
+| ace-step-1.5 | audio_gen | ACE-Step/Ace-Step1.5 | 10.1 | **ТИР СОЗДАТЕЛЯ (VRAM)** | repo VERIFIED (MIT); рантайм-код `*.py` не качаем -> нужен пакет ACE-Step, UNVERIFIED |
+| gpt-oss-120b | advisor (глубокое рассуждение) | ggml-org/gpt-oss-120b-GGUF (`gpt-oss-120b-MXFP4.gguf`) | ~63 | **GPU-тир**, только `NOX_LOAD_GPU_TIER=1` | repo VERIFIED; размер файла UNVERIFIED; диск почти полон |
+
+Авто-прогон добавляет ~13.7 ГБ диска (6 CPU-моделей + protectai). Не добавлено (repo не подтверждён): DUSHA (эмоции по речи, канон v10); RouteLLM-класс и Promptist-класс закрываются существующими arch-router-1.5b и query-expander-1.7b. `download_mx_models.sh` для MX-7 больше не нужен (его запись Chatterbox без `include` качала бы весь репо 23.6 ГБ — не запускать).

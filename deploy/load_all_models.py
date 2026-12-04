@@ -30,8 +30,11 @@ def log(*a):
         except Exception: pass
 
 # ---------------- знание о моделях (проверено HF API 2026-12-04 для 45 записей ролей HOLD; размеры в ГБ = выбранные файлы) ----------------
-GPU_TIER = {"body", "body-mtp", "opus-35b", "glm-47", "coder-30b", "qwen3-30b-a3b", "qwq-32b", "qwen3-32b", "mistral-small-24b", "gpt-oss-20b", "devstral-small-2-24b"}
-HEAVY = {"skywork-reward": "8B fp16 HF (15.0 ГБ), нет GGUF; на CPU непрактично; роль reward закрывает skywork-reward-small",
+# MX-7 (2026-12-04): flux2-klein-4b = генерация на VRAM -> тир Создателя; остальные 6 MX — CPU/RAM
+GPU_TIER = {"gpt-oss-120b", "body", "body-mtp", "opus-35b", "glm-47", "coder-30b", "qwen3-30b-a3b", "qwq-32b", "qwen3-32b", "mistral-small-24b", "gpt-oss-20b", "devstral-small-2-24b"}
+HEAVY = {"ace-step-1.5": "музыка/звук ~10 ГБ, генерация на VRAM по запросу (канон допол. 03.12 §3: вытесняет советников); рантайм-код *.py не качаем, нужен пакет ACE-Step",
+         "flux2-klein-4b": "4B diffusion, ~23.7 ГБ в репо, генерация требует VRAM (свободно ~14.6 ГБ при теле 22 ГБ); канон-рисование = flux q4_0+ComfyUI :8500",
+         "skywork-reward": "8B fp16 HF (15.0 ГБ), нет GGUF; на CPU непрактично; роль reward закрывает skywork-reward-small",
          "math-prm": "7B fp16 HF (15.3 ГБ), нет GGUF; роль prm без него остаётся HOLD",
          "bespoke-minicheck-7b": "7B fp16 HF (15.5 ГБ), нет GGUF, CC BY-NC; роль factcheck закрывает minicheck",
          "lynx-8b": "8B fp16 HF (16.1 ГБ), нет GGUF; роль factcheck закрывает minicheck",
@@ -43,7 +46,8 @@ KNOWN_GB = {"qwen3-reranker-0.6b": 1.19, "bge-reranker": 2.27, "qwen3-reranker-4
             "dinov2-small": 0.09, "skywork-vl-reward": 16.58, "paddleocr-vl-1.6": 1.92, "sam2.1-hiera-tiny": 0.16, "ui-tars-1.5-7b": 4.68, "ui-tars-1.5-7b-mmproj": 0.86,
             "arch-router-1.5b": 0.99, "math-prm": 15.26, "skywork-reward": 15.01, "skywork-reward-small": 3.44, "pairrm": 1.74, "math-1.5b": 0.99, "math-7b": 4.68,
             "qwen3-4b-thinking-2507": 2.50, "sweep-next-edit-1.5b": 1.54, "draft-0.5b": 0.40, "draft-qwen3-0.6b": 0.64, "coderankembed-gguf": 0.15, "body-mtp": 22.66,
-            "prompt-guard": 1.1}
+            "prompt-guard": 1.1,
+            "gliner25-multi": 1.2, "llmlingua2-mbert": 0.8, "siglip2-base": 1.6, "tabicl-v2-clf": 0.12, "compassverifier-3b": 6.8, "flux2-klein-4b": 23.7, "chatterbox-mtl": 3.4, "protectai-rejection": 0.35, "ace-step-1.5": 10.1, "gpt-oss-120b": 63.0}
 GATED = {"skywork-vl-reward": "gated(auto): нужно принять лицензию на HF", "prompt-guard": "gated(manual, Meta): нужен одобренный доступ владельца HF"}
 ONNX_PICK = {"kokoro-tts": ["onnx/model.onnx", "onnx/model_quantized.onnx", "voices/*", "*.json"], "silero-vad": ["onnx/model.onnx", "*.json"]}
 # резидентные CPU-службы ролей (только основная модель роли; fallback остаются весами в RAM). Порты 8301+ ВНЕ скана brain_boot (8090-8200): не перехватывают роли совета.
@@ -58,7 +62,7 @@ SERVE = {"qwen3-embed-4b": dict(role="embed", port=8301, kind="llama", args=["--
          "silero-vad": dict(role="vad", port=8309, kind="onnx", file="onnx/model.onnx", onnx_role="infer")}
 WEIGHTS_ONLY_NOTE = {"draft-qwen3-0.6b": "файл-черновик для -md у GPU-swap (резидентной службы нет)", "draft-0.5b": "файл-черновик для -md у GPU-swap"}
 HF_REMOTE_CODE = {"gte-multilingual", "pairrm", "qwen3-asr-0.6b", "paddleocr-vl-1.6", "qwen3-tts-1.7b", "qwen3-tts-0.6b", "gliner", "gen_fuser"}
-HOLD_ASSUMED = "reranker query_expand summarizer factcheck embed stt tts vad vision visfeat vision_reward ocr segment router reward prm pairrank math mmproj nextedit gui jailbreak body_mtp code_embed draft".split()
+HOLD_ASSUMED = "audio_gen prompt_compress tabular critic image_gen reranker query_expand summarizer factcheck embed stt tts vad vision visfeat vision_reward ocr segment router reward prm pairrank math mmproj nextedit gui jailbreak body_mtp code_embed draft".split()
 
 def role_of(e): return ROLES.classify(e)
 def tier(e):
@@ -93,7 +97,7 @@ def hf_info(repo, ep):
     from huggingface_hub import HfApi
     return HfApi(endpoint=ep or None).model_info(repo, files_metadata=True)
 def select_allow(e, sibs):
-    if e.get("include"): return [e["include"]]
+    if e.get("include"): return e["include"].split("|")   # "a|b|c" = несколько шаблонов (MX-7)
     if e["name"] in ONNX_PICK: return ONNX_PICK[e["name"]]
     pats = ["*.json", "*.txt", "*.model", "*.yaml", "*.yml", "*.tiktoken", "colbert_linear.pt", "sparse_linear.pt"]   # НИКАКИХ *.py (недоверенный код)
     names = [s.rfilename for s in (sibs or [])]

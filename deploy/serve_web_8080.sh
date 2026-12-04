@@ -2,22 +2,28 @@
 # NOX веб + АДАПТЕР протокола (веб ждёт /api/turn поток и /v7/*, мозг отвечает /chat). 0.0.0.0:8080. Идемпотентно.
 cd /workspace/nox 2>/dev/null || exit 1
 mkdir -p agent/out ops
-echo "== обновляю веб (web-live) =="
-if [ ! -d webserve/.git ]; then
-  git clone -q --depth 1 -b web-live https://github.com/MSSTXNEWS/nox-helion-pp-private-build webserve 2>&1 | tail -1
+# ПАРАМЕТРЫ (по умолчанию = прежнее поведение: ветка web-live, папка webserve, порт 8080). Ветку живого веба можно сменить файлом state/web_branch
+# (его пишет deploy/nox_full_enable.sh после успешного smoke-теста редизайна; откат = записать туда web-live) либо env NOX_WEB_BRANCH/NOX_WEB_DIR/NOX_WEB_PORT (staging-порт).
+PORT="${NOX_WEB_PORT:-8080}"; export NOX_WEB_PORT="$PORT"
+WEB_BRANCH="${NOX_WEB_BRANCH:-}"; [ -z "$WEB_BRANCH" ] && [ "$PORT" = "8080" ] && [ -s state/web_branch ] && WEB_BRANCH=$(head -1 state/web_branch | tr -dc 'A-Za-z0-9._/-')
+WEB_BRANCH="${WEB_BRANCH:-web-live}"
+WEB_DIR="${NOX_WEB_DIR:-}"; [ -z "$WEB_DIR" ] && { [ "$WEB_BRANCH" = "web-live" ] && WEB_DIR=webserve || WEB_DIR="webserve_$(echo "$WEB_BRANCH" | tr '/' '_')"; }
+echo "== обновляю веб ($WEB_BRANCH -> $WEB_DIR, порт $PORT) =="
+if [ ! -d "$WEB_DIR/.git" ]; then
+  git clone -q --depth 1 -b "$WEB_BRANCH" https://github.com/MSSTXNEWS/nox-helion-pp-private-build "$WEB_DIR" 2>&1 | tail -1
 else
-  git -C webserve fetch -q --depth 1 origin web-live 2>/dev/null && git -C webserve reset -q --hard origin/web-live 2>/dev/null
+  git -C "$WEB_DIR" fetch -q --depth 1 origin "$WEB_BRANCH" 2>/dev/null && git -C "$WEB_DIR" reset -q --hard "origin/$WEB_BRANCH" 2>/dev/null
 fi
-WEBROOT=/workspace/nox/webserve
+WEBROOT=/workspace/nox/$WEB_DIR
 [ -f "$WEBROOT/index.html" ] || WEBROOT="$WEBROOT/dist"
 echo "WEBROOT=$WEBROOT ; index: $([ -f "$WEBROOT/index.html" ] && echo OK || echo MISSING)"
-pkill -f nox_web8080.py 2>/dev/null
-pkill -f nox_web_proxy.py 2>/dev/null
-fuser -k 8080/tcp 2>/dev/null
+pkill -f "nox_web${PORT}.py" 2>/dev/null
+[ "$PORT" = "8080" ] && pkill -f nox_web_proxy.py 2>/dev/null
+fuser -k "${PORT}/tcp" 2>/dev/null
 sleep 2
-cat > ops/nox_web8080.py <<'PY'
+cat > "ops/nox_web${PORT}.py" <<'PY'
 import os,sys,json,uuid,threading,http.server,socketserver,http.client,socket
-WEBROOT=sys.argv[1]; PORT=8080
+WEBROOT=sys.argv[1]; PORT=int(os.environ.get("NOX_WEB_PORT","8080"))
 RAZUM=("127.0.0.1",8790); STUDII=("127.0.0.1",8791)
 BRAIN_T=float(os.environ.get("NOX_BRAIN_TIMEOUT","420"))   # глубокие режимы (Глубоко/Совет) отвечают одним JSON после всего каскада; 200с было впритык
 STREAM=os.environ.get("NOX_STREAM","1")!="0"   # PERF-02: стрим от мозга (выкл -> один delta как раньше)
@@ -220,12 +226,12 @@ with S(("0.0.0.0",PORT),H) as s:
     print("NOX web+adapter on 0.0.0.0:%d root=%s (/api/turn->/chat, /v7/*)"%(PORT,WEBROOT),flush=True)
     s.serve_forever()
 PY
-nohup python3 ops/nox_web8080.py "$WEBROOT" > agent/out/nox_web8080.log 2>&1 &
+nohup python3 "ops/nox_web${PORT}.py" "$WEBROOT" > "agent/out/nox_web${PORT}.log" 2>&1 &
 sleep 3
-echo "== РЕЗУЛЬТАТ 8080 =="; cat agent/out/nox_web8080.log
+echo "== РЕЗУЛЬТАТ $PORT =="; cat "agent/out/nox_web${PORT}.log"
 echo "== проверка локально =="
-curl -s -o /dev/null -w "GET / -> %{http_code}\n" -m6 http://127.0.0.1:8080/ 2>&1
-curl -s -o /dev/null -w "GET /v7/health -> %{http_code}\n" -m10 http://127.0.0.1:8080/v7/health 2>&1
+curl -s -o /dev/null -w "GET / -> %{http_code}\n" -m6 http://127.0.0.1:$PORT/ 2>&1
+curl -s -o /dev/null -w "GET /v7/health -> %{http_code}\n" -m10 http://127.0.0.1:$PORT/v7/health 2>&1
 echo "POST /api/turn (привет):"
-curl -s -m60 -H "Content-Type: application/json" -d '{"message":"привет","mode":"instant"}' http://127.0.0.1:8080/api/turn 2>&1 | head -c 600
+curl -s -m60 -H "Content-Type: application/json" -d '{"message":"привет","mode":"instant"}' http://127.0.0.1:$PORT/api/turn 2>&1 | head -c 600
 echo; echo "DONE"

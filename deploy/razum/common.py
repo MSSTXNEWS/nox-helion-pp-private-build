@@ -134,6 +134,7 @@ def ask(name_or_port, messages, max_tokens=512, temp=0.6, timeout=300):
         payload = {"messages": messages, "max_tokens": max_tokens, "temperature": temp}
         if no_think: payload["chat_template_kwargs"] = {"enable_thinking": False}  # ответ сразу в content, быстрее
         if mdl: payload["model"] = mdl   # swap маршрутизирует по полю model
+        if os.environ.get("NOX_KV_REUSE", "1") == "1": payload["cache_prompt"] = True   # ACCEL: переиспользование KV общего префикса (llama.cpp); выкл NOX_KV_REUSE=0
         req = urllib.request.Request(base + "/v1/chat/completions",
                                      data=json.dumps(payload).encode(),
                                      headers={"Content-Type": "application/json"})

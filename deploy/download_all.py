@@ -21,7 +21,7 @@ def size_hint(e):
 def abspath(p): return p if p.startswith("/") else R+"/"+p
 def ram_path(e): return RAMDIR.rstrip("/")+"/"+e["name"]
 def files_of(d,inc):
-    pats=[inc] if inc else list(EXT); out=[]
+    pats=inc.split("|") if inc else list(EXT); out=[]   # "a|b" = несколько шаблонов
     for pt in pats:
         out+=glob.glob(d+"/**/"+pt,recursive=True)
     return sorted(set(f for f in out if os.path.isfile(f) and "/.cache/" not in f))
