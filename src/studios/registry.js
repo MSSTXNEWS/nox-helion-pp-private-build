@@ -24,11 +24,31 @@ export const DEFS = {
     cards: [{ type: 'term', title: 'Термин', fields: [F('text', 'термин = перевод')] }, { type: 'paragraph', title: 'Перевод абзаца', fields: [F('text', 'Оригинал → перевод')] }, { type: 'note', title: 'Замечание', fields: [F('text', 'Сомнение или контекст')] }],
     quick: ['Выпиши ключевые термины из документа', 'Проверь единообразие терминов', 'Предложи стиль перевода для этого текста'] }
 };
-/** валидатор карточки по её схеме: [] = ок, иначе список ошибок с указанием поля */
+/* ---- Ajv 8 (JSON Schema, vendor/ajv): схема карточки по типу + схема самого реестра. Контракт прежний: validateCard(def, card) -> [] | ['поле: причина'] ---- */
+const { Ajv } = await import('../../vendor/ajv/ajv.bundle.mjs');
+const ajv = new Ajv({ allErrors: true, strict: false });
+export const cardSchema = (t) => ({ $id: 'card-' + t.type + '-' + Math.random().toString(36).slice(2, 7), type: 'object', required: ['id', 'type', 'title', 'status', 'version', 'refs', 'payload'],
+  properties: { id: { type: 'string', minLength: 1 }, type: { const: t.type }, title: { type: 'string', minLength: 1 }, status: { enum: ['draft', 'accepted', 'rejected'] }, version: { type: 'integer', minimum: 1 }, refs: { type: 'array', items: { type: 'string' } }, stage: { type: 'string' },
+    payload: { type: 'object', required: t.fields.filter((f) => f.req).map((f) => f.k), properties: Object.fromEntries(t.fields.map((f) => [f.k, { type: 'string', ...(f.req ? { pattern: '\\S' } : {}) }])) } } });
+const compiled = new WeakMap();
+const fmt = (def, t, e) => {
+  const path = (e.instancePath || '').replace(/^\//, '').replace(/\//g, '.'); const f = (k) => t.fields.find((x) => x.k === k);
+  if (e.keyword === 'required') { const k = e.params.missingProperty, full = path ? path + '.' + k : k; return `${full}: ${path === 'payload' && f(k) ? '«' + f(k).label + '» ' : ''}обязательно`; }
+  if (e.keyword === 'pattern' || e.keyword === 'minLength') return `${path}: не должно быть пустым${path.startsWith('payload.') && f(path.slice(8)) ? ' («' + f(path.slice(8)).label + '»)' : ''}`;
+  if (e.keyword === 'enum') return `${path}: ${e.params.allowedValues.join('|')}`; if (e.keyword === 'minimum') return `${path}: целое ≥ 1`;
+  return `${path || '(карточка)'}: ${e.message}`;
+};
+/** валидатор карточки по её JSON Schema (Ajv): [] = ок, иначе список ошибок с указанием поля */
 export function validateCard(def, card) {
   const t = def.cards.find((c) => c.type === card?.type); if (!t) return [`type: неизвестный тип «${card?.type}»`];
-  const e = []; for (const k of ['id', 'type', 'title', 'status']) if (typeof card[k] !== 'string' || !card[k]) e.push(`${k}: обязательно (строка)`);
-  if (!Number.isInteger(card.version) || card.version < 1) e.push('version: целое ≥ 1'); if (!Array.isArray(card.refs)) e.push('refs: массив');
-  for (const f of t.fields) { const v = card.payload?.[f.k]; if (f.req && (typeof v !== 'string' || !v.trim())) e.push(`payload.${f.k}: «${f.label}» обязательно`); }
-  if (!['draft', 'accepted', 'rejected'].includes(card.status)) e.push('status: draft|accepted|rejected'); return e;
+  let v = compiled.get(t); if (!v) { v = ajv.compile(cardSchema(t)); compiled.set(t, v); }
+  return v(card) ? [] : [...new Set(v.errors.map((e) => fmt(def, t, e)))];
 }
+/* схема реестра студий: неверное описание студии отклоняется с указанием поля (DES-STUDIO-CHAT-000) */
+const fieldS = { type: 'object', required: ['k', 'label', 'kind', 'req'], properties: { k: { type: 'string', minLength: 1 }, label: { type: 'string', minLength: 1 }, kind: { enum: ['text', 'textarea'] }, req: { type: 'boolean' } } };
+export const registrySchema = { type: 'object', minProperties: 1, additionalProperties: { type: 'object', required: ['title', 'role', 'stages', 'cards', 'quick'], properties: { title: { type: 'string', minLength: 1 }, role: { type: 'string', minLength: 10 }, guard: { enum: ['corpus'] }, stages: { type: 'array', minItems: 1, items: { type: 'string', minLength: 1 } }, quick: { type: 'array', items: { type: 'string', minLength: 1 } },
+  cards: { type: 'array', minItems: 1, items: { type: 'object', required: ['type', 'title', 'fields'], properties: { type: { type: 'string', minLength: 1 }, title: { type: 'string', minLength: 1 }, onlyFromCorpus: { type: 'boolean' }, fields: { type: 'array', minItems: 1, items: fieldS } } } } } } };
+const regV = ajv.compile(registrySchema);
+export const validateRegistry = (defs) => (regV(defs) ? [] : [...new Set(regV.errors.map((e) => `${(e.instancePath || '/').slice(1).replace(/\//g, '.') || '(реестр)'}: ${e.message}${e.params?.missingProperty ? ' «' + e.params.missingProperty + '»' : ''}`))]);
+export const REGISTRY_ERRORS = validateRegistry(DEFS);
+if (REGISTRY_ERRORS.length) console.error('реестр студий невалиден:', REGISTRY_ERRORS);

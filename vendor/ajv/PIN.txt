@@ -1,0 +1,2 @@
+Ajv 8.20.0 (MIT), ESM-бандл: esbuild --bundle --minify --format=esm --platform=browser из `import Ajv from 'ajv'`.
+Требует new Function (генерация валидаторов): при введении CSP нужен 'unsafe-eval' для этого модуля, либо заменить на @cfworker/json-schema 4.1.8 (MIT, без eval).

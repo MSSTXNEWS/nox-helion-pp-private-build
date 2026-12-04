@@ -1,0 +1,27 @@
+{"t": "meta", "cid": "f1xture-0003", "turn": "t1", "model": "nox", "rid": "7c0c7c0c7c0c"}
+{"t": "delta", "text": "## Три то"}
+{"t": "delta", "text": "чки для п"}
+{"t": "delta", "text": "рогулки\n\n"}
+{"t": "delta", "text": "Координат"}
+{"t": "delta", "text": "ы точек:\n"}
+{"t": "delta", "text": "\n1. **Кра"}
+{"t": "delta", "text": "сная площ"}
+{"t": "delta", "text": "адь** — 5"}
+{"t": "delta", "text": "5.7539, 3"}
+{"t": "delta", "text": "7.6208\n2."}
+{"t": "delta", "text": " **Эрмита"}
+{"t": "delta", "text": "ж** — 59."}
+{"t": "delta", "text": "9398, 30."}
+{"t": "delta", "text": "3146\n3. *"}
+{"t": "delta", "text": "*Дворцова"}
+{"t": "delta", "text": "я набереж"}
+{"t": "delta", "text": "ная** — 5"}
+{"t": "delta", "text": "9.9411, 3"}
+{"t": "delta", "text": "0.3174\n\nМ"}
+{"t": "delta", "text": "аршруты м"}
+{"t": "delta", "text": "ежду горо"}
+{"t": "delta", "text": "дами здес"}
+{"t": "delta", "text": "ь не расс"}
+{"t": "delta", "text": "матривают"}
+{"t": "delta", "text": "ся.\n"}
+{"t": "done", "status": "ok", "turn": "t1"}

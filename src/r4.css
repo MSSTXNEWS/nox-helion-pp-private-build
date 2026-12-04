@@ -242,3 +242,39 @@ nox-chat .card[data-tpl="research"] .cb-prose { max-width: 72ch; line-height: 1.
 nox-chat .card[data-tpl="research"] .cb-prose h3, nox-chat .card[data-tpl="research"] .cb-prose h4 { margin-top: 14px; padding-bottom: 3px; border-bottom: 1px solid var(--borderColor-default); }
 nox-chat .card[data-tpl="research"] .cb[data-type="sources"] { order: 9; border-top: 1px solid var(--borderColor-default); padding-top: 8px; }
 nox-chat .card[data-tpl="research"] .tpl-kp li { border-style: dashed; }
+
+/* --- <nox-article-card>: лид, мета, факты, поповер источников [n]; шаблон «Места»: мини-карта --- */
+nox-chat .card[data-art] { position: relative; }
+nox-chat nox-article-card { display: block; padding: 10px 14px 0; }
+nox-chat nox-article-card[hidden] { display: none; }
+nox-chat .art-lede { margin: 0 0 4px; font: 650 clamp(16px, 1.9vw, 18px)/1.35 var(--nox-font-head, var(--nox-font-body)); color: var(--fgColor-default, var(--nox-text)); border-inline-start: 3px solid var(--nox-accent); padding-inline-start: 10px; }
+nox-chat .art-meta { margin: 0 0 8px; font-size: var(--rz-t-sm, 12px); color: var(--fgColor-muted, var(--nox-text-dim)); }
+nox-chat .art-facts { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+nox-chat .art-facts li { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border: 1px solid var(--borderColor-default, var(--nox-line)); border-radius: 10px; background: var(--rz-card2, var(--nox-surface-2)); position: relative; }
+nox-chat .art-facts b { font: 700 clamp(17px, 2vw, 21px)/1.1 var(--nox-font-head, var(--nox-font-body)); }
+nox-chat .art-facts span { font-size: var(--rz-t-sm, 12px); color: var(--fgColor-muted, var(--nox-text-dim)); }
+nox-chat .cite { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: inline-block; padding: 0 3px; margin: 0 1px; border-radius: 5px; font: 700 .78em/1.5 var(--nox-font-mono, monospace); vertical-align: baseline; color: var(--fgColor-accent, var(--nox-accent)); background: var(--bgColor-accent-muted, var(--nox-accent-soft)); }
+nox-chat .cite::before { content: ''; position: absolute; inset: -13px -5px; } /* зона нажатия ≥ 44 px по высоте */
+nox-chat .cite:hover { text-decoration: underline; }
+nox-chat .cite:focus-visible, nox-chat .art-pop :is(a, button):focus-visible { outline: var(--ring-w, 2px) solid var(--ring, var(--nox-accent)); outline-offset: 2px; }
+nox-chat .art-pop { position: absolute; z-index: 20; width: min(280px, calc(100% - 16px)); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--nox-line-strong, var(--borderColor-default)); background: var(--nox-bg, #111); color: var(--nox-text, #eee); box-shadow: 0 10px 30px oklch(0 0 0 / .35); }
+nox-chat .art-pop-t { margin: 0 0 2px; font-weight: 650; font-size: 13px; overflow-wrap: anywhere; }
+nox-chat .art-pop-h { margin: 0 0 8px; font-size: 11px; color: var(--nox-text-dim); }
+nox-chat .art-pop-b { display: flex; flex-wrap: wrap; gap: 6px; }
+nox-chat .art-pop-b :is(a, button) { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: 10px; border: 1px solid var(--nox-line-strong, var(--borderColor-default)); font: 600 12px var(--nox-font-body); color: var(--nox-text); }
+nox-chat .art-pop-b :is(a, button):hover { background: var(--nox-accent-soft); }
+nox-chat .src-chip.src-hit { outline: 2px solid var(--nox-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { nox-chat .art-pop, nox-chat .src-chip { transition: none; animation: none; } }
+nox-chat .tpl-map { padding: 8px 14px 0; display: grid; gap: 8px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+nox-chat .tpl-map-c { height: 240px; border-radius: 12px; border: 1px solid var(--borderColor-default, var(--nox-line)); background: var(--rz-card2, var(--nox-surface)); overflow: hidden; }
+nox-chat .tpl-map-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+nox-chat .tpl-map-l li { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+nox-chat .tpl-map-n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--nox-font-mono, monospace); background: var(--nox-accent); color: oklch(.16 .02 var(--h, 40)); }
+nox-chat .tpl-map-t { flex: 1; min-width: 0; font-size: 13px; overflow-wrap: anywhere; } nox-chat .tpl-map-t .mono { display: block; font-size: 11px; color: var(--fgColor-muted, var(--nox-text-dim)); }
+nox-chat .tpl-map-a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; border-radius: 10px; font: 600 12px var(--nox-font-body); color: var(--fgColor-accent, var(--nox-accent)); text-decoration: none; }
+nox-chat .tpl-map-a:hover { text-decoration: underline; } nox-chat .tpl-map-a:focus-visible { outline: 2px solid var(--nox-accent); outline-offset: 2px; }
+nox-chat .tpl-map-note { grid-column: 1 / -1; margin: 0; font-size: 11px; color: var(--fgColor-muted, var(--nox-text-dim)); }
+@media (max-width: 760px) { nox-chat .tpl-map { grid-template-columns: minmax(0, 1fr); } nox-chat .tpl-map-c { height: 200px; } }
+nox-chat .card[data-art] [data-lede-src] { display: none; } /* строка «Коротко/Вывод» уже вынесена в лид шапки; остаётся в DOM (копирование/печать берут исходный текст) */
+@media print { nox-chat .card[data-art] [data-lede-src] { display: block; } }
+nox-chat .art-facts .cite { align-self: flex-start; margin: 2px 0 0; }
