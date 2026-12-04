@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Музыкальный атлас NOX</title>
+<style>
+:root{--paper:#f7f3e9;--ink:#222a28;--muted:#53615b;--line:#c6c9ba;--green:#204b3b;--accent:#ae4d32;--olive:#e3e9d8;--soft:#fffaf1;--shadow:0 6px 30px #31462c0b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.48 "Atkinson Hyperlegible Next","Segoe UI",system-ui,sans-serif}
+main{max-width:1140px;margin:0 auto;padding:25px clamp(16px,4vw,50px) 55px}.head{display:flex;align-items:center;justify-content:space-between;padding:0 0 15px;border-bottom:1px solid var(--line);gap:20px}.wordmark{font:800 22px/1 Georgia,serif;letter-spacing:.12em}.version,.caps{font-size:12px;letter-spacing:.08em;font-weight:750;text-transform:uppercase;color:var(--muted)}.head .version{text-transform:none;letter-spacing:.02em;font-weight:550}
+h1,h2,h3,p{margin:0}h1,h2,.trackname{font-family:"Instrument Serif",Georgia,"Times New Roman",serif;font-weight:500}h1{font-size:clamp(45px,6.4vw,86px);line-height:.98;letter-spacing:-.055em;margin:28px 0 11px}h2{font-size:clamp(25px,3vw,37px);line-height:1.15;letter-spacing:-.035em}h3{font:700 16px/1.3 inherit}.lede{max-width:760px;color:var(--muted);font-size:clamp(15px,1.65vw,19px)}.score{border:1px solid #8c9e88;background:var(--olive);border-radius:17px;margin:24px 0 15px;padding:clamp(15px,2.6vw,30px);box-shadow:var(--shadow)}.scorehead,.transport,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.score .caps{color:var(--green)}.clock{font:14px/1.2 ui-monospace,monospace;color:var(--green);white-space:nowrap}.tracks{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 15px;border-block:1px solid #acbaa6}.track{min-width:0;padding:12px 10px 9px;border-right:1px solid #acbaa6;position:relative}.track:last-child{border-right:0;background:#f9f3df}.track.active{background:#c5d6b9}.trackname{font-size:clamp(17px,2.1vw,24px);letter-spacing:-.035em}.track canvas{display:block;width:100%;height:79px}.state{font-size:12px;color:var(--muted)}.track:last-child .state{color:#713923;font-weight:700}.buttons{display:flex;gap:7px;flex-wrap:wrap;align-items:center}button,select{font:inherit;border:1px solid #96a297;color:var(--ink);border-radius:8px;padding:8px 12px;background:var(--soft)}button{cursor:pointer;font-size:14px;font-weight:650}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #a44629;outline-offset:2px}button:hover:not(:disabled){border-color:var(--green)}.primary{background:var(--green);color:white;border-color:var(--green);padding-inline:17px}.note{font-size:13px;color:var(--muted)}.decision{background:var(--soft);border-left:4px solid var(--accent);padding:14px 17px;border-radius:0 9px 9px 0}.decision strong{font-weight:700}.decision p+p{margin-top:4px}.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;margin-top:19px}.panel{border:1px solid var(--line);border-radius:14px;padding:clamp(15px,2.2vw,24px);background:#fcf9f1}.panel p{margin:7px 0 10px}.field{display:block;margin:13px 0 5px;font-size:13px;color:var(--muted);font-weight:650}.selectline select{width:100%}.modes{display:flex;flex-wrap:wrap;gap:5px;border:0;padding:0;margin:13px 0 0}.modes legend{float:left;width:100%;margin-bottom:4px;font-weight:650;color:var(--muted);font-size:13px}.modes label{position:relative;cursor:pointer;background:white;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px}.modes label:has(input:checked){border-color:var(--green);background:#dfead9}.modes input{accent-color:var(--green);margin:0 3px 0 0}.block+.block{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}.block h3{font-size:16px}.actions{display:flex;gap:6px;flex-wrap:wrap}.controls{margin-top:9px}.decision .note{display:block}.chart{margin-top:10px;display:grid;gap:6px}.barrow{display:grid;grid-template-columns:7.5em 1fr 2.7em;align-items:center;gap:8px;font-size:13px}.meter{border-radius:6px;background:#dce2d3;height:6px;overflow:hidden}.meter span{display:block;background:var(--green);height:100%}.barrow:last-child .meter span{background:var(--accent)}.footer{border-top:1px solid var(--line);margin-top:20px;padding-top:12px;color:var(--muted);font-size:13px}.import{margin-top:16px}.filegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.filegrid label{font-weight:650;font-size:14px;min-width:0}.filegrid input{display:block;margin-top:6px;font:13px system-ui;max-width:100%;width:100%}.source{overflow-wrap:anywhere}.history{margin-top:17px}summary{cursor:pointer;font-weight:650}.history ol{margin:8px 0 0;padding:0 0 0 22px;font-size:14px}.history li{padding:4px 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.status{min-height:1.5em;margin-top:9px}
+@media(max-width:720px){.grid,.filegrid{grid-template-columns:1fr}.transport,.scorehead{align-items:flex-start}.transport{flex-direction:column}.tracks{grid-template-columns:repeat(2,1fr)}.track:nth-child(2){border-right:0}.track:nth-child(-n+2){border-bottom:1px solid #acbaa6}.track canvas{height:61px}.head{padding-bottom:10px}main{padding-top:15px}h1{margin-top:22px}.score{margin-top:18px}.clock{font-size:12px}}
+</style>
+<main>
+<header class="head"><span class="wordmark">NOX</span><span class="version">Автономная музыкальная студия</span></header>
+<h1>Музыкальный атлас</h1>
+<p class="lede">Четыре такта о неделе совместной работы. Последняя запись ещё открыта. Послушайте, как её окончание меняется с опытом, вашим поручением и подтверждением результата.</p>
+<section class="score" aria-labelledby="scoretitle">
+<div class="scorehead"><div><div class="caps">Партитура недели</div><h2 id="scoretitle">Четыре эпизода</h2></div><span class="clock">4/4 · 104 BPM</span></div>
+<div class="tracks" id="tracks"></div>
+<div class="transport"><div class="buttons"><button type="button" class="primary" id="play">▶ Слушать атлас</button><button type="button" id="compare">До и после</button><button type="button" id="stop" disabled>Стоп</button></div><button type="button" id="download">Скачать WAV</button></div>
+<p role="status" aria-live="polite" id="audioStatus" class="note status"></p>
+</section>
+<div class="decision" aria-live="polite"><p><strong id="picked"></strong></p><p id="why"></p><p class="note" id="mood"></p></div>
+<div class="grid">
+<section class="panel"><h2>Кто выбирает</h2>
+<p class="note">Вкус владельца сохраняется отдельно. Ваше поручение определяет звучание текущей версии.</p>
+<label class="field" for="taste">Моё любимое окончание</label>
+<div class="selectline"><select id="taste"><option value="chord">Полный аккорд</option><option value="pause">Открытая пауза</option></select></div>
+<fieldset class="modes"><legend>Решение для этой записи</legend>
+<label><input type="radio" name="mode" value="free">Выбор NOX</label>
+<label><input type="radio" name="mode" value="order">Моё поручение</label></fieldset>
+<div class="block" style="margin-top:15px"><h3>Как слушатели читают финал</h3><p class="note">Доля верных распознаваний состояния с поправкой на малую выборку. Один и тот же протокол учитывается один раз.</p><div class="chart" id="chart"></div></div>
+</section>
+<section class="panel"><h2>Что произошло</h2>
+<div class="block"><h3>Повторное прослушивание</h3><p class="note" id="pilot"></p><div class="actions"><button id="trial"></button><button id="repeatTrial">Повторить протокол</button></div></div>
+<div class="block"><h3>Готовность четвёртой записи</h3><p class="note" id="receiptText"></p><div class="actions"><button id="receipt"></button><button id="repeatReceipt">Повторить квитанцию</button></div></div>
+</section>
+</div>
+<section class="panel import"><h2>Результат ночной пробы</h2>
+<p class="note">Запустите два сохранённых примера ночной пробы и послушайте разницу. Браузер сверяет SHA-256 и заново вычисляет зазор между двумя текстовыми рамками. Файлы читаются локально.</p>
+<div class="actions"><button id="badExample">Пример с наложением</button><button id="goodExample">Исправленная раскладка</button></div>
+<details style="margin-top:12px"><summary>Проверить свои файлы</summary><p class="note">Укажите JSON-квитанцию и SVG с именем из поля artifact_name.</p><div class="filegrid"><label>JSON-квитанция пробы<input type="file" id="importJson" accept=".json,application/json"></label><label>SVG из этой же пробы<input type="file" id="importSvg" accept=".svg,image/svg+xml"></label></div>
+<div class="actions"><button id="importReceipt">Проверить результат</button></div></details><div class="controls"><button id="useTeaching">Вернуться к учебной записи</button></div>
+<p id="importNote" class="note source" role="status"></p>
+<label class="field" for="tone">Тон заметки после пробы</label><select id="tone"><option value="work">По делу</option><option value="play">Игра</option></select><p id="quip" role="status"></p></section>
+<details class="history"><summary>История решений и источники <span id="count"></span></summary><ol id="history"></ol></details>
+<p class="footer">Это проигрываемая модель поведения на учебных эпизодах. Стартовые протоколы и Р-17 — вымышленные примеры. Для импортированной пробы показывается отдельный источник. История хранится в этом браузере. Живые модели и службы NOX здесь не вызываются.</p>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const labels={pause:"открытая пауза",chord:"полный аккорд"};
+const storeKey="nox-musical-atlas-v1";
+const beat=60/104;
+const initial={v:1,taste:"chord",mode:"free",trial:false,receipt:false,surprise:0,checked:true,prev:null,seq:0,log:[],imported:{},activeImport:"",tone:"work"};
+function loadState(){try{const s=JSON.parse(localStorage.getItem(storeKey));if(s?.v===1&&(!s.imported||(typeof s.imported==="object"&&!Array.isArray(s.imported)))&&["chord","pause"].includes(s.taste)&&["order","free"].includes(s.mode)&&Array.isArray(s.log))return {...initial,...s,imported:s.imported||{},log:s.log.filter(x=>x&&typeof x.msg==="string"&&Number.isFinite(x.t))}}catch{}return {...initial,log:[]}}
+let st=loadState(),notice="",importMessage="",quip="",ctx=null,sources=[],timers=[],playing=false;
+function persist(){try{localStorage.setItem(storeKey,JSON.stringify(st))}catch{notice="Браузер запретил сохранение. История доступна до закрытия файла."}}
+function linked(){const r=Object.hasOwn(st.imported,st.activeImport)?st.imported[st.activeImport]:null;return r&&Number.isFinite(r.gap)&&Number.isInteger(r.min)?r:null}
+function resolved(){const result=linked();return result?result.outcome==="confirmed":st.receipt}
+function observations(){if(resolved())return {pause:[1,4],chord:[4,4],source:"З-01"};return st.trial?{pause:[3,9],chord:[6,9],source:"О-01 + О-02"}:{pause:[3,4],chord:[1,4],source:"О-01"}}
+function probability(pair){return (1+pair[0])/(2+pair[1])}
+function own(){const o=observations();return probability(o.pause)>=probability(o.chord)?"pause":"chord"}
+function chosen(){return st.mode==="order"?st.taste:own()}
+function cautious(){return st.mode==="free"&&!resolved()&&(st.trial||linked()?.outcome==="refuted")&&!st.checked&&Date.now()-st.surprise<15*60*1000}
+function journal(msg){st.log.unshift({n:++st.seq,t:Date.now(),msg});st.log=st.log.slice(0,80)}
+function change(fn,msg){++playToken;stopAudio(false);const before=chosen();quip="";fn();st.prev=before;journal(msg);notice="";persist();render()}
+function duplicate(msg){notice=msg+" Уже учтено один раз.";render()}
+if(!st.seq){journal("О-01. На открытой записи пауза правильно понята в 3 из 4 случаев, аккорд — в 1 из 4. З-01. На завершённой записи пауза правильно понята в 1 из 4 случаев, аккорд — в 4 из 4.");persist()}
+const motifs=[
+ [[0,62,.65],[1,65,.65],[2,69,1.45]],
+ [[0,67,.7],[1,69,.65],[2,72,.7],[3,71,.7]],
+ [[0,69,.6],[.75,66,.6],[1.5,64,.9],[3,67,.65]],
+ [[0,65,.65],[1,69,.65]]];
+function events(i,end){const basic=motifs[i];if(i!==3)return basic;if(end==="pause")return [...basic,[2,71,.48]];return [...basic,[2,67,.64],[3,60,.87],[3,64,.87],[3,67,.87]]}
+const names=["Начало","Поиск","Встреча","Возвращение"];
+function draw(canvas,i,end){const box=canvas.getBoundingClientRect(),w=Math.max(70,box.width),h=box.height,d=Math.min(3,window.devicePixelRatio||1);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);const c=canvas.getContext("2d");c.scale(d,d);const margin=6,gap=h/11,base=h*.61;c.lineWidth=1;c.strokeStyle="#98a78e";for(let j=0;j<5;j++){const y=base+(j-2)*gap;c.beginPath();c.moveTo(margin,y);c.lineTo(w-margin,y);c.stroke()}c.fillStyle=c.strokeStyle=i===3?"#92472d":"#294d3a";const notes=events(i,end);for(let n=0;n<notes.length;n++){const [t,p]=notes[n],x=margin+6+(w-2*margin-14)*(t+.2)/4,y=base-(p-65)*gap/3.0;c.beginPath();c.ellipse(x,y,4.7,3.2,-.27,0,Math.PI*2);c.fill();c.lineWidth=1.5;c.beginPath();c.moveTo(x+4,y-.3);c.lineTo(x+4,Math.max(4,y-18));c.stroke()}if(i===3&&end==="pause"){const x=w*.83;c.lineWidth=2;c.beginPath();c.moveTo(x,base-gap);c.lineTo(x+5,base-gap*.3);c.lineTo(x,base+gap*.6);c.lineTo(x+4,base+gap);c.stroke()}}
+function drawAll(){document.querySelectorAll(".track canvas").forEach((c,i)=>draw(c,i,chosen()))}
+function render(){const o=observations(),style=chosen(),my=own(),imp=linked();
+ el("tone").value=st.tone;el("quip").textContent=quip;el("taste").value=st.taste;document.querySelectorAll("input[name=mode]").forEach(x=>x.checked=x.value===st.mode);
+ el("picked").textContent=(st.mode==="free"?"Выбор NOX":"Поручение владельца")+" — "+labels[style]+".";
+ el("why").textContent=(imp?(imp.outcome==="confirmed"?"Проверка рамок пройдена. ":"Проверка рамок не пройдена. "):(st.receipt?"Четвёртый эпизод подтверждён учебной квитанцией Р-17. ":"Четвёртый эпизод открыт. "))+(st.mode==="order"?"Ваше окончание звучит в этой версии. Сам NOX по протоколу "+o.source+" выбрал бы вариант «"+labels[my]+"».":"Для этого состояния протокол "+o.source+" даёт больше верных распознаваний варианту «"+labels[my]+"».");
+ el("mood").textContent=cautious()?"Настороженность. Результат требует сверки. При следующем прослушивании NOX сначала даст сравнить две концовки.":(st.trial||imp?.outcome==="refuted")&&st.checked&&!resolved()?"Проверка проведена. Следующее прослушивание начинается сразу с атласа.":resolved()?"Облегчение. Можно сразу проиграть готовую версию.":"Спокойствие. Атлас прозвучит без предварительной проверки.";
+ el("pilot").textContent=st.trial?"О-02 учтён. Ещё пять слушателей сочли аккорд понятнее на открытой записи.":"О-02. Вторая группа из пяти слушателей поняла открытый эпизод с аккордом в 5 из 5 случаев, с паузой — в 0 из 5.";
+ el("trial").textContent=st.trial?"Отозвать О-02":"Учесть О-02";el("repeatTrial").disabled=!st.trial;
+ el("receiptText").textContent=st.receipt?"Р-17 принята. Завершение относится только к четвёртому эпизоду.":"Р-17. В учебной сцене исполнитель подтвердил сохранение последней карточки. Квитанцию можно внести или отозвать.";
+ el("receipt").disabled=!!imp;el("receipt").textContent=st.receipt?"Отозвать Р-17":"Подтвердить Р-17";el("repeatReceipt").disabled=!st.receipt||!!imp;el("useTeaching").disabled=!imp;el("importNote").textContent=importMessage||(imp?"Источник — "+imp.artifact_name+" · "+imp.event_id+". Байты совпали с SHA-256. По координатам зазор "+imp.gap+" px при требовании "+imp.min+" px. "+(imp.inside?"Обе рамки внутри. ":"Одна рамка вышла за границу. ")+(imp.reference?"Сохранённый образец ночной пробы.":"Новый экспорт. Порог взят из выбранного файла. Авторство файла не удостоверяется."):"Ожидаются nox.atlas.receipt.v1, проект atlas-demo, предмет label-layout. Один JSON без байтов SVG остаётся заявлением.");
+ el("compare").disabled=playing||!st.prev;el("play").disabled=playing;el("stop").disabled=!playing;
+ el("audioStatus").textContent=notice||"Нажмите «Слушать атлас». Звук включается только по вашему действию.";
+ el("chart").innerHTML=["pause","chord"].map(k=>{const pct=Math.round(100*probability(o[k]));return '<div class="barrow"><span>'+labels[k]+'</span><div class="meter"><span style="display:block;width:'+pct+'%"></span></div><b>'+pct+'%</b></div>'}).join("");
+ el("history").replaceChildren(...st.log.map(e=>{const li=document.createElement("li");li.textContent=new Date(e.t).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})+" · "+e.msg;return li}));
+ el("count").textContent="("+st.log.length+")";
+ document.querySelectorAll(".track .state").forEach((v,i)=>v.textContent=i===3?(resolved()?"Подтверждён":"Открыт")+" · "+labels[style]:"Завершён");
+ drawAll()}
+el("tracks").innerHTML=names.map((n,i)=>'<div class="track"><div class="trackname">'+n+'</div><canvas aria-hidden="true"></canvas><div class="state"></div></div>').join("");
+el("taste").onchange=e=>change(()=>st.taste=e.target.value,"Владелец выбрал любимое окончание «"+labels[e.target.value]+"».");
+document.querySelectorAll("input[name=mode]").forEach(x=>x.onchange=()=>change(()=>st.mode=x.value,x.value==="free"?"Владелец передал редакторское решение NOX.":"Владелец поручил сыграть своё окончание."));
+el("trial").onclick=()=>{const was=st.trial;change(()=>{st.trial=!was;if(!linked()){st.checked=was;st.surprise=was?0:Date.now()}},was?"О-02 отозван. Оценки пересчитаны из действующих наблюдений.":"О-02 внесён. Для открытого финала добавлено пять сравнений, предпочтение пересчитано.")};
+el("receipt").onclick=()=>{const was=st.receipt;change(()=>{st.receipt=!was},was?"Р-17 отозвана. Четвёртый эпизод снова открыт.":"Р-17 принята от учебного исполнителя. Последний эпизод завершён.")};
+el("repeatTrial").onclick=()=>duplicate("Протокол О-02 совпадает с сохранённым.");
+el("repeatReceipt").onclick=()=>duplicate("Квитанция Р-17 совпадает с сохранённой.");
+el("useTeaching").onclick=()=>{importMessage="";change(()=>{st.activeImport="";st.checked=true},"Действует учебная версия. Сведения о проверенных файлах сохранены в истории.")};
+const reference={"refuted":{"receipt":{"artifact_name":"dbebd16f5df1c205ebfefbc3f88230e499c8e7a82952f18ec55b9869a5dd2c70.svg","artifact_sha256":"dbebd16f5df1c205ebfefbc3f88230e499c8e7a82952f18ec55b9869a5dd2c70","event_id":"label-162ed9df9ddbc5c78eb3bfecd5e57594a8e84bc011b0008ad52a5e92a6a4f568","outcome":"refuted","project_id":"atlas-demo","schema":"nox.atlas.receipt.v1","subject":"label-layout","summary":"inline / build: зазор по рамкам -15 px, требуется 4 px; подпись выходит за границу экрана."},"bytes":"PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iNzIiIHZpZXdCb3g9IjAgMCAxOTIgNzIiPjx0aXRsZT5Nb25vc3BhY2UgbGFiZWwgZ2VvbWV0cnk8L3RpdGxlPjx0ZXh0IHg9IjEyIiB5PSIyMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iOTkiIGxlbmd0aEFkanVzdD0ic3BhY2luZ0FuZEdseXBocyI+Q09NUElMQVRJT048L3RleHQ+PHRleHQgeD0iOTYiIHk9IjIwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMDgiIGxlbmd0aEFkanVzdD0ic3BhY2luZ0FuZEdseXBocyI+VkVSSUZZIEFHQUlOPC90ZXh0Pjwvc3ZnPg=="},"confirmed":{"receipt":{"artifact_name":"6993bb7f6a0ddbc9023cf438927c82948a4bf34d8dd74395430cd9f54ddb73da.svg","artifact_sha256":"6993bb7f6a0ddbc9023cf438927c82948a4bf34d8dd74395430cd9f54ddb73da","event_id":"label-5ce3513548c6d5d076bff443ad0b456875d69aadb4a8e0785e6668d2f6d231ef","outcome":"confirmed","project_id":"atlas-demo","schema":"nox.atlas.receipt.v1","subject":"label-layout","summary":"stacked / release: зазор по рамкам 18 px, требуется 4 px; обе подписи в области экрана."},"bytes":"PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjQiIGhlaWdodD0iNzIiIHZpZXdCb3g9IjAgMCAyMjQgNzIiPjx0aXRsZT5Nb25vc3BhY2UgbGFiZWwgZ2VvbWV0cnk8L3RpdGxlPjx0ZXh0IHg9IjEyIiB5PSIyMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTE3IiBsZW5ndGhBZGp1c3Q9InNwYWNpbmdBbmRHbHlwaHMiPlJFTEVBU0UgTk9URVM8L3RleHQ+PHRleHQgeD0iMTIiIHk9IjU2IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTciIGxlbmd0aEFkanVzdD0ic3BhY2luZ0FuZEdseXBocyI+T1BFTiBSRUNFSVBUUzwvdGV4dD48L3N2Zz4="}};
+function validateReceipt(v){
+ if(!v||typeof v!=="object"||Array.isArray(v)||v.schema!=="nox.atlas.receipt.v1"||v.project_id!=="atlas-demo"||v.subject!=="label-layout")throw Error("Нужна квитанция nox.atlas.receipt.v1 проекта atlas-demo о проверке label-layout.");
+ if(typeof v.event_id!=="string"||!v.event_id.trim()||v.event_id.length>180||/[\u0000-\u001f\u007f]/.test(v.event_id)||["constructor","prototype","__proto__"].includes(v.event_id))throw Error("Неверный идентификатор события.");
+ if(!["confirmed","refuted"].includes(v.outcome)||typeof v.artifact_sha256!=="string"||!/^([0-9a-f]{64})$/i.test(v.artifact_sha256))throw Error("Квитанция содержит неверный исход или SHA-256.");
+ if(typeof v.artifact_name!=="string"||!v.artifact_name.toLowerCase().endsWith(".svg")||v.artifact_name===".."||v.artifact_name.length>180||/[\\/<>:\u0000-\u001f\u007f]/.test(v.artifact_name))throw Error("Имя артефакта должно обозначать один SVG-файл без пути.");
+ if(typeof v.summary!=="string"||!v.summary.trim()||v.summary.length>2000)throw Error("В квитанции нужно короткое описание проверки.");
+ let rule=null;
+ if(v.geometry_rule!==undefined){
+  const g=v.geometry_rule;
+  if(!g||g.version!=="label-box-v1"||!Number.isInteger(g.min_gap)||g.min_gap<0||g.min_gap>32||!Number.isSafeInteger(g.revision)||g.revision<1)throw Error("В квитанции неизвестное правило измерения.");
+  rule={version:g.version,min_gap:g.min_gap,revision:g.revision}
+ }
+ return {rule,event_id:v.event_id,outcome:v.outcome,artifact_sha256:v.artifact_sha256.toLowerCase(),artifact_name:v.artifact_name,summary:v.summary}
+}
+function measureLayout(bytes,minimum){
+ const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes).replace(/^<\?xml[^?]*\?>\s*/,"");
+ if(/<\?|<!|[\x00-\x08]/.test(source))throw Error("Этот SVG выходит за формат измерителя. Исход не применён.");
+ const doc=new DOMParser().parseFromString(source,"application/xml");
+ const root=doc.documentElement,ns="http://www.w3.org/2000/svg";
+ const attrs=(node,allowed)=>[...node.attributes].every(a=>allowed.includes(a.name));
+ const children=[...root.children], integer=(element,attribute)=>{
+  const v=element.getAttribute(attribute);if(!/^-?\d{1,5}$/.test(v||""))throw Error("Координаты рамок не распознаны.");return Number(v)
+ };
+ if(root.localName!=="svg"||root.namespaceURI!==ns||!attrs(root,["xmlns","width","height","viewBox"])||children.length!==3||children.map(e=>e.localName).join()!=="title,text,text"||children.some(e=>e.namespaceURI!==ns||e.children.length)||children[0].attributes.length)throw Error("Хеш проверен. Для такого SVG измеритель рамок недоступен.");
+ const w=integer(root,"width"),h=integer(root,"height");if(w<=0||h<=0||root.getAttribute("viewBox")!=="0 0 "+w+" "+h)throw Error("Система координат SVG не распознана.");
+ const boxes=children.slice(1).map(t=>{
+  if(!attrs(t,["x","y","font-family","font-size","textLength","lengthAdjust"])||t.getAttribute("font-size")!=="14"||t.getAttribute("font-family")!=="monospace"||t.getAttribute("lengthAdjust")!=="spacingAndGlyphs")throw Error("Хеш проверен. Для такого шрифта правило рамок не задано.");
+  const x=integer(t,"x"),y=integer(t,"y")-14;return [x,y,x+integer(t,"textLength"),y+18]
+ });
+ const [a,b]=boxes,gap=Math.max(b[0]-a[2],a[0]-b[2],b[1]-a[3],a[1]-b[3]);
+ const inside=boxes.every(([x,y,right,bottom])=>0<=x&&x<right&&right<=w&&0<=y&&y<bottom&&bottom<=h);
+ return {gap,inside,min:minimum,outcome:inside&&gap>=minimum?"confirmed":"refuted"}
+}
+async function importFiles(input,svg){
+ const buttons=["importReceipt","badExample","goodExample"].map(el);buttons.forEach(b=>b.disabled=true);quip="";
+ try{
+  if(!input||input.size>65536)throw Error("Выберите JSON-квитанцию размером до 64 КБ.");
+  const r=validateReceipt(JSON.parse(await input.text()));
+  if(!svg){importMessage="Заявлено в JSON · "+r.outcome+" · "+r.event_id+". Для проверки выберите "+r.artifact_name+".";render();return}
+  if(svg.name!==r.artifact_name||!svg.size||svg.size>4194304)throw Error("Имя SVG должно совпадать с квитанцией. Предел размера — 4 МиБ.");
+  if(!globalThis.crypto?.subtle)throw Error("В этом режиме браузера недоступна проверка SHA-256. Заявленный исход не применён.");
+  const bytes=await svg.arrayBuffer();
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+  if(hash!==r.artifact_sha256)throw Error("SHA-256 выбранного SVG отличается от квитанции. Исход не применён.");
+  const canonical=Object.values(reference).find(x=>x.receipt.event_id===r.event_id)?.receipt;
+  if(canonical&&JSON.stringify(validateReceipt(canonical))!==JSON.stringify(r))throw Error("Под этим ID известна другая квитанция ночной пробы. Изменённые сведения не применены.");
+  const min=canonical?4:r.rule?.min_gap;
+  if(min==null){importMessage="Байты совпали с SHA-256. У нового ID отсутствует проверяемое правило рамок. Исход остаётся заявленным. "+r.event_id+" · "+r.summary;render();return}
+  const geo=measureLayout(bytes,min);
+  if(geo.outcome!==r.outcome)throw Error("Вычисленный исход расходится с JSON. Зазор "+geo.gap+" px при пороге "+min+" px. Квитанция отклонена.");
+  const entry={...r,...geo,reference:!!canonical};
+  if(Object.hasOwn(st.imported,r.event_id)){
+   if(JSON.stringify(st.imported[r.event_id])!==JSON.stringify(entry))throw Error("Под этим ID уже сохранена другая квитанция. Изменённые сведения не применены.");
+   importMessage="Квитанция "+r.event_id+" и байты уже проверены. Повтор пропущен.";render();return
+  }
+  if(Object.keys(st.imported).length>=100)throw Error("В этом браузере уже сохранены 100 импортированных событий.");
+  const quipText=st.tone==="play"&&canonical?.event_id===reference.confirmed.receipt.event_id&&geo.gap===18&&geo.outcome==="confirmed"?"Восемнадцать пикселей. Теперь у подписей есть личное пространство.":"";
+  importMessage="";change(()=>{st.imported={...st.imported,[r.event_id]:entry};st.activeImport=r.event_id;st.checked=r.outcome==="confirmed";st.surprise=Date.now();quip=quipText},
+   "Проверена проба "+r.event_id+" · "+r.outcome+" · "+r.artifact_name+" · SHA-256 "+hash+". "+r.summary+(quipText?" · Игра. "+quipText:""))
+ }catch(e){importMessage=e instanceof SyntaxError?"Не удалось прочитать JSON. Партитура осталась прежней.":String(e.message||e);render()}finally{buttons.forEach(b=>b.disabled=false)}
+}
+el("importReceipt").onclick=()=>importFiles(el("importJson").files[0],el("importSvg").files[0]);
+for(const [id,key] of [["badExample","refuted"],["goodExample","confirmed"]])el(id).onclick=()=>{
+ const sample=reference[key],r=sample.receipt,bytes=Uint8Array.from(atob(sample.bytes),c=>c.charCodeAt(0));
+ return importFiles(new File([JSON.stringify(r)],r.event_id+".json"),new File([bytes],r.artifact_name))
+};
+el("tone").onchange=e=>{st.tone=e.target.value;quip="";persist();render()};
+function note(audio,dest,when,midi,length,level,collection){
+ const f=440*2**((midi-69)/12);
+ for(const [mul,vol,dec] of [[1,1,.67],[2,.26,.42],[3,.1,.28]]){
+  const osc=audio.createOscillator(),gain=audio.createGain();osc.type="sine";osc.frequency.value=f*mul;
+  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(level*vol,when+.012);
+  const sustain=when+Math.max(.05,length*dec);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,level*vol*.16),sustain);
+  gain.gain.exponentialRampToValueAtTime(.0001,when+length+.16);osc.connect(gain).connect(dest);osc.start(when);osc.stop(when+length+.17);
+  if(collection)collection.push(osc)
+ }}
+function measure(audio,dest,when,index,style,collection){const harmony=[50,48,47,48][index];note(audio,dest,when,harmony,beat*(index===3?1.6:3.5),.125,collection);for(const [t,p,d] of events(index,style))note(audio,dest,when+t*beat,p,d*beat,.18,collection)}
+function selectedParts(kind){if(kind==="atlas")return [0,1,2,3].map(i=>({i,style:chosen()}));if(kind==="check")return [{i:3,style:"pause"},{i:3,style:"chord"}];return [{i:3,style:st.prev},{i:3,style:chosen()}]}
+function stopAudio(announce=true){for(const t of timers)clearTimeout(t);timers=[];for(const s of sources){try{s.stop()}catch{}}sources=[];playing=false;document.querySelectorAll(".track.active").forEach(t=>t.classList.remove("active"));if(announce){notice="Воспроизведение остановлено.";render()}}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+let playToken=0;
+async function listen(kind){const token=++playToken;stopAudio(false);try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error();ctx=ctx||new Audio();await ctx.resume();if(token!==playToken)return;
+ const checking=kind==="atlas"&&cautious();const sequence=checking?[...selectedParts("check"),...selectedParts("atlas")]:selectedParts(kind);playing=true;
+ let when=ctx.currentTime+.06,ms=60;const startAt=when;
+ for(const [j,part] of sequence.entries()){measure(ctx,ctx.destination,when,part.i,part.style,sources);later(()=>{document.querySelectorAll(".track").forEach((e,i)=>e.classList.toggle("active",i===part.i));notice=checking&&j<2?"Проверка перед выбором · "+labels[part.style]:kind==="compare"?(j===0?"До · ":"После · ")+labels[part.style]:"Играет такт «"+names[part.i]+"»"+(part.i===3?" · "+labels[part.style]:"");render()},ms);when+=4*beat;ms+=4000*beat;
+  if((checking&&j===1)||(kind==="compare"&&j===0)){when+=.42;ms+=420}}
+ if(checking)later(()=>{if(!cautious())return;st.checked=true;journal("После неожиданного результата проиграны обе концовки. Проверка завершена до начала атласа.");persist();render()},60+8000*beat+200);
+ later(()=>{stopAudio(false);notice="Прослушивание завершено.";render()},(when-startAt+.24)*1000+60);render()
+ }catch{stopAudio(false);notice="Звук недоступен. Проверьте разрешение браузера или скачайте WAV.";render()}}
+el("play").onclick=()=>listen("atlas");el("compare").onclick=()=>listen("compare");el("stop").onclick=()=>{++playToken;stopAudio()};
+el("download").onclick=async()=>{try{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)throw Error();const exportStyle=chosen(),sr=22050;const buf=new C(1,Math.ceil(sr*(16*beat+.45)),sr);for(const [i,part] of selectedParts("atlas").entries())measure(buf,buf.destination,.04+i*4*beat,part.i,part.style);const samples=(await buf.startRendering()).getChannelData(0);
+ const arr=new ArrayBuffer(44+samples.length*2),v=new DataView(arr);function str(p,s){for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i))}str(0,"RIFF");v.setUint32(4,36+samples.length*2,true);str(8,"WAVE");str(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,"data");v.setUint32(40,samples.length*2,true);samples.forEach((s,i)=>v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,s))*32767),true));
+ const u=URL.createObjectURL(new Blob([arr],{type:"audio/wav"})),a=document.createElement("a");a.href=u;a.download="NOX-atlas-"+exportStyle+".wav";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);notice="WAV подготовлен из текущей партитуры.";render()
+ }catch{notice="Браузер не смог сохранить WAV.";render()}};
+window.addEventListener("resize",drawAll);render();
+</script>
+</html>

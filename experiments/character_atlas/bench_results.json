@@ -1,0 +1,181 @@
+{
+  "two_revisions": [
+    {
+      "event": "label-geom1-c4101cf7638289d3f43e6daa25705d905b3a00fe67b2bc9f7c56657b52c20050",
+      "outcome": "confirmed",
+      "rule": {
+        "version": "label-box-v1",
+        "min_gap": 4,
+        "revision": 1
+      },
+      "measurement": "Источник — 6993bb7f6a0ddbc9023cf438927c82948a4bf34d8dd74395430cd9f54ddb73da.svg · label-geom1-c4101cf7638289d3f43e6daa25705d905b3a00fe67b2bc9f7c56657b52c20050. Байты совпали с SHA-256. По координатам зазор 18 px при требовании 4 px. Обе рамки внутри. Новый экспорт. Порог взят из выбранного файла. Авторство файла не удостоверяется.",
+      "choice": "Выбор NOX — полный аккорд.",
+      "count": "(2)"
+    },
+    {
+      "event": "label-geom1-d1a67650f107cfd9bd8ef42614344cece7c8ed989282b40d08a8272ca4e75bf6",
+      "outcome": "refuted",
+      "rule": {
+        "version": "label-box-v1",
+        "min_gap": 32,
+        "revision": 2
+      },
+      "measurement": "Источник — 6993bb7f6a0ddbc9023cf438927c82948a4bf34d8dd74395430cd9f54ddb73da.svg · label-geom1-d1a67650f107cfd9bd8ef42614344cece7c8ed989282b40d08a8272ca4e75bf6. Байты совпали с SHA-256. По координатам зазор 18 px при требовании 32 px. Обе рамки внутри. Новый экспорт. Порог взят из выбранного файла. Авторство файла не удостоверяется.",
+      "choice": "Выбор NOX — открытая пауза.",
+      "count": "(3)"
+    }
+  ],
+  "browser": {
+    "html_sha256": "fd7cd22bdfb0e7947f63a74b850fe871e32ccb423d57f03d441aec1d04fc9107",
+    "observations": {
+      "initial": {
+        "picked": "Выбор NOX — открытая пауза.",
+        "count": "(1)",
+        "mood": "Спокойствие. Атлас прозвучит без предварительной проверки.",
+        "importNote": "Ожидаются nox.atlas.receipt.v1, проект atlas-demo, предмет label-layout. Один JSON без байтов SVG остаётся заявлением."
+      },
+      "json_only": {
+        "picked": "Выбор NOX — открытая пауза.",
+        "count": "(1)",
+        "mood": "Спокойствие. Атлас прозвучит без предварительной проверки.",
+        "importNote": "Заявлено в JSON · confirmed · label-5ce3513548c6d5d076bff443ad0b456875d69aadb4a8e0785e6668d2f6d231ef. Для проверки выберите 6993bb7f6a0ddbc9023cf438927c82948a4bf34d8dd74395430cd9f54ddb73da.svg."
+      },
+      "altered_svg": {
+        "picked": "Выбор NOX — открытая пауза.",
+        "count": "(1)",
+        "mood": "Спокойствие. Атлас прозвучит без предварительной проверки.",
+        "importNote": "SHA-256 выбранного SVG отличается от квитанции. Исход не применён."
+      },
+      "positive": {
+        "picked": "Выбор NOX — полный аккорд.",
+        "count": "(2)",
+        "mood": "Облегчение. Можно сразу проиграть готовую версию.",
+        "importNote": "Источник — 6993bb7f6a0ddbc9023cf438927c82948a4bf34d8dd74395430cd9f54ddb73da.svg · label-5ce3513548c6d5d076bff443ad0b456875d69aadb4a8e0785e6668d2f6d231ef. Байты совпали с SHA-256. По координатам зазор 18 px при требовании 4 px. Обе рамки внутри. Сохранённый образец ночной пробы."
+      },
+      "repeat": {
+        "picked": "Выбор NOX — полный аккорд.",
+        "count": "(2)",
+        "mood": "Облегчение. Можно сразу проиграть готовую версию.",
+        "importNote": "Квитанция label-5ce3513548c6d5d076bff443ad0b456875d69aadb4a8e0785e6668d2f6d231ef и байты уже проверены. Повтор пропущен."
+      },
+      "negative": {
+        "picked": "Выбор NOX — открытая пауза.",
+        "count": "(3)",
+        "mood": "Настороженность. Результат требует сверки. При следующем прослушивании NOX сначала даст сравнить две концовки.",
+        "importNote": "Источник — dbebd16f5df1c205ebfefbc3f88230e499c8e7a82952f18ec55b9869a5dd2c70.svg · label-162ed9df9ddbc5c78eb3bfecd5e57594a8e84bc011b0008ad52a5e92a6a4f568. Байты совпали с SHA-256. По координатам зазор -15 px при требовании 4 px. Одна рамка вышла за границу. Сохранённый образец ночной пробы."
+      },
+      "after_reload": {
+        "picked": "Выбор NOX — открытая пауза.",
+        "count": "(3)",
+        "mood": "Настороженность. Результат требует сверки. При следующем прослушивании NOX сначала даст сравнить две концовки.",
+        "importNote": "Источник — dbebd16f5df1c205ebfefbc3f88230e499c8e7a82952f18ec55b9869a5dd2c70.svg · label-162ed9df9ddbc5c78eb3bfecd5e57594a8e84bc011b0008ad52a5e92a6a4f568. Байты совпали с SHA-256. По координатам зазор -15 px при требовании 4 px. Одна рамка вышла за границу. Сохранённый образец ночной пробы."
+      },
+      "first_import_with_conflicting_declared_outcome": {
+        "picked": "Выбор NOX — открытая пауза.",
+        "count": "(1)",
+        "mood": "Спокойствие. Атлас прозвучит без предварительной проверки.",
+        "importNote": "Под этим ID известна другая квитанция ночной пробы. Изменённые сведения не применены."
+      },
+      "new_id_without_rule": {
+        "picked": "Выбор NOX — открытая пауза.",
+        "count": "(1)",
+        "mood": "Спокойствие. Атлас прозвучит без предварительной проверки.",
+        "importNote": "Байты совпали с SHA-256. У нового ID отсутствует проверяемое правило рамок. Исход остаётся заявленным. independent-no-rule · stacked / release: зазор по рамкам 18 px, требуется 4 px; обе подписи в области экрана."
+      },
+      "new_id_wrong_at_32px": {
+        "picked": "Выбор NOX — открытая пауза.",
+        "count": "(1)",
+        "mood": "Спокойствие. Атлас прозвучит без предварительной проверки.",
+        "importNote": "Вычисленный исход расходится с JSON. Зазор 18 px при пороге 32 px. Квитанция отклонена."
+      },
+      "new_id_right_at_4px": {
+        "picked": "Выбор NOX — полный аккорд.",
+        "count": "(2)",
+        "mood": "Облегчение. Можно сразу проиграть готовую версию.",
+        "importNote": "Источник — 6993bb7f6a0ddbc9023cf438927c82948a4bf34d8dd74395430cd9f54ddb73da.svg · independent-easy. Байты совпали с SHA-256. По координатам зазор 18 px при требовании 4 px. Обе рамки внутри. Новый экспорт. Порог взят из выбранного файла. Авторство файла не удостоверяется."
+      },
+      "new_id_right_at_32px": {
+        "picked": "Выбор NOX — открытая пауза.",
+        "count": "(3)",
+        "mood": "Настороженность. Результат требует сверки. При следующем прослушивании NOX сначала даст сравнить две концовки.",
+        "importNote": "Источник — 6993bb7f6a0ddbc9023cf438927c82948a4bf34d8dd74395430cd9f54ddb73da.svg · independent-strict. Байты совпали с SHA-256. По координатам зазор 18 px при требовании 32 px. Обе рамки внутри. Новый экспорт. Порог взят из выбранного файла. Авторство файла не удостоверяется."
+      }
+    },
+    "audio": {
+      "sample_rate": 22050,
+      "samples": 213461,
+      "relative_rms_first_6s": 2.653200942775986e-07,
+      "relative_rms_from_7s": 0.049467041338437406,
+      "relative_rms_repeat_from_7s": 1.7751330488127425e-07,
+      "confirmed_pcm_sha256": "53f4856eac62e2894a7cdde0323ff47ec4fbebf2d012433df19b84eca0938332",
+      "refuted_pcm_sha256": "5844c375d2901e96c50bf72b850a2e0ec117dda18e57b1fc19683e713f3de700"
+    }
+  },
+  "background_idle_sample": {
+    "seconds": 10.0,
+    "clock_ticks_per_second": 100,
+    "cpu_ticks": 1,
+    "process_peak_KiB": 13448,
+    "poll_seconds": 1,
+    "stop_ms": 15.53,
+    "exit_code": 0
+  },
+  "ordinary_chat_control": {
+    "controlled_emotion": [
+      {
+        "emotion": "satisfaction",
+        "input_sha": "4a34634a65be14e0f6395f015c76caf6f7ed30e20fde50d2f942812f98941060",
+        "route": "body"
+      },
+      {
+        "emotion": "distress",
+        "input_sha": "4a34634a65be14e0f6395f015c76caf6f7ed30e20fde50d2f942812f98941060",
+        "route": "body"
+      }
+    ],
+    "ordinary_owner_memory_on": [
+      {
+        "emotion": "satisfaction",
+        "diagnosis": "Наблюдаю.",
+        "db_before_sha": "c24aeea3117839f3a2437a944ca70b52c04cf67a0f433dc152847b02d50b0102",
+        "input_sha": "5ff6a283a30e9c12aae6a6216535b09c92b902a8ca8f6150e1f806e16206d085",
+        "memory_delivered": true,
+        "route": "body"
+      },
+      {
+        "emotion": "distress",
+        "diagnosis": "Наблюдаю.",
+        "db_before_sha": "c24aeea3117839f3a2437a944ca70b52c04cf67a0f433dc152847b02d50b0102",
+        "input_sha": "5ff6a283a30e9c12aae6a6216535b09c92b902a8ca8f6150e1f806e16206d085",
+        "memory_delivered": true,
+        "route": "body"
+      },
+      {
+        "emotion": "distress",
+        "diagnosis": "Другая диагностика.",
+        "db_before_sha": "c24aeea3117839f3a2437a944ca70b52c04cf67a0f433dc152847b02d50b0102",
+        "input_sha": "29be037efe3dca31c39d6d9ad0dca3d2c42f5861c1057f6d568b02dc20389aab",
+        "memory_delivered": true,
+        "route": "body"
+      }
+    ],
+    "diagnosis_changes_prompt": true,
+    "internal_note_when_memory_off": true,
+    "internal_note_for_file_origin": true,
+    "owner_correction_in_follow_up_prompt": false,
+    "owner_correction_persisted_at_levels": [
+      0
+    ],
+    "source_commit": "4928c50f3e07ff7f10b04c5331ce1cdfd68f6e42",
+    "scope": "upstream chat, real SQLite and appraisal; recording body double; no model weights, hardware, outbound requests, or service actions"
+  },
+  "background_tests": 7,
+  "local_geometry_px": [
+    -15,
+    -17,
+    18,
+    18
+  ],
+  "k1_live_validation": "open",
+  "human_taste_evaluation": "open"
+}
