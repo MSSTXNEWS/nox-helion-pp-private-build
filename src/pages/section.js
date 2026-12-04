@@ -9,6 +9,7 @@ import DOMPurify from '../../vendor/purify.es.mjs';
 import { ambilight } from '../lib/ambilight.js';
 import { REDUCE, db } from '../lib/db.js';
 import { icon } from '../icons.js';
+import { factPanel } from './fact-panel.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = { g(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, s(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } } };
@@ -171,6 +172,7 @@ export function mount(el, ctx) {
   const { route } = ctx, cfg = SECTIONS[route.id] || { cards: () => [holdCard(route.title, 'нет конфигурации раздела')] };
   const ac = new AbortController(), sig = ac.signal;
   el.innerHTML = `<div class="page"><div class="page-h"><h1>${esc(route.title)}</h1></div><div class="cb">${cfg.cards ? grid(cfg.cards(ctx)) : ''}</div></div>`;
+  if (route.id === 'status') { const h = document.createElement('div'); h.className = 'fp-wrap'; el.querySelector('.cb')?.before(h); factPanel(h, ctx, sig); }
   if (cfg.custom) { const r = CUSTOM[cfg.custom](el, sig, ctx); r?.catch?.(() => {}); } else { fillSources(el, sig); cfg.after?.(el, sig); }
   return () => ac.abort();
 }
