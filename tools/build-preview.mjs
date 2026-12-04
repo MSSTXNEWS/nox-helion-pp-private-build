@@ -26,7 +26,7 @@ body{display:flex;flex-direction:column;overflow:hidden;color:var(--nox-text);fo
 main{flex:1;min-height:0;display:flex}nox-chat{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mono{font-family:var(--nox-font-mono);font-size:12px}.dim{color:var(--nox-text-dim)}
 .code-box{margin:0}.code-h{display:flex;justify-content:space-between;align-items:center;padding:3px 8px}`;
-const css = [fonts, rd('vendor/webawesome/styles/webawesome.css'), rd('vendor/webawesome/styles/themes/default.css'), rd('src/tokens.css'), rd('src/shell.css').replace(/body\{[^}]*\}/, ''), rd('src/chat.css'), rd('src/cards.css'), rd('src/cards2.css'), rd('src/light.css'), rd('src/theme.css'), rd('src/r4.css'), rd('vendor/hljs/theme.css'), pvcss].join('\n');
+const css = [fonts, rd('vendor/webawesome/styles/webawesome.css'), rd('vendor/webawesome/styles/themes/default.css'), rd('src/tokens.css'), rd('src/shell.css').replace(/body\{[^}]*\}/, ''), rd('src/chat.css'), rd('src/cards.css'), rd('src/cards2.css'), rd('src/light.css'), rd('src/theme.css'), rd('src/r4.css'), rd('src/desk2026.css'), rd('vendor/hljs/theme.css'), pvcss].join('\n');
 const html = `<!doctype html><html lang="ru" class="wa-dark" data-nox-world="helion"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>РЕЗОНАНС — redesign r4 (real nox-chat + replay NDJSON)</title>
 <style>${css}</style></head><body>
 <script>${safe(rd('vendor/echarts/echarts.min.js'))}</script><script>${safe(rd('vendor/mermaid/mermaid.min.js'))}</script><script>${js}</script></body></html>`;
