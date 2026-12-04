@@ -15,7 +15,8 @@ echo "модель советника: $M"
 
 echo "-- поднимаю советника отдельным процессом на :8192 (alias=opus) --"
 fuser -k 8192/tcp 2>/dev/null; sleep 1
-setsid nohup "$BIN" -m "$M" --host 127.0.0.1 --port 8192 --alias opus -c 8192 -ngl 999 > /workspace/nox/logs/adv8192.log 2>&1 < /dev/null &
+# БЕЗ -ngl: этот билд сам подгоняет слои под свободный VRAM (common_fit_params). С -ngl 999 он пропускает авто-подбор и падает OOM.
+setsid nohup "$BIN" -m "$M" --host 127.0.0.1 --port 8192 --alias opus -c 8192 > /workspace/nox/logs/adv8192.log 2>&1 < /dev/null &
 echo $! > ops/adv8192.pid
 # ждём готовности до 150с (большая модель грузится)
 UP=0
