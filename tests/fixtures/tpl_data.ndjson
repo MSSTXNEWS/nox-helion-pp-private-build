@@ -1,0 +1,69 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "7c0b7c0b7c0b"}
+{"t": "delta", "text": "## Ускор"}
+{"t": "delta", "text": "ение "}
+{"t": "delta", "text": "отчё"}
+{"t": "delta", "text": "тов после "}
+{"t": "delta", "text": "оптим"}
+{"t": "delta", "text": "изации\n"}
+{"t": "delta", "text": "\nСредн"}
+{"t": "delta", "text": "яя загруз"}
+{"t": "delta", "text": "ка отч"}
+{"t": "delta", "text": "ёта у"}
+{"t": "delta", "text": "пала с *"}
+{"t": "delta", "text": "*42 с"}
+{"t": "delta", "text": "** до"}
+{"t": "delta", "text": " **1"}
+{"t": "delta", "text": "1 с** "}
+{"t": "delta", "text": "— это **−"}
+{"t": "delta", "text": "74%**"}
+{"t": "delta", "text": ". Доля зап"}
+{"t": "delta", "text": "росо"}
+{"t": "delta", "text": "в из"}
+{"t": "delta", "text": " кэша в"}
+{"t": "delta", "text": "ыросла "}
+{"t": "delta", "text": "до **63%"}
+{"t": "delta", "text": "**, "}
+{"t": "delta", "text": "а нагрузка"}
+{"t": "delta", "text": " на БД сни"}
+{"t": "delta", "text": "зилась"}
+{"t": "delta", "text": " на **38"}
+{"t": "delta", "text": "%**.\n\n```"}
+{"t": "delta", "text": "echar"}
+{"t": "delta", "text": "ts\n{\"titl"}
+{"t": "delta", "text": "e\": {"}
+{"t": "delta", "text": "\"text\": \""}
+{"t": "delta", "text": "Врем"}
+{"t": "delta", "text": "я отчё"}
+{"t": "delta", "text": "та, с\"},"}
+{"t": "delta", "text": " \"xAxis"}
+{"t": "delta", "text": "\": {\"typ"}
+{"t": "delta", "text": "e\": "}
+{"t": "delta", "text": "\"categor"}
+{"t": "delta", "text": "y\", \"da"}
+{"t": "delta", "text": "ta\": ["}
+{"t": "delta", "text": "\"До\", "}
+{"t": "delta", "text": "\"После"}
+{"t": "delta", "text": "\"]}, \"y"}
+{"t": "delta", "text": "Axis"}
+{"t": "delta", "text": "\": {\"t"}
+{"t": "delta", "text": "ype\": \"val"}
+{"t": "delta", "text": "ue\"}, "}
+{"t": "delta", "text": "\"series\""}
+{"t": "delta", "text": ": [{\"ty"}
+{"t": "delta", "text": "pe\": "}
+{"t": "delta", "text": "\"bar\", \"d"}
+{"t": "delta", "text": "ata\": [4"}
+{"t": "delta", "text": "2, 11]"}
+{"t": "delta", "text": "}]}\n`"}
+{"t": "delta", "text": "``\n\n>"}
+{"t": "delta", "text": " Вывод: "}
+{"t": "delta", "text": "основной "}
+{"t": "delta", "text": "выиг"}
+{"t": "delta", "text": "рыш дал "}
+{"t": "delta", "text": "кэш, инд"}
+{"t": "delta", "text": "ексы доб"}
+{"t": "delta", "text": "авили"}
+{"t": "delta", "text": " око"}
+{"t": "delta", "text": "ло тр"}
+{"t": "delta", "text": "ети.\n"}
+{"t": "done", "status": "ok", "final": "## Ускорение отчётов после оптимизации\n\nСредняя загрузка отчёта упала с **42 с** до **11 с** — это **−74%**. Доля запросов из кэша выросла до **63%**, а нагрузка на БД снизилась на **38%**.\n\n```echarts\n{\"title\": {\"text\": \"Время отчёта, с\"}, \"xAxis\": {\"type\": \"category\", \"data\": [\"До\", \"После\"]}, \"yAxis\": {\"type\": \"value\"}, \"series\": [{\"type\": \"bar\", \"data\": [42, 11]}]}\n```\n\n> Вывод: основной выигрыш дал кэш, индексы добавили около трети.\n", "confidence": 0.82, "path": "body", "advisors": null, "stages": {}}

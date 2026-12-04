@@ -1,0 +1,44 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "7c0c7c0c7c0c"}
+{"t": "delta", "text": "## Как "}
+{"t": "delta", "text": "перенес"}
+{"t": "delta", "text": "ти баз"}
+{"t": "delta", "text": "у без "}
+{"t": "delta", "text": "простоя"}
+{"t": "delta", "text": "\n\n1. **За"}
+{"t": "delta", "text": "моро"}
+{"t": "delta", "text": "зьте сх"}
+{"t": "delta", "text": "ему**: за"}
+{"t": "delta", "text": "прет"}
+{"t": "delta", "text": "ите "}
+{"t": "delta", "text": "DDL на вр"}
+{"t": "delta", "text": "емя п"}
+{"t": "delta", "text": "еренос"}
+{"t": "delta", "text": "а.\n2"}
+{"t": "delta", "text": ". **Снимит"}
+{"t": "delta", "text": "е дамп** "}
+{"t": "delta", "text": "и разв"}
+{"t": "delta", "text": "ерните его"}
+{"t": "delta", "text": " на копии"}
+{"t": "delta", "text": ".\n3. **В"}
+{"t": "delta", "text": "ключ"}
+{"t": "delta", "text": "ите р"}
+{"t": "delta", "text": "епликацию"}
+{"t": "delta", "text": "** и дожди"}
+{"t": "delta", "text": "тесь нулев"}
+{"t": "delta", "text": "ого л"}
+{"t": "delta", "text": "ага.\n4"}
+{"t": "delta", "text": ". **П"}
+{"t": "delta", "text": "ереклю"}
+{"t": "delta", "text": "чите тра"}
+{"t": "delta", "text": "фик** на "}
+{"t": "delta", "text": "нову"}
+{"t": "delta", "text": "ю БД"}
+{"t": "delta", "text": ".\n5. **П"}
+{"t": "delta", "text": "роверьте "}
+{"t": "delta", "text": "метри"}
+{"t": "delta", "text": "ки** "}
+{"t": "delta", "text": "и оставьте"}
+{"t": "delta", "text": " откат н"}
+{"t": "delta", "text": "а сутки."}
+{"t": "delta", "text": "\n"}
+{"t": "done", "status": "ok", "final": "## Как перенести базу без простоя\n\n1. **Заморозьте схему**: запретите DDL на время переноса.\n2. **Снимите дамп** и разверните его на копии.\n3. **Включите репликацию** и дождитесь нулевого лага.\n4. **Переключите трафик** на новую БД.\n5. **Проверьте метрики** и оставьте откат на сутки.\n", "confidence": 0.82, "path": "body", "advisors": null, "stages": {}}

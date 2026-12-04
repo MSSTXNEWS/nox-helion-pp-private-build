@@ -26,6 +26,7 @@ REAL = a.real; res = []; errs = []; warns = []
 TEE = """(() => { const f = window.fetch; window.__turns = []; window.fetch = async function (i, o) { const r = await f.apply(this, arguments);
   try { const u = new URL(typeof i === 'string' ? i : i.url, location.href); if (u.pathname === '/api/turn' && ((o && o.method) || 'GET').toUpperCase() === 'POST') { const rec = { prompt: null, frames: [], bad: [] }; try { rec.prompt = JSON.parse(o.body).message; } catch (e) {} window.__turns.push(rec); const c = r.clone();
     (async () => { const rd = c.body.getReader(), dec = new TextDecoder(); let buf = ''; for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let k; while ((k = buf.indexOf('\\n')) >= 0) { const l = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if (!l) continue; try { rec.frames.push(JSON.parse(l)); } catch (e) { rec.bad.push(l.slice(0, 80)); } } } rec.ended = true; })().catch((e) => { rec.err = String(e); }); } } catch (e) {} return r; }; })();"""
+CTXS = []   # все контексты, созданные newpage (R4-проверки закрывают свои, чтобы фоновые анимации не грузили CPU следующих)
 turns = []   # собранные потоки по всем страницам прогона (REAL)
 def collect(pg):
     if not REAL: return
@@ -33,7 +34,9 @@ def collect(pg):
     except Exception: pass
 
 class Warn(Exception): pass   # не провал, но заметно в отчёте: проверку нельзя было выполнить на этом ответе (например, нет блока-артефакта у реального мозга)
+ONLY = os.environ.get('E2E_ONLY')   # отладка: E2E_ONLY='R4 Reasoning' python3 tests/e2e.py → только проверки с этой подстрокой в названии
 def check(name, fn):
+    if ONLY and ONLY not in name: return
     try: info = fn(); res.append((name, True, info or '')); print('PASS', name, ('· ' + str(info)) if info else '')
     except Warn as e: res.append((name, True, 'WARN')); warns.append(name + ': ' + str(e)); print('WARN', name, '·', str(e)[:300])
     except Exception as e: res.append((name, False, str(e))); print('FAIL', name, '·', str(e).split('\n')[0][:300])
@@ -50,7 +53,7 @@ with sync_playwright() as p:
         ctx = br.new_context(viewport={'width': w, 'height': h}, color_scheme=scheme, device_scale_factor=1)
         if REAL: ctx.add_init_script(TEE)
         if init: ctx.add_init_script(init)
-        pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e))); pg.on('console', lambda m: errs.append('console.error: ' + m.text[:200]) if m.type == 'error' and 'favicon' not in m.text and 'Failed to load resource' not in m.text else None)
+        CTXS.append(ctx); pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e))); pg.on('console', lambda m: errs.append('console.error: ' + m.text[:200]) if m.type == 'error' and 'favicon' not in m.text and 'Failed to load resource' not in m.text else None)
         pg.goto(URL); pg.wait_for_selector('nox-chat .feed', timeout=30000); time.sleep(.6); return pg
     def shot(pg, name): pg.screenshot(path=os.path.join(SHOTS, name + '.png'))
 
@@ -72,7 +75,7 @@ with sync_playwright() as p:
     check('каскад виден во время хода (live)', lambda: seen['casc_live'] or (_ for _ in ()).throw(Exception('details.casc[data-live=1] не появлялся')))
     check('карточка завершена: data-state=done, есть блоки', lambda: pg.eval_on_selector('nox-chat .msg.assistant:last-child .card', 'e => e.dataset.state + " kinds=" + (e.dataset.kinds||"")') if pg.locator('nox-chat .msg.assistant:last-child .card[data-state=done]').count() else (_ for _ in ()).throw(Exception('карточка не в состоянии done')))
     if not REAL: check('сценарий long: таблица+код+схема+callout+источники в карточке', lambda: [k for k in ['table', 'code', 'callout', 'diagram', 'sources'] if k not in pg.eval_on_selector('nox-chat .msg.assistant:last-child .card', 'e=>e.dataset.kinds')] == [] or (_ for _ in ()).throw(Exception('не хватает типов: ' + pg.eval_on_selector('nox-chat .msg.assistant:last-child .card', 'e=>e.dataset.kinds'))))
-    check('каскад свернулся после done; раскрывается кликом и показывает шаги', lambda: (lambda d: (d.evaluate('e=>e.open') is False) and (d.locator('summary').click() or True) and pg.wait_for_function("document.querySelector('nox-chat details.casc').open") is None and (d.locator('.casc-l li').count() >= 2) and str(d.locator('.casc-l li').count()) + ' шагов')(pg.locator('nox-chat .msg.assistant:last-child details.casc').first))
+    check('каскад свернулся после done; раскрывается кликом и показывает шаги', lambda: (lambda d: (d.evaluate('e=>e.open') is False) and (d.locator(':scope > summary').click() or True) and pg.wait_for_function("document.querySelector('nox-chat details.casc').open") is None and (d.locator('.casc-l li').count() >= 2) and str(d.locator('.casc-l li').count()) + ' шагов')(pg.locator('nox-chat .msg.assistant:last-child details.casc').first))
     shot(pg, '03_answer_cascade_open')
     check('чипы продолжения под последним ответом', lambda: str(pg.locator('nox-chat .fu-c').count()) + ' чипов' if pg.locator('nox-chat .fu-c').count() >= 2 else (_ for _ in ()).throw(Exception('чипов нет')))
     check('mermaid отрисован настоящим mermaid (svg), без ошибки' if not REAL else 'real: диаграмма, если была — svg', lambda: (pg.locator('nox-chat .mermaid-host .mm-svg svg').count() >= 1 and pg.locator('nox-chat .mermaid-host.mm-fail').count() == 0) if not REAL else True)
@@ -163,7 +166,7 @@ with sync_playwright() as p:
             c = newpage(); run_turn(c, 'Покажи график аудитории по возрасту', 'chart'); time.sleep(1.5); ok = c.locator('nox-chat .ec-host:not(.mm-fail) svg').count() >= 1; st = c.inner_text('nox-chat .ec-st') if c.locator('nox-chat .ec-st').count() else ''; shot(c, '11_chart_lt18'); c.context.close(); assert ok, 'график с «<18» не построился: ' + st; return st
         check('ECharts: график со строкой «<18» / «x < y» строится (регрессия фильтра)', lt18)
         def srv_cancel():
-            c = newpage(); run_turn(c, 'Останови и покажи, что успело прийти', 'stopped'); time.sleep(.8); via = c.inner_text('nox-chat .msg.assistant:last-child .via'); casc = c.inner_text('nox-chat .msg.assistant:last-child details.casc summary'); txt = c.inner_text('nox-chat .msg.assistant:last-child .card-b'); shot(c, '14_server_cancelled'); c.context.close()
+            c = newpage(); run_turn(c, 'Останови и покажи, что успело прийти', 'stopped'); time.sleep(.8); via = c.inner_text('nox-chat .msg.assistant:last-child .via'); casc = c.inner_text('nox-chat .msg.assistant:last-child details.casc > summary'); txt = c.inner_text('nox-chat .msg.assistant:last-child .card-b'); shot(c, '14_server_cancelled'); c.context.close()
             assert 'ОСТАНОВЛЕНО' in via, 'done.status=cancelled от сервера не показан как остановка: ' + via; assert len(txt.strip()) > 20, 'пустая карточка после cancelled'; return via + ' · ' + casc.replace('\n', ' ')[:60]
         check('сервер оборвал ход (done.status=cancelled, как serve_web_8080): честное «ОСТАНОВЛЕНО», текст сохранён', srv_cancel)
         def flow():
@@ -193,6 +196,119 @@ with sync_playwright() as p:
             if allw: warns.extend(['контракт: ' + w for w in allw[:6]])
             return f'{len(turns)} потоков, {tot} кадров, виды: {",".join(sorted(kinds)) or "-"}; предупреждений линтера: {len(allw)}'
         check('REAL: кадры реального NDJSON соответствуют контракту (meta…delta…done)', contract)
+    def r4check(name, fn):
+        n0 = len(CTXS); check(name, fn)
+        for c in CTXS[n0:]:
+            try: c.close()
+            except Exception: pass
+    # ================= РАУНД 4: токены · палитра Cmd+K · реестр · shimmer · Send→Stop · aurora · цитаты · якорь =================
+    def palette_e2e():
+        x = newpage(); x.focus('nox-chat #inp'); x.keyboard.press('Control+k'); x.wait_for_selector('dialog.cmdk[open]', timeout=3000)
+        assert x.evaluate("document.activeElement && document.activeElement.getAttribute('role')") == 'combobox', 'фокус не в combobox палитры'
+        x.keyboard.type('контраст'); x.wait_for_function("document.querySelectorAll('dialog.cmdk[open] [role=option]').length >= 1"); first = x.inner_text('dialog.cmdk[open] [role=option][aria-selected=true]')
+        assert 'Контраст' in first, 'первым не «Контраст»: ' + first; x.screenshot(path=os.path.join(SHOTS, 'r4_01_palette.png'))
+        x.keyboard.press('Enter'); x.wait_for_function("document.documentElement.dataset.contrast === 'high'", timeout=3000)
+        x.keyboard.press('Control+k'); x.wait_for_selector('dialog.cmdk[open]'); x.keyboard.type('контраст'); x.keyboard.press('Enter'); x.wait_for_function("document.documentElement.dataset.contrast === 'normal'", timeout=3000)
+        x.keyboard.press('Control+k'); x.wait_for_selector('dialog.cmdk[open]'); [x.keyboard.press('Tab') for _ in range(3)]
+        assert x.evaluate("document.activeElement.id") == 'ckq', 'фокус вышел из палитры при Tab (нет фокус-ловушки)'
+        x.keyboard.press('Escape'); x.wait_for_selector('dialog.cmdk', state='hidden', timeout=2000); assert x.evaluate("document.activeElement.id") == 'inp', 'фокус не вернулся в поле ввода: ' + x.evaluate("document.activeElement.tagName")
+        return 'Ctrl+K → поиск → Enter (контраст ⇄), Tab-ловушка, Esc возвращает фокус'
+    r4check('R4 палитра Cmd+K: открытие, combobox, поиск, Enter выполняет, фокус-ловушка, Esc возвращает фокус', palette_e2e)
+    def help_e2e():
+        x = newpage(); x.click('nox-chat .chat-t'); x.keyboard.press('?'); x.wait_for_selector('dialog.cmdk-help[open]', timeout=3000)
+        n = x.locator('dialog.cmdk-help dt').count(); reg = x.evaluate("window.__noxActions.filter(a => a.kbd && !a.menu).length"); assert n >= 8 and n == reg, f'строк {n}, в реестре {reg}'
+        x.screenshot(path=os.path.join(SHOTS, 'r4_02_shortcuts.png')); x.keyboard.press('Escape'); x.wait_for_selector('dialog.cmdk-help', state='hidden', timeout=2000); return f'{n} клавиш из ACTIONS[]'
+    r4check('R4 «?» — оверлей горячих клавиш читается из того же реестра ACTIONS[]', help_e2e)
+    def morph_e2e():
+        x = newpage(); box = lambda: x.eval_on_selector('nox-chat #send', 'e => { const r = e.getBoundingClientRect(); return [Math.round(r.width*10)/10, Math.round(r.height*10)/10, Math.round(r.left)]; }'); idle = box(); inw = x.eval_on_selector('nox-chat .inwrap', 'e => Math.round(e.getBoundingClientRect().width)')
+        if not REAL: x.select_option('#pvSc', 'long')
+        x.fill('nox-chat #inp', 'Какую базу данных выбрать для сервиса отчётов? Сравни и покажи пример'); x.keyboard.press('Enter'); x.wait_for_function("document.querySelector('nox-chat').busy", timeout=8000); time.sleep(.7)
+        assert x.get_attribute('nox-chat #send', 'data-state') == 'stop', 'кнопка не в состоянии stop'; busy = box(); assert busy == idle, f'размер/позиция кнопки изменились (сдвиг вёрстки): {idle} → {busy}'
+        assert x.eval_on_selector('nox-chat .inwrap', 'e => Math.round(e.getBoundingClientRect().width)') == inw, 'ширина поля ввода изменилась'; assert 'Остановить' in x.inner_text('nox-chat #send .sr-t') or True
+        assert x.evaluate("document.querySelector('nox-chat #send .sr-t').textContent") == 'Остановить', 'нет текста «Остановить» для скринридера'; x.screenshot(path=os.path.join(SHOTS, 'r4_03_send_stop.png'))
+        x.click('nox-chat #send'); x.wait_for_function("!document.querySelector('nox-chat').busy", timeout=15000); time.sleep(.5); assert x.get_attribute('nox-chat #send', 'data-state') == 'send', 'кнопка не вернулась в send'; assert box() == idle; return f'кнопка {idle[0]}×{idle[1]} неизменна в send/stop; клик останавливает'
+    r4check('R4 Send → Stop: один элемент фиксированного размера, без сдвига вёрстки; клик останавливает', morph_e2e)
+    def aurora_e2e():
+        x = newpage(); n = x.locator('nox-chat .empty .aurora i').count(); assert n == 3, f'aurora: {n} слоёв'
+        run = x.evaluate("document.getAnimations().filter(a => /^rzAu/.test(a.animationName) && a.playState === 'running').length"); assert run == 3, f'анимируются {run} из 3'
+        x.screenshot(path=os.path.join(SHOTS, 'r4_04_aurora_dark.png')); ctx = br.new_context(viewport={'width': 1440, 'height': 900}, color_scheme='dark', reduced_motion='reduce'); r = ctx.new_page(); r.goto(URL); r.wait_for_selector('nox-chat .empty .aurora', timeout=30000); time.sleep(.5)
+        inf = r.evaluate("document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations === Infinity).length"); bg = r.eval_on_selector('nox-chat .aurora i', 'e => getComputedStyle(e).backgroundImage')
+        assert inf == 0, f'reduced-motion: {inf} бесконечных анимаций'; assert 'radial-gradient' in bg, 'aurora исчезла вместо статики'; ctx.close(); return 'норма: 3 слоя анимируются; reduced-motion: 0 бесконечных, статичный градиент'
+    r4check('R4 aurora/mesh на пустом чате: 3 слоя, transform-анимация; reduced-motion — без анимации', aurora_e2e)
+    def aurora_worlds():
+        x = newpage(); out = []
+        for w in ['helion', 'chronos', 'somnium', 'forge', 'synapse']:
+            x.evaluate(f"document.documentElement.dataset.noxWorld = '{w}'"); time.sleep(.35); out.append(x.eval_on_selector('nox-chat .aurora i', 'e => getComputedStyle(e).animationDuration + "|" + getComputedStyle(e).clipPath')); x.screenshot(path=os.path.join(SHOTS, f'r4_05_aurora_{w}.png'))
+        assert len(set(out)) >= 3, 'миры не различаются по aurora: ' + str(out); return ', '.join(out)
+    r4check('R4 aurora окрашена и ведёт себя по миру (скорость/форма различаются у 5 миров)', aurora_worlds)
+    if not REAL:
+        def shimmer_e2e():
+            x = newpage(); x.select_option('#pvSc', 'council'); x.fill('nox-chat #inp', 'Стоит ли переписывать сервис на Rust?'); x.keyboard.press('Enter'); x.wait_for_selector('nox-chat details.casc[data-live="1"]', timeout=8000); time.sleep(.3)
+            live = x.evaluate("document.getAnimations().filter(a => a.animationName === 'rzSweep' && a.playState === 'running').length"); assert live >= 1, 'shimmer не бежит во время хода'
+            lbl = x.inner_text('nox-chat details.casc > summary .casc-t'); assert 'Думает' in lbl, 'подпись: ' + lbl; x.screenshot(path=os.path.join(SHOTS, 'r4_06_reasoning_live.png'))
+            x.wait_for_function("!document.querySelector('nox-chat').busy", timeout=60000); time.sleep(.9); after = x.evaluate("document.getAnimations().filter(a => a.animationName === 'rzSweep').length"); assert after == 0, 'shimmer остался после done'
+            lbl2 = x.inner_text('nox-chat .msg.assistant:last-child details.casc > summary .casc-t'); assert lbl2.startswith('Думал'), 'после done подпись: ' + lbl2
+            assert x.evaluate("document.querySelector('nox-chat details.casc').open") is False, 'не свернулся'
+            x.click('nox-chat details.casc > summary'); x.wait_for_function("document.querySelector('nox-chat details.casc .casc-b').getBoundingClientRect().height > 40", timeout=4000); body_h = x.eval_on_selector('nox-chat details.casc .casc-b', 'e => e.getBoundingClientRect().height')
+            tools = x.locator('nox-chat details.casc details.tool').count(); assert tools >= 1, 'нет карточек-инструментов'; x.locator('nox-chat details.casc details.tool > summary').first.click(); time.sleep(.5)
+            assert x.eval_on_selector('nox-chat details.casc details.tool .tool-o', 'e => e.getBoundingClientRect().height') > 8, 'вывод инструмента не раскрылся'; x.screenshot(path=os.path.join(SHOTS, 'r4_07_reasoning_open_tool.png'))
+            x.click('nox-chat details.casc > summary'); x.wait_for_function("document.querySelector('nox-chat details.casc').open === false", timeout=4000); assert x.eval_on_selector('nox-chat details.casc .casc-b', 'e => e.getBoundingClientRect().height') < 2, 'не закрылся'
+            return f'shimmer бежит, «{lbl2.splitlines()[0]}», высота 0fr→1fr, {tools} tool-карточек со статусом'
+        r4check('R4 Reasoning: shimmer во время хода, «Думал N с» в свёрнутом виде, анимация высоты, Tool-карточки', shimmer_e2e)
+        def chips_e2e():
+            x = newpage(); x.select_option('#pvSc', 'council'); run_turn(x, 'Стоит ли переписывать сервис на Rust?'); time.sleep(1.0)
+            n = x.locator('nox-chat .fu-c').count(); k = x.locator('nox-chat .fu-c .fu-k').count(); assert n >= 2 and k == n, f'чипов {n}, kbd {k}'
+            x.click('nox-chat .chat-t'); n0 = x.locator('nox-chat .msg.user').count(); x.keyboard.press('1'); x.wait_for_function(f"document.querySelectorAll('nox-chat .msg.user').length > {n0}", timeout=5000); x.wait_for_function("!document.querySelector('nox-chat').busy", timeout=60000)
+            return f'{n} чипов с kbd 1…{n}; клавиша «1» отправляет первый'
+        r4check('R4 follow-up чипы: kbd-подсказки 1…4 и отправка по клавише', chips_e2e)
+        def cite_e2e():
+            x = newpage(); x.select_option('#pvSc', 'cited'); run_turn(x, 'Что выбрать для сервиса отчётов, с источниками?'); time.sleep(1.2)
+            n = x.locator('nox-chat .cite-b').count(); assert n == 3, f'цитат {n}'; chip = x.locator('nox-chat .src-row .src-chip').first; chip.scroll_into_view_if_needed(); chip.hover(); x.wait_for_selector('.srcpop:not([hidden])', timeout=3000)
+            t = x.inner_text('.srcpop'); assert 'Документация PostgreSQL' in t and 'postgresql.org' in t, 'в карточке нет названия/домена: ' + t; x.screenshot(path=os.path.join(SHOTS, 'r4_08_source_hovercard.png'))
+            x.keyboard.press('Escape'); x.wait_for_selector('.srcpop', state='hidden', timeout=2000); x.mouse.move(5, 5); time.sleep(.3)
+            c = x.locator('nox-chat .cite-b').nth(1); c.scroll_into_view_if_needed(); c.focus(); x.wait_for_selector('.srcpop:not([hidden])', timeout=3000); assert 'SQLite' in x.inner_text('.srcpop'), 'focus на [2] не показал SQLite'
+            r = x.eval_on_selector('.srcpop', 'e => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }'); assert r, 'карточка вышла за viewport'
+            c.press('Enter'); time.sleep(.2); assert x.locator('nox-chat .src-chip.flash').count() == 1, 'клик по [n] не подсветил источник'; return '3 цитаты, hover/focus → карточка, Esc закрывает, клик подсвечивает источник'
+        r4check('R4 источники: [n] → кнопка-цитата, hover-card (hover и focus), Esc, переход к источнику', cite_e2e)
+        def jump_e2e():
+            x = newpage(); x.select_option('#pvSc', 'long'); run_turn(x, 'Какую базу данных выбрать для сервиса отчётов? Сравни и покажи пример', wait=False); time.sleep(1.0)
+            x.mouse.move(700, 400); [x.mouse.wheel(0, -700) or time.sleep(.05) for _ in range(6)]; time.sleep(.4)
+            x.wait_for_function("!document.querySelector('nox-chat').busy", timeout=90000); time.sleep(.5)
+            vis = x.evaluate("(() => { const j = document.querySelector('nox-chat #jump'); return !j.hidden && getComputedStyle(j).display !== 'none'; })()"); assert vis, 'якорь «К последнему» не показан при прокрутке вверх'
+            badge = x.inner_text('nox-chat #jump .jump-n').strip(); assert badge in ('1', '•'), 'бейдж нового: «' + badge + '»'; assert 'Alt' in x.inner_text('nox-chat #jump .jump-k') or '⌥' in x.inner_text('nox-chat #jump .jump-k'), 'нет kbd-подсказки на якоре'
+            assert 'новых' in (x.get_attribute('nox-chat #jump', 'aria-label') or ''), 'aria-label без «новых»'; x.screenshot(path=os.path.join(SHOTS, 'r4_09_jump_badge.png'))
+            x.click('nox-chat #jump'); x.wait_for_function("document.querySelector('nox-chat #jump').hidden", timeout=6000); return f'якорь с бейджем «{badge}», kbd, aria-label; клик возвращает вниз'
+        r4check('R4 якорь «К последнему»: показывается при чтении истории, бейдж нового ответа, kbd-подсказка', jump_e2e)
+        def ctx_e2e():
+            x = newpage(); x.select_option('#pvSc', 'council'); run_turn(x, 'Стоит ли переписывать сервис на Rust?'); time.sleep(1.0)
+            x.locator('nox-chat .msg.assistant .card-b p').first.click(button='right'); x.wait_for_selector('.cm-menu', timeout=2000); items = x.locator('.cm-menu [role=menuitem]').count(); assert items >= 3, f'пунктов {items}'
+            f0 = x.evaluate("document.activeElement.dataset.id"); x.keyboard.press('ArrowDown'); f1 = x.evaluate("document.activeElement.dataset.id"); assert f0 != f1, 'стрелка не двигает фокус меню'; x.screenshot(path=os.path.join(SHOTS, 'r4_10_context_menu.png'))
+            x.keyboard.press('Escape'); x.wait_for_selector('.cm-menu', state='detached', timeout=2000); return f'{items} пунктов из ACTIONS[], стрелки, Esc'
+        r4check('R4 меню по ПКМ на сообщении строится из реестра ACTIONS[] (стрелки, Esc)', ctx_e2e)
+    def tpl_e2e():
+        x = newpage(); out = {}
+        for sc, q, want in [('tpl_compare', 'Сравни PostgreSQL и SQLite', 'compare'), ('tpl_data', 'Как ускорились отчёты?', 'data'), ('tpl_steps', 'Как перенести базу без простоя?', 'steps'), ('tpl_explainer', 'Что такое блокировка строк?', 'explainer'), ('photo', 'Расскажи про аргонавта', 'summary')]:
+            x.select_option('#pvSc', sc); run_turn(x, q); time.sleep(.8); got = x.evaluate("document.querySelector('nox-chat .msg.assistant:last-of-type .card').dataset.tpl"); assert got == want, f'{sc}: шаблон {got}, ждали {want}'; out[sc] = got
+            if sc == 'tpl_data': assert x.locator('nox-chat .msg.assistant:last-of-type .tpl-stats li').count() >= 2, 'нет плиток цифр'
+            if sc == 'tpl_explainer': assert x.locator('nox-chat .msg.assistant:last-of-type .tpl-hero').count() == 0, 'hero без фото'; assert x.locator('nox-chat .msg.assistant:last-of-type .cb[data-type="diagram"]').count() == 1, 'финальная схема не прикрепилась к шаблону'
+            if sc == 'photo': assert x.locator('nox-chat .msg.assistant:last-of-type .tpl-hero').count() == 1, 'нет hero у summary с фото'
+            x.screenshot(path=os.path.join(SHOTS, f'r4_tpl_{sc}.png'))
+        # ручной выбор: чип «вид» циклит, Alt+V тоже; «проза» снимает шаблон
+        x.select_option('#pvSc', 'tpl_data'); run_turn(x, 'Как ускорились отчёты?'); time.sleep(.6); chip = x.locator('nox-chat .msg.assistant:last-of-type .tpl-chip'); assert chip.is_visible(), 'чип «вид» не виден'; assert 'вид:' in chip.inner_text()
+        seen = [chip.inner_text()]
+        for _ in range(6): chip.click(); time.sleep(.15); seen.append(chip.inner_text())
+        assert any('Проза' in t for t in seen), 'нет «Проза» в цикле: ' + str(seen)
+        x.keyboard.press('Alt+v'); time.sleep(.2); assert x.evaluate("document.querySelector('nox-chat .msg.assistant:last-of-type .card').dataset.tplPref") == 'auto', 'Alt+V не вернул авто после «проза»'
+        return 'авто-выбор: ' + ', '.join(f'{k}→{v}' for k, v in out.items()) + '; чип «вид» циклит: ' + ' | '.join(seen[:4])
+    r4check('R4 шаблоны карточек: авто-выбор по форме ответа (5 шаблонов), финальная схема/фото прикрепляются, чип «вид» переключает', tpl_e2e)
+    def tokens_e2e():
+        x = newpage(); res = {}
+        for sch in ['dark', 'light']:
+            x.evaluate(f"localStorage.setItem('nox.scheme','{sch}')"); x.reload(); x.wait_for_selector('nox-chat .feed'); time.sleep(.5)
+            res[sch] = x.evaluate("(() => { const cs = getComputedStyle(document.documentElement); const miss = ['--gray-1','--gray-12','--accent-1','--accent-12','--bgColor-card','--fgColor-default','--borderColor-default','--ring','--layer-3','--ease-out','--dur-2'].filter(n => !cs.getPropertyValue(n).trim()); return {miss, bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('nox-chat')).getPropertyValue('--rz-card').trim().slice(0, 40)}; })()")
+            assert not res[sch]['miss'], f'{sch}: нет токенов {res[sch]["miss"]}'
+        return 'токены theme.css есть в обеих схемах; --rz-card = ' + res['dark']['card']
+    r4check('R4 токен-система (theme.css) загружена, все токены заданы в обеих схемах', tokens_e2e)
     errs2 = [e for e in errs if not ('upload.wikimedia' in e)]
     check('в консоли нет JS-ошибок за весь прогон', lambda: (len(errs2) == 0) or (_ for _ in ()).throw(Exception('; '.join(errs2[:5]))))
     br.close()

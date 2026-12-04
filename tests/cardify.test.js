@@ -8,6 +8,7 @@ import { followups } from '../src/followups.js';
 import { mermaidTheme } from '../src/chat-extras.js';
 import { setScheme } from '../src/scheme.js';
 import { ArtifactPanel, describe } from '../src/artifact-panel.js';
+import { registerR4 } from './r4.test.js';
 
 const results = []; const T = []; const t = (name, fn) => T.push([name, fn]);
 const eq = (a, b, m = '') => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} ожидали ${JSON.stringify(b)}, получили ${JSON.stringify(a)}`); };
@@ -140,6 +141,8 @@ t('панель артефактов: собирает блоки диалога
   const p = new ArtifactPanel(col); const list = p.collect(); const ty = list.map((x) => x.type); for (const k of ['table', 'code', 'diagram']) has(ty, k); const tb = list.find((x) => x.type === 'table'); ok(tb.src.split('\n').length === 5 && tb.src.includes('"PostgreSQL"'), 'CSV: ' + tb.src.slice(0, 60)); eq(list.find((x) => x.type === 'code').lang, 'sql');
   p.open(list[0].cb, null); ok(p.isOpen && col.classList.contains('art-open'), 'открыта'); eq(col.classList.contains('art-side'), true, 'ширина ≥1000 → боковая'); p.close(); ok(!p.isOpen, 'закрыта'); col.remove();
 });
+
+registerR4(t, { eq, ok, has });
 
 /* ---------- запуск ---------- */
 (async () => {

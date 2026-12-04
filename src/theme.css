@@ -1,0 +1,230 @@
+/* NOX · РЕЗОНАНС — ТОКЕН-СИСТЕМА (round 4). ОДИН источник правды для всех поверхностей.
+   Вход (Linear: тема из 3 входов):  base = оттенок мира (--h, цвет нейтралей),  accent = --nox-accent (мир / 6 цветов),  contrast = --contrast (1 = норма; 1.35 = высокий; prefers-contrast:more).
+   Выход:  (1) шкалы Radix 12 ступеней --gray-1..12, --accent-1..12 (+ альфа --gray-a1..12, --accent-a1..12)  — oklch()/color-mix(), без hex;
+           (2) роли Primer: --bgColor-*, --fgColor-*, --borderColor-*, общий --ring;
+           (3) слои Carbon: --layer-0..4 (sidebar → feed → card → popover, каждый на ступень выше) вместо теней;
+           (4) движение: --ease-*, --dur-1..3 (из характера мира --nox-ease/--nox-dur; reduced-motion обнуляет).
+   5 миров работают поверх: они по-прежнему задают --h/--w-* (tokens.css) и --nox-accent; здесь всё производное.
+   Назначение ступеней (Radix): 1-2 фон · 3-5 интерактив · 6-8 бордер · 9-10 solid · 11-12 текст. */
+
+/* ---------- РЕГИСТРАЦИЯ токенов цвета (@property <color>) ----------
+   Без регистрации custom property хранится строкой и каждый потребитель заново разбирает длинную цепочку calc()/color-mix() (замер: +25% RecalcStyle на потоке 1114 кадров, jank 22→35%).
+   С регистрацией значение вычисляется ОДИН раз на :root в готовый цвет и наследуется как значение. Где @property нет (Firefox < 128) — токены работают как раньше (строкой): без регистрации, но корректно. */
+@property --gray-1 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-3 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-4 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-5 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-6 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-7 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-8 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-9 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-10 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-11 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-12 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-1 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-3 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-4 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-5 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-6 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-7 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-8 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-9 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-10 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-11 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-12 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a1 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a3 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a4 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a5 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a6 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a7 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a8 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a9 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a10 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a11 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gray-a12 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-a1 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-a2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-a3 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-a4 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-a5 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-a6 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-a7 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-a8 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --layer-0 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --layer-1 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --layer-2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --layer-3 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --layer-4 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bgColor-default { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bgColor-inset { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bgColor-card { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bgColor-overlay { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bgColor-hover { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bgColor-active { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bgColor-selected { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bgColor-accent-muted { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bgColor-accent-emphasis { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bgColor-accent-strong { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --fgColor-default { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --fgColor-muted { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --fgColor-subtle { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --fgColor-accent { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --fgColor-onEmphasis { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --fgColor-onStrong { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --fgColor-success { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --fgColor-danger { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --fgColor-attention { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --borderColor-muted { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --borderColor-default { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --borderColor-emphasis { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --borderColor-accent { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --ring { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --kbd-bg { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --kbd-bd { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --kbd-fg { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --rz-card { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --rz-card2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --rz-line { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --rz-line2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+:root {
+  --contrast: 1;                       /* вход 3: контраст */
+  --base-c: .016;                      /* вход 1: насыщенность нейтралей (оттенок = --h) */
+  /* лестница яркости нейтралей (тёмная схема); «контраст» растягивает её от середины */
+  --_k: var(--contrast);
+  --_l1: .13;  --_l2: .16;  --_l3: .19;  --_l4: .225; --_l5: .26; --_l6: .30;
+  --_l7: .36;  --_l8: .45;  --_l9: .55;  --_l10: .64; --_l11: .78; --_l12: .95;
+  --gray-1:  oklch(calc(.5 + (var(--_l1)  - .5) * var(--_k)) var(--base-c) var(--h));
+  --gray-2:  oklch(calc(.5 + (var(--_l2)  - .5) * var(--_k)) var(--base-c) var(--h));
+  --gray-3:  oklch(calc(.5 + (var(--_l3)  - .5) * var(--_k)) var(--base-c) var(--h));
+  --gray-4:  oklch(calc(.5 + (var(--_l4)  - .5) * var(--_k)) var(--base-c) var(--h));
+  --gray-5:  oklch(calc(.5 + (var(--_l5)  - .5) * var(--_k)) var(--base-c) var(--h));
+  --gray-6:  oklch(calc(.5 + (var(--_l6)  - .5) * var(--_k)) var(--base-c) var(--h));
+  --gray-7:  oklch(calc(.5 + (var(--_l7)  - .5) * var(--_k)) var(--base-c) var(--h));
+  --gray-8:  oklch(calc(.5 + (var(--_l8)  - .5) * var(--_k)) var(--base-c) var(--h));
+  --gray-9:  oklch(calc(.5 + (var(--_l9)  - .5) * var(--_k)) calc(var(--base-c) * .9) var(--h));
+  --gray-10: oklch(calc(.5 + (var(--_l10) - .5) * var(--_k)) calc(var(--base-c) * .9) var(--h));
+  --gray-11: oklch(calc(.5 + (var(--_l11) - .5) * var(--_k)) calc(var(--base-c) * .8) var(--h));
+  --gray-12: oklch(calc(.5 + (var(--_l12) - .5) * var(--_k)) calc(var(--base-c) * .6) var(--h));
+  /* полюса для смешивания: «на фон» / «на текст» */
+  --_pole-bg: var(--gray-1); --_pole-fg: var(--gray-12);
+  --_pole-up: oklch(1 0 0); /* что подмешивать к solid для hover (светлее в тёмной схеме) */
+
+  /* акцент: ступень 9 = --nox-accent (мир/цвет), остальное — смесь фона и акцента (oklch) */
+  --accent-9:  var(--nox-accent);
+  --accent-1:  color-mix(in oklch, var(--gray-1) 96%, var(--accent-9));
+  --accent-2:  color-mix(in oklch, var(--gray-2) 92%, var(--accent-9));
+  --accent-3:  color-mix(in oklch, var(--gray-3) 86%, var(--accent-9));
+  --accent-4:  color-mix(in oklch, var(--gray-3) 80%, var(--accent-9));
+  --accent-5:  color-mix(in oklch, var(--gray-4) 73%, var(--accent-9));
+  --accent-6:  color-mix(in oklch, var(--gray-4) 64%, var(--accent-9));
+  --accent-7:  color-mix(in oklch, var(--gray-5) 52%, var(--accent-9));
+  --accent-8:  color-mix(in oklch, var(--gray-5) 36%, var(--accent-9));
+  --accent-10: color-mix(in oklch, var(--accent-9) 88%, var(--_pole-up));
+  --accent-11: color-mix(in oklch, var(--accent-9) 62%, var(--_pole-fg));
+  --accent-12: color-mix(in oklch, var(--accent-9) 22%, var(--_pole-fg));
+  /* альфа-шкалы (оверлеи/hover без пересчёта цветов): полюс текста / акцент */
+  --gray-a1:  color-mix(in oklch, var(--gray-12)  2%, transparent); --gray-a2:  color-mix(in oklch, var(--gray-12)  4%, transparent);
+  --gray-a3:  color-mix(in oklch, var(--gray-12)  6%, transparent); --gray-a4:  color-mix(in oklch, var(--gray-12)  9%, transparent);
+  --gray-a5:  color-mix(in oklch, var(--gray-12) 12%, transparent); --gray-a6:  color-mix(in oklch, var(--gray-12) 16%, transparent);
+  --gray-a7:  color-mix(in oklch, var(--gray-12) 22%, transparent); --gray-a8:  color-mix(in oklch, var(--gray-12) 32%, transparent);
+  --gray-a9:  color-mix(in oklch, var(--gray-12) 52%, transparent); --gray-a10: color-mix(in oklch, var(--gray-12) 64%, transparent);
+  --gray-a11: color-mix(in oklch, var(--gray-12) 80%, transparent); --gray-a12: color-mix(in oklch, var(--gray-12) 94%, transparent);
+  --accent-a1:  color-mix(in oklch, var(--accent-9)  3%, transparent); --accent-a2:  color-mix(in oklch, var(--accent-9)  6%, transparent);
+  --accent-a3:  color-mix(in oklch, var(--accent-9) 10%, transparent); --accent-a4:  color-mix(in oklch, var(--accent-9) 15%, transparent);
+  --accent-a5:  color-mix(in oklch, var(--accent-9) 21%, transparent); --accent-a6:  color-mix(in oklch, var(--accent-9) 29%, transparent);
+  --accent-a7:  color-mix(in oklch, var(--accent-9) 40%, transparent); --accent-a8:  color-mix(in oklch, var(--accent-9) 55%, transparent);
+
+  /* ---------- слои Carbon: каждый уровень на ступень выше соседа, глубина фоном, не тенью ---------- */
+  --layer-0: var(--gray-1);   /* подложка приложения */
+  --layer-1: var(--gray-2);   /* сайдбар, боковые панели */
+  --layer-2: var(--gray-3);   /* лента / карточка ответа */
+  --layer-3: var(--gray-4);   /* поповер, палитра, hover-card, меню */
+  --layer-4: var(--gray-5);   /* hover/selected внутри поповера */
+
+  /* ---------- роли Primer ---------- */
+  --bgColor-default: var(--layer-0);
+  --bgColor-inset: var(--layer-1);
+  --bgColor-card: var(--layer-2);
+  --bgColor-overlay: var(--layer-3);
+  --bgColor-hover: var(--gray-a3);
+  --bgColor-active: var(--gray-a4);
+  --bgColor-selected: var(--accent-a4);
+  --bgColor-accent-muted: var(--accent-3);
+  --bgColor-accent-emphasis: var(--accent-9);
+  --bgColor-accent-strong: var(--accent-11); --fgColor-onStrong: var(--gray-1);   /* маленькие значки/бейджи: контраст ≥ 7:1 в обеих схемах */
+  --fgColor-default: var(--gray-12);
+  --fgColor-muted: var(--gray-11);
+  --fgColor-subtle: var(--gray-10);
+  --fgColor-accent: var(--accent-11);
+  --fgColor-onEmphasis: oklch(.16 .02 var(--h));
+  --fgColor-success: var(--nox-ok); --fgColor-danger: var(--nox-bad); --fgColor-attention: var(--nox-warn);
+  --borderColor-muted: var(--gray-a4);
+  --borderColor-default: var(--gray-a6);
+  --borderColor-emphasis: var(--gray-a8);
+  --borderColor-accent: var(--accent-8);
+  /* общее кольцо фокуса (Primer --focus-outlineColor / shadcn --ring) */
+  --ring: var(--accent-9); --ring-w: 2px; --ring-offset: 2px;
+  --shadow-pop: 0 0 0 1px var(--borderColor-default);   /* поповеру нужна только обводка: подъём даёт слой, не тень */
+  --kbd-bg: var(--gray-a4); --kbd-bd: var(--gray-a6); --kbd-fg: var(--gray-11);
+
+  /* ---------- движение: читают ВСЕ поверхности (характер берётся у мира: forge быстрее, somnium медленнее) ---------- */
+  --ease-out: var(--nox-ease, cubic-bezier(.2, .8, .2, 1));
+  --ease-in-out: cubic-bezier(.45, 0, .25, 1);
+  --ease-spring: linear(0, .42 8%, .85 18%, 1.05 28%, 1.07 36%, 1.02 50%, .995 64%, 1);
+  --dur-1: clamp(60ms, calc(var(--nox-dur, .42s) * .28), 200ms);    /* hover, нажатие */
+  --dur-2: clamp(100ms, calc(var(--nox-dur, .42s) * .48), 340ms);   /* раскрытие, панели */
+  --dur-3: clamp(160ms, calc(var(--nox-dur, .42s) * .75), 520ms);   /* появление блоков, aurora fade */
+  --shimmer-w: 1.6s;
+}
+
+/* светлая схема: тот же набор токенов, другая лестница; слои идут от серого к белому (Carbon, светлые темы) */
+:root[data-nox-scheme="light"] {
+  --_l1: .968; --_l2: .978; --_l3: .995; --_l4: 1;    --_l5: .94;  --_l6: .905;
+  --_l7: .86;  --_l8: .78;  --_l9: .56;  --_l10: .5;  --_l11: .42; --_l12: .23;
+  --_pole-up: oklch(0 0 0);
+  --accent-1:  color-mix(in oklch, var(--gray-1) 95%, var(--accent-9));
+  --accent-2:  color-mix(in oklch, var(--gray-1) 90%, var(--accent-9));
+  --accent-3:  color-mix(in oklch, var(--gray-1) 84%, var(--accent-9));
+  --accent-4:  color-mix(in oklch, var(--gray-1) 78%, var(--accent-9));
+  --accent-5:  color-mix(in oklch, var(--gray-1) 70%, var(--accent-9));
+  --accent-6:  color-mix(in oklch, var(--gray-1) 60%, var(--accent-9));
+  --accent-7:  color-mix(in oklch, var(--gray-1) 48%, var(--accent-9));
+  --accent-8:  color-mix(in oklch, var(--gray-1) 34%, var(--accent-9));
+  --layer-0: var(--gray-1); --layer-1: var(--gray-2); --layer-2: var(--gray-3); --layer-3: var(--gray-4); --layer-4: var(--gray-2);
+  --bgColor-accent-muted: var(--accent-3);
+  --fgColor-onEmphasis: oklch(.99 .01 var(--h));
+  --kbd-fg: var(--gray-11);
+}
+/* контраст: третий вход темы (системный prefers-contrast + ручной data-contrast из палитры) */
+@media (prefers-contrast: more) { :root { --contrast: 1.3; --shimmer-w: 2.2s; } }
+:root[data-contrast="high"] { --contrast: 1.35; }
+:root[data-contrast="normal"] { --contrast: 1; }
+/* reduced-motion: ВСЕ поверхности на токенах мгновенны; бесконечные анимации выключаются в r4.css */
+@media (prefers-reduced-motion: reduce) { :root { --dur-1: .01ms; --dur-2: .01ms; --dur-3: .01ms; } }
+:root[data-nox-reduce="1"] { --dur-1: .01ms; --dur-2: .01ms; --dur-3: .01ms; }
+
+/* мосты: существующие --rz-* (cards*.css) читают те же токены → карточка/код/линии согласованы с палитрой, поповерами, kbd */
+:root nox-chat {
+  --rz-card: color-mix(in oklch, var(--layer-2) 66%, transparent);
+  --rz-card2: color-mix(in oklch, var(--layer-3) 76%, transparent);
+  --rz-line: var(--borderColor-muted);
+  --rz-line2: var(--borderColor-default);
+  --rz-ease: var(--ease-out);
+}
+:root:root[data-nox-scheme="light"] nox-chat {
+  --rz-card: color-mix(in oklch, var(--layer-2) 90%, transparent);
+  --rz-card2: color-mix(in oklch, var(--gray-2) 95%, transparent);
+}
+
+/* общий фокус для всего R4 (кольцо из токена) */
+:where(.r4-ui) :focus-visible, .r4-ui:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: var(--ring-offset); }
+kbd, .kbd {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; padding: 0 .4em; height: 1.55em;
+  font: 600 .72em/1 var(--nox-font-mono, ui-monospace, monospace); letter-spacing: 0;
+  color: var(--kbd-fg); background: var(--kbd-bg); border: 1px solid var(--kbd-bd); border-bottom-width: 2px; border-radius: 5px; white-space: nowrap;
+}

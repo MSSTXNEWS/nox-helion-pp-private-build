@@ -1,0 +1,53 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "c17ed0c17ed0"}
+{"t": "delta", "text": "## Чт"}
+{"t": "delta", "text": "о выбрать "}
+{"t": "delta", "text": "для серв"}
+{"t": "delta", "text": "иса отчё"}
+{"t": "delta", "text": "тов\n\n"}
+{"t": "delta", "text": "Postg"}
+{"t": "delta", "text": "reSQL лучш"}
+{"t": "delta", "text": "е при"}
+{"t": "delta", "text": " параллель"}
+{"t": "delta", "text": "ной запи"}
+{"t": "delta", "text": "си [1]"}
+{"t": "delta", "text": ", SQLite —"}
+{"t": "delta", "text": " для вс"}
+{"t": "delta", "text": "траиваем"}
+{"t": "delta", "text": "ых сцен"}
+{"t": "delta", "text": "ариев и т"}
+{"t": "delta", "text": "естов [2]"}
+{"t": "delta", "text": ". Для тя"}
+{"t": "delta", "text": "жёлой ан"}
+{"t": "delta", "text": "алитики с"}
+{"t": "delta", "text": "мотрят"}
+{"t": "delta", "text": " на коло"}
+{"t": "delta", "text": "ночные дв"}
+{"t": "delta", "text": "ижки ["}
+{"t": "delta", "text": "3].\n\n##"}
+{"t": "delta", "text": " Источ"}
+{"t": "delta", "text": "ники\n\n-"}
+{"t": "delta", "text": " [Докумен"}
+{"t": "delta", "text": "таци"}
+{"t": "delta", "text": "я PostgreS"}
+{"t": "delta", "text": "QL]("}
+{"t": "delta", "text": "http"}
+{"t": "delta", "text": "s://www."}
+{"t": "delta", "text": "postgr"}
+{"t": "delta", "text": "esql"}
+{"t": "delta", "text": ".org/do"}
+{"t": "delta", "text": "cs/)\n- [S"}
+{"t": "delta", "text": "QLite: whe"}
+{"t": "delta", "text": "n to "}
+{"t": "delta", "text": "use](h"}
+{"t": "delta", "text": "ttps://s"}
+{"t": "delta", "text": "qlite."}
+{"t": "delta", "text": "org/wh"}
+{"t": "delta", "text": "entouse"}
+{"t": "delta", "text": ".html)\n- ["}
+{"t": "delta", "text": "ClickHouse"}
+{"t": "delta", "text": " docs](htt"}
+{"t": "delta", "text": "ps://click"}
+{"t": "delta", "text": "house.com"}
+{"t": "delta", "text": "/docs"}
+{"t": "delta", "text": ")\n"}
+{"t": "done", "status": "ok", "final": "## Что выбрать для сервиса отчётов\n\nPostgreSQL лучше при параллельной записи [1], SQLite — для встраиваемых сценариев и тестов [2]. Для тяжёлой аналитики смотрят на колоночные движки [3].\n\n## Источники\n\n- [Документация PostgreSQL](https://www.postgresql.org/docs/)\n- [SQLite: when to use](https://sqlite.org/whentouse.html)\n- [ClickHouse docs](https://clickhouse.com/docs)\n", "confidence": 0.82, "path": "body", "advisors": null, "stages": {}, "followups": ["Сравни по стоимости", "Покажи пример схемы"]}

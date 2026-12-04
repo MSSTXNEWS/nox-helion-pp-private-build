@@ -1,0 +1,67 @@
+{"t": "meta", "cid": "f1xture-0001", "turn": "t1", "model": "nox", "rid": "7c0a7c0a7c0a"}
+{"t": "delta", "text": "## Post"}
+{"t": "delta", "text": "greSQ"}
+{"t": "delta", "text": "L vs SQL"}
+{"t": "delta", "text": "ite д"}
+{"t": "delta", "text": "ля сервиса"}
+{"t": "delta", "text": " отчёт"}
+{"t": "delta", "text": "ов\n\nКо"}
+{"t": "delta", "text": "ротко:"}
+{"t": "delta", "text": " **Postgre"}
+{"t": "delta", "text": "SQL** — д"}
+{"t": "delta", "text": "ля п"}
+{"t": "delta", "text": "араллел"}
+{"t": "delta", "text": "ьной з"}
+{"t": "delta", "text": "аписи "}
+{"t": "delta", "text": "и ро"}
+{"t": "delta", "text": "ста, **"}
+{"t": "delta", "text": "SQLite*"}
+{"t": "delta", "text": "* — дл"}
+{"t": "delta", "text": "я вст"}
+{"t": "delta", "text": "раивае"}
+{"t": "delta", "text": "мых сцена"}
+{"t": "delta", "text": "риев"}
+{"t": "delta", "text": ".\n\n| Кри"}
+{"t": "delta", "text": "терий | P"}
+{"t": "delta", "text": "ostg"}
+{"t": "delta", "text": "reSQL | S"}
+{"t": "delta", "text": "QLite"}
+{"t": "delta", "text": " |\n|--"}
+{"t": "delta", "text": "-|--"}
+{"t": "delta", "text": "-|---|\n"}
+{"t": "delta", "text": "| Параллел"}
+{"t": "delta", "text": "ьная "}
+{"t": "delta", "text": "запис"}
+{"t": "delta", "text": "ь | да | "}
+{"t": "delta", "text": "нет |\n|"}
+{"t": "delta", "text": " Развё"}
+{"t": "delta", "text": "ртыван"}
+{"t": "delta", "text": "ие | отде"}
+{"t": "delta", "text": "льный серв"}
+{"t": "delta", "text": "ер | о"}
+{"t": "delta", "text": "дин фай"}
+{"t": "delta", "text": "л |\n| "}
+{"t": "delta", "text": "Масштаби"}
+{"t": "delta", "text": "ровани"}
+{"t": "delta", "text": "е | реплик"}
+{"t": "delta", "text": "и, партици"}
+{"t": "delta", "text": "и | один "}
+{"t": "delta", "text": "узел |\n| "}
+{"t": "delta", "text": "Подхо"}
+{"t": "delta", "text": "дит для те"}
+{"t": "delta", "text": "стов | да"}
+{"t": "delta", "text": " | да |\n"}
+{"t": "delta", "text": "\nЕсли "}
+{"t": "delta", "text": "нагрузк"}
+{"t": "delta", "text": "а растё"}
+{"t": "delta", "text": "т, **"}
+{"t": "delta", "text": "начни"}
+{"t": "delta", "text": "те с "}
+{"t": "delta", "text": "Post"}
+{"t": "delta", "text": "greSQL**"}
+{"t": "delta", "text": "; для "}
+{"t": "delta", "text": "прототи"}
+{"t": "delta", "text": "па х"}
+{"t": "delta", "text": "ватит SQ"}
+{"t": "delta", "text": "Lite.\n"}
+{"t": "done", "status": "ok", "final": "## PostgreSQL vs SQLite для сервиса отчётов\n\nКоротко: **PostgreSQL** — для параллельной записи и роста, **SQLite** — для встраиваемых сценариев.\n\n| Критерий | PostgreSQL | SQLite |\n|---|---|---|\n| Параллельная запись | да | нет |\n| Развёртывание | отдельный сервер | один файл |\n| Масштабирование | реплики, партиции | один узел |\n| Подходит для тестов | да | да |\n\nЕсли нагрузка растёт, **начните с PostgreSQL**; для прототипа хватит SQLite.\n", "confidence": 0.82, "path": "body", "advisors": null, "stages": {}, "followups": ["Сравни по стоимости"]}

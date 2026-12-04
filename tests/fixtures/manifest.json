@@ -56,6 +56,41 @@
   "synthetic": true
  },
  {
+  "id": "cited_sources",
+  "file": "cited_sources.ndjson",
+  "kind": "citations",
+  "about": "ответ с [1][2][3] и блоком Источники",
+  "synthetic": true
+ },
+ {
+  "id": "tpl_compare",
+  "file": "tpl_compare.ndjson",
+  "kind": "template",
+  "about": "шаблон Сравнение: vs + таблица",
+  "synthetic": true
+ },
+ {
+  "id": "tpl_data",
+  "file": "tpl_data.ndjson",
+  "kind": "template",
+  "about": "шаблон Данные: цифры + ECharts + вывод",
+  "synthetic": true
+ },
+ {
+  "id": "tpl_steps",
+  "file": "tpl_steps.ndjson",
+  "kind": "template",
+  "about": "шаблон Шаги: нумерованный список",
+  "synthetic": true
+ },
+ {
+  "id": "tpl_explainer",
+  "file": "tpl_explainer.ndjson",
+  "kind": "template",
+  "about": "шаблон Объяснение: текст + финальная mermaid-схема",
+  "synthetic": true
+ },
+ {
   "id": "cascade_council",
   "file": "cascade_council.ndjson",
   "kind": "cascade",

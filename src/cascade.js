@@ -38,31 +38,66 @@ export class Cascade {
     this.#push({ k: 'done', label: this.state === 'done' ? 'Готово' : this.state === 'stopped' ? 'Остановлено' : 'Завершено с ошибкой', detail: d.join(' · '), stages: f?.stages && typeof f.stages === 'object' ? f.stages : null });
     if (!this.steps.some((s) => s.k === 'adv') && Array.isArray(f?.advisors) && f.advisors.length) this.steps.splice(this.steps.length - 1, 0, { at: this.steps[this.steps.length - 1].at, k: 'adv', label: 'Советники', detail: f.advisors.map((a) => a.name || a.id || String(a)).join(', ') });
   }
-  /** компактный снимок для хранения в сообщении (m.cascade) */
-  snapshot() { return { state: this.state, deltas: this.deltas, chars: this.chars, total: this.steps.length ? this.steps[this.steps.length - 1].at : 0, steps: this.steps.slice(0, 24) }; }
+  /** компактный снимок для хранения в сообщении (m.cascade). think = «думал N с»: от отправки до первого фрагмента ответа (иначе — весь ход) */
+  snapshot() { const total = this.steps.length ? this.steps[this.steps.length - 1].at : 0; return { state: this.state, deltas: this.deltas, chars: this.chars, total, think: this.firstDelta ?? total, t0: this.t0, steps: this.steps.slice(0, 24) }; }
 }
 
 const KICON = { meta: 'route', adv: 'users-group', level: 'brain', first: 'sparkles', illus: 'palette', error: 'x', done: 'player-play' };
+const ST_RU = { done: 'готово', running: 'в работе', error: 'ошибка', queued: 'в очереди' };
 function stagesHtml(st) {
   const ent = Object.entries(st).slice(0, 8); if (!ent.length) return '';
   return '<ul class="casc-st">' + ent.map(([k, v]) => `<li><span class="mono">${esc(k)}</span> <span class="dim">${esc(short(v, 70))}</span></li>`).join('') + '</ul>';
+}
+/** подпись свёрнутого блока (AI Elements Reasoning): live → «Думает…», готово → «Думал N с» */
+export function thinkLabel(s, live) {
+  if (live) return 'Думает…'; const st = s.state || 'done';
+  if (st === 'error') return 'Ход с ошибкой'; if (st === 'stopped' || st === 'cancelled') return 'Остановлено';
+  const t = s.think ?? s.total ?? 0; return 'Думал ' + (t < 950 ? '<1 с' : fmtS(t));
+}
+/** шаг как карточка-инструмент (AI Elements Tool): имя, статус, свёрнутый вывод. Без вывода — компактная строка. */
+function stepHtml(x) {
+  const st = x.k === 'error' ? 'error' : 'done'; const out = x.stages ? stagesHtml(x.stages) : (x.k === 'adv' && x.detail ? `<div class="dim">${esc(x.detail)}</div>` : '');
+  const head = `<span class="casc-i" aria-hidden="true">${icon(KICON[x.k] || 'sparkles', 13)}</span><span class="tool-n"><b>${esc(x.label)}</b>${x.detail && !out ? ` <span class="dim">${esc(x.detail)}</span>` : ''}</span><span class="tool-b" data-st="${st}">${ST_RU[st]}</span><time class="mono dim">+${fmtS(x.at)}</time>`;
+  if (!out) return `<li data-k="${x.k}" data-st="${st}"><div class="tool-r">${head}</div></li>`;
+  return `<li data-k="${x.k}" data-st="${st}"><details class="tool rz-d"><summary>${head}<span class="tool-c" aria-hidden="true">${icon('chevron-down', 12)}</span></summary><div class="rz-c"><div class="rz-ci"><div class="tool-o">${out}</div></div></div></details></li>`;
 }
 /** рендер каскада в <details>. snap — Cascade.snapshot() или живой Cascade (для стрима) */
 export function cascadeHtml(snap, { live = false } = {}) {
   const s = snap; const total = s.total ?? (s.steps.length ? s.steps[s.steps.length - 1].at : 0);
   const lvl = s.steps.find((x) => x.k === 'level'); const head = lvl ? lvl.label.replace('Уровень: ', '') : 'ход';
   const st = live ? 'live' : s.state || 'done';
-  const sum = `<span class="casc-dot" data-s="${st}" aria-hidden="true"></span><span class="casc-t">Каскад</span><span class="casc-h">${esc(head)}</span><span class="casc-m dim">${s.steps.length} ${s.steps.length === 1 ? 'шаг' : 'шагов'}${total ? ' · ' + fmtS(total) : ''}${s.chars ? ' · ' + s.chars + ' симв.' : ''}</span><span class="casc-c" aria-hidden="true">${icon('chevron-down', 14)}</span>`;
-  const items = s.steps.map((x) => `<li data-k="${x.k}"><span class="casc-i" aria-hidden="true">${icon(KICON[x.k] || 'sparkles', 13)}</span><div><b>${esc(x.label)}</b>${x.detail ? ` <span class="dim">${esc(x.detail)}</span>` : ''}${x.stages ? stagesHtml(x.stages) : ''}</div><time class="mono dim">+${fmtS(x.at)}</time></li>`).join('');
+  const sum = `<span class="casc-dot" data-s="${st}" aria-hidden="true"></span><span class="casc-t${live ? ' rz-shim' : ''}">${thinkLabel(s, live)}</span>${live ? '<span class="casc-tm mono dim" data-t0="' + Math.round(s.t0 || 0) + '"></span>' : ''}<span class="casc-h">${esc(head)}</span><span class="casc-m dim">${s.steps.length} ${s.steps.length === 1 ? 'шаг' : 'шагов'}${total ? ' · ' + fmtS(total) : ''}${s.chars ? ' · ' + s.chars + ' симв.' : ''}</span><span class="casc-c" aria-hidden="true">${icon('chevron-down', 14)}</span>`;
+  const run = live ? `<li data-k="run" data-st="running"><div class="tool-r"><span class="casc-i" aria-hidden="true">${icon('hourglass', 13)}</span><span class="tool-n rz-shim"><b>Ответ формируется</b>${s.chars ? ` <span class="dim">${s.chars} симв.</span>` : ''}</span><span class="tool-b" data-st="running">${ST_RU.running}</span></div></li>` : '';
   const none = s.steps.length <= 1 && !lvl ? '<li class="casc-none dim">Сервер не передал уровень/советников этого хода — показаны только реальные кадры.</li>' : '';
-  return { sum, body: `<ol class="casc-l">${items}${none}</ol>` };
+  return { sum, body: `<ol class="casc-l">${s.steps.map(stepHtml).join('')}${run}${none}</ol>` };
 }
+
+/* ---------- раскрытие с анимацией высоты: grid-template-rows 0fr → 1fr (GPU-дружелюбно: без измерения высот в JS) ---------- */
+const reduced = () => matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.dataset.noxReduce === '1';
+/** открыть/закрыть <details class="rz-d"> с анимацией. open остаётся true до конца закрывающей анимации (контент не пропадает на лету) */
+export function toggleDisclosure(d, want = !d.open) {
+  if (want === d.open && d.dataset.anim !== 'closing') return;
+  const c = d.querySelector(':scope > .rz-c');
+  if (!c || reduced()) { d.removeAttribute('data-anim'); d.open = want; return; }
+  if (want) { d.dataset.anim = 'pre'; d.open = true; void c.offsetHeight; d.removeAttribute('data-anim'); }
+  else { d.dataset.anim = 'closing'; let end = false; const fin = () => { if (end) return; end = true; if (d.dataset.anim === 'closing') { d.removeAttribute('data-anim'); d.open = false; } }; c.addEventListener('transitionend', (e) => { if (e.target === c) fin(); }, { once: true }); setTimeout(fin, 420); }
+}
+const wired = new WeakSet();
+function wire(slot) {
+  if (wired.has(slot)) return; wired.add(slot);
+  slot.addEventListener('click', (e) => { const sm = e.target.closest('summary'); const d = sm?.parentElement; if (!d?.matches?.('details.rz-d') || !slot.contains(d)) return; e.preventDefault(); const want = d.dataset.anim === 'closing' ? true : !d.open; if (d.matches('.casc')) d.dataset.user = want ? 'open' : 'closed'; toggleDisclosure(d, want); });   /* выбор пользователя = клик/Enter по summary (а не событие toggle: оно срабатывает и на программное открытие живого каскада) */
+}
+let tickT = 0;
+function tick() { const live = document.querySelectorAll('details.casc[data-live="1"] .casc-tm'); if (!live.length) { clearInterval(tickT); tickT = 0; return; } const now = performance.now(); live.forEach((el) => { const t0 = +el.dataset.t0; if (t0) el.textContent = fmtS(now - t0); }); }
 /** смонтировать/обновить <details class="casc"> в слоте; пользовательское раскрытие запоминается и не перебивается автосворачиванием */
 export function paintCascade(slot, snap, { live = false } = {}) {
   if (!snap || !snap.steps.length) { slot.replaceChildren(); return; }
-  let d = slot.querySelector('details.casc');
-  if (!d) { d = document.createElement('details'); d.className = 'casc'; d.innerHTML = '<summary></summary><div class="casc-b"></div>'; d.open = !!live; d.addEventListener('toggle', () => { if (d.dataset.auto !== '1') d.dataset.user = d.open ? 'open' : 'closed'; d.dataset.auto = ''; }); slot.append(d); }
+  wire(slot); let d = slot.querySelector('details.casc');
+  if (!d) { d = document.createElement('details'); d.className = 'casc rz-d'; d.innerHTML = '<summary></summary><div class="casc-b rz-c"><div class="rz-ci"><div class="casc-bp"></div></div></div>'; d.open = !!live; slot.append(d); }
   const { sum, body } = cascadeHtml(snap, { live }); d.dataset.live = live ? '1' : '0';
-  d.querySelector('summary').innerHTML = sum; d.querySelector('.casc-b').innerHTML = body;
-  if (!live && d.dataset.user !== 'open' && d.open) { d.dataset.auto = '1'; d.open = false; }
+  const openTools = [...d.querySelectorAll('details.tool')].map((x) => x.open);
+  d.querySelector('summary').innerHTML = sum; d.querySelector('.casc-bp').innerHTML = body;
+  if (openTools.some(Boolean)) d.querySelectorAll('details.tool').forEach((x, i) => { if (openTools[i]) x.open = true; });
+  if (live && !tickT) { tickT = setInterval(tick, 1000); } if (live) tick();
+  if (!live && d.dataset.user !== 'open' && d.open) toggleDisclosure(d, false);
 }

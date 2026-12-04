@@ -95,7 +95,28 @@ body = "## Как устроен конвейер выкатки\n\nКод пр�
 ill = '\n\n```mermaid\nflowchart TD\n    A[Коммит] --> B[Сборка]\n    B --> C{Тесты}\n    C -- да --> D[Canary 5%]\n    C -- нет --> A\n    D --> E{Метрики в норме}\n    E -- да --> F[Полный выпуск]\n    E -- нет --> G[Откат]\n```'
 write('diagram_flowchart', [meta('f10f10f10f10')] + [delta(t) for t in tokens(body, 41)] + [delta(ill)] + [done(body + ill)])
 
+# 10. R4: ответ с числовыми ссылками [n] и блоком «Источники» (карточка источника при hover, паттерн Perplexity)
+body = ("## Что выбрать для сервиса отчётов\n\nPostgreSQL лучше при параллельной записи [1], SQLite — для встраиваемых сценариев и тестов [2]. Для тяжёлой аналитики смотрят на колоночные движки [3].\n\n"
+        "## Источники\n\n- [Документация PostgreSQL](https://www.postgresql.org/docs/)\n- [SQLite: when to use](https://sqlite.org/whentouse.html)\n- [ClickHouse docs](https://clickhouse.com/docs)\n")
+write('cited_sources', [meta('c17ed0c17ed0')] + [delta(t) for t in tokens(body, 51, 4, 10)] + [done(body, followups=["Сравни по стоимости", "Покажи пример схемы"])])
+
+# 11. R4 шаблоны карточек: сравнение / данные / шаги / объяснение (+ фото и схема как финальные дельты illustrate.py)
+body = ("## PostgreSQL vs SQLite для сервиса отчётов\n\nКоротко: **PostgreSQL** — для параллельной записи и роста, **SQLite** — для встраиваемых сценариев.\n\n"
+        "| Критерий | PostgreSQL | SQLite |\n|---|---|---|\n| Параллельная запись | да | нет |\n| Развёртывание | отдельный сервер | один файл |\n| Масштабирование | реплики, партиции | один узел |\n| Подходит для тестов | да | да |\n\n"
+        "Если нагрузка растёт, **начните с PostgreSQL**; для прототипа хватит SQLite.\n")
+write('tpl_compare', [meta('7c0a7c0a7c0a')] + [delta(t) for t in tokens(body, 61, 4, 10)] + [done(body, followups=["Сравни по стоимости"])])
+opt = {"title": {"text": "Время отчёта, с"}, "xAxis": {"type": "category", "data": ["До", "После"]}, "yAxis": {"type": "value"}, "series": [{"type": "bar", "data": [42, 11]}]}
+body = ("## Ускорение отчётов после оптимизации\n\nСредняя загрузка отчёта упала с **42 с** до **11 с** — это **−74%**. Доля запросов из кэша выросла до **63%**, а нагрузка на БД снизилась на **38%**.\n\n"
+        "```echarts\n" + json.dumps(opt, ensure_ascii=False) + "\n```\n\n> Вывод: основной выигрыш дал кэш, индексы добавили около трети.\n")
+write('tpl_data', [meta('7c0b7c0b7c0b')] + [delta(t) for t in tokens(body, 62, 4, 10)] + [done(body)])
+body = ("## Как перенести базу без простоя\n\n1. **Заморозьте схему**: запретите DDL на время переноса.\n2. **Снимите дамп** и разверните его на копии.\n3. **Включите репликацию** и дождитесь нулевого лага.\n4. **Переключите трафик** на новую БД.\n5. **Проверьте метрики** и оставьте откат на сутки.\n")
+write('tpl_steps', [meta('7c0c7c0c7c0c')] + [delta(t) for t in tokens(body, 63, 4, 10)] + [done(body)])
+body = ("## Что такое блокировка строк в базе данных\n\nБлокировка строки не даёт двум транзакциям одновременно менять одну запись. Пока первая транзакция не завершилась, вторая ждёт; при взаимном ожидании возникает **взаимоблокировка**, и СУБД прерывает одну из транзакций. "
+        "Блокировки на уровне строк дешевле табличных, но требуют памяти на каждую запись. Поэтому длинные транзакции с массовыми обновлениями лучше разбивать на пачки.\n")
+ill = '\n\n```mermaid\nflowchart LR\n    A[Транзакция 1] --> B[Блокирует строку]\n    C[Транзакция 2] --> D{Строка свободна}\n    B --> D\n    D -- нет --> E[Ожидание]\n    D -- да --> F[Изменение]\n```'
+write('tpl_explainer', [meta('7c0d7c0d7c0d')] + [delta(t) for t in tokens(body, 64, 4, 10)] + [delta(ill)] + [done(body + ill)])
+
 # манифест фикстур (какой файл — какой сценарий; synthetic=true пока не заменён записью tools/record-ndjson.py)
 MAN = [('pie_diagram', 'diagram', 'illustrate.make_chart pie'), ('diagram_flowchart', 'diagram', 'illustrate.make_chart flowchart'), ('photo_wikipedia', 'photo', 'illustrate.make_photo'), ('long_stream', 'long', 'таблица+код+схема+источники, 1114 кадров'),
-       ('unclosed_fence', 'unclosed_fence', 'обрыв посреди ```mermaid'), ('error_midstream', 'error', 'error+done(error) посреди ответа'), ('stopped_midstream', 'stop', 'done cancelled посреди ответа'), ('lt18_chart', 'echarts', 'график со строкой «<18»'), ('cascade_council', 'cascade', 'расширенный контракт: level/advisors/followups')]
+       ('unclosed_fence', 'unclosed_fence', 'обрыв посреди ```mermaid'), ('error_midstream', 'error', 'error+done(error) посреди ответа'), ('stopped_midstream', 'stop', 'done cancelled посреди ответа'), ('lt18_chart', 'echarts', 'график со строкой «<18»'), ('cited_sources', 'citations', 'ответ с [1][2][3] и блоком Источники'), ('tpl_compare', 'template', 'шаблон Сравнение: vs + таблица'), ('tpl_data', 'template', 'шаблон Данные: цифры + ECharts + вывод'), ('tpl_steps', 'template', 'шаблон Шаги: нумерованный список'), ('tpl_explainer', 'template', 'шаблон Объяснение: текст + финальная mermaid-схема'), ('cascade_council', 'cascade', 'расширенный контракт: level/advisors/followups')]
 json.dump([{'id': n, 'file': n + '.ndjson', 'kind': k, 'about': d, 'synthetic': True} for n, k, d in MAN], open(os.path.join(OUT, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)

@@ -3,6 +3,11 @@
    Кадры не правятся; единственная подмена на уровне сети — «офлайн-фото»: URL upload.wikimedia.org меняется на встроенную картинку (в песочнице нет интернета; опция). */
 import pie from '../tests/fixtures/pie_diagram.ndjson'; import photo from '../tests/fixtures/photo_wikipedia.ndjson'; import long from '../tests/fixtures/long_stream.ndjson';
 import flow from '../tests/fixtures/diagram_flowchart.ndjson'; import stopped from '../tests/fixtures/stopped_midstream.ndjson'; import cut from '../tests/fixtures/unclosed_fence.ndjson'; import lt18 from '../tests/fixtures/lt18_chart.ndjson'; import err from '../tests/fixtures/error_midstream.ndjson'; import council from '../tests/fixtures/cascade_council.ndjson';
+import cited from '../tests/fixtures/cited_sources.ndjson';
+import tplCompare from '../tests/fixtures/tpl_compare.ndjson';
+import tplData from '../tests/fixtures/tpl_data.ndjson';
+import tplSteps from '../tests/fixtures/tpl_steps.ndjson';
+import tplExplainer from '../tests/fixtures/tpl_explainer.ndjson';
 const parse = (t) => t.split('\n').filter(Boolean).map((l) => JSON.parse(l));
 export const SCENARIOS = [
   { id: 'pie', title: 'Диаграмма (pie от backend)', prompt: 'Покажи состав атмосферы Земли в процентах', kw: /атмосфер|состав|процент|диаграмм/i, frames: parse(pie) },
@@ -10,6 +15,11 @@ export const SCENARIOS = [
   { id: 'stopped', title: 'STOP: сервер оборвал ход (done/cancelled)', prompt: 'Останови и покажи, что успело прийти', kw: /останов|стоп/i, frames: parse(stopped) },
   { id: 'photo', title: 'Фото Wikipedia', prompt: 'Как выглядит аргонавт? Покажи фото', kw: /фото|как выглядит|аргонавт|осьмин/i, frames: parse(photo) },
   { id: 'long', title: 'Длинный ответ: таблица, код, схема, источники', prompt: 'Какую базу данных выбрать для сервиса отчётов? Сравни и покажи пример', kw: /баз[уы]|сравн|отчёт|sql|подробн/i, frames: parse(long) },
+  { id: 'tpl_compare', title: 'Шаблон: Сравнение (A vs B)', prompt: 'Сравни PostgreSQL и SQLite для отчётов', kw: /сравн|vs|что лучше/i, frames: parse(tplCompare) },
+  { id: 'tpl_data', title: 'Шаблон: Данные (цифры + график)', prompt: 'Как ускорились отчёты после оптимизации?', kw: /ускор|оптимиз|цифр/i, frames: parse(tplData) },
+  { id: 'tpl_steps', title: 'Шаблон: Шаги (как сделать)', prompt: 'Как перенести базу без простоя?', kw: /как перенес|шаг|без простоя/i, frames: parse(tplSteps) },
+  { id: 'tpl_explainer', title: 'Шаблон: Объяснение (текст + схема)', prompt: 'Что такое блокировка строк?', kw: /блокировк|объясни|что такое/i, frames: parse(tplExplainer) },
+  { id: 'cited', title: 'Ответ со ссылками [1][2][3] и источниками', prompt: 'Что выбрать для сервиса отчётов, с источниками?', kw: /источник|цитат|ссылк/i, frames: parse(cited) },
   { id: 'council', title: 'Каскад / консилиум (advisors, level, followups)', prompt: 'Стоит ли переписывать сервис на Rust?', kw: /rust|переписыв|совет|консилиум/i, frames: parse(council) },
   { id: 'chart', title: 'График ECharts со строкой «<18»', prompt: 'Покажи график аудитории по возрасту', kw: /график|возраст|аудитор/i, frames: parse(lt18) },
   { id: 'cut', title: 'Обрыв потока посреди ```mermaid', prompt: 'Составь план миграции схемой', kw: /план|миграц|обрыв/i, frames: parse(cut) },

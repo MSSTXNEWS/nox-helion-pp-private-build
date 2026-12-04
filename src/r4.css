@@ -1,0 +1,237 @@
+/* NOX · РЕЗОНАНС — round 4: «вау»-микродетали на токенах theme.css. Грузится ПОСЛЕ cards2.css/light.css.
+   Правила: плотность прежняя (12–13px, тонкие рамки); анимируются только transform/opacity (+grid-template-rows у раскрытий); длительности/кривые — из токенов --dur-N/--ease-out;
+   глубина — слоями --layer-N (фоном), не тенями; prefers-reduced-motion гасит бесконечное и сводит --dur к нулю. */
+
+@keyframes rzPop { from { opacity: 0; transform: translateY(4px) scale(.97); } }
+@keyframes rzSweep { to { transform: translateX(100%); } }
+@keyframes rzChip { from { opacity: 0; transform: translateY(5px); } }
+
+/* ---------- kbd-бейджи ---------- */
+.kbd-g { display: inline-flex; align-items: center; gap: 3px; margin-inline-start: auto; flex: none; }
+.kbd-then { font-size: 10px; color: var(--fgColor-subtle); padding: 0 1px; }
+
+/* ---------- палитра Cmd+K и оверлей «?» (native <dialog>, слой popover) ---------- */
+dialog.cmdk { padding: 0; margin: 12vh auto auto; width: min(560px, calc(100vw - 20px)); max-height: min(72vh, 540px); border: 1px solid var(--borderColor-default); border-radius: 12px;
+  background: var(--bgColor-overlay); color: var(--fgColor-default); box-shadow: var(--shadow-pop); font: 13px/1.4 var(--nox-font-body); overflow: hidden; }
+dialog.cmdk[open] { display: flex; flex-direction: column; animation: rzPop var(--dur-2) var(--ease-out) both; }
+dialog.cmdk::backdrop { background: oklch(0 0 0 / .46); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+:root[data-nox-scheme="light"] dialog.cmdk::backdrop { background: oklch(.3 .02 var(--h) / .3); }
+.ck-in { display: flex; align-items: center; gap: 9px; padding: 0 12px; height: 46px; flex: none; border-bottom: 1px solid var(--borderColor-muted); color: var(--fgColor-muted); }
+.ck-in input { all: unset; flex: 1; min-width: 0; height: 100%; font: 14px var(--nox-font-body); color: var(--fgColor-default); }
+.ck-in input::placeholder { color: var(--fgColor-subtle); }
+.ck-in:focus-within { box-shadow: inset 0 -2px 0 var(--ring); }
+.ck-h { margin: 0; font: 650 13px var(--nox-font-body); flex: 1; color: var(--fgColor-default); }
+.ck-x { all: unset; cursor: pointer; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; color: var(--fgColor-muted); }
+.ck-x:hover { background: var(--bgColor-hover); }
+.ck-x:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: 1px; }
+.ck-l { overflow: auto; padding: 4px 6px 6px; flex: 1; min-height: 60px; overscroll-behavior: contain; }
+.ck-g { font: 700 10px var(--nox-font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--fgColor-subtle); padding: 8px 8px 3px; }
+.ck-o { display: flex; align-items: center; gap: 9px; padding: 0 8px; min-height: 32px; border-radius: 8px; cursor: pointer; color: var(--fgColor-default); }
+.ck-o svg { color: var(--fgColor-muted); flex: none; }
+.ck-ni { width: 15px; flex: none; }
+.ck-o[aria-selected="true"] { background: var(--bgColor-selected); box-shadow: inset 2px 0 0 var(--ring); }
+.ck-o[aria-selected="true"] svg { color: var(--fgColor-accent); }
+.ck-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-t mark { background: none; color: var(--fgColor-accent); font-weight: 700; }
+.ck-gl { font-size: 10.5px; color: var(--fgColor-muted); flex: none; }
+.ck-none { padding: 22px 12px; text-align: center; color: var(--fgColor-muted); }
+.ck-f { display: flex; gap: 14px; align-items: center; padding: 6px 12px; flex: none; border-top: 1px solid var(--borderColor-muted); font-size: 11px; color: var(--fgColor-subtle); }
+.ck-f kbd { margin-inline-end: 3px; }
+.ck-f code { color: var(--fgColor-muted); background: var(--bgColor-hover); padding: 0 4px; border-radius: 4px; font: 11px var(--nox-font-mono); }
+.ck-f .ck-n { margin-inline-start: auto; }
+.cmdk-help { width: min(760px, calc(100vw - 20px)); }
+.ck-cols { columns: 2 240px; column-gap: 24px; padding: 4px 14px 12px; overflow: auto; }
+.ck-cols section { break-inside: avoid; }
+.ck-cols h3 { margin: 8px 0 3px; font: 700 10px var(--nox-font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--fgColor-subtle); }
+.ck-cols dl { margin: 0; }
+.ck-cols dl > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--borderColor-muted); }
+.ck-cols dt { color: var(--fgColor-default); }
+.ck-cols .off dt { color: var(--fgColor-muted); font-style: italic; }   /* «сейчас недоступно» — без opacity (держит AA) */
+.ck-cols dd { margin: 0; }
+
+/* ---------- меню (ПКМ по сообщению; тот же реестр) ---------- */
+.cm-menu { position: fixed; z-index: 2147483000; min-width: 220px; padding: 4px; border: 1px solid var(--borderColor-default); border-radius: 10px; background: var(--bgColor-overlay); color: var(--fgColor-default);
+  font: 12.5px var(--nox-font-body); box-shadow: var(--shadow-pop); animation: rzPop var(--dur-1) var(--ease-out) both; transform-origin: top left; }
+.cm-menu button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 8px; border-radius: 7px; cursor: pointer; }
+.cm-menu button svg { color: var(--fgColor-muted); }
+.cm-menu button:hover, .cm-menu button:focus-visible { background: var(--bgColor-selected); outline: none; }
+.cm-menu button:focus-visible { box-shadow: inset 2px 0 0 var(--ring); }
+
+/* ---------- шапка чата: кнопка палитры с kbd ---------- */
+nox-chat .hd-cmd { width: auto; padding: 0 7px 0 8px; gap: 6px; grid-auto-flow: column; }
+nox-chat .hd-cmd .hd-k kbd { font-size: 10px; height: 17px; }
+nox-chat .hd-btn:focus-visible, nox-chat .jump:focus-visible, nox-chat .cite-b:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: 1px; }
+@media (min-width: 761px) { nox-chat .hd-cmd > svg { display: none; } }
+@media (max-width: 760px) { nox-chat .hd-cmd .hd-k, nox-chat .jump-k { display: none; } }
+
+/* ---------- «К последнему» + бейдж нового ---------- */
+nox-chat .jump { gap: 7px; transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-1); animation: rzPop var(--dur-2) var(--ease-out) both; }
+nox-chat .jump.new::after { display: none; }
+nox-chat .jump-n { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--bgColor-accent-strong); color: var(--fgColor-onStrong); font: 700 10px/16px var(--nox-font-body); text-align: center; }
+nox-chat .jump-n:empty { display: none; }
+nox-chat .jump.new { border-color: var(--borderColor-accent); }
+nox-chat .jump-k kbd { font-size: 9.5px; height: 15px; }
+
+/* ---------- Send → Stop: один элемент фиксированного размера (36×36), морф иконок и заливки, без сдвига вёрстки ---------- */
+nox-chat #send::part(base) { position: relative; overflow: hidden; }
+nox-chat #send .mph { position: absolute; inset: 0; display: grid; place-items: center; }
+nox-chat #send .mph::before { content: ""; position: absolute; inset: 0; background: var(--nox-bad); opacity: 0; transition: opacity var(--dur-2) var(--ease-out); }
+nox-chat #send .mph > span { grid-area: 1 / 1; position: relative; display: grid; place-items: center; transition: transform var(--dur-2) var(--ease-spring), opacity var(--dur-1) var(--ease-out); }
+nox-chat #send .mph-x { opacity: 0; transform: scale(.35) rotate(-80deg); }
+nox-chat #send[data-state="stop"] .mph::before { opacity: 1; }
+nox-chat #send[data-state="stop"] .mph-s { opacity: 0; transform: translateY(-70%) scale(.5); }
+nox-chat #send[data-state="stop"] .mph-x { opacity: 1; transform: none; }
+nox-chat #send[data-state="stop"] .mph-x svg { color: oklch(.99 0 0); }
+nox-chat.busy #send[data-state="stop"]::part(base) { background: linear-gradient(135deg, var(--nox-accent), var(--nox-accent-2)); }
+
+/* ---------- Reasoning / каскад: раскрытие высоты 0fr → 1fr, shimmer пока идёт ход, «Думал N с» ---------- */
+details.rz-d > .rz-c { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-2) var(--ease-out); }
+details.rz-d > .rz-c > .rz-ci { overflow: hidden; min-height: 0; opacity: 0; transition: opacity var(--dur-2) var(--ease-out); }
+details.rz-d[open] > .rz-c { grid-template-rows: 1fr; }
+details.rz-d[open] > .rz-c > .rz-ci { opacity: 1; }
+details.rz-d[open][data-anim="pre"] > .rz-c { grid-template-rows: 0fr; transition: none; }
+details.rz-d[open][data-anim="pre"] > .rz-c > .rz-ci { opacity: 0; transition: none; }
+details.rz-d[open][data-anim="closing"] > .rz-c { grid-template-rows: 0fr; }
+details.rz-d[open][data-anim="closing"] > .rz-c > .rz-ci { opacity: 0; }
+nox-chat details.casc[data-anim="closing"] .casc-c { rotate: 0deg; }
+nox-chat .casc-b { padding: 0; border-top: 0; }
+nox-chat .casc-bp { padding: 2px 10px 8px; border-top: 1px solid var(--rz-line); }
+nox-chat .casc-c { transition: rotate var(--dur-2) var(--ease-out); }
+nox-chat .casc-t { text-transform: none; letter-spacing: 0; font: 600 var(--rz-t-sm) var(--nox-font-body); color: var(--fgColor-muted); }
+nox-chat details.casc[data-live="1"] .casc-t { color: var(--fgColor-default); }
+nox-chat .casc-tm { font-size: 11px; font-variant-numeric: tabular-nums; }
+nox-chat details.casc > summary { position: relative; overflow: hidden; }
+/* shimmer — полоса света ездит transform'ом (compositor-only, без перерисовки текста) */
+nox-chat details.casc[data-live="1"] > summary::after, nox-chat .casc-l li[data-st="running"] .tool-r::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 32%, var(--gray-a5) 50%, transparent 68%);
+  transform: translateX(-100%); animation: rzSweep var(--shimmer-w) var(--ease-in-out) infinite; will-change: transform; }
+nox-chat .casc-l li { display: block; padding: 0; }
+nox-chat .tool-r, nox-chat details.tool > summary { position: relative; overflow: hidden; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 3px 0; list-style: none; cursor: default; }
+nox-chat details.tool > summary { grid-template-columns: 20px minmax(0, 1fr) auto auto 14px; cursor: pointer; border-radius: 6px; }
+nox-chat details.tool > summary::-webkit-details-marker { display: none; }
+nox-chat details.tool > summary:hover { background: var(--bgColor-hover); }
+nox-chat details.tool > summary:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: -1px; }
+nox-chat .tool-c { display: inline-flex; color: var(--fgColor-subtle); transition: rotate var(--dur-2) var(--ease-out); }
+nox-chat details.tool[open] > summary .tool-c { rotate: 180deg; }
+nox-chat details.tool[data-anim="closing"] > summary .tool-c { rotate: 0deg; }
+nox-chat .tool-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nox-chat .tool-o { padding: 2px 0 4px 28px; font-size: 11.5px; }
+nox-chat .tool-b { display: inline-flex; align-items: center; gap: 5px; font: 600 10px var(--nox-font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--fgColor-muted); padding: 1px 7px; border-radius: 99px; border: 1px solid var(--borderColor-muted); }
+nox-chat .tool-b::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--nox-ok); }
+nox-chat .tool-b[data-st="running"]::before { background: var(--nox-accent); }
+nox-chat .tool-b[data-st="error"]::before { background: var(--nox-bad); }
+nox-chat .tool-b[data-st="queued"]::before { background: var(--nox-na); }
+nox-chat .casc-l li[data-k="run"] .casc-i { color: var(--nox-accent); }
+
+/* ---------- aurora / mesh-градиент пустого чата (по миру; transform-only; reduced-motion — статично) ---------- */
+nox-chat .empty { position: relative; isolation: isolate; contain: paint; padding: 36px 0 20px; }
+nox-chat .aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+nox-chat .aurora i { position: absolute; width: 54%; aspect-ratio: 1; border-radius: 50%; will-change: transform;
+  background: radial-gradient(closest-side, var(--au, var(--accent-a6)), transparent 72%); animation: rzAu1 var(--au-t, 24s) ease-in-out infinite alternate; }
+/* свечение целиком внутри коробки .empty (центр ≥ радиуса от краёв, дрейф ≤ 12%) — жёсткого среза по краям contain:paint нет */
+nox-chat .aurora i:nth-child(1) { left: 4%; top: 6%; --au: color-mix(in oklch, var(--nox-accent) 26%, transparent); }
+nox-chat .aurora i:nth-child(2) { right: 2%; top: 2%; --au: color-mix(in oklch, var(--nox-accent-2) 20%, transparent); animation-name: rzAu2; animation-duration: calc(var(--au-t, 24s) * 1.3); }
+nox-chat .aurora i:nth-child(3) { left: 26%; bottom: 4%; width: 46%; --au: color-mix(in oklch, oklch(.62 .13 calc(var(--h) - 40)) 20%, transparent); animation-name: rzAu3; animation-duration: calc(var(--au-t, 24s) * .9); }
+@keyframes rzAu1 { to { transform: translate3d(12%, 8%, 0) scale(1.1); } }
+@keyframes rzAu2 { to { transform: translate3d(-10%, 10%, 0) scale(.92); } }
+@keyframes rzAu3 { to { transform: translate3d(8%, -10%, 0) scale(1.12); } }
+:root[data-nox-scheme="light"] nox-chat .aurora i { opacity: .7; }
+:root[data-nox-world="chronos"] nox-chat .aurora { --au-t: 38s; }
+:root[data-nox-world="chronos"] nox-chat .aurora::after { content: ""; position: absolute; left: 50%; top: 42%; width: min(380px, 70%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 1px solid var(--accent-a5); box-shadow: 0 0 0 28px transparent, 0 0 0 29px var(--accent-a3); }
+:root[data-nox-world="somnium"] nox-chat .aurora { --au-t: 46s; }
+:root[data-nox-world="somnium"] nox-chat .aurora i { width: 66%; }
+:root[data-nox-world="forge"] nox-chat .aurora { --au-t: 13s; }
+:root[data-nox-world="forge"] nox-chat .aurora i { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 46%; }
+:root[data-nox-world="synapse"] nox-chat .aurora { --au-t: 28s; }
+:root[data-nox-world="synapse"] nox-chat .aurora::after { content: ""; position: absolute; inset: 0; background: radial-gradient(var(--accent-a3) 1px, transparent 1.6px) 0 0 / 22px 22px; -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 100%); mask-image: radial-gradient(closest-side, #000 20%, transparent 100%); }
+
+nox-chat .empty .fine { opacity: 1; color: var(--fgColor-muted); }   /* было opacity:.7 → контраст 3.2–3.5:1 в светлой схеме (поймано пиксельным аудитом) */
+
+/* ---------- чипы продолжения (follow-up) ---------- */
+nox-chat .fu { animation: none; }
+nox-chat .fu-c { animation: rzChip var(--dur-3) var(--ease-out) calc(var(--i, 0) * 45ms + 80ms) both; transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-1), background var(--dur-1); }
+nox-chat .fu-c:hover { translate: 0 0; transform: translateY(-1px); background: var(--bgColor-selected); border-color: var(--borderColor-accent); }
+nox-chat .fu-c:active { transform: scale(.97); }
+nox-chat .fu-c:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: var(--ring-offset); }
+nox-chat .fu-k { font-size: 9.5px; height: 15px; min-width: 1.35em; margin-inline-start: 2px; opacity: .75; }
+@media (hover: none) { nox-chat .fu-k { display: none; } }
+
+/* ---------- цитаты [n] и карточка источника ---------- */
+nox-chat .cite { margin: 0 1px; line-height: 0; font-size: 1em; vertical-align: baseline; }
+nox-chat .cite-b { all: unset; box-sizing: border-box; cursor: pointer; display: inline-grid; place-items: center; min-width: 1.45em; height: 1.45em; padding: 0 .3em; margin-inline: 1px; border-radius: 99px; vertical-align: .22em;
+  background: var(--accent-a4); color: var(--fgColor-accent); font: 700 .68em/1 var(--nox-font-body); transition: background var(--dur-1), transform var(--dur-1) var(--ease-out); }
+nox-chat .cite-b:hover { background: var(--accent-a6); transform: translateY(-1px); }
+nox-chat .src-chip.flash { animation: rzFlash 900ms var(--ease-out); }
+@keyframes rzFlash { from { background: var(--accent-a7); } }
+.srcpop { position: fixed; z-index: 2147483000; width: min(300px, calc(100vw - 16px)); padding: 10px 11px; border: 1px solid var(--borderColor-default); border-radius: 10px; background: var(--bgColor-overlay); color: var(--fgColor-default); box-shadow: var(--shadow-pop); font: 12px/1.4 var(--nox-font-body); }
+.srcpop[hidden] { display: none; }
+.srcpop.in { animation: rzPop var(--dur-2) var(--ease-out) both; }
+.srcpop[data-side="top"] { transform-origin: bottom center; }
+.sp-top { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+.sp-fav { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; font: 700 10px var(--nox-font-body); background: var(--bgColor-accent-strong); color: var(--fgColor-onStrong); flex: none; }
+.sp-host { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fgColor-muted); font-size: 11px; }
+.sp-n { font: 700 11px var(--nox-font-mono); color: var(--fgColor-accent); }
+.sp-t { font-weight: 600; font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sp-f { margin-top: 6px; font-size: 10.5px; color: var(--fgColor-subtle); }
+
+/* ---------- reduced motion: бесконечное — выкл.; «aurora» остаётся статичной картинкой, shimmer — без полосы ---------- */
+@media (prefers-reduced-motion: reduce) {
+  nox-chat .aurora i, nox-chat details.casc[data-live="1"] > summary::after, nox-chat .casc-l li[data-st="running"] .tool-r::after { animation: none; }
+  nox-chat .fu-c, nox-chat .jump, dialog.cmdk[open], .cm-menu, .srcpop.in, nox-chat .src-chip.flash { animation: none; }
+  nox-chat #send .mph > span, nox-chat #send .mph::before, details.rz-d > .rz-c, details.rz-d > .rz-c > .rz-ci { transition: none; }
+}
+:root[data-nox-reduce="1"] nox-chat .aurora i, :root[data-nox-reduce="1"] nox-chat details.casc[data-live="1"] > summary::after, :root[data-nox-reduce="1"] nox-chat .casc-l li[data-st="running"] .tool-r::after { animation: none; }
+
+/* =====================================================================================================================
+   ШАБЛОНЫ КАРТОЧЕК ОТВЕТА (templates.js): data-tpl = explainer | compare | data | steps | summary. Только раскладка существующих блоков + плитки/тезисы .tpl-top.
+   Нет блока — нет слота (скрытых рамок не остаётся). Плотность прежняя (11–13px, тонкие рамки).
+   ===================================================================================================================== */
+nox-chat .tpl-chip { all: unset; box-sizing: border-box; cursor: pointer; margin-inline-start: auto; font: 600 10.5px/1 var(--nox-font-body); padding: 4px 9px; border-radius: 99px; border: 1px solid var(--borderColor-default); color: var(--fgColor-muted); white-space: nowrap; transition: border-color var(--dur-1), background var(--dur-1); }
+nox-chat .tpl-chip[hidden] { display: none; }
+nox-chat .tpl-chip:hover { border-color: var(--borderColor-accent); background: var(--bgColor-selected); color: var(--fgColor-default); }
+nox-chat .tpl-chip:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: var(--ring-offset); }
+nox-chat .card[data-tpl] .card-b { display: flex; flex-direction: column; gap: var(--rz-gap); }
+nox-chat .card[data-tpl] .card-b > * { margin-block: 0; }
+nox-chat .card[data-tpl] .cb[data-type="sources"] { order: 9; }
+nox-chat .tpl-top { padding: 8px 14px 0; display: flex; flex-direction: column; gap: 8px; }
+nox-chat .tpl-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
+nox-chat .tpl-stats li { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border: 1px solid var(--borderColor-default); border-radius: 10px; background: var(--rz-card2); border-inline-start: 3px solid var(--borderColor-accent); min-width: 0; }
+nox-chat .tpl-v { font: 700 clamp(18px, 2.2vw, 22px)/1.1 var(--nox-font-head, var(--nox-font-body)); color: var(--fgColor-accent); font-variant-numeric: tabular-nums; }
+nox-chat .tpl-l { font-size: var(--rz-t-sm); color: var(--fgColor-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nox-chat .tpl-kp { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+nox-chat .tpl-kp li { font: 600 var(--rz-t-sm)/1.2 var(--nox-font-body); padding: 4px 10px 4px 8px; border-radius: 99px; background: var(--accent-a3); border: 1px solid var(--borderColor-muted); color: var(--fgColor-default); display: inline-flex; align-items: center; gap: 6px; }
+nox-chat .tpl-kp li::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--accent-9); transform: rotate(45deg); }
+/* explainer / summary: фото — «обложка» */
+nox-chat .cb.tpl-hero { order: -3; }
+nox-chat .cb.tpl-hero .ph-frame { max-height: 230px; }
+nox-chat .cb.tpl-hero .ph-frame img { width: 100%; max-height: 230px; object-fit: cover; }
+nox-chat .card[data-tpl="explainer"] .cb[data-type="diagram"] { border-color: var(--borderColor-accent); }
+/* compare */
+nox-chat .card[data-tpl="compare"] .cb[data-type="table"] { order: -1; border-color: var(--borderColor-accent); }
+nox-chat .card[data-tpl="compare"] table thead th { background: var(--accent-a3); }
+nox-chat .card[data-tpl="compare"] table tbody td:first-child { font-weight: 650; }
+nox-chat .cmp-k { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-inline-end: 6px; border-radius: 50%; font: 700 10px var(--nox-font-body); background: var(--bgColor-accent-strong); color: var(--fgColor-onStrong); vertical-align: 1px; }
+nox-chat td.cmp-y::before { content: "✓ "; color: var(--fgColor-accent); font-weight: 700; }
+nox-chat td.cmp-n::before { content: "✕ "; color: var(--fgColor-muted); font-weight: 700; }
+nox-chat .card[data-tpl="compare"] .cb-prose:has(> h3 ~ h3) { columns: 2 240px; column-gap: 22px; }
+nox-chat .card[data-tpl="compare"] .cb-prose h3 { break-after: avoid; }
+/* data */
+nox-chat .card[data-tpl="data"] .cb[data-type="chart"], nox-chat .card[data-tpl="data"] .cb[data-type="diagram"] { order: -2; }
+nox-chat .card[data-tpl="data"] .cb[data-type="callout"] { order: 5; border-inline-start-width: 3px; }
+/* steps */
+nox-chat .card[data-tpl="steps"] .cb-prose ol { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px; counter-reset: stp; }
+nox-chat .card[data-tpl="steps"] .cb-prose ol > li { counter-increment: stp; position: relative; padding: 8px 10px 8px 42px; margin: 0; border: 1px solid var(--borderColor-default); border-radius: 10px; background: var(--rz-card2); min-height: 38px; overflow: hidden; }
+nox-chat .card[data-tpl="steps"] .cb-prose ol > li::before { content: counter(stp); position: absolute; left: 10px; top: 8px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--bgColor-accent-strong); color: var(--fgColor-onStrong); font: 700 11px var(--nox-font-body); }
+nox-chat .card[data-tpl="steps"] .cb-prose ol > li img { float: right; max-width: 120px; max-height: 80px; margin: 0 0 4px 10px; border-radius: 6px; object-fit: cover; }
+nox-chat .card[data-tpl="steps"] .cb-prose ol > li::after { content: ""; display: block; clear: both; }
+nox-chat .card[data-tpl="steps"] .cb-prose ol > li p { margin: 0; }
+/* summary: фото справа узкой колонкой (только если фото есть) */
+nox-chat .card[data-tpl="summary"] .card-b:has(.tpl-hero) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, 190px); gap: var(--rz-gap) 14px; align-items: start; }
+nox-chat .card[data-tpl="summary"] .card-b:has(.tpl-hero) > * { grid-column: 1; }
+nox-chat .card[data-tpl="summary"] .card-b:has(.tpl-hero) > .tpl-hero { grid-column: 2; grid-row: 1 / span 3; order: 0; }
+nox-chat .card[data-tpl="summary"] .card-b:has(.tpl-hero) > .cb[data-type="sources"] { grid-column: 1 / -1; }
+nox-chat .card[data-tpl="summary"] .cb.tpl-hero .ph-frame, nox-chat .card[data-tpl="summary"] .cb.tpl-hero .ph-frame img { max-height: 170px; }
+@media (max-width: 760px) { nox-chat .tpl-top { padding: 8px 11px 0; } nox-chat .card[data-tpl="summary"] .card-b:has(.tpl-hero) { display: flex; } nox-chat .card[data-tpl="summary"] .cb.tpl-hero { order: -3; } }
+:root[data-nox-world="forge"] nox-chat .tpl-stats li, :root[data-nox-world="forge"] nox-chat .tpl-kp li, :root[data-nox-world="forge"] nox-chat .tpl-chip, :root[data-nox-world="forge"] nox-chat .card[data-tpl="steps"] .cb-prose ol > li, :root[data-nox-world="forge"] .cmp-k { border-radius: 0; }
+:root[data-nox-world="chronos"] nox-chat .tpl-stats li, :root[data-nox-world="chronos"] nox-chat .card[data-tpl="steps"] .cb-prose ol > li { border-radius: 3px; }
+:root[data-nox-world="somnium"] nox-chat .tpl-stats li, :root[data-nox-world="somnium"] nox-chat .card[data-tpl="steps"] .cb-prose ol > li { border-radius: 16px; }

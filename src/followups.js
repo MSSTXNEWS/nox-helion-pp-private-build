@@ -21,5 +21,5 @@ export function followups(m, kinds = [], done = null) {
 }
 export function followupsHtml(list, esc) {
   if (!list.length) return '';
-  return `<div class="fu" role="group" aria-label="Продолжить диалог">${list.map((f, i) => `<button type="button" class="fu-c" data-fu="${i}" title="${f.src === 'server' ? 'Вариант от сервера' : 'Локальная подсказка по структуре ответа (не ответ модели)'}">${esc(f.label)}</button>`).join('')}</div>`;
+  return `<div class="fu" role="group" aria-label="Продолжить диалог">${list.map((f, i) => `<button type="button" class="fu-c" style="--i:${i}" data-fu="${i}" aria-keyshortcuts="${i + 1}" title="${f.src === 'server' ? 'Вариант от сервера' : 'Локальная подсказка по структуре ответа (не ответ модели)'}"><span class="fu-t">${esc(f.label)}</span><kbd class="fu-k" aria-hidden="true">${i + 1}</kbd></button>`).join('')}</div>`;
 }
