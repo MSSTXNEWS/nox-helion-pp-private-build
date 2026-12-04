@@ -13,6 +13,14 @@ try:                                        # NOX_STYLE_P1
     import answer_style as _style
 except Exception:
     _style = None
+try:                                        # NOX_V4_HOLDER_TURN (Лист 4, SRV-CASCADE-001-V4-01): один содержательный ход holder; по умолчанию ВЫКЛ
+    import sys as _sys
+    for _d in (os.environ.get("NOX_V4_DIR", ""), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "nox_v4")):
+        if _d and os.path.isfile(os.path.join(_d, "holder_turn.py")):
+            _sys.path.insert(0, _d); break
+    import holder_turn as _holder
+except Exception:
+    _holder = None
 def _ext(m):                                # NOX_STYLE_P1: внешним старшим история диалога не уходит (history_to_external=false)
     return _style.external_view(m) if _style is not None else m
 
@@ -179,6 +187,10 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
     if _style is not None:                  # NOX_STYLE_P1: с веб-источниками — не ниже «Глубоко» (каскад/совет делают синтез)
         try: d = _style.adjust_depth(d)
         except Exception: pass
+    _hp = None
+    if _holder is not None:                 # NOX_V4_HOLDER_TURN=1: без явного совета/конфликта/риска — ровно один ход holder, стадии rewrite/summary/fuser/style/critic не автоматические
+        try: d, _hp = _holder.effective_depth(d, q, source)
+        except Exception: _hp = None
     mt = 900 if d == 0 else 1200
     PAR = os.environ.get("NOX_PAR_ADV", "0") == "1"   # ACCEL NOX_PAR_ADV: тело и разложение идут одновременно; совет и старшие — одним веером. Выкл (по умолч. в коде) = прежний порядок
     brief = None
@@ -247,6 +259,7 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
             out = {"final": VoiceKeeper().clean(final), "path": f"smart:d{d}", "router": (rt or {}).get("by", "heuristic"), "stages": s["stages"], "ranking": s["ranking"],
                    "advisors": {"asked": who, "answered": list(got) + list(cgot) + ["★" + k for k in srgot], "council": list(cgot), "seniors": list(srgot), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
                    "selected": s.get("selected"), "selfconsist": sc_used, "verified": verified, "saturated": sat}
+    if _hp is not None: out["holder_plan"] = _hp   # трасса v4: path/holder_calls/stages/причины
     if is_cancelled(rid): return {"final": None, "path": "cancelled", "stages": {}}   # отменён — не пишем в память
     if _style is not None and out.get("final"):      # NOX_STYLE_P1: чистка, проверка визуала/[n], блок источников, подсказка meta.template
         try:
