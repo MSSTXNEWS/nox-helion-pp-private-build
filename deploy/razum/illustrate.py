@@ -18,7 +18,7 @@ def _pct_count(a):
 def want_illustration(q, answer):
     """-> 'chart' | 'photo' | None. Консервативно: лучше без картинки, чем лишняя."""
     q, a = q or "", answer or ""
-    if len(a) < 200 or "```mermaid" in a or "![" in a: return None
+    if len(a) < 200 or "```mermaid" in a or "```echarts" in a or "![" in a: return None   # NOX_STYLE_P1
     if _SKIP.search(q): return None
     if _pct_count(a) >= 3 or (_EXPLICIT_CHART.search(q) and re.search(r"\d", a) and len(re.findall(r"(?m)^\s*(?:[-*•]|\d+[.)])\s", a)) >= 3):
         return "chart"

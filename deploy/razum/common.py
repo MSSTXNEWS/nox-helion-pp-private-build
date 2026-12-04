@@ -277,7 +277,11 @@ def ask_stream(name_or_port, messages, max_tokens=512, temp=0.6, timeout=300, ri
 VOICE = ("Ты — NOX. Отвечай ПО-РУССКИ, от первого лица, сразу финальным ответом, "
          "без служебного текста и без упоминания советников. Глубоко, по делу, без лести.")
 def sys_msg(extra=""):
-    return {"role": "system", "content": VOICE + (" " + extra if extra else "")}
+    try:                                   # NOX_STYLE_P1: манера ответа из answer_style.json (стабильный префикс; extra — в конце)
+        import answer_style as _as
+        return _as.sys_msg(VOICE, extra)
+    except Exception:
+        return {"role": "system", "content": VOICE + (" " + extra if extra else "")}
 
 def touch_chat():
     """Метка «пользователь сейчас в чате»: саморабота (selfwork.py) уступает GPU, пока метка свежая."""

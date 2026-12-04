@@ -9,6 +9,12 @@ import router as _router
 from memory import Memory
 from svod import svod
 from ostatok import calibrate, VoiceKeeper
+try:                                        # NOX_STYLE_P1
+    import answer_style as _style
+except Exception:
+    _style = None
+def _ext(m):                                # NOX_STYLE_P1: внешним старшим история диалога не уходит (history_to_external=false)
+    return _style.external_view(m) if _style is not None else m
 
 ADVISORS = ["opus", "glm", "qwq", "coder", "cascade"]  # крупный консилиум; llama-swap свопает их по очереди (веса в RAM), зовём всех
 MAX_PAR = 5
@@ -140,6 +146,9 @@ def _build_ctx(q, memory=True):
     sn = _self_note()                       # NOX всегда при само-осознании: своё состояние в КАЖДОМ ответе
     if sn: extra += " Я о себе: " + sn
     msgs = [sys_msg(extra), {"role": "user", "content": q}]
+    if _style is not None:                  # NOX_STYLE_P1: стабильный префикс + история + дельта хода (поиск/шаблон/поправки)
+        try: extra, msgs = _style.build(q, extra, ctx)
+        except Exception: pass
     return ctx, extra, msgs
 
 # NOX_BRINGUP_P1
@@ -156,12 +165,20 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
     rf = reflex(q, source)
     if rf["action"] in ("block", "answer"):
         return {"final": rf["reply"], "path": "reflex:" + rf["why"], "stages": {}}
+    if _style is not None:                  # NOX_STYLE_P1: «сделай презентацию» -> сборка из удержанного контекста
+        try:
+            _style.bind(source=source); _dk = _style.deck_reply(q, source)
+            if _dk: return _dk
+        except Exception: pass
     ctx, extra, msgs = _build_ctx(q, memory)
     rt = None
     if force_depth is None:
         try: rt = _router.route(q)          # Arch-Router, если роль router доступна; иначе None -> эвристика
         except Exception: rt = None
     d = force_depth if force_depth is not None else (rt["depth"] if rt else depth(q))
+    if _style is not None:                  # NOX_STYLE_P1: с веб-источниками — не ниже «Глубоко» (каскад/совет делают синтез)
+        try: d = _style.adjust_depth(d)
+        except Exception: pass
     mt = 900 if d == 0 else 1200
     PAR = os.environ.get("NOX_PAR_ADV", "0") == "1"   # ACCEL NOX_PAR_ADV: тело и разложение идут одновременно; совет и старшие — одним веером. Выкл (по умолч. в коде) = прежний порядок
     brief = None
@@ -199,7 +216,7 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
         sx_pre = None; sfs_pre = {}
         if PAR and d >= 3 and SENIORS and COUNCIL and not is_cancelled(rid):   # PAR_ADV: старшие (только d3) стартуют одновременно с локальным советом
             sx_pre = cf.ThreadPoolExecutor(max_workers=min(3, len(SENIORS)))
-            sfs_pre = {sx_pre.submit(senior_ask, a, amsgs, 700, 0.6): a for a in SENIORS[:3]}
+            sfs_pre = {sx_pre.submit(senior_ask, a, _ext(amsgs), 700, 0.6): a for a in SENIORS[:3]}
         cgot = {}                                                # ПОСТОЯННЫЙ СОВЕТ через шлюз :8793 (локальные llm7) — «Глубоко» и «Совет»
         if d >= 2 and COUNCIL and not is_cancelled(rid):
             cx = cf.ThreadPoolExecutor(max_workers=min(3, len(COUNCIL)))
@@ -213,7 +230,7 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
             cands.update({("★" + k): v for k, v in srgot.items()})
         elif d >= 3 and SENIORS and not sat and not is_cancelled(rid):                      # СТАРШИЕ (внешние): ТОЛЬКО на «Совет» (d3). «Глубоко» — локальный совет через шлюз
             sx = cf.ThreadPoolExecutor(max_workers=min(3, len(SENIORS)))
-            sfs = {sx.submit(senior_ask, a, amsgs, 700, 0.6): a for a in SENIORS[:3]}
+            sfs = {sx.submit(senior_ask, a, _ext(amsgs), 700, 0.6): a for a in SENIORS[:3]}
             srgot, srlate = gather(sfs)
             sx.shutdown(wait=False, cancel_futures=True)
             cands.update({("★" + k): v for k, v in srgot.items()})   # помечаем старших, чтобы видеть в ОТВЕТИЛИ
@@ -231,6 +248,10 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
                    "advisors": {"asked": who, "answered": list(got) + list(cgot) + ["★" + k for k in srgot], "council": list(cgot), "seniors": list(srgot), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
                    "selected": s.get("selected"), "selfconsist": sc_used, "verified": verified, "saturated": sat}
     if is_cancelled(rid): return {"final": None, "path": "cancelled", "stages": {}}   # отменён — не пишем в память
+    if _style is not None and out.get("final"):      # NOX_STYLE_P1: чистка, проверка визуала/[n], блок источников, подсказка meta.template
+        try:
+            _f2, _sm = _style.compose(q, out["final"], d); out["final"] = _f2; out.update(_sm)
+        except Exception: pass
     if d >= 1 and out.get("final"):                  # иллюстрация (диаграмма/фото) дописывается к готовому ответу; сбой -> без неё
         try:
             from illustrate import illustrate
@@ -243,6 +264,9 @@ def chat(q, source="owner", force_depth=None, memory=True, rid=None):
     out["confidence"] = calibrate(out["final"] or "", _lp)   # NOX_BRINGUP_P3c
     if memory and out["final"] and (os.environ.get("NOX_MEM_WRITE") == "1" or os.path.exists(os.environ.get("NOX_ROOT", "/workspace/nox") + "/state/memory_consent")):   # NOX_BRINGUP_P4 гейт согласия
         mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {out['final'][:400]}", src="nox")
+    if _style is not None:                  # NOX_STYLE_P1: ход -> состояние диалога (удержание контекста)
+        try: _style.after_turn(q, out, source)
+        except Exception: pass
     trace("chat", {"q": q, "path": out["path"], "final": out["final"], "conf": out["confidence"]})
     return out
 
@@ -253,7 +277,11 @@ def resolve_depth(q, force_depth=None):
     if force_depth is None:
         try: rt = _router.route(q)
         except Exception: rt = None
-    return (force_depth if force_depth is not None else (rt["depth"] if rt else depth(q))), rt
+    _d = (force_depth if force_depth is not None else (rt["depth"] if rt else depth(q)))
+    if _style is not None and force_depth is None:   # NOX_STYLE_P1: веб/презентация не идут по стрим-пути d<=1
+        try: _d = _style.depth_floor(q, _d)
+        except Exception: pass
+    return _d, rt
 
 def chat_stream(q, source="owner", d=0, memory=True, rid=None):
     """PERF-02: потоковый ответ для простого пути (d 0/1: одно тело). Генератор событий NDJSON:
@@ -287,8 +315,15 @@ def chat_stream(q, source="owner", d=0, memory=True, rid=None):
             if _ill:
                 yield {"t": "delta", "text": "\n\n" + _ill}; final += "\n\n" + _ill
         except Exception: pass
+    _sm = {}
+    if _style is not None and final:        # NOX_STYLE_P1: текст уже ушёл потоком — только подсказка шаблона и состояние диалога
+        try: _sm = _style.compose(q, final, d, rewrite=False)[1]
+        except Exception: _sm = {}
     conf = calibrate(final or "")
     if memory and final:
         mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {final[:400]}", src="nox")
+    if _style is not None:                  # NOX_STYLE_P1
+        try: _style.after_turn(q, {"final": final}, source)
+        except Exception: pass
     trace("chat", {"q": q, "path": "body", "final": final, "conf": conf, "stream": True})
-    yield {"t": "done", "status": "ok", "final": final, "confidence": conf, "path": "body", "stages": {}}
+    yield dict({"t": "done", "status": "ok", "final": final, "confidence": conf, "path": "body", "stages": {}}, **_sm)

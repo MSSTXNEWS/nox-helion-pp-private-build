@@ -6,6 +6,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import selfimprove, smart_chat, reflex, svod as S, council_bridge, integrate_work
+try:                                        # NOX_STYLE_P1: манера ответа / веб-исследование / презентации (сбой импорта -> HOLD, готовое не ломается)
+    import answer_style, web_research, deck_builder, dialog_ctx
+except Exception as _e:
+    answer_style = web_research = deck_builder = dialog_ctx = None
 from common import ask, sys_msg
 import common as C
 
@@ -203,6 +207,12 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/canon/status":
             try: return self._j(canon_status())
             except Exception as e: return self._j({"status": "HOLD", "why": str(e)})
+        if u.path == "/style/status" and answer_style is not None:    # NOX_STYLE_P1
+            try: return self._j(dict(answer_style.status(), web=web_research.status()))
+            except Exception as e: return self._j({"status": "HOLD", "why": type(e).__name__})
+        if u.path == "/decks" and deck_builder is not None: return self._j({"decks": deck_builder.list_decks()})
+        if u.path == "/dialog" and dialog_ctx is not None:
+            sid = parse_qs(u.query).get("session", ["owner"])[0]; return self._j(dialog_ctx.snapshot(sid))
         if u.path == "/absorb": return self._j(selfimprove.absorb())
         if u.path == "/memory/recall":
             return self._j(smart_chat.mem().context(parse_qs(u.query).get("q", [""])[0]))
@@ -212,6 +222,9 @@ class H(BaseHTTPRequestHandler):
         except Exception: return self._j({"error": "bad json"}, 400)
         p = urlparse(self.path).path
         if p in ("/chat", "/council"): C.touch_chat()
+        if p == "/chat" and answer_style is not None:     # NOX_STYLE_P1: сессия диалога для удержания контекста
+            try: answer_style.bind(session=b.get("session") or b.get("sid"), source=b.get("source", "owner"))
+            except Exception: pass
         try:
             if p == "/chat/stop":                       # PERF-03: выставить флаг отмены по id запроса
                 return self._j({"ok": bool(C.cancel(b.get("id") or b.get("rid"))), "id": b.get("id") or b.get("rid")})
@@ -224,6 +237,15 @@ class H(BaseHTTPRequestHandler):
                         fd = d                          # глубина уже решена роутером — не гоняем его второй раз
                     return self._j(smart_chat.chat(b.get("q", ""), b.get("source", "owner"), fd, rid=rid))
                 finally: C.cancel_clear(rid)
+            if answer_style is not None and p == "/style/preview":     # NOX_STYLE_P1: без LLM и сети — что выберет селектор
+                return self._j(answer_style.preview(b.get("q", ""), bool(b.get("has_sources"))))
+            if web_research is not None and p == "/research":
+                _w, _n = answer_style.web_intent(b.get("q", "")) if answer_style is not None else (True, False)
+                return self._j(web_research.research(b.get("q", ""), news=bool(b.get("news", _n))))
+            if deck_builder is not None and p == "/deck":
+                return self._j(deck_builder.build(str(b.get("session") or "owner"), b.get("topic", ""), b.get("slides"), b.get("audience")))
+            if dialog_ctx is not None and p == "/dialog/pin":
+                dialog_ctx.get(str(b.get("session") or "owner")).pin(str(b.get("text", ""))); return self._j({"ok": True})
             if p == "/svod":
                 c = b.get("cands") or b.get("candidates") or {}
                 if isinstance(c, list): c = {f"c{i+1}": t for i, t in enumerate(c)}

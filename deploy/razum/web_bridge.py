@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 RAZUM = os.environ.get("NOX_RAZUM_URL", "http://127.0.0.1:" + os.environ.get("NOX_RAZUM_PORT", "8790")).rstrip("/")
 def turn(payload, timeout=600):
     q = payload.get("message") or payload.get("q") or payload.get("text") or ""
-    body = json.dumps({"q": q, "source": payload.get("source", "web"), "depth": payload.get("depth")}).encode()
+    body = json.dumps({"q": q, "source": payload.get("source", "web"), "depth": payload.get("depth"), "session": payload.get("session")}).encode()   # NOX_STYLE_P1
     try:
         req = urllib.request.Request(RAZUM + "/chat", data=body, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
