@@ -1,0 +1,454 @@
+{
+  "schema": "nox.exec3.progress.v1",
+  "source": "publish/10-docs/exec3-wave1.json",
+  "original_tasks": 107,
+  "wave1_snapshot": {
+    "PARTIAL_LOCAL_TEST": 37,
+    "NOT_RUN": 68,
+    "EXISTING_STATIC_ONLY": 2
+  },
+  "production_accepted_from_this_ledger": 0,
+  "interpretation": "No task earns a production PASS from package or staging tests alone. Existing work may have separate evidence not in this ledger.",
+  "tasks": [
+    {
+      "id": "SRV-CASCADE-006",
+      "wave1_status": "PARTIAL_LOCAL_TEST",
+      "wave3": "engine memory admissibility candidate"
+    },
+    {
+      "id": "SRV-CASCADE-001",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-CASCADE-008",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-002",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-003",
+      "wave1_status": "NOT_RUN",
+      "wave3": "server-stream acceptance tool candidate"
+    },
+    {
+      "id": "SRV-CASCADE-012",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-016",
+      "wave1_status": "NOT_RUN",
+      "wave2": "typed claim-evidence candidate"
+    },
+    {
+      "id": "SRV-OPS-014",
+      "wave1_status": "EXISTING_STATIC_ONLY"
+    },
+    {
+      "id": "SRV-OPS-023",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-022",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-029",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-BACKEND-013",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-028",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-025",
+      "wave1_status": "NOT_RUN",
+      "wave2": "boundaries policy candidate"
+    },
+    {
+      "id": "SRV-LIFE-001",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-005",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-017",
+      "wave1_status": "NOT_RUN",
+      "wave2": "confidence calibration candidate"
+    },
+    {
+      "id": "SRV-LIFE-012",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-001",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-SELFWORK-002",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-008",
+      "wave1_status": "NOT_RUN",
+      "wave2": "performance report validation candidate"
+    },
+    {
+      "id": "DES-PERF-004",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "DES-BRAIN-012",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "DES-BRAIN-001",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "DES-QA-010",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-CASCADE-005",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-007",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-013",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-014",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-015",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-017",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-018",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-020",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-OPS-013",
+      "wave1_status": "EXISTING_STATIC_ONLY"
+    },
+    {
+      "id": "SRV-OPS-015",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-017",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-018",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-020",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-024",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-025",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-041",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-042",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-043",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-045",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-046",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-BACKEND-001",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-002",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-003",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-BACKEND-011",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-004",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-008",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-009",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-010",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-011",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-013",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-015",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-018",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-019",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-020",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-022",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-023",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-024",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-038",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-040",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-SELFWORK-003",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-004",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-005",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-006",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-007",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-012",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-013",
+      "wave1_status": "PARTIAL_LOCAL_TEST",
+      "wave3": "verified COMBANK ingestion candidate"
+    },
+    {
+      "id": "SRV-SELFWORK-016",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-017",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-FEAT-014",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-FEAT-015",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-FEAT-040",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "DES-PERF-008",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "DES-PERF-010",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "DES-CANON-007",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-034",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-BACKEND-004",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-005",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-006",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-007",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-008",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-009",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-007",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-014",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-029",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-031",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-034",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-009",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-010",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-011",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-FEAT-042",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-FEAT-043",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-009",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-035",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-036",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-042",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-044",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-014",
+      "wave1_status": "PARTIAL_LOCAL_TEST",
+      "wave3": "independent verifier package separation candidate"
+    },
+    {
+      "id": "SRV-SELFWORK-015",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-SELFWORK-018",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-019",
+      "wave1_status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-FEAT-012",
+      "wave1_status": "NOT_RUN"
+    },
+    {
+      "id": "DES-PERF-001",
+      "wave1_status": "NOT_RUN"
+    }
+  ],
+  "release_support": [
+    "fixture API assertion hardening",
+    "UTC receipt freshness detection"
+  ]
+}
