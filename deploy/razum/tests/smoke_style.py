@@ -56,6 +56,8 @@ try:
         except Exception: time.sleep(0.5)
     else: raise RuntimeError("service-not-up")
     st = call(port, "/style/status"); chk("status", st.get("enabled") is True and st.get("prefix_sha"), json.dumps(st)[:200])
+    UNF = os.environ.get("NOX_STYLE_UNFOLD") or "gpt"
+    chk("unfold_profile", st.get("unfold") == UNF, str(st.get("unfold")))
     pv = call(port, "/style/preview", {"q": "Сравни Python и Go"}); chk("preview", pv["template"]["name"] == "compare", json.dumps(pv)[:200])
     r1 = call(port, "/chat", {"q": "Расскажи про кошек, что такое кошка", "depth": 1, "session": "smk"})
     chk("clean", r1.get("final") and not r1["final"].startswith("Конечно") and "Надеюсь" not in r1["final"], str(r1)[:200])
@@ -69,6 +71,7 @@ try:
     chk("history", any("кошек" in m["content"] for m in m2[1:-1]) and m2[-1]["content"].startswith("а собаки?"), json.dumps([m["role"] for m in m2]))
     chk("delta_last", "НОВОЕ В ЭТОМ ХОДЕ" in m2[-1]["content"], m2[-1]["content"][:200])
     chk("form_instruction", any("ФОРМА ОТВЕТА" in m["content"] for m in m2[-1:]), m2[-1]["content"][:200])
+    chk("unfold_in_prompt", (("Прямой ответ первым" in body_calls[-1]["messages"][0]["content"]) == (UNF == "gpt")) and (("развёртывание GPT" in m2[-1]["content"]) == (UNF == "gpt")), m2[-1]["content"][:160])
     d = call(port, "/dialog?session=smk"); chk("dialog_state", d.get("n") == 2 and len(d["turns"]) == 2, json.dumps(d)[:200])
     r3 = call(port, "/chat", {"q": "какие новости сегодня по космосу", "depth": 0, "session": "smk"})
     chk("web_hold_honest", (r3.get("web") or {}).get("status", "").startswith("HOLD") and not r3.get("sources"), str({k: r3.get(k) for k in ("web", "sources", "path")}))

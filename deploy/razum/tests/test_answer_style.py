@@ -12,6 +12,25 @@ class TStyle(unittest.TestCase):
         m = A.sys_msg("ВОЙС.", "extra-x")
         self.assertTrue(m["content"].startswith("ВОЙС. МАНЕРА ОТВЕТА")); self.assertTrue(m["content"].endswith("extra-x"))
         self.assertEqual(A.sys_msg("ВОЙС.", "")["content"], A.sys_msg("ВОЙС.", "")["content"])
+    def test_unfold_switch(self):
+        os.environ.pop("NOX_STYLE_UNFOLD", None)
+        self.assertEqual(A.unfold(), "gpt")                                          # по умолчанию gpt
+        g_sha, g_txt = A.prefix_sha(), A.style_text(); g_ins = A.template_instruction("steps")
+        self.assertIn("Итого", g_txt); self.assertIn("Прямой ответ первым", g_txt); self.assertIn("Честность", g_txt); self.assertIn("Источники.", g_txt)
+        self.assertIn("развёртывание GPT", g_ins); self.assertIn("Нумерованные шаги", g_ins)
+        os.environ["NOX_STYLE_UNFOLD"] = "claude"
+        try:
+            self.assertEqual(A.unfold(), "claude"); c_txt = A.style_text()
+            self.assertNotEqual(A.prefix_sha(), g_sha); self.assertIn("Проза важнее списков", c_txt); self.assertNotIn("Прямой ответ первым", c_txt)
+            self.assertIn("Честность", c_txt); self.assertNotIn("развёртывание GPT", A.template_instruction("steps")); self.assertTrue(A.template_instruction("plain"))
+            self.assertEqual(A.status()["unfold"], "claude")
+            self.assertTrue(A.sys_msg("В.", "")["content"].startswith("В. МАНЕРА ОТВЕТА"))
+            os.environ["NOX_STYLE_UNFOLD"] = "мусор"; self.assertEqual(A.unfold(), "gpt")
+        finally: os.environ.pop("NOX_STYLE_UNFOLD", None)
+        self.assertEqual(A.prefix_sha(), g_sha)
+        for n in ("explain", "compare", "data", "steps", "summary", "research", "plain"):
+            self.assertIn("GPT", A.template_instruction(n)); 
+        self.assertEqual(A.compose("q", "Ответ.\n\n**Итого**: ок.", 1)[0].count("Итого"), 1)   # свод «Итого» не вычищается
     def test_select(self):
         s = lambda q, src=False: A.select_template(q, src)["name"]
         self.assertEqual(s("Привет!"), "plain"); self.assertEqual(s("спасибо"), "plain")

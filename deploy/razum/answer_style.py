@@ -51,7 +51,7 @@ def enabled():
 def status():
     c = cfg()
     return {"enabled": enabled(), "config": _cfg["path"] or "HOLD:no-config", "version": c.get("version"),
-            "prefix_sha": prefix_sha(), "templates": [k for k in (c.get("templates") or {}) if not k.startswith("_")],
+            "unfold": unfold(), "prefix_sha": prefix_sha(), "templates": [k for k in (c.get("templates") or {}) if not k.startswith("_")],
             "weights_training": "OFF"}
 
 # ───────────────────────── привязка запроса ─────────────────────────
@@ -70,9 +70,16 @@ def session_id():
     return None
 
 # ───────────────────────── префикс / sys_msg ─────────────────────────
+def unfold():
+    """Профиль развёртывания ответа: 'gpt' | 'claude'. env NOX_STYLE_UNFOLD > config.unfold > 'gpt'. Неизвестное значение -> 'gpt'."""
+    c = cfg(); profs = (c.get("voice") or {}).get("profiles") or {}
+    u = (os.environ.get("NOX_STYLE_UNFOLD") or c.get("unfold") or "gpt").strip().lower()
+    return u if (u in profs or not profs) else ("gpt" if "gpt" in profs else next(iter(profs)))
 def style_text():
-    c = cfg()
-    return " ".join((c.get("voice") or {}).get("system_lines") or [])
+    """Стабильный префикс: header + профиль unfold + общие правила (честность/источники/контекст/язык). Легаси voice.system_lines поддержан."""
+    v = cfg().get("voice") or {}
+    if not v.get("profiles"): return " ".join(v.get("system_lines") or [])
+    return " ".join([v.get("header", "МАНЕРА ОТВЕТА.")] + list(v["profiles"].get(unfold()) or []) + list(v.get("common_lines") or []))
 def prefix_sha():
     t = style_text()
     return hashlib.sha1(t.encode()).hexdigest()[:10] if t else None
@@ -112,7 +119,7 @@ def _scores(q, sel):
     return out
 def template_instruction(name):
     t = (cfg().get("templates") or {}).get(name) or {}
-    return t.get("instruction", "")
+    return t.get("instruction_" + unfold()) or t.get("instruction", "")
 
 # ───────────────────────── веб-намерение ─────────────────────────
 def web_intent(q):
@@ -306,7 +313,7 @@ def compose(q, final, d, rewrite=True):
             cited = {int(x) for g in re.findall(r"\[(\d{1,2})\]", out) for x in [g]}
             use = [s for s in srcs if s["n"] in cited] or srcs[:5]
             out = out.rstrip() + "\n\n" + sources_block(use)
-    meta = {"template": tpl, "meta": {"template": tpl, "style": prefix_sha(), "notes": notes}}
+    meta = {"template": tpl, "meta": {"template": tpl, "unfold": unfold(), "style": prefix_sha(), "notes": notes}}
     if srcs: meta["sources"] = [{k: s.get(k) for k in ("n", "title", "url", "host", "date")} for s in srcs]
     if st.get("web"): meta["web"] = st["web"]
     return out, meta
@@ -340,4 +347,4 @@ def preview(q, has_sources=False):
     """Без LLM и сети: что выберет селектор + веб-намерение + длина стабильного префикса. Для проверки через мост."""
     w, news = web_intent(q)
     return {"template": select_template(q, has_sources), "web_intent": w, "news": news, "web_backends": (lambda: __import__("web_research").status())() if w else None,
-            "deck_intent": deck_intent(q), "prefix_sha": prefix_sha(), "prefix_chars": len(style_text()), "config": _cfg["path"]}
+            "deck_intent": deck_intent(q), "unfold": unfold(), "instruction": template_instruction(select_template(q, has_sources)["name"])[:160], "prefix_sha": prefix_sha(), "prefix_chars": len(style_text()), "config": _cfg["path"]}
