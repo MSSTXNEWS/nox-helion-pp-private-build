@@ -12,16 +12,19 @@ exec 9>"$R/state/download_all.lock"; flock -w 900 9 || { echo "lock занят >
 echo "[$(date '+%F %T')] tmpfs: $(df -h /dev/shm 2>/dev/null | tail -1)" >> "$R/logs/load_all_models.txt"
 if [ "$1" != "--plan" ]; then
   mkdir -p "$NOX_RAMDIR" "$NOX_HF_CACHE" 2>/dev/null
-  AV=$(awk '/MemAvailable/{printf "%d",$2/1048576}' /proc/meminfo); H=${NOX_RAM_HEADROOM_GB:-40}
-  echo "RAM: MemAvailable=${AV}G headroom=${H}G budget=min(tmpfs_free, avail-headroom)" | tee -a "$R/logs/load_all_models.txt"
-  # tmpfs: если $NOX_RAMDIR не tmpfs — монтируем отдельный (размер = avail-headroom), иначе используем как есть. Бюджет всё равно считает download_all.ram_free().
+  # бюджет по cgroup контейнера (ram_budget.py): min(tmpfs free, cgroup_limit-usage-headroom); headroom=max(40ГБ,25% лимита); NOX_RAM_BUDGET_GB = жёсткий верх
+  BJ=$("$PY" -I "$D/ram_budget.py" --json 2>>"$R/logs/load_all_models.txt"); BG=$("$PY" -I "$D/ram_budget.py" 2>/dev/null); BG=${BG:-0}
+  echo "RAM budget: ${BG}G  $BJ" | tee -a "$R/logs/load_all_models.txt"
+  # tmpfs: если $NOX_RAMDIR не tmpfs — монтируем отдельный (размер = бюджет без учёта tmpfs-free), иначе используем как есть.
   if [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" != "tmpfs" ]; then
-    SZ=$(( AV - H )); [ "$SZ" -gt 4 ] && mount -t tmpfs -o size=${SZ}G tmpfs "$NOX_RAMDIR" 2>&1 | tail -1
+    SZ=$("$PY" -I "$D/ram_budget.py" --mount-size 2>/dev/null); SZ=${SZ:-0}; [ "$SZ" -gt 4 ] && mount -t tmpfs -o size=${SZ}G tmpfs "$NOX_RAMDIR" 2>&1 | tail -1
   fi
+  [ "$BG" -ge 1 ] || { echo "RAM-бюджет ${BG}G < 1G (cgroup-запас мал) — НЕ качаем (защита тела :8104)" | tee -a "$R/logs/load_all_models.txt"; exit 0; }
   [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" = "tmpfs" ] || { echo "RAMDIR $NOX_RAMDIR не tmpfs — НЕ качаем (защита диска)" | tee -a "$R/logs/load_all_models.txt"; exit 0; }
   "$PY" -c "import huggingface_hub" 2>/dev/null || "$PY" -m pip install -q --no-cache-dir huggingface_hub 2>&1 | tail -1
 fi
 "$PY" -I "$D/load_all_models.py" "$@"
-rm -rf "$NOX_HF_CACHE/hub" "$NOX_HF_CACHE/xet" 2>/dev/null     # auto-prune кэша загрузок (tmpfs)
+# auto-prune кэша загрузок (tmpfs): только файлы внутри кэша; каталоги — rmdir (пустые). Рекурсивного удаления нет.
+"$PY" -I "$D/hf_cache_prune.py" "$NOX_HF_CACHE" >> "$R/logs/load_all_models.txt" 2>&1 || true
 echo "лог: $R/logs/load_all_models.txt | отчёт: $R/state/load_all_models_report.json | карта: $R/state/NOX_DOWNLOAD_MAP.live.md"
 exit 0

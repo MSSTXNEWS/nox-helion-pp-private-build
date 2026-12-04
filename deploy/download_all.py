@@ -50,13 +50,10 @@ def present(e):
     return None
 def disk_free(): return shutil.disk_usage(R).free/1e9
 def ram_free():
+    """бюджет RAM для tmpfs по cgroup КОНТЕЙНЕРА (не по хосту): см. ram_budget.py. Ошибка -> 0 (не качаем)."""
     try:
-        av=0
-        for l in open("/proc/meminfo"):
-            if l.startswith("MemAvailable"): av=int(l.split()[1])/1e6
-        os.makedirs(RAMDIR,exist_ok=True)
-        t=shutil.disk_usage(RAMDIR).free/1e9
-        return max(0.0,min(t,av-RAM_HEAD))
+        sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+        import ram_budget; return ram_budget.budget_gb(RAMDIR)
     except Exception: return 0.0
 def est_gb(e):
     try:

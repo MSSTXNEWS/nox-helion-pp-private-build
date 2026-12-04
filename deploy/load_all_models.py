@@ -430,11 +430,34 @@ def emit_map(path, assume_hold=None, live=False):
     return len(rows), len(ms), miss_gb, heavy_gb
 
 # ---------------- main ----------------
+def start_body_guard():
+    """сторож тела :8104: каждые 5 с смотрим запас cgroup; опасно мало -> убираем СВОИ недокачанные файлы в tmpfs (RAM-мусор загрузчика) и выходим. Тело и чужие процессы не трогаем."""
+    import ram_budget as RB
+    def g():
+        while True:
+            time.sleep(5)
+            try:
+                if RB.critical():
+                    log("!!! СТОРОЖ ТЕЛА: запас cgroup-памяти ниже безопасного — аварийная остановка загрузчика (тело :8104 не трогаем)")
+                    for dp, dn, fn in os.walk(D.RAMDIR):
+                        for f in fn:
+                            if f.endswith((".incomplete", ".part")):
+                                try: os.unlink(os.path.join(dp, f))
+                                except OSError: pass
+                    for dp, dn, fn in os.walk(CACHE):
+                        for f in fn:
+                            try: os.unlink(os.path.join(dp, f))
+                            except OSError: pass
+                    os._exit(3)
+            except Exception: pass
+    threading.Thread(target=g, daemon=True).start()
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--plan", action="store_true"); ap.add_argument("--warm-only", action="store_true")
     ap.add_argument("--emit-map"); ap.add_argument("--assume-hold", action="store_true"); a = ap.parse_args()
     if a.emit_map: print(emit_map(a.emit_map, HOLD_ASSUMED if a.assume_hold else [], live=not a.assume_hold)); return 0
     log("=== load_all_models start root=%s ramdir=%s workers=%d ===" % (R, D.RAMDIR, W))
+    import ram_budget as RB; _bj = RB.compute(D.RAMDIR); log("RAM-бюджет (cgroup):", json.dumps(_bj, ensure_ascii=False)); [log(w_) for w_ in _bj["warnings"]]
+    if not a.plan: start_body_guard()
     v0 = vram(); r0, b0 = health_roles(); a0 = sorted(k for k, v in (r0 or {}).items() if v == "ACTIVE")
     log("до: /health roles ACTIVE=%s HOLD=%s | VRAM занято МБ=%s | диск своб %.1f ГБ | RAM-бюджет %.1f ГБ" % (len(a0) if r0 else "?", len([1 for v in (r0 or {}).values() if v != "ACTIVE"]) if r0 else "?", v0, D.disk_free(), D.ram_free()))
     probe()                                   # ПЕРВЫМ делом: что достижимо с сервера (hf-mirror -> huggingface.co -> modelscope)
