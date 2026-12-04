@@ -29,3 +29,10 @@ ComfyUI/FLUX-граф, Polotno, tldraw, NLLB, LibreTranslate, MusicGen (CC-BY-NC
 
 ## Гардрейлы
 Прозрачно ИИ, без заявлений о сознании/чувствах; три запрета в /self; юр-студия не выдумывает нормы (цитата из загруженных документов или «не найдено», везде «требует проверки юристом»); reduced-motion; цели >= 44 px.
+
+## wow2026 (веб-дизайнер 2)
+- Космо-сцены: `js/scenes.js` (процедурный SVG, светлые палитры + night для белого текста); лента ВК встык, истории, карточка-статья `js/feed.js` (шаблон выбирается по длине/структуре: hero, split, quote, list); читалка-лист.
+- Библиотеки локально в `vendor/` (esbuild, без CDN): Tiptap 3.35.1, Fabric 7.4.0, WaveSurfer 8.1.1, PDF.js 6.5.438, Cropper 2.3.1, Mediabunny 1.66.5, marked 18.4, DOMPurify, Dexie, jsPDF 4.2, PptxGenJS 4, diff 9, PizZip, docxtemplater, MiniSearch. Исключение по размеру wasm/моделей: Transformers.js и Tesseract (CDN, только по явному действию).
+- Пуш: `js/push.js` + `sw.js` (локальные уведомления; серверный Web Push = HOLD, нет `/v7/push/vapid`).
+- Голос: орб реагирует на уровень микрофона (AnalyserNode), состояния и aria-live.
+- Не сделано: Ionic-оболочка (оболочка своя на CSS), Embla, Style Dictionary, виртуализация списков, Bergamot; деплой Vercel блокирован биллингом (402).
