@@ -108,15 +108,18 @@ web_roll_back(){   # вернуть ветку web-live (перезапись ф
   NOX_WEB_PORT=8080 NOX_WEB_BRANCH=web-live run timeout 300 bash "$D/serve_web_8080.sh" > logs/full_enable_s3_rollback.log 2>&1
   wait_url http://127.0.0.1:8080/ 60 && L "s3 откат выполнен: :8080 отвечает (web-live)" || L "s3 ОТКАТ: :8080 НЕ отвечает — запустить вручную: bash $D/serve_web_8080.sh"
 }
+# смок-флаги: браузерная проверка ОБЯЗАТЕЛЬНА (нет playwright/браузера = FAIL, переключения нет); --require-stream, если потоковый вывод включён
+SMOKE_FLAGS="--require-browser"; [ "${NOX_STREAMING:-0}" = 1 ] && SMOKE_FLAGS="$SMOKE_FLAGS --require-stream"
 s3(){
   [ "$NOX_ENABLE_REDESIGN" = 1 ] || { mark s3 skip "NOX_ENABLE_REDESIGN=0"; return; }
   brain_ok || { mark s3 held "мозг :8790 не отвечает — смок-тест невозможен, живой веб не трогаем"; return; }
   http_ok http://127.0.0.1:8080/ || { mark s3 held "живой :8080 не отвечает — нечего переключать/сравнивать"; return; }
   [ -f "$D/web_smoke.py" ] || { mark s3 held "нет web_smoke.py"; return; }
+  "$PY" -I -c 'from playwright.sync_api import sync_playwright' >/dev/null 2>&1 || { mark s3 held "playwright не установлен в $PY — браузерный смок ОБЯЗАТЕЛЕН (без него веб не переключаем). Активация установки: git mv control/approved/A9_install_playwright.cmd control/slot26.cmd"; return; }
   local cur; cur="$(head -1 state/web_branch 2>/dev/null | tr -dc 'A-Za-z0-9._/-')"
   if [ "$cur" = "web-live-redesign" ]; then   # уже переключено раньше: проверяем живой, при провале — откат
     L "s3 редизайн уже живой (state/web_branch) — проверяю смок-тестом живой :8080"
-    run timeout 600 "$PY" -I "$D/web_smoke.py" --base http://127.0.0.1:8080 --out "$RUN/web_smoke_live.json" >> "$REP" 2>&1; local rc=$?
+    run timeout 1500 "$PY" -I "$D/web_smoke.py" --base http://127.0.0.1:8080 $SMOKE_FLAGS --out "$RUN/web_smoke_live.json" >> "$REP" 2>&1; local rc=$?
     [ $rc = 0 ] && { mark s3 ok "редизайн живой, смок PASS"; return; }
     brain_chat_ok || { mark s3 held "смок не прошёл, но мозг сам не отвечает на /chat (brain_down) — откат веба бессмыслен, редизайн оставлен как есть"; return; }
     web_roll_back; mark s3 fail "живой редизайн не прошёл смок при исправном мозге -> откат на web-live"; return
@@ -131,14 +134,14 @@ s3(){
   if [ "$sh" != "$NOX_REDESIGN_SHA" ]; then pkill -f "nox_web${SP}.py" 2>/dev/null; mark s3 held "staging HEAD=$sh != $NOX_REDESIGN_SHA"; return; fi
   wait_url "http://127.0.0.1:$SP/" 60 || { pkill -f "nox_web${SP}.py" 2>/dev/null; mark s3 held "staging :$SP не поднялся"; return; }
   L "s3 СМОК-ТЕСТ: реальный ход /api/turn через staging-адаптер -> настоящий мозг :8790 (+ сравнение с живым :8080)"
-  run timeout 700 "$PY" -I "$D/web_smoke.py" --base "http://127.0.0.1:$SP" --baseline http://127.0.0.1:8080 --mode instant --timeout 150 --out "$RUN/web_smoke_stage.json" > "$RUN/web_smoke_stage.txt" 2>&1; local rc=$?
+  run timeout 1500 "$PY" -I "$D/web_smoke.py" --base "http://127.0.0.1:$SP" --baseline http://127.0.0.1:8080 --mode think --timeout 150 $SMOKE_FLAGS --out "$RUN/web_smoke_stage.json" > "$RUN/web_smoke_stage.txt" 2>&1; local rc=$?
   "$PY" -I -c "import json,sys;d=json.load(open(sys.argv[1]));print('    verdict',d['verdict']);[print('    ',k,v) for k,v in d['checks'].items()];[print('     warn:',w) for w in d['warn']]" "$RUN/web_smoke_stage.json" 2>/dev/null | cut -c1-300 >> "$REP"
   if [ $rc != 0 ]; then pkill -f "nox_web${SP}.py" 2>/dev/null; mark s3 held "смок-тест FAIL (rc=$rc) — живой веб НЕ тронут; отчёт $RUN/web_smoke_stage.json"; return; fi
   L "s3 смок PASS -> переключаю живой веб на web-live-redesign (state/web_branch; предыдущее значение сохранено в state/web_branch.bak.$TS)"
   echo web-live-redesign > state/web_branch
   NOX_WEB_PORT=8080 run timeout 300 bash "$D/serve_web_8080.sh" > logs/full_enable_s3_flip.log 2>&1
   pkill -f "nox_web${SP}.py" 2>/dev/null   # только наш staging-процесс
-  if wait_url http://127.0.0.1:8080/ 60 && run timeout 600 "$PY" -I "$D/web_smoke.py" --base http://127.0.0.1:8080 --mode instant --timeout 150 --out "$RUN/web_smoke_live.json" >> "$REP" 2>&1; then
+  if wait_url http://127.0.0.1:8080/ 60 && run timeout 1500 "$PY" -I "$D/web_smoke.py" --base http://127.0.0.1:8080 --mode think --timeout 150 $SMOKE_FLAGS --out "$RUN/web_smoke_live.json" >> "$REP" 2>&1; then
     mark s3 ok "ЖИВОЙ ВЕБ = web-live-redesign ($NOX_REDESIGN_SHA); откат: $RUN/ROLLBACK.txt"
   else web_roll_back; mark s3 fail "после переключения живой смок не прошёл -> откат на web-live"; fi
 }
