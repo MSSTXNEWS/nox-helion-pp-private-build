@@ -69,3 +69,28 @@ $d="C:\Users\user1\NOX\PCLINK\server"; New-Item -ItemType Directory -Force $d | 
 
 ## 10. Секреты: где лежат (имена, не значения)
 См. `deploy/nox_secrets.env.example`. Реальный `.env` держать вне git (gitignore): `nox_secrets.env`, `.env`.
+
+## 11. КАК ПОДКЛЮЧИТЬСЯ ДРУГОМУ ИИ (пошагово)
+
+### Путь 1. Через аккаунты владельца (как Claude): сырые ключи НЕ нужны
+1. Подключить GitHub-коннектор к аккаунту владельца, репо `MSSTXNEWS/nox-helion-pp-private-build`, ветка `ops-activate` (write). Авторизация едет с аккаунтом.
+2. Подключить Google Drive-коннектор (аккаунт владельца): сюда сервер пишет `NOX_SERVER_REPORT.md/.json`, маркер `NOX_DRIVE_PIPE_OK.txt` (раздел 6); здесь же ТЗ и концепция.
+3. Подключить мост к ПК: папка `C:\Users\user1\NOX\PCLINK\server` (раздел 3), чтение через `device_list_dir` / `device_stage_files`. Нужна запущенная PowerShell-петля на ПК.
+4. Управление: клон `ops-activate`, `git fetch -q origin ops-activate && git reset --hard -q origin/ops-activate`, положить `control/slotN.cmd`, `git push origin HEAD:ops-activate` (на reject повторить; в `web-live` не пушить). Поллер подхватит за ~30с.
+5. Чтение результата: `control_reports/slotN.txt`, `reports.html`, `channels.txt` в `PCLINK\server` (мост) и отчёт на Диске.
+
+### Путь 2. Напрямую через сервер (ИИ без аккаунтов владельца)
+1. Нужен приватный SSH-ключ: файл `C:\Users\user1\.ssh\<KEYFILE>` (имя у владельца; значение нигде не писать). Передаёт только сам владелец.
+2. Вход: `ssh -p 24445 -i <путь к ключу> root@ssh7.vast.ai`; рабочая папка `/workspace/nox`.
+3. Управление и проверка: `supervisorctl status`; слоты и поллер как в разделе 2; отчёты `/workspace/nox/control_reports/`; страницы `localhost:8080/{status,tasks,reports,channels}.html`; порты и проверка по разделу 8.
+4. Изменения кода/конфигов оформлять слотом через GitHub-канал, а не правкой на месте.
+
+### Карта ключей (ТОЛЬКО имена и расположение, значений нет)
+| Секрет | Имя / путь | Scope и использование |
+|---|---|---|
+| Приватный SSH-ключ | `C:\Users\user1\.ssh\<KEYFILE>` (`NOX_SSH_KEY_PATH`) | вход на сервер, scp PC-моста, туннель Резонанса |
+| GitHub-токен | `GH_TOKEN` (окружение исполнителя) | у исполнителя write (push слотов); на сервере read-only (pull поллера), учётные данные в git-конфигурации сервера |
+| Drive-creds | rclone remote типа `drive` в `~/.config/rclone/rclone.conf` на сервере (`RCLONE_CONFIG`, `GDRIVE_REMOTE`, `GOOGLE_APPLICATION_CREDENTIALS`) | запись отчётов на Диск владельца; нет creds = HOLD |
+| Токен клиента/веба | `NOX_TOKEN` | тесты/веб-клиент |
+
+Сырые значения держать ТОЛЬКО в локальном файле владельца `C:\Users\user1\NOX\nox_secrets.local.env` вне git: не коммитить, не заливать на Drive, не печатать в отчётах и чатах. Шаблон имён: `deploy/nox_secrets.env.example`.
