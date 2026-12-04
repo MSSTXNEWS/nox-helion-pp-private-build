@@ -1,0 +1,34 @@
+{
+  "sheet": "NOX EXEC 3 v4",
+  "status": "COMPONENTS_TESTED_LOCAL_K1_NOT_RUN",
+  "parent_ids": [
+    "SRV-CASCADE-006",
+    "SRV-CASCADE-001",
+    "SRV-CASCADE-008",
+    "SRV-CASCADE-002",
+    "SRV-CASCADE-003",
+    "SRV-CASCADE-012",
+    "SRV-CASCADE-016",
+    "DES-PERF-004",
+    "SRV-CASCADE-005",
+    "SRV-CASCADE-007",
+    "SRV-CASCADE-013",
+    "SRV-CASCADE-014",
+    "SRV-CASCADE-015",
+    "SRV-CASCADE-017",
+    "SRV-CASCADE-018",
+    "SRV-CASCADE-020",
+    "DES-PERF-008",
+    "DES-PERF-010",
+    "SRV-CASCADE-009",
+    "DES-PERF-001"
+  ],
+  "partial": {
+    "SRV-CASCADE-006": "budget.py: conservative per-device atomic admission in one process, runtime wiring and cross-process control pending",
+    "SRV-CASCADE-001": "holder_gate.py: trusted receipt gate only; runtime chat routing not changed",
+    "SRV-CASCADE-009": "holder_gate.py: complete tool-call gating and stable retry/conflict keys; actual execution/ledger adapter untouched",
+    "DES-PERF-004": "fx_controller.mjs: shared context lease, requires all routes to opt in",
+    "DES-PERF-008": "controller disposal tested; route and memory benchmark NOT_RUN",
+    "DES-PERF-010": "tier chooser implemented; real device matrix NOT_RUN"
+  }
+}

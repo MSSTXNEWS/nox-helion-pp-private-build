@@ -1,0 +1,451 @@
+{
+  "schema": "nox.exec.staged.v1",
+  "scope": "sheet3-first-wave",
+  "acceptance": {
+    "staging_receipt_slot": 389,
+    "k1_runtime": "NOT_RUN",
+    "production": "NOT_DEPLOYED"
+  },
+  "summary": {
+    "PARTIAL_LOCAL_TEST": 35,
+    "NOT_RUN": 70,
+    "EXISTING_STATIC_ONLY": 2
+  },
+  "ids": [
+    {
+      "id": "SRV-CASCADE-006",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-CASCADE-001",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-CASCADE-008",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-002",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-003",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-012",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-016",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-OPS-014",
+      "status": "EXISTING_STATIC_ONLY"
+    },
+    {
+      "id": "SRV-OPS-023",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-022",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-029",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-BACKEND-013",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-028",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-025",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-001",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-005",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-017",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-012",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-001",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-SELFWORK-002",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-008",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DES-PERF-004",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "DES-BRAIN-012",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "DES-BRAIN-001",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "DES-QA-010",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-CASCADE-005",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-007",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-013",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-014",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-015",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-017",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-018",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-020",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-OPS-013",
+      "status": "EXISTING_STATIC_ONLY"
+    },
+    {
+      "id": "SRV-OPS-015",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-OPS-017",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-018",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-020",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-024",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-025",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-041",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-042",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-043",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-045",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-046",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-BACKEND-001",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-002",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-003",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-BACKEND-011",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-004",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-008",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-009",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-010",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-011",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-013",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-015",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-018",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-019",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-020",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-022",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-023",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-024",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-038",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-040",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-SELFWORK-003",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-004",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-005",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-006",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-007",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-012",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-013",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-SELFWORK-016",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-017",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-FEAT-014",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-FEAT-015",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-FEAT-040",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DES-PERF-008",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "DES-PERF-010",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "DES-CANON-007",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-OPS-034",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-004",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-005",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-006",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-007",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-008",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-BACKEND-009",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-007",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-014",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-029",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-031",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-034",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-009",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-010",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-011",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-FEAT-042",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-FEAT-043",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-CASCADE-009",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-LIFE-035",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-036",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-042",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-LIFE-044",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-014",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-SELFWORK-015",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-SELFWORK-018",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SRV-SELFWORK-019",
+      "status": "PARTIAL_LOCAL_TEST"
+    },
+    {
+      "id": "SRV-FEAT-012",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DES-PERF-001",
+      "status": "NOT_RUN"
+    }
+  ],
+  "routes": {
+    "life": "03-memory/life-exec3",
+    "ops": "09-ops/ops-exec3",
+    "selfwork": "08-tests/selfwork-exec3",
+    "cascade": "04-cascade/cascade-exec3",
+    "backend": "01-backend/backend-exec3"
+  }
+}
