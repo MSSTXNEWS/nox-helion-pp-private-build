@@ -1,0 +1,56 @@
+/* NOX · ДЕСКТОП 2026 (веб-дизайнер 1). Светлая схема VK + Dodo: серо-голубой фон ленты, белые карточки r12, тёплый оранжевый акцент (контраст белого на акценте >=4.5).
+   Грузится ПОСЛЕДНИМ; действует только на <html data-nox-scheme="light"> и ширине >=900px. Честность: никаких заявлений о сознании/живости - только состояния. */
+@media (min-width:900px){
+:root[data-nox-scheme="light"]{
+  --d-bg:#edeef0;--d-card:#fff;--d-line:#e1e3e6;--d-text:#232326;--d-dim:#55585f;--d-r:12px;
+  --d-acc:#c2410c;--d-acc-h:#a8360a;--d-acc-soft:#fff1e6;--d-acc-ink:#9a3412;--d-focus:#c2410c;
+  --d-shadow:0 1px 0 rgb(0 0 0 / .03),0 2px 8px -2px rgb(0 0 0 / .08);
+  --nox-bg:var(--d-bg);--nox-surface:rgb(255 255 255 / .94);--nox-surface-2:#fff;--nox-line:var(--d-line);--nox-text:var(--d-text);--nox-text-dim:var(--d-dim);
+  --nox-accent:var(--d-acc);--nox-accent-2:var(--d-acc-h);--nox-accent-soft:var(--d-acc-soft);--nox-line-strong:#c9ccd1;--nox-shadow:var(--d-shadow);
+  --btn-pri-bg:var(--d-acc);--btn-pri-bg-h:var(--d-acc-h);--btn-pri-fg:#fff;--btn-pri-bd:var(--d-acc-h);
+  --btn-sec-bg:#fff;--btn-sec-bg-h:var(--d-acc-soft);--btn-sec-fg:var(--d-text);--btn-sec-bd:#c9ccd1;
+  --btn-ghost-fg:var(--d-text);--btn-ghost-bg-h:rgb(0 0 0 / .06);
+  --hud-bg:rgb(255 255 255 / .96);--hud-fg:var(--d-text);--hud-dim:var(--d-dim);--hud-bd:var(--d-line);
+  --rz-gap:6px;--rz-ink:var(--d-acc-ink);
+}
+/* фон: спокойный, сцена - лишь тёплое пятно (не чёрное ядро поверх белого UI) */
+:root[data-nox-scheme="light"] body{background:radial-gradient(900px 480px at 50% -8%,#fff3e8 0,transparent 70%),radial-gradient(700px 420px at 100% 100%,#e8f0fb 0,transparent 70%),var(--d-bg)}
+:root[data-nox-scheme="light"] #atm{display:none}
+:root[data-nox-scheme="light"] #scene{opacity:0!important;pointer-events:none}
+:root[data-nox-scheme="light"] .vignette{background:none}
+:root[data-nox-scheme="light"] nox-topbar{background:#fff;border-bottom:1px solid var(--d-line);box-shadow:var(--d-shadow)}
+/* карточки VK: белые, r12, тонкая тень, без лишних отступов */
+:root[data-nox-scheme="light"] .home-desk,:root[data-nox-scheme="light"] .panel{background:var(--d-card);border:1px solid var(--d-line);border-radius:var(--d-r);box-shadow:var(--d-shadow);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--d-text)}
+:root[data-nox-scheme="light"] .hm-card{background:#fafbfc;border:1px solid var(--d-line);border-radius:10px;color:var(--d-text);transition:box-shadow .18s,border-color .18s}
+:root[data-nox-scheme="light"] .hm-card:hover{border-color:#c9ccd1;box-shadow:var(--d-shadow)}
+:root[data-nox-scheme="light"] .hm-card>b{color:var(--d-dim)}
+:root[data-nox-scheme="light"] .hm-first{background:var(--d-acc-soft);border-color:#fdba74}
+:root[data-nox-scheme="light"] .hm-l:hover,:root[data-nox-scheme="light"] .hm-l:focus-visible{color:var(--d-acc-ink)}
+/* кнопки Dodo: пилюля, оранжевый primary, мягкий hover-подъём */
+:root[data-nox-scheme="light"] .hm-b,:root[data-nox-scheme="light"] .hm-tg,:root[data-nox-scheme="light"] .home-strip .chip{background:#fff;border:1px solid #c9ccd1;color:var(--d-text);border-radius:999px;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .15s,border-color .15s,transform .15s}
+:root[data-nox-scheme="light"] .hm-b:hover,:root[data-nox-scheme="light"] .hm-tg:hover{background:var(--d-acc-soft);border-color:#fdba74;transform:translateY(-1px)}
+:root[data-nox-scheme="light"] .hm-first-chip{background:var(--d-acc)!important;color:#fff!important;border-color:var(--d-acc-h)!important}
+:root[data-nox-scheme="light"] .btn,:root[data-nox-scheme="light"] wa-button::part(base){border-radius:999px}
+:root[data-nox-scheme="light"] .btn-primary:hover,:root[data-nox-scheme="light"] .hm-first-chip:hover{box-shadow:0 6px 16px -6px rgb(194 65 12 / .55);transform:translateY(-1px)}
+/* hero: тёплое «солнце» NOX (SVG, без сети) над приветствием; на коротких экранах скрыто */
+:root[data-nox-scheme="light"] .home{position:relative}
+:root[data-nox-scheme="light"] .home::before{content:"";position:absolute;left:50%;top:max(24px,calc(50% - 300px));width:min(380px,42vh);aspect-ratio:1;translate:-50% 0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><defs><radialGradient id='g' cx='50%25' cy='50%25' r='50%25'><stop offset='0' stop-color='%23ffd9b8'/><stop offset='.55' stop-color='%23ffb27a'/><stop offset='1' stop-color='%23ff8a3d' stop-opacity='0'/></radialGradient><radialGradient id='c' cx='40%25' cy='35%25'><stop offset='0' stop-color='%23ff9d57'/><stop offset='1' stop-color='%23d4520f'/></radialGradient></defs><circle cx='200' cy='200' r='198' fill='url(%23g)' opacity='.55'/><g fill='none' stroke='%23ea6a1f' stroke-opacity='.22'><circle cx='200' cy='200' r='150'/><circle cx='200' cy='200' r='118' stroke-dasharray='3 9'/></g><circle cx='200' cy='200' r='78' fill='url(%23c)'/><circle cx='200' cy='200' r='78' fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='2'/></svg>") center/contain no-repeat;pointer-events:none;animation:d-float 9s ease-in-out infinite}
+@keyframes d-float{50%{translate:-50% -8px}}
+@media (max-height:760px){:root[data-nox-scheme="light"] .home::before{display:none}}
+@media (prefers-reduced-motion:reduce){:root[data-nox-scheme="light"] .home::before{animation:none}}
+/* нижняя панель разделов */
+:root[data-nox-scheme="light"] .dk-pill{background:#fff;border:1px solid var(--d-line);border-radius:20px;box-shadow:0 8px 28px -12px rgb(0 0 0 / .25);backdrop-filter:none}
+:root[data-nox-scheme="light"] .dk-btn{color:var(--d-text);border-radius:14px}
+:root[data-nox-scheme="light"] .dk-btn:hover{background:var(--d-acc-soft)}
+/* лента чата как VK: плотные карточки-сообщения, узкие интервалы */
+:root[data-nox-scheme="light"] nox-chat .feed{padding:10px 14px 14px;gap:6px;background:var(--d-bg)}
+:root[data-nox-scheme="light"] nox-chat .chat-h{background:#fff;border-bottom:1px solid var(--d-line);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-nox-scheme="light"] nox-chat .composer{background:linear-gradient(transparent,var(--d-bg) 30%)}
+:root[data-nox-scheme="light"] nox-chat .dock{background:#fff;border:1px solid #c9ccd1;border-radius:22px;box-shadow:var(--d-shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-nox-scheme="light"] nox-chat .dock:focus-within{border-color:var(--d-acc);box-shadow:0 0 0 3px rgb(194 65 12 / .18)}
+:root[data-nox-scheme="light"] nox-chat .sug button{background:#fff;border-color:var(--d-line);border-radius:var(--d-r);box-shadow:var(--d-shadow)}
+:root[data-nox-scheme="light"] nox-chat .sug button:hover{border-color:#fdba74;background:var(--d-acc-soft)}
+/* фокус и reduced-motion */
+:root[data-nox-scheme="light"] :focus-visible{outline:2px solid var(--d-focus);outline-offset:2px}
+}
+@media (prefers-reduced-motion:reduce){:root[data-nox-scheme="light"] .hm-b,:root[data-nox-scheme="light"] .hm-tg,:root[data-nox-scheme="light"] .btn{transition:none!important;transform:none!important}}
