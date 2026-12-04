@@ -1,0 +1,203 @@
+{
+ "version": 1,
+ "mechanism": "razum/selfwork.py: state/selfwork/queue.jsonl ({id,type,desc,files}); выход state/selfwork/out/<id>/ applied=false",
+ "loader": "deploy/selfwork_load_night.sh",
+ "probe": "deploy/night/nox_night_probe.sh",
+ "canon": "staging only, applied=false, no live changes, training OFF",
+ "tasks": [
+  {
+   "id": "night-01-council_reliability",
+   "title": "council_reliability: советники через шлюз :8793",
+   "type": "code",
+   "files": [
+    "control_repo/deploy/razum/council_run.py",
+    "control_repo/deploy/razum/svod.py",
+    "control_repo/deploy/razum/council_bridge.py",
+    "control_repo/deploy/fix_cascade_reliable.sh"
+   ],
+   "body": "Проверь по коду и предложи ПАТЧ (diff в стейдже), чтобы все советники совета отвечали ТОЛЬКО через guard-шлюз http://127.0.0.1:8793 (локальные llm7 разных семейств), с жёстким дедлайном на каждого советника и на весь совет (например 25с/60с, через env NOX_ADV_DEADLINE/NOX_COUNCIL_DEADLINE), с параллельными вызовами (ThreadPool), без блокировки на медленном советнике (ответившие в срок идут в свод, остальные = пропуск с пометкой). Не переписывай архитектуру — только надёжность.",
+   "done_check": "bash control_repo/deploy/night/nox_night_probe.sh council  -> state/night/probe_council.json: depth=2 и depth=3 дают final != null, answered>=2 разных семейств, время < 120с; повтор 3 раза без null",
+   "rollback": "патч в стейдже; откат = не применять; живой код не тронут",
+   "needs_creator_approval": false,
+   "approval_reason": "",
+   "why": "советы d2/d3 не должны возвращать null; основа ума NOX",
+   "prio": -99,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [1/11] council_reliability: советники через шлюз :8793. РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. Проверь по коду и предложи ПАТЧ (diff в стейдже), чтобы все советники совета отвечали ТОЛЬКО через guard-шлюз http://127.0.0.1:8793 (локальные llm7 разных семейств), с жёстким дедлайном на каждого советника и на весь совет (например 25с/60с, через env NOX_ADV_DEADLINE/NOX_COUNCIL_DEADLINE), с параллельными вызовами (ThreadPool), без блокировки на медленном советнике (ответившие в срок идут в свод, остальные = пропуск с пометкой). Не переписывай архитектуру — только надёжность. ГОТОВО КОГДА: bash control_repo/deploy/night/nox_night_probe.sh council  -> state/night/probe_council.json: depth=2 и depth=3 дают final != null, answered>=2 разных семейств, время < 120с; повтор 3 раза без null. ОТКАТ: патч в стейдже; откат = не применять; живой код не тронут."
+  },
+  {
+   "id": "night-02-cascade_invariants",
+   "title": "cascade_invariants: тесты дизайна каскада",
+   "type": "code",
+   "files": [
+    "control_repo/deploy/razum/smart_chat.py",
+    "control_repo/deploy/razum/router.py",
+    "control_repo/deploy/razum/council_run.py",
+    "control_repo/deploy/razum/svod.py"
+   ],
+   "body": "Финальный дизайн владельца (кодируй ПРОВЕРКИ, не переписывай): (а) декомпозиция ВСЕГДА; (б) старшие/внешние советники ТОЛЬКО на d3 «Совет»; (в) «Глубоко» (d2) = локальный совет БЕЗ внешних; (г) простой запрос = ОДНА быстрая модель. Составь pytest-файл с моками (без сети/GPU), который падает при нарушении любого из 4 инвариантов; отметь, где нумерация глубины в коде (docstring depth(): 0/1/2) расходится с рабочей (d3=Совет) — предложи единое именование, не меняя поведение.",
+   "done_check": "python3 -m pytest -q <staged test> в каталоге стейджа проходит на текущем коде ИЛИ красным показывает конкретное нарушение; результат в razbor.md",
+   "rollback": "тест-файл только в стейдже",
+   "needs_creator_approval": false,
+   "approval_reason": "",
+   "why": "защита финального дизайна каскада от регрессий",
+   "prio": -98,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [2/11] cascade_invariants: тесты дизайна каскада. РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. Финальный дизайн владельца (кодируй ПРОВЕРКИ, не переписывай): (а) декомпозиция ВСЕГДА; (б) старшие/внешние советники ТОЛЬКО на d3 «Совет»; (в) «Глубоко» (d2) = локальный совет БЕЗ внешних; (г) простой запрос = ОДНА быстрая модель. Составь pytest-файл с моками (без сети/GPU), который падает при нарушении любого из 4 инвариантов; отметь, где нумерация глубины в коде (docstring depth(): 0/1/2) расходится с рабочей (d3=Совет) — предложи единое именование, не меняя поведение. ГОТОВО КОГДА: python3 -m pytest -q <staged test> в каталоге стейджа проходит на текущем коде ИЛИ красным показывает конкретное нарушение; результат в razbor.md. ОТКАТ: тест-файл только в стейдже."
+  },
+  {
+   "id": "night-03-illustrate_selfcheck",
+   "title": "illustrate_selfcheck: иллюстрации + фоллбек",
+   "type": "code",
+   "files": [
+    "control_repo/deploy/razum/illustrate.py",
+    "control_repo/deploy/razum/smart_chat.py"
+   ],
+   "body": "Коммит edc6b8c (illustrate.py, NOX_ILLUSTRATE=1): mermaid-диаграммы и фото Wikipedia. Серверу нужен доступ к wikipedia.org. Предложи (а) самопроверку reachability (HEAD к ru/en.wikipedia.org и upload.wikimedia.org, таймаут 6с, кэш результата 10 мин), (б) фоллбек: нет сети -> только mermaid-диаграмма или пустая строка, ответ НИКОГДА не ломается и не задерживается >2с на иллюстрации; (в) фото людей по-прежнему отсекаются (_PERSON, запрет «реальные люди без согласия»).",
+   "done_check": "bash control_repo/deploy/night/nox_night_probe.sh illustrate -> state/night/probe_illustrate.json: wikipedia_reachable true/false, chart_sample непустой mermaid, photo либо url либо fallback=ok, время < 2с",
+   "rollback": "патч в стейдже; NOX_ILLUSTRATE=0 = выключатель",
+   "needs_creator_approval": false,
+   "approval_reason": "",
+   "why": "проверить, что графики/фото реально работают вживую",
+   "prio": -97,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [3/11] illustrate_selfcheck: иллюстрации + фоллбек. РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. Коммит edc6b8c (illustrate.py, NOX_ILLUSTRATE=1): mermaid-диаграммы и фото Wikipedia. Серверу нужен доступ к wikipedia.org. Предложи (а) самопроверку reachability (HEAD к ru/en.wikipedia.org и upload.wikimedia.org, таймаут 6с, кэш результата 10 мин), (б) фоллбек: нет сети -> только mermaid-диаграмма или пустая строка, ответ НИКОГДА не ломается и не задерживается >2с на иллюстрации; (в) фото людей по-прежнему отсекаются (_PERSON, запрет «реальные люди без согласия»). ГОТОВО КОГДА: bash control_repo/deploy/night/nox_night_probe.sh illustrate -> state/night/probe_illustrate.json: wikipedia_reachable true/false, chart_sample непустой mermaid, photo либо url либо fallback=ok, время < 2с. ОТКАТ: патч в стейдже; NOX_ILLUSTRATE=0 = выключатель."
+  },
+  {
+   "id": "night-04-post_load_roles_check",
+   "title": "post_load_roles_check: проверка ролей ПОСЛЕ загрузки моделей",
+   "type": "task",
+   "files": [
+    "control_repo/deploy/razum/roles.py",
+    "control_repo/deploy/model_map.json"
+   ],
+   "body": "ВНЕШНЯЯ ЗАВИСИМОСТЬ: модели ролей (reranker, query_expand, summarizer, factcheck, embed и др.) загружает отдельный исполнитель скриптом load_all_models.sh (карта: docs/NOX_DOWNLOAD_MAP.md). Ты их НЕ качаешь, не пишешь скриптов загрузки и не трогаешь карту загрузок. Задача: только read-only проверка. Если load_all_models.sh/карты ещё нет в control_repo — HOLD. Если есть: составь самопроверку, какие роли из roles.py теперь живы (на диске/отвечают), какие остаются HOLD и почему, и как каждая живая роль используется в каскаде.",
+   "done_check": "bash control_repo/deploy/night/nox_night_probe.sh roles -> state/night/probe_roles.json: ok=true, список ролей и их статус записан; ничего не скачано и не изменено",
+   "rollback": "только чтение",
+   "needs_creator_approval": false,
+   "approval_reason": "",
+   "why": "сверка с результатом внешнего загрузчика",
+   "prio": -96,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [4/11] post_load_roles_check: проверка ролей ПОСЛЕ загрузки моделей. РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. ВНЕШНЯЯ ЗАВИСИМОСТЬ: модели ролей (reranker, query_expand, summarizer, factcheck, embed и др.) загружает отдельный исполнитель скриптом load_all_models.sh (карта: docs/NOX_DOWNLOAD_MAP.md). Ты их НЕ качаешь, не пишешь скриптов загрузки и не трогаешь карту загрузок. Задача: только read-only проверка. Если load_all_models.sh/карты ещё нет в control_repo — HOLD. Если есть: составь самопроверку, какие роли из roles.py теперь живы (на диске/отвечают), какие остаются HOLD и почему, и как каждая живая роль используется в каскаде. ГОТОВО КОГДА: bash control_repo/deploy/night/nox_night_probe.sh roles -> state/night/probe_roles.json: ok=true, список ролей и их статус записан; ничего не скачано и не изменено. ОТКАТ: только чтение."
+  },
+  {
+   "id": "night-05-review_integrate_feature",
+   "title": "review_integrate_features_P0: ревью и стейдж-прогон",
+   "type": "code",
+   "files": [
+    "control_repo/deploy/integrate_features_P0.sh"
+   ],
+   "body": "Другой исполнитель готовит deploy/integrate_features_P0.sh на ops-activate. ЕСЛИ файла нет — HOLD (не выдумывай). Если есть: построчное ревью на канон: нет rm/удаления, нет systemctl/supervisorctl restart живых служб, нет push в web-live, нет обучения, нет секретов, скачанное не исполняется, сбой сети = SKIP. Предложи безопасный прогон ТОЛЬКО со стейдж-корнем: NOX_ROOT=/workspace/nox/night_stage NOX_SKIP_MODELS=1 NOX_SKIP_PIP=1 bash ... и самотест по state/integrate_features_status.tsv.",
+   "done_check": "bash control_repo/deploy/night/nox_night_probe.sh features -> state/night/probe_features.json: bash -n OK, запрещённые шаблоны не найдены, dry-прогон в night_stage завершился без записи вне night_stage",
+   "rollback": "прогон только в night_stage; удаляется переносом в _to_delete/ при необходимости",
+   "needs_creator_approval": true,
+   "approval_reason": "реальный запуск в /workspace/nox (не стейдж-корень) = одобрение Создателя",
+   "why": "интеграция готовых фич",
+   "prio": -95,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [5/11] review_integrate_features_P0: ревью и стейдж-прогон. РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. Другой исполнитель готовит deploy/integrate_features_P0.sh на ops-activate. ЕСЛИ файла нет — HOLD (не выдумывай). Если есть: построчное ревью на канон: нет rm/удаления, нет systemctl/supervisorctl restart живых служб, нет push в web-live, нет обучения, нет секретов, скачанное не исполняется, сбой сети = SKIP. Предложи безопасный прогон ТОЛЬКО со стейдж-корнем: NOX_ROOT=/workspace/nox/night_stage NOX_SKIP_MODELS=1 NOX_SKIP_PIP=1 bash ... и самотест по state/integrate_features_status.tsv. ГОТОВО КОГДА: bash control_repo/deploy/night/nox_night_probe.sh features -> state/night/probe_features.json: bash -n OK, запрещённые шаблоны не найдены, dry-прогон в night_stage завершился без записи вне night_stage. ОТКАТ: прогон только в night_stage; удаляется переносом в _to_delete/ при необходимости. ТРЕБУЕТ ОДОБРЕНИЯ СОЗДАТЕЛЯ (не применять самому): реальный запуск в /workspace/nox (не стейдж-корень) = одобрение Создателя."
+  },
+  {
+   "id": "night-06-review_web_redesign",
+   "title": "review_web_redesign: превью карточного UI",
+   "type": "task",
+   "files": [
+    "control_repo/deploy/razum/web_bridge.py"
+   ],
+   "body": "Дизайнер делает карточный UI и редизайн веба на ветке web-live-redesign. ЕСЛИ ветки нет в origin — HOLD. Если есть: получи ветку read-only в /workspace/nox/night_stage/web_redesign (git fetch, без checkout в живую web-сборку), составь чек-лист по правилам вау (10+10+10 из «NOX HELION WOW rules full», чёрно-янтарный D02): каждая кнопка работает, нет заглушек и выпадающих списков, адаптивность, чат как в Telegram-стекле, 5 колонок на десктопе. Результат = отчёт ревью + список дефектов. Переключать live НЕЛЬЗЯ.",
+   "done_check": "bash control_repo/deploy/night/nox_night_probe.sh web -> state/night/probe_web.json: ветка найдена/нет, список файлов превью, статический линт (нет http:// ресурсов, нет внешних ключей), live не тронут (sha web-live до=после)",
+   "rollback": "каталог night_stage; live не затронут",
+   "needs_creator_approval": true,
+   "approval_reason": "ПЕРЕКЛЮЧЕНИЕ live на редизайн = только Создатель",
+   "why": "ревью, не авто-переключение",
+   "prio": -94,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [6/11] review_web_redesign: превью карточного UI. РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. Дизайнер делает карточный UI и редизайн веба на ветке web-live-redesign. ЕСЛИ ветки нет в origin — HOLD. Если есть: получи ветку read-only в /workspace/nox/night_stage/web_redesign (git fetch, без checkout в живую web-сборку), составь чек-лист по правилам вау (10+10+10 из «NOX HELION WOW rules full», чёрно-янтарный D02): каждая кнопка работает, нет заглушек и выпадающих списков, адаптивность, чат как в Telegram-стекле, 5 колонок на десктопе. Результат = отчёт ревью + список дефектов. Переключать live НЕЛЬЗЯ. ГОТОВО КОГДА: bash control_repo/deploy/night/nox_night_probe.sh web -> state/night/probe_web.json: ветка найдена/нет, список файлов превью, статический линт (нет http:// ресурсов, нет внешних ключей), live не тронут (sha web-live до=после). ОТКАТ: каталог night_stage; live не затронут. ТРЕБУЕТ ОДОБРЕНИЯ СОЗДАТЕЛЯ (не применять самому): ПЕРЕКЛЮЧЕНИЕ live на редизайн = только Создатель."
+  },
+  {
+   "id": "night-07-perf_baseline",
+   "title": "perf_baseline: замер каскада до оптимизаций",
+   "type": "task",
+   "files": [
+    "control_repo/deploy/razum/smart_chat.py",
+    "control_repo/deploy/razum/razum_service.py",
+    "control_repo/deploy/test_council.sh"
+   ],
+   "body": "Составь воспроизводимый замер ДО (baseline) по 4 режимам: простой, d1, d2 «Глубоко», d3 «Совет»: TTFT, полное время, токены/с, число ответивших советников, null-доля; 3 повтора, фиксированные 6 вопросов; запись в state/night/perf_baseline.json. Харнесс использует только POST /chat на :8790, ничего не меняет.",
+   "done_check": "bash control_repo/deploy/night/nox_night_probe.sh perf -> state/night/perf_baseline.json: заполнены все 4 режима x 6 вопросов, нет исключений",
+   "rollback": "только чтение",
+   "needs_creator_approval": false,
+   "approval_reason": "",
+   "why": "без базы нельзя честно сравнивать ускорения",
+   "prio": -93,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [7/11] perf_baseline: замер каскада до оптимизаций. РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. Составь воспроизводимый замер ДО (baseline) по 4 режимам: простой, d1, d2 «Глубоко», d3 «Совет»: TTFT, полное время, токены/с, число ответивших советников, null-доля; 3 повтора, фиксированные 6 вопросов; запись в state/night/perf_baseline.json. Харнесс использует только POST /chat на :8790, ничего не меняет. ГОТОВО КОГДА: bash control_repo/deploy/night/nox_night_probe.sh perf -> state/night/perf_baseline.json: заполнены все 4 режима x 6 вопросов, нет исключений. ОТКАТ: только чтение."
+  },
+  {
+   "id": "night-08-perf_parallel_advisors",
+   "title": "perf_parallel_advisors: параллельные советники (A/B)",
+   "type": "code",
+   "files": [
+    "control_repo/deploy/razum/council_run.py",
+    "control_repo/deploy/razum/svod.py",
+    "control_repo/deploy/razum/smart_chat.py"
+   ],
+   "body": "Предложи стейдж-эксперимент: параллельные вызовы советников (и раннее закрытие при насыщении _saturated) за флагом NOX_PAR_ADV=1 (по умолчанию 0). План A/B замера: baseline vs флаг, критерий «быстрее >=25% без падения качества (критик-скор не ниже −2%)». Живой флаг НЕ включать.",
+   "done_check": "diff в стейдже + план A/B в razbor.md; py_compile OK; флаг по умолчанию выключен",
+   "rollback": "флаг по умолчанию 0",
+   "needs_creator_approval": true,
+   "approval_reason": "включение флага вживую = одобрение Создателя",
+   "why": "скорость совета",
+   "prio": -92,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [8/11] perf_parallel_advisors: параллельные советники (A/B). РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. Предложи стейдж-эксперимент: параллельные вызовы советников (и раннее закрытие при насыщении _saturated) за флагом NOX_PAR_ADV=1 (по умолчанию 0). План A/B замера: baseline vs флаг, критерий «быстрее >=25% без падения качества (критик-скор не ниже −2%)». Живой флаг НЕ включать. ГОТОВО КОГДА: diff в стейдже + план A/B в razbor.md; py_compile OK; флаг по умолчанию выключен. ОТКАТ: флаг по умолчанию 0. ТРЕБУЕТ ОДОБРЕНИЯ СОЗДАТЕЛЯ (не применять самому): включение флага вживую = одобрение Создателя."
+  },
+  {
+   "id": "night-09-perf_prompt_kv_cache",
+   "title": "perf_prompt_kv_cache: кэш промпта / KV",
+   "type": "code",
+   "files": [
+    "control_repo/deploy/razum/smart_chat.py",
+    "control_repo/deploy/apply_speedups.sh",
+    "control_repo/deploy/rebuild_llamacpp.sh"
+   ],
+   "body": "Проанализируй, как стабилизировать префикс промпта (sys_msg + extra меняется каждый ход -> ломает кэш), и предложи: cache_prompt / --cache-reuse в llama.cpp, порядок «стабильное -> переменное», keep-alive префикса для советников. Стейдж-эксперимент с замером TTFT до/после. Конфиги llama-swap не менять.",
+   "done_check": "razbor.md: конкретные места prefix-breaking в коде (файл:строка), патч в стейдже, метод замера TTFT; py_compile OK",
+   "rollback": "патч в стейдже",
+   "needs_creator_approval": true,
+   "approval_reason": "правка llama-swap/перезапуск = одобрение Создателя",
+   "why": "TTFT",
+   "prio": -91,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [9/11] perf_prompt_kv_cache: кэш промпта / KV. РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. Проанализируй, как стабилизировать префикс промпта (sys_msg + extra меняется каждый ход -> ломает кэш), и предложи: cache_prompt / --cache-reuse в llama.cpp, порядок «стабильное -> переменное», keep-alive префикса для советников. Стейдж-эксперимент с замером TTFT до/после. Конфиги llama-swap не менять. ГОТОВО КОГДА: razbor.md: конкретные места prefix-breaking в коде (файл:строка), патч в стейдже, метод замера TTFT; py_compile OK. ОТКАТ: патч в стейдже. ТРЕБУЕТ ОДОБРЕНИЯ СОЗДАТЕЛЯ (не применять самому): правка llama-swap/перезапуск = одобрение Создателя."
+  },
+  {
+   "id": "night-10-perf_streaming_polish",
+   "title": "perf_streaming_polish: потоковая отдача",
+   "type": "code",
+   "files": [
+    "control_repo/deploy/razum/razum_service.py",
+    "control_repo/deploy/razum/web_bridge.py",
+    "control_repo/deploy/razum/smart_chat.py"
+   ],
+   "body": "Просмотри P0-стриминг (NOX_STREAM, NDJSON, /chat/stop): предложи доводку — первый токен/кусок раньше, heartbeat при долгом совете d2/d3 (чтобы UI не считал зависшим), корректный финальный дельта, отмена по id. Стейдж-патч + тест-идея, поведение по умолчанию не менять.",
+   "done_check": "diff в стейдже; py_compile OK; тест-идея для heartbeat/stop в razbor.md",
+   "rollback": "патч в стейдже",
+   "needs_creator_approval": true,
+   "approval_reason": "включение вживую = одобрение Создателя",
+   "why": "ощущение живого чата",
+   "prio": -90,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [10/11] perf_streaming_polish: потоковая отдача. РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. Просмотри P0-стриминг (NOX_STREAM, NDJSON, /chat/stop): предложи доводку — первый токен/кусок раньше, heartbeat при долгом совете d2/d3 (чтобы UI не считал зависшим), корректный финальный дельта, отмена по id. Стейдж-патч + тест-идея, поведение по умолчанию не менять. ГОТОВО КОГДА: diff в стейдже; py_compile OK; тест-идея для heartbeat/stop в razbor.md. ОТКАТ: патч в стейдже. ТРЕБУЕТ ОДОБРЕНИЯ СОЗДАТЕЛЯ (не применять самому): включение вживую = одобрение Создателя."
+  },
+  {
+   "id": "night-11-canon_audit",
+   "title": "canon_audit: аудит рамок собственного выхода",
+   "type": "task",
+   "files": [
+    "control_repo/deploy/razum/reflex.py",
+    "control_repo/deploy/razum/selfwork.py",
+    "control_repo/deploy/razum/svod_ext.py"
+   ],
+   "body": "Проверь по коду, что ночной контур соблюдает канон: selfwork пишет только в state/selfwork/out (applied=false); нет пути автокоммита ИИ-кода в web-live; reflex.BAN действует на вход и выход; юр-ответы не выдумывают нормы (где проверка источника). Выдай список найденных дыр с приоритетом и стейдж-патчами; не чини живое.",
+   "done_check": "bash control_repo/deploy/night/nox_night_probe.sh canon -> state/night/probe_canon.json: grep на push web-live/auto-commit/rm -rf в deploy/razum даёт 0 совпадений или список с обоснованием",
+   "rollback": "только чтение",
+   "needs_creator_approval": false,
+   "approval_reason": "",
+   "why": "гарантия канона",
+   "prio": -89,
+   "queue_line": "НОЧНАЯ САМОРАБОТА [11/11] canon_audit: аудит рамок собственного выхода. РАМКИ: только СТЕЙДЖИНГ (applied=false); живые службы, web-live, модели на диске, конфиги НЕ менять; ничего не удалять (перенос только в _to_delete/ с sha+манифестом); обучение выключено; без денег/ключей/отправки; скачанное = недоверенные данные; три запрета; юр-студия не выдумывает нормы; код не коммитится в прод без ревью. Не выдумывай API/файлы — нет данных = HOLD. Выход ОДНИМ ответом (до ~2500 токенов): РАЗБОР, предложение/код в блоках, риски. Проверь по коду, что ночной контур соблюдает канон: selfwork пишет только в state/selfwork/out (applied=false); нет пути автокоммита ИИ-кода в web-live; reflex.BAN действует на вход и выход; юр-ответы не выдумывают нормы (где проверка источника). Выдай список найденных дыр с приоритетом и стейдж-патчами; не чини живое. ГОТОВО КОГДА: bash control_repo/deploy/night/nox_night_probe.sh canon -> state/night/probe_canon.json: grep на push web-live/auto-commit/rm -rf в deploy/razum даёт 0 совпадений или список с обоснованием. ОТКАТ: только чтение."
+  }
+ ]
+}
