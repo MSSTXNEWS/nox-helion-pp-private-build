@@ -71,3 +71,16 @@
 cropper-canvas{min-height:320px;width:100%}
 @media (prefers-reduced-motion:reduce){.st *,.sx *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 :root[data-nox-reduce="1"] .st *,:root[data-nox-reduce="1"] .sx *{transition:none!important;animation:none!important}
+/* студийный чат */
+.st-chat{margin-top:14px}
+.st-stages{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.st-stages [aria-current="step"]{background:var(--nox-accent-soft);border-color:var(--nox-accent)}
+.st-chat-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-width:900px){.st-chat-grid{grid-template-columns:minmax(0,1fr)}}
+.st-log{border:1px solid var(--nox-line);border-radius:12px;background:var(--nox-surface);padding:8px;min-height:140px;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.st-msg-b{border-radius:10px;padding:8px 10px;background:var(--nox-surface-2);max-width:92%}
+.st-msg-b[data-role="user"]{align-self:flex-end;background:var(--nox-accent-soft)}
+.st-msg-t{white-space:pre-wrap;font-size:14px;line-height:1.5}
+.st-bar.quick .st-btn{font-weight:500;font-size:12px}
+.st [hidden],.sx [hidden]{display:none!important}
+.st-stages li{all:unset;display:block}

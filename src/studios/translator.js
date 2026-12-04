@@ -8,6 +8,8 @@ const LANGS = ['русский', 'английский', 'немецкий', 'ф
 let pdfP; const getPdf = () => (pdfP ||= import('../../vendor/pdfjs/pdf.min.mjs').then((m) => { m.GlobalWorkerOptions.workerSrc = new URL('../../vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href; return m; }));
 let tessW; const ocr = async (canvas) => { if (!window.Tesseract) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('../../vendor/tesseract/tesseract.min.js', import.meta.url).href; s.onload = ok; s.onerror = () => no(new Error('tesseract не загрузился')); document.head.append(s); }); const base = new URL('../../vendor/tesseract/', import.meta.url).href; tessW ||= await window.Tesseract.createWorker(['rus', 'eng'], 1, { workerPath: base + 'worker.min.js', corePath: base + 'core', langPath: base + 'lang', gzip: true, workerBlobURL: false }); return (await tessW.recognize(canvas)).data.text; };
 
+let api = null;
+export const chatHooks = () => ({ context: () => api?.ctx() || '', onApply: (c) => api?.apply(c) });
 export async function mount(el) {
   el.innerHTML = `<div class="st-h"><h2>Переводчик</h2>${stateHtml('LIVE', 'разбор PDF/OCR локально; сам перевод — через НОКС (иначе честно «не переведено»)', 'PDF.js 6.5 · Tesseract.js 7')}<span class="sp"></span><span class="st-msg" id="trM" role="status"></span></div>
   <div class="st-grid two"><section class="st-col"><div class="panel st-col"><h3 style="margin:0;font-size:16px">Источник</h3><div class="st-bar"><span class="file-pick"><input id="trFile" type="file" accept="application/pdf,image/png,image/jpeg,text/plain,.txt,.md" class="sr-only"><label class="st-btn pri" for="trFile" style="margin:0">PDF / скан / текст</label></span><span class="st-note" id="trInfo">файл не выбран</span></div>
@@ -41,6 +43,7 @@ export async function mount(el) {
     msg(fail ? (fail.state === 'ABORT' ? 'остановлено' : `${fail.state}: ${fail.reason} — переведено ${T.filter(Boolean).length} из ${P.length}, остальное не тронуто`) : `переведено ${T.filter(Boolean).length} из ${P.length}`);
   });
   on($('#trExp'), 'click', () => dl(fname + '_bilingual.md', P.map((p, i) => `${p}\n\n> ${T[i] || '_не переведено_'}\n`).join('\n'), 'text/markdown'));
+  api = { ctx: () => (P.length ? `Абзацев: ${P.length}; письменность: ${scriptOf(P.join(' '))}. Начало:\n${P.slice(0, 3).join('\n').slice(0, 1200)}` : ''), apply: (c) => { if (c.type !== 'term') return 'карточка остаётся заметкой'; const g = $('#trGl'); g.value = (g.value.trim() ? g.value.trim() + '\n' : '') + c.payload.text.trim(); g.dispatchEvent(new Event('change')); return 'термин добавлен в глоссарий'; } };
   draw();
-  return () => { ac.abort(); run?.abort(); };
+  return () => { api = null; ac.abort(); run?.abort(); };
 }

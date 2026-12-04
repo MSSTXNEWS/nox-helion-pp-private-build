@@ -7,6 +7,7 @@ export { esc, fmtBytes, REDUCE, uid } from '../lib/db.js';
 /* Отдельная БД, чтобы не трогать схему nox-local (её правят другие ветки). */
 export const sdb = new Dexie('nox-studios');
 sdb.version(1).stores({ legal: 'id, ts', designs: 'id, updatedAt', jobs: 'id, studio, ts', glossary: 'id, ts' });
+sdb.version(2).stores({ legal: 'id, ts', designs: 'id, updatedAt', jobs: 'id, studio, ts', glossary: 'id, ts', chat: 'id, studio, ts', cards: 'id, studio, ts' });
 
 /* Движки. state: LIVE — вшито в vendor/ и работает; HOLD — не подключено (причина); decision — решение владельца. */
 export const ENGINES = {

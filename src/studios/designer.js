@@ -5,6 +5,8 @@ import { sdb, esc, dl, stateHtml, fmtBytes } from './common.js';
 
 const PRESETS = { post: ['Пост 1080×1080', 1080, 1080], story: ['Сторис 1080×1920', 1080, 1920], banner: ['Баннер 1200×630', 1200, 630], a4: ['A4 794×1123', 794, 1123] };
 const ID = 'fabric-main';
+let api = null;
+export const chatHooks = () => ({ context: () => api?.ctx() || '', onApply: (c) => api?.add(c.payload.text) });
 export async function mount(el) {
   el.innerHTML = `<div class="st-h"><h2>Дизайнер</h2>${stateHtml('LIVE', 'Fabric 7.4 локально; файлы не уходят на сервер', 'Fabric.js 7.4')}<span class="sp"></span><span class="st-msg" id="dzM" role="status"></span></div>
   <div class="st-grid two"><section class="st-col" aria-label="Холст">
@@ -52,6 +54,7 @@ export async function mount(el) {
   on($('#dzJson'), 'click', () => dl('nox-design.json', JSON.stringify({ nox_design: 1, w: cv.getWidth(), h: cv.getHeight(), canvas: cv.toJSON() }), 'application/json'));
   on($('#dzLoad'), 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.nox_design !== 1) throw new Error('не файл дизайна NOX'); cv.setDimensions({ width: j.w, height: j.h }); await restore(JSON.stringify(j.canvas)); fit(); snap(); msg('открыто'); } catch (er) { msg('FAIL: ' + er.message); } });
   const ro = new ResizeObserver(fit); ro.observe($('#dzStage'));
+  api = { ctx: () => `Холст ${cv.getWidth()}×${cv.getHeight()}, слоёв: ${cv.getObjects().length}: ${cv.getObjects().map((o, i) => name(o, i)).join('; ').slice(0, 600)}`, add: (t) => { add(new fabric.Textbox(t.slice(0, 400), { left: cx() - A() * .3, top: cy() - 40, width: A() * .6, fontSize: Math.round(A() / 22), fontFamily: 'Segoe UI, Arial, sans-serif', fill: '#14161c' })); return 'добавлено на холст текстовым слоем'; } };
   const saved = await sdb.designs.get(ID); if (saved) { cv.setDimensions({ width: saved.w, height: saved.h }); await restore(saved.json); const k = Object.entries(PRESETS).find(([, v]) => v[1] === saved.w && v[2] === saved.h)?.[0]; if (k) $('#dzPre').value = k; } fit(); snap(); layers();
-  return () => { ac.abort(); ro.disconnect(); clearTimeout(tm); cv.dispose(); };
+  return () => { api = null; ac.abort(); ro.disconnect(); clearTimeout(tm); cv.dispose(); };
 }

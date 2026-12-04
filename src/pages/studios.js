@@ -2,6 +2,7 @@
    Прямые ссылки: #/studio-writer … #/studio-translator. Студии грузятся лениво, по одной. */
 import { ENGINES, enginesHtml } from '../studios/common.js';
 import { icon } from '../icons.js';
+import { mountStudioChat } from '../studios/studio-chat.js';
 
 export const STUDIOS = [
   { id: 'writer', label: 'Писатель', sub: 'Tiptap · бриф · структура', icon: 'edit', load: () => import('../studios/writer.js') },
@@ -29,8 +30,9 @@ export async function mount(el, ctx = {}) {
     history.replaceState(null, '', '#/studio-' + s.id); document.title = `Студия: ${s.label} · NOX HELION`;
     try {
       const mod = await s.load(); if (my !== seq) return;
-      panel.innerHTML = `<div class="st-body"></div>${enginesHtml(s.id)}`;
-      cleanup = (await mod.mount(panel.querySelector('.st-body'), { engines: ENGINES[s.id] })) || null;
+      panel.innerHTML = `<div class="st-body"></div><div class="st-chat-host"></div>${enginesHtml(s.id)}`;
+      const body = panel.querySelector('.st-body'); const c1 = (await mod.mount(body, { engines: ENGINES[s.id] })) || null;
+      const c2 = await mountStudioChat(panel.querySelector('.st-chat-host'), s.id, mod.chatHooks?.(body) || {}); cleanup = () => { c1?.(); c2?.(); };
     } catch (e) { if (my === seq) panel.innerHTML = `<div class="st-hold"><b>FAIL: студия «${s.label}» не загрузилась</b>${String(e.message || e).replace(/[<>&]/g, '')}<p class="st-note">Остальные студии работают. Причина показана как есть, без подмены.</p></div>`; }
     if (focus) rail.querySelector(`[data-id="${s.id}"]`)?.focus();
   }

@@ -25,6 +25,13 @@ const TPL = {
 const getPdf = (() => { let p; return () => (p ||= import('../../vendor/pdfjs/pdf.min.mjs').then((m) => { m.GlobalWorkerOptions.workerSrc = new URL('../../vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href; return m; })); })();
 let MS; const getMS = async () => { if (!MS) { await loadScript('./vendor/minisearch/minisearch.umd.js'); MS = window.MiniSearch; } return MS; };
 
+let api = null;
+export const chatHooks = () => ({
+  /* ГАРД КОРПУСА: нет совпадений в загруженных источниках — модель не вызывается вообще */
+  beforeAsk: (q) => { const h = api?.search(q) || []; if (!h.length) return { reply: 'Не найдено в загруженных источниках. Модель не вызывалась: нормы и практика не подставляются «от себя». Загрузите нужный текст или уточните запрос.' }; return { context: h.slice(0, 5).map((x) => `[${x.doc}, абз. ${x.para}] ${x.text.slice(0, 700)}`).join('\n') }; },
+  context: () => (api?.quotes().length ? 'Выписки в проекте: ' + api.quotes().map((q) => `${q.src} абз. ${q.para}`).join('; ') : ''),
+  onApply: (c) => api?.apply(c)
+});
 export async function mount(el) {
   await getMS();
   el.innerHTML = `<div class="st-h"><h2>Юрист</h2>${stateHtml('LIVE', 'поиск и сборка документов локально; нормы берутся ТОЛЬКО из ваших загруженных источников', 'MiniSearch 7.2 · docxtemplater 3.71')}<span class="sp"></span><span class="st-msg" id="lgM" role="status"></span></div>
@@ -51,9 +58,9 @@ export async function mount(el) {
     const ar = artRef(q); if (ar) { const re = new RegExp(`(?:^|\\s)(?:статья|ст\\.)\\s*${ar.replace('.', '\\.')}(?![\\d.]*\\d)`, 'i'); for (const s of srcs) s.paras.forEach((t, i) => { if (re.test(t)) hits.push({ doc: s.name, para: i + 1, text: t, score: 99 }); }); terms = [`ст`, ar]; }
     if (!hits.length) hits = mini.search(q).slice(0, 12).map((r) => ({ doc: r.doc, para: r.para, text: r.text, score: r.score }));
     if (!hits.length) { out.innerHTML = `<div class="st-hit"><b>Не найдено</b><p class="st-note" style="font-size:13px">В загруженных источниках (${srcs.length}) нет совпадений с «${esc(q)}». Студия не подставляет нормы и практику «от себя». Загрузите нужный текст или уточните запрос.</p></div>`; return; }
-    out.innerHTML = hits.map((h, i) => `<article class="st-hit"><div class="src">${esc(h.doc)} · абз. ${h.para}</div><p style="margin:6px 0">${hl(h.text.slice(0, 900), terms)}${h.text.length > 900 ? '…' : ''}</p><button class="st-btn" data-q="${i}" type="button">В документ как выписку</button></article>`).join(''); out._hits = hits;
+    out.innerHTML = hits.map((h, i) => `<article class="st-hit"><div class="src">${esc(h.doc)} · абз. ${h.para}</div><p style="margin:6px 0">${hl(h.text.slice(0, 900), terms)}${h.text.length > 900 ? '…' : ''}</p><button class="st-btn" data-q="${i}" type="button">В документ как выписку</button> <button class="st-btn" data-c="${i}" type="button">Карточка нормы</button></article>`).join(''); out._hits = hits;
   });
-  on($('#lgRes'), 'click', (e) => { const b = e.target.closest('[data-q]'); if (!b) return; const h = $('#lgRes')._hits[+b.dataset.q]; if (quotes.some((x) => x.src === h.doc && x.para === h.para)) return; quotes.push({ src: h.doc, para: h.para, text: h.text }); lq(); });
+  on($('#lgRes'), 'click', (e) => { const cb = e.target.closest('[data-c]'); if (cb) { const h = $('#lgRes')._hits[+cb.dataset.c]; document.dispatchEvent(new CustomEvent('studio-chat-addcard', { detail: { studio: 'legal', type: 'norm', title: 'Норма', payload: { text: h.text, src: h.doc }, refs: [`${h.doc}, абз. ${h.para}`] } })); cb.textContent = 'В карточках ✓'; return; } const b = e.target.closest('[data-q]'); if (!b) return; const h = $('#lgRes')._hits[+b.dataset.q]; if (quotes.some((x) => x.src === h.doc && x.para === h.para)) return; quotes.push({ src: h.doc, para: h.para, text: h.text }); lq(); });
   const lq = () => { $('#lgQuotes').innerHTML = quotes.length ? quotes.map((q, i) => `<li><span class="src">${esc(q.src)} · абз. ${q.para}</span><br>${esc(q.text.slice(0, 140))}${q.text.length > 140 ? '…' : ''} <button class="st-btn" data-d="${i}" aria-label="Убрать выписку ${i + 1}" type="button">×</button></li>`).join('') : '<li class="st-note">Пока нет. Добавьте из результатов поиска.</li>'; };
   on($('#lgQuotes'), 'click', (e) => { const b = e.target.closest('[data-d]'); if (b) { quotes.splice(+b.dataset.d, 1); lq(); } });
   const fields = () => { const t = TPL[$('#lgT').value]; $('#lgFields').innerHTML = t.f.map(([k, l, m]) => `<div class="st-field"><label for="lf_${k}">${l}</label>${m ? `<textarea id="lf_${k}" data-k="${k}" rows="3" maxlength="4000"></textarea>` : `<input id="lf_${k}" data-k="${k}" type="text" maxlength="200">`}</div>`).join(''); el.querySelectorAll('#lgFields [data-k]').forEach((n) => (n.value = vals[n.dataset.k] || '')); };
@@ -66,6 +73,8 @@ export async function mount(el) {
     d.render({ ...Object.fromEntries(t.f.map(([k]) => [k, vals[k] || ''])), quotes: quotes.map((q, i) => ({ n: i + 1, ...q })) });
     dl(safeName(t.name) + '.docx', d.getZip().generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })); msg(`.docx собран · выписок: ${quotes.length}`);
   } catch (er) { msg('FAIL сборка: ' + (er.properties?.errors?.[0]?.message || er.message)); } });
+  const find = (q) => { const ar = artRef(q); let hits = []; if (ar) { const re = new RegExp(`(?:^|\\s)(?:статья|ст\\.)\\s*${ar.replace('.', '\\.')}(?![\\d.]*\\d)`, 'i'); for (const s of srcs) s.paras.forEach((t, i) => { if (re.test(t)) hits.push({ doc: s.name, para: i + 1, text: t }); }); } if (!hits.length) hits = mini.search(q, { combineWith: 'OR' }).filter((r) => r.score > 3).slice(0, 8).map((r) => ({ doc: r.doc, para: r.para, text: r.text })); return hits; };
+  api = { search: find, quotes: () => quotes, apply: (c) => { if (c.type === 'norm') { const r = c.refs[0] || ''; const m = /^(.*), абз\. (\d+)$/.exec(r); if (!quotes.some((x) => x.text === c.payload.text)) quotes.push({ src: m ? m[1] : c.payload.src, para: m ? +m[2] : 0, text: c.payload.text }); lq(); return 'выписка добавлена в документ (.docx)'; } const k = c.type === 'position' ? 'position' : c.type === 'facts' ? 'claim' : null; if (k && $('#lf_' + k)) { $('#lf_' + k).value = vals[k] = c.payload.text; return 'текст помещён в поле документа'; } return 'тип карточки не имеет поля в шаблоне: останется заметкой'; } };
   listSrc(); fields();
-  return () => ac.abort();
+  return () => { api = null; ac.abort(); };
 }

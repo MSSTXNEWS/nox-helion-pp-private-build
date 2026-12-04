@@ -22,8 +22,8 @@ async def main():
         await pg.click('[data-t="h2"]'); await pg.wait_for_timeout(300)
         ck('writer: заголовок попал в структуру', await pg.locator('#wrOut button').count() == 1)
         ck('writer: метрики считают слова', '5' in await pg.inner_text('#wrMet'), await pg.inner_text('#wrMet'))
-        await pg.click('[data-a="plan"]'); await pg.wait_for_selector('#wrSug .st-sug-out nox-state, #wrSug .st-sug-out', timeout=15000); await pg.wait_for_timeout(2500)
-        ck('writer: без НОКС честный статус, текст не изменён', 'НОКС недоступен' in await pg.inner_text('#wrSug') and 'Первое' in await pg.inner_text('.ProseMirror'))
+        await pg.click('[data-a="plan"]'); await pg.wait_for_function("document.querySelector('#wrSug')?.innerText.includes('НОКС недоступен')", timeout=15000)
+        ck('writer: без НОКС честный статус, текст не изменён', 'НОКС недоступен' in await pg.inner_text('#wrSug') and 'Первое' in await pg.inner_text('.ProseMirror'), (await pg.inner_text('#wrSug'))[:200] + ' | ' + (await pg.inner_text('.ProseMirror'))[:100])
         # --- юрист
         await go(pg, 'legal'); await pg.fill('#lgPaste', 'Статья 222. Самовольная постройка\n\nСамовольной постройкой является здание, возведённое на земельном участке без разрешения.\n\nСтатья 223. Иное положение\n\nТекст иной нормы о договорах поставки товаров.'); await pg.fill('#lgPN', 'Тестовый кодекс'); await pg.click('#lgPA'); await pg.wait_for_timeout(500)
         await pg.fill('#lgQ', 'ст. 222'); await pg.press('#lgQ', 'Enter'); await pg.wait_for_timeout(400)
@@ -52,6 +52,21 @@ async def main():
         await go(pg, 'music'); await pg.wait_for_selector('#muW')
         ok = await pg.evaluate("""async()=>{const m=await import('/src/studios/music.js');const b=m.encodeWav([new Float32Array([0,0.5,-0.5,1])],8000);const u=new DataView(await b.arrayBuffer());return b.size===44+8&&u.getUint32(0)===0x52494646&&u.getInt16(46,true)>0}""")
         ck('music: WAV-кодер валиден', ok)
+        # --- студийный чат: гард корпуса юриста, честный offline, контракт карточек
+        reqs = []; pg.on('request', lambda r: reqs.append(r.url) if '/api/turn' in r.url else None)
+        await go(pg, 'legal'); await pg.fill('#lgPaste', 'Статья 222. Самовольная постройка\n\nСамовольной постройкой является здание, возведённое на земельном участке без разрешения.'); await pg.fill('#lgPN', 'Кодекс'); await pg.click('#lgPA'); await pg.wait_for_timeout(400)
+        await pg.fill('.st-chat textarea', 'банкротство физических лиц и алименты'); await pg.click('.st-chat button[type=submit]'); await pg.wait_for_timeout(800)
+        ck('legal-чат: нет совпадений -> «Не найдено», модель НЕ вызвана', 'Не найдено' in await pg.inner_text('.st-log') and not reqs, reqs)
+        await pg.fill('.st-chat textarea', 'самовольной постройкой что это'); await pg.click('.st-chat button[type=submit]'); await pg.wait_for_timeout(2500)
+        ck('legal-чат: с совпадением модель вызвана; без НОКС честно, ничего не придумано', bool(reqs) and 'НОКС недоступен' in await pg.inner_text('.st-log') and await pg.locator('.st-chat [data-save]').count() == 0)
+        await pg.fill('#lgQ', 'ст. 222'); await pg.press('#lgQ', 'Enter'); await pg.wait_for_timeout(300); await pg.click('#lgRes [data-c="0"]'); await pg.wait_for_timeout(500)
+        ck('legal-чат: карточка нормы создаётся из корпуса (с источником)', 'Норма' in await pg.inner_text('.st-cards') and 'одекс, абз.' in await pg.inner_text('.st-cards'), (await pg.inner_text('.st-cards'))[:200])
+        await pg.click('.st-cards [data-open]'); await pg.wait_for_timeout(300); ck('legal-чат: норма применяется как выписка в документ', await pg.locator('#lgQuotes li:not(.st-note)').count() == 1)
+        await go(pg, 'writer'); inv = await pg.evaluate("""async()=>{const r=await import('/src/studios/registry.js');const d=r.DEFS.writer;const ok={id:'1',type:'idea',title:'Идея',payload:{text:'x'},refs:[],status:'draft',version:1};return [r.validateCard(d,ok).length,r.validateCard(d,{...ok,payload:{text:' '}}).join(';'),r.validateCard(d,{...ok,type:'zzz'}).join(';'),r.validateCard(d,{...ok,version:0}).join(';')]}""")
+        ck('карточки: валидатор принимает верную и называет поле у неверных', inv[0] == 0 and 'payload.text' in inv[1] and 'type' in inv[2] and 'version' in inv[3], inv)
+        await pg.evaluate("document.dispatchEvent(new CustomEvent('studio-chat-addcard',{detail:{studio:'writer',type:'idea',title:'Идея',payload:{text:'Идея про осень'},refs:[]}}))"); await pg.wait_for_timeout(400)
+        await pg.click('.st-cards [data-open]'); await pg.wait_for_timeout(400); ck('writer-чат: карточка применяется в документ', 'Идея про осень' in await pg.inner_text('.ProseMirror'))
+        await pg.evaluate("document.dispatchEvent(new CustomEvent('studio-chat-addcard',{detail:{studio:'writer',type:'idea',title:'Идея',payload:{text:''},refs:[]}}))"); await pg.wait_for_timeout(300); ck('writer-чат: невалидная карточка не создаётся', await pg.locator('.st-cards > li:not(.st-note)').count() == 1)
         # --- видео: WebCodecs + честность
         await go(pg, 'video'); ck('video: студия и честный статус', await pg.locator('#vdFile').count() == 1)
         # --- чистые функции

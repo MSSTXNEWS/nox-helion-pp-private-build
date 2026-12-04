@@ -16,6 +16,8 @@ export const textStats = (t) => {
   return { words, chars: t.length, sents: sents.length, avg: lens.length ? +(lens.reduce((a, b) => a + b, 0) / lens.length).toFixed(1) : 0, long, mins: Math.max(words ? 1 : 0, Math.round(words / 180)) };
 };
 
+let api = null;
+export const chatHooks = () => ({ context: () => api?.ctx() || '', onApply: (c) => api?.insert(c.payload.text) });
 export async function mount(el) {
   el.innerHTML = `<div class="st-h"><h2>Писатель</h2>${stateHtml('LIVE', 'документы только в этом браузере (IndexedDB); ИИ-предложения требуют НОКС', 'Tiptap 3')}<span class="sp"></span><span class="st-msg" id="wrSave" role="status"></span></div>
   <div class="st-grid">
@@ -75,6 +77,7 @@ export async function mount(el) {
     act.querySelector('[data-ok]').onclick = () => { const html = DOMPurify.sanitize(marked.parse(r.text)); if (a === 'fix' || a === 'short') editor.chain().focus().insertContentAt({ from, to }, html).run(); else editor.chain().focus('end').insertContent(html).run(); card.remove(); };
     act.querySelector('[data-no]').onclick = () => card.remove();
   });
+  api = { ctx: () => `Жанр: ${brief().kind}; тон: ${brief().tone}; аудитория: ${brief().aud || '—'}; заголовок: ${$('#wrTitle').value || '—'}.\nНачало текста:\n${editor.getText().slice(0, 1500)}`, insert: (t) => { editor.chain().focus('end').insertContent(DOMPurify.sanitize(marked.parse(t))).run(); return 'вставлено в конец документа'; } };
   const L = await docs(); L[0] ? await open(L[0].id) : await create();
-  return () => { ac.abort(); clearTimeout(timer); ai?.abort(); if (cur) { cur.html = editor.getHTML(); cur.title = $('#wrTitle').value; cur.brief = brief(); cur.updatedAt = Date.now(); db.docs.put(cur); } editor.destroy(); };
+  return () => { api = null; ac.abort(); clearTimeout(timer); ai?.abort(); if (cur) { cur.html = editor.getHTML(); cur.title = $('#wrTitle').value; cur.brief = brief(); cur.updatedAt = Date.now(); db.docs.put(cur); } editor.destroy(); };
 }
