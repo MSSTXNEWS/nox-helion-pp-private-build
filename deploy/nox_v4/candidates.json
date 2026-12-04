@@ -1,0 +1,29 @@
+{
+ "_doc": "Кандидаты Листа 4 без весов в карте. Загрузка/установка — гейт 4: ждёт owner_consent.json (HF-gate/GPU-тир/докачка). Здесь только метаданные для capability registry.",
+ "candidates": [
+  {
+   "name": "ornith-1.5-35b-a3b",
+   "repo": "ornith-ai/Ornith-1.5-35B-A3B",
+   "fn_role": "code",
+   "tier": "vram",
+   "candidate": true,
+   "note": "кандидат code/agent (Лист 4); не измерен на K1"
+  },
+  {
+   "name": "swift-1.5-qwen3.8-27b",
+   "repo": "ukisai/Swift-1.5-Qwen3.8-27b",
+   "fn_role": "advisor",
+   "tier": "vram",
+   "candidate": true,
+   "note": "кандидат экономии thinking tokens; лицензия требует сверки"
+  },
+  {
+   "name": "qwen4-35b-a3b-strata",
+   "repo": "strata-engine/Qwen4-35B-A3B-Strata",
+   "fn_role": "body",
+   "tier": "vram",
+   "candidate": true,
+   "note": "кандидат holder/body (см. strata_manifest.py); не загружен, не измерен"
+  }
+ ]
+}

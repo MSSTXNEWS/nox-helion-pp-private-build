@@ -1,0 +1,197 @@
+{
+ "_doc": "23 исключения RETIRED_BY_OWNER = 22 ITEMS deploy/nox_consolidate_remove.py + gpt-oss-120b отдельно (Лист 4, SRV-MODEL-012-V4-03: 20 записей карты + 3 вне карты: mmarco-rerank, qwen35-4b-critic, qwen35-0.8b). Не возвращаются автоматически; физическое удаление — только по owner_consent.json. E5-small НЕ входит.",
+ "source": "docs/NOX_EXEC_4_UNIFIED_OPTIMIZATION_v4.md#что-объединяется-и-удаляется",
+ "retired_by_owner": [
+  {
+   "id": "DL-017",
+   "name": "bge-m3",
+   "reason": "эмбеддинг резерв",
+   "covered_by": [
+    "qwen3-embed-4b"
+   ]
+  },
+  {
+   "id": "DL-018",
+   "name": "bge-reranker",
+   "reason": "реранк резерв",
+   "covered_by": [
+    "qwen3-reranker-4b"
+   ]
+  },
+  {
+   "id": "DL-019",
+   "name": "qwen3-reranker-0.6b",
+   "reason": "реранк резерв",
+   "covered_by": [
+    "qwen3-reranker-4b"
+   ]
+  },
+  {
+   "id": "DL-020",
+   "name": "qwen3-embed-0.6b",
+   "reason": "эмбеддинг резерв",
+   "covered_by": [
+    "qwen3-embed-4b"
+   ]
+  },
+  {
+   "id": "DL-021",
+   "name": "gte-multilingual",
+   "reason": "эмбеддинг резерв",
+   "covered_by": [
+    "qwen3-embed-4b"
+   ]
+  },
+  {
+   "id": "mmarco",
+   "name": "mmarco-rerank",
+   "reason": "реранк резерв (в /dev/shm)",
+   "covered_by": [
+    "qwen3-reranker-4b"
+   ]
+  },
+  {
+   "id": "DL-027",
+   "name": "math-1.5b",
+   "reason": "математика резерв",
+   "covered_by": [
+    "qwen3-4b-thinking"
+   ]
+  },
+  {
+   "id": "DL-028",
+   "name": "math-7b",
+   "reason": "математика резерв",
+   "covered_by": [
+    "qwen3-4b-thinking"
+   ]
+  },
+  {
+   "id": "DL-037",
+   "name": "qwen-vl-7b",
+   "reason": "vision резерв",
+   "covered_by": [
+    "qwen3-vl-8b"
+   ]
+  },
+  {
+   "id": "DL-044",
+   "name": "draft-0.5b",
+   "reason": "draft устар.",
+   "covered_by": [
+    "draft-qwen3-0.6b"
+   ]
+  },
+  {
+   "id": "DL-052",
+   "name": "qwen3guard-0.6b",
+   "reason": "guard резерв",
+   "covered_by": [
+    "qwen3guard-4b",
+    "shieldgemma"
+   ]
+  },
+  {
+   "id": "DL-082",
+   "name": "mdeberta-mnli-xnli",
+   "reason": "дубль mdeberta-xnli",
+   "covered_by": [
+    "mdeberta-xnli"
+   ]
+  },
+  {
+   "id": "DL-043",
+   "name": "nllb-600m",
+   "reason": "перевод резерв",
+   "covered_by": [
+    "hy-mt1.5-7b",
+    "mt-en-ru",
+    "mt-ru-en",
+    "razum"
+   ]
+  },
+  {
+   "id": "DL-045",
+   "name": "whisper-small",
+   "reason": "STT резерв",
+   "covered_by": [
+    "gigaam-v3",
+    "whisper-large-v3-turbo"
+   ]
+  },
+  {
+   "id": "DL-079",
+   "name": "faster-whisper-small",
+   "reason": "STT резерв",
+   "covered_by": [
+    "gigaam-v3",
+    "whisper-large-v3-turbo"
+   ]
+  },
+  {
+   "id": "DL-070",
+   "name": "qwen3-asr-0.6b",
+   "reason": "STT резерв",
+   "covered_by": [
+    "gigaam-v3",
+    "whisper-large-v3-turbo"
+   ]
+  },
+  {
+   "id": "DL-047",
+   "name": "kokoro-tts",
+   "reason": "TTS резерв",
+   "covered_by": [
+    "qwen3-tts-1.7b"
+   ]
+  },
+  {
+   "id": "DL-074",
+   "name": "qwen3-tts-0.6b",
+   "reason": "TTS резерв",
+   "covered_by": [
+    "qwen3-tts-1.7b"
+   ]
+  },
+  {
+   "id": "DL-011",
+   "name": "ctx-14b-1m",
+   "reason": "супер-контекст избыточен (память/RAG/совет)",
+   "covered_by": [
+    "память/RAG/совет"
+   ]
+  },
+  {
+   "id": "DL-012",
+   "name": "ctx-7b-1m",
+   "reason": "супер-контекст избыточен (память/RAG/совет)",
+   "covered_by": [
+    "память/RAG/совет"
+   ]
+  },
+  {
+   "id": "critic4b",
+   "name": "qwen35-4b-critic",
+   "reason": "критик дубль (RAM вне карты)",
+   "covered_by": [
+    "compassverifier-3b"
+   ]
+  },
+  {
+   "id": "critic08",
+   "name": "qwen35-0.8b",
+   "reason": "критик дубль (RAM вне карты)",
+   "covered_by": [
+    "compassverifier-3b"
+   ]
+  },
+  {
+   "id": "DL-gpt-oss-120b",
+   "name": "gpt-oss-120b",
+   "reason": "исключён отдельно от 22 ITEMS (Лист 4, MODEL-012-V4-03; в NOX_LOAD_SKIP по умолчанию)",
+   "covered_by": [
+    "старший holder/совет"
+   ]
+  }
+ ]
+}
