@@ -294,11 +294,27 @@ def stage_moa(q, parts):
     out = ask(adv, [{"role": "system", "content": MOA_PROMPT + "\n" + refs}, {"role": "user", "content": q}], max_tokens=900, temp=0.4)
     return (out, "moa:" + adv) if out else (None, "HOLD:moa-down")
 
+SEL_PROMPT = ("Ниже несколько ответов на вопрос. Если ОДИН ответ явно сильнее остальных (точнее, глубже, полнее) и смешивание его только ухудшит - "
+              "верни ТОЛЬКО его номер. Если сильных несколько и они дополняют друг друга - верни 0. Только число.")
+def stage_select(q, parts, names):
+    """Селектор (NOX_SVOD_SELECT=1): судья выбирает ОДИН лучший ответ целиком - смешивание тянет к среднему. -> (индекс|None, tag)."""
+    if os.environ.get("NOX_SVOD_SELECT", "1") != "1" or len(parts) < 2: return None, "off"
+    try:
+        adv = moa_advisor()
+        if not adv: return None, "HOLD:no-judge"
+        refs = "\n\n".join(f"[{i+1}] {p[:1800]}" for i, p in enumerate(parts))
+        r = ask(adv, [{"role": "system", "content": SEL_PROMPT}, {"role": "user", "content": f"ВОПРОС: {q}\n\n{refs}\n\nНомер:"}], max_tokens=8, temp=0.0)
+        m = re.search(r"\d+", r or "")
+        k = int(m.group()) if m else 0
+        return ((k - 1, "select:" + names[k - 1]) if 1 <= k <= len(parts) else (None, "select:blend"))
+    except Exception:
+        return None, "HOLD:select-error"
+
 # NX10-SVD-04: проверка свода на ГЕНЕРАТИВНЫХ весах (fuser/MoA/финал NOX) зависит от докачки весов (K1 open) -> честный HOLD.
 def svd04_status():
     return "HOLD:NX10-SVD-04 awaits generative weights (K1 open); результат не выдуман"
 
-def svod(q, cands, final_port="body", persona=""):
+def svod(q, cands, final_port="body", persona="", prefer=None):
     """cands: {имя: текст}. Возвращает dict(final, stages, ranking). Финал — голосом NOX (тело)."""
     cands = {k: v for k, v in cands.items() if v and v.strip()}
     names, texts = list(cands), list(cands.values())
@@ -314,7 +330,7 @@ def svod(q, cands, final_port="body", persona=""):
     ct, stages["nli"] = stage_nli(texts, names) if len(texts) > 1 else ([0], "skip")
     stages["verbatim_groups"] = [g["names"] for g in svod_nli.group_verbatim(names, texts) if len(g["names"]) > 1]
     spread = (max(sc) - min(sc)) or 1.0
-    adj = [s - 0.3 * spread * min(c, 2) for s, c in zip(sc, ct)]
+    adj = [s - 0.3 * spread * min(c, 2) + (0.3 * spread if prefer and names[i] in prefer else 0) for i, (s, c) in enumerate(zip(sc, ct))]   # verified-кандидат (критик) в приоритете
     order = sorted(range(len(texts)), key=lambda i: -adj[i])
     keep, stages["dedup"] = stage_dedup([texts[i] for i in order])
     top = [order[k] for k in keep][:4]
@@ -326,7 +342,10 @@ def svod(q, cands, final_port="body", persona=""):
         if len(top) >= 7: break
         if i not in top and all(svod_nli.materially_different(texts[i], texts[k]) for k in top): top.append(i)
     best = texts[top[0]]
-    moa, stages["moa"] = stage_moa(q, [texts[i] for i in top])
+    si, stages["select"] = stage_select(q, [texts[i] for i in top], [names[i] for i in top])
+    sel = top[si] if si is not None else None
+    if sel is not None: stages["selected"] = names[sel]
+    moa, stages["moa"] = (None, "skip:selected") if sel is not None else stage_moa(q, [texts[i] for i in top])
     fused = None
     if moa:   # финальный ранг через reward (Skywork): MoA-вариант против лучшего кандидата
         rs, rt = stage_rank(q, [best, moa])
@@ -334,7 +353,8 @@ def svod(q, cands, final_port="body", persona=""):
         fused = moa if (rt.startswith("HOLD") or rs[1] >= rs[0]) else None
         if fused is None: stages["moa"] += ":lost-to-best"
         else: stages["fuse"] = "moa"
-    if fused is None:   # fallback: gen_fuser_3b
+    if sel is not None: fused, stages["fuse"] = None, "selected"
+    elif fused is None:   # fallback: gen_fuser_3b
         fused, stages["fuse"] = stage_fuse(q, [texts[i] for i in top])
     # финал голосом NOX: тело переписывает лучшее+слитое, снимает противоречия
     mat, in_body = svod_nli.build_materials(names, texts, top, prov, budget=int(os.environ.get("NOX_SVOD_CTX_CHARS", 6000)))   # SVD-03
@@ -343,14 +363,14 @@ def svod(q, cands, final_port="body", persona=""):
     flagged = [names[i] for i in range(len(texts)) if ct[i]]
     note = f"Противоречия замечены у: {', '.join(flagged)} — разреши, опираясь на лучшее." if flagged else ""
     pn = provenance.prompt_note(prov)
-    final = ask(final_port, [sys_msg(persona),
+    final = texts[sel] if sel is not None else ask(final_port, [sys_msg(persona),
         {"role": "user", "content": f"Вопрос: {q}\n\n{mat}\n\nСведи в ОДИН ответ своим голосом. {note}" + (f"\n\n[Независимость источников и расхождения]\n{pn}" if pn else "")}],
         max_tokens=900)
-    if final: stages["final"] = "nox"; base = final
+    if final: stages["final"] = "selected" if sel is not None else "nox"; base = final
     else: base, stages["final"] = svod_nli.unresolved_answer(prov, best)   # SVD-03: тело недоступно -> спорное не объявляется установленным
     out_text, appended = provenance.ensure_in_final(base, prov) if (final or not prov["dissent"]) else (base, False)
     if appended: stages["provenance_appended"] = True
-    res = {"final": out_text, "provenance": prov, "stages": stages, "tag": "moa" if stages["fuse"] == "moa" else None,
+    res = {"final": out_text, "provenance": prov, "stages": stages, "tag": "moa" if stages["fuse"] == "moa" else None, "selected": names[sel] if sel is not None else None,
            "ranking": [{"src": names[i], "score": round(adj[i], 4), "contra": ct[i]} for i in order]}
     trace("svod", {"q": q, "cands": cands, **res})
     return res

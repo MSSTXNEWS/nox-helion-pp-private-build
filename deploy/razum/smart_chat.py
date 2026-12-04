@@ -60,6 +60,39 @@ def _refine(q, draft, extra=""):
     except Exception:
         return draft
 
+def _selfconsist(name, amsgs, n):
+    """Самосогласованность сильного советника (NOX_SELFCONSIST=N, только Совет): N сэмплов при разной температуре,
+    берём наиболее согласный с остальными (медоид по пересечению слов). -> текст | None. Сбой -> None."""
+    try:
+        temps = [0.3, 0.7, 0.9, 0.5][:n]
+        with cf.ThreadPoolExecutor(max_workers=len(temps)) as ex:
+            xs = [t for t in ex.map(lambda t: ask(name, amsgs, 700, t, float(os.environ.get("NOX_ADVISOR_DEADLINE", 120)) + 30), temps) if t]
+        if len(xs) < 2: return (xs or [None])[0]
+        tk = [set(x.lower().split()) for x in xs]
+        sc = [sum(len(tk[i] & tk[j]) / max(1, len(tk[i] | tk[j])) for j in range(len(xs)) if j != i) for i in range(len(xs))]
+        return xs[max(range(len(xs)), key=lambda i: sc[i])]
+    except Exception:
+        return None
+
+def _verify(q, cands):
+    """CPU-критик (NOX_VERIFY=1): кто из кандидатов согласуется с большинством и не противоречит. Источники по порядку:
+    env NOX_CRITIC_URL (POST {q,answers} -> {scores:{имя:float}}) -> модуль self_confidence (agree). Нет ничего -> [] (no-op)."""
+    if os.environ.get("NOX_VERIFY", "1") != "1" or len(cands) < 3: return []
+    try:
+        sc = {}
+        cu = os.environ.get("NOX_CRITIC_URL")
+        if cu:
+            import json, urllib.request
+            r = urllib.request.Request(cu, data=json.dumps({"q": q, "answers": cands}).encode(), headers={"Content-Type": "application/json"})
+            sc = json.load(urllib.request.urlopen(r, timeout=20)).get("scores") or {}
+        if not sc:
+            import self_confidence as sconf
+            sc = {a: sum(1 for b in cands if b != a and sconf.agree(cands[a], cands[b], 0.3)) for a in cands}
+        top = max(sc.values()) if sc else 0
+        return [a for a, v in sc.items() if v == top and top > 0 and len([1 for x in sc.values() if x == top]) < len(sc)]
+    except Exception:
+        return []
+
 def depth(q):
     """Эвристический роутер глубины (HOLD: микро-классификатор). 0 быстро / 1 совет / 2 глубоко."""
     n = len(q); hard = any(w in q.lower() for w in ("докажи", "спроектируй", "архитектур", "почему", "сравни", "план", "стратег", "юридическ", "код"))
@@ -101,17 +134,24 @@ def chat(q, source="owner", force_depth=None, memory=True):
         amsgs = msgs if not brief else [msgs[0], {"role": "user", "content": q + "\n\nУГЛЫ ДЛЯ ГЛУБИНЫ (учти все):\n" + brief}]
         ex = cf.ThreadPoolExecutor(max_workers=max(1, len(who)))
         fs = {ex.submit(ask, a, amsgs, 700, 0.6, float(os.environ.get("NOX_ADVISOR_DEADLINE", 120)) + 30): a for a in who}
+        sc_n = int(os.environ.get("NOX_SELFCONSIST", "3") or 0); strong = os.environ.get("NOX_SVOD_MOA", "opus"); sc_used = False
+        if d >= 2 and sc_n > 1 and strong in who:     # Совет: сильный советник ещё и самосогласован (параллельно с остальными)
+            fs[ex.submit(_selfconsist, strong, amsgs, sc_n)] = strong + "+sc"
         got, late = gather(fs)                        # свод по готовности: не ждём самого медленного
         ex.shutdown(wait=False, cancel_futures=True)
+        if strong + "+sc" in got:
+            sc_used = True; got[strong] = got.pop(strong + "+sc")   # лучший из N заменяет единичный ответ сильного
         cands.update(got)
+        verified = _verify(q, cands)                  # критик: проверенные кандидаты получат приоритет в своде
         if len(cands) == 1:
             out = {"final": VoiceKeeper().clean(body), "path": "body(no-advisors)", "stages": {}}
         else:
-            s = svod(q, cands, persona=extra)
+            s = svod(q, cands, persona=extra, prefer=verified)
             fused = s["final"]
             final = _refine(q, fused, extra)              # ВАУ-финиш: один проход улучшения слитого ответа
             out = {"final": VoiceKeeper().clean(final), "path": f"smart:d{d}", "router": (rt or {}).get("by", "heuristic"), "stages": s["stages"], "ranking": s["ranking"],
-                   "advisors": {"asked": who, "answered": list(got), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused)}
+                   "advisors": {"asked": who, "answered": list(got), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
+                   "selected": s.get("selected"), "selfconsist": sc_used, "verified": verified}
     out["confidence"] = calibrate(out["final"] or "")
     if memory and out["final"]:
         mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {out['final'][:400]}", src="nox")
