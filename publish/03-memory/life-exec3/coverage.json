@@ -1,0 +1,167 @@
+[
+  {
+    "id": "SRV-LIFE-028",
+    "priority": "P0",
+    "status": "PARTIAL_LOCAL_TEST",
+    "scope": "mode and persistent pause foundation"
+  },
+  {
+    "id": "SRV-LIFE-025",
+    "priority": "P0",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-001",
+    "priority": "P0",
+    "status": "PARTIAL_LOCAL_TEST",
+    "scope": "stable identity and revision foundation"
+  },
+  {
+    "id": "SRV-LIFE-005",
+    "priority": "P0",
+    "status": "PARTIAL_LOCAL_TEST",
+    "scope": "truthful state projection foundation"
+  },
+  {
+    "id": "SRV-LIFE-017",
+    "priority": "P0",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-012",
+    "priority": "P0",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "DES-BRAIN-012",
+    "priority": "P0",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "DES-BRAIN-001",
+    "priority": "P0",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-004",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-008",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-009",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-010",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-011",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-013",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-015",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-018",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-019",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-020",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-022",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-023",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-024",
+    "priority": "P1",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-038",
+    "priority": "P1",
+    "status": "PARTIAL_LOCAL_TEST",
+    "scope": "memory gap and provenance gate; not wired into the live reader"
+  },
+  {
+    "id": "SRV-LIFE-040",
+    "priority": "P1",
+    "status": "PARTIAL_LOCAL_TEST",
+    "scope": "deny/stale memory emits neither the value nor reference"
+  },
+  {
+    "id": "SRV-LIFE-007",
+    "priority": "P2",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-014",
+    "priority": "P2",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-029",
+    "priority": "P2",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-031",
+    "priority": "P2",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-034",
+    "priority": "P2",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-035",
+    "priority": "P3",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-036",
+    "priority": "P3",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-042",
+    "priority": "P3",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "SRV-LIFE-044",
+    "priority": "P3",
+    "status": "NOT_RUN"
+  }
+]
