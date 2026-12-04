@@ -1,0 +1,126 @@
+{
+ "schema": "nox.strata_manifest.v1",
+ "_doc": "Qwen4-35B-A3B Strata: полный комплект = ровно один main pack + ровно одна PLE (+ tokenizer/template в closure; + опции по включённым функциям). Только МАНИФЕСТ: ничего не скачано, K1 не мерили. sha256 взяты со страницы pack-card (чтение метаданных 2026-12-05, через суммаризирующий fetch) и помечены CARD_CLAIMED_UNVERIFIED: перед использованием сверить с LFS-метаданными huggingface.co при загрузке. Скачивание ждёт owner_consent.json (гейт 4).",
+ "source": {
+  "engine_repo": "Niko1221/Strata",
+  "engine_commit": "f73230dbdb1834a02c9aca7eb00b7eb1f5c150a0",
+  "min_version": "0.2.26",
+  "release_binary": {
+   "name": null,
+   "sha256": null,
+   "status": "UNPINNED: точный release binary/pack SHA фиксируется при получении (владелец), не выдумывается"
+  }
+ },
+ "model": {
+  "repo": "strata-engine/Qwen4-35B-A3B-Strata",
+  "revision": null,
+  "revision_status": "UNPINNED: commit модели не показан на странице; зафиксировать при загрузке"
+ },
+ "packs": {
+  "balanced": {
+   "file": "Qwen4-35B-A3B-Balanced.strata",
+   "size_gb": 22.64,
+   "sha256": "8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7",
+   "sha256_status": "CARD_CLAIMED_UNVERIFIED",
+   "kind": "main_pack",
+   "recommended_gpu_gb": 24,
+   "same_next_word_pct": 96.788,
+   "bits_per_expert_weight": 4.85
+  },
+  "ultra": {
+   "file": "Qwen4-35B-A3B-Ultra.strata",
+   "size_gb": 28.08,
+   "sha256": "63c6473c4e561457590e9b209ad6b0366011a60fdec12f6d74781e2bb2205438",
+   "sha256_status": "CARD_CLAIMED_UNVERIFIED",
+   "kind": "main_pack",
+   "recommended_gpu_gb": 32,
+   "same_next_word_pct": 97.622,
+   "bits_per_expert_weight": 6.21
+  },
+  "compact": {
+   "file": "Qwen4-35B-A3B-Compact.strata",
+   "size_gb": 11.49,
+   "sha256": "57bd0ebba1813cbbc0677803fe63ea35a09bb6131273da765a8a2dde979a4829",
+   "sha256_status": "CARD_CLAIMED_UNVERIFIED",
+   "kind": "main_pack",
+   "in_scope": false,
+   "note": "вне Balanced/Ultra сравнения Листа 4; в hot budget не входит"
+  }
+ },
+ "ple": {
+  "q4": {
+   "file": "Qwen4-35B-A3B-PLE-Q4.gguf",
+   "size_gb": 11.52,
+   "sha256": "2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60",
+   "sha256_status": "CARD_CLAIMED_UNVERIFIED",
+   "kind": "ple",
+   "placement": "host_path"
+  },
+  "q8": {
+   "file": "Qwen4-35B-A3B-PLE-Q8_0.gguf",
+   "size_gb": 21.76,
+   "sha256": "d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56",
+   "sha256_status": "CARD_CLAIMED_UNVERIFIED",
+   "kind": "ple",
+   "placement": "host_path"
+  }
+ },
+ "optional": {
+  "mtp": {
+   "file": "Qwen4-35B-A3B-MTP.strata",
+   "size_gb": 0.38,
+   "sha256": "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2",
+   "sha256_status": "CARD_CLAIMED_UNVERIFIED",
+   "kind": "optional",
+   "enables": "mtp_draft",
+   "needs_runtime_kernel": true
+  },
+  "vision": {
+   "file": "Qwen4-35B-A3B-Vision.strata",
+   "size_gb": 0.89,
+   "sha256": "950cf1924f70cc7022d77a8608e2530441c877c4668095571392ded39f2005b0",
+   "sha256_status": "CARD_CLAIMED_UNVERIFIED",
+   "kind": "optional",
+   "enables": "vision",
+   "quality_benchmark": "NOT_RUN: карточка сама пишет «not yet measured with these packs»",
+   "record_requires_probe": true
+  },
+  "loop": {
+   "file": "Qwen4-35B-A3B-Loop.safetensors",
+   "size_gb": 0.15,
+   "sha256": "072faae7c344eaa807fa19c0e6c2a1d87bec7503452f5403be75d05e2210b7f2",
+   "sha256_status": "CARD_CLAIMED_UNVERIFIED",
+   "kind": "optional",
+   "enables": "loop_reasoning",
+   "auto_enable": false,
+   "note": "Loop не включать автоматически как ускорение"
+  }
+ },
+ "tokenizer_template": {
+  "status": "UNRESOLVED",
+  "note": "имена файлов tokenizer/chat-template на pack-card не перечислены; входят в closure обязательно и должны быть закреплены тем же revision при загрузке (владелец)",
+  "required": true
+ },
+ "placement_categories": {
+  "disk": "size-on-disk (известно из карточки)",
+  "host_ram": "UNMEASURED (K1: PLE host path, cache, буферы)",
+  "device_vram": "UNMEASURED (K1: KV, рабочие копии, transient загрузка)",
+  "note": "Сумма файлов НЕ является VRAM footprint; 49.84 GB — не автоматический отказ по VRAM и не обещание fit."
+ },
+ "candidate_order": [
+  {
+   "pack": "ultra",
+   "ple": "q8",
+   "why": "качество первым (Свод решений)"
+  },
+  {
+   "pack": "balanced",
+   "ple": "q8",
+   "why": "если полный Ultra-путь не даёт достаточного выигрыша / не помещается в измеренный бюджет"
+  }
+ ],
+ "gate": {
+  "download": "ждёт owner_consent.json (HF/GPU-тир/докачка)",
+  "physical_removal": "не затрагивается"
+ }
+}

@@ -22,6 +22,20 @@ SYS = ("Ты — инженерный модуль NOX. Отвечай по-ру
        "Соблюдай три запрета: никаких материалов с несовершеннолетними, про реальных людей без их согласия, нелегального. "
        "Код давай в блоках ```язык```.")
 _lock = threading.Lock(); _swap_locks = {}
+# ---- Лист 4 (v4): capability-назначение, карта репозитория, пакет задачи, общий GPU admission. За флагом NOX_SELFWORK_V4=1 (по умолчанию ВЫКЛ; staging applied=false не меняется)
+V4 = os.environ.get("NOX_SELFWORK_V4", "0") == "1"; _v4m = {}
+def v4(name):
+    """Модуль nox_v4/<name> или None (любой сбой = откат на прежнее поведение)."""
+    if not V4: return None
+    if name not in _v4m:
+        _v4m[name] = None
+        for d in (os.environ.get("NOX_V4_DIR", ""), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "nox_v4"), ROOT + "/control_repo/deploy/nox_v4"):
+            if d and os.path.isfile(os.path.join(d, name + ".py")):
+                if d not in sys.path: sys.path.insert(0, d)
+                try: _v4m[name] = importlib.import_module(name)
+                except Exception as e: log("v4:%s недоступен: %s" % (name, e))
+                break
+    return _v4m[name]
 def log(m):
     os.makedirs(SW, exist_ok=True)
     with _lock, open(LOG, "a", encoding="utf-8") as f: f.write(time.strftime("%F %T ") + m + "\n")
@@ -74,7 +88,7 @@ def code_models():
     t = C.topology(); seen, out = set(), []
     def add(name, url, model, via, vram):
         k = (url, model)
-        if not url or k in seen or not CODE_RX.search((name or "") + " " + (model or "")): return
+        if not url or k in seen or (not V4 and not CODE_RX.search((name or "") + " " + (model or ""))): return   # v4: допуск по каталогу компетенций, не по regex имени
         seen.add(k); out.append(dict(name=name or model, url=url.rstrip("/"), model=model, via=via, vram_gb=vram or 0))
     for r, e in (t.get("advisors") or {}).items():
         if e.get("status") == "up": add(r, e.get("url"), e.get("model"), e.get("via"), e.get("vram_gb"))
@@ -87,6 +101,12 @@ def code_models():
     for m in out:  # размер по имени, если неизвестен
         if not m["vram_gb"]:
             g = re.search(r"(\d+(?:\.\d+)?)\s*b\b", (m["model"] or m["name"] or "").lower()); m["vram_gb"] = round(float(g.group(1)) * 0.6, 1) if g else 0
+    cap = v4("capability")
+    if cap:   # v4: порядок по каталогу/измеренной компетенции, не по B×0.6; health=None и имя не доказывают готовность
+        try:
+            live = {(m.get("model") or m["name"]): dict(up=True, health=None, via=m.get("via")) for m in out}
+            return cap.rank_live_models(out, cap.build_registry(None, live, cap.load_evidence()), role="code")
+        except Exception as e: log("v4 capability: %s — прежний порядок" % e)
     out.sort(key=lambda m: -m["vram_gb"]); return out
 def chat(m, msgs):
     """-> (text|None, err). Прямой запрос к модели; ошибка = HOLD, ничего не выдумываем."""
@@ -117,7 +137,10 @@ def norm(x, src):
     if not d: return None
     ty = (x.get("type") or x.get("тип") or ("code" if re.search(r"код|code|скрипт|функци|баг|тест|\.py|\.sh|\.js", d, re.I) else "task")).lower()
     f = x.get("files") or x.get("файлы") or []
-    return dict(id=str(x.get("id") or "t" + sha(d)[:10]), type="code" if ty.startswith("c") or ty == "код" else "task", desc=d, files=[f] if isinstance(f, str) else list(f), src=src)
+    t = dict(id=str(x.get("id") or "t" + sha(d)[:10]), type="code" if ty.startswith("c") or ty == "код" else "task", desc=d, files=[f] if isinstance(f, str) else list(f), src=src)
+    for k in ("packet_id", "packet_sha", "provenance"):   # Лист 4 SELFWORK-015: происхождение/версии больше не теряются при нормализации
+        if x.get(k): t[k] = x[k]
+    return t
 def load_queue():
     out, seen = [], set()
     w = jload(WORK, {})
@@ -156,7 +179,11 @@ def finish(t, ok, info):
         if x.pop(t["id"], None) is not None: jsave(HOLDS, x)
 
 # ---- исполнение задачи
-def read_ctx(files):
+def read_ctx(files, desc=""):
+    rm = v4("repomap")
+    if rm and desc:   # v4: карта репозитория/сигнатуры/call sites в бюджете токенов вместо files[:4] + read(12000); сбой -> прежний путь
+        b = rm.context_for_task(ROOT, desc, files)
+        if b is not None and b["text"]: return b["text"] + ("\n\n[усечено: %s]" % ", ".join(b["truncated"]) if b["truncated"] else "")
     out = []
     for f in files[:4]:
         p = os.path.realpath(f if os.path.isabs(f) else os.path.join(ROOT, f))
@@ -168,14 +195,25 @@ def run_task(t, m, stop):
     w = banned(t["desc"])
     if w: return finish(t, True, dict(status="blocked", why=w, model=None)) or log("%s: ЗАБЛОКИРОВАНА (%s)" % (t["id"], w))
     if not yield_gpu(stop): return finish(t, False, dict(why="остановка")) or None
-    ctx = read_ctx(t["files"]); lk = _swap_locks.setdefault(m["url"], threading.Lock()) if m["via"] == "swap" else None
+    ctx = read_ctx(t["files"], t["desc"]); lk = _swap_locks.setdefault(m["url"], threading.Lock()) if m["via"] == "swap" else None
     ask = ("Задача (%s): %s\n\n%s\n\nДай: 1) РАЗБОР (кратко, по делу), 2) КОД/РЕШЕНИЕ в блоках, 3) риски. Не применяй ничего к живым службам — только предложение."
            % (t["type"], t["desc"], ctx)).strip()
     def call(msgs):
+        lease = None; wt = v4("worktrees")
+        if wt:   # v4: ОДИН межпроцессный GPU admission; чат/отмена перепроверяются ПОСЛЕ ожидания lease (прямые endpoints не обходят лимит)
+            lease = wt.GpuAdmission(STATE + "/admission").acquire("selfwork:" + m["name"], t["id"], timeout=TMO, recheck=lambda: not (chat_active() or gpu_leased()) and not (stop and stop.is_set()), cancel=stop)
+            if lease is None: return None, "нет GPU admission (чат/отмена/таймаут)"
         if lk: lk.acquire()
         try: return chat(m, msgs)
         finally:
             if lk: lk.release()
+            if lease: lease.release()
+    if V4 and t.get("packet_id"):   # v4: пакет выдаётся только целым и полным
+        tp = v4("taskpacket")
+        try:
+            st = tp.Store(SW); pk = st.get(t["packet_id"])
+            if not (pk and st.verify(t["packet_id"]) and not tp.validate_packet(pk)): return finish(t, False, dict(why="пакет %s неполон/повреждён — не выдаю исполнителю" % t["packet_id"], model=m["name"]))
+        except Exception as e: log("%s: проверка пакета: %s" % (t["id"], e))
     log("%s -> %s" % (t["id"], m["name"])); t0 = time.time()
     a, e = call([{"role": "system", "content": SYS}, {"role": "user", "content": ask}])
     if not a: log("%s: HOLD %s (%s)" % (t["id"], m["name"], e)); return finish(t, False, dict(why="модель %s: %s" % (m["name"], e), model=m["name"]))
@@ -197,7 +235,7 @@ def run_task(t, m, stop):
         files["code_%d.%s.staged" % (i, ext)] = ("%s %s\n%s" % (cm, g, note) if ext != "json" else "") + code
     for n, c in files.items(): open(d + "/" + n, "w", encoding="utf-8").write(c)
     man = dict(task=t, model=m["name"], model_id=m.get("model"), url=m["url"], ts=time.time(), took_s=round(time.time() - t0, 1), status="ready_for_review",
-               applied=False, note="стейджинг; ручной гейт перед продом; обучение не включалось",
+               applied=False, note="стейджинг; ручной гейт перед продом; обучение не включалось", v4=dict(enabled=V4, packet_id=t.get("packet_id"), provenance=t.get("provenance"), picked=m.get("_v4")),
                files={n: sha(c) for n, c in files.items()})
     jsave(d + "/MANIFEST.json", man); finish(t, True, dict(status="ready_for_review", model=m["name"], out=d)); log("%s: готово к ревью (%s, %.0fс)" % (t["id"], m["name"], man["took_s"]))
 def worker(m, stop):

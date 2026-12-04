@@ -1,4 +1,29 @@
 {
  "_doc": "НЕЗАВИСИМЫЕ эталоны sha256 для загрузчика. Формат: {\"<имя из model_map.json>\": {\"<относительный путь файла>\": \"<sha256>\"}}. Брать ТОЛЬКО из доверенного источника вне hf-mirror (страница модели на huggingface.co -> Files -> sha256, либо хэш из релиза автора), не со скачанного зеркалом. Расхождение = файлы уходят в models/_to_delete/ (карантин). Пусто = проверка идёт по метаданным huggingface.co если он достижим, иначе MIRROR-ONLY (UNVERIFIED).",
- "_example": {"qwen3-reranker-0.6b": {"model.safetensors": "<sha256 с huggingface.co>"}}
+ "_example": {
+  "qwen3-reranker-0.6b": {
+   "model.safetensors": "<sha256 с huggingface.co>"
+  }
+ },
+ "_qwen4_strata_v4": {
+  "_doc": "Лист 4 SRV-MODEL-003-V4-01: dependency sets Qwen4-Strata; авторитетный манифест — deploy/nox_v4/strata_qwen4_manifest.json. Ключ с '_' load_pins() игнорирует, поэтому sha здесь НЕ действуют как эталоны (CARD_CLAIMED_UNVERIFIED).",
+  "manifest": "deploy/nox_v4/strata_qwen4_manifest.json",
+  "required": [
+   "one main pack (balanced|ultra)",
+   "one PLE (q4|q8)",
+   "tokenizer/template"
+  ],
+  "optional_by_feature": {
+   "mtp": "Qwen4-35B-A3B-MTP.strata",
+   "vision": "Qwen4-35B-A3B-Vision.strata",
+   "loop": "Qwen4-35B-A3B-Loop.safetensors"
+  },
+  "disk_sets_gb": {
+   "balanced+q4": 34.16,
+   "balanced+q8": 44.4,
+   "ultra+q4": 39.6,
+   "ultra+q8": 49.84
+  },
+  "status": "download waits owner_consent.json"
+ }
 }

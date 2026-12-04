@@ -40,7 +40,10 @@ class T(unittest.TestCase):
     def tearDownClass(cls):
         cls.srv.shutdown(); _unbind()
     def test_models_only_code(self):
-        self.assertEqual([m["name"] for m in S.code_models()], ["coder"])
+        names = [m["name"] for m in S.code_models()]
+        if S.V4:   # Лист 4: допуск по каталогу компетенций, а не по имени; неизвестная модель остаётся кандидатом (unknown), не отбрасывается regex'ом
+            self.assertEqual(names[0], "coder"); self.assertIn("glm", names); self.assertEqual(next(m for m in S.code_models() if m["name"] == "glm")["_v4"]["state"], "unknown")
+        else: self.assertEqual(names, ["coder"])
     def test_cycle_staging_and_guards(self):
         r = S.cycle(); self.assertEqual(r["status"], "OK")
         st = S.status(); self.assertEqual(st["queue_open"], []); self.assertEqual(len(st["blocked"]), 1)
