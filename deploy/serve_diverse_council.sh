@@ -25,7 +25,13 @@ def fam(s):
     return "other"
 def groups():
     seen = {}
-    for p in sorted(glob.glob("/workspace/nox/models/subcores/*/*.gguf") + glob.glob("/workspace/nox/models/body/*.gguf") + glob.glob("/workspace/nox/models/body/*/*.gguf")):
+    import fnmatch
+    allg = []
+    for root, dirs, files in os.walk("/workspace/nox/models"):
+        if "/_to_delete" in root or "/flux" in root: continue                  # карантин и image-gen не советники
+        for f in files:
+            if f.endswith(".gguf"): allg.append(os.path.join(root, f))
+    for p in sorted(allg):
         b = os.path.basename(p)
         m = re.search(r"-(\d+)-of-(\d+)\.gguf$", b)
         if m and m.group(1) != "00001" and int(m.group(1)) != 1: continue      # шарды: берём первый, размер суммируем
