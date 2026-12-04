@@ -2,6 +2,8 @@
 import { $, $$, esc, ic, art, orb, uid, LS, ago, state, licBlock, sheet, closeSheet, toast, route, go, header, ACTS, SERVICES, DESKTOP_ONLY, cfg, applyTheme, tbl, md, share, download, pickFile } from './core.js';
 import { call, ask, streamTurn, stopTurn, base } from './api.js';
 import { lib } from './lib.js';
+import { worldFeed } from './feed.js';
+import { scene } from './scenes.js';
 
 const ARTS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -10,7 +12,7 @@ route('home', { async render(v) {
   const tiles = ['chat', 'board', 'cinema', 'music', 'voice', 'memory', 'translate', 'writer'].map((id) => SERVICES.find((s) => s.id === id));
   v.innerHTML = `<div class="tp"><button class="av" data-go="#/self" aria-label="О сборке /self"><span>Я</span><i></i></button><button class="sf" data-act="search" aria-label="Поиск по NOX">${ic('search')}<span>Поиск по NOX</span></button><button class="ib" data-act="events" aria-label="События">${ic('bell')}<em></em></button></div>
   <div class="row" style="padding-top:0;padding-bottom:16px">${[['bolt', 'Сводка дня', '#/world', 1], ['note', 'Заметка', 'note', 1], ['check', 'Задача', '#/world', 0], ['mic', 'Диктовка', '#/ai', 1], ['clip', 'Файл', '#/studio/writer', 0], ['sliders', 'Мир', '#/settings', 0]].map(([i, t, g, n]) => `<button class="stv" ${g.startsWith('#') ? `data-go="${g}"` : `data-act="${g}"`}><div class="sr ${n ? 'new' : ''}"><span>${ic(i)}</span></div><small>${t}</small></button>`).join('')}</div>
-  <div class="hero card"><div class="tx"><small>Добрый ${new Date().getHours() < 5 ? 'ночи' : new Date().getHours() < 12 ? 'утро' : new Date().getHours() < 18 ? 'день' : 'вечер'}</small><h2>Чем займёмся?</h2></div><div class="orb-w" style="position:absolute;right:40px;top:8px">${orb(92, 'idle', 'sm')}</div><button class="ask" data-go="#/chat" aria-label="Спросить NOX">${ic('search')}<span>Спросить NOX…</span><b>${ic('up')}</b></button></div>
+  <div class="hero card">${scene("hero-"+new Date().getHours(), { kind: "dawn", palette: "dawn", h: 176, cls: "bg" })}<div class="tx"><small>Добрый ${new Date().getHours() < 5 ? 'ночи' : new Date().getHours() < 12 ? 'утро' : new Date().getHours() < 18 ? 'день' : 'вечер'}</small><h2>Чем займёмся?</h2></div><div class="orb-w" style="position:absolute;right:40px;top:8px">${orb(92, 'idle', 'sm')}</div><button class="ask" data-go="#/chat" aria-label="Спросить NOX">${ic('search')}<span>Спросить NOX…</span><b>${ic('up')}</b></button></div>
   <div style="height:20px"></div><div class="shh"><h3>Сервисы</h3><a href="#/services" data-go="#/services">Все${ic('next')}</a></div>
   <div class="tls">${tiles.map((s) => `<button class="tl" data-go="${s.go}" style="--c:${s.c}"><span class="tli">${ic(s.i)}</span><small>${s.t}</small></button>`).join('')}</div>
   <div style="height:20px"></div><div id="cont"></div><div class="stack" style="margin-top:16px"><div class="card" style="padding:16px;display:grid;gap:8px" id="health"><b>Ядро NOX</b>${state('NA', 'проверяю /v7/health…', 'ПРОВЕРКА')}</div>
@@ -62,11 +64,7 @@ route('world', { async render(v) {
   const draw = async () => {
     const w = $('#wb', v);
     if (tab === 'feed') {
-      const [m, notes] = await Promise.all([call('/api/nox/morning'), (await tbl('notes')).toArray()]);
-      const posts = []; const txt = m.data && (m.data.text || m.data.summary);
-      if (txt) posts.push({ who: 'NOX · ИИ', sub: 'сводка дня', body: String(txt), a: 2 });
-      notes.sort((a, b) => b.ts - a.ts).forEach((n) => posts.push({ who: 'Вы', sub: 'заметка · ' + ago(n.ts), body: n.text, a: 4 }));
-      w.innerHTML = (m.cls.status !== 'LIVE' ? `<div class="pad">${state(m.cls.status, 'сводка дня: ' + m.cls.reason)}</div>` : '') + (posts.length ? `<div class="feed">${posts.map((p) => `<article class="post"><div class="ph"><div class="av" style="width:40px;height:40px"><span>${p.who[0]}</span></div><div><b>${esc(p.who)}</b><small>${esc(p.sub)}</small></div></div><p>${esc(p.body)}</p><div class="act"><button data-act="copy" data-t="${esc(p.body)}" aria-label="Копировать">${ic('copy')}</button><button data-act="share" data-t="${esc(p.body)}" aria-label="Поделиться">${ic('up')}</button></div></article>`).join('')}</div>` : `<div class="pad"><div class="card" style="padding:20px;text-align:center"><b>Пока пусто</b><p class="mut" style="margin-top:4px">Добавьте заметку на Пульте: она появится в ленте.</p></div></div>`);
+      await worldFeed(v);
     } else if (tab === 'board') {
       const cols = LS.get('nox.board', { 'К делу': [], 'В работе': [], 'Готово': [] });
       w.innerHTML = `<div class="kan">${Object.keys(cols).map((k) => `<section aria-label="${k}"><h4>${k} · ${cols[k].length}</h4>${cols[k].map((c, i) => `<div class="cd"><span>${esc(c)}</span><span style="display:flex;gap:4px">${k !== 'К делу' ? `<button class="ib" style="width:44px;height:44px;border-radius:12px" data-act="mv" data-k="${k}" data-i="${i}" data-d="-1" aria-label="Назад">${ic('back')}</button>` : ''}${k !== 'Готово' ? `<button class="ib" style="width:44px;height:44px;border-radius:12px" data-act="mv" data-k="${k}" data-i="${i}" data-d="1" aria-label="Дальше">${ic('next')}</button>` : `<button class="ib" style="width:44px;height:44px;border-radius:12px" data-act="rm" data-k="${k}" data-i="${i}" aria-label="Удалить">${ic('trash')}</button>`}</span></div>`).join('')}${k === 'К делу' ? `<button class="btn s" data-act="add-task">${ic('plus')}Задача</button>` : ''}</section>`).join('')}</div><p class="note">Локально на устройстве. Перенос на сервер: HOLD (нет подтверждённого эндпоинта).</p>`;

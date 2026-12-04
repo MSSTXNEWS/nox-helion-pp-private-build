@@ -1,0 +1,53 @@
+/* NOX mobile: wow-слой v2 (космо-сцены, лента ВК, карточка-статья). Поверх base.css/app.css. Цели >=44px, контраст >=4.5, reduced-motion. */
+.scn{display:block;width:100%;height:100%}
+.scn.bg{position:absolute;inset:0;z-index:0}
+.hero>*:not(.scn){z-index:1}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(255,250,243,.82) 0,rgba(255,250,243,.55) 42%,transparent 70%);pointer-events:none}
+.hero .scn.bg{animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.04) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(-8px,-4px,0)}}
+/* истории */
+.shelf{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 20px 16px;scroll-padding:0 20px}.shelf::-webkit-scrollbar{display:none}
+.stv2{flex:none;width:72px;min-height:44px;display:grid;justify-items:center;gap:6px;background:none;border:0;font:inherit;color:inherit;scroll-snap-align:start}
+.stv2 small{font:500 12px/16px Inter;color:var(--tx2);max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stv2 .ring{width:68px;height:68px;border-radius:50%;padding:2.5px;background:var(--ln2);display:block}
+.stv2 .ring.new{background:conic-gradient(from 200deg,#ffcf8a,#ff8a3d,#c4571a,#ffcf8a)}
+.stv2 .in{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;border:3px solid var(--bg);background:var(--s2)}
+.stv2:active .ring{transform:scale(.95)}.stv2 .ring{transition:transform .15s}
+/* лента без интервалов: посты встык, только линия 1px; скругления нет (внешний контур — экран) */
+.feed2{background:var(--s1);border-top:1px solid var(--div)}
+.post2{padding:14px 0 0;border-bottom:1px solid var(--div);background:var(--s1)}
+.ph2{display:flex;align-items:center;gap:12px;padding:0 20px 12px}.ph2 b{display:block;font:600 15px/20px Inter;color:var(--tx)}.ph2 small{display:block;font:400 12px/16px Inter;color:var(--mut)}
+.ava2{position:relative;width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center}.ava2 .scn{position:absolute;inset:0}.ava2 b{position:relative;font:700 14px Inter;color:#190c02;text-shadow:0 0 6px rgba(255,255,255,.8)}
+.act2{display:flex;align-items:center;padding:0 8px;min-height:48px}.act2 button{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--tx2);border-radius:14px}.act2 button:active{background:var(--s2)}.act2 .r{margin-left:auto}
+.art-c{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.art-c:focus-visible{outline:3px solid var(--ac);outline-offset:-3px}
+.art-c .tt{display:block;font:700 20px/26px Inter;letter-spacing:-.015em;color:var(--tx)}
+.art-c .ld{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 15px/22px Inter;color:var(--tx2);margin-top:6px}
+/* hero: лонгрид */
+.hero-c .cover{display:block;position:relative;height:170px;overflow:hidden}
+.hero-c .mt{position:absolute;left:20px;bottom:12px;font:600 12px/16px Inter;font-style:normal;color:#1a1a24;background:rgba(255,255,255,.92);padding:4px 10px;border-radius:12px}
+.hero-c .tt{padding:14px 20px 0}.hero-c .ld{margin:6px 20px 14px}
+/* split: средний текст */
+.split-c{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:0 20px 14px;align-items:start}
+.split-c .th{display:block;width:104px;height:104px;border-radius:20px;overflow:hidden}
+.split-c .tx{display:grid;gap:0;min-width:0}.split-c .tt{font-size:17px;line-height:22px}.split-c .ld{-webkit-line-clamp:2;font-size:14px;line-height:20px}
+.split-c .mt2{font:500 12px/16px Inter;color:var(--mut);margin-top:6px}
+/* quote: короткая мысль на «ночной» сцене, белый текст на тёмном (контраст >=7) */
+.quote-c{position:relative;height:150px;overflow:hidden;margin-bottom:0}
+.quote-c .scn{position:absolute;inset:0}
+.quote-c q::before,.quote-c q::after{content:none}
+.quote-c q{position:absolute;inset:0;display:flex;align-items:center;padding:0 24px;font:600 20px/28px Inter;letter-spacing:-.01em;color:#fff;quotes:none;text-shadow:0 1px 8px rgba(8,6,30,.6)}
+/* list: чек-карточка */
+.list-c{padding:0 20px 14px}.list-c ul{list-style:none;margin-top:10px;display:grid;gap:0;border:1px solid var(--ln);border-radius:20px;overflow:hidden}
+.list-c li{padding:10px 14px 10px 40px;font:500 15px/22px Inter;position:relative;background:var(--s2)}.list-c li+li{border-top:1px solid var(--div)}
+.list-c li::before{content:"";position:absolute;left:14px;top:14px;width:16px;height:16px;border-radius:50%;border:2px solid var(--ac)}
+.list-c .more{display:block;margin-top:8px;font:600 13px/18px Inter;color:var(--ac)}
+/* читалка и истории (bottom-sheet) */
+.reader .rc{height:160px;margin:-4px -4px 14px;border-radius:20px;overflow:hidden}.reader h3{font:700 22px/28px Inter;letter-spacing:-.015em;margin-bottom:4px}
+.reader .rb{margin-top:14px;font:400 17px/28px Inter;color:var(--tx);overflow-wrap:anywhere}.reader .rb p{margin-bottom:12px}.reader .rb h1,.reader .rb h2{font:700 20px/28px Inter;margin:16px 0 8px}.reader .rb ul,.reader .rb ol{padding-left:22px;margin-bottom:12px}
+.story .big{height:220px;border-radius:24px;margin-bottom:14px}.story h3{font:700 22px/28px Inter;margin-bottom:6px}.story p{font:400 16px/24px Inter;color:var(--tx2);margin-bottom:14px;overflow-wrap:anywhere}
+/* пустые состояния с космо-сценой */
+.empty-s{margin:0 20px;border-radius:24px;overflow:hidden;position:relative;border:1px solid var(--ln)}.empty-s .scn{height:120px}.empty-s div{padding:14px 16px;background:var(--s1)}.empty-s b{display:block;font:700 16px/22px Inter}.empty-s small{font:400 14px/20px Inter;color:var(--tx2)}
+@media (prefers-reduced-motion:reduce){.hero .scn.bg{animation:none}}
+[data-rm=on] .hero .scn.bg{animation:none}
+.ava2.me{background:linear-gradient(145deg,#ffb36b,#c4571a)}
