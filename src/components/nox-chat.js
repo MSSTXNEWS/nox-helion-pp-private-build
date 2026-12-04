@@ -426,7 +426,7 @@ export class NoxChat extends HTMLElement {
     const card = el.querySelector('.card'); if (!card || card.dataset.bare === undefined) return; const title = card.querySelector('.card-t')?.textContent || '';
     const tpl = applyTemplate(card, { text: m.content || '', title, pref: m.tpl || 'auto', final }); const chip = card.querySelector('.tpl-chip'); if (!chip) return;
     const rich = !!tpl || (card.dataset.kinds || '').trim() || (m.content || '').length > 300; chip.hidden = !(rich && (final || m.tpl));
-    chip.textContent = 'вид: ' + (m.tpl && m.tpl !== 'auto' ? tplLabel(m.tpl) : tpl ? 'авто · ' + tplLabel(tpl) : 'авто'); chip.setAttribute('aria-label', 'Вид ответа: ' + chip.textContent.slice(5) + '. Нажмите, чтобы сменить шаблон');
+    chip.textContent = 'вид: ' + (m.tpl && m.tpl !== 'auto' ? tplLabel(m.tpl) : tpl ? 'авто · ' + tplLabel(tpl) : 'авто'); const why = card.dataset.tplWhy ? ' Почему: ' + card.dataset.tplWhy + '.' : ''; chip.title = why.trim(); chip.setAttribute('aria-label', 'Вид ответа: ' + chip.textContent.slice(5) + '.' + why + ' Нажмите, чтобы сменить шаблон');
     if (!chip._w) { chip._w = 1; chip.addEventListener('click', () => this.cycleTemplate(+el.dataset.i)); }
   }
   cycleTemplate(i = this.msgs.length - 1) { const m = this.msgs[i]; if (!m || m.role !== 'assistant' || m.pending) return; const o = TPL_ORDER; m.tpl = o[(o.indexOf(m.tpl || 'auto') + 1) % o.length]; this.#cache();

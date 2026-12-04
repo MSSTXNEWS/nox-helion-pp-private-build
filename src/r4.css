@@ -235,3 +235,10 @@ nox-chat .card[data-tpl="summary"] .cb.tpl-hero .ph-frame, nox-chat .card[data-t
 :root[data-nox-world="forge"] nox-chat .tpl-stats li, :root[data-nox-world="forge"] nox-chat .tpl-kp li, :root[data-nox-world="forge"] nox-chat .tpl-chip, :root[data-nox-world="forge"] nox-chat .card[data-tpl="steps"] .cb-prose ol > li, :root[data-nox-world="forge"] .cmp-k { border-radius: 0; }
 :root[data-nox-world="chronos"] nox-chat .tpl-stats li, :root[data-nox-world="chronos"] nox-chat .card[data-tpl="steps"] .cb-prose ol > li { border-radius: 3px; }
 :root[data-nox-world="somnium"] nox-chat .tpl-stats li, :root[data-nox-world="somnium"] nox-chat .card[data-tpl="steps"] .cb-prose ol > li { border-radius: 16px; }
+
+/* --- шаблон «Исследование» (research): поиск + новости. Статья-лента: читаемая колонка, источники в конце, счётчики из реальных чипов источников --- */
+nox-chat .card[data-tpl="research"] .card-t { font-family: var(--nox-font-head, var(--nox-font-body)); letter-spacing: -.01em; }
+nox-chat .card[data-tpl="research"] .cb-prose { max-width: 72ch; line-height: 1.6; }
+nox-chat .card[data-tpl="research"] .cb-prose h3, nox-chat .card[data-tpl="research"] .cb-prose h4 { margin-top: 14px; padding-bottom: 3px; border-bottom: 1px solid var(--borderColor-default); }
+nox-chat .card[data-tpl="research"] .cb[data-type="sources"] { order: 9; border-top: 1px solid var(--borderColor-default); padding-top: 8px; }
+nox-chat .card[data-tpl="research"] .tpl-kp li { border-style: dashed; }
