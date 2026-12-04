@@ -141,7 +141,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
         cands = {"body": body}
         want = 2 if d == 1 else MAX_PAR   # 2 Глубоко / 3 Совет -> весь совет
         who = vram_plan(ADVISORS, cap=want)          # cap=min(5, влезает по VRAM); down в topology пропускаются
-        brief = _decompose(q, extra) if d >= 3 else ""   # разложение — только «Совет» (d3): лишний вызов тела на Обдуманно/Глубоко = задержка
+        brief = _decompose(q, extra)                     # разложение — ВСЕГДА (на всех думающих режимах)
         amsgs = msgs if not brief else [msgs[0], {"role": "user", "content": q + "\n\nУГЛЫ ДЛЯ ГЛУБИНЫ (учти все):\n" + brief}]
         ex = cf.ThreadPoolExecutor(max_workers=max(1, len(who)))
         fs = {ex.submit(ask, a, amsgs, 700, 0.6, float(os.environ.get("NOX_ADVISOR_DEADLINE", 120)) + 30): a for a in who}
@@ -154,7 +154,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
             sc_used = True; got[strong] = got.pop(strong + "+sc")   # лучший из N заменяет единичный ответ сильного
         cands.update(got)
         srgot = {}; sat = _saturated(cands)
-        if d >= 2 and SENIORS and not sat:                      # СТАРШИЕ: внешние модели через шлюз :8793, только на глубоком/сложном; лимит -> молча пропуск
+        if d >= 3 and SENIORS and not sat:                      # СТАРШИЕ (внешние): ТОЛЬКО на «Совет» (d3). «Глубоко» рассуждает локально, без ожидания внешних
             sx = cf.ThreadPoolExecutor(max_workers=min(3, len(SENIORS)))
             sfs = {sx.submit(senior_ask, a, amsgs, 700, 0.6): a for a in SENIORS[:3]}
             srgot, srlate = gather(sfs)
