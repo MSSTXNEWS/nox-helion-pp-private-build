@@ -75,23 +75,34 @@ def _selfconsist(name, amsgs, n):
         return None
 
 def _verify(q, cands):
-    """CPU-критик (NOX_VERIFY=1): кто из кандидатов согласуется с большинством и не противоречит. Источники по порядку:
-    env NOX_CRITIC_URL (POST {q,answers} -> {scores:{имя:float}}) -> модуль self_confidence (agree). Нет ничего -> [] (no-op)."""
+    """Верификация кандидатов (NOX_VERIFY=1, нужно >=3). Приоритет источников:
+    1) NOX_CRITIC_URL (CompassVerifier и т.п.): POST {q,answers} -> {scores:{имя:float}}; выбираем кандидатов с максимальным баллом
+       (опт-ин, по умолчанию не стартует; таймаут NOX_CRITIC_TIMEOUT, 90с). Сбой критика -> откат на 2).
+    2) лексика self_confidence: балл = согласия(agree) - противоречия(contradicts: то же о том же, но отрицание/числа другие).
+    Возвращает список имён лучших кандидатов или [] (если нет явного лидера)."""
     if os.environ.get("NOX_VERIFY", "1") != "1" or len(cands) < 3: return []
-    try:
-        sc = {}
-        cu = os.environ.get("NOX_CRITIC_URL")
-        if cu:
+    sc = {}
+    cu = os.environ.get("NOX_CRITIC_URL")
+    if cu:
+        try:
             import json, urllib.request
             r = urllib.request.Request(cu, data=json.dumps({"q": q, "answers": cands}).encode(), headers={"Content-Type": "application/json"})
-            sc = json.load(urllib.request.urlopen(r, timeout=20)).get("scores") or {}
-        if not sc:
+            raw = json.load(urllib.request.urlopen(r, timeout=float(os.environ.get("NOX_CRITIC_TIMEOUT", "90")))).get("scores") or {}
+            sc = {k: float(v) for k, v in raw.items() if k in cands}
+        except Exception:
+            sc = {}                                   # критик недоступен/медлит -> лексический откат
+    if not sc:
+        try:
             import self_confidence as sconf
-            sc = {a: sum(1 for b in cands if b != a and sconf.agree(cands[a], cands[b], 0.3)) for a in cands}
-        top = max(sc.values()) if sc else 0
-        return [a for a, v in sc.items() if v == top and top > 0 and len([1 for x in sc.values() if x == top]) < len(sc)]
-    except Exception:
-        return []
+            thr = float(os.environ.get("NOX_VERIFY_THR", "0.3"))
+            sc = {a: sum((1 if sconf.agree(cands[a], cands[b], thr) else 0) - (1 if sconf.contradicts(cands[a], cands[b], thr) else 0)
+                         for b in cands if b != a) for a in cands}
+        except Exception:
+            return []
+    if not sc: return []
+    top = max(sc.values())
+    best = [a for a, v in sc.items() if v == top]
+    return best if top >= 0 and top > min(sc.values()) else []   # есть явный аутсайдер/лидер
 
 def _saturated(cands):
     """NX10-ARC-09: совет насытился (локальные ответы сошлись) -> платные старшие не нужны. NOX_SATURATE_STOP=1, порог NOX_SATURATE_THR (0.5).

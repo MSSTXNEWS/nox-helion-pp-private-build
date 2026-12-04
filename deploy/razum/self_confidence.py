@@ -3,22 +3,35 @@
 Берём k вариантов ответа (сэмплы модели), кластеризуем по смыслу (лексическое согласие + учёт отрицаний/чисел),
 считаем энтропию по массам кластеров. Полный Semantic Entropy Probe (скрытые состояния + обучение RU/ES) — HOLD."""
 import re, math
-_NEG = {"не", "нет", "ни", "no", "not", "never", "без", "cannot", "нельзя", "n't"}
-_STOP = {"и", "в", "на", "с", "по", "а", "но", "что", "это", "the", "a", "an", "is", "of", "to", "and", "or", "it", "в", "к", "я"}
+_NEG = {"не", "нет", "ни", "no", "not", "never", "без", "cannot", "нельзя", "nt", "невозможно", "никогда", "никак", "нигде",
+        "неверно", "неправда", "ложь", "false", "incorrect", "wrong", "impossible", "нету", "отсутствует", "запрещено"}
+_STOP = {"и", "в", "на", "с", "по", "а", "но", "что", "это", "the", "a", "an", "is", "of", "to", "and", "or", "it", "к", "я", "да", "yes"}
+_NUMW = {"ноль": "0", "один": "1", "одна": "1", "два": "2", "две": "2", "три": "3", "четыре": "4", "пять": "5", "шесть": "6", "семь": "7",
+         "восемь": "8", "девять": "9", "десять": "10", "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+         "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10"}
 
 def _feat(s):
-    toks = re.findall(r"\w+|n't", (s or "").lower())
-    neg = sum(1 for t in toks if t in _NEG) % 2
-    nums = frozenset(t for t in toks if t.isdigit())
-    words = frozenset(t for t in toks if t not in _STOP and t not in _NEG and not t.isdigit())
+    s = re.sub(r"(?<=\d)[,.](?=\d)", ".", (s or "").lower().replace("n't", " nt").replace("’t", " nt"))   # 3,5 -> 3.5; don't -> do nt
+    toks = re.findall(r"\d+(?:\.\d+)?|\w+", s)
+    # полярность: ЕСТЬ ли отрицание (не чётность: «не нужно» != «нужно», а «нельзя не» редкость)
+    neg = 1 if any(t in _NEG for t in toks) else 0
+    nums = frozenset(_NUMW.get(t, t) for t in toks if t in _NUMW or re.fullmatch(r"\d+(?:\.\d+)?", t))
+    words = frozenset(t for t in toks if t not in _STOP and t not in _NEG and t not in nums and t not in _NUMW)
     return words, neg, nums
 
+def _overlap(wa, wb):
+    return len(wa & wb) / max(1, len(wa | wb)) if (wa or wb) else 1.0
+
 def agree(a, b, thr=0.5):
-    """Эквивалентны ли по смыслу: достаточное пересечение слов, одинаковая полярность и числа."""
+    """Эквивалентны ли по смыслу: достаточное пересечение слов, одинаковая полярность и ТЕ ЖЕ числа (если они есть у обоих или у одного)."""
     wa, na, ma = _feat(a); wb, nb, mb = _feat(b)
     if na != nb or ma != mb: return False
-    if not wa and not wb: return True
-    return len(wa & wb) / max(1, len(wa | wb)) >= thr
+    return _overlap(wa, wb) >= thr
+
+def contradicts(a, b, thr=0.3):
+    """Про то же (слова пересекаются), но полярность или числа разные -> противоречие."""
+    wa, na, ma = _feat(a); wb, nb, mb = _feat(b)
+    return _overlap(wa, wb) >= thr and (na != nb or ma != mb)
 
 def cluster(answers, thr=0.5):
     cl = []
