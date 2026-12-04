@@ -1,0 +1,15 @@
+--- a/deploy/razum/razum_service.py
++++ b/deploy/razum/razum_service.py
+@@ -215,2 +215,12 @@
+             sid = parse_qs(u.query).get("session", ["owner"])[0]; return self._j(dialog_ctx.snapshot(sid))
++        if u.path == "/v7/self/life" and os.environ.get("NOX_LIFE_STATUS_ROUTE") == "1":
++            try:
++                from life_http import route as life_status_route, respond as life_status_respond
++            except ImportError:
++                return self._j({"error": "not found"}, 404)
++            auth = self.headers.get_all("Authorization", [])
++            result = life_status_route(u.path, "GET", self.client_address[0],
++                                       auth[0] if len(auth) == 1 else "", os.environ, C.STATE)
++            if result is not None:
++                return life_status_respond(self, result)
+         if u.path == "/absorb": return self._j(selfimprove.absorb())
