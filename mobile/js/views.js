@@ -151,12 +151,15 @@ route('ai', { async render(v) {
   let st = 'idle', rec = null, stream = null, ctl = null; const LBL = { idle: 'Покой', listening: 'Слушаю', thinking: 'Думаю', speaking: 'Отвечаю', error: 'Ошибка' };
   v.innerHTML = `${header('Голос', 'NOX · ИИ-ассистент', `<button class="ib" data-go="#/settings" aria-label="Настройки">${ic('sliders')}</button>`, '#/home')}
   <div class="row" style="gap:8px;padding-top:8px;justify-content:center;overflow:visible" id="chips">${Object.entries(LBL).slice(0, 4).map(([k, t]) => `<span class="chip" data-k="${k}">${t}</span>`).join('')}</div>
-  <div style="height:280px;display:grid;place-items:center;margin-top:8px" id="orbw">${orb(228, 'idle')}</div>
+  <div class="vstage" id="orbw" data-state="idle"><div class="vbg" aria-hidden="true">${scene('voice-bg', { kind: 'orbit', palette: 'violet', h: 300, cls: 'bgv' })}</div>${orb(228, 'idle')}<i class="vring" aria-hidden="true"></i></div>
   <div class="wave" aria-hidden="true">${[16, 32, 44, 24, 40, 20, 36, 14, 28].map((h, i) => `<i style="height:${h}px;animation-delay:-${(i * .3).toFixed(1)}s"></i>`).join('')}</div>
-  <div style="text-align:center;padding:8px 32px 0"><div id="stt" style="font:700 22px/28px Inter">Покой</div><p class="mut" id="said" style="margin-top:4px;min-height:44px"></p></div>
+  <div style="text-align:center;padding:8px 32px 0"><div id="stt" role="status" aria-live="polite" style="font:700 22px/28px Inter">Покой</div><p class="mut" id="said" style="margin-top:4px;min-height:44px"></p></div>
   <div style="display:flex;justify-content:center;align-items:center;gap:24px;margin-top:8px"><button class="ib" style="width:56px;height:56px;border-radius:20px" data-act="v-type" aria-label="Ввести текстом">${ic('kbd')}</button><button class="btn p" id="vmic" style="width:72px;height:72px;padding:0;border-radius:26px" aria-label="Говорить" aria-pressed="false">${ic('mic')}</button><button class="ib" style="width:56px;height:56px;border-radius:20px" data-act="v-mute" aria-label="Остановить озвучку">${ic('stop')}</button></div>
   <p class="note" id="vnote" style="margin-top:16px">Я — ИИ, не человек. Без чувств и сознания; о состоянии ядра говорю только по данным.</p>`;
-  const set = (s, said) => { st = s; $('#stt', v).textContent = LBL[s]; $('.orb', v).dataset.state = s; $$('#chips .chip', v).forEach((c) => c.classList.toggle('on', c.dataset.k === s)); if (said !== undefined) $('#said', v).textContent = said; };
+  const level = (x) => { const o = $('#orbw', v); if (o) o.style.setProperty('--lv', x.toFixed(2)); }; let raf = 0, actx = null;
+  const meter = (stm) => { try { actx = new (window.AudioContext || window.webkitAudioContext)(); const an = actx.createAnalyser(); an.fftSize = 256; actx.createMediaStreamSource(stm).connect(an); const buf = new Uint8Array(an.frequencyBinCount); const tick = () => { an.getByteTimeDomainData(buf); let m = 0; for (const b of buf) m = Math.max(m, Math.abs(b - 128)); level(Math.min(1, m / 60)); raf = requestAnimationFrame(tick); }; if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !cfg.rm) tick(); } catch { /* без индикатора */ } };
+  const unmeter = () => { cancelAnimationFrame(raf); try { actx?.close(); } catch { /* */ } actx = null; level(0); };
+  const set = (s, said) => { st = s; $('#stt', v).textContent = LBL[s]; $('.orb', v).dataset.state = s; $('#orbw', v).dataset.state = s; if (s !== 'listening') level(0); $$('#chips .chip', v).forEach((c) => c.classList.toggle('on', c.dataset.k === s)); if (said !== undefined) $('#said', v).textContent = said; };
   const speak = (text) => { if (!('speechSynthesis' in window)) return set('idle'); const u = new SpeechSynthesisUtterance(text.replace(/[*_`#>]/g, '').slice(0, 1500)); u.lang = 'ru-RU'; u.onend = () => set('idle'); u.onerror = () => set('idle'); set('speaking'); speechSynthesis.speak(u); };
   const turn = async (text) => { set('thinking', '«' + text + '»'); ctl = new AbortController(); let ans = '';
     try { await streamTurn({ cid: 'voice-' + (LS.get('nox.vcid') || LS.set('nox.vcid', uid()) || LS.get('nox.vcid')), message: text, mode: 'fast', signal: ctl.signal, onDelta: (t) => { ans += t; } }); $('#said', v).textContent = ans.slice(0, 300); speak(ans); }
@@ -164,7 +167,7 @@ route('ai', { async render(v) {
   ACTS['v-type'] = () => sheet(`<h3>Сказать текстом</h3><input class="in" id="vt" autofocus aria-label="Сообщение"><div class="row2" style="margin-top:12px"><button class="btn p" data-act="v-send">Отправить</button></div>`);
   ACTS['v-send'] = () => { const t = $('#vt').value.trim(); closeSheet(); if (t) turn(t); };
   ACTS['v-mute'] = () => { speechSynthesis?.cancel(); ctl?.abort(); set('idle'); };
-  const stopRec = () => { try { rec?.stop(); } catch { /* */ } stream?.getTracks().forEach((t) => t.stop()); };
+  const stopRec = () => { try { rec?.stop(); } catch { /* */ } stream?.getTracks().forEach((t) => t.stop()); unmeter(); };
   const mic = $('#vmic', v);
   mic.addEventListener('click', async () => {
     if (st === 'listening') { stopRec(); return; }
@@ -173,7 +176,7 @@ route('ai', { async render(v) {
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return set('error', 'Нет доступа к микрофону'); }
     const chunks = []; rec = new MediaRecorder(stream); rec.ondataavailable = (e) => chunks.push(e.data);
     rec.onstop = async () => { set('thinking', 'Распознаю локально (Whisper)…'); try { const T = await lib('transformers'); const asr = await T.pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', { device: 'wasm' }); const ab = await new Blob(chunks).arrayBuffer(); const ctx = new AudioContext({ sampleRate: 16000 }); const au = await ctx.decodeAudioData(ab); const out = await asr(au.getChannelData(0), { language: 'russian', task: 'transcribe' }); const text = (out.text || '').trim(); if (text) turn(text); else set('idle', 'Ничего не расслышал'); } catch (e) { set('error', 'Распознавание недоступно: ' + e.message); } };
-    rec.start(); set('listening', 'Говорите, нажмите ещё раз, чтобы закончить'); setTimeout(() => st === 'listening' && stopRec(), 20000); });
+    rec.start(); meter(stream); set('listening', 'Говорите, нажмите ещё раз, чтобы закончить'); setTimeout(() => st === 'listening' && stopRec(), 20000); });
   if (sessionStorage.getItem('nox.autolisten')) { sessionStorage.removeItem('nox.autolisten'); }
   return () => { try { speechSynthesis?.cancel(); } catch { /* */ } stopRec(); ctl?.abort(); };
 } });

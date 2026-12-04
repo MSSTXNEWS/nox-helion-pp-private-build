@@ -53,3 +53,22 @@
 .ava2.me{background:linear-gradient(145deg,#ffb36b,#c4571a)}
 /* Cropper 2 (web components) */
 cropper-canvas{display:block;width:100%;height:min(58dvh,420px);border-radius:20px;overflow:hidden;--theme-color:#ff9d3d;touch-action:none}
+/* Голосовой орб: сцена, кольцо уровня, состояния */
+.vstage{--lv:0;position:relative;height:300px;margin:8px 0 0;display:grid;place-items:center;overflow:hidden}
+.vstage .vbg{position:absolute;inset:0;opacity:.9;-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.vstage .vbg .scn{animation:drift 30s ease-in-out infinite alternate}
+.vstage .orb{position:relative;z-index:1;transform:scale(calc(1 + var(--lv)*.07));transition:transform .08s linear}
+.vstage .vring{position:absolute;z-index:0;width:260px;height:260px;border-radius:50%;border:2px solid rgba(255,157,61,.0);pointer-events:none}
+.vstage[data-state=listening] .vring{border-color:rgba(194,87,10,.55);box-shadow:0 0 0 calc(var(--lv)*26px) rgba(255,157,61,.18),0 0 40px rgba(255,157,61,.35);transition:box-shadow .08s linear}
+.vstage[data-state=thinking] .vring{border:2px dashed rgba(91,63,209,.6);animation:spin 6s linear infinite}
+.vstage[data-state=speaking] .vring{border-color:rgba(194,87,10,.5);animation:pls 1.1s ease-in-out infinite}
+.vstage[data-state=error] .vring{border-color:rgba(196,43,43,.7)}
+.vstage[data-state=error] .vbg{filter:grayscale(.7)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pls{50%{transform:scale(1.07);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.vstage .vbg .scn,.vstage .vring{animation:none!important}.vstage .orb{transform:none!important}}
+[data-rm=on] .vstage .vbg .scn,[data-rm=on] .vstage .vring{animation:none!important}[data-rm=on] .vstage .orb{transform:none!important}
+/* аудит a11y: контраст активного чипа >=4.5, цели >=44px, подложка под текст цитаты */
+.chip.on{color:#9a4205}[data-theme=dark] .chip.on{color:var(--ac)}
+.shh a{min-width:44px;justify-content:flex-end}
+label.f:has(input[type=checkbox]){min-height:44px}input[type=checkbox]{margin:10px;flex:none}
+.quote-c::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,8,40,.55),rgba(10,8,40,.25));pointer-events:none}.quote-c q{z-index:1}
