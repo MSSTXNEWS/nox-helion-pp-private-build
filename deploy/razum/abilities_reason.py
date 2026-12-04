@@ -180,7 +180,7 @@ class Chain:
     def report(self, name, ok): self.sig[name] = bool(ok)
     def status(self):
         st = {r: ("ok" if self.sig[r] else "fail") if r in self.sig else "unknown" for r in self.req}
-        full = all(v == "ok" for v in st.values())
+        full = bool(st) and all(v == "ok" for v in st.values())   # пустой список проверок = не успех
         return {"links": st, "full_success": full, "may_claim_verified": full}
 def conservative_final(claims, verifier_up):
     """Проверяющий недоступен -> утверждение об успешной проверке убрано, вывод помечен."""

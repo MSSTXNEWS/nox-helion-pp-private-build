@@ -267,7 +267,7 @@ def check_citations(cites, exists):
     out = []
     for c in cites:
         st = "confirmed" if exists(c) else "unconfirmed"; out.append({**c, "status": st})
-    return {"results": out, "all_confirmed": all(x["status"] == "confirmed" for x in out)}
+    return {"results": out, "all_confirmed": bool(out) and all(x["status"] == "confirmed" for x in out)}   # пусто = не подтверждено
 
 # ---------- M148 поиск с достаточностью
 def resolve_with_arbiter(candidates, fetch_arbiter):

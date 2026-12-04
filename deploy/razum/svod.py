@@ -97,6 +97,9 @@ def _http_embed(key, texts):
     for c in candidates(key):
         if c["live_url"] and c["live_id"]:
             j = _http(c["live_url"], "/v1/embeddings", {"model": c["live_id"], "input": texts})
+            if j is None:   # CPU-служба onnx_role отдаёт /embed (не /v1/embeddings) -> родной путь
+                jj = _http(c["live_url"], "/embed", {"texts": texts})
+                j = {"data": [{"index": i, "embedding": x} for i, x in enumerate(jj["vectors"])]} if jj and jj.get("vectors") else None
             try:
                 v = [d["embedding"] for d in sorted(j["data"], key=lambda d: d.get("index", 0))]
                 if len(v) == len(texts): return v, c["name"]
@@ -109,6 +112,9 @@ def _http_rerank(key, q, docs):
     for c in candidates(key):
         if c["live_url"] and c["live_id"]:
             j = _http(c["live_url"], "/v1/rerank", {"model": c["live_id"], "query": q, "documents": docs})
+            if j is None:   # CPU-служба: /score {pairs} -> {scores:[[x]]}
+                jj = _http(c["live_url"], "/score", {"pairs": [[q, x] for x in docs]})
+                j = {"results": [{"index": i, "relevance_score": r[-1]} for i, r in enumerate(jj["scores"])]} if jj and jj.get("scores") else None
             try:
                 sc = [0.0] * len(docs)
                 for r in j["results"]: sc[r["index"]] = float(r["relevance_score"])

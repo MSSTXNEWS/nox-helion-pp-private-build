@@ -93,6 +93,17 @@ def _verify(q, cands):
     except Exception:
         return []
 
+def _saturated(cands):
+    """NX10-ARC-09: совет насытился (локальные ответы сошлись) -> платные старшие не нужны. NOX_SATURATE_STOP=1, порог NOX_SATURATE_THR (0.5).
+    Средняя пословная схожесть пар >= порога при >=3 кандидатах. Сбой -> False."""
+    if os.environ.get("NOX_SATURATE_STOP", "1") != "1" or len(cands) < 3: return False
+    try:
+        tk = [set(v.lower().split()) for v in cands.values() if v]
+        ps = [len(a & b) / max(1, len(a | b)) for i, a in enumerate(tk) for b in tk[i + 1:]]
+        return bool(ps) and sum(ps) / len(ps) >= float(os.environ.get("NOX_SATURATE_THR", 0.5))
+    except Exception:
+        return False
+
 def depth(q):
     """Эвристический роутер глубины (HOLD: микро-классификатор). 0 быстро / 1 совет / 2 глубоко."""
     n = len(q); hard = any(w in q.lower() for w in ("докажи", "спроектируй", "архитектур", "почему", "сравни", "план", "стратег", "юридическ", "код"))
@@ -142,8 +153,8 @@ def chat(q, source="owner", force_depth=None, memory=True):
         if strong + "+sc" in got:
             sc_used = True; got[strong] = got.pop(strong + "+sc")   # лучший из N заменяет единичный ответ сильного
         cands.update(got)
-        srgot = {}
-        if d >= 2 and SENIORS:                        # СТАРШИЕ: внешние модели через шлюз :8793, только на глубоком/сложном; лимит -> молча пропуск
+        srgot = {}; sat = _saturated(cands)
+        if d >= 2 and SENIORS and not sat:                      # СТАРШИЕ: внешние модели через шлюз :8793, только на глубоком/сложном; лимит -> молча пропуск
             sx = cf.ThreadPoolExecutor(max_workers=min(3, len(SENIORS)))
             sfs = {sx.submit(senior_ask, a, amsgs, 700, 0.6): a for a in SENIORS[:3]}
             srgot, srlate = gather(sfs)
@@ -158,7 +169,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
             final = _refine(q, fused, extra)              # ВАУ-финиш: один проход улучшения слитого ответа
             out = {"final": VoiceKeeper().clean(final), "path": f"smart:d{d}", "router": (rt or {}).get("by", "heuristic"), "stages": s["stages"], "ranking": s["ranking"],
                    "advisors": {"asked": who, "answered": list(got) + ["★" + k for k in srgot], "seniors": list(srgot), "late": late}, "decomp": (brief or "")[:200], "refined": bool(final and final != fused),
-                   "selected": s.get("selected"), "selfconsist": sc_used, "verified": verified}
+                   "selected": s.get("selected"), "selfconsist": sc_used, "verified": verified, "saturated": sat}
     out["confidence"] = calibrate(out["final"] or "")
     if memory and out["final"]:
         mem().add(0, f"Q: {q[:300]}", src=source); mem().add(1, f"A: {out['final'][:400]}", src="nox")

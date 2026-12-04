@@ -17,6 +17,8 @@ def main():
     so = ort.SessionOptions(); so.intra_op_num_threads = a.threads
     sess = ort.InferenceSession(a.model, so, providers=["CPUExecutionProvider"])
     inames = [i.name for i in sess.get_inputs()]
+    _NP = {"tensor(float)": np.float32, "tensor(double)": np.float64, "tensor(int64)": np.int64, "tensor(int32)": np.int32, "tensor(bool)": np.bool_}
+    itypes = {i.name: _NP.get(i.type, None) for i in sess.get_inputs()}   # тип входа из модели (Silero: float32 + int64 sr, иначе 500)
     tok = None
     tj = os.path.join(os.path.dirname(a.model), "tokenizer.json")
     try:
@@ -43,18 +45,23 @@ def main():
             try:
                 d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
                 if self.path == "/infer":
-                    f = {k: np.array(v) for k, v in (d.get("inputs") or {}).items()}
+                    f = {k: np.array(v, dtype=itypes.get(k)) for k, v in (d.get("inputs") or {}).items()}
                     out = sess.run(None, f); return self._send(200, {"outputs": [o.tolist() for o in out]})
                 if tok is None: return self._send(501, {"error": "нет tokenizer.json/tokenizers — токенизацию не выдумываю; используйте /infer"})
-                if self.path == "/embed":
-                    enc = tok.encode_batch(d.get("texts") or []); o = sess.run(None, feeds(enc))[0]
+                if self.path in ("/embed", "/v1/embeddings"):   # /v1/embeddings — алиас под OpenAI-клиент свода
+                    tx = d.get("texts") or d.get("input") or []; tx = [tx] if isinstance(tx, str) else tx
+                    enc = tok.encode_batch(tx); o = sess.run(None, feeds(enc))[0]
                     m = np.array([e.attention_mask for e in enc])[..., None]
                     v = (o * m).sum(1) / np.maximum(m.sum(1), 1) if o.ndim == 3 else o
                     v = v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+                    if self.path == "/v1/embeddings": return self._send(200, {"data": [{"index": i, "embedding": x} for i, x in enumerate(v.tolist())]})
                     return self._send(200, {"vectors": v.tolist()})
-                if self.path == "/score":
-                    enc = tok.encode_batch([list(p) for p in (d.get("pairs") or [])])
-                    o = sess.run(None, feeds(enc))[0]; return self._send(200, {"scores": np.array(o).reshape(len(enc), -1).tolist()})
+                if self.path in ("/score", "/v1/rerank"):   # /v1/rerank — алиас: {query, documents}
+                    prs = d.get("pairs") or [[d.get("query", ""), x] for x in (d.get("documents") or [])]
+                    enc = tok.encode_batch([list(p) for p in prs])
+                    o = sess.run(None, feeds(enc))[0]; sc = np.array(o).reshape(len(enc), -1)
+                    if self.path == "/v1/rerank": return self._send(200, {"results": [{"index": i, "relevance_score": float(r[-1])} for i, r in enumerate(sc)]})
+                    return self._send(200, {"scores": sc.tolist()})
                 self._send(404, {"error": "unknown path"})
             except Exception as e:
                 self._send(500, {"error": str(e)[:300]})

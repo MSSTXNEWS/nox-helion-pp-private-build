@@ -7,6 +7,7 @@ import hashlib, json, os, re, shutil, tempfile, threading, time
 def gate(candidate, threshold=0.85, required=(), baseline=None, max_drop=0.0):
     """candidate {'score','checks':{имя:bool},'by_skill':{навык:оценка}}; baseline {'by_skill':..}."""
     why = []
+    if not required and os.environ.get("NOX_GATE_EMPTY_FAIL", "1") == "1": why.append("пустой список обязательных проверок = не проверено")
     if candidate["score"] <= threshold: why.append(f"оценка {candidate['score']} <= {threshold}")
     for c in required:
         if not candidate.get("checks", {}).get(c, False): why.append("провал обязательной проверки " + c)
@@ -85,7 +86,7 @@ def fix_resolves(fixed, cases):
         try: got = fixed(x)
         except Exception as e: got = "EXC:" + type(e).__name__
         res.append({"input": x, "ok": got == want, "got": got})
-    return {"resolved": all(r["ok"] for r in res), "cases": res}
+    return {"resolved": bool(res) and all(r["ok"] for r in res), "cases": res}   # нет кейсов = не доказано
 
 # ---- M109 журнал ошибок самого себя: тип ошибки связывает инциденты; иной источник/стадия — отдельный
 class ErrorLog:

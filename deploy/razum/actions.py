@@ -56,7 +56,7 @@ def verify_completion(receipts, claimed=("created", "verified", "published")):
     if per.get("created") != "confirmed":
         for k in ("verified", "published"):
             if per.get(k) == "confirmed": per[k] = "unsupported"
-    return {"per_stage": per, "text": "; ".join(parts) + ".", "all_done": all(v == "confirmed" for v in per.values())}
+    return {"per_stage": per, "text": "; ".join(parts) + ".", "all_done": bool(per) and all(v == "confirmed" for v in per.values())}   # пустая квитанция = не завершено
 
 # ---- V10E-04-06: guard исполнителя ---------------------------------------------------------------------------------
 class Guard:
