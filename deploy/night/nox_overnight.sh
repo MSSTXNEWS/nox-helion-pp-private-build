@@ -53,11 +53,16 @@ s3(){
   command -v supervisorctl >/dev/null && L "S3 nox_selfwork: $(supervisorctl status nox_selfwork 2>&1 | head -1)"
   [ $rc = 0 ] && touch "$DN/s3.ok" || touch "$DN/s3.fail"; L "S3 rc=$rc"
 }
+staging_contract_ok(){ # $1=script $2=staging root: поведенческая проверка — скрипт сам подтверждает режим staging и что корень записи = $2 (не поиск слова)
+  local f="$1" sr="$2" o srr; grep -q -- '--check' "$f" || return 1   # старый скрипт без --check не запускаем вслепую (--check у него бы выполнил всё)
+  mkdir -p "$sr"; srr=$(realpath -m "$sr"); o=$(NOX_ROOT="$R" NOX_STAGING=1 NOX_APPLY=0 NOX_APPLIED=false NOX_STAGING_ROOT="$sr" NOX_STAGE_ROOT="$sr" timeout 30 bash "$f" --check 2>&1)
+  printf '%s\n' "$o" | grep -qx 'CHECK_OK' && printf '%s\n' "$o" | grep -qx 'MODE=staging' && printf '%s\n' "$o" | grep -qx "WRITE_ROOT=$srr"
+}
 s4(){
   local f; f=$(findf integrate_features_P0.sh); [ -z "$f" ] && { holdlog S4 "waiting for integrate_features_P0.sh (перепроверка каждые 60с)"; return; }
   scan "$f" s4 || { holdlog S4 "$SCANMSG; ждёт ревью (или touch state/overnight/approved_s4)"; return; }
-  grep -qi 'stag' "$f" || { holdlog S4 "в скрипте нет режима staging (нет слова stag*) — не запускаю вслепую"; return; }
   local SR=$R/state/staging/features_P0 W0 W1; mkdir -p "$SR"
+  staging_contract_ok "$f" "$SR" || { holdlog S4 "скрипт не подтвердил staging-контракт (--check: MODE=staging, WRITE_ROOT=$SR) — не запускаю вслепую"; return; }
   W0=$(git -C "$R/webserve" rev-parse HEAD 2>/dev/null); L "S4 integrate_features_P0 в STAGING root=$SR (applied=false), web-live HEAD до=$W0"
   NOX_STAGING=1 NOX_APPLY=0 NOX_APPLIED=false NOX_STAGING_ROOT="$SR" NOX_STAGE_ROOT="$SR" NOX_ROOT=$R run timeout 1800 bash "$f" > logs/overnight_s4_features_P0.log 2>&1; local rc=$?
   W1=$(git -C "$R/webserve" rev-parse HEAD 2>/dev/null); [ "$W0" = "$W1" ] && L "S4 web-live не изменён" || L "S4 ВНИМАНИЕ: web-live HEAD изменился $W0 -> $W1"

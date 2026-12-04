@@ -162,11 +162,16 @@ s5(){
 }
 
 # ---------- s6 features P0 (STAGING) ----------
+staging_contract_ok(){ # $1=script $2=staging root: поведенческая проверка — скрипт сам подтверждает режим staging и что корень записи = $2 (не поиск слова)
+  local f="$1" sr="$2" o srr; grep -q -- '--check' "$f" || return 1   # старый скрипт без --check не запускаем вслепую (--check у него бы выполнил всё)
+  mkdir -p "$sr"; srr=$(realpath -m "$sr"); o=$(NOX_ROOT="$R" NOX_STAGING=1 NOX_APPLY=0 NOX_APPLIED=false NOX_STAGING_ROOT="$sr" NOX_STAGE_ROOT="$sr" timeout 30 bash "$f" --check 2>&1)
+  printf '%s\n' "$o" | grep -qx 'CHECK_OK' && printf '%s\n' "$o" | grep -qx 'MODE=staging' && printf '%s\n' "$o" | grep -qx "WRITE_ROOT=$srr"
+}
 s6(){
   [ "$NOX_SKIP_FEATURES" = 1 ] && { mark s6 skip; return; }
   local f="$D/integrate_features_P0.sh"; [ -f "$f" ] || { mark s6 held "нет integrate_features_P0.sh"; return; }
-  grep -qi 'stag' "$f" || { mark s6 held "в скрипте нет режима staging — не запускаю вслепую"; return; }
   local SR="$R/state/staging/features_P0" W0 W1 V0 V1; mkdir -p "$SR"
+  staging_contract_ok "$f" "$SR" || { mark s6 held "скрипт не подтвердил staging-контракт (--check: MODE=staging, WRITE_ROOT=$SR) — не запускаю вслепую"; return; }
   W0=$(git -C webserve rev-parse HEAD 2>/dev/null); V0=$(git -C webserve_redesign rev-parse HEAD 2>/dev/null)
   NOX_STAGING=1 NOX_APPLY=0 NOX_APPLIED=false NOX_STAGING_ROOT="$SR" NOX_STAGE_ROOT="$SR" run timeout 1800 bash "$f" > logs/full_enable_s6_features_P0.log 2>&1; local rc=$?
   W1=$(git -C webserve rev-parse HEAD 2>/dev/null); V1=$(git -C webserve_redesign rev-parse HEAD 2>/dev/null)
