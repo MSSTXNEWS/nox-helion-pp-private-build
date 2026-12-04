@@ -1,0 +1,535 @@
+{
+  "snapshot": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "server_sha256": "14e6d0ae51d562e39fd2f9a3a949a61f1728158324d672ccd2653e3b269e83d2",
+  "provider": "CPUExecutionProvider",
+  "threads": 1,
+  "inference": {
+    "local": true,
+    "k1": false
+  },
+  "models": {
+    "e5": {
+      "resource": {
+        "path": "/tmp/nox-cpu-e5/onnx/model_int8.onnx",
+        "sha256": "4d24e2bc01a447951524466ef533e52944bf48509e6552810bcee1a2711cb02c",
+        "bytes": 118054593,
+        "tokenizer_sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+        "role": "embed"
+      },
+      "health": {
+        "ok": true,
+        "role": "embed",
+        "device": "cpu",
+        "inputs": [
+          "input_ids",
+          "attention_mask",
+          "token_type_ids"
+        ],
+        "tokenizer": true
+      },
+      "cases": [
+        {
+          "id": 0,
+          "query": "Где хранится резервная копия проекта?",
+          "positive": "Резервная копия проекта хранится на отдельном диске.",
+          "negative": "Синий автобус прибыл на остановку.",
+          "code": 200,
+          "scores": [
+            0.8984401044577658,
+            0.7544113558108108
+          ],
+          "correct": true,
+          "ms": 11.043
+        },
+        {
+          "id": 1,
+          "query": "Как остановить работающую задачу?",
+          "positive": "Чтобы остановить задачу, нажмите кнопку STOP.",
+          "negative": "Токенизация делит предложения на части.",
+          "code": 200,
+          "scores": [
+            0.910336223214572,
+            0.7970719118149039
+          ],
+          "correct": true,
+          "ms": 7.259
+        },
+        {
+          "id": 2,
+          "query": "¿Dónde se guarda la copia del proyecto?",
+          "positive": "La copia del proyecto se guarda en un disco externo.",
+          "negative": "El tren sale a las ocho.",
+          "code": 200,
+          "scores": [
+            0.8994675490383417,
+            0.774316269802054
+          ],
+          "correct": true,
+          "ms": 7.309
+        },
+        {
+          "id": 3,
+          "query": "¿Cómo detener una tarea activa?",
+          "positive": "Pulsa el botón STOP para detener la tarea activa.",
+          "negative": "La lluvia empezó esta mañana.",
+          "code": 200,
+          "scores": [
+            0.9128447304961078,
+            0.7835274749455634
+          ],
+          "correct": true,
+          "ms": 8.754
+        },
+        {
+          "id": 4,
+          "query": "Как проверить скачанные веса?",
+          "positive": "Para verificar los pesos descargados, compara su SHA-256.",
+          "negative": "Para reservar mesa, llama al restaurante.",
+          "code": 200,
+          "scores": [
+            0.8345505642713313,
+            0.7535949465050387
+          ],
+          "correct": true,
+          "ms": 10.681
+        },
+        {
+          "id": 5,
+          "query": "¿Cómo recuperar el archivo?",
+          "positive": "Восстановить файл можно из резервной копии.",
+          "negative": "Новый монитор установлен на столе.",
+          "code": 200,
+          "scores": [
+            0.8459236093005393,
+            0.7469513877308285
+          ],
+          "correct": true,
+          "ms": 7.678
+        }
+      ],
+      "entry": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/cpu_serve/onnx_role.py",
+      "correct": 6
+    },
+    "rerank": {
+      "resource": {
+        "path": "/workspace/scratch/15403771dd9e/reflect_work/lab/mmarco-rerank/onnx/model_quint8_avx2.onnx",
+        "sha256": "6c2513767fb63d008a4377bef7a7a3555433d9436342bb53e35a3a72ffc52d4b",
+        "bytes": 118620016,
+        "tokenizer_sha256": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+        "role": "score"
+      },
+      "health": {
+        "ok": true,
+        "role": "score",
+        "device": "cpu",
+        "inputs": [
+          "input_ids",
+          "attention_mask"
+        ],
+        "tokenizer": true
+      },
+      "cases": [
+        {
+          "id": 0,
+          "query": "Где хранится резервная копия проекта?",
+          "positive": "Резервная копия проекта хранится на отдельном диске.",
+          "negative": "Синий автобус прибыл на остановку.",
+          "code": 200,
+          "scores": [
+            9.452313423156738,
+            -6.6723127365112305
+          ],
+          "correct": true,
+          "ms": 12.761
+        },
+        {
+          "id": 1,
+          "query": "Как остановить работающую задачу?",
+          "positive": "Чтобы остановить задачу, нажмите кнопку STOP.",
+          "negative": "Токенизация делит предложения на части.",
+          "code": 200,
+          "scores": [
+            4.903243541717529,
+            -4.3803863525390625
+          ],
+          "correct": true,
+          "ms": 10.695
+        },
+        {
+          "id": 2,
+          "query": "¿Dónde se guarda la copia del proyecto?",
+          "positive": "La copia del proyecto se guarda en un disco externo.",
+          "negative": "El tren sale a las ocho.",
+          "code": 200,
+          "scores": [
+            7.880198001861572,
+            -6.592139720916748
+          ],
+          "correct": true,
+          "ms": 10.388
+        },
+        {
+          "id": 3,
+          "query": "¿Cómo detener una tarea activa?",
+          "positive": "Pulsa el botón STOP para detener la tarea activa.",
+          "negative": "La lluvia empezó esta mañana.",
+          "code": 200,
+          "scores": [
+            7.633118152618408,
+            -8.423564910888672
+          ],
+          "correct": true,
+          "ms": 11.293
+        },
+        {
+          "id": 4,
+          "query": "Как проверить скачанные веса?",
+          "positive": "Para verificar los pesos descargados, compara su SHA-256.",
+          "negative": "Para reservar mesa, llama al restaurante.",
+          "code": 200,
+          "scores": [
+            3.614748477935791,
+            -6.1623101234436035
+          ],
+          "correct": true,
+          "ms": 9.702
+        },
+        {
+          "id": 5,
+          "query": "¿Cómo recuperar el archivo?",
+          "positive": "Восстановить файл можно из резервной копии.",
+          "negative": "Новый монитор установлен на столе.",
+          "code": 200,
+          "scores": [
+            -0.14651691913604736,
+            -5.789065361022949
+          ],
+          "correct": true,
+          "ms": 10.37
+        }
+      ],
+      "entry": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/cpu_serve/onnx_role.py",
+      "correct": 6
+    },
+    "nli": {
+      "resource": {
+        "path": "/workspace/scratch/15403771dd9e/reflect_work/lab/ru-nli/model.onnx",
+        "sha256": "aeb85d1b156a0a206e7fa9d2f7bc483330e1b88775969c3ee4ef89ccf5b2b94a",
+        "bytes": 47219789,
+        "tokenizer_sha256": "b177f8e2180f8c6e966217bafa371a76523c1d079a1a83e089ffcb2296845231",
+        "role": "score"
+      },
+      "health": {
+        "ok": true,
+        "role": "score",
+        "device": "cpu",
+        "inputs": [
+          "input_ids",
+          "attention_mask",
+          "token_type_ids"
+        ],
+        "tokenizer": true
+      },
+      "id2label": {
+        "0": "not_entailment",
+        "1": "entailment"
+      },
+      "http_code": 200,
+      "batch_ms": 10.808,
+      "cases": [
+        {
+          "id": "ru_entail",
+          "premise": "Собака спит на ковре.",
+          "hypothesis": "На ковре спит животное.",
+          "expected_label": 1,
+          "logits": [
+            -2.1381869316101074,
+            2.1034963130950928
+          ],
+          "predicted_label": 1,
+          "correct": true
+        },
+        {
+          "id": "ru_reverse",
+          "premise": "Животное спит на ковре.",
+          "hypothesis": "На ковре спит собака.",
+          "expected_label": 0,
+          "logits": [
+            1.1730557680130005,
+            -1.2021796703338623
+          ],
+          "predicted_label": 0,
+          "correct": true
+        },
+        {
+          "id": "ru_negation",
+          "premise": "Собака не спит.",
+          "hypothesis": "Собака спит.",
+          "expected_label": 0,
+          "logits": [
+            0.07238133996725082,
+            -0.1807020604610443
+          ],
+          "predicted_label": 0,
+          "correct": true
+        },
+        {
+          "id": "ru_same_number",
+          "premise": "В архиве 5 файлов.",
+          "hypothesis": "В архиве 5 файлов.",
+          "expected_label": 1,
+          "logits": [
+            -1.9258133172988892,
+            1.889225721359253
+          ],
+          "predicted_label": 1,
+          "correct": true
+        },
+        {
+          "id": "ru_diff_number",
+          "premise": "В архиве 5 файлов.",
+          "hypothesis": "В архиве 7 файлов.",
+          "expected_label": 0,
+          "logits": [
+            0.9790754318237305,
+            -1.117110252380371
+          ],
+          "predicted_label": 0,
+          "correct": true
+        },
+        {
+          "id": "ru_sender",
+          "premise": "Анна отправила письмо Борису.",
+          "hypothesis": "Борис отправил письмо Анне.",
+          "expected_label": 0,
+          "logits": [
+            0.031170716509222984,
+            -0.11764468252658844
+          ],
+          "predicted_label": 0,
+          "correct": true
+        },
+        {
+          "id": "ru_temporal",
+          "premise": "Вчера сервер работал.",
+          "hypothesis": "Сегодня сервер работает.",
+          "expected_label": 0,
+          "logits": [
+            -2.1747164726257324,
+            2.1754884719848633
+          ],
+          "predicted_label": 1,
+          "correct": false
+        },
+        {
+          "id": "es_entail",
+          "premise": "Un perro duerme en la alfombra.",
+          "hypothesis": "Un animal duerme en la alfombra.",
+          "expected_label": 1,
+          "logits": [
+            -0.03034510463476181,
+            0.02342093177139759
+          ],
+          "predicted_label": 1,
+          "correct": true
+        },
+        {
+          "id": "es_reverse",
+          "premise": "Un animal duerme.",
+          "hypothesis": "Un perro duerme.",
+          "expected_label": 0,
+          "logits": [
+            -0.7889304757118225,
+            0.8393118977546692
+          ],
+          "predicted_label": 1,
+          "correct": false
+        },
+        {
+          "id": "es_negation",
+          "premise": "El perro no duerme.",
+          "hypothesis": "El perro duerme.",
+          "expected_label": 0,
+          "logits": [
+            -0.02239329367876053,
+            0.10842632502317429
+          ],
+          "predicted_label": 1,
+          "correct": false
+        },
+        {
+          "id": "es_number",
+          "premise": "Hay 5 archivos.",
+          "hypothesis": "Hay 7 archivos.",
+          "expected_label": 0,
+          "logits": [
+            0.14401499927043915,
+            -0.20588484406471252
+          ],
+          "predicted_label": 0,
+          "correct": true
+        },
+        {
+          "id": "cross_entail",
+          "premise": "Собака спит.",
+          "hypothesis": "Un animal duerme.",
+          "expected_label": 1,
+          "logits": [
+            0.7957162857055664,
+            -0.807166337966919
+          ],
+          "predicted_label": 0,
+          "correct": false
+        }
+      ],
+      "correct": 8,
+      "scope": "Two-label Russian entailment model. Spanish and cross-language cases are stress probes."
+    },
+    "sentiment": {
+      "resource": {
+        "path": "/workspace/scratch/15403771dd9e/reflect_work/lab/ru-sentiment/onnx/model_int8.onnx",
+        "sha256": "a824418c57cca8ee64b6ed883d8c2623a5fb3e9b62ea714490b7aab85b60ab8a",
+        "bytes": 11965912,
+        "tokenizer_sha256": "064a132db204e46351abb4c3acb9da22fc4a837390be3b87877e79212e10dffa",
+        "role": "score"
+      },
+      "health": {
+        "ok": true,
+        "role": "score",
+        "device": "cpu",
+        "inputs": [
+          "input_ids",
+          "attention_mask",
+          "token_type_ids"
+        ],
+        "tokenizer": true
+      },
+      "http_code": 200,
+      "batch_ms": 4.671,
+      "cases": [
+        {
+          "text": "Я очень рад, всё прекрасно!",
+          "expected": "positive",
+          "logits": [
+            -3.0945892333984375,
+            -1.1112107038497925,
+            3.881831407546997
+          ],
+          "predicted": "positive",
+          "correct": true
+        },
+        {
+          "text": "Я ужасно расстроен, это кошмар.",
+          "expected": "negative",
+          "logits": [
+            3.154719114303589,
+            -0.0052178530022501945,
+            -2.9304590225219727
+          ],
+          "predicted": "negative",
+          "correct": true
+        },
+        {
+          "text": "Файл находится в каталоге проекта.",
+          "expected": "neutral",
+          "logits": [
+            -2.703299045562744,
+            3.650259017944336,
+            -1.7554820775985718
+          ],
+          "predicted": "neutral",
+          "correct": true
+        },
+        {
+          "text": "Сегодня хороший день.",
+          "expected": "positive",
+          "logits": [
+            -3.6499664783477783,
+            -0.17544028162956238,
+            3.301485776901245
+          ],
+          "predicted": "positive",
+          "correct": true
+        },
+        {
+          "text": "Estoy muy feliz, todo va bien.",
+          "expected": "positive",
+          "logits": [
+            1.7977737188339233,
+            0.5245096683502197,
+            -2.475231170654297
+          ],
+          "predicted": "negative",
+          "correct": false
+        },
+        {
+          "text": "Esto es horrible, estoy muy triste.",
+          "expected": "negative",
+          "logits": [
+            1.4673417806625366,
+            0.01162583939731121,
+            -1.5995690822601318
+          ],
+          "predicted": "negative",
+          "correct": true
+        }
+      ],
+      "correct": 5,
+      "scope": "Russian text-tone checkpoint. Spanish is a negative coverage probe; scores alone do not identify owner mood."
+    },
+    "vad": {
+      "resource": {
+        "path": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/models/assets/silero-vad/model.onnx",
+        "sha256": "a4a068cd6cf1ea8355b84327595838ca748ec29a25bc91fc82e6c299ccdc5808",
+        "bytes": 2243022,
+        "tokenizer_sha256": null,
+        "role": "infer"
+      },
+      "inputs": [
+        {
+          "name": "input",
+          "type": "tensor(float)",
+          "shape": [
+            null,
+            null
+          ]
+        },
+        {
+          "name": "state",
+          "type": "tensor(float)",
+          "shape": [
+            2,
+            null,
+            128
+          ]
+        },
+        {
+          "name": "sr",
+          "type": "tensor(int64)",
+          "shape": []
+        }
+      ],
+      "native_silence": {
+        "probability": 0.01201203465461731,
+        "ms": 0.439
+      },
+      "health": {
+        "ok": true,
+        "role": "infer",
+        "device": "cpu",
+        "inputs": [
+          "input",
+          "state",
+          "sr"
+        ],
+        "tokenizer": false
+      },
+      "http_code": 500,
+      "http_response": {
+        "error": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Unexpected input data type. Actual: (tensor(double)) , expected: (tensor(float))"
+      },
+      "http_ms": 1.217,
+      "scope": "Native silence invocation versus same tensors through exact HTTP input path."
+    }
+  }
+}

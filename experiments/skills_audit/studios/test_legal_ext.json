@@ -1,0 +1,53 @@
+{
+  "module": "test_legal_ext.py",
+  "tests_run": 7,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_legal_ext.T.test_arbiter",
+      "status": "pass",
+      "seconds": 0.000138,
+      "calls": []
+    },
+    {
+      "id": "test_legal_ext.T.test_cases",
+      "status": "pass",
+      "seconds": 0.000152,
+      "calls": []
+    },
+    {
+      "id": "test_legal_ext.T.test_evidence",
+      "status": "pass",
+      "seconds": 0.000175,
+      "calls": []
+    },
+    {
+      "id": "test_legal_ext.T.test_export",
+      "status": "pass",
+      "seconds": 0.001483,
+      "calls": []
+    },
+    {
+      "id": "test_legal_ext.T.test_norms",
+      "status": "pass",
+      "seconds": 0.000202,
+      "calls": []
+    },
+    {
+      "id": "test_legal_ext.T.test_oar",
+      "status": "pass",
+      "seconds": 0.000141,
+      "calls": []
+    },
+    {
+      "id": "test_legal_ext.T.test_registry",
+      "status": "pass",
+      "seconds": 0.000138,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

@@ -1,0 +1,95 @@
+[
+  {
+    "id": "MR-01",
+    "method": "roles.disk_state on one-byte invalid model.onnx",
+    "expected": "not ready",
+    "actual": [
+      "ready",
+      1
+    ],
+    "pass": false
+  },
+  {
+    "id": "MR-02-qwen3-vl-8b-mmproj",
+    "method": "live_match projector with text-weight-only ID",
+    "expected": null,
+    "actual": "Qwen3-VL-8B-Instruct-Q4_K_M.gguf",
+    "pass": false
+  },
+  {
+    "id": "MR-02-ui-tars-1.5-7b-mmproj",
+    "method": "live_match projector with text-weight-only ID",
+    "expected": null,
+    "actual": "UI-TARS-1.5-7B-Q4_K_M.gguf",
+    "pass": false
+  },
+  {
+    "id": "MR-03-e5",
+    "method": "real native ONNX HTTP -> topology -> svod",
+    "direct_health": {
+      "ok": true,
+      "role": "embed",
+      "device": "cpu",
+      "inputs": [
+        "input_ids",
+        "attention_mask",
+        "token_type_ids"
+      ],
+      "tokenizer": true
+    },
+    "catalog": [],
+    "expected": "model result",
+    "actual": null,
+    "request_route": "/v1/embeddings",
+    "http": 404,
+    "response": {
+      "error": "unknown path"
+    },
+    "pass": false
+  },
+  {
+    "id": "MR-03-rerank",
+    "method": "real native ONNX HTTP -> topology -> svod",
+    "direct_health": {
+      "ok": true,
+      "role": "score",
+      "device": "cpu",
+      "inputs": [
+        "input_ids",
+        "attention_mask"
+      ],
+      "tokenizer": true
+    },
+    "catalog": [],
+    "expected": "model result",
+    "actual": [
+      null,
+      "HOLD:no-reranker-role"
+    ],
+    "request_route": "/v1/rerank",
+    "http": 404,
+    "response": {
+      "error": "unknown path"
+    },
+    "pass": false
+  },
+  {
+    "id": "MR-04",
+    "method": "voice.make_vad with exact downloaded map filename onnx/model.onnx",
+    "expected": "silero",
+    "actual": "energy",
+    "pass": false
+  },
+  {
+    "id": "MR-05",
+    "method": "voice.make_vad().is_speech on default FRAME=480 from actual speech sample",
+    "tag": "silero",
+    "frame_samples": 480,
+    "native_512_active": 1457,
+    "native_512_count": 1875,
+    "actual_active": 0,
+    "actual_count": 2000,
+    "pass": false,
+    "note": "512-window direct inference is a runtime control, not window-level human labels."
+  }
+]

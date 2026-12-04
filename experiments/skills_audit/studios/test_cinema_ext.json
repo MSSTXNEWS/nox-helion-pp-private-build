@@ -1,0 +1,71 @@
+{
+  "module": "test_cinema_ext.py",
+  "tests_run": 10,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_cinema_ext.T.test_admit",
+      "status": "pass",
+      "seconds": 0.00015,
+      "calls": []
+    },
+    {
+      "id": "test_cinema_ext.T.test_cast",
+      "status": "pass",
+      "seconds": 7.6e-05,
+      "calls": []
+    },
+    {
+      "id": "test_cinema_ext.T.test_catalog_showcase_nav",
+      "status": "pass",
+      "seconds": 0.000142,
+      "calls": []
+    },
+    {
+      "id": "test_cinema_ext.T.test_dual_edit",
+      "status": "pass",
+      "seconds": 0.00011,
+      "calls": []
+    },
+    {
+      "id": "test_cinema_ext.T.test_external",
+      "status": "pass",
+      "seconds": 6.6e-05,
+      "calls": []
+    },
+    {
+      "id": "test_cinema_ext.T.test_library",
+      "status": "pass",
+      "seconds": 0.000146,
+      "calls": []
+    },
+    {
+      "id": "test_cinema_ext.T.test_media_roundtrip",
+      "status": "pass",
+      "seconds": 0.044888,
+      "calls": []
+    },
+    {
+      "id": "test_cinema_ext.T.test_observation",
+      "status": "pass",
+      "seconds": 0.000117,
+      "calls": []
+    },
+    {
+      "id": "test_cinema_ext.T.test_photo",
+      "status": "pass",
+      "seconds": 0.002587,
+      "calls": []
+    },
+    {
+      "id": "test_cinema_ext.T.test_story",
+      "status": "pass",
+      "seconds": 7e-05,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

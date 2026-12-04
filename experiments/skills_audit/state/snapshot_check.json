@@ -1,0 +1,354 @@
+{
+  "commit": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "checks": [
+    {
+      "path": "deploy/razum/ostatok.py",
+      "expected_blob_sha": "09cb0dcafbb2fab11bd065f91f7b185fb12390eb",
+      "actual_blob_sha": "09cb0dcafbb2fab11bd065f91f7b185fb12390eb",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/reasoning2.py",
+      "expected_blob_sha": "f40dc73dbfe5dae6c30bc414f012361a3a52da85",
+      "actual_blob_sha": "f40dc73dbfe5dae6c30bc414f012361a3a52da85",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/common.py",
+      "expected_blob_sha": "b514413b04c287d8b680db85e4989ac03c8b610a",
+      "actual_blob_sha": "b514413b04c287d8b680db85e4989ac03c8b610a",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/router.py",
+      "expected_blob_sha": "787c4ce819e92cb613100d9cc035b447ad72b498",
+      "actual_blob_sha": "787c4ce819e92cb613100d9cc035b447ad72b498",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/svod.py",
+      "expected_blob_sha": "787feb7e6b3dd809c83b4068c6ee54d9e373d8ff",
+      "actual_blob_sha": "787feb7e6b3dd809c83b4068c6ee54d9e373d8ff",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/roles.py",
+      "expected_blob_sha": "7ced3e4308521e0af231ba316a7b049ca266381c",
+      "actual_blob_sha": "7ced3e4308521e0af231ba316a7b049ca266381c",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/cancel.py",
+      "expected_blob_sha": "cfd284ab7b20e54bb33a0619f213fce564113097",
+      "actual_blob_sha": "cfd284ab7b20e54bb33a0619f213fce564113097",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/self_confidence.py",
+      "expected_blob_sha": "6478ea3e71381a96523ec8a17756989074a2d2dc",
+      "actual_blob_sha": "6478ea3e71381a96523ec8a17756989074a2d2dc",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/svod_nli.py",
+      "expected_blob_sha": "00275a3ec472ee02e562e72dad38f4abbd397b78",
+      "actual_blob_sha": "00275a3ec472ee02e562e72dad38f4abbd397b78",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_mind4.py",
+      "expected_blob_sha": "703d6005068ea0bed77fe79f1e01e9d164a50d2f",
+      "actual_blob_sha": "703d6005068ea0bed77fe79f1e01e9d164a50d2f",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_reason.py",
+      "expected_blob_sha": "963edefbb84dd6b7ae47db46ee71f8bc01760308",
+      "actual_blob_sha": "963edefbb84dd6b7ae47db46ee71f8bc01760308",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/self_view.py",
+      "expected_blob_sha": "6079d10b4720df6a22ec3582d7447a966917aac9",
+      "actual_blob_sha": "6079d10b4720df6a22ec3582d7447a966917aac9",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/provenance.py",
+      "expected_blob_sha": "4fc34db9fb324724a88bdd53b28b850800764394",
+      "actual_blob_sha": "4fc34db9fb324724a88bdd53b28b850800764394",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/planner.py",
+      "expected_blob_sha": "b5bdd7106f26515237d21ffd92b83be96964248e",
+      "actual_blob_sha": "b5bdd7106f26515237d21ffd92b83be96964248e",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/brain_boot.py",
+      "expected_blob_sha": "c6c9f465ea80fe6bee16b68e493852d03124dca0",
+      "actual_blob_sha": "c6c9f465ea80fe6bee16b68e493852d03124dca0",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/selfwork.py",
+      "expected_blob_sha": "dd8a5722faa27166f6a436fb492ec63c08949e87",
+      "actual_blob_sha": "dd8a5722faa27166f6a436fb492ec63c08949e87",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_plan.py",
+      "expected_blob_sha": "62777e18864b99c00d9fc406a877054861380624",
+      "actual_blob_sha": "62777e18864b99c00d9fc406a877054861380624",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_memory.py",
+      "expected_blob_sha": "00bb6af45786ea593242bdfc95470b67ed15aa36",
+      "actual_blob_sha": "00bb6af45786ea593242bdfc95470b67ed15aa36",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_selfbuild.py",
+      "expected_blob_sha": "ac5809d4310b836db3edd3a7367e60282197a3bc",
+      "actual_blob_sha": "ac5809d4310b836db3edd3a7367e60282197a3bc",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/selfcore.py",
+      "expected_blob_sha": "8be0e5aa4994a88866040deb6cc6fd292f7ac9c0",
+      "actual_blob_sha": "8be0e5aa4994a88866040deb6cc6fd292f7ac9c0",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/evals.py",
+      "expected_blob_sha": "03e9dc01fb87c899613a7e184c40fdaf4ce18e08",
+      "actual_blob_sha": "03e9dc01fb87c899613a7e184c40fdaf4ce18e08",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/reasoning.py",
+      "expected_blob_sha": "870ddd951939c49a3057a09b88f74a3b9a6c8a2c",
+      "actual_blob_sha": "870ddd951939c49a3057a09b88f74a3b9a6c8a2c",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/svod_ext.py",
+      "expected_blob_sha": "b1bd049d984b278fe71726efc6c58d3969e1b577",
+      "actual_blob_sha": "b1bd049d984b278fe71726efc6c58d3969e1b577",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/self_skill.py",
+      "expected_blob_sha": "43f24d31b01f3232f088b1ef43939b462897283e",
+      "actual_blob_sha": "43f24d31b01f3232f088b1ef43939b462897283e",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/forecast_p03.py",
+      "expected_blob_sha": "33bc959922fb130a0fc6e32535a1e637b7f6ec64",
+      "actual_blob_sha": "33bc959922fb130a0fc6e32535a1e637b7f6ec64",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_soul2.py",
+      "expected_blob_sha": "b55aa7a2f50790ca9e53a6172bf87f30f9c95211",
+      "actual_blob_sha": "b55aa7a2f50790ca9e53a6172bf87f30f9c95211",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/ledger.py",
+      "expected_blob_sha": "c2111d785061b6ea2bfcbba89df8c7892902fb0b",
+      "actual_blob_sha": "c2111d785061b6ea2bfcbba89df8c7892902fb0b",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/self_agency.py",
+      "expected_blob_sha": "27d2b03ccf5d49f7c715b34b1845c1184e66f892",
+      "actual_blob_sha": "27d2b03ccf5d49f7c715b34b1845c1184e66f892",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/actions.py",
+      "expected_blob_sha": "eb39d8c7e981f16da3c993107f79982d69723500",
+      "actual_blob_sha": "eb39d8c7e981f16da3c993107f79982d69723500",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/self_appraisal.py",
+      "expected_blob_sha": "af917f7e83f8bb42c151bfd7be60db0b002a607d",
+      "actual_blob_sha": "af917f7e83f8bb42c151bfd7be60db0b002a607d",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/self_humor.py",
+      "expected_blob_sha": "6608d2e9f997a337a12d53738ca6d46dee2ef9f8",
+      "actual_blob_sha": "6608d2e9f997a337a12d53738ca6d46dee2ef9f8",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/self_reflect.py",
+      "expected_blob_sha": "77ff8e9d4c1e8123adc1ccb11dde383da6e5f979",
+      "actual_blob_sha": "77ff8e9d4c1e8123adc1ccb11dde383da6e5f979",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/self_character.py",
+      "expected_blob_sha": "86ef23c082da32f85e81b3701ae6128212555123",
+      "actual_blob_sha": "86ef23c082da32f85e81b3701ae6128212555123",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_mem2.py",
+      "expected_blob_sha": "53b4351b097d03590b28115311d1e31c1cf4cbb2",
+      "actual_blob_sha": "53b4351b097d03590b28115311d1e31c1cf4cbb2",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/longctx.py",
+      "expected_blob_sha": "f2eaa484cb37c392cf02c152b5d8a676df91ff9c",
+      "actual_blob_sha": "f2eaa484cb37c392cf02c152b5d8a676df91ff9c",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/reflex.py",
+      "expected_blob_sha": "e8377612eb350dee82cf04ecdc5e1066ca4c5978",
+      "actual_blob_sha": "e8377612eb350dee82cf04ecdc5e1066ca4c5978",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/passport.py",
+      "expected_blob_sha": "8c29a817a298ce19cc8f5108070d0d5019e2ceeb",
+      "actual_blob_sha": "8c29a817a298ce19cc8f5108070d0d5019e2ceeb",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/projmem.py",
+      "expected_blob_sha": "6cfeeda73ee3757f72ab8085bc4f5f70ffb046f1",
+      "actual_blob_sha": "6cfeeda73ee3757f72ab8085bc4f5f70ffb046f1",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_soul.py",
+      "expected_blob_sha": "39a95702388775ed7d24cb32c9acf20d9d409d2e",
+      "actual_blob_sha": "39a95702388775ed7d24cb32c9acf20d9d409d2e",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/council_events.py",
+      "expected_blob_sha": "03dc85277db7351a75067adb1622c0f77818533b",
+      "actual_blob_sha": "03dc85277db7351a75067adb1622c0f77818533b",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/memory.py",
+      "expected_blob_sha": "b193ec767ef616199b34b03ecf9e6c9671b98b8d",
+      "actual_blob_sha": "b193ec767ef616199b34b03ecf9e6c9671b98b8d",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/razum_service.py",
+      "expected_blob_sha": "488c11ab913964177823103739a06b1873867f17",
+      "actual_blob_sha": "488c11ab913964177823103739a06b1873867f17",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/web_bridge.py",
+      "expected_blob_sha": "4ca10283576fa650e01d436d0d802bb981a20738",
+      "actual_blob_sha": "4ca10283576fa650e01d436d0d802bb981a20738",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/council_bridge.py",
+      "expected_blob_sha": "18daf925fcef74f93a3a839d323417120cb6001f",
+      "actual_blob_sha": "18daf925fcef74f93a3a839d323417120cb6001f",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/council_run.py",
+      "expected_blob_sha": "a15b07b4bb832dac05cf1111b4ca0425c72a53e5",
+      "actual_blob_sha": "a15b07b4bb832dac05cf1111b4ca0425c72a53e5",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/continuity.py",
+      "expected_blob_sha": "33a746b9b844fe9e186262cdf8d93a1f728145df",
+      "actual_blob_sha": "33a746b9b844fe9e186262cdf8d93a1f728145df",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/passk.py",
+      "expected_blob_sha": "d1a933e531d8fcf985634cc2670e1be397b8ae99",
+      "actual_blob_sha": "d1a933e531d8fcf985634cc2670e1be397b8ae99",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/integrate_work.py",
+      "expected_blob_sha": "cc4b323d205ee8117b56324ddc283b05c05e0607",
+      "actual_blob_sha": "cc4b323d205ee8117b56324ddc283b05c05e0607",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/smart_chat.py",
+      "expected_blob_sha": "c35f675c6a1b4779c0765eaa3712cf8f86b6873a",
+      "actual_blob_sha": "c35f675c6a1b4779c0765eaa3712cf8f86b6873a",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_soul3.py",
+      "expected_blob_sha": "07527392f6e90d45950fbb7cb2e21af2fa7b4db4",
+      "actual_blob_sha": "07527392f6e90d45950fbb7cb2e21af2fa7b4db4",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_reason2.py",
+      "expected_blob_sha": "43f56d077e1736fdb31485e4077a41885f5c0b43",
+      "actual_blob_sha": "43f56d077e1736fdb31485e4077a41885f5c0b43",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_mind3.py",
+      "expected_blob_sha": "7082857e9b085c274e973146b8ccb9c8cf87de46",
+      "actual_blob_sha": "7082857e9b085c274e973146b8ccb9c8cf87de46",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/depgraph.py",
+      "expected_blob_sha": "587970e9537ba0be83ea9a16f4aa1d57a2287945",
+      "actual_blob_sha": "587970e9537ba0be83ea9a16f4aa1d57a2287945",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/selfimprove.py",
+      "expected_blob_sha": "8b9aa7d083ca6c4419bdbf0b3151bc6c311c1d7f",
+      "actual_blob_sha": "8b9aa7d083ca6c4419bdbf0b3151bc6c311c1d7f",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/self_interest.py",
+      "expected_blob_sha": "d29e97c65115a7340c9c11c5877d86cc9eb021d8",
+      "actual_blob_sha": "d29e97c65115a7340c9c11c5877d86cc9eb021d8",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_self.py",
+      "expected_blob_sha": "b4e6014df78858e9671c2249c240fb43f1179da6",
+      "actual_blob_sha": "b4e6014df78858e9671c2249c240fb43f1179da6",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_mind5.py",
+      "expected_blob_sha": "2787aa16f9169891c771add34bb7c475f5261876",
+      "actual_blob_sha": "2787aa16f9169891c771add34bb7c475f5261876",
+      "matches": true
+    },
+    {
+      "path": "deploy/razum/abilities_registry.py",
+      "expected_blob_sha": "f1c735dcce875506c2ca97dd7847b7840b43f2e9",
+      "actual_blob_sha": "f1c735dcce875506c2ca97dd7847b7840b43f2e9",
+      "matches": true
+    }
+  ],
+  "all_match": true
+}

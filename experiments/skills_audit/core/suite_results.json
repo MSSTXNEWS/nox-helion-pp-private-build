@@ -1,0 +1,2101 @@
+[
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_mem2.T.test_M049",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M050",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M055",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M056",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M063",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M069",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M147",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M150",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M154",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M182",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M197",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mem2.T.test_M200",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 12,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.0474158159995568
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_memory.T.test_M043",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M044",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M045_M046",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M047",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M052",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M057",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M058",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M061",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M062",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M064",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M065",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M066",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M083",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_memory.T.test_M084",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 14,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.0390084279988514
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_mind3.T.test_M026",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M028",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M033",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M034",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M036",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M037",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M048",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M067",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M070",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M078",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M081",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M085",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M101",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M105",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M111",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M113",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M118",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M119",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M130",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M131",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M136",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M137",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M138",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M144",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M145",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M146",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M148",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M152",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M153",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M157",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M162",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M163",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M174",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M176",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M177",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M179",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M181",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M186",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M190",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M192",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M198",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind3.T.test_M199",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 42,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.0635531230000197
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_mind4.T.test_M008",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M030",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M051",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M053",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M054",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M059",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M060",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M076",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M095",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M096",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M104",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M106",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M107",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M108",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind4.T.test_M116",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 15,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.03963832699992054
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_mind5.T.test_M132",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M134",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M140",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M141",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M142",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M149",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M151",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M155",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M156",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M158",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M159",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M160",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M161",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M164",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M165",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M166",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M167",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M169",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M170_M180",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M171",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M175",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M178",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M183",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M184",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M187",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M188",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M191",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M193",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M196",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M201",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_mind5.T.test_M202",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 31,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.038017693999790936
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_plan_self.TP.test_M071",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M072",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M073",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M074",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M077",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M079",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M080",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M082",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M086",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M087",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M088",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M089",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M090",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M091",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M092",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M093",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TP.test_M094",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TS.test_M031",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TS.test_M035",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TS.test_M038",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TS.test_M040",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TS.test_M097_M098",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TS.test_M099",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TS.test_M100",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TS.test_M102",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_plan_self.TS.test_M103",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 26,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.04578076999860059
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_reason.T.test_M001",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M002_M009_M007",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M011_M003",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M012",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M015",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M016",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M017",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M019",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M022",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M024",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M025",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M029",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M039",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason.T.test_M041_M042",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 14,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.03737316099977761
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_reason2.T.test_M004",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M005",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M006",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M010",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M013",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M014",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M018",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M020",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M021",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M023",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M027",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M114",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M115",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_reason2.T.test_M172_M173",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 14,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 1.0714313480002602
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_registry.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_registry.T.test_counts_and_modules",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_registry.T.test_every_test_mentions_id",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_registry.T.test_soul_and_new_modules",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 3,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.22767209399899002
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_selfbuild.T.test_M109",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M110",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M112",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M117",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M120",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M121_M124",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M122",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M123",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M125",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M126",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M127_M129",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M128",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M133",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M135",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M139",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M143",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M185",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M189",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M194",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_selfbuild.T.test_M195",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 20,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.5469369660004304
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_soul.T.test_S09",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S12",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S13",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S14",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S15",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S17",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S24",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S25",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S33",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S34",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S42",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S45",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S57",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S65",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul.T.test_S70",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 15,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.038202060999537935
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_soul2.T.test_S07",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul2.T.test_S10",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul2.T.test_S16",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul2.T.test_S28",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul2.T.test_S37",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul2.T.test_S46",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul2.T.test_S62",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul2.T.test_S63",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 8,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.04411266500028432
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_abilities_soul3.T.test_S02",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S03",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S06",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S08",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S11",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S20",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S21",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S23",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S26",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S27",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S39",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S40",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S50",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S61",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S64",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S66",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S67",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S68",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S69",
+        "status": "passed"
+      },
+      {
+        "id": "test_abilities_soul3.T.test_S71",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 20,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.041243818999646464
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_brain.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_brain.T.test_boot_and_read",
+        "status": "passed"
+      },
+      {
+        "id": "test_brain.T.test_gated",
+        "status": "passed"
+      },
+      {
+        "id": "test_brain.T.test_gather_not_wait_slowest",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 3,
+    "success": true,
+    "blocked_external_attempts": [
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 39620)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 39620)"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 3.0914798009998776
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_brainstatus.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_brainstatus.T.test_active_hold_roles",
+        "status": "passed"
+      },
+      {
+        "id": "test_brainstatus.T.test_hold_without_report",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 2,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.08408408099967346
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_ability_m4.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_ability_m4.T.test_all_routes_stateless_and_json",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_ability_m4.T.test_old_routes_intact",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 2,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.09866918200168584
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_actions.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_actions.T.test_017",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_actions.T.test_018",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_actions.T.test_020",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_actions.T.test_0902",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_actions.T.test_guard_each_check_and_timeout_reconcile",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_actions.T.test_guard_revoked_after_queue",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 6,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.035035938999499194
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_cancel.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_cancel.T.test_01_leases_have_consumers_children_have_request",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_cancel.T.test_02_cancel_in_each_phase",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_cancel.T.test_03_late_token_after_receipt",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_cancel.T.test_council_stops_on_cancel",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_cancel.T.test_slow_cancel_flagged_not_hidden",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 5,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.07758427699991444
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_core_council_mem.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_core_council_mem.TC.test_claims_waves",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_core_council_mem.TC.test_first_wave_pin",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_core_council_mem.TC.test_next_wave",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_core_council_mem.TC.test_panel_cap",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_core_council_mem.TC.test_plan_deadline",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_core_council_mem.TC.test_senior_dispute_summary",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_core_council_mem.TM.test_cache",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_core_council_mem.TM.test_daycycle",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_core_council_mem.TM.test_episodes_short",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_core_council_mem.TM.test_forecast_mem",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_core_council_mem.TM.test_readmap",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 11,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.03838262499994016
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_ledger.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_ledger.T.test_four_crash_points",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_ledger.T.test_lost_reply_after_save",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_ledger.T.test_unknown_external_goes_to_reconcile",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_ledger.T.test_verify_detects_tampered_artifact",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 4,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.11686352099968644
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_p1_b12_b06_b13.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_p1_b12_b06_b13.TB06.test_full_report",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_b12_b06_b13.TB12.test_disconnect_not_cancel",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_b12_b06_b13.TB12.test_two_dialogs_bridge",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_b12_b06_b13.TB13.test_recover_and_file",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_b12_b06_b13.TWire.test_service_wiring",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 5,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.18506330600030196
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_p1_council_planner.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_p1_council_planner.T.test_0701",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_council_planner.T.test_0702",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_council_planner.T.test_0901",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 3,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.0361872850007785
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_p1_evals.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_p1_evals.T.test_b01",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_evals.T.test_b02",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_evals.T.test_b03",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_evals.T.test_b05",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 4,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.03647387700038962
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_p1_reasoning.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_p1_reasoning.T.test_002",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_reasoning.T.test_003",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_reasoning.T.test_004",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_reasoning.T.test_008",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_reasoning.T.test_010",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_reasoning.T.test_011",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_reasoning.T.test_012",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_reasoning.T.test_016",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_reasoning.T.test_021",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_reasoning.T.test_022",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 10,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.036296600999776274
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_p1_self_dep.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_p1_self_dep.TDep.test_p02",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_self_dep.TDep.test_revoke",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_self_dep.TSelf.test_0501",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_self_dep.TSelf.test_no_training",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 4,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.03957213100147783
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_p1_svod.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_p1_svod.T.test_0401",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_svod.T.test_0402",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_svod.T.test_0403",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_svod.T.test_0404",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_svod.T.test_0405",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p1_svod.T.test_0407",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 6,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.044679652999548125
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_p2_projmem.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_p2_projmem.T11.test_01",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_02",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_03",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_04",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_05",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_06",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_07",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_08",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_09",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_10",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_11",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_12",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_13",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.T11.test_14",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.TP03.test_p03_01_freeze_and_late",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.TP03.test_p03_02_brier_ci",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_p2_projmem.TP03.test_p03_03_uncertain",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 17,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.0808341690008092
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_passk.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_passk.T.test_01_inputs_artifact",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passk.T.test_02_reference_pilot_and_120_runs",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passk.T.test_03_substituted_final_pass4_zero",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passk.T.test_dialogs_independent",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passk.T.test_false_receipt_and_extra_write_counted",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passk.T.test_mean_success_does_not_justify_wrong_write",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passk.T.test_volatile_normalised_only_named",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 7,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.07235911799944006
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_passport.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_passport.T.test_1301_ram_rule",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passport.T.test_1301_stopped_service_old_row",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passport.T.test_1302_capability",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passport.T.test_1303_connect_fixtures",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passport.T.test_1304_probe_fallback",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_passport.T.test_1305_continuity",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 6,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.037764603001051
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_reasoning.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_reasoning.T.test_005_006",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_reasoning.T.test_007",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_reasoning.T.test_009",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_reasoning.T.test_013",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_reasoning.T.test_014",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_reasoning.T.test_015",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_reasoning.T.test_019",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 7,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.036567630000718054
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_canon_svod.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_canon_svod.RZN001Cycle.test_canon_roots_count_shown",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.RZN001Cycle.test_mutual_citation_zero_roots",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD01.test_exception_and_nan_leave_no_partial_penalty",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD01.test_int_and_str_keys_both_directions",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD01.test_unknown_labels_hold",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD02.test_both_dedup_paths_keep_variants",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD02.test_copy_does_not_change_other_penalty",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD02.test_units_and_negation_not_merged",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD02.test_verbatim_copy_two_calls_three_names",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD03.test_body_down_unresolved",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD03.test_body_down_without_dissent_falls_to_best",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD03.test_fifth_objection_reaches_body",
+        "status": "passed"
+      },
+      {
+        "id": "test_canon_svod.SVD03.test_fifth_survives_tiny_budget",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 13,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.05177669600016088
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_provenance.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_provenance.T.test_canon_through_svod",
+        "status": "passed"
+      },
+      {
+        "id": "test_provenance.T.test_canon_two_independent",
+        "status": "passed"
+      },
+      {
+        "id": "test_provenance.T.test_dissent_27_vs_99_reaches_final",
+        "status": "passed"
+      },
+      {
+        "id": "test_provenance.T.test_minority_survives_top_cut",
+        "status": "passed"
+      },
+      {
+        "id": "test_provenance.T.test_single_ground_not_closed",
+        "status": "passed"
+      },
+      {
+        "id": "test_provenance.T.test_translation_by_embed",
+        "status": "passed"
+      },
+      {
+        "id": "test_provenance.T.test_with_weights_roles",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 7,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.052510903999063885
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_razum.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_razum.T.test_chat_body_down",
+        "status": "passed"
+      },
+      {
+        "id": "test_razum.T.test_council_hold",
+        "status": "passed"
+      },
+      {
+        "id": "test_razum.T.test_env_urls",
+        "status": "passed"
+      },
+      {
+        "id": "test_razum.T.test_memory_sleep",
+        "status": "passed"
+      },
+      {
+        "id": "test_razum.T.test_reflex",
+        "status": "passed"
+      },
+      {
+        "id": "test_razum.T.test_seed_ya",
+        "status": "passed"
+      },
+      {
+        "id": "test_razum.T.test_svod_degrades",
+        "status": "passed"
+      },
+      {
+        "id": "test_razum.T.test_voice_calib",
+        "status": "passed"
+      },
+      {
+        "id": "test_razum.T.test_web_bridge_down",
+        "status": "passed"
+      },
+      {
+        "id": "test_razum.T.test_work_both_formats",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 10,
+    "success": true,
+    "blocked_external_attempts": [
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 0.10294058900035452
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_roles.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_roles.T.test_council_pool_gets_new_live_advisors",
+        "status": "passed"
+      },
+      {
+        "id": "test_roles.T.test_roles_by_disk_priority_and_hold",
+        "status": "passed"
+      },
+      {
+        "id": "test_roles.T.test_shards_partial",
+        "status": "passed"
+      },
+      {
+        "id": "test_roles.T.test_svod_hold_without_roles",
+        "status": "passed"
+      },
+      {
+        "id": "test_roles.T.test_svod_moa_tag_and_hold",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 5,
+    "success": true,
+    "blocked_external_attempts": [
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59991)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59990)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59991)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59990)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59990)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59990)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59991)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59991)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59990)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59990)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59991)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59991)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59990)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59991)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59991)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59990)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59990)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59990)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59991)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 59991)"
+      },
+      {
+        "kind": "network",
+        "target": "('127.0.0.1', 1)"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 0.07972860200061405
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_router.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_router.T.test_garbage",
+        "status": "passed"
+      },
+      {
+        "id": "test_router.T.test_model",
+        "status": "passed"
+      },
+      {
+        "id": "test_router.T.test_no_model_fallback",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 3,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.06630175200007216
+  },
+  {
+    "test_file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_selfwork.py",
+    "model_weights_used": false,
+    "isolation": "fresh-process; temporary-NOX_ROOT; only owned-loopback",
+    "cases": [
+      {
+        "id": "test_selfwork.T.test_cycle_staging_and_guards",
+        "status": "passed"
+      },
+      {
+        "id": "test_selfwork.T.test_models_only_code",
+        "status": "passed"
+      },
+      {
+        "id": "test_selfwork.T.test_zhold_when_no_models",
+        "status": "passed"
+      }
+    ],
+    "tests_run": 3,
+    "success": true,
+    "blocked_external_attempts": [],
+    "exit_code": 0,
+    "seconds": 0.560832223000034
+  }
+]

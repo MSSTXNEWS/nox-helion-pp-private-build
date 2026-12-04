@@ -1,0 +1,28 @@
+{
+  "freeform_correction": false,
+  "registered_correction": true,
+  "upstream_appraisal_delivered": [
+    true,
+    true
+  ],
+  "caution_unconsumed_after_two_chat_calls": true,
+  "repeated_same_probe": [
+    [
+      1,
+      "active"
+    ],
+    [
+      2,
+      "active"
+    ],
+    [
+      3,
+      "deferred"
+    ]
+  ],
+  "current_view": "owner:коллаж",
+  "previous_view": "минимализм",
+  "picked_task": "FIRST",
+  "selected_alternative": 0,
+  "staging_only": true
+}

@@ -1,0 +1,35 @@
+{
+  "module": "test_persona_media_ext.py",
+  "tests_run": 4,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_persona_media_ext.T.test_persona",
+      "status": "pass",
+      "seconds": 0.00509,
+      "calls": []
+    },
+    {
+      "id": "test_persona_media_ext.T.test_script_music",
+      "status": "pass",
+      "seconds": 0.000559,
+      "calls": []
+    },
+    {
+      "id": "test_persona_media_ext.T.test_sound_radio",
+      "status": "pass",
+      "seconds": 0.007313,
+      "calls": []
+    },
+    {
+      "id": "test_persona_media_ext.T.test_video",
+      "status": "pass",
+      "seconds": 0.000234,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

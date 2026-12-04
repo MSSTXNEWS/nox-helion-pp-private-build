@@ -1,0 +1,167 @@
+{
+  "schema": "nox.audit.assets.v1",
+  "files": {
+    "e5.model": {
+      "bytes": 118054593,
+      "sha256": "4d24e2bc01a447951524466ef533e52944bf48509e6552810bcee1a2711cb02c",
+      "url": "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx/model_int8.onnx",
+      "origin": "Xenova/multilingual-e5-small@761b726dd34fb83930e26aab4e9ac3899aa1fa78"
+    },
+    "e5.tokenizer": {
+      "bytes": 17082730,
+      "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+      "url": "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/tokenizer.json",
+      "origin": "Xenova/multilingual-e5-small@761b726dd34fb83930e26aab4e9ac3899aa1fa78"
+    },
+    "rerank.model": {
+      "bytes": 118620016,
+      "sha256": "6c2513767fb63d008a4377bef7a7a3555433d9436342bb53e35a3a72ffc52d4b",
+      "url": "https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/1427fd652930e4ba29e8149678df786c240d8825/onnx/model_quint8_avx2.onnx",
+      "origin": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1@1427fd652930e4ba29e8149678df786c240d8825"
+    },
+    "rerank.tokenizer": {
+      "bytes": 17082660,
+      "sha256": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+      "url": "https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/1427fd652930e4ba29e8149678df786c240d8825/tokenizer.json",
+      "origin": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1@1427fd652930e4ba29e8149678df786c240d8825"
+    },
+    "nli.model": {
+      "bytes": 47219789,
+      "sha256": "aeb85d1b156a0a206e7fa9d2f7bc483330e1b88775969c3ee4ef89ccf5b2b94a",
+      "url": "https://huggingface.co/Stepami/rubert-tiny-bilingual-nli-onnx/resolve/7af4923a3c2c4b6ffc633dbc37e0a2009337f4e2/model.onnx",
+      "origin": "Stepami/rubert-tiny-bilingual-nli-onnx@7af4923a3c2c4b6ffc633dbc37e0a2009337f4e2"
+    },
+    "nli.tokenizer": {
+      "bytes": 468145,
+      "sha256": "b177f8e2180f8c6e966217bafa371a76523c1d079a1a83e089ffcb2296845231",
+      "url": "https://huggingface.co/Stepami/rubert-tiny-bilingual-nli-onnx/resolve/7af4923a3c2c4b6ffc633dbc37e0a2009337f4e2/tokenizer.json",
+      "origin": "Stepami/rubert-tiny-bilingual-nli-onnx@7af4923a3c2c4b6ffc633dbc37e0a2009337f4e2"
+    },
+    "sentiment.model": {
+      "bytes": 11965912,
+      "sha256": "a824418c57cca8ee64b6ed883d8c2623a5fb3e9b62ea714490b7aab85b60ab8a",
+      "url": "https://huggingface.co/onnx-community/rubert-tiny-sentiment-balanced-ONNX/resolve/822213a162cb33e1ed632625a4433d327f0d6e10/onnx/model_int8.onnx",
+      "origin": "onnx-community/rubert-tiny-sentiment-balanced-ONNX@822213a162cb33e1ed632625a4433d327f0d6e10"
+    },
+    "sentiment.tokenizer": {
+      "bytes": 705727,
+      "sha256": "064a132db204e46351abb4c3acb9da22fc4a837390be3b87877e79212e10dffa",
+      "url": "https://huggingface.co/onnx-community/rubert-tiny-sentiment-balanced-ONNX/resolve/822213a162cb33e1ed632625a4433d327f0d6e10/tokenizer.json",
+      "origin": "onnx-community/rubert-tiny-sentiment-balanced-ONNX@822213a162cb33e1ed632625a4433d327f0d6e10"
+    },
+    "vad.model": {
+      "bytes": 2243022,
+      "sha256": "a4a068cd6cf1ea8355b84327595838ca748ec29a25bc91fc82e6c299ccdc5808",
+      "url": "https://huggingface.co/onnx-community/silero-vad/resolve/e71cae966052b992a7eca6b17738916ce0eca4ec/onnx/model.onnx",
+      "origin": "mapped onnx-community/silero-vad pinned snapshot"
+    },
+    "vad.speech": {
+      "bytes": 1920044,
+      "sha256": "89f17d9c94c4b31eb320f424628bcbc920abaddbee6e2760fd868bfb1d9a2e47",
+      "url": "https://raw.githubusercontent.com/snakers4/silero-vad/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4/tests/data/test.wav",
+      "origin": "public test sample from Silero repo"
+    },
+    "smart_turn.model": {
+      "bytes": 8679182,
+      "sha256": "2bb026316b14a660486a75b1733cd3fbab8c2fd0314dc9af7be49f8cca967e4f",
+      "url": "https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/f766f81d3cfdf7737ac64aad813d91bbfd56bf93/smart-turn-v3.2-cpu.onnx",
+      "origin": "Pipecat Smart Turn v3.2 CPU"
+    },
+    "smart_turn.corpus": {
+      "bytes": 1080,
+      "sha256": "d92deb0593231735e57b1fbf21bf4f72c635851eb6de196d7c0159955802db82",
+      "url": null,
+      "origin": "local synthetic fixture generator"
+    },
+    "smart_turn.es0_end": {
+      "bytes": 197888,
+      "sha256": "64d97bc34a541e92c2c8b8e284ab4d08283de1da39b8dc319693f656b3223dd9",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.es0_mid": {
+      "bytes": 75008,
+      "sha256": "d375024f6cd561f45e548a86b48f0f7f6c7836bd4062bd56b4b579bc0f55c985",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.es1_end": {
+      "bytes": 254848,
+      "sha256": "990d84173421013186718aef508ea39e97f217da67de5e97f9db4e4f1e456ea3",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.es1_mid": {
+      "bytes": 94208,
+      "sha256": "dd7b7a60058dac1d8c0d62b839395f73dcdc19f8e3030e894f09685773993fbe",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.es2_end": {
+      "bytes": 233088,
+      "sha256": "0d3392f751e82a931264dee267af15c7cc40ca72fbbba31aee3535c2be3fef10",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.es2_mid": {
+      "bytes": 89088,
+      "sha256": "809df6dfdb968eb3f0ca1701979270e68215f6306bec5ba2ae4113e03f89b24f",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.ru0_end": {
+      "bytes": 208768,
+      "sha256": "4d2258196bdf5db7e86e30d6a1dfacc83309afca9912858ee1a6e2c6baf25618",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.ru0_mid": {
+      "bytes": 62848,
+      "sha256": "ec54fd5aceb2972d78b1567dd7aed5f3075a1a070199bfb8417d0b3f688bafed",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.ru1_end": {
+      "bytes": 248448,
+      "sha256": "3e77cde12e6b911b5db4bbd10d8be84b9f692ed3d040b68270dafaa4c7c3e410",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.ru1_mid": {
+      "bytes": 77568,
+      "sha256": "c2ea4a42a4ada11f37336e9a7c821b8eb15e60f031b9fcede703a76a49dffc5d",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.ru2_end": {
+      "bytes": 203008,
+      "sha256": "9c32496202effacbebbdac794ce0a1105437fcdf48304207c60c681ffbcf299d",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "smart_turn.ru2_mid": {
+      "bytes": 85888,
+      "sha256": "d0140dacee8ccfc267029d9f1cf36057a4c1ddfaf3f46f4bf957bf9f75ff44f7",
+      "url": null,
+      "origin": "local synthetic fixture generator, not human speech"
+    },
+    "chronos.model": {
+      "bytes": 34801999,
+      "sha256": "5e257134adfec08f7e26fb8771fd91e6a14c184c57b5353d0bfed3400aa23a23",
+      "url": "https://huggingface.co/TSFM-ai/chronos-bolt-tiny-onnx-browser/resolve/0feaee0c7c2919f78e63a843136d1f21aa984eff/model.onnx",
+      "origin": "TSFM.ai pinned conversion of Amazon Chronos"
+    },
+    "chronos.reference": {
+      "bytes": 123656,
+      "sha256": "fe93506260ecc24c132ad012026a205ab9b90611b1716b125b255b5d716e5925",
+      "url": "https://huggingface.co/TSFM-ai/chronos-bolt-tiny-onnx-browser/resolve/0feaee0c7c2919f78e63a843136d1f21aa984eff/reference-cases.json",
+      "origin": "TSFM.ai pinned conversion of Amazon Chronos"
+    },
+    "yamnet.model": {
+      "bytes": 4126810,
+      "sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+      "url": "https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite",
+      "origin": "Google MediaPipe YAMNet v1"
+    }
+  }
+}

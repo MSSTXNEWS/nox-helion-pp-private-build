@@ -1,0 +1,47 @@
+{
+  "module": "test_e2e.py",
+  "tests_run": 6,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_e2e.E2E.test_1_photo_e2e",
+      "status": "pass",
+      "seconds": 0.041289,
+      "calls": []
+    },
+    {
+      "id": "test_e2e.E2E.test_2_gigaam_priority",
+      "status": "pass",
+      "seconds": 0.01448,
+      "calls": []
+    },
+    {
+      "id": "test_e2e.E2E.test_3_gigaam_missing_falls_to_whisper",
+      "status": "pass",
+      "seconds": 0.000836,
+      "calls": []
+    },
+    {
+      "id": "test_e2e.E2E.test_4_train_pipeline",
+      "status": "pass",
+      "seconds": 0.023876,
+      "calls": []
+    },
+    {
+      "id": "test_e2e.E2E.test_5_retire_outside_models",
+      "status": "pass",
+      "seconds": 7.6e-05,
+      "calls": []
+    },
+    {
+      "id": "test_e2e.E2E.test_6_probe",
+      "status": "pass",
+      "seconds": 0.002504,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

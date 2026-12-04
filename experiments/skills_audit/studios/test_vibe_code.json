@@ -1,0 +1,53 @@
+{
+  "module": "test_vibe_code.py",
+  "tests_run": 7,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_vibe_code.T.test_b07",
+      "status": "pass",
+      "seconds": 2.062188,
+      "calls": []
+    },
+    {
+      "id": "test_vibe_code.T.test_integrate",
+      "status": "pass",
+      "seconds": 0.034591,
+      "calls": []
+    },
+    {
+      "id": "test_vibe_code.T.test_preview",
+      "status": "pass",
+      "seconds": 0.000104,
+      "calls": []
+    },
+    {
+      "id": "test_vibe_code.T.test_spec_and_bench",
+      "status": "pass",
+      "seconds": 0.000425,
+      "calls": []
+    },
+    {
+      "id": "test_vibe_code.T.test_voice_edit",
+      "status": "pass",
+      "seconds": 0.000623,
+      "calls": []
+    },
+    {
+      "id": "test_vibe_code.T.test_window",
+      "status": "pass",
+      "seconds": 5.7e-05,
+      "calls": []
+    },
+    {
+      "id": "test_vibe_code.T.test_workbench",
+      "status": "pass",
+      "seconds": 8.5e-05,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

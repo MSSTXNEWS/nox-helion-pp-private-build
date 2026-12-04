@@ -1,0 +1,41 @@
+{
+  "module": "test_media_orch.py",
+  "tests_run": 5,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_media_orch.T.test_checks",
+      "status": "pass",
+      "seconds": 0.001109,
+      "calls": []
+    },
+    {
+      "id": "test_media_orch.T.test_consilium",
+      "status": "pass",
+      "seconds": 0.000297,
+      "calls": []
+    },
+    {
+      "id": "test_media_orch.T.test_hold_and_guard",
+      "status": "pass",
+      "seconds": 0.003612,
+      "calls": []
+    },
+    {
+      "id": "test_media_orch.T.test_idempotent",
+      "status": "pass",
+      "seconds": 0.000639,
+      "calls": []
+    },
+    {
+      "id": "test_media_orch.T.test_marks",
+      "status": "pass",
+      "seconds": 7.5e-05,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

@@ -1,0 +1,89 @@
+{
+  "module": "test_workspace_ext.py",
+  "tests_run": 13,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_workspace_ext.T.test_book",
+      "status": "pass",
+      "seconds": 9.4e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_commands",
+      "status": "pass",
+      "seconds": 9.6e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_event_effect",
+      "status": "pass",
+      "seconds": 4.9e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_objects",
+      "status": "pass",
+      "seconds": 5.9e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_reading",
+      "status": "pass",
+      "seconds": 8.9e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_research",
+      "status": "pass",
+      "seconds": 7.3e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_resonance",
+      "status": "pass",
+      "seconds": 4e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_sketch",
+      "status": "pass",
+      "seconds": 5.6e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_themes",
+      "status": "pass",
+      "seconds": 6.7e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_tutor",
+      "status": "pass",
+      "seconds": 3.9e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_visual",
+      "status": "pass",
+      "seconds": 4.6e-05,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_work",
+      "status": "pass",
+      "seconds": 0.000449,
+      "calls": []
+    },
+    {
+      "id": "test_workspace_ext.T.test_world",
+      "status": "pass",
+      "seconds": 0.000102,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

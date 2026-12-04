@@ -1,0 +1,168 @@
+{
+  "starts": 30,
+  "nights": 30,
+  "training_examples_per_attempt": 1,
+  "validation_examples_per_attempt": 48,
+  "initial_diagnostic_examples_per_topic": 48,
+  "independent_test_examples_per_start_per_topic": 256,
+  "hidden_roles_shuffled_per_seed": true,
+  "duplicate_and_collision_attempts_per_run": 1,
+  "stats": {
+    "hunger": {
+      "mastered": {
+        "correct": 7680,
+        "initial_correct": 7680,
+        "n": 7680,
+        "attempts": 0,
+        "accuracy": 1.0,
+        "initial_accuracy": 1.0
+      },
+      "noise": {
+        "correct": 3905,
+        "initial_correct": 3848,
+        "n": 7680,
+        "attempts": 644,
+        "accuracy": 0.5084635416666666,
+        "initial_accuracy": 0.5010416666666667
+      },
+      "learnable": {
+        "correct": 6009,
+        "initial_correct": 3850,
+        "n": 7680,
+        "attempts": 256,
+        "accuracy": 0.782421875,
+        "initial_accuracy": 0.5013020833333334
+      },
+      "overall_correct": 17594,
+      "overall_accuracy": 0.7636284722222222
+    },
+    "rotation": {
+      "mastered": {
+        "correct": 7680,
+        "initial_correct": 7680,
+        "n": 7680,
+        "attempts": 300,
+        "accuracy": 1.0,
+        "initial_accuracy": 1.0
+      },
+      "noise": {
+        "correct": 3891,
+        "initial_correct": 3848,
+        "n": 7680,
+        "attempts": 300,
+        "accuracy": 0.506640625,
+        "initial_accuracy": 0.5010416666666667
+      },
+      "learnable": {
+        "correct": 6216,
+        "initial_correct": 3850,
+        "n": 7680,
+        "attempts": 300,
+        "accuracy": 0.809375,
+        "initial_accuracy": 0.5013020833333334
+      },
+      "overall_correct": 17787,
+      "overall_accuracy": 0.7720052083333333
+    },
+    "random": {
+      "mastered": {
+        "correct": 7680,
+        "initial_correct": 7680,
+        "n": 7680,
+        "attempts": 302,
+        "accuracy": 1.0,
+        "initial_accuracy": 1.0
+      },
+      "noise": {
+        "correct": 3893,
+        "initial_correct": 3848,
+        "n": 7680,
+        "attempts": 289,
+        "accuracy": 0.5069010416666667,
+        "initial_accuracy": 0.5010416666666667
+      },
+      "learnable": {
+        "correct": 6226,
+        "initial_correct": 3850,
+        "n": 7680,
+        "attempts": 309,
+        "accuracy": 0.8106770833333333,
+        "initial_accuracy": 0.5013020833333334
+      },
+      "overall_correct": 17799,
+      "overall_accuracy": 0.7725260416666667
+    },
+    "error_only": {
+      "mastered": {
+        "correct": 7680,
+        "initial_correct": 7680,
+        "n": 7680,
+        "attempts": 0,
+        "accuracy": 1.0,
+        "initial_accuracy": 1.0
+      },
+      "noise": {
+        "correct": 3919,
+        "initial_correct": 3848,
+        "n": 7680,
+        "attempts": 791,
+        "accuracy": 0.5102864583333333,
+        "initial_accuracy": 0.5010416666666667
+      },
+      "learnable": {
+        "correct": 4964,
+        "initial_correct": 3850,
+        "n": 7680,
+        "attempts": 109,
+        "accuracy": 0.6463541666666667,
+        "initial_accuracy": 0.5013020833333334
+      },
+      "overall_correct": 16563,
+      "overall_accuracy": 0.7188802083333333
+    }
+  },
+  "paired_comparisons": {
+    "rotation": {
+      "mean_difference_on_learnable": -0.026953125,
+      "paired_bootstrap_interval": [
+        -0.04895833333333333,
+        -0.005078125
+      ],
+      "wins_ties_losses": [
+        4,
+        14,
+        12
+      ]
+    },
+    "random": {
+      "mean_difference_on_learnable": -0.028255208333333334,
+      "paired_bootstrap_interval": [
+        -0.052083333333333336,
+        -0.002994791666666667
+      ],
+      "wins_ties_losses": [
+        3,
+        14,
+        13
+      ]
+    },
+    "error_only": {
+      "mean_difference_on_learnable": 0.13606770833333334,
+      "paired_bootstrap_interval": [
+        0.10390625,
+        0.16875
+      ],
+      "wins_ties_losses": [
+        25,
+        5,
+        0
+      ]
+    }
+  },
+  "journal": {
+    "filename": "hunger_decisions.jsonl",
+    "rows": 3600,
+    "bytes": 653216,
+    "sha256": "1b16cb81ee331221013d2556fab3ee219aa99bc544a1b615376c3999d8494496"
+  }
+}

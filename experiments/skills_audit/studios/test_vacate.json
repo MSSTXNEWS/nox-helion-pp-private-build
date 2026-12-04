@@ -1,0 +1,23 @@
+{
+  "module": "test_vacate.py",
+  "tests_run": 2,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_vacate.V.test_all",
+      "status": "pass",
+      "seconds": 0.004173,
+      "calls": []
+    },
+    {
+      "id": "test_vacate.V.test_hold_and_shm",
+      "status": "pass",
+      "seconds": 0.001346,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

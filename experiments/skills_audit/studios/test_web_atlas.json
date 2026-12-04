@@ -1,0 +1,41 @@
+{
+  "module": "test_web_atlas.py",
+  "tests_run": 5,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_web_atlas.T.test_atlas",
+      "status": "pass",
+      "seconds": 0.000108,
+      "calls": []
+    },
+    {
+      "id": "test_web_atlas.T.test_fresh_notices",
+      "status": "pass",
+      "seconds": 7e-05,
+      "calls": []
+    },
+    {
+      "id": "test_web_atlas.T.test_hold_pages",
+      "status": "pass",
+      "seconds": 5.6e-05,
+      "calls": []
+    },
+    {
+      "id": "test_web_atlas.T.test_inventory",
+      "status": "pass",
+      "seconds": 0.000445,
+      "calls": []
+    },
+    {
+      "id": "test_web_atlas.T.test_reader",
+      "status": "pass",
+      "seconds": 0.000658,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

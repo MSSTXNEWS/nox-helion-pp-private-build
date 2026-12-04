@@ -1,0 +1,599 @@
+{
+  "n": 20,
+  "passed": 12,
+  "failures": [
+    {
+      "id": "__main__.Independent.test_10_M006_no_evidence",
+      "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/core/independent_reason_plan.py\", line 88, in test_10_M006_no_evidence\n    self.assertFalse(r[\"final_ok\"],\"zero candidate passes provide no agreement evidence\")\nAssertionError: True is not false : zero candidate passes provide no agreement evidence\n"
+    },
+    {
+      "id": "__main__.Independent.test_11_M025_ru_es_question_drift",
+      "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/core/independent_reason_plan.py\", line 95, in test_11_M025_ru_es_question_drift\n    self.assertEqual([r[\"ok\"] for r in results],[False,False])\nAssertionError: Lists differ: [False, True] != [False, False]\n\nFirst differing element 1:\nTrue\nFalse\n\n- [False, True]\n+ [False, False]\n"
+    },
+    {
+      "id": "__main__.Independent.test_12_M039_ru_es_atomic_claims",
+      "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/core/independent_reason_plan.py\", line 103, in test_12_M039_ru_es_atomic_claims\n    self.assertEqual(observed,[[\"accepted\",\"open\"],[\"accepted\",\"open\"]])\nAssertionError: Lists differ: [['accepted', 'open'], ['open']] != [['accepted', 'open'], ['accepted', 'open']]\n\nFirst differing element 1:\n['open']\n['accepted', 'open']\n\n- [['accepted', 'open'], ['open']]\n+ [['accepted', 'open'], ['accepted', 'open']]\n?                         ++++++++++++\n\n"
+    },
+    {
+      "id": "__main__.Independent.test_13_M071_rollback_preserves_real_sentinel",
+      "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/core/independent_reason_plan.py\", line 110, in test_13_M071_rollback_preserves_real_sentinel\n    self.assertEqual(p.state,expected)\nAssertionError: {'dato': 17} != {'etiqueta': '<нет>', 'dato': 17}\n- {'dato': 17}\n+ {'dato': 17, 'etiqueta': '<нет>'}\n"
+    },
+    {
+      "id": "__main__.Independent.test_14_M072_revised_unknown_answer",
+      "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/core/independent_reason_plan.py\", line 116, in test_14_M072_revised_unknown_answer\n    self.assertIsNone(p.active,\"new unresolved answer must invalidate previous active branch\")\nAssertionError: 'sí' is not None : new unresolved answer must invalidate previous active branch\n"
+    },
+    {
+      "id": "__main__.Independent.test_16_M079_unexpected_actual_cost",
+      "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/core/independent_reason_plan.py\", line 127, in test_16_M079_unexpected_actual_cost\n    self.assertEqual((r[\"total_delta\"],r[\"overrun_source\"]),(7,\"повтор\"))\nAssertionError: Tuples differ: (0, None) != (7, 'повтор')\n\nFirst differing element 0:\n0\n7\n\n- (0, None)\n+ (7, 'повтор')\n"
+    },
+    {
+      "id": "__main__.Independent.test_20_M093_single_model_exceeds_capacity",
+      "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/core/independent_reason_plan.py\", line 150, in test_20_M093_single_model_exceeds_capacity\n    self.assertTrue(r.get(\"conflict\") or r.get(\"mode\") not in (\"parallel\",\"sequential\"),\nAssertionError: False is not true : sequential execution still cannot fit a 65-unit model in 48\n"
+    }
+  ],
+  "errors": [
+    {
+      "id": "__main__.Independent.test_07_M014_descendants",
+      "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/core/independent_reason_plan.py\", line 66, in test_07_M014_descendants\n    try:r=g.descendants(\"semilla\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/abilities_reason2.py\", line 144, in descendants\n    def descendants(self, x): return sorted(y for y in self.n if isinstance(self.n[y], tuple) and (x in self.n[y][0] or any(d in self.n[y][0] for d in self.descendants(x))))\n                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/abilities_reason2.py\", line 144, in <genexpr>\n    def descendants(self, x): return sorted(y for y in self.n if isinstance(self.n[y], tuple) and (x in self.n[y][0] or any(d in self.n[y][0] for d in self.descendants(x))))\n                                                                                                                                                       ^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/abilities_reason2.py\", line 144, in descendants\n    def descendants(self, x): return sorted(y for y in self.n if isinstance(self.n[y], tuple) and (x in self.n[y][0] or any(d in self.n[y][0] for d in self.descendants(x))))\n                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/abilities_reason2.py\", line 144, in <genexpr>\n    def descendants(self, x): return sorted(y for y in self.n if isinstance(self.n[y], tuple) and (x in self.n[y][0] or any(d in self.n[y][0] for d in self.descendants(x))))\n   \n[traceback shortened; original SHA-256 in trace_truncation metadata]\nkspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/abilities_reason2.py\", line 144, in descendants\n    def descendants(self, x): return sorted(y for y in self.n if isinstance(self.n[y], tuple) and (x in self.n[y][0] or any(d in self.n[y][0] for d in self.descendants(x))))\n                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/abilities_reason2.py\", line 144, in <genexpr>\n    def descendants(self, x): return sorted(y for y in self.n if isinstance(self.n[y], tuple) and (x in self.n[y][0] or any(d in self.n[y][0] for d in self.descendants(x))))\n                                                                                                                                                       ^^^^^^^^^^^^^^^^^^^\nRecursionError: maximum recursion depth exceeded\n"
+    }
+  ],
+  "observations": [
+    {
+      "test": "__main__.Independent.test_01_M011_exact_decimal",
+      "skills": [
+        "M011"
+      ],
+      "input": "(2,75 × 4 − 1) ÷ 5",
+      "actual": "2",
+      "expected": "2"
+    },
+    {
+      "test": "__main__.Independent.test_02_M003_cancelled_error",
+      "skills": [
+        "M003"
+      ],
+      "input": [
+        "9 × 7 = 64",
+        "64 - 1 = 63"
+      ],
+      "actual": {
+        "index": 0,
+        "fix": "63"
+      },
+      "expected": {
+        "index": 0,
+        "fix": "63"
+      }
+    },
+    {
+      "test": "__main__.Independent.test_03_M012_units",
+      "skills": [
+        "M012"
+      ],
+      "input": [
+        [
+          1.9,
+          "kg"
+        ],
+        [
+          450,
+          "g"
+        ]
+      ],
+      "actual": "2350",
+      "expected": "2350"
+    },
+    {
+      "test": "__main__.Independent.test_04_M010_finite_domain_and_contradiction",
+      "skills": [
+        "M010"
+      ],
+      "input": [
+        "3*cajas+2*paquetes=17, cajas<paquetes",
+        "ящики+пакеты=7 and =8"
+      ],
+      "actual": [
+        {
+          "sat": true,
+          "model": {
+            "cajas": 1,
+            "paquetes": 7
+          },
+          "verified": true
+        },
+        {
+          "sat": false,
+          "reason": "ни одна подстановка не удовлетворяет всем ограничениям"
+        }
+      ],
+      "expected": [
+        {
+          "cajas": 1,
+          "paquetes": 7
+        },
+        {
+          "cajas": 3,
+          "paquetes": 4
+        }
+      ]
+    },
+    {
+      "test": "__main__.Independent.test_05_M010_truth_table_and_renaming",
+      "skills": [
+        "M010"
+      ],
+      "input": {
+        "seed": 20261204,
+        "formulas": 80,
+        "permutations": 2
+      },
+      "actual": "160 truth-table agreements",
+      "expected": "160 truth-table agreements"
+    },
+    {
+      "test": "__main__.Independent.test_06_M014_intervention",
+      "skills": [
+        "M014"
+      ],
+      "input": {
+        "intervention": {
+          "calor": 1
+        }
+      },
+      "actual": {
+        "archivo": "ok",
+        "calor": 1,
+        "сырьё": 8,
+        "merma": 7,
+        "entregado": 14
+      },
+      "expected": {
+        "сырьё": 8,
+        "calor": 1,
+        "merma": 7,
+        "entregado": 14,
+        "archivo": "ok"
+      }
+    },
+    {
+      "test": "__main__.Independent.test_07_M014_descendants",
+      "skills": [
+        "M014"
+      ],
+      "input": "descendants semilla",
+      "actual": "RecursionError",
+      "expected": [
+        "fruto",
+        "tallo"
+      ]
+    },
+    {
+      "test": "__main__.Independent.test_08_M004_preserve_underdetermined",
+      "skills": [
+        "M004"
+      ],
+      "input": {
+        "observation": {
+          "ping": "нет"
+        }
+      },
+      "actual": [
+        "corte",
+        "red"
+      ],
+      "expected": [
+        "corte",
+        "red"
+      ]
+    },
+    {
+      "test": "__main__.Independent.test_09_M006_order_and_conflict",
+      "skills": [
+        "M006"
+      ],
+      "input": [
+        {
+          "masa_g": 27000,
+          "firma": "Ana"
+        },
+        {
+          "masa_g": 27000,
+          "firma": "Ana"
+        },
+        {
+          "masa_g": 99
+        }
+      ],
+      "actual": {
+        "agreed": {},
+        "disputed": {
+          "firma": {
+            "values": {
+              "\"Ana\"": 2
+            },
+            "missing_in": 1
+          },
+          "masa_g": {
+            "values": {
+              "27000": 2,
+              "99": 1
+            },
+            "missing_in": 0
+          }
+        },
+        "needs_review": [
+          "firma",
+          "masa_g"
+        ],
+        "final_ok": false
+      },
+      "expected": {
+        "needs_review": [
+          "firma",
+          "masa_g"
+        ],
+        "final_ok": false
+      }
+    },
+    {
+      "test": "__main__.Independent.test_10_M006_no_evidence",
+      "skills": [
+        "M006"
+      ],
+      "input": [],
+      "actual": {
+        "agreed": {},
+        "disputed": {},
+        "needs_review": [],
+        "final_ok": true
+      },
+      "expected": {
+        "final_ok": false
+      }
+    },
+    {
+      "test": "__main__.Independent.test_11_M025_ru_es_question_drift",
+      "skills": [
+        "M025"
+      ],
+      "input": [
+        [
+          "Через сколько дней будет готов отчёт?",
+          "Цена составляет 280 евро."
+        ],
+        [
+          "¿Cuándo estará listo el informe?",
+          "El precio es 280 euros."
+        ]
+      ],
+      "actual": [
+        {
+          "ok": false,
+          "action": "rework",
+          "asked": "срок",
+          "answered": "цена"
+        },
+        {
+          "ok": true
+        }
+      ],
+      "expected": [
+        false,
+        false
+      ]
+    },
+    {
+      "test": "__main__.Independent.test_12_M039_ru_es_atomic_claims",
+      "skills": [
+        "M039"
+      ],
+      "input": [
+        [
+          "Лусия передала файл и Пабло подписал квитанцию",
+          [
+            "Лусия передала файл"
+          ]
+        ],
+        [
+          "Lucía entregó el archivo y Pablo firmó el recibo",
+          [
+            "Lucía entregó el archivo"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          {
+            "claim": "Лусия передала файл",
+            "status": "accepted"
+          },
+          {
+            "claim": "Пабло подписал квитанцию",
+            "status": "open"
+          }
+        ],
+        [
+          {
+            "claim": "Lucía entregó el archivo y Pablo firmó el recibo",
+            "status": "open"
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "accepted",
+          "open"
+        ],
+        [
+          "accepted",
+          "open"
+        ]
+      ]
+    },
+    {
+      "test": "__main__.Independent.test_13_M071_rollback_preserves_real_sentinel",
+      "skills": [
+        "M071"
+      ],
+      "input": {
+        "existing": {
+          "etiqueta": "<нет>",
+          "dato": 17
+        },
+        "failed_write": {
+          "etiqueta": "otro"
+        }
+      },
+      "actual": {
+        "dato": 17
+      },
+      "expected": {
+        "etiqueta": "<нет>",
+        "dato": 17
+      }
+    },
+    {
+      "test": "__main__.Independent.test_14_M072_revised_unknown_answer",
+      "skills": [
+        "M072"
+      ],
+      "input": [
+        "sí",
+        "pendiente"
+      ],
+      "actual": {
+        "returned": {
+          "active": null,
+          "status": "нет ветки для ответа: перепланирование"
+        },
+        "retained_active": "sí"
+      },
+      "expected": {
+        "retained_active": null
+      }
+    },
+    {
+      "test": "__main__.Independent.test_15_M073_missing_precondition",
+      "skills": [
+        "M073"
+      ],
+      "input": [
+        {
+          "name": "enviar",
+          "needs": [
+            "presupuesto",
+            "firma"
+          ]
+        },
+        {
+          "name": "проверить",
+          "needs": [
+            "presupuesto"
+          ]
+        }
+      ],
+      "actual": [
+        {
+          "step": "enviar",
+          "state": "deferred",
+          "missing": [
+            "firma"
+          ]
+        },
+        {
+          "step": "проверить",
+          "state": "ready",
+          "missing": []
+        }
+      ],
+      "expected": [
+        "deferred",
+        "ready"
+      ]
+    },
+    {
+      "test": "__main__.Independent.test_16_M079_unexpected_actual_cost",
+      "skills": [
+        "M079"
+      ],
+      "input": {
+        "forecast": {
+          "эскиз": 2,
+          "сборка": 3
+        },
+        "actual": {
+          "эскиз": 2,
+          "сборка": 3,
+          "повтор": 7
+        }
+      },
+      "actual": {
+        "delta": {
+          "эскиз": 0,
+          "сборка": 0
+        },
+        "total_delta": 0,
+        "overrun_source": null
+      },
+      "expected": {
+        "total_delta": 7,
+        "overrun_source": "повтор"
+      }
+    },
+    {
+      "test": "__main__.Independent.test_17_M080_plan_order",
+      "skills": [
+        "M080"
+      ],
+      "input": [
+        {
+          "step": "publicar",
+          "uses": [
+            "firma"
+          ],
+          "makes": [
+            "versión"
+          ]
+        },
+        {
+          "step": "подписать",
+          "uses": [
+            "clave"
+          ],
+          "makes": [
+            "firma"
+          ]
+        }
+      ],
+      "actual": {
+        "ok": false,
+        "issues": [
+          {
+            "step": "publicar",
+            "uses": "firma",
+            "problem": "создаётся позже"
+          },
+          {
+            "step": "подписать",
+            "uses": "clave",
+            "problem": "не создаётся нигде"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "issues": 2
+      }
+    },
+    {
+      "test": "__main__.Independent.test_18_M082_timezone",
+      "skills": [
+        "M082"
+      ],
+      "input": [
+        "2026-12-03T19:30:00Z",
+        "Europe/Madrid"
+      ],
+      "actual": "2026-12-03T20:30:00+01:00",
+      "expected": "2026-12-03T20:30:00+01:00"
+    },
+    {
+      "test": "__main__.Independent.test_19_M092_graph_permutation",
+      "skills": [
+        "M092"
+      ],
+      "input": {
+        "макет": [
+          3,
+          []
+        ],
+        "datos": [
+          5,
+          []
+        ],
+        "firma": [
+          2,
+          [
+            "datos"
+          ]
+        ],
+        "публикация": [
+          4,
+          [
+            "макет",
+            "firma"
+          ]
+        ]
+      },
+      "actual": {
+        "макет": [
+          0,
+          3
+        ],
+        "datos": [
+          0,
+          5
+        ],
+        "firma": [
+          5,
+          7
+        ],
+        "публикация": [
+          7,
+          11
+        ]
+      },
+      "expected": {
+        "макет": [
+          0,
+          3
+        ],
+        "datos": [
+          0,
+          5
+        ],
+        "firma": [
+          5,
+          7
+        ],
+        "публикация": [
+          7,
+          11
+        ]
+      }
+    },
+    {
+      "test": "__main__.Independent.test_20_M093_single_model_exceeds_capacity",
+      "skills": [
+        "M093"
+      ],
+      "input": {
+        "models": {
+          "local-modelo": [
+            65,
+            7
+          ]
+        },
+        "capacity": 48
+      },
+      "actual": {
+        "mode": "sequential",
+        "order": [
+          "local-modelo"
+        ],
+        "total": 7
+      },
+      "expected": "blocked or conflict when an individual model cannot fit"
+    }
+  ],
+  "upstream": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "model_weights_used": false,
+  "trace_truncation": [
+    {
+      "path": "/errors/0/error",
+      "sha256": "2f123549d0bdac44dd3fac8cd9074d0509a20cb81f6e6ef4201ca3d03a7c05d5",
+      "original_chars": 477939,
+      "original_bytes": 477939
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "module": "test_guard_gate.py",
+  "tests_run": 2,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_guard_gate.T.test_law5_in_all_generators",
+      "status": "pass",
+      "seconds": 0.003056,
+      "calls": []
+    },
+    {
+      "id": "test_guard_gate.T.test_training_gated",
+      "status": "pass",
+      "seconds": 7.1e-05,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

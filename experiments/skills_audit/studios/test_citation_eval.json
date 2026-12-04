@@ -1,0 +1,41 @@
+{
+  "module": "test_citation_eval.py",
+  "tests_run": 5,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_citation_eval.T.test_distractor_cite_fails_precision",
+      "status": "pass",
+      "seconds": 0.000984,
+      "calls": []
+    },
+    {
+      "id": "test_citation_eval.T.test_empty_answer_fails_coverage",
+      "status": "pass",
+      "seconds": 0.000561,
+      "calls": []
+    },
+    {
+      "id": "test_citation_eval.T.test_fixture_shape",
+      "status": "pass",
+      "seconds": 0.000346,
+      "calls": []
+    },
+    {
+      "id": "test_citation_eval.T.test_oracle_passes",
+      "status": "pass",
+      "seconds": 0.004678,
+      "calls": []
+    },
+    {
+      "id": "test_citation_eval.T.test_swap_drops_support",
+      "status": "pass",
+      "seconds": 0.000448,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

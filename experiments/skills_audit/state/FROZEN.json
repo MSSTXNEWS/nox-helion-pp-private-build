@@ -1,0 +1,71 @@
+{
+  "snapshot": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "state_cases": 59,
+  "counts": {
+    "PASS": 38,
+    "FAIL": 21,
+    "ERROR": 0
+  },
+  "frozen_files": [
+    {
+      "file": "run_state_audit.py",
+      "bytes": 28082,
+      "sha256": "7735fb1cda3b6de088fdd991d12d814833ecdc3d1723d9d82f27b72adeff1bff"
+    },
+    {
+      "file": "state_results.json",
+      "bytes": 29513,
+      "sha256": "a826ab403f9b5922f0c6abe133bd43385166f9b615b39ae15f1d3dafba1e69c4"
+    },
+    {
+      "file": "state_id_coverage.json",
+      "bytes": 14639,
+      "sha256": "f58c5f8733e00450a7e19f196d6a2ae442ed863d20175f3acef71ce68ffc1ad0"
+    },
+    {
+      "file": "snapshot_check.json",
+      "bytes": 12841,
+      "sha256": "9a0f11728a3722ea9de78d24f03123e5f37105b6aa7f84863a2b29485c115700"
+    },
+    {
+      "file": "coverage_crosscheck.json",
+      "bytes": 196167,
+      "sha256": "23bf57b6740a2c2e69cf7ccea47fb873123cb95edbc83ea02015c92da984868a"
+    },
+    {
+      "file": "id_native_crosscheck.json",
+      "bytes": 20214,
+      "sha256": "24ecadf34e63407a952fc25d175d7e26fa78d9ba4352fc37709835dc69ac800e"
+    },
+    {
+      "file": "README.md",
+      "bytes": 14748,
+      "sha256": "dcc8705d9b94cf94c6e4c3379074a50db0ca3b9ceb6ecadca51bf52b048d6fcc"
+    },
+    {
+      "file": "review_findings.json",
+      "bytes": 5546,
+      "sha256": "ffa3820002bbb0f5a45ea6c3f3382cb986fdad6a59967adf5dbd0ff80b159dac"
+    },
+    {
+      "file": "studios_repeat.json",
+      "bytes": 7055,
+      "sha256": "cef3df08fc2e8cf98f3194850d28daa245ae73297ae24802a4dbdf0dd3cda4da"
+    },
+    {
+      "file": "reasoning_repeat.json",
+      "bytes": 984761,
+      "sha256": "584195cedaf8e2df1136d60b0325c736dd0bb0a69b8e92739084851561cbcdff"
+    },
+    {
+      "file": "models_integration_repeat.json",
+      "bytes": 2189,
+      "sha256": "80c645d0d0307031790d1ea9e0a211bab940f364ed1513d84a45d7b9d1516889"
+    },
+    {
+      "file": "vad_http_repeat.json",
+      "bytes": 1179,
+      "sha256": "27386d3202c6d256802ad7ea79506bd38ed7783259ef8ec9ea2eec0b69557702"
+    }
+  ]
+}

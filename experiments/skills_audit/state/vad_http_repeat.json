@@ -1,0 +1,54 @@
+{
+  "resource": {
+    "path": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/models/assets/silero-vad/model.onnx",
+    "sha256": "a4a068cd6cf1ea8355b84327595838ca748ec29a25bc91fc82e6c299ccdc5808",
+    "bytes": 2243022,
+    "tokenizer_sha256": null,
+    "role": "infer"
+  },
+  "inputs": [
+    {
+      "name": "input",
+      "type": "tensor(float)",
+      "shape": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "state",
+      "type": "tensor(float)",
+      "shape": [
+        2,
+        null,
+        128
+      ]
+    },
+    {
+      "name": "sr",
+      "type": "tensor(int64)",
+      "shape": []
+    }
+  ],
+  "native_silence": {
+    "probability": 0.01201203465461731,
+    "ms": 0.171
+  },
+  "health": {
+    "ok": true,
+    "role": "infer",
+    "device": "cpu",
+    "inputs": [
+      "input",
+      "state",
+      "sr"
+    ],
+    "tokenizer": false
+  },
+  "http_code": 500,
+  "http_response": {
+    "error": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Unexpected input data type. Actual: (tensor(double)) , expected: (tensor(float))"
+  },
+  "http_ms": 0.977,
+  "scope": "Native silence invocation versus same tensors through exact HTTP input path."
+}

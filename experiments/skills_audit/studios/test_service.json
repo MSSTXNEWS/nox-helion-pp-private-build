@@ -1,0 +1,124 @@
+{
+  "module": "test_service.py",
+  "tests_run": 8,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_service.Svc.test_1_health_honest",
+      "status": "pass",
+      "seconds": 0.010955,
+      "calls": [
+        "studii/cascade.py::_up",
+        "studii/legal.py::__init__",
+        "studii/studio.py::<genexpr>",
+        "studii/studio.py::comfy_dir",
+        "studii/studio.py::comfy_up",
+        "studii/studio.py::discover_flux",
+        "studii/studio.py::photo_status",
+        "studii/studio.py::pick",
+        "studii/voice.py::<module>",
+        "studii/voice.py::Duplex",
+        "studii/voice.py::EnergyVAD",
+        "studii/voice.py::gigaam_dir",
+        "studii/voice.py::gigaam_status"
+      ]
+    },
+    {
+      "id": "test_service.Svc.test_2_ban_all_routes",
+      "status": "pass",
+      "seconds": 0.015825,
+      "calls": []
+    },
+    {
+      "id": "test_service.Svc.test_3_voice",
+      "status": "pass",
+      "seconds": 0.420282,
+      "calls": [
+        "studii/cascade.py::device",
+        "studii/voice.py::<genexpr>",
+        "studii/voice.py::__init__",
+        "studii/voice.py::_gigaam_model",
+        "studii/voice.py::_stt",
+        "studii/voice.py::_stt_gigaam",
+        "studii/voice.py::_tts",
+        "studii/voice.py::device",
+        "studii/voice.py::gigaam_dir",
+        "studii/voice.py::is_speech",
+        "studii/voice.py::make_vad",
+        "studii/voice.py::respond",
+        "studii/voice.py::stt",
+        "studii/voice.py::tts",
+        "studii/voice.py::tts_piper",
+        "studii/voice.py::wav_bytes"
+      ]
+    },
+    {
+      "id": "test_service.Svc.test_4_studio",
+      "status": "pass",
+      "seconds": 0.009012,
+      "calls": [
+        "studii/studio.py::<genexpr>",
+        "studii/studio.py::_wf",
+        "studii/studio.py::discover_flux",
+        "studii/studio.py::photo",
+        "studii/studio.py::pick",
+        "studii/studio.py::video",
+        "studii/studio.py::write"
+      ]
+    },
+    {
+      "id": "test_service.Svc.test_5_legal",
+      "status": "pass",
+      "seconds": 0.014853,
+      "calls": [
+        "studii/legal.py::<genexpr>",
+        "studii/legal.py::<lambda>",
+        "studii/legal.py::__init__",
+        "studii/legal.py::asylum_check",
+        "studii/legal.py::critic",
+        "studii/legal.py::guard",
+        "studii/legal.py::oar_dossier",
+        "studii/legal.py::search",
+        "studii/legal.py::sub"
+      ]
+    },
+    {
+      "id": "test_service.Svc.test_6_sensorium_persona",
+      "status": "pass",
+      "seconds": 0.004387,
+      "calls": [
+        "studii/sensorium.py::<genexpr>",
+        "studii/sensorium.py::emotion",
+        "studii/sensorium.py::initiative",
+        "studii/sensorium.py::load",
+        "studii/sensorium.py::pad_mood",
+        "studii/sensorium.py::pad_step",
+        "studii/sensorium.py::save",
+        "studii/sensorium.py::style",
+        "studii/sensorium.py::update"
+      ]
+    },
+    {
+      "id": "test_service.Svc.test_7_media",
+      "status": "pass",
+      "seconds": 0.008704,
+      "calls": [
+        "studii/media_orch.py::__init__",
+        "studii/media_orch.py::_load",
+        "studii/media_orch.py::_save",
+        "studii/media_orch.py::get",
+        "studii/media_orch.py::submit"
+      ]
+    },
+    {
+      "id": "test_service.Svc.test_8_resilience",
+      "status": "pass",
+      "seconds": 0.007931,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

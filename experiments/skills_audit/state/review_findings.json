@@ -1,0 +1,118 @@
+{
+  "snapshot": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "raw_state_counts": {
+    "PASS": 38,
+    "FAIL": 21,
+    "ERROR": 0
+  },
+  "count_rule": "Additional repeats are separate reviews and do not increase the frozen 59-case denominator.",
+  "state_scope_notes": [
+    {
+      "case": "MEM-03",
+      "classification": "TRUST_BOUNDARY_GAP",
+      "note": "add_correction is a trusted API for confirmed owner corrections. src=file is accepted and provenance is omitted in returned corrections. A route from an untrusted external input was not demonstrated."
+    },
+    {
+      "case": "MEM-04",
+      "classification": "FLAG_SCOPE_NOTICE",
+      "note": "memory=False skips Memory SQLite context. Native code intentionally still includes diagnostic self_note. The stronger expectation of removing every form of internal context is a proposed flag contract, not proof of an owner-memory leak."
+    },
+    {
+      "case": "CHAR-06",
+      "classification": "EVENT_ID_PROTOCOL_GAP",
+      "note": "Identical what text is counted as a new probe per call. The API has no event ID, so repeated delivery and three genuinely new attempts with the same description cannot be distinguished."
+    },
+    {
+      "case": "CHAR-09",
+      "classification": "DESIGN_BOUNDARY_NOTICE",
+      "note": "importance=0 produces intensity=0.08 due to the documented surprise term. The native criterion does not require zero intensity, so this is not an established implementation defect."
+    },
+    {
+      "case": "CONT-03",
+      "classification": "PRIORITY_EXTENSION_GAP",
+      "note": "Native continuity explicitly selects the first allowed task. Priority invariance is an additional acceptance expectation. The current mechanism documents plan drafting only."
+    }
+  ],
+  "studio_raw_counts": {
+    "pass": 1,
+    "fail": 11
+  },
+  "studio_review": [
+    {
+      "cases": [
+        "ST-A01"
+      ],
+      "classification": "CONFIRMED_CONTROL",
+      "note": "Sequential replay invokes the backend once."
+    },
+    {
+      "cases": [
+        "ST-A02",
+        "ST-A05"
+      ],
+      "classification": "FUNCTIONAL_GAP",
+      "note": "Conflicting project reuses prior result metadata. Two pre-opened instances invoke the backend twice."
+    },
+    {
+      "cases": [
+        "ST-A03",
+        "ST-A04",
+        "ST-A06"
+      ],
+      "classification": "UNCLOSED_LIFECYCLE",
+      "note": "Public submit cannot progress a saved HOLD or queued correction and accepts a late result without a late marker. Retry, revision execution and deadline semantics remain unfinished."
+    },
+    {
+      "cases": [
+        "ST-A07",
+        "ST-A09",
+        "ST-A11"
+      ],
+      "classification": "CONFIRMED_ACCEPTANCE_GAP",
+      "note": "Failed evaluator consumes stale passing eval. Arbitrary nonempty ledger string permits removal of a generated teacher fixture. DPO reports DONE with no adapter file."
+    },
+    {
+      "cases": [
+        "ST-A08"
+      ],
+      "classification": "EVIDENCE_CONTRACT_GAP",
+      "note": "soul/core numeric thresholds are implemented. The trusted external evaluator result lacks a binding to the evaluated student or held-out set. The test does not measure learned quality."
+    },
+    {
+      "cases": [
+        "ST-A10"
+      ],
+      "classification": "TRAINING_CONSENT_CONTRACT_GAP",
+      "note": "build_sft copies a synthetic row with training_allowed=false. The supplied field is ignored. This establishes the API boundary, not a production leak."
+    },
+    {
+      "cases": [
+        "ST-A12"
+      ],
+      "classification": "RAW_PRESENCE_NOTICE",
+      "note": "models53.present documents on_disk presence. A zero-byte model file is present. Readiness must be checked elsewhere, so this probe alone is not a failed presence function."
+    }
+  ],
+  "reasoning_review": {
+    "repeated": 20,
+    "passed": 12,
+    "failed": 7,
+    "errors": 1,
+    "error_is_native": "M014 CausalGraph.descendants on a simple finite DAG recursively calls itself with the same argument until RecursionError.",
+    "notice": "M006 consistency([]) final_ok=true is an evidence-admission boundary. 160 CNF agreements are internal controls within one of the 20 tests. The RU/ES drift and atomization failures establish language coverage limits of the current rule functions."
+  },
+  "models_review": {
+    "repeated_integration_cases": 7,
+    "same_raw_results": true,
+    "extra_actual_vad_http": 500,
+    "vad_error": "tensor(double) expected tensor(float)",
+    "notices": [
+      "roles.disk_state ready means inventory-level recognized file presence. A runtime readiness assertion requires an inference or validated metadata.",
+      "Text model IDs can ambiguously match multimodal projector entries. No projector inference was run, so active vision capability remains unverified.",
+      "E5/mMARCO local HTTP paths /embed and /score work on selected inputs. Native svod expects /v1/embeddings and /v1/rerank, which returned404 in the repeated local integration.",
+      "The downloaded VAD map filename falls back to energy. With the expected filename supplied, native default 480-sample voice windows yield0 speech frames on the fixture while the direct valid-window control is active.",
+      "Smart Turn emits complete=true for all12 synthetic cases. Its6/12 equals a constant-complete baseline. Publisher-preprocessing5/12 on this small synthetic set does not establish a quality advantage for the wrapper.",
+      "No test here establishes K1 deployment, live human audio quality or actual emotion of a person."
+    ]
+  }
+}

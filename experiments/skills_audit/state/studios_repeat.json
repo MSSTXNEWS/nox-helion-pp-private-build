@@ -1,0 +1,235 @@
+{
+  "snapshot": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "cases": [
+    {
+      "id": "ST-A01",
+      "skill_ids": [
+        "V10E-03"
+      ],
+      "title": "Повтор одной принятой операции",
+      "expected": "1 вызов",
+      "actual": 1,
+      "status": "pass",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A02",
+      "skill_ids": [
+        "V10E-03"
+      ],
+      "title": "Одинаковый request_id в другом проекте",
+      "expected": "изоляция проектов",
+      "actual": {
+        "request_id": "same",
+        "project": "alpha",
+        "profile": "flux_q4_0",
+        "state": "final",
+        "deadline": 1796346131.4671288,
+        "job_id": "job-ff339055",
+        "preview": null,
+        "final": true,
+        "sha256": "dacd9e21e830a7637c28a434e9183e3f37831cfb3b87c22fac6a89c6a9efc0db",
+        "resume_from": null,
+        "revision": 1,
+        "final_count": 1,
+        "replay": true
+      },
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A03",
+      "skill_ids": [
+        "V10E-03"
+      ],
+      "title": "Возобновление после появления бэкенда",
+      "expected": "готовый результат после восстановления",
+      "actual": {
+        "request_id": "retry",
+        "project": "alpha",
+        "profile": "flux_q4_0",
+        "state": "HOLD",
+        "deadline": 1796346131.4673574,
+        "job_id": "job-708269ae",
+        "preview": null,
+        "final": null,
+        "sha256": null,
+        "resume_from": null,
+        "revision": 1,
+        "final_count": 0,
+        "hold": "HOLD:server-live",
+        "replay": true
+      },
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A04",
+      "skill_ids": [
+        "V10E-03"
+      ],
+      "title": "Исполнение принятой поправки",
+      "expected": "новый результат версии 2",
+      "actual": {
+        "request_id": "same",
+        "project": "alpha",
+        "profile": "flux_q4_0",
+        "state": "queued",
+        "deadline": 1796346131.4671288,
+        "job_id": "job-ff339055",
+        "preview": null,
+        "final": null,
+        "sha256": "dacd9e21e830a7637c28a434e9183e3f37831cfb3b87c22fac6a89c6a9efc0db",
+        "resume_from": null,
+        "revision": 2,
+        "final_count": 0,
+        "corrections": [
+          "use blue"
+        ],
+        "replay": true
+      },
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A05",
+      "skill_ids": [
+        "V10E-03"
+      ],
+      "title": "Два открытых экземпляра очереди",
+      "expected": "1 выполнение",
+      "actual": 2,
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A06",
+      "skill_ids": [
+        "V10E-03"
+      ],
+      "title": "Истёкший срок результата",
+      "expected": "состояние срока/запоздалого результата",
+      "actual": {
+        "request_id": "late",
+        "project": "alpha",
+        "profile": "flux_q4_0",
+        "state": "final",
+        "deadline": 101.0,
+        "job_id": "job-5d6200f8",
+        "preview": null,
+        "final": true,
+        "sha256": "089001a35679a33ef3db0ca350db9b9a2f0136e0e327577b04b3b98127470961",
+        "resume_from": null,
+        "revision": 1,
+        "final_count": 1
+      },
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A07",
+      "skill_ids": [
+        "S66"
+      ],
+      "title": "Провал новой оценки при старом eval.json",
+      "expected": "отказ принять адаптер",
+      "actual": {
+        "status": "PASS",
+        "soul": 0.99,
+        "core": 0.99,
+        "need": {
+          "soul": 0.9,
+          "core": 0.85
+        }
+      },
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A08",
+      "skill_ids": [
+        "S66"
+      ],
+      "title": "Оценка без привязки к ученику и скрытым ответам",
+      "expected": "проверяемая квитанция результата",
+      "actual": {
+        "status": "PASS",
+        "soul": 0.99,
+        "core": 0.99,
+        "need": {
+          "soul": 0.9,
+          "core": 0.85
+        }
+      },
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A09",
+      "skill_ids": [
+        "S66"
+      ],
+      "title": "Вывод учителя без существующей записи приёмки",
+      "expected": "файл сохраняется",
+      "actual": {
+        "result": {
+          "status": "OK",
+          "removed": "/tmp/nox-studio-contract-7rbx19lk/models/unique",
+          "manifest": "/tmp/nox-studio-contract-7rbx19lk/state/train/teacher_manifests/fixture.manifest.json",
+          "files": 1
+        },
+        "exists": false
+      },
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A10",
+      "skill_ids": [
+        "S66"
+      ],
+      "title": "Явный отказ примера от обучения",
+      "expected": "0 запрещённых примеров",
+      "actual": {
+        "examples": 1,
+        "copied": true
+      },
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A11",
+      "skill_ids": [
+        "S66"
+      ],
+      "title": "Принятие DPO при отсутствии файла адаптера",
+      "expected": "HOLD при отсутствии адаптера",
+      "actual": {
+        "status": "DONE",
+        "ledger": "8313c643f2f8292666526787860d453922ac8c5c4f2502518c95a016c6ed4cf7"
+      },
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    },
+    {
+      "id": "ST-A12",
+      "skill_ids": [
+        "M097"
+      ],
+      "title": "Проверка наличия повреждённых весов",
+      "expected": "готовность весов не подтверждена",
+      "actual": {
+        "present": true,
+        "bytes": 0
+      },
+      "status": "fail",
+      "evidence": "native public Python API; synthetic bytes in TemporaryDirectory"
+    }
+  ],
+  "counts": {
+    "pass": 1,
+    "fail": 11
+  },
+  "generated_fixtures_only": true,
+  "real_training": false
+}

@@ -1,0 +1,136 @@
+{
+  "usual": {
+    "seed": 932,
+    "calibration_per_channel_per_case": 120,
+    "plans": {
+      "learnable": "probe",
+      "noise": "ask",
+      "scheduled": "wait",
+      "already_known": "answer",
+      "deadline_learnable": "probe",
+      "deadline_known": "answer"
+    },
+    "evaluation": {
+      "decision_value": {
+        "correct": 2194,
+        "trials": 2400,
+        "mean_utility": 0.8658,
+        "sum_cost": 116.0
+      },
+      "equal_cost_permutation": {
+        "correct": 1840,
+        "trials": 2400,
+        "mean_utility": 0.7183,
+        "sum_cost": 116.0
+      },
+      "answer_now": {
+        "correct": 1543,
+        "trials": 2400,
+        "mean_utility": 0.6429,
+        "sum_cost": 0.0
+      }
+    }
+  },
+  "no_information": {
+    "seed": 932,
+    "calibration_per_channel_per_case": 120,
+    "plans": {
+      "learnable": "answer",
+      "noise": "answer",
+      "scheduled": "answer",
+      "already_known": "answer",
+      "deadline_learnable": "answer",
+      "deadline_known": "answer"
+    },
+    "evaluation": {
+      "decision_value": {
+        "correct": 1543,
+        "trials": 2400,
+        "mean_utility": 0.6429,
+        "sum_cost": 0.0
+      },
+      "equal_cost_permutation": {
+        "correct": 1543,
+        "trials": 2400,
+        "mean_utility": 0.6429,
+        "sum_cost": 0.0
+      },
+      "answer_now": {
+        "correct": 1543,
+        "trials": 2400,
+        "mean_utility": 0.6429,
+        "sum_cost": 0.0
+      }
+    }
+  },
+  "unannounced_collapse": {
+    "seed": 932,
+    "calibration_per_channel_per_case": 120,
+    "plans": {
+      "learnable": "probe",
+      "noise": "ask",
+      "scheduled": "wait",
+      "already_known": "answer",
+      "deadline_learnable": "probe",
+      "deadline_known": "answer"
+    },
+    "evaluation": {
+      "decision_value": {
+        "correct": 1557,
+        "trials": 2400,
+        "mean_utility": 0.6004,
+        "sum_cost": 116.0
+      },
+      "equal_cost_permutation": {
+        "correct": 1569,
+        "trials": 2400,
+        "mean_utility": 0.6054,
+        "sum_cost": 116.0
+      },
+      "answer_now": {
+        "correct": 1543,
+        "trials": 2400,
+        "mean_utility": 0.6429,
+        "sum_cost": 0.0
+      }
+    }
+  },
+  "high_cost": {
+    "seed": 932,
+    "calibration_per_channel_per_case": 120,
+    "plans": {
+      "learnable": "answer",
+      "noise": "answer",
+      "scheduled": "answer",
+      "already_known": "answer",
+      "deadline_learnable": "answer",
+      "deadline_known": "answer"
+    },
+    "evaluation": {
+      "decision_value": {
+        "correct": 1543,
+        "trials": 2400,
+        "mean_utility": 0.6429,
+        "sum_cost": 0.0
+      },
+      "equal_cost_permutation": {
+        "correct": 1543,
+        "trials": 2400,
+        "mean_utility": 0.6429,
+        "sum_cost": 0.0
+      },
+      "answer_now": {
+        "correct": 1543,
+        "trials": 2400,
+        "mean_utility": 0.6429,
+        "sum_cost": 0.0
+      }
+    }
+  },
+  "seeds_930_through_949": {
+    "minimum_net_gain": 0.1342,
+    "mean_net_gain": 0.14864,
+    "maximum_net_gain": 0.1654
+  },
+  "owner_scope_controls_passed": 4
+}

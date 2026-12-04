@@ -1,0 +1,65 @@
+{
+  "module": "test_voice_ext.py",
+  "tests_run": 9,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_voice_ext.T.test_blocks_invariant",
+      "status": "pass",
+      "seconds": 0.142438,
+      "calls": []
+    },
+    {
+      "id": "test_voice_ext.T.test_heard_accounting",
+      "status": "pass",
+      "seconds": 0.000102,
+      "calls": []
+    },
+    {
+      "id": "test_voice_ext.T.test_jitter",
+      "status": "pass",
+      "seconds": 6.6e-05,
+      "calls": []
+    },
+    {
+      "id": "test_voice_ext.T.test_misc",
+      "status": "pass",
+      "seconds": 5.1e-05,
+      "calls": []
+    },
+    {
+      "id": "test_voice_ext.T.test_no_double_count",
+      "status": "pass",
+      "seconds": 0.003246,
+      "calls": []
+    },
+    {
+      "id": "test_voice_ext.T.test_overlap",
+      "status": "pass",
+      "seconds": 0.000298,
+      "calls": []
+    },
+    {
+      "id": "test_voice_ext.T.test_session_break",
+      "status": "pass",
+      "seconds": 0.008022,
+      "calls": []
+    },
+    {
+      "id": "test_voice_ext.T.test_tts_queue",
+      "status": "pass",
+      "seconds": 0.000307,
+      "calls": []
+    },
+    {
+      "id": "test_voice_ext.T2.test_inventory",
+      "status": "pass",
+      "seconds": 0.016797,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

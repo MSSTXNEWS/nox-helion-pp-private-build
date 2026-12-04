@@ -1,0 +1,39 @@
+{
+  "schema": "nox.skills_audit.portable.v1",
+  "tested_source_sha": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "layout": "experiments/skills_audit/snapshot -> ../..; validation used separate temporary working tree with pinned deploy sources",
+  "core": {
+    "modules": 36,
+    "tests": 377,
+    "success": true
+  },
+  "state": {
+    "PASS": 38,
+    "FAIL": 21,
+    "ERROR": 0
+  },
+  "studios": {
+    "modules": 15,
+    "tests": 103,
+    "failures": 0,
+    "errors": 0
+  },
+  "contracts": {
+    "pass": 1,
+    "fail": 11
+  },
+  "http": {
+    "routes": 19,
+    "transport_pass": 19
+  },
+  "model_replay_in_this_check": false,
+  "production_or_K1_operations": false,
+  "independent_reason_plan": {
+    "tests": 20,
+    "passed": 12,
+    "failures": 7,
+    "errors": 1,
+    "exit_code": 1,
+    "expected_known_regressions": true
+  }
+}

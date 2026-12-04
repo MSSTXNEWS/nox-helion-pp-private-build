@@ -1,0 +1,36 @@
+{
+  "revision": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "model_roles": 82,
+  "function_records": 44,
+  "cpu_services": 7,
+  "model_status_counts": {
+    "BLOCKED_NATIVE": 81,
+    "FAILED_NATIVE_INTEGRATION": 1
+  },
+  "service_status_counts": {
+    "NATIVE_SMOKE_PASS_LIMITED": 2,
+    "LIMITED_QUALITY_FAILURES": 2,
+    "FAILED_HTTP": 1,
+    "BLOCKED_WEIGHTS": 2
+  },
+  "exact_role_with_native_weights": [
+    "silero-vad"
+  ],
+  "unregistered_local_probes": [
+    "e5",
+    "rerank",
+    "nli",
+    "sentiment",
+    "smart-turn",
+    "Chronos-Bolt-Tiny",
+    "YAMNet"
+  ],
+  "live_k1_tested": false,
+  "giant_weights_downloaded": 0,
+  "single_new_weight_bytes": 2243022,
+  "validation": {
+    "model_ids_complete": true,
+    "functions_complete": true,
+    "referenced_role_ids_exist": true
+  }
+}

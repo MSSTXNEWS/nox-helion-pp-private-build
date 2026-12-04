@@ -1,0 +1,693 @@
+{
+  "snapshot": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "covered_ids": 39,
+  "rows": [
+    {
+      "id": "GAP-A",
+      "cases": [
+        "CHAR-01"
+      ],
+      "entrypoints": [
+        "self_character.record_appraisal → smart_chat.chat"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "GAP-B",
+      "cases": [
+        "MEM-01",
+        "MEM-02",
+        "MEM-03"
+      ],
+      "entrypoints": [
+        "Memory.add_correction → reopen → context",
+        "Memory.add_correction(src='file') → context",
+        "smart_chat.chat → Memory.context"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 2,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "M062",
+      "cases": [
+        "MEM-03"
+      ],
+      "entrypoints": [
+        "Memory.add_correction(src='file') → context"
+      ],
+      "counts": {
+        "PASS": 0,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "M064",
+      "cases": [
+        "MEM-05"
+      ],
+      "entrypoints": [
+        "Memory.add"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "M103",
+      "cases": [
+        "SELF-01"
+      ],
+      "entrypoints": [
+        "SelfCore.update → corrupt primary → reopen"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "M184",
+      "cases": [
+        "ROUTE-03"
+      ],
+      "entrypoints": [
+        "common.vram_plan(budget_gb=0)"
+      ],
+      "counts": {
+        "PASS": 0,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "NX10-B12-01",
+      "cases": [
+        "STOP-01",
+        "STOP-02"
+      ],
+      "entrypoints": [
+        "Coordinator.cancel with failing callback",
+        "Coordinator.cancel → late event → reattach"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "NX10-B12-02",
+      "cases": [
+        "STOP-01"
+      ],
+      "entrypoints": [
+        "Coordinator.cancel → late event → reattach"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "NX10-B12-03",
+      "cases": [
+        "STOP-01",
+        "STOP-03"
+      ],
+      "entrypoints": [
+        "Coordinator.cancel → late event → reattach",
+        "Coordinator.submit existing cancelled ID"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "NX10-P03-01",
+      "cases": [
+        "FORECAST-01"
+      ],
+      "entrypoints": [
+        "forecast_p03.Book.freeze/resolve/rows"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "NX10-P03-02",
+      "cases": [
+        "FORECAST-01",
+        "FORECAST-02"
+      ],
+      "entrypoints": [
+        "forecast_p03.Book.freeze/resolve/rows",
+        "forecast_p03.brier"
+      ],
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "NX10-RZN-017",
+      "cases": [
+        "ACT-01"
+      ],
+      "entrypoints": [
+        "actions.apply_with_forecast"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "NX10-RZN-018",
+      "cases": [
+        "ACT-02"
+      ],
+      "entrypoints": [
+        "actions.safe_undo"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "NX10-RZN-020",
+      "cases": [
+        "ACT-03",
+        "ACT-04"
+      ],
+      "entrypoints": [
+        "actions.verify_completion"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "S15/A1",
+      "cases": [
+        "CHAR-06",
+        "CHAR-07"
+      ],
+      "entrypoints": [
+        "self_interest.probe distinct noise episodes",
+        "self_interest.probe same input repeated"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "S18/A1",
+      "cases": [
+        "CHAR-10",
+        "CHAR-05"
+      ],
+      "entrypoints": [
+        "self_humor.may_joke missing fact or inappropriate mood",
+        "self_humor.told/retract/may_joke"
+      ],
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "S32/A1",
+      "cases": [
+        "CONT-03"
+      ],
+      "entrypoints": [
+        "continuity.pick_task"
+      ],
+      "counts": {
+        "PASS": 0,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "S41/A1",
+      "cases": [
+        "CHAR-02",
+        "CHAR-03"
+      ],
+      "entrypoints": [
+        "cause_found",
+        "on_unexpected_failure → two chat turns"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "S50/A1",
+      "cases": [
+        "CHAR-06",
+        "CHAR-08"
+      ],
+      "entrypoints": [
+        "self_interest file reopen",
+        "self_interest.probe same input repeated"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "S54/A1",
+      "cases": [
+        "CHAR-04"
+      ],
+      "entrypoints": [
+        "self_view.hold self → owner"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "S55/A1",
+      "cases": [
+        "CHAR-05"
+      ],
+      "entrypoints": [
+        "self_humor.told/retract/may_joke"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "S71/A1",
+      "cases": [
+        "CONT-01",
+        "CONT-02",
+        "CONT-03"
+      ],
+      "entrypoints": [
+        "continuity.cycle across repeats",
+        "continuity.cycle corrupt existing artifact",
+        "continuity.pick_task"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 2,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "SA-1/A1",
+      "cases": [
+        "SELF-04",
+        "SELF-05",
+        "SELF-06",
+        "SELF-08",
+        "SELF-10"
+      ],
+      "entrypoints": [
+        "self_reflect.learn_from_last confirmed negative result",
+        "self_reflect.learn_from_last missing observation",
+        "self_skill.predict after executor version change",
+        "self_skill.update confirmed failure",
+        "self_skill.update duplicate receipt"
+      ],
+      "counts": {
+        "PASS": 3,
+        "FAIL": 2,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "SA-2/A1",
+      "cases": [
+        "CHAR-01",
+        "CHAR-09"
+      ],
+      "entrypoints": [
+        "self_appraisal.appraise(importance=0)",
+        "self_character.record_appraisal → smart_chat.chat"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "SA-3/A1",
+      "cases": [
+        "SELF-06",
+        "SELF-07",
+        "SELF-09"
+      ],
+      "entrypoints": [
+        "self_reflect.learn_from_last external executor event",
+        "self_reflect.learn_from_last missing observation",
+        "self_reflect.reflect with unavailable holder"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 2,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "SCX-MEM-04/A1",
+      "cases": [
+        "MEM-01",
+        "MEM-04"
+      ],
+      "entrypoints": [
+        "smart_chat.chat → Memory.context",
+        "smart_chat.chat(memory=False)"
+      ],
+      "counts": {
+        "PASS": 0,
+        "FAIL": 2,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "SMX-04",
+      "cases": [
+        "CONT-01",
+        "CONT-04"
+      ],
+      "entrypoints": [
+        "continuity.cycle across repeats",
+        "continuity.cycle active owner"
+      ],
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-04-06",
+      "cases": [
+        "ACT-05",
+        "ACT-06",
+        "ACT-07",
+        "ACT-08",
+        "ACT-10"
+      ],
+      "entrypoints": [
+        "Guard.execute concurrent identical key",
+        "Guard.execute identical key different payload",
+        "Guard.execute twice",
+        "Guard.revoke → execute",
+        "Guard.stop → execute"
+      ],
+      "counts": {
+        "PASS": 3,
+        "FAIL": 2,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-05-01",
+      "cases": [
+        "SELF-01",
+        "SELF-02",
+        "SELF-03"
+      ],
+      "entrypoints": [
+        "SelfCore concurrent open versions → update",
+        "SelfCore.answer_context with revoked permission",
+        "SelfCore.update → corrupt primary → reopen"
+      ],
+      "counts": {
+        "PASS": 2,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-09-01",
+      "cases": [
+        "PLAN-01",
+        "PLAN-02",
+        "PLAN-03"
+      ],
+      "entrypoints": [
+        "Planner.launch after lost port",
+        "Planner.launch → restart → launch",
+        "Planner.submit cyclic dependencies"
+      ],
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-09-02",
+      "cases": [
+        "ACT-09"
+      ],
+      "entrypoints": [
+        "actions.apply_package(fail_after=1)"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-11-05",
+      "cases": [
+        "MEM-09"
+      ],
+      "entrypoints": [
+        "ProjectMem.defer → event → reopen"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-11-06",
+      "cases": [
+        "MEM-10"
+      ],
+      "entrypoints": [
+        "ProjectMem.edit_rule → apply_rule"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-11-09",
+      "cases": [
+        "MEM-06",
+        "MEM-07"
+      ],
+      "entrypoints": [
+        "ProjectMem.bookmark → lookup → revoke",
+        "ProjectMem.lookup"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-11-12",
+      "cases": [
+        "MEM-08"
+      ],
+      "entrypoints": [
+        "ProjectMem.snapshot → restore"
+      ],
+      "counts": {
+        "PASS": 0,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-11-14",
+      "cases": [
+        "MEM-11"
+      ],
+      "entrypoints": [
+        "ExamSpace.put/purge/record_pref"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-13-01",
+      "cases": [
+        "ROUTE-02",
+        "ROUTE-06",
+        "ROUTE-04"
+      ],
+      "entrypoints": [
+        "Passport.probe → status after expiration",
+        "pick_executor_by_ram with many cheap advisors",
+        "pick_executor_by_ram(None)"
+      ],
+      "counts": {
+        "PASS": 2,
+        "FAIL": 1,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_REGRESSION_FOUND",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-13-02",
+      "cases": [
+        "ROUTE-01"
+      ],
+      "entrypoints": [
+        "choose_capability"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    },
+    {
+      "id": "V10E-13-03",
+      "cases": [
+        "ROUTE-05"
+      ],
+      "entrypoints": [
+        "Connector.connect"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      },
+      "closure": "LOCAL_CONTROL_PASS",
+      "live_quality": "UNMEASURED"
+    }
+  ]
+}

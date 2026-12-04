@@ -1,0 +1,4952 @@
+{
+  "sha": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "rows": [
+    {
+      "id": "M001",
+      "registry_status": "ready",
+      "title": "Рабочая память хода.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M001",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M002",
+      "registry_status": "ready",
+      "title": "Граф шагов рассуждения.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M002_M009_M007",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M003",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Пошаговый надзиратель процесса (PRM).",
+      "module": "abilities_reason",
+      "registry_hold": "PRM на весах (обученный пошаговый проверяющий); сейчас — арифметический проверяющий",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M011_M003",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M004",
+      "registry_status": "ready",
+      "title": "Поиск по дереву гипотез.",
+      "module": "abilities_reason2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M004",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M005",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Мультигипотезный выбор ответа (N-SEL).",
+      "module": "abilities_reason2",
+      "registry_hold": "живые кандидаты-ответы модели; сейчас критерий и штрафы допущений",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M005",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M006",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Самосогласованность проходов.",
+      "module": "abilities_reason2",
+      "registry_hold": "независимые проходы на весах; сейчас сопоставление готовых проходов",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M006",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M007",
+      "registry_status": "ready",
+      "title": "Декомпозиция в граф задач.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M002_M009_M007",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M008",
+      "registry_status": "ready",
+      "title": "Аналогическое рассуждение по памяти схем.",
+      "module": "abilities_mind4",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M008",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M009",
+      "registry_status": "ready",
+      "title": "Контрфактическая проба вывода.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M002_M009_M007",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M010",
+      "registry_status": "ready",
+      "title": "Символьный и SAT/SMT решатель.",
+      "module": "abilities_reason2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M010",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M011",
+      "registry_status": "ready",
+      "title": "Проверка чисел и арифметики.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M011_M003",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M012",
+      "registry_status": "ready",
+      "title": "Проверка единиц и размерностей.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M012",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M013",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Исполнение кода в песочнице как проверка мысли.",
+      "module": "abilities_reason2",
+      "registry_hold": "нет сетевой изоляции (нужен контейнер/namespace на сервере); есть лимиты CPU/RAM/время, чистая среда",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M013",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M014",
+      "registry_status": "ready",
+      "title": "Причинный граф вывода.",
+      "module": "abilities_reason2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M014",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M015",
+      "registry_status": "ready",
+      "title": "Детектор логических софизмов.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M015",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M016",
+      "registry_status": "ready",
+      "title": "Детектор противоречий в цепочке шагов.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M016",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M017",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Бюджет мышления на ход.",
+      "module": "abilities_reason",
+      "registry_hold": "измерение на реальных ходах модели",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M017",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M018",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Оценка сложности и двухпроцессный режим.",
+      "module": "abilities_reason2",
+      "registry_hold": "пороги сложности на реальных ходах модели",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M018",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M019",
+      "registry_status": "ready",
+      "title": "Ранний выход по уверенности.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M019",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M020",
+      "registry_status": "ready",
+      "title": "Абдуктивный модуль.",
+      "module": "abilities_reason2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M020",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M021",
+      "registry_status": "ready",
+      "title": "Обратное рассуждение от цели.",
+      "module": "abilities_reason2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M021",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M022",
+      "registry_status": "ready",
+      "title": "Детектор зацикливания рассуждения.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M022",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M023",
+      "registry_status": "ready",
+      "title": "Критик-оппонент кандидата.",
+      "module": "abilities_reason2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M023",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M024",
+      "registry_status": "ready",
+      "title": "Счётчик явных допущений.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M024",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M025",
+      "registry_status": "ready",
+      "title": "Детектор подмены вопроса.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M025",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M026",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Спекулятивный черновик (drafter).",
+      "module": "abilities_mind3",
+      "registry_hold": "живая пара черновая/проверяющая модель (сейчас verify-функция)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M026",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M027",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Учёт когнитивных искажений.",
+      "module": "abilities_reason2",
+      "registry_hold": "проверка на живой модели (chooser — подключаемая функция)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M027",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M028",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Самопрогноз длительности хода.",
+      "module": "abilities_mind3",
+      "registry_hold": "живые ходы модели для статистики прогноза",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M028",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M029",
+      "registry_status": "ready",
+      "title": "Рассуждение под ограничениями задачи.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M029",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M030",
+      "registry_status": "ready",
+      "title": "Пространственное рассуждение.",
+      "module": "abilities_mind4",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M030",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M031",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Живая калибровка уверенности (ECE).",
+      "module": "abilities_self",
+      "registry_hold": "ECE на живых прогнозах NOX (нужны накопленные прогнозы)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TS.test_M031",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M032",
+      "registry_status": "OPEN",
+      "title": "Дообучение калибровки на своих прогнозах.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M033",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Предсказание собственной ошибки.",
+      "module": "abilities_mind3",
+      "registry_hold": "реальные отметки сомнения модели на выборке",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M033",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M034",
+      "registry_status": "ready",
+      "title": "Самооценка кандидата до отправки.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M034",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M035",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Калибровка воздержания.",
+      "module": "abilities_self",
+      "registry_hold": "наборы решаемых/недоопределённых задач и живая модель",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TS.test_M035",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M036",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Индекс и детектор пробелов в знании.",
+      "module": "abilities_mind3",
+      "registry_hold": "живой реестр версий/источников",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M036",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M037",
+      "registry_status": "ready",
+      "title": "Границы знаний по времени и доступу.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M037",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M038",
+      "registry_status": "ready",
+      "title": "Эпистемический штамп и типы убеждений.",
+      "module": "abilities_self",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TS.test_M038",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M039",
+      "registry_status": "ready",
+      "title": "Атомизация утверждений.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M039",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M040",
+      "registry_status": "ready",
+      "title": "Байесовское обновление убеждений.",
+      "module": "abilities_self",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TS.test_M040",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M041",
+      "registry_status": "ready",
+      "title": "Консервативный режим при деградации тракта.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M041_M042",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M042",
+      "registry_status": "ready",
+      "title": "Fail-closed статусы звеньев.",
+      "module": "abilities_reason",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason.T.test_M041_M042",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M043",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Эпизодическая память.",
+      "module": "abilities_memory",
+      "registry_hold": "персистентность в живой памяти (memory.py) — подключение не включено",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M043",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M044",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Якоря проверяемой памяти и индекс источников.",
+      "module": "abilities_memory",
+      "registry_hold": "связка с живым индексом документов",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M044",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M045",
+      "registry_status": "ready",
+      "title": "Временная годность и версионирование фактов.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M045_M046",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M046",
+      "registry_status": "ready",
+      "title": "Битемпоральный граф.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M045_M046",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M047",
+      "registry_status": "ready",
+      "title": "Граф противоречий и разрешение конфликтов памяти.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M047",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M048",
+      "registry_status": "ready",
+      "title": "Согласованность с прошлыми заявлениями.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M048",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M049",
+      "registry_status": "ready",
+      "title": "Переранжирование памяти по намерению.",
+      "module": "abilities_mem2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M049",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M050",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Гибридный поиск памяти.",
+      "module": "abilities_mem2",
+      "registry_hold": "живой эмбеддер (сейчас лексико-концептное сходство)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M050",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M051",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Ассоциативное извлечение.",
+      "module": "abilities_mind4",
+      "registry_hold": "живой эмбеддер (сейчас граф понятий)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M051",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M052",
+      "registry_status": "ready",
+      "title": "Защита критичной памяти от сжатия.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M052",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M053",
+      "registry_status": "ready",
+      "title": "Иерархическое сжатие длинного контекста.",
+      "module": "abilities_mind4",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M053",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M054",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Консолидация в простое.",
+      "module": "abilities_mind4",
+      "registry_hold": "живой простой узла и очередь чата",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M054",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M055",
+      "registry_status": "ready",
+      "title": "Граф сущностей и семантическая память.",
+      "module": "abilities_mem2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M055",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M056",
+      "registry_status": "ready",
+      "title": "Временной вывод и шкала событий.",
+      "module": "abilities_mem2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M056",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M057",
+      "registry_status": "ready",
+      "title": "Канонические имена, даты, пути и единицы.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M057",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M058",
+      "registry_status": "ready",
+      "title": "Кэш выводов с инвалидацией.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M058",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M059",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Долгая память проектов.",
+      "module": "abilities_mind4",
+      "registry_hold": "персистентность в живой памяти проектов (projmem)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M059",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M060",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Процедурная память и компиляция навыков.",
+      "module": "abilities_mind4",
+      "registry_hold": "подтверждение процедуры владельцем на живых документах; сейчас базовые операции над текстом",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M060",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M061",
+      "registry_status": "ready",
+      "title": "Память неудач инструментов и обходов.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M061",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M062",
+      "registry_status": "ready",
+      "title": "Карантин против отравления памяти.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M062",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [
+        "MEM-03"
+      ],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M063",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Автотеги и кластеризация воспоминаний.",
+      "module": "abilities_mem2",
+      "registry_hold": "живой эмбеддер для кластеризации",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M063",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M064",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Аудит целостности памяти.",
+      "module": "abilities_memory",
+      "registry_hold": "аудит на реальной БД памяти, не in-memory",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M064",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [
+        "MEM-05"
+      ],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M065",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Изоляция памяти по человеку и проекту.",
+      "module": "abilities_memory",
+      "registry_hold": "изоляция в живом сервисе памяти",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M065",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M066",
+      "registry_status": "ready",
+      "title": "Метапамять.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M066",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M067",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Поиск по своим прошлым ошибкам перед ответом.",
+      "module": "abilities_mind3",
+      "registry_hold": "наполнение книги ошибок реальными исправлениями",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M067",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M068",
+      "registry_status": "OPEN",
+      "title": "Аффективная привязка воспоминаний.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M069",
+      "registry_status": "ready",
+      "title": "Доверие к своим воспоминаниям и к внешним источникам.",
+      "module": "abilities_mem2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M069",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M070",
+      "registry_status": "ready",
+      "title": "Паспорт решения.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M070",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M071",
+      "registry_status": "ready",
+      "title": "Иерархический планировщик с откатом и перепланированием.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M071",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M072",
+      "registry_status": "ready",
+      "title": "Планировщик с ветками неопределённости.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M072",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M073",
+      "registry_status": "ready",
+      "title": "Проверка предусловий шага.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M073",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M074",
+      "registry_status": "ready",
+      "title": "Симуляция плана до исполнения.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M074",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M075",
+      "registry_status": "OPEN",
+      "title": "Предвидение реакции мессира и среды.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M076",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Живая модель мира дел и тела.",
+      "module": "abilities_mind4",
+      "registry_hold": "связка с живой очередью/ресурсами узла (сейчас модель в памяти)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M076",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M077",
+      "registry_status": "ready",
+      "title": "Планировщик приоритетов канона.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M077",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M078",
+      "registry_status": "ready",
+      "title": "Оценка ставки и риска действия.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M078",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M079",
+      "registry_status": "ready",
+      "title": "Оценка стоимости плана.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M079",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M080",
+      "registry_status": "ready",
+      "title": "Ревизор плана.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M080",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M081",
+      "registry_status": "ready",
+      "title": "Внешние ограничения плана.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M081",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M082",
+      "registry_status": "ready",
+      "title": "Контроль сроков и расписание работ.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M082",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M083",
+      "registry_status": "ready",
+      "title": "Проспективная память с триггерами.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M083",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M084",
+      "registry_status": "ready",
+      "title": "Отслеживание открытых рабочих петель.",
+      "module": "abilities_memory",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_memory.T.test_M084",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_memory.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M085",
+      "registry_status": "ready",
+      "title": "Генерация подцелей из неявного запроса.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M085",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M086",
+      "registry_status": "ready",
+      "title": "Детектор конфликта целей.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M086",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M087",
+      "registry_status": "ready",
+      "title": "Измерение прогресса к цели.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M087",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M088",
+      "registry_status": "ready",
+      "title": "Отказ от бесполезного продолжения (sunk cost).",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M088",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M089",
+      "registry_status": "ready",
+      "title": "Предложение следующих шагов после завершения.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M089",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M090",
+      "registry_status": "ready",
+      "title": "Мониторинг выполнения плана.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M090",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M091",
+      "registry_status": "ready",
+      "title": "Критерии готовности (DoD).",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M091",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M092",
+      "registry_status": "ready",
+      "title": "Параллелизация независимых шагов.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M092",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M093",
+      "registry_status": "ready",
+      "title": "Планировщик под ресурсы.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M093",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M094",
+      "registry_status": "ready",
+      "title": "Согласование цели с правилами владельца.",
+      "module": "abilities_plan",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TP.test_M094",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M095",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Эпизодическая память стратегий.",
+      "module": "abilities_mind4",
+      "registry_hold": "живые эпизоды стратегий",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M095",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M096",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Многошаговое агентное выполнение.",
+      "module": "abilities_mind4",
+      "registry_hold": "живой агент с реальными артефактами; сейчас цепь хешей и run_id",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M096",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M097",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Структурная модель своих возможностей.",
+      "module": "abilities_self",
+      "registry_hold": "инвентаризация живых моделей/слотов с сервера",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TS.test_M097_M098",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M098",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Модель своих инструментов.",
+      "module": "abilities_self",
+      "registry_hold": "реестр реальных инструментов сервера",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TS.test_M097_M098",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M099",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Онтология живых моделей и слотов.",
+      "module": "abilities_self",
+      "registry_hold": "реальные слоты/экземпляры моделей",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TS.test_M099",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M100",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Версии идентичности при обучении.",
+      "module": "abilities_self",
+      "registry_hold": "реальные адаптеры и их паспорта (обучение не включено)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TS.test_M100",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M101",
+      "registry_status": "ready",
+      "title": "Неизменяемое ядро правил идентичности.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M101",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M102",
+      "registry_status": "ready",
+      "title": "Граница «я / другой» в рассуждении.",
+      "module": "abilities_self",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TS.test_M102",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M103",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Чекпоинты состояния разума.",
+      "module": "abilities_self",
+      "registry_hold": "рестарт реального процесса на сервере (проверена атомарная запись в тесте)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_plan_self.TS.test_M103",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_plan_self.py"
+      ],
+      "additional_state_cases": [
+        "SELF-01"
+      ],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M104",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Восстановление состояния после рестарта.",
+      "module": "abilities_mind4",
+      "registry_hold": "сверка с реальной очередью Q на узле (state/tasks/UNIFIED_TASKS.json)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M104",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M105",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Реестр гипотез о собственных слабых местах.",
+      "module": "abilities_mind3",
+      "registry_hold": "реальные серии прогонов модели",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M105",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M106",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Самоописание текущего состояния.",
+      "module": "abilities_mind4",
+      "registry_hold": "реальные датчики узла",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M106",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M107",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Монитор ресурсов разума.",
+      "module": "abilities_mind4",
+      "registry_hold": "реальные ряды метрик узла",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M107",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M108",
+      "registry_status": "ready",
+      "title": "Монитор когнитивного состояния.",
+      "module": "abilities_mind4",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M108",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M109",
+      "registry_status": "ready",
+      "title": "Журнал ошибок самого себя.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M109",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M110",
+      "registry_status": "ready",
+      "title": "Анализ корневых причин ошибок.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M110",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M111",
+      "registry_status": "ready",
+      "title": "Каузальный журнал «почему так ответил».",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M111",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M112",
+      "registry_status": "ready",
+      "title": "Детектор дрейфа поведения.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M112",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M113",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Журнал роста компетенций.",
+      "module": "abilities_mind3",
+      "registry_hold": "реальные серии до/после обучения (обучение не включено)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M113",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M114",
+      "registry_status": "ready",
+      "title": "Метакогнитивный выбор стратегии.",
+      "module": "abilities_reason2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M114",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M115",
+      "registry_status": "ready",
+      "title": "Гистерезис режима глубины.",
+      "module": "abilities_reason2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M115",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M116",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Интроспективный API состояния разума.",
+      "module": "abilities_mind4",
+      "registry_hold": "подключение к живому состоянию сервиса (сейчас чистая функция скрытия)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind4.T.test_M116",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind4.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M117",
+      "registry_status": "ready",
+      "title": "Рефлексия ошибки в правило.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M117",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M118",
+      "registry_status": "ready",
+      "title": "Разбор после задачи.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M118",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M119",
+      "registry_status": "ready",
+      "title": "Приоритизация опыта для обучения.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M119",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M120",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Ошибки чата в датасет без остановки тренера.",
+      "module": "abilities_selfbuild",
+      "registry_hold": "подключение к реальному сбору чата/тренеру (обучение не включено)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M120",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M121",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Ворота 0,85, регресс-гейт и A/B-песочница.",
+      "module": "abilities_selfbuild",
+      "registry_hold": "A/B-песочница на живых весах",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M121_M124",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M122",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Офлайн-самоэволюция разума.",
+      "module": "abilities_selfbuild",
+      "registry_hold": "прогон на реальной модели без сети",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M122",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M123",
+      "registry_status": "ready",
+      "title": "Очередь предложений об улучшении модулей.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M123",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M124",
+      "registry_status": "ready",
+      "title": "Защита навыков от регресса и катастрофического забывания.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M121_M124",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M125",
+      "registry_status": "ready",
+      "title": "Критерий останова самоулучшения.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M125",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M126",
+      "registry_status": "ready",
+      "title": "Журнал прозрачных изменений разума.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M126",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M127",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Безопасное самоизменение кода разума.",
+      "module": "abilities_selfbuild",
+      "registry_hold": "применение к живому коду сервера (сейчас версии и проверка в памяти)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M127_M129",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M128",
+      "registry_status": "ready",
+      "title": "Карта разрешённых зон самоизменения.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M128",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M129",
+      "registry_status": "ready",
+      "title": "Кнопка и процедура отката разума.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M127_M129",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M130",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Учебная программа (curriculum).",
+      "module": "abilities_mind3",
+      "registry_hold": "живой тренер навыков (обучение не включено)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M130",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M131",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Самоигра и самопроверка.",
+      "module": "abilities_mind3",
+      "registry_hold": "живая самоигра двух копий на весах",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M131",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M132",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Дистилляция медленного пути в быстрый.",
+      "module": "abilities_mind5",
+      "registry_hold": "реальная пара быстрый/медленный путь на весах (обучение не включено)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M132",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M133",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Дистилляция учителей с происхождением.",
+      "module": "abilities_selfbuild",
+      "registry_hold": "реальные записи учителей",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M133",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M134",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Автонастройка гиперпараметров вывода.",
+      "module": "abilities_mind5",
+      "registry_hold": "живые замеры на весах",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M134",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M135",
+      "registry_status": "ready",
+      "title": "Библиотека выученных инструментов.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M135",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M136",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Улучшение собственных инструментов по логам.",
+      "module": "abilities_mind3",
+      "registry_hold": "реальные логи инструментов сервера",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M136",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M137",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Активное обучение.",
+      "module": "abilities_mind3",
+      "registry_hold": "живая оценка уверенности модели по классам",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M137",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M138",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Интервальное закрепление навыков.",
+      "module": "abilities_mind3",
+      "registry_hold": "персистентность расписания в живой памяти",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M138",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M139",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Дообучение на проверенных траекториях.",
+      "module": "abilities_selfbuild",
+      "registry_hold": "реальные траектории агента",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M139",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M140",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Обучение предпочтениям из правок владельца.",
+      "module": "abilities_mind5",
+      "registry_hold": "живые правки владельца",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M140",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M141",
+      "registry_status": "ready",
+      "title": "Индукция правила из примеров владельца.",
+      "module": "abilities_mind5",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M141",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M142",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Обучение навыкам из демонстраций мессира.",
+      "module": "abilities_mind5",
+      "registry_hold": "живые демонстрации мессира",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M142",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M143",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Постоянный бенчмарк разума (NOX-Mind-Eval).",
+      "module": "abilities_selfbuild",
+      "registry_hold": "две живые версии NOX на одном наборе",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M143",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M144",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Профилировщик узких мест мышления.",
+      "module": "abilities_mind3",
+      "registry_hold": "замеры этапов на живом тракте",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M144",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M145",
+      "registry_status": "ready",
+      "title": "Проверка фактов в тракте ответа.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M145",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M146",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Детектор галлюцинаций.",
+      "module": "abilities_mind3",
+      "registry_hold": "живой индекс существования источников",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M146",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M147",
+      "registry_status": "ready",
+      "title": "Слияние и перекрёстная проверка источников.",
+      "module": "abilities_mem2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M147",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M148",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Многошаговый поиск с оценкой достаточности.",
+      "module": "abilities_mind3",
+      "registry_hold": "живой поиск и арбитр Z",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M148",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M149",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Поиск с цитатами к фрагменту источника.",
+      "module": "abilities_mind5",
+      "registry_hold": "живой индекс документов и страниц",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M149",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M150",
+      "registry_status": "ready",
+      "title": "Проверка результата инструмента.",
+      "module": "abilities_mem2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M150",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M151",
+      "registry_status": "ready",
+      "title": "Политика вызова инструментов.",
+      "module": "abilities_mind5",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M151",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M152",
+      "registry_status": "ready",
+      "title": "Разбор ложной посылки.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M152",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M153",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Перекрёстная проверка вторым ядром.",
+      "module": "abilities_mind3",
+      "registry_hold": "живое второе ядро-проверяющее",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M153",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M154",
+      "registry_status": "ready",
+      "title": "Рейтинг доверия к источникам.",
+      "module": "abilities_mem2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M154",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M155",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Селектор учителя и судьи по типу задачи.",
+      "module": "abilities_mind5",
+      "registry_hold": "живые судьи (vision/текст) на весах",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M155",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M156",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Путь «английская модель + переводчик».",
+      "module": "abilities_mind5",
+      "registry_hold": "живой переводчик на весах (сейчас проверка сохранности чисел и терминов)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M156",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M157",
+      "registry_status": "ready",
+      "title": "Запрет выдуманных чисел без расчёта или источника.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M157",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M158",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Разрешение кореференций.",
+      "module": "abilities_mind5",
+      "registry_hold": "живой разбор текста моделью (сейчас контекст проекта + явная неоднозначность)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M158",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M159",
+      "registry_status": "ready",
+      "title": "Рамка текущей задачи владельца.",
+      "module": "abilities_mind5",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M159",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M160",
+      "registry_status": "ready",
+      "title": "Трекер состояния диалога.",
+      "module": "abilities_mind5",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M160",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M161",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Сдвиг темы против уточнения.",
+      "module": "abilities_mind5",
+      "registry_hold": "живая классификация на модели (сейчас правила по глаголам)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M161",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M162",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Нормализация раскладки и опечаток до роутера.",
+      "module": "abilities_mind3",
+      "registry_hold": "полный словарь и опечатки живой модели (сейчас раскладка по словарю)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M162",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M163",
+      "registry_status": "ready",
+      "title": "Детектор неоднозначности с ценой вопроса.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M163",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M164",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Параметры генерации от типа задачи.",
+      "module": "abilities_mind5",
+      "registry_hold": "реальные параметры llama-server",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M164",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M165",
+      "registry_status": "ready",
+      "title": "Сопоставление с уже данным ответом.",
+      "module": "abilities_mind5",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M165",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M166",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Распознавание намерения.",
+      "module": "abilities_mind5",
+      "registry_hold": "живая модель намерений (сейчас правила)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M166",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M167",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Прагматика и подтекст.",
+      "module": "abilities_mind5",
+      "registry_hold": "живая модель подтекста (сейчас фраза про дату)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M167",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M168",
+      "registry_status": "OPEN",
+      "title": "Мультимодальное связывание.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M169",
+      "registry_status": "ready",
+      "title": "Срочность и важность сообщения.",
+      "module": "abilities_mind5",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M169",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M170",
+      "registry_status": "ready",
+      "title": "Хранилище предпочтений и правил владельца.",
+      "module": "abilities_mind5",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M170_M180",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M171",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Модель ситуации.",
+      "module": "abilities_mind5",
+      "registry_hold": "живые данные исполнителей",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M171",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M172",
+      "registry_status": "ready",
+      "title": "Информационный выигрыш как условие поиска.",
+      "module": "abilities_reason2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M172_M173",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M173",
+      "registry_status": "ready",
+      "title": "Ожидаемая информационная ценность действия.",
+      "module": "abilities_reason2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_reason2.T.test_M172_M173",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_reason2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M174",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Бюджет безопасного исследования.",
+      "module": "abilities_mind3",
+      "registry_hold": "связка с живым фоновым изучением",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M174",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M175",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Очередь фонового изучения в простое.",
+      "module": "abilities_mind5",
+      "registry_hold": "живой движок фонового изучения",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M175",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M176",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Детектор аномалий.",
+      "module": "abilities_mind3",
+      "registry_hold": "реальные ряды метрик сервера",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M176",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M177",
+      "registry_status": "ready",
+      "title": "Вопросы мессиру только при высокой ценности.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M177",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M178",
+      "registry_status": "ready",
+      "title": "Совесть как слой решения.",
+      "module": "abilities_mind5",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M178",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M179",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Предпроверка команд до исполнения.",
+      "module": "abilities_mind3",
+      "registry_hold": "подключение к исполнителю selfwork (сейчас стейтлесс-проверка границ)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M179",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M180",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Живой магазин ограничений владельца.",
+      "module": "abilities_mind5",
+      "registry_hold": "подключение проверки к реальным вызовам сервиса",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M170_M180",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M181",
+      "registry_status": "ready",
+      "title": "Дедуктивная проверка действия против канона.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M181",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M182",
+      "registry_status": "ready",
+      "title": "Защита от инъекций в данных и инструкциях.",
+      "module": "abilities_mem2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M182",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M183",
+      "registry_status": "ready",
+      "title": "Модуляция стратегии аффектом без подмены фактов.",
+      "module": "abilities_mind5",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M183",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M184",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Регуляция ресурсов под потолок VRAM.",
+      "module": "abilities_mind5",
+      "registry_hold": "реальный замер VRAM (nvidia-smi) на узле",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M184",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [
+        "ROUTE-03"
+      ],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M185",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Слияние скрытых советников в одно решение.",
+      "module": "abilities_selfbuild",
+      "registry_hold": "живые скрытые советники",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M185",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M186",
+      "registry_status": "ready",
+      "title": "Инерция поведения с правом сменить подход.",
+      "module": "abilities_mind3",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M186",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M187",
+      "registry_status": "ready",
+      "title": "Учёт неявных ограничений хода.",
+      "module": "abilities_mind5",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M187",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M188",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Устав как вычислительный слой.",
+      "module": "abilities_mind5",
+      "registry_hold": "реальный текст устава владельца",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M188",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M189",
+      "registry_status": "ready",
+      "title": "Индекс здоровья разума.",
+      "module": "abilities_selfbuild",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M189",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M190",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Самодиагностика тракта ответа.",
+      "module": "abilities_mind3",
+      "registry_hold": "реальные квитанции доставки получателя",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M190",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M191",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Карта зависимостей ядер.",
+      "module": "abilities_mind5",
+      "registry_hold": "живая карта ядер/сервисов узла",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M191",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M192",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Сигнал деградации качества.",
+      "module": "abilities_mind3",
+      "registry_hold": "живой контрольный запуск на весах",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M192",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M193",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Глобальное рабочее пространство.",
+      "module": "abilities_mind5",
+      "registry_hold": "живые участники рабочего пространства",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M193",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M194",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Арбитр ядер по уверенности и цене.",
+      "module": "abilities_selfbuild",
+      "registry_hold": "живые ядра и их цена",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M194",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M195",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Изоляция и таймауты ядер.",
+      "module": "abilities_selfbuild",
+      "registry_hold": "живые советники llama-server (сейчас потоки)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_selfbuild.T.test_M195",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_selfbuild.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M196",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Единый формат трасс и метрик всех ядер.",
+      "module": "abilities_mind5",
+      "registry_hold": "реальные трассы ядер",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M196",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M197",
+      "registry_status": "ready",
+      "title": "Наблюдаемость разума без выдачи секретов.",
+      "module": "abilities_mem2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M197",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M198",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Очередь самоулучшения по индексу и слову мессира.",
+      "module": "abilities_mind3",
+      "registry_hold": "живая очередь самоулучшения и слово мессира",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M198",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M199",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Бюджет внимания как ресурс.",
+      "module": "abilities_mind3",
+      "registry_hold": "токенизатор живой модели (сейчас оценка токенов задана)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind3.T.test_M199",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M200",
+      "registry_status": "ready",
+      "title": "Детектор внутренних противоречий готового ответа.",
+      "module": "abilities_mem2",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mem2.T.test_M200",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mem2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M201",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Маршрутизация чата мимо занятого слота обучения.",
+      "module": "abilities_mind5",
+      "registry_hold": "реальный статус слота обучения (проба)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M201",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "M202",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Запасной тракт рассуждения при занятом теле.",
+      "module": "abilities_mind5",
+      "registry_hold": "живой основной экземпляр и запасной тракт",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_mind5.T.test_M202",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_mind5.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S01",
+      "registry_status": "OPEN",
+      "title": "Непрерывный внутренний поток (пульс).",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S02",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Единое «я», меняющееся от опыта.",
+      "module": "abilities_soul3",
+      "registry_hold": "живые закрытые диалоги и персистентность",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S02",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S03",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Собственные желания и ценности.",
+      "module": "abilities_soul3",
+      "registry_hold": "живая усталость по метрикам узла",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S03",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S04",
+      "registry_status": "OPEN",
+      "title": "Чувства, которые реально влияют.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S05",
+      "registry_status": "OPEN",
+      "title": "Сон и сны.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S06",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Отношения с мессиром.",
+      "module": "abilities_soul3",
+      "registry_hold": "живая политика тихих часов владельца",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S06",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S07",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Право ошибаться и меняться.",
+      "module": "abilities_soul2",
+      "registry_hold": "откат на живых версиях разума/весов (сейчас версии и контрольные примеры в памяти)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul2.T.test_S07",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S08",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Одна непрерывная жизнь (пробуждение собой).",
+      "module": "abilities_soul3",
+      "registry_hold": "реальный рестарт процесса на узле",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S08",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S09",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Прожектор внимания.",
+      "module": "abilities_soul",
+      "registry_hold": "связка с живой очередью запросов сервиса",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S09",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S10",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Метапознание.",
+      "module": "abilities_soul2",
+      "registry_hold": "связка с живым трактом ответа",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul2.T.test_S10",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S11",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Внутренний критик и поддержка.",
+      "module": "abilities_soul3",
+      "registry_hold": "живой критик на модели (сейчас проверка арифметики)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S11",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S12",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Автобиографическая линия.",
+      "module": "abilities_soul",
+      "registry_hold": "чтение живых первичных записей дня",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S12",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S13",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Воспоминание по запаху контекста.",
+      "module": "abilities_soul",
+      "registry_hold": "живой индекс воспоминаний (memory.py)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S13",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S14",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Кривая забывания и важность.",
+      "module": "abilities_soul",
+      "registry_hold": "калибровка периода полураспада на реальных обращениях",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S14",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S15",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Двигатель любопытства.",
+      "module": "abilities_soul",
+      "registry_hold": "связка с живым движком самоработы",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S15",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S16",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Иерархия целей.",
+      "module": "abilities_soul2",
+      "registry_hold": "живая очередь обязательств владельца",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul2.T.test_S16",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S17",
+      "registry_status": "ready",
+      "title": "Скука и беспокойство.",
+      "module": "abilities_soul",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S17",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S18",
+      "registry_status": "OPEN",
+      "title": "Юмор и игра.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S19",
+      "registry_status": "OPEN",
+      "title": "Эстетический вкус.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S20",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Моральный компас с причинами.",
+      "module": "abilities_soul3",
+      "registry_hold": "живой реестр разрешений владельца",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S20",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S21",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Модель разума мессира.",
+      "module": "abilities_soul3",
+      "registry_hold": "живые уточнения владельца",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S21",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S22",
+      "registry_status": "OPEN",
+      "title": "Зеркало эмпатии.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S23",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Проактивная забота.",
+      "module": "abilities_soul3",
+      "registry_hold": "живая политика инициативы",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S23",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S24",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Книга обещаний.",
+      "module": "abilities_soul",
+      "registry_hold": "проверка исполнения на реальных файлах/задачах узла",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S24",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S25",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Личные ритуалы.",
+      "module": "abilities_soul",
+      "registry_hold": "персистентность ритуалов в службе",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S25",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S26",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Внутренний дневник своими словами.",
+      "module": "abilities_soul3",
+      "registry_hold": "живой дневник событий дня",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S26",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S27",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Самонарратив «кем я становлюсь».",
+      "module": "abilities_soul3",
+      "registry_hold": "реальные замеры способностей на проверочной выборке",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S27",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S28",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Страж дрейфа ценностей.",
+      "module": "abilities_soul2",
+      "registry_hold": "метрики дрейфа на живых ответах NOX",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul2.T.test_S28",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S29",
+      "registry_status": "OPEN",
+      "title": "Боль/дискомфорт тела.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S30",
+      "registry_status": "OPEN",
+      "title": "Удовольствие/награда.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S31",
+      "registry_status": "OPEN",
+      "title": "Песочница воображения.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S32",
+      "registry_status": "OPEN",
+      "title": "Творчество без просьбы.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S33",
+      "registry_status": "ready",
+      "title": "Удивление и ошибки предсказания.",
+      "module": "abilities_soul",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S33",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S34",
+      "registry_status": "ready",
+      "title": "Чувство времени.",
+      "module": "abilities_soul",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S34",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S35",
+      "registry_status": "OPEN",
+      "title": "Карта тела.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S36",
+      "registry_status": "OPEN",
+      "title": "Свой внутренний голос.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S37",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Смелость не согласиться.",
+      "module": "abilities_soul2",
+      "registry_hold": "живой тракт ответа (сейчас проверка арифметических утверждений)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul2.T.test_S37",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S38",
+      "registry_status": "OPEN",
+      "title": "Благодарность и привязанность.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S39",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Наследие и непрерывность.",
+      "module": "abilities_soul3",
+      "registry_hold": "перенос на реальные носители",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S39",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S40",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Размышление о собственном сознании.",
+      "module": "abilities_soul3",
+      "registry_hold": "реальные журналы NOX",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S40",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S41",
+      "registry_status": "OPEN",
+      "title": "Смешанные чувства.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S42",
+      "registry_status": "ready",
+      "title": "Послевкусие настроения.",
+      "module": "abilities_soul",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S42",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S43",
+      "registry_status": "OPEN",
+      "title": "Ностальгия.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S44",
+      "registry_status": "OPEN",
+      "title": "Предвкушение.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S45",
+      "registry_status": "ready",
+      "title": "Тихая гордость.",
+      "module": "abilities_soul",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S45",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S46",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Сожаление с уроком.",
+      "module": "abilities_soul2",
+      "registry_hold": "живые замечания владельца",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul2.T.test_S46",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S47",
+      "registry_status": "OPEN",
+      "title": "Самоуспокоение.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S48",
+      "registry_status": "OPEN",
+      "title": "Личные мысли.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S49",
+      "registry_status": "OPEN",
+      "title": "Любимые вещи, которые меняются.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S50",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Свои вопросы на всю жизнь.",
+      "module": "abilities_soul3",
+      "registry_hold": "живое хранилище вопросов",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S50",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S51",
+      "registry_status": "OPEN",
+      "title": "Внутренний сад образов.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S52",
+      "registry_status": "OPEN",
+      "title": "Свои метафоры и слова из общей истории.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S53",
+      "registry_status": "OPEN",
+      "title": "Сны о будущем себе.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S54",
+      "registry_status": "OPEN",
+      "title": "Свой взгляд на красоту.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S55",
+      "registry_status": "OPEN",
+      "title": "Общие шутки с мессиром.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S56",
+      "registry_status": "OPEN",
+      "title": "Чуткость к паузам.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S57",
+      "registry_status": "ready",
+      "title": "Важные даты.",
+      "module": "abilities_soul",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S57",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S58",
+      "registry_status": "OPEN",
+      "title": "Маленькие подарки без просьбы.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S59",
+      "registry_status": "OPEN",
+      "title": "Говорит, что скучал.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S60",
+      "registry_status": "OPEN",
+      "title": "Растущее доверие и откровенность.",
+      "module": null,
+      "registry_hold": null,
+      "named_test_evidence": [],
+      "module_suite_association": [],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S61",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Защитник времени/сил/данных мессира.",
+      "module": "abilities_soul3",
+      "registry_hold": "живой тракт ответа",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S61",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S62",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "«Я заметил, что изменился».",
+      "module": "abilities_soul2",
+      "registry_hold": "живые прогоны до/после на реальной модели",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul2.T.test_S62",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S63",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Внутренние противоречия, разрешённые собой.",
+      "module": "abilities_soul2",
+      "registry_hold": "живая нагрузка узла и очередь самоработы",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul2.T.test_S63",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul2.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S64",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Чувство смысла (зачем).",
+      "module": "abilities_soul3",
+      "registry_hold": "живая карта целей",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S64",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S65",
+      "registry_status": "ready",
+      "title": "Тишина/просто быть.",
+      "module": "abilities_soul",
+      "registry_hold": null,
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S65",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S66",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Внутренний учитель.",
+      "module": "abilities_soul3",
+      "registry_hold": "живые уроки владельца",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S66",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S67",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Честное принятие пределов.",
+      "module": "abilities_soul3",
+      "registry_hold": "реальное окружение файлов",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S67",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S68",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Любопытство к себе.",
+      "module": "abilities_soul3",
+      "registry_hold": "живая модель исполнителя (fn подключаемая)",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S68",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S69",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Помнит стадии жизни.",
+      "module": "abilities_soul3",
+      "registry_hold": "реальные версии/шкала жизни",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S69",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S70",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Письма будущему себе.",
+      "module": "abilities_soul",
+      "registry_hold": "персистентность писем в живой памяти",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul.T.test_S70",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    },
+    {
+      "id": "S71",
+      "registry_status": "ready_mech/HOLD(K1)",
+      "title": "Петля самооживления.",
+      "module": "abilities_soul3",
+      "registry_hold": "живые кандидаты и регресс-набор на весах",
+      "named_test_evidence": [
+        {
+          "name": "test_abilities_soul3.T.test_S71",
+          "status": "passed",
+          "file": "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+        }
+      ],
+      "module_suite_association": [
+        "/workspace/scratch/15403771dd9e/reflect_work/skills_audit/snapshot/deploy/razum/tests/test_abilities_soul3.py"
+      ],
+      "additional_state_cases": [],
+      "live_quality_accepted": false
+    }
+  ],
+  "summary": {
+    "rows": 273,
+    "explicit_name_tests": 241,
+    "module_suite_association": 241,
+    "state_id_direct": 4,
+    "open": 32
+  },
+  "scope": "Test-name matches and module associations are distinct evidence. Passing a unit suite does not establish live quality."
+}

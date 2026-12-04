@@ -1,0 +1,28 @@
+{
+  "prior": 0.5,
+  "time_left_s": 1500,
+  "question_key": "atlas/кегль-на-печати/редакция-2",
+  "already_asked": [],
+  "owner_present": false,
+  "owner_ask_allowed": false,
+  "channels": {
+    "probe": {
+      "reliability": 0.68,
+      "cost": 0.05,
+      "eta_s": 20,
+      "available": true
+    },
+    "ask": {
+      "reliability": 0.94,
+      "cost": 0.12,
+      "eta_s": 600,
+      "available": true
+    },
+    "wait": {
+      "reliability": 0.93,
+      "cost": 0.07,
+      "eta_s": 1200,
+      "available": true
+    }
+  }
+}

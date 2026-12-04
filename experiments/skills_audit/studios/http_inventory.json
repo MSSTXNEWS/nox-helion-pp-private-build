@@ -1,0 +1,553 @@
+{
+  "snapshot": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "routes": 19,
+  "transport_pass": 19,
+  "rows": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "http_code": 200,
+      "seconds": 0.007784,
+      "response": {
+        "ok": true,
+        "service": "studii",
+        "port": 8791,
+        "ts": 1796345159.286143,
+        "ready": [],
+        "hold": [
+          "flux",
+          "comfyui",
+          "gigaam",
+          "piper",
+          "whisper",
+          "legal_corpus"
+        ],
+        "studios": {
+          "flux": {
+            "state": "HOLD",
+            "why": "нет flux-весов в models/",
+            "kind": null
+          },
+          "comfyui": {
+            "state": "HOLD",
+            "why": "ComfyUI :1 не отвечает (нет main.py: setup_comfy.sh)"
+          },
+          "gigaam": {
+            "state": "HOLD",
+            "why": "GigaAM-v3 не найден в models/"
+          },
+          "piper": {
+            "state": "HOLD",
+            "why": "нет piper-бинаря или ru_RU*.onnx"
+          },
+          "whisper": {
+            "state": "HOLD",
+            "why": "whisper-сервер :1 не отвечает"
+          },
+          "legal_corpus": {
+            "state": "HOLD",
+            "chunks": {
+              "ru": 0,
+              "es": 0
+            },
+            "why": "корпус пуст: ru,es (HOLD:corpus)"
+          },
+          "training": {
+            "state": "GATED",
+            "why": "state/TRAIN_OK нет — обучение не запускается"
+          }
+        },
+        "routes": [
+          "/legal/case",
+          "/legal/guard",
+          "/legal/oar",
+          "/legal/search",
+          "/media/submit",
+          "/persona",
+          "/persona/initiative",
+          "/sensorium",
+          "/studio/photo",
+          "/studio/video",
+          "/studio/write",
+          "/voice/respond",
+          "/voice/stt",
+          "/voice/tts",
+          "/voice/vad",
+          "/health",
+          "/media/get",
+          "/media/profiles",
+          "/persona"
+        ]
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "GET",
+      "path": "/persona",
+      "http_code": 200,
+      "seconds": 0.000975,
+      "response": {
+        "status": "OK",
+        "persona": {
+          "warmth": 0.5,
+          "energy": 0.5,
+          "trust": 0.5,
+          "last_user_ts": 0,
+          "last_init_ts": 0,
+          "mood": "neutral"
+        },
+        "style": "Тон: бодро, по делу. Не льсти и не поддакивай."
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "GET",
+      "path": "/media/get",
+      "http_code": 200,
+      "seconds": 0.001005,
+      "response": {
+        "status": "HOLD",
+        "reason": "нет такого задания"
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "GET",
+      "path": "/media/profiles",
+      "http_code": 200,
+      "seconds": 0.000418,
+      "response": {
+        "status": "OK",
+        "profiles": {
+          "flux_q4_0": {
+            "kind": "image",
+            "engine": "comfy",
+            "port": 8500,
+            "needs": [
+              "flux1-dev-q4_0.gguf",
+              "t5xxl",
+              "clip_l",
+              "ae"
+            ],
+            "default_deadline_s": 900
+          },
+          "ace_step_1_5": {
+            "kind": "audio",
+            "engine": "ace",
+            "port": null,
+            "needs": [
+              "ACE-Step-1.5"
+            ],
+            "default_deadline_s": 600
+          }
+        }
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/voice/stt",
+      "http_code": 200,
+      "seconds": 0.001407,
+      "response": {
+        "status": "HOLD",
+        "reason": "STT: ни GigaAM-v3, ни whisper-сервер (порт 1) не отвечают"
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/voice/tts",
+      "http_code": 200,
+      "seconds": 0.000565,
+      "response": {
+        "status": "HOLD",
+        "reason": "RU-TTS: нет piper или модели ru_RU*.onnx (Kokoro без русского) — HOLD, не выдумываем"
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/voice/vad",
+      "http_code": 200,
+      "seconds": 0.035264,
+      "response": {
+        "status": "OK",
+        "engine": "energy",
+        "frames": 33,
+        "speech_frames": 0,
+        "speech": false,
+        "flags": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/voice/respond",
+      "http_code": 200,
+      "seconds": 0.007768,
+      "response": {
+        "status": "HOLD",
+        "reason": "STT: GigaAM-v3 не загрузился и whisper-сервер не отвечает (порт 1)"
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/studio/photo",
+      "http_code": 200,
+      "seconds": 0.00058,
+      "response": {
+        "status": "HOLD",
+        "reason": "нет flux-весов в /tmp/nox-http-studio-ugtqvvyd/models (докачать flux)"
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/studio/video",
+      "http_code": 200,
+      "seconds": 0.000555,
+      "response": {
+        "status": "HOLD",
+        "reason": "нет state/comfy_workflows/video.json — сильной готовой видео-модели в карте нет (HOLD); доступна сборка video_from_frames"
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/studio/write",
+      "http_code": 200,
+      "seconds": 0.000598,
+      "response": {
+        "status": "HOLD",
+        "reason": "модель-писатель недоступна (порт body)"
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/legal/search",
+      "http_code": 200,
+      "seconds": 0.00057,
+      "response": {
+        "status": "HOLD",
+        "reason": "корпус ru пуст: загрузить нормы в state/legal_corpus/ru/ (HOLD:corpus)",
+        "hits": [],
+        "disclaimer": "Материал подготовлен инструментом NOX как черновик для адвоката. Не является юридической консультацией; нормы приведены только из загруженного корпуса; решение и позиция — за адвокатом."
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/legal/case",
+      "http_code": 200,
+      "seconds": 0.000635,
+      "response": {
+        "status": "OK",
+        "coverage": "0/9",
+        "gaps": [
+          "Кто заявитель (гражданство, дата рождения, семья), когда и как въехал в Испанию?",
+          "Хронология событий преследования: даты, места, участники.",
+          "Кем (государство/негосударственные акторы) и по какому признаку преследовали (раса, религия, национальность, соц. группа, политические взгляды)?",
+          "Обращался ли за защитой в стране происхождения; почему защита недоступна?",
+          "Возможность внутренней перемещаемости; почему невозможна.",
+          "Доказательства: документы, переписка, медиа, свидетели, справки; что утрачено и почему.",
+          "Информация о стране (COI): источники, даты, соответствие личному случаю.",
+          "Есть ли ранние заявления/отказы/сроки; какие процессуальные даты уже идут (сверить с адвокатом по корпусу).",
+          "Противоречия в рассказе и их объяснение (стресс, травма, перевод)."
+        ],
+        "checklist": [
+          {
+            "question": "Кто заявитель (гражданство, дата рождения, семья), когда и как въехал в Испанию?",
+            "covered": false
+          },
+          {
+            "question": "Хронология событий преследования: даты, места, участники.",
+            "covered": false
+          },
+          {
+            "question": "Кем (государство/негосударственные акторы) и по какому признаку преследовали (раса, религия, национальность, соц. группа, политические взгляды)?",
+            "covered": false
+          },
+          {
+            "question": "Обращался ли за защитой в стране происхождения; почему защита недоступна?",
+            "covered": false
+          },
+          {
+            "question": "Возможность внутренней перемещаемости; почему невозможна.",
+            "covered": false
+          },
+          {
+            "question": "Доказательства: документы, переписка, медиа, свидетели, справки; что утрачено и почему.",
+            "covered": false
+          },
+          {
+            "question": "Информация о стране (COI): источники, даты, соответствие личному случаю.",
+            "covered": false
+          },
+          {
+            "question": "Есть ли ранние заявления/отказы/сроки; какие процессуальные даты уже идут (сверить с адвокатом по корпусу).",
+            "covered": false
+          },
+          {
+            "question": "Противоречия в рассказе и их объяснение (стресс, травма, перевод).",
+            "covered": false
+          }
+        ],
+        "corpus_hits": [],
+        "corpus_status": "HOLD: корпус es пуст — нормы не подставляются",
+        "disclaimer": "Материал подготовлен инструментом NOX как черновик для адвоката. Не является юридической консультацией; нормы приведены только из загруженного корпуса; решение и позиция — за адвокатом."
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/legal/oar",
+      "http_code": 200,
+      "seconds": 0.00099,
+      "response": {
+        "status": "HOLD",
+        "draft": null,
+        "check": {
+          "status": "OK",
+          "coverage": "0/9",
+          "gaps": [
+            "Кто заявитель (гражданство, дата рождения, семья), когда и как въехал в Испанию?",
+            "Хронология событий преследования: даты, места, участники.",
+            "Кем (государство/негосударственные акторы) и по какому признаку преследовали (раса, религия, национальность, соц. группа, политические взгляды)?",
+            "Обращался ли за защитой в стране происхождения; почему защита недоступна?",
+            "Возможность внутренней перемещаемости; почему невозможна.",
+            "Доказательства: документы, переписка, медиа, свидетели, справки; что утрачено и почему.",
+            "Информация о стране (COI): источники, даты, соответствие личному случаю.",
+            "Есть ли ранние заявления/отказы/сроки; какие процессуальные даты уже идут (сверить с адвокатом по корпусу).",
+            "Противоречия в рассказе и их объяснение (стресс, травма, перевод)."
+          ],
+          "checklist": [
+            {
+              "question": "Кто заявитель (гражданство, дата рождения, семья), когда и как въехал в Испанию?",
+              "covered": false
+            },
+            {
+              "question": "Хронология событий преследования: даты, места, участники.",
+              "covered": false
+            },
+            {
+              "question": "Кем (государство/негосударственные акторы) и по какому признаку преследовали (раса, религия, национальность, соц. группа, политические взгляды)?",
+              "covered": false
+            },
+            {
+              "question": "Обращался ли за защитой в стране происхождения; почему защита недоступна?",
+              "covered": false
+            },
+            {
+              "question": "Возможность внутренней перемещаемости; почему невозможна.",
+              "covered": false
+            },
+            {
+              "question": "Доказательства: документы, переписка, медиа, свидетели, справки; что утрачено и почему.",
+              "covered": false
+            },
+            {
+              "question": "Информация о стране (COI): источники, даты, соответствие личному случаю.",
+              "covered": false
+            },
+            {
+              "question": "Есть ли ранние заявления/отказы/сроки; какие процессуальные даты уже идут (сверить с адвокатом по корпусу).",
+              "covered": false
+            },
+            {
+              "question": "Противоречия в рассказе и их объяснение (стресс, травма, перевод).",
+              "covered": false
+            }
+          ],
+          "corpus_hits": [],
+          "corpus_status": "HOLD: корпус es пуст — нормы не подставляются",
+          "disclaimer": "Материал подготовлен инструментом NOX как черновик для адвоката. Не является юридической консультацией; нормы приведены только из загруженного корпуса; решение и позиция — за адвокатом."
+        },
+        "critic": {
+          "issues": [
+            "Нет дат — хронология не восстановима."
+          ],
+          "llm_critic": null,
+          "guard": "HOLD"
+        },
+        "disclaimer": "Материал подготовлен инструментом NOX как черновик для адвоката. Не является юридической консультацией; нормы приведены только из загруженного корпуса; решение и позиция — за адвокатом.",
+        "note": "LLM недоступен: выдан только чек-лист пробелов"
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/legal/guard",
+      "http_code": 200,
+      "seconds": 0.000471,
+      "response": {
+        "status": "HOLD",
+        "reason": "корпус ru пуст: загрузить нормы в state/legal_corpus/ru/",
+        "text": "synthetic fixture",
+        "unverified": []
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/sensorium",
+      "http_code": 200,
+      "seconds": 0.000632,
+      "response": {
+        "status": "OK",
+        "emotion": {
+          "label": "neutral",
+          "score": 0.0,
+          "src": "lex"
+        },
+        "persona": {
+          "warmth": 0.5,
+          "energy": 0.5,
+          "trust": 0.5,
+          "last_user_ts": 1796345159.3391438,
+          "last_init_ts": 0,
+          "mood": "neutral",
+          "pad": {
+            "p": 0.0,
+            "a": 0.0,
+            "d": 0.0
+          }
+        },
+        "style": "Тон: бодро, по делу. Не льсти и не поддакивай.",
+        "mood": "calm"
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/persona",
+      "http_code": 200,
+      "seconds": 0.000527,
+      "response": {
+        "status": "OK",
+        "persona": {
+          "warmth": 0.5,
+          "energy": 0.5,
+          "trust": 0.5,
+          "last_user_ts": 1796345159.3391438,
+          "last_init_ts": 0,
+          "mood": "neutral",
+          "pad": {
+            "p": 0.0,
+            "a": 0.0,
+            "d": 0.0
+          }
+        },
+        "style": "Тон: бодро, по делу. Не льсти и не поддакивай."
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/persona/initiative",
+      "http_code": 200,
+      "seconds": 0.000476,
+      "response": {
+        "status": "OK",
+        "items": []
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    },
+    {
+      "method": "POST",
+      "path": "/media/submit",
+      "http_code": 200,
+      "seconds": 0.000832,
+      "response": {
+        "request_id": "audit",
+        "project": "test",
+        "profile": "flux_q4_0",
+        "state": "HOLD",
+        "deadline": 1796346059.3407888,
+        "job_id": "job-7876153a",
+        "preview": null,
+        "final": null,
+        "sha256": null,
+        "resume_from": null,
+        "revision": 1,
+        "final_count": 0,
+        "hold": "HOLD:server-live"
+      },
+      "transport_pass": true,
+      "live_model_success": false,
+      "scope": "native service, empty isolated state, backends unavailable"
+    }
+  ]
+}

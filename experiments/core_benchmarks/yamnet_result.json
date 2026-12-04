@@ -1,0 +1,89 @@
+{
+  "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+  "model_bytes": 4126810,
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cpu_threads": 1,
+  "litert": "2.1.5",
+  "input_shape": [
+    15600
+  ],
+  "output_shape": [
+    1,
+    521
+  ],
+  "init_ms": 2.811,
+  "measurements": {
+    "silence": {
+      "top": [
+        [
+          "Silence",
+          0.80078125
+        ],
+        [
+          "Sound effect",
+          0.0078125
+        ],
+        [
+          "Speech",
+          0.00390625
+        ],
+        [
+          "Music",
+          0.00390625
+        ]
+      ],
+      "p50_ms_warm": 0.631,
+      "p95_ms_warm": 0.705,
+      "first_ms": 0.821,
+      "input_sha_f32le": "e2b9a8ad3cc6916c4f61f7a63c776d5f33d577e9bb364739e0f9345576d5ee08"
+    },
+    "sine_440Hz": {
+      "top": [
+        [
+          "Sine wave",
+          0.99609375
+        ],
+        [
+          "Musical instrument",
+          0.015625
+        ],
+        [
+          "Speech",
+          0.0
+        ],
+        [
+          "Child speech, kid speaking",
+          0.0
+        ]
+      ],
+      "p50_ms_warm": 0.619,
+      "p95_ms_warm": 0.638,
+      "first_ms": 0.671,
+      "input_sha_f32le": "7cc8c920f996a3985a65f6f02f7389b4d03e8a8e78938b13c990c6a99dc0be96"
+    },
+    "white_noise_seed42": {
+      "top": [
+        [
+          "Static",
+          0.66796875
+        ],
+        [
+          "White noise",
+          0.5859375
+        ],
+        [
+          "Noise",
+          0.4140625
+        ],
+        [
+          "Spray",
+          0.08203125
+        ]
+      ],
+      "p50_ms_warm": 0.624,
+      "p95_ms_warm": 0.694,
+      "first_ms": 0.625,
+      "input_sha_f32le": "25638fa6573c9dbbb3f41110836f72be81c8c767ac76138276d9d689b783ff71"
+    }
+  }
+}

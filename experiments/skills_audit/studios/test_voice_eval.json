@@ -1,0 +1,35 @@
+{
+  "module": "test_voice_eval.py",
+  "tests_run": 4,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "tests": [
+    {
+      "id": "test_voice_eval.T.test_barge",
+      "status": "pass",
+      "seconds": 0.000297,
+      "calls": []
+    },
+    {
+      "id": "test_voice_eval.T.test_role",
+      "status": "pass",
+      "seconds": 5.6e-05,
+      "calls": []
+    },
+    {
+      "id": "test_voice_eval.T.test_separate",
+      "status": "pass",
+      "seconds": 0.000124,
+      "calls": []
+    },
+    {
+      "id": "test_voice_eval.T.test_wer",
+      "status": "pass",
+      "seconds": 7.9e-05,
+      "calls": []
+    }
+  ],
+  "isolated_state": true,
+  "external_network": false
+}

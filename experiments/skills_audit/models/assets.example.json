@@ -1,0 +1,31 @@
+{
+  "paths": {
+    "e5.model": "assets/e5/model.onnx",
+    "e5.tokenizer": "assets/e5/tokenizer.json",
+    "rerank.model": "assets/rerank/model.onnx",
+    "rerank.tokenizer": "assets/rerank/tokenizer.json",
+    "nli.model": "assets/nli/model.onnx",
+    "nli.tokenizer": "assets/nli/tokenizer.json",
+    "sentiment.model": "assets/sentiment/model.onnx",
+    "sentiment.tokenizer": "assets/sentiment/tokenizer.json",
+    "vad.model": "assets/vad/model.onnx",
+    "vad.speech": "assets/vad/speech.wav",
+    "smart_turn.model": "assets/smart_turn/model.onnx",
+    "smart_turn.corpus": "assets/smart_turn/corpus.json",
+    "smart_turn.es0_end": "assets/smart_turn/es0_end.npy",
+    "smart_turn.es0_mid": "assets/smart_turn/es0_mid.npy",
+    "smart_turn.es1_end": "assets/smart_turn/es1_end.npy",
+    "smart_turn.es1_mid": "assets/smart_turn/es1_mid.npy",
+    "smart_turn.es2_end": "assets/smart_turn/es2_end.npy",
+    "smart_turn.es2_mid": "assets/smart_turn/es2_mid.npy",
+    "smart_turn.ru0_end": "assets/smart_turn/ru0_end.npy",
+    "smart_turn.ru0_mid": "assets/smart_turn/ru0_mid.npy",
+    "smart_turn.ru1_end": "assets/smart_turn/ru1_end.npy",
+    "smart_turn.ru1_mid": "assets/smart_turn/ru1_mid.npy",
+    "smart_turn.ru2_end": "assets/smart_turn/ru2_end.npy",
+    "smart_turn.ru2_mid": "assets/smart_turn/ru2_mid.npy",
+    "chronos.model": "assets/chronos/model.onnx",
+    "chronos.reference": "assets/chronos/reference.json",
+    "yamnet.model": "assets/yamnet/model.tflite"
+  }
+}

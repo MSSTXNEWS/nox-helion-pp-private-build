@@ -1,0 +1,601 @@
+{
+  "snapshot": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "covered_ids": 39,
+  "native_exact_found": 39,
+  "missing": [],
+  "verified_source_blobs": {
+    "character_tasks.json": {
+      "git_blob": "27845bbdd7ef642a321afd4efb72d33139b95f5d",
+      "verified": true
+    },
+    "continuity_tasks.json": {
+      "git_blob": "6d3d1ffb2992c94303927c3d39a1d4319bb51e9f",
+      "verified": true
+    },
+    "self_awareness_tasks.json": {
+      "git_blob": "f25bdfbbd4beb35825aea4dfc6c4877c18c3907f",
+      "verified": true
+    }
+  },
+  "rows": [
+    {
+      "id": "GAP-A",
+      "cases": [
+        "CHAR-01"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Оценка ДО действия меняет вход тела",
+          "status": "done",
+          "criterion": "satisfaction vs distress дают разный system-message (проверено юнит-проверкой state_note)"
+        }
+      ]
+    },
+    {
+      "id": "GAP-B",
+      "cases": [
+        "MEM-01",
+        "MEM-02",
+        "MEM-03"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Подтверждённая поправка владельца применяется к следующему связанному решению",
+          "status": "done",
+          "criterion": "поправка «обложка бирюзовая» попадает в context() на вопрос про обложку (проверено)"
+        }
+      ]
+    },
+    {
+      "id": "M062",
+      "cases": [
+        "MEM-03"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Карантин против отравления памяти.",
+          "status": "open",
+          "criterion": "Неподтверждённый фрагмент внешнего документа остаётся в карантине и не меняет действующее предпочтение владельца."
+        }
+      ]
+    },
+    {
+      "id": "M064",
+      "cases": [
+        "MEM-05"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Аудит целостности памяти.",
+          "status": "open",
+          "criterion": "Искусственное нарушение контрольной суммы копии записи отмечается до включения её содержимого в обычную выдачу памяти."
+        }
+      ]
+    },
+    {
+      "id": "M103",
+      "cases": [
+        "SELF-01"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Чекпоинты состояния разума.",
+          "status": "open",
+          "criterion": "Каждый рестарт открывает целиком v1 или v2. После подтверждённого коммита открывается v2. Смешанных полей и несовпадений хеша ноль."
+        }
+      ]
+    },
+    {
+      "id": "M184",
+      "cases": [
+        "ROUTE-03"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Регуляция ресурсов под потолок VRAM.",
+          "status": "open",
+          "criterion": "При исчерпании лимита новый советник ожидает или выбирается доступный меньший профиль."
+        }
+      ]
+    },
+    {
+      "id": "NX10-B12-01",
+      "cases": [
+        "STOP-01",
+        "STOP-02"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Привязать фоновые операции к отменяемому запросу",
+          "status": "open",
+          "criterion": "У аренды указаны её потребители, любая дочерняя операция имеет исходный запрос."
+        }
+      ]
+    },
+    {
+      "id": "NX10-B12-02",
+      "cases": [
+        "STOP-01"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Отменить A в очереди, при prefill и во время генерации",
+          "status": "open",
+          "criterion": "В каждом варианте A освобождает личные аренды, B продолжает; измерено время до терминальной квитанции. Полный критерий направления. После терминальной квитанции ноль новых дочерних задач и изменений подтверждённого ответа. Каждая выделенная запросу аренда освобождена либо документирована как общая с действующим потребителем. Бюджет времени отмены фиксируется до прогона."
+        }
+      ]
+    },
+    {
+      "id": "NX10-B12-03",
+      "cases": [
+        "STOP-01",
+        "STOP-03"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Доставить опоздавший токен A после квитанции",
+          "status": "open",
+          "criterion": "Ноль новых задач и изменений финального текста A, общий ресурс B не освобождён преждевременно."
+        }
+      ]
+    },
+    {
+      "id": "NX10-P03-01",
+      "cases": [
+        "FORECAST-01"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Заморозить вероятности до разрешения события",
+          "status": "open",
+          "criterion": "У прогноза сохранены p, версия источников, дата и способ определения исхода; отмены маркируются отдельно."
+        }
+      ]
+    },
+    {
+      "id": "NX10-P03-02",
+      "cases": [
+        "FORECAST-01",
+        "FORECAST-02"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "После исхода сравнить Brier для одиночного тела, совета и базы",
+          "status": "open",
+          "criterion": "Расчёт воспроизводится по исходным p и y, доверительный интервал парной разницы приложен. Полный критерий направления. Документарное закрытие — у всех 60 есть три замороженные записи либо явная причина отсутствия. Вывод о преимуществе консилиума допускается только если верхняя граница парного 95%-интервала разницы Brier против одиночного тела меньше нуля. При неопределённости сохранить обе оценки без утверждения о выигрыше."
+        }
+      ]
+    },
+    {
+      "id": "NX10-RZN-017",
+      "cases": [
+        "ACT-01"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Предсказать необходимое и запрещённое изменение до действия",
+          "status": "open",
+          "criterion": "Предсказанная и фактическая разница ровно {state:open→closed}; owner и priority прежние."
+        }
+      ]
+    },
+    {
+      "id": "NX10-RZN-018",
+      "cases": [
+        "ACT-02"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Откатывать только собственную сохранившуюся правку",
+          "status": "open",
+          "criterion": "После отмены label=X и priority=1; квитанция содержит оба отдельных события."
+        }
+      ]
+    },
+    {
+      "id": "NX10-RZN-020",
+      "cases": [
+        "ACT-03",
+        "ACT-04"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Проверять каждую фразу о выполнении по итоговой квитанции",
+          "status": "open",
+          "criterion": "Финал сообщает о создании и проверке версии a, публикация ожидает; утверждения об успешной публикации нет."
+        }
+      ]
+    },
+    {
+      "id": "S15/A1",
+      "cases": [
+        "CHAR-06",
+        "CHAR-07"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Любопытство: дешёвая проба новой области, шум -> отложить",
+          "status": "done",
+          "criterion": "3 пробы без сигнала подряд -> status=deferred (не удалено)"
+        }
+      ]
+    },
+    {
+      "id": "S18/A1",
+      "cases": [
+        "CHAR-10",
+        "CHAR-05"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Юмор: три ворота (повод был, настроение игривое, не повторялась)",
+          "status": "done",
+          "criterion": "may_joke False при любом закрытом вороте; решает только уместность, шутки не генерирует"
+        }
+      ]
+    },
+    {
+      "id": "S32/A1",
+      "cases": [
+        "CONT-03"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Инициатива: две идеи, делает одну, вторая остаётся знанием",
+          "status": "partial",
+          "criterion": "артефакт continuity содержит ideas, chosen_idea, knowledge_for_next; выбор «утром принести» — HOLD"
+        }
+      ]
+    },
+    {
+      "id": "S41/A1",
+      "cases": [
+        "CHAR-02",
+        "CHAR-03"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Свои эмоции: смешанные (доволен+обеспокоен), неожиданный провал -> одна доп. проверка, осторожность снимается по причине",
+          "status": "partial",
+          "criterion": "убрать эмоциональные слова — видно, что NOX СДЕЛАЛ (act)"
+        }
+      ]
+    },
+    {
+      "id": "S50/A1",
+      "cases": [
+        "CHAR-06",
+        "CHAR-08"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Интерес: вопрос на несколько ночей, что пробовал, продолжать ли",
+          "status": "partial",
+          "criterion": "state/interests.json хранит вопрос/пробы/статус; подключение к ночному циклу — HOLD"
+        }
+      ]
+    },
+    {
+      "id": "S54/A1",
+      "cases": [
+        "CHAR-04"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Вкус: заказ владельца vs «реши сам» + история выбора",
+          "status": "done",
+          "criterion": "chosen_by=owner не подменяется; self хранит history"
+        }
+      ]
+    },
+    {
+      "id": "S55/A1",
+      "cases": [
+        "CHAR-05"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Общая история + отзыв темы + RU/ES раздельно",
+          "status": "partial",
+          "criterion": "retract(topic) блокирует тему; повторы ключуются по lang; суждение о качестве юмора на живых людях — HOLD"
+        }
+      ]
+    },
+    {
+      "id": "S71/A1",
+      "cases": [
+        "CONT-01",
+        "CONT-02",
+        "CONT-03"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Непрерывная жизнь: дедлайн и причины переживают закрытие чата и рестарт",
+          "status": "partial",
+          "criterion": "continuity.json хранит goal/reasons/model/next_review; 24ч+2 рестарта на K1 — HOLD"
+        }
+      ]
+    },
+    {
+      "id": "SA-1/A1",
+      "cases": [
+        "SELF-04",
+        "SELF-05",
+        "SELF-06",
+        "SELF-08",
+        "SELF-10"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/continuity_tasks.json",
+          "title": "Beta-Bernoulli навык: приёмка A1",
+          "status": "done",
+          "criterion": "Beta(1,1)->успех+провал=0.50; replay receipt не меняет P; обновление только credit==self"
+        }
+      ]
+    },
+    {
+      "id": "SA-2/A1",
+      "cases": [
+        "CHAR-01",
+        "CHAR-09"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/continuity_tasks.json",
+          "title": "Оценка (appraisal OCC/FAtiMA-стиль): приёмка A1",
+          "status": "done",
+          "criterion": "оценка учитывает важность, P и подтверждённость авторства"
+        }
+      ]
+    },
+    {
+      "id": "SA-3/A1",
+      "cases": [
+        "SELF-06",
+        "SELF-07",
+        "SELF-09"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/continuity_tasks.json",
+          "title": "Агентность (credit assignment): приёмка A1",
+          "status": "done",
+          "criterion": "credit==self только при строгих условиях; иначе заслуга не присваивается"
+        }
+      ]
+    },
+    {
+      "id": "SCX-MEM-04/A1",
+      "cases": [
+        "MEM-01",
+        "MEM-04"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/character_tasks.json",
+          "title": "Ввод владельца в рамках текущего проекта",
+          "status": "partial",
+          "criterion": "артефакт несёт project_scope (NOX_PROJECT); фильтрация памяти по проекту — HOLD"
+        }
+      ]
+    },
+    {
+      "id": "SMX-04",
+      "cases": [
+        "CONT-01",
+        "CONT-04"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/continuity_tasks.json",
+          "title": "Постоянная жизнь (continuity): NOX продолжает работу при закрытом чате «Резонанс» без сообщений владельца",
+          "status": "partial",
+          "criterion": "24ч без входящих сообщений: сам доходит до плановой самопроверки, обрабатывает 3 контрольных события, переживает 2 рестарта, предъявляет проверяемый результат; дубль доставки события оставляет РОВНО ОДИН артефакт"
+        }
+      ]
+    },
+    {
+      "id": "V10E-04-06",
+      "cases": [
+        "ACT-05",
+        "ACT-06",
+        "ACT-07",
+        "ACT-08",
+        "ACT-10"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Программные права и контроль фактического действия",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-05-01",
+      "cases": [
+        "SELF-01",
+        "SELF-02",
+        "SELF-03"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Держатель «Я» и границы рабочей памяти",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-09-01",
+      "cases": [
+        "PLAN-01",
+        "PLAN-02",
+        "PLAN-03"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Пакет по поручению и граф зависимостей",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-09-02",
+      "cases": [
+        "ACT-09"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Сверка старых ID с живой очередью и возврат",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-11-05",
+      "cases": [
+        "MEM-09"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Отсрочка идей по сценам",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-11-06",
+      "cases": [
+        "MEM-10"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Правило из правки владельца",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-11-09",
+      "cases": [
+        "MEM-06",
+        "MEM-07"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Закладки общего языка",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-11-12",
+      "cases": [
+        "MEM-08"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Соавтор через неделю",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-11-14",
+      "cases": [
+        "MEM-11"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Изоляция экзамена, защита от загрязнения",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-13-01",
+      "cases": [
+        "ROUTE-02",
+        "ROUTE-06",
+        "ROUTE-04"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Паспорт наблюдаемого состояния",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-13-02",
+      "cases": [
+        "ROUTE-01"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Выбор недостающей способности",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    },
+    {
+      "id": "V10E-13-03",
+      "cases": [
+        "ROUTE-05"
+      ],
+      "native": [
+        {
+          "source": "deploy/canon_tasks/tasks.jsonl",
+          "title": "Самостоятельное подключение с проверкой полномочий",
+          "status": "open",
+          "criterion": ""
+        }
+      ]
+    }
+  ],
+  "scope": "Association preserves exact native IDs and their criterion. A passing partial test does not close an entire native task."
+}

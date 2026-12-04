@@ -1,0 +1,77 @@
+[
+  {
+    "module": "test_all.py",
+    "exit": 0,
+    "seconds": 0.629
+  },
+  {
+    "module": "test_cinema_ext.py",
+    "exit": 0,
+    "seconds": 0.124
+  },
+  {
+    "module": "test_citation_eval.py",
+    "exit": 0,
+    "seconds": 0.046
+  },
+  {
+    "module": "test_e2e.py",
+    "exit": 0,
+    "seconds": 0.16
+  },
+  {
+    "module": "test_guard_gate.py",
+    "exit": 0,
+    "seconds": 0.083
+  },
+  {
+    "module": "test_legal_ext.py",
+    "exit": 0,
+    "seconds": 0.075
+  },
+  {
+    "module": "test_media_orch.py",
+    "exit": 0,
+    "seconds": 0.054
+  },
+  {
+    "module": "test_persona_media_ext.py",
+    "exit": 0,
+    "seconds": 0.067
+  },
+  {
+    "module": "test_service.py",
+    "exit": 0,
+    "seconds": 2.013
+  },
+  {
+    "module": "test_vacate.py",
+    "exit": 0,
+    "seconds": 0.044
+  },
+  {
+    "module": "test_vibe_code.py",
+    "exit": 0,
+    "seconds": 2.22
+  },
+  {
+    "module": "test_voice_eval.py",
+    "exit": 0,
+    "seconds": 0.041
+  },
+  {
+    "module": "test_voice_ext.py",
+    "exit": 0,
+    "seconds": 0.208
+  },
+  {
+    "module": "test_web_atlas.py",
+    "exit": 0,
+    "seconds": 0.068
+  },
+  {
+    "module": "test_workspace_ext.py",
+    "exit": 0,
+    "seconds": 0.043
+  }
+]

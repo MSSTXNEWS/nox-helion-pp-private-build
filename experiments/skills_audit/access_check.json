@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-04",
+  "host": "ssh7.vast.ai",
+  "port": 24445,
+  "transport_connected": false,
+  "reason": "[Errno -3] Temporary failure in name resolution",
+  "state": "K1 not verified"
+}

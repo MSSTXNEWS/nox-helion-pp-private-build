@@ -1,0 +1,1087 @@
+{
+  "revision": "e4c59c948cceedc5abad94d82fe877d3daf7f22b",
+  "count": 44,
+  "rows": [
+    {
+      "id": "тело_ядро",
+      "declared_model": "Qwen3.6-35B-A3B",
+      "declared_status": "есть",
+      "model_role_ids": [
+        "body"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "тело_ядро"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "совет_старший",
+      "declared_model": "Huihui-Opus-35B",
+      "declared_status": "есть",
+      "model_role_ids": [
+        "opus-35b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "совет_старший"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "совет_агентный",
+      "declared_model": "GLM-4.7-Flash",
+      "declared_status": "есть",
+      "model_role_ids": [
+        "glm-47"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "совет_агентный"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "каскад",
+      "declared_model": "Qwen3-30B-A3B",
+      "declared_status": "есть",
+      "model_role_ids": [
+        "qwen3-30b-a3b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "каскад"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "дивергентный",
+      "declared_model": "QwQ-32B",
+      "declared_status": "есть",
+      "model_role_ids": [
+        "qwq-32b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "дивергентный"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "надёжный_разум",
+      "declared_model": "Qwen3-32B",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "qwen3-32b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "надёжный_разум"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "код",
+      "declared_model": "Qwen3-Coder-30B + Devstral-Small-2-24B + OpenCode-Nemotron-7B",
+      "declared_status": "есть/карта",
+      "model_role_ids": [
+        "coder-30b",
+        "devstral-small-2-24b",
+        "nemotron-code-7b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "код"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "контекст_держатель",
+      "declared_model": "Qwen2.5-14B-1M / 7B-1M",
+      "declared_status": "есть/карта",
+      "model_role_ids": [
+        "ctx-14b-1m",
+        "ctx-7b-1m"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "контекст_держатель"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "свод_слияние",
+      "declared_model": "MoA-агрегатор на Qwen3-30B-A3B-Instruct-2507 (+Skywork-Reward/PairRM ранг) (fallback LLM-Blender GenFuser 3B)",
+      "declared_status": "есть/карта",
+      "model_role_ids": [
+        "qwen3-30b-a3b",
+        "skywork-reward",
+        "skywork-reward-small",
+        "pairrm",
+        "gen_fuser"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "свод_слияние"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "критик_награда",
+      "declared_model": "Skywork-Reward",
+      "declared_status": "есть",
+      "model_role_ids": [
+        "skywork-reward",
+        "skywork-reward-small"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": "cpu-critic",
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "критик_награда"
+        }
+      ],
+      "error": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "nli_противоречия",
+      "declared_model": "mDeBERTa-xnli",
+      "declared_status": "есть",
+      "model_role_ids": [
+        "mdeberta-xnli",
+        "mdeberta-mnli-xnli"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": "cpu-nli",
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "nli_противоречия"
+        }
+      ],
+      "error": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "реранк",
+      "declared_model": "Qwen3-Reranker-4B (fallback bge-reranker-v2-m3, Qwen3-Reranker-0.6B)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "qwen3-reranker-4b",
+        "bge-reranker",
+        "qwen3-reranker-0.6b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": "cpu-rerank",
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "реранк"
+        }
+      ],
+      "error": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "эмбеддинги",
+      "declared_model": "Qwen3-Embedding-4B (fallback bge-m3)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "qwen3-embed-4b",
+        "bge-m3"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": "cpu-e5",
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "эмбеддинги"
+        }
+      ],
+      "error": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "факт_чек",
+      "declared_model": "MiniCheck-Flan-T5-Large (MIT) ; Bespoke-MiniCheck-7B только некоммерчески (CC BY-NC 4.0)",
+      "declared_status": "есть/карта",
+      "model_role_ids": [
+        "minicheck",
+        "bespoke-minicheck-7b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "факт_чек"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "математика",
+      "declared_model": "Qwen3-4B-Thinking-2507 (fallback Qwen2.5-Math-1.5B/7B)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "qwen3-4b-thinking-2507",
+        "math-1.5b",
+        "math-7b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "математика"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "guard_3запрета",
+      "declared_model": "Qwen3Guard-Gen-4B (основной) > ShieldGemma-2B > Qwen3Guard-0.6B > Llama-Guard-3-1B; jailbreak: Prompt-Guard-2-86M",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "qwen3guard-4b",
+        "shieldgemma-2b",
+        "qwen3guard-0.6b",
+        "llama-guard-3-1b",
+        "prompt-guard"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "guard_3запрета"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "эмоция",
+      "declared_model": "ruRoberta-CEDR/DUSHA",
+      "declared_status": "есть",
+      "model_role_ids": [
+        "cedr-emotion"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": "cpu-sentiment",
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "эмоция"
+        }
+      ],
+      "error": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "ner",
+      "declared_model": "GLiNER",
+      "declared_status": "есть",
+      "model_role_ids": [
+        "gliner"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "ner"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "draft_speculative",
+      "declared_model": "Qwen3.6-35B-A3B: MTP (body-mtp, --spec-type draft-mtp); dense Qwen3-32B: Qwen3-0.6B draft (fallback Qwen2.5-0.5B)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "body",
+        "body-mtp",
+        "qwen3-32b",
+        "draft-qwen3-0.6b",
+        "draft-0.5b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": "cpu-drafter",
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "draft_speculative"
+        }
+      ],
+      "error": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "зрение",
+      "declared_model": "Qwen3-VL-8B + Skywork-VL-Reward (fallback Qwen2.5-VL-7B)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "qwen3-vl-8b",
+        "qwen3-vl-8b-mmproj",
+        "skywork-vl-reward",
+        "qwen-vl-7b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "зрение"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "перевод",
+      "declared_model": "HY-MT1.5-7B (fallback Helsinki RU<->ES, NLLB)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "hy-mt1.5-7b",
+        "mt-ru-es",
+        "mt-es-ru",
+        "nllb-600m"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "перевод"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "рисование",
+      "declared_model": "flux + ComfyUI",
+      "declared_status": "есть",
+      "model_role_ids": null,
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "рисование"
+        }
+      ],
+      "error": [
+        "The named resource has no entry in model_map.",
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "what_blocks": [
+        "The named resource has no entry in model_map.",
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "звук",
+      "declared_model": "ACE-Step-1.5",
+      "declared_status": "есть",
+      "model_role_ids": null,
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "звук"
+        }
+      ],
+      "error": [
+        "The named resource has no entry in model_map.",
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "what_blocks": [
+        "The named resource has no entry in model_map.",
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "роутер_глубины",
+      "declared_model": "Arch-Router-1.5B",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "arch-router-1.5b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "роутер_глубины"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "улучшитель_запроса",
+      "declared_model": "tobil/qmd-query-expansion-1.7B (lex/vec/hyde) (fallback нано-LLM + промпт)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "query-expander-1.7b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "улучшитель_запроса"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "калибровка_уверенности",
+      "declared_model": "-",
+      "declared_status": "код",
+      "model_role_ids": null,
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "LOGIC_ONLY_SEPARATE_AUDIT",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "калибровка_уверенности"
+        }
+      ],
+      "error": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "what_blocks": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "хранитель_голоса",
+      "declared_model": "-",
+      "declared_status": "код",
+      "model_role_ids": null,
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "LOGIC_ONLY_SEPARATE_AUDIT",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "хранитель_голоса"
+        }
+      ],
+      "error": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "what_blocks": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "stt",
+      "declared_model": "GigaAM-v3 e2e-RNNT (ru, ONNX/onnx-asr) + whisper-large-v3-turbo q5_0 (en/прочие, fallback whisper-small)",
+      "declared_status": "есть/карта",
+      "model_role_ids": [
+        "gigaam-v3",
+        "whisper-large-v3-turbo",
+        "whisper-small"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "stt"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "tts",
+      "declared_model": "Qwen3-TTS-1.7B (ru) (fallback Kokoro-82M)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "qwen3-tts-1.7b",
+        "kokoro-tts"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "tts"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "ocr_документы",
+      "declared_model": "PaddleOCR-VL-1.6 (fallback Qwen3-VL-8B)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "paddleocr-vl-1.6",
+        "qwen3-vl-8b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "ocr_документы"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "asr_кандидат",
+      "declared_model": "Qwen3-ASR-0.6B (+ GGUF ggml-org/Qwen3-ASR-1.7B-GGUF Q8_0) (основной ru: GigaAM-v3)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "qwen3-asr-0.6b",
+        "qwen3-asr-1.7b-gguf",
+        "gigaam-v3"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "asr_кандидат"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "stt_cpu",
+      "declared_model": "faster-whisper-small (CTranslate2 INT8)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "faster-whisper-small"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "stt_cpu"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "поиск_кода_смысл",
+      "declared_model": "CodeRankEmbed GGUF Q8_0 (brandtcormorant; оригинал nomic-ai/CodeRankEmbed в фолбэк-комментарии) (fallback Qwen3-Embedding-4B)",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "coderankembed-gguf",
+        "qwen3-embed-4b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "поиск_кода_смысл"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "индекс_кода",
+      "declared_model": "-",
+      "declared_status": "код",
+      "model_role_ids": null,
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "LOGIC_ONLY_SEPARATE_AUDIT",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "индекс_кода"
+        }
+      ],
+      "error": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "what_blocks": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "next_edit",
+      "declared_model": "sweep-next-edit-1.5B GGUF Q8_0",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "sweep-next-edit-1.5b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "next_edit"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "код_компактный",
+      "declared_model": "Qwen2.5-Coder-7B-Instruct GGUF Q4_K_M",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "qwen25-coder-7b"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "код_компактный"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "gui_агент",
+      "declared_model": "UI-TARS-1.5-7B GGUF + mmproj",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "ui-tars-1.5-7b",
+        "ui-tars-1.5-7b-mmproj"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "gui_агент"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "сегментация",
+      "declared_model": "SAM 2.1 hiera-tiny",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "sam2.1-hiera-tiny"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "сегментация"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "визуальные_признаки",
+      "declared_model": "DINOv2-small",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "dinov2-small"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "визуальные_признаки"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "суммаризатор_нано",
+      "declared_model": "mT5_multilingual_XLSum",
+      "declared_status": "карта",
+      "model_role_ids": [
+        "mt5-xlsum"
+      ],
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "суммаризатор_нано"
+        }
+      ],
+      "error": [],
+      "what_blocks": [
+        "Target runtime/model evidence required; registry status is declarative."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "веб_трасса",
+      "declared_model": "-",
+      "declared_status": "код",
+      "model_role_ids": null,
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "LOGIC_ONLY_SEPARATE_AUDIT",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "веб_трасса"
+        }
+      ],
+      "error": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "what_blocks": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "win_ui_automation",
+      "declared_model": "-",
+      "declared_status": "код",
+      "model_role_ids": null,
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "LOGIC_ONLY_SEPARATE_AUDIT",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "win_ui_automation"
+        }
+      ],
+      "error": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "what_blocks": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "оптимизатор_расписаний",
+      "declared_model": "-",
+      "declared_status": "код",
+      "model_role_ids": null,
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": null,
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "LOGIC_ONLY_SEPARATE_AUDIT",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "оптимизатор_расписаний"
+        }
+      ],
+      "error": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "what_blocks": [
+        "Executable logic assessed by core/studio audit; no model is declared."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    },
+    {
+      "id": "юр_эмбеддинги",
+      "declared_model": "legal-e5",
+      "declared_status": "есть",
+      "model_role_ids": null,
+      "cpu_service_id": null,
+      "similar_purpose_cpu_candidate": "cpu-e5",
+      "method": "Manual name-to-repository crosswalk plus code/API comparison.",
+      "status": "MODEL_BINDING_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "../snapshot/deploy/function_registry.json",
+          "key": "юр_эмбеддинги"
+        }
+      ],
+      "error": [
+        "The named resource has no entry in model_map.",
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "what_blocks": [
+        "The named resource has no entry in model_map.",
+        "Target runtime/model evidence required; registry status is declarative.",
+        "CPU service has a similar purpose and different model identity or interface; no exact connection is established."
+      ],
+      "mapping_basis": "Resource names in registry, map and source; no successful deployment implied."
+    }
+  ]
+}
