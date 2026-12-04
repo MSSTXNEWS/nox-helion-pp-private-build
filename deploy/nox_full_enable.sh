@@ -14,7 +14,7 @@
 #   NOX_ACCEL=1             прочие ускорения: NOX_PARALLEL=1, NOX_KV_REUSE=1 (cache_prompt: повторное использование KV общего префикса), NOX_SATURATE_STOP=1
 #                           (раннее закрытие при насыщении), ограниченные дедлайны (NOX_COUNCIL_DEADLINE=40, NOX_SENIOR_DEADLINE=12, NOX_DECOMP_DEADLINE=30, NOX_SVOD_GRACE=15).
 #   NOX_ILLUSTRATE=1        диаграммы mermaid + фото Wikipedia в ответах (illustrate.py).
-#   NOX_ENABLE_REDESIGN=1   пробовать веб web-live-redesign (коммит NOX_REDESIGN_SHA, по умолч. 8ddea9c): staging -> смок -> переключение при PASS. 0 -> веб не трогаем.
+#   NOX_ENABLE_REDESIGN=1   пробовать веб web-live-redesign (коммит NOX_REDESIGN_SHA, по умолч. round-3 6387bd76...; иной tip = HOLD): staging -> смок -> переключение при PASS. 0 -> веб не трогаем.
 #   NOX_LOAD_HEAVY=0        ТИР СОЗДАТЕЛЯ: тяжёлые модели 7-8B fp16/FLUX (только на диск). НЕ включать без слова Создателя. По умолч. 0.
 #   NOX_ENABLE_CRITIC=0     запустить CompassVerifier-критик (CPU, ~13 ГБ ОЗУ) и прописать NOX_CRITIC_URL. По умолч. 0 (opt-in).
 #   NOX_SKIP_LOAD=0 / NOX_SKIP_FEATURES=0 / NOX_SKIP_SELFWORK=0   пропуск шагов (1).
@@ -25,7 +25,7 @@ DRY=0; [ "$1" = "--dry" ] && DRY=1
 R="${NOX_ROOT:-/workspace/nox}"; export NOX_ROOT="$R"
 D="${NOX_DEPLOY_DIR:-$R/control_repo/deploy}"; [ -f "$D/fix_cascade_reliable.sh" ] || D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${NOX_ENABLE_STREAMING:=1}" "${NOX_PAR_ADV:=1}" "${NOX_ACCEL:=1}" "${NOX_ILLUSTRATE:=1}" "${NOX_ENABLE_REDESIGN:=1}" "${NOX_LOAD_HEAVY:=0}" "${NOX_ENABLE_CRITIC:=0}"
-: "${NOX_SKIP_LOAD:=0}" "${NOX_SKIP_FEATURES:=0}" "${NOX_SKIP_SELFWORK:=0}" "${NOX_REDESIGN_SHA:=8ddea9c}" "${NOX_STAGE_PORT:=8081}"
+: "${NOX_SKIP_LOAD:=0}" "${NOX_SKIP_FEATURES:=0}" "${NOX_SKIP_SELFWORK:=0}" "${NOX_REDESIGN_SHA:=6387bd76341587adda9ca0323bb475bf64403c2a}" "${NOX_STAGE_PORT:=8081}"
 REPO="https://github.com/MSSTXNEWS/nox-helion-pp-private-build"
 O="$R/state/full_enable"; TS=$(date +%Y%m%d_%H%M%S); RUN="$O/run_$TS"; DN="$RUN/done"; REP="$R/control_reports/full_enable.txt"
 mkdir -p "$DN" "$R/logs" "$R/control_reports" "$R/state/staging"; cd "$R" || exit 0
@@ -65,7 +65,8 @@ RB
 # ---------- s1 env-флаги ----------
 b01(){ [ "$1" = 1 ] && echo 1 || echo 0; }
 s1(){
-  export NOX_STREAM=$(b01 "$NOX_ENABLE_STREAMING") NOX_PAR_ADV=$(b01 "$NOX_PAR_ADV") NOX_ILLUSTRATE=$(b01 "$NOX_ILLUSTRATE") NOX_VRAM_GB="${NOX_VRAM_GB:-200}" NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
+  NOX_GPU_TOTAL_GB="${NOX_GPU_TOTAL_GB:-$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1 | awk '{ if ($1>0) printf "%d",$1/1024 }')}"; : "${NOX_GPU_TOTAL_GB:=48}"   # реальный VRAM GPU (раньше было жёстко 200 при ~14.6 ГБ свободных)
+  export NOX_STREAM=$(b01 "$NOX_ENABLE_STREAMING") NOX_PAR_ADV=$(b01 "$NOX_PAR_ADV") NOX_ILLUSTRATE=$(b01 "$NOX_ILLUSTRATE") NOX_VRAM_GB="${NOX_VRAM_GB:-${NOX_GPU_TOTAL_GB:-48}}" NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
   if [ "$NOX_ACCEL" = 1 ]; then export NOX_PARALLEL=1 NOX_KV_REUSE=1 NOX_SATURATE_STOP=1 NOX_COUNCIL_DEADLINE="${NOX_COUNCIL_DEADLINE:-40}" NOX_SENIOR_DEADLINE="${NOX_SENIOR_DEADLINE:-12}" NOX_DECOMP_DEADLINE="${NOX_DECOMP_DEADLINE:-30}" NOX_SVOD_GRACE="${NOX_SVOD_GRACE:-15}" NOX_ADVISOR_DEADLINE="${NOX_ADVISOR_DEADLINE:-120}"; fi
   "$PY" -I - <<'PYE'
 import json, os
@@ -91,7 +92,7 @@ s2(){
   local i=0; while ov_busy_s1 && [ $i -lt 50 ]; do [ $i = 0 ] && L "s2 ждём, пока ночная цепочка завершит свой S1 (до 25 мин)"; sleep 30; i=$((i+1)); done
   [ -f "$D/fix_cascade_reliable.sh" ] && [ -f "$D/serve_web_8080.sh" ] || { mark s2 fail "нет fix_cascade_reliable.sh/serve_web_8080.sh в $D"; return; }
   L "s2 каскад: fix_cascade_reliable.sh (decomp всегда; локальный совет через :8793 с d>=2; старшие только d3; тело/флаги не трогаем)"
-  run timeout 1500 bash "$D/fix_cascade_reliable.sh" > logs/full_enable_s2_cascade.log 2>&1; L "s2 fix_cascade_reliable rc=$?"
+  NOX_CASCADE_CALLER=full_enable_s2 run timeout 1700 bash "$D/fix_cascade_reliable.sh" > logs/full_enable_s2_cascade.log 2>&1; L "s2 fix_cascade_reliable rc=$? (общий замок state/cascade_restart.lock; owner=$(cat state/cascade_restart.owner 2>/dev/null))"
   L "s2 веб-адаптер: serve_web_8080.sh (ветка из state/web_branch, по умолч. web-live)"
   run timeout 300 bash "$D/serve_web_8080.sh" > logs/full_enable_s2_web.log 2>&1; L "s2 serve_web_8080 rc=$?"
   local okb=0 okw=0; wait_brain 150 && okb=1; wait_url http://127.0.0.1:8080/ 90 && okw=1
@@ -109,7 +110,7 @@ web_roll_back(){   # вернуть ветку web-live (перезапись ф
   wait_url http://127.0.0.1:8080/ 60 && L "s3 откат выполнен: :8080 отвечает (web-live)" || L "s3 ОТКАТ: :8080 НЕ отвечает — запустить вручную: bash $D/serve_web_8080.sh"
 }
 # смок-флаги: браузерная проверка ОБЯЗАТЕЛЬНА (нет playwright/браузера = FAIL, переключения нет); --require-stream, если потоковый вывод включён
-SMOKE_FLAGS="--require-browser"; [ "${NOX_STREAMING:-0}" = 1 ] && SMOKE_FLAGS="$SMOKE_FLAGS --require-stream"
+SMOKE_FLAGS="--require-browser"; [ "${NOX_SMOKE_REQUIRE_STREAM:-0}" = 1 ] && SMOKE_FLAGS="$SMOKE_FLAGS --require-stream"   # (раньше читалась несуществующая NOX_STREAMING -> флаг не применялся никогда; теперь явный opt-in, по умолч. только warn в отчёте смока)
 s3(){
   [ "$NOX_ENABLE_REDESIGN" = 1 ] || { mark s3 skip "NOX_ENABLE_REDESIGN=0"; return; }
   brain_ok || { mark s3 held "мозг :8790 не отвечает — смок-тест невозможен, живой веб не трогаем"; return; }
@@ -124,6 +125,7 @@ s3(){
     brain_chat_ok || { mark s3 held "смок не прошёл, но мозг сам не отвечает на /chat (brain_down) — откат веба бессмыслен, редизайн оставлен как есть"; return; }
     web_roll_back; mark s3 fail "живой редизайн не прошёл смок при исправном мозге -> откат на web-live"; return
   fi
+  [ "${#NOX_REDESIGN_SHA}" -ge 7 ] && [[ "$NOX_REDESIGN_SHA" =~ ^[0-9a-f]+$ ]] || { mark s3 held "NOX_REDESIGN_SHA='$NOX_REDESIGN_SHA' не hex >=7 символов — пин недействителен, веб не трогаем"; return; }
   local tip; tip=$(git ls-remote --heads "$REPO" web-live-redesign 2>/dev/null | cut -c1-40)
   [ -n "$tip" ] || { mark s3 held "ветки web-live-redesign нет в репо"; return; }
   [ "${tip:0:${#NOX_REDESIGN_SHA}}" = "$NOX_REDESIGN_SHA" ] || { mark s3 held "tip web-live-redesign=$tip не равен утверждённому $NOX_REDESIGN_SHA (неутверждённый код не выкатываем; задайте NOX_REDESIGN_SHA=...)"; return; }

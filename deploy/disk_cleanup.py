@@ -39,6 +39,20 @@ def open_paths():
                 if i > 0: out.add(l[i:].strip().replace(" (deleted)", ""))
         except OSError: continue
     return out
+def newest_mtime(p, cap=20000):
+    """самый свежий mtime во всём дереве p (файл -> его mtime). mtime КАТАЛОГА меняется только при add/remove прямых детей, поэтому по нему нельзя судить о возрасте дерева. cap = защита от гигантских деревьев (при превышении считаем 'свежим')."""
+    try: m = os.lstat(p).st_mtime
+    except OSError: return time.time()
+    if os.path.isdir(p) and not os.path.islink(p):
+        n = 0
+        for dp, dn, fn in os.walk(p):
+            for f in fn + dn:
+                n += 1
+                if n > cap: return time.time()
+                try: m = max(m, os.lstat(os.path.join(dp, f)).st_mtime)
+                except OSError: pass
+    return m
+MIN_AGE_S = int(os.environ.get("NOX_CLEAN_MIN_AGE_S", "900"))     # Tier A: ничего моложе 15 мин (живые недокачки/локи загрузчика)
 OPEN = set()
 def is_open(p):
     pre = p.rstrip("/") + "/"
@@ -89,7 +103,7 @@ def run(a):
     A = []; SEEN = set()
     def addA(p, why):
         rp = os.path.realpath(p)
-        if os.path.lexists(p) and not is_open(p) and rp not in SEEN: SEEN.add(rp); A.append((p, sz(p), why))
+        if os.path.lexists(p) and not is_open(p) and rp not in SEEN and time.time() - newest_mtime(p) > MIN_AGE_S: SEEN.add(rp); A.append((p, sz(p), why))
     for pat in (R + "/models/**/*.incomplete", R + "/models/**/*.part", R + "/models/**/*.tmp", R + "/.cache/**/*.incomplete", R + "/.cache/**/*.lock", R + "/.cache/**/*.part",
                 os.path.expanduser("~/.cache/huggingface/**/*.incomplete"), os.path.expanduser("~/.cache/huggingface/**/*.lock")):
         for p in glob.glob(pat, recursive=True): addA(p, "incomplete/tmp")
@@ -103,8 +117,11 @@ def run(a):
     cut = time.time() - 86400
     for p in glob.glob("/tmp/*"):
         try:
-            st_ = os.lstat(p)
-            if (os.path.isfile(p) or os.path.isdir(p)) and not os.path.basename(p).startswith(".") and st_.st_mtime < cut and not re.search(r"nxt|control_repo|nox|sock|\.lock$|ssh|tmux", p): addA(p, "/tmp junk >1d")
+            # возраст = САМЫЙ СВЕЖИЙ mtime в дереве (не mtime каталога); symlink/сокет/fifo не трогаем; владелец должен быть мы (не чужие сервисы)
+            if os.path.islink(p) or not (os.path.isfile(p) or os.path.isdir(p)): continue
+            if os.lstat(p).st_uid != os.getuid(): continue
+            if (not os.path.basename(p).startswith(".") and newest_mtime(p) < cut
+                    and not re.search(r"nxt|control_repo|nox|sock|\.lock$|ssh|tmux|playwright|pytest|\.X11|systemd|supervisor|claude|ccr|pip-|npm-|node-compile", p, re.I)): addA(p, "/tmp junk >1d (по самому свежему файлу дерева)")
         except OSError: pass
     cutl = time.time() - 7 * 86400
     for p in glob.glob(R + "/logs/*.gz") + glob.glob(R + "/logs/*.[0-9]") + glob.glob(R + "/logs/*.log.[0-9]*") + glob.glob(R + "/logs/*.old"):
@@ -143,6 +160,7 @@ def run(a):
         """-> (n_files, sha|'-', note)"""
         try:
             if os.path.islink(p): return 1, hashlib.sha256(("symlink->" + os.readlink(p)).encode()).hexdigest(), "symlink (удаляется ссылка, не цель)"
+            if os.path.isfile(p) and s_ > SHA_CAP and re.fullmatch(r"[0-9a-f]{64}", os.path.basename(p)): return 1, os.path.basename(p), "sha = имя HF-blob (LFS-oid, НЕ пересчитан; файл >256МБ)"
             if os.path.isfile(p): return 1, (sha(p) if s_ <= SHA_CAP else "-"), ("" if s_ <= SHA_CAP else "sha пропущен >256МБ")
             n = 0; tot = 0; h = hashlib.sha256() if s_ <= SHA_CAP else None
             for dp, dn, fn in sorted(os.walk(p)):

@@ -125,13 +125,42 @@ def sha256(path):
         for ch in iter(lambda: f.read(8 << 20), b""): h.update(ch)
     return h.hexdigest()
 def quarantine(e, d):
-    q = R + "/models/_to_delete/%s.%s" % (e["name"], time.strftime("%Y%m%d_%H%M%S")); os.makedirs(os.path.dirname(q), exist_ok=True)
+    # карантин на ТОЙ ЖЕ ФС (rename): для tmpfs-каталога НЕ на /workspace (диск 96% - перенос гигабайт через ФС забил бы его); RAM держится до решения владельца
+    base = (os.path.dirname(d.rstrip("/")) + "/_to_delete") if d.startswith("/dev/shm") else (R + "/models/_to_delete")
+    q = "%s/%s.%s" % (base, e["name"], time.strftime("%Y%m%d_%H%M%S")); os.makedirs(os.path.dirname(q), exist_ok=True)
     try: shutil.move(d, q); log("  карантин (не удалено):", d, "->", q)
     except Exception as ex: log("  карантин не удался:", ex)
-def write_manifest(e, d, info, src):
+def load_pins():
+    """deploy/model_pins.json: {"<имя модели>": {"<относит.путь файла>": "<sha256>"}} — НЕЗАВИСИМЫЕ эталоны (Создатель/доверенный источник). Совпадение обязательно, расхождение = карантин."""
+    try:
+        d = json.load(open(os.path.join(HERE, "model_pins.json"), encoding="utf-8"))
+        return {k: v for k, v in d.items() if not k.startswith("_") and isinstance(v, dict)}
+    except Exception: return {}
+def lfs_of(info):
+    out = {}
+    for s_ in (getattr(info, "siblings", None) or []):
+        l_ = getattr(s_, "lfs", None); h_ = l_.get("sha256") if isinstance(l_, dict) else getattr(l_, "sha256", None)
+        if h_: out[s_.rfilename] = h_
+    return out
+def ref_meta(repo, mirror_ep):
+    """НЕЗАВИСИМЫЕ метаданные (LFS sha256) с huggingface.co, если он достижим и мы качаем НЕ с него. Только метаданные (мелкий API-запрос), веса не идут. -> info|None.
+    Без этого sha из того же зеркала — самоаттестация (подменивший файл зеркало подменит и lfs.oid)."""
+    if mirror_ep.rstrip("/") == HF_MAIN or not REACH.get("huggingface.co", False): return None
+    res = {}
+    def g():
+        try: res["i"] = HfApi_main().model_info(repo, files_metadata=True)
+        except Exception as ex: res["e"] = ex
+    th = threading.Thread(target=g, daemon=True); th.start(); th.join(30)
+    return res.get("i")
+def HfApi_main():
+    from huggingface_hub import HfApi
+    return HfApi(endpoint=HF_MAIN)
+def write_manifest(e, d, info, src, ref=None):
     files = []
     lfs = {s.rfilename: ((getattr(s, "lfs", None) or {}).get("sha256") if isinstance(getattr(s, "lfs", None), dict) else getattr(getattr(s, "lfs", None), "sha256", None)) for s in (getattr(info, "siblings", None) or [])}
-    bad = []
+    bad = []; lref = lfs_of(ref) if ref is not None else {}; pins = load_pins().get(e["name"], {})
+    for rel_, a_ in lfs.items():                                  # зеркало и независимый источник обязаны совпасть по заявленному sha
+        if a_ and lref.get(rel_) and lref[rel_] != a_: bad.append(rel_ + " [mirror-meta != huggingface.co]")
     for dp, dn, fn in os.walk(d):
         dn[:] = [x for x in dn if x != ".cache"]
         for f in fn:
@@ -140,11 +169,22 @@ def write_manifest(e, d, info, src):
             sz = os.path.getsize(fp)
             if sz < (1 << 20) and rel not in lfs and not rel.endswith((".gguf", ".safetensors", ".bin", ".onnx", ".pt")): sh = sha256(fp)
             else: sh = sha256(fp)
-            exp = lfs.get(rel)
+            exp = lfs.get(rel); er = lref.get(rel); pn = pins.get(rel)
             if exp and exp != sh: bad.append(rel)
-            files.append({"path": rel, "bytes": sz, "sha256": sh, "hf_lfs_sha256_ok": (exp == sh) if exp else None})
-    m = {"name": e["name"], "repo": e["repo"], "revision": getattr(info, "sha", None), "source": src, "dir": d, "ts": time.strftime("%F %T"),
-         "untrusted": True, "files": files, "sha_mismatch": bad}
+            if er and er != sh and rel not in bad: bad.append(rel + " [!= huggingface.co]")
+            if pn and pn != sh and rel not in bad: bad.append(rel + " [!= model_pins.json]")
+            files.append({"path": rel, "bytes": sz, "sha256": sh, "hf_lfs_sha256_ok": (exp == sh) if exp else None,
+                          "ref_main_sha256_ok": (er == sh) if er else None, "pin_ok": (pn == sh) if pn else None})
+    big = [f for f in files if f["path"].endswith((".safetensors", ".gguf", ".bin", ".onnx", ".pt", ".pth"))]
+    if big and all(f.get("pin_ok") for f in big): integ = "PINNED: независимый эталон model_pins.json"
+    elif lref and all(f.get("ref_main_sha256_ok") for f in big if f["path"] in lref) and any(f["path"] in lref for f in big): integ = "CROSS-CHECKED: sha совпал с метаданными huggingface.co (зеркало и источник независимы; JSON/текст без LFS-sha не покрыты)"
+    elif info is None: integ = "NO-REFERENCE: метаданных нет (sha посчитан, сверять не с чем) — UNVERIFIED"
+    else: integ = "MIRROR-ONLY: sha взят у ТОГО ЖЕ зеркала (самоаттестация, НЕ независимая проверка; подмена зеркала не обнаружится) — UNVERIFIED"
+    tb_ = sum(f["bytes"] for f in files); kn = KNOWN_GB.get(e["name"]); anomaly = None
+    if kn and abs(tb_ / 1e9 - kn) / kn > 0.35: anomaly = "размер %.2f ГБ vs известный %.2f ГБ (>35%%)" % (tb_ / 1e9, kn)
+    m = {"name": e["name"], "repo": e["repo"], "revision": getattr(info, "sha", None), "revision_main": getattr(ref, "sha", None), "source": src, "dir": d, "ts": time.strftime("%F %T"),
+         "untrusted": True, "integrity": integ, "size_anomaly": anomaly, "files": files, "sha_mismatch": bad}
+    log("  целостность", e["name"], "->", integ.split(":")[0], ("| РАЗМЕР-АНОМАЛИЯ: " + anomaly) if anomaly else "")
     os.makedirs(ST + "/model_shas", exist_ok=True)
     json.dump(m, open(ST + "/model_shas/%s.json" % e["name"], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return bad, len(files), sum(f["bytes"] for f in files)
@@ -235,9 +275,10 @@ def fetch_one(e):
             if ok: break
         if not ok: raise RuntimeError("все источники исчерпаны [%s]" % ", ".join(tried[-6:]))
         c, nf, b = D.complete(d, e)
-        bad, nfile, tb = write_manifest(e, d, info, src) if info else ([], nf, b)
+        ref = ref_meta(e["repo"], next((ep_ for nm_, k_, ep_, r_ in srcs if nm_ == src), MIRROR)) if info is not None else None
+        bad, nfile, tb = write_manifest(e, d, info, src, ref)      # ВСЕГДА (раньше при info=None манифест sha не писался вовсе)
         if bad:
-            log("SHA-MISMATCH", n, bad[:3]); quarantine(e, d); RES["failed"][n] = "sha256 не совпал (%s) -> models/_to_delete/" % ",".join(bad[:2]); return
+            log("SHA-MISMATCH", n, bad[:3]); quarantine(e, d); RES["failed"][n] = "sha256 не совпал (%s) -> карантин _to_delete (tmpfs)" % ",".join(bad[:2]); return
         D.manifest(e, "ram", d, nf, b, "ok"); RES["won"][n] = src
         log("ГОТОВО", n, "источник=%s %.2f ГБ, %d файл. в RAM %s" % (src, tb / 1e9, nfile, d))
         with _rl: RES["downloaded"].append(n)

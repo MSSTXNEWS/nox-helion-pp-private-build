@@ -4,5 +4,8 @@
 cd /workspace/nox || exit 0
 PY=/workspace/nox/venv/bin/python; [ -x "$PY" ] || { echo "HOLD: нет venv $PY"; exit 0; }
 mkdir -p logs
-( "$PY" -m pip install -q playwright && "$PY" -m playwright install --with-deps chromium ) >> logs/install_playwright.log 2>&1 &
+# [ревизия 04.12] БЕЗ --with-deps: он запускает apt-get install системных библиотек (меняет систему, а не только venv). Сначала ставим только браузер в venv; если headless-запуск не идёт - в логе будет список недостающих библиотек (решение Создателя: apt вручную).
+( "$PY" -m pip install -q playwright && "$PY" -m playwright install chromium && "$PY" -I -c 'from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(); b.close(); print("playwright chromium launch OK")' ) >> logs/install_playwright.log 2>&1 &
 sleep 5; echo "установка Playwright запущена (фон): tail -f logs/install_playwright.log ; проверка: $PY -I -c 'from playwright.sync_api import sync_playwright;print(1)'"

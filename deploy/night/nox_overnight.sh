@@ -14,6 +14,7 @@ findf(){ local f; for f in "$D/$1" "$D"/*/"$1"; do [ -f "$f" ] && { echo "$f"; r
 # статический скан чужого скрипта на опасное (удаления -r, kill тела, llama-swap, обучение, push). Совпало -> HOLD. Обход: touch state/overnight/approved_<step>
 scan(){ [ -f "$O/approved_$2" ] && return 0; local h; h=$(grep -vE '^\s*#' "$1" | grep -nE 'rm +(-[a-zA-Z]*[rR]|--recursive)|fuser +-k +8104|(pkill|kill)[^|;]*(llama|8104)|TRAIN_OK|enable_training|supervisorctl +(restart|stop)[^|;]*(llama|swap|body)|llama-swap[^|;]*(config|restart|\.yaml)|git +push' | head -5); [ -z "$h" ] && return 0; SCANMSG="SAFETY-SCAN flagged $(basename "$1"): $(echo "$h" | tr "\n" " " | cut -c1-300)"; return 1; }
 body_sig(){ pgrep -f -- '--port 8104|:8104' 2>/dev/null | sort | tr '\n' ' '; }
+PY0=python3; [ -x "$R/venv/bin/python" ] && PY0="$R/venv/bin/python"
 START=$(date +%s); DEADLINE=$((START+12*3600)); echo $START > "$O/started_at"
 L "=== OVERNIGHT старт (pid $$, root=$R, repo HEAD=$(git -C "$CR" rev-parse --short HEAD 2>/dev/null)) ==="
 
@@ -24,7 +25,8 @@ s1(){
   echo $((a+1)) > "$DN/s1.attempts"; L "S1 каскад: рестарт мозга :8790 (fix_cascade_reliable.sh) + веб-адаптер :8080 (serve_web_8080.sh), попытка $((a+1))"
   local B0 B1; B0=$(body_sig)
   # стрим пока ВЫКЛ (включение вживую = одобрение A3); бюджеты как у всех лаунчеров
-  export NOX_STREAM=0 NOX_VRAM_GB="${NOX_VRAM_GB:-200}" NOX_ADVISOR_DEADLINE="${NOX_ADVISOR_DEADLINE:-220}" NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
+  NOX_GPU_TOTAL_GB="${NOX_GPU_TOTAL_GB:-$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1 | awk '{ if ($1>0) printf "%d",$1/1024 }')}"; : "${NOX_GPU_TOTAL_GB:=48}"   # реальный VRAM GPU (раньше было жёстко 200 при ~14.6 ГБ свободных)
+  NOX_STREAM="${NOX_STREAM:-$("$PY0" -I -c "import json;print(json.load(open('$R/state/nox_env.json')).get('NOX_STREAM',0))" 2>/dev/null || echo 0)}"; export NOX_CASCADE_CALLER=overnight_S1 NOX_STREAM NOX_VRAM_GB="${NOX_VRAM_GB:-${NOX_GPU_TOTAL_GB:-48}}" NOX_ADVISOR_DEADLINE="${NOX_ADVISOR_DEADLINE:-220}" NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
   run timeout 1500 bash "$D/fix_cascade_reliable.sh" > logs/overnight_s1_cascade.log 2>&1; L "S1 fix_cascade_reliable rc=$?"
   run timeout 240 bash "$D/serve_web_8080.sh" > logs/overnight_s1_web.log 2>&1; L "S1 serve_web_8080 rc=$?"
   local i okb=0 okw=0; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do

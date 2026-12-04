@@ -4,7 +4,8 @@ cd /workspace/nox 2>/dev/null || exit 1
 PY=/workspace/nox/venv/bin/python; [ -x "$PY" ] || PY=$(command -v python3)
 export NOX_BODY_URL="${NOX_BODY_URL:-http://127.0.0.1:8104}"
 # советники свопаются по очереди через RAM (llama-swap), поэтому бюджет большой — зовём всех, swap их чередует
-export NOX_VRAM_GB="${NOX_VRAM_GB:-200}"
+NOX_GPU_TOTAL_GB="${NOX_GPU_TOTAL_GB:-$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1 | awk '{ if ($1>0) printf "%d",$1/1024 }')}"; : "${NOX_GPU_TOTAL_GB:=48}"   # реальный VRAM GPU (раньше было жёстко 200 при ~14.6 ГБ свободных)
+export NOX_VRAM_GB="${NOX_VRAM_GB:-${NOX_GPU_TOTAL_GB:-48}}"
 RZDIR=/workspace/nox/razum; [ -f "$RZDIR/razum_service.py" ] || RZDIR=/workspace/nox/deploy/razum
 echo "== консилиум в swap (opus-35b, qwq, glm, coder, qwen3-30b, ctx) =="
 bash control_repo/deploy/fix_cascade.sh 2>&1 | tail -6

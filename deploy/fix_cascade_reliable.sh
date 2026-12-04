@@ -2,6 +2,13 @@
 # НАДЁЖНЫЙ РАЗНОРОДНЫЙ СОВЕТ: совет d>=2 = ЛОКАЛЬНЫЕ llm7-советники РАЗНЫХ семейств, реально ответившие на пробе (через guard-защищённый шлюз :8793);
 # внешние = только СТАРШИЕ d>=3. Своих процессов советников НЕ поднимаем (гварды убьют). Тело/флаги не трогаем. Лог: logs/fix_cascade_reliable.txt
 cd /workspace/nox 2>/dev/null || exit 1
+# ОБЩИЙ ЗАМОК РЕСТАРТА МОЗГА: slot11 (overnight S1), slot13/25 (full_enable s2), slot23 (самотест) и ручные запуски зовут этот скрипт -> никогда два рестарта :8790 одновременно.
+# Второй вызывающий ждёт первого (до NOX_CASCADE_LOCK_WAIT_S=1700 с), затем идёт сам (флаги могли измениться — рестарт нужен), без гонки fuser -k / запуска razum_service.
+mkdir -p state; exec 7>state/cascade_restart.lock
+if command -v flock >/dev/null 2>&1; then
+  if ! flock -n 7; then echo "другой рестарт каскада идёт (state/cascade_restart.lock) - жду до ${NOX_CASCADE_LOCK_WAIT_S:-1400}с"; flock -w "${NOX_CASCADE_LOCK_WAIT_S:-1400}" 7 || { echo "замок рестарта каскада занят >${NOX_CASCADE_LOCK_WAIT_S:-1400}с - выходим БЕЗ рестарта (HOLD)"; exit 0; }; fi
+  echo "$$ $(date -u +%FT%TZ) ${NOX_CASCADE_CALLER:-?}" > state/cascade_restart.owner
+fi
 PY=/workspace/nox/venv/bin/python; [ -x "$PY" ] || PY=python3
 mkdir -p logs state; OUT=/workspace/nox/logs/fix_cascade_reliable.txt; exec > >(tee "$OUT") 2>&1
 echo "=== НАДЁЖНЫЙ КАСКАД $(date -u +%FT%TZ) ==="
@@ -64,7 +71,7 @@ $PY control_repo/deploy/razum/brain_boot.py >/dev/null 2>&1
 RZDIR=/workspace/nox/razum; [ -f "$RZDIR/razum_service.py" ] || RZDIR=/workspace/nox/deploy/razum
 cp -f control_repo/deploy/razum/*.py "$RZDIR/" 2>/dev/null
 fuser -k 8790/tcp 2>/dev/null; sleep 1
-( cd "$RZDIR" && nohup "$PY" razum_service.py > /workspace/nox/logs/razum.log 2>&1 & )   # env подхватится из state/nox_env.json
+( cd "$RZDIR" && nohup "$PY" razum_service.py > /workspace/nox/logs/razum.log 2>&1 7>&- & )   # 7>&-: демон не держит замок рестарта   # env подхватится из state/nox_env.json
 sleep 8
 
 echo "-- 3) самотест depth=2 и depth=3 --"

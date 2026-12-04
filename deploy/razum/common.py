@@ -65,10 +65,35 @@ def council_pool(fixed, body="body"):
         seen.add(key); out.append(n)
     return out + ([body] if body in fixed else [])
 
+def _gpu_total_gb():
+    """Реальный объём VRAM первого GPU (nvidia-smi), ГБ; None если не определить. Кэш на процесс."""
+    global _GPU_TOT
+    try: return _GPU_TOT
+    except NameError: pass
+    t = None
+    try:
+        import subprocess
+        o = subprocess.run(["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=5).stdout.split()
+        if o: t = int(o[0]) / 1024.0
+    except Exception: pass
+    _GPU_TOT = t
+    return t
+
+def _vram_budget(budget_gb=None):
+    """Бюджет VRAM для vram_plan: явный аргумент > NOX_VRAM_GB > автоопределение (nvidia-smi) > 48.
+    ЗАЩИТА: значение больше реального объёма GPU (наследие лаунчеров NOX_VRAM_GB=200) обрезается до реального -> совет не раздувает план за пределы железа."""
+    try: b = float(budget_gb or os.environ.get("NOX_VRAM_GB") or 0)
+    except ValueError: b = 0.0
+    tot = _gpu_total_gb()
+    if b <= 0: b = tot or 48.0
+    if tot and b > tot + 0.5: b = tot
+    elif not tot and b > 96: b = 96.0       # GPU не определился: 200 ГБ заведомо нереально, потолок 96
+    return b
+
 def vram_plan(names, cap=5, budget_gb=None):
     """Какие советники можно звать разом: не больше cap и чтобы НЕрезидентные (swap, грузятся в VRAM) влезли в свободный VRAM.
     Резидентные уже в памяти -> бесплатны. Нет данных о размере -> считаем 20 ГБ для swap (крупные ~20ГБ на 48ГБ не ставим разом)."""
-    budget = float(budget_gb or os.environ.get("NOX_VRAM_GB", 48))
+    budget = _vram_budget(budget_gb)
     ents = {n: (_tentry(n) or {}) for n in names}
     free = budget - sum(float(e.get("vram_gb") or 0) for e in ents.values() if e.get("kind") == "resident" and e.get("status") == "up")
     out, used = [], 0.0
