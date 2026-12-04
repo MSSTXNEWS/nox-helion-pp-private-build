@@ -276,6 +276,7 @@ def write_policy():
     open(ST + "/compute_policy.json", "w", encoding="utf-8").write(json.dumps(pol, ensure_ascii=False, indent=1))
     L = ["# NOX compute policy (пишет deploy/nox_mem_arch.py). Значения не перебивают env вызывающего. Подключается load_all_models.sh."]
     for k, v in POLICY.items(): L.append('export %s="${%s:-%s}"' % (k, k, v))
+    L.append('[ -f "${NOX_ROOT:-%s}/state/nox_gpu_ondemand.env" ] && . "${NOX_ROOT:-%s}/state/nox_gpu_ondemand.env"   # GPU-тир on-demand (пишет nox_sequence.py)' % (R, R))
     open(ST + "/nox_compute.env", "w", encoding="utf-8").write("\n".join(L) + "\n")
     log("политика записана: state/nox_compute.env, state/compute_policy.json")
     return pol
