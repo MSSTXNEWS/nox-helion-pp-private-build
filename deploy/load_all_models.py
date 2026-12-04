@@ -1,0 +1,418 @@
+# -*- coding: utf-8 -*-
+"""load_all_models: НЕ загруженные модели -> диск + RAM (tmpfs), CPU-службы ролей, перерегистрация ролей. VRAM НЕ трогает.
+Надстройка над существующим: model_map.json (карта), download_all.py (диск/RAM-учёт, manifest tsv), razum/roles.py (классификация ролей),
+razum/brain_boot.py (регистрация ролей -> integration_report -> /health), cpu_serve/onnx_role.py. Параллельной системы нет.
+КАНОН: ничего не удаляется (битое -> models/_to_delete/); скачанное = НЕДОВЕРЕННЫЕ данные: свой каталог на модель, sha256, манифест,
+файлы *.py из репозиториев НЕ качаются и не исполняются, trust_remote_code не используется; обучения нет; ключей нет (gated -> skip+log).
+Режимы: (по умолч.) полный прогон | --plan (только таблица, ничего не качает) | --warm-only (RAM+службы, без скачивания) | --emit-map PATH [--assume-hold]
+env: NOX_ROOT NOX_RAMDIR(/dev/shm/nox) NOX_DL_WORKERS(4) NOX_DL_FLOOR_GB(10) NOX_RAM_HEADROOM_GB(40) NOX_CPU_THREADS(4)
+     NOX_LOAD_SERVE(1) NOX_LOAD_HEAVY(0: качать 7-8B fp16 только на диск) NOX_LOAD_GPU_TIER(0: качать совет/тело только на диск) NOX_LOAD_FORCE(0)
+     NOX_LOAD_UPDATE_DOC(0: перезаписать docs/NOX_DOWNLOAD_MAP.md в репо) NOX_MIRROR(https://hf-mirror.com) NOX_RAZUM_PORT(8790)"""
+import os, sys, json, re, time, glob, shutil, threading, queue, hashlib, subprocess, urllib.request, fnmatch, argparse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+R = os.environ.get("NOX_ROOT", "/workspace/nox")
+os.makedirs(R + "/state", exist_ok=True); os.makedirs(R + "/logs", exist_ok=True)
+os.environ.setdefault("NOX_DL_FLOOR_GB", "10")
+sys.path.insert(0, HERE); sys.path.insert(0, HERE + "/razum")
+import download_all as D            # chdir(R); complete/files_of/reserve/ram_free/manifest (существующий учёт диска/RAM)
+import roles as ROLES               # существующая классификация model_map -> роль
+ST = R + "/state"; LOGF = R + "/logs/load_all_models.txt"
+W = int(os.environ.get("NOX_DL_WORKERS", "4")); THR = os.environ.get("NOX_CPU_THREADS", "4")
+MIRROR = os.environ.get("NOX_MIRROR", "https://hf-mirror.com"); RZ = "http://127.0.0.1:" + os.environ.get("NOX_RAZUM_PORT", "8790")
+env1 = lambda k, d="0": os.environ.get(k, d) == "1"
+_ll = threading.Lock()
+def log(*a):
+    s = time.strftime("%F %T ") + " ".join(str(x) for x in a)
+    with _ll:
+        print(s, flush=True)
+        try: open(LOGF, "a", encoding="utf-8").write(s + "\n")
+        except Exception: pass
+
+# ---------------- знание о моделях (проверено HF API 2026-12-04 для 45 записей ролей HOLD; размеры в ГБ = выбранные файлы) ----------------
+GPU_TIER = {"body", "body-mtp", "opus-35b", "glm-47", "coder-30b", "qwen3-30b-a3b", "qwq-32b", "qwen3-32b", "mistral-small-24b", "gpt-oss-20b", "devstral-small-2-24b"}
+HEAVY = {"skywork-reward": "8B fp16 HF (15.0 ГБ), нет GGUF; на CPU непрактично; роль reward закрывает skywork-reward-small",
+         "math-prm": "7B fp16 HF (15.3 ГБ), нет GGUF; роль prm без него остаётся HOLD",
+         "bespoke-minicheck-7b": "7B fp16 HF (15.5 ГБ), нет GGUF, CC BY-NC; роль factcheck закрывает minicheck",
+         "lynx-8b": "8B fp16 HF (16.1 ГБ), нет GGUF; роль factcheck закрывает minicheck",
+         "skywork-vl-reward": "7B VL fp16 HF (16.6 ГБ), gated(auto); роль vision_reward без него остаётся HOLD"}
+KNOWN_GB = {"qwen3-reranker-0.6b": 1.19, "bge-reranker": 2.27, "qwen3-reranker-4b": 2.50, "query-expander-1.7b": 1.28, "mt5-xlsum": 2.33, "minicheck": 3.13,
+            "bespoke-minicheck-7b": 15.48, "lynx-8b": 16.06, "bge-m3": 2.27, "qwen3-embed-0.6b": 1.19, "gte-multilingual": 0.6, "qwen3-embed-4b": 2.50,
+            "whisper-small": 0.49, "whisper-large-v3-turbo": 0.57, "gigaam-v3": 1.12, "qwen3-asr-0.6b": 1.88, "qwen3-asr-1.7b-gguf": 2.52, "faster-whisper-small": 0.49,
+            "kokoro-tts": 0.45, "qwen3-tts-1.7b": 4.52, "qwen3-tts-0.6b": 2.49, "silero-vad": 0.002, "qwen-vl-7b": 4.68, "qwen3-vl-8b": 5.03, "qwen3-vl-8b-mmproj": 0.75,
+            "dinov2-small": 0.09, "skywork-vl-reward": 16.58, "paddleocr-vl-1.6": 1.92, "sam2.1-hiera-tiny": 0.16, "ui-tars-1.5-7b": 4.68, "ui-tars-1.5-7b-mmproj": 0.86,
+            "arch-router-1.5b": 0.99, "math-prm": 15.26, "skywork-reward": 15.01, "skywork-reward-small": 3.44, "pairrm": 1.74, "math-1.5b": 0.99, "math-7b": 4.68,
+            "qwen3-4b-thinking-2507": 2.50, "sweep-next-edit-1.5b": 1.54, "draft-0.5b": 0.40, "draft-qwen3-0.6b": 0.64, "coderankembed-gguf": 0.15, "body-mtp": 22.66,
+            "prompt-guard": 1.1}
+GATED = {"skywork-vl-reward": "gated(auto): нужно принять лицензию на HF", "prompt-guard": "gated(manual, Meta): нужен одобренный доступ владельца HF"}
+ONNX_PICK = {"kokoro-tts": ["onnx/model.onnx", "onnx/model_quantized.onnx", "voices/*", "*.json"], "silero-vad": ["onnx/model.onnx", "*.json"]}
+# резидентные CPU-службы ролей (только основная модель роли; fallback остаются весами в RAM). Порты 8301+ ВНЕ скана brain_boot (8090-8200): не перехватывают роли совета.
+SERVE = {"qwen3-embed-4b": dict(role="embed", port=8301, kind="llama", args=["--embeddings"]),
+         "qwen3-reranker-4b": dict(role="reranker", port=8302, kind="llama", args=["--RERANK--"]),
+         "qwen3-4b-thinking-2507": dict(role="math", port=8303, kind="llama", args=[]),
+         "arch-router-1.5b": dict(role="router", port=8304, kind="llama", args=[]),
+         "query-expander-1.7b": dict(role="query_expand", port=8305, kind="llama", args=[]),
+         "sweep-next-edit-1.5b": dict(role="nextedit", port=8306, kind="llama", args=[]),
+         "coderankembed-gguf": dict(role="code_embed", port=8307, kind="llama", args=["--embeddings"]),
+         "qwen3-vl-8b": dict(role="vision", port=8308, kind="llama", args=[], mmproj="qwen3-vl-8b-mmproj"),
+         "silero-vad": dict(role="vad", port=8309, kind="onnx", file="onnx/model.onnx", onnx_role="infer")}
+WEIGHTS_ONLY_NOTE = {"draft-qwen3-0.6b": "файл-черновик для -md у GPU-swap (резидентной службы нет)", "draft-0.5b": "файл-черновик для -md у GPU-swap"}
+HF_REMOTE_CODE = {"gte-multilingual", "pairrm", "qwen3-asr-0.6b", "paddleocr-vl-1.6", "qwen3-tts-1.7b", "qwen3-tts-0.6b", "gliner", "gen_fuser"}
+HOLD_ASSUMED = "reranker query_expand summarizer factcheck embed stt tts vad vision visfeat vision_reward ocr segment router reward prm pairrank math mmproj nextedit gui jailbreak body_mtp code_embed draft".split()
+
+def role_of(e): return ROLES.classify(e)
+def tier(e):
+    n = e["name"]
+    return "GPU" if n in GPU_TIER else ("HEAVY" if n in HEAVY else "CPU")
+def abspath(p): return D.abspath(p)
+def disk_dir(e): return abspath(e["path"])
+def ram_dir(e): return D.ram_path(e)
+def load_map():
+    p = os.path.join(HERE, "model_map.json")
+    return json.load(open(p, encoding="utf-8"))
+def vacated(e): return os.path.exists(ST + "/vacated/%s.manifest.json" % e["name"])
+def have(e):
+    """(где, dir) если полные веса есть: disk | ram | None. Диск — мастер."""
+    for w, d in (("disk", disk_dir(e)), ("ram", ram_dir(e))):
+        try:
+            if D.complete(d, e)[0]: return w, d
+        except Exception: pass
+    return None, None
+def gb_of(e):
+    ok, n, b = D.complete(disk_dir(e), e)
+    return b / 1e9 if ok else KNOWN_GB.get(e["name"])
+
+# ---------------- HF ----------------
+def classify_err(ex):
+    s = str(ex)
+    if isinstance(ex, ImportError): return "NET"
+    if re.search(r"\b40[13]\b|gated|restricted|Access to model|authenticat", s, re.I): return "GATED"
+    if re.search(r"\b404\b|RepositoryNotFound|not found", s, re.I): return "NOTFOUND"
+    return "NET"
+def hf_info(repo, ep):
+    from huggingface_hub import HfApi
+    return HfApi(endpoint=ep or None).model_info(repo, files_metadata=True)
+def select_allow(e, sibs):
+    if e.get("include"): return [e["include"]]
+    if e["name"] in ONNX_PICK: return ONNX_PICK[e["name"]]
+    pats = ["*.json", "*.txt", "*.model", "*.yaml", "*.yml", "*.tiktoken", "colbert_linear.pt", "sparse_linear.pt"]   # НИКАКИХ *.py (недоверенный код)
+    names = [s.rfilename for s in (sibs or [])]
+    if not names or any(n.endswith(".safetensors") for n in names): pats.append("*.safetensors")
+    elif any(re.search(r"(^|/)pytorch_model.*\.bin$", n) for n in names): pats.append("pytorch_model*.bin")
+    else: pats += ["*.bin", "*.pt", "*.pth", "*.onnx", "*.onnx_data"]
+    return pats
+def sel_bytes(sibs, allow):
+    return sum((s.size or 0) for s in sibs if any(fnmatch.fnmatch(s.rfilename, p) or fnmatch.fnmatch(s.rfilename.split("/")[-1], p) for p in allow))
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for ch in iter(lambda: f.read(8 << 20), b""): h.update(ch)
+    return h.hexdigest()
+def quarantine(e, d):
+    q = R + "/models/_to_delete/%s.%s" % (e["name"], time.strftime("%Y%m%d_%H%M%S")); os.makedirs(os.path.dirname(q), exist_ok=True)
+    try: shutil.move(d, q); log("  карантин (не удалено):", d, "->", q)
+    except Exception as ex: log("  карантин не удался:", ex)
+def write_manifest(e, d, info, src):
+    files = []
+    lfs = {s.rfilename: ((getattr(s, "lfs", None) or {}).get("sha256") if isinstance(getattr(s, "lfs", None), dict) else getattr(getattr(s, "lfs", None), "sha256", None)) for s in (getattr(info, "siblings", None) or [])}
+    bad = []
+    for dp, dn, fn in os.walk(d):
+        dn[:] = [x for x in dn if x != ".cache"]
+        for f in fn:
+            fp = os.path.join(dp, f); rel = os.path.relpath(fp, d)
+            if f.endswith((".incomplete", ".part")): continue
+            sz = os.path.getsize(fp)
+            if sz < (1 << 20) and rel not in lfs and not rel.endswith((".gguf", ".safetensors", ".bin", ".onnx", ".pt")): sh = sha256(fp)
+            else: sh = sha256(fp)
+            exp = lfs.get(rel)
+            if exp and exp != sh: bad.append(rel)
+            files.append({"path": rel, "bytes": sz, "sha256": sh, "hf_lfs_sha256_ok": (exp == sh) if exp else None})
+    m = {"name": e["name"], "repo": e["repo"], "revision": getattr(info, "sha", None), "source": src, "dir": d, "ts": time.strftime("%F %T"),
+         "untrusted": True, "files": files, "sha_mismatch": bad}
+    os.makedirs(ST + "/model_shas", exist_ok=True)
+    json.dump(m, open(ST + "/model_shas/%s.json" % e["name"], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return bad, len(files), sum(f["bytes"] for f in files)
+
+RES = {"downloaded": [], "present": [], "failed": {}, "skipped": {}}; _rl = threading.Lock()
+def fetch_one(e):
+    from huggingface_hub import snapshot_download
+    n, d = e["name"], disk_dir(e)
+    if os.path.islink(d) and not os.path.exists(d): os.unlink(d)       # битая ссылка (не данные) — единственное что трогаем
+    info = None; src = None; err = None
+    for ep in ("", MIRROR):
+        try: info = hf_info(e["repo"], ep); src = ep or "huggingface.co"; break
+        except Exception as ex:
+            err = ex; k = classify_err(ex)
+            if k in ("GATED", "NOTFOUND"): break
+    if info is None:
+        k = classify_err(err)
+        why = (GATED.get(n) or "gated/нет доступа (HF 401/403) — токен не используется, пропуск") if k == "GATED" else ("repo не найден на HF" if k == "NOTFOUND" else "HF и зеркало недоступны: " + str(err)[:80])
+        with _rl: RES["failed"][n] = why
+        log("FAIL", n, "-", why); return
+    allow = select_allow(e, info.siblings); est = sel_bytes(info.siblings, allow) / 1e9 or KNOWN_GB.get(n, 1.0)
+    if not D.reserve("disk", est):
+        why = "нет места: ~%.1f ГБ, свободно %.1f ГБ (пол %.0f)" % (est, D.disk_free(), D.FLOOR)
+        with _rl: RES["skipped"][n] = why
+        log("SKIP", n, "-", why); return
+    try:
+        os.makedirs(d, exist_ok=True); ok = False
+        for att in range(2):
+            for ep in ([src if src != "huggingface.co" else ""] + [x for x in ("", MIRROR) if x != (src if src != "huggingface.co" else "")]):
+                try:
+                    log("КАЧАЮ", n, e["repo"], "~%.2f ГБ" % est, "->", d, "(%s)" % (ep or "huggingface.co"))
+                    snapshot_download(repo_id=e["repo"], allow_patterns=allow, local_dir=d, endpoint=ep or None, max_workers=D.PER)
+                    ok = True; break
+                except Exception as ex:
+                    k = classify_err(ex); log("  err", n, ep or "hf", k, str(ex)[:100])
+                    if k == "GATED": raise
+            if ok: break
+        if not ok: raise RuntimeError("все источники/попытки исчерпаны")
+        c, nf, b = D.complete(d, e)
+        if not c: raise RuntimeError("неполная загрузка (verify)")
+        bad, nfile, tb = write_manifest(e, d, info, src)
+        if bad:
+            log("SHA-MISMATCH", n, bad[:3]); quarantine(e, d); D.manifest(e, "disk", d, nf, b, "sha_mismatch")
+            with _rl: RES["failed"][n] = "sha256 не совпал с HF (%s) -> models/_to_delete/" % ",".join(bad[:2])
+            return
+        D.manifest(e, "disk", d, nf, b, "ok"); log("ГОТОВО", n, "%.2f ГБ, %d файл., sha256 записан state/model_shas/%s.json" % (tb / 1e9, nfile, n))
+        with _rl: RES["downloaded"].append(n)
+    except Exception as ex:
+        k = classify_err(ex); why = (GATED.get(n) or "gated: нужен доступ HF") if k == "GATED" else str(ex)[:120]
+        D.manifest(e, "disk", d, 0, 0, "fail"); log("FAIL", n, "-", why)
+        with _rl: RES["failed"][n] = why
+    finally: D.release("disk", est)
+
+def download_phase(todo):
+    Q = queue.Queue(); [Q.put(e) for e in todo]
+    def w():
+        while True:
+            try: e = Q.get_nowait()
+            except queue.Empty: return
+            try: fetch_one(e)
+            except Exception as ex: log("worker err", e["name"], ex); RES["failed"][e["name"]] = str(ex)[:100]
+    ts = [threading.Thread(target=w) for _ in range(max(1, W))]; [t.start() for t in ts]; [t.join() for t in ts]
+
+# ---------------- RAM ----------------
+def warm_phase(ents):
+    os.makedirs(D.RAMDIR, exist_ok=True); done, nofit, miss = [], [], []
+    for e in ents:
+        w, d = have(e)
+        if w == "ram": done.append(e["name"]); continue
+        if w != "disk": miss.append(e["name"]); continue
+        c, nf, b = D.complete(d, e); gb = b / 1e9
+        if not D.reserve("ram", gb): nofit.append(e["name"]); log("NOFIT RAM", e["name"], "%.2f ГБ, RAM-бюджет %.1f ГБ" % (gb, D.ram_free())); continue
+        try:
+            dst = ram_dir(e)
+            for dp, dn, fn in os.walk(d):
+                dn[:] = [x for x in dn if x != ".cache"]
+                for f in fn:
+                    if f.endswith((".incomplete", ".part")): continue
+                    s = os.path.join(dp, f); t = os.path.join(dst, os.path.relpath(s, d)); os.makedirs(os.path.dirname(t), exist_ok=True)
+                    if os.path.exists(t) and os.path.getsize(t) == os.path.getsize(s): continue
+                    shutil.copyfile(s, t + ".part"); os.replace(t + ".part", t)
+            done.append(e["name"]); log("RAM <- диск", e["name"], "%.2f ГБ" % gb)
+        except Exception as ex: log("RAM err", e["name"], ex); miss.append(e["name"])
+        finally: D.release("ram", gb)
+    json.dump({"ts": time.strftime("%F %T"), "ramdir": D.RAMDIR, "in_ram": done, "nofit": nofit, "no_weights": miss}, open(ST + "/ram_warm.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return done, nofit, miss
+
+# ---------------- CPU-службы ----------------
+def pick_file(e, rel=None, exclude=("mmproj",)):
+    for d in (ram_dir(e), disk_dir(e)):
+        if rel and os.path.isfile(os.path.join(d, rel)): return os.path.join(d, rel), os.path.join(disk_dir(e), rel)
+        fs = [f for f in D.files_of(d, e.get("include")) if not any(x in os.path.basename(f).lower() for x in exclude)] if not rel else []
+        if fs: return fs[0], os.path.join(disk_dir(e), os.path.relpath(fs[0], d))
+    return None, None
+def sh(c, t=60):
+    try: return subprocess.run(["bash", "-lc", c], capture_output=True, text=True, timeout=t).stdout.strip()
+    except Exception as ex: return str(ex)
+def http_ok(u, t=2.0):
+    try:
+        with urllib.request.urlopen(u, timeout=t) as r: return r.status == 200
+    except Exception: return False
+def serve_phase(byname):
+    out = {}; binp = R + "/bin/llama-server"
+    if not os.access(binp, os.X_OK): binp = sh("command -v llama-server")
+    hlp = sh("%s --help 2>&1" % binp) if binp else ""
+    rer = "--reranking" if "--reranking" in hlp else ("--rerank" if "--rerank" in hlp else None)
+    conf = os.path.dirname(sh("grep -rl nox_llama_swap /etc/supervisor* 2>/dev/null | grep -E '\\.conf$' | head -1") or "") or "/etc/supervisor/conf.d"
+    sup = bool(sh("command -v supervisorctl")) and os.path.isdir(conf)
+    ops = R + "/ops/cpu_serve"; os.makedirs(ops, exist_ok=True)
+    try: shutil.copyfile(HERE + "/cpu_serve/onnx_role.py", ops + "/onnx_role.py")
+    except Exception: pass
+    py = R + "/venv/bin/python" if os.access(R + "/venv/bin/python", os.X_OK) else "python3"
+    os.makedirs(R + "/agent/out", exist_ok=True)
+    for name, sp in SERVE.items():
+        e = byname.get(name); role = sp["role"]; rec = {"role": role, "model": name, "port": sp["port"], "device": "cpu", "url": "http://127.0.0.1:%d" % sp["port"]}
+        if not e or not have(e)[0]: rec.update(status="no_weights", why="весов нет на диске/в RAM"); out[role] = rec; continue
+        if sp["kind"] == "llama":
+            if not binp: rec.update(status="skip", why="нет llama-server"); out[role] = rec; continue
+            a = [x if x != "--RERANK--" else rer for x in sp["args"]]
+            if None in a: rec.update(status="skip", why="этот llama-server без --reranking/--rerank"); out[role] = rec; continue
+            rp, dp_ = pick_file(e)
+            if not rp: rec.update(status="no_weights", why="нет .gguf"); out[role] = rec; continue
+            mm = ""
+            if sp.get("mmproj"):
+                me = byname.get(sp["mmproj"]); mp_r, mp_d = pick_file(me, exclude=()) if me else (None, None)
+                if mp_r: mm = ' --mmproj "$MP"; '
+                else: rec.update(status="skip", why="нет mmproj"); out[role] = rec; continue
+            cmd = 'M="%s"; [ -f "$M" ] || M="%s"; ' % (rp, dp_)
+            if sp.get("mmproj"): cmd += 'MP="%s"; [ -f "$MP" ] || MP="%s"; ' % (mp_r, mp_d)
+            cmd += 'CUDA_VISIBLE_DEVICES="" exec nice -n 10 %s -m "$M"%s --host 127.0.0.1 --port %d -ngl 0 -t %s -c 4096 --parallel 1 %s' % (binp, (" --mmproj \"$MP\"" if sp.get("mmproj") else ""), sp["port"], THR, " ".join(a))
+        else:
+            rp, dp_ = pick_file(e, sp["file"])
+            if not rp: rec.update(status="no_weights", why="нет " + sp["file"]); out[role] = rec; continue
+            cmd = 'M="%s"; [ -f "$M" ] || M="%s"; CUDA_VISIBLE_DEVICES="" exec nice -n 10 %s %s/onnx_role.py --role %s --model "$M" --port %d --threads 2' % (rp, dp_, py, ops, sp["onnx_role"], sp["port"])
+        if http_ok(rec["url"] + "/health") and not env1("NOX_LOAD_FORCE"): rec.update(status="up", why="уже отвечает (не трогаю)"); out[role] = rec; continue
+        pg = "nox_cpu_" + role
+        if not sup: rec.update(status="skip", why="нет supervisor: запуск вручную: " + cmd[:160]); out[role] = rec; continue
+        body = "[program:%s]\ncommand=/bin/bash -lc '%s'\nenvironment=CUDA_VISIBLE_DEVICES=\"\"\ndirectory=%s\nautostart=true\nautorestart=true\nstdout_logfile=%s/agent/out/%s.log\nstderr_logfile=%s/agent/out/%s.err\n" % (pg, cmd.replace("'", "'\\''"), R, R, pg, R, pg)
+        cf = "%s/%s.conf" % (conf, pg); old = open(cf).read() if os.path.exists(cf) else None
+        if old != body:
+            open(cf, "w").write(body); sh("supervisorctl reread >/dev/null 2>&1")
+            sh("supervisorctl %s %s 2>&1" % ("restart" if old is not None else "add", pg))   # ТОЛЬКО свой процесс; swap/тело/guard не трогаем
+        else: sh("supervisorctl start %s >/dev/null 2>&1" % pg)
+        for _ in range(40):
+            if http_ok(rec["url"] + "/health"): break
+            time.sleep(2)
+        up = http_ok(rec["url"] + "/health"); rec.update(status="up" if up else "down", why="" if up else "не поднялся за 80с, см. agent/out/%s.err" % pg); out[role] = rec
+        log("СЛУЖБА", role, name, ":%d" % sp["port"], rec["status"], rec["why"])
+    json.dump({"ts": time.strftime("%F %T"), "device": "cpu", "roles": out}, open(ST + "/cpu_roles.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return out
+
+# ---------------- /health, VRAM ----------------
+def health_roles():
+    try:
+        with urllib.request.urlopen(RZ + "/health", timeout=6) as r: b = json.loads(r.read()).get("brain") or {}
+        return b.get("roles") or {}, b
+    except Exception:
+        try:
+            rep = json.load(open(ST + "/integration_report.json", encoding="utf-8")); rr = {k: "ACTIVE" for k in rep.get("roles_closed") or {}}; rr.update({k: "HOLD" for k in rep.get("roles_missing") or []})
+            return rr, {"src": "integration_report.json"}
+        except Exception: return None, {}
+def other_dl():
+    me = {os.getpid(), os.getppid()}; out = []
+    for p in glob.glob("/proc/[0-9]*/cmdline"):
+        try:
+            pid = int(p.split("/")[2]); c = open(p, "rb").read().replace(b"\0", b" ").decode("utf-8", "replace")
+        except Exception: continue
+        if pid in me: continue
+        if re.search(r"python\S*\s+(\S*/)?(dl_daemon|download_all)\.py", c): out.append(str(pid))
+    return ",".join(out)
+def vram():
+    o = sh("nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1")
+    try: return int(o)
+    except Exception: return None
+
+# ---------------- карта загрузок ----------------
+def status_of(e, role, assume_hold, live):
+    n = e["name"]; t = tier(e)
+    if live:
+        w, _ = have(e)
+        if w: return "LOADED (%s%s)" % ("диск" if w == "disk" else "RAM", "+RAM" if os.path.isdir(ram_dir(e)) and w == "disk" and D.complete(ram_dir(e), e)[0] else "")
+        return "MISSING"
+    if role in assume_hold: return "MISSING"
+    return "present*" if n in ("body", "opus-35b", "glm-47", "qwq-32b", "qwen3-30b-a3b", "coder-30b", "gen_fuser") else "role ACTIVE; запись не проверена"
+def emit_map(path, assume_hold=None, live=False):
+    mp = load_map(); rows = []; miss_gb = 0.0; heavy_gb = 0.0; gpu = []
+    for i, e in enumerate(mp, 1):
+        role = role_of(e); st = status_of(e, role, assume_hold or [], live); t = tier(e); n = e["name"]
+        gb = KNOWN_GB.get(n)
+        if live:
+            g = gb_of(e); gb = g if g is not None else gb
+        if t == "GPU": run = "GPU/swap (существующий; не трогаем)"; mode = "-"
+        elif t == "HEAVY": run = "VRAM требуется (компромисс, одобрение Создателя)"; mode = "-"
+        elif n in SERVE: run = "CPU/RAM"; mode = "резидент llama-server -ngl 0 :%d" % SERVE[n]["port"] if SERVE[n]["kind"] == "llama" else "резидент onnx_role.py :%d" % SERVE[n]["port"]
+        else: run = "CPU/RAM"; mode = WEIGHTS_ONLY_NOTE.get(n, "веса на диске+RAM, загрузка по вызову (CPU)")
+        if n in HF_REMOTE_CODE and t == "CPU": mode += "; без *.py (remote-code не качаем)"
+        if n in GATED: mode += "; " + GATED[n]
+        src = ("HF `%s`" % e["repo"] + (" `%s`" % e["include"] if e.get("include") else "") + " (зеркало %s)" % MIRROR) if st == "MISSING" else "-"
+        ver = "HF API 2026-12-04" if (role in HOLD_ASSUMED and role_of(e) in HOLD_ASSUMED) else "карта V12 2026-12-03"
+        sz = ("%.2f" % gb) if gb is not None else "n/v"
+        rows.append((i, n, role, e["repo"], sz, run, mode, st, src, ver))
+        if st == "MISSING":
+            if t == "CPU": miss_gb += gb or 0
+            elif t == "HEAVY": heavy_gb += gb or 0
+            if t != "CPU": gpu.append((n, role, gb, HEAVY.get(n, "GPU-тир (совет/тело, обслуживает swap)")))
+    L = ["# NOX HELION — КАРТА ЗАГРУЗОК (docs/NOX_DOWNLOAD_MAP.md)", "",
+         "Источник истины: `deploy/model_map.json` (+ роли `deploy/razum/roles.py`). Эта таблица генерируется `deploy/load_all_models.py --emit-map` (тот же код, что грузит модели).",
+         "Снимок: %s. Статус %s." % (time.strftime("%F"), "ЖИВОЙ (по диску сервера)" if live else "по /health: 10 ролей ACTIVE, 25 HOLD (HOLD-роль => все её записи MISSING). Записи ролей ACTIVE помечены *: хотя бы одна запись роли на диске, какая именно — проверит скрипт на сервере."), ""]
+    ms = [r for r in rows if r[7] == "MISSING"]; cpu = [r for r in ms if not r[5].startswith(("GPU", "VRAM"))]
+    L += ["## Итог", "", "- Записей в карте: %d; MISSING: **%d**; из них в авто-прогон (CPU/RAM): **%d**, нужно диска **%.1f ГБ** (в RAM-тир ложатся все, что влезают в бюджет RAM)." % (len(rows), len(ms), len(cpu), miss_gb),
+          "- Требуют VRAM / не в авто-прогоне: %d записей MISSING, +%.1f ГБ диска если качать только на диск (`NOX_LOAD_HEAVY=1`)." % (len(ms) - len(cpu), heavy_gb), ""]
+    L += ["## Требуют VRAM (компромисс, одобрение Создателя) — НЕ в авто-прогоне", "", "| модель | роль | ГБ | причина |", "|---|---|---|---|"]
+    L += ["| %s | %s | %s | %s |" % (n, r, ("%.1f" % g) if g else "n/v", w) for n, r, g, w in gpu] or ["| - | - | - | - |"]
+    L += ["", "## Все модели", "", "| # | модель | роль | repo | ГБ на диске | где работает | режим | статус | источник докачки | repo проверен |", "|---|---|---|---|---|---|---|---|---|---|"]
+    L += ["| " + " | ".join(str(x) for x in r) + " |" for r in rows]
+    L += ["", "## Примечания", "",
+          "- ГБ = только выбранные файлы (не весь репозиторий): GGUF по `include`; HF-репозитории — один формат весов (safetensors, иначе pytorch_model*.bin, иначе onnx) + конфиги/токенайзер; `*.py` из репозиториев не качаются (недоверенный код). `n/v` = не измерялось (роль ACTIVE).",
+          "- Скачанное недоверенно: каталог на модель (`models/...`), sha256 каждого файла в `state/model_shas/<имя>.json`, строка в `state/downloaded_manifest.tsv`. Битое -> `models/_to_delete/` (не удаляется).",
+          "- RAM-тир: копия в tmpfs `%s/<имя>` (диск остаётся мастером). Резидентные CPU-службы на портах 8301-8309 (вне скана brain_boot 8090-8200, чтобы не перехватывать роли совета); конфиг supervisor `nox_cpu_<роль>`; реестр `state/cpu_roles.json`." % "/dev/shm/nox",
+          "- GATED: skywork-vl-reward (auto-лицензия), prompt-guard (ручное одобрение Meta) — без HF-доступа владельца скрипт пропускает с причиной; ключи не используются.",
+          "- Рантайм не проверен на сервере (нет доступа): llama-server `--reranking` для Qwen3-Reranker GGUF и CPU-инференс Qwen3-VL-8B/Qwen3-TTS/PaddleOCR-VL — UNVERIFIED до первого запуска; скрипт честно помечает службу down и роль остаётся ACTIVE по весам.",
+          "- stt/tts/ocr/segment/visfeat/summarizer/pairrank/jailbreak/factcheck: резидентной службы в этой задаче нет (нужны библиотеки onnx-asr / whisper.cpp-server / transformers) — веса на диске+RAM, роль ACTIVE по весам (так считает brain_boot).",
+          "- Побочное наблюдение: `download_all.py`/`dl_daemon.py` переключают зеркало через `os.environ['HF_ENDPOINT']` во время работы, а huggingface_hub читает его при импорте — зеркало, вероятно, не срабатывало; `load_all_models.py` передаёт `endpoint=` явно."]
+    open(path, "w", encoding="utf-8").write("\n".join(L) + "\n")
+    return len(rows), len(ms), miss_gb, heavy_gb
+
+# ---------------- main ----------------
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--plan", action="store_true"); ap.add_argument("--warm-only", action="store_true")
+    ap.add_argument("--emit-map"); ap.add_argument("--assume-hold", action="store_true"); a = ap.parse_args()
+    if a.emit_map: print(emit_map(a.emit_map, HOLD_ASSUMED if a.assume_hold else [], live=not a.assume_hold)); return 0
+    log("=== load_all_models start root=%s ramdir=%s workers=%d ===" % (R, D.RAMDIR, W))
+    v0 = vram(); r0, b0 = health_roles(); a0 = sorted(k for k, v in (r0 or {}).items() if v == "ACTIVE")
+    log("до: /health roles ACTIVE=%s HOLD=%s | VRAM занято МБ=%s | диск своб %.1f ГБ | RAM-бюджет %.1f ГБ" % (len(a0) if r0 else "?", len([1 for v in (r0 or {}).values() if v != "ACTIVE"]) if r0 else "?", v0, D.disk_free(), D.ram_free()))
+    mp = load_map(); byname = {e["name"]: e for e in mp}
+    plan = []; excl = {}
+    for e in mp:
+        if vacated(e): excl[e["name"]] = "вытеснен vacate.py (restore вручную)"; continue
+        w, _ = have(e)
+        if w: RES["present"].append(e["name"]); continue
+        t = tier(e)
+        if t == "GPU" and not env1("NOX_LOAD_GPU_TIER"): excl[e["name"]] = "GPU-тир (совет/тело, обслуживает swap): требует VRAM — вне авто-прогона (NOX_LOAD_GPU_TIER=1 = только диск)"; continue
+        if t == "HEAVY" and not env1("NOX_LOAD_HEAVY"): excl[e["name"]] = "VRAM (компромисс, одобрение Создателя): " + HEAVY[e["name"]]; continue
+        plan.append(e)
+    plan.sort(key=lambda e: (KNOWN_GB.get(e["name"], 5.0), e["name"]))
+    log("ПЛАН: в карте %d | уже есть %d | к загрузке %d (~%.1f ГБ) | вне авто-прогона %d" % (len(mp), len(RES["present"]), len(plan), sum(KNOWN_GB.get(e["name"], 0) for e in plan), len(excl)))
+    for e in plan: log("  MISSING %-26s %-12s ~%s ГБ" % (e["name"], role_of(e), KNOWN_GB.get(e["name"], "?")))
+    for n, w in excl.items(): log("  ИСКЛЮЧЕНО %-24s %s" % (n, w))
+    if a.plan: return 0
+    # --- диск
+    busy = other_dl()
+    if not a.warm_only:
+        if busy and not env1("NOX_LOAD_FORCE"): log("ПРОПУСК скачивания: уже идёт dl_daemon/download_all (pid %s) и качает ту же карту; не мешаю. NOX_LOAD_FORCE=1 чтобы качать параллельно, либо повторите запуск позже." % busy)
+        else: download_phase(plan)
+    # --- RAM: сначала резидентные основные, потом по размеру; совет (GPU-тир) в RAM не кладём
+    cand = [e for e in mp if tier(e) == "CPU" and not vacated(e) and have(e)[0]]
+    cand.sort(key=lambda e: (0 if e["name"] in SERVE or e["name"] in [s.get("mmproj") for s in SERVE.values()] else 1, KNOWN_GB.get(e["name"], 5.0)))
+    ram_done, nofit, nowt = warm_phase(cand)
+    # --- службы
+    svc = serve_phase(byname) if env1("NOX_LOAD_SERVE", "1") else {}
+    # --- перерегистрация ролей (brain_boot: топология + integration_report -> /health)
+    log("brain_boot:", sh("python3 -I %s/razum/brain_boot.py 2>&1 | tail -2" % HERE, 120).replace("\n", " | "))
+    # --- самопроверка
+    time.sleep(1); r1, b1 = health_roles(); a1 = sorted(k for k, v in (r1 or {}).items() if v == "ACTIVE"); h1 = sorted(k for k, v in (r1 or {}).items() if v != "ACTIVE")
+    v1 = vram(); new = sorted(set(a1) - set(a0)); still = {}
+    for r in h1:
+        names = [e["name"] for e in mp if role_of(e) == r]
+        still[r] = {n: (RES["failed"].get(n) or RES["skipped"].get(n) or excl.get(n) or ("скачивание отложено (dl_daemon)" if busy else "нет весов")) for n in names}
+    log("=== САМОПРОВЕРКА ===")
+    if r1 is None: log("/health (%s) не отвечает: роли не перепроверены; смотрите state/integration_report.json" % RZ)
+    else:
+        log("роли ACTIVE: %d -> %d; стали ACTIVE: %s" % (len(a0), len(a1), ", ".join(new) or "нет"))
+        for r, m in still.items(): log("  ещё HOLD %-14s %s" % (r, "; ".join("%s: %s" % kv for kv in m.items())[:300]))
+    log("CPU-службы:", ", ".join("%s:%s" % (k, v["status"]) for k, v in svc.items()) or "не запускались")
+    log("VRAM занято МБ: до=%s после=%s (%s)" % (v0, v1, "не изменилось" if v0 == v1 else ("ИЗМЕНИЛОСЬ на %s МБ — проверьте (тело/swap могли двигаться сами)" % (None if v0 is None or v1 is None else v1 - v0))))
+    log("итог загрузки: скачано %d | было %d | не скачано %d | нет места %d | в RAM %d | не влезло в RAM %d" % (len(RES["downloaded"]), len(RES["present"]), len(RES["failed"]), len(RES["skipped"]), len(ram_done), len(nofit)))
+    for n, w in RES["failed"].items(): log("  FAIL", n, "-", w)
+    json.dump({"ts": time.strftime("%F %T"), **RES, "excluded": excl, "in_ram": ram_done, "ram_nofit": nofit, "services": svc, "active_before": a0, "active_after": a1,
+               "newly_active": new, "still_hold": still, "vram_mb": [v0, v1]}, open(ST + "/load_all_models_report.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    live = ST + "/NOX_DOWNLOAD_MAP.live.md"; emit_map(live, [], live=True); log("живая карта загрузок:", live)
+    if env1("NOX_LOAD_UPDATE_DOC"):
+        t = os.path.join(HERE, "..", "docs", "NOX_DOWNLOAD_MAP.md")
+        try: shutil.copyfile(live, t); log("обновлён", os.path.abspath(t), "(появится diff в git — закоммитьте или `git checkout`)")
+        except Exception as ex: log("не обновил docs:", ex)
+    log("=== load_all_models end; лог:", LOGF, "===")
+    return 0
+if __name__ == "__main__": sys.exit(main())

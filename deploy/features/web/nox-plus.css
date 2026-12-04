@@ -1,0 +1,5 @@
+/* NOX overlay: карточный вид блоков ответа (чистый CSS, поверх существующих классов; не трогает разметку). */
+.mermaid-host,.code-box,.tbl-box,.nox-card{border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(255,255,255,.03);box-shadow:0 2px 10px rgba(0,0,0,.25);margin:.8em 0;overflow:hidden}
+.nox-card-h{padding:.45em .9em;font-size:.78em;letter-spacing:.04em;text-transform:uppercase;opacity:.7;border-bottom:1px solid rgba(255,255,255,.08)}
+.nox-card .ec-host{padding:.4em}
+@media (prefers-reduced-motion:no-preference){.mermaid-host,.code-box,.tbl-box,.nox-card{transition:box-shadow .15s}.mermaid-host:hover,.code-box:hover,.tbl-box:hover,.nox-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.4)}}
