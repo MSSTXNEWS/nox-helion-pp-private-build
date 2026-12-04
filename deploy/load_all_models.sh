@@ -1,21 +1,27 @@
 #!/bin/bash
-# load_all_models: ВСЕ не загруженные модели -> диск (изолированно, sha, манифест) + RAM (tmpfs), CPU-службы ролей, перерегистрация ролей, самопроверка.
-# VRAM не трогает. Идемпотентно. Ничего не удаляет. Не падает целиком (провал модели = skip+log). Лог: $NOX_ROOT/logs/load_all_models.txt
+# load_all_models (v2, RAM-only, multi-source): модели -> tmpfs /dev/shm/nox (кэш загрузок /dev/shm/nox_cache). Веса на /workspace НЕ пишутся.
+# Источники по порядку: hf-mirror.com (ОСНОВНОЙ) -> huggingface.co -> (опц.) NOX_EXTRA_HF_MIRRORS / direct / modelscope (NOX_USE_MODELSCOPE=1, по умолч. ВЫКЛ: DNS-блок).
+# Проба достижимости хостов — первой строкой лога. Не влезло в RAM-бюджет -> SKIP "too big for RAM budget". Идемпотентно, ничего не удаляет, VRAM не трогает, обучения нет.
 # Режимы: (пусто)=полный | --plan | --warm-only.  env: см. шапку load_all_models.py
-R="${NOX_ROOT:-/workspace/nox}"; export NOX_ROOT="$R"; D=$(cd "$(dirname "$0")" && pwd)
-mkdir -p "$R/state" "$R/logs" "$R/.cache/huggingface" 2>/dev/null; cd "$R" 2>/dev/null || cd /
+R="${NOX_ROOT:-/workspace/nox}"; export NOX_ROOT="$R"; D="${NOX_DEPLOY_DIR:-$(cd "$(dirname "$0")" && pwd)}"
+mkdir -p "$R/state" "$R/logs" 2>/dev/null; cd "$R" 2>/dev/null || cd /
 PY="$R/venv/bin/python"; [ -x "$PY" ] || PY=python3
-export NOX_RAMDIR="${NOX_RAMDIR:-/dev/shm/nox}" HF_HOME="${HF_HOME:-$R/.cache/huggingface}"
-exec 9>"$R/state/download_all.lock"; flock -w 900 9 || { echo "lock занят >15 мин (download_all) — выходим без ошибки"; exit 0; }
+export NOX_RAMDIR="${NOX_RAMDIR:-/dev/shm/nox}" NOX_HF_CACHE="${NOX_HF_CACHE:-/dev/shm/nox_cache}"
+export HF_ENDPOINT="${NOX_MIRROR:-https://hf-mirror.com}" HF_HUB_ENDPOINT="${NOX_MIRROR:-https://hf-mirror.com}" HF_HOME="$NOX_HF_CACHE" HF_HUB_ENABLE_HF_TRANSFER=0 HF_HUB_DOWNLOAD_TIMEOUT="${HF_HUB_DOWNLOAD_TIMEOUT:-60}"
+exec 9>"$R/state/download_all.lock"; flock -w 900 9 || { echo "lock занят >15 мин — выходим без ошибки"; exit 0; }
+echo "[$(date '+%F %T')] tmpfs: $(df -h /dev/shm 2>/dev/null | tail -1)" >> "$R/logs/load_all_models.txt"
 if [ "$1" != "--plan" ]; then
-  mkdir -p "$NOX_RAMDIR" 2>/dev/null
-  if [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" != "tmpfs" ] || [ "$(df -BG --output=size "$NOX_RAMDIR" 2>/dev/null | tail -1 | tr -dc 0-9)" -lt 16 ] 2>/dev/null; then
-    AV=$(awk '/MemAvailable/{printf "%d",$2/1048576}' /proc/meminfo); SZ=$(( AV - ${NOX_RAM_HEADROOM_GB:-40} ))
-    [ "$SZ" -gt 8 ] && mount -t tmpfs -o size=${SZ}G tmpfs "$NOX_RAMDIR" 2>&1 | tail -1
+  mkdir -p "$NOX_RAMDIR" "$NOX_HF_CACHE" 2>/dev/null
+  AV=$(awk '/MemAvailable/{printf "%d",$2/1048576}' /proc/meminfo); H=${NOX_RAM_HEADROOM_GB:-40}
+  echo "RAM: MemAvailable=${AV}G headroom=${H}G budget=min(tmpfs_free, avail-headroom)" | tee -a "$R/logs/load_all_models.txt"
+  # tmpfs: если $NOX_RAMDIR не tmpfs — монтируем отдельный (размер = avail-headroom), иначе используем как есть. Бюджет всё равно считает download_all.ram_free().
+  if [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" != "tmpfs" ]; then
+    SZ=$(( AV - H )); [ "$SZ" -gt 4 ] && mount -t tmpfs -o size=${SZ}G tmpfs "$NOX_RAMDIR" 2>&1 | tail -1
   fi
-  "$PY" -c "import huggingface_hub" 2>/dev/null || "$PY" -m pip install -q huggingface_hub hf_transfer 2>&1 | tail -1
-  "$PY" -c "import hf_transfer" 2>/dev/null || "$PY" -m pip install -q hf_transfer 2>&1 | tail -1
+  [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" = "tmpfs" ] || { echo "RAMDIR $NOX_RAMDIR не tmpfs — НЕ качаем (защита диска)" | tee -a "$R/logs/load_all_models.txt"; exit 0; }
+  "$PY" -c "import huggingface_hub" 2>/dev/null || "$PY" -m pip install -q --no-cache-dir huggingface_hub 2>&1 | tail -1
 fi
-"$PY" -I "$D/load_all_models.py" "$@"; RC=$?
-echo "лог: $R/logs/load_all_models.txt | отчёт: $R/state/load_all_models_report.json | живая карта: $R/state/NOX_DOWNLOAD_MAP.live.md"
+"$PY" -I "$D/load_all_models.py" "$@"
+rm -rf "$NOX_HF_CACHE/hub" "$NOX_HF_CACHE/xet" 2>/dev/null     # auto-prune кэша загрузок (tmpfs)
+echo "лог: $R/logs/load_all_models.txt | отчёт: $R/state/load_all_models_report.json | карта: $R/state/NOX_DOWNLOAD_MAP.live.md"
 exit 0

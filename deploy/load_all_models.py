@@ -8,7 +8,18 @@ razum/brain_boot.py (регистрация ролей -> integration_report -> 
 env: NOX_ROOT NOX_RAMDIR(/dev/shm/nox) NOX_DL_WORKERS(4) NOX_DL_FLOOR_GB(10) NOX_RAM_HEADROOM_GB(40) NOX_CPU_THREADS(4)
      NOX_LOAD_SERVE(1) NOX_LOAD_HEAVY(0: качать 7-8B fp16 только на диск) NOX_LOAD_GPU_TIER(0: качать совет/тело только на диск) NOX_LOAD_FORCE(0)
      NOX_LOAD_UPDATE_DOC(0: перезаписать docs/NOX_DOWNLOAD_MAP.md в репо) NOX_MIRROR(https://hf-mirror.com) NOX_RAZUM_PORT(8790)"""
-import os, sys, json, re, time, glob, shutil, threading, queue, hashlib, subprocess, urllib.request, fnmatch, argparse
+import os, sys
+# --- ВАЖНО (баг HF_ENDPOINT): env задаётся ДО любого импорта huggingface_hub (и download_all). Плюс endpoint= явно в каждом вызове. ---
+MIRROR = os.environ.get("NOX_MIRROR", "https://hf-mirror.com").rstrip("/")
+HF_MAIN = "https://huggingface.co"
+CACHE = os.environ.get("NOX_HF_CACHE", "/dev/shm/nox_cache")        # кэш загрузок = tmpfs (RAM), НЕ /workspace
+os.environ["HF_ENDPOINT"] = MIRROR; os.environ["HF_HUB_ENDPOINT"] = MIRROR
+os.environ["HF_HOME"] = CACHE; os.environ["HF_HUB_CACHE"] = CACHE + "/hub"; os.environ["HUGGINGFACE_HUB_CACHE"] = CACHE + "/hub"
+os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"                        # hf_transfer плохо дружит с редиректами зеркала
+os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "60"); os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "20")
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"; os.environ.pop("HF_TOKEN", None)
+assert "huggingface_hub" not in sys.modules, "huggingface_hub импортирован до установки endpoint"
+import json, re, time, glob, shutil, threading, queue, hashlib, subprocess, urllib.request, urllib.parse, urllib.error, fnmatch, argparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.environ.get("NOX_ROOT", "/workspace/nox")
@@ -16,10 +27,11 @@ os.makedirs(R + "/state", exist_ok=True); os.makedirs(R + "/logs", exist_ok=True
 os.environ.setdefault("NOX_DL_FLOOR_GB", "10")
 sys.path.insert(0, HERE); sys.path.insert(0, HERE + "/razum")
 import download_all as D            # chdir(R); complete/files_of/reserve/ram_free/manifest (существующий учёт диска/RAM)
+os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"; os.environ["HF_ENDPOINT"] = MIRROR      # download_all мог включить hf_transfer
 import roles as ROLES               # существующая классификация model_map -> роль
 ST = R + "/state"; LOGF = R + "/logs/load_all_models.txt"
 W = int(os.environ.get("NOX_DL_WORKERS", "4")); THR = os.environ.get("NOX_CPU_THREADS", "4")
-MIRROR = os.environ.get("NOX_MIRROR", "https://hf-mirror.com"); RZ = "http://127.0.0.1:" + os.environ.get("NOX_RAZUM_PORT", "8790")
+RZ = "http://127.0.0.1:" + os.environ.get("NOX_RAZUM_PORT", "8790")
 env1 = lambda k, d="0": os.environ.get(k, d) == "1"
 _ll = threading.Lock()
 def log(*a):
@@ -137,54 +149,104 @@ def write_manifest(e, d, info, src):
     json.dump(m, open(ST + "/model_shas/%s.json" % e["name"], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return bad, len(files), sum(f["bytes"] for f in files)
 
-RES = {"downloaded": [], "present": [], "failed": {}, "skipped": {}}; _rl = threading.Lock()
+RES = {"downloaded": [], "present": [], "failed": {}, "skipped": {}, "won": {}}; _rl = threading.Lock()
+SRC_TO = int(os.environ.get("NOX_SRC_TIMEOUT_S", "1500"))   # потолок на источник/модель
+REACH = {}                                                   # host -> bool (результат пробы)
+def probe():
+    """Проба доступности ПЕРВОЙ: hf-mirror, huggingface.co, modelscope.cn (HEAD/GET, 12с). Лог сразу показывает, что достижимо."""
+    hosts = [("hf-mirror", MIRROR + "/api/models/Qwen/Qwen3-Reranker-0.6B"), ("huggingface.co", HF_MAIN + "/api/models/Qwen/Qwen3-Reranker-0.6B"),
+             ("modelscope.cn", "https://modelscope.cn/api/v1/models/Qwen/Qwen3-Reranker-0.6B/repo/files?Revision=master&Recursive=True")]
+    for nm, u in hosts:
+        t0 = time.time()
+        try:
+            rq = urllib.request.Request(u, headers={"User-Agent": "nox-loader/1"})
+            with urllib.request.urlopen(rq, timeout=12) as r: REACH[nm] = True; log("PROBE %-15s OK   http=%s %.1fс %s" % (nm, r.status, time.time() - t0, u.split("/")[2]))
+        except urllib.error.HTTPError as ex:
+            REACH[nm] = ex.code < 500 and ex.code not in (403, 407); log("PROBE %-15s %s http=%s %.1fс" % (nm, "OK(отвечает)" if REACH[nm] else "BLOCKED", ex.code, time.time() - t0))
+        except Exception as ex: REACH[nm] = False; log("PROBE %-15s FAIL %s: %s" % (nm, type(ex).__name__, str(ex)[:90]))
+    log("PROBE итог: " + ", ".join("%s=%s" % (k, "да" if v else "НЕТ") for k, v in REACH.items()))
+    if not any(REACH.get(k) for k in ("hf-mirror", "huggingface.co")): log("!!! НИ ОДИН HF-совместимый источник недоступен с сервера: код тут не поможет — нужен исходящий путь (прокси) или side-load (deploy/ingest_local_models.sh)")
+    return REACH
+def sources_for(e):
+    """Список (имя, kind, endpoint/id) в порядке попыток. hf-mirror ПЕРВЫЙ; huggingface.co — запасной; modelscope — ВЫКЛ (DNS-блок), включить NOX_USE_MODELSCOPE=1."""
+    s = e.get("sources") or {}; out = []
+    out.append(("hf-mirror", "hf", MIRROR, e["repo"]))
+    if env1("NOX_TRY_HF_MAIN", "1") and REACH.get("huggingface.co", True): out.append(("huggingface.co", "hf", HF_MAIN, e["repo"]))
+    for i, ex_ in enumerate([x for x in os.environ.get("NOX_EXTRA_HF_MIRRORS", "").split(",") if x.strip()]): out.append(("extra%d" % i, "hf", ex_.strip().rstrip("/"), e["repo"]))
+    if s.get("direct"): out.append(("direct", "url", s["direct"], None))
+    if env1("NOX_USE_MODELSCOPE") and s.get("modelscope") and REACH.get("modelscope.cn", False): out.append(("modelscope", "ms", "https://modelscope.cn", s["modelscope"]))
+    if not REACH.get("hf-mirror", True) and not env1("NOX_LOAD_FORCE"): out = [x for x in out if x[0] != "hf-mirror"] or out[:1]
+    return out
+def ms_download(mid, allow, dest):
+    base = "https://modelscope.cn/api/v1/models/" + mid
+    with urllib.request.urlopen(base + "/repo/files?Revision=master&Recursive=True", timeout=30) as r: files = json.loads(r.read())["Data"]["Files"]
+    for f in files:
+        if f.get("Type") == "tree" or not any(fnmatch.fnmatch(f["Path"], p) or fnmatch.fnmatch(f["Path"].split("/")[-1], p) for p in allow): continue
+        t = os.path.join(dest, f["Path"]); os.makedirs(os.path.dirname(t), exist_ok=True)
+        if os.path.exists(t) and os.path.getsize(t) == f["Size"]: continue
+        u = base + "/repo?Revision=master&FilePath=" + urllib.parse.quote(f["Path"]); h = hashlib.sha256()
+        with urllib.request.urlopen(u, timeout=60) as r, open(t + ".part", "wb") as o:
+            for ch in iter(lambda: r.read(8 << 20), b""): o.write(ch); h.update(ch)
+        if f.get("Sha256") and h.hexdigest() != f["Sha256"]: os.replace(t + ".part", t + ".BAD_SHA"); raise RuntimeError("sha256 mismatch " + f["Path"])
+        os.replace(t + ".part", t)
+def prune_cache(d=None):
+    """auto-prune: чистим ТОЛЬКО свой tmpfs-кэш загрузок (и служебный .cache внутри local_dir). Веса не трогаем."""
+    for p in [CACHE + "/hub", CACHE + "/xet", CACHE + "/assets"] + ([d + "/.cache"] if d else []):
+        try: shutil.rmtree(p, ignore_errors=True)
+        except Exception: pass
 def fetch_one(e):
-    from huggingface_hub import snapshot_download
-    n, d = e["name"], disk_dir(e)
-    if os.path.islink(d) and not os.path.exists(d): os.unlink(d)       # битая ссылка (не данные) — единственное что трогаем
-    info = None; src = None; err = None
-    for ep in ("", MIRROR):
-        try: info = hf_info(e["repo"], ep); src = ep or "huggingface.co"; break
+    from huggingface_hub import snapshot_download, HfApi
+    n = e["name"]; d = ram_dir(e)                       # назначение = tmpfs; на /workspace веса НЕ пишем
+    if not d.startswith("/dev/shm"): log("SKIP", n, "- RAMDIR вне /dev/shm:", d); RES["skipped"][n] = "RAMDIR не tmpfs"; return
+    info = None; allow = None; err = None; srcs = sources_for(e); tried = []
+    for nm, kind, ep, rid in srcs:                      # 1) метаданные (размер/sha) — у первого, кто ответил
+        if kind != "hf": continue
+        try: info = HfApi(endpoint=ep).model_info(rid, files_metadata=True); allow = select_allow(e, info.siblings); break
         except Exception as ex:
-            err = ex; k = classify_err(ex)
-            if k in ("GATED", "NOTFOUND"): break
-    if info is None:
-        k = classify_err(err)
-        why = (GATED.get(n) or "gated/нет доступа (HF 401/403) — токен не используется, пропуск") if k == "GATED" else ("repo не найден на HF" if k == "NOTFOUND" else "HF и зеркало недоступны: " + str(err)[:80])
-        with _rl: RES["failed"][n] = why
-        log("FAIL", n, "-", why); return
-    allow = select_allow(e, info.siblings); est = sel_bytes(info.siblings, allow) / 1e9 or KNOWN_GB.get(n, 1.0)
-    if not D.reserve("disk", est):
-        why = "нет места: ~%.1f ГБ, свободно %.1f ГБ (пол %.0f)" % (est, D.disk_free(), D.FLOOR)
-        with _rl: RES["skipped"][n] = why
-        log("SKIP", n, "-", why); return
+            err = ex; tried.append("%s:%s" % (nm, classify_err(ex))); log("  meta", n, nm, classify_err(ex), str(ex)[:90])
+            if classify_err(ex) in ("GATED", "NOTFOUND") and nm == "hf-mirror" and len(srcs) == 1: break
+    if allow is None: allow = e.get("include", "").split("|") if e.get("include") else ["*.json", "*.safetensors", "*.gguf", "*.bin", "*.onnx", "*.model", "*.txt"]
+    est = (sel_bytes(info.siblings, allow) / 1e9 if info else 0) or KNOWN_GB.get(n, 1.0)
+    if n in GATED and info is None: why = GATED[n]; RES["failed"][n] = why; log("FAIL", n, "-", why); return
+    if not D.reserve("ram", est):
+        why = "too big for RAM budget: ~%.1f ГБ, RAM-бюджет %.1f ГБ (диск не используем)" % (est, D.ram_free())
+        RES["skipped"][n] = why; log("SKIP", n, "-", why); return
     try:
-        os.makedirs(d, exist_ok=True); ok = False
-        for att in range(2):
-            for ep in ([src if src != "huggingface.co" else ""] + [x for x in ("", MIRROR) if x != (src if src != "huggingface.co" else "")]):
+        os.makedirs(d, exist_ok=True); ok = False; src = None
+        for nm, kind, ep, rid in srcs:
+            for att in (1, 2):
+                t0 = time.time()
                 try:
-                    log("КАЧАЮ", n, e["repo"], "~%.2f ГБ" % est, "->", d, "(%s)" % (ep or "huggingface.co"))
-                    snapshot_download(repo_id=e["repo"], allow_patterns=allow, local_dir=d, endpoint=ep or None, max_workers=D.PER)
-                    ok = True; break
+                    log("КАЧАЮ", n, "src=%s try=%d" % (nm, att), (rid or ep), "~%.2f ГБ" % est, "->", d)
+                    if kind == "hf":
+                        res = {}; th = threading.Thread(target=lambda: res.update(r=snapshot_download(repo_id=rid, allow_patterns=allow, local_dir=d, cache_dir=CACHE + "/hub", endpoint=ep, max_workers=D.PER)))
+                        th.daemon = True; th.start(); th.join(SRC_TO)
+                        if th.is_alive(): raise TimeoutError("источник %s > %dс" % (nm, SRC_TO))
+                    elif kind == "ms": ms_download(rid, allow, d)
+                    else:
+                        t = os.path.join(d, os.path.basename(ep.split("?")[0]))
+                        with urllib.request.urlopen(ep, timeout=60) as r, open(t + ".part", "wb") as o: shutil.copyfileobj(r, o, 8 << 20)
+                        os.replace(t + ".part", t)
+                    if D.complete(d, e)[0]: ok = True; src = nm; break
+                    log("  src", nm, "не дал полный набор файлов (verify)")
                 except Exception as ex:
-                    k = classify_err(ex); log("  err", n, ep or "hf", k, str(ex)[:100])
-                    if k == "GATED": raise
+                    k = classify_err(ex); log("  FAILSRC", n, nm, "try%d" % att, k, "%.0fс" % (time.time() - t0), str(ex)[:110]); tried.append("%s:%s" % (nm, k))
+                    if k in ("GATED", "NOTFOUND"): break
             if ok: break
-        if not ok: raise RuntimeError("все источники/попытки исчерпаны")
+        if not ok: raise RuntimeError("все источники исчерпаны [%s]" % ", ".join(tried[-6:]))
         c, nf, b = D.complete(d, e)
-        if not c: raise RuntimeError("неполная загрузка (verify)")
-        bad, nfile, tb = write_manifest(e, d, info, src)
+        bad, nfile, tb = write_manifest(e, d, info, src) if info else ([], nf, b)
         if bad:
-            log("SHA-MISMATCH", n, bad[:3]); quarantine(e, d); D.manifest(e, "disk", d, nf, b, "sha_mismatch")
-            with _rl: RES["failed"][n] = "sha256 не совпал с HF (%s) -> models/_to_delete/" % ",".join(bad[:2])
-            return
-        D.manifest(e, "disk", d, nf, b, "ok"); log("ГОТОВО", n, "%.2f ГБ, %d файл., sha256 записан state/model_shas/%s.json" % (tb / 1e9, nfile, n))
+            log("SHA-MISMATCH", n, bad[:3]); quarantine(e, d); RES["failed"][n] = "sha256 не совпал (%s) -> models/_to_delete/" % ",".join(bad[:2]); return
+        D.manifest(e, "ram", d, nf, b, "ok"); RES["won"][n] = src
+        log("ГОТОВО", n, "источник=%s %.2f ГБ, %d файл. в RAM %s" % (src, tb / 1e9, nfile, d))
         with _rl: RES["downloaded"].append(n)
     except Exception as ex:
-        k = classify_err(ex); why = (GATED.get(n) or "gated: нужен доступ HF") if k == "GATED" else str(ex)[:120]
-        D.manifest(e, "disk", d, 0, 0, "fail"); log("FAIL", n, "-", why)
+        k = classify_err(ex); why = (GATED.get(n) or "gated: нужен доступ HF") if k == "GATED" else str(ex)[:160]
+        D.manifest(e, "ram", d, 0, 0, "fail"); log("FAIL", n, "-", why)
         with _rl: RES["failed"][n] = why
-    finally: D.release("disk", est)
+        if not D.complete(d, e)[0]: shutil.rmtree(d, ignore_errors=True)    # неполное в tmpfs — наш собственный мусор (RAM), не данные
+    finally: D.release("ram", est); prune_cache(d)
 
 def download_phase(todo):
     Q = queue.Queue(); [Q.put(e) for e in todo]
@@ -195,6 +257,7 @@ def download_phase(todo):
             try: fetch_one(e)
             except Exception as ex: log("worker err", e["name"], ex); RES["failed"][e["name"]] = str(ex)[:100]
     ts = [threading.Thread(target=w) for _ in range(max(1, W))]; [t.start() for t in ts]; [t.join() for t in ts]
+    prune_cache()
 
 # ---------------- RAM ----------------
 def warm_phase(ents):
@@ -330,7 +393,9 @@ def emit_map(path, assume_hold=None, live=False):
         else: run = "CPU/RAM"; mode = WEIGHTS_ONLY_NOTE.get(n, "веса на диске+RAM, загрузка по вызову (CPU)")
         if n in HF_REMOTE_CODE and t == "CPU": mode += "; без *.py (remote-code не качаем)"
         if n in GATED: mode += "; " + GATED[n]
-        src = ("HF `%s`" % e["repo"] + (" `%s`" % e["include"] if e.get("include") else "") + " (зеркало %s)" % MIRROR) if st == "MISSING" else "-"
+        sc = e.get("sources") or {}
+        won = RES["won"].get(n) or ((json.load(open(ST + "/load_all_models_report.json")).get("won") or {}).get(n) if live and os.path.exists(ST + "/load_all_models_report.json") else None)
+        src = ("%s; " % ("победил: " + won if won else "")) + "hf-mirror -> HF `%s`" % e["repo"] + (" `%s`" % e["include"] if e.get("include") else "") + (" -> ModelScope `%s`%s [выкл]" % (sc["modelscope"], "" if sc.get("modelscope_verified") else " UNVERIFIED") if sc.get("modelscope") else "") if (st == "MISSING" or won) else "-"
         ver = "HF API 2026-12-04" if (role in HOLD_ASSUMED and role_of(e) in HOLD_ASSUMED) else "карта V12 2026-12-03"
         sz = ("%.2f" % gb) if gb is not None else "n/v"
         rows.append((i, n, role, e["repo"], sz, run, mode, st, src, ver))
@@ -342,6 +407,11 @@ def emit_map(path, assume_hold=None, live=False):
          "Источник истины: `deploy/model_map.json` (+ роли `deploy/razum/roles.py`). Эта таблица генерируется `deploy/load_all_models.py --emit-map` (тот же код, что грузит модели).",
          "Снимок: %s. Статус %s." % (time.strftime("%F"), "ЖИВОЙ (по диску сервера)" if live else "по /health: 10 ролей ACTIVE, 25 HOLD (HOLD-роль => все её записи MISSING). Записи ролей ACTIVE помечены *: хотя бы одна запись роли на диске, какая именно — проверит скрипт на сервере."), ""]
     ms = [r for r in rows if r[7] == "MISSING"]; cpu = [r for r in ms if not r[5].startswith(("GPU", "VRAM"))]
+    L += ["## Политика: RAM-only, диск скуден", "",
+          "- Загрузка идёт сразу в tmpfs `/dev/shm/nox/<имя>` (кэш `/dev/shm/nox_cache`, чистится после каждой модели). Веса на `/workspace` НЕ пишутся (диск 96%%). Не влезло в RAM-бюджет (min(свободно tmpfs, MemAvailable-%s ГБ)) -> `SKIP too big for RAM budget`." % os.environ.get("NOX_RAM_HEADROOM_GB", "40"),
+          "- Источники по порядку: **hf-mirror.com** (основной; задан ДО импорта huggingface_hub и явным `endpoint=`) -> huggingface.co (запасной) -> direct/extra mirrors -> ModelScope (в карте, но ВЫКЛ в цикле: с сервера DNS-блок; `NOX_USE_MODELSCOPE=1`). Проба достижимости идёт первой строкой лога.",
+          "- **HOT-набор на диске** = тело (body, GGUF на :8104) + веса ролей, которые сейчас ACTIVE (state/integration_report.json / /health) + то, что держит открытым запущенный сервис. Всё остальное, что докачивается заново, на диске не хранится: `deploy/disk_cleanup.sh --plan`.",
+          "- Нет источника на зеркале -> side-load: `deploy/ingest_local_models.sh <папка>` (файлы владельца -> RAM-дерево/роли без докачки).", ""]
     L += ["## Итог", "", "- Записей в карте: %d; MISSING: **%d**; из них в авто-прогон (CPU/RAM): **%d**, нужно диска **%.1f ГБ** (в RAM-тир ложатся все, что влезают в бюджет RAM)." % (len(rows), len(ms), len(cpu), miss_gb),
           "- Требуют VRAM / не в авто-прогоне: %d записей MISSING, +%.1f ГБ диска если качать только на диск (`NOX_LOAD_HEAVY=1`)." % (len(ms) - len(cpu), heavy_gb), ""]
     L += ["## Требуют VRAM (компромисс, одобрение Создателя) — НЕ в авто-прогоне", "", "| модель | роль | ГБ | причина |", "|---|---|---|---|"]
@@ -367,6 +437,7 @@ def main():
     log("=== load_all_models start root=%s ramdir=%s workers=%d ===" % (R, D.RAMDIR, W))
     v0 = vram(); r0, b0 = health_roles(); a0 = sorted(k for k, v in (r0 or {}).items() if v == "ACTIVE")
     log("до: /health roles ACTIVE=%s HOLD=%s | VRAM занято МБ=%s | диск своб %.1f ГБ | RAM-бюджет %.1f ГБ" % (len(a0) if r0 else "?", len([1 for v in (r0 or {}).values() if v != "ACTIVE"]) if r0 else "?", v0, D.disk_free(), D.ram_free()))
+    probe()                                   # ПЕРВЫМ делом: что достижимо с сервера (hf-mirror -> huggingface.co -> modelscope)
     mp = load_map(); byname = {e["name"]: e for e in mp}
     plan = []; excl = {}
     for e in mp:
@@ -377,12 +448,11 @@ def main():
         if t == "GPU" and not env1("NOX_LOAD_GPU_TIER"): excl[e["name"]] = "GPU-тир (совет/тело, обслуживает swap): требует VRAM — вне авто-прогона (NOX_LOAD_GPU_TIER=1 = только диск)"; continue
         if t == "HEAVY" and not env1("NOX_LOAD_HEAVY"): excl[e["name"]] = "VRAM (компромисс, одобрение Создателя): " + HEAVY[e["name"]]; continue
         plan.append(e)
-    plan.sort(key=lambda e: (KNOWN_GB.get(e["name"], 5.0), e["name"]))
+    plan.sort(key=lambda e: (e.get("load_rank", 100), KNOWN_GB.get(e["name"], 5.0), e["name"]))
     log("ПЛАН: в карте %d | уже есть %d | к загрузке %d (~%.1f ГБ) | вне авто-прогона %d" % (len(mp), len(RES["present"]), len(plan), sum(KNOWN_GB.get(e["name"], 0) for e in plan), len(excl)))
     for e in plan: log("  MISSING %-26s %-12s ~%s ГБ" % (e["name"], role_of(e), KNOWN_GB.get(e["name"], "?")))
     for n, w in excl.items(): log("  ИСКЛЮЧЕНО %-24s %s" % (n, w))
     if a.plan: return 0
-    # --- диск
     busy = other_dl()
     if not a.warm_only:
         if busy and not env1("NOX_LOAD_FORCE"): log("ПРОПУСК скачивания: уже идёт dl_daemon/download_all (pid %s) и качает ту же карту; не мешаю. NOX_LOAD_FORCE=1 чтобы качать параллельно, либо повторите запуск позже." % busy)

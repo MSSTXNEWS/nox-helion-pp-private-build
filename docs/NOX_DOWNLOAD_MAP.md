@@ -134,3 +134,42 @@
 | gpt-oss-120b | advisor (глубокое рассуждение) | ggml-org/gpt-oss-120b-GGUF (`gpt-oss-120b-MXFP4.gguf`) | ~63 | **GPU-тир**, только `NOX_LOAD_GPU_TIER=1` | repo VERIFIED; размер файла UNVERIFIED; диск почти полон |
 
 Авто-прогон добавляет ~13.7 ГБ диска (6 CPU-моделей + protectai). Не добавлено (repo не подтверждён): DUSHA (эмоции по речи, канон v10); RouteLLM-класс и Promptist-класс закрываются существующими arch-router-1.5b и query-expander-1.7b. `download_mx_models.sh` для MX-7 больше не нужен (его запись Chatterbox без `include` качала бы весь репо 23.6 ГБ — не запускать).
+
+## Приоритет загрузки (load_rank) — малые CPU/советники первыми
+
+| rank | модель | роль | ГБ | hf (основной через hf-mirror) | ModelScope (выкл) |
+|---|---|---|---|---|---|
+| 0 | silero-vad | vad | 0.002 | `onnx-community/silero-vad` | `onnx-community/silero-vad` |
+| 1 | qwen3-reranker-0.6b | reranker | 1.19 | `Qwen/Qwen3-Reranker-0.6B` | `Qwen/Qwen3-Reranker-0.6B` |
+| 2 | qwen3-embed-0.6b | embed | 1.19 | `Qwen/Qwen3-Embedding-0.6B` | `Qwen/Qwen3-Embedding-0.6B` |
+| 3 | query-expander-1.7b | query_expand | 1.28 | `tobil/qmd-query-expansion-1.7B-gguf` | null |
+| 4 | mt5-xlsum | summarizer | 2.33 | `csebuetnlp/mT5_multilingual_XLSum` | null |
+| 5 | minicheck | factcheck | 3.13 | `lytang/MiniCheck-Flan-T5-Large` | `lytang/MiniCheck-Flan-T5-Large` |
+| 6 | arch-router-1.5b | router | 0.99 | `katanemo/Arch-Router-1.5B.gguf` | `katanemo/Arch-Router-1.5B.gguf` |
+| 7 | math-1.5b | math | 0.99 | `bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF` | `bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF` |
+| 8 | qwen3-4b-thinking-2507 | math | 2.5 | `unsloth/Qwen3-4B-Thinking-2507-GGUF` | `unsloth/Qwen3-4B-Thinking-2507-GGUF` |
+| 9 | draft-0.5b | draft | 0.4 | `bartowski/Qwen2.5-0.5B-Instruct-GGUF` | `Qwen/Qwen2.5-0.5B-Instruct-GGUF` |
+| 10 | draft-qwen3-0.6b | draft | 0.64 | `unsloth/Qwen3-0.6B-GGUF` | `Qwen/Qwen3-0.6B-GGUF` |
+| 11 | whisper-small | stt | 0.49 | `ggerganov/whisper.cpp` | `ggerganov/whisper.cpp` |
+| 12 | bge-m3 | embed | 2.27 | `BAAI/bge-m3` | `BAAI/bge-m3` |
+| 13 | bge-reranker | reranker | 2.27 | `BAAI/bge-reranker-v2-m3` | `BAAI/bge-reranker-v2-m3` |
+| 14 | qwen3-embed-4b | embed | 2.5 | `Qwen/Qwen3-Embedding-4B-GGUF` | `Qwen/Qwen3-Embedding-4B-GGUF` |
+| 15 | qwen3-reranker-4b | reranker | 2.5 | `mradermacher/Qwen3-Reranker-4B-GGUF` | null |
+| 16 | coderankembed-gguf | code_embed | 0.15 | `brandtcormorant/CodeRankEmbed-Q8_0-GGUF` | null |
+| 17 | sweep-next-edit-1.5b | nextedit | 1.54 | `sweepai/sweep-next-edit-1.5B` | null |
+| 18 | kokoro-tts | tts | 0.45 | `onnx-community/Kokoro-82M-v1.0-ONNX` | null |
+
+Сумма приоритетного набора: **26.8 ГБ** в RAM. Остальные CPU/RAM-модели идут следом по размеру (всего ~84 ГБ при безлимитном RAM-бюджете; не влезшие -> SKIP).  
+
+## Источники (model_map.json -> `sources`)
+
+- Каждая запись: `sources{hf, modelscope, modelscope_verified, mirror:'hf-mirror', direct, hf_verified}`, `size_gb`, `tier` (cpu<=5 ГБ | ram | vram), `priority` (прежний порядок), `load_rank` (глобальный порядок; 100 = после приоритетных).
+- ModelScope ids: 22 из 92 записей. Страница существует (WebFetch 2026-12-04): Qwen/Qwen3-Reranker-0.6B, Qwen/Qwen3-Embedding-0.6B, BAAI/bge-m3, BAAI/bge-reranker-v2-m3, unsloth/Qwen3-4B-Thinking-2507-GGUF, Qwen/Qwen3-0.6B-GGUF, Qwen/Qwen2.5-0.5B-Instruct-GGUF, bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF, lytang/MiniCheck-Flan-T5-Large, katanemo/Arch-Router-1.5B.gguf, Qwen/Qwen3-Embedding-4B-GGUF, ggerganov/whisper.cpp, onnx-community/silero-vad. Остальные ModelScope ids (Qwen3-VL/Guard/ASR/TTS, Qwen2.5-Coder GGUF) — UNVERIFIED. Имена файлов на ModelScope могут отличаться от HF — не проверялось. С сервера modelscope.cn не резолвится: в цикле загрузки ВЫКЛ.
+- HF repo ids: проверены по HF API в прошлой сессии (45 записей ролей HOLD, 2026-12-04) и WebFetch в этой (arch-router, math-1.5b, whisper.cpp, mt5-xlsum, qwen3-reranker-0.6b, query-expander); остальные — из карты V12, помечены `hf_verified: UNVERIFIED-this-session`.
+- Прямых URL (`direct`) нет: надёжного публичного прямого источника без HF-протокола не найдено. Добавить можно в `sources.direct`; либо `NOX_EXTRA_HF_MIRRORS=https://зеркало1,...` (HF-совместимые).
+- Нет источника на hf-mirror/HF -> side-load `deploy/ingest_local_models.sh`.
+
+## Дисковая гигиена
+
+- `deploy/disk_cleanup.sh --plan` (по умолч.; ничего не трогает) / `--apply`: Tier A (кэши, недокачки, мусор) удаляется; Tier B (веса вне hot-набора) -> sha256+`state/disk_cleanup_manifest.tsv` -> `_to_delete/` (обратимо). Припарковано: `control/approved/A8_disk_cleanup.cmd` (план), `A8b_disk_cleanup_apply.cmd` (применить после просмотра плана).
+- Auto-prune: loader чистит `/dev/shm/nox_cache` после каждой модели и в конце; HF-кэш на диск не пишется (HF_HOME=/dev/shm/nox_cache).

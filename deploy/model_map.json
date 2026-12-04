@@ -8,7 +8,18 @@
   "stream_ok": false,
   "role": "ядро/тело",
   "fn_role": "body",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "unsloth/Qwen3.6-35B-A3B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "opus-35b",
@@ -19,7 +30,18 @@
   "stream_ok": false,
   "role": "совет старший",
   "fn_role": "advisor",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "mradermacher/Huihui-Qwen3.6-35B-A3B-Claude-4.6-Opus-abliterated-i1-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "glm-47",
@@ -30,7 +52,18 @@
   "stream_ok": false,
   "role": "совет агентный",
   "fn_role": "advisor",
-  "priority": 1
+  "priority": 1,
+  "sources": {
+   "hf": "unsloth/GLM-4.7-Flash-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "coder-30b",
@@ -41,7 +74,18 @@
   "stream_ok": false,
   "role": "код старший",
   "fn_role": "code",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "qwen3-30b-a3b",
@@ -52,7 +96,18 @@
   "stream_ok": false,
   "role": "каскад",
   "fn_role": "advisor",
-  "priority": 2
+  "priority": 2,
+  "sources": {
+   "hf": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "qwq-32b",
@@ -63,7 +118,18 @@
   "stream_ok": false,
   "role": "дивергентный",
   "fn_role": "advisor",
-  "priority": 3
+  "priority": 3,
+  "sources": {
+   "hf": "bartowski/Qwen_QwQ-32B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "qwen3-32b",
@@ -74,7 +140,18 @@
   "stream_ok": false,
   "role": "надёжный разум",
   "fn_role": "advisor",
-  "priority": 4
+  "priority": 4,
+  "sources": {
+   "hf": "bartowski/Qwen_Qwen3-32B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "gpt-oss-20b",
@@ -85,7 +162,18 @@
   "stream_ok": true,
   "role": "учитель глубины",
   "fn_role": "advisor",
-  "priority": 6
+  "priority": 6,
+  "sources": {
+   "hf": "ggml-org/gpt-oss-20b-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "gemma3-12b",
@@ -96,7 +184,18 @@
   "stream_ok": true,
   "role": "альтернативный взгляд",
   "fn_role": "advisor",
-  "priority": 7
+  "priority": 7,
+  "sources": {
+   "hf": "unsloth/gemma-3-12b-it-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "mistral-small-24b",
@@ -108,7 +207,18 @@
   "role": "учитель",
   "fn_role": "advisor",
   "priority": 5,
-  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/Mistral-Small-3.2-24B-Instruct-2506-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF"
+  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/Mistral-Small-3.2-24B-Instruct-2506-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+  "sources": {
+   "hf": "unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "ctx-14b-1m",
@@ -119,7 +229,18 @@
   "stream_ok": false,
   "role": "контекст-держатель",
   "fn_role": "advisor",
-  "priority": 12
+  "priority": 12,
+  "sources": {
+   "hf": "bartowski/Qwen2.5-14B-Instruct-1M-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "ctx-7b-1m",
@@ -130,7 +251,18 @@
   "stream_ok": true,
   "role": "контекст лёгкий",
   "fn_role": "advisor",
-  "priority": 13
+  "priority": 13,
+  "sources": {
+   "hf": "bartowski/Qwen2.5-7B-Instruct-1M-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "gen_fuser",
@@ -142,7 +274,18 @@
   "role": "свод/слияние (fallback)",
   "fn_role": "fuser",
   "priority": 0,
-  "note": "2023 T5-3B pytorch, 19 загрузок, не GGUF; основной свод теперь MoA-агрегатор на qwen3-30b-a3b (без докачки), см. UPGRADES.md"
+  "note": "2023 T5-3B pytorch, 19 загрузок, не GGUF; основной свод теперь MoA-агрегатор на qwen3-30b-a3b (без докачки), см. UPGRADES.md",
+  "sources": {
+   "hf": "llm-blender/gen_fuser_3b",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "pairrm",
@@ -153,7 +296,18 @@
   "stream_ok": false,
   "role": "свод/ранг",
   "fn_role": "pairrank",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "llm-blender/PairRM",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 1.74,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "skywork-reward",
@@ -164,7 +318,18 @@
   "stream_ok": true,
   "role": "критик/награда",
   "fn_role": "reward",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "Skywork/Skywork-Reward-V2-Llama-3.1-8B",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 15.01,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "skywork-reward-small",
@@ -175,7 +340,18 @@
   "stream_ok": false,
   "role": "критик лёгкий",
   "fn_role": "reward",
-  "priority": 1
+  "priority": 1,
+  "sources": {
+   "hf": "Skywork/Skywork-Reward-V2-Qwen3-1.7B",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 3.44,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "bge-m3",
@@ -186,7 +362,18 @@
   "stream_ok": false,
   "role": "эмбеддинги",
   "fn_role": "embed",
-  "priority": 1
+  "priority": 1,
+  "sources": {
+   "hf": "BAAI/bge-m3",
+   "modelscope": "BAAI/bge-m3",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 2.27,
+  "tier": "cpu",
+  "load_rank": 12
  },
  {
   "name": "bge-reranker",
@@ -197,7 +384,18 @@
   "stream_ok": false,
   "role": "реранк",
   "fn_role": "reranker",
-  "priority": 1
+  "priority": 1,
+  "sources": {
+   "hf": "BAAI/bge-reranker-v2-m3",
+   "modelscope": "BAAI/bge-reranker-v2-m3",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 2.27,
+  "tier": "cpu",
+  "load_rank": 13
  },
  {
   "name": "qwen3-reranker-0.6b",
@@ -208,7 +406,18 @@
   "stream_ok": true,
   "role": "реранк лёгкий",
   "fn_role": "reranker",
-  "priority": 2
+  "priority": 2,
+  "sources": {
+   "hf": "Qwen/Qwen3-Reranker-0.6B",
+   "modelscope": "Qwen/Qwen3-Reranker-0.6B",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "WebFetch 2026-12-04"
+  },
+  "size_gb": 1.19,
+  "tier": "cpu",
+  "load_rank": 1
  },
  {
   "name": "qwen3-embed-0.6b",
@@ -219,7 +428,18 @@
   "stream_ok": true,
   "role": "эмбеддинги альт",
   "fn_role": "embed",
-  "priority": 2
+  "priority": 2,
+  "sources": {
+   "hf": "Qwen/Qwen3-Embedding-0.6B",
+   "modelscope": "Qwen/Qwen3-Embedding-0.6B",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 1.19,
+  "tier": "cpu",
+  "load_rank": 2
  },
  {
   "name": "gte-multilingual",
@@ -230,7 +450,18 @@
   "stream_ok": true,
   "role": "эмбеддинги мультиязык",
   "fn_role": "embed",
-  "priority": 3
+  "priority": 3,
+  "sources": {
+   "hf": "Alibaba-NLP/gte-multilingual-base",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.6,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "mdeberta-xnli",
@@ -241,7 +472,18 @@
   "stream_ok": false,
   "role": "NLI противоречия",
   "fn_role": "nli",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "deberta-zeroshot",
@@ -252,7 +494,18 @@
   "stream_ok": true,
   "role": "zero-shot классиф",
   "fn_role": "classifier",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "MoritzLaurer/deberta-v3-base-zeroshot-v2.0",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "minicheck",
@@ -264,7 +517,18 @@
   "role": "факт-чек ОСНОВНОЙ (MIT)",
   "fn_role": "factcheck",
   "priority": 0,
-  "note": "MIT, en-only, <1B; LLM-AggreFact: +4-10% abs над спец-фактчекерами, на уровне GPT-4 (карта, без таблицы)"
+  "note": "MIT, en-only, <1B; LLM-AggreFact: +4-10% abs над спец-фактчекерами, на уровне GPT-4 (карта, без таблицы)",
+  "sources": {
+   "hf": "lytang/MiniCheck-Flan-T5-Large",
+   "modelscope": "lytang/MiniCheck-Flan-T5-Large",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 3.13,
+  "tier": "cpu",
+  "load_rank": 5
  },
  {
   "name": "bespoke-minicheck-7b",
@@ -276,7 +540,18 @@
   "role": "факт-чек сильный (только некоммерч. CC BY-NC)",
   "fn_role": "factcheck",
   "priority": 1,
-  "note": "ВНИМАНИЕ: лицензия CC BY-NC 4.0 (некоммерческая); база internlm2_5-7b-chat; GGUF нет; en-only; числа LLM-AggreFact только картинкой. Для коммерции - minicheck (Flan-T5-Large, MIT)"
+  "note": "ВНИМАНИЕ: лицензия CC BY-NC 4.0 (некоммерческая); база internlm2_5-7b-chat; GGUF нет; en-only; числа LLM-AggreFact только картинкой. Для коммерции - minicheck (Flan-T5-Large, MIT)",
+  "sources": {
+   "hf": "bespokelabs/Bespoke-MiniCheck-7B",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 15.48,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "lynx-8b",
@@ -287,7 +562,18 @@
   "stream_ok": true,
   "role": "галлюцинации",
   "fn_role": "factcheck",
-  "priority": 2
+  "priority": 2,
+  "sources": {
+   "hf": "PatronusAI/Llama-3-Patronus-Lynx-8B-Instruct",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 16.06,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "math-1.5b",
@@ -298,7 +584,18 @@
   "stream_ok": true,
   "role": "математика",
   "fn_role": "math",
-  "priority": 2
+  "priority": 2,
+  "sources": {
+   "hf": "bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF",
+   "modelscope": "bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "WebFetch 2026-12-04"
+  },
+  "size_gb": 0.99,
+  "tier": "cpu",
+  "load_rank": 7
  },
  {
   "name": "math-7b",
@@ -309,7 +606,18 @@
   "stream_ok": true,
   "role": "математика сильная",
   "fn_role": "math",
-  "priority": 1
+  "priority": 1,
+  "sources": {
+   "hf": "bartowski/Qwen2.5-Math-7B-Instruct-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 4.68,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "coder-1.5b",
@@ -320,7 +628,18 @@
   "stream_ok": true,
   "role": "код лёгкий",
   "fn_role": "code",
-  "priority": 4
+  "priority": 4,
+  "sources": {
+   "hf": "bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "nemotron-code-7b",
@@ -331,7 +650,18 @@
   "stream_ok": false,
   "role": "код-ревью",
   "fn_role": "code",
-  "priority": 2
+  "priority": 2,
+  "sources": {
+   "hf": "bartowski/nvidia_OpenCodeReasoning-Nemotron-7B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "shieldgemma-2b",
@@ -343,7 +673,18 @@
   "role": "guard",
   "fn_role": "guard",
   "priority": 1,
-  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/shieldgemma-2b-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: QuantFactory/shieldgemma-2b-GGUF"
+  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/shieldgemma-2b-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: QuantFactory/shieldgemma-2b-GGUF",
+  "sources": {
+   "hf": "QuantFactory/shieldgemma-2b-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "llama-guard-3-1b",
@@ -355,7 +696,18 @@
   "role": "guard альт",
   "fn_role": "guard",
   "priority": 3,
-  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/Llama-Guard-3-1B-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: QuantFactory/Llama-Guard-3-1B-GGUF"
+  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/Llama-Guard-3-1B-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: QuantFactory/Llama-Guard-3-1B-GGUF",
+  "sources": {
+   "hf": "QuantFactory/Llama-Guard-3-1B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "prompt-guard",
@@ -366,7 +718,18 @@
   "stream_ok": true,
   "role": "анти-джейлбрейк",
   "fn_role": "jailbreak",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "meta-llama/Llama-Prompt-Guard-2-86M",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 1.1,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "gliner",
@@ -377,7 +740,18 @@
   "stream_ok": false,
   "role": "NER сущности",
   "fn_role": "ner",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "urchade/gliner_multi_pii-v1",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "cedr-emotion",
@@ -388,7 +762,18 @@
   "stream_ok": false,
   "role": "эмоция собеседника",
   "fn_role": "emotion",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "fyaronskiy/ruRoberta-large-ru-go-emotions",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "rubert-tiny2",
@@ -399,7 +784,18 @@
   "stream_ok": true,
   "role": "ru классификатор",
   "fn_role": "classifier",
-  "priority": 1
+  "priority": 1,
+  "sources": {
+   "hf": "cointegrated/rubert-tiny2",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "qwen-vl-7b",
@@ -410,7 +806,18 @@
   "stream_ok": true,
   "role": "зрение",
   "fn_role": "vision",
-  "priority": 1
+  "priority": 1,
+  "sources": {
+   "hf": "ggml-org/Qwen2.5-VL-7B-Instruct-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 4.68,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "skywork-vl-reward",
@@ -421,7 +828,18 @@
   "stream_ok": true,
   "role": "судья графики",
   "fn_role": "vision_reward",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "Skywork/Skywork-VL-Reward-7B",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 16.58,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "mt-ru-es",
@@ -432,7 +850,18 @@
   "stream_ok": true,
   "role": "перевод RU->ES",
   "fn_role": "translation",
-  "priority": 2
+  "priority": 2,
+  "sources": {
+   "hf": "Helsinki-NLP/opus-mt-ru-es",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "mt-es-ru",
@@ -443,7 +872,18 @@
   "stream_ok": true,
   "role": "перевод ES->RU",
   "fn_role": "translation",
-  "priority": 3
+  "priority": 3,
+  "sources": {
+   "hf": "Helsinki-NLP/opus-mt-es-ru",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "mt-ru-en",
@@ -454,7 +894,18 @@
   "stream_ok": true,
   "role": "перевод RU->EN",
   "fn_role": "translation",
-  "priority": 4
+  "priority": 4,
+  "sources": {
+   "hf": "Helsinki-NLP/opus-mt-ru-en",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "mt-en-ru",
@@ -465,7 +916,18 @@
   "stream_ok": true,
   "role": "перевод EN->RU",
   "fn_role": "translation",
-  "priority": 5
+  "priority": 5,
+  "sources": {
+   "hf": "Helsinki-NLP/opus-mt-en-ru",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "nllb-600m",
@@ -476,7 +938,18 @@
   "stream_ok": true,
   "role": "перевод мультиязык",
   "fn_role": "translation",
-  "priority": 1
+  "priority": 1,
+  "sources": {
+   "hf": "facebook/nllb-200-distilled-600M",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "draft-0.5b",
@@ -488,7 +961,18 @@
   "role": "draft speculative (устар.)",
   "fn_role": "draft",
   "priority": 1,
-  "note": "устаревший draft, запасной; для Qwen3.x dense лучше draft-qwen3-0.6b (vocab 151936 совпадает с Qwen3-32B); для Qwen3.6-35B-A3B — MTP, см. body-mtp"
+  "note": "устаревший draft, запасной; для Qwen3.x dense лучше draft-qwen3-0.6b (vocab 151936 совпадает с Qwen3-32B); для Qwen3.6-35B-A3B — MTP, см. body-mtp",
+  "sources": {
+   "hf": "bartowski/Qwen2.5-0.5B-Instruct-GGUF",
+   "modelscope": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.4,
+  "tier": "cpu",
+  "load_rank": 9
  },
  {
   "name": "whisper-small",
@@ -500,7 +984,18 @@
   "role": "STT распознавание",
   "fn_role": "stt",
   "priority": 4,
-  "note": "ФОЛБЭК-репо (битый, не качать): ggml-org/whisper.cpp - ggml-org/whisper.cpp не открылся (2 попытки); ggerganov/whisper.cpp содержит ggml-small.bin; проверено HF API: ggerganov/whisper.cpp"
+  "note": "ФОЛБЭК-репо (битый, не качать): ggml-org/whisper.cpp - ggml-org/whisper.cpp не открылся (2 попытки); ggerganov/whisper.cpp содержит ggml-small.bin; проверено HF API: ggerganov/whisper.cpp",
+  "sources": {
+   "hf": "ggerganov/whisper.cpp",
+   "modelscope": "ggerganov/whisper.cpp",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "WebFetch 2026-12-04"
+  },
+  "size_gb": 0.49,
+  "tier": "cpu",
+  "load_rank": 11
  },
  {
   "name": "silero-vad",
@@ -511,7 +1006,18 @@
   "stream_ok": true,
   "role": "VAD активность голоса",
   "fn_role": "vad",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "onnx-community/silero-vad",
+   "modelscope": "onnx-community/silero-vad",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.002,
+  "tier": "cpu",
+  "load_rank": 0
  },
  {
   "name": "kokoro-tts",
@@ -522,7 +1028,18 @@
   "stream_ok": true,
   "role": "TTS синтез",
   "fn_role": "tts",
-  "priority": 2
+  "priority": 2,
+  "sources": {
+   "hf": "onnx-community/Kokoro-82M-v1.0-ONNX",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.45,
+  "tier": "cpu",
+  "load_rank": 18
  },
  {
   "name": "nemotron-nano-4b",
@@ -534,7 +1051,18 @@
   "role": "советник нано",
   "fn_role": "advisor",
   "priority": 11,
-  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/nvidia_NVIDIA-Nemotron-3-Nano-4B-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: bartowski/nvidia_Nemotron-3-Nano-4B-GGUF"
+  "note": "ФОЛБЭК-репо (битый, не качать): bartowski/nvidia_NVIDIA-Nemotron-3-Nano-4B-GGUF - не найден на HF (V12 вычитка 2026-12-03); проверено HF API: bartowski/nvidia_Nemotron-3-Nano-4B-GGUF",
+  "sources": {
+   "hf": "bartowski/nvidia_Nemotron-3-Nano-4B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "tlite-2.1",
@@ -545,7 +1073,18 @@
   "stream_ok": false,
   "role": "RU советник",
   "fn_role": "advisor",
-  "priority": 9
+  "priority": 9,
+  "sources": {
+   "hf": "t-tech/T-lite-it-2.1-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "stewards-9b",
@@ -556,7 +1095,18 @@
   "stream_ok": false,
   "role": "распорядитель",
   "fn_role": "advisor",
-  "priority": 8
+  "priority": 8,
+  "sources": {
+   "hf": "unsloth/Qwen3.5-9B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "nemotron-cascade-8b",
@@ -567,7 +1117,18 @@
   "stream_ok": true,
   "role": "каскад мышление",
   "fn_role": "advisor",
-  "priority": 10
+  "priority": 10,
+  "sources": {
+   "hf": "mradermacher/Nemotron-Cascade-8B-Thinking-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "qwen3guard-0.6b",
@@ -578,7 +1139,18 @@
   "stream_ok": false,
   "role": "guard 3 запрета",
   "fn_role": "guard",
-  "priority": 2
+  "priority": 2,
+  "sources": {
+   "hf": "Qwen/Qwen3Guard-Gen-0.6B",
+   "modelscope": "Qwen/Qwen3Guard-Gen-0.6B",
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "math-prm",
@@ -589,7 +1161,18 @@
   "stream_ok": true,
   "role": "процесс-награда шагов",
   "fn_role": "prm",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "Qwen/Qwen2.5-Math-PRM-7B",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 15.26,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "qwen3-embed-4b",
@@ -601,7 +1184,18 @@
   "role": "эмбеддинги ОСНОВНОЙ (MTEB-ML 69.45 vs bge-m3 59.56)",
   "fn_role": "embed",
   "priority": 0,
-  "note": "fallback: bge-m3"
+  "note": "fallback: bge-m3",
+  "sources": {
+   "hf": "Qwen/Qwen3-Embedding-4B-GGUF",
+   "modelscope": "Qwen/Qwen3-Embedding-4B-GGUF",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 2.5,
+  "tier": "cpu",
+  "load_rank": 14
  },
  {
   "name": "qwen3-reranker-4b",
@@ -613,7 +1207,18 @@
   "role": "реранк ОСНОВНОЙ (MMTEB-R 72.74 vs bge-v2-m3 58.36)",
   "fn_role": "reranker",
   "priority": 0,
-  "note": "fallback: bge-reranker, qwen3-reranker-0.6b"
+  "note": "fallback: bge-reranker, qwen3-reranker-0.6b",
+  "sources": {
+   "hf": "mradermacher/Qwen3-Reranker-4B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 2.5,
+  "tier": "cpu",
+  "load_rank": 15
  },
  {
   "name": "qwen3-vl-8b",
@@ -625,7 +1230,18 @@
   "role": "зрение ОСНОВНОЕ (замена Qwen2.5-VL)",
   "fn_role": "vision",
   "priority": 0,
-  "note": "fallback: qwen-vl-7b; mmproj отдельной записью; ПОДТВЕРЖДЕНО: Apache-2.0; arXiv 2511.21631 Table 4 (извлечено WebFetch): Qwen3-VL-8B-Instruct MMMU 69.6, MathVista 77.2, DocVQA 96.1, OCRBench 896, ChartQA 89.6 vs Qwen2.5-VL-7B (карта) 58.6/68.2/95.7/864/87.3"
+  "note": "fallback: qwen-vl-7b; mmproj отдельной записью; ПОДТВЕРЖДЕНО: Apache-2.0; arXiv 2511.21631 Table 4 (извлечено WebFetch): Qwen3-VL-8B-Instruct MMMU 69.6, MathVista 77.2, DocVQA 96.1, OCRBench 896, ChartQA 89.6 vs Qwen2.5-VL-7B (карта) 58.6/68.2/95.7/864/87.3",
+  "sources": {
+   "hf": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+   "modelscope": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 5.03,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "qwen3-vl-8b-mmproj",
@@ -636,7 +1252,18 @@
   "stream_ok": true,
   "role": "зрение mmproj",
   "fn_role": "mmproj",
-  "priority": 0
+  "priority": 0,
+  "sources": {
+   "hf": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+   "modelscope": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.75,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "whisper-large-v3-turbo",
@@ -648,7 +1275,18 @@
   "role": "STT мультиязык (es/en) вторая после gigaam-v3 (809M, 4 decoder-слоя)",
   "fn_role": "stt",
   "priority": 1,
-  "note": "откат: whisper-small"
+  "note": "откат: whisper-small",
+  "sources": {
+   "hf": "ggerganov/whisper.cpp",
+   "modelscope": "ggerganov/whisper.cpp",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.57,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "gigaam-v3",
@@ -660,7 +1298,18 @@
   "role": "STT ru ОСНОВНОЙ (Conformer 220-240M, onnx-asr)",
   "fn_role": "stt",
   "priority": 0,
-  "note": "MIT; ONNX-конверт ai-sage/GigaAM-v3 (MIT, ru+en); WER ru (карта ai-sage/GigaAM-v3): avg 8.4 RNNT / 9.2 CTC vs Whisper 25.1 (Open 2.6 vs 12.0; Golos Farfield 3.9 vs 16.7; Callcenter 9.5 vs 23.9; Natural Speech 6.9 vs 13.6 - единственный набор, где Whisper близок); сравнение с Whisper-large-v3 (не turbo); e2e_rnnt = с пунктуацией; GGUF-конверты есть (handy-computer/gigaam-v3-e2e-rnnt-gguf, под transcribe.cpp, не llama.cpp); en/мульти-язык -> whisper-large-v3-turbo"
+  "note": "MIT; ONNX-конверт ai-sage/GigaAM-v3 (MIT, ru+en); WER ru (карта ai-sage/GigaAM-v3): avg 8.4 RNNT / 9.2 CTC vs Whisper 25.1 (Open 2.6 vs 12.0; Golos Farfield 3.9 vs 16.7; Callcenter 9.5 vs 23.9; Natural Speech 6.9 vs 13.6 - единственный набор, где Whisper близок); сравнение с Whisper-large-v3 (не turbo); e2e_rnnt = с пунктуацией; GGUF-конверты есть (handy-computer/gigaam-v3-e2e-rnnt-gguf, под transcribe.cpp, не llama.cpp); en/мульти-язык -> whisper-large-v3-turbo",
+  "sources": {
+   "hf": "istupakov/gigaam-v3-onnx",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 1.12,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "devstral-small-2-24b",
@@ -672,7 +1321,18 @@
   "role": "код агентный SWE (SWE-bench Verified 68.0%)",
   "fn_role": "code",
   "priority": 1,
-  "note": "добавка к coder-30b, не замена"
+  "note": "добавка к coder-30b, не замена",
+  "sources": {
+   "hf": "unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "qwen3-4b-thinking-2507",
@@ -684,7 +1344,18 @@
   "role": "математика/рассуждение нано (AIME25 81.3)",
   "fn_role": "math",
   "priority": 0,
-  "note": "fallback: math-1.5b, math-7b"
+  "note": "fallback: math-1.5b, math-7b",
+  "sources": {
+   "hf": "unsloth/Qwen3-4B-Thinking-2507-GGUF",
+   "modelscope": "unsloth/Qwen3-4B-Thinking-2507-GGUF",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 2.5,
+  "tier": "cpu",
+  "load_rank": 8
  },
  {
   "name": "arch-router-1.5b",
@@ -696,7 +1367,18 @@
   "role": "роутер глубины/маршрутов (заполняет HOLD)",
   "fn_role": "router",
   "priority": 0,
-  "note": "ПОДТВЕРЖДЕНО: arXiv 2506.16655 Table 1 overall 93.17 vs GPT-4o 89.74, Claude-sonnet-3.7 92.79 (их датасет доменов/действий, не глубина); ЛИЦЕНЗИЯ прочитана: тег katanemo-research, но LICENSE = DigitalOcean Community License (на базе Llama 3.2 Community): коммерческое использование ТОЛЬКО по отдельной лицензии DigitalOcean; для личного/исследовательского ок. Если проект коммерческий - Arch-Router заменить на Qwen3-1.7B/4B + политики или получить лицензию"
+  "note": "ПОДТВЕРЖДЕНО: arXiv 2506.16655 Table 1 overall 93.17 vs GPT-4o 89.74, Claude-sonnet-3.7 92.79 (их датасет доменов/действий, не глубина); ЛИЦЕНЗИЯ прочитана: тег katanemo-research, но LICENSE = DigitalOcean Community License (на базе Llama 3.2 Community): коммерческое использование ТОЛЬКО по отдельной лицензии DigitalOcean; для личного/исследовательского ок. Если проект коммерческий - Arch-Router заменить на Qwen3-1.7B/4B + политики или получить лицензию",
+  "sources": {
+   "hf": "katanemo/Arch-Router-1.5B.gguf",
+   "modelscope": "katanemo/Arch-Router-1.5B.gguf",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "WebFetch 2026-12-04"
+  },
+  "size_gb": 0.99,
+  "tier": "cpu",
+  "load_rank": 6
  },
  {
   "name": "hy-mt1.5-7b",
@@ -708,7 +1390,18 @@
   "role": "перевод сильный RU/ES/EN",
   "fn_role": "translation",
   "priority": 0,
-  "note": "ПОДТВЕРЖДЕНО: ru и es в списке языков карты; arXiv 2512.24092 XCOMET FLORES EN<->XX 0.9093, WMT25 0.6159 (по парам ru/es чисел нет); ЛИЦЕНЗИЯ прочитана (License.txt, Tencent HY Community, 2025-12-30): территория БЕЗ ЕС/UK/Южной Кореи, >100M MAU нужна лицензия, нельзя использовать выходы для улучшения других ИИ-моделей (запрет для дистилляции/обучения!), military запрещён; для NOX вне ЕС ок, но не использовать как источник синтетики для обучения; temp0.7 top_k20 top_p0.6 rep1.05; fallback: Helsinki opus-mt, nllb-600m"
+  "note": "ПОДТВЕРЖДЕНО: ru и es в списке языков карты; arXiv 2512.24092 XCOMET FLORES EN<->XX 0.9093, WMT25 0.6159 (по парам ru/es чисел нет); ЛИЦЕНЗИЯ прочитана (License.txt, Tencent HY Community, 2025-12-30): территория БЕЗ ЕС/UK/Южной Кореи, >100M MAU нужна лицензия, нельзя использовать выходы для улучшения других ИИ-моделей (запрет для дистилляции/обучения!), military запрещён; для NOX вне ЕС ок, но не использовать как источник синтетики для обучения; temp0.7 top_k20 top_p0.6 rep1.05; fallback: Helsinki opus-mt, nllb-600m",
+  "sources": {
+   "hf": "tencent/HY-MT1.5-7B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "qwen3guard-4b",
@@ -720,7 +1413,18 @@
   "role": "guard 3 запрета сильный",
   "fn_role": "guard",
   "priority": 0,
-  "note": "ПОДТВЕРЖДЕНО: arXiv 2510.14276 strict F1 4B: RTP-LX prompt ru 90.7 es 87.5; PolyGuard resp ru 79.0 es 79.0; EN prompt avg 89.3; apache-2.0; fallback: qwen3guard-0.6b (ru 85.7 / es 85.3)"
+  "note": "ПОДТВЕРЖДЕНО: arXiv 2510.14276 strict F1 4B: RTP-LX prompt ru 90.7 es 87.5; PolyGuard resp ru 79.0 es 79.0; EN prompt avg 89.3; apache-2.0; fallback: qwen3guard-0.6b (ru 85.7 / es 85.3)",
+  "sources": {
+   "hf": "Qwen/Qwen3Guard-Gen-4B",
+   "modelscope": "Qwen/Qwen3Guard-Gen-4B",
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "qwen3-tts-1.7b",
@@ -732,7 +1436,18 @@
   "role": "TTS с русским (fp16/sdpa, без FA2)",
   "fn_role": "tts",
   "priority": 0,
-  "note": "fallback: kokoro-tts"
+  "note": "fallback: kokoro-tts",
+  "sources": {
+   "hf": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+   "modelscope": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 4.52,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "body-mtp",
@@ -744,7 +1459,18 @@
   "role": "ядро/тело с MTP-головой (замена body для --spec-type draft-mtp)",
   "fn_role": "body_mtp",
   "priority": 0,
-  "note": "mtp_num_hidden_layers=1 в config Qwen3.6; llama.cpp PR #22673 merged; ускорение на Turing [ПРОВЕРИТЬ] замером; откат: body (не авто-замена: сперва замер на Turing)"
+  "note": "mtp_num_hidden_layers=1 в config Qwen3.6; llama.cpp PR #22673 merged; ускорение на Turing [ПРОВЕРИТЬ] замером; откат: body (не авто-замена: сперва замер на Turing)",
+  "sources": {
+   "hf": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 22.66,
+  "tier": "vram",
+  "load_rank": 100
  },
  {
   "name": "draft-qwen3-0.6b",
@@ -756,7 +1482,18 @@
   "role": "draft для dense Qwen3-32B/Qwen3-14B (-md)",
   "fn_role": "draft",
   "priority": 0,
-  "note": "vocab_size 151936 = Qwen3-32B (config); fallback: draft-0.5b"
+  "note": "vocab_size 151936 = Qwen3-32B (config); fallback: draft-0.5b",
+  "sources": {
+   "hf": "unsloth/Qwen3-0.6B-GGUF",
+   "modelscope": "Qwen/Qwen3-0.6B-GGUF",
+   "modelscope_verified": true,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.64,
+  "tier": "cpu",
+  "load_rank": 10
  },
  {
   "name": "query-expander-1.7b",
@@ -768,7 +1505,18 @@
   "role": "улучшитель запроса (lex/vec/hyde)",
   "fn_role": "query_expand",
   "priority": 0,
-  "note": "MIT, 94.5k загрузок, Qwen3-1.7B SFT+GRPO, 1.28 ГБ; ТОЛЬКО en по карте — ru/es [ПРОВЕРИТЬ]; fallback: общий нано (Qwen3-4B-Thinking) с промптом"
+  "note": "MIT, 94.5k загрузок, Qwen3-1.7B SFT+GRPO, 1.28 ГБ; ТОЛЬКО en по карте — ru/es [ПРОВЕРИТЬ]; fallback: общий нано (Qwen3-4B-Thinking) с промптом",
+  "sources": {
+   "hf": "tobil/qmd-query-expansion-1.7B-gguf",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "WebFetch 2026-12-04"
+  },
+  "size_gb": 1.28,
+  "tier": "cpu",
+  "load_rank": 3
  },
  {
   "name": "paddleocr-vl-1.6",
@@ -780,7 +1528,18 @@
   "role": "OCR/таблицы/печати (V10E-12-01)",
   "fn_role": "ocr",
   "priority": 0,
-  "note": "safetensors BF16 ~1.9 ГБ, НЕ GGUF; sm_75 без bf16 -> fp16/transformers>=5. ПОДТВЕРЖДЕНО (HF API, apache-2.0, 99k загр.): OmniDocBench v1.6 overall 96.33 (карта; по-категорийная таблица только картинкой). ru/es на карте не заявлены [ПРОВЕРИТЬ на RU/ES страницах]. откат: qwen3-vl-8b"
+  "note": "safetensors BF16 ~1.9 ГБ, НЕ GGUF; sm_75 без bf16 -> fp16/transformers>=5. ПОДТВЕРЖДЕНО (HF API, apache-2.0, 99k загр.): OmniDocBench v1.6 overall 96.33 (карта; по-категорийная таблица только картинкой). ru/es на карте не заявлены [ПРОВЕРИТЬ на RU/ES страницах]. откат: qwen3-vl-8b",
+  "sources": {
+   "hf": "PaddlePaddle/PaddleOCR-VL-1.6",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 1.92,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "qwen3-asr-0.6b",
@@ -792,7 +1551,18 @@
   "role": "ASR RU/ES кандидат (V10E-12-02)",
   "fn_role": "stt",
   "priority": 2,
-  "note": "safetensors 1.88 ГБ, apache-2.0. ПОДТВЕРЖДЕНО (карта): LibriSpeech 2.11/4.55, Fleurs-12 lang 7.57, Open ASR leaderboard mean 6.42; ru и es в 30 языках, WER по ru/es на карте нет. GGUF для 0.6B нет; откат: gigaam-v3, whisper-large-v3-turbo (кандидат, не основной)"
+  "note": "safetensors 1.88 ГБ, apache-2.0. ПОДТВЕРЖДЕНО (карта): LibriSpeech 2.11/4.55, Fleurs-12 lang 7.57, Open ASR leaderboard mean 6.42; ru и es в 30 языках, WER по ru/es на карте нет. GGUF для 0.6B нет; откат: gigaam-v3, whisper-large-v3-turbo (кандидат, не основной)",
+  "sources": {
+   "hf": "Qwen/Qwen3-ASR-0.6B",
+   "modelscope": "Qwen/Qwen3-ASR-0.6B",
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 1.88,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "qwen3-asr-1.7b-gguf",
@@ -804,7 +1574,18 @@
   "role": "ASR GGUF (llama.cpp) для Turing",
   "fn_role": "stt",
   "priority": 3,
-  "note": "Q8_0 2.17 ГБ / BF16 4.07 ГБ; нужен llama.cpp со сборкой PR #32571. Цифр WER на карте нет [ПРОВЕРИТЬ]; семейство Qwen3-ASR см. qwen3-asr-0.6b"
+  "note": "Q8_0 2.17 ГБ / BF16 4.07 ГБ; нужен llama.cpp со сборкой PR #32571. Цифр WER на карте нет [ПРОВЕРИТЬ]; семейство Qwen3-ASR см. qwen3-asr-0.6b",
+  "sources": {
+   "hf": "ggml-org/Qwen3-ASR-1.7B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 2.52,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "coderankembed-gguf",
@@ -816,7 +1597,18 @@
   "role": "поиск кода по смыслу ОСНОВНОЙ (llama.cpp --embedding; V10E-12-05)",
   "fn_role": "code_embed",
   "priority": 0,
-  "note": "сообщество, MIT, 250 загр.; существование проверено HF API; ФОЛБЭК-репо (дубль, свёрнут из основных): nomic-ai/CodeRankEmbed (оригинал, safetensors, models/memory/coderankembed; CSN MRR 77.9, CoIR 60.1; существует, HF API)"
+  "note": "сообщество, MIT, 250 загр.; существование проверено HF API; ФОЛБЭК-репо (дубль, свёрнут из основных): nomic-ai/CodeRankEmbed (оригинал, safetensors, models/memory/coderankembed; CSN MRR 77.9, CoIR 60.1; существует, HF API)",
+  "sources": {
+   "hf": "brandtcormorant/CodeRankEmbed-Q8_0-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.15,
+  "tier": "cpu",
+  "load_rank": 16
  },
  {
   "name": "sam2.1-hiera-tiny",
@@ -828,7 +1620,18 @@
   "role": "маска/трекинг объекта (V10E-12-06)",
   "fn_role": "segment",
   "priority": 0,
-  "note": "38.9M, apache-2.0, 134k загр., model.safetensors; не GGUF (PyTorch/HF). Бенчмарк на карте не получен [ПРОВЕРИТЬ: SA-V/DAVIS в arXiv 2408.00714]"
+  "note": "38.9M, apache-2.0, 134k загр., model.safetensors; не GGUF (PyTorch/HF). Бенчмарк на карте не получен [ПРОВЕРИТЬ: SA-V/DAVIS в arXiv 2408.00714]",
+  "sources": {
+   "hf": "facebook/sam2.1-hiera-tiny",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.16,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "qwen3-tts-0.6b",
@@ -840,7 +1643,18 @@
   "role": "TTS малый, готовые голоса (V10E-12-07)",
   "fn_role": "tts",
   "priority": 1,
-  "note": "apache-2.0, 738k загр.; 10 языков вкл. ru/es; 9 пресет-спикеров (ru-спикера нет, карта советует родной язык спикера); WER на карте нет (tech report arXiv 2601.15621 не читан). Не GGUF. откат: qwen3-tts-1.7b, kokoro-tts"
+  "note": "apache-2.0, 738k загр.; 10 языков вкл. ru/es; 9 пресет-спикеров (ru-спикера нет, карта советует родной язык спикера); WER на карте нет (tech report arXiv 2601.15621 не читан). Не GGUF. откат: qwen3-tts-1.7b, kokoro-tts",
+  "sources": {
+   "hf": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+   "modelscope": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 2.49,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "qwen25-coder-7b",
@@ -852,7 +1666,18 @@
   "role": "код компактный, patch/diff (V10E-12-08)",
   "fn_role": "code",
   "priority": 3,
-  "note": "официальный GGUF, apache-2.0, 468k загр.; Q4_K_M есть (в 2 частях и цельный). Числа HumanEval/Aider только в блоге Qwen, карта их не даёт [ПРОВЕРИТЬ]. дополняет coder-30b, devstral-small-2-24b"
+  "note": "официальный GGUF, apache-2.0, 468k загр.; Q4_K_M есть (в 2 частях и цельный). Числа HumanEval/Aider только в блоге Qwen, карта их не даёт [ПРОВЕРИТЬ]. дополняет coder-30b, devstral-small-2-24b",
+  "sources": {
+   "hf": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+   "modelscope": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "ui-tars-1.5-7b",
@@ -864,7 +1689,18 @@
   "role": "понимание GUI, координаты контрола (V10E-12-09)",
   "fn_role": "gui",
   "priority": 0,
-  "note": "оригинал ByteDance-Seed/UI-TARS-1.5-7B (apache-2.0, 228k загр.). ПОДТВЕРЖДЕНО (карта) для 7B: OSWorld 27.5, ScreenSpot-Pro 49.6 (UI-TARS-72B-DPO 24.6/38.1). В GGUF-репо есть UI-TARS-1.5-7B.mmproj-Q8_0.gguf / mmproj-f16.gguf - нужен отдельной записью"
+  "note": "оригинал ByteDance-Seed/UI-TARS-1.5-7B (apache-2.0, 228k загр.). ПОДТВЕРЖДЕНО (карта) для 7B: OSWorld 27.5, ScreenSpot-Pro 49.6 (UI-TARS-72B-DPO 24.6/38.1). В GGUF-репо есть UI-TARS-1.5-7B.mmproj-Q8_0.gguf / mmproj-f16.gguf - нужен отдельной записью",
+  "sources": {
+   "hf": "mradermacher/UI-TARS-1.5-7B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 4.68,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "ui-tars-1.5-7b-mmproj",
@@ -875,7 +1711,18 @@
   "stream_ok": false,
   "role": "mmproj для ui-tars-1.5-7b",
   "fn_role": "mmproj",
-  "priority": 1
+  "priority": 1,
+  "sources": {
+   "hf": "mradermacher/UI-TARS-1.5-7B-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.86,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "mt5-xlsum",
@@ -887,7 +1734,18 @@
   "role": "суммаризатор-нано (V10E-12-10)",
   "fn_role": "summarizer",
   "priority": 0,
-  "note": "pytorch_model.bin, 2022, 3.4k загр.; лицензия cc-by-nc-sa-4.0 (справочно). Карта: ROUGE-1 36.50 / R2 13.93 / RL 28.99 (метка датасета xsum, не verified; XL-Sum-таблица по ru/es в README статьи [ПРОВЕРИТЬ]). Кандидат сравнения; сохранность чисел/отрицаний обязательна"
+  "note": "pytorch_model.bin, 2022, 3.4k загр.; лицензия cc-by-nc-sa-4.0 (справочно). Карта: ROUGE-1 36.50 / R2 13.93 / RL 28.99 (метка датасета xsum, не verified; XL-Sum-таблица по ru/es в README статьи [ПРОВЕРИТЬ]). Кандидат сравнения; сохранность чисел/отрицаний обязательна",
+  "sources": {
+   "hf": "csebuetnlp/mT5_multilingual_XLSum",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "WebFetch 2026-12-04"
+  },
+  "size_gb": 2.33,
+  "tier": "cpu",
+  "load_rank": 4
  },
  {
   "name": "faster-whisper-small",
@@ -899,7 +1757,18 @@
   "role": "STT CPU INT8 (V10E-12-11)",
   "fn_role": "stt",
   "priority": 5,
-  "note": "CTranslate2 model.bin, MIT, 7.4M загр. Бенчмарк: открытый Whisper small (карта openai/whisper-small) - на ru/es не мерено у нас [ПРОВЕРИТЬ]; основной ru: gigaam-v3"
+  "note": "CTranslate2 model.bin, MIT, 7.4M загр. Бенчмарк: открытый Whisper small (карта openai/whisper-small) - на ru/es не мерено у нас [ПРОВЕРИТЬ]; основной ru: gigaam-v3",
+  "sources": {
+   "hf": "Systran/faster-whisper-small",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.49,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "dinov2-small",
@@ -911,7 +1780,18 @@
   "role": "визуальные признаки/дедуп кадров (V10E-12-12)",
   "fn_role": "visfeat",
   "priority": 0,
-  "note": "ViT-S/14, apache-2.0, 2.7M загр., safetensors. Бенчмарк: arXiv 2304.07193 (линейный ImageNet) не читан [ПРОВЕРИТЬ]. SHA решает байтовые дубли"
+  "note": "ViT-S/14, apache-2.0, 2.7M загр., safetensors. Бенчмарк: arXiv 2304.07193 (линейный ImageNet) не читан [ПРОВЕРИТЬ]. SHA решает байтовые дубли",
+  "sources": {
+   "hf": "facebook/dinov2-small",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.09,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "sweep-next-edit-1.5b",
@@ -923,7 +1803,18 @@
   "role": "next-edit подсказки (V10E-12-13)",
   "fn_role": "nextedit",
   "priority": 0,
-  "note": "GGUF Q8_0 1.54 ГБ (sweep-next-edit-1.5b.q8_0.v2.gguf + run_model.py с шаблоном), apache-2.0. Карта: 'выше моделей в 4x больше' без чисел; цифры в blog.sweep.dev [ПРОВЕРИТЬ]. Только при активной кодовой студии"
+  "note": "GGUF Q8_0 1.54 ГБ (sweep-next-edit-1.5b.q8_0.v2.gguf + run_model.py с шаблоном), apache-2.0. Карта: 'выше моделей в 4x больше' без чисел; цифры в blog.sweep.dev [ПРОВЕРИТЬ]. Только при активной кодовой студии",
+  "sources": {
+   "hf": "sweepai/sweep-next-edit-1.5B",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 1.54,
+  "tier": "cpu",
+  "load_rank": 17
  },
  {
   "name": "mdeberta-mnli-xnli",
@@ -935,7 +1826,18 @@
   "role": "NLI альтернативная ревизия (V10E-12-04)",
   "fn_role": "nli",
   "priority": 1,
-  "note": "MIT, safetensors 558 МБ, 125k загр. ПОДТВЕРЖДЕНО (карта): XNLI acc ru 0.813, es 0.845, avg 0.808. Основной mdeberta-xnli (multilingual-nli-2mil7) остаётся; сравнить fingerprint/label2id перед заменой"
+  "note": "MIT, safetensors 558 МБ, 125k загр. ПОДТВЕРЖДЕНО (карта): XNLI acc ru 0.813, es 0.845, avg 0.808. Основной mdeberta-xnli (multilingual-nli-2mil7) остаётся; сравнить fingerprint/label2id перед заменой",
+  "sources": {
+   "hf": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": null,
+  "tier": "ram",
+  "load_rank": 100
  },
  {
   "name": "gliner25-multi",
@@ -947,9 +1849,20 @@
   "role": "NER/извлечение схем GLiNER2.5 multi (NX10-MX-01)",
   "fn_role": "ner",
   "priority": 9,
-  "note": "MX-7 #01. Apache-2.0, не gated, safetensors 287M F32 (~1.2 ГБ). repo ПРОВЕРЕН HF API 2026-12-04 (WebFetch). Нужен пакет gliner2 (pip, не из репо). Основной ner (gliner_multi_pii) остаётся первым: priority 9 = запасной"
+  "note": "MX-7 #01. Apache-2.0, не gated, safetensors 287M F32 (~1.2 ГБ). repo ПРОВЕРЕН HF API 2026-12-04 (WebFetch). Нужен пакет gliner2 (pip, не из репо). Основной ner (gliner_multi_pii) остаётся первым: priority 9 = запасной",
+  "sources": {
+   "hf": "fastino/gliner2.5-multi-v1",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 1.2,
+  "tier": "cpu",
+  "load_rank": 100
  },
-{
+ {
   "name": "llmlingua2-mbert",
   "repo": "microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank",
   "path": "models/mx/llmlingua2",
@@ -959,9 +1872,20 @@
   "role": "сжатие промптов LLMLingua-2 (NX10-MX-02)",
   "fn_role": "prompt_compress",
   "priority": 5,
-  "note": "MX-7 #02. Apache-2.0, не gated, ~0.7 ГБ. repo ПРОВЕРЕН HF API 2026-12-04. ПОДТВЕРДИТЬ у владельца, что нужен именно multilingual-mBERT вариант (комментарий в download_mx_models.sh). CPU"
+  "note": "MX-7 #02. Apache-2.0, не gated, ~0.7 ГБ. repo ПРОВЕРЕН HF API 2026-12-04. ПОДТВЕРДИТЬ у владельца, что нужен именно multilingual-mBERT вариант (комментарий в download_mx_models.sh). CPU",
+  "sources": {
+   "hf": "microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.8,
+  "tier": "cpu",
+  "load_rank": 100
  },
-{
+ {
   "name": "siglip2-base",
   "repo": "google/siglip2-base-patch16-224",
   "path": "models/mx/siglip2",
@@ -971,9 +1895,20 @@
   "role": "зрение: эмбеддинги изображение-текст SigLIP2 (NX10-MX-03)",
   "fn_role": "visfeat",
   "priority": 5,
-  "note": "MX-7 #03. Apache-2.0, не gated, safetensors ~1.5-1.6 ГБ. repo ПРОВЕРЕН HF API 2026-12-04. CPU. dinov2-small остаётся первым visfeat"
+  "note": "MX-7 #03. Apache-2.0, не gated, safetensors ~1.5-1.6 ГБ. repo ПРОВЕРЕН HF API 2026-12-04. CPU. dinov2-small остаётся первым visfeat",
+  "sources": {
+   "hf": "google/siglip2-base-patch16-224",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 1.6,
+  "tier": "cpu",
+  "load_rank": 100
  },
-{
+ {
   "name": "tabicl-v2-clf",
   "repo": "jingang/TabICL",
   "path": "models/mx/tabicl2",
@@ -983,9 +1918,20 @@
   "role": "табличный классификатор TabICLv2 для самооценки/исходов (NX10-MX-04)",
   "fn_role": "tabular",
   "priority": 5,
-  "note": "MX-7 #04. BSD-3-Clause, не gated; только tabicl-classifier-v2-20260212.ckpt (~0.11 ГБ). repo ПРОВЕРЕН HF API 2026-12-04. Подключать ПОСЛЕ накопления исходов (порядок владельца). Нужен pip tabicl; .ckpt = pickle: недоверенный файл, загрузка только после ревью/в изоляции"
+  "note": "MX-7 #04. BSD-3-Clause, не gated; только tabicl-classifier-v2-20260212.ckpt (~0.11 ГБ). repo ПРОВЕРЕН HF API 2026-12-04. Подключать ПОСЛЕ накопления исходов (порядок владельца). Нужен pip tabicl; .ckpt = pickle: недоверенный файл, загрузка только после ревью/в изоляции",
+  "sources": {
+   "hf": "jingang/TabICL",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.12,
+  "tier": "cpu",
+  "load_rank": 100
  },
-{
+ {
   "name": "compassverifier-3b",
   "repo": "opencompass/CompassVerifier-3B",
   "path": "models/mx/compassverifier",
@@ -995,9 +1941,20 @@
   "role": "критик/верификатор ответов каскада CompassVerifier (NX10-MX-05)",
   "fn_role": "critic",
   "priority": 5,
-  "note": "MX-7 #05. Apache-2.0, не gated, 2 шарда safetensors ~6.8 ГБ (bf16). repo ПРОВЕРЕН HF API 2026-12-04. Веса на диск+RAM; служба deploy/mx_compassverifier_critic.py (CPU fp32 ~13 ГБ ОЗУ при запуске) стартует только при NOX_ENABLE_CRITIC=1 (opt-in через NOX_CRITIC_URL)"
+  "note": "MX-7 #05. Apache-2.0, не gated, 2 шарда safetensors ~6.8 ГБ (bf16). repo ПРОВЕРЕН HF API 2026-12-04. Веса на диск+RAM; служба deploy/mx_compassverifier_critic.py (CPU fp32 ~13 ГБ ОЗУ при запуске) стартует только при NOX_ENABLE_CRITIC=1 (opt-in через NOX_CRITIC_URL)",
+  "sources": {
+   "hf": "opencompass/CompassVerifier-3B",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 6.8,
+  "tier": "ram",
+  "load_rank": 100
  },
-{
+ {
   "name": "flux2-klein-4b",
   "repo": "black-forest-labs/FLUX.2-klein-4B",
   "path": "models/mx/flux2klein",
@@ -1007,9 +1964,20 @@
   "role": "рисование FLUX.2 klein 4B (NX10-MX-06), GPU по запросу",
   "fn_role": "image_gen",
   "priority": 5,
-  "note": "MX-7 #06. Apache-2.0, не gated, ~23.7 ГБ в репо (дубли transformer + monolith). repo ПРОВЕРЕН HF API 2026-12-04. Генерация требует VRAM -> ТИР СОЗДАТЕЛЯ (HEAVY): не в авто-прогоне, только NOX_LOAD_HEAVY=1 (на диск). Канон-рисование сейчас flux q4_0 + ComfyUI :8500"
+  "note": "MX-7 #06. Apache-2.0, не gated, ~23.7 ГБ в репо (дубли transformer + monolith). repo ПРОВЕРЕН HF API 2026-12-04. Генерация требует VRAM -> ТИР СОЗДАТЕЛЯ (HEAVY): не в авто-прогоне, только NOX_LOAD_HEAVY=1 (на диск). Канон-рисование сейчас flux q4_0 + ComfyUI :8500",
+  "sources": {
+   "hf": "black-forest-labs/FLUX.2-klein-4B",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 23.7,
+  "tier": "vram",
+  "load_rank": 100
  },
-{
+ {
   "name": "chatterbox-mtl",
   "repo": "ResembleAI/chatterbox",
   "path": "models/mx/chatterbox",
@@ -1019,7 +1987,18 @@
   "role": "голос Chatterbox Multilingual V3 (NX10-MX-07), только после слепого сравнения с Qwen-TTS",
   "fn_role": "tts",
   "priority": 9,
-  "note": "MX-7 #07. MIT, не gated. Репо 23.6 ГБ (pt+safetensors, несколько версий) -> берём только файлы V3 (~3.4 ГБ оценка). repo ПРОВЕРЕН HF API 2026-12-04; СОСТАВ ФАЙЛОВ V3 UNVERIFIED (сверить с model card после загрузки). kokoro остаётся первым tts"
+  "note": "MX-7 #07. MIT, не gated. Репо 23.6 ГБ (pt+safetensors, несколько версий) -> берём только файлы V3 (~3.4 ГБ оценка). repo ПРОВЕРЕН HF API 2026-12-04; СОСТАВ ФАЙЛОВ V3 UNVERIFIED (сверить с model card после загрузки). kokoro остаётся первым tts",
+  "sources": {
+   "hf": "ResembleAI/chatterbox",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 3.4,
+  "tier": "cpu",
+  "load_rank": 100
  },
  {
   "name": "protectai-rejection",
@@ -1031,9 +2010,20 @@
   "role": "проверка утверждений: детектор отказа/отклонения (канон v10, банк моделей «Проверка утверждений»)",
   "fn_role": "factcheck",
   "priority": 9,
-  "note": "КАНОН-ПРОПУСК (v10 §Роли в банке моделей). Apache-2.0, не gated, safetensors ~0.33 ГБ (+onnx в репо не качаем). repo ПРОВЕРЕН HF API 2026-12-04. CPU. minicheck остаётся основным factcheck"
+  "note": "КАНОН-ПРОПУСК (v10 §Роли в банке моделей). Apache-2.0, не gated, safetensors ~0.33 ГБ (+onnx в репо не качаем). repo ПРОВЕРЕН HF API 2026-12-04. CPU. minicheck остаётся основным factcheck",
+  "sources": {
+   "hf": "protectai/distilroberta-base-rejection-v1",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 0.35,
+  "tier": "cpu",
+  "load_rank": 100
  },
-{
+ {
   "name": "ace-step-1.5",
   "repo": "ACE-Step/Ace-Step1.5",
   "path": "models/mx/ace-step-1.5",
@@ -1043,9 +2033,20 @@
   "role": "звук/музыка ACE-Step-1.5 (канон: допол. 03.12 §3, по запросу на GPU)",
   "fn_role": "audio_gen",
   "priority": 5,
-  "note": "КАНОН-ПРОПУСК. MIT, не gated, ~10 ГБ в репо. repo ПРОВЕРЕН HF API 2026-12-04. Генерация требует VRAM (вытесняет советников по канону) -> ТИР СОЗДАТЕЛЯ (HEAVY). Репо содержит *.py (modeling_*), они НЕ качаются; для запуска нужен официальный пакет ACE-Step (github ACE-Step/ACE-Step-1.5) — UNVERIFIED рантайм"
+  "note": "КАНОН-ПРОПУСК. MIT, не gated, ~10 ГБ в репо. repo ПРОВЕРЕН HF API 2026-12-04. Генерация требует VRAM (вытесняет советников по канону) -> ТИР СОЗДАТЕЛЯ (HEAVY). Репо содержит *.py (modeling_*), они НЕ качаются; для запуска нужен официальный пакет ACE-Step (github ACE-Step/ACE-Step-1.5) — UNVERIFIED рантайм",
+  "sources": {
+   "hf": "ACE-Step/Ace-Step1.5",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 10.1,
+  "tier": "vram",
+  "load_rank": 100
  },
-{
+ {
   "name": "gpt-oss-120b",
   "repo": "ggml-org/gpt-oss-120b-GGUF",
   "path": "models/big/council/gpt-oss-120b",
@@ -1055,6 +2056,17 @@
   "role": "глубокое рассуждение (канон v10: банк моделей, исторический кандидат)",
   "fn_role": "advisor",
   "priority": 3,
-  "note": "КАНОН-ПРОПУСК (исторический кандидат банка v7; карточка требует измеренной памяти/пробы на узле). Apache-2.0, не gated. ~63 ГБ MXFP4 (usedStorage репо 192 ГБ из-за eagle3). repo ПРОВЕРЕН HF API 2026-12-04, размер файла UNVERIFIED. GPU/swap-тир: не авто; диск почти полон -> только по слову Создателя (NOX_LOAD_GPU_TIER=1)"
+  "note": "КАНОН-ПРОПУСК (исторический кандидат банка v7; карточка требует измеренной памяти/пробы на узле). Apache-2.0, не gated. ~63 ГБ MXFP4 (usedStorage репо 192 ГБ из-за eagle3). repo ПРОВЕРЕН HF API 2026-12-04, размер файла UNVERIFIED. GPU/swap-тир: не авто; диск почти полон -> только по слову Создателя (NOX_LOAD_GPU_TIER=1)",
+  "sources": {
+   "hf": "ggml-org/gpt-oss-120b-GGUF",
+   "modelscope": null,
+   "modelscope_verified": false,
+   "mirror": "hf-mirror",
+   "direct": null,
+   "hf_verified": "UNVERIFIED-this-session (id from map V12 / HF API check 2026-12-04)"
+  },
+  "size_gb": 63.0,
+  "tier": "vram",
+  "load_rank": 100
  }
 ]
