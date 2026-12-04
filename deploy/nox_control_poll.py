@@ -2,14 +2,18 @@
 # Фиксы v2: (1) курсор хешей сохраняется ДО запуска слота и после каждого (слот не зацикливается);
 # (2) слот идёт в своей process-group, вывод в файл (фоновые дети не вешают pipe), жёсткий таймаут -> killpg;
 # (3) любое исключение логируется, поллер идёт к следующему слоту; (4) слот, начатый >=2 раз и не завершённый — пропускается;
-# (5) --skip name1,name2 — пометить слоты выполненными без запуска (одноразовый пинок). Env NOX_SLOT_TIMEOUT (по умолч. 900).
+# (6) v3: heartbeat state/poller.hb + flock state/poller.lock (канал №1 демона nox_channels). (5) --skip name1,name2 — пометить слоты выполненными без запуска (одноразовый пинок). Env NOX_SLOT_TIMEOUT (по умолч. 900).
 import os,subprocess,time,hashlib,glob,json,signal,sys,traceback
 R="/workspace/nox"; CR=R+"/control_repo"; REPO="https://github.com/MSSTXNEWS/nox-helion-pp-private-build"; BR="ops-activate"
 REP=R+"/control_reports"; os.makedirs(REP,exist_ok=True); os.makedirs(R+"/state",exist_ok=True)
 TMO=int(os.environ.get("NOX_SLOT_TIMEOUT","900"))
 ST=R+"/state/control_hashes.json"; INF=R+"/state/control_inflight.json"; LOG=REP+"/poller.log"
+HB=R+"/state/poller.hb"
+def hb():
+    try: open(HB,"w").write(str(int(time.time())))
+    except Exception: pass
 def log(m):
-    s="%s %s"%(time.strftime("%F %T"),m); print(s,flush=True)
+    hb(); s="%s %s"%(time.strftime("%F %T"),m); print(s,flush=True)
     try: open(LOG,"a").write(s+"\n")
     except Exception: pass
 def jload(p):
@@ -74,5 +78,15 @@ def main():
         except Exception:
             log("ОШИБКА слота %s: %s"%(f,traceback.format_exc()[-400:]))
     jsave(ST,H)
+def single():
+    """один проход одновременно (flock); второй экземпляр тихо выходит"""
+    try:
+        import fcntl; f=open(R+"/state/poller.lock","w"); fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB); return f
+    except Exception as e:
+        if "BlockingIOError" in repr(e) or getattr(e,"errno",0) in (11,35): return None
+        return True
+_L=single()
+if _L is None: sys.exit(0)
+hb()
 try: main()
 except Exception: log("FATAL "+traceback.format_exc()[-500:])
