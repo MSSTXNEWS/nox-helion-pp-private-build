@@ -1,5 +1,7 @@
 # NOX EXEC 1 · ДИЗАЙН И ФУНКЦИИ
 
+Паспорт подключения: docs/NOX_CONNECTION_PASSPORT.md
+
 Экраны, карточки, навигация, анимации, орб, присяжный перевод, разделы (кино/новости/доска мира), A11Y, токены, вау-эффекты, пользовательские фичи.
 
 Дата: 2026-12-04 · ветка ops-activate · источники: `docs/NOX_CODE_TASKS.md` (239), `docs/NOX_DESIGN_TASKS.md` (396); приёмка — правила владельца с Диска (`NOX_HELION_RULE_10_10_10_MAX_V1.md`, id 1kOawos8V6KvfllrH_1mnJvVdtOsNGuGQ) + кино-гейт C01–C10 (Control Center ТЗ §16).
