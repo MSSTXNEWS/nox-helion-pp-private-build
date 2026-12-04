@@ -137,12 +137,38 @@ def run(a):
     log("ИТОГО освободится: сразу(A)=%.2f ГБ; после карантина B=%.2f ГБ (+B2 %.2f ГБ) -> своб было %.1f" % (gb(tot(A)), gb(tot(B)), gb(tot(B2)), gb(u0.free)))
     if not apply: log("PLAN: ничего не изменено. Реальный запуск: disk_cleanup.sh --apply"); return 0
     # --- APPLY
-    for p, s, w in A:
+    # Tier A: НИЧЕГО не удаляется без строки в манифесте (канон). Строка (путь, байты, файлов, sha там где дёшево) пишется+fsync ДО удаления; не записалась -> не удаляем.
+    SHA_CAP = 256 << 20          # sha считаем для файла/дерева до 256 МБ (дёшево); больше -> "-" и пометка в why (размер и число файлов всё равно в манифесте)
+    def a_row(p, s_, w):
+        """-> (n_files, sha|'-', note)"""
         try:
-            if os.path.isdir(p) and not os.path.islink(p): shutil.rmtree(p, ignore_errors=True)
-            else: os.remove(p)
-            log("A удалено %.2f ГБ %s" % (gb(s), p))
-        except Exception as ex: log("A err", p, ex)
+            if os.path.islink(p): return 1, hashlib.sha256(("symlink->" + os.readlink(p)).encode()).hexdigest(), "symlink (удаляется ссылка, не цель)"
+            if os.path.isfile(p): return 1, (sha(p) if s_ <= SHA_CAP else "-"), ("" if s_ <= SHA_CAP else "sha пропущен >256МБ")
+            n = 0; tot = 0; h = hashlib.sha256() if s_ <= SHA_CAP else None
+            for dp, dn, fn in sorted(os.walk(p)):
+                dn.sort()
+                for f in sorted(fn):
+                    fp = os.path.join(dp, f); n += 1
+                    if h is not None and not os.path.islink(fp):
+                        try: h.update((os.path.relpath(fp, p) + ":" + sha(fp) + "\n").encode())
+                        except OSError: pass
+            return n, (h.hexdigest() if h is not None else "-"), ("" if h is not None else "sha дерева пропущен >256МБ")
+        except Exception as ex: return 0, "-", "sha err: %s" % str(ex)[:60]
+    new = not os.path.exists(MAN)
+    with open(MAN, "a", encoding="utf-8") as m:
+        if new: m.write("ts\toriginal\tquarantine\tbytes\tfile_count\ttree_sha256\twhy\n")
+        for p, s_, w in A:
+            if is_open(p) or not os.path.lexists(p): continue
+            n_, h_, note = a_row(p, s_, w)
+            try:
+                m.write("%s\t%s\t%s\t%d\t%d\t%s\t%s\n" % (time.strftime("%F %T"), p, "DELETED(tierA)", s_, n_, h_, ("Tier A: " + w + ("; " + note if note else "")).replace("\t", " ").replace("\n", " ")))
+                m.flush(); os.fsync(m.fileno())
+            except Exception as ex: log("A манифест не записан -> НЕ удаляю", p, ex); continue
+            try:
+                if os.path.isdir(p) and not os.path.islink(p): shutil.rmtree(p, ignore_errors=True)
+                else: os.remove(p)
+                log("A удалено %.2f ГБ %s (манифест: %d файл., sha=%s)" % (gb(s_), p, n_, h_[:12]))
+            except Exception as ex: log("A err", p, ex)
     lst = B + (B2 if a.include_unmapped else [])
     new = not os.path.exists(MAN)
     with open(MAN, "a", encoding="utf-8") as m:
