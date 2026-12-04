@@ -26,7 +26,7 @@ CORE_NAMES = {"body", "body-mtp", "opus-35b", "glm-47", "coder-30b", "qwen3-30b-
 CORE_PAT = re.compile(r"student|/core|guard|shieldgemma|helsinki|opus-mt|(^|/)mt-|flux|comfy|draw|ace-step|llama-swap|vacate_keep", re.I)
 POLICY = {   # значения по умолчанию; env вызывающего перебивает (${VAR:=...})
     "NOX_PLACEMENT": "disk", "NOX_CPU_THREADS": "auto", "NOX_LOAD_GPU_TIER": "1", "NOX_LOAD_HEAVY": "0", "NOX_LOAD_SKIP": "gpt-oss-120b",
-    "NOX_RAM_HEADROOM_GB": "16", "NOX_RAM_HOT_MAX_GB": "1.0", "NOX_DL_FLOOR_GB": "60", "NOX_LOAD_SERVE": "1", "LLAMA_ARG_MMAP": "1"}
+    "NOX_RAM_HEADROOM_GB": "16", "NOX_RAM_HOT_MAX_GB": "1.0", "NOX_DL_FLOOR_GB": "60", "NOX_LOAD_SERVE": "1", "LLAMA_ARG_MMAP": "1", "NOX_DL_WORKERS": "10"}
 OUT = []
 
 def log(*a):
