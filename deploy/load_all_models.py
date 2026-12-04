@@ -31,6 +31,12 @@ os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"; os.environ["HF_ENDPOINT"] = MIRRO
 import roles as ROLES               # существующая классификация model_map -> роль
 ST = R + "/state"; LOGF = R + "/logs/load_all_models.txt"
 W = int(os.environ.get("NOX_DL_WORKERS", "4")); THR = os.environ.get("NOX_CPU_THREADS", "4")
+# --- РАЗМЕЩЕНИЕ (docs/NOX_COMPUTE_ARCHITECTURE.md): NOX_PLACEMENT=disk -> диск /workspace = мастер весов, CPU-службы mmap с диска, tmpfs только горячее мелкое.
+PLACE = os.environ.get("NOX_PLACEMENT", "ram"); DISK_FIRST = (PLACE == "disk")
+if THR.lower() in ("auto", "all", "0"): THR = str(os.cpu_count() or 4)          # потоки = все ядра
+SKIP = {x.strip() for x in os.environ.get("NOX_LOAD_SKIP", "").split(",") if x.strip()}   # имена записей, не качать без слова Создателя
+HOT_MAX_GB = float(os.environ.get("NOX_RAM_HOT_MAX_GB", "1.0"))               # в tmpfs (disk-режим) только резидентные службы <= этого размера
+TIER_DL = "disk" if DISK_FIRST else "ram"
 RZ = "http://127.0.0.1:" + os.environ.get("NOX_RAZUM_PORT", "8790")
 env1 = lambda k, d="0": os.environ.get(k, d) == "1"
 _ll = threading.Lock()
@@ -236,8 +242,8 @@ def prune_cache(d=None):
         except Exception: pass
 def fetch_one(e):
     from huggingface_hub import snapshot_download, HfApi
-    n = e["name"]; d = ram_dir(e)                       # назначение = tmpfs; на /workspace веса НЕ пишем
-    if not d.startswith("/dev/shm"): log("SKIP", n, "- RAMDIR вне /dev/shm:", d); RES["skipped"][n] = "RAMDIR не tmpfs"; return
+    n = e["name"]; d = disk_dir(e) if DISK_FIRST else ram_dir(e)      # назначение: disk-режим = /workspace (мастер), иначе tmpfs
+    if not DISK_FIRST and not d.startswith("/dev/shm"): log("SKIP", n, "- RAMDIR вне /dev/shm:", d); RES["skipped"][n] = "RAMDIR не tmpfs"; return
     info = None; allow = None; err = None; srcs = sources_for(e); tried = []
     for nm, kind, ep, rid in srcs:                      # 1) метаданные (размер/sha) — у первого, кто ответил
         if kind != "hf": continue
@@ -248,8 +254,8 @@ def fetch_one(e):
     if allow is None: allow = e.get("include", "").split("|") if e.get("include") else ["*.json", "*.safetensors", "*.gguf", "*.bin", "*.onnx", "*.model", "*.txt"]
     est = (sel_bytes(info.siblings, allow) / 1e9 if info else 0) or KNOWN_GB.get(n, 1.0)
     if n in GATED and info is None: why = GATED[n]; RES["failed"][n] = why; log("FAIL", n, "-", why); return
-    if not D.reserve("ram", est):
-        why = "too big for RAM budget: ~%.1f ГБ, RAM-бюджет %.1f ГБ (диск не используем)" % (est, D.ram_free())
+    if not D.reserve(TIER_DL, est):
+        why = ("нет места на диске: ~%.1f ГБ, свободно %.1f ГБ (пол %.0f)" % (est, D.disk_free(), D.FLOOR)) if DISK_FIRST else ("too big for RAM budget: ~%.1f ГБ, RAM-бюджет %.1f ГБ (диск не используем)" % (est, D.ram_free()))
         RES["skipped"][n] = why; log("SKIP", n, "-", why); return
     try:
         os.makedirs(d, exist_ok=True); ok = False; src = None
@@ -279,15 +285,15 @@ def fetch_one(e):
         bad, nfile, tb = write_manifest(e, d, info, src, ref)      # ВСЕГДА (раньше при info=None манифест sha не писался вовсе)
         if bad:
             log("SHA-MISMATCH", n, bad[:3]); quarantine(e, d); RES["failed"][n] = "sha256 не совпал (%s) -> карантин _to_delete (tmpfs)" % ",".join(bad[:2]); return
-        D.manifest(e, "ram", d, nf, b, "ok"); RES["won"][n] = src
+        D.manifest(e, TIER_DL, d, nf, b, "ok"); RES["won"][n] = src
         log("ГОТОВО", n, "источник=%s %.2f ГБ, %d файл. в RAM %s" % (src, tb / 1e9, nfile, d))
         with _rl: RES["downloaded"].append(n)
     except Exception as ex:
         k = classify_err(ex); why = (GATED.get(n) or "gated: нужен доступ HF") if k == "GATED" else str(ex)[:160]
-        D.manifest(e, "ram", d, 0, 0, "fail"); log("FAIL", n, "-", why)
+        D.manifest(e, TIER_DL, d, 0, 0, "fail"); log("FAIL", n, "-", why)
         with _rl: RES["failed"][n] = why
-        if not D.complete(d, e)[0]: shutil.rmtree(d, ignore_errors=True)    # неполное в tmpfs — наш собственный мусор (RAM), не данные
-    finally: D.release("ram", est); prune_cache(d)
+        if not DISK_FIRST and not D.complete(d, e)[0]: shutil.rmtree(d, ignore_errors=True)    # неполное в tmpfs — наш собственный мусор (RAM), не данные
+    finally: D.release(TIER_DL, est); prune_cache(None if DISK_FIRST else d)
 
 def download_phase(todo):
     Q = queue.Queue(); [Q.put(e) for e in todo]
@@ -307,6 +313,7 @@ def warm_phase(ents):
         w, d = have(e)
         if w == "ram": done.append(e["name"]); continue
         if w != "disk": miss.append(e["name"]); continue
+        if DISK_FIRST and not (e["name"] in SERVE and KNOWN_GB.get(e["name"], 99) <= HOT_MAX_GB): continue    # disk-режим: в tmpfs только мелкое резидентное
         c, nf, b = D.complete(d, e); gb = b / 1e9
         if not D.reserve("ram", gb): nofit.append(e["name"]); log("NOFIT RAM", e["name"], "%.2f ГБ, RAM-бюджет %.1f ГБ" % (gb, D.ram_free())); continue
         try:
@@ -326,10 +333,11 @@ def warm_phase(ents):
 
 # ---------------- CPU-службы ----------------
 def pick_file(e, rel=None, exclude=("mmproj",)):
-    for d in (ram_dir(e), disk_dir(e)):
-        if rel and os.path.isfile(os.path.join(d, rel)): return os.path.join(d, rel), os.path.join(disk_dir(e), rel)
+    alt = ram_dir(e) if DISK_FIRST else disk_dir(e)                       # запасной путь (второй в паре)
+    for d in ((disk_dir(e), ram_dir(e)) if DISK_FIRST else (ram_dir(e), disk_dir(e))):
+        if rel and os.path.isfile(os.path.join(d, rel)): return os.path.join(d, rel), os.path.join(alt, rel)
         fs = [f for f in D.files_of(d, e.get("include")) if not any(x in os.path.basename(f).lower() for x in exclude)] if not rel else []
-        if fs: return fs[0], os.path.join(disk_dir(e), os.path.relpath(fs[0], d))
+        if fs: return fs[0], os.path.join(alt, os.path.relpath(fs[0], d))
     return None, None
 def sh(c, t=60):
     try: return subprocess.run(["bash", "-lc", c], capture_output=True, text=True, timeout=t).stdout.strip()
@@ -448,8 +456,8 @@ def emit_map(path, assume_hold=None, live=False):
          "Источник истины: `deploy/model_map.json` (+ роли `deploy/razum/roles.py`). Эта таблица генерируется `deploy/load_all_models.py --emit-map` (тот же код, что грузит модели).",
          "Снимок: %s. Статус %s." % (time.strftime("%F"), "ЖИВОЙ (по диску сервера)" if live else "по /health: 10 ролей ACTIVE, 25 HOLD (HOLD-роль => все её записи MISSING). Записи ролей ACTIVE помечены *: хотя бы одна запись роли на диске, какая именно — проверит скрипт на сервере."), ""]
     ms = [r for r in rows if r[7] == "MISSING"]; cpu = [r for r in ms if not r[5].startswith(("GPU", "VRAM"))]
-    L += ["## Политика: RAM-only, диск скуден", "",
-          "- Загрузка идёт сразу в tmpfs `/dev/shm/nox/<имя>` (кэш `/dev/shm/nox_cache`, чистится после каждой модели). Веса на `/workspace` НЕ пишутся (диск 96%%). Не влезло в RAM-бюджет (min(свободно tmpfs, MemAvailable-%s ГБ)) -> `SKIP too big for RAM budget`." % os.environ.get("NOX_RAM_HEADROOM_GB", "40"),
+    L += ["## Политика: " + ("диск-мастер + CPU (NOX_PLACEMENT=disk, см. docs/NOX_COMPUTE_ARCHITECTURE.md)" if DISK_FIRST else "RAM-only, диск скуден (режим по умолчанию; диск-мастер: NOX_PLACEMENT=disk, docs/NOX_COMPUTE_ARCHITECTURE.md)"), "",
+          ("- Загрузка идёт в `/workspace/nox/<path из карты>` (диск = мастер, CPU-службы читают mmap с диска); в tmpfs только резидентное мелкое (<= NOX_RAM_HOT_MAX_GB). Пол свободного диска NOX_DL_FLOOR_GB." if DISK_FIRST else "- Загрузка идёт сразу в tmpfs `/dev/shm/nox/<имя>` (кэш `/dev/shm/nox_cache`, чистится после каждой модели). Веса на `/workspace` НЕ пишутся (диск 96%%). Не влезло в RAM-бюджет (min(свободно tmpfs, MemAvailable-%s ГБ)) -> `SKIP too big for RAM budget`." % os.environ.get("NOX_RAM_HEADROOM_GB", "40")),
           "- Источники по порядку: **hf-mirror.com** (основной; задан ДО импорта huggingface_hub и явным `endpoint=`) -> huggingface.co (запасной) -> direct/extra mirrors -> ModelScope (в карте, но ВЫКЛ в цикле: с сервера DNS-блок; `NOX_USE_MODELSCOPE=1`). Проба достижимости идёт первой строкой лога.",
           "- **HOT-набор на диске** = тело (body, GGUF на :8104) + веса ролей, которые сейчас ACTIVE (state/integration_report.json / /health) + то, что держит открытым запущенный сервис. Всё остальное, что докачивается заново, на диске не хранится: `deploy/disk_cleanup.sh --plan`.",
           "- Нет источника на зеркале -> side-load: `deploy/ingest_local_models.sh <папка>` (файлы владельца -> RAM-дерево/роли без докачки).", ""]
@@ -506,6 +514,7 @@ def main():
     plan = []; excl = {}
     for e in mp:
         if vacated(e): excl[e["name"]] = "вытеснен vacate.py (restore вручную)"; continue
+        if e["name"] in SKIP: excl[e["name"]] = "NOX_LOAD_SKIP: только по слову Создателя"; continue
         w, _ = have(e)
         if w: RES["present"].append(e["name"]); continue
         t = tier(e)

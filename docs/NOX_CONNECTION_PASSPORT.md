@@ -94,3 +94,6 @@ $d="C:\Users\user1\NOX\PCLINK\server"; New-Item -ItemType Directory -Force $d | 
 | Токен клиента/веба | `NOX_TOKEN` | тесты/веб-клиент |
 
 Сырые значения держать ТОЛЬКО в локальном файле владельца `C:\Users\user1\NOX\nox_secrets.local.env` вне git: не коммитить, не заливать на Drive, не печатать в отчётах и чатах. Шаблон имён: `deploy/nox_secrets.env.example`.
+
+## Архитектура вычислений
+Размещение весов и ролей (диск / CPU / RAM / GPU), бюджеты и env-флаги: `docs/NOX_COMPUTE_ARCHITECTURE.md` (слот 43, `deploy/nox_mem_arch.py`, отчёт `control_reports/mem_arch.txt`).

@@ -1,5 +1,7 @@
 # NOX HELION — КАРТА ЗАГРУЗОК (docs/NOX_DOWNLOAD_MAP.md)
 
+> **Размещение весов (диск/CPU/RAM/GPU) определяет `docs/NOX_COMPUTE_ARCHITECTURE.md`** (режим `NOX_PLACEMENT=disk`: диск = мастер, CPU-службы mmap с диска, tmpfs только мелкое). Раздел «Политика» ниже описывает режим `ram`; в режиме `disk` его перезапишет генератор.
+
 Источник истины: `deploy/model_map.json` (+ роли `deploy/razum/roles.py`). Эта таблица генерируется `deploy/load_all_models.py --emit-map` (тот же код, что грузит модели).
 Снимок: 2026-12-04. Статус по /health: 10 ролей ACTIVE, 25 HOLD (HOLD-роль => все её записи MISSING). Записи ролей ACTIVE помечены *: хотя бы одна запись роли на диске, какая именно — проверит скрипт на сервере..
 

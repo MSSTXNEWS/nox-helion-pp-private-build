@@ -5,6 +5,8 @@
 # Режимы: (пусто)=полный | --plan | --warm-only.  env: см. шапку load_all_models.py
 R="${NOX_ROOT:-/workspace/nox}"; export NOX_ROOT="$R"; D="${NOX_DEPLOY_DIR:-$(cd "$(dirname "$0")" && pwd)}"
 mkdir -p "$R/state" "$R/logs" 2>/dev/null; cd "$R" 2>/dev/null || cd /
+# политика размещения (docs/NOX_COMPUTE_ARCHITECTURE.md): state/nox_compute.env пишет nox_mem_arch.py; значения вида ${VAR:=...} НЕ перебивают env вызывающего
+[ -f "$R/state/nox_compute.env" ] && . "$R/state/nox_compute.env"
 PY="$R/venv/bin/python"; [ -x "$PY" ] || PY=python3
 export NOX_RAMDIR="${NOX_RAMDIR:-/dev/shm/nox}" NOX_HF_CACHE="${NOX_HF_CACHE:-/dev/shm/nox_cache}"
 export HF_ENDPOINT="${NOX_MIRROR:-https://hf-mirror.com}" HF_HUB_ENDPOINT="${NOX_MIRROR:-https://hf-mirror.com}" HF_HOME="$NOX_HF_CACHE" HF_HUB_ENABLE_HF_TRANSFER=0 HF_HUB_DOWNLOAD_TIMEOUT="${HF_HUB_DOWNLOAD_TIMEOUT:-60}"
@@ -19,8 +21,8 @@ if [ "$1" != "--plan" ]; then
   if [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" != "tmpfs" ]; then
     SZ=$("$PY" -I "$D/ram_budget.py" --mount-size 2>/dev/null); SZ=${SZ:-0}; [ "$SZ" -gt 4 ] && mount -t tmpfs -o size=${SZ}G tmpfs "$NOX_RAMDIR" 2>&1 | tail -1
   fi
-  [ "$BG" -ge 1 ] || { echo "RAM-бюджет ${BG}G < 1G (cgroup-запас мал) — НЕ качаем (защита тела :8104)" | tee -a "$R/logs/load_all_models.txt"; exit 0; }
-  [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" = "tmpfs" ] || { echo "RAMDIR $NOX_RAMDIR не tmpfs — НЕ качаем (защита диска)" | tee -a "$R/logs/load_all_models.txt"; exit 0; }
+  [ "$NOX_PLACEMENT" = disk ] || [ "$BG" -ge 1 ] || { echo "RAM-бюджет ${BG}G < 1G (cgroup-запас мал) — НЕ качаем (защита тела :8104)" | tee -a "$R/logs/load_all_models.txt"; exit 0; }
+  [ "$NOX_PLACEMENT" = disk ] || [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" = "tmpfs" ] || { echo "RAMDIR $NOX_RAMDIR не tmpfs — НЕ качаем (защита диска)" | tee -a "$R/logs/load_all_models.txt"; exit 0; }
   "$PY" -c "import huggingface_hub" 2>/dev/null || "$PY" -m pip install -q --no-cache-dir huggingface_hub 2>&1 | tail -1
 fi
 "$PY" -I "$D/load_all_models.py" "$@"
