@@ -123,3 +123,5 @@ button.button[aria-label]{min-width:44px!important;min-height:44px!important}
 :root[data-nox-scheme="light"] nox-chat .tpl-top>*{border-radius:10px;background:#fafbfc;border:1px solid var(--d-line)}
 :root[data-nox-scheme="light"] nox-chat .card .card-b{line-height:1.5}
 }
+/* контраст ≥4.5 под aurora (a11y-аудит): мелкий текст пустого состояния */
+:root[data-nox-scheme="light"] nox-chat .sug button span,:root[data-nox-scheme="light"] nox-chat .hero-s{color:#1f2530;opacity:1;-webkit-text-fill-color:#1f2530}

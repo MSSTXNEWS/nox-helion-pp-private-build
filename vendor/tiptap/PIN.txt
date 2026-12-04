@@ -1,0 +1,5 @@
+Tiptap: ESM-бандл, собран esbuild из @tiptap/*@3.35.1 (npm latest на 2026-12-05).
+Экспорты: Editor, StarterKit, Placeholder, TaskList, TaskItem, Highlight.
+Сборка: npm i esbuild @tiptap/core@3.35.1 @tiptap/pm@3.35.1 @tiptap/starter-kit@3.35.1 @tiptap/extension-{task-list,task-item,highlight,placeholder}@3.35.1
+  export { Editor } from '@tiptap/core'; export { default as StarterKit } from '@tiptap/starter-kit'; ... ; esbuild --bundle --minify --format=esm
+Прежний бандл (394660 байт) отличался на ~12 выражений и версии не содержал; заменён на точную 3.35.1.

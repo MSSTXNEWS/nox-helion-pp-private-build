@@ -1,0 +1,61 @@
+{"t": "meta", "cid": "f1xture-0003", "turn": "t1", "model": "nox", "rid": "7c0c7c0c7c0c"}
+{"t": "delta", "text": "## Выпуск"}
+{"t": "delta", "text": " нового д"}
+{"t": "delta", "text": "атчика\n\nК"}
+{"t": "delta", "text": "оротко: с"}
+{"t": "delta", "text": "ерия запу"}
+{"t": "delta", "text": "щена в но"}
+{"t": "delta", "text": "ябре, сер"}
+{"t": "delta", "text": "тификация"}
+{"t": "delta", "text": " завершен"}
+{"t": "delta", "text": "а, цена п"}
+{"t": "delta", "text": "ока не на"}
+{"t": "delta", "text": "звана.\n\nО"}
+{"t": "delta", "text": "бъём перв"}
+{"t": "delta", "text": "ой партии"}
+{"t": "delta", "text": " составил"}
+{"t": "delta", "text": " 12 тыс. "}
+{"t": "delta", "text": "штук [1]."}
+{"t": "delta", "text": " Дальност"}
+{"t": "delta", "text": "ь действи"}
+{"t": "delta", "text": "я достига"}
+{"t": "delta", "text": "ет 40 км "}
+{"t": "delta", "text": "[2]. Заяв"}
+{"t": "delta", "text": "ленная то"}
+{"t": "delta", "text": "чность — "}
+{"t": "delta", "text": "98% [3]. "}
+{"t": "delta", "text": "По данным"}
+{"t": "delta", "text": " регулято"}
+{"t": "delta", "text": "ра, серти"}
+{"t": "delta", "text": "фикация з"}
+{"t": "delta", "text": "авершена "}
+{"t": "delta", "text": "[3].\n\n###"}
+{"t": "delta", "text": " Что оста"}
+{"t": "delta", "text": "ётся неяс"}
+{"t": "delta", "text": "ным\n\nЦена"}
+{"t": "delta", "text": " и сроки "}
+{"t": "delta", "text": "поставок "}
+{"t": "delta", "text": "в источни"}
+{"t": "delta", "text": "ках не на"}
+{"t": "delta", "text": "званы [2]"}
+{"t": "delta", "text": ".\n\n### Ис"}
+{"t": "delta", "text": "точники\n\n"}
+{"t": "delta", "text": "1. [Отрас"}
+{"t": "delta", "text": "левой обз"}
+{"t": "delta", "text": "ор](https"}
+{"t": "delta", "text": "://exampl"}
+{"t": "delta", "text": "e.org/obz"}
+{"t": "delta", "text": "or)\n2. [П"}
+{"t": "delta", "text": "ресс-рели"}
+{"t": "delta", "text": "з произво"}
+{"t": "delta", "text": "дителя](h"}
+{"t": "delta", "text": "ttps://ex"}
+{"t": "delta", "text": "ample.com"}
+{"t": "delta", "text": "/release)"}
+{"t": "delta", "text": "\n3. [Реес"}
+{"t": "delta", "text": "тр сертиф"}
+{"t": "delta", "text": "икатов](h"}
+{"t": "delta", "text": "ttps://ex"}
+{"t": "delta", "text": "ample.gov"}
+{"t": "delta", "text": "/reg)\n"}
+{"t": "done", "status": "ok", "turn": "t1"}

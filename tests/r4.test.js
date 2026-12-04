@@ -120,6 +120,40 @@ export function registerR4(t, { eq, ok, has }) {
     eq(sel(await fx('photo_wikipedia'), 'Аргонавт'), 'summary', 'фото без схемы/цифр → summary');
     eq(sel('## Привет\n\nКороткий ответ без структуры.', 'Привет'), null, 'проза без блоков → обычная карточка');
   });
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  t('статья: <nox-article-card> — лид только из ответа, факты с источниками, нет лида/фактов — нет компонента', async () => {
+    const text = await fx('tpl_article'); const { card } = mkCard(text); const tpl = applyTemplate(card, { text, title: 'Выпуск нового датчика', pref: 'auto', final: true }); eq(tpl, 'research');
+    const a = card.querySelector(':scope > nox-article-card'); ok(a && !a.hidden, 'компонент есть'); ok(/серия запущена в ноябре/.test(a.querySelector('.art-lede')?.textContent || ''), 'лид из «Коротко:»'); ok(!/Коротко/.test(a.querySelector('.art-lede').textContent), 'префикс «Коротко:» не повторяется');
+    const f = [...a.querySelectorAll('.art-facts li')]; ok(f.length >= 3, 'факты ≥3: ' + f.length); ok(f.some((x) => x.querySelector('.cite')), 'у факта есть источник [n]'); ok(!/источников/.test(a.querySelector('.art-meta')?.textContent || ''), 'в research счётчик источников не дублируется (он в плашках шаблона)'); ok(/Источников: 3/.test(card.querySelector('.tpl-kp')?.textContent || ''), 'плашка «Источников: 3» из реальных чипов'); card.remove();
+    const r = await fx('tpl_research'); const c2 = mkCard(r).card; applyTemplate(c2, { text: r, title: 'Датчик', pref: 'auto', final: true }); ok(!c2.querySelector(':scope > nox-article-card'), 'нет «Вывод/Коротко» и <3 фактов — компонента нет (ничего не выдумано)'); c2.remove();
+    const d = await fx('tpl_data'); const c3 = mkCard(d).card; applyTemplate(c3, { text: d, title: 'Ускорение', pref: 'auto', final: true }); ok(/кэш/.test(c3.querySelector('nox-article-card .art-lede')?.textContent || ''), 'лид «Вывод:» в data'); ok(!c3.querySelector('nox-article-card .art-facts'), 'в data факты не дублируют плитки'); c3.remove();
+  });
+  t('статья: поповеры источников [n] — клавиатура, Esc возвращает фокус, переход к чипу, безопасные ссылки', async () => {
+    const text = await fx('tpl_article'); const { card } = mkCard(text); applyTemplate(card, { text, title: 'Выпуск', pref: 'auto', final: true });
+    const cites = [...card.querySelectorAll('.cb-prose .cite')]; ok(cites.length >= 4, 'цитаты в тексте стали кнопками: ' + cites.length); const n1 = cites.find((c) => c.dataset.n === '2'); n1.focus(); n1.click();
+    const pop = card.querySelector('.art-pop'); ok(pop && pop.getAttribute('role') === 'dialog', 'поповер открыт'); ok(/Пресс-релиз/.test(pop.textContent) && /example\.com/.test(pop.textContent), 'название и сайт из чипа 2');
+    const a = pop.querySelector('a'); ok(a && a.rel.includes('noopener') && a.target === '_blank' && /^https:/.test(a.href), 'ссылка безопасная'); ok([...pop.querySelectorAll('a,button')].every((x) => x.getBoundingClientRect().height >= 43.5), 'цели ≥44px');
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); ok(!card.querySelector('.art-pop'), 'Esc закрывает'); ok(document.activeElement === n1, 'фокус вернулся на [n]');
+    n1.click(); [...card.querySelectorAll('.art-pop button')].find((b) => /списку/.test(b.textContent)).click(); const chip = card.querySelectorAll('.cb[data-type="sources"] .src-chip')[1]; ok(document.activeElement === chip && chip.classList.contains('src-hit'), 'фокус на чипе источника 2');
+    card.querySelector('.cite[data-n="3"]').click(); card.querySelector('.cite[data-n="1"]').click(); ok(card.querySelectorAll('.art-pop').length === 1, 'одновременно один поповер'); card.remove();
+    const none = mkCard('## Заметка\n\nМассив a[1] и b[2] в коде примера.').card; applyTemplate(none, { text: 'a[1] b[2]', pref: 'auto', final: true }); ok(!none.querySelector('.cite'), 'без списка источников [n] не превращаются в цитаты'); none.remove();
+    const miss = mkCard(text.replace('Дальность действия достигает 40 км [2]', 'Дальность действия достигает 40 км [9]')).card; applyTemplate(miss, { text, pref: 'auto', final: true }); miss.querySelector('.cite[data-n="9"]').click(); ok(/не найден в списке/.test(miss.querySelector('.art-pop').textContent), 'несуществующий [9] помечен честно'); miss.remove();
+  });
+  t('места: шаблон «Места» по реальным координатам, карта на ECharts, список с OSM-ссылками, без координат карты нет', async () => {
+    const text = await fx('tpl_places'); eq(sel(text, 'Три точки для прогулки'), 'places', '≥2 валидных координат → places');
+    const { card } = mkCard(text); eq(applyTemplate(card, { text, title: 'Три точки', pref: 'auto', final: true }), 'places'); await wait(1200);
+    const box = card.querySelector(':scope > .tpl-map'); ok(box, 'блок карты'); eq(box.querySelectorAll('.tpl-map-l li').length, 3, '3 места в списке'); ok([...box.querySelectorAll('a')].every((x) => /^https:\/\/www\.openstreetmap\.org\/\?mlat=/.test(x.href) && x.rel.includes('noopener')), 'ссылки OSM безопасные');
+    ok(box.querySelector('.tpl-map-c canvas'), 'ECharts нарисовал карту'); ok(/решение владельца/.test(box.querySelector('.tpl-map-note').textContent), 'лицензия тайлов помечена как решение владельца');
+    ok(box.querySelector('.tpl-map-c').getAttribute('role') === 'img' && box.querySelector('.tpl-map-c').getAttribute('aria-label'), 'карта описана для скринридера'); card.remove();
+    eq(sel('## Места\n\nАдрес: ул. Ленина, 5. Второй адрес: пр. Мира, 10.', 'Места'), null, 'адреса без координат — карты нет');
+  });
+  t('шаблоны: «Исследование» (поиск+новости) и сухой текст без визуала', async () => {
+    eq(sel(await fx('tpl_research'), 'Что известно о выпуске нового датчика'), 'research', '≥3 источника + ссылки [n] + новостные признаки → research');
+    const dry = await fx('tpl_dry'); eq(sel(dry, 'Что такое фотосинтез'), null, 'определение без данных → сухой текст');
+    const { card } = mkCard(dry); eq(applyTemplate(card, { text: dry, title: 'Фотосинтез', pref: 'auto', final: true }), null); ok(!card.querySelector('.tpl-top') && !card.dataset.tpl, 'нет плиток/слотов на сухом ответе'); ok(/сухой/.test(card.dataset.tplWhy || ''), 'причина записана: ' + card.dataset.tplWhy); card.remove();
+    const r = await fx('tpl_research'); const c2 = mkCard(r).card; eq(applyTemplate(c2, { text: r, title: 'Что известно о выпуске нового датчика', pref: 'auto', final: true }), 'research'); ok(/источник/.test(c2.dataset.tplWhy), 'причина: ' + c2.dataset.tplWhy);
+    const kp = [...c2.querySelectorAll('.tpl-kp li')].map((x) => x.textContent); ok(kp.some((x) => /^Источников: 4$/.test(x)), 'счётчик источников из реальных чипов: ' + kp.join('|')); c2.remove();
+  });
   t('шаблоны: extractStats берёт только то, что есть в тексте (число+единица), без выдумки', async () => {
     const s = extractStats('Загрузка упала с **42 с** до 11 с. Кэш дал 63% запросов, нагрузка снизилась на 38%.'); ok(s.length >= 2 && s.length <= 3, 'до 3 плиток: ' + s.length); ok(s.some((x) => x.unit === '%' && x.value === '63'), '63%');
     eq(extractStats('Просто текст без чисел, но есть версия 3 и 2024 год.'), [], 'нет числа с единицей → нет плиток');
