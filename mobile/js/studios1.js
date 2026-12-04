@@ -6,7 +6,7 @@ import { lib } from './lib.js';
 export const STUDIOS = {};
 route('studio', { render(v, rest) { const s = STUDIOS[rest[0]]; if (!s) { v.innerHTML = `<div class="pad" style="padding-top:40px">${state('NA', 'студия не найдена')}</div>`; return; } return s(v); } });
 const shellHtml = (t, sub, body) => `${header(t, sub)}${body}`;
-const needLib = async (v, name, fn) => { try { return await lib(name); } catch (e) { const b = $('#libstate', v); if (b) b.innerHTML = state('OFFLINE', 'движок «' + name + '» не загрузился с CDN: ' + e.message); throw e; } };
+const needLib = async (v, name, fn) => { try { return await lib(name); } catch (e) { const b = $('#libstate', v); if (b) b.innerHTML = state('OFFLINE', 'движок «' + name + '» не загрузился: ' + e.message); throw e; } };
 
 /* ---- общий DOCX: PizZip (MIT) + минимальный OOXML. paras: [{t, b, h}] ---- */
 const x = (s) => String(s).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
@@ -58,10 +58,10 @@ STUDIOS.photo = async (v) => {
   <div class="stack"><div class="row2"><button class="btn" id="psave">${ic('down')}Сохранить PNG</button><button class="btn" id="pshare">${ic('up')}Поделиться</button></div>
   <div class="card" style="padding:16px;display:grid;gap:8px"><b>Создать картинку (сервер)</b><input class="in" id="pgp" placeholder="Описание картинки" aria-label="Описание"><button class="btn" id="pgen">Создать</button><div id="pgs"></div></div>
   ${licBlock('ComfyUI / FLUX-граф', 'GPL/некоммерческие условия: на мобайле только вызов сервера /v7/image, сам движок не бандлится.')}</div>`);
-  let work = null, cropper = null, tab = 'crop'; const adj = { b: 100, c: 100, s: 100, g: 0, sep: 0 }, txt = { t: '', size: 8, color: '#ffffff', pos: 'bottom' };
+  let work = null, cropper = null, rot = 0, tab = 'crop'; const adj = { b: 100, c: 100, s: 100, g: 0, sep: 0 }, txt = { t: '', size: 8, color: '#ffffff', pos: 'bottom' };
   const mount = async () => {
     const pv = $('#pv', v); if (!work) return; cropper?.destroy(); cropper = null;
-    if (tab === 'crop') { const C = await needLib(v, 'cropper'); pv.innerHTML = `<img id="pimg" alt="Фото для обрезки" src="${work.toDataURL('image/png')}" style="max-width:100%">`; cropper = new C($('#pimg', v), { viewMode: 1, autoCropArea: 1, dragMode: 'move', background: false }); }
+    if (tab === 'crop') { const C = await needLib(v, 'cropper'); pv.innerHTML = `<img id="pimg" alt="Фото для обрезки" src="${work.toDataURL('image/png')}" style="max-width:100%">`; rot = 0; cropper = new C($('#pimg', v)); }
     else { const o = out(); o.style.maxWidth = '100%'; o.style.height = 'auto'; pv.replaceChildren(o); }
   };
   const out = () => { const c = document.createElement('canvas'); c.width = work.width; c.height = work.height; const g = c.getContext('2d'); g.filter = `brightness(${adj.b}%) contrast(${adj.c}%) saturate(${adj.s}%) grayscale(${adj.g}%) sepia(${adj.sep}%)`; g.drawImage(work, 0, 0); g.filter = 'none';
@@ -81,9 +81,10 @@ STUDIOS.photo = async (v) => {
     if (b.id === 'pbg') return removeBg();
     if (b.dataset.p) { txt.pos = b.dataset.p; return mount(); }
     const a = b.dataset.a; if (!cropper) return;
-    if (a === 'rl') cropper.rotate(-90); else if (a === 'rr') cropper.rotate(90); else if (a === 'fx') cropper.scaleX(-(cropper.getData().scaleX || 1));
-    else if (a === 'r0') cropper.setAspectRatio(NaN); else if (a === 'r1') cropper.setAspectRatio(1); else if (a === 'r45') cropper.setAspectRatio(4 / 5); else if (a === 'r169') cropper.setAspectRatio(16 / 9);
-    else if (a === 'apply') { work = cropper.getCroppedCanvas({ maxWidth: 4096, maxHeight: 4096 }); toast('Обрезка применена'); await setTab('flt'); }
+    const im = cropper.getCropperImage(), sel = cropper.getCropperSelection();
+    if (a === 'rl') { rot -= 1; im.$rotate('-90deg'); } else if (a === 'rr') { rot += 1; im.$rotate('90deg'); } else if (a === 'fx') im.$scale(-1, 1);
+    else if (a === 'r0') sel.aspectRatio = NaN; else if (a === 'r1') sel.aspectRatio = 1; else if (a === 'r45') sel.aspectRatio = 4 / 5; else if (a === 'r169') sel.aspectRatio = 16 / 9;
+    else if (a === 'apply') { const base = Math.abs(rot) % 2 ? work.height : work.width, k = base / im.getBoundingClientRect().width, W = Math.min(4096, Math.round(sel.width * k)), H = Math.min(4096, Math.round(sel.height * k)); work = await sel.$toCanvas({ width: W, height: H }); toast('Обрезка применена'); await setTab('flt'); }
   });
   $('#ppanel', v).addEventListener('input', (e) => { const t = e.target; if (t.dataset.k) { adj[t.dataset.k] = +t.value; mount(); } else if (t.id === 'ptx') { txt.t = t.value; mount(); } else if (t.id === 'pts') { txt.size = +t.value; mount(); } else if (t.id === 'ptc') { txt.color = t.value; mount(); } });
   async function removeBg() {

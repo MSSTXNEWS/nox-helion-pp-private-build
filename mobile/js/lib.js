@@ -1,23 +1,24 @@
-/* NOX mobile: ленивая загрузка ГОТОВЫХ библиотек с CDN (только разрешительные лицензии: MIT/Apache-2.0/BSD/MPL/OFL). Ничего не бандлится в репо. */
-const CDN = 'https://cdn.jsdelivr.net/npm/';
+/* NOX mobile: готовые библиотеки, ЛОКАЛЬНЫЕ бандлы из vendor/ (esbuild, без CDN). Версии сверены с npm 2026-12-05.
+   Исключение (флаг, не бандлится из-за размера wasm/моделей): transformers, tesseract: грузятся с CDN только по явному действию пользователя. */
+const V = new URL('../vendor/', import.meta.url).href, CDN = 'https://cdn.jsdelivr.net/npm/';
 export const LIBS = {
-  marked:      { lic: 'MIT',          js: CDN + 'marked@12.0.2/marked.min.js', g: 'marked' },
-  dompurify:   { lic: 'Apache-2.0/MPL', js: CDN + 'dompurify@3.2.4/dist/purify.min.js', g: 'DOMPurify' },
-  dexie:       { lic: 'Apache-2.0',   js: CDN + 'dexie@4.0.11/dist/dexie.min.js', g: 'Dexie' },
-  tiptap:      { lic: 'MIT',          esm: [CDN + '@tiptap/core@2.11.5/+esm', CDN + '@tiptap/starter-kit@2.11.5/+esm'] },
-  cropper:     { lic: 'MIT',          js: CDN + 'cropperjs@1.6.2/dist/cropper.min.js', css: CDN + 'cropperjs@1.6.2/dist/cropper.min.css', g: 'Cropper' },
-  transformers:{ lic: 'Apache-2.0',   esm: [CDN + '@huggingface/transformers@3.7.6/+esm'] },
-  mediabunny:  { lic: 'MPL-2.0',      esm: [CDN + 'mediabunny@1.20.0/+esm'] },
-  wavesurfer:  { lic: 'BSD-3-Clause', esm: [CDN + 'wavesurfer.js@7.10.1/dist/wavesurfer.esm.js'] },
-  fabric:      { lic: 'MIT',          js: CDN + 'fabric@6.7.1/dist/index.min.js', g: 'fabric' },
-  jspdf:       { lic: 'MIT',          js: CDN + 'jspdf@2.5.2/dist/jspdf.umd.min.js', g: 'jspdf' },
-  pptxgen:     { lic: 'MIT',          js: CDN + 'pptxgenjs@3.12.0/dist/pptxgen.bundle.js', g: 'PptxGenJS' },
-  pdfjs:       { lic: 'Apache-2.0',   esm: [CDN + 'pdfjs-dist@4.10.38/build/pdf.min.mjs'], worker: CDN + 'pdfjs-dist@4.10.38/build/pdf.worker.min.mjs' },
-  tesseract:   { lic: 'Apache-2.0',   js: CDN + 'tesseract.js@5.1.1/dist/tesseract.min.js', g: 'Tesseract' },
-  diff:        { lic: 'BSD-3-Clause', js: CDN + 'diff@5.2.0/dist/diff.min.js', g: 'Diff' },
-  pizzip:      { lic: 'MIT (двойная MIT/GPL, берём MIT)', js: CDN + 'pizzip@3.2.0/dist/pizzip.min.js', g: 'PizZip' },
-  docxtemplater:{ lic: 'MIT',         js: CDN + 'docxtemplater@3.61.1/build/docxtemplater.js', g: 'docxtemplater' },
-  minisearch:  { lic: 'MIT',          js: CDN + 'minisearch@7.1.2/dist/umd/index.js', g: 'MiniSearch' }
+  marked:      { lic: 'MIT', ver: '18.4.0', js: V + 'marked.js', g: 'marked' },
+  dompurify:   { lic: 'Apache-2.0/MPL', ver: '3.5.1', js: V + 'dompurify.js', g: 'DOMPurify' },
+  dexie:       { lic: 'Apache-2.0', ver: '4.4.7', js: V + 'dexie.js', g: 'Dexie' },
+  tiptap:      { lic: 'MIT', ver: '3.35.1', esm: [V + 'tiptap.js'] },
+  cropper:     { lic: 'MIT', ver: '2.3.1', js: V + 'cropper.js', g: 'Cropper' },
+  transformers:{ lic: 'Apache-2.0', cdn: true, esm: [CDN + '@huggingface/transformers@3.7.6/+esm'] },
+  mediabunny:  { lic: 'MPL-2.0', ver: '1.66.5', esm: [V + 'mediabunny.js'] },
+  wavesurfer:  { lic: 'BSD-3-Clause', ver: '8.1.1', esm: [V + 'wavesurfer.js'] },
+  fabric:      { lic: 'MIT', ver: '7.4.0', js: V + 'fabric.js', g: 'fabric' },
+  jspdf:       { lic: 'MIT', ver: '4.2.1', js: V + 'jspdf.js', g: 'jspdf' },
+  pptxgen:     { lic: 'MIT', ver: '4.0.1', js: V + 'pptxgen.js', g: 'PptxGenJS' },
+  pdfjs:       { lic: 'Apache-2.0', ver: '6.5.438', esm: [V + 'pdfjs.js'], worker: V + 'pdf.worker.min.mjs' },
+  tesseract:   { lic: 'Apache-2.0', cdn: true, js: CDN + 'tesseract.js@5.1.1/dist/tesseract.min.js', g: 'Tesseract' },
+  diff:        { lic: 'BSD-3-Clause', ver: '9.0.0', js: V + 'diff.js', g: 'Diff' },
+  pizzip:      { lic: 'MIT (двойная MIT/GPL, берём MIT)', ver: '3.3.0', js: V + 'pizzip.js', g: 'PizZip' },
+  docxtemplater:{ lic: 'MIT', ver: '3.71.1', js: V + 'docxtemplater.js', g: 'docxtemplater' },
+  minisearch:  { lic: 'MIT', ver: '7.2.0', js: V + 'minisearch.js', g: 'MiniSearch' }
 };
 const cache = {};
 const tag = (el) => new Promise((res, rej) => { el.onload = res; el.onerror = () => rej(new Error('CDN недоступен: ' + (el.src || el.href))); document.head.appendChild(el); });

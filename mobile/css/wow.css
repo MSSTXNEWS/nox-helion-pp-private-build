@@ -51,3 +51,5 @@
 @media (prefers-reduced-motion:reduce){.hero .scn.bg{animation:none}}
 [data-rm=on] .hero .scn.bg{animation:none}
 .ava2.me{background:linear-gradient(145deg,#ffb36b,#c4571a)}
+/* Cropper 2 (web components) */
+cropper-canvas{display:block;width:100%;height:min(58dvh,420px);border-radius:20px;overflow:hidden;--theme-color:#ff9d3d;touch-action:none}

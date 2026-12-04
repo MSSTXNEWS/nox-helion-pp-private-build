@@ -4,13 +4,14 @@ import { call, ask, streamTurn, stopTurn, base } from './api.js';
 import { lib } from './lib.js';
 import { worldFeed } from './feed.js';
 import { scene } from './scenes.js';
+import { pushCard } from './push.js';
 
 const ARTS = [1, 2, 3, 4, 5, 6, 7];
 
 /* ===== 1 · Пульт ===== */
 route('home', { async render(v) {
   const tiles = ['chat', 'board', 'cinema', 'music', 'voice', 'memory', 'translate', 'writer'].map((id) => SERVICES.find((s) => s.id === id));
-  v.innerHTML = `<div class="tp"><button class="av" data-go="#/self" aria-label="О сборке /self"><span>Я</span><i></i></button><button class="sf" data-act="search" aria-label="Поиск по NOX">${ic('search')}<span>Поиск по NOX</span></button><button class="ib" data-act="events" aria-label="События">${ic('bell')}<em></em></button></div>
+  v.innerHTML = `<div class="tp"><button class="av" data-go="#/self" aria-label="О сборке /self"><span>Я</span><i></i></button><button class="sf" data-act="search" aria-label="Поиск по NOX">${ic('search')}<span>Поиск по NOX</span></button><button class="ib" data-act="events" aria-label="События${LS.get('nox.unread', false) ? ', есть новое' : ''}">${ic('bell')}${LS.get('nox.unread', false) ? '<em></em>' : ''}</button></div>
   <div class="row" style="padding-top:0;padding-bottom:16px">${[['bolt', 'Сводка дня', '#/world', 1], ['note', 'Заметка', 'note', 1], ['check', 'Задача', '#/world', 0], ['mic', 'Диктовка', '#/ai', 1], ['clip', 'Файл', '#/studio/writer', 0], ['sliders', 'Мир', '#/settings', 0]].map(([i, t, g, n]) => `<button class="stv" ${g.startsWith('#') ? `data-go="${g}"` : `data-act="${g}"`}><div class="sr ${n ? 'new' : ''}"><span>${ic(i)}</span></div><small>${t}</small></button>`).join('')}</div>
   <div class="hero card">${scene("hero-"+new Date().getHours(), { kind: "dawn", palette: "dawn", h: 176, cls: "bg" })}<div class="tx"><small>Добрый ${new Date().getHours() < 5 ? 'ночи' : new Date().getHours() < 12 ? 'утро' : new Date().getHours() < 18 ? 'день' : 'вечер'}</small><h2>Чем займёмся?</h2></div><div class="orb-w" style="position:absolute;right:40px;top:8px">${orb(92, 'idle', 'sm')}</div><button class="ask" data-go="#/chat" aria-label="Спросить NOX">${ic('search')}<span>Спросить NOX…</span><b>${ic('up')}</b></button></div>
   <div style="height:20px"></div><div class="shh"><h3>Сервисы</h3><a href="#/services" data-go="#/services">Все${ic('next')}</a></div>
@@ -37,6 +38,7 @@ ACTS.search = () => {
   });
 };
 ACTS.events = async () => {
+  LS.set('nox.unread', false); document.querySelector('[data-act=events] em')?.remove();
   const s = sheet(`<h3>События</h3><div id="ev">${state('NA', 'загрузка', 'ЗАГРУЗКА')}</div>`);
   const m = await call('/api/nox/morning'); $('#ev', s).innerHTML = state(m.cls.status, m.cls.reason) + (m.data ? `<pre style="white-space:pre-wrap;font:13px/18px Inter;margin-top:8px">${esc(JSON.stringify(m.data, null, 2).slice(0, 1200))}</pre>` : '');
 };
@@ -133,12 +135,13 @@ route('settings', { render(v) {
   const worlds = [['HELION', 'чёрное солнце', 1], ['CHRONOS', 'латунь и время', 2], ['SOMNIUM', 'перламутр, сон', 5], ['FORGE', 'титан и жар', 6], ['SYNAPSE', 'нейромембрана', 7]];
   const seg = (id, vals, cur) => `<div class="seg" role="group" aria-label="${id}" style="margin:0">${vals.map(([k, t]) => `<button class="${k === cur ? 'on' : ''}" data-act="set" data-id="${id}" data-v="${k}" aria-pressed="${k === cur}">${t}</button>`).join('')}</div>`;
   v.innerHTML = `${header('Миры и настройки', 'один IA, разные материалы', '', '#/home')}<div class="row" style="padding-bottom:12px">${worlds.map(([n, d, a]) => `<button class="ps" data-act="set" data-id="world" data-v="${n}" style="width:132px" aria-pressed="${cfg.world === n}"><div class="pi" style="height:160px;${cfg.world === n ? 'outline:3px solid var(--ac)' : ''}">${art(a)}</div><b>${n}</b><small>${d}</small></button>`).join('')}</div>
-  <div class="stack"><div class="card" style="padding:16px;display:grid;gap:10px"><b>Жизнь мира</b><small class="mut">Мастер-переключатель движения</small>${seg('quality', [['ECO', 'ECO'], ['AUTO', 'AUTO'], ['BAL', 'BAL'], ['MAX', 'MAX']], cfg.quality)}</div>
+  <div class="stack"><div class="card" style="padding:16px;display:grid;gap:10px" id="pushc"></div><div class="card" style="padding:16px;display:grid;gap:10px"><b>Жизнь мира</b><small class="mut">Мастер-переключатель движения</small>${seg('quality', [['ECO', 'ECO'], ['AUTO', 'AUTO'], ['BAL', 'BAL'], ['MAX', 'MAX']], cfg.quality)}</div>
   <div class="card" style="padding:16px;display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Уменьшить движение</b><small class="mut" style="display:block">Reduced Motion · статичный орб</small></div>${seg('rm', [['0', 'Выкл'], ['1', 'Вкл']], cfg.rm ? '1' : '0')}</div>
   <div class="card" style="padding:16px;display:grid;gap:10px"><b>Тема</b>${seg('theme', [['dark', 'Тёмная'], ['light', 'Светлая'], ['auto', 'Авто']], cfg.theme)}</div>
   <div class="card" style="padding:16px;display:grid;gap:10px"><b>Сервер razum</b><small class="mut">Пусто = тот же origin. Например https://host:8080</small><input class="in" id="apib" value="${esc(localStorage.getItem('nox.api') || '')}" placeholder="тот же origin" aria-label="Адрес API" inputmode="url"><button class="btn s" data-act="api-save">Сохранить адрес</button></div>
   <div class="card" style="padding:16px;display:grid;gap:10px"><b>Диктовка: Web Speech</b><small class="mut">Приватность: браузер отправляет аудио в Google. По умолчанию выключено; без неё работает локальный Whisper.</small>${seg('ws', [['0', 'Выкл'], ['1', 'Вкл (аудио уходит в Google)']], cfg.webSpeech ? '1' : '0')}</div></div>
   <p class="note">При наборе текста движение снижается. Три запрета действуют во всех мирах.</p>`;
+  pushCard($('#pushc', v));
 } });
 ACTS.set = (a) => { const { id, v } = a.dataset; if (id === 'rm') cfg.rm = v === '1'; else if (id === 'ws') cfg.webSpeech = v === '1'; else cfg[id] = v; go('#/settings'); setTimeout(() => location.hash === '#/settings' && applyTheme(), 0); };
 ACTS['api-save'] = () => { const val = $('#apib').value.trim(); if (val) localStorage.setItem('nox.api', val); else localStorage.removeItem('nox.api'); toast('Адрес сохранён'); };

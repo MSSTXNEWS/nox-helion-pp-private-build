@@ -5,7 +5,7 @@ import { lib } from './lib.js';
 import { STUDIOS, makeDocx, docxBlob, docXml, saveDocx } from './studios1.js';
 
 const sh = (t, sub, body) => `${header(t, sub)}${body}`;
-const needLib = async (v, name) => { try { return await lib(name); } catch (e) { const b = $('#libstate', v); if (b) b.innerHTML = state('OFFLINE', 'движок «' + name + '» не загрузился с CDN: ' + e.message); throw e; } };
+const needLib = async (v, name) => { try { return await lib(name); } catch (e) { const b = $('#libstate', v); if (b) b.innerHTML = state('OFFLINE', 'движок «' + name + '» не загрузился: ' + e.message); throw e; } };
 
 /* текст из файла: txt/md, PDF (PDF.js, Apache-2.0), изображение (Tesseract.js, Apache-2.0), docx (PizZip). Возвращает [{page, text}] */
 export async function readFile(f, v, onStatus = () => {}) {
