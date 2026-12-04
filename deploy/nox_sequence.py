@@ -117,10 +117,19 @@ def loader_env(tier_gpu, heavy, skip, extra=None):
               "NOX_DL_FLOOR_GB": FLOOR_GB, "NOX_DL_WORKERS": os.environ.get("NOX_DL_WORKERS", "6"), "NOX_RAM_HEADROOM_GB": os.environ.get("NOX_RAM_HEADROOM_GB", "16"),
               "NOX_HF_CACHE": R + "/.cache/hf_seq", "NOX_MIRROR": os.environ.get("NOX_MIRROR", "https://hf-mirror.com")})
     e.update(extra or {}); return e
+def plan_missing_ex(tier_gpu, heavy, skip):
+    """СТРУКТУРИРОВАННАЯ инвентаризация: (items, status). status.ok=True ТОЛЬКО если --plan реально отработал
+    (rc==0, не остановлен сторожем, и в выводе есть строка-маркер 'ПЛАН:'). Иначе ok=False и пустой список НЕ считается
+    'всё на диске' — это неизвестность (ошибка/обрыв плана), а не готовность."""
+    if DRY: return [], {"ok": True, "rc": 0, "why": None, "reason": "dry"}
+    rc, out, why = run_guarded("bash %s/load_all_models.sh --plan" % HERE, loader_env(tier_gpu, heavy, skip), 600, "plan")
+    miss = [(n, g) for n, g in re.findall(r"MISSING\s+(\S+)\s+\S*\s+~([\d.?]+)", out)]
+    complete = (rc == 0) and (why is None) and ("ПЛАН:" in out)   # план доведён до конца
+    reason = "ok" if complete else ("stopped:" + why if why else ("rc=%s" % rc if rc else "нет маркера 'ПЛАН:' (план не завершён)"))
+    return miss, {"ok": complete, "rc": rc, "why": why, "reason": reason}
 def plan_missing(tier_gpu, heavy, skip):
-    """список недостающих (MISSING) имён при заданных флагах; --plan ничего не качает."""
-    rc, out, _ = run_guarded("bash %s/load_all_models.sh --plan" % HERE, loader_env(tier_gpu, heavy, skip), 600, "plan") if not DRY else (0, "", None)
-    miss = re.findall(r"MISSING\s+(\S+)\s+\S*\s+~([\d.?]+)", out); return [(n, g) for n, g in miss]
+    """список недостающих (MISSING) имён; совместимость со старыми вызовами. Статус — через plan_missing_ex."""
+    return plan_missing_ex(tier_gpu, heavy, skip)[0]
 
 # ---------------- ЭТАП 1 ----------------
 def stage1(S):
@@ -141,7 +150,9 @@ def stage2(S):
     log("=== ЭТАП 2/4: ДОКАЧКА ВСЕХ МОДЕЛЕЙ НА ДИСК (NOX_PLACEMENT=disk, VRAM не трогаем; пол %s ГБ, стоп <%.0f ГБ) ===" % (FLOOR_GB, STOP_GB))
     d0 = free_gb(); K = py_consts(); known = K.get("KNOWN_GB", {})
     hold = hold_names(K); log("ПО СОГЛАСИЮ (не качаем, нет разрешения в %s): %s" % (CONSENT, ", ".join(sorted(hold))))
-    raw = plan_missing(True, True, ",".join(sorted(hold))); need_h, extra_h = heavy_split([n for n, _ in raw])
+    raw, pst0 = plan_missing_ex(True, True, ",".join(sorted(hold)))
+    if not pst0["ok"]: log("ВНИМАНИЕ: начальная инвентаризация НЕ завершена (%s) — пустой список не трактуем как 'всё на диске'" % pst0["reason"])
+    need_h, extra_h = heavy_split([n for n, _ in raw])
     all_miss = [(n, g) for n, g in raw if n not in extra_h]
     if extra_h: log("HEAVY не качаем (роль закрыта другой моделью или нет в картах ролей): %s" % ", ".join(extra_h))
     if need_h: log("HEAVY нужны для мапнутых ролей: %s" % ", ".join(need_h))
@@ -175,11 +186,16 @@ def stage2(S):
         for n, w in (rep.get("failed") or {}).items():
             if n in miss: failed.append((n, str(w)[:120]))
         log("[%s] итог: скачано %d из %d | диск свободно %.1f ГБ" % (title, len([n for n in got if n in miss]), len(miss), free_gb()))
-    after = [n for n, _ in plan_missing(True, True, HSKIP)] if not stopped else None
+    # финальная инвентаризация: доверяем «пусто = всё на диске» ТОЛЬКО при завершённом плане (verified)
+    if stopped: after, verified, vreason = None, False, "остановлено сторожем до финальной проверки"
+    else:
+        after, pstf = plan_missing_ex(True, True, HSKIP); verified = pstf["ok"]; vreason = pstf["reason"]
+        if not verified: log("финальная инвентаризация НЕ завершена (%s) — остаток считаю НЕИЗВЕСТНЫМ, не 'нет'" % vreason)
+    complete = bool(verified and after is not None and not after)   # полностью готово только когда проверено И ничего не недостаёт
     S["stage2"] = {"missing_before": [n for n, _ in all_miss], "downloaded": sorted(set(got)), "no_space": nodisk, "failed": failed, "stopped": stopped,
-                   "missing_after": after, "disk_free_before": round(d0, 1), "disk_free_after": round(free_gb(), 1)}
-    ok = (after is not None and not after) or (not stopped)
-    S["stage2_ok"] = bool(ok and not stopped); return not stopped
+                   "missing_after": (after if verified else None), "verified": verified, "verify_reason": vreason, "complete": complete,
+                   "unknown": (not verified), "disk_free_before": round(d0, 1), "disk_free_after": round(free_gb(), 1)}
+    S["stage2_ok"] = complete; return not stopped
 
 # ---------------- ЭТАП 3 ----------------
 BEGIN = "# >>> nox_sequence gpu-ondemand (не править; пишет deploy/nox_sequence.py)"; END = "# <<< nox_sequence gpu-ondemand"
@@ -252,9 +268,11 @@ def main():
         else: reached = 3
         log("=== ЭТАП 4/4: ОТЧЁТ ===")
         s2 = S.get("stage2") or {}
-        log("этап 1: %s | этап 2: скачано %d из %d, не поместилось: %s, ошибки: %s, остаток недокачано: %s, диск %.1f -> %.1f ГБ | этап 3: GPU-тир on-demand: %s, доступно %d моделей (с вытеснением по запросу: %s)" % (
-            S.get("stage1", "?"), len(s2.get("downloaded", [])), len(s2.get("missing_before", [])), ", ".join("%s (%s)" % tuple(x) for x in s2.get("no_space", [])) or "нет",
-            ", ".join(n for n, _ in s2.get("failed", [])) or "нет", ", ".join(s2.get("missing_after") or []) or "нет", s2.get("disk_free_before", 0), s2.get("disk_free_after", 0),
+        rest = "неизвестно (проверка не завершена: %s)" % s2.get("verify_reason", "?") if not s2.get("verified") else (", ".join(s2.get("missing_after") or []) or "нет")
+        log("этап 1: %s | этап 2[%s]: скачано %d из %d, не поместилось: %s, ошибки: %s, остаток недокачано: %s, диск %.1f -> %.1f ГБ | этап 3: GPU-тир on-demand: %s, доступно %d моделей (с вытеснением по запросу: %s)" % (
+            S.get("stage1", "?"), "ГОТОВО" if s2.get("complete") else ("НЕ ЗАВЕРШЕНО" if not s2.get("verified") else "НЕПОЛНО"),
+            len(s2.get("downloaded", [])), len(s2.get("missing_before", [])), ", ".join("%s (%s)" % tuple(x) for x in s2.get("no_space", [])) or "нет",
+            ", ".join(n for n, _ in s2.get("failed", [])) or "нет", rest, s2.get("disk_free_before", 0), s2.get("disk_free_after", 0),
             "да" if S.get("stage3") else "нет", len((S.get("stage3") or {}).get("models", [])), ", ".join((S.get("stage3") or {}).get("evict_marked", [])) or "нет"))
         reached = 4
     except SystemExit: pass

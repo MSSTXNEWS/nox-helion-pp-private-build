@@ -18,19 +18,38 @@ class Memory:
         self.path = path or DB
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         self.c = sqlite3.connect(self.path, check_same_thread=False)
+        # ts = ВРЕМЯ СОБЫТИЯ (когда произошло; не меняется перезаписью). Разделены три времени и происхождение/подтверждение:
         self.c.execute("""CREATE TABLE IF NOT EXISTS m(id INTEGER PRIMARY KEY, lvl INT, ts REAL, text TEXT,
             tags TEXT, w REAL DEFAULT 1, src TEXT, hits INT DEFAULT 0)""")
+        for col, ddl in (("ts_learned", "ts_learned REAL"),   # когда знание получено (не меняется)
+                         ("ts_access", "ts_access REAL"),     # последнее обращение (меняется при recall/перезаписи)
+                         ("confirmed", "confirmed INT DEFAULT 0"),  # подтверждение/происхождение (владелец/источник), НЕ частота
+                         ("origin", "origin TEXT DEFAULT ''")):
+            try: self.c.execute("ALTER TABLE m ADD COLUMN " + ddl)
+            except Exception: pass                              # колонка уже есть
+        # бэкофилл для существующих строк: три времени из старого ts
+        self.c.execute("UPDATE m SET ts_learned=ts WHERE ts_learned IS NULL")
+        self.c.execute("UPDATE m SET ts_access=ts WHERE ts_access IS NULL")
+        self.c.execute("UPDATE m SET confirmed=1 WHERE confirmed IS NULL OR confirmed=0 AND tags='correction'")  # прежние поправки — подтверждённые
         self.c.execute("CREATE INDEX IF NOT EXISTS ix ON m(lvl,ts)")
         self.c.commit()
 
-    def add(self, lvl, text, tags="", w=1.0, src=""):
+    def add(self, lvl, text, tags="", w=1.0, src="", confirmed=0, origin="", event_ts=None):
+        """event_ts — время СОБЫТИЯ (по умолч. сейчас); confirmed/origin — ПРОИСХОЖДЕНИЕ/ПОДТВЕРЖДЕНИЕ (отдельно от частоты).
+        Перезапись той же записи НЕ меняет время события (ts) и время получения (ts_learned): обновляются только
+        частота (hits), важность (w) и время последнего обращения (ts_access)."""
         assert 0 <= lvl <= 7
         text = text.strip()
         if not text: return None
+        now = time.time()
         r = self.c.execute("SELECT id FROM m WHERE lvl=? AND text=?", (lvl, text)).fetchone()
         if r:
-            self.c.execute("UPDATE m SET hits=hits+1, w=w+0.2, ts=? WHERE id=?", (time.time(), r[0])); self.c.commit(); return r[0]
-        cur = self.c.execute("INSERT INTO m(lvl,ts,text,tags,w,src) VALUES(?,?,?,?,?,?)", (lvl, time.time(), text, tags, w, src))
+            # частота/важность растут; время события и получения неприкосновенны; подтверждение можно только повысить
+            self.c.execute("UPDATE m SET hits=hits+1, w=w+0.2, ts_access=?, confirmed=MAX(confirmed,?) WHERE id=?", (now, int(confirmed), r[0]))
+            self.c.commit(); return r[0]
+        ev = event_ts if event_ts is not None else now
+        cur = self.c.execute("INSERT INTO m(lvl,ts,text,tags,w,src,confirmed,origin,ts_learned,ts_access) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                             (lvl, ev, text, tags, w, src, int(confirmed), origin or src, now, now))
         self.c.commit(); return cur.lastrowid
 
     @staticmethod
@@ -46,14 +65,16 @@ class Memory:
             rec = math.exp(-(now - ts) / (30 * 86400)) if lvl < 5 else 1.0
             out.append((ov * w * (0.5 + rec) * (1 + 0.1 * hits), id_, lvl, text))
         out.sort(reverse=True)
-        for _, id_, *_ in out[:k]:
-            self.c.execute("UPDATE m SET hits=hits+1 WHERE id=?", (id_,))
+        now2 = time.time()
+        for _, id_, *_ in out[:k]:   # обращение: растёт частота и ВРЕМЯ ПОСЛЕДНЕГО ОБРАЩЕНИЯ, но НЕ время события
+            self.c.execute("UPDATE m SET hits=hits+1, ts_access=? WHERE id=?", (now2, id_))
         self.c.commit()
         return [{"id": i, "lvl": l, "text": t} for _, i, l, t in out[:k]]
 
     def add_correction(self, text, src="owner"):
-        """Подтверждённая поправка владельца: высокий приоритет (lvl3, tag=correction, w=10), не затухает."""
-        return self.add(3, text, tags="correction", w=10.0, src=src)
+        """Подтверждённая поправка владельца: высокий приоритет (lvl3, tag=correction, w=10, confirmed=1), не затухает.
+        Меняет следующий ответ сразу — context()/corrections_for отдают поправки первыми."""
+        return self.add(3, text, tags="correction", w=10.0, src=src, confirmed=1, origin=src)
 
     @staticmethod
     def _stem(s): return {w[:5] for w in re.findall(r"\w{4,}", s.lower())}
@@ -72,25 +93,46 @@ class Memory:
         return {"core": core, "recall": cor + [r for r in rec if r["id"] not in ids][:k], "corrections": cor}
 
     # --- сон -------------------------------------------------------------
+    def _archive_originals(self, rows):
+        """Сохранить исходные эпизоды в восстанавливаемый журнал ДО удаления/сжатия (append-only jsonl). -> число записанных."""
+        if not rows: return 0
+        try:
+            os.makedirs(STATE + "/distill", exist_ok=True)
+            with open(STATE + "/distill/memory_originals.jsonl", "a", encoding="utf-8") as f:
+                for r in rows:
+                    r = dict(r); r["archived_ts"] = time.time()
+                    f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            return len(rows)
+        except Exception: return 0   # архив — страховка; её сбой не должен срывать сон
+
     def sleep(self, summarize=None, export=True):
         """summarize(list[str])->str (опц., LLM). Без него — конкатенация. Возвращает отчёт."""
-        now = time.time(); rep = {"expired": 0, "promoted": 0, "facts": 0, "dedup": 0, "exported": 0}
-        # 1) M0 старше TTL -> эпизод (если важное w>=1.5) иначе забыть
-        for id_, text, w in self.c.execute("SELECT id,text,w FROM m WHERE lvl=0 AND ts<?", (now - TTL[0],)).fetchall():
-            if w >= 1.5: self.add(2, text, w=w, src="sleep:M0"); rep["promoted"] += 1
+        now = time.time(); rep = {"expired": 0, "promoted": 0, "facts": 0, "dedup": 0, "exported": 0, "archived": 0}
+        # 1) M0 старше TTL -> эпизод (если важное w>=1.5) иначе забыть; время СОБЫТИЯ эпизода сохраняется (event_ts=ts)
+        for id_, ts0, text, w in self.c.execute("SELECT id,ts,text,w FROM m WHERE lvl=0 AND ts<?", (now - TTL[0],)).fetchall():
+            if w >= 1.5: self.add(2, text, w=w, src="sleep:M0", event_ts=ts0); rep["promoted"] += 1
             self.c.execute("DELETE FROM m WHERE id=?", (id_,)); rep["expired"] += 1
-        # 2) M1 старше TTL -> одна сводка эпизода
-        old = self.c.execute("SELECT id,text FROM m WHERE lvl=1 AND ts<?", (now - TTL[1],)).fetchall()
+        # 2) M1 старше TTL -> одна сводка эпизода. ВАЖНО: summary — восстанавливаемая производная; оригиналы НЕ теряем:
+        #    архивируем в memory_originals.jsonl ДО удаления (в т.ч. при fallback-конкатенации без LLM).
+        old = self.c.execute("SELECT id,ts,text,tags,w,src FROM m WHERE lvl=1 AND ts<?", (now - TTL[1],)).fetchall()
         if old:
-            txt = [t for _, t in old]
+            txt = [t for _, _, t, _, _, _ in old]
+            rep["archived"] += self._archive_originals([{"lvl": 1, "ts": ts1, "text": t, "tags": tg, "w": wv, "src": sv} for _, ts1, t, tg, wv, sv in old])
             s = (summarize(txt) if summarize else None) or " | ".join(t[:160] for t in txt)[:1500]
-            self.add(2, "[сессия] " + s, src="sleep:M1"); rep["promoted"] += 1
-            self.c.executemany("DELETE FROM m WHERE id=?", [(i,) for i, _ in old])
-        # 3) M2 повторяющееся (hits>=3) -> M3 факт
-        for id_, text, w in self.c.execute("SELECT id,text,w FROM m WHERE lvl=2 AND hits>=3").fetchall():
-            self.add(3, text, w=w, src="sleep:M2"); rep["facts"] += 1
-        # 4) затухание M2 по TTL (но не поднятых)
-        rep["expired"] += self.c.execute("DELETE FROM m WHERE lvl=2 AND ts<? AND hits<3 AND w<2", (now - TTL[2],)).rowcount
+            # время события сводки — самый ранний эпизод сессии (не «сейчас»)
+            self.add(2, "[сессия] " + s, src="sleep:M1", origin="derived:summary", event_ts=min(ts1 for _, ts1, *_ in old)); rep["promoted"] += 1
+            self.c.executemany("DELETE FROM m WHERE id=?", [(i,) for i, *_ in old])
+        # 3) M2 -> M3 факт ТОЛЬКО по ПОДТВЕРЖДЕНИЮ/происхождению (confirmed=1), НЕ по частоте обращения.
+        #    Часто вспоминаемый, но неподтверждённый эпизод остаётся эпизодом (растёт лишь важность w) — он не «факт».
+        for id_, ts2, text, w in self.c.execute("SELECT id,ts,text,w FROM m WHERE lvl=2 AND confirmed=1").fetchall():
+            self.add(3, text, w=w, src="sleep:M2", confirmed=1, origin="confirmed", event_ts=ts2); rep["facts"] += 1
+        boosted = self.c.execute("UPDATE m SET w=w+0.3 WHERE lvl=2 AND hits>=3 AND confirmed=0 AND w<5").rowcount
+        rep["salient"] = boosted   # частота -> выше заметность в recall, НО не статус факта
+        # 4) затухание M2 по TTL (но не поднятых и НЕ подтверждённых); оригиналы архивируем до удаления
+        dec = self.c.execute("SELECT id,ts,text,tags,w,src FROM m WHERE lvl=2 AND ts<? AND hits<3 AND w<2 AND confirmed=0", (now - TTL[2],)).fetchall()
+        if dec:
+            rep["archived"] += self._archive_originals([{"lvl": 2, "ts": t2, "text": tx, "tags": tg, "w": wv, "src": sv} for _, t2, tx, tg, wv, sv in dec])
+            self.c.executemany("DELETE FROM m WHERE id=?", [(i,) for i, *_ in dec]); rep["expired"] += len(dec)
         # 5) дедуп (одинаковый lvl+text)
         rep["dedup"] = self.c.execute("DELETE FROM m WHERE id NOT IN (SELECT MIN(id) FROM m GROUP BY lvl,text)").rowcount
         self.c.commit()
