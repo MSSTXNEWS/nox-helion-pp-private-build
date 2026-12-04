@@ -41,7 +41,7 @@ def _decompose(q, extra=""):
         m = [sys_msg(extra + " Ты — планировщик. НЕ отвечай на вопрос."),
              {"role": "user", "content": "Разложи запрос на 2-3 ключевых угла/подвопроса, по которым глубокий ответ станет сильнее. "
               "Только короткий список углов, без ответа.\n\nЗАПРОС: " + q}]
-        b = ask("body", m, max_tokens=180, temp=0.3)
+        b = ask("body", m, max_tokens=120, temp=0.3)
         return (b or "").strip()[:500]
     except Exception:
         return ""
@@ -132,7 +132,7 @@ def chat(q, source="owner", force_depth=None, memory=True):
         try: rt = _router.route(q)          # Arch-Router, если роль router доступна; иначе None -> эвристика
         except Exception: rt = None
     d = force_depth if force_depth is not None else (rt["depth"] if rt else depth(q))
-    body = ask("body", msgs, max_tokens=700 if d == 0 else 900)
+    body = ask("body", msgs, max_tokens=500 if d == 0 else 700)
     if body is None:
         return {"final": None, "path": "HOLD:body-down", "stages": {}}
     if d == 0:
