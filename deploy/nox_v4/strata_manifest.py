@@ -8,7 +8,7 @@
   * при включении MTP/vision/Loop соответствующий полный совместимый набор становится обязательным; tokenizer/template входят в closure (того же revision);
   * размеры — size-on-disk; host RAM / device VRAM / peak — отдельные категории, UNMEASURED до замера на K1; «49.84 GB» не объявляется ни VRAM fit, ни отказом.
 """
-import json, os, sys
+import hashlib, json, os, re, stat, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v4common as V
@@ -50,7 +50,7 @@ def resolve(profile, m=None):
     if profile.get("tokenizer_from") and packs and profile["tokenizer_from"] != packs[0]: errors.append("tokenizer от другого pack (%s != %s)" % (profile["tokenizer_from"], packs[0]))
     disk = round(sum(f["size_gb"] for f in files), 2); main_set = round(sum(f["size_gb"] for f in files if f["role"] in ("main_pack", "ple")), 2)
     status = "INVALID" if errors else ("ARTIFACT_INCOMPLETE" if missing else "COMPLETE")
-    return dict(status=status, features=feats, files=[dict(file=f["file"], role=f["role"], size_gb=f["size_gb"], sha256=f["sha256"], sha256_status=f["sha256_status"]) for f in files],
+    return dict(status=status, verified_local=False, features=feats, files=[dict(file=f["file"], role=f["role"], size_gb=f["size_gb"], sha256=f["sha256"], sha256_status=f["sha256_status"]) for f in files],
                 disk_gb_total=disk, disk_gb_main_plus_ple=main_set, missing=missing, errors=errors,
                 categories=dict(disk_gb=disk, host_ram="UNMEASURED", device_vram="UNMEASURED", peak="UNMEASURED (cache, буферы, transient загрузка — замер на K1)"), fit_claim=None)
 
@@ -71,20 +71,114 @@ def mode_profiles(m=None):
 
 
 def validate_listing(profile, present, m=None):
-    """Dry-run проверка набора на диске. present: {file: {size_gb?|bytes?, sha256?}}. Отсутствие любого файла closure -> ARTIFACT_INCOMPLETE."""
-    r = resolve(dict(profile, tokenizer_pinned=True), m); gone = []; badsha = []
+    """Check declared metadata only; even exact claims cannot verify local contents."""
+    r = resolve(profile, m); gone, badsha, bad_metadata = [], [], []
     for f in r["files"]:
         p = present.get(f["file"])
-        if p is None: gone.append(f["file"]); continue
-        if p.get("sha256") and p["sha256"] != f["sha256"]: badsha.append(f["file"])
-    status = "BLOCKED" if (r["status"] == "INVALID" or badsha) else ("ARTIFACT_INCOMPLETE" if gone else "COMPLETE")
-    return dict(status=status, absent=gone, sha_mismatch=badsha, resolved=r["status"])
+        if p is None:
+            gone.append(f["file"])
+        elif not isinstance(p, dict):
+            bad_metadata.append(f["file"])
+        elif "sha256" in p and p["sha256"] != f["sha256"]:
+            badsha.append(f["file"])
+    blocked = r["status"] == "INVALID" or badsha or bad_metadata
+    status = ("BLOCKED" if blocked else "ARTIFACT_INCOMPLETE"
+              if gone or r["missing"] else "LISTING_ONLY")
+    return dict(status=status, absent=gone, sha_mismatch=badsha,
+                invalid_metadata=bad_metadata, resolved=r["status"], verified_local=False)
+
+
+def verify_local(profile, directory, m=None):
+    """Verify actual local byte counts and SHA256 against independently pinned source metadata.
+
+    A verified manifest revision is a full 40-hex source commit. All records must
+    carry its revision, an exact positive byte count, a SHA256, and status
+    SOURCE_PINNED, set by the source-metadata resolver (not the model card).
+    tokenizer_template.files must enumerate specific pinned artifacts covering
+    both roles, tokenizer and template (or tokenizer_template for a joint file).
+    This is an artifact check, not a K1 runtime or memory measurement.
+    """
+    m = m or load()
+    r = resolve(profile, m)
+    problems = []
+    if r["status"] != "COMPLETE":
+        return dict(status="BLOCKED" if r["status"] == "INVALID" else "ARTIFACT_INCOMPLETE",
+                    verified_local=False, errors=r["errors"], missing=r["missing"], files=[])
+    revision = m["model"].get("revision")
+    if (not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision)
+            or profile.get("revision") != revision):
+        problems.append("model_revision_not_pinned")
+    closure = m.get("tokenizer_template", {}).get("files", [])
+    roles = {a.get("role") for a in closure if isinstance(a, dict)} if isinstance(closure, list) else set()
+    if not ({"tokenizer", "template"} <= roles or "tokenizer_template" in roles):
+        problems.append("tokenizer_template_not_pinned")
+    if problems:
+        return dict(status="ARTIFACT_INCOMPLETE", verified_local=False, errors=problems, files=[])
+    selected = {f["file"] for f in r["files"]}
+    entries = [e for k in ("packs", "ple", "optional") for e in m[k].values() if e["file"] in selected] + closure
+    names = set()
+    for e in entries:
+        name = e.get("file") if isinstance(e, dict) else None
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name in (".", "..") or name in names:
+            problems.append("invalid_artifact_name")
+            continue
+        names.add(name)
+        sha = e.get("sha256")
+        if (e.get("revision") != revision or e.get("sha256_status") != "SOURCE_PINNED"
+                or type(e.get("bytes")) is not int or e["bytes"] <= 0
+                or not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{64}", sha)):
+            problems.append("artifact_metadata_not_pinned:" + name)
+    if problems:
+        return dict(status="ARTIFACT_INCOMPLETE", verified_local=False, errors=problems, files=[])
+
+    checked = []
+    try:
+        # Files must be regular files directly under this directory. No symlink follow,
+        # and a nonblocking open prevents a special file from hanging the check.
+        path = os.path.abspath(directory)
+        if os.path.realpath(path) != path:
+            raise OSError("artifact directory contains a symbolic link")
+        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            for e in entries:
+                name = e["file"]
+                try:
+                    descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+                    with os.fdopen(descriptor, "rb") as obj:
+                        first = os.fstat(obj.fileno())
+                        if not stat.S_ISREG(first.st_mode) or first.st_size != e["bytes"]:
+                            problems.append("artifact_size_or_type_mismatch:" + name)
+                            continue
+                        digest = hashlib.sha256()
+                        for block in iter(lambda: obj.read(1024 * 1024), b""):
+                            digest.update(block)
+                        final = os.fstat(obj.fileno())
+                        current = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                        stat_id = lambda x: (x.st_dev, x.st_ino, x.st_size, x.st_mtime_ns, x.st_ctime_ns)
+                        if stat_id(first) != stat_id(final) or stat_id(final) != stat_id(current):
+                            problems.append("artifact_changed:" + name)
+                        elif digest.hexdigest() != e["sha256"]:
+                            problems.append("artifact_sha256_mismatch:" + name)
+                        else:
+                            checked.append(dict(file=name, bytes=final.st_size, sha256=digest.hexdigest()))
+                except OSError:
+                    problems.append("artifact_unavailable:" + name)
+            opened_root = os.fstat(fd)
+            current_root = os.stat(path, follow_symlinks=False)
+            if (opened_root.st_dev, opened_root.st_ino) != (current_root.st_dev, current_root.st_ino):
+                problems.append("artifact_directory_changed")
+        finally:
+            os.close(fd)
+    except OSError:
+        problems.append("artifact_directory_unavailable")
+    return dict(status="BLOCKED" if problems else "VERIFIED_LOCAL", verified_local=not problems,
+                revision=revision, errors=problems, files=checked)
 
 
 def download_plan(profile, m=None):
     """План докачки БЕЗ скачивания: файлы, размеры, статус гейта."""
-    m = m or load(); r = resolve(dict(profile, tokenizer_pinned=True), m)
-    return dict(files=[dict(file=f["file"], size_gb=f["size_gb"]) for f in r["files"]], total_gb=r["disk_gb_total"], gate="ЖДЁТ owner_consent.json (гейт 4: HF/GPU-тир/докачка); не качать", status=r["status"])
+    m = m or load(); r = resolve(profile, m)
+    return dict(files=[dict(file=f["file"], size_gb=f["size_gb"]) for f in r["files"]], total_gb=r["disk_gb_total"], gate="ЖДЁТ owner_consent.json (гейт 4: HF/GPU-тир/докачка); не качать", status=r["status"], missing=r["missing"], verified_local=False)
 
 
 if __name__ == "__main__":

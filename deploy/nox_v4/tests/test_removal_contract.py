@@ -108,9 +108,58 @@ class T(unittest.TestCase):
         env, moved = mkenv(); wf(env.R + "/models/old/a.gguf"); wf(env.R + "/models/new/w.gguf"); receipt(env); mp = [dict(name="n%d" % i, path="models/n%d" % i) for i in range(40)] + mkmap(env, ["old", "new"])
         json.dump(mp, open(env.R + "/map.json", "w")); os.environ["NOX_MODEL_MAP"] = env.R + "/map.json"
         try:
-            self.assertEqual(RC.main([item()], ["x", "--apply", "--i-understand-physical-removal"], env), 0); self.assertEqual(moved, []); self.assertTrue(os.path.exists(env.R + "/models/old/a.gguf"))
+            self.assertEqual(RC.main([item()], ["x", "--apply", "--i-understand-physical-removal"], env), RC.HOLD_EXIT); self.assertEqual(moved, []); self.assertTrue(os.path.exists(env.R + "/models/old/a.gguf"))
             self.assertEqual(RC.main([item()], ["x"], env), 0); self.assertEqual(moved, [])
         finally: os.environ.pop("NOX_MODEL_MAP", None)
+    def test_exact_consent_binds_same_id_receipt_content_policy_and_map(self):
+        env, _ = mkenv(); self.plan(env); receipt(env); mp = mkmap(env, ["old", "new"])
+        before = RC.build_plan(env, [item()], mp, "map")
+        V.jsave_atomic(env.ST + "/owner_consent.json", {"consolidate_remove": {"approved_by": "owner", "plan_sha": before["plan_sha"]}})
+        self.assertTrue(RC.consent_ok(env, json.loads(json.dumps(before))))
+        self.assertFalse(RC.consent_ok(env, RC.build_plan(env, [item()], mp, "map", max_core=1)))
+        new_map = [dict(e, inference_profile="different") for e in mp]
+        self.assertFalse(RC.consent_ok(env, RC.build_plan(env, [item()], new_map, "map")))
+        changed = RC.load_receipts(env)
+        changed["X1"]["real_tasks"] = ["different-test-evidence"]
+        V.jsave_atomic(env.ST + "/successor_receipts.json", changed)
+        after = RC.build_plan(env, [item()], mp, "map")
+        self.assertEqual(before["items"][0]["receipt"], after["items"][0]["receipt"])
+        self.assertNotEqual(before["items"][0]["receipt_sha"], after["items"][0]["receipt_sha"])
+        self.assertFalse(RC.consent_ok(env, after))
+
+    def test_replacement_receipt_change_after_plan_blocks_mock_apply(self):
+        env, moved = mkenv(); self.plan(env); receipt(env); mp = mkmap(env, ["old", "new"])
+        plan = RC.build_plan(env, [item()], mp, "map")
+        records = RC.load_receipts(env)
+        records["X1"]["version"] = "v2"
+        V.jsave_atomic(env.ST + "/successor_receipts.json", records)
+        self.assertEqual(RC.apply_plan(env, plan)["items"][0]["state"], "blocked")
+        self.assertEqual(moved, [])
+
+    def test_unbound_policy_and_tampered_candidate_neither_move_files(self):
+        env, moved = mkenv(); self.plan(env); receipt(env); mp = mkmap(env, ["old", "new"])
+        plan = RC.build_plan(env, [item()], mp, "map")
+        self.assertEqual(RC.apply_plan(env, plan, max_gb=61)["items"][0]["state"], "blocked")
+        plan = RC.build_plan(env, [item()], mp, "map")
+        plan["items"][0]["files"][0]["size"] += 1
+        self.assertEqual(RC.apply_plan(env, plan)["items"][0]["state"], "blocked")
+        self.assertEqual(moved, [])
+
+    def test_successor_receipt_without_all_weight_files_is_hold(self):
+        env, _ = mkenv(); self.plan(env); receipt(env)
+        wf(env.R + "/models/new/required-extra.gguf")
+        row = RC.build_plan(env, [item()], mkmap(env, ["old", "new"]), "map")["items"][0]
+        self.assertEqual(row["state"], "blocked")
+        self.assertTrue(any("каждый файл весов" in why for why in row["reason"]))
+
+    def test_cli_blocked_dry_reports_nonzero_hold(self):
+        env, moved = mkenv(); self.plan(env)
+        mp = [dict(name="n%d" % i, path="models/n%d" % i) for i in range(40)] + mkmap(env, ["old", "new"])
+        V.jsave_atomic(env.R + "/map.json", mp)
+        with __import__("unittest.mock", fromlist=["patch"]).patch.dict(os.environ, {"NOX_MODEL_MAP": env.R + "/map.json"}):
+            self.assertEqual(RC.main([item()], ["x"], env), RC.HOLD_EXIT)
+        self.assertEqual(moved, [])
+
     def test_kernel_threads_do_not_cause_unknown_but_real_unreadable_process_does(self):
         proc = tempfile.mkdtemp()
         def mkp(pid, flags, readable):

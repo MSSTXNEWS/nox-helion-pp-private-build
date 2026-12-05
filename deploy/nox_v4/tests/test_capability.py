@@ -7,7 +7,14 @@ class T(unittest.TestCase):
     def reg(self, evidence=None, live=None): return C.build_registry(None, live, evidence)
     def test_catalog_and_exclusions(self):
         mp, cand, pol = C.load_catalog(); names = {e["name"] for e in mp}; ex = [x["name"] for x in pol["retired_by_owner"]]
-        self.assertEqual(len(mp), 92); self.assertEqual(len(ex), 23); self.assertEqual(sum(n in names for n in ex), 20); self.assertEqual(sum(n not in names for n in ex), 3)
+        # Exec4 v4.2 has 92 historical catalog decisions. The retired
+        # gpt-oss-120b tombstone is intentionally absent from the runtime map.
+        self.assertEqual(len(mp), len(names))
+        self.assertEqual(len(names | {"gpt-oss-120b"}), 92)
+        self.assertNotIn("gpt-oss-120b", names)
+        self.assertEqual(len(ex), 23)
+        self.assertEqual(set(ex) - names, {"gpt-oss-120b", "mmarco-rerank", "qwen35-4b-critic", "qwen35-0.8b"})
+        self.assertEqual(len(set(ex) & names), 19)
         self.assertNotIn("e5-small", ex)
         spec = importlib.util.spec_from_file_location("cr", os.path.join(HERE, "..", "..", "nox_consolidate_remove.py")); m = importlib.util.module_from_spec(spec); sys.argv = ["x"]; spec.loader.exec_module(m)
         self.assertEqual({i["name"] for i in m.ITEMS} | {"gpt-oss-120b"}, set(ex))      # согласовано с pinned ITEMS
@@ -47,7 +54,10 @@ class T(unittest.TestCase):
         tr = C.assign(dict(id="t", type="small_edit"), r)       # урок влияет на будущее решение: coder-30b с негативным опытом не выбирается для edit_apply первым
         self.assertNotEqual(next(q for q in tr["roles"] if q["role"] == "edit_apply")["chosen"][0]["name"], "coder-30b")
     def test_coverage_every_entry_has_assignment_or_hold(self):
-        cov = C.coverage_report(self.reg()); self.assertEqual(len(cov), 95); self.assertTrue(all(v["assigned"] or v["hold"] for v in cov.values()))
+        cov = C.coverage_report(self.reg())
+        self.assertNotIn("gpt-oss-120b", cov)
+        self.assertEqual(len(set(cov) | {"gpt-oss-120b"}), 95)
+        self.assertTrue(all(v["assigned"] or v["hold"] for v in cov.values()))
     def test_rank_live_models_not_by_size(self):
         r = self.reg(ev({("qwen25-coder-7b", "code"): (9, 1)}))
         live = [dict(name="coder-30b", model="coder-30b", url="u1", via="swap", vram_gb=18), dict(name="qwen25-coder-7b", model="qwen25-coder-7b", url="u2", via="direct", vram_gb=4), dict(name="mystery", model="mystery", url="u3", via="direct")]

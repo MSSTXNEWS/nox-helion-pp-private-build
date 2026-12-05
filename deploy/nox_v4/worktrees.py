@@ -13,7 +13,7 @@
 Всё это инфраструктура: модели не загружает, GPU не занимает, веса не трогает.
 """
 import concurrent.futures as cf
-import fcntl, json, math, os, re, resource, shutil, subprocess, sys, tempfile, threading, time
+import fcntl, json, os, re, resource, shutil, subprocess, sys, tempfile, threading, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v4common as V
@@ -89,6 +89,7 @@ def _run_cmd(cmd, cwd, timeout, sandbox, ws=None):
 
 def integrate_branches(repo, base, branches, contract_cmds, e2e_cmd=None, *, sandbox=True, timeout=120, root=None, cleanup=True):
     """Настоящее объединённое дерево. branches — имена веток от общего base. -> receipt (merge_ok, tree_sha, target_sha, solo/combined результаты, conflicts)."""
+    branches = list(branches); contract_cmds = list(contract_cmds)
     repo = os.path.realpath(repo); rc, target = git(["rev-parse", "--verify", base + "^{commit}"], repo)
     if rc: raise IsolationError("base не найден")
     solo = {}
@@ -106,13 +107,16 @@ def integrate_branches(repo, base, branches, contract_cmds, e2e_cmd=None, *, san
                 git(["merge", "--abort"], iw["path"]); break
             merged.append(b)
         rc, tree = git(["rev-parse", "HEAD^{tree}"], iw["path"]); rc, head = git(["rev-parse", "HEAD"], iw["path"])
-        combined = [_run_cmd(c, iw["path"], timeout, sandbox) for c in contract_cmds] if not conflicts else []
-        e2e = _run_cmd(e2e_cmd, iw["path"], timeout, sandbox) if (e2e_cmd and not conflicts) else None
+        complete_merge = not conflicts and merged == branches
+        combined = [_run_cmd(c, iw["path"], timeout, sandbox) for c in contract_cmds] if complete_merge else []
+        e2e = _run_cmd(e2e_cmd, iw["path"], timeout, sandbox) if (e2e_cmd and complete_merge) else None
         both_ok = bool(combined) and all(x["status"] == "PASS" for x in combined) and (e2e is None or e2e["status"] == "PASS")
         rec = dict(schema="nox.integration.receipt.v1", target_sha=target, branches=list(branches), merged=merged, conflicts=sorted(set(conflicts)), tree_sha=tree, integration_head=head,
                    solo_green={b: all(v) for b, v in solo.items()}, combined=[dict(status=x["status"], rc=x["rc"]) for x in combined], e2e=(e2e or {}).get("status"),
-                   sandboxed=sandbox, merge_ok=(not conflicts) and both_ok, blocked_reason=None)
+                   sandboxed=sandbox, merge_ok=complete_merge and bool(branches) and both_ok and all(all(v) for v in solo.values()), blocked_reason=None)
         if conflicts: rec["blocked_reason"] = "конфликт слияния: " + ", ".join(sorted(set(conflicts)))
+        elif not complete_merge or not branches: rec["blocked_reason"] = "неполное объединённое дерево"
+        elif not all(rec["solo_green"].values()): rec["blocked_reason"] = "соло-проверка не пройдена"
         elif not both_ok and all(rec["solo_green"].values()): rec["blocked_reason"] = "соло PASS, вместе FAIL: интеграция заблокирована"
         elif not both_ok: rec["blocked_reason"] = "контрактные проверки не пройдены на объединённом дереве"
         rec["worktree"] = dict(path=iw["path"], branch=iw["branch"], base=iw["base"])
@@ -227,28 +231,119 @@ def check_paths_within(ws, paths):
 
 
 # ---------------- CPU ----------------
+def _read_cpu_control(path):
+    try:
+        with open(path, encoding="ascii") as fh:
+            return fh.read().strip()
+    except (OSError, UnicodeError):
+        return ""
+
+
+def _cpu_cgroup_dirs():
+    """Visible v2 cgroup directories, including every quota-bearing ancestor."""
+    def unescape(value):
+        return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), value)
+
+    rel = next((ln[3:] for ln in _read_cpu_control("/proc/self/cgroup").splitlines()
+                if ln.startswith("0::")), None)
+    if rel is None or not rel.startswith("/") or ".." in rel.split("/"):
+        return ["/sys/fs/cgroup"]
+    paths = []
+    for line in _read_cpu_control("/proc/self/mountinfo").splitlines():
+        left, sep, right = line.partition(" - ")
+        fields = left.split()
+        if not sep or len(fields) < 5 or not right.startswith("cgroup2 "):
+            continue
+        root, mount = (os.path.normpath(unescape(x)) for x in fields[3:5])
+        if not (root.startswith("/") and mount.startswith("/")):
+            continue
+        if rel == root or rel.startswith(root.rstrip("/") + "/"):
+            suffix = rel[len(root):].lstrip("/")
+        else:
+            continue  # This mount does not contain our cgroup.
+        p = os.path.join(mount, suffix) if suffix else mount
+        while True:
+            if p not in paths:
+                paths.append(p)
+            if p == mount:
+                break
+            p = os.path.dirname(p)
+    return paths or ["/sys/fs/cgroup"]
+
+
+def _cpu_ranges(value):
+    """Parse Linux cpulists without expanding very large numeric ranges."""
+    intervals = []
+    for token in value.split(","):
+        m = re.fullmatch(r"([0-9]+)(?:-([0-9]+))?", token)
+        if not m:
+            return ()
+        lo = int(m[1])
+        hi = int(m[2] or m[1])
+        if hi < lo:
+            return ()
+        intervals.append((lo, hi))
+    merged = []
+    for lo, hi in sorted(intervals):
+        if merged and lo <= merged[-1][1] + 1:
+            prev_lo, prev_hi = merged.pop()
+            lo, hi = prev_lo, max(hi, prev_hi)
+        merged.append((lo, hi))
+    return merged
+
+
 def cpu_budget():
-    """Потоки по cpu.max/cpuset/affinity (не по nproc хоста). workers = половина доступного, минимум 1: остальное остаётся чату и GPU-обвязке."""
-    n = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
-    quota = None
-    for p in ("/sys/fs/cgroup/cpu.max",):
+    """Combine process affinity and effective cpusets with the tightest visible v2 quota.
+
+    Background workers reserve half the resulting whole CPUs, with one worker
+    as the minimum for fractional quotas. Reported CPUs are not host capacity.
+    """
+    affinity = None
+    if hasattr(os, "sched_getaffinity"):
         try:
-            q, per = open(p).read().split()[:2]
-            if q != "max": quota = int(q) / int(per)
-        except (OSError, ValueError): pass
-    cpus = min(n, math.ceil(quota)) if quota else n
+            affinity = os.sched_getaffinity(0) or None
+        except (OSError, NotImplementedError):
+            pass
+    n = len(affinity) if affinity is not None else (os.cpu_count() or 1)
+    available = affinity
+    cpuset_cap = n
+    quota, quota_whole = None, n
+    for p in _cpu_cgroup_dirs():
+        field = _read_cpu_control(os.path.join(p, "cpu.max")).split()
+        if len(field) == 2 and all(re.fullmatch(r"[0-9]+", x) for x in field):
+            q, period = map(int, field)
+            if q > 0 and period > 0:
+                value = q / period
+                quota = value if quota is None else min(quota, value)
+                quota_whole = min(quota_whole, q // period)
+        ranges = _cpu_ranges(_read_cpu_control(os.path.join(p, "cpuset.cpus.effective")))
+        if not ranges:
+            ranges = _cpu_ranges(_read_cpu_control(os.path.join(p, "cpuset.cpus")))
+        if ranges:
+            cpuset_cap = min(cpuset_cap, sum(hi - lo + 1 for lo, hi in ranges))
+            if available is not None:
+                available = {i for i in available if any(lo <= i <= hi for lo, hi in ranges)}
+    capacity = len(available) if available is not None else cpuset_cap
+    cpus = max(1, min(n, capacity, quota_whole))
     return dict(cpus=cpus, workers=max(1, cpus // 2), cgroup_quota=quota, affinity=n)
 
 
 def run_parallel(jobs, workers=None, cancel=None):
-    """jobs: {name: callable}. Параллельно в общем CPU-бюджете; cancel (Event) проверяется перед стартом каждой задачи — STOP/чат обслуживаются."""
-    workers = workers or cpu_budget()["workers"]; cancel = cancel or threading.Event(); out = {}
+    """Cap explicit worker requests at the measured CPU budget."""
+    limit = cpu_budget()["workers"]
+    if workers is not None and (isinstance(workers, bool) or not isinstance(workers, int) or workers < 1):
+        raise ValueError("workers must be a positive integer or None")
+    workers = limit if workers is None else min(workers, limit)
+    cancel = cancel if cancel is not None else threading.Event()
+    out = {}
     def wrap(f):
-        if cancel.is_set(): return dict(status="CANCELLED")
+        if cancel.is_set():
+            return dict(status="CANCELLED")
         return f()
     with cf.ThreadPoolExecutor(max_workers=workers) as ex:
         futs = {k: ex.submit(wrap, f) for k, f in jobs.items()}
-        for k, f in futs.items(): out[k] = f.result()
+        for k, f in futs.items():
+            out[k] = f.result()
     return out
 
 

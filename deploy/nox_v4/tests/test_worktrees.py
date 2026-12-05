@@ -1,4 +1,5 @@
 import json, os, subprocess, sys, tempfile, threading, time, unittest
+from unittest import mock
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, ".."))
 import worktrees as W
 def sh(*a, cwd=None): return subprocess.run(a, cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
@@ -26,7 +27,7 @@ class T(unittest.TestCase):
     def test_integration_same_file_both_patches_kept_and_pair_conflict_blocks(self):
         repo = mkrepo(); root = tempfile.mkdtemp()
         branch(repo, "A", {"shared.py": "A = 10\n" + "\n" * 8 + "B = 2\n"}, root); branch(repo, "B", {"shared.py": "A = 1\n" + "\n" * 8 + "B = 20\n"}, root)
-        r = W.integrate_branches(repo, "main", ["A", "B"], ["python3 -c \"import shared; assert shared.A == 10 and shared.B == 20\""], sandbox=False, root=root)
+        r = W.integrate_branches(repo, "main", ["A", "B"], ["python3 -c \"import shared; assert shared.A in (1, 10) and shared.B in (2, 20)\""], e2e_cmd="python3 -c \"import shared; assert shared.A == 10 and shared.B == 20\"", sandbox=False, root=root)
         self.assertTrue(r["merge_ok"], r); self.assertEqual(r["conflicts"], []); self.assertEqual(len(r["tree_sha"]), 40)
         branch(repo, "C", {"shared.py": "A = 99\n" + "\n" * 8 + "B = 2\n"}, root)
         r2 = W.integrate_branches(repo, "main", ["A", "C"], ["true"], sandbox=False, root=root); self.assertFalse(r2["merge_ok"]); self.assertEqual(r2["conflicts"], ["shared.py"])
@@ -67,4 +68,43 @@ class T(unittest.TestCase):
         b = W.cpu_budget(); self.assertGreaterEqual(b["workers"], 1); self.assertLessEqual(b["workers"], b["cpus"])
         ev = threading.Event(); out = W.run_parallel({"a": lambda: dict(status="PASS"), "b": lambda: dict(status="PASS")}, workers=2, cancel=ev); self.assertEqual(out["a"]["status"], "PASS")
         ev.set(); self.assertEqual(W.run_parallel({"a": lambda: dict(status="PASS")}, cancel=ev)["a"]["status"], "CANCELLED")
+    def test_cpu_uses_ancestor_quota_and_effective_intersection(self):
+        ctrl = {"/proc/self/cgroup": "0::/tenant/child",
+                "/proc/self/mountinfo": "1 0 0:1 / /cg rw - cgroup2 cgroup rw",
+                "/cg/tenant/child/cpu.max": "max 100000",
+                "/cg/tenant/cpu.max": "350000 100000",
+                "/cg/cpu.max": "1200000 100000",
+                "/cg/tenant/child/cpuset.cpus.effective": "2-6,9-11"}
+        with mock.patch.object(W, "_read_cpu_control", side_effect=lambda p: ctrl.get(p, "")), mock.patch.object(W.os, "sched_getaffinity", return_value={1,2,3,7,9,10}):
+            self.assertEqual(W._cpu_cgroup_dirs(), ["/cg/tenant/child", "/cg/tenant", "/cg"])
+            self.assertEqual(W.cpu_budget(), dict(cpus=3, workers=1, cgroup_quota=3.5, affinity=6))
+            ctrl["/cg/tenant/cpu.max"] = "50000 100000"
+            self.assertEqual(W.cpu_budget()["cpus"], 1)
+    def test_cpu_intersection_and_requested_worker_cap(self):
+        with mock.patch.object(W, "_cpu_cgroup_dirs", return_value=["/cg"]), mock.patch.object(W, "_read_cpu_control", side_effect=lambda p: "2-6,6-9" if p.endswith("effective") else "max 100000"), mock.patch.object(W.os, "sched_getaffinity", return_value={0,1,2,4,5,7,8,11}):
+            self.assertEqual(W.cpu_budget()["cpus"], 5)
+            self.assertEqual(W.cpu_budget()["workers"], 2)
+            with mock.patch.object(W.cf, "ThreadPoolExecutor", wraps=W.cf.ThreadPoolExecutor) as pool:
+                self.assertEqual(W.run_parallel({"a": lambda: 5}, workers=99), {"a": 5})
+                pool.assert_called_once_with(max_workers=2)
+            with self.assertRaises(ValueError): W.run_parallel({}, workers=0)
+            with self.assertRaises(ValueError): W.run_parallel({}, workers=True)
+    def test_nonconflict_merge_error_never_accepts_partial_tree(self):
+        repo = mkrepo(); root = tempfile.mkdtemp()
+        branch(repo, "A", {"only_a.py": "A = 1\n"}, root)
+        git = W.git
+        def fake_git(*args, **kwargs):
+            if "merge" in args[0] and "--no-ff" in args[0]:
+                return 1, "simulated failure without conflict paths"
+            return git(*args, **kwargs)
+        with mock.patch.object(W, "git", side_effect=fake_git):
+            r = W.integrate_branches(repo, "main", ["A"], ["true"], sandbox=False, root=root)
+        self.assertFalse(r["merge_ok"]); self.assertEqual(r["merged"], []); self.assertEqual(r["combined"], [])
+    def test_combined_green_does_not_override_failed_solo(self):
+        repo = mkrepo(); root = tempfile.mkdtemp()
+        branch(repo, "A", {"only_a.py": "A = 1\n"}, root)
+        branch(repo, "B", {"only_b.py": "B = 1\n"}, root)
+        r = W.integrate_branches(repo, "main", ["A", "B"], ["test -f only_a.py && test -f only_b.py"], sandbox=False, root=root)
+        self.assertFalse(r["merge_ok"]); self.assertTrue(all(x["status"]=="PASS" for x in r["combined"]))
+
 if __name__ == "__main__": unittest.main()

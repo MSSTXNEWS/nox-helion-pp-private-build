@@ -26,6 +26,19 @@ CORE = re.compile(r"(^|/)(body|opus-?35b|qwen3\.6|huihui|glm-?4|coder-?30b|qwq|g
 TRAIN = re.compile(r"train|lora|adapter|checkpoint|ckpt|finetune|fine-tune|dataset|optimizer|nox_v\d", re.I)
 NON_MODEL_COVERAGE = {"razum"}      # код-модуль, а не checkpoint: покрытие только по квитанции
 STATES = ("planned", "replacement_verified", "quiesced", "committed", "blocked", "partial")
+PLAN_SCHEMA = "nox.removal.plan.v2"
+HOLD_EXIT = 75
+PARTIAL_EXIT = 74
+
+
+def removal_policy(max_gb=60, max_core=2):
+    return dict(version="replacement-proof-v2", max_gb=max_gb, max_core=max_core,
+                core_pattern=CORE.pattern, core_flags=CORE.flags,
+                train_pattern=TRAIN.pattern, train_flags=TRAIN.flags,
+                weight_extensions=list(STRICT_WEIGHT_EXT),
+                non_model_coverage=sorted(NON_MODEL_COVERAGE),
+                quiescence="full-proc-visibility-no-open-members",
+                stop_on_partial=True)
 
 
 # ---------------- примитивы ----------------
@@ -241,7 +254,24 @@ def gather_files(env, it, by_name, cover_real):
 
 
 def load_receipts(env):
-    return V.jload(env.ST + "/successor_receipts.json", {}) or {}
+    rows = V.jload(env.ST + "/successor_receipts.json", {}) or {}
+    return rows if isinstance(rows, dict) else {}
+
+
+def receipt_fingerprint(receipt):
+    return V.sha256_obj(receipt) if isinstance(receipt, dict) else None
+
+
+def plan_fingerprint(plan):
+    fields = ("path", "real", "where", "st_dev", "st_ino", "size", "mtime_ns", "sha256")
+    return V.sha256_obj(dict(
+        schema=plan["schema"], model_map=plan["map"], model_map_sha=plan["model_map_sha"],
+        scope_sha=plan["scope_sha"], policy=plan["policy"], core_hit=plan["core_hit"],
+        visibility=plan["visibility"].get("status"),
+        items=[dict(id=r["id"], name=r["name"], fn=r["fn"], langs=r["langs"],
+                    covered_by=r["covered_by"], receipt=r["receipt"], receipt_sha=r["receipt_sha"],
+                    state=r["state"], planned_bytes=r["planned_bytes"],
+                    files=[{k: f[k] for k in fields} for f in r["files"]]) for r in plan["items"]]))
 
 
 def coverage(env, it, by_name, receipts, name_bad):
@@ -249,7 +279,7 @@ def coverage(env, it, by_name, receipts, name_bad):
     why = []
     if it["id"] in name_bad: why.append("cov-имена не найдены в карте: %s" % name_bad[it["id"]])
     r = receipts.get(it["id"])
-    if not r: return False, why + ["нет квитанции покрытия (функция=%s, языки=%s): порт/longctx/grep — не доказательство" % (it.get("fn"), it.get("langs"))]
+    if not isinstance(r, dict) or not r: return False, why + ["нет квитанции покрытия (функция=%s, языки=%s): порт/longctx/grep — не доказательство" % (it.get("fn"), it.get("langs"))]
     for k in ("receipt_id", "verified_by", "successor", "function", "languages", "version", "real_tasks"):
         if not r.get(k): why.append("квитанция без поля " + k)
     if r.get("function") != it.get("fn"): why.append("квитанция покрывает функцию %r, нужна %r" % (r.get("function"), it.get("fn")))
@@ -260,19 +290,36 @@ def coverage(env, it, by_name, receipts, name_bad):
     if sn in by_name and by_name[sn].get("path"):
         a = artifact_set(abs_p(env, by_name[sn]["path"]))
         if a["status"] != "COMPLETE": why.append("artifact set преемника %s: %s %s" % (sn, a["status"], a["problems"][:2]))
-        for f in r.get("successor_files") or []:   # идентичность преемника не менялась после проверки
-            p = os.path.join(abs_p(env, by_name[sn]["path"]), f["rel"])
+        successor_files = r.get("successor_files")
+        if not isinstance(successor_files, list):
+            successor_files = []
+        root = abs_p(env, by_name[sn]["path"])
+        seen = set()
+        for f in successor_files:    # идентичность преемника не менялась после проверки
+            rel = f.get("rel") if isinstance(f, dict) else None
+            if (not isinstance(rel, str) or os.path.isabs(rel) or rel in seen
+                    or any(part in ("", ".", "..") for part in rel.split(os.sep))):
+                why.append("некорректный или повторный путь в квитанции преемника")
+                continue
+            seen.add(rel)
+            p = os.path.join(root, rel)
+            if not real_inside(p, [root])[0]:
+                why.append("путь квитанции преемника вне каталога: " + rel)
+                continue
             try:
                 cur = identity(p)
                 if cur["size"] != f.get("size") or cur["mtime_ns"] != f.get("mtime_ns"): why.append("преемник изменился после проверки: " + f["rel"])
             except OSError: why.append("файл преемника исчез: " + f["rel"])
+        if not seen or not set(a["weights"]) <= seen:
+            why.append("квитанция преемника не фиксирует каждый файл весов")
     elif sn not in NON_MODEL_COVERAGE and sn != "holder":
         why.append("преемник %r не найден в карте" % sn)
     return (not why), why
 
 
 # ---------------- план и состояние ----------------
-def build_plan(env, items, mp, mpath):
+def build_plan(env, items, mp, mpath, *, max_gb=60, max_core=2):
+    items = list(items)
     by_name = {e["name"]: e for e in mp}
     name_bad = check_cov_names(items, by_name)
     cover_real = set()
@@ -298,13 +345,21 @@ def build_plan(env, items, mp, mpath):
             if blocked:
                 hashed.append(dict(f, sha256="NOT_COMPUTED(blocked)")); continue
             try: h = env.sha(f["path"])
-            except OSError: h = "ERR"; blocked.append("ошибка SHA: " + f["path"])
+            except OSError: h = None
+            if not isinstance(h, str) or not re.fullmatch(r"[a-f0-9]{64}", h):
+                h = "ERR"; blocked.append("ошибка SHA: " + f["path"])
             hashed.append(dict(f, sha256=h))
+        proof = receipts.get(it["id"])
+        if not hashed and not blocked:
+            blocked.append("нет точного набора файлов к снятию")
         rows.append(dict(id=it["id"], name=it["name"], fn=it.get("fn"), langs=it.get("langs"), covered_by=it["cov"]["names"], files=hashed, planned_bytes=sum(f["size"] for f in hashed),
-                         state="blocked" if blocked else "replacement_verified", reason=blocked, receipt=(receipts.get(it["id"]) or {}).get("receipt_id")))
-    plan = dict(schema="nox.removal.plan.v1", map=mpath, items=rows, core_hit=core_hit, visibility=vis)
-    core = dict(items=[dict(id=r["id"], files=[(f["path"], f["st_dev"], f["st_ino"], f["size"], f["mtime_ns"], f["sha256"]) for f in r["files"]]) for r in rows])
-    plan["plan_sha"] = V.sha256_obj(core)
+                         state="blocked" if blocked else "replacement_verified", reason=blocked,
+                         receipt=proof.get("receipt_id") if isinstance(proof, dict) else None,
+                         receipt_sha=receipt_fingerprint(proof)))
+    plan = dict(schema=PLAN_SCHEMA, map=mpath, model_map_sha=V.sha256_obj(mp),
+                scope_sha=V.sha256_obj(items), policy=removal_policy(max_gb, max_core),
+                items=rows, core_hit=core_hit, visibility=vis)
+    plan["plan_sha"] = plan_fingerprint(plan)
     return plan
 
 
@@ -318,8 +373,13 @@ def write_plan_once(env, plan):
 
 def consent_ok(env, plan):
     c = V.jload(env.ST + "/owner_consent.json", {}) or {}
-    x = c.get("consolidate_remove") or {}
-    return bool(x.get("approved_by") == "owner" and x.get("plan_sha") == plan["plan_sha"])
+    x = c.get("consolidate_remove") if isinstance(c, dict) else None
+    if not isinstance(x, dict) or plan.get("schema") != PLAN_SCHEMA:
+        return False
+    try:
+        return bool(x.get("approved_by") == "owner" and x.get("plan_sha") == plan["plan_sha"] == plan_fingerprint(plan))
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 def journal(env, **kw): V.jappend(env.ST + "/consolidate_journal.jsonl", kw)
@@ -335,6 +395,16 @@ def lease(env):
 def apply_plan(env, plan, max_gb=60, max_core=2):
     """Исполнение плана ТОЛЬКО при согласии владельца. Двухфазно по позиции: (1) проверка всех файлов, (2) удаление; стоп при partial."""
     state = V.jload(env.ST + "/consolidate_state.json", {}) or {}
+    try:
+        exact_plan = (plan.get("schema") == PLAN_SCHEMA and plan.get("policy") == removal_policy(max_gb, max_core)
+                      and plan.get("plan_sha") == plan_fingerprint(plan))
+    except (KeyError, TypeError, ValueError):
+        exact_plan = False
+    if not exact_plan:
+        for r in plan["items"]:
+            if r["state"] == "replacement_verified":
+                r["state"], r["reason"] = "blocked", ["план или политика изменились после расчёта plan_sha"]
+        return plan
     total = sum(r["planned_bytes"] for r in plan["items"] if r["state"] == "replacement_verified") / GB
     if total > max_gb or plan["core_hit"] > max_core:
         for r in plan["items"]:
@@ -349,8 +419,14 @@ def apply_plan(env, plan, max_gb=60, max_core=2):
     try:
         for r in plan["items"]:
             if stop and r["state"] == "replacement_verified": r["state"], r["reason"] = "blocked", ["остановка после partial: дальнейшая очистка не выполняется"]; continue
-            if state.get(r["id"], {}).get("state") == "committed": r["state"], r["freed_bytes"] = "committed", state[r["id"]].get("freed_bytes", 0); continue
+            previous = state.get(r["id"], {})
+            if previous.get("state") == "committed" and previous.get("plan_sha") == plan["plan_sha"] and all(not os.path.lexists(f["path"]) for f in r["files"]):
+                r["state"], r["freed_bytes"] = "committed", previous.get("freed_bytes", 0)
+                continue
             if r["state"] != "replacement_verified": continue
+            if not r["files"] or not r["receipt_sha"] or r["receipt_sha"] != receipt_fingerprint(load_receipts(env).get(r["id"])):
+                r["state"], r["reason"] = "blocked", ["точная квитанция преемника изменилась или недоступна под lease"]
+                journal(env, ev="blocked", id=r["id"], why=r["reason"]); continue
             opened, vis = env.open_files()                         # перепроверка под lease
             if vis["status"] != "FULL" or any(f["real"] in opened for f in r["files"]):
                 r["state"], r["reason"] = "blocked", ["под lease: процессы UNKNOWN либо набор занят"]; journal(env, ev="blocked", id=r["id"], why=r["reason"]); continue
@@ -409,13 +485,14 @@ def main(items, argv, env=None):
     os.makedirs(env.ST, exist_ok=True)
     mp, mpath = load_map(env)
     if len(mp) < 40:
-        print("HOLD: model_map.json не найдена/мала (%d, %s) — НИЧЕГО не трогаю" % (len(mp), mpath)); return 0
+        print("HOLD: model_map.json не найдена/мала (%d, %s) — НИЧЕГО не трогаю" % (len(mp), mpath)); return HOLD_EXIT
     plan = build_plan(env, items, mp, mpath); path = write_plan_once(env, plan); consent = consent_ok(env, plan)
     # совместимый tsv-манифест (path,size,sha256,where,id,name,reason)
     with open(env.ST + "/consolidate_manifest.tsv", "w", encoding="utf-8") as mf:
         mf.write("path\tsize\tsha256\twhere\tid\tname\tstate\n")
         for r in plan["items"]:
             for f in r["files"]: mf.write("%s\t%d\t%s\t%s\t%s\t%s\t%s\n" % (f["path"], f["size"], f["sha256"], f["where"], r["id"], r["name"], r["state"]))
+    applied = False
     if apply:
         if not consent:
             print("ОТКАЗ: --apply без owner_consent.json для plan_sha=%s — физическое снятие ждёт согласия владельца" % plan["plan_sha"][:16])
@@ -423,6 +500,12 @@ def main(items, argv, env=None):
             print("ОТКАЗ: remover не подставлен (нужен явный --i-understand-physical-removal)")
         else:
             plan = apply_plan(env, plan)
+            applied = True
             disable_roles(env, [r["name"] for r in plan["items"] if r["state"] == "committed"])
-    for ln in report(env, plan, apply and consent, consent): print(ln)
+    for ln in report(env, plan, applied, consent): print(ln)
+    states = {r["state"] for r in plan["items"]}
+    if "partial" in states:
+        return PARTIAL_EXIT
+    if (apply and (not applied or states != {"committed"})) or (not apply and states != {"replacement_verified"}):
+        return HOLD_EXIT
     return 0

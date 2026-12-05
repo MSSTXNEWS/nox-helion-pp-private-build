@@ -10,6 +10,35 @@ jobs:
           name: Pinned Exec3 integration tests (offline fixtures)
           command: python3 -B publish/09-ops/exec3-integrated-ci/run.py
           no_output_timeout: 5m
+  nox-exec4-offline:
+    docker:
+      - image: cimg/python:3.12-node
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Exec4 optimization contracts (offline fixtures)
+          command: |
+            python3 -B - <<'PY'
+            import pathlib
+            import unittest
+
+            start = pathlib.Path("deploy/nox_v4/tests")
+            sheet = pathlib.Path("docs/NOX_EXEC_4_UNIFIED_OPTIMIZATION_v4.md")
+            if not start.is_dir() or not sheet.is_file():
+                raise SystemExit("Exec4 test directory or versioned source sheet is missing")
+            suite = unittest.TestSuite()
+            for source, pattern in ((start, "test_*.py"),
+                                    ("tests", "test_ram_budget.py"),
+                                    ("deploy/tests", "test_hf_cache_prune.py")):
+                part = unittest.TestLoader().discover(str(source), pattern=pattern)
+                if not part.countTestCases():
+                    raise SystemExit(f"Exec4 test discovery returned no tests: {source}")
+                suite.addTests(part)
+            result = unittest.TextTestRunner(verbosity=2).run(suite)
+            raise SystemExit(0 if result.wasSuccessful() and not result.skipped else 1)
+            PY
+          no_output_timeout: 5m
 workflows:
   nox-validation:
     jobs:
@@ -19,3 +48,10 @@ workflows:
               only:
                 - ops-activate
                 - nox-integrated-validation
+      # Gate the validation branch before promoting to ops-activate.
+      - nox-exec4-offline:
+          filters:
+            branches:
+              only:
+                - nox-integrated-validation
+                - nox-exec4-v42-review
