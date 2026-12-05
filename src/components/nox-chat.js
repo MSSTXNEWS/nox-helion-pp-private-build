@@ -119,7 +119,7 @@ export class NoxChat extends HTMLElement {
   #buildCols() {
     const mk = (name, title, html, extra = '') => { const s = document.createElement('section'); s.className = 'col'; s.dataset.col = name; s.setAttribute('aria-label', title); s.innerHTML = `<header class="col-h"><span class="col-t">${title}</span>${extra}</header><div class="col-b">${html}</div>`; return s; };
     this.cols.projects = mk('projects', 'Диалоги и проекты',
-      `<wa-input class="srch sr-label" id="thSearch" size="s" label="Поиск по диалогам" placeholder="Поиск по диалогам" with-clear></wa-input><div id="thList" class="th-list" role="group" aria-label="Диалоги"></div>
+      `<wa-input class="srch sr-label" id="thSearch" size="s" label="Поиск по диалогам" placeholder="Поиск" with-clear></wa-input><div id="thList" class="th-list" role="group" aria-label="Диалоги"></div>
        <div class="row"><button type="button" class="nxb sec" id="thNew">${icon('plus', 16)}<span>Новый диалог</span></button></div>
        <div class="note"><nox-state status="HOLD" reason="серверный список диалогов не подключён: показан список этого браузера; сообщения читаются с /api/conv/&lt;id&gt;" source="localStorage nox.chat.threads" label="Список"></nox-state></div>`);
     this.cols.commands = mk('commands', 'Быстрые команды', `<div id="cmdList" class="cmd-list chips" role="group" aria-label="Быстрые команды"></div><div id="cmdOut" class="cmd-out" aria-live="polite">Результат команды — здесь, в чат не попадает.</div>

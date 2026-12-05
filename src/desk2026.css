@@ -243,7 +243,7 @@ nox-orbit{display:block}
 .hd-nt{display:none;margin-left:6px;font-size:12px;font-weight:600}
 @media (max-width:1240px){ .tb-name{display:none!important} }
 @media (min-width:900px){ nox-chat #hdNotes .hd-nt{display:inline} }
-@media (max-width:1100px){ .tb-logo{display:none!important} }
+@media (max-width:1100px){ .tb-logo{width:0!important;padding:0!important;overflow:hidden;visibility:hidden} }
 @media (max-height:800px){ nox-chat .hero-life{--s:52px;width:52px!important;height:52px!important;margin-top:4px!important} nox-chat .empty{justify-content:flex-start!important;padding-top:6px!important} nox-chat .feed{justify-content:flex-start!important} }
 @media (max-height:800px){ nox-chat .hero-life{transform:scale(.68);margin:-14px auto -16px!important} nox-chat .empty .fine{display:none!important} nox-chat .empty h2,nox-chat .empty .hero-t{margin:0 0 2px!important} }
 /* ≤1180: чат занимает всю высоту, без пустой полосы под композером; шапка чата компактнее */
@@ -270,4 +270,12 @@ nox-orbit{display:block}
   nox-chat .chat-h{gap:4px;padding-inline:8px}
 }
 @media (min-width:900px) and (max-width:1359px){ nox-chat .cluster .col-b{overflow-wrap:break-word!important} nox-chat .notes-w .nt-h,nox-chat .notes-w header,nox-chat .notes-w h3,nox-chat .notes-w h4{white-space:nowrap} .nt-add{font-size:12px;padding:0 4px;text-align:center} }
-.dk-row{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent 100%)}
+.dk-row{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%)}
+
+@media (min-width:900px) and (max-width:1359px){
+  nox-chat .cl-right{grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr)!important}
+  nox-chat .cl-right #tplIn{flex:1 1 100%!important}
+  nox-chat .cl-right .col-b>.row{flex-wrap:wrap}
+  nox-chat .cluster{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent)}
+  nox-chat .cluster .col{font-size:11.5px}
+}
