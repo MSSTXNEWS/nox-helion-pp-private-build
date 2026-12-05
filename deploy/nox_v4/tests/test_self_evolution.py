@@ -427,6 +427,27 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(r.returncode, 2)
             self.assertEqual(json.loads(r.stderr)["status"], "HOLD")
 
+    def test_invalid_metric_direction_is_contract_error_and_cli_hold(self):
+        key = self.root / "verifier.key"
+        key.write_bytes(KEY)
+        trust = self.root / "trust.json"
+        trust.write_text(json.dumps(dict(max_receipt_age_s=60, verifier_key_files={"independent": str(key)})))
+        invalid = self.root / "invalid-direction.json"
+        command = [sys.executable, E.__file__, "--db", self.path, "--trust", str(trust),
+                   "propose", str(invalid), "--packet-root", str(self.root / "packets")]
+        for value in [[], {}]:
+            m = copy.deepcopy(self.m)
+            m["evaluation"]["metrics"]["quality"]["direction"] = value
+            with self.subTest(value=value, interface="Python"):
+                with self.assertRaisesRegex(E.ContractError, "metric direction"):
+                    E.validate_manifest(m)
+            with self.subTest(value=value, interface="CLI"):
+                invalid.write_text(json.dumps(m))
+                r = subprocess.run(command, capture_output=True, text=True)
+                self.assertEqual(r.returncode, 2)
+                self.assertEqual(json.loads(r.stderr)["status"], "HOLD")
+                self.assertNotIn("Traceback", r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

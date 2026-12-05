@@ -109,7 +109,8 @@ def validate_manifest(m):
     metrics = e.get("metrics")
     require(isinstance(metrics, dict) and bool(metrics), "metrics")
     for key, spec in metrics.items():
-        require(text(key) and isinstance(spec, dict) and spec.get("direction") in {"higher", "lower"}, "metric direction")
+        require(text(key) and isinstance(spec, dict) and text(spec.get("direction"))
+                and spec["direction"] in {"higher", "lower"}, "metric direction")
         require(number(spec.get("max_regression")) and spec["max_regression"] >= 0, "regression budget")
     require(text(e.get("objective")) and e["objective"] in metrics and number(e.get("min_gain"))
             and e["min_gain"] > 0, "positive objective gain")
