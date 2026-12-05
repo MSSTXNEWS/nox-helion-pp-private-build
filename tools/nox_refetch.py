@@ -62,7 +62,7 @@ def local_files(e):
     d = os.path.join(R, e["path"]); out = []
     for dp, _, fs in os.walk(d):
         for f in fs:
-            if fnmatch.fnmatch(f.lower(), e["include"].lower()): out.append(os.path.join(dp, f))
+            if any(fnmatch.fnmatch(f.lower(), i.strip().lower()) for i in e["include"].split(",") if i.strip()): out.append(os.path.join(dp, f))
     return out
 def build(name):
     e = entry(name); m = load(); repo = e["repo"]
@@ -78,6 +78,12 @@ def build(name):
         sib = next((s for s in api.get("siblings", []) if s["rfilename"] == rel or s["rfilename"].endswith("/" + rel) or os.path.basename(s["rfilename"]) == os.path.basename(rel)), None)
         rsha = (sib or {}).get("lfs", {}).get("sha256"); rsize = (sib or {}).get("size")
         lsha = sha(lf); lsize = os.path.getsize(lf)
+        if sib and not rsha and lsize < (8 << 20):   # малый не-LFS файл: sha256 источника берём скачиванием (<8 МБ)
+            for _c, _b in CH:
+                try:
+                    with urllib.request.urlopen(urllib.request.Request("%s/%s/resolve/%s/%s" % (_b, repo, rev, sib["rfilename"]), headers={"User-Agent": "nox-refetch/1"}), timeout=40) as _r: rsha = hashlib.sha256(_r.read()).hexdigest()
+                    break
+                except Exception: pass
         ch = {}
         if sib:
             for c, base in CH: ch[c] = head("%s/%s/resolve/%s/%s" % (base, repo, rev, sib["rfilename"]))
@@ -135,5 +141,35 @@ def fetch(name):
                 r = rc("copyto", "%s%s" % (en["gdrive"]["path"], f["file"]), dst, "--transfers", "10", "--drive-chunk-size", "128M")
                 if r.returncode == 0 and sha(dst) == f["local_sha256"]: print("FETCHED", f["file"], "gdrive"); continue
             raise SystemExit("FETCH_FAIL " + f["file"])
+def ondemand_env(m):
+    names = sorted(n for n, e in m["entries"].items() if e.get("evicted"))
+    f = R + "/state/nox_compute.env"
+    try: t = open(f).read()
+    except Exception: return
+    import re
+    t = re.sub(r"\n# >>> NOX ONDEMAND >>>.*?# <<< NOX ONDEMAND <<<\n", "\n", t, flags=re.S)
+    t += '\n# >>> NOX ONDEMAND >>>\n# вынесены с диска по refetch-манифесту; загрузчик не тянет их заново, докачка on-demand (tools/nox_refetch.py fetch)\nexport NOX_LOAD_SKIP="${NOX_LOAD_SKIP:-},%s"\n# <<< NOX ONDEMAND <<<\n' % ",".join(names)
+    open(f, "w").write(t)
+def sweep(a):
+    """все модели карты с файлами на диске: build -> verified? -> evict (по одной, крупные первыми). Занятые/без источника ОСТАВЛЯЕМ и перечисляем."""
+    dry = "--dry" in a; res = []; ents = []
+    for e in json.load(open(MAP)):
+        fs = local_files(e)
+        if fs: ents.append((sum(os.path.getsize(x) for x in fs), e, fs))
+    ents.sort(key=lambda x: -x[0]); freed = 0
+    for sz, e, fs in ents:
+        n = e["name"]
+        if busy(fs): res.append((n, "LEFT", "busy(используется)", sz)); continue
+        try: build(n)
+        except SystemExit as ex: res.append((n, "LEFT", "build:" + str(ex)[:60], sz)); continue
+        except Exception as ex: res.append((n, "LEFT", "нет_источника:" + type(ex).__name__, sz)); continue
+        en = load()["entries"][n]
+        if not en["verified"]: res.append((n, "LEFT", "нет verified-источника (gated/sha/HEAD)", sz)); continue
+        if dry: res.append((n, "WOULD_EVICT", "ok", sz)); continue
+        try: evict(n); freed += sz; res.append((n, "EVICTED", "ok", sz)); ondemand_env(load())
+        except SystemExit as ex: res.append((n, "LEFT", str(ex)[:70], sz))
+    print("=== SWEEP ИТОГ freed_gb=%.2f ===" % (freed / 1e9))
+    for r in res: print("%s|%s|%s|%.2f" % (r[0], r[1], r[2], r[3] / 1e9))
+    json.dump(res, open(R + "/state/refetch_sweep.json", "w"), ensure_ascii=False, indent=1)
 if __name__ == "__main__":
-    c, *a = sys.argv[1:]; {"build": lambda: [build(x) for x in a], "evict": lambda: evict(a[0]), "fetch": lambda: fetch(a[0]), "offload": lambda: offload(a[0]), "gdrive_status": gdrive_status}[c]()
+    c, *a = sys.argv[1:]; {"build": lambda: [build(x) for x in a], "evict": lambda: evict(a[0]), "fetch": lambda: fetch(a[0]), "offload": lambda: offload(a[0]), "gdrive_status": gdrive_status, "sweep": lambda: sweep(a)}[c]()
