@@ -41,6 +41,12 @@ export async function mount(el, ctx = {}) {
     const k = e.key; if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(k)) return; e.preventDefault();
     const i = STUDIOS.findIndex((s) => s.id === cur.id), n = STUDIOS.length; const j = k === 'Home' ? 0 : k === 'End' ? n - 1 : (i + (k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1) + n) % n; open(STUDIOS[j].id, true);
   }, { signal: ac.signal });
+  /* заливка трека range (--rv) + значение справа: чисто представление */
+  const paintRange = (r) => { const mn = +r.min || 0, mx = +r.max || 100; r.style.setProperty('--rv', ((+r.value - mn) / ((mx - mn) || 1) * 100) + '%'); };
+  const rootEl = typeof view !== 'undefined' && view?.querySelectorAll ? view : document;
+  document.addEventListener('input', (e) => { if (e.target?.matches?.('.st input[type=range]')) paintRange(e.target); }, { signal: ac.signal });
+  const mo = new MutationObserver(() => rootEl.querySelectorAll?.('.st input[type=range]:not([data-rv])').forEach((r) => { r.dataset.rv = '1'; paintRange(r); }));
+  mo.observe(document.body, { childList: true, subtree: true });
   await open(cur.id);
-  return () => { ac.abort(); seq++; try { cleanup?.(); } catch { /* ok */ } };
+  return () => { ac.abort(); mo.disconnect(); seq++; try { cleanup?.(); } catch { /* ok */ } };
 }
