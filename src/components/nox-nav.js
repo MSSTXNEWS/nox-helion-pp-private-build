@@ -44,7 +44,7 @@ export class NoxTopbar extends HTMLElement {
       document.dispatchEvent(new CustomEvent('nox:stop'));
       clearInterval(tm); tm = setInterval(() => { left--; t.textContent = left + ' с'; if (left <= 0) { clearInterval(tm); t.textContent = 'нет квитанции'; st.removeAttribute('aria-busy'); document.dispatchEvent(new CustomEvent('nox:stop-timeout')); setTimeout(() => { t.hidden = true; }, 4000); } }, 1000);
     });
-    document.addEventListener('nox:stop-done', (e) => { clearInterval(tm); t.hidden = false; t.textContent = e.detail?.ok ? 'остановлено' : 'нечего останавливать'; st.removeAttribute('aria-busy'); setTimeout(() => { t.hidden = true; }, 3000); });
+    document.addEventListener('nox:stop-done', (e) => { clearInterval(tm); t.hidden = false; t.textContent = e.detail?.ok ? 'остановлено' : (e.detail?.reason || 'нет подтверждения остановки'); st.removeAttribute('aria-busy'); setTimeout(() => { t.hidden = true; }, 3000); });
   }
 }
 export class NoxDock extends HTMLElement {
