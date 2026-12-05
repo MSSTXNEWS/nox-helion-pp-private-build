@@ -90,7 +90,8 @@ def build(name):
         files.append({"file": rel, "remote_path": (sib or {}).get("rfilename"), "size": lsize, "remote_size": rsize, "local_sha256": lsha, "remote_lfs_sha256": rsha,
                       "sha_match": bool(rsha and rsha == lsha), "head": ch})
     ok = bool(files) and not gated and all(f["sha_match"] and f["size"] == f["remote_size"] and any(v in (200, 302) for v in f["head"].values()) for f in files)
-    m["entries"][name] = {"name": name, "role": e.get("fn_role"), "repo": repo, "revision": rev, "gated": gated, "include": e["include"], "path": e["path"],
+    _old = m["entries"].get(name, {})
+    m["entries"][name] = {"pc_files": _old.get("pc_files", {}), "name": name, "role": e.get("fn_role"), "repo": repo, "revision": rev, "gated": gated, "include": e["include"], "path": e["path"],
         "channels": ["hf:https://huggingface.co", "mirror:https://hf-mirror.com", "modelscope:UNVERIFIED"], "files": files, "total_gb": round(sum(f["size"] for f in files) / 1e9, 2),
         "verified": ok, "checked": time.strftime("%FT%TZ", time.gmtime()), "on_demand_refetch": True}
     save(m); print("MANIFEST", name, "verified=%s files=%d gb=%.2f gated=%s rev=%s" % (ok, len(files), m["entries"][name]["total_gb"], gated, rev))
@@ -111,9 +112,10 @@ def busy(paths):
         except PermissionError: return True
         except (FileNotFoundError, ProcessLookupError): pass
     return False
-def evict(name):
+def evict(name, allow_pc=False):
     m = load(); en = m["entries"].get(name)
-    if not en or not en["verified"]: raise SystemExit("REFUSE: нет verified-записи в манифесте для " + name)
+    pcok = bool(allow_pc and en and en.get("files") and all((en.get("pc_files", {}).get(f["file"]) or {}).get("sha_verified") and en["pc_files"][f["file"]].get("size") == f["size"] for f in en["files"]))
+    if not en or not (en["verified"] or pcok): raise SystemExit("REFUSE: нет verified-источника/sha-подтверждённой копии на ПК для " + name)
     e = entry(name); fs = local_files(e); want = {f["file"]: f for f in en["files"]}
     base = os.path.join(R, e["path"])
     for p in fs:
@@ -125,22 +127,62 @@ def evict(name):
         rel = os.path.relpath(p, base)
         if sha(p) != want[rel]["local_sha256"]: raise SystemExit("REFUSE: sha изменился " + rel)
         freed += os.path.getsize(p); os.remove(p); print("REMOVED", p)
+    os.makedirs(R + "/state/vacated", exist_ok=True)   # существующий механизм: dl_daemon/download_all/load_all_models пропускают такие записи
+    json.dump({"name": name, "reason": "refetch_manifest", "on_demand_refetch": True, "ts": time.strftime("%FT%TZ", time.gmtime())}, open(R + "/state/vacated/%s.manifest.json" % name, "w"))
     en["evicted"] = time.strftime("%FT%TZ", time.gmtime()); save(m); print("EVICT_OK", name, "freed_gb=%.2f" % (freed / 1e9))
+def pget(url, dst, size, n=10, chunk=64 << 20):
+    """10 потоков Range-запросов (aria2c на сервере нет), запись pwrite в предвыделенный файл, 3 повтора на кусок."""
+    from concurrent.futures import ThreadPoolExecutor
+    fd = os.open(dst, os.O_RDWR | os.O_CREAT); os.ftruncate(fd, size)
+    def part(o):
+        e = min(o + chunk, size) - 1
+        for k in range(3):
+            try:
+                r = urllib.request.Request(url, headers={"Range": "bytes=%d-%d" % (o, e), "User-Agent": "nox-refetch/1"})
+                with urllib.request.urlopen(r, timeout=90) as f:
+                    pos = o
+                    while True:
+                        b = f.read(1 << 20)
+                        if not b: break
+                        os.pwrite(fd, b, pos); pos += len(b)
+                    if pos == e + 1: return True
+            except Exception: time.sleep(2 * (k + 1))
+        return False
+    try:
+        with ThreadPoolExecutor(n) as ex: ok = all(ex.map(part, range(0, size, chunk)))
+    finally: os.close(fd)
+    return ok
 def fetch(name):
+    import fcntl
     m = load(); en = m["entries"][name]; base = os.path.join(R, en["path"]); os.makedirs(base, exist_ok=True)
+    lk = open(R + "/state/.refetch_%s.lock" % name, "w"); fcntl.flock(lk, fcntl.LOCK_EX)   # параллельные запросы ждут одну докачку
     for f in en["files"]:
         dst = os.path.join(base, f["file"]); os.makedirs(os.path.dirname(dst), exist_ok=True)
         if os.path.exists(dst) and os.path.getsize(dst) == f["size"] and sha(dst) == f["local_sha256"]: print("HAVE", f["file"]); continue
+        done = False
         for ch, b in CH:
             u = "%s/%s/resolve/%s/%s" % (b, en["repo"], en["revision"], f["remote_path"])
-            if shutil.which("aria2c"): rc = subprocess.call(["aria2c", "-x10", "-s10", "-k8M", "-c", "-d", os.path.dirname(dst), "-o", os.path.basename(dst), u])
-            else: rc = subprocess.call(["curl", "-L", "-C", "-", "--fail", "-o", dst, u])
-            if rc == 0 and sha(dst) == f["local_sha256"]: print("FETCHED", f["file"], ch); break
-        else:
-            if "gdrive" in en and gd_ready():
-                r = rc("copyto", "%s%s" % (en["gdrive"]["path"], f["file"]), dst, "--transfers", "10", "--drive-chunk-size", "128M")
-                if r.returncode == 0 and sha(dst) == f["local_sha256"]: print("FETCHED", f["file"], "gdrive"); continue
-            raise SystemExit("FETCH_FAIL " + f["file"])
+            if shutil.which("aria2c"): rcode = subprocess.call(["aria2c", "-x10", "-s10", "-k8M", "-c", "-d", os.path.dirname(dst), "-o", os.path.basename(dst), u]); ok = rcode == 0
+            else: ok = pget(u, dst + ".part", f["size"]); 
+            if ok and not shutil.which("aria2c") and os.path.exists(dst + ".part"): os.replace(dst + ".part", dst)
+            if ok and sha(dst) == f["local_sha256"]: print("FETCHED", f["file"], ch); done = True; break
+            if os.path.exists(dst): os.remove(dst)
+        if not done and "gdrive" in en and gd_ready():
+            r = rc("copyto", "%s%s" % (en["gdrive"]["path"], f["file"]), dst, "--transfers", "10", "--drive-chunk-size", "128M")
+            done = r.returncode == 0 and sha(dst) == f["local_sha256"]
+            if done: print("FETCHED", f["file"], "gdrive")
+        if not done: raise SystemExit("FETCH_FAIL " + f["file"])
+    try: os.remove(R + "/state/vacated/%s.manifest.json" % name)
+    except OSError: pass
+    en.pop("evicted", None); save(m); print("FETCH_OK", name)
+def ensure(path):
+    """по пути весов (из cmd llama-server): если файла нет и он в манифесте — докачать, затем вернуть управление."""
+    path = os.path.realpath(path)
+    if os.path.exists(path): return
+    for n, en in load()["entries"].items():
+        base = os.path.join(R, en["path"])
+        if any(os.path.realpath(os.path.join(base, f["file"])) == path for f in en["files"]): print("ensure: докачка", n, flush=True); fetch(n); return
+    print("ensure: нет в манифесте:", path)
 def ondemand_env(m):
     names = sorted(n for n, e in m["entries"].items() if e.get("evicted"))
     f = R + "/state/nox_compute.env"
@@ -172,4 +214,4 @@ def sweep(a):
     for r in res: print("%s|%s|%s|%.2f" % (r[0], r[1], r[2], r[3] / 1e9))
     json.dump(res, open(R + "/state/refetch_sweep.json", "w"), ensure_ascii=False, indent=1)
 if __name__ == "__main__":
-    c, *a = sys.argv[1:]; {"build": lambda: [build(x) for x in a], "evict": lambda: evict(a[0]), "fetch": lambda: fetch(a[0]), "offload": lambda: offload(a[0]), "gdrive_status": gdrive_status, "sweep": lambda: sweep(a)}[c]()
+    c, *a = sys.argv[1:]; {"build": lambda: [build(x) for x in a], "evict": lambda: evict(a[0]), "fetch": lambda: fetch(a[0]), "offload": lambda: offload(a[0]), "gdrive_status": gdrive_status, "sweep": lambda: sweep(a), "ensure": lambda: ensure(a[0])}[c]()
