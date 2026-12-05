@@ -104,3 +104,20 @@ label:has(#vmute){min-height:44px}
 .bd:not(.nopad){padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .hero,.shead,.sc{overflow-x:clip;max-width:100%}
 @media (prefers-reduced-motion:reduce){#vmute,#vmute::after{transition:none}}
+/* ревизор 2: шаги hero в 3 равные колонки, транспорт музыки, hit-area тоггла, сегмент длины, центровка пустого превью */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.steps li{min-width:0;padding:0 8px 0 5px;gap:6px;font-size:12px}.steps li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shero{isolation:isolate}.shero .scn.bg{inset:-2px}
+.tr5{grid-template-columns:44px minmax(0,1.7fr) 44px minmax(0,1fr) minmax(0,1fr)}
+.tr5 .btn{font-size:13px;padding:0 6px;gap:4px;overflow:hidden}
+#vmute{margin:7px 0}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}
+.seg3 button{all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--ln);background:var(--card,#fff);font:600 13px Inter;color:var(--tx);cursor:pointer;text-align:center}
+.seg3 button[aria-checked=true]{background:var(--fill);border-color:transparent;color:#1c0f03}
+.seg3 button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.canvas-wrap{display:grid;place-items:center;text-align:center}
+.steps li b{width:22px;height:22px;font-size:11px;flex:none}.steps li{font-size:11.5px;padding:0 6px 0 4px;gap:5px}.steps li span{text-overflow:clip}
+.shero .scn.bg{transform:scale(1.18);transform-origin:center}
+/* скрим под текстом постеров ленты */
+.quote-c::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(6,4,24,.72),rgba(6,4,24,.45) 60%,rgba(6,4,24,.2));pointer-events:none}
+.quote-c q{z-index:1}

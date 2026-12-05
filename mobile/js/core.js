@@ -83,7 +83,7 @@ export const SERVICES = [
   { id: 'cinema', t: 'Кино', s: 'локальное', g: 'Медиа', i: 'film', c: '#6b2fd0', go: '#/cinema' },
   { id: 'voice', t: 'Голос', s: 'ИИ-ассистент', g: 'Система', i: 'mic', c: '#c2570a', go: '#/ai' },
   { id: 'memory', t: 'Память', s: 'что я знаю', g: 'Система', i: 'users', c: '#0b7aa8', go: '#/memory' },
-  { id: 'self', t: '/self', s: 'о сборке', g: 'Система', i: 'lock', c: '#4b5162', go: '#/self' },
+  { id: 'self', t: 'Кто я', s: 'о сборке', g: 'Система', i: 'lock', c: '#4b5162', go: '#/self' },
   { id: 'settings', t: 'Настройки', s: 'миры, движение', g: 'Система', i: 'sliders', c: '#4b5162', go: '#/settings' }
 ];
 export const DESKTOP_ONLY = ['Конструктор', 'Ателье (холст)', 'Код-студия', 'Excalidraw-холст', 'PC CONTROL'];
