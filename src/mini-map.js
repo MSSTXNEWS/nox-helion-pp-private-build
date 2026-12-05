@@ -8,7 +8,7 @@ const engine = () => (engineP ||= Promise.all([loadEcharts(), fetch(new URL('../
 /** вид по границам точек: центр + масштаб (карта показывает ширину ≈ 416°/zoom при высоте 180°/zoom) */
 export function fitView(places) {
   const la = places.map((p) => p.lat), lo = places.map((p) => p.lon), sLat = Math.max(Math.max(...la) - Math.min(...la), 4), sLon = Math.max(Math.max(...lo) - Math.min(...lo), 6);
-  return { center: [(Math.max(...lo) + Math.min(...lo)) / 2, (Math.max(...la) + Math.min(...la)) / 2], zoom: Math.max(1, Math.min(6, 0.72 * Math.min(180 / sLat, 416 / sLon))) };
+  return { center: [(Math.max(...lo) + Math.min(...lo)) / 2, (Math.max(...la) + Math.min(...la)) / 2], zoom: Math.max(1, Math.min(14, 0.6 * Math.min(180 / sLat, 416 / sLon))) };
 }
 export const osmUrl = (p) => `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=14/${p.lat}/${p.lon}`;
 const fmtC = (p) => `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`;
@@ -24,6 +24,6 @@ export async function mountMiniMap(card, places) {
   const v = fitView(places), ch = E.init(box.querySelector('.tpl-map-c'), null, { renderer: 'canvas' }); box._chart = ch;
   ch.setOption({ animation: !reduce, backgroundColor: 'transparent',
     geo: { map: 'nox-mini-world', roam: false, center: v.center, zoom: v.zoom, itemStyle: { areaColor: col('--nox-surface-2', '#2a2a30'), borderColor: col('--nox-line-strong', '#777'), borderWidth: 0.6 }, emphasis: { disabled: true }, silent: true },
-    series: [{ type: 'scatter', coordinateSystem: 'geo', symbolSize: 20, data: places.map((p, i) => ({ name: p.name, value: [p.lon, p.lat, i + 1] })), itemStyle: { color: col('--nox-accent', '#e9b465'), borderColor: '#111', borderWidth: 1 }, label: { show: true, formatter: (d) => String(d.value[2]), color: '#111', fontWeight: 700, fontSize: 11 }, silent: true }] });
+    series: [{ type: 'scatter', coordinateSystem: 'geo', symbolSize: places.length > 2 ? 16 : 20, data: places.map((p, i) => ({ name: p.name, value: [p.lon, p.lat, i + 1] })), itemStyle: { color: col('--nox-accent', '#e9b465'), borderColor: '#111', borderWidth: 1 }, label: { show: true, formatter: (d) => String(d.value[2]), color: '#111', fontWeight: 700, fontSize: 11 }, silent: true }] });
   const ro = new ResizeObserver(() => { if (!box.isConnected) { ch.dispose(); return; } ch.resize(); }); ro.observe(box); const old = ch.dispose.bind(ch); let gone = false; ch.dispose = () => { if (gone) return; gone = true; ro.disconnect(); old(); };
 }

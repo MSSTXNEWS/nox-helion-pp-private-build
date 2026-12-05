@@ -84,3 +84,36 @@ cropper-canvas{min-height:320px;width:100%}
 .st-bar.quick .st-btn{font-weight:500;font-size:12px}
 .st [hidden],.sx [hidden]{display:none!important}
 .st-stages li{all:unset;display:block}
+/* ===== Правки ревизора 1 (Парето): читаемость на тёмной сцене, дропзоны, слайдеры, disabled, активный пункт, непрозрачные панели ===== */
+.sx,.st{position:relative;isolation:isolate}
+.st-drop,.st-stage,.st-host,.st-log,.st-eng,.st-sug,.st-hit,.st-hold{background:color-mix(in oklab,var(--nox-surface) 94%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.st-drop{color:var(--nox-text);border-color:var(--nox-accent);border-width:2px;background:var(--nox-surface);padding:22px;gap:12px}
+.st-drop>span:first-child{color:var(--nox-text);font-size:14px;line-height:1.45;max-width:46ch}
+.st-drop .file-pick,.st .file-pick{display:inline-flex;align-items:center;justify-content:center;min-height:var(--nox-tap,44px);padding:0 16px;border-radius:10px;text-align:center;line-height:1.2}
+.st .file-pick>*,.st .file-pick label{display:inline-flex;align-items:center;justify-content:center;min-height:var(--nox-tap,44px)}
+.st-btn{align-items:center;justify-content:center;line-height:1.2;text-align:center}
+.st-bar{align-items:stretch}
+.st-btn:disabled,.st-btn[aria-disabled="true"]{opacity:1;cursor:not-allowed;filter:saturate(.45);background:var(--nox-surface-2);color:var(--nox-text-dim);border-style:dashed}
+.st-btn.pri:disabled,.st-btn.pri[aria-disabled="true"]{background:var(--nox-surface-2);color:var(--nox-text-dim);border-color:var(--nox-line-strong,var(--nox-line))}
+.st-btn:disabled[title]::after{content:none}
+.st input[type=range]{appearance:none;-webkit-appearance:none;background:transparent;width:100%;height:var(--nox-tap,44px);cursor:pointer}
+.st input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--nox-accent) var(--rv,50%),color-mix(in oklab,var(--nox-text) 38%,var(--nox-surface)) var(--rv,50%))}
+.st input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:color-mix(in oklab,var(--nox-text) 38%,var(--nox-surface))}
+.st input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--nox-accent)}
+.st input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--nox-accent);border:3px solid var(--nox-surface);box-shadow:0 0 0 1px var(--nox-text-dim)}
+.st input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--nox-accent);border:3px solid var(--nox-surface)}
+.sx-tab{background:var(--nox-surface)}
+.sx-tab small{color:var(--nox-text-dim);opacity:1}
+.sx-tab[aria-selected="true"]{background:var(--nox-accent);border-color:var(--nox-accent);color:#fff;box-shadow:none}
+:root[data-nox-scheme="light"] .sx-tab[aria-selected="true"]{color:#fff}
+.sx-tab[aria-selected="true"] small{color:rgba(255,255,255,.92)}
+.st-stage:empty::before{content:"Добавьте объект"}
+.st-stage[data-empty]{background-image:linear-gradient(45deg,#0001 25%,transparent 25%,transparent 75%,#0001 75%),linear-gradient(45deg,#0001 25%,transparent 25%,transparent 75%,#0001 75%);background-size:20px 20px;background-position:0 0,10px 10px}
+.st-log:empty::before{content:"Спросите НОКС про сценарий, текст или правки. Ответ появится здесь.";display:block;color:var(--nox-text);font-size:13px;padding:10px;text-align:center}
+.st-hold{border-style:solid}
+.st-hold b::after{content:"Недоступно";margin-inline-start:8px;font:700 10px var(--nox-font-mono,monospace);padding:2px 8px;border-radius:99px;border:1px solid var(--nox-hold);vertical-align:middle}
+.st-stages{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity}
+.st-stages>*{scroll-snap-align:start;flex:none}
+#dzStage{position:relative;background-image:linear-gradient(45deg,#8883 25%,transparent 25%,transparent 75%,#8883 75%),linear-gradient(45deg,#8883 25%,transparent 25%,transparent 75%,#8883 75%);background-size:20px 20px;background-position:0 0,10px 10px;background-color:var(--nox-surface)}
+#dzStage canvas{border:2px solid var(--nox-accent);border-radius:6px;background:#fff;box-shadow:0 2px 14px #0003}
+#dzStage::after{content:"Добавьте объект: текст, фигура или изображение";position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--nox-text);background:var(--nox-surface);padding:3px 10px;border-radius:99px;border:1px solid var(--nox-line);pointer-events:none}
