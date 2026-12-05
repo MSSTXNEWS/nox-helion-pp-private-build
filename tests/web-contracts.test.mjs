@@ -249,14 +249,14 @@ async function codeHarness(t) {
     assert.ok(frame && !frame.removed, 'Actual runTests handler must mount a live iframe');
     return frame;
   };
-  const report = (frame, label, ok = true) => {
+  const report = (frame, label, ok = true, errors = []) => {
     // Read the wire token serialized by the real buildHarness; no control logic
     // is extracted or rewritten. Delivery invokes the actual message listener.
     const wire = /run:("(?:[^"\\]|\\.)*")/.exec(frame.srcdoc);
     assert.ok(wire, 'Real iframe harness includes run identity');
     env.window.dispatchEvent({
       type: 'message', source: frame.contentWindow,
-      data: { nox: 'code-tests', run: JSON.parse(wire[1]), results: [{ name: label, ok, ms: 1 }], errors: [] }
+      data: { nox: 'code-tests', run: JSON.parse(wire[1]), results: [{ name: label, ok, ms: 1 }], errors }
     });
   };
   return { ...env, S, M, root, destroy, click, startAgent, finishAgent, startTests, report };
@@ -274,6 +274,52 @@ async function chatHarness() {
   const receipts = () => env.document.events.filter((e) => e.type === 'nox:stop-done');
   return { ...env, env, chat, receipts };
 }
+
+test('a harness/load error blocks gates and shipping even when the reported assertion passed', async (t) => {
+  const h = await codeHarness(t);
+  h.S.checks['EP-001'] = true;
+  const frame = h.startTests();
+  h.report(frame, 'EP-001: alpha', true, ['SyntaxError in another required file']);
+  await flush();
+  assert.equal(h.M.gateStatus(h.S.spec.items[0], h.S.run, false).st, 'red');
+  assert.match(h.root.querySelector('#ship').innerHTML, /id="shGo"[^>]*disabled/);
+});
+
+test('acceptance identifiers match exactly instead of accepting longer identifiers', async (t) => {
+  const h = await codeHarness(t), item = h.S.spec.items[0];
+  for (const name of ['EP-0010: other task', 'EP-001-extra: other task', 'XEP-001', 'EP-001_2']) {
+    assert.equal(h.M.gateStatus(item, { results: [{ name, ok: true }], errors: [] }, false).st, 'notest', name);
+  }
+  assert.equal(h.M.gateStatus(item, { results: [{ name: 'suite › EP-001: alpha', ok: true }], errors: [] }, false).st, 'green');
+  assert.equal(h.M.hasTestId('suite (A.1): example', 'A.1'), true);
+  assert.equal(h.M.hasTestId('suite (Ax1): example', 'A.1'), false);
+});
+
+test('an incomplete local test receipt cannot report a green gate', async (t) => {
+  const h = await codeHarness(t), item = h.S.spec.items[0];
+  assert.equal(h.M.gateStatus(item, { results: [{ name: 'EP-001: alpha', ok: true }] }, false).st, 'red');
+});
+
+test('whole-file editing refuses an unseen tail before contacting the model', async (t) => {
+  const h = await codeHarness(t), file = h.S.files[0];
+  file.text = '// ' + 'x'.repeat(8100) + '\nexport const REQUIRED_TAIL = 7;\n';
+  const original = file.text;
+  h.click('edAgent');
+  await flush();
+  assert.equal(h.streams.length, 0, 'No incomplete source is sent for whole-file replacement');
+  assert.equal(file.text, original);
+  assert.match(h.root.querySelector('#edNote').textContent, /Неполное чтение/);
+});
+
+test('critic refuses partial files and partial bundles; complete input retains the tail', async (t) => {
+  const h = await codeHarness(t);
+  const input = { spec: h.S.spec, files: [{ name: 'a.js', text: 'x'.repeat(5100) + '\nREQUIRED_TAIL' }], tokens: [], useTokens: false };
+  assert.throws(() => h.M.criticPrompt(input), (e) => e.code === 'NOX_CONTEXT_INCOMPLETE');
+  input.files = ['a.js', 'b.js', 'c.js'].map((name) => ({ name, text: 'x'.repeat(4900) }));
+  assert.throws(() => h.M.criticPrompt(input), (e) => e.code === 'NOX_CONTEXT_INCOMPLETE');
+  input.files = [{ name: 'a.js', text: 'const head = 1;\nconst REQUIRED_TAIL = 7;' }];
+  assert.ok(h.M.criticPrompt(input).includes(input.files[0].text));
+});
 
 test('agent reply remains bound to A when the user switches to B; empty base is preserved', async (t) => {
   const h = await codeHarness(t), a = h.S.files[0], b = h.S.files[1];

@@ -171,7 +171,10 @@ export async function mount(el) {
       f.base = original.base ?? original.text; f.text = code;
       if (cur() === f) { vmode = 'uni'; buildEditor(); }
       persist(); refreshAll(); note.textContent = `Правка агента для ${original.name} по ${it.id} сохранена как diff. Откройте этот файл, чтобы принять или отклонить куски. Тесты нужно перезапустить.`;
-    } catch (er) { if (!destroyed && !ctl.signal.aborted && aiCtl === ctl) note.innerHTML = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> Агент недоступен: ${esc(er.message)}. Файл не изменён.`;
+    } catch (er) { if (!destroyed && !ctl.signal.aborted && aiCtl === ctl) {
+      if (er.code === 'NOX_CONTEXT_INCOMPLETE') note.textContent = er.message + ' Файл не изменён; запрос модели не отправлен.';
+      else note.innerHTML = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> Агент недоступен: ${esc(er.message)}. Файл не изменён.`;
+    }
     } finally { if (aiCtl === ctl) aiCtl = null; }
   }
 
@@ -211,7 +214,9 @@ export async function mount(el) {
     if (f) { if (S.files.some((x) => x.name === f.dataset.file)) { S.cur = f.dataset.file; vmode = 'code'; renderFiles(); buildEditor(); const ln = +f.dataset.line; if (ln && view && !view.b) { try { const p = view.state.doc.line(Math.min(ln, view.state.doc.lines)); view.dispatch({ selection: { anchor: p.from }, scrollIntoView: true }); view.focus(); } catch { /* строка вне документа */ } } } return; }
     if (!e.target.closest('#crLlm') || llm.busy) return; llm.busy = true; let acc = ''; const out = $('#crOut'); out.innerHTML = '<span class="dim">ревьюер читает код…</span>'; aiCtl?.abort(); aiCtl = new AbortController();
     try { await streamTurn({ cid: 'code-crit', message: M.criticPrompt({ spec: S.spec, files: S.files, tokens: tokens(), useTokens: true }), mode: 'auto', signal: aiCtl.signal, onDelta: (t) => { acc += t; out.textContent = acc; } }); llm.html = `<div class="dim mono">ревью модели (не проверено тестами — это мнение, а не факт)</div><pre class="cd-pre">${esc(acc)}</pre>`;
-    } catch (er) { llm.html = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> Ревью модели недоступно: ${esc(er.message)}. Показаны только эвристики.`; }
+    } catch (er) { llm.html = er.code === 'NOX_CONTEXT_INCOMPLETE'
+      ? `<p>${esc(er.message)} Запрос модели не отправлен. Показаны только эвристики.</p>`
+      : `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> Ревью модели недоступно: ${esc(er.message)}. Показаны только эвристики.`; }
     llm.busy = false; if (!destroyed) renderCrit();
   });
 
@@ -230,7 +235,7 @@ export async function mount(el) {
   function pre() {
     const F = findings(), G = gates(), sx = stale(), items = S.spec.items;
     return [['Ворота приёмки заданы и зелёные', items.length > 0 && G.every(([, g]) => g.st === 'green'), items.length ? G.filter(([, g]) => g.st !== 'green').map(([i, g]) => i.id + ': ' + g.why).join('; ') || '' : 'пунктов спека нет'],
-      ['Прогон тестов свежий', !!S.run && !sx && S.run.results.length > 0 && S.run.results.every((r) => r.ok), !S.run ? 'тесты не запускались' : sx ? 'код изменён после прогона' : S.run.results.some((r) => !r.ok) ? 'есть красные тесты' : ''],
+      ['Прогон тестов свежий', !!S.run && !sx && S.run.results.length > 0 && Array.isArray(S.run.errors) && !S.run.errors.length && S.run.results.every((r) => r.ok), !S.run ? 'тесты не запускались' : sx ? 'код изменён после прогона' : S.run.errors?.length ? 'есть ошибки загрузки или исполнения тестов' : S.run.results.some((r) => !r.ok) ? 'есть красные тесты' : ''],
       ['Перекрёстная проверка A↔B отмечена', items.length > 0 && items.every((i) => S.checks[i.id]), items.filter((i) => !S.checks[i.id]).map((i) => i.id).join(', ') + ' без отметки'],
       ['Критик: блокеров нет', !F.some((f) => f.sev === 'block'), F.filter((f) => f.sev === 'block').length + ' блокер(ов)'],
       ['Спек без дыр (refs, критерии)', M.specIssues(S.spec).length === 0, M.specIssues(S.spec).length + ' замечан.']];
