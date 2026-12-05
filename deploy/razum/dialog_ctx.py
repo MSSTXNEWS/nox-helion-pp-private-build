@@ -2,12 +2,14 @@
 """Состояние диалога NOX (удержание контекста). История append-only (префикс сообщений не меняется между ходами -> KV-кэш),
 скользящая сводка старого, закреплённые условия (поправки применяются сразу). RAM всегда; диск (state/dialog/<sid>.json) — только при
 state/memory_consent или NOX_MEM_WRITE=1 (тот же гейт, что у M-памяти). Оригиналы при сворачивании не теряются (архив jsonl, под тем же гейтом). stdlib."""
-import json, os, re, threading, time
+import concurrent.futures, json, os, re, threading, time
 
 ROOT = os.environ.get("NOX_ROOT", "/workspace/nox")
 STATE = ROOT + "/state"
 _lock = threading.RLock()
 _S = {}   # sid -> Dialog
+_COMPACT_POOL = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix='nox-context')
+_COMPACT_SLOTS = threading.BoundedSemaphore(32)
 
 def _cc():
     try:
@@ -19,7 +21,7 @@ def persist_ok():
 class Dialog:
     def __init__(self, sid):
         self.sid = sid; self.turns = []; self.summary = ""; self.pins = []; self.sources = []; self.n = 0; self.ts = time.time()
-        self.lock = threading.RLock(); self._load()
+        self.lock = threading.RLock(); self._compacting = False; self._compression_lock = threading.Lock(); self._load()
     # ---- диск ----
     def _path(self): return STATE + "/dialog/" + self.sid + ".json"
     def _load(self):
@@ -58,8 +60,30 @@ class Dialog:
                 if s.get("url") and all(s["url"] != x.get("url") for x in self.sources): self.sources.append(s)
             self._save()
             need = len(self.turns) > int(cc.get("keep_turns", 8)) or sum(len(t["q"]) + len(t["a"]) for t in self.turns) > int(cc.get("max_history_chars", 9000))
-        if need:   # сворачивание (вызов тела) — в фоне, ответ пользователю не задерживаем
-            threading.Thread(target=self.compress, daemon=True).start()
+        if need:
+            self._schedule_compression()
+
+    def _schedule_compression(self):
+        # At most one outstanding compaction per session, bounded globally.
+        with self.lock:
+            if self._compacting or not _COMPACT_SLOTS.acquire(blocking=False):
+                return False
+            self._compacting = True
+        def run():
+            try:
+                self.compress()
+            finally:
+                with self.lock:
+                    self._compacting = False
+                _COMPACT_SLOTS.release()
+        try:
+            _COMPACT_POOL.submit(run)
+        except RuntimeError:
+            with self.lock:
+                self._compacting = False
+            _COMPACT_SLOTS.release()
+            return False
+        return True
     def last_user(self, k=2):
         with self.lock: return [t["q"] for t in self.turns[-k:]]
     def messages(self, cc=None):
@@ -73,6 +97,15 @@ class Dialog:
                 out.append({"role": "user", "content": t["q"]}); out.append({"role": "assistant", "content": t["a"]})
         return out
     def compress(self, ask_fn=None):
+        # Explicit compaction callers share the same per-dialog serialization.
+        if not self._compression_lock.acquire(blocking=False):
+            return False
+        try:
+            return self._compress_once(ask_fn)
+        finally:
+            self._compression_lock.release()
+
+    def _compress_once(self, ask_fn=None):
         """Сворачивает старые ходы (оставляет последние keep_turns//2) в сводку. LLM (тело) -> иначе экстрактивно. Оригиналы в архив."""
         cc = _cc()
         with self.lock:
@@ -116,3 +149,4 @@ def reset(sid=None):
     with _lock:
         if sid is None: _S.clear()
         else: _S.pop(sid, None)
+

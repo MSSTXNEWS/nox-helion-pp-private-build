@@ -50,7 +50,8 @@ jobs:
             if not suite.countTestCases():
                 raise SystemExit("Exec4 offline partition has no tests")
             for source, pattern in (("tests", "test_ram_budget.py"),
-                                    ("deploy/tests", "test_hf_cache_prune.py")):
+                                    ("deploy/tests", "test_hf_cache_prune.py"),
+                                    ("tests", "test_nox_dialog_compaction.py")):
                 part = unittest.TestLoader().discover(source, pattern=pattern)
                 if not part.countTestCases():
                     raise SystemExit(f"Exec4 test discovery returned no tests: {source}")
