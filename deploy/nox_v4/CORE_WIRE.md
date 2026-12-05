@@ -48,7 +48,9 @@ The default parser payload budget is 1 MiB and can be set explicitly with
 admission; larger media/model artifacts should normally use references. Both
 encoding and decoding check the configured limit. Decoding also rejects every
 truncation, trailing byte and payload-hash mismatch. SHA-256 here is an integrity
-check, **not sender authentication**.
+check over the payload only: it does not cover the header and is **not sender
+authentication**. The external trust boundary must authenticate the complete
+frame and its sending principal.
 
 ## Dispatch and the existing queue seam
 
