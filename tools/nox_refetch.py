@@ -90,8 +90,21 @@ def build(name):
     save(m); print("MANIFEST", name, "verified=%s files=%d gb=%.2f gated=%s rev=%s" % (ok, len(files), m["entries"][name]["total_gb"], gated, rev))
     for f in files: print("  ", f["file"], f["size"], "sha_match=%s" % f["sha_match"], f["head"])
 def busy(paths):
-    out = subprocess.run("lsof -F n 2>/dev/null | grep -c -F -e " + " -e ".join("'%s'" % p for p in paths), shell=True, capture_output=True, text=True).stdout.strip()
-    return int(out or 0) > 0
+    """файл занят, если на него ссылается fd или mmap любого процесса (/proc), либо lsof видит его. Не удаётся прочитать /proc -> считаем занятым."""
+    want = {os.path.realpath(p) for p in paths}
+    try: pids = [x for x in os.listdir("/proc") if x.isdigit()]
+    except Exception: return True
+    for pid in pids:
+        try:
+            for fd in os.listdir("/proc/%s/fd" % pid):
+                try:
+                    if os.path.realpath(os.readlink("/proc/%s/fd/%s" % (pid, fd))) in want: return True
+                except OSError: pass
+            with open("/proc/%s/maps" % pid) as f:
+                if any(w in f.read() for w in want): return True
+        except PermissionError: return True
+        except (FileNotFoundError, ProcessLookupError): pass
+    return False
 def evict(name):
     m = load(); en = m["entries"].get(name)
     if not en or not en["verified"]: raise SystemExit("REFUSE: нет verified-записи в манифесте для " + name)
