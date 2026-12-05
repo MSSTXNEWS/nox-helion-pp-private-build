@@ -9,10 +9,20 @@ from pathlib import Path
 ROOT=Path('/workspace/nox')
 FOLDER='1Vohj6L_efTPzyaMhkXjgQo5kvLGhdPqZ'
 DIGEST='1288200ae05491b8568c0e6470e0e1df35d84640b1ab83ba5d55c91acf47a5fa'
-DEADLINE=1796429940
+DEADLINE=1796431500
 CHALLENGE='NOX-K1-storage-challenge.json'
 RECEIPT='NOX-K1-storage-write-20261204.json'
 class Hold(Exception): pass
+def rclone_prefix():
+    p=ROOT/'bin/rclone'
+    c=ROOT/'state/rclone/rclone.conf'
+    binary=str(p) if p.is_file() and p.resolve()==p and os.access(p,os.X_OK) else shutil.which('rclone')
+    if not binary: raise Hold('rclone_missing')
+    if c.is_file():
+        st=c.stat()
+        if c.resolve()!=c or st.st_mode & 0o077: raise Hold('rclone_config_permissions')
+        return [binary,'--config',str(c)]
+    return [binary]
 def command(args, seconds, stage):
     try:
         p=subprocess.run(args,capture_output=True,timeout=seconds,check=False)
@@ -20,15 +30,15 @@ def command(args, seconds, stage):
         return p.stdout
     except (OSError, subprocess.TimeoutExpired): raise Hold(stage)
 def remote():
-    if not shutil.which('rclone'): raise Hold('rclone_missing')
-    want=os.environ.get('GDRIVE_REMOTE','').rstrip(':')
-    rows=command(['rclone','listremotes','--long'],8,'remote_inventory_failed').decode().splitlines()
+    prefix=rclone_prefix()
+    want=('gdrive' if '--config' in prefix else os.environ.get('GDRIVE_REMOTE','').rstrip(':'))
+    rows=command(prefix+['listremotes','--long'],8,'remote_inventory_failed').decode().splitlines()
     remotes=[a[0] for line in rows if len(a:=line.split())>=2 and a[1]=='drive'
              and re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_-]*:',a[0]) and (not want or a[0]==want+':')]
     if len(remotes)!=1: raise Hold('one_existing_google_remote_required')
     return remotes[0]
 def rc(op,*args,seconds=20,stage='drive_operation_failed'):
-    return command(['rclone',op,*args,'--drive-root-folder-id',FOLDER,'--contimeout','5s','--timeout',
+    return command(rclone_prefix()+[op,*args,'--drive-root-folder-id',FOLDER,'--contimeout','5s','--timeout',
                     '15s','--retries','1','--low-level-retries','1'],seconds,stage)
 def free(rem):
     try:
