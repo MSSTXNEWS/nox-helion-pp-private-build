@@ -2,7 +2,10 @@
 """nox_refetch: refetch-манифест для cold-весов (запись ПЕРЕД удалением) и точечный вынос.
   build  <name>...  : собрать/обновить state/refetch_manifest.json (HF API: ревизия, LFS sha256, размер; HEAD источников; локальный sha256). Ничего не удаляет.
   evict  <name>     : удалить ровно файл(ы) модели, только если manifest.verified и local_sha==remote_sha, файл не открыт, модель не держит активную роль-процесс. Один за раз.
-  fetch  <name>     : докачать из манифеста (10 потоков по умолч., каналы HF -> hf-mirror), проверить sha256.
+  fetch  <name>     : докачать из манифеста (10 потоков по умолч., каналы HF -> hf-mirror -> gdrive), проверить sha256.
+  offload <name>    : скопировать веса модели на gdrive:NOX_WEIGHTS/<name>/ (rclone, md5-сверка Drive) и записать в манифест; НЕ удаляет локальное.
+  gdrive_status     : есть ли rclone, конфиг, токен (значение не печатается), доступность remote.
+Приоритет источников при fetch: HF, hf-mirror, затем gdrive (если токен введён владельцем).
 Без токенов/ключей. Обучение не затрагивает."""
 import json, os, sys, hashlib, fnmatch, time, urllib.request, urllib.error, subprocess, shutil
 R = os.environ.get("NOX_ROOT", "/workspace/nox"); MAN = R + "/state/refetch_manifest.json"
@@ -22,6 +25,30 @@ def sha(p):
     with open(p, "rb") as f:
         for b in iter(lambda: f.read(8 << 20), b""): h.update(b)
     return h.hexdigest()
+RC = R + "/bin/rclone" if os.path.exists(R + "/bin/rclone") else (shutil.which("rclone") or "rclone")
+RCONF = os.environ.get("NOX_RCLONE_CONF", R + "/state/rclone/rclone.conf"); GD = os.environ.get("NOX_GDRIVE_ROOT", "gdrive:NOX_WEIGHTS")
+def rc(*a, t=3600):
+    return subprocess.run([RC, "--config", RCONF] + list(a), capture_output=True, text=True, timeout=t)
+def gd_ready():
+    try:
+        c = open(RCONF).read()
+        return "[gdrive]" in c and any(l.strip().startswith("token") and l.split("=", 1)[1].strip() for l in c.splitlines() if "=" in l)
+    except Exception: return False
+def gdrive_status():
+    have = os.path.exists(RC) or bool(shutil.which("rclone"))
+    print("rclone_bin=%s conf=%s token_set=%s" % (have, os.path.exists(RCONF), gd_ready()))
+    if have and gd_ready():
+        r = rc("lsd", GD, t=60); print("remote_ok=%s %s" % (r.returncode == 0, r.stderr[-120:]))
+def offload(name):
+    if not gd_ready(): raise SystemExit("BLOCKED: токен gdrive не введён владельцем (state/rclone/rclone.conf)")
+    m = load(); en = m["entries"].get(name)
+    if not en or not en["verified"]: raise SystemExit("REFUSE: нет verified-записи в манифесте для " + name)
+    base = os.path.join(R, en["path"]); dst = "%s/%s/" % (GD, name)
+    r = rc("copy", base, dst, "--include", en["include"], "--transfers", "4", "--drive-chunk-size", "128M", "--checksum"); 
+    if r.returncode: raise SystemExit("OFFLOAD_FAIL " + r.stderr[-200:])
+    r = rc("check", base, dst, "--include", en["include"], "--one-way", t=3600)
+    if r.returncode: raise SystemExit("OFFLOAD_CHECK_FAIL " + r.stderr[-200:])
+    en["gdrive"] = {"path": dst, "verified_md5": time.strftime("%FT%TZ", time.gmtime())}; save(m); print("OFFLOAD_OK", name, dst)
 def load(): 
     try: return json.load(open(MAN))
     except Exception: return {"schema": "nox.refetch_manifest.v1", "entries": {}}
@@ -90,6 +117,10 @@ def fetch(name):
             if shutil.which("aria2c"): rc = subprocess.call(["aria2c", "-x10", "-s10", "-k8M", "-c", "-d", os.path.dirname(dst), "-o", os.path.basename(dst), u])
             else: rc = subprocess.call(["curl", "-L", "-C", "-", "--fail", "-o", dst, u])
             if rc == 0 and sha(dst) == f["local_sha256"]: print("FETCHED", f["file"], ch); break
-        else: raise SystemExit("FETCH_FAIL " + f["file"])
+        else:
+            if "gdrive" in en and gd_ready():
+                r = rc("copyto", "%s%s" % (en["gdrive"]["path"], f["file"]), dst, "--transfers", "10", "--drive-chunk-size", "128M")
+                if r.returncode == 0 and sha(dst) == f["local_sha256"]: print("FETCHED", f["file"], "gdrive"); continue
+            raise SystemExit("FETCH_FAIL " + f["file"])
 if __name__ == "__main__":
-    c, *a = sys.argv[1:]; {"build": lambda: [build(x) for x in a], "evict": lambda: evict(a[0]), "fetch": lambda: fetch(a[0])}[c]()
+    c, *a = sys.argv[1:]; {"build": lambda: [build(x) for x in a], "evict": lambda: evict(a[0]), "fetch": lambda: fetch(a[0]), "offload": lambda: offload(a[0]), "gdrive_status": gdrive_status}[c]()
