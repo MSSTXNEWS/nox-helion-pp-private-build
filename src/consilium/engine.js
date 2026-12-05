@@ -13,8 +13,8 @@ export const stop = (id) => call(U('/council/' + encodeURIComponent(id) + '/stop
 /** Запуск: onEvent(event,data) на каждый кадр. Резолвится {ok, id, ended:'done'|'dropped'|'error', httpError?}.
     При обрыве потока без done — сам вызывает resume (журнал) и дочитывает недостающее. */
 export async function run({ task, config, signal, onEvent, onId }) {
-  let id = null, seen = 0, finished = false;
-  const emit = (event, data) => { seen++; if (event === 'start' && data?.id) { id = data.id; onId?.(id); } if (event === 'done' || event === 'error') finished = true; onEvent(event, data); };
+  let id = null, seen = 0, finished = false, error = null;
+  const emit = (event, data) => { seen++; if (event === 'start' && data?.id) { id = data.id; onId?.(id); } if (event === 'done' || event === 'error') finished = true; if (event === 'error') error = String(data?.detail || data?.error || 'ошибка движка'); onEvent(event, data); };
   let res;
   try { res = await fetch(U('/council'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, body: JSON.stringify({ task, config, stream: true }), signal }); }
   catch (e) { return { ok: false, ended: 'offline', error: e.name === 'AbortError' ? 'отменено' : 'движок недоступен (сеть)' }; }
@@ -24,8 +24,8 @@ export async function run({ task, config, signal, onEvent, onId }) {
     const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) { const { value, done } = await rd.read(); if (done) break; const p = parseSSE(buf + dec.decode(value, { stream: true })); buf = p.rest; p.events.forEach((e) => emit(e.event, e.data)); }
   } catch (e) { if (e.name === 'AbortError') return { ok: false, ended: 'aborted', id, error: 'отменено' }; /* обрыв → восстановление ниже */ }
-  if (!finished && id) { const r = await resume(id, seen, onEvent); return { ok: r.ok, id, ended: r.finished ? 'done' : 'dropped', resumed: true, error: r.error }; }
-  return { ok: finished, id, ended: finished ? 'done' : 'dropped' };
+  if (!finished && id) { const r = await resume(id, seen, onEvent, { signal }); return { ok: r.ok, id, ended: r.finished ? (r.ok ? 'done' : 'error') : 'dropped', resumed: true, error: r.error }; }
+  return { ok: finished && !error, id, ended: error ? 'error' : finished ? 'done' : 'dropped', ...(error ? { error } : {}) };
 }
 /** Восстановление из журнала: отдаёт кадры начиная с `from`; пока сессия не завершена — опрос каждые 1.5 с. */
 export async function resume(id, from, onEvent, { signal, every = 1500, maxTries = 400 } = {}) {
@@ -35,7 +35,7 @@ export async function resume(id, from, onEvent, { signal, every = 1500, maxTries
     if (r.http === 404) return { ok: false, finished: false, error: 'сессия не найдена в журнале движка (перезапуск движка?)' };
     if (!r.ok || !r.data) { await new Promise((ok) => setTimeout(ok, every)); continue; }
     const ev = r.data.events || []; for (; n < ev.length; n++) onEvent(ev[n].event, ev[n].data);
-    if (r.data.finished) return { ok: true, finished: true };
+    if (r.data.finished) { const failed = ev.find((e) => e.event === 'error'); return { ok: !failed, finished: true, ...(failed ? { error: String(failed.data?.detail || failed.data?.error || 'ошибка движка') } : {}) }; }
     await new Promise((ok) => setTimeout(ok, every));
   }
   return { ok: false, finished: false, error: 'журнал недоступен' };

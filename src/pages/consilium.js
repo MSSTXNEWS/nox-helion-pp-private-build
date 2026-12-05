@@ -168,7 +168,7 @@ export async function mount(el, ctx) {
     cancelAnimationFrame(q); paint(box, run); renderPlan();
     if (!res.ok && !run.started) { box.querySelector('.runState').apply({ status: res.ended === 'offline' ? 'OFFLINE' : 'FAIL', reason: res.error, source: '/council', ts: Date.now() }); S.online = res.ended !== 'offline' && S.online; if (res.ended === 'offline') { $('#engState').apply({ status: 'OFFLINE', reason: 'COUNCIL offline: ' + res.error, source: '/council', ts: Date.now() }); } box.querySelector('.mh').insertAdjacentHTML('afterend', `<p class="hold-note">${esc(res.error || 'запуск не удался')}. ${res.ended === 'offline' ? 'Автономный режим: ' + NA + '.' : ''}</p>`); }
     else if (!run.finished) box.querySelector('.runState').apply({ status: 'HOLD', reason: res.error || 'поток прервался; журнал на сервере ещё может быть доступен — «Восстановить»', source: '/council/' + run.id, ts: Date.now() });
-    $('#runNote').textContent = run.finished ? 'готово' : ''; S.run = null; updateRun(); renderPlan();
+    $('#runNote').textContent = run.error ? 'сбой: ' + run.error : run.finished ? 'готово' : ''; S.run = null; updateRun(); renderPlan();
   }
   on($('#runBtn'), 'click', start);
   on($('#stopBtn'), 'click', async () => { if (!S.run?.id) { S.runAC?.abort(); return; } $('#runNote').textContent = 'останавливаю…'; const r = await E.stop(S.run.id); $('#runNote').textContent = r.cls.status === 'LIVE' ? (r.data?.stopped ? 'остановлено' : r.data?.reason || '') : 'стоп не принят: ' + r.cls.reason; });
@@ -182,7 +182,7 @@ export async function mount(el, ctx) {
     const r = await E.journal(last.id); if (r.http === 404 || r.cls.status !== 'LIVE') { box.remove(); return; }
     S.run = run; bubble('sys', 'Восстановлено из журнала движка.'); S.runEl = box;
     const out = await E.resume(last.id, 0, (ev, d) => { M.reduce(run, ev, d); paint(box, run); renderPlan(); }, { signal: sig });
-    paint(box, run); S.run = null; updateRun(); if (!out.ok) box.querySelector('.runState').apply({ status: 'HOLD', reason: out.error, source: '/council/' + last.id, ts: Date.now() });
+    paint(box, run); S.run = null; updateRun(); if (!out.ok) box.querySelector('.runState').apply({ status: out.finished ? 'FAIL' : 'HOLD', reason: out.error, source: '/council/' + last.id, ts: Date.now() });
   }
 
   /* ---------- читалка справа ---------- */

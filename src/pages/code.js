@@ -42,7 +42,7 @@ export async function mount(el) {
      <section class="panel cd-ship" aria-labelledby="hShip"><h2 id="hShip" class="cd-h">5 · Финал · vibe-ship</h2><div id="ship"></div></section>
     </div></div>`;
   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal });
-  let CM, view = null, vmode = 'code', saveT = 0, refT = 0, runT = 0, runId = '', aiCtl = null, destroyed = false;
+  let CM, view = null, vmode = 'code', saveT = 0, refT = 0, runId = '', testCleanup = null, aiCtl = null, destroyed = false;
   const cur = () => S.files.find((f) => f.name === S.cur) || S.files[0];
   const stale = () => !!S.run && S.run.hash !== M.filesHash(S.files);
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ spec: S.spec, files: S.files, cur: S.cur, cascade: S.cascade, ship: S.ship, run: S.run, checks: S.checks })); $('#cdSave').textContent = 'сохранено локально ' + new Date().toLocaleTimeString('ru'); } catch { $('#cdSave').textContent = 'хранилище браузера недоступно'; } };
@@ -141,7 +141,6 @@ export async function mount(el) {
     el.querySelectorAll('[data-view]').forEach((b) => { const a = b.dataset.view === vmode; b.setAttribute('appearance', a ? 'filled' : 'outlined'); b.setAttribute('aria-pressed', a); });
     const same = f.base === f.text; $('#edNote').textContent = vmode === 'code' ? `${f.name} · ${M.LANG_OF(f.name).toUpperCase()} · ${f.text.split('\n').length} строк` + (same ? '' : ' · есть расхождения с базой (см. Diff)') : same ? 'Расхождений с базой нет. Правки агента или ваши появятся здесь; в едином виде каждый кусок можно принять или отклонить.' : 'Слева/сверху — принятая база, справа/в тексте — текущий файл. Кнопки у кусков принимают или отклоняют правку.';
   }
-  const setText = (t) => { const f = cur(); if (view?.b) view.b.dispatch({ changes: { from: 0, to: view.b.state.doc.length, insert: t } }); else if (view) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: t } }); else f.text = t; };
   function renderFiles() {
     $('#edBarC').innerHTML = S.files.map((f) => `<button role="tab" class="cd-file" data-file="${esc(f.name)}" aria-selected="${f.name === S.cur}" ${M.IS_TEST(f.name) ? 'data-test' : ''}>${esc(f.name)}${f.text !== f.base ? '<i title="изменён относительно базы">●</i>' : ''}</button>`).join('') + `<span class="cd-newf"><input id="newF" class="cd-in mono" placeholder="файл.js" aria-label="Новый файл"><wa-button size="s" appearance="outlined" id="newFb" aria-label="Создать файл"><span>${icon('plus', 14)}</span></wa-button></span>`;
   }
@@ -161,11 +160,22 @@ export async function mount(el) {
   async function agentEdit() {
     const f = cur(), it = S.spec.items.find((i) => i.lane && i.accept) || S.spec.items[0], note = $('#edNote'); if (!f || !it) { note.textContent = 'Нужен хотя бы один пункт спека.'; return; }
     if (M.IS_TEST(f.name)) { note.textContent = 'Выберите файл реализации, не файл тестов: тесты пишутся раньше и задают ворота.'; return; }
-    aiCtl?.abort(); aiCtl = new AbortController(); note.textContent = `агент реализует ${it.id}… (через /api/turn)`; let acc = '';
-    try { await streamTurn({ cid: 'code-' + it.id, message: M.agentPrompt({ spec: S.spec, item: it, file: f, tokens: tokens(), useTokens: true }), mode: 'auto', signal: aiCtl.signal, onDelta: (t) => { acc += t; } });
+    const original = { name: f.name, text: f.text, base: f.base };
+    aiCtl?.abort(); const ctl = new AbortController(); aiCtl = ctl; note.textContent = `агент реализует ${it.id}… (через /api/turn)`; let acc = '';
+    try { await streamTurn({ cid: 'code-' + it.id, message: M.agentPrompt({ spec: S.spec, item: it, file: original, tokens: tokens(), useTokens: true }), mode: 'auto', signal: ctl.signal, onDelta: (t) => { acc += t; } });
+      if (destroyed || ctl.signal.aborted || aiCtl !== ctl) return;
       const code = M.extractCode(acc); if (!code) { note.textContent = 'Агент ответил без блока кода — файл не изменён.'; return; }
-      f.base = f.base || f.text; setText(code); vmode = 'uni'; renderFiles(); buildEditor(); note.textContent = `Правка агента по ${it.id} показана как diff: примите или отклоните куски. Тесты нужно перезапустить.`;
-    } catch (er) { note.innerHTML = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> Агент недоступен: ${esc(er.message)}. Файл не изменён.`; }
+      if (!S.files.includes(f) || f.name !== original.name || f.text !== original.text || f.base !== original.base) {
+        note.innerHTML = `Файл ${esc(original.name)} или его база изменились во время запроса. Правка не применена.<details><summary>Предложение агента</summary><pre>${esc(code)}</pre></details>`; return;
+      }
+      f.base = original.base ?? original.text; f.text = code;
+      if (cur() === f) { vmode = 'uni'; buildEditor(); }
+      persist(); refreshAll(); note.textContent = `Правка агента для ${original.name} по ${it.id} сохранена как diff. Откройте этот файл, чтобы принять или отклонить куски. Тесты нужно перезапустить.`;
+    } catch (er) { if (!destroyed && !ctl.signal.aborted && aiCtl === ctl) {
+      if (er.code === 'NOX_CONTEXT_INCOMPLETE') note.textContent = er.message + ' Файл не изменён; запрос модели не отправлен.';
+      else note.innerHTML = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> Агент недоступен: ${esc(er.message)}. Файл не изменён.`;
+    }
+    } finally { if (aiCtl === ctl) aiCtl = null; }
   }
 
   /* ================= 4 · ТЕСТЫ: реальный прогон в песочнице ================= */
@@ -178,12 +188,16 @@ export async function mount(el) {
      <p class="dim cd-note">Песочница: iframe sandbox (скрипты без доступа к странице), JS-файлы; <code>*.test.js</code> — тесты (<code>describe/test/expect</code>), остальные .js — код. ${!tf.length ? '<b>Файлов тестов нет — ворота нечем закрыть.</b>' : ''} ${other.length ? 'Не-JS файлы (' + other.map((f) => esc(f.name)).join(', ') + ') здесь не запускаются: серверный раннер — HOLD.' : ''}</p>`;
   }
   function runTests() {
-    clearTimeout(runT); const files = S.files, id = Math.random().toString(36).slice(2); runId = id; $('#tSum').innerHTML = '<span class="dim">выполняю…</span>';
-    if (!files.some((f) => M.IS_TEST(f.name))) { S.run = { ts: Date.now(), hash: M.filesHash(files), results: [], errors: ['нет файлов *.test.js'] }; persist(); refreshAll(); return; }
+    testCleanup?.();
+    const files = Object.freeze(S.files.map(({ name, text }) => Object.freeze({ name, text }))), hash = M.filesHash(files), id = Math.random().toString(36).slice(2);
+    runId = id; $('#tSum').innerHTML = '<span class="dim">выполняю…</span>';
+    if (!files.some((f) => M.IS_TEST(f.name))) { S.run = { ts: Date.now(), hash, results: [], errors: ['нет файлов *.test.js'] }; persist(); refreshAll(); return; }
     const fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-scripts'); fr.hidden = true; fr.title = 'песочница тестов'; fr.srcdoc = M.buildHarness(files, id);
-    const done = (res) => { window.removeEventListener('message', h); clearTimeout(runT); fr.remove(); if (destroyed) return; S.run = { ts: Date.now(), hash: M.filesHash(files), results: res.results || [], errors: res.errors || [] }; persist(); refreshAll(); };
+    let timer, settled = false;
+    const cleanup = () => { settled = true; window.removeEventListener('message', h); clearTimeout(timer); fr.remove(); if (testCleanup === cleanup) testCleanup = null; };
+    const done = (res) => { if (settled || destroyed || runId !== id) return; cleanup(); S.run = { ts: Date.now(), hash, results: res.results || [], errors: res.errors || [] }; persist(); refreshAll(); };
     const h = (e) => { if (e.source === fr.contentWindow && e.data?.nox === 'code-tests' && e.data.run === id) done(e.data); };
-    window.addEventListener('message', h); runT = setTimeout(() => done({ results: [], errors: ['таймаут 8 с: тесты зависли (бесконечный цикл?)'] }), 8000); el.append(fr);
+    testCleanup = cleanup; window.addEventListener('message', h); timer = setTimeout(() => done({ results: [], errors: ['таймаут 8 с: тесты зависли (бесконечный цикл?)'] }), 8000); el.append(fr);
   }
   on($('#tests'), 'click', (e) => { if (e.target.closest('#tRun')) runTests(); });
 
@@ -200,7 +214,9 @@ export async function mount(el) {
     if (f) { if (S.files.some((x) => x.name === f.dataset.file)) { S.cur = f.dataset.file; vmode = 'code'; renderFiles(); buildEditor(); const ln = +f.dataset.line; if (ln && view && !view.b) { try { const p = view.state.doc.line(Math.min(ln, view.state.doc.lines)); view.dispatch({ selection: { anchor: p.from }, scrollIntoView: true }); view.focus(); } catch { /* строка вне документа */ } } } return; }
     if (!e.target.closest('#crLlm') || llm.busy) return; llm.busy = true; let acc = ''; const out = $('#crOut'); out.innerHTML = '<span class="dim">ревьюер читает код…</span>'; aiCtl?.abort(); aiCtl = new AbortController();
     try { await streamTurn({ cid: 'code-crit', message: M.criticPrompt({ spec: S.spec, files: S.files, tokens: tokens(), useTokens: true }), mode: 'auto', signal: aiCtl.signal, onDelta: (t) => { acc += t; out.textContent = acc; } }); llm.html = `<div class="dim mono">ревью модели (не проверено тестами — это мнение, а не факт)</div><pre class="cd-pre">${esc(acc)}</pre>`;
-    } catch (er) { llm.html = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> Ревью модели недоступно: ${esc(er.message)}. Показаны только эвристики.`; }
+    } catch (er) { llm.html = er.code === 'NOX_CONTEXT_INCOMPLETE'
+      ? `<p>${esc(er.message)} Запрос модели не отправлен. Показаны только эвристики.</p>`
+      : `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> Ревью модели недоступно: ${esc(er.message)}. Показаны только эвристики.`; }
     llm.busy = false; if (!destroyed) renderCrit();
   });
 
@@ -219,7 +235,7 @@ export async function mount(el) {
   function pre() {
     const F = findings(), G = gates(), sx = stale(), items = S.spec.items;
     return [['Ворота приёмки заданы и зелёные', items.length > 0 && G.every(([, g]) => g.st === 'green'), items.length ? G.filter(([, g]) => g.st !== 'green').map(([i, g]) => i.id + ': ' + g.why).join('; ') || '' : 'пунктов спека нет'],
-      ['Прогон тестов свежий', !!S.run && !sx && S.run.results.length > 0 && S.run.results.every((r) => r.ok), !S.run ? 'тесты не запускались' : sx ? 'код изменён после прогона' : S.run.results.some((r) => !r.ok) ? 'есть красные тесты' : ''],
+      ['Прогон тестов свежий', !!S.run && !sx && S.run.results.length > 0 && Array.isArray(S.run.errors) && !S.run.errors.length && S.run.results.every((r) => r.ok), !S.run ? 'тесты не запускались' : sx ? 'код изменён после прогона' : S.run.errors?.length ? 'есть ошибки загрузки или исполнения тестов' : S.run.results.some((r) => !r.ok) ? 'есть красные тесты' : ''],
       ['Перекрёстная проверка A↔B отмечена', items.length > 0 && items.every((i) => S.checks[i.id]), items.filter((i) => !S.checks[i.id]).map((i) => i.id).join(', ') + ' без отметки'],
       ['Критик: блокеров нет', !F.some((f) => f.sev === 'block'), F.filter((f) => f.sev === 'block').length + ' блокер(ов)'],
       ['Спек без дыр (refs, критерии)', M.specIssues(S.spec).length === 0, M.specIssues(S.spec).length + ' замечан.']];
@@ -251,5 +267,5 @@ export async function mount(el) {
   renderSpec(); renderSquad(); renderTests(); renderCrit(); renderShip(); renderCasc(); renderFiles(); persist();
   try { CM = await import('../../vendor/codemirror/codemirror.js'); buildEditor(); } catch (er) { $('#cm').innerHTML = `<p class="hold-note"><nox-state status="FAIL" reason="${esc(er.message)}" compact></nox-state> Редактор не загрузился: ${esc(er.message)}</p>`; }
   probe();
-  return () => { destroyed = true; ac.abort(); clearTimeout(saveT); clearTimeout(refT); clearTimeout(runT); aiCtl?.abort(); view?.destroy(); persist(); };
+  return () => { destroyed = true; ac.abort(); clearTimeout(saveT); clearTimeout(refT); testCleanup?.(); aiCtl?.abort(); view?.destroy(); persist(); };
 }

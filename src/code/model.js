@@ -46,11 +46,21 @@ export function specIssues(spec) {
 export function gateStatus(item, run, stale) {
   if (!item.accept.trim()) return { st: 'none', why: 'нет критерия приёмки' };
   if (!run) return { st: 'na', why: 'Н/Д · тесты не запускались' };
-  const t = run.results.filter((r) => r.name.includes(item.id));
+  if (!Array.isArray(run.results) || !Array.isArray(run.errors)) return { st: 'red', why: 'неполная квитанция локального прогона' };
+  if (run.errors.length) return { st: 'red', why: 'ошибка загрузки или исполнения тестов: ' + run.errors.length };
+  const t = run.results.filter((r) => hasTestId(r.name, item.id));
   if (!t.length) return { st: 'notest', why: 'ворота без теста: нет теста с «' + item.id + '» в имени' };
   const bad = t.filter((r) => !r.ok).length;
   if (bad) return { st: 'red', why: bad + ' из ' + t.length + ' упало' + (stale ? ' (прогон устарел)' : '') };
   return { st: stale ? 'stale' : 'green', why: t.length + ' из ' + t.length + ' зелёных' + (stale ? ' · код изменён после прогона' : '') };
+}
+
+// Test names are a legacy wire format. Match a complete identifier, so
+// EP-0010 or EP-001-extra cannot satisfy the EP-001 acceptance item.
+export function hasTestId(name, id) {
+  if (typeof name !== 'string' || typeof id !== 'string' || !id) return false;
+  const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|[^\\p{L}\\p{N}_-])' + escaped + '(?=$|[^\\p{L}\\p{N}_-])', 'u').test(name);
 }
 
 /* ---------- песочница для тестов: sandbox="allow-scripts" без allow-same-origin; результат — postMessage ---------- */
@@ -117,15 +127,27 @@ export function critique(files, spec) {
     if (IS_RUNNABLE(f.name) && /\bfetch\s*\(/.test(f.text) && !/\bcatch\b|\.catch\s*\(/.test(f.text)) out.push({ rule: 'fetch', sev: 'warn', file: f.name, line: (lines.findIndex((l) => /\bfetch\s*\(/.test(l)) + 1) || 1, t: 'fetch без обработки ошибок/офлайна', src: '' });
     if (isT && !/\b(expect|assert)\s*\(/.test(f.text)) out.push({ rule: 'noassert', sev: 'block', file: f.name, line: 1, t: 'в файле тестов нет ни одной проверки (expect/assert) — тест ничего не доказывает', src: '' });
   }
-  for (const i of spec.items) if (i.accept.trim() && !files.some((f) => IS_TEST(f.name) && f.text.includes(i.id))) out.push({ rule: 'gate', sev: 'warn', file: 'спек', line: 0, t: `${i.id}: ворота без теста — в тестах нет «${i.id}»`, src: i.title });
+  for (const i of spec.items) if (i.accept.trim() && !files.some((f) => IS_TEST(f.name) && hasTestId(f.text, i.id))) out.push({ rule: 'gate', sev: 'warn', file: 'спек', line: 0, t: `${i.id}: ворота без теста — в тестах нет «${i.id}»`, src: i.title });
   for (const s of specIssues(spec)) out.push({ rule: 'spec', sev: 'warn', file: 'спек', line: 0, t: `${s.id}: ${s.t}`, src: '' });
   const order = { block: 0, warn: 1, info: 2 }; return out.sort((a, b) => order[a.sev] - order[b.sev] || a.file.localeCompare(b.file) || a.line - b.line);
 }
+// Preserve the existing UI size limits, but never silently remove source code.
+// These character guards are not a model token budget or a complete dependency
+// analysis. Large files need a separate, version-bound patch/read route.
+function completeSource(text, maxChars, label) {
+  if (text.length > maxChars) {
+    const error = new RangeError(`${label}: исходник содержит ${text.length} символов, предел этого маршрута ${maxChars}. Неполное чтение: отправка и полная замена заблокированы; нужен маршрут адресного чтения и patch.`);
+    error.code = 'NOX_CONTEXT_INCOMPLETE';
+    throw error;
+  }
+  return text;
+}
 export function criticPrompt({ spec, files, tokens, useTokens }) {
-  const code = files.map((f) => `### ${f.name}\n\`\`\`\n${f.text.slice(0, 5000)}\n\`\`\``).join('\n').slice(0, 14000);
+  const code = completeSource(files.map((f) => `### ${f.name}\n\`\`\`\n${completeSource(f.text, 5000, f.name)}\n\`\`\``).join('\n'), 14000, 'Пакет ревью');
   return `Ты — адверсарный ревьюер. Задача: найти дыры и баги, а не хвалить. Для каждой находки: файл:строка, что сломается, как воспроизвести, как исправить. Если дыр не нашёл — скажи явно, что именно проверил. Не выдумывай то, чего нет в коде.\n\nСПЕК: ${spec.task}\nВорота приёмки:\n${spec.items.map((i) => `- ${i.id}: ${i.accept || '(критерий не задан)'}`).join('\n')}\n` + (useTokens ? `\nТокены дизайн-системы (цвета/шрифты брать только из них):\n${tokens.map((t) => `${t[0]}: ${t[1]}`).join('\n')}\n` : '') + `\nКОД:\n${code}`;
 }
 export function agentPrompt({ spec, item, file, tokens, useTokens }) {
-  return `Реализуй пункт спека ${item.id}: ${item.title}\nКритерий приёмки (ворота): ${item.accept}\nКонтекст задачи: ${spec.task}\n` + (useTokens ? `Дизайн-токены (используй var(--имя), не хекс-цвета): ${tokens.map((t) => t[0]).join(', ')}\n` : '') + `Верни ПОЛНОЕ новое содержимое файла ${file.name} одним блоком кода, без пояснений.\n\nТЕКУЩИЙ ${file.name}:\n\`\`\`\n${file.text.slice(0, 8000)}\n\`\`\``;
+  const source = completeSource(file.text, 8000, file.name);
+  return `Реализуй пункт спека ${item.id}: ${item.title}\nКритерий приёмки (ворота): ${item.accept}\nКонтекст задачи: ${spec.task}\n` + (useTokens ? `Дизайн-токены (используй var(--имя), не хекс-цвета): ${tokens.map((t) => t[0]).join(', ')}\n` : '') + `Верни ПОЛНОЕ новое содержимое файла ${file.name} одним блоком кода, без пояснений.\n\nТЕКУЩИЙ ${file.name}:\n\`\`\`\n${source}\n\`\`\``;
 }
 export const extractCode = (t) => { const m = /```[a-z]*\n([\s\S]*?)```/i.exec(t); return m ? m[1].replace(/\n$/, '\n') : null; };

@@ -226,7 +226,7 @@ export class NoxChat extends HTMLElement {
     if (text.startsWith('/')) { if (await this.#runSlash(text)) { inp.value = ''; LS.s('nox.chat.draft', ''); this.#autosize(); return; } }
     const d = DEPTHS[this.depth ?? 1]; this.ghost = ''; this.#drawGhost(); this.clearDraftOnSend?.(text);
     this.msgs.push({ role: 'user', content: text, ts: Date.now() }); const am = { role: 'assistant', content: '', pending: true, via: '', ts: Date.now() }; this.msgs.push(am);
-    inp.value = ''; LS.s('nox.chat.draft', ''); this.#autosize(); this.#renderFeed(); this.#setBusy(true); this.ctl = new AbortController();
+    inp.value = ''; LS.s('nox.chat.draft', ''); this.#autosize(); this.#renderFeed(); this.turnId = ''; this.#setBusy(true); this.ctl = new AbortController();
     const el = this.$('#feed').lastElementChild; let raf = 0, last = 0; const repaint = () => { if (raf) return; /* длинный ответ: перерисовка реже (O(n²) разбор markdown) — шаг растёт с длиной, 16…450 мс */ const gap = Math.min(450, Math.max(0, am.content.length / 350)); raf = setTimeout(() => { raf = 0; last = performance.now(); am.pending = !am.content; if (am.content) this.#paint(el, am); }, Math.max(0, gap - (performance.now() - last))); };
     let level = null, meta = null;
     try {
@@ -244,8 +244,8 @@ export class NoxChat extends HTMLElement {
       this.#advTurn(text, am, d, done);
     } catch (e) {
       am.pending = false; const aborted = e.name === 'AbortError';
-      am.content = (e.partial || am.content || '') ; am.via = aborted ? 'ОСТАНОВЛЕНО' : 'ОШИБКА';
-      const net = !e.http && !aborted; am.state = { status: aborted ? 'NA' : net ? 'OFFLINE' : e.http === 503 ? 'HOLD' : 'FAIL', reason: aborted ? 'остановлено пользователем' : (net ? 'нет связи с сервером: ' : '') + (e.message || 'ошибка'), source: '/api/turn' };
+      am.content = (e.partial || am.content || '') ; am.via = aborted ? 'ПОЛУЧЕНИЕ ПРЕРВАНО' : 'ОШИБКА';
+      const net = !e.http && !aborted; am.state = { status: aborted ? 'NA' : net ? 'OFFLINE' : e.http === 503 ? 'HOLD' : 'FAIL', reason: aborted ? 'получение ответа прервано; остановка вычисления требует подтверждения сервера' : (net ? 'нет связи с сервером: ' : '') + (e.message || 'ошибка'), source: '/api/turn' };
       if (!am.content && !aborted) am.content = '_Ответа нет._ ' + am.state.reason;
       am.turn = { mode: d.mode, depth: d.label, meta, level, done: null, advisors: null, summary: null, error: am.state };
       this.querySelector('#chSrv').apply({ ...am.state, ts: Date.now() }); this.#advTurn(text, am, d, null, am.state.status);
@@ -253,8 +253,13 @@ export class NoxChat extends HTMLElement {
   }
   #setBusy(b) { this.busy = b; this.$('#chStop').hidden = !b; this.$('#send').disabled = b; this.classList.toggle('busy', b); document.dispatchEvent(new CustomEvent('nox:busy', { detail: b })); }
   async stop() {
-    const was = this.busy; this.ctl?.abort(); const r = await stopTurn(this.cid, this.turnId);
-    document.dispatchEvent(new CustomEvent('nox:stop-done', { detail: { ok: was || (r.cls.status === 'LIVE' && r.data?.ok !== false), receipt: r.data || null } }));
+    const cid = this.cid, turnId = this.turnId, ctl = this.ctl;
+    ctl?.abort(); const r = await stopTurn(cid, turnId);
+    if (this.cid !== cid || this.turnId !== turnId || (this.ctl && this.ctl !== ctl)) return r;
+    const receipt = r.data || null;
+    const matches = (!receipt?.conversation_id || receipt.conversation_id === cid) && (!receipt?.turn_id || receipt.turn_id === turnId);
+    const ok = r.cls.status === 'LIVE' && receipt?.ok !== false && matches && (receipt?.stopped === true || receipt?.status === 'stopped');
+    document.dispatchEvent(new CustomEvent('nox:stop-done', { detail: { ok, receipt, conversation_id: cid, turn_id: turnId || null, reason: ok ? '' : 'нет подтверждения остановки' } }));
     return r;
   }
 
