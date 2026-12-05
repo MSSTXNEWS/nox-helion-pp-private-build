@@ -23,6 +23,7 @@ import { ICONS } from '../icons.js';
 const P = (d) => `<path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="${d}" />`;
 Object.assign(ICONS, { dots: ICONS.dots || P('M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'), gauge: ICONS.gauge || P('M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0M12 12l3.5 -3.5M12 7v1M7 12h1M17 12h-1'), 'chevron-up': ICONS['chevron-up'] || P('M6 15l6 -6l6 6') });
 import { orbSet, weightOf } from '../orb.js';
+import '../sun.js';
 
 const LS = { j(k, d) { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? d; } catch { return d; } }, w(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } }, g(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, s(k, v) { try { localStorage.setItem(k, v); } catch { /* нет хранилища */ } } };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9));
@@ -66,7 +67,7 @@ export class NoxChat extends HTMLElement {
     this.innerHTML = TEMPLATE; this.cid = LS.g('nox.wow.cur', '') || (LS.s('nox.wow.cur', uid()), LS.g('nox.wow.cur'));
     this.threads = LS.j('nox.chat.threads', []); if (!this.threads.find((t) => t.id === this.cid)) { this.threads.unshift({ id: this.cid, title: 'Новый диалог', project: '', ts: Date.now() }); this.#saveThreads(); }
     this.$('#skipIn').addEventListener('click', (e) => { e.preventDefault(); this.$('#inp')?.focus(); });
-    this.#buildCols(); this.#layout(); this.#mq = matchMedia('(min-width:1180px)'); this.#mq.addEventListener('change', () => this.#layout()); this.#mqP = matchMedia('(max-width:760px)'); this.#mqP.addEventListener('change', () => this.#layout());
+    this.#buildCols(); this.#layout(); this.#mq = matchMedia('(min-width:900px)'); this.#mq.addEventListener('change', () => this.#layout()); this.#mqP = matchMedia('(max-width:760px)'); this.#mqP.addEventListener('change', () => this.#layout());
     this.querySelectorAll('[data-tg]').forEach((b) => b.addEventListener('click', () => { const d = this.drawers?.[b.dataset.tg]; if (d) d.open = !d.open; else this.#flash(b.dataset.tg); }));
     this.draftProvider = (text) => this.#httpDraft(text);
     this.#onStop = () => this.stop(); document.addEventListener('nox:stop', this.#onStop);
@@ -152,17 +153,17 @@ export class NoxChat extends HTMLElement {
     wire(this.cols.templates, (c) => { const add = () => { const i = c.querySelector('#tplIn'), v = i.value.trim(); if (!v) return; const a = LS.j('nox.chat.tpl', []); a.push({ id: uid(), text: v, pinned: false, ts: Date.now() }); LS.w('nox.chat.tpl', a); i.value = ''; this.#renderTpl(); }; c.querySelector('#tplAdd').addEventListener('click', add); c.querySelector('#tplIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); }); });
   }
   #layout() {
-    const wide = this.#mq?.matches ?? matchMedia('(min-width:1180px)').matches, desk = this.$('.ch-desk'), sh = this.$('.ch-sheets'), C = this.cols;
+    const wide = this.#mq?.matches ?? matchMedia('(min-width:900px)').matches, desk = this.$('.ch-desk'), sh = this.$('.ch-sheets'), C = this.cols;
     this.classList.toggle('wide', wide);
     this.querySelector('.ch-tg')?.toggleAttribute('hidden', wide);
     if (wide) {
       sh.replaceChildren(); this.drawers = null;
-      desk.innerHTML = `<wa-split-panel class="sp-out" position-in-pixels="${innerWidth >= 1360 ? Math.round(Math.min(460, innerWidth * .27)) : 270}" primary="start" snap="220px 270px 380px 420px 460px">
+      desk.innerHTML = `<wa-split-panel class="sp-out" position-in-pixels="${innerWidth >= 1360 ? Math.round(Math.min(460, innerWidth * .27)) : Math.round(innerWidth * .26)}" primary="start" snap="150px 168px 280px 300px 220px 270px 380px 420px 460px">
         <div slot="start" class="cluster cl-left"></div>
-        <wa-split-panel slot="end" class="sp-in" position-in-pixels="${innerWidth >= 1360 ? Math.round(Math.min(500, innerWidth * .3)) : 320}" primary="end" snap="0px 280px 320px 440px 500px">
+        <wa-split-panel slot="end" class="sp-in" position-in-pixels="${innerWidth >= 1360 ? Math.round(Math.min(500, innerWidth * .3)) : Math.round(innerWidth * .26)}" primary="end" snap="0px 236px 300px 280px 320px 440px 500px">
           <div slot="start" class="ch-mid"></div><div slot="end" class="cluster cl-right"></div></wa-split-panel></wa-split-panel>`;
       desk.querySelector('.cl-left').append(C.projects, C.commands); desk.querySelector('.ch-mid').append(C.chat); desk.querySelector('.cl-right').append(C.templates, C.widgets);
-      this.#setRail?.(LS.g('nox.chat.rail', '1') !== '0'); const L = document.documentElement.dataset.noxLayout || 'a', SZ = { b: [250, 250], c: [270, 290] }[L]; if (SZ) { const si = desk.querySelector('.sp-in'); desk.querySelector('.sp-out').setAttribute('position-in-pixels', SZ[0]); si.setAttribute('position-in-pixels', SZ[1]); }
+      this.#setRail?.(LS.g('nox.chat.rail', '1') !== '0'); const L = document.documentElement.dataset.noxLayout || 'a', SZ = (innerWidth < 1180 ? null : { b: [250, 250], c: [270, 290] }[L]); if (SZ) { const si = desk.querySelector('.sp-in'); desk.querySelector('.sp-out').setAttribute('position-in-pixels', SZ[0]); si.setAttribute('position-in-pixels', SZ[1]); }
       const sp = desk.querySelector('.sp-out'); sp.addEventListener('wa-reposition', () => LS.s('nox.chat.splitL', String(sp.positionInPixels || '')));
     } else {
       desk.innerHTML = '<div class="ch-mid solo"></div>'; desk.querySelector('.ch-mid').append(C.chat);
@@ -196,6 +197,7 @@ export class NoxChat extends HTMLElement {
         <button type="button" class="hd-btn hd-opt" id="hdDens" data-act="ui.density" aria-label="Плотность: компактно / просторно" title="Плотность текста">${DENS_ICON}</button>
         <button type="button" class="hd-btn hd-opt" id="hdScheme" data-act="ui.scheme" aria-label="Тема: тёмная / светлая / авто" title="Тема">${icon('sun', 17)}</button>
         <button type="button" class="hd-btn hd-opt" id="hdArt" data-act="chat.artifacts" aria-label="Панель артефактов (схемы, графики, код, таблицы, фото)" aria-pressed="false" title="Артефакты диалога">${icon('list-details', 17)}</button>
+        <button type="button" class="hd-btn" id="hdNotes" aria-label="Заметки" title="Заметки">${icon('notes', 17)}<span class="hd-nt">Заметки</span></button>
         <button type="button" class="hd-btn hd-opt wide-only" id="hdRail" aria-label="Правая панель (заготовки, виджеты)" aria-pressed="true" title="Правая панель">${icon('layout-sidebar-right', 17)}</button>
         <button type="button" id="chStop" class="nxb danger sm" hidden>${icon('player-stop', 16)}<span>STOP<span class="sr-only"> — остановить ответ</span></span></button>
         <button type="button" class="hd-btn hd-more" id="hdMore" aria-haspopup="dialog" aria-label="Меню чата: команды, тема, панели" title="Меню">${icon('dots', 18)}</button></div></header>
@@ -294,11 +296,11 @@ export class NoxChat extends HTMLElement {
     const from = Math.max(0, this.msgs.length - this.#win); if (from > 0) f.append(this.#earlierEl(from));
     for (let i = from; i < this.msgs.length; i++) f.append(this.#msgEl(this.msgs[i], i));
     const sv = LS.j('nox.chat.scroll.' + this.cid, null); this.#stick = !(sv && !sv.bottom);
-    f.scrollTop = this.#stick ? f.scrollHeight : sv.top; if (this.#goto >= 0) { const g = f.querySelector(`[data-i="${this.#goto}"]`); this.#goto = -1; if (g) { this.#stick = false; g.scrollIntoView({ block: 'center' }); } } this.#watchLast(); this.#syncJump(); this.refreshFind?.();
+    f.scrollTop = f.querySelector(':scope > .empty') ? 0 : this.#stick ? f.scrollHeight : sv.top; if (this.#goto >= 0) { const g = f.querySelector(`[data-i="${this.#goto}"]`); this.#goto = -1; if (g) { this.#stick = false; g.scrollIntoView({ block: 'center' }); } } this.#watchLast(); this.#syncJump(); this.refreshFind?.();
   }
   #emptyEl() {
     const e = document.createElement('div'); e.className = 'empty';
-    e.innerHTML = `<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><nox-life-orb class="hero-life" data-size="lg" data-follow="off" state="idle"></nox-life-orb><h2 class="hero-t">Чем займёмся?</h2><p class="hero-s">Ответ придёт карточкой: текст, схема, таблица, код, фото — по смыслу вопроса.</p>
+    e.innerHTML = `<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><nox-sun class="hero-life" size="76" src="/v7/health"></nox-sun><h2 class="hero-t">Чем займёмся?</h2><p class="hero-s">Ответ придёт карточкой: текст, схема, таблица, код, фото — по смыслу вопроса.</p>
       <div class="sug car" role="group" aria-roledescription="карусель" aria-label="Подсказки для начала" tabindex="0">${SUGGEST.map((x, k) => `<button type="button" data-k="${k}"><b>${icon(x[0], 15)}${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}</div>
       <p class="fine">Ответ — от реального ядра NOX; если связи нет, вы увидите это, а не имитацию.</p>`;
     e.querySelector('.sug').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; const i = this.$('#inp'); i.value = SUGGEST[+b.dataset.k][2]; i.dispatchEvent(new Event('input')); i.focus(); });
@@ -326,7 +328,7 @@ export class NoxChat extends HTMLElement {
     f.addEventListener('touchmove', () => { if (!this.#nearBottom()) this.#stick = false; }, { passive: true });
     f.addEventListener('keydown', (e) => { if (['PageUp', 'ArrowUp', 'Home'].includes(e.key)) this.#stick = false; });
     j.addEventListener('click', () => { this.#stick = true; this.#unseen = false; this.#unseenN = 0; f.scrollTo({ top: f.scrollHeight, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches || f.scrollHeight - f.scrollTop > 5000 ? 'auto' : 'smooth' }); });
-    new ResizeObserver(() => { if (this.#stick) f.scrollTop = f.scrollHeight; this.#syncJump(); }).observe(f);   // ресайз окна / рост композера не теряет низ
+    new ResizeObserver(() => { if (f.querySelector(':scope > .empty')) f.scrollTop = 0; else if (this.#stick) f.scrollTop = f.scrollHeight; this.#syncJump(); }).observe(f);   // ресайз окна / рост композера не теряет низ
   }
   #ro2 = null; #roEl = null; #frF = 0; #frJ = 0;
   #watchLast() { const l = this.$('#feed')?.lastElementChild; if (!l || !l.classList.contains('msg') || l === this.#roEl) return; this.#ro2 ||= new ResizeObserver(() => { const f = this.$('#feed'); if (this.#stick && f) f.scrollTop = f.scrollHeight; }); this.#ro2.disconnect(); this.#ro2.observe(l); this.#roEl = l; }
@@ -380,7 +382,8 @@ export class NoxChat extends HTMLElement {
     apply();
     this.$('#hdDens').addEventListener('click', () => { LS.s('nox.chat.density', LS.g('nox.chat.density', 'compact') === 'compact' ? 'cozy' : 'compact'); apply(); this.notify('Плотность: ' + (this.dataset.density === 'compact' ? 'компактно' : 'просторно')); });
     this.$('#hdScheme').addEventListener('click', () => { cycleScheme(); apply(); this.notify('Тема: ' + { auto: 'авто (по системе)', dark: 'тёмная', light: 'светлая' }[getScheme()]); });
-    const rail = this.$('#hdRail'); const setRail = (on) => { this.classList.toggle('rail-off', !on); rail.setAttribute('aria-pressed', String(on)); const si = this.$('.sp-in'); if (si) { si.setAttribute('position-in-pixels', on ? String(innerWidth >= 1360 ? Math.round(Math.min(500, innerWidth * .3)) : 320) : '0'); si.position = undefined; } };
+    const rail = this.$('#hdRail'); const setRail = (on) => { this.classList.toggle('rail-off', !on); rail.setAttribute('aria-pressed', String(on)); const si = this.$('.sp-in'); if (si) { si.setAttribute('position-in-pixels', on ? String(innerWidth >= 1360 ? Math.round(Math.min(500, innerWidth * .3)) : Math.round(innerWidth * .26)) : '0'); si.position = undefined; } };
+    this.$('#hdNotes')?.addEventListener('click', () => { if (this.classList.contains('rail-off') || !this.cols?.widgets?.offsetWidth) { LS.s('nox.chat.rail','1'); setRail(true); } setTimeout(() => (this.cols?.widgets || this).querySelector?.('#ntIn')?.focus(), 80); });
     rail.addEventListener('click', () => { const on = this.classList.contains('rail-off'); LS.s('nox.chat.rail', on ? '1' : '0'); setRail(on); });
     this.#setRail = setRail; if (this.#mq?.matches) setRail(LS.g('nox.chat.rail', '1') !== '0');
   }
@@ -475,8 +478,8 @@ export class NoxChat extends HTMLElement {
     } catch (e) {
       am.pending = false; const aborted = e.name === 'AbortError';
       am.content = (e.partial || am.content || '') ; am.via = aborted ? 'ОСТАНОВЛЕНО' : 'ОШИБКА';
-      const net = !e.http && !aborted; am.state = { status: aborted ? 'NA' : net ? 'OFFLINE' : e.http === 503 ? 'HOLD' : 'FAIL', reason: aborted ? 'остановлено пользователем' : (net ? 'нет связи с сервером: ' : '') + (e.message || 'ошибка'), source: '/api/turn' };
-      if (!am.content && !aborted) am.content = '_Ответа нет._ ' + am.state.reason;
+      const net = !e.http && !aborted; am.state = { status: aborted ? 'NA' : net ? 'OFFLINE' : e.http === 503 ? 'HOLD' : 'FAIL', reason: aborted ? 'остановлено пользователем' : (net ? 'нет связи с сервером' : e.http ? 'сервер ядра пока не подключён (код ' + e.http + ')' : (e.message || 'ошибка')), source: '/api/turn' };
+      if (!am.content && !aborted) am.content = '_Ответа пока нет:_ ' + am.state.reason + '. Это честный статус, ответ не имитируется.';
       am.turn = { mode: d.mode, depth: d.label, meta, level, done: null, advisors: null, summary: null, error: am.state }; if (aborted) casc.done({ status: 'cancelled' }); else casc.error(am.state.reason);
       this.querySelector('#chSrv').apply({ ...am.state, ts: Date.now() }); this.#advTurn(text, am, d, null, am.state.status); orbSet(aborted ? 'idle' : am.state.status === 'HOLD' ? 'holding' : 'error', 0, am.state.reason);
     } finally { clearTimeout(tm); cancelAnimationFrame(rf); this.#setBusy(false); if (am.via && !/ОШИБКА/.test(am.via) && am.state?.status !== 'HOLD') orbSet('idle', 0, ''); this.ctl = null; if (!this.#stick) { this.#unseenN++; this.#unseen = true; } am.cascade = casc.snapshot(); const userOpen = el.querySelector('details.casc')?.dataset.user === 'open'; const ne = this.#msgEl(am, this.msgs.indexOf(am)); el.replaceWith(ne); this.#announce(am, ne); if (userOpen) { const dd = ne.querySelector('details.casc'); if (dd) { dd.open = true; dd.dataset.user = 'open'; } } this.#cache(); this.#head(); this.#follow(); setTimeout(() => this.#follow(), 600); }

@@ -3,6 +3,7 @@
 import { getWorld, WORLDS, getMood } from '../worlds.js';
 import { ROUTES, byId } from '../routes.js';
 import { recent, startTour, tourState, showMenu } from '../canon.js';
+import '../orbit.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const LSg = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -20,6 +21,7 @@ export function mount(el) {
     <span class="chip dim hint">Ctrl+K — поиск · «?» — клавиши · M — меню</span>
     ${tour.done ? '' : `<button type="button" class="chip hm-first-chip" id="hmTour" aria-label="Первый запуск: ${tour.seen?.length ? 'продолжить тур' : 'начать тур'}">Первый запуск · ${tour.seen?.length ? 'продолжить' : 'тур'}</button>`}
     <button type="button" class="chip hm-tg" id="hmTg" aria-expanded="${!hide}" aria-controls="hmDesk">${hide ? 'Рабочий стол' : 'Скрыть стол'}</button></div>
+    <section class="hm-orbit" aria-label="Центральное ядро и орбитальное меню"><nox-orbit></nox-orbit></section>
     <section class="home-desk" id="hmDesk" aria-label="Рабочий стол" ${hide ? 'hidden' : ''}>
       <h1 class="hm-h">${greet()}, Создатель</h1>
       <div class="hm-row" role="group" aria-label="Быстрые действия">${QUICK.map(([id, t]) => `<a class="hm-b" href="#/${id}" data-quick="${id}">${t}</a>`).join('')}<button type="button" class="hm-b" id="hmMenu">Меню разделов</button></div>
