@@ -6,6 +6,7 @@
      <nox-state src="/v7/health" every="15000"></nox-state>     — сам опрашивает и классифицирует ответ
      el.apply(result)  — принять результат api.call()/classify(). */
 import { STATUS, poll } from '../api.js';
+import { human } from '../humanize.js';
 // shadow DOM не сканируется автозагрузчиком Web Awesome → подключаем нужные компоненты явно
 import '../../vendor/webawesome/components/badge/badge.js';
 import '../../vendor/webawesome/components/tooltip/tooltip.js';
@@ -43,8 +44,8 @@ export class NoxState extends HTMLElement {
     const s = this.status, m = META[s], reason = this.getAttribute('reason') || '', source = this.getAttribute('source') || this.getAttribute('src') || '';
     const ts = +this.getAttribute('ts') || 0, ms = this.getAttribute('ms'), label = this.getAttribute('label');
     const when = ts ? new Date(ts).toLocaleTimeString('ru-RU') : 'ещё не проверялось';
-    const tip = `<b>${m.code ? esc(m.code) + ' · ' : ''}${m.label}</b> — ${m.hint}` + (reason ? `<br>причина: ${esc(reason)}` : '') + `<br>источник: ${esc(source) || 'не указан'}<br>проверено: ${when}` + (ms ? ` · ${esc(ms)} мс` : '');
-    this.setAttribute('role', 'status'); this.setAttribute('aria-label', `${label ? label + ': ' : ''}${m.label}${reason ? ', ' + reason : ''}`);
+    const tip = `<b>${m.code ? esc(m.code) + ' · ' : ''}${m.label}</b> — ${m.hint}` + (reason ? `<br>причина: ${esc(human(reason))}<br><small>техн.: ${esc(reason)}</small>` : '') + `<br>источник: ${esc(source) || 'не указан'}<br>проверено: ${when}` + (ms ? ` · ${esc(ms)} мс` : '');
+    this.setAttribute('role', 'status'); this.setAttribute('aria-label', `${label ? label + ': ' : ''}${m.label}${reason ? ', ' + human(reason) : ''}`);
     this.#r.innerHTML = `<style>:host{display:inline-flex;align-items:center;gap:.4em;vertical-align:middle;font:600 11px/1 var(--nox-font-mono,monospace);letter-spacing:.06em}
       wa-badge{--pulse-color:currentColor}.l{color:var(--nox-text-dim,#aaa);font-weight:500;letter-spacing:0;font-family:var(--nox-font-body,sans-serif);font-size:12px}
       wa-tooltip{--max-width:280px}

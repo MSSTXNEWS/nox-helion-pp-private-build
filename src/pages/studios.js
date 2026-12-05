@@ -45,8 +45,10 @@ export async function mount(el, ctx = {}) {
   const paintRange = (r) => { const mn = +r.min || 0, mx = +r.max || 100; r.style.setProperty('--rv', ((+r.value - mn) / ((mx - mn) || 1) * 100) + '%'); };
   const rootEl = typeof view !== 'undefined' && view?.querySelectorAll ? view : document;
   document.addEventListener('input', (e) => { if (e.target?.matches?.('.st input[type=range]')) paintRange(e.target); }, { signal: ac.signal });
-  const mo = new MutationObserver(() => rootEl.querySelectorAll?.('.st input[type=range]:not([data-rv])').forEach((r) => { r.dataset.rv = '1'; paintRange(r); }));
-  mo.observe(document.body, { childList: true, subtree: true });
+  const WHY = 'Недоступно, пока не выбран файл или не введён текст';
+  const explain = () => document.querySelectorAll('.st .st-bar').forEach((bar) => { const dis = bar.querySelector('.st-btn:disabled'); let why = bar.querySelector(':scope > .st-why'); if (dis && !why) { why = document.createElement('span'); why.className = 'st-why'; why.setAttribute('role', 'note'); why.textContent = WHY; bar.append(why); dis.title ||= WHY; } else if (!dis && why) why.remove(); });
+  const mo = new MutationObserver(() => { explain(); rootEl.querySelectorAll?.('.st input[type=range]:not([data-rv])').forEach((r) => { r.dataset.rv = '1'; paintRange(r); }); });
+  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
   await open(cur.id);
   return () => { ac.abort(); mo.disconnect(); seq++; try { cleanup?.(); } catch { /* ok */ } };
 }

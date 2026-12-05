@@ -7,7 +7,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const LSg = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер'; };
-const QUICK = [['chat', 'Новый разговор'], ['notes', 'Заметка'], ['board', 'Задача'], ['editor', 'Документ'], ['life', 'Личность и память']];
+const QUICK = [['chat', 'Новый разговор'], ['chat?note=1', 'Заметка'], ['board', 'Задача'], ['editor', 'Документ'], ['life', 'Личность и память']];
 export function mount(el) {
   const w = WORLDS.find((x) => x.id === getWorld()), hide = LSg('nox.home.hide', innerWidth < 700 ? '1' : '') === '1';
   const cont = LSg('nox.last.hash', ''), contId = cont.replace(/^#\/?/, '').split(/[?/]/)[0], contR = contId && contId !== 'home' ? byId(contId) : null;

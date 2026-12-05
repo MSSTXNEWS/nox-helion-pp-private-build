@@ -15,7 +15,7 @@ export function classify(r) {
   const why = d && typeof d === 'object' ? (d.reason || d.hold_reason || d.message || d.error || '') : '';
   if (bs === 'HOLD') { out.status = STATUS.HOLD; out.reason = String(why) || 'HOLD: причина не передана'; return out; }
   if (r.http === 503 && d && typeof d === 'object') { out.status = STATUS.HOLD; out.reason = String(why) || 'источник отключён (503)'; return out; }
-  if (r.http === 404 || r.http === 405 || r.http === 501) { out.status = STATUS.HOLD; out.reason = 'эндпоинт не найден или не реализован (' + r.http + '): бэкенд не подключён'; return out; }
+  if (r.http === 404 || r.http === 405 || r.http === 501) { out.status = STATUS.HOLD; out.reason = 'сервер пока не подключён (код ' + r.http + ')'; return out; }
   if (r.http === 502 || r.http === 504 || r.http === 0) { out.status = STATUS.OFFLINE; out.reason = 'шлюз не отвечает (' + r.http + ')'; return out; }
   if (!r.ok) { out.status = STATUS.FAIL; out.reason = String(why) || 'HTTP ' + r.http; return out; }
   if (d && typeof d === 'object' && (d.ok === false || bs === 'FAIL' || bs === 'ERROR')) { out.status = STATUS.FAIL; out.reason = String(why) || 'сервер сообщил об ошибке'; return out; }

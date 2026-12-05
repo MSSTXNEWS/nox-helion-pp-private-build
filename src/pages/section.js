@@ -1,6 +1,7 @@
 /* Разделы T1–T8 (22 шт.): одна честная страница на раздел, конфиг SECTIONS ниже.
    Правило: данные только из эндпоинтов MAP.md; нет бэкенда/данных → HOLD с причиной, ничего не имитируется.
    Локальные функции (заметки, избранное, редактор, голос-устройства, эффекты, кинотеатр) работают без сервера и помечены как «локально». */
+import { human, statusRu } from '../humanize.js';
 import { call } from '../api.js';
 import { TEMPLATES, ROUTES } from '../routes.js';
 import { CUES } from '../scene.js';
@@ -30,7 +31,7 @@ function kv(d) {
 }
 function sourceCard(id, title, ep, { method = 'GET', body, note = '' } = {}) {
   return `<section class="panel" data-ep="${id}" data-url="${esc(ep)}" data-method="${method}" ${body ? `data-body='${esc(JSON.stringify(body))}'` : ''}>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state compact></nox-state><span class="mono dim">${esc(method)} ${esc(ep)}</span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state compact></nox-state><details class="tech"><summary>тех.</summary><span class="mono dim">${esc(method)} ${esc(ep)}</span></details></div>
     ${note ? `<p class="dim" style="margin:6px 0 0">${note}</p>` : ''}<div class="body"></div></section>`;
 }
 async function fillSources(el, signal) {
@@ -40,10 +41,10 @@ async function fillSources(el, signal) {
     if (signal.aborted) return;
     c.querySelector('nox-state').apply(r.cls);
     const b = c.querySelector('.body');
-    b.innerHTML = r.cls.status === 'LIVE' ? kv(r.data) : `<p class="hold-note" style="margin:8px 0 0">${esc(r.cls.status)}: ${esc(r.cls.reason)}</p>`;
+    b.innerHTML = r.cls.status === 'LIVE' ? kv(r.data) : `<p class="hold-note" style="margin:8px 0 0">${esc(statusRu(r.cls.status))}: ${esc(human(r.cls.reason))}</p>`;
   }));
 }
-const holdCard = (title, reason, extra = '') => `<section class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note" style="margin:8px 0 0">${esc(reason)}</p>${extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''}</section>`;
+const holdCard = (title, reason, extra = '') => `<section class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note" style="margin:8px 0 0">${esc(human(reason))}</p>${extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''}</section>`;
 const grid = (cards, min = 320) => `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(${min}px,100%),1fr))">${cards.join('')}</div>`;
 
 /* ---- конфиг разделов ---- */

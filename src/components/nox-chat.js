@@ -127,6 +127,9 @@ export class NoxChat extends HTMLElement {
     this.cols.templates = mk('templates', 'Заготовки', `<div class="row"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка" style="flex:1;min-width:0"></wa-input><button type="button" id="tplAdd" class="nxb sec icon" aria-label="Добавить заготовку">${icon('plus', 16)}</button></div><div id="tplList" class="tpl-list"></div>
        <div class="note">Клик — вставить в ввод. Закрепить — вверх списка.</div>`);
     this.cols.widgets = mk('widgets', 'Виджеты', `
+       <wa-card class="notes-w" appearance="outlined"><div slot="header" class="nt-h"><b>Заметки</b><span class="nt-n" id="ntN">0</span></div>
+         <div class="nt-new"><textarea id="ntIn" rows="2" class="nt-in" placeholder="Новая заметка…" aria-label="Текст новой заметки"></textarea><button type="button" id="ntAdd" class="nt-add">Добавить лист</button></div>
+         <ol id="ntList" class="nt-list" aria-label="Заметки"></ol></wa-card>
        <wa-card class="adv" appearance="outlined"><div slot="header" class="adv-h"><b>Советники</b><nox-state id="advState" status="HOLD" reason="сервер не передаёт данные о советниках в ходе (CR-043); показаны только реальные кадры хода" source="/api/turn (meta/level/done)" compact></nox-state></div>
          <div id="advHint" class="adv-hint">Подсказка: н/д</div><ol id="advLog" class="adv-log" aria-label="Журнал ходов"></ol></wa-card>
        <wa-card appearance="outlined"><div slot="header"><b>Тело NOX</b></div><nox-state id="wHealth" src="" label="/v7/health"></nox-state></wa-card>
@@ -134,6 +137,18 @@ export class NoxChat extends HTMLElement {
        <wa-card appearance="outlined"><div slot="header"><b>Диалог</b></div><div id="wConv" class="mono"></div></wa-card>`);
     const wire = (c, fn) => fn(c);
     wire(this.cols.projects, (c) => { c.querySelector('#thNew').addEventListener('click', () => this.newThread()); c.querySelector('#thSearch').addEventListener('input', () => this.#renderThreads()); });
+    wire(this.cols.widgets, (c) => { /* заметки: листы блокнота; общий ключ nox.notes (его читает палитра), событие nox:note-create — из любого места UI */
+      const K = 'nox.notes', list = c.querySelector('#ntList'), inp = c.querySelector('#ntIn'), cnt = c.querySelector('#ntN');
+      const load = () => { const a = LS.j(K, []); return Array.isArray(a) ? a : []; };
+      const draw = () => { const a = load(); cnt.textContent = String(a.length); list.innerHTML = a.length ? a.slice().reverse().slice(0, 40).map((n, i) => { const k = a.length - 1 - i; return `<li class="nt-sheet" style="--rot:${((k * 7) % 5 - 2) * .35}deg"><span class="nt-hole" aria-hidden="true"></span><time>${n.ts ? new Date(n.ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</time><p>${esc(String(n.t))}</p><button type="button" class="nt-del" data-k="${k}" aria-label="Удалить заметку">Удалить</button></li>`; }).join('') : '<li class="nt-empty">Пока нет заметок. Напишите выше, и лист появится здесь.</li>'; };
+      const add = (t) => { t = String(t || '').trim(); if (!t) return false; const a = load(); a.push({ t: t.slice(0, 2000), ts: Date.now() }); LS.w(K, a); draw(); return true; };
+      c.querySelector('#ntAdd').addEventListener('click', () => { if (add(inp.value)) inp.value = ''; inp.focus(); });
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (add(inp.value)) inp.value = ''; } });
+      list.addEventListener('click', (e) => { const b = e.target.closest('.nt-del'); if (!b) return; const a = load(); a.splice(+b.dataset.k, 1); LS.w(K, a); draw(); });
+      const onNote = (e) => { add(e.detail?.text ?? e.detail); };
+      document.addEventListener('nox:note-create', onNote); this.ctl?.signal?.addEventListener?.('abort', () => document.removeEventListener('nox:note-create', onNote));
+      draw(); if (/[?&]note=1/.test(location.hash)) queueMicrotask(() => { inp.focus(); inp.scrollIntoView?.({ block: 'nearest' }); });
+    });
     wire(this.cols.templates, (c) => { const add = () => { const i = c.querySelector('#tplIn'), v = i.value.trim(); if (!v) return; const a = LS.j('nox.chat.tpl', []); a.push({ id: uid(), text: v, pinned: false, ts: Date.now() }); LS.w('nox.chat.tpl', a); i.value = ''; this.#renderTpl(); }; c.querySelector('#tplAdd').addEventListener('click', add); c.querySelector('#tplIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); }); });
   }
   #layout() {
