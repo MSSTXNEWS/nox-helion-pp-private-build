@@ -8,7 +8,7 @@ export function classify(r) {
   const why = d && typeof d === 'object' ? (d.reason || d.hold_reason || d.message || d.error || '') : '';
   if (r.net) return { status: 'OFFLINE', reason: r.error || 'нет связи' };
   if (bs === 'HOLD') return { status: 'HOLD', reason: String(why) || 'HOLD: причина не передана' };
-  if ([404, 405, 501].includes(r.http)) return { status: 'HOLD', reason: 'эндпоинт не реализован на сервере (' + r.http + ')' };
+  if ([404, 405, 501].includes(r.http)) return { status: 'HOLD', reason: 'сервер пока не подключён (код ' + r.http + ')' };
   if (r.http === 503) return { status: 'HOLD', reason: String(why) || 'источник отключён (503)' };
   if ([0, 502, 504].includes(r.http)) return { status: 'OFFLINE', reason: 'шлюз не отвечает' };
   if (!r.ok) return { status: 'FAIL', reason: String(why) || 'HTTP ' + r.http };

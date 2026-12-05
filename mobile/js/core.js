@@ -14,7 +14,7 @@ export const ago = (ts) => { const m = Math.round((Date.now() - ts) / 60000); re
 /* честное состояние (замена россыпи бейджей, MOB-045) */
 export function state(status, reason = '', label = '') {
   const k = { LIVE: 'live', HOLD: 'hold', OFFLINE: 'bad', FAIL: 'bad', NA: 'na' }[status] || 'na';
-  const t = { LIVE: 'LIVE', HOLD: 'HOLD', OFFLINE: 'НЕТ СВЯЗИ', FAIL: 'ОШИБКА', NA: 'НЕТ ДАННЫХ' }[status] || status;
+  const t = { LIVE: 'LIVE', HOLD: 'НЕТ СВЯЗИ', OFFLINE: 'НЕТ СВЯЗИ', FAIL: 'ОШИБКА', NA: 'НЕТ ДАННЫХ' }[status] || status;
   return `<span class="st ${k}" role="status" title="${esc(reason)}">${esc(label || t)}</span>${reason ? `<small class="mut" style="display:block;color:var(--tx2);font:400 12px/16px Inter;margin-top:2px">${esc(reason)}</small>` : ''}`;
 }
 /* заглушка движка за флагом лицензии/решения владельца */

@@ -93,3 +93,14 @@ label.f:has(input[type=checkbox]){min-height:44px}input[type=checkbox]{margin:10
 .stack{grid-template-columns:minmax(0,1fr)}.stack>*,.pad>*{min-width:0}
 .cite{border-left:4px solid var(--fill);border-radius:14px}
 .bdg{color:#9a4205}[data-theme=dark] .bdg{color:var(--ac)}
+/* ревизор 1: транспорт музыки 5 равных кнопок, тоггл вместо чекбокса, отступ под нижний бар */
+.tr5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tr5>*{min-width:44px;min-height:44px;padding:0 4px;justify-content:center;white-space:nowrap}
+.tr5 .btn .ic,.tr5 .btn svg{flex:none}
+#vmute{appearance:none;-webkit-appearance:none;width:52px!important;height:30px!important;border-radius:99px;background:var(--bd,#9aa);position:relative;cursor:pointer;flex:none;border:0;transition:background .2s}
+#vmute::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+#vmute:checked{background:var(--ac)}#vmute:checked::after{transform:translateX(22px)}
+label:has(#vmute){min-height:44px}
+.bd:not(.nopad){padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.hero,.shead,.sc{overflow-x:clip;max-width:100%}
+@media (prefers-reduced-motion:reduce){#vmute,#vmute::after{transition:none}}
