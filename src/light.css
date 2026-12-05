@@ -49,3 +49,5 @@
 :root[data-nox-scheme="light"] .hljs-built_in,:root[data-nox-scheme="light"] .hljs-type,:root[data-nox-scheme="light"] .hljs-class .hljs-title{color:#6a3aad}
 :root[data-nox-scheme="light"] .hljs-name,:root[data-nox-scheme="light"] .hljs-tag,:root[data-nox-scheme="light"] .hljs-selector-id,:root[data-nox-scheme="light"] .hljs-selector-class,:root[data-nox-scheme="light"] .hljs-deletion{color:#b0221a}
 :root[data-nox-scheme="light"] .hljs-meta{color:#1d4fa6}
+/* контраст ≥4.5 под aurora (a11y-аудит по худшему пикселю): мелкий текст пустого состояния */
+:root[data-nox-scheme="light"] nox-chat .sug button span,:root[data-nox-scheme="light"] nox-chat .hero-s,:root[data-nox-scheme="light"] nox-chat .empty .fine{color:#141a24;opacity:1}

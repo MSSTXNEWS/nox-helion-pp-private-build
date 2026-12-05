@@ -142,9 +142,9 @@ export class NoxChat extends HTMLElement {
     this.querySelector('.ch-tg')?.toggleAttribute('hidden', wide);
     if (wide) {
       sh.replaceChildren(); this.drawers = null;
-      desk.innerHTML = `<wa-split-panel class="sp-out" position-in-pixels="270" primary="start" snap="220px 270px 380px">
+      desk.innerHTML = `<wa-split-panel class="sp-out" position-in-pixels="${innerWidth >= 1360 ? Math.round(Math.min(460, innerWidth * .27)) : 270}" primary="start" snap="220px 270px 380px 420px 460px">
         <div slot="start" class="cluster cl-left"></div>
-        <wa-split-panel slot="end" class="sp-in" position-in-pixels="320" primary="end" snap="0px 280px 320px 440px">
+        <wa-split-panel slot="end" class="sp-in" position-in-pixels="${innerWidth >= 1360 ? Math.round(Math.min(500, innerWidth * .3)) : 320}" primary="end" snap="0px 280px 320px 440px 500px">
           <div slot="start" class="ch-mid"></div><div slot="end" class="cluster cl-right"></div></wa-split-panel></wa-split-panel>`;
       desk.querySelector('.cl-left').append(C.projects, C.commands); desk.querySelector('.ch-mid').append(C.chat); desk.querySelector('.cl-right').append(C.templates, C.widgets);
       this.#setRail?.(LS.g('nox.chat.rail', '1') !== '0'); const L = document.documentElement.dataset.noxLayout || 'a', SZ = { b: [250, 250], c: [270, 290] }[L]; if (SZ) { const si = desk.querySelector('.sp-in'); desk.querySelector('.sp-out').setAttribute('position-in-pixels', SZ[0]); si.setAttribute('position-in-pixels', SZ[1]); }
@@ -365,7 +365,7 @@ export class NoxChat extends HTMLElement {
     apply();
     this.$('#hdDens').addEventListener('click', () => { LS.s('nox.chat.density', LS.g('nox.chat.density', 'compact') === 'compact' ? 'cozy' : 'compact'); apply(); this.notify('Плотность: ' + (this.dataset.density === 'compact' ? 'компактно' : 'просторно')); });
     this.$('#hdScheme').addEventListener('click', () => { cycleScheme(); apply(); this.notify('Тема: ' + { auto: 'авто (по системе)', dark: 'тёмная', light: 'светлая' }[getScheme()]); });
-    const rail = this.$('#hdRail'); const setRail = (on) => { this.classList.toggle('rail-off', !on); rail.setAttribute('aria-pressed', String(on)); const si = this.$('.sp-in'); if (si) { si.setAttribute('position-in-pixels', on ? '320' : '0'); si.position = undefined; } };
+    const rail = this.$('#hdRail'); const setRail = (on) => { this.classList.toggle('rail-off', !on); rail.setAttribute('aria-pressed', String(on)); const si = this.$('.sp-in'); if (si) { si.setAttribute('position-in-pixels', on ? String(innerWidth >= 1360 ? Math.round(Math.min(500, innerWidth * .3)) : 320) : '0'); si.position = undefined; } };
     rail.addEventListener('click', () => { const on = this.classList.contains('rail-off'); LS.s('nox.chat.rail', on ? '1' : '0'); setRail(on); });
     this.#setRail = setRail; if (this.#mq?.matches) setRail(LS.g('nox.chat.rail', '1') !== '0');
   }

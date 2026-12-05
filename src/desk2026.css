@@ -125,3 +125,11 @@ button.button[aria-label]{min-width:44px!important;min-height:44px!important}
 }
 /* контраст ≥4.5 под aurora (a11y-аудит): мелкий текст пустого состояния */
 :root[data-nox-scheme="light"] nox-chat .sug button span,:root[data-nox-scheme="light"] nox-chat .hero-s{color:#1f2530;opacity:1;-webkit-text-fill-color:#1f2530}
+/* КАНОН §10: РЕЗОНАНС = 5 колонок (проекты | быстрые команды | чат | заготовки | виджеты) на >=1360px; уже - кластеры в одну колонку */
+@media (min-width:1360px){
+  nox-chat .ch-desk .cluster{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;align-content:start;gap:10px;overflow:auto;padding-inline-end:6px}
+  nox-chat .cl-right{padding-inline:6px 0}
+  nox-chat .cluster>.col{min-width:0;align-self:start;height:auto}
+  nox-chat .cluster .col-b{min-width:0;overflow-wrap:anywhere}
+  nox-chat .cluster .quick,nox-chat .cluster .cmd-list{flex-wrap:wrap}
+}
