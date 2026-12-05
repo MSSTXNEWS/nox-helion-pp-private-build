@@ -17,25 +17,87 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Exec4 optimization contracts (offline fixtures)
+          name: Exec4 deterministic optimization contracts (offline fixtures)
           command: |
             python3 -B - <<'PY'
             import pathlib
             import unittest
 
             start = pathlib.Path("deploy/nox_v4/tests")
+            EXPECTED_RUNTIME = {
+                "test_worktrees.T.test_sandbox_proven_by_environment",
+                "test_worktrees.T.test_integration_inside_sandbox",
+            }
+
+            def cases(suite):
+                for entry in suite:
+                    if isinstance(entry, unittest.TestSuite):
+                        yield from cases(entry)
+                    else:
+                        yield entry
+
+            def check_runtime_partition(tests):
+                found = [test.id() for test in tests if test.id() in EXPECTED_RUNTIME]
+                if len(found) != len(EXPECTED_RUNTIME) or set(found) != EXPECTED_RUNTIME:
+                    raise SystemExit("Exec4 runtime attestation tests missing or duplicated")
+
             sheet = pathlib.Path("docs/NOX_EXEC_4_UNIFIED_OPTIMIZATION_v4.md")
             if not start.is_dir() or not sheet.is_file():
                 raise SystemExit("Exec4 test directory or versioned source sheet is missing")
-            suite = unittest.TestSuite()
-            for source, pattern in ((start, "test_*.py"),
-                                    ("tests", "test_ram_budget.py"),
+            discovered = list(cases(unittest.TestLoader().discover(str(start), pattern="test_*.py")))
+            check_runtime_partition(discovered)
+            suite = unittest.TestSuite(test for test in discovered if test.id() not in EXPECTED_RUNTIME)
+            if not suite.countTestCases():
+                raise SystemExit("Exec4 offline partition has no tests")
+            for source, pattern in (("tests", "test_ram_budget.py"),
                                     ("deploy/tests", "test_hf_cache_prune.py")):
-                part = unittest.TestLoader().discover(str(source), pattern=pattern)
+                part = unittest.TestLoader().discover(source, pattern=pattern)
                 if not part.countTestCases():
                     raise SystemExit(f"Exec4 test discovery returned no tests: {source}")
                 suite.addTests(part)
+            print("Offline only; runner isolation is checked in nox-exec4-runner-isolation.")
             result = unittest.TextTestRunner(verbosity=2).run(suite)
+            raise SystemExit(0 if result.wasSuccessful() and not result.skipped else 1)
+            PY
+          no_output_timeout: 5m
+  nox-exec4-runner-isolation:
+    docker:
+      - image: cimg/python:3.12-node
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Exec4 actual CI runner isolation (blocking; not K1 proof)
+          command: |
+            python3 -B - <<'PY'
+            import pathlib
+            import unittest
+
+            start = pathlib.Path("deploy/nox_v4/tests")
+            EXPECTED_RUNTIME = {
+                "test_worktrees.T.test_sandbox_proven_by_environment",
+                "test_worktrees.T.test_integration_inside_sandbox",
+            }
+
+            def cases(suite):
+                for entry in suite:
+                    if isinstance(entry, unittest.TestSuite):
+                        yield from cases(entry)
+                    else:
+                        yield entry
+
+            def check_runtime_partition(tests):
+                found = [test.id() for test in tests if test.id() in EXPECTED_RUNTIME]
+                if len(found) != len(EXPECTED_RUNTIME) or set(found) != EXPECTED_RUNTIME:
+                    raise SystemExit("Exec4 runtime attestation tests missing or duplicated")
+
+            discovered = list(cases(unittest.TestLoader().discover(str(start), pattern="test_worktrees.py")))
+            check_runtime_partition(discovered)
+            suite = unittest.TestSuite(test for test in discovered if test.id() in EXPECTED_RUNTIME)
+            print("Attestation applies only to this CI runner, not production K1.")
+            result = unittest.TextTestRunner(verbosity=2).run(suite)
+            if result.skipped:
+                print("HOLD: isolation unavailable or not exercised; promotion blocked.")
             raise SystemExit(0 if result.wasSuccessful() and not result.skipped else 1)
             PY
           no_output_timeout: 5m
@@ -48,10 +110,18 @@ workflows:
               only:
                 - ops-activate
                 - nox-integrated-validation
-      # Gate the validation branch before promoting to ops-activate.
+      # Both independent jobs must pass for promotion; neither deploys.
       - nox-exec4-offline:
           filters:
             branches:
               only:
                 - nox-integrated-validation
                 - nox-exec4-v42-review
+                - nox-exec4-pareto-review
+      - nox-exec4-runner-isolation:
+          filters:
+            branches:
+              only:
+                - nox-integrated-validation
+                - nox-exec4-v42-review
+                - nox-exec4-pareto-review

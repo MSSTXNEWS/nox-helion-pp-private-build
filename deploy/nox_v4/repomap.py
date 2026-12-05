@@ -1,20 +1,20 @@
 # -*- coding: utf-8 -*-
-"""SRV-CASCADE-004-V4-02: карта репозитория и дельты контекста вместо files[:4] + read(12000). stdlib (+ rg, если есть).
+"""SRV-CASCADE-004-V4-02: карта репозитория и дельты контекста вместо files[:4] + read(12000). stdlib.
 
 Пакет контекста = релевантные сигнатуры + call sites + интерфейсы + актуальный diff + ТОЛЬКО нужные полные файлы/участки, в бюджете токенов,
 с явными признаками усечения. Полный нужный участок выдаётся по запросу (get_span) вместе с blob SHA.
 Ключ индекса: repo/base/tree + версия парсера + embedding checkpoint. Ключ prompt cache дополнительно: модель, template, adapter, версия контракта;
 новые поправки идут в свежем хвосте (fresh_tail), а не в закреплённый префикс. Редактирование файла меняет tree digest -> старые bundle/cache не отдаются.
-Это встроенная лёгкая реализация (ast + regex + rg), без второго постоянного агента. Измеренный выигрыш на K1 НЕ заявляется: метрики считает bundle.metrics,
+Это встроенная лёгкая реализация (ast + regex), без второго постоянного агента. Измеренный выигрыш на K1 НЕ заявляется: метрики считает bundle.metrics,
 повторный prefill считается подтверждённым только по telemetry бэкенда (record_telemetry).
 """
-import ast, hashlib, math, os, re, shutil, subprocess, sys, time
+import ast, hashlib, math, os, re, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v4common as V
 
-PARSER_VERSION = "repomap-1"
-CONTRACT_VERSION = "ctx-bundle-1"
+PARSER_VERSION = "repomap-2"
+CONTRACT_VERSION = "ctx-bundle-2"
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build", ".mypy_cache", "models", "state"}
 TEXT_EXT = {".py", ".sh", ".js", ".ts", ".tsx", ".jsx", ".go", ".rs", ".java", ".c", ".h", ".cpp", ".json", ".md", ".yaml", ".yml", ".toml", ".sql", ".cmd"}
 MAX_FILE_BYTES = 1_500_000
@@ -137,30 +137,32 @@ class Index:
         return V.sha256_obj(dict(root=os.path.basename(self.root), base=self.base, tree=self.tree_digest, parser=PARSER_VERSION, embedding=self.embedding))
 
     # ---- поиск ----
-    def callsites(self, name, limit=8):
-        """Call sites: rg если есть (быстро), иначе python. Только строки, не определения."""
-        out = []
-        pat = r"\b%s\s*\(" % re.escape(name)
-        if shutil.which("rg"):
-            try:
-                r = subprocess.run(["rg", "-n", "--no-heading", "-g", "!.git", "-e", pat, self.root], capture_output=True, text=True, timeout=20)
-                for ln in r.stdout.splitlines():
-                    f, no, txt = (ln.split(":", 2) + ["", ""])[:3]
-                    rel = os.path.relpath(f, self.root)
-                    if rel in self.files and not re.match(r"\s*(async\s+)?(def|class|function|func|fn)\b", txt):
-                        out.append(dict(path=rel, line=int(no), text=txt.strip()[:160]))
-                return out[:limit]
-            except (OSError, subprocess.SubprocessError, ValueError):
-                out = []
-        rx = re.compile(pat)
-        for rel in self.files:
+    def callsites_many(self, names, limit=8):
+        """One bounded scan, with call sites drawn only from the indexed revision."""
+        result = {name: [] for name in dict.fromkeys(names) if name}
+        if not result or limit <= 0:
+            return result
+        rx = re.compile(r"\b(" + "|".join(re.escape(name) for name in result) + r")\s*\(")
+        definition = re.compile(r"\s*(async\s+)?(def|class|function|func|fn)\b")
+        pending = set(result)
+        for rel, indexed in self.files.items():
             data = self._read(rel)
-            if data is None:
+            if data is None or git_blob_sha(data) != indexed["sha"]:
                 continue
             for i, ln in enumerate(data.decode("utf-8", "replace").split("\n"), 1):
-                if rx.search(ln) and not re.match(r"\s*(async\s+)?(def|class|function|func|fn)\b", ln):
-                    out.append(dict(path=rel, line=i, text=ln.strip()[:160]))
-        return out[:limit]
+                if definition.match(ln):
+                    continue
+                for name in dict.fromkeys(m.group(1) for m in rx.finditer(ln)):
+                    if name in pending:
+                        result[name].append(dict(path=rel, line=i, text=ln.strip()[:160]))
+                        if len(result[name]) >= limit:
+                            pending.remove(name)
+                if not pending:
+                    return result
+        return result
+
+    def callsites(self, name, limit=8):
+        return self.callsites_many([name], limit).get(name, [])
 
     def get_span(self, rel, start=1, end=None):
         """Точный участок по запросу инструмента, с blob SHA файла и признаком усечения."""
@@ -228,8 +230,10 @@ def build_bundle(idx, query, *, budget_tokens=3000, hint_files=(), diff="", full
         if not add("сигнатуры и интерфейсы (blob SHA: по запросу get_span)", "\n".join(sig_lines)):
             truncated.append("signatures")
     cs = []
-    for rel, name in syms_used[:6]:
-        for c in idx.callsites(name, 3):
+    names = [name for _, name in syms_used[:6]]
+    by_name = idx.callsites_many(names, 3)
+    for name in names:
+        for c in by_name[name]:
             cs.append("%s:%d  %s" % (c["path"], c["line"], c["text"]))
     if cs and not add("call sites", "\n".join(cs[:24])):
         truncated.append("callsites")
@@ -239,6 +243,9 @@ def build_bundle(idx, query, *, budget_tokens=3000, hint_files=(), diff="", full
             break
         span = idx.get_span(rel)
         if "error" in span:
+            continue
+        if span["blob_sha"] != idx.files[rel]["sha"]:
+            truncated.append("changed_after_index:" + rel)
             continue
         txt = span["text"]; room = budget_tokens - used
         if room < 200:

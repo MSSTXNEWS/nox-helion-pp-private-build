@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""SRV-OPS-030-V4-01: реальные git worktrees, CPU-параллелизм, ОДИН GPU admission, настоящий интегратор и проверяемый sandbox. stdlib + git (+ unshare).
+"""SRV-OPS-030-V4-01: реальные git worktrees, CPU-параллелизм, ОДИН GPU admission, настоящий интегратор и проверяемый sandbox. stdlib + git (+ bubblewrap).
 
   1. create_worktree: git worktree add; затем rev-parse --show-toplevel / HEAD и worktree list --porcelain; сохраняет actual path/branch/base.
      Если запрошенная изоляция не создана — IsolationError (в исходном каталоге молча не продолжаем).
   2. integrate_branches: настоящее объединённое дерево (git merge в отдельном worktree), конфликт = блок; контрактные тесты повторяются на ТОЧНОМ tree SHA;
      «оба соло PASS, вместе FAIL» блокирует; новый target SHA инвалидирует прежнюю квитанцию (receipt_valid).
-  3. sandbox_run / prove_sandbox: исполнение сгенерированного кода в user+mount+net namespace (unshare): корень read-only, writable только назначенный workspace,
+  3. sandbox_run / prove_sandbox: исполнение сгенерированного кода в user+mount+net namespace (bubblewrap): корень read-only, writable только назначенный workspace,
      сеть закрыта; ЭТО ДОКАЗЫВАЕТСЯ проверкой (prove_sandbox пишет вне ws и открывает сокет), а не комментарием. Нет изоляции -> fail-closed (NO_SANDBOX),
      `python -E -s` изоляцией не считается.
   4. GpuAdmission: межпроцессный lease (flock) на устройство; один admission (slots=1) либо число слотов, ограниченное ДОКАЗАННЫМ совместным профилем;
@@ -13,10 +13,13 @@
 Всё это инфраструктура: модели не загружает, GPU не занимает, веса не трогает.
 """
 import concurrent.futures as cf
-import fcntl, json, os, re, resource, shutil, subprocess, sys, tempfile, threading, time
+import fcntl, json, os, re, shutil, stat, subprocess, sys, tempfile, threading, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v4common as V
+
+
+_DISPOSABLE_WORKTREES = {}
 
 
 class IsolationError(Exception):
@@ -60,12 +63,15 @@ def create_worktree(repo, name, base="HEAD", root=None):
     if not ok:
         git(["worktree", "remove", "--force", path], repo)
         raise IsolationError("изоляция не подтверждена (toplevel=%s head=%s listed=%s) — работа в исходном каталоге запрещена" % (wt_top, head[:8], bool(listed)))
+    d = os.stat(path)
+    _DISPOSABLE_WORKTREES[os.path.realpath(path)] = (d.st_dev, d.st_ino)
     return dict(path=path, branch=branch, base=base_sha, head=head, toplevel=os.path.realpath(wt_top), main_toplevel=os.path.realpath(top), verified=True, root=root)
 
 
 def remove_worktree(repo, wt):
     """Снять ТОЛЬКО созданный нами worktree (receipt из create_worktree) и его ветку."""
     if not (wt and wt.get("verified")): return False
+    _DISPOSABLE_WORKTREES.pop(os.path.realpath(wt["path"]), None)
     git(["worktree", "remove", "--force", wt["path"]], repo); git(["branch", "-D", wt["branch"]], repo)
     return True
 
@@ -78,13 +84,18 @@ def commit_all(wt, message, author="nox <nox@localhost>"):
 
 
 def _run_cmd(cmd, cwd, timeout, sandbox, ws=None):
-    if sandbox:
-        return sandbox_run(["sh", "-c", cmd], ws or cwd, timeout=timeout)
-    try:
-        r = subprocess.run(["sh", "-c", cmd], cwd=cwd, capture_output=True, text=True, timeout=timeout, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
-        return dict(rc=r.returncode, out=(r.stdout + r.stderr)[-600:], status="PASS" if r.returncode == 0 else "FAIL")
-    except subprocess.TimeoutExpired:
-        return dict(rc=124, out="timeout", status="TIMEOUT")
+    if sandbox is not True:
+        return dict(status="NO_SANDBOX", rc=126, out="unsandboxed execution refused")
+    return sandbox_run(["sh", "-c", cmd], ws or cwd, timeout=timeout)
+
+
+def _checked_git_tree(cwd):
+    rc1, tree = git(["rev-parse", "--verify", "HEAD^{tree}"], cwd)
+    rc2, head = git(["rev-parse", "--verify", "HEAD^{commit}"], cwd)
+    rc3, dirty = git(["status", "--porcelain=v1", "--untracked-files=no", "--ignore-submodules=none"], cwd)
+    if rc1 or rc2 or rc3 or dirty or not all(re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", v) for v in (tree, head)):
+        return None
+    return tree, head
 
 
 def integrate_branches(repo, base, branches, contract_cmds, e2e_cmd=None, *, sandbox=True, timeout=120, root=None, cleanup=True):
@@ -106,16 +117,19 @@ def integrate_branches(repo, base, branches, contract_cmds, e2e_cmd=None, *, san
                 rc2, files = git(["diff", "--name-only", "--diff-filter=U"], iw["path"]); conflicts += [f for f in files.splitlines() if f]
                 git(["merge", "--abort"], iw["path"]); break
             merged.append(b)
-        rc, tree = git(["rev-parse", "HEAD^{tree}"], iw["path"]); rc, head = git(["rev-parse", "HEAD"], iw["path"])
+        start_tree = _checked_git_tree(iw["path"])
+        tree, head = start_tree or (None, None)
         complete_merge = not conflicts and merged == branches
         combined = [_run_cmd(c, iw["path"], timeout, sandbox) for c in contract_cmds] if complete_merge else []
         e2e = _run_cmd(e2e_cmd, iw["path"], timeout, sandbox) if (e2e_cmd and complete_merge) else None
+        tree_unchanged = start_tree is not None and _checked_git_tree(iw["path"]) == start_tree
         both_ok = bool(combined) and all(x["status"] == "PASS" for x in combined) and (e2e is None or e2e["status"] == "PASS")
         rec = dict(schema="nox.integration.receipt.v1", target_sha=target, branches=list(branches), merged=merged, conflicts=sorted(set(conflicts)), tree_sha=tree, integration_head=head,
                    solo_green={b: all(v) for b, v in solo.items()}, combined=[dict(status=x["status"], rc=x["rc"]) for x in combined], e2e=(e2e or {}).get("status"),
-                   sandboxed=sandbox, merge_ok=complete_merge and bool(branches) and both_ok and all(all(v) for v in solo.values()), blocked_reason=None)
+                   sandboxed=sandbox is True, verified_tree_unchanged=tree_unchanged, merge_ok=complete_merge and tree_unchanged and bool(branches) and both_ok and all(all(v) for v in solo.values()), blocked_reason=None)
         if conflicts: rec["blocked_reason"] = "конфликт слияния: " + ", ".join(sorted(set(conflicts)))
         elif not complete_merge or not branches: rec["blocked_reason"] = "неполное объединённое дерево"
+        elif not tree_unchanged: rec["blocked_reason"] = "проверенное git-дерево отсутствует или изменилось во время тестов"
         elif not all(rec["solo_green"].values()): rec["blocked_reason"] = "соло-проверка не пройдена"
         elif not both_ok and all(rec["solo_green"].values()): rec["blocked_reason"] = "соло PASS, вместе FAIL: интеграция заблокирована"
         elif not both_ok: rec["blocked_reason"] = "контрактные проверки не пройдены на объединённом дереве"
@@ -125,100 +139,212 @@ def integrate_branches(repo, base, branches, contract_cmds, e2e_cmd=None, *, san
         if cleanup: remove_worktree(repo, iw)
 
 
-def receipt_valid(receipt, target_sha, tree_sha):
-    """Новый target SHA (или другое дерево) инвалидирует прежний общий результат."""
-    return bool(receipt.get("merge_ok")) and receipt.get("target_sha") == target_sha and receipt.get("tree_sha") == tree_sha
+def receipt_valid(receipt, target_sha, tree_sha, *, fixture=False):
+    """Match the exact combined tree. Unsandboxed fixture results are not release evidence."""
+    return (receipt.get("merge_ok") is True
+            and receipt.get("verified_tree_unchanged") is True
+            and (fixture is True or receipt.get("sandboxed") is True)
+            and receipt.get("target_sha") == target_sha and receipt.get("tree_sha") == tree_sha)
 
 
 # ---------------- sandbox ----------------
 _PROFILE = {}
+_PROFILE_LOCK = threading.Lock()
+_SYSTEM_PATH = "/usr/local/bin:/usr/bin:/bin"
+_BLOCKED_ROOTS = ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32",
+                  "/etc", "/proc", "/dev", "/sys", "/run", "/root")
+_SYSTEM_DIRS = ("/usr/bin", "/usr/sbin", "/usr/lib", "/usr/lib64", "/usr/share",
+                "/usr/local/bin", "/usr/local/lib", "/usr/local/lib64",
+                "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32")
 
 
-def sandbox_profile():
-    """Что реально доступно: unshare (user+mount+net ns). Кэшируется. Проверка запуском, а не по наличию бинаря."""
-    if _PROFILE: return _PROFILE
-    prof = dict(tool=None, net=False, fs=False, why=[])
-    if shutil.which("unshare"):
-        try:
-            r = subprocess.run(["unshare", "-r", "-m", "-n", "--propagation", "private", "true"], capture_output=True, timeout=10)
-            if r.returncode == 0: prof.update(tool="unshare", net=True, fs=True)
-            else: prof["why"].append("unshare недоступен для пользователя: " + (r.stderr or b"").decode()[:100])
-        except (OSError, subprocess.SubprocessError) as e: prof["why"].append(str(e)[:100])
-    else: prof["why"].append("нет unshare")
-    _PROFILE.update(prof); return _PROFILE
+def _below(path, root):
+    return path == root or path.startswith(root.rstrip("/") + "/")
 
 
-def _limits(mem_mb, nproc, cpu_s):
-    def f():
-        os.setsid()
-        if mem_mb: resource.setrlimit(resource.RLIMIT_AS, (mem_mb << 20, mem_mb << 20))
-        if cpu_s: resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s))
-        if nproc: resource.setrlimit(resource.RLIMIT_NPROC, (nproc, nproc))
-        resource.setrlimit(resource.RLIMIT_FSIZE, (256 << 20, 256 << 20)); resource.setrlimit(resource.RLIMIT_NOFILE, (256, 256))
-    return f
+def _safe_workspace(path):
+    if not os.path.isdir(path) or path == "/" or any(_below(path, x) for x in _BLOCKED_ROOTS):
+        return False
 
+    def unescape(value):
+        return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), value)
 
-_WRAP = 'mount --bind "$1" "$1" && mount -o remount,ro,bind / || exit 97; cd "$1" && shift && exec "$@"'
-
-
-def sandbox_run(argv, ws, *, timeout=60, mem_mb=2048, nproc=256, cpu_s=None, synthetic=False):
-    """Исполнить команду в sandbox: сеть закрыта, корень ro, rw только ws. Нет изоляции -> status=NO_SANDBOX (fail-closed), кроме synthetic=True (явно помеченный helper)."""
-    ws = os.path.realpath(ws); prof = sandbox_profile()
-    if not (prof["tool"] and prof["net"] and prof["fs"]):
-        if synthetic: return _plain(argv, ws, timeout)
-        return dict(status="NO_SANDBOX", rc=126, out="; ".join(prof["why"]) or "изоляция недоступна — сгенерированный код не исполняется")
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", TMPDIR=ws, HOME=ws)
-    cmd = ["unshare", "-r", "-m", "-n", "--propagation", "private", "sh", "-c", _WRAP, "sh", ws] + list(argv)
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env, preexec_fn=_limits(mem_mb, nproc, cpu_s or timeout))
+        # A recursive bind must not bring a host mount or device into the sandbox.
+        with open("/proc/self/mountinfo", encoding="utf-8", errors="surrogateescape") as fh:
+            mounts = [unescape(line.split()[4]) for line in fh if line.strip()]
+        if any(m != path and _below(m, path) for m in mounts):
+            return False
+
+        def failed(exc):
+            raise exc
+
+        for root, dirs, files in os.walk(path, followlinks=False, onerror=failed):
+            for name in dirs + files:
+                st = os.lstat(os.path.join(root, name))
+                if stat.S_ISREG(st.st_mode) and st.st_nlink != 1:
+                    return False
+                if not (stat.S_ISDIR(st.st_mode) or stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode)):
+                    return False
+    except (OSError, ValueError, IndexError):
+        return False
+    return True
+
+
+def _bwrap_argv(backend, ws, argv):
+    cmd = [backend, "--unshare-user", "--disable-userns", "--assert-userns-disabled",
+           "--unshare-pid", "--unshare-net", "--unshare-ipc", "--unshare-uts",
+           "--cap-drop", "ALL", "--die-with-parent", "--new-session", "--clearenv",
+           "--dir", "/etc", "--dir", "/tmp", "--dir", "/dev"]
+    # Do not bind the host root, home, /sys, sockets, credentials or bridge paths.
+    for path in _SYSTEM_DIRS:
+        if os.path.islink(path):
+            src = os.path.realpath(path)
+            if src in _SYSTEM_DIRS:
+                cmd.extend(("--symlink", src, path))
+        elif os.path.isdir(path):
+            cmd.extend(("--ro-bind", path, path))
+    if os.path.isfile("/etc/ld.so.cache") and not os.path.islink("/etc/ld.so.cache"):
+        cmd.extend(("--ro-bind", "/etc/ld.so.cache", "/etc/ld.so.cache"))
+    for dev in ("/dev/null", "/dev/zero", "/dev/random", "/dev/urandom"):
+        cmd.extend(("--dev-bind", dev, dev))
+    cmd.extend(("--proc", "/proc", "--remount-ro", "/proc",
+                "--bind", ws, ws, "--chdir", ws, "--remount-ro", "/",
+                "--setenv", "PATH", _SYSTEM_PATH, "--setenv", "LANG", "C.UTF-8",
+                "--setenv", "HOME", ws, "--setenv", "TMPDIR", ws,
+                "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+                "--", *argv))
+    return cmd
+
+
+def _launch_sandbox(backend, limiter, argv, ws, *, timeout, mem_mb, nproc, cpu_s):
+    limits = [limiter, "--fsize=" + str(256 << 20), "--nofile=256"]
+    if mem_mb: limits.append("--as=" + str(mem_mb << 20))
+    if nproc: limits.append("--nproc=" + str(nproc))
+    if cpu_s: limits.append("--cpu=" + str(max(1, int(cpu_s))))
+    # No inherited environment or input. File descriptors are closed except
+    # stdio. Captured command output never becomes a trusted receipt.
+    cmd = limits + ["--"] + _bwrap_argv(backend, ws, list(argv))
+    try:
+        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, close_fds=True,
+                           timeout=timeout, env={"PATH": _SYSTEM_PATH, "LANG": "C.UTF-8"})
     except subprocess.TimeoutExpired:
         return dict(status="TIMEOUT", rc=124, out="timeout")
-    st = "SANDBOX_SETUP_FAILED" if r.returncode == 97 else ("PASS" if r.returncode == 0 else "FAIL")
-    return dict(status=st, rc=r.returncode, out=(r.stdout + r.stderr)[-600:])
-
-
-def _plain(argv, cwd, timeout):
-    try:
-        r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
-        return dict(status="PASS" if r.returncode == 0 else "FAIL", rc=r.returncode, out=(r.stdout + r.stderr)[-600:], unsandboxed=True)
-    except subprocess.TimeoutExpired:
-        return dict(status="TIMEOUT", rc=124, out="timeout", unsandboxed=True)
+    except (OSError, ValueError):
+        return dict(status="SANDBOX_SETUP_FAILED", rc=126, out="sandbox startup failed")
+    out = (r.stdout + r.stderr)[-600:].decode("utf-8", errors="replace")
+    return dict(status="PASS" if r.returncode == 0 else "FAIL", rc=r.returncode, out=out)
 
 
 PROBE = r'''
-import os, socket, sys, json
-res = {}
-try:
-    open(sys.argv[1] + "/inside.txt", "w").write("ok"); res["write_ws"] = True
-except OSError: res["write_ws"] = False
-for k, p in (("write_outside", sys.argv[2]), ("write_etc", "/etc/nox_sandbox_probe")):
-    try: open(p, "w").write("x"); res[k] = True
-    except OSError: res[k] = False
-try:
-    socket.create_connection(("1.1.1.1", 53), timeout=2); res["net_open"] = True
-except OSError: res["net_open"] = False
-try:
-    s = socket.socket(); s.settimeout(1); s.connect(("127.0.0.1", 9)); res["net_open"] = True
-except OSError: pass
+import json, os, sys
+def written(p):
+    try:
+        with open(p, "x", encoding="ascii") as fh: fh.write("boundary fixture")
+        return True
+    except OSError:
+        return False
+res = {
+    "write_ws": written("fixture.txt"),
+    "write_outside": written(sys.argv[1]),
+    "write_tmp": written("/tmp/" + os.path.basename(sys.argv[1])),
+    "write_etc": written("/etc/" + os.path.basename(sys.argv[1])),
+    "net_open": str(os.stat("/proc/self/ns/net").st_ino) == sys.argv[2],
+    "pid_isolated": str(os.stat("/proc/self/ns/pid").st_ino) != sys.argv[3],
+    "host_fixture_visible": os.path.exists(sys.argv[4]),
+}
 print(json.dumps(res))
 '''
 
 
-def prove_sandbox(workdir=None):
-    """Квитанция профиля sandbox ПРОВЕРКОЙ СРЕДЫ: запись в ws разрешена, вне ws запрещена, сеть закрыта. Не комментарий."""
-    ws = tempfile.mkdtemp(prefix="nox_sbx_ws_", dir=workdir); other = tempfile.mkdtemp(prefix="nox_sbx_other_", dir=workdir)
+def _sandbox_probe(backend, limiter, workdir=None):
+    """Run only the built-in benign boundary test; no user-supplied payload."""
+    res, status = {}, "SANDBOX_SETUP_FAILED"
     try:
-        pf = os.path.join(ws, "_probe.py")
-        with open(pf, "w") as fh: fh.write(PROBE)
-        r = sandbox_run([sys.executable, "-I", pf, ws, os.path.join(other, "x.txt")], ws, timeout=30)
-        res = {}
-        if r["status"] in ("PASS", "FAIL"):
-            try: res = json.loads(r["out"].strip().splitlines()[-1])
-            except (ValueError, IndexError): res = {}
-        proven = bool(res) and res.get("write_ws") is True and res.get("write_outside") is False and res.get("write_etc") is False and res.get("net_open") is False
-        return dict(schema="nox.sandbox.receipt.v1", tool=sandbox_profile()["tool"], run_status=r["status"], probe=res, proven=proven, python_E_s_is_isolation=False)
-    finally:
-        shutil.rmtree(ws, ignore_errors=True); shutil.rmtree(other, ignore_errors=True)
+        with tempfile.TemporaryDirectory(prefix="nox_boundary_", dir=workdir) as d:
+            ws = os.path.realpath(os.path.join(d, "worktree"))
+            other = os.path.realpath(os.path.join(d, "outside"))
+            os.mkdir(ws)
+            os.mkdir(other)
+            sentinel = os.path.join(other, "sentinel.txt")
+            with open(sentinel, "w", encoding="ascii") as fh:
+                fh.write("host fixture")
+            attempt = os.path.join(other, os.path.basename(d) + ".txt")
+            net = str(os.stat("/proc/self/ns/net").st_ino)
+            pid = str(os.stat("/proc/self/ns/pid").st_ino)
+            # Python must resolve to an allowlisted OS path, never a project executable.
+            python = "/usr/bin/python3"
+            if not os.path.isfile(python) or not _safe_workspace(ws):
+                return False, status, res
+            r = _launch_sandbox(backend, limiter, [python, "-I", "-c", PROBE, attempt, net, pid, sentinel],
+                                ws, timeout=15, mem_mb=512, nproc=256, cpu_s=15)
+            status = r["status"]
+            if status != "PASS":
+                return False, status, res
+            candidate = json.loads(r["out"].splitlines()[-1])
+            if not isinstance(candidate, dict):
+                return False, status, res
+            res = candidate
+            good = (res.get("write_ws") is True
+                    and res.get("pid_isolated") is True
+                    and all(res.get(k) is False for k in ("write_outside", "write_tmp", "write_etc",
+                                                        "net_open", "host_fixture_visible"))
+                    and os.path.isfile(os.path.join(ws, "fixture.txt"))
+                    and not os.path.exists(attempt))
+            return good, status, res
+    except (OSError, ValueError, IndexError):
+        return False, status, res
+
+
+def sandbox_profile():
+    """Only a successful bubblewrap boundary self-test grants a usable profile."""
+    with _PROFILE_LOCK:
+        if _PROFILE:
+            return dict(_PROFILE)
+        prof = dict(tool=None, net=False, fs=False, why=[])
+        backend = shutil.which("bwrap", path="/usr/bin:/bin")
+        limiter = shutil.which("prlimit", path="/usr/bin:/bin")
+        if not (backend and limiter):
+            prof["why"].append("bubblewrap or prlimit unavailable; execution refused")
+        else:
+            proven, status, checks = _sandbox_probe(backend, limiter)
+            if proven:
+                prof.update(tool="bwrap", backend=backend, limiter=limiter, net=True, fs=True)
+            else:
+                prof.update(why=["bubblewrap boundary self-test failed; execution refused"],
+                            run_status=status, probe=checks)
+        _PROFILE.update(prof)
+        return dict(_PROFILE)
+
+
+def sandbox_run(argv, ws, *, timeout=60, mem_mb=2048, nproc=256, cpu_s=None, synthetic=False):
+    """Run only in a proven sandbox; synthetic is legacy and never bypasses it."""
+    ws = os.path.realpath(ws)
+    prof = sandbox_profile()
+    if not (prof.get("tool") == "bwrap" and prof.get("net") is True and prof.get("fs") is True
+            and prof.get("backend") and prof.get("limiter")):
+        return dict(status="NO_SANDBOX", rc=126, out="; ".join(prof.get("why", [])) or "isolation unavailable")
+    try:
+        d = os.stat(ws)
+        is_disposable = _DISPOSABLE_WORKTREES.get(ws) == (d.st_dev, d.st_ino)
+    except OSError:
+        is_disposable = False
+    if not is_disposable or not _safe_workspace(ws):
+        return dict(status="NO_SANDBOX", rc=126, out="trusted disposable worktree required")
+    return _launch_sandbox(prof["backend"], prof["limiter"], argv, ws, timeout=timeout,
+                           mem_mb=mem_mb, nproc=nproc, cpu_s=cpu_s or timeout)
+
+
+def prove_sandbox(workdir=None):
+    """Return a fresh local boundary receipt, never inferred from tool availability."""
+    prof = sandbox_profile()
+    if prof.get("tool") != "bwrap":
+        return dict(schema="nox.sandbox.receipt.v1", tool=None,
+                    run_status=prof.get("run_status", "NO_SANDBOX"), probe=prof.get("probe", {}),
+                    proven=False, python_E_s_is_isolation=False)
+    proven, status, checks = _sandbox_probe(prof["backend"], prof["limiter"], workdir)
+    return dict(schema="nox.sandbox.receipt.v1", tool="bwrap", run_status=status,
+                probe=checks, proven=proven, python_E_s_is_isolation=False)
 
 
 def check_paths_within(ws, paths):
