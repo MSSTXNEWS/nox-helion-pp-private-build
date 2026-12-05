@@ -180,3 +180,24 @@ nox-chat [data-col=widgets] .col-b{display:flex;flex-direction:column}
 .nt-del{all:unset;cursor:pointer;min-height:44px;min-width:44px;display:inline-flex;align-items:center;font-size:12px;color:#7a2f3b;text-decoration:underline}
 .nt-del:focus-visible{outline:2px solid #7a2f3b}
 .nt-empty{font-size:12.5px;color:var(--nox-text-dim)}
+/* ===== КОМПАКТНОСТЬ Резонанса (desktop): плотные интервалы, малое ядро, ровные карточки, без обрезки ===== */
+@media (min-width:900px){
+  nox-chat .hero-life,:root[data-nox-scheme="light"] nox-chat .hero-life{width:76px!important;height:76px!important;box-shadow:0 0 0 1px oklch(.5 .16 45 / .35),0 0 22px 3px oklch(.72 .17 55 / .45),0 0 56px 12px oklch(.72 .17 55 / .2)!important}
+  nox-chat .empty{margin:0 auto auto!important;gap:6px!important;padding:22px 0 0!important;width:min(760px,100%)}
+  nox-chat .empty .aurora{inset:-10% 0 auto 0;height:60%;opacity:.7}
+  nox-chat .hero-t{font-size:22px;margin:2px 0 0}
+  nox-chat .empty p{margin:0}
+  nox-chat .sug.car{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;overflow:visible;mask-image:none!important;-webkit-mask-image:none!important;margin-top:6px;padding:0;grid-auto-rows:1fr}
+  nox-chat .sug.car button{width:auto!important;min-height:0;height:100%;padding:8px 10px;gap:2px}
+  nox-chat .sug.car button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  nox-chat .empty .fine{margin-top:2px}
+  /* колонки: плотнее */
+  nox-chat .col-h{padding:6px 10px!important}nox-chat .col-b{padding:8px!important;gap:6px!important}
+  nox-chat .cluster{gap:8px!important;padding-block:0}
+  nox-chat .cluster .quick .nxb,nox-chat .cluster .cmd-list button{margin:0}
+  nox-chat .chat-h{padding-block:6px}
+  nox-chat .composer,nox-chat .dock{margin-top:0}
+  nox-chat [data-col=widgets] .col-b{gap:8px!important}
+  nox-chat [data-col=widgets] wa-card::part(body){padding:8px 10px}nox-chat [data-col=widgets] wa-card::part(header){padding:6px 10px}
+  .nt-list{margin-top:8px;gap:8px}
+}
