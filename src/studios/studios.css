@@ -122,3 +122,6 @@ cropper-canvas{min-height:320px;width:100%}
 .st-btn:disabled,.st-btn[aria-disabled="true"],.st-btn.pri:disabled{background:#e4e7ec;color:#3b4350;border:1px dashed #6b7380;filter:none}
 :root[data-nox-scheme="dark"] .st-btn:disabled,:root[data-nox-scheme="dark"] .st-btn[aria-disabled="true"],:root[data-nox-scheme="dark"] .st-btn.pri:disabled{background:#2a2f3a;color:#d5dae3;border-color:#7a8394}
 .st-why{flex-basis:100%;font-size:12px;color:var(--nox-text);opacity:.85;margin-top:2px}
+/* disabled: гарантированно тёмный текст на светлой плашке (перебивает общие стили кнопок) */
+.st .st-btn:disabled,.st .st-btn[aria-disabled="true"],.st .st-btn.pri:disabled,.st button:disabled,.st wa-button[disabled]{background:#e4e7ec!important;color:#2f3744!important;-webkit-text-fill-color:#2f3744!important;opacity:1!important;border:1px dashed #5d6675!important;text-shadow:none!important}
+:root[data-nox-scheme="dark"] .st .st-btn:disabled,:root[data-nox-scheme="dark"] .st .st-btn[aria-disabled="true"],:root[data-nox-scheme="dark"] .st button:disabled{background:#2a2f3a!important;color:#e6e9ef!important;-webkit-text-fill-color:#e6e9ef!important;border-color:#8a93a4!important}
