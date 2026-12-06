@@ -135,7 +135,17 @@ class Executor:
     def ready_jobs(self):
         with self.conn() as c:
             rows=c.execute("SELECT * FROM jobs WHERE state='READY' ORDER BY created ASC").fetchall()
-            return [r["id"] for r in sorted(rows,key=lambda x:(-json.loads(x["source"])["priority"],x["created"]))]
+            return [r["id"] for r in sorted(rows,key=lambda x:(-(json.loads(x["source"])["priority"]+min(20,int((clock()-x["created"])/900))),x["created"]))]
+    def recover_expired(self):
+        # Reclaim abandoned work; never accept an expired attempt.
+        def action(c):
+            rows=c.execute("SELECT id,attempt,fence,state FROM jobs WHERE state IN ('RUNNING','SUBMITTED','REVIEWED') AND lease_until<=?",(clock(),)).fetchall()
+            for row in rows:
+                c.execute("UPDATE jobs SET state='READY',reason='LEASE_RECOVERED',owner='',lease_until=0,artifact=NULL,artifact_sha=NULL,updated=? WHERE id=?",
+                          (clock(),row["id"]))
+                self.audit(c,row["id"],"LEASE_RECOVERED",{"previous_state":row["state"],"attempt":row["attempt"],"fence":row["fence"]})
+            return {"requeued":len(rows)}
+        return self.transact(action)
     def claim(self,job,owner,ttl=30):
         if not ID.fullmatch(owner) or not 3<=ttl<=900: raise ValueError("invalid claim")
         def action(c):
@@ -304,7 +314,17 @@ def test():
         assert e.verify(b,"reviewerB",False) is False
         assert e.get(e.conn(),"bad")["state"]=="HOLD"
         assert e.record_fault("MODEL_503",{"port":"local"})["auto_apply"] is False
-    return {"ok":True,"tests":12,"scope":"isolated_canary","comb_bank":"NOT_CONNECTED",
+        e.create("recover","check crash during submit");e.enrich("recover")
+        dead=e.claim("recover","workerA");e.execute_canary(dead)
+        with e.conn() as c: c.execute("UPDATE jobs SET lease_until=? WHERE id=?",(clock()-1,"recover"))
+        assert e.recover_expired()["requeued"] == 1
+        newer=e.claim("recover","workerB")
+        assert newer["fence"]>dead["fence"]
+        try:
+            e.verify(dead,"reviewerB",True)
+            raise AssertionError("expired submission accepted")
+        except ValueError as ex: assert "STALE_REVIEW" in str(ex)
+    return {"ok":True,"suite":"deterministic_canary","scope":"isolated_canary","comb_bank":"NOT_CONNECTED",
             "production":"NOT_DEPLOYED","server":"NOT_ATTESTED_BY_THIS_TEST"}
 
 def main():
