@@ -26,6 +26,12 @@ test "$actual_host" = "$NOX_EXPECTED_HOST" || hold wrong_host
 
 for path in /workspace "$ROOT" "$OPS" "$ROOT/state" "$ROOT/control_reports" "$ROOT/agent" "$ROOT/agent/out" /etc/supervisor "$CONF_DIR"; do
   if [ -L "$path" ]; then hold "symlink_path_$path"; fi
+  if [ -e "$path" ]; then
+    [ -d "$path" ] || hold "path_not_directory_$path"
+    read -r owner mode links <<< "$(stat -c '%u %a %h' "$path")"
+    [ "$owner" = "0" ] || hold "directory_owner_$path"
+    (( (8#$mode & 0022) == 0 )) || hold "directory_permissions_$path"
+  fi
 done
 test -d "$ROOT" || hold workspace_missing
 test -d "$CONF_DIR" || hold supervisor_conf_dir_missing
