@@ -17,7 +17,23 @@ The six channels cover server identity/uptime, Supervisor services, CPU/RAM/disk
 
 ## Server install plan
 
-The source is published on the separate `direct-ssh-bridge` branch. The monitor refuses to run unless Supervisor sets `NOX_EXPECTED_HOST` to the checked server hostname. Before activation, confirm the live instance and SSH host key, then pin the reviewed commit and SHA-256, stage the script, and add only the `nox_six_channels` Supervisor program. The existing poller and its queue remain untouched. Review the current instance ID before installation because the passport and GitHub workflow records have shown different IDs.
+The source is published on the separate `direct-ssh-bridge` branch. The installer downloads an immutable source commit, checks its SHA-256, and changes only the new `nox_six_channels` Supervisor program. The existing poller and its queue remain untouched. The monitor refuses to run unless Supervisor sets both the checked hostname and instance ID.
+
+Before install, the owner must verify the live instance ID in Vast.ai and the host key already in Windows `known_hosts`. The passport currently names instance `62038702`; another GitHub workflow record names `60509551`. If the live hostname is not exactly `c.62038702`, stop and reconcile the records before proceeding.
+
+Read-only preflight in PowerShell:
+
+```powershell
+ssh -T -p 24445 -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 nox-live 'hostname'
+```
+
+If the output is `c.62038702` and the Vast.ai dashboard confirms instance `62038702`, the pinned installer can be invoked from that same PC session:
+
+```powershell
+$hostName='c.62038702'; $instanceId='62038702'; ssh -T -p 24445 -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 nox-live "NOX_EXPECTED_HOST=$hostName NOX_EXPECTED_INSTANCE_ID=$instanceId bash -c 'curl -fsSL --connect-timeout 10 --max-time 90 https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/9008e88d1698b0f6ceea3dd348587bce7c622d94/deploy/install_nox_six_channels.sh | bash'"
+```
+
+The installer checks the hostname/ID pair, refuses mismatched files or symlink paths, pins the monitor source by commit and SHA-256, adds an auto-restarting Supervisor entry, and targets only `nox_six_channels` for update/start. This installs a read-only status service as root; it does not start six model executors. Rollback, if needed, is limited to stopping that service and removing its exact config/source paths, then `supervisorctl reread` and `supervisorctl update nox_six_channels`.
 
 CPU and `/proc/meminfo` values are diagnostic snapshots; cgroup limits are reported when available. They are not a resource governor. After installation, check `supervisorctl status nox_six_channels`, the six channel statuses, and the timestamp in `control_reports/nox_six_channels.txt`; `RUNNING` alone is not a successful channel read.
 
