@@ -30,7 +30,7 @@ ssh -T -p 24445 -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=
 If the output is `c.62038702` and the Vast.ai dashboard confirms instance `62038702`, the pinned installer can be invoked from that same PC session:
 
 ```powershell
-$hostName='c.62038702'; $instanceId='62038702'; ssh -T -p 24445 -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 nox-live "NOX_EXPECTED_HOST=$hostName NOX_EXPECTED_INSTANCE_ID=$instanceId bash -c 'set -o pipefail; curl -fsSL --connect-timeout 10 --max-time 90 https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/dc711ab64aab200b261f6c3391f29af9e1a6097b/deploy/install_nox_six_channels.sh | bash'"
+$hostName='c.62038702'; $instanceId='62038702'; ssh -T -p 24445 -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 nox-live "NOX_EXPECTED_HOST=$hostName NOX_EXPECTED_INSTANCE_ID=$instanceId bash -c 'set -o pipefail; curl -fsSL --connect-timeout 10 --max-time 90 https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/eac87efc62679a60402e9d6f4faa71b879ac8975/deploy/install_nox_six_channels.sh | bash'"
 ```
 
 The installer checks the hostname/ID pair, refuses mismatched files or symlink paths, pins the monitor source by commit and SHA-256, adds an auto-restarting Supervisor entry, and targets only `nox_six_channels` for update/start. This installs a read-only status service as root; it does not start six model executors. Rollback, if needed, is limited to stopping that service and removing its exact config/source paths, then `supervisorctl reread` and `supervisorctl update nox_six_channels`.
