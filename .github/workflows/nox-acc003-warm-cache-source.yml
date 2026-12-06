@@ -1,4 +1,4 @@
-name: NOX Drive source tests ACC-003/004/005
+name: NOX Drive and local index source tests ACC-003/004/005/024
 on:
   push:
     branches:
@@ -16,6 +16,10 @@ on:
       - 'nox-control/test_owner_native_drive_probe.py'
       - 'nox-control/test_owner_native_drive_reconnect_install.py'
       - 'nox-control/test_owner_native_drive_registry_stage.py'
+      - 'nox-control/agent/codeindex.py'
+      - 'nox-control/agent/skills.py'
+      - 'nox-control/agent/_testutil.py'
+      - 'nox-control/agent/test_skills_codeindex.py'
 permissions:
   contents: read
 concurrency:
@@ -47,3 +51,6 @@ jobs:
             test_owner_native_drive_probe.py \
             test_owner_native_drive_reconnect_install.py \
             test_owner_native_drive_registry_stage.py
+      - name: Run local code index tests
+        working-directory: nox-control
+        run: python3 -m unittest -v agent.test_skills_codeindex
