@@ -112,8 +112,16 @@ if [[ "$status" =~ ^nox_six_channels[[:space:]]+RUNNING[[:space:]] ]]; then
   [ "$status_rc" -eq 0 ] || hold targeted_status_nonzero
 elif [[ "$status" =~ ^nox_six_channels[[:space:]]+STOPPED[[:space:]] ]]; then
   supervisorctl start nox_six_channels || hold targeted_start_failed
-  if status="$(supervisorctl status nox_six_channels 2>&1)"; then status_rc=0; else status_rc=$?; fi
-  [[ "$status" =~ ^nox_six_channels[[:space:]]+RUNNING[[:space:]] ]] && [ "$status_rc" -eq 0 ] || hold targeted_status_failed
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if status="$(supervisorctl status nox_six_channels 2>&1)"; then status_rc=0; else status_rc=$?; fi
+    if [[ "$status" =~ ^nox_six_channels[[:space:]]+RUNNING[[:space:]] ]]; then
+      [ "$status_rc" -eq 0 ] || hold targeted_status_nonzero
+      break
+    fi
+    [[ "$status" =~ ^nox_six_channels[[:space:]]+STARTING[[:space:]] ]] || hold "targeted_status_${status:-empty}"
+    sleep 1
+  done
+  [[ "$status" =~ ^nox_six_channels[[:space:]]+RUNNING[[:space:]] ]] && [ "$status_rc" -eq 0 ] || hold "targeted_status_timeout_${status:-empty}"
 else
   hold "unexpected_supervisor_status_${status:-empty}"
 fi
