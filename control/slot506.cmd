@@ -15,7 +15,7 @@ host="$(bounded hostname 2>/dev/null | tr '[:upper:]' '[:lower:]')" || hold host
 [ "$host" = "c.62038702" ] || hold wrong_host 64
 now="$(bounded date -u +%s 2>/dev/null)" || hold clock_unavailable 64
 [ "$now" -lt 1796774400 ] || hold expired 75
-bounded command -v python3 >/dev/null 2>&1 || hold missing_python3 69
+bounded python3 --version >/dev/null 2>&1 || hold missing_python3 69
 
 R=/workspace/nox
 REPO="$R/control_repo"
