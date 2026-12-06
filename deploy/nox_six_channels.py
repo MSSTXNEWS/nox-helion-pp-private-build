@@ -28,6 +28,7 @@ COMMAND_TIMEOUT = 10
 STOP = False
 SAFE_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 EXPECTED_HOST = os.environ.get("NOX_EXPECTED_HOST", "").strip()
+EXPECTED_INSTANCE_ID = os.environ.get("NOX_EXPECTED_INSTANCE_ID", "").strip()
 
 
 def utc() -> str:
@@ -223,7 +224,9 @@ def main() -> int:
     if path_has_symlink(Path("/workspace")) or path_has_symlink(ROOT) or not ROOT.is_dir():
         print("NOX_SIX_CHANNELS_HOLD workspace_missing_or_symlink", flush=True)
         return 78
-    if not EXPECTED_HOST or os.uname().nodename != EXPECTED_HOST:
+    if (not EXPECTED_HOST or not EXPECTED_INSTANCE_ID or
+            EXPECTED_HOST != f"c.{EXPECTED_INSTANCE_ID}" or
+            os.uname().nodename != EXPECTED_HOST):
         print("NOX_SIX_CHANNELS_HOLD expected_host_mismatch", flush=True)
         return 78
     for path in (REPORTS, STATE):
