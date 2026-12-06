@@ -1,4 +1,4 @@
-name: NOX ACC-003 warm-cache source tests
+name: NOX Drive source tests ACC-003/004/005
 on:
   push:
     branches:
@@ -6,16 +6,25 @@ on:
     paths:
       - '.github/workflows/nox-acc003-warm-cache-source.yml'
       - 'nox-control/nox_drive_prefetch.py'
+      - 'nox-control/nox_drive_first.py'
+      - 'nox-control/nox_drive_native_binding.py'
+      - 'nox-control/nox_drive_reconnect.py'
       - 'nox-control/test_nox_drive_prefetch.py'
+      - 'nox-control/test_nox_drive_first.py'
+      - 'nox-control/test_nox_drive_native_binding.py'
+      - 'nox-control/test_nox_drive_reconnect.py'
+      - 'nox-control/test_owner_native_drive_probe.py'
+      - 'nox-control/test_owner_native_drive_reconnect_install.py'
+      - 'nox-control/test_owner_native_drive_registry_stage.py'
 permissions:
   contents: read
 concurrency:
-  group: nox-acc003-warm-cache-${{ github.ref }}
+  group: nox-drive-source-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   source-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Fetch the exact source commit
         shell: bash
@@ -27,6 +36,14 @@ jobs:
           git remote add origin https://github.com/MSSTXNEWS/nox-helion-pp-private-build.git
           git fetch --no-tags --depth=1 origin "$REF"
           git checkout --detach "$REF"
-      - name: Run offline source tests
+      - name: Run offline Drive and owner source tests
         working-directory: nox-control
-        run: python3 -m unittest -v test_nox_drive_prefetch.py
+        run: |
+          python3 -m unittest -v \
+            test_nox_drive_prefetch.py \
+            test_nox_drive_first.py \
+            test_nox_drive_native_binding.py \
+            test_nox_drive_reconnect.py \
+            test_owner_native_drive_probe.py \
+            test_owner_native_drive_reconnect_install.py \
+            test_owner_native_drive_registry_stage.py
