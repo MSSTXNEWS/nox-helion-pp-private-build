@@ -1,0 +1,32 @@
+name: NOX ACC-003 warm-cache source tests
+on:
+  push:
+    branches:
+      - 'codex/nox-acc003-offline-qa-20261206'
+    paths:
+      - '.github/workflows/nox-acc003-warm-cache-source.yml'
+      - 'nox-control/nox_drive_prefetch.py'
+      - 'nox-control/test_nox_drive_prefetch.py'
+permissions:
+  contents: read
+concurrency:
+  group: nox-acc003-warm-cache-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the exact source commit
+        shell: bash
+        env:
+          REF: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin https://github.com/MSSTXNEWS/nox-helion-pp-private-build.git
+          git fetch --no-tags --depth=1 origin "$REF"
+          git checkout --detach "$REF"
+      - name: Run offline source tests
+        working-directory: nox-control
+        run: python3 -m unittest -v test_nox_drive_prefetch.py
