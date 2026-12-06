@@ -157,19 +157,26 @@ class CodeIndex:
     def stats(self):
         return {"files": self.db.execute("SELECT COUNT(*) FROM files").fetchone()[0], "symbols": self.db.execute("SELECT COUNT(*) FROM symbols").fetchone()[0], "fts": self.fts}
 
+    def close(self):
+        """Close the SQLite connection."""
+        self.db.close()
+
 
 def main(argv=None):
     from .config import Config
     a = list(sys.argv[1:] if argv is None else argv)
     cfg = Config()
     ix = CodeIndex(cfg.code_db, cfg.repo)
-    if a and a[0] == "build":
-        print(ix.build()); return 0
-    if len(a) >= 2 and a[0] == "where":
-        ix.build()
-        for h in ix.where(" ".join(a[1:])): print("%s\t%s %s\t%s" % (h["at"], h["kind"], h["symbol"], h["doc"][:100]))
-        return 0
-    print("usage: codeindex build | where <что ищем>"); return 2
+    try:
+        if a and a[0] == "build":
+            print(ix.build()); return 0
+        if len(a) >= 2 and a[0] == "where":
+            ix.build()
+            for h in ix.where(" ".join(a[1:])): print("%s\t%s %s\t%s" % (h["at"], h["kind"], h["symbol"], h["doc"][:100]))
+            return 0
+        print("usage: codeindex build | where <что ищем>"); return 2
+    finally:
+        ix.close()
 
 
 if __name__ == "__main__":

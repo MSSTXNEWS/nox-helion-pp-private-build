@@ -73,7 +73,8 @@ class TestLoop(LoopBase):
         # во втором запросе есть tool-сообщение с id
         msgs = self.gw.requests[2]["messages"]
         self.assertEqual(msgs[-1]["role"], "tool"); self.assertEqual(msgs[-1]["tool_call_id"], "call_0"); self.assertIn("hi", msgs[-1]["content"])
-        for line in open(loop.journal.path): json.loads(line)
+        with open(loop.journal.path, encoding="utf-8") as f:
+            for line in f: json.loads(line)
 
     def test_fenced_fallback_cycle_and_text_final(self):
         fenced = text_resp('```tool\n{"name":"echo","arguments":{"text":"q"}}\n```')

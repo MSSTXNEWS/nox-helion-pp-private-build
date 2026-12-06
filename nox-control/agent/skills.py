@@ -43,6 +43,10 @@ class SkillLibrary:
             self.fts = False
         self.db.commit()
 
+    def close(self):
+        """Close the SQLite connection."""
+        self.db.close()
+
     # ---- запись
     def save(self, recipe):
         r = dict(recipe)

@@ -8,6 +8,9 @@ class TestSkills(unittest.TestCase):
     def setUp(self):
         self.lib = SkillLibrary(":memory:")
 
+    def tearDown(self):
+        self.lib.close()
+
     def test_save_search_render(self):
         rid = self.lib.save({"name": "Добавить эндпоинт здоровья в шлюз", "condition": "нужен /health у шлюза", "steps": ["read_file(gateway.py)", "edit_file(gateway.py)", "run_tests()"],
                              "tools": ["read_file", "edit_file", "run_tests"], "check": "run_tests зелёные"})
@@ -37,8 +40,16 @@ class TestSkills(unittest.TestCase):
 
     def test_persist_on_disk(self):
         p = os.path.join(tempfile.mkdtemp(), "s.sqlite3")
-        SkillLibrary(p).save({"name": "n навык", "condition": "c", "steps": ["a"]})
-        self.assertEqual(len(SkillLibrary(p).search("навык")), 1)
+        first = SkillLibrary(p)
+        try:
+            first.save({"name": "n навык", "condition": "c", "steps": ["a"]})
+        finally:
+            first.close()
+        second = SkillLibrary(p)
+        try:
+            self.assertEqual(len(second.search("навык")), 1)
+        finally:
+            second.close()
 
     def test_terms(self):
         self.assertEqual(terms("Создать резервную копию"), ["создат", "резерв", "копию"])
@@ -72,6 +83,9 @@ class TestCodeIndex(unittest.TestCase):
         touch(os.path.join(self.root, "node_modules", "x.py"), "def hidden(): pass\n")
         touch(os.path.join(self.root, "bad.py"), "def (:\n")
         self.ix = CodeIndex(":memory:", self.root)
+
+    def tearDown(self):
+        self.ix.close()
 
     def test_parse(self):
         syms = {(k, q): (l, d) for k, q, l, d in parse_py(SRC)}
@@ -109,9 +123,12 @@ class TestCodeIndex(unittest.TestCase):
     def test_indexes_real_repo_package(self):
         here = os.path.dirname(os.path.abspath(__file__))
         ix = CodeIndex(":memory:", here)
-        ix.build()
-        self.assertIn("loop.py", [h["path"] for h in ix.where("агентный цикл", k=5)])
-        self.assertIn("selfbuild.py", [h["path"] for h in ix.where("судья проверка диф", k=5)])
+        try:
+            ix.build()
+            self.assertIn("loop.py", [h["path"] for h in ix.where("агентный цикл", k=5)])
+            self.assertIn("selfbuild.py", [h["path"] for h in ix.where("судья проверка диф", k=5)])
+        finally:
+            ix.close()
 
 
 if __name__ == "__main__":

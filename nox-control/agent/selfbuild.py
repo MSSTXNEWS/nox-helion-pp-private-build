@@ -128,17 +128,27 @@ class SelfBuild:
         if not (resume and t.get("stage") == "release"):
             ctx = ToolContext(cfg, wd, approvals=self.approvals)
             ctx.skills = self.skills
+            ci = None
             try:
-                ci = CodeIndex(cfg.code_db, wd); ci.build(); ctx.codeindex = ci
+                ci = CodeIndex(cfg.code_db, wd)
+                ci.build()
+                ctx.codeindex = ci
                 hints = "\n".join("%s %s %s" % (h["at"], h["kind"], h["symbol"]) for h in ci.where(text, k=6))
             except Exception:
                 hints = ""
+                if ci is not None:
+                    ci.close()
+                    ci = None
             skills_text = self.skills.prompt_for(text)
             extra = ("Подсказка, где у меня похожий код:\n" + hints) if hints else ""
             if resume: extra += "\nВладелец одобрил ранее запрошенное действие (%s). Повтори его дословно." % (t.get("note") or "")
-            loop = AgentLoop(cfg, gateway=self.gw, registry=default_registry(), ctx=ctx, verify=lambda s, c: self._verify(wd))
-            res = loop.run("Ветка уже создана (nox/...). Выполни задачу правками в этой ветке, проверь run_tests, закоммить через git(commit), затем finish.\n\n" + text,
-                           context=extra, skills_text=skills_text)
+            try:
+                loop = AgentLoop(cfg, gateway=self.gw, registry=default_registry(), ctx=ctx, verify=lambda s, c: self._verify(wd))
+                res = loop.run("Ветка уже создана (nox/...). Выполни задачу правками в этой ветке, проверь run_tests, закоммить через git(commit), затем finish.\n\n" + text,
+                               context=extra, skills_text=skills_text)
+            finally:
+                if ci is not None:
+                    ci.close()
             out.update(loop=res["status"], summary=res.get("summary", ""), tokens=res.get("tokens"), seconds=res.get("seconds"), run_id=res["run_id"])
             if res["status"] == "awaiting_owner":
                 out.update(status="awaiting_owner", approval_id=res.get("approval_id"), stage="loop", reason=res.get("summary"))

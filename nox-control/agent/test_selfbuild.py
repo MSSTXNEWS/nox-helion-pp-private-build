@@ -25,6 +25,7 @@ class SB(unittest.TestCase):
         self.inbox([{"id": "t1", "class": "owner_order", "handler": "selfbuild", "title": "код: добавить функцию double", "status": "pending", "ts": "2026-11-22T10:00:00"}])
 
     def tearDown(self):
+        self.sb.skills.close()
         self.gw.close()
 
     def inbox(self, rows):
