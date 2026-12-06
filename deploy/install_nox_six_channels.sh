@@ -107,16 +107,16 @@ fi
 
 supervisorctl reread
 supervisorctl update nox_six_channels
-if ! status="$(supervisorctl status nox_six_channels)"; then status=""; fi
-case "$status" in
-  *RUNNING*) ;;
-  *STOPPED*)
-    supervisorctl start nox_six_channels || hold targeted_start_failed
-    if ! status="$(supervisorctl status nox_six_channels)"; then hold targeted_status_failed; fi
-    ;;
-  *) hold "unexpected_supervisor_status_${status:-empty}" ;;
-esac
-case "$status" in *RUNNING*) ;; *) hold service_not_running ;; esac
+if status="$(supervisorctl status nox_six_channels 2>&1)"; then status_rc=0; else status_rc=$?; fi
+if [[ "$status" =~ ^nox_six_channels[[:space:]]+RUNNING[[:space:]] ]]; then
+  [ "$status_rc" -eq 0 ] || hold targeted_status_nonzero
+elif [[ "$status" =~ ^nox_six_channels[[:space:]]+STOPPED[[:space:]] ]]; then
+  supervisorctl start nox_six_channels || hold targeted_start_failed
+  if status="$(supervisorctl status nox_six_channels 2>&1)"; then status_rc=0; else status_rc=$?; fi
+  [[ "$status" =~ ^nox_six_channels[[:space:]]+RUNNING[[:space:]] ]] && [ "$status_rc" -eq 0 ] || hold targeted_status_failed
+else
+  hold "unexpected_supervisor_status_${status:-empty}"
+fi
 
 printf 'NOX_SIX_CHANNELS_INSTALL_COMPLETE=true\n'
 printf 'source_commit=%s\nsource_sha256=%s\nexpected_host=%s\n' "$EXPECTED_SOURCE_COMMIT" "$EXPECTED_SOURCE_SHA256" "$actual_host"
