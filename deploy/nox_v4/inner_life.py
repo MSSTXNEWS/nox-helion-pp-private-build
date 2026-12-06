@@ -301,11 +301,38 @@ class InnerLifeRuntime:
             need(not self.s.db.execute("SELECT 1 FROM inner_facts WHERE event=?",
                                       (event_id.bytes,)).fetchone(),
                  "verified facts require a separate correction workflow")
+            need(not self._accepted_descendant(event_id),
+                 "ancestor of a verified fact requires a separate correction workflow")
             self.s.db.execute("UPDATE inner_events SET state=? WHERE id=?",
                               (State.CANCELLED, event_id.bytes))
             self.s.db.execute("INSERT INTO inner_cancels VALUES(?,?,?)",
                               (command_id.bytes, event_id.bytes, expected_epoch))
             return self.get(event_id)
+
+    def _accepted_descendant(self, event_id):
+        # Called under the same write transaction as cancellation. Inspect
+        # lineage metadata across this task, including narrower subject scopes:
+        # a shared system ancestor can support a private person's observation.
+        # Do not expose or materialize the descendant's content to the caller.
+        facts = self.s.db.execute("SELECT e.parents FROM inner_events e "
+                                 "JOIN inner_facts f ON f.event=e.id WHERE e.task=?",
+                                 (self.task_id.bytes,))
+        for fact in facts:
+            raw, seen = fact["parents"], set()
+            pending = [raw[i:i+16] for i in range(0, len(raw), 16)]
+            while pending:
+                parent = pending.pop()
+                if parent == event_id.bytes:
+                    return True
+                if parent in seen:
+                    continue
+                seen.add(parent)
+                row = self.s.db.execute("SELECT parents FROM inner_events WHERE id=? AND task=?",
+                                        (parent, self.task_id.bytes)).fetchone()
+                need(row is not None, "broken accepted ancestry requires correction")
+                raw = row["parents"]
+                pending.extend(raw[i:i+16] for i in range(0, len(raw), 16))
+        return False
 
     def commit_fact(self, receipt):
         need(type(receipt) is Verification, "trusted verification receipt required")

@@ -56,7 +56,8 @@ existing executor and remain untested on hardware.
 
 Cancellation is an explicit trusted controller action. Cancelled ancestors
 block dependent proposals and later fact commits. Cancellation never removes an
-already verified fact: corrections require a separate versioned memory workflow,
+already verified fact or an ancestor of an accepted fact, including a shared
+ancestor used by a narrower subject scope. Corrections require a separate versioned memory workflow,
 which this small prototype deliberately does not implement. History reads are
 paged and constrained to the bound task and authorized subject scope.
 

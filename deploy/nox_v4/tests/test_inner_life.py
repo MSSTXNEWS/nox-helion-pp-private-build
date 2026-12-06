@@ -186,6 +186,20 @@ class InnerLifeTests(unittest.TestCase):
         self.assertEqual(self.count(), 0)
         self.assertEqual(self.runtime.revision(L.Stream.IMPRESSION), 0)
 
+    def test_ancestor_of_committed_fact_cannot_be_cancelled_including_private_scope(self):
+        a = self.runtime.propose(self.proposal(subject_id=0))
+        b = self.runtime.propose(self.proposal(event=3, parent_ids=(a.event_id,)))
+        receipt = self.receipt(b)
+        fact = self.runtime.commit_fact(receipt)
+        self.reopen()
+        narrow = self.bound(subject_ids=(0,))
+        with self.assertRaisesRegex(L.InnerLifeError, "ancestor of a verified fact"):
+            narrow.cancel(a.event_id, ident(400), expected_epoch=1)
+        self.assertEqual(narrow.get(a.event_id).state, L.State.PROPOSED)
+        self.assertEqual(self.runtime.commit_fact(receipt), fact)
+        self.assertEqual(self.count("inner_cancels"), 0)
+        self.assertEqual(self.count("inner_facts"), 1)
+
     def test_wrong_identity_task_and_parent_scope_are_rejected(self):
         a = self.runtime.propose(self.proposal(subject_id=10))
         other = self.bound(subject_ids=(11,))
