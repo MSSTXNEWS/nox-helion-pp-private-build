@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import fcntl
+import argparse
 import json
 import os
 import signal
+import shutil
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -24,6 +25,8 @@ LOCK = STATE / "nox_six_channels.lock"
 INTERVAL = 30
 COMMAND_TIMEOUT = 10
 STOP = False
+SAFE_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+EXPECTED_HOST = os.environ.get("NOX_EXPECTED_HOST", "").strip()
 
 
 def utc() -> str:
@@ -44,9 +47,22 @@ def atomic_write(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
+def path_has_symlink(path: Path) -> bool:
+    current = Path(path.anchor)
+    for part in path.parts[1:]:
+        current = current / part
+        try:
+            if current.is_symlink():
+                return True
+        except OSError:
+            return True
+    return False
+
+
 def command(args: list[str], timeout: int = COMMAND_TIMEOUT) -> dict:
     try:
-        result = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
+        result = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False,
+                                env={"PATH": SAFE_PATH, "LANG": "C.UTF-8", "LC_ALL": "C"})
         output = (result.stdout + result.stderr).strip()
         return {"status": "OK" if result.returncode == 0 else "ERROR",
                 "exit_code": result.returncode, "output": output[-12000:]}
@@ -68,12 +84,16 @@ def channel_server() -> dict:
 
 
 def channel_services() -> dict:
-    return command(["supervisorctl", "status"], timeout=COMMAND_TIMEOUT)
+    executable = shutil.which("supervisorctl", path=SAFE_PATH)
+    if not executable:
+        return {"status": "UNAVAILABLE", "output": "supervisorctl not found on fixed system PATH"}
+    return command([executable, "status"], timeout=COMMAND_TIMEOUT)
 
 
 def channel_resources() -> dict:
     result = {"status": "OK", "cpu_count": os.cpu_count(), "load_average": None,
-              "memory_total_bytes": None, "memory_available_bytes": None, "workspace_free_bytes": None}
+              "memory_total_bytes": None, "memory_available_bytes": None, "workspace_free_bytes": None,
+              "cgroup_cpu_max": None, "cgroup_memory_max_bytes": None, "cgroup_memory_current_bytes": None}
     try:
         result["load_average"] = list(os.getloadavg())
     except (AttributeError, OSError):
@@ -89,6 +109,19 @@ def channel_resources() -> dict:
     except (OSError, ValueError, IndexError):
         result["status"] = "PARTIAL"
     try:
+        cpu_max = Path("/sys/fs/cgroup/cpu.max")
+        if cpu_max.is_file():
+            result["cgroup_cpu_max"] = cpu_max.read_text().strip()
+        memory_max = Path("/sys/fs/cgroup/memory.max")
+        memory_current = Path("/sys/fs/cgroup/memory.current")
+        if memory_max.is_file():
+            value = memory_max.read_text().strip()
+            result["cgroup_memory_max_bytes"] = None if value == "max" else int(value)
+        if memory_current.is_file():
+            result["cgroup_memory_current_bytes"] = int(memory_current.read_text().strip())
+    except (OSError, ValueError):
+        result["status"] = "PARTIAL"
+    try:
         import shutil
         result["workspace_free_bytes"] = shutil.disk_usage("/workspace").free
     except OSError:
@@ -97,19 +130,31 @@ def channel_resources() -> dict:
 
 
 def channel_gpu() -> dict:
-    return command(["nvidia-smi", "--query-gpu=index,name,memory.total,memory.used,utilization.gpu,driver_version",
+    executable = shutil.which("nvidia-smi", path=SAFE_PATH)
+    if not executable:
+        return {"status": "UNAVAILABLE", "output": "nvidia-smi not found on fixed system PATH"}
+    return command([executable, "--query-gpu=index,name,memory.total,memory.used,utilization.gpu,driver_version",
                     "--format=csv,noheader,nounits"], timeout=COMMAND_TIMEOUT)
 
 
 def channel_legacy_poller() -> dict:
-    service = command(["supervisorctl", "status", "nox_control_poll"], timeout=COMMAND_TIMEOUT)
+    executable = shutil.which("supervisorctl", path=SAFE_PATH)
+    if not executable:
+        return {"status": "UNAVAILABLE", "supervisor": {"status": "UNAVAILABLE"},
+                "heartbeat": {"status": "UNKNOWN"}}
+    service = command([executable, "status", "nox_control_poll"], timeout=COMMAND_TIMEOUT)
+    is_running = (service.get("status") == "OK" and
+                  any(line.startswith("nox_control_poll RUNNING") for line in service.get("output", "").splitlines()))
     try:
         stat = (STATE / "poller.hb").stat()
+        age = max(0, int(time.time() - stat.st_mtime))
         heartbeat = {"mtime_utc": datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat(),
-                     "age_seconds": max(0, int(time.time() - stat.st_mtime)), "size_bytes": stat.st_size}
+                     "age_seconds": age, "size_bytes": stat.st_size,
+                     "status": "OK" if age <= 90 else "STALE"}
     except OSError:
         heartbeat = {"status": "MISSING"}
-    return {"status": "OK" if service["status"] == "OK" else service["status"],
+    status = "OK" if is_running and heartbeat.get("status") == "OK" else "DEGRADED"
+    return {"status": status,
             "supervisor": service, "heartbeat": heartbeat}
 
 
@@ -168,11 +213,17 @@ def signal_stop(signum, frame) -> None:
 
 def main() -> int:
     global STOP
-    if ROOT.is_symlink() or not ROOT.is_dir():
+    parser = argparse.ArgumentParser(description="Read-only six-channel NOX monitor")
+    parser.add_argument("--once", action="store_true", help="write one snapshot and exit")
+    args = parser.parse_args()
+    if path_has_symlink(Path("/workspace")) or path_has_symlink(ROOT) or not ROOT.is_dir():
         print("NOX_SIX_CHANNELS_HOLD workspace_missing_or_symlink", flush=True)
         return 78
+    if not EXPECTED_HOST or os.uname().nodename != EXPECTED_HOST:
+        print("NOX_SIX_CHANNELS_HOLD expected_host_mismatch", flush=True)
+        return 78
     for path in (REPORTS, STATE):
-        if path.is_symlink():
+        if path_has_symlink(path):
             print(f"NOX_SIX_CHANNELS_HOLD symlink_directory={path}", flush=True)
             return 78
         path.mkdir(parents=True, exist_ok=True)
@@ -183,6 +234,7 @@ def main() -> int:
         fcntl.flock(lock_handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         print("NOX_SIX_CHANNELS_HOLD another instance holds lock", flush=True)
+        lock_handle.close()
         return 0
     signal.signal(signal.SIGTERM, signal_stop)
     signal.signal(signal.SIGINT, signal_stop)
@@ -198,7 +250,7 @@ def main() -> int:
             lines.extend(f"{name}={result['channels'][name].get('status', 'ERROR')}" for name in CHANNELS)
             atomic_write(OUT_STATUS, "\n".join(lines) + "\n")
             print(f"NOX_SIX_CHANNELS {summary} " + " ".join(lines[2:]), flush=True)
-            if "--once" in sys.argv:
+            if args.once:
                 return 0 if summary == "OK" else 1
             time.sleep(max(1, INTERVAL - int(time.monotonic() - cycle_start)))
         return 0
