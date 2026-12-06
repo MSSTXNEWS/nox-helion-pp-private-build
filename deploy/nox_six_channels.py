@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import signal
+import stat
 import shutil
 import subprocess
 import sys
@@ -146,11 +147,14 @@ def channel_legacy_poller() -> dict:
     is_running = (service.get("status") == "OK" and
                   any(line.startswith("nox_control_poll RUNNING") for line in service.get("output", "").splitlines()))
     try:
-        stat = (STATE / "poller.hb").stat()
-        age = max(0, int(time.time() - stat.st_mtime))
-        heartbeat = {"mtime_utc": datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat(),
-                     "age_seconds": age, "size_bytes": stat.st_size,
-                     "status": "OK" if age <= 90 else "STALE"}
+        heartbeat_stat = (STATE / "poller.hb").lstat()
+        if not stat.S_ISREG(heartbeat_stat.st_mode):
+            raise OSError("heartbeat is not a regular file")
+        age_raw = time.time() - heartbeat_stat.st_mtime
+        age = int(age_raw)
+        heartbeat = {"mtime_utc": datetime.fromtimestamp(heartbeat_stat.st_mtime, timezone.utc).isoformat(),
+                     "age_seconds": age, "size_bytes": heartbeat_stat.st_size,
+                     "status": "OK" if -30 <= age_raw <= 90 else "STALE_OR_FUTURE"}
     except OSError:
         heartbeat = {"status": "MISSING"}
     status = "OK" if is_running and heartbeat.get("status") == "OK" else "DEGRADED"
