@@ -51,8 +51,8 @@ run_stage() {
 
 # Purposefully serial: stage private source; run protected owner-tick;
 # then publish *current* 512/514 status via existing private OAuth Drive.
-S512="$(run_stage slot512 f638377b74a8d153b3ede61b3e0b0012ab30997f 210)"
-S514="$(run_stage slot514 0b38175324c1265eea244e48020b90a9c8ac7ae9 150)"
+S512="$(run_stage slot512 439a5e1b0d40edaffabd7d7667765fbd0b9006ab 210)"
+S514="$(run_stage slot514 36a76ea3483f75a9f8940c9fcd1608e82572a9f5 150)"
 S513="$(run_stage slot513 145e6346539f3464ffb7303f517707629ee6fbfa 110)"
 python3 - "$REPORT" "$S512" "$S514" "$S513" <<'PY'
 import datetime,json,os,sys,tempfile
