@@ -333,10 +333,12 @@ def selftest():
         r=Path(d); (r/"control_reports").mkdir(); (r/"state").mkdir()
         (r/"state/poller.hb").write_text("1")
         (r/"control_reports/slot396.txt").write_text("# slot396.cmd  2026-12-04 21:00:00  rc=0 (0s)\nSECRET-RAW\n")
+        (r/"control_reports/slot97637.txt").write_text("# slot97637.cmd  2026-12-07 04:00:00  rc=75 (1s)\nDO_NOT_PUBLISH_RAW\n")
         (r/"control_reports/slot397.txt").symlink_to(r/"control_reports/slot396.txt")
         (r/"control_reports/slot398.txt").write_text("verify PASS\n")
         got=snapshot(r)
-        assert [x["id"] for x in got["slots"]]==["slot396"] and b"SECRET-RAW" not in encode(got)
+        assert {x["id"] for x in got["slots"]}=={"slot396","slot97637"}
+        assert b"SECRET-RAW" not in encode(got) and b"DO_NOT_PUBLISH_RAW" not in encode(got)
         latest=r/"latest.json"
         atomic(latest,encode(got)); assert json.loads(latest.read_bytes())==got
         p=r/"config.json";p.write_text('{"https":{}}');p.chmod(0o644)
