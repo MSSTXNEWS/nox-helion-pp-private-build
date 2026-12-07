@@ -4,7 +4,7 @@ Express: no test suites, training, reboot, legacy model deletion, S03/queue or G
 """
 from __future__ import annotations
 import argparse, datetime as dt, fcntl, hashlib, json, os, signal, socket
-import stat, subprocess, sys, tempfile
+import stat, subprocess, sys, tempfile, re
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -91,18 +91,42 @@ def files(rel):
     p=ROOT/rel
     if p.is_symlink():return {"status":"HOLD_SYMLINK"}
     if not p.is_dir():return {"status":"MISSING"}
-    names=[];total=0
+    names=[];total=0;shards={}
     for base,ds,fs in os.walk(p,followlinks=False):
         depth=len(Path(base).relative_to(p).parts)
         ds[:]=[d for d in ds if not (Path(base)/d).is_symlink()] if depth<5 else []
         for f in fs:
             q=Path(base)/f
-            if q.is_symlink() or q.suffix.lower() not in (".gguf",".onnx",".safetensors",".pt",".bin"):continue
+            if q.is_symlink():return {"status":"HOLD_SYMLINK_INSIDE_MODEL"}
+            if f.endswith((".incomplete",".part")):return {"status":"HOLD_DOWNLOAD_INCOMPLETE"}
+            if q.suffix.lower() not in (".gguf",".onnx",".safetensors",".pt",".bin"):continue
             n=q.stat().st_size
-            if n>0:total+=n;names.append(str(q.relative_to(p)))
+            if n<=0:return {"status":"HOLD_EMPTY_WEIGHT"}
+            total+=n;names.append(str(q.relative_to(p)))
+            m=re.search(r"-(\d+)-of-(\d+)",f)
+            if m:
+                key=(str(q.parent),re.sub(r"-\d+-of-\d+","",f),m.group(2))
+                shards.setdefault(key,set()).add(int(m.group(1)))
             if len(names)>200:return {"status":"HOLD_SCAN_LIMIT"}
+    if any(len(part)<int(key[2]) for key,part in shards.items()):
+        return {"status":"HOLD_INCOMPLETE_SHARDS"}
     return {"status":"WEIGHTS_PRESENT_SHA_NOT_ATTESTED" if names else "NO_WEIGHTS",
             "bytes":total,"files":names[:10]}
+
+def independent_integrity(name):
+    """Native downloader manifests are independent evidence only when PINNED/CROSS-CHECKED."""
+    p=STATE/"model_shas"/(name+".json")
+    if not p.is_file() or p.is_symlink():return "HOLD_SHA_PROOF_MISSING"
+    try:
+        m=readjson(p)
+        if m.get("name")!=name or m.get("sha_mismatch") or m.get("size_anomaly"):
+            return "HOLD_SHA_OR_SIZE_CONFLICT"
+        integrity=str(m.get("integrity",""))
+        if integrity.startswith(("PINNED:","CROSS-CHECKED:")) and m.get("files"):
+            return "SHA_INDEPENDENTLY_CROSSCHECKED"
+        return "HOLD_UNTRUSTED_ONLY_MIRROR_METADATA"
+    except (OSError,ValueError,TypeError,Hold,KeyError):
+        return "HOLD_INTEGRITY_MANIFEST_INVALID"
 def download():
     r=resources()
     if r["disk_free_gib"]<43:return {"state":"HOLD_DISK_MICRO_FLOOR","resources":r}
@@ -205,27 +229,39 @@ def main():
                 report["loader"]=download()
             else:report["loader"]={"state":"ALREADY_PRESENT_NO_DOWNLOAD"}
             stop()
+            if isinstance(report["loader"],dict) and report["loader"].get("rc",0)!=0:
+                report["download_error"]="DOWNLOADER_NONZERO_OR_TIMED_OUT"
             route=[]
             for did,mid,mod,name,path in WANTED:
                 w=files(path)
                 row=report["roles"][mid];row["after"]=w
+                integ=independent_integrity(name)
+                row["integrity"]=integ
                 x={"role_id":mid,"model_id":mod,"download_id":did,"model":name,
                    "path":path,"weights_present":w["status"]=="WEIGHTS_PRESENT_SHA_NOT_ATTESTED",
+                   "sha_independent":integ=="SHA_INDEPENDENTLY_CROSSCHECKED",
                    "accepted_inference":False,"device":"CPU",
                    "mode":"ON_DEMAND_SOURCE_REGISTERED"}
-                if x["weights_present"] and name=="coderankembed-gguf":
+                if x["weights_present"] and x["sha_independent"] and name=="coderankembed-gguf":
                     d=ROOT/path
                     gguf=next((z for z in d.rglob("*") if z.is_file() and
                        not z.is_symlink() and z.suffix.lower()==".gguf"),None)
                     if gguf:x["service"]=service("code_embed",8307,gguf,mid)
-                elif x["weights_present"] and name=="silero-vad":
+                elif x["weights_present"] and x["sha_independent"] and name=="silero-vad":
                     onnx=ROOT/path/"onnx/model.onnx"
                     if onnx.is_file():x["service"]=service("vad",8309,onnx,mid)
-                else:x["service"]={"state":"ON_DEMAND_ADAPTER_NOT_LIVE"}
+                else:
+                    x["service"]={"state":"HOLD_UNVERIFIED_SHA_OR_ON_DEMAND_ADAPTER",
+                        "integrity":integ}
                 row["service"]=x["service"];route.append(x);write(OUT,report)
             write(ROUTES,{"schema":"nox.micro.routes.v12.10",
                  "status":"DERIVED_NOT_GPU_OR_S03_OWNER","created":now(),"routes":route})
-            report["status"]="EXPRESS_MINI_STAGE_AND_CPU_CONNECT_ATTEMPTED_NATIVE_E2E_UNVERIFIED"
+            if report.get("download_error") or not all(
+                 row["after"]["status"]=="WEIGHTS_PRESENT_SHA_NOT_ATTESTED"
+                 for row in report["roles"].values()):
+                report["status"]="PARTIAL_MICRO_STAGE_HOLD_MISSING_OR_INCOMPLETE"
+            else:
+                report["status"]="EXPRESS_MINI_STAGE_AND_CPU_CONNECT_ATTEMPTED_NATIVE_E2E_UNVERIFIED"
             report["resources_after"]=resources();report["completed"]=now();write(OUT,report)
             print(json.dumps({"schema":report["schema"],"status":report["status"],
                   "loader":report["loader"],"services":
