@@ -98,7 +98,7 @@ CHECKOUT=R/"state/nox_auto15_gitlab_512"
 SOURCE=CHECKOUT/"proprietary/nox_v12_15_owner_bridge.py"
 PORT=R/"ops/nox_native_owner_port_v12.py"
 BINDING=R/"state/nox_owner_auto15_binding.json"
-PIN="22d43ad2ad02b0f6aff03829b28a28097a278dc4"
+PIN="2eeba8d5dc823a3c75f70b8b6eb4417b2e314779"
 MAX_LOOPS=15
 
 def sha(path):
@@ -228,6 +228,8 @@ report={"schema":"nox.v12.k1.megapatch.receipt.514",
  "owner_state":owner.get("state","NOT_OBSERVED"),
  "owner_reason":owner.get("reason"),
  "owner_lease_count":owner.get("native_owner_lease_count",0),
+ "compute_targets":{"cpu_pct":90.0,"gpu_pct":90.0},
+ "hardware_utilization_enforced":"NOT_ATTESTED",
  "real_15_parallel":"UNVERIFIED",
  "combank_accepted":"UNVERIFIED",
  "stop_and_permissions_bypassed":False}
