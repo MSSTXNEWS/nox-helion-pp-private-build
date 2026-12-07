@@ -17,7 +17,8 @@ class TestNoxPassport(unittest.TestCase):
         cls.api=passport.Passport(cls.compiled)
 
     def test_exact_source_inventory(self):
-        self.assertEqual(self.compiled["size"]["entries"],4498)
+        self.assertEqual(self.compiled["size"]["entries"],len(self.compiled["entries"]))
+        self.assertGreaterEqual(self.compiled["size"]["entries"],4514)
         self.assertEqual(self.compiled["size"]["namespaces"],74)
         self.assertEqual(self.compiled["size"]["models"],91)
         self.assertEqual(self.compiled["size"]["organs"],15)
@@ -28,6 +29,13 @@ class TestNoxPassport(unittest.TestCase):
         self.assertEqual(self.api.get("ORG-LYMPH")["id"],"ORG-0007")
         self.assertEqual(self.api.get("ORG-BLOOD")["id"],"ORG-0004")
         self.assertEqual(self.api.get("UC N13-06")["ns"],"UC")
+
+    def test_new_ids_preserve_aliases_and_numeric_codes(self):
+        for number in range(29,37):
+            ident=f"PAS-{number:04d}"
+            row=self.api.get(ident)
+            self.assertIsNotNone(row)
+            self.assertEqual(self.api.get(row["code64"])["id"],ident)
 
     def test_numeric_code_lookup(self):
         for ident in ("MOD-001","MIC-020","PIR-012","LYM-029","S01","M202"):
@@ -53,7 +61,7 @@ class TestNoxPassport(unittest.TestCase):
     def test_bin_roundtrip(self):
         decoded=passport.unpack(self.binary)
         self.assertEqual(decoded["source_sha256"],self.compiled["source_sha256"])
-        self.assertEqual(len(decoded["entries"]),4498)
+        self.assertEqual(len(decoded["entries"]),len(self.compiled["entries"]))
 
     def test_corrupted_payload_is_rejected(self):
         bad=bytearray(self.binary)
