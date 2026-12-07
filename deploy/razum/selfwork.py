@@ -321,7 +321,9 @@ def run_task(t, m, stop):
         try:
             st = tp.Store(SW); pk = st.get(t["packet_id"])
             if not (pk and st.verify(t["packet_id"]) and not tp.validate_packet(pk)): return finish(t, False, dict(why="пакет %s неполон/повреждён — не выдаю исполнителю" % t["packet_id"], model=m["name"]))
-        except Exception as e: log("%s: проверка пакета: %s" % (t["id"], e))
+        except Exception as e:
+            log("%s: проверка пакета: %s" % (t["id"], e))
+            return finish(t, False, dict(why="HOLD_PACKET_VERIFY_EXCEPTION:" + type(e).__name__, model=m["name"]))
     log("%s -> %s" % (t["id"], m["name"])); t0 = time.time()
     a, e = call([{"role": "system", "content": SYS}, {"role": "user", "content": ask}])
     if not a: log("%s: HOLD %s (%s)" % (t["id"], m["name"], e)); return finish(t, False, dict(why="модель %s: %s" % (m["name"], e), model=m["name"]))
