@@ -1,0 +1,52 @@
+name: NOX v12.10 mini weight provenance and receipt QA (source-only)
+on:
+  push:
+    branches: [ops-activate]
+    paths:
+      - "deploy/nox_micro_weight_proof_v12_10.py"
+      - "deploy/nox_micro_fastlane_v12_10.py"
+      - "deploy/nox_release_receipt_audit_v12_10.py"
+      - "control/slot97637.cmd"
+      - "control/slot97638.cmd"
+      - ".github/workflows/nox-v12-10-micro-receipt-qa.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-only-proof-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Static syntax of immutable v12.10 source
+        run: |
+          python -m py_compile deploy/nox_micro_weight_proof_v12_10.py deploy/nox_micro_fastlane_v12_10.py deploy/nox_release_receipt_audit_v12_10.py
+      - name: Deterministic SHA, corruption, provenance, STOP checks
+        run: |
+          python -I -B deploy/nox_micro_weight_proof_v12_10.py --selftest > /tmp/nox-micro-test.json
+          python - <<'PY'
+          import json
+          r=json.load(open("/tmp/nox-micro-test.json",encoding="utf-8"))
+          assert r["selftest"]=="PASS_4_SCENARIOS_LOCAL_ONLY",r
+          assert r["K1"]=="NOT_PROBED",r
+          print("PASS_LOCAL_PROVENANCE_NO_K1")
+          PY
+      - name: Fail-closed receipt audit on non-K1 runner
+        run: |
+          set +e
+          python -I -B deploy/nox_release_receipt_audit_v12_10.py --audit > /tmp/nox-receipts-test.json
+          rc=$?
+          set -e
+          test "$rc" = 75
+          python - <<'PY'
+          import json
+          r=json.load(open("/tmp/nox-receipts-test.json",encoding="utf-8"))
+          assert r["status"]=="HOLD",r
+          assert r["source_published_is_not_execution"] is True,r
+          print("PASS_NO_FAKE_K1_ATTESTATION")
+          PY
