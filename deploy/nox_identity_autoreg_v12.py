@@ -521,7 +521,13 @@ def reconcile(base, state, scans, at):
             item["source_layer"] = item.get("source_layer", "overlay")
             state["objects"][identity] = item
         # An absent source is not deleted. A FAILED scan is never in scans.
+        # External event batches are DELTAS, not complete inventories.
+        if scope == "owner_events":
+            state["sources"][scope] = {"sha256": sha, "time": at, "count": len(actual),
+                                        "read_status": "DELTA_BATCH"}
+            continue
         for identity, old in list(state["objects"].items()):
+            # Producer event batches are deltas, not complete source inventories.
             if old.get("scope") != scope or old.get("key") in actual:
                 continue
             if old.get("state") == "ABSENT_ON_SUCCESSFUL_SCAN":
@@ -586,10 +592,18 @@ def read_locked(root, registry_path, include_functions=False, include_supervisor
     base = validate_base(registry)
     base_hash = hashlib.sha256(read_regular(registry_path, MAX_BASE)).hexdigest()
     state_dir = root / "state/nox_identity_v12"
-    state_dir.mkdir(parents=True, exist_ok=True)
+    if not plan:
+        state_dir.mkdir(parents=True, exist_ok=True)
     lockfile = state_dir / "identity.lock"
-    with open(lockfile, "a") as lock:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    # --plan never creates even a lock file, but may read an existing snapshot.
+    if plan:
+        from contextlib import nullcontext
+        lock_context = nullcontext()
+    else:
+        lock_context = open(lockfile, "a")
+    with lock_context as lock:
+        if lock is not None:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         current = state_load(state_dir, base_hash, base)
         scans, errors = [], []
         base_dir = registry_path.parent.parent
