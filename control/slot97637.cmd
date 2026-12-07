@@ -12,7 +12,8 @@ check() {
   test "$(git -C "$R" rev-parse --verify "HEAD:$name")" = "$sha" || { echo "HOLD_TRACKED_SHA:$name"; exit 75; }
   test "$(git -C "$R" hash-object --no-filters "$R/$name")" = "$sha" || { echo "HOLD_WORKTREE_SHA:$name"; exit 75; }
 }
-check "$P" f3f34eb3330a1335bbfb43c5d6dc6da06f9ecf10
+check "$P" 20e0ebd79b3270331555d5f2d0246fccd1896e17
+check deploy/nox_micro_weight_proof_v12_10.py c00d677a5b6fb4dfc7a3670fe718a80511a2418a
 check deploy/model_map.json f45b6bed31d3008762f4539ae68acc06b62f465f
 check deploy/nox_micro_runtime_policy_v12_6.json ddfe7dd4f531f62ce68170efccd0706923fe0a8a
 check deploy/nox_model_printpatch_manifest_v12_6.json 543550860e6293b9030b4d342f6dae8e5db4ac2f
@@ -24,5 +25,6 @@ import sys
 compile(Path(sys.argv[1]).read_bytes(),sys.argv[1],"exec")
 print("NOX_MICRO_FAST_V1210_SYNTAX_VALID_NO_TEST_SUITES",flush=True)
 PY
-echo "NOX_MICRO_FAST_V1210_K1_ATTEMPT=STARTING MODE=EXPRESS NO_REBOOT=1"
+timeout -k 2s 15s python3 -I -B "$R/deploy/nox_micro_weight_proof_v12_10.py" --selftest
+echo "NOX_MICRO_FAST_V1210_K1_ATTEMPT=STARTING MODE=EXPRESS NO_REBOOT=1 REHASH=REQUIRED"
 exec timeout -k 8s 730s python3 -I -B "$R/$P" --apply
