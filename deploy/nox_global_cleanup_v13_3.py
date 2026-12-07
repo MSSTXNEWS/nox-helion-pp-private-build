@@ -244,7 +244,17 @@ def main():
         with lockpath.open("a+") as lock:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             report["native_gate"]=native_gate(root)
-            report["inventory"]=census(root)
+            prior_path=root/"control_reports/NOX_V13_3_GLOBAL_CLEAN.json"
+            if prior_path.is_symlink() or not prior_path.is_file():
+                raise Hold("HOLD_FULL_PLAN_MISSING")
+            prior=load(prior_path)
+            if (prior.get("schema")!=SCHEMA or prior.get("mode")!="PLAN" or
+                prior.get("status")!="PLANNED_NOT_EXECUTED" or
+                not prior.get("inventory",{}).get("complete_within_root") or
+                not 0<=time.time()-prior_path.stat().st_mtime<3*3600):
+                raise Hold("HOLD_FRESH_FULL_PLAN_REQUIRED")
+            report["inventory"]=prior["inventory"]
+            report["prior_plan_sha256"]=digest(prior_path.read_bytes())
             rows=bytecode_candidates(root)
             report["bytecode_candidates"]=len(rows)
             report["duplicate_weights"]=exact_weights(root)
