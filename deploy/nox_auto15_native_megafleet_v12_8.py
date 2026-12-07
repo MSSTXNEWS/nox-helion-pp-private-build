@@ -246,7 +246,12 @@ def verify_snapshot(s,role):
         capacity=10
     else:
         capacity=15
-    if int(role)>capacity or len(leases)>=capacity:
+    # Capacity is a GLOBAL bound enforced by the incumbent OwnerPort CAS.
+    # Never reserve the first N *role numbers*: with capacity=6 this starves
+    # DESIGN/UI/WEB (AUTO-07..15) even if AUTO-01..06 are all idle.
+    # The fresh snapshot is advisory; the trusted owner must atomically
+    # re-check STOP, expected queue revision and resource permit at claim.
+    if len(leases)>=capacity:
         raise Hold("WAIT_NATIVE_RESOURCE_CAPACITY")
     return s
 
