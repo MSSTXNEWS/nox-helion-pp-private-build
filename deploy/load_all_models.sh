@@ -49,8 +49,12 @@ if [ "$1" != "--plan" ]; then
       "$PY" -m pip install -q --no-cache-dir huggingface_hub 2>&1 | tail -1
   fi
 fi
-"$PY" -I "$D/load_all_models.py" "$@"
-# auto-prune кэша загрузок (tmpfs): только файлы внутри кэша; каталоги — rmdir (пустые). Рекурсивного удаления нет.
-[ "${1:-}" = "--plan" ] || "$PY" -I "$D/hf_cache_prune.py" "$NOX_HF_CACHE" >> "$R/logs/load_all_models.txt" 2>&1 || true
-echo "лог: $R/logs/load_all_models.txt | отчёт: $R/state/load_all_models_report.json | карта: $R/state/NOX_DOWNLOAD_MAP.live.md"
-exit 0
+rc=0
+"$PY" -I "$D/load_all_models.py" "$@" || rc=$?
+# Only after a completed loader may its owned cache be pruned.
+# Failed transfers retain resumable parts; native failure exit is propagated.
+if [ "$rc" -eq 0 ] && [ "${1:-}" != "--plan" ]; then
+  "$PY" -I "$D/hf_cache_prune.py" "$NOX_HF_CACHE" >> "$R/logs/load_all_models.txt" 2>&1 || true
+fi
+echo "лог: $R/logs/load_all_models.txt | отчёт: $R/state/load_all_models_report.json | карта: $R/state/NOX_DOWNLOAD_MAP.live.md | loader_rc=$rc"
+exit "$rc"
