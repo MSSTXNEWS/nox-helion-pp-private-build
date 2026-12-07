@@ -247,6 +247,7 @@ def bounded_inference(selected):
         data=response["json"];answer=data["choices"][0]["message"]["content"]
     except (KeyError,IndexError,TypeError):return "HOLD_POST_SCHEMA"
     if type(answer) is not str or not answer.strip():return "HOLD_POST_EMPTY"
+    if answer.strip()!="CODE_READY":return "HOLD_POST_SEMANTIC_MISMATCH"
     return "MODEL_POST_INFERENCE_CONFIRMED"
 
 def backup_file():
@@ -281,7 +282,15 @@ def download_backup():
             except BlockingIOError:
                 os.close(fd);raise Hold("HOLD_INCUMBENT_DOWNLOAD_IN_PROGRESS")
             os.close(fd)
-    TARGET.parent.mkdir(parents=True,exist_ok=True)
+    # Keep only newly created directories traversable by the approved
+    # unprivileged llama-server account. Do not chmod existing owner dirs.
+    for directory in (ROOT/"models",ROOT/"models/spec",TARGET.parent):
+        if directory.is_symlink():raise Hold("HOLD_MODEL_PATH_SYMLINK")
+        if directory.exists():
+            if not directory.is_dir():raise Hold("HOLD_MODEL_PATH_NOT_DIRECTORY")
+        else:
+            directory.mkdir(mode=0o755)
+            os.chmod(directory,0o755)
     fd,temp=tempfile.mkstemp(prefix=".nox-mod029-",suffix=".part",dir=str(TARGET.parent))
     digest=hashlib.sha256();length=0;started=time.monotonic()
     try:
@@ -325,6 +334,12 @@ def launch_backup():
     try:user=pwd.getpwnam("nox")
     except KeyError:raise Hold("HOLD_NO_UNPRIVILEGED_NOX_ACCOUNT")
     if user.pw_uid==0:raise Hold("HOLD_NO_UNPRIVILEGED_NOX_ACCOUNT")
+    # Never run model inference as root or via inaccessible files.
+    for part in (ROOT,ROOT/"models",ROOT/"models/spec",TARGET.parent):
+        if not (part.stat().st_mode & stat.S_IXOTH):
+            raise Hold("HOLD_MODEL_PATH_NOT_TRAVERSABLE_FOR_SERVICE")
+    if not (TARGET.stat().st_mode & stat.S_IROTH):
+        raise Hold("HOLD_MODEL_NOT_READABLE_FOR_SERVICE")
     config=Path("/etc/supervisor/conf.d")/(FALLBACK_SERVICE+".conf")
     if config.parent.is_symlink() or not config.parent.is_dir():
         raise Hold("HOLD_SUPERVISOR_CONFIG_DIRECTORY")
@@ -399,6 +414,20 @@ def activate():
                 state["reason"]=str(exc)
                 return state
             state["status"]="FALLBACK_SERVICE_START_REQUESTED"
+            # Supervisor ACK is not evidence that inference is alive.
+            deadline=time.monotonic()+35
+            while time.monotonic()<deadline:
+                sample=model_id(FALLBACK_PORT)
+                state["fallback_probe"]=sample
+                if sample.get("status")=="MODEL_INDEX_RESPONDED":
+                    route=select([sample])
+                    if route:
+                        state["selected_route"]=route
+                        try:state["inference_status"]=bounded_inference(route)
+                        except Hold as exc:state["inference_status"]=str(exc)
+                        state["status"]="FALLBACK_CODER_INDEX_RESPONDED"
+                        break
+                time.sleep(3)
         return state
 
 def main():
@@ -416,7 +445,7 @@ def main():
     except Exception:pass
     print(json.dumps(state,ensure_ascii=False,sort_keys=True))
     if state.get("status") not in ("EXISTING_CODER_ROUTE_CHOSEN",
-                                  "FALLBACK_SERVICE_START_REQUESTED"):
+                                  "FALLBACK_CODER_INDEX_RESPONDED"):
         raise SystemExit(75)
 
 if __name__=="__main__":
