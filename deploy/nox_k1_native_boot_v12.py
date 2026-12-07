@@ -195,6 +195,9 @@ def one_pass():
         raise RuntimeError("HOLD_NO_TRUSTED_SUPERVISOR_CONFIG_DIRECTORY")
     if os.geteuid()!=0:
         raise RuntimeError("HOLD_SUPERVISOR_ROOT_REQUIRED")
+    if LOG.is_symlink():
+        raise RuntimeError("HOLD_LOG_DIR_SYMLINK")
+    LOG.mkdir(parents=True, exist_ok=True)
 
     current=safe_status()
     log={
@@ -253,14 +256,23 @@ def one_pass():
     # K1 services already RUNNING must never be stopped/restarted just
     # because a status file is stale. G1/G2 FATAL/EXITED/BACKOFF may be
     # started only with G0 observer quorum, not from stale assumptions.
-    time.sleep(3)
-    current=safe_status()
-    peer_health={role:{"service":service,"supervisor":current.get(service,"ABSENT"),
-                       "observer_report":fresh_controller(role)}
-                 for role,service in G0.items()}
-    valid_g0=sum(r["supervisor"]=="RUNNING" and
-                 r["observer_report"]=="NATIVE_OBSERVER_REPORT_FRESH"
-                 for r in peer_health.values())
+    # Each role runs a bounded semantic census on 18 declared services.
+    # Do not call Supervisor RUNNING a healthy controller until a fresh
+    # native observer receipt exists. Three peers are required for full boot.
+    peer_health={}
+    valid_g0=0
+    deadline=time.monotonic()+70
+    while True:
+        current=safe_status()
+        peer_health={role:{"service":service,"supervisor":current.get(service,"ABSENT"),
+                           "observer_report":fresh_controller(role)}
+                     for role,service in G0.items()}
+        valid_g0=sum(r["supervisor"]=="RUNNING" and
+                     r["observer_report"]=="NATIVE_OBSERVER_REPORT_FRESH"
+                     for r in peer_health.values())
+        if valid_g0>=3 or time.monotonic()>=deadline:
+            break
+        time.sleep(5)
     log["g0_observed"]=peer_health
     log["g0_fresh_running"]=valid_g0
     if valid_g0>=2:
@@ -298,8 +310,13 @@ def one_pass():
     if log["selfwork"]["source_merge_required"]:
         log["holds"].append({"program":"nox_selfwork_auto15",
                              "reason":"LIVE_SELFWORK_CODE_DRIFT"})
-    log["status"]=("G0_G2_RUNNING_G3_G5_HOLD_NATIVE"
-                   if valid_g0>=2 and not log["holds"]
+    fully_running=(valid_g0==3 and
+                   all(current.get(x)=="RUNNING" for x in
+                       list(G0.values())+list(G1)+list(G2)))
+    if not fully_running:
+        log["holds"].append({"reason":"G0_G2_NOT_ALL_RUNNING_AND_FRESH"})
+    log["status"]=("G0_G2_SUPERVISOR_RUNNING_G3_G5_HOLD_NATIVE"
+                   if fully_running and not log["holds"]
                    else "PARTIAL_BOOT_OR_HOLD")
     log["observed_at_utc"]=now()
     # One existing source inventory, no extra task queue.
@@ -332,7 +349,7 @@ def run():
                               "holds":x["holds"][:12],
                               "native_auto15_accepted":"NOT_ATTESTED"},
                              ensure_ascii=False))
-            if x["status"]!="G0_G2_RUNNING_G3_G5_HOLD_NATIVE":
+            if x["status"]!="G0_G2_SUPERVISOR_RUNNING_G3_G5_HOLD_NATIVE":
                 raise SystemExit(75)
         except Exception as exc:
             err={"schema":SCHEMA,"status":"HOLD_RUNTIME_EXCEPTION",
