@@ -38,6 +38,7 @@ MAX_BYTES=262144
 MAX_ACTIONS=4
 MIN_TICK=25
 MAX_TICK=240
+SAFE_STALE_RESTART=frozenset(("nox_metacognition_v12",))
 NO_RESTART=("nox_dispatch_brain","nox_selfwork","nox_selfwork_auto15",
             "nox_gpu_owner_v1","nox_coder30b","nox_cascade","nox_judges",
             "nox_cards15_review_v1")
@@ -107,8 +108,11 @@ def local_http(url):
   return "REJECTED_URL"
  if parsed.path not in ("/v1/models","/canon/queue","/health","/api/health"):
   return "REJECTED_PATH"
+ class NoRedirect(urllib.request.HTTPRedirectHandler):
+  def redirect_request(self,req,fp,code,msg,headers,newurl):
+   raise urllib.error.HTTPError(req.full_url,code,"REDIRECT_BLOCKED",headers,fp)
  opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),
-                                    urllib.request.HTTPHandler())
+                                    NoRedirect())
  try:
   req=urllib.request.Request(url,method="GET")
   with opener.open(req,timeout=3) as resp:
@@ -253,7 +257,9 @@ def read_quorum(root,name,proposal,*,single_peer_recovery=False):
   candidate=(doc.get("suggestions") or {}).get(name)
   if not isinstance(candidate,dict):continue
   if (candidate.get("action")==proposal["action"] and
-      candidate.get("supervisor")==proposal["supervisor"]):
+      candidate.get("supervisor")==proposal["supervisor"] and
+      (proposal["action"]!="RESTART_STALE_RUNNING" or
+       candidate.get("functional")==proposal.get("functional"))):
    confirmations.append(role)
  return len(confirmations)>=2 or (single_peer_recovery and len(confirmations)>=1)
 
@@ -265,9 +271,10 @@ def allowed_recovery(record,proposal,live_state,manifest):
  if not record.get("automatic_start"):
   return False,"NOT_IN_AUTONOMOUS_REPAIR_ALLOWLIST"
  if live_state=="RUNNING" and proposal["action"]=="RESTART_STALE_RUNNING":
-  # Even two observations of an unresponsive *running* service cannot
-  # prove a safe restart without native lease/drain attestation. NOX has
-  # to stage a recovery card rather than kill useful work.
+  # Only an isolated *read-only* self-state observer can be restarted while
+  # RUNNING, after 2 votes, repeated failures, an action lock and cooldown.
+  if name in SAFE_STALE_RESTART and record.get("group") in ("G1","G2"):
+   return True,"SAFE_READ_ONLY_OBSERVER_RESTART"
   return False,"RUNNING_PROCESS_REQUIRES_DRAIN_AND_NATIVE_OWNER"
  if live_state not in STOPPED:return False,"SUPERVISOR_NOT_EXPLICITLY_STOPPED"
  if name.startswith("nox_autonomic_"):
@@ -313,8 +320,15 @@ def recover(root,role,manifest,observations):
    if len(actions)>=2:break
    r=records[name]
    live=latest.get(name,"UNKNOWN")
-   if live not in STOPPED:continue
-   suggestion={"action":"START_STOPPED","supervisor":live}
+   if live in STOPPED:
+    suggestion={"action":"START_STOPPED","supervisor":live}
+   elif (live=="RUNNING" and name in SAFE_STALE_RESTART and
+         obs.get("functional") in ("STALE_FUNCTION","FUNCTION_FAILED","FUNCTION_SCHEMA_MISMATCH")):
+    current_fn=function_probe(root,r)
+    if current_fn!=obs["functional"]:continue
+    suggestion={"action":"RESTART_STALE_RUNNING","supervisor":live,
+                "functional":current_fn}
+   else:continue
    if not read_quorum(root,name,suggestion,
                       single_peer_recovery=(name in ROLE_NAMES.values())):
     continue
@@ -323,14 +337,15 @@ def recover(root,role,manifest,observations):
    okay,why,budget=budget_ok(root,name,manifest)
    if not okay:continue
    # Only exact allowlisted Supervisor program name; no shell or file edits.
-   proc=sup("start",name,timeout=18)
+   command="restart" if suggestion["action"]=="RESTART_STALE_RUNNING" else "start"
+   proc=sup(command,name,timeout=18)
    attempted=proc is not None
    after=all_status()
    new=(after or {}).get(name,"UNKNOWN")
    # Actual functionality not assumed even if Supervisor returns RUNNING.
    fn=function_probe(root,r) if new=="RUNNING" else "NOT_RUNNING"
    event={"at":time.time(),"name":name,"role":role,
-          "action":"supervisorctl start","before":live,"after":new,
+          "action":"supervisorctl "+command,"before":live,"after":new,
           "supervisor_exit":proc.returncode if proc else None,
           "functional_postcheck":fn,"native_acceptance":"NOT_ATTESTED",
           "result":"START_ATTEMPTED_NOT_ACCEPTED"}
