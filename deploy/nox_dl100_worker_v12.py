@@ -154,6 +154,7 @@ def main(root):
                 "NOX_ROOT":str(ROOT),"NOX_DEPLOY_DIR":str(checkout/"deploy"),
                 "NOX_DL_WORKERS":str(n),"NOX_DL_FILE_WORKERS":"1",
                 "NOX_LOAD_SERVE":"0","NOX_LOAD_WARM":"0","NOX_PLACEMENT":"disk",
+                "NOX_DOWNLOAD_ONLY":"1",
                 "NOX_LOAD_GPU_TIER":"0","NOX_LOAD_HEAVY":"0",
                 "NOX_DL_FLOOR_GB":str(DISK_FLOOR_GB),
                 "NOX_RAM_HEADROOM_GB":"16",
