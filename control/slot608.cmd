@@ -14,7 +14,7 @@ pin() {
 }
 test -d "$R/.git" || { echo "HOLD_K1_CHECKOUT"; exit 75; }
 pin "$P" b2c4bd026d1a1ce3af294960ae3e03ab10ed76e9
-pin "$C" 2bacb8ec766a39b6b39ea1135462c8f9e832f43a
+pin "$C" a14569e019f4da01eda001ab0f089fc2688a39ca
 python3 - "$R/$P" "$R/$C" <<'PY'
 from pathlib import Path
 import sys
