@@ -1,0 +1,191 @@
+{
+  "schema": "nox.organism.v12.3",
+  "version": "2026-12-07",
+  "canonical_v12": "https://docs.google.com/document/d/1uBKzyoTalzK4ugQhsbZNRy-C44-YlqbS6ALj_sTD3oc/edit",
+  "canonical_v5_p1": "https://docs.google.com/document/d/1pSLutoMpfvxrgllT_WiQFpUZ2P7yd-CM7RCeF3fDw5Q/edit",
+  "source_governance": "preserve original TaskIDs; no second queue; S03 ACL owner STOP COMBANK authoritative",
+  "v5_life_systems_count": 20,
+  "v12_organ_passports_count": 15,
+  "organs": [
+    {
+      "id": "ORG-BODY",
+      "description": "Тело / ресурсы",
+      "existing": "nox_selfmodel_v1",
+      "source_status": "OBSERVABLE_SENSOR_PUBLISHED_K1",
+      "acceptance": "свежие GPU/CPU/RAM/disk и квоты; без прав выдачи",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-HEART",
+      "description": "Сердце / жизненные каналы",
+      "existing": "nox_channels,nox_control_poll",
+      "source_status": "SOURCE_AND_K1_OBSERVED",
+      "acceptance": "содержательное состояние, частота прогресса, антишторм",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-NERVES",
+      "description": "Нервная система / STOP",
+      "existing": "owner-CAS;STOP-epoch",
+      "source_status": "PRODUCTION_CONTRACT_UNVERIFIED",
+      "acceptance": "отмена, отзыв прав, поколение; без двойного владельца",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-BLOOD",
+      "description": "Кровь / доставка",
+      "existing": "incumbent outbox / receipts",
+      "source_status": "CONTRACT_MISSING",
+      "acceptance": "idempotent delivery с seq, sha, ack и cursors",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-BREATH",
+      "description": "Дыхание / жизнеспособный интеллект",
+      "existing": "Qwen3.6 MAIN, Qwen3-Coder-30B",
+      "source_status": "HEALTH_ENDPOINT_IS_NOT_POST",
+      "acceptance": "реальный содержательный ответ и метрики, не только HTTP 200",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-IMMUNE",
+      "description": "Иммунная система",
+      "existing": "S03 ACL, STOP, independent judge",
+      "source_status": "INTEGRATION_UNVERIFIED",
+      "acceptance": "отзыв прав до эффекта, hash и независимая рецензия",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-LYMPH",
+      "description": "Лимфа / возврат ресурсов",
+      "existing": "nox_lymph",
+      "source_status": "SOURCE_PRESENT_DRY_RUN_DEFAULT",
+      "acceptance": "защита моделей, памяти, артефактов и активных файлов; доказанный prune",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-BRAIN",
+      "description": "Мозг / синтез",
+      "existing": "smart_chat;supercontext;3 coder+architect",
+      "source_status": "STAGED_MIXED",
+      "acceptance": "единство цели, доказательств, контекста и качества ответа",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-ACT",
+      "description": "Руки и рабочие органы",
+      "existing": "nox_dispatch_brain,self_impl",
+      "source_status": "OWNER_CAS_UNVERIFIED",
+      "acceptance": "TaskID revision lease fence origin, один реальный эффект",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-NUTRITION",
+      "description": "Питание / проверенное обновление",
+      "existing": "source registry",
+      "source_status": "NOT_NATIVE_ACCEPTED",
+      "acceptance": "отдельный download/source pin/quality exam, без автообучения",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-SLEEP",
+      "description": "Сон / консолидация",
+      "existing": "existing night",
+      "source_status": "TRAINING_UNVERIFIED",
+      "acceptance": "только проверенный опыт, прерывание чатом, STOP",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-PERCEPTION",
+      "description": "Восприятие",
+      "existing": "native mmproj/STT/vision",
+      "source_status": "MODEL_PRESENT_NOT_E2E",
+      "acceptance": "source ID/time/location and actual modalities",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-LONG-MEMORY",
+      "description": "Долговременная память",
+      "existing": "S03 authoritative",
+      "source_status": "PORT_NOT_ATTESTED",
+      "acceptance": "project ACL, revocation, epoch, replay and recovery",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-GROWTH",
+      "description": "Развитие / рефлексия",
+      "existing": "metacognition,selfmodel",
+      "source_status": "READ_ONLY_STAGING",
+      "acceptance": "evidence-based root cause, rollback, no fake PASS",
+      "operational_state": "VERIFY_ON_K1"
+    },
+    {
+      "id": "ORG-E2E",
+      "description": "Сквозная приёмка",
+      "existing": "КOMБANK",
+      "source_status": "NATIVE_ACCEPTANCE_UNVERIFIED",
+      "acceptance": "один TaskID: owner→Step0→model→artifact→judge→accepted",
+      "operational_state": "VERIFY_ON_K1"
+    }
+  ],
+  "circulatory": {
+    "blood": "typed immutable source events and outbox ack",
+    "lymph": "existing nox_lymph retention and quota; dry-run by default",
+    "anti_corruption": "SHA + idempotency + lease + retry budget"
+  },
+  "nervous": {
+    "brain": "existing MAIN, Nox cognition; no claim consciousness",
+    "spinal": "dual lightweight deterministic reflex microcontrollers with mutual bounded Supervisor start only",
+    "peripheral": "STOP revocation event path; no instruction injection"
+  },
+  "dual_reflex": {
+    "model_type": "deterministic lightweight finite-state control models, not new neural weights",
+    "primary": "nox_autonomic_a_v12",
+    "secondary": "nox_autonomic_b_v12",
+    "control_scope": "each other only; observe other organs; no restart of inference/owner/S03/COMBANK",
+    "restart_only_states": [
+      "STOPPED",
+      "EXITED",
+      "FATAL",
+      "BACKOFF"
+    ],
+    "require_three_failed_observations": true,
+    "mutual_action_lock": true,
+    "budget_max_attempts_per_peer_per_hour": 2,
+    "cooldown_sec": 600,
+    "never_force_restart_running_peer": true,
+    "no_restart_on_unknown_status": true,
+    "consciousness_claimed": false
+  },
+  "agents": {
+    "AUTO_slots": 15,
+    "roles": "UNIVERSAL with dynamically selected CODE/DESIGN/UI/WEB specialization",
+    "shared_model_weights": true,
+    "three_coder_services": [
+      "CODER-01",
+      "CODER-02",
+      "CODER-03"
+    ],
+    "fourth_architect": "MODEL-ARCHITECT-04",
+    "native_leases": "NOT_ATTESTED"
+  },
+  "boot": {
+    "probe_before_modify": true,
+    "pin_sources": true,
+    "backups": true,
+    "allow_model_download": false,
+    "allow_delete_active_files": false,
+    "never_disable_STOP": true
+  },
+  "referenced_task_ids": [
+    "CX-LYM-01",
+    "CX-LYM-02",
+    "CX-LYM-02R",
+    "CX-IMM-05",
+    "CX-HRT-01",
+    "CX-ADV-01",
+    "CX-ADV-06",
+    "X08-ACCEPT-GATE"
+  ],
+  "physical_k1_status": "NOT_ATTESTED_IN_THIS_CHAT"
+}
