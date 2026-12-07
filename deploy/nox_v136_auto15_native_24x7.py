@@ -288,13 +288,22 @@ def diagnose(report):
     return reasons
 
 def selftest():
-    source=fleet_module()  # pinned code import, not K1 action
+    # Offline source QA can run without a K1 mount; import only the
+    # exact checked-in sibling. Native SHA pins are enforced by the slot.
+    sibling=Path(__file__).with_name("nox_auto15_native_megafleet_v12_8.py")
+    if sibling.is_symlink() or not sibling.is_file():
+        raise Hold("HOLD_MISSING_SELFTEST_FLEET_SOURCE")
+    spec=importlib.util.spec_from_file_location("nox_v136_fleet_selftest",str(sibling))
+    if spec is None or spec.loader is None:
+        raise Hold("HOLD_FLEET_SELFTEST_SPEC")
+    source=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(source)
     cfg=source.cfg("01",Path("/usr/bin/python3"),"root")
     assert "autostart=true" in cfg and "autorestart=true" in cfg
     assert "nox_auto15_exec_01" in cfg
     assert len(ROLES)==15 and len(set(NAMES))==15
     assert set(STOP)=={"STOP","STOP_ALL","stop.active","stop_global","NOX_STOP","owner_stop.active"}
-    assert "claim_and_start_exact" in regular(SCRIPT).decode("utf-8")
+    assert "claim_and_start_exact" in regular(sibling).decode("utf-8")
     return {"schema":SCHEMA,"selftest":"PASS_SOURCE_ONLY",
             "tests":5,"K1":"NOT_PROBED"}
 
