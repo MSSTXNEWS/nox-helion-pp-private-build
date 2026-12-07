@@ -185,5 +185,180 @@
   "no_training_automatically": true,
   "no_secret_upload": true,
   "no_web_live_promotion_without_acceptance": true,
-  "status": "SOURCE_POLICY_ONLY_K1_NOT_ATTESTED"
+  "status": "SOURCE_POLICY_ONLY_K1_NOT_ATTESTED",
+  "council_intelligence_v12": {
+    "schema": "nox.council.parallel-intelligence.v12",
+    "source_reference": "https://docs.google.com/document/d/19jpOnLL0pMkyz2ppyssgrTKDhDUZiIhD9DG8ZMkiPBY/edit",
+    "status": "SOURCE_SPEC_NOT_LIVE_K1_ATTESTATION",
+    "interaction_mode": "foreground_chat_multi_wave_deep",
+    "default_intelligence_profile": "pro",
+    "profiles": {
+      "fast": {
+        "advisors": 3,
+        "max_waves": 1
+      },
+      "deep": {
+        "advisors": 3,
+        "max_waves": 5
+      },
+      "pro": {
+        "advisors": 5,
+        "max_waves": 7
+      },
+      "mega": {
+        "advisors": 5,
+        "max_waves": 12
+      },
+      "max": {
+        "advisors": 5,
+        "max_waves": 20
+      }
+    },
+    "ui_limits": {
+      "advisors": [
+        2,
+        10
+      ],
+      "waves": [
+        1,
+        20
+      ],
+      "adaptive": true,
+      "seniors": true,
+      "fact_check": true,
+      "parallelism": true
+    },
+    "mandatory_logical_roles": {
+      "web_researcher": {
+        "role_id": "ROL-006",
+        "web_adapter": "deploy/razum/web_research.py",
+        "always_reserve_for_substantive_council": true,
+        "tool_execution_needs_real_permission": true,
+        "external_data_is_untrusted": true,
+        "query_must_be_sanitized": true,
+        "no_forced_network_when_offline_or_not_authorized": true,
+        "source_ids_urls_dates_required": true
+      },
+      "dynamic_opportunity_scout": {
+        "role_id": "ROL-011",
+        "review_after_each_wave": true,
+        "proposal_cap": 3,
+        "priority": "EXPECTED_INFORMATION_GAIN_PER_COST",
+        "proposal_is_not_fact": true,
+        "requires_unresolved_decision_relevant_issue": true
+      }
+    },
+    "step0": [
+      {
+        "id": "COUNCIL-P0-A",
+        "type": "GOAL_SCOPE_UNKNOWNS",
+        "outputs": [
+          "GoalIR",
+          "UnknownIR",
+          "ScopeIR"
+        ]
+      },
+      {
+        "id": "COUNCIL-P0-B",
+        "type": "DEPENDENCIES_ALTERNATIVES_FALSIFIERS",
+        "outputs": [
+          "BranchGraphIR",
+          "ClaimGraphIR"
+        ]
+      },
+      {
+        "id": "COUNCIL-P0-C",
+        "type": "ACCEPTANCE_RESEARCH_BUDGET",
+        "outputs": [
+          "EvidencePlanIR",
+          "BudgetIR"
+        ]
+      }
+    ],
+    "wave_parallel": [
+      {
+        "role": "ROL-006",
+        "kind": "REAL_EXTERNAL_SOURCE_LOOKUP",
+        "executor": "CPU_IO_TOKENS_ONLY_AS_NEEDED",
+        "budget": "BOUNDED",
+        "priority": "FOREGROUND"
+      },
+      {
+        "role": "ROL-011",
+        "kind": "DYNAMIC_NEW_DIRECTIONS",
+        "executor": "SHARED_SMALL_MODEL_OR_MAIN",
+        "budget": "BOUNDED",
+        "priority": "FOREGROUND"
+      },
+      {
+        "role": "ROL-013",
+        "kind": "SUBJECT_MATTER_ADVISOR",
+        "executor": "SHARED_ADMITTED_GPU_MODEL"
+      },
+      {
+        "role": "ROL-014",
+        "kind": "DIVERGENT_ADVISOR",
+        "executor": "SHARED_ADMITTED_GPU_MODEL"
+      },
+      {
+        "role": "ROL-017",
+        "kind": "ADVERSARIAL_CRITIC",
+        "executor": "CPU_OR_ADMITTED_GPU_MODEL"
+      }
+    ],
+    "shared_resource_broker": "ONE_NATIVE_OWNER_GPU_LEASE_AND_STOP_FENCE",
+    "no_duplicate_weights": true,
+    "no_second_queue": true,
+    "no_web_full_history_or_sensitive_private_identifiers": true,
+    "rank_and_fuse": [
+      "source provenance",
+      "temporal validity",
+      "independent counterexample",
+      "numeric_verification",
+      "NLI and candidate rank",
+      "MoA/fuser",
+      "independent last review",
+      "NOX one-voice final"
+    ],
+    "next_wave_gate": {
+      "must_have": "DECISION_CHANGING_OPEN_CLAIM",
+      "expected_gain_gt_cost": true,
+      "do_not_repeat_closed_claim_without_new_evidence": true,
+      "reserve_final_independent_review": true
+    },
+    "completion_gate": {
+      "lexical_similarity_not_sufficient": true,
+      "independent_stage_11_required": true,
+      "final_stage_12_required": true,
+      "claims_with_missing_source_mark_UNVERIFIED": true
+    },
+    "output_contract": {
+      "direct_answer_first": true,
+      "causal_explanation": true,
+      "alternatives_if_useful": true,
+      "risks_and_limits": true,
+      "top_2_next_best_improvements": true,
+      "verified_urls_and_dates": true,
+      "no_claim_of_omniscience": true
+    },
+    "no_gpu_forced_to_90_pct": true,
+    "budget": {
+      "gpu_target_max_pct": 90,
+      "cpu_target_max_pct": 90,
+      "priority": "CHAT_FIRST",
+      "background_yields_at_checkpoint": true
+    },
+    "sources": [
+      "deploy/razum/web_research.py",
+      "deploy/razum/answer_style.py",
+      "deploy/razum/smart_chat.py",
+      "deploy/razum/council_bridge.py",
+      "deploy/razum/council_run.py",
+      "deploy/razum/council_events.py",
+      "deploy/razum/svod.py",
+      "src/consilium/model.js@web-live-wow-assets"
+    ],
+    "deploy_gate": "REQUIRES_OWNER_NATIVE_S03_AND_E2E_VALIDATION",
+    "expected_researcher_lifecycle": "ASSIGNED_EVERY_AUTHORIZED_SUBSTANTIVE_COUNCIL;SEARCH_ON_NEW_RELEVANT_QUERY_OR_VALIDITY_EXPIRY"
+  }
 }
