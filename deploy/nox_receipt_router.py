@@ -27,8 +27,8 @@ HOME = ROOT / "state" / "dot_receipts"
 NAME = "nox_dot_receipts"
 METHODS = ("local", "loopback", "https", "webdav", "github", "gitlab",
            "drive", "s3", "sftp", "scp")
-TAG = re.compile(r"slot\d{1,3}\.txt\Z")
-HEAD = re.compile(rb"^# (slot[0-9]{1,3})[.]cmd +[0-9-]+ [0-9:]+ +rc=(-?[0-9]{1,3}|TIMEOUT|ERR) ")
+TAG = re.compile(r"slot\d{1,5}\.txt\Z")
+HEAD = re.compile(rb"^# (slot[0-9]{1,5})[.]cmd +[0-9-]+ [0-9:]+ +rc=(-?[0-9]{1,3}|TIMEOUT|ERR) ")
 SSH = re.compile(r"[a-zA-Z0-9_.-]+(?:@[a-zA-Z0-9][a-zA-Z0-9_.-]*)?\Z")
 PATH = re.compile(r"/[a-zA-Z0-9_./-]{1,180}\Z")
 REPO = re.compile(r"[a-zA-Z0-9_.-]+(?:/[a-zA-Z0-9_.-]+){1,5}\Z")
