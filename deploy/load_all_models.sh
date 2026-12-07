@@ -7,12 +7,19 @@ R="${NOX_ROOT:-/workspace/nox}"; export NOX_ROOT="$R"; D="${NOX_DEPLOY_DIR:-$(cd
 mkdir -p "$R/state" "$R/logs" 2>/dev/null; cd "$R" 2>/dev/null || cd /
 # политика размещения: existing compute.env is data, never allowed to
 # override a DL100 explicitly authorized download-only, no-GPU, no-service run.
+DL100_PINNED_ONLY="${NOX_DOWNLOAD_ONLY:-0}"
 DL100_PINNED_SKIP="${NOX_LOAD_SKIP:-}"
+DL100_PINNED_WORKERS="${NOX_DL_WORKERS:-1}"
+DL100_PINNED_FILE_WORKERS="${NOX_DL_FILE_WORKERS:-1}"
+DL100_PINNED_FLOOR="${NOX_DL_FLOOR_GB:-10}"
 [ -f "$R/state/nox_compute.env" ] && . "$R/state/nox_compute.env"
-if [ "${NOX_DOWNLOAD_ONLY:-0}" = "1" ]; then
+if [ "$DL100_PINNED_ONLY" = "1" ]; then
   export NOX_PLACEMENT=disk NOX_LOAD_SERVE=0 NOX_LOAD_WARM=0
   export NOX_LOAD_GPU_TIER=0 NOX_LOAD_HEAVY=0 NOX_LOAD_FORCE=0
   export NOX_LOAD_SKIP="$DL100_PINNED_SKIP" CUDA_VISIBLE_DEVICES=""
+  export NOX_DL_WORKERS="$DL100_PINNED_WORKERS"
+  export NOX_DL_FILE_WORKERS="$DL100_PINNED_FILE_WORKERS"
+  export NOX_DL_FLOOR_GB="$DL100_PINNED_FLOOR"
 fi
 PY="$R/venv/bin/python"; [ -x "$PY" ] || PY=python3
 export NOX_RAMDIR="${NOX_RAMDIR:-/dev/shm/nox}" NOX_HF_CACHE="${NOX_HF_CACHE:-/dev/shm/nox_cache}"
