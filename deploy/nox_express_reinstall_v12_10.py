@@ -138,8 +138,8 @@ def latest_sha(path):
     if tracked["exit_code"] or work["exit_code"]:
         raise Hold("HOLD_UNTRUSTED_GIT_"+path.replace("/","_"))
     tracked=tracked["stdout_tail"].strip()
-    if not re.fullmatch(r"[a-f0-9]{40}",tracked) or
-            work["stdout_tail"].strip()!=tracked:
+    if (not re.fullmatch(r"[a-f0-9]{40}",tracked) or
+            work["stdout_tail"].strip()!=tracked):
         raise Hold("HOLD_SOURCE_DIRTY_"+path.replace("/","_"))
     return tracked
 
@@ -173,12 +173,19 @@ def load_sources():
     return manifest,pins
 
 def supervisor_status():
-    r=run(["supervisorctl","status"],10)
-    if r["exit_code"]!=0:raise Hold("HOLD_SUPERVISOR_UNAVAILABLE")
+    """Read the full status rather than the truncated 1200-character log tail."""
+    try:
+        p=subprocess.run(["supervisorctl","status"],capture_output=True,
+             text=True,encoding="utf-8",errors="replace",timeout=12,check=False)
+    except (OSError,subprocess.TimeoutExpired):
+        raise Hold("HOLD_SUPERVISOR_UNAVAILABLE")
+    if p.returncode!=0:raise Hold("HOLD_SUPERVISOR_UNAVAILABLE")
     out={}
-    for line in r["stdout_tail"].splitlines():
-        p=line.split()
-        if len(p)>=2:out[p[0]]=p[1]
+    for line in p.stdout.splitlines():
+        a=line.split()
+        if len(a)>=2 and a[1] in ("RUNNING","STOPPED","EXITED",
+            "FATAL","BACKOFF","STARTING","STOPPING","UNKNOWN"):
+            out[a[0]]=a[1]
     return out
 
 def make_backup(runid,pins):
