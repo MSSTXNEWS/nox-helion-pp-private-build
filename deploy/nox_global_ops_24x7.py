@@ -110,7 +110,8 @@ def source_verified(root):
                  text=True,capture_output=True,timeout=8,check=False)
         committed=subprocess.run(["git","-C",str(repo),"rev-parse","HEAD:"+name],
                  text=True,capture_output=True,timeout=8,check=False)
-        if actual.returncode or committed.returncode or actual.stdout.strip()!=committed.stdout.strip():
+        if (actual.returncode or committed.returncode or
+            actual.stdout.strip()!=committed.stdout.strip()):
             return None,"CANON_SOURCE_WORKTREE_DRIFT"
         return dict(raw=raw,blob=actual.stdout.strip(),path=name,
                     sha256=hashlib.sha256(raw).hexdigest()),None
