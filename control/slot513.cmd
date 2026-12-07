@@ -132,6 +132,31 @@ def inspect():
    except (ValueError,TypeError):pass
   info["resources"]["gpu_summary"]=out
  info["queue"]=get_queue()
+ # Bounded global SelfState + mega-patch bootstrap telemetry only; no secret
+ # data or S03 content is exported by the private runtime receipt.
+ selfview=read_json(ROOT/"control_reports/nox_metacognition_v12.json")
+ if isinstance(selfview,dict) and selfview.get("schema")=="nox.metacognition.global.v12":
+  view=selfview.get("global_selfview") or {}
+  observation=selfview.get("observed_at_utc")
+  issues=selfview.get("current_blockers",[])
+  info["metacognition_v12"]={"observed_at_utc":observation,
+      "blocker_count":len(issues) if isinstance(issues,list) else None,
+      "blockers":issues[:15] if isinstance(issues,list) else [],
+      "operational_state":view.get("operational_state"),
+      "s03_memory_source":"EXISTING_S03_NOT_COPIED",
+      "physical_15_running":"UNVERIFIED",
+      "combank_accepted":"UNVERIFIED"}
+  try:info["metacognition_v12"]["age_seconds"]=round(max(0,time.time()-
+       (ROOT/"control_reports/nox_metacognition_v12.json").stat().st_mtime),1)
+  except OSError:pass
+ else:info["metacognition_v12"]={"state":"NO_K1_GLOBAL_SELFSTATE"}
+ meta_boot=read_json(ROOT/"control_reports/nox_metacognition_megapatch_518.json")
+ if isinstance(meta_boot,dict) and meta_boot.get("schema")=="nox.k1.metacognition.megapatch.518":
+  info["metacognition_boot_518"]={k:meta_boot.get(k) for k in (
+       "global_metacognition_source","chat_source_binding",
+       "architect_three_coders_private_source","supervisor","reason",
+       "observed_at_utc")}
+ else:info["metacognition_boot_518"]={"state":"NO_SLOT518_RECEIPT"}
  # READ-ONLY sanitized progress from the source-backed global CARD factory.
  global_report=ROOT/"control_reports"/"nox_global_ops_v12_runtime.json"
  rep=read_json(global_report)
