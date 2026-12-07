@@ -132,6 +132,30 @@ def inspect():
    except (ValueError,TypeError):pass
   info["resources"]["gpu_summary"]=out
  info["queue"]=get_queue()
+ # READ-ONLY sanitized progress from the source-backed global CARD factory.
+ global_report=ROOT/"control_reports"/"nox_global_ops_v12_runtime.json"
+ rep=read_json(global_report)
+ if isinstance(rep,dict) and rep.get("schema")=="nox.global-operations.v12":
+  queue=rep.get("incumbent_queue",{})
+  candidates=rep.get("candidate_cards",{})
+  info["global_real_cards"]={
+   "state":rep.get("global_supercontext_state"),
+   "observed_at_utc":rep.get("observed_at_utc"),
+   "source_file":rep.get("source",{}).get("path"),
+   "source_git_blob":rep.get("source",{}).get("git_blob"),
+   "created_real_card_candidates":candidates.get("created",0),
+   "distinct_incumbent_ids_observed":queue.get("distinct_task_ids_observed"),
+   "role_distribution":rep.get("roles"),
+   "blockers":rep.get("blockers",[])[:15],
+   "real_15_running":"UNVERIFIED","combank_accepted":"UNVERIFIED"}
+  try:info["global_real_cards"]["age_seconds"]=round(max(0,time.time()-global_report.stat().st_mtime),1)
+  except OSError:pass
+ else: info["global_real_cards"]={"state":"NO_K1_GLOBAL_CARD_RECEIPT"}
+ boot517=ROOT/"control_reports"/"nox_global_ops_517.json"
+ b=read_json(boot517)
+ if isinstance(b,dict) and b.get("schema")=="nox.k1.global-24x7.install.v12":
+  info["global_517_boot"]={k:b.get(k) for k in ("state","reason","supervisor","source_staged","observed_at_utc")}
+ else: info["global_517_boot"]={"state":"NO_SLOT517_BOOT_RECEIPT"}
  # Stage-516 and process-local runtime are NOT native owner/CAS accepted work.
  p516=ROOT/"control_reports"/"nox_selfwork15_516.json"
  sw16=read_json(p516)
