@@ -7,7 +7,7 @@
 ВЫХОД ТОЛЬКО В СТЕЙДЖИНГ state/selfwork/out/<id>/ + MANIFEST.json (status=ready_for_review). Живой код/службы НЕ трогаем и НЕ применяем.
 Рамки: три запрета (reflex.BAN) на вход и выход; Guard честности в каждом файле; обучение не включаем, TRAIN_OK не создаём; модель недоступна -> HOLD.
 CLI: selfwork.py serve | once | status | add "<описание>" [code|task] | models"""
-import ast, fcntl, hashlib, importlib, json, os, re, sys, threading, time, urllib.request
+import ast, fcntl, hashlib, importlib, json, os, re, subprocess, sys, threading, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 ROOT, STATE = C.ROOT, C.STATE
@@ -79,6 +79,48 @@ def _engine_lock():
         file.close()
         return None
     return file
+
+def resource90():
+    """Conservative cgroup CPU + NVIDIA GPU admission, not a 90% hard real-time cap."""
+    if not MULTI15:return True,"LEGACY_MODE"
+    try:
+        # Never push more tasks when storage/memory reserve is exhausted.
+        fs=os.statvfs(ROOT)
+        if fs.f_bavail*fs.f_frsize < 5*1024**3:
+            return False,"DISK_RESERVE_UNDER_5_GIB"
+        cg="/sys/fs/cgroup"
+        maximum=open(cg+"/memory.max").read().strip()
+        current=open(cg+"/memory.current").read().strip()
+        if not (maximum.isdecimal() and current.isdecimal()):
+            return False,"CGROUP_RAM_TELEMETRY_UNKNOWN"
+        if (int(maximum)-int(current))/max(1,int(maximum)) < .15:
+            return False,"CGROUP_RAM_RESERVE_UNDER_15_PCT"
+        raw=open(cg+"/cpu.max").read().strip().split()
+        if len(raw)!=2:return False,"CPU_QUOTA_UNKNOWN"
+        cores=(float(raw[0])/float(raw[1])) if raw[0]!="max" else len(os.sched_getaffinity(0))
+        if cores<=0:return False,"CPU_CAPACITY_UNKNOWN"
+        def usage():
+            return int(next(x.split()[1] for x in open(cg+"/cpu.stat")
+                            if x.startswith("usage_usec ")))
+        initial=usage()
+        begin=time.monotonic()
+        time.sleep(.12)
+        elapsed=max(.00001,time.monotonic()-begin)
+        cpu=max(0,(usage()-initial)/(elapsed*10000*cores))
+        if cpu>=90:return False,"CPU_90PCT_TARGET_REACHED"
+        sample=subprocess.run(["nvidia-smi","--query-gpu=utilization.gpu,memory.free",
+                              "--format=csv,noheader,nounits"],
+                              capture_output=True,text=True,timeout=4)
+        if sample.returncode!=0 or not sample.stdout.strip():
+            return False,"GPU_USAGE_TELEMETRY_UNKNOWN"
+        for ln in sample.stdout.splitlines():
+            util,free=(float(v.strip()) for v in ln.split(",")[:2])
+            if util>=90:return False,"GPU_90PCT_TARGET_REACHED"
+            if free<512:return False,"VRAM_RESERVE_UNDER_512_MIB"
+        if chat_active():return False,"CHAT_PRIORITY_YIELD"
+        return True,"BELOW_90PCT_ADMISSION_LIMIT"
+    except (OSError,ValueError,TypeError,StopIteration,subprocess.TimeoutExpired):
+        return False,"RESOURCE_90PCT_METRICS_UNAVAILABLE"
 
 def v4(name):
     """Модуль nox_v4/<name> или None (любой сбой = откат на прежнее поведение)."""
@@ -267,7 +309,7 @@ def run_task(t, m, stop):
     def call(msgs):
         lease = None; wt = v4("worktrees")
         if wt:   # v4: ОДИН межпроцессный GPU admission; чат/отмена перепроверяются ПОСЛЕ ожидания lease (прямые endpoints не обходят лимит)
-            lease = wt.GpuAdmission(STATE + "/admission").acquire("selfwork:" + m["name"], t["id"], timeout=TMO, recheck=lambda: not (chat_active() or gpu_leased()) and not (stop and stop.is_set()), cancel=stop)
+            lease = wt.GpuAdmission(STATE + "/admission").acquire("selfwork:" + m["name"], t["id"], timeout=TMO, recheck=lambda: not (chat_active() or gpu_leased()) and not (stop and stop.is_set()) and (not MULTI15 or resource90()[0]), cancel=stop)
             if lease is None: return None, "нет GPU admission (чат/отмена/таймаут)"
         if lk: lk.acquire()
         try: return chat(m, msgs)
@@ -319,6 +361,10 @@ def cycle(stop=None):
     stop = stop or threading.Event()
     if MULTI15 and (not V4 or not v4("worktrees")):
         return dict(status="HOLD",reason="MULTI15_REQUIRES_SHARED_GPU_ADMISSION")
+    if MULTI15:
+        ready,why=resource90()
+        if not ready:
+            return dict(status="HOLD",reason=why,configured_slots=15)
     ms = code_models()
     pool = worker_plan(ms)
     if not pool:
