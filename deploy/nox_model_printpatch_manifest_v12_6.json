@@ -1,0 +1,542 @@
+{
+  "schema": "nox.model.placement.printpatch.v12.6",
+  "instructions_version": "0.0.6",
+  "task_id": "NOX-PRINTPATCH-V12-6-20261207",
+  "purpose": "Model fit / staged load / retirement candidate lists for actual K1 hardware",
+  "device_profiles": {
+    "K1": {
+      "gpu": "NVIDIA Quadro RTX 8000",
+      "total_vram_mib": 49152,
+      "cgroup_ram_limit_gib_historical": 120.68,
+      "cpu_quota_historical": 30.72,
+      "requires_fresh_native_probe": true
+    },
+    "PC": {
+      "cpu": "AMD Ryzen 5 6600H",
+      "gpu": "AMD Radeon RX 6650M",
+      "vram_gib_historical": 7.96,
+      "ram_gib_historical": 15.25,
+      "requires_fresh_native_probe": true
+    }
+  },
+  "resource_gates": {
+    "min_free_cgroup_gib": 18,
+    "min_ram_headroom_pct": 15,
+    "min_free_disk_gib": 20,
+    "min_disk_free_pct": 10,
+    "min_free_gpu_mib": 4096,
+    "max_cpu_download_parallel": 1,
+    "max_new_model_downloads_per_patch": 1,
+    "max_model_download_gib": 1.35,
+    "min_model_runtime_probe_after_download": true,
+    "chat_gpu_first": true,
+    "never_start_GPU_or_CPU_services_in_patch": true,
+    "no_training_or_distillation": true,
+    "no_delete_or_quarantine_in_patch": true,
+    "k1_capture_supervisor_and_processes": true,
+    "require_model_map_git_blob_sha": "f45b6bed31d3008762f4539ae68acc06b62f465f"
+  },
+  "source_map": {
+    "path": "deploy/model_map.json",
+    "git_blob_sha": "f45b6bed31d3008762f4539ae68acc06b62f465f",
+    "count": 91
+  },
+  "source_micro_policy": {
+    "path": "deploy/nox_micro_runtime_policy_v12_6.json",
+    "git_blob_sha": "ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+    "roles": 28
+  },
+  "download_plan": [
+    {
+      "id": "DL-001",
+      "name": "silero-vad",
+      "mod_id": "MOD-046",
+      "priority": "P0",
+      "decision": "STAGE_IF_MISSING",
+      "residency": "CPU_WAKE_ON_AUDIO_ONLY",
+      "staged_download_eligible": true,
+      "source_repo": "onnx-community/silero-vad",
+      "relative_path": "models/voice/silero-vad",
+      "include": null,
+      "model_tier": "cpu",
+      "approx_gib": 0.01,
+      "needed_for": [
+        "MIC-009"
+      ],
+      "acceptance": "voice latency/VAD false positives",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-002",
+      "name": "coderankembed-gguf",
+      "mod_id": "MOD-072",
+      "priority": "P0",
+      "decision": "STAGE_IF_MISSING",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": true,
+      "source_repo": "brandtcormorant/CodeRankEmbed-Q8_0-GGUF",
+      "relative_path": "models/memory/coderankembed-gguf",
+      "include": "*q8_0*.gguf",
+      "model_tier": "cpu",
+      "approx_gib": 0.18,
+      "needed_for": [
+        "MIC-010"
+      ],
+      "acceptance": "source-code retrieval hit@k and p95",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-003",
+      "name": "dinov2-small",
+      "mod_id": "MOD-080",
+      "priority": "P1",
+      "decision": "STAGE_IF_MISSING",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": true,
+      "source_repo": "facebook/dinov2-small",
+      "relative_path": "models/vision/dinov2-small",
+      "include": null,
+      "model_tier": "cpu",
+      "approx_gib": 0.13,
+      "needed_for": [
+        "MIC-011"
+      ],
+      "acceptance": "visual event feature agreement",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-004",
+      "name": "qwen3-reranker-0.6b",
+      "mod_id": "MOD-019",
+      "priority": "P1",
+      "decision": "STAGE_IF_MISSING",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": true,
+      "source_repo": "Qwen/Qwen3-Reranker-0.6B",
+      "relative_path": "models/memory/qwen3-reranker-0.6b",
+      "include": null,
+      "model_tier": "cpu",
+      "approx_gib": 1.3,
+      "needed_for": [
+        "MIC-013"
+      ],
+      "acceptance": "memory recall hit@1, contradiction and p95",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-005",
+      "name": "arch-router-1.5b",
+      "mod_id": "MOD-062",
+      "priority": "P2",
+      "decision": "CANDIDATE_COMPARISON_ONLY",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "katanemo/Arch-Router-1.5B.gguf",
+      "relative_path": "models/spec/arch-router-1.5b",
+      "include": "*Q4_K_M*.gguf",
+      "model_tier": "cpu",
+      "approx_gib": 1.1,
+      "needed_for": [
+        "MIC-017"
+      ],
+      "acceptance": "routing accuracy versus current heuristic",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-006",
+      "name": "qwen3-asr-0.6b",
+      "mod_id": "MOD-070",
+      "priority": "P2",
+      "decision": "HOLD_UNTIL_STT_API_FIXED",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "Qwen/Qwen3-ASR-0.6B",
+      "relative_path": "models/voice/qwen3-asr-0.6b",
+      "include": null,
+      "model_tier": "cpu",
+      "approx_gib": 2,
+      "needed_for": [
+        "MIC-018"
+      ],
+      "acceptance": "RU/ES word error and streaming E2E",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-007",
+      "name": "qwen3-embed-0.6b",
+      "mod_id": "MOD-020",
+      "priority": "P2",
+      "decision": "HOLD_INDEX_DIMENSION_MIGRATION",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "Qwen/Qwen3-Embedding-0.6B",
+      "relative_path": "models/memory/qwen3-embed-0.6b",
+      "include": null,
+      "model_tier": "cpu",
+      "approx_gib": 1.3,
+      "needed_for": [
+        "MIC-014"
+      ],
+      "acceptance": "do not switch from 1024 index without versioned migration",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-008",
+      "name": "mdeberta-xnli",
+      "mod_id": "MOD-022",
+      "priority": "P1",
+      "decision": "PREFER_EXISTING_IF_PRESENT",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+      "relative_path": "models/spec/nli",
+      "include": null,
+      "model_tier": "ram",
+      "approx_gib": null,
+      "needed_for": [
+        "MIC-015",
+        "MIC-020"
+      ],
+      "acceptance": "NLI false contradiction and numeric claims",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-009",
+      "name": "skywork-reward-small",
+      "mod_id": "MOD-016",
+      "priority": "P3",
+      "decision": "HOLD_RESOURCE_BUDGET",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "Skywork/Skywork-Reward-V2-Qwen3-1.7B",
+      "relative_path": "models/judge/skywork-reward-1.7b",
+      "include": null,
+      "model_tier": "cpu",
+      "approx_gib": 3.7,
+      "needed_for": [
+        "MIC-020"
+      ],
+      "acceptance": "critic differentiates errors from style",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-010",
+      "name": "qwen3-4b-thinking-2507",
+      "mod_id": "MOD-061",
+      "priority": "P3",
+      "decision": "HOLD_RESOURCE_BUDGET",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "unsloth/Qwen3-4B-Thinking-2507-GGUF",
+      "relative_path": "models/spec/qwen3-4b-thinking-2507",
+      "include": "*Q4_K_M*.gguf",
+      "model_tier": "cpu",
+      "approx_gib": 2.7,
+      "needed_for": [
+        "MIC-019"
+      ],
+      "acceptance": "verified mathematical claims and latency",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-011",
+      "name": "qwen3guard-0.6b",
+      "mod_id": "MOD-052",
+      "priority": "P3",
+      "decision": "HOLD_LICENSE_RUNTIME_PROOF",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "Qwen/Qwen3Guard-Gen-0.6B",
+      "relative_path": "models/guard/Qwen3Guard-Gen-0.6B",
+      "include": null,
+      "model_tier": "ram",
+      "approx_gib": null,
+      "needed_for": [
+        "MIC-016"
+      ],
+      "acceptance": "permissions + protection regression",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-012",
+      "name": "whisper-small",
+      "mod_id": "MOD-045",
+      "priority": "P2",
+      "decision": "KEEP_AND_REPAIR_ADAPTER",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "ggerganov/whisper.cpp",
+      "relative_path": "models/voice/whisper-small",
+      "include": "ggml-small.bin",
+      "model_tier": "cpu",
+      "approx_gib": 0.55,
+      "needed_for": [
+        "MIC-018"
+      ],
+      "acceptance": "STT :8093 must become E2E READY first",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-013",
+      "name": "qwen3-embed-4b",
+      "mod_id": "MOD-054",
+      "priority": "P0",
+      "decision": "KEEP_MASTER_NO_DOWNLOAD",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "Qwen/Qwen3-Embedding-4B-GGUF",
+      "relative_path": "models/memory/qwen3-embed-4b",
+      "include": "*Q4_K_M*.gguf",
+      "model_tier": "cpu",
+      "approx_gib": 2.75,
+      "needed_for": [
+        "MIC-014"
+      ],
+      "acceptance": "2560 dimension index not compatible with old 1024 index",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-014",
+      "name": "body",
+      "mod_id": "MOD-001",
+      "priority": "P0",
+      "decision": "KEEP_ACTIVE_MASTER_NO_DOWNLOAD",
+      "residency": "GPU_PRIMARY",
+      "staged_download_eligible": false,
+      "source_repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "relative_path": "models/body/unsloth/Qwen3.6-35B-A3B-GGUF",
+      "include": "*UD-Q4_K_M*.gguf",
+      "model_tier": "vram",
+      "approx_gib": null,
+      "needed_for": [
+        "MIC-021",
+        "MIC-022",
+        "MIC-024"
+      ],
+      "acceptance": "maintain Qwen3.6+native mmproj and TTFT",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-015",
+      "name": "coder-30b",
+      "mod_id": "MOD-004",
+      "priority": "P2",
+      "decision": "KEEP_AND_YIELD",
+      "residency": "GPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+      "relative_path": "models/agents/qwen3coder30b",
+      "include": "*IQ4_XS*.gguf",
+      "model_tier": "vram",
+      "approx_gib": null,
+      "needed_for": [
+        "MIC-023"
+      ],
+      "acceptance": "single GPU broker + STOP lease",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-016",
+      "name": "qwen3-vl-8b",
+      "mod_id": "MOD-056",
+      "priority": "P3",
+      "decision": "HOLD_DUPLICATE_NATIVE_VISION",
+      "residency": "GPU_OR_CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+      "relative_path": "models/vision/qwen3-vl-8b",
+      "include": "*Q4_K_M*.gguf",
+      "model_tier": "ram",
+      "approx_gib": 5.5,
+      "needed_for": [],
+      "acceptance": "native projector already prioritized",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-017",
+      "name": "flux2-klein-4b",
+      "mod_id": "MOD-088",
+      "priority": "P3",
+      "decision": "HOLD_HEAVY_GPU_TIER",
+      "residency": "GPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "black-forest-labs/FLUX.2-klein-4B",
+      "relative_path": "models/mx/flux2klein",
+      "include": null,
+      "model_tier": "vram",
+      "approx_gib": 24,
+      "needed_for": [
+        "MIC-025"
+      ],
+      "acceptance": "creative only if chat yielded; requires 24G plus overhead",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-018",
+      "name": "draft-qwen3-0.6b",
+      "mod_id": "MOD-067",
+      "priority": "P3",
+      "decision": "HOLD_SPECULATIVE_AB",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "unsloth/Qwen3-0.6B-GGUF",
+      "relative_path": "models/draft/qwen3-0.6b",
+      "include": "*Q8_0*.gguf",
+      "model_tier": "cpu",
+      "approx_gib": 0.7,
+      "needed_for": [
+        "MIC-012"
+      ],
+      "acceptance": "model tokenizer/acceptance pair must match",
+      "live_file_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "DL-019",
+      "name": "qwen3-reranker-4b",
+      "mod_id": "MOD-055",
+      "priority": "P3",
+      "decision": "HOLD_DUPE_SMALLEST_FIRST",
+      "residency": "CPU_ON_DEMAND",
+      "staged_download_eligible": false,
+      "source_repo": "mradermacher/Qwen3-Reranker-4B-GGUF",
+      "relative_path": "models/memory/qwen3-reranker-4b",
+      "include": "*Q4_K_M*.gguf",
+      "model_tier": "cpu",
+      "approx_gib": 2.7,
+      "needed_for": [],
+      "acceptance": "compare 0.6B candidate before 4B",
+      "live_file_status": "UNVERIFIED_K1"
+    }
+  ],
+  "retirement_plan": [
+    {
+      "id": "DEL-001",
+      "name": "STAGED_INCOMPLETE_FILES",
+      "target": "/workspace/nox/models/**/*.incomplete|*.part",
+      "decision": "DRY_RUN_ONLY",
+      "proof": "candidates must be older than active downloads; no open fd; SHA log",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-002",
+      "name": "ORPHAN_HF_CACHE",
+      "target": "HF cache blobs unreferenced by snapshots",
+      "decision": "DRY_RUN_ONLY",
+      "proof": "cross-check all snapshot links and active download processes",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-003",
+      "name": "EXACT_BYTE_DUPLICATES",
+      "target": "same file SHA256, different cache paths",
+      "decision": "QUARANTINE_AFTER_BACKUP",
+      "proof": "at least one verified master outside quarantine; cold-start rollback",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-004",
+      "name": "HISTORICAL_EXCLUDE_23",
+      "target": "23 old EXCLUDE records not yet reconciled by full name",
+      "decision": "HOLD_NAMES_MISSING",
+      "proof": "do not guess paths, compare dated source with current 91",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-005",
+      "name": "HISTORICAL_COMPARE_27",
+      "target": "27 old COMPARE model decisions",
+      "decision": "HOLD_UNTIL_AB",
+      "proof": "A/B equal test; no performance regression",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-006",
+      "name": "HISTORICAL_HOLD_7",
+      "target": "7 historical HOLD items",
+      "decision": "KEEP_HOLD",
+      "proof": "do not delete from HOLD status",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-007",
+      "name": "CMI_Q4_Q8",
+      "target": "comparison weights for LONG",
+      "decision": "KEEP_ROLLBACK_MASTER",
+      "proof": "no memory switch before S03 replay and cold-start",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-008",
+      "name": "NATIVE_MMPROJ_AND_MAIN",
+      "target": "main body+projector+original backup",
+      "decision": "NEVER_DELETE",
+      "proof": "still required for vision and source parity",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-009",
+      "name": "S03_AND_FINAL_S1",
+      "target": "authoritative memory and build snapshots",
+      "decision": "NEVER_DELETE",
+      "proof": "identity and memory continuity",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-010",
+      "name": "DEEPSEEK_OLD_NOT_IN_MAP",
+      "target": "old DeepSeek V4.1 Flash requested for retirement",
+      "decision": "HOLD_SOURCE_NOT_LOCATED",
+      "proof": "only if exact model path and dependency census confirms unused",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-011",
+      "name": "INACTIVE_ORPHAN_MODEL_PATHS",
+      "target": "directories not found in current model_map",
+      "decision": "QUARANTINE_AFTER_BACKUP",
+      "proof": "no open mapped files, owner approval, master checksum, restore probe",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-012",
+      "name": "OLD_WORKING_KV_CACHE",
+      "target": "expired KV scratch after version bump",
+      "decision": "HOLD_UNTIL_SAFE_GC",
+      "proof": "never clear live chat KV",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-013",
+      "name": "TEMP_BUILD_OUTPUT",
+      "target": "old compiled scratch, never source code",
+      "decision": "DRY_RUN_ONLY",
+      "proof": "must not include project states, code, Git or backups",
+      "physical_matches": "NOT_SCANNED_K1",
+      "delete_performed": false
+    }
+  ],
+  "command": {
+    "script": "deploy/nox_model_printpatch_v12_6.py",
+    "dry_run": "python3 -I deploy/nox_model_printpatch_v12_6.py --mode plan",
+    "stage_safe": "python3 -I deploy/nox_model_printpatch_v12_6.py --mode stage-safe",
+    "explicit_cleanup_only_after_verified_backup": "bash deploy/disk_cleanup.sh --plan",
+    "expected_reports": [
+      "control_reports/NOX_MODEL_PRINTPATCH_V12_6.json",
+      "control_reports/NOX_MODEL_DOWNLOAD_LIST_V12_6.json",
+      "control_reports/NOX_MODEL_RETIREMENT_LIST_V12_6.json"
+    ],
+    "protective_rule": "NOX_SOURCE_ONLY: anything unknown MUST HOLD"
+  }
+}
