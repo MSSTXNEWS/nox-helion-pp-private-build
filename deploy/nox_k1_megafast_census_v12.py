@@ -86,10 +86,17 @@ def gpu():
         return {"state":"UNVERIFIED"}
 
 def model_inventory(root,rows):
+    """Bounded nested check: HF/ONNX weights need not be top-level files.
+
+    This proves only existence of a plausible weight file, not SHA, load
+    compatibility or that a route actually answers inference requests.
+    """
     found=0
     absent=0
     ambiguous=0
     results=[]
+    exts={".gguf",".safetensors",".onnx",".bin",".pt",".pth",".ckpt"}
+    permitted=(root/"models").resolve(strict=False)
     for row in rows:
         name=row.get("name")
         route=row.get("path")
@@ -97,21 +104,47 @@ def model_inventory(root,rows):
             raise ValueError("HOLD_REGISTRY_BAD_FIELDS")
         p=Path(route)
         if not p.is_absolute():p=root/p
-        if p.is_symlink():
+        if not (p==permitted or permitted in p.parents) and not (
+                str(p).startswith("/dev/shm/nox/")):
+            state="PATH_OUTSIDE_MODEL_ROOT_UNVERIFIED"
+            ambiguous+=1
+        elif p.is_symlink():
             state="SYMLINK_NEEDS_SOURCE_CHECK"
+            ambiguous+=1
         elif not p.is_dir():
             state="NOT_AT_REGISTERED_PATH"
             absent+=1
         else:
             try:
-                children=list(p.iterdir())
-                weight=[f for f in children if f.is_file() and not f.is_symlink()
-                        and f.suffix.lower() in (".gguf",".safetensors",".onnx",
-                                                ".bin",".pt",".pth")]
-                if weight:
-                    state="FILE_PRESENT_SHA_UNVERIFIED"
+                dirs=[(p,0)]
+                scanned=0
+                exists=False
+                nonempty=False
+                scan_limited=False
+                while dirs and not exists and not scan_limited:
+                    current,depth=dirs.pop()
+                    with os.scandir(current) as listing:
+                        for item in listing:
+                            scanned+=1
+                            nonempty=True
+                            if scanned>2500:
+                                scan_limited=True
+                                break
+                            if item.is_symlink():
+                                continue
+                            if item.is_file(follow_symlinks=False) and (
+                                    Path(item.name).suffix.lower() in exts):
+                                exists=True
+                                break
+                            if depth<4 and item.is_dir(follow_symlinks=False):
+                                dirs.append((Path(item.path),depth+1))
+                if exists:
+                    state="WEIGHT_FILE_PRESENT_SHA_UNVERIFIED"
                     found+=1
-                elif children:
+                elif scan_limited:
+                    state="SCAN_LIMIT_REACHED_UNVERIFIED"
+                    ambiguous+=1
+                elif nonempty:
                     state="DIRECTORY_NONEMPTY_BUT_WEIGHT_UNVERIFIED"
                     ambiguous+=1
                 else:
@@ -121,7 +154,7 @@ def model_inventory(root,rows):
                 state="UNREADABLE"
                 ambiguous+=1
         results.append({"name":name,"registered_path":route,"state":state})
-    return {"count":len(rows),"directories_with_weight_at_top":found,
+    return {"count":len(rows),"directories_with_plausible_weight_file":found,
             "not_at_registered_path_or_empty":absent,
             "unverified_or_ambiguous":ambiguous,"entries":results}
 
@@ -161,7 +194,17 @@ def inspect(root):
         "dl100_launch":"control_reports/nox_dl100_launch.json",
         "dl100_final":"control_reports/nox_dl100_final.json",
         "selfwork_auto15":"control_reports/nox_selfwork15_516.json",
-        "selfmodel":"state/nox_autonomy_cortex_v12/snapshot.json"}.items()}
+        "selfmodel":"state/nox_autonomy_cortex_v12/snapshot.json",
+        "sm01_operational":"/var/lib/nox-selfmodel-v1/snapshot.json",
+        "dl100_attempt_error":"control_reports/nox_dl100_attempt_error.json"}.items()}
+    states={item["name"]:item["supervisor"] for item in services}
+    p0_required=("nox_control_poll","nox_selfmodel_v1","nox_gpu_owner_v1",
+                 "nox_dispatch_brain","nox_selfwork","nox_coder30b",
+                 "nox_judges","nox_cards15_review_v1",
+                 "nox_selfwork_auto15")
+    process_holds=[{"service":name,"observed_state":states.get(name,"UNKNOWN"),
+                    "required":"NATIVE_OWNER_OR_SUPERVISOR_ATTESTATION"}
+                   for name in p0_required if states.get(name)!="RUNNING"]
     output={
         "schema":SCHEMA,"observed_at_utc":utc(),
         "kind":"K1_LOCAL_READBACK_IF_EXECUTED_ON_K1",
@@ -170,11 +213,22 @@ def inspect(root):
         "services_running":sum(x["supervisor"]=="RUNNING" for x in services),
         "supervisor_observation":"SUCCESS" if native_sup is not None else "UNVERIFIED",
         "reports":reports,
+        "p0_process_holds":process_holds,
+        "p0_integration_gates":{
+          "native_owner_cas_stop_lease":"NOT_ATTESTED",
+          "step0_ready_real_task":"NOT_ATTESTED",
+          "three_original_coders_route":"NOT_ATTESTED",
+          "independent_reviewer_same_artifact":"NOT_ATTESTED",
+          "combank_exact_receipt":"NOT_ATTESTED",
+          "first_measured_self_patch":"NOT_ATTESTED",
+          "authoritative_s03_replay":"NOT_ATTESTED",
+          "dl100_end_to_end_inference":"NOT_ATTESTED"},
         "disk":{"total_bytes":disk.total,"free_bytes":disk.free},
         "cgroup":cgroup(),"gpu":gpu(),
-        "important_unregistered_model_roles":["CMI-MEM-4B","LFM3-1.7B-QAD"]
-            if not any("cmi" in str(x.get("name","")).lower() or
-                       "lfm" in str(x.get("name","")).lower() for x in rows) else [],
+        "important_unregistered_model_roles":[
+            name for name,pattern in (("CMI-MEM-4B","cmi"),("LFM3-1.7B-QAD","lfm"))
+            if not any(pattern in str(x.get("name","")).lower() for x in rows)
+        ],
         "model_shas_verified":False,
         "native_owner_verified":False,
         "auto15_concurrent_model_tasks_verified":False,
