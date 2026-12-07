@@ -137,5 +137,70 @@
     "control_reports/slot97635.txt",
     "control_reports/NOX_PASSPORT_COMPILE_V12_7.json",
     "control_reports/nox_k1_native_boot_v12.json"
-  ]
+  ],
+  "revision": "v12.10-express-micro-upgrade",
+  "canonical_registry_expected": 4524,
+  "EXPRESS_DEP_IDS": [
+    "DEP-025",
+    "DEP-026",
+    "DEP-027",
+    "DEP-028",
+    "DEP-029",
+    "DEP-030",
+    "DEP-031",
+    "DEP-032",
+    "DEP-033",
+    "DEP-034"
+  ],
+  "micro_fastlane": {
+    "source": "deploy/nox_micro_fastlane_v12_10.py",
+    "slot": "control/slot97637.cmd",
+    "report": "control_reports/NOX_MICRO_FAST_V12_10.json",
+    "route_file": "state/nox_micro_routes_v12_10.json",
+    "sequence": "run after express slot97635 through existing K1 poller; per-slot resource reservations; do not launch duplicate downloader",
+    "models": [
+      {
+        "id": "DL-001",
+        "mod": "MOD-046",
+        "mic": "MIC-009",
+        "name": "silero-vad",
+        "stage": "CPU_SOURCE",
+        "port": 8309
+      },
+      {
+        "id": "DL-002",
+        "mod": "MOD-072",
+        "mic": "MIC-010",
+        "name": "coderankembed-gguf",
+        "stage": "CPU_SOURCE",
+        "port": 8307
+      },
+      {
+        "id": "DL-003",
+        "mod": "MOD-080",
+        "mic": "MIC-011",
+        "name": "dinov2-small",
+        "stage": "CPU_COLD_ONLY",
+        "port": null
+      },
+      {
+        "id": "DL-004",
+        "mod": "MOD-019",
+        "mic": "MIC-013",
+        "name": "qwen3-reranker-0.6b",
+        "stage": "CPU_COLD_ONLY",
+        "port": null
+      }
+    ],
+    "integrity": "require existing native downloader LFS/reference/pin cross-check before installing new Supervisor service",
+    "strict_explicit_no_test_suites": true
+  },
+  "IMPORTANT_NATIVE_RESTART_BOUNDARY": {
+    "action": "NOX application control-plane only; no host reboot",
+    "reason": "user requested express no tests; full GPU/body/S03 restart and old-weight deletion require attestations which are absent",
+    "single_service": "nox_metacognition_v12",
+    "native_g0_g2": "existing nox_k1_native_boot_v12.py --once",
+    "native_production": "retain G3-G5, no second owner",
+    "old_weight_retirement": "not authorized absent accepted replacement/independent backup and no active consumers"
+  }
 }
