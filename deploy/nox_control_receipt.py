@@ -89,7 +89,17 @@ def observe(nonce):
 
 
 def publish(report, repo):
-    """Independent index; no checkout/reset, no force push, no credentials copy."""
+    """Never push K1 status to a public or unverified GitHub repository."""
+    url = "https://api.github.com/repos/MSSTXNEWS/nox-helion-pp-private-build"
+    request = urllib.request.Request(url, headers={"Accept":"application/vnd.github+json",
+                                                  "User-Agent":"NOX-receipt-private-gate"})
+    try:
+        with urllib.request.urlopen(request, timeout=7) as response:
+            meta = json.loads(response.read(100_000))
+        if meta.get("private") is not True:
+            raise RuntimeError("HOLD_PUBLIC_GITHUB_RECEIPT_DESTINATION")
+    except (OSError,ValueError,TypeError) as error:
+        raise RuntimeError("HOLD_PRIVATE_REPO_UNVERIFIED") from error
     branch = "nox-runtime-receipts"
     ref = "refs/heads/" + branch
     parent = command(["git", "ls-remote", "--heads", "origin", ref], cwd=repo, timeout=30)
