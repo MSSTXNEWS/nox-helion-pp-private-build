@@ -39,7 +39,7 @@ RETIRE_ONLY={"model_sha_mismatch":"HOLD","unknown_model":"HOLD",
              "active_model":"NEVER","s03":"NEVER","backup":"REVIEW",
              "temporary_reproducible":"LYMPH_TIER1"}
 REPORT="NOX_MEGA_ACTIVATION_V12_7"
-MAX_TEXT=1600
+MAX_TEXT=16000
 MAX_REPORT=1_000_000
 
 def now():
@@ -76,7 +76,7 @@ def atomic_json(path,obj):
         if os.path.exists(tmp):os.unlink(tmp)
 
 def clean_text(s):
-    s=str(s).replace("\r"," ").replace("\n"," ")[:MAX_TEXT]
+    s=str(s).replace("\r","")[:MAX_TEXT]
     return re.sub(r"(?i)(hf_[a-z0-9]{12,}|gh[pousr]_[a-z0-9]{12,}|token[=:][^\s]+)",
                   "[REDACTED]",s)
 
@@ -230,7 +230,7 @@ def observers(root,deploy,report,allow_install):
        ("metacognition", [py,"-I",str(deploy/"nox_metacognition_v12.py"),
                           "--root",str(root),"--once"],40),
        ("identity", [py,"-I",str(deploy/"nox_identity_autoreg_v12.py"),
-                     "--root",str(root),"--once","--functions","--supervisor",
+                     "--root",str(root),"--functions","--supervisor",
                      "--export-passport"],105)
     ]
     for name,args,deadline in once:
@@ -311,6 +311,53 @@ def atomic_conf(path,text):
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
 
+def lymph_installed_version(root,deploy,report):
+    """Update only our own installed Lymph program while its pass lock is idle.
+
+    Never set enabled=true while Supervisor might execute the older backup
+    deletion implementation. A SOURCE-only cleanup may still run as a separate
+    once task, but cannot activate a stale installed daemon.
+    """
+    src=deploy/"nox_lymph_daemon.py"
+    installed=root/"ops/nox_lymph_daemon.py"
+    if not installed.is_file():
+        report["lymph_upgrade"]="HOLD_NOT_INSTALLED"
+        return False
+    try:
+        raw_src=file_bytes(src,MAX_REPORT)
+        raw_current=file_bytes(installed,MAX_REPORT)
+    except (OSError,ValueError):
+        report["lymph_upgrade"]="HOLD_INSTALL_PATH_UNTRUSTED"
+        return False
+    if hashlib.sha256(raw_current).hexdigest()==hashlib.sha256(raw_src).hexdigest():
+        report["lymph_upgrade"]="CURRENT_CODE_IDENTICAL"
+        return True
+    pass_lock=root/"state/lymph.pass.lock"
+    with pass_lock.open("a+") as lk:
+        try:fcntl.flock(lk.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            report["lymph_upgrade"]="HOLD_ACTIVE_CLEANUP_PASS"
+            return False
+        installed.parent.mkdir(parents=True,exist_ok=True)
+        import tempfile
+        fd,tmp=tempfile.mkstemp(prefix=".nox-lymph-safe-",dir=str(installed.parent))
+        try:
+            with os.fdopen(fd,"wb") as w:
+                w.write(raw_src);w.flush();os.fsync(w.fileno())
+            os.chmod(tmp,0o644)
+            os.replace(tmp,installed)
+        finally:
+            if os.path.exists(tmp):os.unlink(tmp)
+        # Replacing the script file does not replace code inside a running
+        # Python process. Restart precisely one known Supervisor program.
+        check=run(["supervisorctl","status","nox_lymph"],timeout=12)
+        if check["rc"]!=0 or "nox_lymph" not in check.get("stdout_tail",""):
+            report["lymph_upgrade"]="HOLD_SUPERVISOR_PROGRAM_NOT_VERIFIED"
+            return False
+        rr=run(["supervisorctl","restart","nox_lymph"],timeout=45)
+        report["lymph_upgrade"]="UPDATED_ONE_OWNER" if rr["rc"]==0 else "HOLD_RESTART_FAILED"
+        return rr["rc"]==0
+
 def lymph(root,deploy,report,enabled):
     if not enabled:
         report["lymph"]="PLAN_ONLY"
@@ -321,6 +368,10 @@ def lymph(root,deploy,report,enabled):
     dry=run([exe,"-I",str(src),"--once","--dry-run"],timeout=140)
     report["lymph_dry_run"]=dry
     if dry["rc"]!=0:report["lymph"]="HOLD_DRY_RUN_FAILED";return
+    # Never activate the older installed daemon. A guarded upgrade is
+    # necessary before enabling recurring cleanup.
+    if not lymph_installed_version(root,deploy,report):
+        report["lymph"]="HOLD_UPGRADE_REQUIRED";return
     cfgfile=root/"state/lymph.json"
     try:
         cfg=json.loads(file_bytes(cfgfile,MAX_REPORT)) if cfgfile.is_file() else {}
@@ -453,7 +504,7 @@ def main():
     finally:
         # Even a failed activation reports what actually occurred.
         try:
-            if root==Path("/workspace/nox") and (root/"control_reports").is_dir():
+            if args.mode=="apply" and root==Path("/workspace/nox") and (root/"control_reports").is_dir():
                 receipt(root,report)
         except (OSError,ValueError):
             pass
