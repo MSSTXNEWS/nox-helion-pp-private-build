@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NOX K1 early P0: run 512 -> 514 -> 516 -> 513 before legacy slots.
+# NOX K1 early P0: 512 -> 514 -> 516 -> real-card global 517 -> private report 513.
 # Existing poller processes numerically; 154+ prior slots may delay P0.
 # No report is published to the public repository. Private K1 artifacts only.
 # Fail closed on modified sources; never bypass STOP/CAS/owner/S03/COMBANK.
@@ -54,13 +54,14 @@ run_stage() {
 S512="$(run_stage slot512 439a5e1b0d40edaffabd7d7667765fbd0b9006ab 210)"
 S514="$(run_stage slot514 36a76ea3483f75a9f8940c9fcd1608e82572a9f5 150)"
 S516="$(run_stage slot516 83b4a6159fa6e4a74023ad82f70b477a08412a2d 190)"
-S513="$(run_stage slot513 33c08144902cf0b965ca16294b3d73af1eae570c 110)"
-python3 - "$REPORT" "$S512" "$S514" "$S516" "$S513" <<'PY'
+S517="$(run_stage slot517 794a82ffea67ae56042fe57baae606e29d5d1f29 95)"
+S513="$(run_stage slot513 a73e91c9894ff9ba8d3f232a592ae023b8591dcc 110)"
+python3 - "$REPORT" "$S512" "$S514" "$S516" "$S517" "$S513" <<'PY'
 import datetime,json,os,sys,tempfile
-path,s512,s514,s516,s513=sys.argv[1:]
+path,s512,s514,s516,s517,s513=sys.argv[1:]
 result={"schema":"nox.k1.p0.early-boot.v1",
  "observed_at_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
- "slot512_exit":s512,"slot514_exit":s514,"slot516_exit":s516,"slot513_exit":s513,
+ "slot512_exit":s512,"slot514_exit":s514,"slot516_exit":s516,"slot517_exit":s517,"slot513_exit":s513,
  "real_15_auto_verified":"UNKNOWN_WITHOUT_OWNER_LEASES",
  "queue_mutations_by_slot00":0,
  "s03_stop_owner_cas_combank_bypassed":False,
