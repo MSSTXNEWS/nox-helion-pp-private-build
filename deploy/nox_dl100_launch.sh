@@ -15,7 +15,8 @@ source_file="$REPO/deploy/nox_dl100_exact_clean.py"
 loader_file="$REPO/deploy/load_all_models.py"
 wrapper="$REPO/deploy/load_all_models.sh"
 worker="$REPO/deploy/nox_dl100_worker_v12.py"
-for f in "$source_file" "$loader_file" "$wrapper" "$worker"; do
+census="$REPO/deploy/nox_k1_megafast_census_v12.py"
+for f in "$source_file" "$loader_file" "$wrapper" "$worker" "$census"; do
   [[ -f "$f" && ! -L "$f" ]] || { echo "NOX_DL100=HOLD_SOURCE_NOT_REGULAR $f"; exit 75; }
   relative="$(realpath --relative-to="$REPO" "$f")"
   tracked="$(git -C "$REPO" rev-parse "HEAD:$relative" 2>/dev/null || true)"
@@ -24,8 +25,9 @@ for f in "$source_file" "$loader_file" "$wrapper" "$worker"; do
 done
 bash -n "$wrapper"
 python3 -B "$source_file" --help >/dev/null
-python3 -m py_compile "$loader_file" "$worker"
+python3 -m py_compile "$loader_file" "$worker" "$census"
 python3 -B "$worker" --selftest
+timeout 30s python3 -B "$census" --once >"$R/control_reports/nox_k1_megafast_preflight.txt" 2>&1 || echo "NOX_MEGAFAST_CENSUS=UNAVAILABLE"
 exec 9>"$R/state/nox_dl100_launch.lock"
 flock -n 9 || { echo "NOX_DL100=HOLD_LAUNCH_ALREADY_RUNNING"; exit 75; }
 REPORT="$R/control_reports/nox_dl100_launch.json"
