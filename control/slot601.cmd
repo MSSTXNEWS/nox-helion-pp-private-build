@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# NOX K1 NATIVE BOOT v12.4 — actual bounded startup through incumbent poller.
+# G0-A/B/C + registered G1/G2 only. G3-G5 without native owner/CAS: HOLD.
+# Never manufacture AUTO15 worker IDs or COMBANK acceptance.
+set -Eeuo pipefail
+umask 077
+R=/workspace/nox/control_repo
+test -d "$R/.git"
+check() {
+  path="$1"; pin="$2"
+  test -f "$R/$path" && test ! -L "$R/$path" || { echo "HOLD_MISSING:$path"; exit 75; }
+  actual="$(git -C "$R" hash-object --no-filters "$R/$path")"
+  tracked="$(git -C "$R" rev-parse --verify "HEAD:$path")"
+  test "$actual" = "$pin" && test "$tracked" = "$pin" ||
+    { echo "HOLD_SOURCE_DRIFT:$path"; exit 75; }
+}
+check deploy/nox_k1_native_boot_v12.py e0d5be4988d007c012b4212a60c06532f0e66714
+check deploy/nox_autonomic_micro_v12.py b266642e725b5f4fd01785139354cb3bade459dd
+check deploy/nox_autonomic_full_boot_v12.json 36a7ac74648511150fdaaf07ac5c538357bbea4b
+check deploy/nox_k1_megafast_census_v12.py 64f8a4af0849477a215b064edaca4dd02d936253
+echo "NOX_K1_NATIVE_BOOT_SOURCE_LOCK=PASS CHANNEL=INCUMBENT_POLLER"
+exec timeout -k 8s 280s python3 -B "$R/deploy/nox_k1_native_boot_v12.py" --once
