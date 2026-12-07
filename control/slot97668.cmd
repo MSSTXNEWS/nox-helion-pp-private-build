@@ -17,9 +17,9 @@ pin() {
   [[ "$(git -C "$R" rev-parse --verify "HEAD:$rel")" == "$blob" ]] || { echo "HOLD_HEAD:$rel"; exit 75; }
   [[ "$(git -C "$R" hash-object --no-filters "$R/$rel")" == "$blob" ]] || { echo "HOLD_DIRTY:$rel"; exit 75; }
 }
-pin deploy/nox_v138_megaprint.py 360a776d3a803e87fc14f1b30d2ddefce3e660e4
+pin deploy/nox_v138_megaprint.py 0da2678e5b407357b93711967510cd4f680c1423
 pin deploy/nox_v138_weight_tiers.json 701791a8856182b38c27cdaae9d89110bbd4dc0e
-pin deploy/nox_v138_cold_weight_lifecycle.py 781735ffd5ddb1beb0551461019b2681fdecf154
+pin deploy/nox_v138_cold_weight_lifecycle.py fefc43e3b32f033a20a05939f1b9bea3fc3df223
 pin deploy/nox_v138_unique_backup_pc_disk.py 753d435d041aa511e5d8ed469e0e994a5569b519
 pin deploy/nox_v136_auto15_native_24x7.py 18511bb6d3b0f5837a9412da2782e043b9ea5a17
 pin deploy/nox_v137_global_readback.py b04d38d75ffd15a4e5ed09004abcc32b81210051
