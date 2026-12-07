@@ -180,7 +180,7 @@
     "OLK": 36,
     "OP": 38,
     "ORG": 15,
-    "PAS": 20,
+    "PAS": 28,
     "PIR": 12,
     "PLINK": 24,
     "POS": 125,
@@ -55673,6 +55673,110 @@
       "source_kind": "PASSPORT_SPEC_OR_SOURCE",
       "runtime_status": "UNKNOWN_NO_LIVE_CENSUS",
       "code64": "0x0029803b38c5"
+    },
+    {
+      "id": "PAS-0021",
+      "ns": "PAS",
+      "name": "K1 executable source pin and receipt",
+      "code64": "0x0040236031a3",
+      "runtime_status": "SOURCE_PUBLISHED_K1_NOT_ATTESTED",
+      "contract": "immutable Git blob pins, locked single-pass control, receipt with no live-status invention",
+      "acceptance": "command executes on K1 and readable receipt has process time, source SHA; source publishing alone is not PASS",
+      "source_document": "NOX v12.8 master passport delta 2026-12-07",
+      "implementation": "deploy/nox_supercode_v12_8_rollout.py",
+      "source_kind": "NOX_SUPERCODE_ROLLOUT",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0022",
+      "ns": "PAS",
+      "name": "Model SHA-verified cold staging",
+      "code64": "0x004024603336",
+      "runtime_status": "SOURCE_PUBLISHED_K1_NOT_ATTESTED",
+      "contract": "one official model candidate, resource gates, exact file digest, no auto activation",
+      "acceptance": "SHA matches, candidate stored separately and all old weights untouched",
+      "source_document": "NOX v12.8 master passport delta 2026-12-07",
+      "implementation": "deploy/nox_supercode_v12_8_rollout.py",
+      "source_kind": "NOX_SUPERCODE_ROLLOUT",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0023",
+      "ns": "PAS",
+      "name": "Single metacognition loop continuity",
+      "code64": "0x0040256034c9",
+      "runtime_status": "SOURCE_PUBLISHED_K1_NOT_ATTESTED",
+      "contract": "re-use nox_metacognition_v12 with CPU timestamp/heartbeat, never create a second brain",
+      "acceptance": "observed loop PID/heartbeat freshness and restart recovery required",
+      "source_document": "NOX v12.8 master passport delta 2026-12-07",
+      "implementation": "deploy/nox_supercode_v12_8_rollout.py",
+      "source_kind": "NOX_SUPERCODE_ROLLOUT",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0024",
+      "ns": "PAS",
+      "name": "Micro role readiness differential",
+      "code64": "0x00402660365c",
+      "runtime_status": "SOURCE_PUBLISHED_K1_NOT_ATTESTED",
+      "contract": "28 existing MIC identities; distinguish role definitions, files, loaded service, working inference",
+      "acceptance": "MIC-001..028 retain IDs and each has explicit readiness state",
+      "source_document": "NOX v12.8 master passport delta 2026-12-07",
+      "implementation": "deploy/nox_supercode_v12_8_rollout.py",
+      "source_kind": "NOX_SUPERCODE_ROLLOUT",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0025",
+      "ns": "PAS",
+      "name": "Native owner and STOP epoch gate",
+      "code64": "0x0040276037ef",
+      "runtime_status": "SOURCE_PUBLISHED_K1_NOT_ATTESTED",
+      "contract": "only incumbent owner may claim TaskID/revision and fence stale STOP/leases; S03/COMBANK independently attested",
+      "acceptance": "no unowned task dispatched; unknown native state HOLD",
+      "source_document": "NOX v12.8 master passport delta 2026-12-07",
+      "implementation": "deploy/nox_supercode_v12_8_rollout.py",
+      "source_kind": "NOX_SUPERCODE_ROLLOUT",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0026",
+      "ns": "PAS",
+      "name": "AUTO15 physical versus production split",
+      "code64": "0x004028603982",
+      "runtime_status": "SOURCE_PUBLISHED_K1_NOT_ATTESTED",
+      "contract": "15 diagnostic PIDs are not 15 native accepted task executors",
+      "acceptance": "production requires 15 unique owner leases + independent COMBANK artifacts",
+      "source_document": "NOX v12.8 master passport delta 2026-12-07",
+      "implementation": "deploy/nox_supercode_v12_8_rollout.py",
+      "source_kind": "NOX_SUPERCODE_ROLLOUT",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0027",
+      "ns": "PAS",
+      "name": "Passport compile readback and delta",
+      "code64": "0x004029603b15",
+      "runtime_status": "SOURCE_PUBLISHED_K1_NOT_ATTESTED",
+      "contract": "source JSON → binary index and exact source SHA receipt; never second S03 memory",
+      "acceptance": "source revision and digest observable; copy to Drive only after approved checkpoint",
+      "source_document": "NOX v12.8 master passport delta 2026-12-07",
+      "implementation": "deploy/nox_supercode_v12_8_rollout.py",
+      "source_kind": "NOX_SUPERCODE_ROLLOUT",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0028",
+      "ns": "PAS",
+      "name": "Reversible resource policy without old-weight deletion",
+      "code64": "0x00402a603ca8",
+      "runtime_status": "SOURCE_PUBLISHED_K1_NOT_ATTESTED",
+      "contract": "chat GPU first, no auto-learning; no old model removal absent independent rollback and proven no consumers",
+      "acceptance": "zero old weights deleted; resource and candidate statuses verified",
+      "source_document": "NOX v12.8 master passport delta 2026-12-07",
+      "implementation": "deploy/nox_supercode_v12_8_rollout.py",
+      "source_kind": "NOX_SUPERCODE_ROLLOUT",
+      "state": "SOURCE_CODE_ONLY"
     }
   ],
   "namespace_reserved": {
@@ -55777,5 +55881,27 @@
     "has_model_weights": false,
     "source_report": "/workspace/nox/control_reports/NOX_PASSPORT_COMPILE_V12_7.json",
     "state": "SOURCE_ONLY_NOT_K1_ACCEPTED"
+  },
+  "upgrade_v12_8": {
+    "schema": "nox.passport.v12.8.source-only",
+    "source_date": "2026-12-07",
+    "new_ids": [
+      "PAS-0021",
+      "PAS-0022",
+      "PAS-0023",
+      "PAS-0024",
+      "PAS-0025",
+      "PAS-0026",
+      "PAS-0027",
+      "PAS-0028"
+    ],
+    "module": "deploy/nox_supercode_v12_8_rollout.py",
+    "expected_runtime_receipt": "control_reports/NOX_SUPERCODE_V12_8_K1.json",
+    "source_status": "CODE_PUBLISHED_K1_EXECUTION_UNVERIFIED",
+    "no_model_activation_claim": true,
+    "no_consciousness_claim": true,
+    "old_weights_preserved": true,
+    "one_s03_owner": true,
+    "one_combank": true
   }
 }
