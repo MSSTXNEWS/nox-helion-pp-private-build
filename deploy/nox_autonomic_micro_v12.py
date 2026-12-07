@@ -272,8 +272,11 @@ def allowed_recovery(record,proposal,live_state,manifest):
  if live_state not in STOPPED:return False,"SUPERVISOR_NOT_EXPLICITLY_STOPPED"
  if name.startswith("nox_autonomic_"):
   return True,"PEER_RECOVERY_ALLOWED"
+ # Supervisor STOPPED can be an intentional manual stop. Respect it.
+ # Explicit FATAL/BACKOFF/EXITED means failed or unexpectedly exited.
+ if live_state=="STOPPED":
+  return False,"MANUAL_STOP_MAY_BE_INTENTIONAL"
  if record.get("group") in ("G1","G2"):
-  # Housekeeping service stopped, not holding task leases or model weights.
   return True,"HOUSEKEEPING_START_ALLOWED"
  return False,"PRODUCTION_REQUIRES_NATIVE_OWNER"
 
