@@ -21,7 +21,7 @@ class TestFifteenSharedModelWorkers(unittest.TestCase):
         (self.root/"state/selfwork").mkdir(parents=True)
         self.old={k:getattr(S,k) for k in (
             "MULTI15","V4","ROOT","STATE","SW","OUT","QUEUE","WORK","DONE","HOLDS","LOG",
-            "code_models","run_task","v4")}
+            "code_models","run_task","v4","resource90")}
         S.ROOT=str(self.root);S.STATE=str(self.root/"state")
         S.SW=str(self.root/"state/selfwork")
         S.OUT=S.SW+"/out";S.QUEUE=S.SW+"/queue.jsonl"
@@ -31,6 +31,7 @@ class TestFifteenSharedModelWorkers(unittest.TestCase):
         S._claimed.clear()
         S._ACTIVE.clear()
         S.v4=lambda name: object() if name=="worktrees" else None
+        S.resource90=lambda: (True,"FAKE_TEST_RESOURCES_NOT_K1")
         S.code_models=lambda: [dict(name="coder",model="qwen3-coder-30b",url="http://127.0.0.1:8193",via="direct",vram_gb=18)]
     def tearDown(self):
         for k,v in self.old.items():setattr(S,k,v)
@@ -82,6 +83,22 @@ class TestFifteenSharedModelWorkers(unittest.TestCase):
         self.assertEqual(receipt["configured_slots"],15)
         self.assertIs(receipt["accepted_by_combank"],False)
         self.assertEqual(got["production_combank_accepted"],False)
+
+    def test_compute90_holds_new_tasks_before_claim(self):
+        S.resource90=lambda: (False,"CPU_90PCT_TARGET_REACHED")
+        result=S.cycle()
+        self.assertEqual(result["status"],"HOLD")
+        self.assertEqual(result["reason"],"CPU_90PCT_TARGET_REACHED")
+
+    def test_real_resource_probe_refuses_unknown_hardware(self):
+        # This test does not impersonate cgroup/nvidia-smi; unknown -> HOLD.
+        from unittest.mock import patch
+        actual=self.old["resource90"]
+        with patch.object(S,"resource90",actual):
+            with patch.object(S.os,"statvfs",side_effect=OSError("probe unavailable")):
+                ok,reason=S.resource90()
+        self.assertFalse(ok)
+        self.assertEqual(reason,"RESOURCE_90PCT_METRICS_UNAVAILABLE")
 
     def test_v4_shared_gpu_admission_is_required(self):
         S.V4=False
