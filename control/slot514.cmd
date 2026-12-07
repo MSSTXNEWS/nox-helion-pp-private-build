@@ -17,9 +17,11 @@ echo NOX514_BEGIN
 test -d "$REPO/.git" && test -d "$STATE" && test -d "$OPS" || {
  echo NOX514_HOLD=ROOT_OR_CONTROL_CHECKOUT_MISSING; exit 75;
 }
-for tool in git python3 timeout; do command -v "$tool" >/dev/null 2>&1 || {
+for tool in git python3 timeout flock; do command -v "$tool" >/dev/null 2>&1 || {
  echo "NOX514_HOLD=MISSING_$tool"; exit 75;
 }; done
+exec 9>"$STATE/nox_megapatch_514.lock"
+flock -n 9 || { echo NOX514_HOLD=CONCURRENT_MEGAPATCH; exit 75; }
 test -f "$SOURCE" && test ! -L "$SOURCE" || {
  echo NOX514_HOLD=SOURCE_NOT_REGULAR; exit 75;
 }
@@ -41,7 +43,7 @@ fi
 # Runtime scripts are updated ONLY when the installed bytes equal a reviewed
 # historical preimage. Any unknown local modifications are preserved.
 MANAGER_ACTION="NOT_FOUND"
-for LIVE in "$OPS/nox_manager_loop.py" "$OPS/nox_manager/nox_manager_loop.py"; do
+for LIVE in "$OPS/nox_manager_loop.py" "$OPS/nox_manager/nox_manager_loop.py" "$OPS/nox_manager/manager_loop.py"; do
  if test -L "$LIVE"; then MANAGER_ACTION=HOLD_SYMLINK; continue; fi
  if ! test -f "$LIVE"; then continue; fi
  CURRENT="$(git hash-object --no-filters "$LIVE" 2>/dev/null || true)"
