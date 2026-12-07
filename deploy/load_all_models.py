@@ -533,11 +533,14 @@ def main():
     # --- RAM: сначала резидентные основные, потом по размеру; совет (GPU-тир) в RAM не кладём
     cand = [e for e in mp if tier(e) == "CPU" and not vacated(e) and have(e)[0]]
     cand.sort(key=lambda e: (0 if e["name"] in SERVE or e["name"] in [s.get("mmproj") for s in SERVE.values()] else 1, KNOWN_GB.get(e["name"], 5.0)))
-    ram_done, nofit, nowt = warm_phase(cand)
+    ram_done, nofit, nowt = warm_phase(cand) if env1("NOX_LOAD_WARM", "1") else ([], [], [])
     # --- службы
     svc = serve_phase(byname) if env1("NOX_LOAD_SERVE", "1") else {}
     # --- перерегистрация ролей (brain_boot: топология + integration_report -> /health)
-    log("brain_boot:", sh("python3 -I %s/razum/brain_boot.py 2>&1 | tail -2" % HERE, 120).replace("\n", " | "))
+    if env1("NOX_LOAD_SERVE", "1"):
+        log("brain_boot:", sh("python3 -I %s/razum/brain_boot.py 2>&1 | tail -2" % HERE, 120).replace("\n", " | "))
+    else:
+        log("brain_boot: SKIP_DOWNLOAD_ONLY")
     # --- самопроверка
     time.sleep(1); r1, b1 = health_roles(); a1 = sorted(k for k, v in (r1 or {}).items() if v == "ACTIVE"); h1 = sorted(k for k, v in (r1 or {}).items() if v != "ACTIVE")
     v1 = vram(); new = sorted(set(a1) - set(a0)); still = {}
