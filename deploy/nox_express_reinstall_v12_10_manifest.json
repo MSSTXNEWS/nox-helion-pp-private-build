@@ -1,0 +1,141 @@
+{
+  "schema": "nox.release.express.v12.10",
+  "instructions_version": "0.0.6",
+  "release_id": "NXR-20261207-EXPRESS-01",
+  "intent": "EXPRESS_NO_TEST_SUITES_NO_HOST_REBOOT",
+  "date": "2026-12-07",
+  "source_branch": "ops-activate",
+  "owner": "EXISTING_K1_NATIVE_OWNER_ONLY",
+  "target": "/workspace/nox",
+  "mode": "APPLY_RECONCILE_AND_SAFE_START",
+  "role_mapping": "NO_SECOND_S03_OR_QUEUE_OR_GPU_OWNER",
+  "preserve": {
+    "all_canonical_ids": true,
+    "model_map": true,
+    "models_registered": 91,
+    "body_and_native_mmproj": true,
+    "M0_M7": true,
+    "LONG_WORKING_TASK": true,
+    "original_S03": true,
+    "original_archives": true,
+    "user_data": true,
+    "existing_runtimes": true,
+    "existing_backups": true,
+    "control_poll": true,
+    "STOP": true,
+    "COMBANK": true,
+    "owner_leases": true
+  },
+  "deployment_phases": [
+    {
+      "id": "DEP-025",
+      "name": "CENSUS",
+      "action": "observe disk/cgroup/gpu and supervisor; fail if unknown",
+      "evidence": "fresh native report"
+    },
+    {
+      "id": "DEP-026",
+      "name": "BACKUP",
+      "action": "snapshot exact small config and prior source refs, protect S03 externally",
+      "evidence": "sha journal"
+    },
+    {
+      "id": "DEP-027",
+      "name": "SOURCE_LOCK",
+      "action": "pin Git blob for executable and this manifest",
+      "evidence": "tracked/worktree equality"
+    },
+    {
+      "id": "DEP-028",
+      "name": "MODEL_STAGING",
+      "action": "stage only exact SHA-verified new micro-model; never replace MAIN",
+      "evidence": "sha256+bytes"
+    },
+    {
+      "id": "DEP-029",
+      "name": "PASSPORT_INSTALL",
+      "action": "rebuild existing derived typed SuperCode passport, no new S03 store",
+      "evidence": "readback receipt"
+    },
+    {
+      "id": "DEP-030",
+      "name": "G0_G2_BRINGUP",
+      "action": "existing nox_k1_native_boot_v12.py --once; preserve G3-G5 native owner",
+      "evidence": "supervisor and heartbeat"
+    },
+    {
+      "id": "DEP-031",
+      "name": "AUTO15_NATIVE_GATED",
+      "action": "existing megafleet install only with approved owner binding and sufficient resources",
+      "evidence": "physical worker receipt not production acceptance"
+    },
+    {
+      "id": "DEP-032",
+      "name": "RESTART",
+      "action": "single exact safe metacognition service refresh when source matches and no STOP; no host reboot",
+      "evidence": "supervisor readback"
+    },
+    {
+      "id": "DEP-033",
+      "name": "RETIRE",
+      "action": "only exact obsolete cached byte-duplicate once external rollback source and consumers verified; otherwise HOLD no delete",
+      "evidence": "independent replacement accepted"
+    },
+    {
+      "id": "DEP-034",
+      "name": "ROLLBACK",
+      "action": "restore allowed small configs and stop newly introduced services if safe; never touch S03",
+      "evidence": "post-change readback"
+    }
+  ],
+  "existing_implementations": {
+    "passport": "deploy/nox_passport_runtime_v12_7.py",
+    "boot": "deploy/nox_k1_native_boot_v12.py",
+    "auto15": "deploy/nox_auto15_native_megafleet_v12_8.py",
+    "metacognition": "deploy/nox_metacognition_v12.py",
+    "micro": "deploy/nox_micro_runtime_policy_v12_6.json"
+  },
+  "download_candidates": [
+    {
+      "candidate_id": "MCAND-001",
+      "role_id": "MIC-028",
+      "name": "LFM3-1.7B-QAD-Q4_0.gguf",
+      "source_repo": "LiquidAI/LFM3-1.7B-GGUF",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-QAD-Q4_0.gguf",
+      "sha256": "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452",
+      "max_bytes": 1300000000,
+      "license": "lfm1.0",
+      "license_review": "REQUIRED_BEFORE_LIVE_MODEL",
+      "deployment": "COLD_STAGING_ONLY",
+      "activate_as": "UNVERIFIED_DISABLED"
+    }
+  ],
+  "guards": {
+    "skip_test_suites": true,
+    "skip_benchmarks": true,
+    "allow_syntax_check": true,
+    "allow_integrity_checks": true,
+    "allow_source_readback": true,
+    "allow_live_resource_observation": true,
+    "no_linux_reboot": true,
+    "no_full_disk_wipe": true,
+    "no_live_model_hot_swap": true,
+    "no_unowned_queue_tasks": true,
+    "no_unknown_supervisor_restart": true,
+    "no_destructive_weight_delete_without_rollback_and_combank": true,
+    "require_single_owner": true,
+    "require_STOP_clear": true,
+    "require_external_S03_backup_for_full_data_migration": true,
+    "prefer_no_service_restart_when_live_tasks_unknown": true,
+    "disk_free_floor_gib": 60,
+    "download_timeout_s": 180,
+    "timeout_total_s": 720
+  },
+  "status": "SOURCE_POLICY_ONLY_NOT_K1_EXECUTED",
+  "expected_reports": [
+    "control_reports/NOX_EXPRESS_REINSTALL_V12_10.json",
+    "control_reports/slot97635.txt",
+    "control_reports/NOX_PASSPORT_COMPILE_V12_7.json",
+    "control_reports/nox_k1_native_boot_v12.json"
+  ]
+}
