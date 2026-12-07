@@ -88,7 +88,7 @@ class T(unittest.TestCase):
         for p in (s.part, s.part_mapped, s.broken, s.core, s.tjunk, s.rotlog, s.orph, s.shm_twin, s.cache, s.npm, s.shm_junk, s.R + "/control_repo/deploy/__pycache__", s.R + "/models/empty"):
             s.assertFalse(os.path.lexists(p), "должно быть удалено: " + p)
         s.assertLess(os.path.getsize(s.biglog), 400_000); s.assertEqual(os.path.getsize(s.nonapp), 3_000_000)      # O_APPEND усечён, не-append не тронут
-        s.assertEqual(len(os.listdir(s.R + "/backups")), 2); s.assertTrue(os.path.exists(s.R + "/control_reports/channels.txt")); s.assertLessEqual(len(os.listdir(s.R + "/control_reports")), 12)
+        s.assertEqual(len(os.listdir(s.R + "/backups")), 6, "Исторические бэкапы без доказательства восстановления не удалять"); s.assertTrue(os.path.exists(s.R + "/control_reports/channels.txt")); s.assertLessEqual(len(os.listdir(s.R + "/control_reports")), 12)
         man = [json.loads(l) for f in os.listdir(s.R + "/state/lymph_manifest") for l in open(s.R + "/state/lymph_manifest/" + f)]
         pre = [m for m in man if m.get("path") == s.orph and m.get("state") == "PRE-DELETE"]; s.assertEqual(len(pre), 1); s.assertEqual(pre[0]["sha256"], s.orph_sha)
         s.assertTrue(any(m.get("path") == s.orph and m.get("state") == "DELETED" for m in man))
@@ -96,6 +96,7 @@ class T(unittest.TestCase):
         s.assertTrue(any(m.get("path") == s.broken and m.get("sha256") for m in man))
         pj = json.load(open(s.R + "/state/lymph_proposals.json")); kinds = {i["path"]: i["kind"] for i in pj["items"]}
         s.assertEqual(kinds.get(s.big), "unmapped_big"); s.assertEqual(kinds.get(s.mapped_broken), "broken_mapped"); s.assertEqual(kinds.get(s.shm_only), "shm_only_copy")
+        s.assertTrue(any(x["kind"] == "old_backup_requires_recovery_proof" for x in pj["items"]), "старые бэкапы идут в предложения, а не rm")
         s.assertTrue([i for i in pj["items"] if i["path"] == s.big][0]["sha256"], "sha предложения должен быть посчитан")
         s.assertIn("УРОВЕНЬ 2", rep)
         r2 = s.lym("--once"); s.assertEqual(r2.returncode, 0)                                                      # идемпотентность
