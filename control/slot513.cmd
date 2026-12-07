@@ -132,6 +132,29 @@ def inspect():
    except (ValueError,TypeError):pass
   info["resources"]["gpu_summary"]=out
  info["queue"]=get_queue()
+ # Stage-516 and process-local runtime are NOT native owner/CAS accepted work.
+ p516=ROOT/"control_reports"/"nox_selfwork15_516.json"
+ sw16=read_json(p516)
+ if isinstance(sw16,dict) and sw16.get("schema")=="nox.k1.selfwork15.install.v12":
+  info["selfwork15_516"]={k:sw16.get(k) for k in (
+      "state","reason","source_staged","supervisor","configured_auto_slots",
+      "real_model_tasks_active","physical_model_generation",
+      "combank_accepted","native_owner_cas_claims","observed_at_utc")}
+  try:info["selfwork15_516"]["age_seconds"]=round(max(0,time.time()-p516.stat().st_mtime),1)
+  except OSError:pass
+ else:info["selfwork15_516"]={"state":"NO_K1_SLOT516_RECEIPT"}
+ progress=read_json(ROOT/"state/selfwork/runtime_staging15.json")
+ if isinstance(progress,dict) and progress.get("schema")=="nox.selfwork.staging15.v12":
+  info["selfwork15_active"]={
+    "pid":progress.get("pid"),
+    "configured_slots":progress.get("configured_slots"),
+    "active_task_ids":progress.get("active_task_ids",[])[:15],
+    "accepted_by_combank":False,
+    "source":"PROCESS_LOCAL_RUNTIME_IF_FRESH"}
+  try:info["selfwork15_active"]["age_seconds"]=round(max(0,time.time()-
+       (ROOT/"state/selfwork/runtime_staging15.json").stat().st_mtime),1)
+  except OSError:pass
+ else:info["selfwork15_active"]={"state":"NO_PROCESS_LOCAL_RUNTIME"}
  # K1 owner/CAS runtime state is an independent receipt. Never infer from CI.
  owner=read_json(ROOT/"control_reports"/"nox_v12_auto15_native_514.json")
  if isinstance(owner,dict) and owner.get("schema")=="nox.k1.15auto.megapatch.v1":
