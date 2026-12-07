@@ -27,6 +27,38 @@ _ALLOWED_BLOCKERS={"DISK_BELOW_RESERVE","RAM_HEADROOM_LOW","GPU_TARGET_REACHED",
  "STEP0_RECEIPTS_MISSING","COMBANK_NATIVE_UNVERIFIED","S03_AUTHORITATIVE_UNBOUND",
  "LIVE_SELFWORK_RELEASE_CONFLICT","MODEL_POST_UNVERIFIED","CANON_SOURCE_UNKNOWN"}
 
+def read_passport_bridge(root=None, now=None):
+ """Read-only derived passport metadata, not source of runtime acceptance."""
+ root=Path(root or os.environ.get("NOX_ROOT","/workspace/nox"))
+ path=root/"state/nox_passport_bridge_v12_7.json"
+ try:
+  if path.is_symlink():raise ValueError("SYMLINK_PASSPORT")
+  fd=os.open(str(path),os.O_RDONLY|os.O_NONBLOCK|getattr(os,"O_NOFOLLOW",0))
+  with os.fdopen(fd,"rb") as f:
+   st=os.fstat(f.fileno())
+   if not stat.S_ISREG(st.st_mode) or st.st_size>16384 or st.st_uid!=os.geteuid():
+    raise ValueError("PASSPORT_UNTRUSTED_OR_OVERSIZED")
+   obj=json.loads(f.read(16384))
+  if type(obj) is not dict or obj.get("schema")!="nox.passport.bridge.v12.7":
+   raise ValueError("PASSPORT_SCHEMA")
+  if obj.get("status")!="SOURCE_COMPILED_NOT_K1_E2E_ACCEPTED":
+   raise ValueError("PASSPORT_UNKNOWN_STATUS")
+  counts=obj.get("counts") or {}
+  if type(counts) is not dict or not 4498<=counts.get("entries",0)<=100000:
+   raise ValueError("PASSPORT_COUNT_INVALID")
+  epoch=dt.datetime.fromisoformat(obj["created_at_utc"].replace("Z","+00:00")).timestamp()
+  t=now if now is not None else time.time()
+  if not (-5<=t-epoch<=7*86400 and 0<=t-st.st_mtime<=7*86400):
+   raise ValueError("PASSPORT_SOURCE_STALE")
+  return {"state":"COMPILED_SOURCE_ONLY",
+          "ids":counts["entries"],
+          "namespaces":counts.get("namespaces"),
+          "organs":counts.get("organs"),
+          "verified_model_inference":False,
+          "combank_accepted":False}
+ except (OSError,ValueError,TypeError,KeyError,AttributeError):
+  return {"state":"UNKNOWN","trust":"NO_VERIFIED_PASSPORT_BRIDGE"}
+
 def read_current(root=None,now=None):
  root=Path(root or os.environ.get("NOX_ROOT","/workspace/nox"))
  path=root/"state/nox_global_derived_self_view_v12.json"
@@ -69,7 +101,8 @@ def read_current(root=None,now=None):
           "resources":_safe_resources(value.get("resources")),
           "memory":{"long":"EXISTING_S03","task":"EXISTING_TASKPACKET",
                     "working":"EXISTING_OWNER_EVENTS","global_store_created":False},
-          "trust":"OBSERVATION_ONLY_NOT_OWNER_AUTHORITY"}
+          "trust":"OBSERVATION_ONLY_NOT_OWNER_AUTHORITY",
+          "passport":read_passport_bridge(root,t)}
  except (OSError,ValueError,TypeError,KeyError,AttributeError):
   return {"state":"UNKNOWN","trust":"NO_FRESH_VERIFIABLE_SELFVIEW",
           "s03_contents_fetched":False,"native_15_running":"UNVERIFIED"}
@@ -88,10 +121,15 @@ def chat_note(snapshot):
  if snapshot.get("state")!="CURRENT_OBSERVATION":return None
  num=snapshot.get("known_open_blockers")
  if type(num) is not int:return None
+ passport=snapshot.get("passport") or {}
+ note=(" Машинный паспорт: "+
+       str(passport["ids"])+" ID в "+
+       str(passport.get("namespaces"))+" категориях (источник скомпилирован, исполнение не подтверждено)."
+       if passport.get("state")=="COMPILED_SOURCE_ONLY" else "")
  return ("Измеренное состояние NOX: актуальный обзор, "
          f"открытые/неподтверждённые блокеры: {num}; "
          "реальные 15 AUTO и приёмка КОМБАНКа не аттестованы. "
-         "Текст наблюдения не предоставляет права действия.")
+         "Текст наблюдения не предоставляет права действия."+note)
 
 if __name__=="__main__":
  print(json.dumps(read_current(),ensure_ascii=False,sort_keys=True))
