@@ -1,0 +1,695 @@
+{
+  "schema": "nox.micro-runtime.policy.v12.6",
+  "instructions_version": "0.0.6",
+  "status": "REVIEWABLE_SOURCE_POLICY_NOT_LIVE_K1",
+  "source_model_map_blob_sha": "f45b6bed31d3008762f4539ae68acc06b62f465f",
+  "source_model_map_entries": 91,
+  "source_canon": "https://docs.google.com/document/d/1uBKzyoTalzK4ugQhsbZNRy-C44-YlqbS6ALj_sTD3oc/edit",
+  "source_passport": "https://docs.google.com/document/d/1mPvQXfNp7Wvq8orXH8HD4hcpWLZZ62LKiUfdIdX6ByI/edit",
+  "source_status_pdf": "NOX_v12_2_current_status_2026-12-06(5).pdf",
+  "source_schemes_pdf": "NOX_v12_2_schemes(20261207-022703).pdf",
+  "asserted_runtime_proof": false,
+  "profile": "CPU_CONTINUOUS_STATE_GPU_EVENT_DRIVEN",
+  "preserved_existing_owner": "NOX dispatch brain; no second queue; S03 one owner; COMBANK independent",
+  "resource_policy": {
+    "ram_headroom_min_pct": 15,
+    "disk_free_min_gib": 10,
+    "disk_free_min_pct": 10,
+    "vram_headroom_min_mib": 1024,
+    "normal_target_util_pct": 85,
+    "stage_only_after_native_resource_report": true,
+    "disallow_multiple_HEAVY_GPU_models": true,
+    "always_yield_gpu_to_chat": true,
+    "never_preempt_active_chat": true,
+    "no_training_without_approval": true,
+    "no_anonymous_web_search_on_sensitive_task": true,
+    "no_model_relocation_without_owner_lease": true,
+    "no_load_when_snapshot_missing_or_stale": true,
+    "max_observation_age_seconds": 180
+  },
+  "operational_state_rules": [
+    "Continuous cognition means persistent low-power CPU state machine, not 24x7 token generation",
+    "The user-facing NOX answer must pass CRITIC -> REVISION -> FINAL_REVIEW, without fake PASS",
+    "A registered model != file present != generation != service != accepted work",
+    "Anything using GPU must acquire current single resource owner lease and support STOP",
+    "No source deletion without accepted replacement, independent backup SHA, cold start and rollback test"
+  ],
+  "model_candidate_additions": [
+    {
+      "id": "MCAND-001",
+      "family": "LFM3-1.7B QAD Q4_0",
+      "source_repo": "LiquidAI/LFM3-1.7B-GGUF",
+      "filename": "LFM3-1.7B-QAD-Q4_0.gguf",
+      "sha256": "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452",
+      "gib_approx": 0.98,
+      "license": "lfm1.0; REVIEW_BEFORE_DOWNLOAD",
+      "role": "WORKING",
+      "deployment": "OFF_UNTIL_1.7B_A_B_PASS",
+      "source_url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF"
+    },
+    {
+      "id": "MCAND-002",
+      "family": "PaddleOCR East Slavic mobile recognizer",
+      "source_repo": "PaddlePaddle/eslav_PP-OCRv5_mobile_rec",
+      "filename": null,
+      "sha256": null,
+      "gib_approx": 0.02,
+      "license": "VERIFY_WEIGHTS_AND_PIPELINE",
+      "role": "OCR_EAST_SLAVIC",
+      "deployment": "OFF_UNTIL_DETECTOR_AND_PIPELINE_TEST",
+      "source_url": "https://huggingface.co/PaddlePaddle/eslav_PP-OCRv5_mobile_rec"
+    }
+  ],
+  "active_old_models_protected": [
+    "body",
+    "qwen3-embed-4b",
+    "qwen3-embed-0.6b",
+    "silero-vad",
+    "whisper-small",
+    "qwen3-asr-0.6b",
+    "qwen3-reranker-0.6b"
+  ],
+  "old_weight_retirement": [
+    {
+      "id": "RET-001",
+      "kind": "exact_duplicate",
+      "decision": "MOVE_TO_QUARANTINE_ONLY_AFTER_FILE_SHA_MATCH_AND_ACTIVE_OPEN_FILES_ZERO",
+      "manifest_required": true
+    },
+    {
+      "id": "RET-002",
+      "kind": "inferior_model",
+      "decision": "REMOVE_ONLY_BROKEN_CACHE_AFTER_INDEPENDENT_QUALITY_AB_AND_COLD_START",
+      "manifest_required": true
+    },
+    {
+      "id": "RET-003",
+      "kind": "previous_main_weights",
+      "decision": "PRESERVE_ROLLBACK_MASTER",
+      "manifest_required": true
+    },
+    {
+      "id": "RET-004",
+      "kind": "S03_MEMORY_AND_PROJECT_BACKUPS",
+      "decision": "NEVER_DELETE_UNDER_MICRO_POLICY",
+      "manifest_required": true
+    }
+  ],
+  "roles": [
+    {
+      "id": "MIC-001",
+      "name": "continuous_selfstate",
+      "title": "Состояние и наблюдение 24/7",
+      "device": "CPU_DETERMINISTIC",
+      "residency": "ALWAYS_PASSIVE",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "M097",
+        "M106",
+        "S01",
+        "S10",
+        "AWA-001"
+      ],
+      "existing_adapter_candidate": "nox_metacognition_v12.py",
+      "min_model_disk_gib": 0,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-002",
+      "name": "cpu_watchdog",
+      "title": "Кворум A/B/C; ограниченное восстановление",
+      "device": "CPU_DETERMINISTIC",
+      "residency": "ALWAYS_PASSIVE",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "S08",
+        "M189",
+        "M190"
+      ],
+      "existing_adapter_candidate": "nox_autonomic_micro_v12.py",
+      "min_model_disk_gib": 0,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-003",
+      "name": "identity",
+      "title": "Учёт новых/старых ID и графа процессов",
+      "device": "CPU_DETERMINISTIC",
+      "residency": "PASSIVE_AFTER_REVIEW",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "IDM-001",
+        "PAS-0003",
+        "M191"
+      ],
+      "existing_adapter_candidate": "nox_identity_autoreg_v12.py",
+      "min_model_disk_gib": 0,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-004",
+      "name": "time_orientation",
+      "title": "Ориентация в времени, событиях и последствиях",
+      "device": "CPU_DETERMINISTIC",
+      "residency": "ALWAYS_PASSIVE",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "S34",
+        "M045",
+        "M046",
+        "TIM-0001"
+      ],
+      "existing_adapter_candidate": "nox_metacognition_v12.py",
+      "min_model_disk_gib": 0,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-005",
+      "name": "goals",
+      "title": "Цели, ограничения и обещания",
+      "device": "CPU_DETERMINISTIC",
+      "residency": "EVENT_DRIVEN",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "S03",
+        "S16",
+        "S24",
+        "M070",
+        "GOL-0001"
+      ],
+      "existing_adapter_candidate": "existing TaskPacket+S03",
+      "min_model_disk_gib": 0,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-006",
+      "name": "curiosity",
+      "title": "Обнаружение полезных пробелов и идей",
+      "device": "CPU_DETERMINISTIC",
+      "residency": "EVENT_DRIVEN",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "S15",
+        "M172",
+        "M173",
+        "ROL-011"
+      ],
+      "existing_adapter_candidate": "council_run.py::next_wave",
+      "min_model_disk_gib": 0,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-007",
+      "name": "emotion_sim",
+      "title": "Модель состояния и мотивации (не субъективные чувства)",
+      "device": "CPU_DETERMINISTIC",
+      "residency": "ALWAYS_PASSIVE",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "S04",
+        "S29",
+        "S30",
+        "SNS-001"
+      ],
+      "existing_adapter_candidate": "proposed typed PAD controller",
+      "min_model_disk_gib": 0,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-008",
+      "name": "night_replay",
+      "title": "Ночной replay принятых эпизодов",
+      "device": "CPU_DETERMINISTIC",
+      "residency": "OFF_PEAK_WITH_PERMISSION",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "S05",
+        "S31",
+        "S33",
+        "DRM-0004"
+      ],
+      "existing_adapter_candidate": "existing S03 owner-approved stream",
+      "min_model_disk_gib": 0,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-009",
+      "name": "speech_presence",
+      "title": "Определять участки речи",
+      "device": "CPU",
+      "residency": "ALWAYS_WHEN_AUDIO_CONSENT",
+      "model_priority": [
+        "MOD-046"
+      ],
+      "model_names": [
+        "silero-vad"
+      ],
+      "source_claims": [
+        "S56",
+        "M168",
+        "S35"
+      ],
+      "existing_adapter_candidate": "nox_cpu_vad existing adapter",
+      "min_model_disk_gib": 0.002,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-010",
+      "name": "code_retrieval",
+      "title": "Быстрый поиск функций в коде",
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "model_priority": [
+        "MOD-072"
+      ],
+      "model_names": [
+        "coderankembed-gguf"
+      ],
+      "source_claims": [
+        "M049",
+        "M060",
+        "C08"
+      ],
+      "existing_adapter_candidate": "nox memory/code retrieval",
+      "min_model_disk_gib": 0.15,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-011",
+      "name": "vision_feature",
+      "title": "Признаки видеокадров и событий",
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "model_priority": [
+        "MOD-080"
+      ],
+      "model_names": [
+        "dinov2-small"
+      ],
+      "source_claims": [
+        "M168",
+        "C04",
+        "S35"
+      ],
+      "existing_adapter_candidate": "visual preprocess adapter",
+      "min_model_disk_gib": 0.09,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-012",
+      "name": "short_drafter",
+      "title": "Черновик для speculative decoding",
+      "device": "CPU",
+      "residency": "ON_DEMAND_AFTER_AB",
+      "model_priority": [
+        "MOD-044",
+        "MOD-067"
+      ],
+      "model_names": [
+        "draft-0.5b",
+        "draft-qwen3-0.6b"
+      ],
+      "source_claims": [
+        "M026",
+        "M144"
+      ],
+      "existing_adapter_candidate": "native main speculative adapter",
+      "min_model_disk_gib": 0.4,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-013",
+      "name": "memory_reranking",
+      "title": "Переранжирование эпизодов памяти",
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "model_priority": [
+        "MOD-019",
+        "MOD-018"
+      ],
+      "model_names": [
+        "qwen3-reranker-0.6b",
+        "bge-reranker"
+      ],
+      "source_claims": [
+        "M049",
+        "M066",
+        "M069"
+      ],
+      "existing_adapter_candidate": "existing svod stage_rerank",
+      "min_model_disk_gib": 1.19,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-014",
+      "name": "memory_embedding",
+      "title": "Быстрая векторизация воспоминаний",
+      "device": "CPU",
+      "residency": "ON_DEMAND_INDEX_MIGRATION",
+      "model_priority": [
+        "MOD-020",
+        "MOD-054"
+      ],
+      "model_names": [
+        "qwen3-embed-0.6b",
+        "qwen3-embed-4b"
+      ],
+      "source_claims": [
+        "M050",
+        "M055",
+        "M065"
+      ],
+      "existing_adapter_candidate": "existing S03 retrieval + versioned index",
+      "min_model_disk_gib": 1.19,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-015",
+      "name": "contradiction",
+      "title": "Проверка логических противоречий",
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "model_priority": [
+        "MOD-022",
+        "MOD-082"
+      ],
+      "model_names": [
+        "mdeberta-xnli",
+        "mdeberta-mnli-xnli"
+      ],
+      "source_claims": [
+        "M015",
+        "M016",
+        "M040",
+        "ROL-019"
+      ],
+      "existing_adapter_candidate": "svod.py::stage_nli",
+      "min_model_disk_gib": null,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-016",
+      "name": "privacy_risk",
+      "title": "Классификация безопасности сообщений",
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "model_priority": [
+        "MOD-052"
+      ],
+      "model_names": [
+        "qwen3guard-0.6b"
+      ],
+      "source_claims": [
+        "M182",
+        "S20",
+        "ROL-058"
+      ],
+      "existing_adapter_candidate": "policy guard adapter",
+      "min_model_disk_gib": null,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-017",
+      "name": "model_router",
+      "title": "Выбор ресурсоэффективного исполнителя",
+      "device": "CPU",
+      "residency": "ON_DEMAND_LICENSE_REVIEW",
+      "model_priority": [
+        "MOD-062"
+      ],
+      "model_names": [
+        "arch-router-1.5b"
+      ],
+      "source_claims": [
+        "M093",
+        "M194",
+        "ROL-013"
+      ],
+      "existing_adapter_candidate": "existing router + topology",
+      "min_model_disk_gib": 0.99,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-018",
+      "name": "spoken_language",
+      "title": "Распознавание голоса RU/ES",
+      "device": "CPU",
+      "residency": "ON_DEMAND_AFTER_STT_REPAIR",
+      "model_priority": [
+        "MOD-045",
+        "MOD-070"
+      ],
+      "model_names": [
+        "whisper-small",
+        "qwen3-asr-0.6b"
+      ],
+      "source_claims": [
+        "C04",
+        "M168",
+        "S56"
+      ],
+      "existing_adapter_candidate": "existing :8093 STT route",
+      "min_model_disk_gib": 0.49,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-019",
+      "name": "math_reasoner",
+      "title": "Проверка количественных выводов",
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "model_priority": [
+        "MOD-061"
+      ],
+      "model_names": [
+        "qwen3-4b-thinking-2507"
+      ],
+      "source_claims": [
+        "M011",
+        "M012",
+        "ROL-018"
+      ],
+      "existing_adapter_candidate": "math verifier API",
+      "min_model_disk_gib": 2.5,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-020",
+      "name": "final_critic",
+      "title": "Критика перед показом ответа",
+      "device": "CPU",
+      "residency": "EVENT_DRIVEN",
+      "model_priority": [
+        "MOD-022",
+        "MOD-016"
+      ],
+      "model_names": [
+        "mdeberta-xnli",
+        "skywork-reward-small"
+      ],
+      "source_claims": [
+        "ROL-017",
+        "CAS-024",
+        "CAS-025",
+        "RDC-0002"
+      ],
+      "existing_adapter_candidate": "council_bridge.py + svod.py",
+      "min_model_disk_gib": null,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-021",
+      "name": "main_chat",
+      "title": "Главный голос и синтез NOX",
+      "device": "GPU",
+      "residency": "CHAT_PRIORITY_RESIDENT_IF_ADMITTED",
+      "model_priority": [
+        "MOD-001"
+      ],
+      "model_names": [
+        "body"
+      ],
+      "source_claims": [
+        "C01",
+        "ROL-001",
+        "CAS-026"
+      ],
+      "existing_adapter_candidate": "nox_coder? body native :8104",
+      "min_model_disk_gib": null,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-022",
+      "name": "native_vision",
+      "title": "Использование родного mmproj MAIN",
+      "device": "GPU",
+      "residency": "ON_DEMAND_SHARE_MAIN",
+      "model_priority": [
+        "MOD-001"
+      ],
+      "model_names": [
+        "body"
+      ],
+      "source_claims": [
+        "C04",
+        "M168"
+      ],
+      "existing_adapter_candidate": "native projector same model revision",
+      "min_model_disk_gib": null,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-023",
+      "name": "code_forge",
+      "title": "Исполнитель собственного кода",
+      "device": "GPU",
+      "residency": "ON_DEMAND_YIELD",
+      "model_priority": [
+        "MOD-004"
+      ],
+      "model_names": [
+        "coder-30b"
+      ],
+      "source_claims": [
+        "C08",
+        "CODER-02",
+        "M127"
+      ],
+      "existing_adapter_candidate": "existing coder process",
+      "min_model_disk_gib": null,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-024",
+      "name": "council",
+      "title": "Независимые советники волнами и свод",
+      "device": "GPU",
+      "residency": "EVENT_DRIVEN_YIELD",
+      "model_priority": [
+        "MOD-001",
+        "MOD-005"
+      ],
+      "model_names": [
+        "body",
+        "qwen3-30b-a3b"
+      ],
+      "source_claims": [
+        "ROL-013",
+        "ROL-014",
+        "ROL-011",
+        "ROL-006"
+      ],
+      "existing_adapter_candidate": "council_bridge + svod",
+      "min_model_disk_gib": null,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-025",
+      "name": "visual_generator",
+      "title": "Генерация изображений и правка",
+      "device": "GPU",
+      "residency": "ON_DEMAND_NO_CHAT_PREEMPTION",
+      "model_priority": [
+        "MOD-088"
+      ],
+      "model_names": [
+        "flux2-klein-4b"
+      ],
+      "source_claims": [
+        "C04",
+        "DES-TRANS-001"
+      ],
+      "existing_adapter_candidate": "ComfyUI candidate",
+      "min_model_disk_gib": 23.7,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-026",
+      "name": "learning",
+      "title": "Ночное обучение на принятом опыте",
+      "device": "GPU",
+      "residency": "OFF_BY_DEFAULT_OWNER_ONLY",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "C08",
+        "M122",
+        "M133",
+        "M139"
+      ],
+      "existing_adapter_candidate": "FORGE train gate",
+      "min_model_disk_gib": 0,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-027",
+      "name": "semantic_memory",
+      "title": "Контекст LONG через CMI после экзамена",
+      "device": "CPU",
+      "residency": "CANDIDATE_NOT_IN_LIVE_MAP",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "M053",
+        "M059",
+        "S12"
+      ],
+      "existing_adapter_candidate": "existing CMI Q4/Q8 only",
+      "min_model_disk_gib": null,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    },
+    {
+      "id": "MIC-028",
+      "name": "working_context",
+      "title": "WORKING через LFM3 QAD только после A/B",
+      "device": "CPU",
+      "residency": "CANDIDATE_NOT_IN_LIVE_MAP",
+      "model_priority": [],
+      "model_names": [],
+      "source_claims": [
+        "CTX-002",
+        "M103",
+        "S09"
+      ],
+      "existing_adapter_candidate": "LFM3-1.7B QAD Q4_0",
+      "min_model_disk_gib": 1.05,
+      "state": "SOURCE_SPEC_REQUIRE_RUNTIME_PROOF",
+      "independent_effect_test": "REQUIRED"
+    }
+  ]
+}
