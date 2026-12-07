@@ -203,6 +203,37 @@ def sample(mod):
             "supervisor_24x7_restart_policy":"NOT_ATTESTED_UNTIL_EXACT_CONFIG_PROOF",
             "physical_process_pids":pids if good else []}
 
+def start_exact_stopped(mod):
+    # Recover only STOPPED/EXITED programs with the exact incumbent source and
+    # exact Supervisor config. Never restart healthy, FATAL, or unowned services.
+    proof=exact_configs(mod)
+    if not proof.get("exact"):
+        return {"state":"HOLD_NOT_EXACT_CONFIG","reason":proof.get("reason")}
+    actions=[]
+    for name in (*NAMES,MONITOR):
+        stop_free()
+        current=supervisor()
+        state=current.get(name,"ABSENT")
+        if state=="RUNNING":
+            continue
+        if state not in ("STOPPED","EXITED"):
+            actions.append({"program":name,"state":"HOLD_NOT_SAFE_TO_START:"+state})
+            continue
+        r=resources()
+        if r["disk_free_gib"]<5 or r["ram_available_gib"] is None or r["ram_available_gib"]<1.5:
+            actions.append({"program":name,"state":"HOLD_RESOURCE_RESERVE"})
+            break
+        try:
+            p=subprocess.run(["supervisorctl","start",name],capture_output=True,
+                             text=True,timeout=22,stdin=subprocess.DEVNULL,check=False)
+            actions.append({"program":name,"state":"START_ATTEMPT",
+                            "exit_code":p.returncode,"output_sha256":sha(p.stdout.encode())})
+        except (OSError,subprocess.TimeoutExpired):
+            actions.append({"program":name,"state":"HOLD_START_UNKNOWN_EFFECT"})
+            break
+    return {"state":"TARGETED_START_ATTEMPTED","actions":actions}
+
+
 def owner(mod):
     # Only an approved trusted native owner can issue tasks. Never synthesize one.
     try:
@@ -316,7 +347,11 @@ def main():
                     result=run_install()
                     report["actions"].append({"kind":"EXISTING_NATIVE_FLEET_INSTALL",**result})
             report["sample1"]=sample(mod)
-            if a.install and report["sample1"]["physical_15_verified"]:
+            if a.install and not report["sample1"]["physical_15_verified"]:
+                report["actions"].append({"kind":"EXACT_STOPPED_RECOVERY",
+                                          **start_exact_stopped(mod)})
+                time.sleep(16)   # New workers need time to write real heartbeat
+            elif a.install and report["sample1"]["physical_15_verified"]:
                 time.sleep(16)   # 15-second worker heartbeat interval
             report["sample2"]=sample(mod)
             report["exact_supervisor_configs"]=exact_configs(mod)
@@ -324,7 +359,7 @@ def main():
             report["resources_after"]=resources()
             report["blockers"]=diagnose(report)
             if report["sample2"]["physical_15_verified"] and report["exact_supervisor_configs"]["exact"]:
-                report["status"]="FLEET_15_PHYSICAL_RUNNING_24X7_SUPERVISOR_NOT_PRODUCTION_ACCEPTED"
+                report["status"]="FLEET_15_PHYSICAL_RUNNING_AUTORESTART_CONFIG_VERIFIED_NOT_PRODUCTION_ACCEPTED"
             else:
                 report["status"]="HOLD_PHYSICAL_15_NOT_ATTESTED"
             report["completed_at"]=utc()
