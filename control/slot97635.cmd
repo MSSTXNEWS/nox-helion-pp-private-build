@@ -24,5 +24,5 @@ import sys
 compile(Path(sys.argv[1]).read_bytes(),sys.argv[1],"exec")
 print("NOX_EXPRESS_V1210_SYNTAX_VALID_NO_TEST_SUITES",flush=True)
 PY
-echo "NOX_EXPRESS_V1210_K1_ATTEMPT=STARTING NO_OS_REBOOT=1"
+echo "NOX_EXPRESS_V1210_K1_ATTEMPT=REARMED_20261207_PASSPORT_AND_OWNER_CHECK NO_OS_REBOOT=1 NO_OLD_WEIGHT_DELETE=1"
 exec timeout -k 8s 710s python3 -I -B "$R/deploy/nox_express_reinstall_v12_10.py" --apply
