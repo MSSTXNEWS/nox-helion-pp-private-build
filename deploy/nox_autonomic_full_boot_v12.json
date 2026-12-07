@@ -1,0 +1,481 @@
+{
+  "schema": "nox.autonomic.full-boot.v12",
+  "version": "v12.3.20261207",
+  "instructions_version": "0.0.6",
+  "root": "/workspace/nox",
+  "source_urls": {
+    "canon": "https://docs.google.com/document/d/1uBKzyoTalzK4ugQhsbZNRy-C44-YlqbS6ALj_sTD3oc/edit",
+    "organism": "https://docs.google.com/document/d/1pSLutoMpfvxrgllT_WiQFpUZ2P7yd-CM7RCeF3fDw5Q/edit",
+    "runtime": "https://docs.google.com/document/d/18BbquoqvQuJFDXuydt2-SlOroUvj-rOI4IkbYJRTeps/edit",
+    "download_map": "https://docs.google.com/document/d/1PLQwtewDmDV_GtldIIUWalGm7Cj-65ILMhPrMwbfAZQ/edit"
+  },
+  "existing_organ_contract": "deploy/nox_organism_contracts_v12.json",
+  "source_code": "deploy/nox_autonomic_micro_v12.py",
+  "controller_services": [
+    "nox_autonomic_a_v12",
+    "nox_autonomic_b_v12",
+    "nox_autonomic_c_v12"
+  ],
+  "systemd_or_supervisor_boot": "supervisord must be init/startup service; 3 independent supervisord programs auto-start",
+  "deterministic_tiny_cpu_models": {
+    "A": "host process/revision/heartbeat state machine",
+    "B": "semantic model response/queue/progress state machine",
+    "C": "resource/cross-check/recovery arbitration state machine",
+    "new_neural_weights": false,
+    "shared_production_inference": false,
+    "cpu_threads_each": 1,
+    "max_rss_mb_expected": "UNMEASURED",
+    "cpu_limit_percent_per_controller": 1,
+    "checks_per_cycle_max": 18
+  },
+  "quorum": {
+    "needed_observers_for_action": 2,
+    "consecutive_misses": 3,
+    "peer_observer_grace_period_s": 135,
+    "single_survivor_may_start_stopped_peer": true,
+    "single_survivor_may_restart_running_service": false,
+    "bounded_actions_per_peer_per_hour": 2,
+    "bounded_actions_any_service_per_hour": 2,
+    "cooldown_s": 600,
+    "lock": "state/nox_autonomic/recovery.lock",
+    "no_restart_running_on_http200_or_stale_log": true
+  },
+  "dependency_order": [
+    {
+      "id": "G0",
+      "title": "Autonomic spine",
+      "requires": [],
+      "permission": "PEER_ONLY",
+      "mode": "automatic_start_if_stopped",
+      "services": [
+        "nox_autonomic_a_v12",
+        "nox_autonomic_b_v12",
+        "nox_autonomic_c_v12"
+      ]
+    },
+    {
+      "id": "G1",
+      "title": "Heart and nerves",
+      "requires": [
+        "G0"
+      ],
+      "permission": "HOUSEKEEPING",
+      "mode": "automatic_start_if_stopped",
+      "services": [
+        "nox_control_poll",
+        "nox_channels",
+        "nox_selfmodel_v1",
+        "nox_queue_watch_v1"
+      ]
+    },
+    {
+      "id": "G2",
+      "title": "Lymph and global self-state",
+      "requires": [
+        "G1"
+      ],
+      "permission": "HOUSEKEEPING",
+      "mode": "automatic_start_if_stopped",
+      "services": [
+        "nox_lymph",
+        "nox_global_ops_v12",
+        "nox_metacognition_v12"
+      ]
+    },
+    {
+      "id": "G3",
+      "title": "Incumbent owner and queue",
+      "requires": [
+        "G1",
+        "G2"
+      ],
+      "permission": "INCUMBENT_OWNER_CAS",
+      "mode": "preflight_only_until_native_owner",
+      "services": [
+        "nox_gpu_owner_v1",
+        "nox_dispatch_brain",
+        "nox_selfwork"
+      ]
+    },
+    {
+      "id": "G4",
+      "title": "Inference and independent review",
+      "requires": [
+        "G3"
+      ],
+      "permission": "GPU_OWNER_MEMORY_AND_CHAT",
+      "mode": "preflight_only_until_resource_gate",
+      "services": [
+        "nox_coder30b",
+        "nox_cascade",
+        "nox_judges",
+        "nox_cards15_review_v1"
+      ]
+    },
+    {
+      "id": "G5",
+      "title": "AUTO15 and acceptance",
+      "requires": [
+        "G3",
+        "G4"
+      ],
+      "permission": "NATIVE_STEP0_OWNER_COMBANK",
+      "mode": "preflight_only_until_one_real_accepted",
+      "services": [
+        "nox_selfwork_auto15"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "name": "nox_autonomic_a_v12",
+      "group": "G0",
+      "automatic_start": true,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "native_receipt_required"
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_autonomic_b_v12",
+      "group": "G0",
+      "automatic_start": true,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "native_receipt_required"
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_autonomic_c_v12",
+      "group": "G0",
+      "automatic_start": true,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "native_receipt_required"
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_control_poll",
+      "group": "G1",
+      "automatic_start": true,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "heartbeat",
+        "path": "state/poller.hb",
+        "max_age_s": 1500
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_channels",
+      "group": "G1",
+      "automatic_start": true,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "heartbeat",
+        "path": "control_reports/channels.txt",
+        "max_age_s": 240
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_selfmodel_v1",
+      "group": "G1",
+      "automatic_start": true,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "json",
+        "path": "/var/lib/nox-selfmodel-v1/snapshot.json",
+        "schema": null,
+        "max_age_s": 120
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_queue_watch_v1",
+      "group": "G1",
+      "automatic_start": true,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "native_receipt_required"
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_lymph",
+      "group": "G2",
+      "automatic_start": true,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "heartbeat",
+        "path": "state/lymph.hb",
+        "max_age_s": 240
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_global_ops_v12",
+      "group": "G2",
+      "automatic_start": true,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "json",
+        "path": "control_reports/nox_global_ops_v12_runtime.json",
+        "schema": "nox.global-operations.v12",
+        "max_age_s": 270
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_metacognition_v12",
+      "group": "G2",
+      "automatic_start": true,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "json",
+        "path": "control_reports/nox_metacognition_v12.json",
+        "schema": "nox.metacognition.global.v12",
+        "max_age_s": 220
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_gpu_owner_v1",
+      "group": "G3",
+      "automatic_start": false,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "native_receipt_required"
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_dispatch_brain",
+      "group": "G3",
+      "automatic_start": false,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": true,
+      "health": {
+        "kind": "localhost_json",
+        "url": "http://127.0.0.1:8790/canon/queue",
+        "max_age_s": 100
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_selfwork",
+      "group": "G3",
+      "automatic_start": false,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": true,
+      "health": {
+        "kind": "owner_task_progress",
+        "path": "state/selfwork/runtime_staging15.json",
+        "max_age_s": 360
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_coder30b",
+      "group": "G4",
+      "automatic_start": false,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": true,
+      "health": {
+        "kind": "localhost_model_registry",
+        "url": "http://127.0.0.1:8813/v1/models",
+        "max_age_s": 100
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_cascade",
+      "group": "G4",
+      "automatic_start": false,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": true,
+      "health": {
+        "kind": "localhost_json",
+        "url": "http://127.0.0.1:8400/health",
+        "max_age_s": 150
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_judges",
+      "group": "G4",
+      "automatic_start": false,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "native_receipt_required"
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_cards15_review_v1",
+      "group": "G4",
+      "automatic_start": false,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "native_receipt_required"
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    },
+    {
+      "name": "nox_selfwork_auto15",
+      "group": "G5",
+      "automatic_start": false,
+      "automatic_restart_running": false,
+      "requires_semantic_probe": false,
+      "health": {
+        "kind": "native_receipt_required"
+      },
+      "status": "UNKNOWN_UNTIL_K1",
+      "allow_delete": false
+    }
+  ],
+  "models": [
+    {
+      "role": "main",
+      "source": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "catalog": "deploy/model_map.json",
+      "route": "127.0.0.1:8097",
+      "model_version": "Qwen3.6-35B-A3B-UD-Q4_K_M",
+      "status": "RECHECK_K1_POST",
+      "artifact_sha256": null,
+      "autodownload": false
+    },
+    {
+      "role": "coder",
+      "source": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+      "catalog": "NOX_DOWNLOAD_MAP",
+      "route": "127.0.0.1:8813",
+      "observed_slots": 4,
+      "status": "GET_MODELS_OBSERVED_NEEDS_POST",
+      "artifact_sha256": null,
+      "autodownload": false
+    },
+    {
+      "role": "cpu_small",
+      "source": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "catalog": "NOX_DOWNLOAD_MAP",
+      "route": "127.0.0.1:8831",
+      "status": "UNVERIFIED_NOW",
+      "artifact_sha256": null,
+      "autodownload": false
+    },
+    {
+      "role": "cpu_medium",
+      "source": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+      "catalog": "NOX_DOWNLOAD_MAP",
+      "route": "127.0.0.1:8832",
+      "status": "UNVERIFIED_NOW",
+      "artifact_sha256": null,
+      "autodownload": false
+    },
+    {
+      "role": "S03_LONG",
+      "source": "CMI-MEM-4B",
+      "catalog": "NOX_v12",
+      "route": null,
+      "status": "UNVERIFIED_NATIVE_PORT",
+      "artifact_sha256": null,
+      "autodownload": false
+    },
+    {
+      "role": "vision",
+      "source": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+      "catalog": "NOX_DOWNLOAD_MAP",
+      "route": null,
+      "status": "UNVERIFIED",
+      "artifact_sha256": null,
+      "autodownload": false
+    },
+    {
+      "role": "embed",
+      "source": "Qwen/Qwen3-Embedding-4B-GGUF",
+      "catalog": "NOX_DOWNLOAD_MAP",
+      "route": "127.0.0.1:8301",
+      "status": "UNVERIFIED",
+      "artifact_sha256": null,
+      "autodownload": false
+    }
+  ],
+  "safety": {
+    "ignore_disabled_and_manually_stopped": true,
+    "never_auto_restart": [
+      "nox_gpu_owner_v1",
+      "nox_dispatch_brain",
+      "nox_selfwork",
+      "nox_selfwork_auto15",
+      "nox_coder30b",
+      "nox_cascade",
+      "nox_judges",
+      "nox_cards15_review_v1"
+    ],
+    "never_modify": [
+      "STOP",
+      "S03",
+      "COMBANK",
+      "GPU_LEASE",
+      "TASK_QUEUE",
+      "WEIGHTS",
+      "SECRETS",
+      "USER_DATA"
+    ],
+    "supervisor_status_unavailable": "HOLD",
+    "no_sh_restart_entire_server": true,
+    "all_service_bringup_requires_dependency_and_native_owner_for_tasks": true,
+    "paused_stopped_workers_do_not_trigger_auto_restart": true,
+    "no_download_with_unknown_sha_or_disk_reserve": true,
+    "pinned_sources_and_atomic_updates": true,
+    "restore_must_verify_real_behavior": true
+  },
+  "boot_roles": {
+    "auto15_universal": 15,
+    "coders": 3,
+    "architect": 1,
+    "canonical_task_queue": "state/tasks/UNIFIED_TASKS.json",
+    "memory_source": "S03_AUTHORITATIVE"
+  },
+  "model_install_sources_order": [
+    "already mounted under /workspace/nox/models",
+    "existing pinned model_map.json",
+    "NOX_DOWNLOAD_MAP external catalog with exact SHA and size; never auto-fetch without verified artifact"
+  ],
+  "readiness_gate": "FIRST_REAL_COMBANK_RECEIPT_THEN_1_3_6_10_15",
+  "status": "SOURCE_ONLY_NOT_K1_DEPLOYED"
+}
