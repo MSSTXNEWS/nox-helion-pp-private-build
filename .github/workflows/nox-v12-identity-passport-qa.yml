@@ -1,0 +1,47 @@
+name: NOX v12.5 identity and passport offline QA
+on:
+  push:
+    branches: [ops-activate]
+    paths:
+      - "deploy/nox_identity_autoreg_v12.py"
+      - "deploy/nox_passport_export_v12.py"
+      - "deploy/nox_supercode_v12_contract.json"
+      - "tests/test_nox_identity_autoreg_v12.py"
+      - ".github/workflows/nox-v12-identity-passport-qa.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  identity-passport-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile trusted registry modules
+        run: |
+          python -m py_compile deploy/nox_identity_autoreg_v12.py deploy/nox_passport_export_v12.py tests/test_nox_identity_autoreg_v12.py
+      - name: Test stable IDs, append-only crash replay, privacy and HOLD
+        run: |
+          python -m unittest discover -s tests -p "test_nox_identity_autoreg_v12.py" -v
+      - name: Verify global registry ID and code collisions
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          import sys
+          sys.path.insert(0,"deploy")
+          import nox_identity_autoreg_v12 as obs
+          src=pathlib.Path("deploy/nox_supercode_v12_contract.json")
+          r=json.loads(src.read_text())
+          v=obs.validate_base(r)
+          assert len(v["entries"]) == len(v["ids"]) == len(v["codes"])
+          assert len(v["entries"]) >= 4305
+          assert sum(1 for x in v["entries"] if x["ns"] == "UC") == 530
+          assert sum(1 for x in v["entries"] if x["ns"] == "ORG") == 15
+          assert sum(1 for x in v["entries"] if x["ns"] == "PAS") == 20
+          print("SOURCE_REGISTRY_VALIDATION_PASS",len(v["entries"]))
+          PY
