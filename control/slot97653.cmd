@@ -11,7 +11,7 @@ check() {
   test "$(git -C "$R" rev-parse --verify "HEAD:$1")" = "$2" || { echo "HOLD_TRACKED_SHA:$1"; exit 75; }
   test "$(git -C "$R" hash-object --no-filters "$R/$1")" = "$2" || { echo "HOLD_DIRTY_SHA:$1"; exit 75; }
 }
-check "deploy/nox_megarelease_v12_12.py" "79a6c3c8f5ced8f6fa70914c02364b423b690938"
+check "deploy/nox_megarelease_v12_12.py" "3ca458f2fd71d531863b0f641957b17be97a9616"
 check "deploy/nox_supercode_v12_contract.json" "d8c0dce6d8be7173b8767b00b2b96c66a392f725"
 check "deploy/model_map.json" "f45b6bed31d3008762f4539ae68acc06b62f465f"
 check "deploy/nox_micro_runtime_policy_v12_6.json" "ddfe7dd4f531f62ce68170efccd0706923fe0a8a"
