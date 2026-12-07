@@ -193,7 +193,10 @@ def main():
         result["receipts"]=report_receipts()
         result["weights"]=weights_census()
         result["auto15"]=fleet_status()
-        result["status"]="K1_OBSERVED_PARTIAL_NOT_FULL_AUTONOMY"
+        if result["auto15"].get("physical_15") is True:
+            result["status"]="FLEET_15_PHYSICAL_OBSERVED_NOT_PRODUCTION_ACCEPTED"
+        else:
+            result["status"]="HOLD_PHYSICAL_AUTO15_NOT_15"
     except (Hold,OSError,ValueError,TypeError) as e:
         result["status"]="HOLD"
         result["reason"]=str(e) if isinstance(e,Hold) else type(e).__name__
@@ -204,7 +207,7 @@ def main():
                       "weights_catalog":91,
                       "combank_accepted_15":False,"report":str(OUT)},
                      ensure_ascii=False))
-    return 0 if result["status"]=="K1_OBSERVED_PARTIAL_NOT_FULL_AUTONOMY" else 75
+    return 0 if result["status"]=="FLEET_15_PHYSICAL_OBSERVED_NOT_PRODUCTION_ACCEPTED" else 75
 
 if __name__=="__main__":
     try:sys.exit(main())
