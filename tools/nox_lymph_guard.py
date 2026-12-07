@@ -18,9 +18,13 @@ def log(*a):
     except Exception: pass
     print(s, flush=True)
 def cfg():
-    c = {"enabled": True, "start_pct": 85, "target_pct": 75, "alarm_pct": 95, "interval_s": 45, "mirror_pc": False, "dry": False}
+    c = {"enabled": False, "start_pct": 85, "target_pct": 75, "alarm_pct": 95, "interval_s": 45, "mirror_pc": False, "dry": True}
     try: c.update(json.load(open(ST + "/lymph_guard.json")))
     except Exception: pass
+    # The canonical cleanup owner is nox_lymph_daemon.py. Legacy guard is advisory-only:
+    # never let a second worker delete weights, even if an old config has enabled=true.
+    c["enabled"] = False
+    c["dry"] = True
     try: c["protect"] = set(c.get("protect", [])) | PROTECT
     except Exception: c["protect"] = PROTECT
     return c
