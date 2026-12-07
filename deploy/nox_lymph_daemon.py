@@ -423,7 +423,10 @@ def classes_tier1(cfg, g, pr, scan, st):
             if KEEP.search(b) or t - os.lstat(p).st_mtime < cfg["report_min_age_h"] * 3600: continue
             L.append(C(1, "reports", p, os.lstat(p).st_size, "control_reports старше последних %d" % cfg["keep_reports"]))
     out.append(("старые control_reports", L))
-    # 9 бэкапы сверх N (веса в бэкапах — только предложение)
+    # 9 Снимки и бэкапы: ТОЛЬКО ПРЕДЛОЖЕНИЯ, а не возрастное удаление.
+    # Возраст и количество копий не доказывают их воспроизводимость.
+    # S03, исходные проекты, чекпойнты обучения и состояния владельца
+    # нельзя удалять без подтверждённого источника восстановления.
     L = []; fam = {}
     for d in [R + "/backups", R + "/backup", R + "/_backup", R + "/ops/backup"] + list(cfg["backup_dirs"]):
         if not os.path.isdir(d): continue
@@ -436,10 +439,12 @@ def classes_tier1(cfg, g, pr, scan, st):
         ps.sort(key=lambda x: os.lstat(x).st_mtime, reverse=True)
         for p in ps[cfg["keep_backups"]:]:
             if t - os.lstat(p).st_mtime < cfg["backup_min_age_h"] * 3600: continue
-            if p.lower().endswith(WEIGHT_EXT):
-                st.proposals.append({"kind": "old_backup_weight", "path": p, "bytes": sz(p), "reason": "старый бэкап веса сверх %d" % cfg["keep_backups"]}); continue
-            L.append(C(1, "backups", p, -1, "бэкап сверх последних %d (семейство %s)" % (cfg["keep_backups"], key[1]), lazy=True))
-    out.append(("старые бэкапы", L))
+            st.proposals.append({
+                "kind": "old_backup_requires_recovery_proof",
+                "path": p, "bytes": sz(p),
+                "reason": "лишняя копия по количеству/возрасту; удаление только после внешней независимой проверки восстановимости или точного воспроизводимого источника",
+            })
+    out.append(("старые бэкапы (только список кандидатов)", L))
     # 10 пустые каталоги
     L = []; planned = set()
     for base in (R + "/models", R + "/tmp", R + "/downloads", R + "/.cache", HOME + "/.cache"):
