@@ -188,7 +188,7 @@ def disk_limits():
     free = s.f_bavail*s.f_frsize/GiB
     total = s.f_blocks*s.f_frsize/GiB
     # Stronger baseline from NOX compute spec; no downloading under reserve.
-    floor = max(20, min(60, total*.2))
+    floor = max(60, total*.10)
     return {"total_gib":round(total,2),"free_gib":round(free,2),
             "minimum_free_gib":round(floor,2),
             "download_capacity_gib":round(max(0,free-floor),2),
@@ -334,7 +334,7 @@ def selftest():
         assert sum(context_budget(n)["allocation"].values())==n
     assert context_budget(16384)["allocation"]["long_evidence_retrieval"]==3072
     return {"schema":SCHEMA,"selftest":"PASS_ALGORITHMS_ONLY",
-            "tests":7,"K1":"NOT_PROBED","models_loaded":0,
+            "assertions":9,"K1":"NOT_PROBED","models_loaded":0,
             "no_permissions_changed":True}
 
 def main():
