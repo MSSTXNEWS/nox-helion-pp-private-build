@@ -41,7 +41,7 @@ SCHEMA="nox.native.one-megaprint.v13.8"
 STOP=("STOP","STOP_ALL","stop.active","stop_global","NOX_STOP","owner_stop.active")
 PINS={
  "deploy/nox_v138_weight_tiers.json":"701791a8856182b38c27cdaae9d89110bbd4dc0e",
- "deploy/nox_v138_cold_weight_lifecycle.py":"781735ffd5ddb1beb0551461019b2681fdecf154",
+ "deploy/nox_v138_cold_weight_lifecycle.py":"fefc43e3b32f033a20a05939f1b9bea3fc3df223",
  "deploy/nox_v138_unique_backup_pc_disk.py":"753d435d041aa511e5d8ed469e0e994a5569b519",
  "deploy/nox_v136_auto15_native_24x7.py":"18511bb6d3b0f5837a9412da2782e043b9ea5a17",
  "deploy/nox_v137_global_readback.py":"b04d38d75ffd15a4e5ed09004abcc32b81210051",
