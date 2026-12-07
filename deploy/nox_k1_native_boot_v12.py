@@ -152,7 +152,7 @@ def create_config(path,text):
         if existing==text.encode():return "ALREADY_PINNED"
         # Adopt only EXACT byte-for-byte older NOX-generated config.
         # Never overwrite an unknown or manually edited Supervisor program.
-        previous=text.replace("autostart=true\\n","autostart=false\\n")
+        previous=text.replace("autostart=true\n","autostart=false\n")
         if existing==previous.encode():
             fd,tmp=tempfile.mkstemp(prefix=".nox-autostart-",dir=str(path.parent))
             try:

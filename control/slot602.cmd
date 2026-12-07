@@ -13,7 +13,7 @@ check() {
   test "$pin" = "$in_tree" && test "$pin" = "$in_worktree" ||
     { echo "HOLD_SOURCE_DRIFT:$name"; exit 75; }
 }
-check deploy/nox_k1_native_boot_v12.py bd83ba3376ac101bf0edc53808e68d8a51a49dbd
+check deploy/nox_k1_native_boot_v12.py 57585ac6723bbf652f68a6769ebac64b697660ac
 check deploy/nox_autonomic_micro_v12.py b266642e725b5f4fd01785139354cb3bade459dd
 check deploy/nox_autonomic_full_boot_v12.json 36a7ac74648511150fdaaf07ac5c538357bbea4b
 check deploy/nox_k1_megafast_census_v12.py 64f8a4af0849477a215b064edaca4dd02d936253
