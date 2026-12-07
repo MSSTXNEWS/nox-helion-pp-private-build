@@ -25,6 +25,13 @@ import time
 
 SCHEMA="nox.k1.megafast-dl100.v12"
 ROOT=Path("/workspace/nox")
+STOP_MARKERS=("STOP","STOP_ALL","stop.active","stop_global","NOX_STOP","owner_stop.active")
+def active_stop_markers(root):
+    state=root/"state"
+    if state.is_symlink() or not state.is_dir():
+        return ["STATE_UNKNOWN"]
+    return [name for name in STOP_MARKERS
+            if os.path.lexists(str(state/name))]
 DENY=("gpt-oss-120b","body-mtp","ctx-7b-1m","ctx-14b-1m",
       "skywork-reward","bespoke-minicheck-7b","lynx-8b",
       "skywork-vl-reward","math-prm","flux2-klein-4b",
@@ -146,6 +153,11 @@ def main(root):
             "skipped":{},"reason":"INITIAL",
         }
         try:
+            early_stops=active_stop_markers(root)
+            if early_stops:
+                summary.update(status="HOLD_STOP_ACTIVE",
+                               reason="STOP_OR_STATE_"+",".join(early_stops))
+                return summary
             for name in ("sequence.lock","download_all.lock","cleanup_detail.lock"):
                 if not lock_probe(root/"state"/name):
                     summary.update(status="HOLD_OTHER_OWNER",
@@ -205,7 +217,12 @@ def main(root):
                         summary.update(last_heartbeat_utc=now(),
                                        disk_free_live_gb=round(disk,3),
                                        available_ram_live_gb=avail)
-                        if disk<DISK_FLOOR_GB or (
+                        stops=active_stop_markers(root)
+                        if stops:
+                            summary.update(status="HOLD_STOP_ACTIVE",
+                                           reason="STOP_DURING_DOWNLOAD_"+",".join(stops))
+                            code=126
+                        elif disk<DISK_FLOOR_GB or (
                                 avail is not None and avail<2.5):
                             summary.update(status="HOLD_RESOURCE_WATCHDOG",
                                            reason="DISK_OR_RAM_RESERVE_EXHAUSTED")
@@ -227,7 +244,12 @@ def main(root):
                             break
                         atomic(report,summary)
             summary["loader_returncode"]=code
-            if code in (124,125):
+            if code in (124,125,126):
+                return summary
+            finish_stops=active_stop_markers(root)
+            if finish_stops:
+                summary.update(status="HOLD_STOP_ACTIVE",
+                               reason="STOP_AT_RECEIPT_"+",".join(finish_stops))
                 return summary
             native_path=root/"state/load_all_models_report.json"
             native=read_json(native_path)
