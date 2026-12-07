@@ -31,14 +31,14 @@ def run(args,timeout):
     try:
         p=subprocess.run(args,cwd=str(ROOT),input=b"",stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,timeout=timeout,check=False)
-        return {"rc":p.returncode,"tail":p.stdout[-800:].decode("utf-8","replace")}
+        return {"rc":p.returncode,"tail":p.stdout[-800:].decode("utf-8","replace"),"stdout":p.stdout[:100_000].decode("utf-8","replace")}
     except (OSError,subprocess.TimeoutExpired):
         return {"rc":125,"tail":"HOLD_EXECUTION_OR_TIMEOUT"}
 def supervisor():
     p=run(["supervisorctl","status"],12)
     if p["rc"]!=0:raise Hold("HOLD_SUPERVISOR_UNAVAILABLE")
     services={}
-    for line in p["tail"].splitlines():
+    for line in p["stdout"].splitlines():
         bits=line.split()
         if len(bits)>=2:services[bits[0]]=bits[1]
     return services
