@@ -53,7 +53,7 @@ RESP=$(curl -s -m 120 -X POST http://127.0.0.1:8104/v1/chat/completions -H "Cont
 echo "тело :8104 — $(printf '%s' "$RESP"|wc -c) симв"
 echo; echo "===== H. КОД И ЗАДАЧИ НОКС (то что сделано) ====="
 $PY - <<'P3'
-import os,glob,json,time
+import os,glob,json,time,tempfile
 R="/workspace/nox"
 work={"ts":int(time.time()),"kod_nox":[],"zadachi_done":[],"zadachi_open":[]}
 for pat in ["agent/self_build/**/*.py","ops/claude/**/*.py","agent/nox_ops/**/*.py","runners/*.py","ops/**/self_*.py","ops/dispatch_brain/*.py"]:
@@ -66,9 +66,23 @@ for pat in ["state/*plan*.json*","state/*task*.json*","state/*exec*.json*","agen
         except Exception: pass
 for fp in glob.glob(R+"/agent/done_*.sh"): work["zadachi_done"].append(fp.replace(R+"/",""))
 work["kod_nox"]=sorted(set(work["kod_nox"])); work["zadachi_done"]=sorted(set(work["zadachi_done"])); work["zadachi_open"]=sorted(set(work["zadachi_open"]))
-os.makedirs(R+"/state",exist_ok=True); json.dump(work,open(R+"/state/nox_work.json","w"),ensure_ascii=False,indent=1)
-print("код нокс:",len(work["kod_nox"]),"файлов | задачи done:",len(work["zadachi_done"]),"| open:",len(work["zadachi_open"]))
-print("-> state/nox_work.json (НОКС видит свой код и задачи)")
+# P0: inventory is NOT the canonical task queue. Do not overwrite any TaskIDs.
+state=R+"/state"
+os.makedirs(state,exist_ok=True)
+target=state+"/nox_inventory_master_v12.json"
+fd,tmp=tempfile.mkstemp(prefix=".nox-master-inventory-",dir=state)
+try:
+    with os.fdopen(fd,"w",encoding="utf-8") as out:
+        json.dump(work,out,ensure_ascii=False,indent=1)
+        out.write("\\n")
+        out.flush()
+        os.fsync(out.fileno())
+    os.chmod(tmp,0o600)
+    os.replace(tmp,target)
+finally:
+    if os.path.exists(tmp): os.unlink(tmp)
+print("код нокс:",len(work["kod_nox"]),"файлов | инвентарных done:",len(work["zadachi_done"]),"| open:",len(work["zadachi_open"]))
+print("-> state/nox_inventory_master_v12.json (только инвентаризация; очередь nox_work.json не изменена)")
 P3
 echo; echo "===== I. УСТАНОВКА САМОРАЗУМНОГО МЕНЕДЖЕРА (24/7 внутри нокс) ====="
 bash "$D/install_services.sh"
