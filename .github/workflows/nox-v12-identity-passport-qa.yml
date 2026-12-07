@@ -7,6 +7,9 @@ on:
       - "deploy/nox_passport_export_v12.py"
       - "deploy/nox_supercode_v12_contract.json"
       - "tests/test_nox_identity_autoreg_v12.py"
+      - "deploy/nox_passport_runtime_v12_7.py"
+      - "deploy/razum/nox_awareness_adapter_v12.py"
+      - "tests/test_nox_passport_runtime_v12_7.py"
       - ".github/workflows/nox-v12-identity-passport-qa.yml"
   workflow_dispatch:
 permissions:
@@ -28,6 +31,11 @@ jobs:
       - name: Test stable IDs, append-only crash replay, privacy and HOLD
         run: |
           python -m unittest discover -s tests -p "test_nox_identity_autoreg_v12.py" -v
+      - name: Compile NOX v12.7 passport and run offline acceptance
+        run: |
+          python -m py_compile deploy/nox_passport_runtime_v12_7.py deploy/razum/nox_awareness_adapter_v12.py
+          python -m unittest discover -s tests -p "test_nox_passport_runtime_v12_7.py" -v
+          python deploy/nox_passport_runtime_v12_7.py --verify
       - name: Verify global registry ID and code collisions
         run: |
           python - <<'PY'
@@ -39,7 +47,7 @@ jobs:
           r=json.loads(src.read_text())
           v=obs.validate_base(r)
           assert len(v["entries"]) == len(v["ids"]) == len(v["codes"])
-          assert len(v["entries"]) >= 4305
+          assert len(v["entries"]) >= 4498
           assert sum(1 for x in v["entries"] if x["ns"] == "UC") == 530
           assert sum(1 for x in v["entries"] if x["ns"] == "ORG") == 15
           assert sum(1 for x in v["entries"] if x["ns"] == "PAS") == 20
