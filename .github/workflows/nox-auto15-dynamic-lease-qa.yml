@@ -1,0 +1,53 @@
+name: NOX AUTO15 dynamic lease capacity source-only QA
+on:
+  push:
+    branches:
+      - codex/auto15-dynamic-lease-capacity-20261208
+    paths:
+      - deploy/nox_auto15_native_megafleet_v12_8.py
+      - deploy/test_nox_auto15_dynamic_lease_capacity.py
+      - .github/workflows/nox-auto15-dynamic-lease-qa.yml
+  pull_request:
+    branches:
+      - ops-activate
+    paths:
+      - deploy/nox_auto15_native_megafleet_v12_8.py
+      - deploy/test_nox_auto15_dynamic_lease_capacity.py
+      - .github/workflows/nox-auto15-dynamic-lease-qa.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax & deterministic lease/fence/STOP regression suite
+        run: |
+          set -Eeuo pipefail
+          python -m py_compile deploy/nox_auto15_native_megafleet_v12_8.py
+          python -m py_compile deploy/test_nox_auto15_dynamic_lease_capacity.py
+          python -m unittest -v discover -s deploy -p 'test_nox_auto15_dynamic_lease_capacity.py'
+      - name: Source invariant & no duplicate model owner guard
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          code=Path("deploy/nox_auto15_native_megafleet_v12_8.py").read_text()
+          assert "if int(role)>capacity or len(leases)>=capacity" not in code
+          assert "if len(leases)>=capacity:" in code
+          assert "claim_and_start_exact(" in code
+          assert "stop_epoch_fence" in code
+          assert "HOLD_RESOURCE_CEILING" in code
+          assert "HOLD_DUPLICATE_OR_INVALID_LEASE" in code
+          assert "all_15_production_tasks_accepted\":False" in code
+          assert "combank_readback_verified" in code
+          assert "POSSIBLE_EFFECT" in code
+          assert "rm -rf " not in code
+          print("SOURCE_QA_ONLY_NO_K1_NO_NEW_OWNER_NO_COMBANK_PASS")
+          PY
