@@ -1,0 +1,380 @@
+{
+  "schema": "nox.v12.12.gap-matrix",
+  "version": "12.12",
+  "date": "2026-12-07",
+  "instructions_version": "0.0.6",
+  "source_project": "https://github.com/MSSTXNEWS/nox-helion-pp-private-build/tree/ops-activate",
+  "source_canons": [
+    "https://docs.google.com/document/d/1mPvQXfNp7Wvq8orXH8HD4hcpWLZZ62LKiUfdIdX6ByI/edit",
+    "https://app.notion.com/p/40cacc184a9f81248703e3840d4c2422"
+  ],
+  "disclaimer": "Source-reviewed gaps; runtime statuses not attested by K1. Gap IDs are audit-only and not new canonical SuperCode IDs.",
+  "counts": {
+    "total": 40,
+    "p0": 16,
+    "p1": 18,
+    "p2": 6
+  },
+  "gaps": [
+    {
+      "gap_id": "GAP-V1212-001",
+      "priority": "P0",
+      "area": "Реальная квитанция K1",
+      "verified_gap": "Нет свежего независимого readback выполнения слотов",
+      "action": "Получить per-run receipts с native epoch/sha/mtime и привязкой к release nonce",
+      "acceptance": "K1 подтверждает 6 этапов и точные эффекты",
+      "status": "NATIVE_UNKNOWN"
+    },
+    {
+      "gap_id": "GAP-V1212-002",
+      "priority": "P0",
+      "area": "Поллер после ошибки",
+      "verified_gap": "control_poll исполняет следующие слоты и курсор сохраняет до запуска",
+      "action": "Шестиступенчатый coordinator проверяет предшествующую квитанцию",
+      "acceptance": "HOLD предыдущего этапа блокирует все последующие",
+      "status": "SOURCE_PATCHED_K1_UNKNOWN"
+    },
+    {
+      "gap_id": "GAP-V1212-003",
+      "priority": "P0",
+      "area": "Смешивание старых квитанций",
+      "verified_gap": "Ранее не было общего ID запуска и контроля возраста",
+      "action": "Уникальный attempt nonce + SHA источника + окно 3 ч",
+      "acceptance": "Подмена nonce/stale/source отклоняется",
+      "status": "SOURCE_QA_PASS_K1_UNKNOWN"
+    },
+    {
+      "gap_id": "GAP-V1212-004",
+      "priority": "P0",
+      "area": "Порядок удаления",
+      "verified_gap": "Старый slot удалял веса до приёмки загрузки",
+      "action": "Загрузка→boot→inference→только потом strict retirement",
+      "acceptance": "Никакое удаление при HOLD загрузки или чата",
+      "status": "SOURCE_PATCHED_K1_UNKNOWN"
+    },
+    {
+      "gap_id": "GAP-V1212-005",
+      "priority": "P0",
+      "area": "Сфера удаления",
+      "verified_gap": "Дикий _to_delete мог включать полезные данные",
+      "action": "Новый script ограничивает только исключённые DeepSeek V4.1 Flash/GPT-OSS-120B",
+      "acceptance": "Реестр 91 действующих моделей не затронут, dry-run и аудит удаления",
+      "status": "SOURCE_PATCHED_K1_UNKNOWN"
+    },
+    {
+      "gap_id": "GAP-V1212-006",
+      "priority": "P0",
+      "area": "Отсутствие backup",
+      "verified_gap": "Владелец отказался от резервных копий; восстановление удалённого невозможно",
+      "action": "Не удалять рабочие, источники, mmproj, S03, очередь, только явно исключённое",
+      "acceptance": "Никаких потерянных текущих весов/данных; rollback отсутствует",
+      "status": "USER_ACCEPTED_IRREVERSIBLE_RISK"
+    },
+    {
+      "gap_id": "GAP-V1212-007",
+      "priority": "P0",
+      "area": "STOP при удалении",
+      "verified_gap": "Старая рекурсивная чистка проверяет STOP не перед каждым файлом",
+      "action": "Доработать безопасное прерывание на уровне per-file и журнал завершённости",
+      "acceptance": "STOP прекращает удаление до следующего файла без скрытого PASS",
+      "status": "OPEN_GUARD_ENHANCEMENT_BLOCKED"
+    },
+    {
+      "gap_id": "GAP-V1212-008",
+      "priority": "P0",
+      "area": "Source drift live selfwork",
+      "verified_gap": "Live selfwork не доказан равным кандидатному deploy/razum/selfwork.py",
+      "action": "Трёхсторонний diff + корректное перенесение патча в live с owner guard",
+      "acceptance": "Хеш live=source; native процесс использует принятый SHA",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-009",
+      "priority": "P0",
+      "area": "Native owner lease/CAS",
+      "verified_gap": "Наличие binding файла не подтверждает атомарный owner epoch/lease",
+      "action": "OwnerPort порт: CAS, fencing, STOP snapshot, lease expiry per task",
+      "acceptance": "Невозможен late result после STOP или смены epoch",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-010",
+      "priority": "P0",
+      "area": "Единая очередь/COMBANK",
+      "verified_gap": "Нет per-task COMBANK ACCEPTED с независимым readback",
+      "action": "Завести нативную TaskPacket→attempt→review→COMBANK цепь",
+      "acceptance": "1 owner, 1 queue, 1 accepted receipt/task revision",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-011",
+      "priority": "P0",
+      "area": "Выполнение кода",
+      "verified_gap": "Наличие Coder-порта не подтверждает генерацию patch",
+      "action": "Провести POST→worktree→patch→pytest/build→merge→effect",
+      "acceptance": "Воспроизводимый Git diff и проверка независимым reviewer",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-012",
+      "priority": "P0",
+      "area": "Веб-исполнение",
+      "verified_gap": "Веб-источники не эквивалентны реальному браузеру/формам",
+      "action": "ToolPort авторизованный браузер, preview, DOM checks, rollback",
+      "acceptance": "Реальная веб-задача выполнена и проверена после refresh",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-013",
+      "priority": "P0",
+      "area": "AUTO15 задачи",
+      "verified_gap": "15 логических AUTO слотов не означают 15 продуктивных TaskID",
+      "action": "Owner-approved install, Supervisor PID+lease+latency+task receipts",
+      "acceptance": "15 уникальных попыток или обоснованное адаптивное число, без дублей",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-014",
+      "priority": "P0",
+      "area": "S03 непрерывность",
+      "verified_gap": "Нет сквозной replay/ACL проверки одной долгой памяти",
+      "action": "Тест read/write/restart/replay без копирования и двойного владельца",
+      "acceptance": "Проверенный source/evidence/id сохраняется после перезапуска",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-015",
+      "priority": "P0",
+      "area": "Независимый ревизор",
+      "verified_gap": "Council источник есть, independent production reviewer не доказан",
+      "action": "Связать critic с test evidence и отдельным решением owner",
+      "acceptance": "Модификация не принята без независимых тестов и reviewer",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-016",
+      "priority": "P0",
+      "area": "План 1838 задач",
+      "verified_gap": "1838 unique code-needs не доказаны в native queue",
+      "action": "Точный crosswalk всех source_id, dependency DAG, handler, priority",
+      "acceptance": "Каждая READY содержит source revision/permissions и квитанцию",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-017",
+      "priority": "P1",
+      "area": "Четыре микромодели",
+      "verified_gap": "Модельные файлы ещё не подтверждены на K1",
+      "action": "SHA pin веса+все shard+runtime adapter+baseline",
+      "acceptance": "4 SHA, 4 функциональных теста, CPU ресурсное принятие",
+      "status": "SOURCE_PATCHED_K1_UNKNOWN"
+    },
+    {
+      "gap_id": "GAP-V1212-018",
+      "priority": "P1",
+      "area": "Silero VAD",
+      "verified_gap": "ONNX /infer raw tensors не равно речи/VAD логике",
+      "action": "Проверить последовательности audio chunks 8/16k с state/context",
+      "acceptance": "Speech/non-speech regression and p95 latency",
+      "status": "OPEN_ADAPTER_E2E"
+    },
+    {
+      "gap_id": "GAP-V1212-019",
+      "priority": "P1",
+      "area": "CodeRankEmbed",
+      "verified_gap": "GGUF embeddings могут не иметь pooling или сервиса",
+      "action": "Проверить endpoint /v1/embeddings и semantic hit@k",
+      "acceptance": "Стабильный конечномерный vector и retrieval gain",
+      "status": "SOURCE_PROBE_K1_UNKNOWN"
+    },
+    {
+      "gap_id": "GAP-V1212-020",
+      "priority": "P1",
+      "area": "DINOv2 small",
+      "verified_gap": "Зарегистрирован по вызову без готового нативного адаптера",
+      "action": "Добавить CPU feature extractor с preprocess и image fixtures",
+      "acceptance": "Image agreement тест на эталонах",
+      "status": "OPEN_ADAPTER_E2E"
+    },
+    {
+      "gap_id": "GAP-V1212-021",
+      "priority": "P1",
+      "area": "Qwen3 reranker",
+      "verified_gap": "Только on-demand/source routing",
+      "action": "Корректный yes/no scoring/native inference + recall metrics",
+      "acceptance": "Hit@1 и contradiction error улучшаются",
+      "status": "OPEN_ADAPTER_E2E"
+    },
+    {
+      "gap_id": "GAP-V1212-022",
+      "priority": "P1",
+      "area": "Память embedding dimensions",
+      "verified_gap": "Не проверена размерность индекса при смене embed model",
+      "action": "Versioned index rebuild/dual read rollback",
+      "acceptance": "Старые и новые записи дают консистентный recall без потерь",
+      "status": "OPEN"
+    },
+    {
+      "gap_id": "GAP-V1212-023",
+      "priority": "P1",
+      "area": "CPU квоты",
+      "verified_gap": "30.72 CPU исторически, общий ThreadBroker не исполняется",
+      "action": "Live cgroup+affinity per request, глобальный token/CPU permit",
+      "acceptance": "Нет oversubscription, p95 чата не растёт",
+      "status": "SOURCE_PLAN_ONLY"
+    },
+    {
+      "gap_id": "GAP-V1212-024",
+      "priority": "P1",
+      "area": "RAM/VRAM резидентность",
+      "verified_gap": "18 GPU/29 RAM/44 CPU лишь классы реестра",
+      "action": "Owner измеряет VRAM/KV/ммproj/CPU и single admission",
+      "acceptance": "Проверенный swap без OOM при активном чате",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-025",
+      "priority": "P1",
+      "area": "CHAT identity",
+      "verified_gap": "Порт может отвечать иной моделью или router auto-load",
+      "action": "Отключён router autoload в smoke; добавить проверку owner route identity",
+      "acceptance": "Ответ от ожидаемого native сервиса без несанкционированной swap",
+      "status": "PARTIALLY_PATCHED"
+    },
+    {
+      "gap_id": "GAP-V1212-026",
+      "priority": "P1",
+      "area": "G0-G2 автозапуск",
+      "verified_gap": "Native boot может не соответствовать живому Supervisor",
+      "action": "Exact config, status/PID, service restart и функциональный health",
+      "acceptance": "10 G0-G2 живые после перезапуска и повторной проверки",
+      "status": "SOURCE_PATCHED_K1_UNKNOWN"
+    },
+    {
+      "gap_id": "GAP-V1212-027",
+      "priority": "P1",
+      "area": "G3-G5 restart",
+      "verified_gap": "Основной GPU, диспетчер и кодер защищены от слепого рестарта",
+      "action": "Нативная lease-aware restart orchestration и checkpoint drain",
+      "acceptance": "Нет двойного владельца/потери accepted state",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-028",
+      "priority": "P1",
+      "area": "Телеметрия квитанций",
+      "verified_gap": "5-digit router исправлен в source, но K1 сервис не подтверждён",
+      "action": "Readback private endpoint/Drive authenticated and sanitized",
+      "acceptance": "Свежие release receipts доступны с проверкой SHA",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-029",
+      "priority": "P1",
+      "area": "Время поллера",
+      "verified_gap": "Поллер имеет ~900 сек лимит на слот",
+      "action": "6 фаз по <840 сек + отдельные receipts",
+      "acceptance": "Каждая фаза проходит в лимите и не молча обрывается",
+      "status": "SOURCE_PATCHED_K1_UNKNOWN"
+    },
+    {
+      "gap_id": "GAP-V1212-030",
+      "priority": "P1",
+      "area": "Crash recovery",
+      "verified_gap": "Нет доказанного восстановления после OOM/kill/power loss",
+      "action": "Replay journal, idempotency, orphan lease reconciliation",
+      "acceptance": "После restart нет повторов effects и потерянных задач",
+      "status": "OPEN"
+    },
+    {
+      "gap_id": "GAP-V1212-031",
+      "priority": "P1",
+      "area": "Git reset --hard",
+      "verified_gap": "Poller делает hard reset control_repo, возможна потеря локальных правок",
+      "action": "Выделить immutable release checkout и dirty-worktree HOLD",
+      "acceptance": "Не теряется локальный код, все изменения через repo commit",
+      "status": "OPEN"
+    },
+    {
+      "gap_id": "GAP-V1212-032",
+      "priority": "P1",
+      "area": "Private security",
+      "verified_gap": "Публичный GitHub не место для сырых K1 receipts",
+      "action": "Sanitized report в приватный GitLab/Drive с ACL",
+      "acceptance": "Нет токенов, секретов, приватных текстов в logs",
+      "status": "PARTIALLY_PATCHED"
+    },
+    {
+      "gap_id": "GAP-V1212-033",
+      "priority": "P1",
+      "area": "Consilium 20 waves",
+      "verified_gap": "20 волн и 3-5 советников пока source-only",
+      "action": "Native wave receipts, cost/evidence budgets, final judge",
+      "acceptance": "Wave не увеличивается без decision-changing evidence",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-034",
+      "priority": "P1",
+      "area": "Self-rewrite",
+      "verified_gap": "Кодовый selfwork может быть непроверенным и не воспроизводимым",
+      "action": "Sandbox worktree→tests→review→atomic deploy/revert",
+      "acceptance": "Новый код улучшает тесты без самопроизвольных writes",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-035",
+      "priority": "P2",
+      "area": "KV/batching/speculative",
+      "verified_gap": "Оптимизации llama.cpp не проверены на K1",
+      "action": "A/B p50,p95,tokens/sec cache hit/VRAM",
+      "acceptance": "Измеримый выигрыш без регрессии качества",
+      "status": "PENDING_BENCHMARK"
+    },
+    {
+      "gap_id": "GAP-V1212-036",
+      "priority": "P2",
+      "area": "OCR RU/ES",
+      "verified_gap": "Не проверена связка v5 RU + v6 ES/EN",
+      "action": "Дифференцировать OCR маршруты по скрипту и языку",
+      "acceptance": "WER/CER тесты русского и испанского",
+      "status": "OPEN"
+    },
+    {
+      "gap_id": "GAP-V1212-037",
+      "priority": "P2",
+      "area": "Night distillation",
+      "verified_gap": "Ночная самообучаемость без безопасного датасета",
+      "action": "Train только on accepted+consented examples, holdout regression",
+      "acceptance": "Отдельная версия модели и независимая оценка",
+      "status": "SOURCE_ONLY"
+    },
+    {
+      "gap_id": "GAP-V1212-038",
+      "priority": "P2",
+      "area": "Полнота канона",
+      "verified_gap": "4 524 ID сохранены, фактическое исполнение не подтверждено",
+      "action": "Реестр id→code path→PID→evidence→acceptance",
+      "acceptance": "Ни один ID не выдан за RUNNING без наблюдения",
+      "status": "SOURCE_ID_VERIFIED_ONLY"
+    },
+    {
+      "gap_id": "GAP-V1212-039",
+      "priority": "P2",
+      "area": "24/7 ресурсная жизнь",
+      "verified_gap": "Нет подтверждённой устойчивости службы сутки",
+      "action": "Мониторинг heartbeat, RAM leaks, task success, p95, restarts",
+      "acceptance": "24-часовой native soak без ложных DONE",
+      "status": "NATIVE_HOLD"
+    },
+    {
+      "gap_id": "GAP-V1212-040",
+      "priority": "P2",
+      "area": "Licenses/model origins",
+      "verified_gap": "Новая модельная загрузка без финишного acceptance license/privacy",
+      "action": "Pinned source, license/PII provenance policy",
+      "acceptance": "Только разрешённые модели и данные в runtime",
+      "status": "OPEN"
+    }
+  ]
+}
