@@ -12,7 +12,8 @@
     "life_appendix": "https://docs.google.com/document/d/1pSLutoMpfvxrgllT_WiQFpUZ2P7yd-CM7RCeF3fDw5Q/edit",
     "UC530": "https://docs.google.com/spreadsheets/d/1ETykVzJFw3cZ_k99o_sO-9Qr2IwiJpwud_ew-G3rI-k/edit",
     "organism": "deploy/nox_organism_contracts_v12.json@8411363dfedbb23be2e7379358468e08c2d245a9",
-    "organism_v12_6": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490"
+    "organism_v12_6": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+    "v12_7_passport_runtime": "deploy/nox_passport_runtime_v12_7.py"
   },
   "namespace_codes": {
     "CAT": 1,
@@ -83,7 +84,12 @@
     "BLD": 66,
     "BRH": 67,
     "BDY": 68,
-    "OLK": 69
+    "OLK": 69,
+    "MIC": 70,
+    "DL": 71,
+    "DEL": 72,
+    "GOV": 73,
+    "PIR": 74
   },
   "opcodes": {
     "INVOKE_INTAKE": 4097,
@@ -144,14 +150,17 @@
     "CODER": 3,
     "CONN": 18,
     "CTX": 20,
+    "DEL": 13,
     "DEP": 24,
     "DES": 325,
+    "DL": 19,
     "DRM": 14,
     "EVL": 20,
     "EXT": 8,
     "F": 250,
     "FG": 25,
     "GOL": 20,
+    "GOV": 20,
     "I": 89,
     "IDM": 20,
     "IMP": 12,
@@ -163,6 +172,7 @@
     "LVB": 76,
     "LYM": 29,
     "M": 202,
+    "MIC": 28,
     "MOD": 91,
     "NEG": 100,
     "NXC": 54,
@@ -171,6 +181,7 @@
     "OP": 38,
     "ORG": 15,
     "PAS": 20,
+    "PIR": 12,
     "PLINK": 24,
     "POS": 125,
     "RDC": 18,
@@ -202,7 +213,8 @@
     "v12.5 created typed target contracts for time, goals, simulated dreams, continuity, knowledge, relations, reality checking and improvement; NOX consciousness and omniscience NOT claimed.",
     "v12.5 corrected exact original UC source spreadsheet row positions; 15 organ contracts ORG-0001..0015 retain original ORG-BODY etc as aliases.",
     "v12.5 adds PAS-0001..0020 for autonomous source-driven passport reconciliation; Drive auto-write needs authorized sync and readback.",
-    "v12.6 LYM-001..029 BLD-001..012 BRH-001..012 BDY-001..012 OLK-001..036 are specification codes only; no K1 runtime claims."
+    "v12.6 LYM-001..029 BLD-001..012 BRH-001..012 BDY-001..012 OLK-001..036 are specification codes only; no K1 runtime claims.",
+    "v12.7 machine passport adds MIC-001..028, DL-001..019, DEL-001..013, GOV-001..020, PIR-001..012; never fabricate running status."
   ],
   "entries": [
     {
@@ -3714,6 +3726,175 @@
       "code64": "0x001e7adffe61"
     },
     {
+      "id": "DEL-001",
+      "ns": "DEL",
+      "name": "STAGED_INCOMPLETE_FILES",
+      "code64": "0x0048b410be34",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "/workspace/nox/models/**/*.incomplete|*.part",
+      "decision": "DRY_RUN_ONLY",
+      "acceptance": "candidates must be older than active downloads; no open fd; SHA log",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-002",
+      "ns": "DEL",
+      "name": "ORPHAN_HF_CACHE",
+      "code64": "0x0048b710c2ed",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "HF cache blobs unreferenced by snapshots",
+      "decision": "DRY_RUN_ONLY",
+      "acceptance": "cross-check all snapshot links and active download processes",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-003",
+      "ns": "DEL",
+      "name": "EXACT_BYTE_DUPLICATES",
+      "code64": "0x0048b610c15a",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "same file SHA256, different cache paths",
+      "decision": "QUARANTINE_AFTER_BACKUP",
+      "acceptance": "at least one verified master outside quarantine; cold-start rollback",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-004",
+      "ns": "DEL",
+      "name": "HISTORICAL_EXCLUDE_23",
+      "code64": "0x0048b110b97b",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "23 old EXCLUDE records not yet reconciled by full name",
+      "decision": "HOLD_NAMES_MISSING",
+      "acceptance": "do not guess paths, compare dated source with current 91",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-005",
+      "ns": "DEL",
+      "name": "HISTORICAL_COMPARE_27",
+      "code64": "0x0048b010b7e8",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "27 old COMPARE model decisions",
+      "decision": "HOLD_UNTIL_AB",
+      "acceptance": "A/B equal test; no performance regression",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-006",
+      "ns": "DEL",
+      "name": "HISTORICAL_HOLD_7",
+      "code64": "0x0048b310bca1",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "7 historical HOLD items",
+      "decision": "KEEP_HOLD",
+      "acceptance": "do not delete from HOLD status",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-007",
+      "ns": "DEL",
+      "name": "CMI_Q4_Q8",
+      "code64": "0x0048b210bb0e",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "comparison weights for LONG",
+      "decision": "KEEP_ROLLBACK_MASTER",
+      "acceptance": "no memory switch before S03 replay and cold-start",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-008",
+      "ns": "DEL",
+      "name": "NATIVE_MMPROJ_AND_MAIN",
+      "code64": "0x0048ad10b32f",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "main body+projector+original backup",
+      "decision": "NEVER_DELETE",
+      "acceptance": "still required for vision and source parity",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-009",
+      "ns": "DEL",
+      "name": "S03_AND_FINAL_S1",
+      "code64": "0x0048ac10b19c",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "authoritative memory and build snapshots",
+      "decision": "NEVER_DELETE",
+      "acceptance": "identity and memory continuity",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-010",
+      "ns": "DEL",
+      "name": "DEEPSEEK_OLD_NOT_IN_MAP",
+      "code64": "0x00482f0dae3e",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "old DeepSeek V4.1 Flash requested for retirement",
+      "decision": "HOLD_SOURCE_NOT_LOCATED",
+      "acceptance": "only if exact model path and dependency census confirms unused",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-011",
+      "ns": "DEL",
+      "name": "INACTIVE_ORPHAN_MODEL_PATHS",
+      "code64": "0x0048300dafd1",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "directories not found in current model_map",
+      "decision": "QUARANTINE_AFTER_BACKUP",
+      "acceptance": "no open mapped files, owner approval, master checksum, restore probe",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-012",
+      "ns": "DEL",
+      "name": "OLD_WORKING_KV_CACHE",
+      "code64": "0x00482d0dab18",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "expired KV scratch after version bump",
+      "decision": "HOLD_UNTIL_SAFE_GC",
+      "acceptance": "never clear live chat KV",
+      "delete_performed": false
+    },
+    {
+      "id": "DEL-013",
+      "ns": "DEL",
+      "name": "TEMP_BUILD_OUTPUT",
+      "code64": "0x00482e0dacab",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "candidate_path": "old compiled scratch, never source code",
+      "decision": "DRY_RUN_ONLY",
+      "acceptance": "must not include project states, code, Git or backups",
+      "delete_performed": false
+    },
+    {
       "id": "DEP-001",
       "ns": "DEP",
       "name": "MODEL_REGISTRY → brain_boot",
@@ -7202,6 +7383,272 @@
       "source_kind": "EXISTING_SOURCE_REGISTRY",
       "runtime_status": "UNKNOWN_NO_LIVE_CENSUS",
       "code64": "0x00101e154776"
+    },
+    {
+      "id": "DL-001",
+      "ns": "DL",
+      "name": "silero-vad",
+      "code64": "0x004787b1ca63",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-046",
+      "decision": "STAGE_IF_MISSING",
+      "priority": "P0",
+      "path": "models/voice/silero-vad",
+      "acceptance": "voice latency/VAD false positives"
+    },
+    {
+      "id": "DL-002",
+      "ns": "DL",
+      "name": "coderankembed-gguf",
+      "code64": "0x004788b1cbf6",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-072",
+      "decision": "STAGE_IF_MISSING",
+      "priority": "P0",
+      "path": "models/memory/coderankembed-gguf",
+      "acceptance": "source-code retrieval hit@k and p95"
+    },
+    {
+      "id": "DL-003",
+      "ns": "DL",
+      "name": "dinov2-small",
+      "code64": "0x004789b1cd89",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-080",
+      "decision": "STAGE_IF_MISSING",
+      "priority": "P1",
+      "path": "models/vision/dinov2-small",
+      "acceptance": "visual event feature agreement"
+    },
+    {
+      "id": "DL-004",
+      "ns": "DL",
+      "name": "qwen3-reranker-0.6b",
+      "code64": "0x00478ab1cf1c",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-019",
+      "decision": "STAGE_IF_MISSING",
+      "priority": "P1",
+      "path": "models/memory/qwen3-reranker-0.6b",
+      "acceptance": "memory recall hit@1, contradiction and p95"
+    },
+    {
+      "id": "DL-005",
+      "ns": "DL",
+      "name": "arch-router-1.5b",
+      "code64": "0x00478bb1d0af",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-062",
+      "decision": "CANDIDATE_COMPARISON_ONLY",
+      "priority": "P2",
+      "path": "models/spec/arch-router-1.5b",
+      "acceptance": "routing accuracy versus current heuristic"
+    },
+    {
+      "id": "DL-006",
+      "ns": "DL",
+      "name": "qwen3-asr-0.6b",
+      "code64": "0x00478cb1d242",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-070",
+      "decision": "HOLD_UNTIL_STT_API_FIXED",
+      "priority": "P2",
+      "path": "models/voice/qwen3-asr-0.6b",
+      "acceptance": "RU/ES word error and streaming E2E"
+    },
+    {
+      "id": "DL-007",
+      "ns": "DL",
+      "name": "qwen3-embed-0.6b",
+      "code64": "0x00478db1d3d5",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-020",
+      "decision": "HOLD_INDEX_DIMENSION_MIGRATION",
+      "priority": "P2",
+      "path": "models/memory/qwen3-embed-0.6b",
+      "acceptance": "do not switch from 1024 index without versioned migration"
+    },
+    {
+      "id": "DL-008",
+      "ns": "DL",
+      "name": "mdeberta-xnli",
+      "code64": "0x00478eb1d568",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-022",
+      "decision": "PREFER_EXISTING_IF_PRESENT",
+      "priority": "P1",
+      "path": "models/spec/nli",
+      "acceptance": "NLI false contradiction and numeric claims"
+    },
+    {
+      "id": "DL-009",
+      "ns": "DL",
+      "name": "skywork-reward-small",
+      "code64": "0x00478fb1d6fb",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-016",
+      "decision": "HOLD_RESOURCE_BUDGET",
+      "priority": "P3",
+      "path": "models/judge/skywork-reward-1.7b",
+      "acceptance": "critic differentiates errors from style"
+    },
+    {
+      "id": "DL-010",
+      "ns": "DL",
+      "name": "qwen3-4b-thinking-2507",
+      "code64": "0x00478cb410d9",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-061",
+      "decision": "HOLD_RESOURCE_BUDGET",
+      "priority": "P3",
+      "path": "models/spec/qwen3-4b-thinking-2507",
+      "acceptance": "verified mathematical claims and latency"
+    },
+    {
+      "id": "DL-011",
+      "ns": "DL",
+      "name": "qwen3guard-0.6b",
+      "code64": "0x00478bb40f46",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-052",
+      "decision": "HOLD_LICENSE_RUNTIME_PROOF",
+      "priority": "P3",
+      "path": "models/guard/Qwen3Guard-Gen-0.6B",
+      "acceptance": "permissions + protection regression"
+    },
+    {
+      "id": "DL-012",
+      "ns": "DL",
+      "name": "whisper-small",
+      "code64": "0x00478ab40db3",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-045",
+      "decision": "KEEP_AND_REPAIR_ADAPTER",
+      "priority": "P2",
+      "path": "models/voice/whisper-small",
+      "acceptance": "STT :8093 must become E2E READY first"
+    },
+    {
+      "id": "DL-013",
+      "ns": "DL",
+      "name": "qwen3-embed-4b",
+      "code64": "0x004789b40c20",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-054",
+      "decision": "KEEP_MASTER_NO_DOWNLOAD",
+      "priority": "P0",
+      "path": "models/memory/qwen3-embed-4b",
+      "acceptance": "2560 dimension index not compatible with old 1024 index"
+    },
+    {
+      "id": "DL-014",
+      "ns": "DL",
+      "name": "body",
+      "code64": "0x004790b41725",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-001",
+      "decision": "KEEP_ACTIVE_MASTER_NO_DOWNLOAD",
+      "priority": "P0",
+      "path": "models/body/unsloth/Qwen3.6-35B-A3B-GGUF",
+      "acceptance": "maintain Qwen3.6+native mmproj and TTFT"
+    },
+    {
+      "id": "DL-015",
+      "ns": "DL",
+      "name": "coder-30b",
+      "code64": "0x00478fb41592",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-004",
+      "decision": "KEEP_AND_YIELD",
+      "priority": "P2",
+      "path": "models/agents/qwen3coder30b",
+      "acceptance": "single GPU broker + STOP lease"
+    },
+    {
+      "id": "DL-016",
+      "ns": "DL",
+      "name": "qwen3-vl-8b",
+      "code64": "0x00478eb413ff",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-056",
+      "decision": "HOLD_DUPLICATE_NATIVE_VISION",
+      "priority": "P3",
+      "path": "models/vision/qwen3-vl-8b",
+      "acceptance": "native projector already prioritized"
+    },
+    {
+      "id": "DL-017",
+      "ns": "DL",
+      "name": "flux2-klein-4b",
+      "code64": "0x00478db4126c",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-088",
+      "decision": "HOLD_HEAVY_GPU_TIER",
+      "priority": "P3",
+      "path": "models/mx/flux2klein",
+      "acceptance": "creative only if chat yielded; requires 24G plus overhead"
+    },
+    {
+      "id": "DL-018",
+      "ns": "DL",
+      "name": "draft-qwen3-0.6b",
+      "code64": "0x004794b41d71",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-067",
+      "decision": "HOLD_SPECULATIVE_AB",
+      "priority": "P3",
+      "path": "models/draft/qwen3-0.6b",
+      "acceptance": "model tokenizer/acceptance pair must match"
+    },
+    {
+      "id": "DL-019",
+      "ns": "DL",
+      "name": "qwen3-reranker-4b",
+      "code64": "0x004793b41bde",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_model_printpatch_manifest_v12_6.json@543550860e6293b9030b4d342f6dae8e5db4ac2f",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_id": "MOD-055",
+      "decision": "HOLD_DUPE_SMALLEST_FIRST",
+      "priority": "P3",
+      "path": "models/memory/qwen3-reranker-4b",
+      "acceptance": "compare 0.6B candidate before 4B"
     },
     {
       "id": "DRM-0001",
@@ -11140,6 +11587,266 @@
       "source_crossrefs": "M070-M096 S15-S17",
       "contract": "superseded links; no delete",
       "acceptance": "Obsolete goals never reused"
+    },
+    {
+      "id": "GOV-001",
+      "ns": "GOV",
+      "name": "DISK_BELOW_RESERVE",
+      "code64": "0x00495d76a56d",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "LYM-001",
+      "priority": "P0",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-002",
+      "ns": "GOV",
+      "name": "RAM_HEADROOM_LOW",
+      "code64": "0x00495a76a0b4",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "BDY-002",
+      "priority": "P0",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-003",
+      "ns": "GOV",
+      "name": "GPU_METRICS_UNKNOWN",
+      "code64": "0x00495b76a247",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "BDY-003",
+      "priority": "P1",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-004",
+      "ns": "GOV",
+      "name": "GPU_TARGET_REACHED",
+      "code64": "0x004958769d8e",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "BRH-003",
+      "priority": "P0",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-005",
+      "ns": "GOV",
+      "name": "OWNER_NATIVE_UNBOUND",
+      "code64": "0x004959769f21",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-NERVES",
+      "priority": "P0",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-006",
+      "ns": "GOV",
+      "name": "STEP0_RECEIPTS_MISSING",
+      "code64": "0x004956769a68",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "TASK-003",
+      "priority": "P1",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-007",
+      "ns": "GOV",
+      "name": "S03_AUTHORITATIVE_UNBOUND",
+      "code64": "0x004957769bfb",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-LONG-MEMORY",
+      "priority": "P0",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-008",
+      "ns": "GOV",
+      "name": "COMBANK_NATIVE_UNVERIFIED",
+      "code64": "0x004954769742",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-E2E",
+      "priority": "P0",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-009",
+      "ns": "GOV",
+      "name": "CASCADE_GPU_LEASE_SPLIT",
+      "code64": "0x0049557698d5",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-NERVES",
+      "priority": "P0",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-010",
+      "ns": "GOV",
+      "name": "MODEL_POST_UNVERIFIED",
+      "code64": "0x00494278b983",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-BREATH",
+      "priority": "P1",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-011",
+      "ns": "GOV",
+      "name": "LIVE_SELFWORK_RELEASE_CONFLICT",
+      "code64": "0x00494178b7f0",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-ACT",
+      "priority": "P0",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-012",
+      "ns": "GOV",
+      "name": "CANON_SOURCE_UNKNOWN",
+      "code64": "0x00494478bca9",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-LONG-MEMORY",
+      "priority": "P1",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-013",
+      "ns": "GOV",
+      "name": "ALWAYS_FINAL_CRITIC",
+      "code64": "0x00494378bb16",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-BRAIN",
+      "priority": "P2",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-014",
+      "ns": "GOV",
+      "name": "ALWAYS_TYPED_BLOOD",
+      "code64": "0x00494678bfcf",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-BLOOD",
+      "priority": "P2",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-015",
+      "ns": "GOV",
+      "name": "ALWAYS_SINGLE_LYMPH",
+      "code64": "0x00494578be3c",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-LYMPH",
+      "priority": "P2",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-016",
+      "ns": "GOV",
+      "name": "ALWAYS_CODE_STAGE_TEST",
+      "code64": "0x00494878c2f5",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-GROWTH",
+      "priority": "P2",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-017",
+      "ns": "GOV",
+      "name": "ALWAYS_SIMULATED_NIGHT",
+      "code64": "0x00494778c162",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-SLEEP",
+      "priority": "P2",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-018",
+      "ns": "GOV",
+      "name": "ALWAYS_TRUST_MODEL_SOURCE",
+      "code64": "0x00494a78c61b",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-NUTRITION",
+      "priority": "P2",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-019",
+      "ns": "GOV",
+      "name": "ALWAYS_CONSENTED_PERCEPTION",
+      "code64": "0x00494978c488",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-PERCEPTION",
+      "priority": "P2",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
+    },
+    {
+      "id": "GOV-020",
+      "ns": "GOV",
+      "name": "ALWAYS_HEARTBEAT_NOT_PASS",
+      "code64": "0x0049d0714a48",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "linked_component": "ORG-HEART",
+      "priority": "P2",
+      "origin": "deploy/nox_self_governance_v12_7.py",
+      "action_kind": "PROPOSE_ONLY"
     },
     {
       "id": "I01",
@@ -16585,6 +17292,657 @@
       "code64": "0x0004eb6b1388"
     },
     {
+      "id": "MIC-001",
+      "ns": "MIC",
+      "name": "Состояние и наблюдение 24/7",
+      "code64": "0x0046a7de925a",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "CPU_DETERMINISTIC",
+      "residency": "ALWAYS_PASSIVE",
+      "linked_capabilities": [
+        "M097",
+        "M106",
+        "S01",
+        "S10",
+        "AWA-001"
+      ],
+      "implementation_source": "nox_metacognition_v12.py",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-002",
+      "ns": "MIC",
+      "name": "Кворум A/B/C; ограниченное восстановление",
+      "code64": "0x0046a6de90c7",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "CPU_DETERMINISTIC",
+      "residency": "ALWAYS_PASSIVE",
+      "linked_capabilities": [
+        "S08",
+        "M189",
+        "M190"
+      ],
+      "implementation_source": "nox_autonomic_micro_v12.py",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-003",
+      "ns": "MIC",
+      "name": "Учёт новых/старых ID и графа процессов",
+      "code64": "0x0046a5de8f34",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "CPU_DETERMINISTIC",
+      "residency": "PASSIVE_AFTER_REVIEW",
+      "linked_capabilities": [
+        "IDM-001",
+        "PAS-0003",
+        "M191"
+      ],
+      "implementation_source": "nox_identity_autoreg_v12.py",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-004",
+      "ns": "MIC",
+      "name": "Ориентация в времени, событиях и последствиях",
+      "code64": "0x0046a4de8da1",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "CPU_DETERMINISTIC",
+      "residency": "ALWAYS_PASSIVE",
+      "linked_capabilities": [
+        "S34",
+        "M045",
+        "M046",
+        "TIM-0001"
+      ],
+      "implementation_source": "nox_metacognition_v12.py",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-005",
+      "ns": "MIC",
+      "name": "Цели, ограничения и обещания",
+      "code64": "0x0046a3de8c0e",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "CPU_DETERMINISTIC",
+      "residency": "EVENT_DRIVEN",
+      "linked_capabilities": [
+        "S03",
+        "S16",
+        "S24",
+        "M070",
+        "GOL-0001"
+      ],
+      "implementation_source": "existing TaskPacket+S03",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-006",
+      "ns": "MIC",
+      "name": "Обнаружение полезных пробелов и идей",
+      "code64": "0x0046a2de8a7b",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "CPU_DETERMINISTIC",
+      "residency": "EVENT_DRIVEN",
+      "linked_capabilities": [
+        "S15",
+        "M172",
+        "M173",
+        "ROL-011"
+      ],
+      "implementation_source": "council_run.py::next_wave",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-007",
+      "ns": "MIC",
+      "name": "Модель состояния и мотивации (не субъективные чувства)",
+      "code64": "0x0046a1de88e8",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "CPU_DETERMINISTIC",
+      "residency": "ALWAYS_PASSIVE",
+      "linked_capabilities": [
+        "S04",
+        "S29",
+        "S30",
+        "SNS-001"
+      ],
+      "implementation_source": "proposed typed PAD controller",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-008",
+      "ns": "MIC",
+      "name": "Ночной replay принятых эпизодов",
+      "code64": "0x0046a0de8755",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "CPU_DETERMINISTIC",
+      "residency": "OFF_PEAK_WITH_PERMISSION",
+      "linked_capabilities": [
+        "S05",
+        "S31",
+        "S33",
+        "DRM-0004"
+      ],
+      "implementation_source": "existing S03 owner-approved stream",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-009",
+      "ns": "MIC",
+      "name": "Определять участки речи",
+      "code64": "0x00469fde85c2",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-046"
+      ],
+      "model_names": [
+        "silero-vad"
+      ],
+      "device": "CPU",
+      "residency": "ALWAYS_WHEN_AUDIO_CONSENT",
+      "linked_capabilities": [
+        "S56",
+        "M168",
+        "S35"
+      ],
+      "implementation_source": "nox_cpu_vad existing adapter",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-010",
+      "ns": "MIC",
+      "name": "Быстрый поиск функций в коде",
+      "code64": "0x004622db8264",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-072"
+      ],
+      "model_names": [
+        "coderankembed-gguf"
+      ],
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "linked_capabilities": [
+        "M049",
+        "M060",
+        "C08"
+      ],
+      "implementation_source": "nox memory/code retrieval",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-011",
+      "ns": "MIC",
+      "name": "Признаки видеокадров и событий",
+      "code64": "0x004623db83f7",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-080"
+      ],
+      "model_names": [
+        "dinov2-small"
+      ],
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "linked_capabilities": [
+        "M168",
+        "C04",
+        "S35"
+      ],
+      "implementation_source": "visual preprocess adapter",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-012",
+      "ns": "MIC",
+      "name": "Черновик для speculative decoding",
+      "code64": "0x004624db858a",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-044",
+        "MOD-067"
+      ],
+      "model_names": [
+        "draft-0.5b",
+        "draft-qwen3-0.6b"
+      ],
+      "device": "CPU",
+      "residency": "ON_DEMAND_AFTER_AB",
+      "linked_capabilities": [
+        "M026",
+        "M144"
+      ],
+      "implementation_source": "native main speculative adapter",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-013",
+      "ns": "MIC",
+      "name": "Переранжирование эпизодов памяти",
+      "code64": "0x004625db871d",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-019",
+        "MOD-018"
+      ],
+      "model_names": [
+        "qwen3-reranker-0.6b",
+        "bge-reranker"
+      ],
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "linked_capabilities": [
+        "M049",
+        "M066",
+        "M069"
+      ],
+      "implementation_source": "existing svod stage_rerank",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-014",
+      "ns": "MIC",
+      "name": "Быстрая векторизация воспоминаний",
+      "code64": "0x00461edb7c18",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-020",
+        "MOD-054"
+      ],
+      "model_names": [
+        "qwen3-embed-0.6b",
+        "qwen3-embed-4b"
+      ],
+      "device": "CPU",
+      "residency": "ON_DEMAND_INDEX_MIGRATION",
+      "linked_capabilities": [
+        "M050",
+        "M055",
+        "M065"
+      ],
+      "implementation_source": "existing S03 retrieval + versioned index",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-015",
+      "ns": "MIC",
+      "name": "Проверка логических противоречий",
+      "code64": "0x00461fdb7dab",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-022",
+        "MOD-082"
+      ],
+      "model_names": [
+        "mdeberta-xnli",
+        "mdeberta-mnli-xnli"
+      ],
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "linked_capabilities": [
+        "M015",
+        "M016",
+        "M040",
+        "ROL-019"
+      ],
+      "implementation_source": "svod.py::stage_nli",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-016",
+      "ns": "MIC",
+      "name": "Классификация безопасности сообщений",
+      "code64": "0x004620db7f3e",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-052"
+      ],
+      "model_names": [
+        "qwen3guard-0.6b"
+      ],
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "linked_capabilities": [
+        "M182",
+        "S20",
+        "ROL-058"
+      ],
+      "implementation_source": "policy guard adapter",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-017",
+      "ns": "MIC",
+      "name": "Выбор ресурсоэффективного исполнителя",
+      "code64": "0x004621db80d1",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-062"
+      ],
+      "model_names": [
+        "arch-router-1.5b"
+      ],
+      "device": "CPU",
+      "residency": "ON_DEMAND_LICENSE_REVIEW",
+      "linked_capabilities": [
+        "M093",
+        "M194",
+        "ROL-013"
+      ],
+      "implementation_source": "existing router + topology",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-018",
+      "ns": "MIC",
+      "name": "Распознавание голоса RU/ES",
+      "code64": "0x00461adb75cc",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-045",
+        "MOD-070"
+      ],
+      "model_names": [
+        "whisper-small",
+        "qwen3-asr-0.6b"
+      ],
+      "device": "CPU",
+      "residency": "ON_DEMAND_AFTER_STT_REPAIR",
+      "linked_capabilities": [
+        "C04",
+        "M168",
+        "S56"
+      ],
+      "implementation_source": "existing :8093 STT route",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-019",
+      "ns": "MIC",
+      "name": "Проверка количественных выводов",
+      "code64": "0x00461bdb775f",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-061"
+      ],
+      "model_names": [
+        "qwen3-4b-thinking-2507"
+      ],
+      "device": "CPU",
+      "residency": "ON_DEMAND",
+      "linked_capabilities": [
+        "M011",
+        "M012",
+        "ROL-018"
+      ],
+      "implementation_source": "math verifier API",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-020",
+      "ns": "MIC",
+      "name": "Критика перед показом ответа",
+      "code64": "0x004694e2f19f",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-022",
+        "MOD-016"
+      ],
+      "model_names": [
+        "mdeberta-xnli",
+        "skywork-reward-small"
+      ],
+      "device": "CPU",
+      "residency": "EVENT_DRIVEN",
+      "linked_capabilities": [
+        "ROL-017",
+        "CAS-024",
+        "CAS-025",
+        "RDC-0002"
+      ],
+      "implementation_source": "council_bridge.py + svod.py",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-021",
+      "ns": "MIC",
+      "name": "Главный голос и синтез NOX",
+      "code64": "0x004693e2f00c",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-001"
+      ],
+      "model_names": [
+        "body"
+      ],
+      "device": "GPU",
+      "residency": "CHAT_PRIORITY_RESIDENT_IF_ADMITTED",
+      "linked_capabilities": [
+        "C01",
+        "ROL-001",
+        "CAS-026"
+      ],
+      "implementation_source": "nox_coder? body native :8104",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-022",
+      "ns": "MIC",
+      "name": "Использование родного mmproj MAIN",
+      "code64": "0x004696e2f4c5",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-001"
+      ],
+      "model_names": [
+        "body"
+      ],
+      "device": "GPU",
+      "residency": "ON_DEMAND_SHARE_MAIN",
+      "linked_capabilities": [
+        "C04",
+        "M168"
+      ],
+      "implementation_source": "native projector same model revision",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-023",
+      "ns": "MIC",
+      "name": "Исполнитель собственного кода",
+      "code64": "0x004695e2f332",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-004"
+      ],
+      "model_names": [
+        "coder-30b"
+      ],
+      "device": "GPU",
+      "residency": "ON_DEMAND_YIELD",
+      "linked_capabilities": [
+        "C08",
+        "CODER-02",
+        "M127"
+      ],
+      "implementation_source": "existing coder process",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-024",
+      "ns": "MIC",
+      "name": "Независимые советники волнами и свод",
+      "code64": "0x004690e2eb53",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-001",
+        "MOD-005"
+      ],
+      "model_names": [
+        "body",
+        "qwen3-30b-a3b"
+      ],
+      "device": "GPU",
+      "residency": "EVENT_DRIVEN_YIELD",
+      "linked_capabilities": [
+        "ROL-013",
+        "ROL-014",
+        "ROL-011",
+        "ROL-006"
+      ],
+      "implementation_source": "council_bridge + svod",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-025",
+      "ns": "MIC",
+      "name": "Генерация изображений и правка",
+      "code64": "0x00468fe2e9c0",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [
+        "MOD-088"
+      ],
+      "model_names": [
+        "flux2-klein-4b"
+      ],
+      "device": "GPU",
+      "residency": "ON_DEMAND_NO_CHAT_PREEMPTION",
+      "linked_capabilities": [
+        "C04",
+        "DES-TRANS-001"
+      ],
+      "implementation_source": "ComfyUI candidate",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-026",
+      "ns": "MIC",
+      "name": "Ночное обучение на принятом опыте",
+      "code64": "0x004692e2ee79",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "GPU",
+      "residency": "OFF_BY_DEFAULT_OWNER_ONLY",
+      "linked_capabilities": [
+        "C08",
+        "M122",
+        "M133",
+        "M139"
+      ],
+      "implementation_source": "FORGE train gate",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-027",
+      "ns": "MIC",
+      "name": "Контекст LONG через CMI после экзамена",
+      "code64": "0x004691e2ece6",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "CPU",
+      "residency": "CANDIDATE_NOT_IN_LIVE_MAP",
+      "linked_capabilities": [
+        "M053",
+        "M059",
+        "S12"
+      ],
+      "implementation_source": "existing CMI Q4/Q8 only",
+      "acceptance": "REQUIRED"
+    },
+    {
+      "id": "MIC-028",
+      "ns": "MIC",
+      "name": "WORKING через LFM3 QAD только после A/B",
+      "code64": "0x00469ce2fe37",
+      "source_kind": "TYPED_SOURCE_CONTRACT",
+      "source_document": "deploy/nox_micro_runtime_policy_v12_6.json@ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "model_ids": [],
+      "model_names": [],
+      "device": "CPU",
+      "residency": "CANDIDATE_NOT_IN_LIVE_MAP",
+      "linked_capabilities": [
+        "CTX-002",
+        "M103",
+        "S09"
+      ],
+      "implementation_source": "LFM3-1.7B QAD Q4_0",
+      "acceptance": "REQUIRED"
+    },
+    {
       "id": "MOD-001",
       "ns": "MOD",
       "name": "body",
@@ -21435,6 +22793,150 @@
       "source_document": "NOX v12.5 master passport",
       "source_kind": "PASSPORT_AUTOGOVERNANCE",
       "state": "PROPOSED_SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PIR-001",
+      "ns": "PIR",
+      "name": "VALIDATE_BASE_REGISTRY",
+      "code64": "0x004aaf9cc53a",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Check all IDs, namespace and code64 CRC uniqueness",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-002",
+      "ns": "PIR",
+      "name": "VALIDATE_REFERENCES",
+      "code64": "0x004aae9cc3a7",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Validate every linked organ/model/role known or HOLD",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-003",
+      "ns": "PIR",
+      "name": "PRESERVE_ALIAS",
+      "code64": "0x004aad9cc214",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Keep original ORG, UC, and historical source references",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-004",
+      "ns": "PIR",
+      "name": "COMPILE_BINARY_INDEX",
+      "code64": "0x004aac9cc081",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Compress typed ID index as NOX code-only artifact",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-005",
+      "ns": "PIR",
+      "name": "VERIFY_BINARY_ROUNDTRIP",
+      "code64": "0x004aab9cbeee",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Decompress and hash-check exact entries",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-006",
+      "ns": "PIR",
+      "name": "LOOKUP_BY_ID",
+      "code64": "0x004aaa9cbd5b",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Lookup source, provenance, acceptance, code64",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-007",
+      "ns": "PIR",
+      "name": "LOOKUP_BY_NUMERIC_CODE",
+      "code64": "0x004aa99cbbc8",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Lookup numeric SuperCode payload contracts",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-008",
+      "ns": "PIR",
+      "name": "PREPARE_MODEL_ROUTER",
+      "code64": "0x004aa89cba35",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Use MOD source IDs and micro model mappings",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-009",
+      "ns": "PIR",
+      "name": "PREPARE_CONSILIUM",
+      "code64": "0x004aa79cb8a2",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Advisors complement, critic then revision and final check",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-010",
+      "ns": "PIR",
+      "name": "PREPARE_SELFVIEW",
+      "code64": "0x004aaa9a7ec4",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Read-only metadata exposed to existing NOX awareness adapter",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-011",
+      "ns": "PIR",
+      "name": "PUBLISH_DERIVED_TO_K1",
+      "code64": "0x004aab9a8057",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Under state/ derived immutable passport, no S03 writes",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
+    },
+    {
+      "id": "PIR-012",
+      "ns": "PIR",
+      "name": "VERIFY_NATIVE_RECEIPT",
+      "code64": "0x004aac9a81ea",
+      "source_kind": "PASSPORT_RUNTIME_STAGE",
+      "source_document": "NOX v12.7 source code and passport",
+      "runtime_status": "SOURCE_REGISTERED_RUNTIME_UNVERIFIED",
+      "contract": "Exact file SHA and source hash, no fake model execution",
+      "implementation_path": "deploy/nox_passport_runtime_v12_7.py",
+      "acceptance": "source_verified, runtime untrusted until K1 receipt"
     },
     {
       "id": "PLINK-001",
@@ -54258,5 +55760,22 @@
       "no_report_deletion",
       "no_backup_age_only"
     ]
+  },
+  "passport_compiled_v12_7": {
+    "profile": "SOURCE_OF_TRUTH_REGISTRY_PLUS_EPHEMERAL_BINARY_INDEX",
+    "total_source_ids": 4498,
+    "namespaces": 74,
+    "integrations": [
+      "model_map",
+      "micro_policy",
+      "organism_circulation",
+      "global_policy",
+      "boot_manifest",
+      "printpatch"
+    ],
+    "write_to": "/workspace/nox/state/nox_passport_v12_7.bin",
+    "has_model_weights": false,
+    "source_report": "/workspace/nox/control_reports/NOX_PASSPORT_COMPILE_V12_7.json",
+    "state": "SOURCE_ONLY_NOT_K1_ACCEPTED"
   }
 }
