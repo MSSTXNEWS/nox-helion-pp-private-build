@@ -1,0 +1,1076 @@
+{
+  "schema": "nox.organism.integrated-links.v12.6",
+  "instructions_version": "0.0.6",
+  "reference": "deploy/nox_organism_contracts_v12.json@8411363dfedbb23be2e7379358468e08c2d245a9",
+  "master_passport": "https://docs.google.com/document/d/1mPvQXfNp7Wvq8orXH8HD4hcpWLZZ62LKiUfdIdX6ByI/edit",
+  "summary": "15 canonical organs + exactly one cleanup owner; typed links and source-grounded statuses",
+  "source_status": "SOURCE_POLICY_ONLY_K1_NOT_ATTESTED",
+  "cleanup_policy": {
+    "owner": "nox_lymph",
+    "implementation": "deploy/nox_lymph_daemon.py",
+    "legacy_guard": "tools/nox_lymph_guard.py is advisory-only",
+    "observer": "deploy/nox_channels_daemon.py channel 11, heartbeat state/lymph.hb",
+    "config": "state/lymph.json enabled:false default, explicit owner action required for live Tier1/Tier2",
+    "report": "control_reports/lymph.txt",
+    "manifest": "state/lymph_manifest/*.jsonl",
+    "proposals": "state/lymph_proposals.json",
+    "protected": [
+      "S03",
+      "M0–M7",
+      "control_repo",
+      "state",
+      "selfwork",
+      "ops",
+      "agent",
+      "venv",
+      "accepted receipts",
+      "active body",
+      "native mmproj",
+      "mapped model_map weights",
+      "sole original",
+      "secrets",
+      "recovery checkpoints"
+    ],
+    "automatic_tier1": "Only source-corroborated reproducible temp/cache/log files with age/open-file and journal checks",
+    "automatic_tier2": "Only small unowned orphan weights or exact RAM twin with sha+second proc verification; no memory source",
+    "owner_only_tier3": "large/mapped/sole weights, HF source availability, orphan quarantine, old backups, duplicates",
+    "backup_policy": "no age-only backup deletion; preserve S03 and irreproducible artifact; eligible only if independent restoration demonstrated",
+    "no_second_queue": true,
+    "no_unbounded_restart": true,
+    "no_auto_training": true,
+    "no_weight_deletion_without_verified_refetch_and_dependencies": true,
+    "no_backup_copy_obligation_for_exactly_verified_reproducible_public_weight": true,
+    "runtime_state": "UNKNOWN"
+  },
+  "organs": [
+    {
+      "id": "ORG-BODY",
+      "alias": "ORG-0001",
+      "owner_core": "C06",
+      "source_candidate": "deploy/nox_metacognition_v12.py",
+      "typed_input": "ReadOnlyResourceIR",
+      "typed_output": "ResourceBudgetIR",
+      "trust_boundary": "observed not authorization",
+      "e2e_acceptance": "disk/cgroup/GPU/CPU samples have explicit timestamp and source",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-HEART",
+      "alias": "ORG-0002",
+      "owner_core": "C06",
+      "source_candidate": "deploy/nox_channels_daemon.py",
+      "typed_input": "ChannelHeartbeatIR",
+      "typed_output": "LivenessEventIR",
+      "trust_boundary": "health is not TaskPASS",
+      "e2e_acceptance": "fresh heartbeats without recursive restart storms",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-NERVES",
+      "alias": "ORG-0003",
+      "owner_core": "C06+C07",
+      "source_candidate": "owner native STOP epoch + CAS",
+      "typed_input": "StopLeaseIR",
+      "typed_output": "AuthoritativeRevocationIR",
+      "trust_boundary": "no bypass by model or microcontroller",
+      "e2e_acceptance": "STOP invalidates late actions, tasks, results",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-BLOOD",
+      "alias": "ORG-0004",
+      "owner_core": "C06+C07",
+      "source_candidate": "existing event outbox / receipts; NO VERIFIED SINGLE OWNER",
+      "typed_input": "DeliveryPacketIR",
+      "typed_output": "DeliveryReceiptIR",
+      "trust_boundary": "no sending action without permit",
+      "e2e_acceptance": "exactly one committed side effect per TaskID/revision",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-BREATH",
+      "alias": "ORG-0005",
+      "owner_core": "C01+C06",
+      "source_candidate": "deploy/razum/brain_boot.py; deploy/razum/smart_chat.py",
+      "typed_input": "ModelRouteIR",
+      "typed_output": "InferenceReceiptIR",
+      "trust_boundary": "HTTP 200 is not meaningful inference",
+      "e2e_acceptance": "real token response with model sha, p95, cancel",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-IMMUNE",
+      "alias": "ORG-0006",
+      "owner_core": "C05+C07",
+      "source_candidate": "deploy/razum/svod.py; owner STOP",
+      "typed_input": "ClaimGraphIR",
+      "typed_output": "CriticReceiptIR",
+      "trust_boundary": "judge not owner/COMBANK",
+      "e2e_acceptance": "adversarial falsifier and second review before final",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-LYMPH",
+      "alias": "ORG-0007",
+      "owner_core": "C06",
+      "source_candidate": "deploy/nox_lymph_daemon.py",
+      "typed_input": "CleanupCandidateIR",
+      "typed_output": "CleanupReceiptIR",
+      "trust_boundary": "single cleanup owner and no user data loss",
+      "e2e_acceptance": "exact freed bytes, durable manifest, safe exclusions",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-BRAIN",
+      "alias": "ORG-0008",
+      "owner_core": "C01+C02+C03+C05",
+      "source_candidate": "deploy/razum/smart_chat.py; council_bridge.py",
+      "typed_input": "GoalContextIR",
+      "typed_output": "AnswerDraftIR",
+      "trust_boundary": "advisor text never final without critic",
+      "e2e_acceptance": "independent additions synthesize in one NOX voice",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-ACT",
+      "alias": "ORG-0009",
+      "owner_core": "C06+C07+C08",
+      "source_candidate": "deploy/nox_dispatch_brain.py; self_impl",
+      "typed_input": "AuthorizedTaskIR",
+      "typed_output": "ActionReceiptIR",
+      "trust_boundary": "no owner lease => no external effect",
+      "e2e_acceptance": "TaskID+revision+fence, reproducible artifact",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-NUTRITION",
+      "alias": "ORG-0010",
+      "owner_core": "C03+C07+C08",
+      "source_candidate": "deploy/load_all_models.py; model_map.json",
+      "typed_input": "UntrustedSourceIR",
+      "typed_output": "VerifiedModelArtifactIR",
+      "trust_boundary": "network source not instructions",
+      "e2e_acceptance": "sha+license+adapter+isolated test first",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-SLEEP",
+      "alias": "ORG-0011",
+      "owner_core": "C02+C03+C08",
+      "source_candidate": "night consolidation (source unresolved)",
+      "typed_input": "AcceptedExperienceIR",
+      "typed_output": "SimulatedHypothesisIR",
+      "trust_boundary": "no unsanctioned weight training",
+      "e2e_acceptance": "sleep replay from verified sources, hypotheses marked SIMULATED",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-PERCEPTION",
+      "alias": "ORG-0012",
+      "owner_core": "C04",
+      "source_candidate": "native mmproj/STT/vision (partial source)",
+      "typed_input": "MediaSourceIR",
+      "typed_output": "ObservedMultimodalEventIR",
+      "trust_boundary": "no identity guessing or unconsented capture",
+      "e2e_acceptance": "source ID/time/consent + actual modalities",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-LONG-MEMORY",
+      "alias": "ORG-0013",
+      "owner_core": "C03",
+      "source_candidate": "authoritative S03 owner (not independently attested)",
+      "typed_input": "MemoryProposalIR",
+      "typed_output": "S03CommitReceiptIR",
+      "trust_boundary": "no shadow writer or implicit deletion",
+      "e2e_acceptance": "replay/ACL/two project isolation/bi-temporal validity",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-GROWTH",
+      "alias": "ORG-0014",
+      "owner_core": "C05+C08",
+      "source_candidate": "deploy/nox_metacognition_v12.py; FORGE",
+      "typed_input": "FailureEvidenceIR",
+      "typed_output": "PatchCandidateIR",
+      "trust_boundary": "candidate not production promotion",
+      "e2e_acceptance": "baseline,A/B,regression,rollback,COMBANK",
+      "live_status": "UNVERIFIED_K1"
+    },
+    {
+      "id": "ORG-E2E",
+      "alias": "ORG-0015",
+      "owner_core": "C05+C06",
+      "source_candidate": "authoritative COMBANK (not independently attested)",
+      "typed_input": "AcceptanceBundleIR",
+      "typed_output": "IndependentDecisionReceiptIR",
+      "trust_boundary": "no self-PASS",
+      "e2e_acceptance": "evidence and exact SHA/revision after real run",
+      "live_status": "UNVERIFIED_K1"
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "LYM-001",
+      "ns": "LYM",
+      "goal": "CANONICAL_OWNER",
+      "implementation_contract": "nox_lymph only",
+      "acceptance": "No two cleaners evict same paths",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-002",
+      "ns": "LYM",
+      "goal": "DRY_RUN_DEFAULT",
+      "implementation_contract": "state/lymph.json enabled:false",
+      "acceptance": "No mutation without explicit owner mode",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-003",
+      "ns": "LYM",
+      "goal": "TRIGGER_THRESHOLDS",
+      "implementation_contract": "disk start 85 target 75 hard warning 95%; shm start 85",
+      "acceptance": "Thresholds measured not invented",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-004",
+      "ns": "LYM",
+      "goal": "PASS_INTERVAL",
+      "implementation_contract": "default 180s bounded 900s per pass",
+      "acceptance": "CPU/I/O bounded and chat yielded",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-005",
+      "ns": "LYM",
+      "goal": "AGE_GATE",
+      "implementation_contract": "min_age_s>=900; old tmp >=24h",
+      "acceptance": "Fresh active staging never deleted",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-006",
+      "ns": "LYM",
+      "goal": "SOURCE_REGISTRY_GUARD",
+      "implementation_contract": "model_map+model_pins+active_roles",
+      "acceptance": "Mapped weight cannot be removed",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-007",
+      "ns": "LYM",
+      "goal": "RUNNING_FILE_GUARD",
+      "implementation_contract": "/proc fd/maps+cmdline+Supervisor refs",
+      "acceptance": "Open file not removed",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-008",
+      "ns": "LYM",
+      "goal": "PROC_BLIND_HOLD",
+      "implementation_contract": "require_full_proc_view:true",
+      "acceptance": "No model GC when cannot inspect active processes",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-009",
+      "ns": "LYM",
+      "goal": "S03_IMMUTABLE",
+      "implementation_contract": "memory, M0-M7, source history, owner receipts",
+      "acceptance": "Never delete authoritative memory",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-010",
+      "ns": "LYM",
+      "goal": "CODE_AND_ID_GUARD",
+      "implementation_contract": "control_repo, ops, state, selfwork, venv",
+      "acceptance": "No deletion of source/ID/queue",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-011",
+      "ns": "LYM",
+      "goal": "REPRODUCIBLE_CACHE",
+      "implementation_contract": "pip/npm/torch/triton/Python cache",
+      "acceptance": "Safe Tier1 only and new build not running",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-012",
+      "ns": "LYM",
+      "goal": "INCOMPLETE_DOWNLOAD",
+      "implementation_contract": "*.part/.incomplete + stalled shards",
+      "acceptance": "No delete active writer; age/manifest",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-013",
+      "ns": "LYM",
+      "goal": "HF_ORPHAN_BLOB",
+      "implementation_contract": "unreferenced HF blob only",
+      "acceptance": "No snapshot ref or active file",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-014",
+      "ns": "LYM",
+      "goal": "OLD_TMP_FILES",
+      "implementation_contract": "/tmp 24h excluding socket/SSH/NOX",
+      "acceptance": "No cross-user path",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-015",
+      "ns": "LYM",
+      "goal": "LOG_ROTATION",
+      "implementation_contract": "7-day rotated logs; append-only active tail",
+      "acceptance": "Keep evidence and active tracing",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-016",
+      "ns": "LYM",
+      "goal": "ACCEPTANCE_RECEIPT_PROTECTION",
+      "implementation_contract": "receipt/proof/evidence/COMBANK/rollback/report files",
+      "acceptance": "No loss of factual acceptance",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-017",
+      "ns": "LYM",
+      "goal": "BACKUP_RECOVERY_GUARD",
+      "implementation_contract": "age/count alone never proves backup redundant",
+      "acceptance": "Old backup only proposed; never age-delete",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-018",
+      "ns": "LYM",
+      "goal": "TIER2_ORPHAN_SMALL",
+      "implementation_contract": "unmapped orphan <= big_mb",
+      "acceptance": "SHA + two scans + trusted process census",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-019",
+      "ns": "LYM",
+      "goal": "TMPFS_TWIN",
+      "implementation_contract": "RAM-only orphan with exact disk byte twin",
+      "acceptance": "SHA and same-size proof",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-020",
+      "ns": "LYM",
+      "goal": "LARGE_AND_DUPLICATE_PROPOSALS",
+      "implementation_contract": "Tier3 only state/lymph_proposals.json",
+      "acceptance": "No silent removal of big or sole copy",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-021",
+      "ns": "LYM",
+      "goal": "PC_REFETCH_GATE",
+      "implementation_contract": "PC SHA or verified pinned HF revision",
+      "acceptance": "No reliance on unverified internet availability",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-022",
+      "ns": "LYM",
+      "goal": "NO_AUTOMATED_MASTER_REMOVAL",
+      "implementation_contract": "MAIN native mmproj S03 Final S1 and unique local weights",
+      "acceptance": "Protect active and irreproducible",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-023",
+      "ns": "LYM",
+      "goal": "DELETE_ATOMIC_AUDIT",
+      "implementation_contract": "fsync evidence journal PRE/POST, size and SHA",
+      "acceptance": "No fake freed bytes",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-024",
+      "ns": "LYM",
+      "goal": "QUARANTINE_IS_NOT_FREE",
+      "implementation_contract": "move within filesystem does not free storage",
+      "acceptance": "Disk delta measured after actual removal",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-025",
+      "ns": "LYM",
+      "goal": "STOP_AND_OWNER",
+      "implementation_contract": "STOP epoch + incumbent lease check",
+      "acceptance": "No cleanup race with model loader",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-026",
+      "ns": "LYM",
+      "goal": "LEGACY_GUARD_ADVISORY",
+      "implementation_contract": "tools/nox_lymph_guard.py disabled for deletion",
+      "acceptance": "Only one canonical cleanup owner",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-027",
+      "ns": "LYM",
+      "goal": "LYMPH_DIAGNOSTIC",
+      "implementation_contract": "state/lymph.hb, control_reports/lymph.txt, lymph_manifest",
+      "acceptance": "State can be stale/unknown",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-028",
+      "ns": "LYM",
+      "goal": "NO_AUTO_TRAINING",
+      "implementation_contract": "cleanup must not install/learn/train/download",
+      "acceptance": "No implicit GPU action",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "LYM-029",
+      "ns": "LYM",
+      "goal": "EMERGENCY_DISK_PRESSURE",
+      "implementation_contract": "fail closed if no safe targets; report urgent",
+      "acceptance": "Do not delete S03 for free space",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-001",
+      "ns": "BLD",
+      "goal": "Single outbox owner",
+      "implementation_contract": "Queue/outbox native writer only",
+      "acceptance": "No second queue",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-002",
+      "ns": "BLD",
+      "goal": "Typed envelope",
+      "implementation_contract": "TaskID/revision/SourceID/Scope/opcode",
+      "acceptance": "No free-text peer command",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-003",
+      "ns": "BLD",
+      "goal": "Auth boundary",
+      "implementation_contract": "capability and owner permit",
+      "acceptance": "No outbox-as-auth",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-004",
+      "ns": "BLD",
+      "goal": "Delivery idempotency",
+      "implementation_contract": "attempt ID/fencing token/dedup",
+      "acceptance": "Exactly-once effects",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-005",
+      "ns": "BLD",
+      "goal": "Ack matching",
+      "implementation_contract": "message SHA, operation, provider receipt",
+      "acceptance": "No fake delivered",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-006",
+      "ns": "BLD",
+      "goal": "Clock and ordering",
+      "implementation_contract": "seq number, causal parent and time",
+      "acceptance": "Consistent replay",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-007",
+      "ns": "BLD",
+      "goal": "Retry budget",
+      "implementation_contract": "backoff and finite retries",
+      "acceptance": "No spam storm",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-008",
+      "ns": "BLD",
+      "goal": "Offline delivery",
+      "implementation_contract": "spool under owner journal",
+      "acceptance": "Resume after restart",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-009",
+      "ns": "BLD",
+      "goal": "Cryptography",
+      "implementation_contract": "standard AEAD on untrusted transports",
+      "acceptance": "No homemade cipher",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-010",
+      "ns": "BLD",
+      "goal": "Sensitive redaction",
+      "implementation_contract": "no tokens or keys to drive",
+      "acceptance": "No secret leaks",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-011",
+      "ns": "BLD",
+      "goal": "Cross-core flow",
+      "implementation_contract": "BODY→BLOOD→BRAIN/ACT/COMBANK",
+      "acceptance": "No side effect without owner",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BLD-012",
+      "ns": "BLD",
+      "goal": "Progress states",
+      "implementation_contract": "QUEUED→ACKED→VERIFIED/HOLD",
+      "acceptance": "Never mark acceptance from file placement",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-001",
+      "ns": "BRH",
+      "goal": "Inference lease",
+      "implementation_contract": "GPU broker and stop epoch",
+      "acceptance": "Active chat has priority",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-002",
+      "ns": "BRH",
+      "goal": "Useful POST test",
+      "implementation_contract": "generate real answer plus source and model revision",
+      "acceptance": "HTTP 200 not enough",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-003",
+      "ns": "BRH",
+      "goal": "Model resource admission",
+      "implementation_contract": "VRAM+KV/p95 and cgroup",
+      "acceptance": "No overcommit",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-004",
+      "ns": "BRH",
+      "goal": "Real model identity",
+      "implementation_contract": "model file SHA vs loaded PID",
+      "acceptance": "Registry entry not loaded",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-005",
+      "ns": "BRH",
+      "goal": "Streaming source",
+      "implementation_contract": "token and prompt-source provenance",
+      "acceptance": "No fake advisor response",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-006",
+      "ns": "BRH",
+      "goal": "Liveness vs quality",
+      "implementation_contract": "health/POST/content/accept are distinct",
+      "acceptance": "No false PASS",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-007",
+      "ns": "BRH",
+      "goal": "Cancellation",
+      "implementation_contract": "STOP cuts generation at write and commit",
+      "acceptance": "Late result excluded",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-008",
+      "ns": "BRH",
+      "goal": "Context routing",
+      "implementation_contract": "LONG/WORKING/TASK typed only",
+      "acceptance": "No unbounded prompts",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-009",
+      "ns": "BRH",
+      "goal": "Degraded mode",
+      "implementation_contract": "fallback only on accepted actual model",
+      "acceptance": "Unknown openly labeled",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-010",
+      "ns": "BRH",
+      "goal": "Neural weights placement",
+      "implementation_contract": "MAIN GPU, smaller roles CPU/on-demand",
+      "acceptance": "Measured resident set",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-011",
+      "ns": "BRH",
+      "goal": "User response gate",
+      "implementation_contract": "CRITIC→REVISION→FINAL REVIEW",
+      "acceptance": "No pre-reviewed final",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BRH-012",
+      "ns": "BRH",
+      "goal": "Latency and warmup",
+      "implementation_contract": "record TTFT/p50/p95 and first-token",
+      "acceptance": "Use benchmark not assumptions",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-001",
+      "ns": "BDY",
+      "goal": "Disk capacity",
+      "implementation_contract": "statvfs/free and actual bytes",
+      "acceptance": "No invented free space",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-002",
+      "ns": "BDY",
+      "goal": "RAM cgroup",
+      "implementation_contract": "memory.max/current, 15% reserve",
+      "acceptance": "Do not trust host RAM for cgroup",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-003",
+      "ns": "BDY",
+      "goal": "GPU VRAM",
+      "implementation_contract": "nvidia-smi total/used + KV budget",
+      "acceptance": "Never infer free = loadable",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-004",
+      "ns": "BDY",
+      "goal": "CPU quota",
+      "implementation_contract": "cgroup quota/current and contention",
+      "acceptance": "Physical cores vs quota separated",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-005",
+      "ns": "BDY",
+      "goal": "Priority of chat",
+      "implementation_contract": "foreground over background",
+      "acceptance": "p95 latency guard",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-006",
+      "ns": "BDY",
+      "goal": "Model hot/warm/cold",
+      "implementation_contract": "VRAM/RAM/SSD tier role",
+      "acceptance": "No constant heavy resids by slogan",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-007",
+      "ns": "BDY",
+      "goal": "Clock",
+      "implementation_contract": "UTC + local TZ + monotonic",
+      "acceptance": "Timestamps valid across restart",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-008",
+      "ns": "BDY",
+      "goal": "Energy and thermal",
+      "implementation_contract": "if native sensor known",
+      "acceptance": "No invented feelings",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-009",
+      "ns": "BDY",
+      "goal": "PC/K1 differences",
+      "implementation_contract": "Ryzen 6600H RX6650M vs RTX8000",
+      "acceptance": "No CUDA on PC AMD",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-010",
+      "ns": "BDY",
+      "goal": "Observability freshness",
+      "implementation_contract": "age and source receipt",
+      "acceptance": "Stale telemetry UNKNOWN",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-011",
+      "ns": "BDY",
+      "goal": "Recovery reserves",
+      "implementation_contract": "stop before OOM/disk exhaustion",
+      "acceptance": "No deliberate stress",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    },
+    {
+      "id": "BDY-012",
+      "ns": "BDY",
+      "goal": "Sensing is operational",
+      "implementation_contract": "telemetry not subjective consciousness",
+      "acceptance": "No false first-person claims",
+      "runtime_status": "CONTRACT_NOT_K1_ACCEPTED"
+    }
+  ],
+  "links": [
+    {
+      "id": "OLK-001",
+      "from": "ORG-BODY",
+      "to": "ORG-HEART",
+      "packet": "ResourceBudgetIR",
+      "gate": "health ticks only; no STOP authorization",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-002",
+      "from": "ORG-BODY",
+      "to": "ORG-LYMPH",
+      "packet": "DiskPressureIR",
+      "gate": "bounded cleanup only",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-003",
+      "from": "ORG-BODY",
+      "to": "ORG-BREATH",
+      "packet": "GpuAdmissionIR",
+      "gate": "one lease and measured context",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-004",
+      "from": "ORG-BODY",
+      "to": "ORG-NUTRITION",
+      "packet": "FreeCapacityIR",
+      "gate": "allow downloads only if budget",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-005",
+      "from": "ORG-HEART",
+      "to": "ORG-NERVES",
+      "packet": "HeartbeatFailureIR",
+      "gate": "2 votes/3 observations for bounded recovery",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-006",
+      "from": "ORG-HEART",
+      "to": "ORG-GROWTH",
+      "packet": "ServiceIncidentIR",
+      "gate": "incidents as source-grounded cases",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-007",
+      "from": "ORG-NERVES",
+      "to": "ORG-ACT",
+      "packet": "StopEpochIR",
+      "gate": "cancel and fence late actions",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-008",
+      "from": "ORG-NERVES",
+      "to": "ORG-BREATH",
+      "packet": "StopEpochIR",
+      "gate": "generation cancellation",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-009",
+      "from": "ORG-NERVES",
+      "to": "ORG-LYMPH",
+      "packet": "CleanupStopIR",
+      "gate": "abort mutation on STOP",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-010",
+      "from": "ORG-NERVES",
+      "to": "ORG-E2E",
+      "packet": "StopEpochIR",
+      "gate": "cannot accept stopped work",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-011",
+      "from": "ORG-BLOOD",
+      "to": "ORG-BRAIN",
+      "packet": "EvidenceDeliveryIR",
+      "gate": "typed outbox does not grant tool permissions",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-012",
+      "from": "ORG-BLOOD",
+      "to": "ORG-LONG-MEMORY",
+      "packet": "MemoryDeliveryIR",
+      "gate": "only authorized S03 commits",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-013",
+      "from": "ORG-BLOOD",
+      "to": "ORG-E2E",
+      "packet": "ArtifactReceiptIR",
+      "gate": "exact output SHA proof",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-014",
+      "from": "ORG-BREATH",
+      "to": "ORG-BRAIN",
+      "packet": "InferenceTextIR",
+      "gate": "draft not final",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-015",
+      "from": "ORG-BREATH",
+      "to": "ORG-IMMUNE",
+      "packet": "CandidateAnswerIR",
+      "gate": "critic must run independently",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-016",
+      "from": "ORG-BREATH",
+      "to": "ORG-BODY",
+      "packet": "RuntimeCostIR",
+      "gate": "report TTFT/p95/resource use",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-017",
+      "from": "ORG-IMMUNE",
+      "to": "ORG-BRAIN",
+      "packet": "CritiqueIR",
+      "gate": "return defects and falsifiers",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-018",
+      "from": "ORG-IMMUNE",
+      "to": "ORG-GROWTH",
+      "packet": "NegativeExampleIR",
+      "gate": "source-linked only",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-019",
+      "from": "ORG-IMMUNE",
+      "to": "ORG-E2E",
+      "packet": "FinalReviewIR",
+      "gate": "no self-certification",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-020",
+      "from": "ORG-LYMPH",
+      "to": "ORG-BODY",
+      "packet": "FreedBytesIR",
+      "gate": "actual measured storage delta",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-021",
+      "from": "ORG-LYMPH",
+      "to": "ORG-HEART",
+      "packet": "CleanupHeartbeatIR",
+      "gate": "liveness without PASS",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-022",
+      "from": "ORG-LYMPH",
+      "to": "ORG-E2E",
+      "packet": "CleanupReceiptIR",
+      "gate": "free-space effects independently checked",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-023",
+      "from": "ORG-BRAIN",
+      "to": "ORG-ACT",
+      "packet": "TaskPlanIR",
+      "gate": "no dispatch without owner",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-024",
+      "from": "ORG-BRAIN",
+      "to": "ORG-BLOOD",
+      "packet": "TypedSourceEventIR",
+      "gate": "no raw LLM peer text",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-025",
+      "from": "ORG-ACT",
+      "to": "ORG-BLOOD",
+      "packet": "ToolOutcomeIR",
+      "gate": "effects pass exact receipt",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-026",
+      "from": "ORG-ACT",
+      "to": "ORG-E2E",
+      "packet": "ExecutionArtifactIR",
+      "gate": "test not just completion",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-027",
+      "from": "ORG-NUTRITION",
+      "to": "ORG-BREATH",
+      "packet": "AcceptedModelArtifactIR",
+      "gate": "new weight only after A/B",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-028",
+      "from": "ORG-NUTRITION",
+      "to": "ORG-GROWTH",
+      "packet": "SourceProvenanceIR",
+      "gate": "donor candidates not learning",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-029",
+      "from": "ORG-SLEEP",
+      "to": "ORG-LONG-MEMORY",
+      "packet": "AcceptedExperienceIR",
+      "gate": "read verified only",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-030",
+      "from": "ORG-SLEEP",
+      "to": "ORG-GROWTH",
+      "packet": "SimulatedHypothesisIR",
+      "gate": "no hypothesis as fact",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-031",
+      "from": "ORG-PERCEPTION",
+      "to": "ORG-BRAIN",
+      "packet": "ObservedMediaIR",
+      "gate": "consent and event time preserved",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-032",
+      "from": "ORG-LONG-MEMORY",
+      "to": "ORG-BRAIN",
+      "packet": "SourceContextIR",
+      "gate": "ACL/bitemporal; one S03",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-033",
+      "from": "ORG-GROWTH",
+      "to": "ORG-ACT",
+      "packet": "PatchCandidateIR",
+      "gate": "stage only under authority",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-034",
+      "from": "ORG-GROWTH",
+      "to": "ORG-E2E",
+      "packet": "RegressionEvidenceIR",
+      "gate": "A/B validation",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-035",
+      "from": "ORG-E2E",
+      "to": "ORG-LONG-MEMORY",
+      "packet": "AcceptedExperienceIR",
+      "gate": "persist only proven outcomes",
+      "source_accepted": false,
+      "run_accepted": false
+    },
+    {
+      "id": "OLK-036",
+      "from": "ORG-E2E",
+      "to": "ORG-BRAIN",
+      "packet": "AcceptanceDecisionIR",
+      "gate": "quality feedback, not passive completion",
+      "source_accepted": false,
+      "run_accepted": false
+    }
+  ],
+  "quotas": {
+    "heart_interval_sec": "per source daemon 30–60",
+    "lymph_default_period_sec": 180,
+    "lymph_start_pct": 85,
+    "lymph_target_pct": 75,
+    "lymph_warn_pct": 95
+  },
+  "acceptance_gates": [
+    "STOP",
+    "single owner lease",
+    "schema and TaskID revision",
+    "actual model content",
+    "S03 ACL",
+    "COMBANK independent receipt",
+    "critique→revision→final review"
+  ]
+}
