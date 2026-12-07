@@ -469,7 +469,24 @@ def main():
                 action_micros(result)
             elif a.mode == "reboot-host":
                 host_reboot(result)
-            result["status"] = "RECORDED_NOT_FULL_AUTONOMY"
+            if a.mode == "audit":
+                result["status"] = "AUDIT_OBSERVED_NOT_FULL_AUTONOMY"
+            else:
+                action = result.get("action") or {}
+                state = str(action.get("state", "UNKNOWN"))
+                if state.startswith("HOLD") or state == "NO_BLIND_REPLAY":
+                    result["status"] = "HOLD"
+                    result["hold_reason"] = state
+                elif action.get("exit_code", 0) != 0:
+                    result["status"] = "HOLD"
+                    result["hold_reason"] = "HOLD_NATIVE_EXECUTOR_RC_" + str(action["exit_code"])
+                elif state == "REQUESTED_NOT_ATTESTED":
+                    result["status"] = "HOST_REBOOT_REQUESTED_NOT_VERIFIED"
+                elif state == "ATTEMPTED_NOT_ACCEPTED":
+                    result["status"] = "EFFECT_ATTEMPTED_NOT_ACCEPTED"
+                else:
+                    result["status"] = "HOLD"
+                    result["hold_reason"] = "HOLD_NO_VERIFIED_ACTION"
         except (Hold,OSError,ValueError,TypeError,subprocess.TimeoutExpired) as exc:
             result["status"] = "HOLD"
             result["hold_reason"] = str(exc) if isinstance(exc,Hold) else type(exc).__name__
@@ -480,7 +497,10 @@ def main():
                           "action":result.get("action"),
                           "report":str(OUTPUT),
                           "full_autonomy_accepted":False},ensure_ascii=False,sort_keys=True))
-        return 0 if result["status"] == "RECORDED_NOT_FULL_AUTONOMY" else 75
+        return 0 if result["status"] in (
+            "AUDIT_OBSERVED_NOT_FULL_AUTONOMY",
+            "EFFECT_ATTEMPTED_NOT_ACCEPTED",
+            "HOST_REBOOT_REQUESTED_NOT_VERIFIED") else 75
 
 if __name__ == "__main__":
     try:sys.exit(main())
