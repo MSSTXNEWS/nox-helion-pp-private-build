@@ -49,13 +49,20 @@ def observed_processes():
         if not proc.name.isdigit():
             continue
         try:
-            cmd = (proc / "cmdline").read_bytes()[:4096].replace(b"\x00", b" ").decode("utf-8", "ignore")
+            raw = (proc / "cmdline").read_bytes()[:8192]
         except OSError:
             continue
-        if any(s in cmd for s in ("download_all.py", "load_all_models.py",
-                                   "nox_sequence.py", "dl_daemon.py",
-                                   "snapshot_download")) and str(os.getpid()) not in str(proc):
-            raise RuntimeError("HOLD_DOWNLOADER_ACTIVE")
+        argv = [os.fsdecode(v) for v in raw.split(b"\x00") if v]
+        # An enclosing 'bash -lc <entire slot text>' is not a downloader.
+        # Match executable argv tokens, not arbitrary grep substrings.
+        if int(proc.name) != os.getpid() and argv:
+            runner = Path(argv[0]).name
+            scripts = {"download_all.py", "load_all_models.py",
+                       "nox_sequence.py", "dl_daemon.py", "load_all_models.sh"}
+            if runner.startswith("python") or runner in ("bash", "sh"):
+                if any(Path(arg).name in scripts for arg in argv[1:5]
+                       if "\n" not in arg and len(arg) < 400):
+                    raise RuntimeError("HOLD_DOWNLOADER_ACTIVE")
         for fd in (proc / "fd",):
             try:
                 for entry in fd.iterdir():
@@ -76,6 +83,8 @@ def observed_processes():
 
 def read_config_refs(root):
     paths = [root / "serve", root / "config", root / "state",
+             root / "control_repo/deploy/serve",
+             root / "control_repo/deploy",
              Path("/etc/supervisor/conf.d")]
     suffixes = {".yaml", ".yml", ".json", ".env", ".conf", ".toml"}
     texts = []
