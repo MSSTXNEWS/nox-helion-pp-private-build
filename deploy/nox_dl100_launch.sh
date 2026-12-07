@@ -14,7 +14,8 @@ command -v python3 >/dev/null || { echo "NOX_DL100=HOLD_NO_PYTHON"; exit 75; }
 source_file="$REPO/deploy/nox_dl100_exact_clean.py"
 loader_file="$REPO/deploy/load_all_models.py"
 wrapper="$REPO/deploy/load_all_models.sh"
-for f in "$source_file" "$loader_file" "$wrapper"; do
+worker="$REPO/deploy/nox_dl100_worker_v12.py"
+for f in "$source_file" "$loader_file" "$wrapper" "$worker"; do
   [[ -f "$f" && ! -L "$f" ]] || { echo "NOX_DL100=HOLD_SOURCE_NOT_REGULAR $f"; exit 75; }
   relative="$(realpath --relative-to="$REPO" "$f")"
   tracked="$(git -C "$REPO" rev-parse "HEAD:$relative" 2>/dev/null || true)"
@@ -23,7 +24,8 @@ for f in "$source_file" "$loader_file" "$wrapper"; do
 done
 bash -n "$wrapper"
 python3 -B "$source_file" --help >/dev/null
-python3 -m py_compile "$loader_file"
+python3 -m py_compile "$loader_file" "$worker"
+python3 -B "$worker" --selftest
 exec 9>"$R/state/nox_dl100_launch.lock"
 flock -n 9 || { echo "NOX_DL100=HOLD_LAUNCH_ALREADY_RUNNING"; exit 75; }
 REPORT="$R/control_reports/nox_dl100_launch.json"
@@ -72,12 +74,15 @@ set -e
 if [[ "$CLEAN_RC" -ne 0 ]]; then
   echo "NOX_DL100_CLEANUP=HOLD rc=$CLEAN_RC (no unverified deletion)"
 fi
-# An additional model downloader or sequence owns its original lock. Do not fork another.
-if pgrep -f '[n]ox_sequence.py|[d]l_daemon.py|[d]ownload_all.py|[l]oad_all_models.py' >/dev/null; then
-  STATUS="HOLD_EXISTING_DOWNLOADER"
-  WHY="ONE_MODEL_LOADER_AT_A_TIME"
-  exit 75
-fi
+# Native cross-process locks are authoritative; pgrep -f previously matched
+# our own enclosing shell and caused false HOLD_EXISTING_DOWNLOADER.
+for existing_lock in "$R/state/sequence.lock" "$R/state/download_all.lock" "$R/state/cleanup_detail.lock"; do
+  if ! flock -n "$existing_lock" -c true; then
+    STATUS="HOLD_EXISTING_DOWNLOADER"
+    WHY="LOCK_BUSY_$(basename "$existing_lock")"
+    exit 75
+  fi
+done
 # Conservative floor accounts for HF cache and metadata beyond reserved model size.
 FREE_KB="$(df -Pk "$R" | awk 'NR==2 {print $4}')"
 [[ "$FREE_KB" =~ ^[0-9]+$ ]] || { STATUS="HOLD_DISK_UNKNOWN";WHY="NO_DF";exit 75; }
@@ -86,24 +91,17 @@ if (( FREE_KB < 12000000 )); then
   WHY="DISK_BELOW_12_GB_AFTER_DUPLICATE_CLEANUP"
   exit 75
 fi
-# No model service starts, no model warming, no heavy or gated downloads.
-# 100 is a maximum worker-pool capacity, not a claim that 100 files are needed.
-export NOX_ROOT="$R" NOX_DEPLOY_DIR="$REPO/deploy"
-export NOX_DL_WORKERS=100 NOX_DL_FILE_WORKERS=1
-export NOX_PLACEMENT=disk NOX_LOAD_SERVE=0 NOX_LOAD_WARM=0
-export NOX_LOAD_GPU_TIER=0 NOX_LOAD_HEAVY=0
-export NOX_DL_FLOOR_GB=10 NOX_RAM_HEADROOM_GB=16
-export NOX_LOAD_UPDATE_DOC=0 NOX_CPU_THREADS=4
-export NOX_LOAD_SKIP="gpt-oss-120b,body-mtp,ctx-7b-1m,ctx-14b-1m,skywork-reward,bespoke-minicheck-7b,lynx-8b,skywork-vl-reward,math-prm,flux2-klein-4b,ace-step-1.5,prompt-guard"
-export CUDA_VISIBLE_DEVICES=""
-nohup setsid bash "$REPO/deploy/load_all_models.sh" >"$LOG" 2>&1 < /dev/null &
+# One original worker owns the entire native loader lifecycle and publishes a
+# separate final report. It computes effective workers from real disk and cgroup.
+# No model service starts, no S03/COMBANK writes, no external backup copies.
+nohup setsid python3 -B "$worker" --root "$R" >"$LOG" 2>&1 < /dev/null &
 PID="$!"
 sleep 2
 if ! kill -0 "$PID" 2>/dev/null; then
-  STATUS="HOLD_LOADER_EXITED"
-  WHY="CHECK_DOWNLOAD_LOG"
-  exit 75
+  STATUS="CHECK_FINAL_RECEIPT"
+  WHY="WORKER_EXITED_QUICKLY_CHECK_NOX_DL100_FINAL_JSON"
+  exit 0
 fi
-STATUS="DOWNLOADER_PROCESS_STARTED"
-WHY="WAIT_FOR_EXACT_DOWNLOADED_MANIFEST_AND_SHA_READBACK"
-echo "NOX_DL100_PROCESS=$PID POOL=100 DISK_FLOOR_GB=10 NOX_ORIGINAL_CODE_ONLY=1"
+STATUS="NATIVE_WORKER_STARTED"
+WHY="AWAIT_N0X_DL100_FINAL_JSON_FOR_REAL_DOWNLOAD_COUNTS"
+echo "NOX_DL100_PROCESS=$PID POOL_MAX=100 ADAPTIVE=1 FINAL_RECEIPT=$R/control_reports/nox_dl100_final.json"
