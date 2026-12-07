@@ -13,7 +13,7 @@ pin() {
   [[ "$(git -C "$R" rev-parse --verify "HEAD:$rel")" == "$blob" ]] || { echo "HOLD_HEAD:$rel"; exit 75; }
   [[ "$(git -C "$R" hash-object --no-filters "$R/$rel")" == "$blob" ]] || { echo "HOLD_WORKTREE:$rel"; exit 75; }
 }
-pin deploy/nox_v137_global_readback.py 334ccdd1e1255e111d2b0806605446bac70b301b
+pin deploy/nox_v137_global_readback.py b04d38d75ffd15a4e5ed09004abcc32b81210051
 pin deploy/nox_auto15_native_megafleet_v12_8.py 313f798177fdb3c98781ccf0f1487635f52f4282
 pin deploy/model_map.json f45b6bed31d3008762f4539ae68acc06b62f465f
 echo "NOX_V137_READBACK: physical evidence, model census and native receipts, no fake COMBANK"
