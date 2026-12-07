@@ -31,7 +31,7 @@ AUTO_SLOTS = tuple("AUTO-%02d" % i for i in range(1, 16))
 _ACTIVE = {} # in-process TaskID -> real slot and model; not production acceptance
 CODE_CAPABLE = re.compile(r"(?:coder|codestral|devstral|nemotron.*code|glm|qwq|qwen(?:2|3)|mistral|gpt[-_]?oss|phi)", re.I)
 NON_GENERATIVE = re.compile(r"(?:embed|rerank|guard|reward|tts|asr|whisper|ocr|vision|mmproj|classifier|draft|nli|stt|prm)", re.I)
-LOCAL_ENDPOINT = re.compile(r"^https?://(?:127\\.0\\.0\\.1|localhost):[0-9]{2,5}$")
+LOCAL_ENDPOINT = re.compile(r"^http://(?:127\.0\.0\.1|localhost):[0-9]{2,5}$")
 def code_capable_model(m):
     """Use all currently loaded code-capable LLM endpoints, not all 91 catalog entries."""
     name = str(m.get("model") or m.get("name") or "")
