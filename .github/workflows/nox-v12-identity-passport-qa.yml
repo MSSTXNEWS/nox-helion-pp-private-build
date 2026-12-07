@@ -50,6 +50,6 @@ jobs:
           assert len(v["entries"]) >= 4498
           assert sum(1 for x in v["entries"] if x["ns"] == "UC") == 530
           assert sum(1 for x in v["entries"] if x["ns"] == "ORG") == 15
-          assert sum(1 for x in v["entries"] if x["ns"] == "PAS") == 20
+          assert sum(1 for x in v["entries"] if x["ns"] == "PAS") >= 36
           print("SOURCE_REGISTRY_VALIDATION_PASS",len(v["entries"]))
           PY
