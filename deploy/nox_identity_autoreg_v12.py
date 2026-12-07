@@ -590,7 +590,8 @@ def validate_state(base, state):
     return True
 
 def read_locked(root, registry_path, include_functions=False, include_supervisor=False,
-                include_tasks=False, event_input=None, plan=False, max_changes=10000):
+                include_tasks=False, event_input=None, plan=False, max_changes=10000,
+                export_passport=False):
     registry = load_json(registry_path, MAX_BASE)
     base = validate_base(registry)
     base_hash = hashlib.sha256(read_regular(registry_path, MAX_BASE)).hexdigest()
@@ -667,6 +668,19 @@ def read_locked(root, registry_path, include_functions=False, include_supervisor
         if not plan:
             write_event_batch(state_dir / "events.jsonl", current, changes,
                               base["namespaces"])
+            if export_passport:
+                # The export is a reviewable local candidate. It cannot grant
+                # Drive credentials or claim that the owner published a delta.
+                try:
+                    from nox_passport_export_v12 import export as export_delta
+                    summary["passport_export"] = export_delta(root, registry,
+                                                                current, summary)
+                except (OSError, ValueError, TypeError, ImportError) as err:
+                    summary["passport_export"] = {
+                        "state": "HOLD_EXPORT_FAILED",
+                        "exception": type(err).__name__,
+                        "drive_uploaded": False
+                    }
             current["summary"] = summary
             atomic(state_dir / "snapshot.json", current)
             atomic(state_dir / "status.json", summary)
@@ -683,6 +697,8 @@ def main(argv=None):
     a.add_argument("--functions", action="store_true", help="AST-scan .py symbols; CPU-only")
     a.add_argument("--supervisor", action="store_true", help="Read supervisorctl status ONLY")
     a.add_argument("--tasks", action="store_true", help="Read queue IDs, never dispatch")
+    a.add_argument("--export-passport", action="store_true",
+                   help="Emit redacted local delta report, never upload to Drive")
     a.add_argument("--ingest", default=None, help="Local event JSON, never execute contents")
     args = a.parse_args(argv)
     if not (25 <= args.interval <= 3600):
@@ -697,7 +713,8 @@ def main(argv=None):
     while True:
         try:
             report = read_locked(root, registry, args.functions, args.supervisor,
-                                 args.tasks, args.ingest, args.plan)
+                                 args.tasks, args.ingest, args.plan,
+                                 export_passport=args.export_passport)
             print(canonical_json(report), flush=True)
         except (OSError, ValueError, json.JSONDecodeError) as e:
             print(canonical_json({"schema":SCHEMA, "mode":"HOLD", "error":str(e),
