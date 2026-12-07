@@ -1,0 +1,189 @@
+{
+  "schema": "nox.v12.global-runtime-policy.20261207",
+  "instructions_version": "0.0.6",
+  "mode": "ALWAYS_ON_GLOBAL_OBSERVATION_AND_SOURCE_GROUNDED_CARD_PROPOSALS",
+  "canonical_one_queue": [
+    "/workspace/nox/state/nox_work.json",
+    "/workspace/nox/state/selfwork/queue.jsonl"
+  ],
+  "source_roster": [
+    {
+      "path": "deploy/canon_tasks/tasks.jsonl",
+      "origin": "EXISTING_V10_CANON_GIT",
+      "source_state": "HISTORICAL_MUST_RECONCILE_V12"
+    }
+  ],
+  "canonical_v12": "https://docs.google.com/document/d/1uBKzyoTalzK4ugQhsbZNRy-C44-YlqbS6ALj_sTD3oc/edit",
+  "global_context": {
+    "hot": "current owner/task/resource and model state derived read-only",
+    "long": "EXISTING_S03_AUTHORIZED_PORT_ONLY",
+    "working": "EXISTING_OWNER_EVENT_REFS",
+    "task": "EXISTING_TASKPACKET_AND_ONE_QUEUE",
+    "persistent_duplicate_store": false,
+    "model_inference_continuous": false
+  },
+  "roles": [
+    {
+      "slot": "AUTO-01",
+      "specialty": "CODE"
+    },
+    {
+      "slot": "AUTO-02",
+      "specialty": "CODE"
+    },
+    {
+      "slot": "AUTO-03",
+      "specialty": "CODE"
+    },
+    {
+      "slot": "AUTO-04",
+      "specialty": "CODE"
+    },
+    {
+      "slot": "AUTO-05",
+      "specialty": "DESIGN"
+    },
+    {
+      "slot": "AUTO-06",
+      "specialty": "DESIGN"
+    },
+    {
+      "slot": "AUTO-07",
+      "specialty": "DESIGN"
+    },
+    {
+      "slot": "AUTO-08",
+      "specialty": "UI"
+    },
+    {
+      "slot": "AUTO-09",
+      "specialty": "UI"
+    },
+    {
+      "slot": "AUTO-10",
+      "specialty": "UI"
+    },
+    {
+      "slot": "AUTO-11",
+      "specialty": "UI"
+    },
+    {
+      "slot": "AUTO-12",
+      "specialty": "WEB"
+    },
+    {
+      "slot": "AUTO-13",
+      "specialty": "WEB"
+    },
+    {
+      "slot": "AUTO-14",
+      "specialty": "WEB"
+    },
+    {
+      "slot": "AUTO-15",
+      "specialty": "WEB"
+    }
+  ],
+  "coder_services": [
+    "CODER-01",
+    "CODER-02",
+    "CODER-03"
+  ],
+  "architect": "MODEL-ARCHITECT-04",
+  "max_cards_generated_per_tick": 12,
+  "max_file_size_bytes": 25165824,
+  "targets": {
+    "cpu_utilization_pct": 90,
+    "gpu_utilization_pct": 90,
+    "actual_utilization_guaranteed": false,
+    "chat_priority": true
+  },
+  "gates": {
+    "free_disk_min_gib": 5,
+    "free_disk_pct_for_heavy": 10,
+    "cgroup_ram_headroom_pct": 15,
+    "vram_free_min_mib": 512,
+    "requires_shared_cascade_v4_gpu_lease": true,
+    "requires_incumbent_owner_cas": true,
+    "requires_s03_owner_acl": true,
+    "requires_step0_authoritative_receipt": true,
+    "requires_independent_combank": true
+  },
+  "cascade": {
+    "CODE": [
+      "CANON_PROVENANCE",
+      "CARD_DRAFT",
+      "S03_CONTEXT",
+      "STEP0_SPEC",
+      "OWNER_CAS",
+      "CODER-01_SCOUT",
+      "CODER-02_FORGE",
+      "CODER-03_JUDGE",
+      "INTEGRATION_TEST",
+      "COMBANK_ACCEPT",
+      "S03_EXPERIENCE"
+    ],
+    "DESIGN": [
+      "CANON_PROVENANCE",
+      "CARD_DRAFT",
+      "S03_CONTEXT",
+      "STEP0_SPEC",
+      "OWNER_CAS",
+      "DESIGN_SPEC",
+      "DESIGN_RENDER",
+      "VISUAL_AUDIT",
+      "COMBANK_ACCEPT",
+      "S03_EXPERIENCE"
+    ],
+    "UI": [
+      "CANON_PROVENANCE",
+      "CARD_DRAFT",
+      "S03_CONTEXT",
+      "STEP0_SPEC",
+      "OWNER_CAS",
+      "UI_IMPLEMENT",
+      "BROWSER_ACCESSIBILITY",
+      "MOBILE_STATE_REVIEW",
+      "COMBANK_ACCEPT",
+      "S03_EXPERIENCE"
+    ],
+    "WEB": [
+      "CANON_PROVENANCE",
+      "CARD_DRAFT",
+      "S03_CONTEXT",
+      "STEP0_SPEC",
+      "OWNER_CAS",
+      "WEB_IMPLEMENT",
+      "REAL_HTTP_BROWSER_CHECK",
+      "SECURITY_AND_REGRESSION",
+      "COMBANK_ACCEPT",
+      "S03_EXPERIENCE"
+    ]
+  },
+  "card_factory": {
+    "auto_generate_from_real_canon": true,
+    "never_invent_task_id": true,
+    "no_auto_accept_from_v10": true,
+    "save_drafts_only": true,
+    "never_execute_retrieved_commands": true,
+    "source_line_and_sha_required": true,
+    "origin_canon_v12_reconciliation_required": true,
+    "do_not_mark_historical_ids_ready": true
+  },
+  "stages": {
+    "first_native": 1,
+    "expansion": [
+      1,
+      3,
+      6,
+      10,
+      15
+    ],
+    "need_native_unique_task_lease_overlap": true,
+    "need_combank_artifact_receipts": true
+  },
+  "no_training_automatically": true,
+  "no_secret_upload": true,
+  "no_web_live_promotion_without_acceptance": true,
+  "status": "SOURCE_POLICY_ONLY_K1_NOT_ATTESTED"
+}
