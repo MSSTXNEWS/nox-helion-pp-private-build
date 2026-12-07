@@ -1,0 +1,66 @@
+name: NOX v12.9 hardware fit and SuperContext offline QA
+on:
+  push:
+    branches: [ops-activate]
+    paths:
+      - "deploy/nox_hardware_fit_v12_9.py"
+      - "deploy/nox_supercode_v12_contract.json"
+      - "deploy/nox_gap_perf_sources_v12_9.json"
+      - "deploy/nox_micro_runtime_policy_v12_6.json"
+      - "deploy/nox_v12_global_policy.json"
+      - "deploy/model_map.json"
+      - ".github/workflows/nox-v12-9-hardware-fit-qa.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hardware-fit-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Static syntax, no live K1 execution
+        run: |
+          python -m py_compile deploy/nox_hardware_fit_v12_9.py
+      - name: Deterministic bounded CPU and SuperContext selftest
+        run: |
+          python -I -B deploy/nox_hardware_fit_v12_9.py --selftest > /tmp/nox-hw-v129-selftest.json
+          python - <<'PY'
+          import json
+          r=json.load(open("/tmp/nox-hw-v129-selftest.json"))
+          assert r["selftest"]=="PASS_ALGORITHMS_ONLY",r
+          assert r["assertions"]==9,r
+          assert r["K1"]=="NOT_PROBED",r
+          assert r["models_loaded"]==0,r
+          print("SOURCE_SELFTEST_PASS_NOT_K1")
+          PY
+      - name: Complete ID source preservation without memory/model duplication
+        run: |
+          python - <<'PY'
+          import sys,json
+          sys.path.insert(0,"deploy")
+          import nox_hardware_fit_v12_9 as p
+          r=json.load(open("deploy/nox_supercode_v12_contract.json"))
+          m=json.load(open("deploy/model_map.json"))
+          roles=json.load(open("deploy/nox_micro_runtime_policy_v12_6.json"))["roles"]
+          x=r["entries"]
+          assert len(x)>=4514,(len(x),"truncated")
+          assert len({z["id"] for z in x})==len(x)
+          assert len({z["code64"] for z in x})==len(x)
+          assert len(r["namespace_codes"])==74
+          for n in range(29,37):
+              assert "PAS-%04d"%n in {z["id"] for z in x}
+          assert len(m)==91
+          assert len(roles)==28
+          assert sum(z["tier"]=="vram" for z in m)==18
+          assert sum(z["tier"]=="ram" for z in m)==29
+          assert sum(z["tier"]=="cpu" for z in m)==44
+          assert sum(p.context_budget(16384)["allocation"].values())==16384
+          assert p.cpu_plan(30.72,32)["effective_threads"]==30
+          print("ALL_CANONICAL_RESOURCE_IDS_PRESERVED_SOURCE_ONLY")
+          PY
