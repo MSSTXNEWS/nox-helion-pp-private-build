@@ -1,0 +1,205 @@
+{
+  "schema": "nox.gap-and-perf.sources.v12.9",
+  "instructions_version": "0.0.6",
+  "origin_checked_on": "2026-12-07",
+  "status": "RESEARCH_AND_CODE_POLICY_ONLY_K1_NOT_ATTESTED",
+  "canon": "https://docs.google.com/document/d/1uBKzyoTalzK4ugQhsbZNRy-C44-YlqbS6ALj_sTD3oc/edit",
+  "master": "https://docs.google.com/document/d/1mPvQXfNp7Wvq8orXH8HD4hcpWLZZ62LKiUfdIdX6ByI/edit",
+  "archive": "https://docs.google.com/document/d/12Nf0zG9eX2eGDuVcKZC4h-Q4WJ-yJBf0/edit",
+  "old_model_map": "https://docs.google.com/document/d/1MKmzocysHZs-SS5WLJhoqJcC7XnUWG65/edit",
+  "live_model_map": "deploy/model_map.json",
+  "model_diff": {
+    "old_count": 92,
+    "current_count": 91,
+    "missing_from_current": [
+      "gpt-oss-120b"
+    ],
+    "decision": "EXCLUDED_HEAVY_NOT_LOST; DO_NOT_REDOWNLOAD",
+    "notes": "Old Drive 92 is historical 2026-12-04; GitHub 91 is current source and live K1 is not attested"
+  },
+  "priorities": [
+    {
+      "id": "MIC-001",
+      "kind": "existing",
+      "what": "Single CPU selfstate; reuse metacognition, do not add duplicate persistent brain",
+      "gate": "native heartbeat fresh"
+    },
+    {
+      "id": "PAS-0024",
+      "kind": "existing",
+      "what": "Separate file present / hash verified / service loaded / valid inference / COMBANK accepted",
+      "gate": "trace and native receipt"
+    },
+    {
+      "id": "NXC-050",
+      "kind": "existing",
+      "what": "Measure cgroup-aware CPU allocation and cap per-service concurrency; keep chat headroom",
+      "gate": "chat p95 nonregression and CPU threads census"
+    },
+    {
+      "id": "CTX-008",
+      "kind": "existing",
+      "what": "Measured per-slot context budget, 6x16384 historical not permanent proof",
+      "gate": "KV peak memory and chat p95"
+    },
+    {
+      "id": "MIC-012",
+      "kind": "existing",
+      "what": "Try llama.cpp no-extra-model ngram speculative baseline first",
+      "gate": "supported native build + paired A/B + quality"
+    },
+    {
+      "id": "EVL-019",
+      "kind": "existing",
+      "what": "KV cache quant q8_0 and prompt/prefix reuse require version check and correct replay",
+      "gate": "baseline, memory cap, no restore errors"
+    },
+    {
+      "id": "MIC-013",
+      "kind": "existing",
+      "what": "Small multilingual reranker optional only when existing 0.6B QoS fails",
+      "gate": "RU/ES retrieval nDCG/hit@k p95"
+    },
+    {
+      "id": "MIC-018",
+      "kind": "existing",
+      "what": "Reuse existing Whisper/FasterWhisper/Qwen3-ASR; repair STT API before download",
+      "gate": "RU/ES WER latency"
+    },
+    {
+      "id": "MIC-020",
+      "kind": "existing",
+      "what": "Mandatory independent CRITIC -> REVISION -> FINAL_REVIEW, no fake acceptance",
+      "gate": "e2e denial when review missing"
+    },
+    {
+      "id": "EVL-008",
+      "kind": "existing",
+      "what": "Long context and S03 replay after restart, preserve accepted evidence anchors",
+      "gate": "resume exact TaskID/revision and source"
+    },
+    {
+      "id": "PAS-0026",
+      "kind": "existing",
+      "what": "No 15 additional diagnostic CPU processes when 15 production-gated workers already native",
+      "gate": "distinct supervisor PID and live-owner comparison"
+    },
+    {
+      "id": "IMP-0012",
+      "kind": "existing",
+      "what": "A/B score quality and latency, avoid unmeasured speed claims",
+      "gate": "baseline+CI same prompts, p50,p95,tok/s, tokens/s joules"
+    }
+  ],
+  "research_candidates": [
+    {
+      "candidate_id": "MCAND-001",
+      "kind": "EXISTING_ALREADY_IN_MICRO_POLICY",
+      "name": "LFM3 1.7B QAD Q4_0",
+      "source": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF",
+      "sha256": "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452",
+      "license": "lfm1.0",
+      "target_id": "MIC-028",
+      "decision": "STAGE_WITH_NATIVE_RESOURCE_AND_LICENSE_REVIEW_ONLY; A_B_BEFORE_RESIDENCY",
+      "autodownload": false
+    },
+    {
+      "candidate_id": "MCAND-002",
+      "kind": "EXISTING_ALREADY_IN_MICRO_POLICY",
+      "name": "PaddleOCR v5 East Slavic mobile recognizer",
+      "source": "https://huggingface.co/PaddlePaddle/eslav_PP-OCRv5_mobile_rec",
+      "sha256": null,
+      "license": "apache-2.0",
+      "target_id": "MIC-011",
+      "decision": "CANDIDATE_RU_CYRILLIC_AFTER_PIPELINE_AND_HASH_VERIFICATION",
+      "autodownload": false
+    },
+    {
+      "candidate_id": "MCAND-003",
+      "kind": "NEW_CANDIDATE_NOT_MOD",
+      "name": "PaddleOCR v6 tiny Latin/Spanish/English",
+      "source": "https://github.com/PaddlePaddle/PaddleOCR",
+      "sha256": null,
+      "license": "verify_exact_weights",
+      "target_id": "MIC-011",
+      "decision": "A_B_SPANISH_ENGLISH_ONLY; NO_RUSSIAN_REPLACEMENT; GET_EXACT_MODEL_SHA",
+      "autodownload": false
+    },
+    {
+      "candidate_id": "MCAND-004",
+      "kind": "NEW_CANDIDATE_NOT_MOD",
+      "name": "FlashRank ms-marco-MultiBERT-L-12",
+      "source": "https://github.com/PrithivirajDamodaran/FlashRank",
+      "sha256": null,
+      "license": "verify_model_license",
+      "target_id": "MIC-013",
+      "decision": "COMPARE_RU_ES_P95_VS_QWEN3_RERANKER; ON_DEMAND_ONLY",
+      "autodownload": false
+    },
+    {
+      "candidate_id": "MCAND-005",
+      "kind": "NEW_CANDIDATE_NOT_MOD",
+      "name": "sqlite-vec read-only retrieval adapter",
+      "source": "https://github.com/asg017/sqlite-vec",
+      "sha256": null,
+      "license": "verify_version",
+      "target_id": "CTX-009",
+      "decision": "NO_NEW_S03_STORE; A_B_READ_ONLY_INDEX_ADAPTER; SQLITE_EXT_VERSION_PIN",
+      "autodownload": false
+    },
+    {
+      "candidate_id": "MCAND-006",
+      "kind": "NEW_CODE_CANDIDATE_NO_WEIGHTS",
+      "name": "llama.cpp ngram-cache speculative decoding",
+      "source": "https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md",
+      "sha256": null,
+      "license": "existing_llama_cpp_license",
+      "target_id": "MIC-012",
+      "decision": "VERIFY_NATIVE_BUILD_SUPPORT; MEASURE_ACCEPTANCE_AND_P95; DO_NOT_AUTO_TOGGLE",
+      "autodownload": false
+    }
+  ],
+  "optimization_candidates": [
+    {
+      "id": "NXC-050",
+      "name": "CPU microbatch",
+      "action": "limit threads per service by measured cpu.max and allocated chat-first budget",
+      "state": "PROPOSAL"
+    },
+    {
+      "id": "CTX-008",
+      "name": "KV cache and slots",
+      "action": "measure 6 slot parallelism vs active load; do not assume 6x16k always appropriate",
+      "state": "PROPOSAL"
+    },
+    {
+      "id": "EVL-019",
+      "name": "KV q8_0 and prefix reuse",
+      "action": "inspect llama.cpp exact build flags; avoid cache-ram regressions without test",
+      "state": "PROPOSAL"
+    },
+    {
+      "id": "MIC-012",
+      "name": "Spec without second draft model",
+      "action": "A/B ngram-cache before extra draft model; record acceptance",
+      "state": "PROPOSAL"
+    },
+    {
+      "id": "CTX-009",
+      "name": "RAG fast path",
+      "action": "use existing qwen3 embeddings/reranker and optional FlashRank small fallback",
+      "state": "PROPOSAL"
+    }
+  ],
+  "safety": {
+    "secret_export": false,
+    "model_download_by_manifest": false,
+    "auto_model_activation": false,
+    "old_model_deletion": false,
+    "training_off": true,
+    "no_second_queue": true,
+    "no_second_s03": true,
+    "existing_stop_and_owner_required": true
+  },
+  "release_gate": "NATIVE_K1_READBACK_AND_INDEPENDENT_COMBANK_RECEIPT_REQUIRED"
+}
