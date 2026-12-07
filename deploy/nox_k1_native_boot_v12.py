@@ -39,6 +39,11 @@ G0={"A":"nox_autonomic_a_v12","B":"nox_autonomic_b_v12",
 G1=("nox_control_poll","nox_channels","nox_selfmodel_v1",
     "nox_queue_watch_v1")
 G2=("nox_lymph","nox_global_ops_v12","nox_metacognition_v12")
+G2_LOCAL_SOURCES={
+  "nox_lymph":("nox_lymph_daemon.py",("--dry-run",)),
+  "nox_metacognition_v12":("nox_metacognition_v12.py",
+                           ("--root","/workspace/nox","--serve","--interval","60")),
+}
 PROTECTED=("nox_gpu_owner_v1","nox_dispatch_brain","nox_selfwork",
            "nox_coder30b","nox_cascade","nox_judges",
            "nox_cards15_review_v1","nox_selfwork_auto15")
@@ -105,6 +110,28 @@ def config_text(role, python):
     # No shell, no external endpoints, no privileged model or task operations.
     return (f"[program:{service}]\n"
             f"command={python} -B {MICRO} --root {ROOT} --role {role} --serve --interval 45\n"
+            f"directory={ROOT}\n"
+            f"environment=NOX_ROOT=\"{ROOT}\"\n"
+            "autostart=false\n"
+            "autorestart=true\n"
+            "startsecs=2\n"
+            "startretries=3\n"
+            "stopsignal=TERM\n"
+            "stopasgroup=true\n"
+            "killasgroup=true\n"
+            "stopwaitsecs=10\n"
+            f"stdout_logfile={LOG}/{service}.log\n"
+            "redirect_stderr=true\n")
+
+def g2_config_text(service, python):
+    source,opts=G2_LOCAL_SOURCES[service]
+    file=CTRL/"deploy"/source
+    if secure_regular(file,512_000) is None:
+        raise RuntimeError("HOLD_G2_SOURCE_MISSING_"+service)
+    # Fixed allowlist: original NOX observer, no extra task queue.
+    command=" ".join([str(python),"-B",str(file),*opts])
+    return (f"[program:{service}]\n"
+            f"command={command}\n"
             f"directory={ROOT}\n"
             f"environment=NOX_ROOT=\"{ROOT}\"\n"
             "autostart=false\n"
@@ -275,8 +302,38 @@ def one_pass():
         time.sleep(5)
     log["g0_observed"]=peer_health
     log["g0_fresh_running"]=valid_g0
+    newly_installed_g2=set()
+    # Install known and source-pinned *non-task* G2 observers, but
+    # never invent a command for unknown native/global-ops modules.
     if valid_g0>=2:
-        for group,names in (("G1",G1),("G2",G2)):
+        for service in G2_LOCAL_SOURCES:
+            if service in current:continue
+            try:
+                cfg=g2_config_text(service,python)
+                status=create_config(SUPDIR/(service+".conf"),cfg)
+                log["created_configs"].append({"program":service,"result":status})
+                if status.startswith("HOLD_"):
+                    log["holds"].append({"program":service,"reason":status})
+                    continue
+                newly_installed_g2.add(service)
+            except RuntimeError as err:
+                log["holds"].append({"program":service,"reason":str(err)})
+        if newly_installed_g2:
+            fresh=supervisor("reread")
+            log["g2_supervisor_reread"]=fresh
+            if fresh["rc"]!=0:
+                log["holds"].append({"reason":"G2_SUPERVISOR_REREAD_FAILED"})
+            else:
+                for service in sorted(newly_installed_g2):
+                    if service not in current:
+                        ans=supervisor("update",service)
+                        log["attempted_starts"].append({"service":service,
+                           "action":"REGISTER_G2_READ_ONLY","result":ans})
+                        if ans["rc"]!=0:
+                            log["holds"].append({"program":service,
+                                "reason":"G2_REGISTER_FAILED"})
+            current=safe_status()
+        for group,names in (("G1",G1),( "G2",G2)):
             for name in names:
                 state=current.get(name,"PROGRAM_NOT_LISTED")
                 if state in ("FATAL","BACKOFF","EXITED"):
@@ -288,8 +345,16 @@ def one_pass():
                         log["holds"].append({"program":name,
                                              "reason":"HOUSEKEEPING_START_FAILED"})
                 elif state=="STOPPED":
-                    log["holds"].append({"program":name,
-                                         "reason":"MANUAL_STOP_NOT_OVERRIDDEN"})
+                    if name in newly_installed_g2:
+                        ans=supervisor("start",name)
+                        log["attempted_starts"].append({"service":name,
+                          "action":"START_NEW_G2_READ_ONLY","result":ans})
+                        if ans["rc"]!=0:
+                            log["holds"].append({"program":name,
+                               "reason":"G2_NEW_START_FAILED"})
+                    else:
+                        log["holds"].append({"program":name,
+                                             "reason":"MANUAL_STOP_NOT_OVERRIDDEN"})
                 elif state not in ("RUNNING","STARTING"):
                     log["holds"].append({"program":name,
                                          "reason":"NOT_CONFIGURED_OR_UNAVAILABLE",
