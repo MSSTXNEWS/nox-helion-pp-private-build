@@ -114,19 +114,24 @@ def files(rel):
             "bytes":total,"files":names[:10]}
 
 def independent_integrity(name):
-    """Native downloader manifests are independent evidence only when PINNED/CROSS-CHECKED."""
-    p=STATE/"model_shas"/(name+".json")
-    if not p.is_file() or p.is_symlink():return "HOLD_SHA_PROOF_MISSING"
+    """Rehash each actual weight; do not trust a string inside model_shas JSON."""
+    proof=DEPLOY/"nox_micro_weight_proof_v12_10.py"
+    if not proof.is_file() or proof.is_symlink():
+        return "HOLD_WEIGHT_PROOF_CODE_MISSING"
+    result=cmd([sys.executable,"-I","-B",str(proof),"--verify",name],165)
+    if result["rc"]!=0:
+        return "HOLD_WEIGHT_PROOF_REHASH_FAILED"
     try:
-        m=readjson(p)
-        if m.get("name")!=name or m.get("sha_mismatch") or m.get("size_anomaly"):
-            return "HOLD_SHA_OR_SIZE_CONFLICT"
-        integrity=str(m.get("integrity",""))
-        if integrity.startswith(("PINNED:","CROSS-CHECKED:")) and m.get("files"):
+        obj=json.loads(result["tail"])
+        if (obj.get("schema")=="nox.micro.weight-proof.v12.10"
+            and obj.get("model")==name
+            and obj.get("status")=="SHA_INDEPENDENTLY_CROSSCHECKED"
+            and obj.get("weight_file_count",0)>0
+            and obj.get("bytes_hashed",0)>0):
             return "SHA_INDEPENDENTLY_CROSSCHECKED"
-        return "HOLD_UNTRUSTED_ONLY_MIRROR_METADATA"
-    except (OSError,ValueError,TypeError,Hold,KeyError):
-        return "HOLD_INTEGRITY_MANIFEST_INVALID"
+    except (ValueError,TypeError,AttributeError):
+        pass
+    return "HOLD_WEIGHT_PROOF_UNTRUSTED_RESULT"
 def download():
     r=resources()
     if r["disk_free_gib"]<43:return {"state":"HOLD_DISK_MICRO_FLOOR","resources":r}
