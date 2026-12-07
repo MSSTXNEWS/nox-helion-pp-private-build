@@ -14,6 +14,7 @@ import fcntl
 import json
 import math
 import os
+import signal
 from pathlib import Path
 import shutil
 import stat
@@ -69,6 +70,21 @@ def cgroup_free_gb():
             pass
     return None
 
+def available_memory_gb():
+    """Use the tighter of host MemAvailable and cgroup headroom."""
+    values=[]
+    cgroup=cgroup_free_gb()
+    if cgroup is not None:
+        values.append(cgroup)
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                values.append(int(line.split()[1])*1024/1e9)
+                break
+    except (OSError,ValueError,IndexError):
+        pass
+    return min(values) if values else None
+
 def free_gb():
     return shutil.disk_usage(ROOT).free/1e9
 
@@ -95,11 +111,11 @@ def original_91():
 def worker_count(free_disk,free_ram,number_models):
     if not math.isfinite(free_disk) or free_disk<START_DISK_GB:
         return 0
-    # Limit parallel model metadata/cache pressure. MAX 100, never demand 100.
-    # Per-worker 0.25GB memory and 0.60GB free disk above the protected floor.
+    if free_ram is None or not math.isfinite(free_ram) or free_ram<4.0:
+        return 0  # Never launch a loader with unknown or exhausted RAM.
+    # Reserve 3.5 GB host/cgroup memory and 10 GB disk.
     disk_capacity=max(1,int((free_disk-DISK_FLOOR_GB)/0.60))
-    ram_capacity=(max(1,int(max(0.0,free_ram-2.0)/0.25))
-                  if free_ram is not None else 2)
+    ram_capacity=max(1,int((free_ram-3.5)/0.28))
     return min(LIMIT,max(1,number_models),disk_capacity,ram_capacity)
 
 def main(root):
@@ -125,6 +141,7 @@ def main(root):
             "unique_model_weights_deleted":False,"backups_created":False,
             "disk_free_before_gb":round(free_gb(),3),
             "cgroup_free_before_gb":cgroup_free_gb(),
+            "available_ram_before_gb":available_memory_gb(),
             "downloaded":[],"already_present":[],"failed":{},
             "skipped":{},"reason":"INITIAL",
         }
@@ -135,12 +152,15 @@ def main(root):
                                    reason="ACTIVE_"+name)
                     return summary
             available_disk=free_gb()
-            available_ram=cgroup_free_gb()
+            available_ram=available_memory_gb()
             n=worker_count(available_disk,available_ram,len(map_rows))
             summary["effective_download_workers"]=n
             if n==0:
-                summary.update(status="HOLD_DISK_RESERVE",
-                               reason="LESS_THAN_12GB_FREE")
+                disk_bad=not math.isfinite(available_disk) or available_disk<START_DISK_GB
+                summary.update(
+                    status="HOLD_DISK_RESERVE" if disk_bad else "HOLD_MEMORY_RESERVE",
+                    reason="LESS_THAN_12GB_FREE" if disk_bad else
+                           "LESS_THAN_4GB_AVAILABLE_OR_MEMORY_UNVERIFIED")
                 return summary
             launcher=checkout/"deploy/load_all_models.sh"
             if not launcher.is_file() or launcher.is_symlink():
@@ -176,9 +196,15 @@ def main(root):
                 try:
                     code=proc.wait(timeout=10800)
                 except subprocess.TimeoutExpired:
-                    proc.terminate()
+                    # Child loader shares the process group of its bash wrapper.
+                    # Killing bash alone leaks active download children.
+                    try:os.killpg(proc.pid,signal.SIGTERM)
+                    except ProcessLookupError:pass
                     try:proc.wait(timeout=10)
-                    except subprocess.TimeoutExpired:proc.kill();proc.wait()
+                    except subprocess.TimeoutExpired:
+                        try:os.killpg(proc.pid,signal.SIGKILL)
+                        except ProcessLookupError:pass
+                        proc.wait()
                     code=124
             summary["loader_returncode"]=code
             native_path=root/"state/load_all_models_report.json"
@@ -242,6 +268,8 @@ def cli():
     args=p.parse_args()
     if args.selftest:
         assert worker_count(11.9,5,50)==0
+        assert worker_count(60.0,None,50)==0
+        assert worker_count(60.0,3.8,50)==0
         assert 1<=worker_count(14.0,4.0,50)<=100
         assert worker_count(60.0,100.0,50)<=50
         print(json.dumps({"selftest":"PASS","native_K1":"NOT_RUN"}))
@@ -256,7 +284,9 @@ def cli():
                 "reason":str(exc)[:160],
                 "K1_success":"UNVERIFIED"}
         try:
-            atomic(ROOT/"control_reports/nox_dl100_final.json",output)
+            # Do not overwrite another worker's legitimate final report
+            # when the lock is already owned by a running attempt.
+            atomic(ROOT/"control_reports/nox_dl100_attempt_error.json",output)
         except Exception:
             pass
         print(json.dumps(output,ensure_ascii=False))
