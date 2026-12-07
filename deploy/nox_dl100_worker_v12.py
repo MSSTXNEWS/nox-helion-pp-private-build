@@ -193,20 +193,42 @@ def main(root):
                                       stdin=subprocess.DEVNULL,start_new_session=True)
                 summary["loader_pid"]=proc.pid
                 atomic(report,summary)
-                try:
-                    code=proc.wait(timeout=10800)
-                except subprocess.TimeoutExpired:
-                    # Child loader shares the process group of its bash wrapper.
-                    # Killing bash alone leaks active download children.
-                    try:os.killpg(proc.pid,signal.SIGTERM)
-                    except ProcessLookupError:pass
-                    try:proc.wait(timeout=10)
+                started=time.monotonic()
+                code=None
+                while code is None:
+                    try:
+                        code=proc.wait(timeout=30)
+                        break
                     except subprocess.TimeoutExpired:
-                        try:os.killpg(proc.pid,signal.SIGKILL)
-                        except ProcessLookupError:pass
-                        proc.wait()
-                    code=124
+                        avail=available_memory_gb()
+                        disk=free_gb()
+                        summary.update(last_heartbeat_utc=now(),
+                                       disk_free_live_gb=round(disk,3),
+                                       available_ram_live_gb=avail)
+                        if disk<DISK_FLOOR_GB or (
+                                avail is not None and avail<2.5):
+                            summary.update(status="HOLD_RESOURCE_WATCHDOG",
+                                           reason="DISK_OR_RAM_RESERVE_EXHAUSTED")
+                            code=125
+                        elif time.monotonic()-started>10800:
+                            summary.update(status="HOLD_DOWNLOAD_TIMEOUT",
+                                           reason="NATIVE_LOADER_OVER_TIME_LIMIT")
+                            code=124
+                        if code is not None:
+                            # Child loader and its children share one process
+                            # group. Killing bash only leaves downloads alive.
+                            try:os.killpg(proc.pid,signal.SIGTERM)
+                            except ProcessLookupError:pass
+                            try:proc.wait(timeout=10)
+                            except subprocess.TimeoutExpired:
+                                try:os.killpg(proc.pid,signal.SIGKILL)
+                                except ProcessLookupError:pass
+                                proc.wait()
+                            break
+                        atomic(report,summary)
             summary["loader_returncode"]=code
+            if code in (124,125):
+                return summary
             native_path=root/"state/load_all_models_report.json"
             native=read_json(native_path)
             fresh=(native_path.is_file() and native_path.stat().st_mtime>=start)
