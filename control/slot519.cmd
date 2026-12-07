@@ -11,7 +11,7 @@ OPS="$R/ops"
 ST="$R/state"
 CR="$R/control_reports"
 SRC=deploy/nox_autonomic_micro_v12.py
-SRC_PIN=6913a37927aa69b2eb048ff11225a95b1146b42c
+SRC_PIN=b266642e725b5f4fd01785139354cb3bade459dd
 MANIFEST=deploy/nox_autonomic_full_boot_v12.json
 MANIFEST_PIN=36a7ac74648511150fdaaf07ac5c538357bbea4b
 INV=deploy/nox_autonomic_model_inventory_v12.py
@@ -32,7 +32,7 @@ x={"schema":"nox.k1.autonomic-triple-519.v12",
 "phase":phase,"reason":reason,"host_bootchain":boot,
 "controllers_configured":3,"controllers_not_running":int(missing),
 "modules":"A_PROCESS_B_SEMANTIC_C_ARBITER_CPU_RULE_MODELS",
-"source_blob":"6913a37927aa69b2eb048ff11225a95b1146b42c",
+"source_blob":"b266642e725b5f4fd01785139354cb3bade459dd",
 "deployment_root":"/workspace/nox","global_queue_mutations":0,
 "model_downloads":0,"model_weights_copied":0,"synthetic_tests_run":0,
 "native_15_running":"NOT_ATTESTED","combank_accepted":"NOT_ATTESTED",
