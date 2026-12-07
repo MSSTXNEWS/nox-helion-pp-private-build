@@ -20,11 +20,37 @@ pin=0da2678e5b407357b93711967510cd4f680c1423
 [[ "$(git -C "$R" rev-parse --verify "HEAD:$p")" == "$pin" ]] || { echo HOLD_PINNED_SOURCE; exit 75; }
 [[ "$(git -C "$R" hash-object --no-filters "$R/$p")" == "$pin" ]] || { echo HOLD_WORKTREE_CHANGED; exit 75; }
 python3 -I -B "$R/$p" --selftest
-if [[ ! -e "$S/nox_v138_one_megaprint_intent.json" && ! -L "$S/nox_v138_one_megaprint_intent.json" ]]; then
-  echo NOX_SLOT97670_FIRST_ATTEMPT_V138
-  timeout -k 5s 45s python3 -I -B "$R/$p" --launch || echo HOLD_V138_LAUNCH_RACE_OR_FAILURE
+# Explicit owner HOT/WARM protection outranks any newer COLD proposal.
+# Conflict => readback only, no NEW launch. Prior v13.8 slots are not altered.
+policy_ok=1
+python3 -I -B - "$R/deploy/nox_v138_weight_tiers.json" <<'OWNER_POLICY' || policy_ok=0
+import json,pathlib,sys
+p=pathlib.Path(sys.argv[1])
+if not p.is_file() or p.is_symlink():raise SystemExit("HOLD_POLICY_SOURCE")
+try:
+    d=json.loads(p.read_bytes())
+    cold=set(d["tiers"]["cold"])
+    protected={
+        "bge-m3","qwen3-reranker-0.6b","qwen3-embed-0.6b",
+        "draft-0.5b","qwen3guard-0.6b","bge-reranker",
+        "coder-1.5b","nllb-600m","whisper-small","kokoro-tts"}
+    conflict=sorted(cold & protected)
+    if conflict:
+        print("HOLD_POLICY_DRIFT_OLD_HOT_WARM_IN_NEW_COLD",",".join(conflict))
+        raise SystemExit(75)
+    print("NOX_OWNER_HOT_WARM_PROTECTED_IN_COLD_POLICY")
+except (KeyError,TypeError,ValueError):
+    raise SystemExit("HOLD_POLICY_SCHEMA")
+OWNER_POLICY
+if ((policy_ok)); then
+  if [[ ! -e "$S/nox_v138_one_megaprint_intent.json" && ! -L "$S/nox_v138_one_megaprint_intent.json" ]]; then
+    echo NOX_SLOT97670_FIRST_ATTEMPT_V138
+    timeout -k 5s 45s python3 -I -B "$R/$p" --launch || echo HOLD_V138_LAUNCH_RACE_OR_FAILURE
+  else
+    echo NOX_SLOT97670_PRIOR_INTENT_NO_REPLAY
+  fi
 else
-  echo NOX_SLOT97670_PRIOR_INTENT_NO_REPLAY
+  echo HOLD_POLICY_DRIFT_NO_LAUNCH_READBACK_ONLY
 fi
 python3 -I -B "$R/$p" --status
 python3 -I -B - "$REPORTS" <<'PY'
