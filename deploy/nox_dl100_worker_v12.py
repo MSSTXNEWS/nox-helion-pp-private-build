@@ -220,6 +220,14 @@ def main(root):
                     summary["inventory_sha_proof"]="NOT_RECALCULATED"
                 except (OSError,subprocess.TimeoutExpired):
                     summary["inventory_status"]="UNAVAILABLE"
+            census=checkout/"deploy/nox_k1_megafast_census_v12.py"
+            if census.is_file() and not census.is_symlink():
+                try:
+                    c=subprocess.run([sys.executable,"-B",str(census),"--once"],
+                                     capture_output=True,text=True,timeout=30)
+                    summary["end_to_end_census"]="PUBLISHED" if c.returncode==0 else "HOLD"
+                except (OSError,subprocess.TimeoutExpired):
+                    summary["end_to_end_census"]="UNAVAILABLE"
             return summary
         finally:
             summary["finished_utc"]=now()
