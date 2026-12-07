@@ -23,6 +23,20 @@ jobs:
             python3 -m py_compile deploy/nox_auto15_private_receipt_v12.py
             python3 -B deploy/nox_auto15_physical_observers_v12.py --selftest
           no_output_timeout: 5m
+  nox-v1211-autonomy-contracts:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Autonomous contracts: source Python syntax and offline evidence gates (NOT K1)
+          command: |
+            python3 -m py_compile deploy/nox_v4/autonomy_fabric_v12_11.py deploy/nox_autonomy_audit_v12_11.py deploy/razum/selfwork.py deploy/razum/council_run.py deploy/nox_coder_fastlane_v12_9.py
+            python3 -m unittest discover -s deploy/nox_v4/tests -p 'test_autonomy_fabric_v12_11.py' -v
+            python3 -m unittest discover -s deploy/razum/tests -p 'test_selfwork_multi15.py' -v
+            python3 -m unittest discover -s deploy/razum/tests -p 'test_selfwork.py' -v
+          no_output_timeout: 5m
 workflows:
   nox-validation:
     jobs:
@@ -33,6 +47,11 @@ workflows:
                 - ops-activate
                 - nox-integrated-validation
       - nox-auto15-physical-source:
+          filters:
+            branches:
+              only:
+                - ops-activate
+      - nox-v1211-autonomy-contracts:
           filters:
             branches:
               only:

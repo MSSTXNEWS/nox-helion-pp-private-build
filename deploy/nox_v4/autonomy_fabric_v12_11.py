@@ -95,7 +95,10 @@ def task_inputs(packet):
     if not isinstance(packet, dict):
         return ["TASKPACKET_NOT_OBJECT"]
     for field in ("sheet_id", "canon_id", "desc", "expected_action"):
-        if not one_id(packet.get(field)) if field in ("sheet_id", "canon_id") else not isinstance(packet.get(field), str) or not packet.get(field).strip():
+        value = packet.get(field)
+        valid = one_id(value) if field in ("sheet_id", "canon_id") else (
+            isinstance(value, str) and bool(value.strip()))
+        if not valid:
             why.append("MISSING_" + field.upper())
     src = packet.get("source")
     if not isinstance(src, dict) or not src.get("file_id"):

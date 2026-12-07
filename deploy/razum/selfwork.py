@@ -418,6 +418,7 @@ def status():
     excluded = set(done) | set(staged) | blocked
     return dict(
         queue_open=[t["id"] for t in q if t["id"] not in excluded],
+        done=0,  # native COMBANK owns acceptance; historic done.json is unverified
         done_native_combank=0,
         legacy_done_unverified=len(done),
         ready_for_review=sorted(pending),
