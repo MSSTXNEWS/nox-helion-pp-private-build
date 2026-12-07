@@ -154,10 +154,14 @@ def sha_file(p):
             h.update(b)
         if os.fstat(f.fileno()).st_size!=st.st_size:raise Hold("HOLD_WEIGHT_CHANGED")
     return h.hexdigest()
-def available_remote(repo):
+def available_remote(repo,revision=None):
     if type(repo) is not str or not re.fullmatch(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+",repo):
         raise Hold("HOLD_REMOTE_REPO_INVALID")
-    url="https://huggingface.co/api/models/"+parse.quote(repo,safe="/")+"?blobs=true"
+    if revision is not None and not re.fullmatch("[a-f0-9]{40}",str(revision)):
+        raise Hold("HOLD_REQUESTED_REVISION")
+    url="https://huggingface.co/api/models/"+parse.quote(repo,safe="/")
+    if revision:url+="/revision/"+revision
+    url+="?blobs=true"
     req=request.Request(url,headers={"User-Agent":"NOX-native-cold-source-proof/13.8"})
     try:
         with request.urlopen(req,timeout=14) as resp:
@@ -343,7 +347,8 @@ def restore(name):
     revision=man.get("revision")
     if type(revision) is not str or not re.fullmatch("[a-f0-9]{40}",revision):
         raise Hold("HOLD_RESTORE_REVISION")
-    _,remote=available_remote(man["repo"])
+    remote_revision,remote=available_remote(man["repo"],revision)
+    if remote_revision!=revision:raise Hold("HOLD_REMOTE_REVISION_DRIFT")
     for entry in man["files"]:
         if remote.get(entry["file"])!=entry["sha256"]:
             raise Hold("HOLD_REMOTE_MODEL_CHANGED")
