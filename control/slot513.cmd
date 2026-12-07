@@ -132,6 +132,27 @@ def inspect():
    except (ValueError,TypeError):pass
   info["resources"]["gpu_summary"]=out
  info["queue"]=get_queue()
+ # K1 owner/CAS runtime state is an independent receipt. Never infer from CI.
+ owner=read_json(ROOT/"control_reports"/"nox_v12_auto15_native_514.json")
+ if isinstance(owner,dict) and owner.get("schema")=="nox.k1.15auto.megapatch.v1":
+  info["native_514"]={k:owner[k] for k in (
+   "state","reason","native_owner_lease_count",
+   "physical_concurrency_independently_verified",
+   "authoritative_COMBANK_accepted","observed_at_utc")
+   if k in owner and type(owner[k]) in (str,int,bool)}
+  # Reflect age explicitly; a stale owner report is not evidence of live workers.
+  try:
+   info["native_514"]["age_seconds"]=round(max(0,time.time()-
+       (ROOT/"control_reports"/"nox_v12_auto15_native_514.json").stat().st_mtime),1)
+  except OSError:pass
+ else:
+  info["native_514"]={"state":"NO_K1_NATIVE_RECEIPT"}
+ manager=read_json(ROOT/"state"/"manager_inventory_v12.json")
+ if isinstance(manager,dict) and manager.get("schema")=="nox.manager-inventory.v12":
+  info["manager_v12"]={"observed_at_utc":manager.get("observed_at_utc"),
+       "holds":manager.get("holds",[])[:15] if isinstance(manager.get("holds"),list) else [],
+       "queue_mutations":manager.get("queue_mutations"),
+       "native_15_running":manager.get("native_15_running")}
  if info["resources"].get("disk_free_pct",0)<10:
   info.setdefault("resource_holds",[]).append("DISK_BELOW_10PCT_OR_UNKNOWN")
  if info["resources"].get("cgroup_ram_headroom_pct",0)<15:
