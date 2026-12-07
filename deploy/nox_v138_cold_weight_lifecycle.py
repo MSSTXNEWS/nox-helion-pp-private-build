@@ -244,22 +244,47 @@ def eligible(name,row,started,used,configs):
             "model_dir":rel,"weight_bytes":total,"files":proof}
 def checked_unlink(rootdir,detail):
     rel=Path(detail["file"])
-    if rel.is_absolute() or any(p in (".","..") for p in rel.parts):
+    if rel.is_absolute() or any(part in (".","..") for part in rel.parts):
         raise Hold("HOLD_DELETE_PATH_TRAVERSAL")
-    parent=rootdir/rel.parent
-    if parent.is_symlink():raise Hold("HOLD_DELETE_PARENT_SYMLINK")
-    parentfd=os.open(str(parent),os.O_RDONLY|os.O_DIRECTORY|getattr(os,"O_NOFOLLOW",0))
+    # Walk EVERY directory component with O_NOFOLLOW relative to the already
+    # opened parent FD. A concurrently inserted symlink must never redirect
+    # the unlink operation to an arbitrary K1 path.
+    flags=os.O_RDONLY|os.O_DIRECTORY|getattr(os,"O_NOFOLLOW",0)
+    rootfd=os.open(str(rootdir),flags)
+    fd=rootfd
     try:
-        st=os.stat(rel.name,dir_fd=parentfd,follow_symlinks=False)
+        device=os.fstat(rootfd).st_dev
+        for part in rel.parts[:-1]:
+            nextfd=os.open(part,flags,dir_fd=fd)
+            if os.fstat(nextfd).st_dev!=device:
+                os.close(nextfd)
+                raise Hold("HOLD_CROSS_FILESYSTEM")
+            if fd!=rootfd:os.close(fd)
+            fd=nextfd
+        st=os.stat(rel.name,dir_fd=fd,follow_symlinks=False)
         if (not stat.S_ISREG(st.st_mode) or st.st_nlink!=1
             or st.st_ino!=detail["inode"] or st.st_size!=detail["bytes"]
-            or st.st_mtime_ns!=detail["mtime_ns"]):
+            or st.st_mtime_ns!=detail["mtime_ns"] or st.st_dev!=device):
             raise Hold("HOLD_WEIGHT_CHANGED_BEFORE_UNLINK")
-        target=parent/rel.name
-        if sha_file(target)!=detail["sha256"]:raise Hold("HOLD_WEIGHT_HASH_CHANGED")
-        os.unlink(rel.name,dir_fd=parentfd)
-        os.fsync(parentfd)
-    finally:os.close(parentfd)
+        filefd=os.open(rel.name,os.O_RDONLY|getattr(os,"O_NOFOLLOW",0),dir_fd=fd)
+        try:
+            actual=os.fstat(filefd)
+            if (actual.st_ino!=st.st_ino or actual.st_mtime_ns!=st.st_mtime_ns
+                or actual.st_size!=st.st_size):
+                raise Hold("HOLD_FILE_REPLACED_BEFORE_HASH")
+            h=hashlib.sha256()
+            with os.fdopen(filefd,"rb",closefd=False) as f:
+                for block in iter(lambda:f.read(4<<20),b""):h.update(block)
+            if h.hexdigest()!=detail["sha256"]:raise Hold("HOLD_WEIGHT_HASH_CHANGED")
+            after=os.stat(rel.name,dir_fd=fd,follow_symlinks=False)
+            if after.st_ino!=actual.st_ino or after.st_mtime_ns!=actual.st_mtime_ns:
+                raise Hold("HOLD_FILE_REPLACED_BEFORE_UNLINK")
+            os.unlink(rel.name,dir_fd=fd)
+            os.fsync(fd)
+        finally:os.close(filefd)
+    finally:
+        if fd!=rootfd:os.close(fd)
+        os.close(rootfd)
 def run(apply):
     names,tiers,pol=registry()
     if os.geteuid()!=0 and apply:raise Hold("HOLD_NATIVE_ROOT_FOR_DELETE")
