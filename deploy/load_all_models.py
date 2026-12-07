@@ -265,9 +265,13 @@ def fetch_one(e):
                 try:
                     log("КАЧАЮ", n, "src=%s try=%d" % (nm, att), (rid or ep), "~%.2f ГБ" % est, "->", d)
                     if kind == "hf":
-                        res = {}; th = threading.Thread(target=lambda: res.update(r=snapshot_download(repo_id=rid, allow_patterns=allow, local_dir=d, cache_dir=CACHE + "/hub", endpoint=ep, max_workers=D.PER)))
-                        th.daemon = True; th.start(); th.join(SRC_TO)
-                        if th.is_alive(): raise TimeoutError("источник %s > %dс" % (nm, SRC_TO))
+                        # Run synchronously inside the bounded model worker.
+                        # The former daemon-thread timeout left orphaned writes
+                        # and released disk reservations while a download ran.
+                        # Global DL100 worker supervises the native loader process.
+                        snapshot_download(repo_id=rid, allow_patterns=allow,
+                                          local_dir=d, cache_dir=CACHE + "/hub",
+                                          endpoint=ep, max_workers=D.PER)
                     elif kind == "ms": ms_download(rid, allow, d)
                     else:
                         t = os.path.join(d, os.path.basename(ep.split("?")[0]))
