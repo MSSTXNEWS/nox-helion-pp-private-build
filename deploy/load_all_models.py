@@ -30,7 +30,7 @@ import download_all as D            # chdir(R); complete/files_of/reserve/ram_fr
 os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"; os.environ["HF_ENDPOINT"] = MIRROR      # download_all мог включить hf_transfer
 import roles as ROLES               # существующая классификация model_map -> роль
 ST = R + "/state"; LOGF = R + "/logs/load_all_models.txt"
-W = int(os.environ.get("NOX_DL_WORKERS", "10")); THR = os.environ.get("NOX_CPU_THREADS", "4")
+W = min(100, max(1, int(os.environ.get("NOX_DL_WORKERS", "10")))); THR = os.environ.get("NOX_CPU_THREADS", "4")
 # --- РАЗМЕЩЕНИЕ (docs/NOX_COMPUTE_ARCHITECTURE.md): NOX_PLACEMENT=disk -> диск /workspace = мастер весов, CPU-службы mmap с диска, tmpfs только горячее мелкое.
 PLACE = os.environ.get("NOX_PLACEMENT", "ram"); DISK_FIRST = (PLACE == "disk")
 if THR.lower() in ("auto", "all", "0"): THR = str(os.cpu_count() or 4)          # потоки = все ядра
@@ -293,7 +293,7 @@ def fetch_one(e):
         D.manifest(e, TIER_DL, d, 0, 0, "fail"); log("FAIL", n, "-", why)
         with _rl: RES["failed"][n] = why
         if not DISK_FIRST and not D.complete(d, e)[0]: shutil.rmtree(d, ignore_errors=True)    # неполное в tmpfs — наш собственный мусор (RAM), не данные
-    finally: D.release(TIER_DL, est); prune_cache(None if DISK_FIRST else d)
+    finally: D.release(TIER_DL, est)  # shared cache pruned after all workers join, never mid-download
 
 def download_phase(todo):
     Q = queue.Queue(); [Q.put(e) for e in todo]
