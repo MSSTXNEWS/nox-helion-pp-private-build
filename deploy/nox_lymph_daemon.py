@@ -414,7 +414,7 @@ def classes_tier1(cfg, g, pr, scan, st):
                 keep = int(cfg["log_keep_tail_mb"] * 1e6); L2.append(C(1, "logtrunc", p, max(0, s_ - keep), "раздутый лог %.0f МБ -> хвост %.1f МБ" % (s_ / 1e6, cfg["log_keep_tail_mb"]), op="truncate", keep=keep, size=s_))
     out.append(("ротированные логи", L)); out.append(("усечение раздутых логов", L2))
     # 8 control_reports сверх N
-    L = []; KEEP = re.compile(r"^(lymph|channels|bridge_|mem_arch|chain_up)|\.hb$|heartbeat|manifest")
+    L = []; KEEP = re.compile(r"^(lymph|channels|bridge_|mem_arch|chain_up)|\.hb$|heartbeat|manifest|receipt|proof|evidence|accepted|acceptance|combank|rollback|source_sha|verification", re.I)
     if os.path.isdir(CR):
         fs = [CR + "/" + f for f in os.listdir(CR) if os.path.isfile(CR + "/" + f) and not os.path.islink(CR + "/" + f)]
         fs.sort(key=lambda x: os.lstat(x).st_mtime, reverse=True)
