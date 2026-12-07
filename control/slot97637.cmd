@@ -12,7 +12,7 @@ check() {
   test "$(git -C "$R" rev-parse --verify "HEAD:$name")" = "$sha" || { echo "HOLD_TRACKED_SHA:$name"; exit 75; }
   test "$(git -C "$R" hash-object --no-filters "$R/$name")" = "$sha" || { echo "HOLD_WORKTREE_SHA:$name"; exit 75; }
 }
-check "$P" 21a97edc5b08098cdbe36a109e215b231c9a96ba
+check "$P" f3f34eb3330a1335bbfb43c5d6dc6da06f9ecf10
 check deploy/model_map.json f45b6bed31d3008762f4539ae68acc06b62f465f
 check deploy/nox_micro_runtime_policy_v12_6.json ddfe7dd4f531f62ce68170efccd0706923fe0a8a
 check deploy/nox_model_printpatch_manifest_v12_6.json 543550860e6293b9030b4d342f6dae8e5db4ac2f
