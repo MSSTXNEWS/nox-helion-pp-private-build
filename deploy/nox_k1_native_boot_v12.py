@@ -112,7 +112,7 @@ def config_text(role, python):
             f"command={python} -B {MICRO} --root {ROOT} --role {role} --serve --interval 45\n"
             f"directory={ROOT}\n"
             f"environment=NOX_ROOT=\"{ROOT}\"\n"
-            "autostart=false\n"
+            "autostart=true\n"
             "autorestart=true\n"
             "startsecs=2\n"
             "startretries=3\n"
@@ -134,7 +134,7 @@ def g2_config_text(service, python):
             f"command={command}\n"
             f"directory={ROOT}\n"
             f"environment=NOX_ROOT=\"{ROOT}\"\n"
-            "autostart=false\n"
+            "autostart=true\n"
             "autorestart=true\n"
             "startsecs=2\n"
             "startretries=3\n"
@@ -149,7 +149,23 @@ def create_config(path,text):
     if path.is_symlink():return "HOLD_SYMLINK_CONFIG"
     if path.exists():
         existing=secure_regular(path,65536)
-        return "ALREADY_PINNED" if existing==text.encode() else "HOLD_EXISTING_CONFIG_DIFFERS"
+        if existing==text.encode():return "ALREADY_PINNED"
+        # Adopt only EXACT byte-for-byte older NOX-generated config.
+        # Never overwrite an unknown or manually edited Supervisor program.
+        previous=text.replace("autostart=true\\n","autostart=false\\n")
+        if existing==previous.encode():
+            fd,tmp=tempfile.mkstemp(prefix=".nox-autostart-",dir=str(path.parent))
+            try:
+                with os.fdopen(fd,"wb") as file:
+                    file.write(text.encode());file.flush();os.fsync(file.fileno())
+                os.chmod(tmp,0o600)
+                os.replace(tmp,path)
+            finally:
+                if os.path.exists(tmp):os.unlink(tmp)
+            # Do not supervisorctl update a RUNNING program. The new
+            # autostart value is persistent on disk for future boot.
+            return "LEGACY_AUTOSTART_UPDATED_ON_DISK_NO_RESTART"
+        return "HOLD_EXISTING_CONFIG_DIFFERS"
     fd=os.open(str(path),os.O_WRONLY|os.O_CREAT|os.O_EXCL|
                getattr(os,"O_NOFOLLOW",0),0o600)
     with os.fdopen(fd,"wb") as file:
@@ -372,14 +388,25 @@ def one_pass():
     # independently attested real TaskIDs are not available through this
     # static manifest. A second selfwork would duplicate queue effects.
     log["g3_g5_gate"]="HOLD_NATIVE_OWNER_CAS_STOP_FENCE_AND_COMBANK"
+    log["protected_holds"]=[{"group":"G3_G5",
+                              "reason":"NATIVE_OWNER_CAS_STOP_FENCE_AND_COMBANK_UNVERIFIED"}]
     if log["selfwork"]["source_merge_required"]:
-        log["holds"].append({"program":"nox_selfwork_auto15",
-                             "reason":"LIVE_SELFWORK_CODE_DRIFT"})
-    fully_running=(valid_g0==3 and
-                   all(current.get(x)=="RUNNING" for x in
-                       list(G0.values())+list(G1)+list(G2)))
+        log["protected_holds"].append(
+            {"program":"nox_selfwork_auto15",
+             "reason":"LIVE_SELFWORK_CODE_DRIFT"})
+    g0_ready=valid_g0==3
+    g1_ready=all(current.get(x)=="RUNNING" for x in G1)
+    g2_ready=all(current.get(x)=="RUNNING" for x in G2)
+    log["domain_status"]={
+        "G0":"FRESH_RUNNING" if g0_ready else "PARTIAL_OR_HOLD",
+        "G1":"SUPERVISOR_RUNNING" if g1_ready else "PARTIAL_OR_HOLD",
+        "G2":"SUPERVISOR_RUNNING" if g2_ready else "PARTIAL_OR_HOLD",
+        "G3_G5":"HOLD_NATIVE_OWNER_UNVERIFIED"}
+    fully_running=g0_ready and g1_ready and g2_ready
     if not fully_running:
         log["holds"].append({"reason":"G0_G2_NOT_ALL_RUNNING_AND_FRESH"})
+    # G5 source drift must NOT turn an independently healthy G0-G2 boot
+    # into PARTIAL. The native worker gate remains HOLD in all cases.
     log["status"]=("G0_G2_SUPERVISOR_RUNNING_G3_G5_HOLD_NATIVE"
                    if fully_running and not log["holds"]
                    else "PARTIAL_BOOT_OR_HOLD")
@@ -411,7 +438,9 @@ def run():
             x=one_pass()
             print(json.dumps({"schema":SCHEMA,"status":x["status"],
                               "g0_fresh_running":x.get("g0_fresh_running",0),
+                              "domain_status":x.get("domain_status",{}),
                               "holds":x["holds"][:12],
+                              "protected_holds":x.get("protected_holds",[])[:5],
                               "native_auto15_accepted":"NOT_ATTESTED"},
                              ensure_ascii=False))
             if x["status"]!="G0_G2_SUPERVISOR_RUNNING_G3_G5_HOLD_NATIVE":
