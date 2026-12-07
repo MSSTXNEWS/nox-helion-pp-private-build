@@ -18,7 +18,7 @@ pin() {
     [[ "$(git -C "$R" rev-parse --verify "HEAD:$rel")" == "$blob" ]] || { echo "HOLD_SOURCE:$rel"; exit 75; }
     [[ "$(git -C "$R" hash-object --no-filters "$R/$rel")" == "$blob" ]] || { echo "HOLD_DIRTY:$rel"; exit 75; }
 }
-pin deploy/nox_v136_auto15_native_24x7.py e471b583877f5e128294a49a6500e1889d894c84
+pin deploy/nox_v136_auto15_native_24x7.py 18511bb6d3b0f5837a9412da2782e043b9ea5a17
 pin deploy/nox_auto15_native_megafleet_v12_8.py 313f798177fdb3c98781ccf0f1487635f52f4282
 for mark in STOP STOP_ALL stop.active stop_global NOX_STOP owner_stop.active; do
     [[ ! -e "$STATE/$mark" && ! -L "$STATE/$mark" ]] || {
