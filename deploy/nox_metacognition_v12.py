@@ -219,8 +219,8 @@ def evaluate(root,sources,hardware,processes):
  else:
   d=sources["global_cards"]["data"]
   src=d.get("source") or {}
-  if not isinstance(src,dict) or src.get("status") or
-      src.get("kind") not in ("LIVE_INCUMBENT_TASK_LEDGER","HISTORICAL_GIT_V10_SOURCE_ONLY"):
+  if (not isinstance(src,dict) or src.get("status") or
+      src.get("kind") not in ("LIVE_INCUMBENT_TASK_LEDGER","HISTORICAL_GIT_V10_SOURCE_ONLY")):
    add("CANON_SOURCE_UNKNOWN")
  if (processes["state"]!="OBSERVED" or
      processes["services"].get("nox_coder30b")!="RUNNING"):
