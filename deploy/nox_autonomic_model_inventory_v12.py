@@ -89,8 +89,8 @@ def inspect(root):
   source_ref=row.get("sources") if isinstance(row.get("sources"),dict) else {}
   hf=source_ref.get("hf") or row.get("repo")
   hf_link=None
-  if type(hf) is str and "/" in hf and len(hf)<=150 and
-     all(ch.isalnum() or ch in "/._-" for ch in hf):
+  if (type(hf) is str and "/" in hf and len(hf)<=150 and
+      all(ch.isalnum() or ch in "/._-" for ch in hf)):
    hf_link="https://huggingface.co/"+hf
   output.append({
    "role":name,"fn_role":row.get("fn_role") or row.get("role"),
