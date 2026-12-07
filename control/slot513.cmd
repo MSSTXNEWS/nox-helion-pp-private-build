@@ -132,6 +132,35 @@ def inspect():
    except (ValueError,TypeError):pass
   info["resources"]["gpu_summary"]=out
  info["queue"]=get_queue()
+ # SANITIZED telemetry for triple CPU reflex controllers, no task contents.
+ boot=read_json(ROOT/"control_reports"/"nox_autonomic_triple_519.json")
+ if isinstance(boot,dict) and boot.get("schema")=="nox.k1.autonomic-triple-519.v12":
+  info["autonomic_519"]={k:boot.get(k) for k in (
+   "observed_at_utc","phase","reason","host_bootchain",
+   "controllers_configured","controllers_not_running","native_15_running")}
+ else:info["autonomic_519"]={"state":"NO_K1_SLOT519_RECEIPT"}
+ roles={}
+ for role in ("A","B","C"):
+  p=ROOT/"state/nox_autonomic"/(role+".report.json")
+  doc=read_json(p)
+  if isinstance(doc,dict) and doc.get("schema")=="nox.autonomic.cpu-micro.v12":
+   actions=doc.get("recoveries_attempted",[])
+   roles[role]={"observed_at_utc":doc.get("observed_at_utc"),
+    "monitored_services":doc.get("roles_observed"),
+    "missing_supervisor":len(doc.get("supervisor_not_running",[])),
+    "degraded_services":len(doc.get("functional_degradation_candidates",[])),
+    "recovery_attempts":len(actions) if isinstance(actions,list) else None,
+    "combank_accepted":"NOT_ATTESTED"}
+   try:roles[role]["age_seconds"]=round(max(0,time.time()-p.stat().st_mtime),1)
+   except OSError:pass
+  else:roles[role]={"state":"NO_K1_ROLE_REPORT"}
+ info["autonomic_cpu_triple"]=roles
+ model_inv=read_json(ROOT/"control_reports"/"nox_models_boot_inventory_v12.json")
+ if isinstance(model_inv,dict) and model_inv.get("schema")=="nox.model-boot-inventory.v12":
+  info["model_boot_inventory"]={k:model_inv.get(k) for k in (
+   "observed_at_utc","state","registered_entries","roles_inspected",
+   "local_dirs_with_files","weights_downloaded","gpu_model_startup")}
+ else:info["model_boot_inventory"]={"state":"NO_K1_MODEL_INVENTORY"}
  # Bounded global SelfState + mega-patch bootstrap telemetry only; no secret
  # data or S03 content is exported by the private runtime receipt.
  selfview=read_json(ROOT/"control_reports/nox_metacognition_v12.json")
