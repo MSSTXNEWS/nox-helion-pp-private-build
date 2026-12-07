@@ -13,7 +13,7 @@ ST="$R/state"
 PATH_SOURCE="deploy/nox_global_ops_24x7.py"
 SOURCE="$REPO/$PATH_SOURCE"
 TARGET="$OPS/nox_global_ops_24x7.py"
-PIN=8ef18b37d00e7607aaeaa7f8e4175bc1a5db9848
+PIN=bf5bf3c720f91aa602e8a5b49bbd9d8cf08566a6
 REPORT="$CR/nox_global_ops_517.json"
 STATUS=HOLD_INITIAL
 REASON=UNKNOWN
@@ -26,7 +26,7 @@ p,state,reason,staged,service=sys.argv[1:]
 data={"schema":"nox.k1.global-24x7.install.v12",
  "observed_at_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
  "state":state,"reason":reason,
- "source_git_blob":"8ef18b37d00e7607aaeaa7f8e4175bc1a5db9848",
+ "source_git_blob":"bf5bf3c720f91aa602e8a5b49bbd9d8cf08566a6",
  "source_staged":staged=="1","supervisor":service,
  "real_canonical_source":"deploy/canon_tasks/tasks.jsonl",
  "card_storage":"state/nox_global_card_proposals",
