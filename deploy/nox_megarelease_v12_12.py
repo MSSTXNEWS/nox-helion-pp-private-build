@@ -26,7 +26,8 @@ PHASES=("prepare","download","boot","smoke","retire","final")
 BEFORE={"download":"prepare","boot":"download","smoke":"boot","retire":"smoke","final":"retire"}
 SUCCEED={"prepare":"PREPARED","download":"MICRO_4_SHA_STAGED",
          "boot":"G0_G2_RUNNING","smoke":"CORE_SMOKE_OK_NOT_FULL_E2E",
-         "retire":"STRICT_LEGACY_RETIRE_COMPLETED"}
+         "retire":"STRICT_LEGACY_RETIRE_COMPLETED",
+         "final":"CORE_RESTARTED_AND_CHAT_INFERRED_NOT_FULL_AUTONOMY"}
 MICROS={"MIC-009":"silero-vad","MIC-010":"coderankembed-gguf",
         "MIC-011":"dinov2-small","MIC-013":"qwen3-reranker-0.6b"}
 BOOT_SERVICES=("nox_autonomic_a_v12","nox_autonomic_b_v12",
@@ -288,7 +289,7 @@ def execute(phase):
         sup=supervisor()
         if sup["status"]!="OBSERVED":raise Hold("HOLD_SUPERVISOR_NOT_AVAILABLE")
         rez=resources()
-        if rez["disk_free_gib"]<20:
+        if rez["disk_free_gib"]<43:
             raise Hold("HOLD_INSUFFICIENT_DISK_FOR_SAFE_STAGING")
         obj={"schema":SCHEMA,"release_id":RELEASE,"stage":"prepare",
          "attempt":secrets.token_hex(12),"source_sha256":source_sha(),
@@ -352,6 +353,7 @@ def execute(phase):
         report_a=run([sys.executable,"-I","-B",str(DEPLOY/"nox_autonomy_audit_v12_11.py"),
                       "--once"],80)
         details["native_census"]=report_a
+        if report_a["rc"]!=0:raise Hold("HOLD_NATIVE_FINAL_CENSUS")
         details["supervisor"]=supervisor()
         details["chat"]=[chat_probe(8813),chat_probe(8104)]
         details["source_bound_council"]="SOURCE_ONLY_NOT_PRODUCTION_COMPLETION"
@@ -395,6 +397,8 @@ def selftest():
         try:require_prior("boot",attempt,binding,stamp,base)
         except Hold:pass
         else:raise AssertionError("HOLD_AS_SUCCESS")
+    assert SUCCEED["final"]=="CORE_RESTARTED_AND_CHAT_INFERRED_NOT_FULL_AUTONOMY"
+    assert "FULL_AUTONOMY" in SUCCEED["final"]
     return {"selftest":"PASS_RELEASE_NONCE_STALE_AND_HOLD_GATES",
             "K1":"NOT_PROBED","release_id":RELEASE}
 def main():
