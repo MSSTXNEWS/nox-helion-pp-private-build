@@ -2,7 +2,7 @@
 """NOX K1: irreversible COLD-weight eviction. No backup, never touch live weights.
 Model IDs are from the pinned 91-entry model_map.json. Any uncertainty means HOLD.
 """
-import argparse, datetime, fcntl, hashlib, json, os, pathlib, stat, tempfile, time
+import argparse, datetime, fcntl, hashlib, json, os, pathlib, stat, tempfile, time, subprocess
 ROOT=pathlib.Path('/workspace/nox')
 STATE=ROOT/'state'
 REPORT=ROOT/'control_reports/NOX_COLD_EVICT_V1.json'
@@ -62,7 +62,6 @@ def run(apply):
  if binding.stat().st_size>128000: raise Hold('HOLD_OWNER_OVERSIZE')
  mapfile=ROOT/'control_repo/deploy/model_map.json'
  regular(mapfile)
- import subprocess
  expected='f45b6bed31d3008762f4539ae68acc06b62f465f'
  for cmd in (['git','-C',str(ROOT/'control_repo'),'rev-parse','--verify','HEAD:deploy/model_map.json'],['git','-C',str(ROOT/'control_repo'),'hash-object','--no-filters',str(mapfile)]):
   z=subprocess.run(cmd,capture_output=True,text=True,timeout=12,check=True)
