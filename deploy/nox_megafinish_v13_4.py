@@ -109,7 +109,7 @@ def pin_all():
     return verified
 
 def canon_count():
-    rows=js(CHECKOUT/"deploy/nox_supercode_v12_contract.json")
+    rows=json.loads(regular(CHECKOUT/"deploy/nox_supercode_v12_contract.json",3_000_000))
     entries=rows.get("entries")
     if type(entries) is not list or len(entries)!=4524:
         raise Hold("HOLD_SUPERCODE_COUNT")
@@ -235,7 +235,8 @@ def apply():
         record["native_executor"]=result
         stop_gate()
         current=safe_receipt()
-        if (not current.get("present") or current.get("age_s",float("inf"))>720):
+        if (not current.get("present") or current.get("age_s",float("inf"))>720 or
+            not (REPORTS/REPORT_FILE).stat().st_mtime>=result.get("started_epoch",0)-3):
             raise Hold("HOLD_STALE_NATIVE_FLEET_RESULT")
         record["fleet"]=current
         record["supervisor_after"]=supervisor()
