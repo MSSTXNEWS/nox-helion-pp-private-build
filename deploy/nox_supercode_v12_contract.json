@@ -180,7 +180,7 @@
     "OLK": 36,
     "OP": 38,
     "ORG": 15,
-    "PAS": 28,
+    "PAS": 36,
     "PIR": 12,
     "PLINK": 24,
     "POS": 125,
@@ -55777,6 +55777,110 @@
       "implementation": "deploy/nox_supercode_v12_8_rollout.py",
       "source_kind": "NOX_SUPERCODE_ROLLOUT",
       "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0029",
+      "ns": "PAS",
+      "name": "Measured CPU RAM GPU disk fit",
+      "code64": "0x00402b603e3b",
+      "runtime_status": "SOURCE_PUBLISHED_K1_HARDWARE_UNATTESTED",
+      "contract": "Native observation of cpu.max, memory.max/current, GPU VRAM and disk with explicit reserves; no allocation from historical hardware claims",
+      "acceptance": "HOLD if metrics missing; actual budget derived from cgroup; no weight or service mutation",
+      "source_document": "NOX v12.9 hardware fit append 07.12.2026",
+      "source_kind": "NOX_SUPERCODE_RESOURCE_ADMISSION",
+      "implementation": "deploy/nox_hardware_fit_v12_9.py",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0030",
+      "ns": "PAS",
+      "name": "SuperContext LONG WORKING TASK retention",
+      "code64": "0x004028627819",
+      "runtime_status": "SOURCE_PUBLISHED_K1_HARDWARE_UNATTESTED",
+      "contract": "Long S03 facts and source anchors persist; bounded working + authoritative exact TaskPacket; six historical slots are not six copies of memory",
+      "acceptance": "After checkpoint/restart exact evidence anchors and TaskID/revision preserved with no silent truncation",
+      "source_document": "NOX v12.9 hardware fit append 07.12.2026",
+      "source_kind": "NOX_SUPERCODE_RESOURCE_ADMISSION",
+      "implementation": "deploy/nox_hardware_fit_v12_9.py",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0031",
+      "ns": "PAS",
+      "name": "Cascade 1-20 waves time-share",
+      "code64": "0x004027627686",
+      "runtime_status": "SOURCE_PUBLISHED_K1_HARDWARE_UNATTESTED",
+      "contract": "Existing 3/5 logical advisor configurations and up to 20 waves share incumbent GPU lease and one TaskID; never spawn 20 model copies",
+      "acceptance": "Critic/revision/final review enforced; native lease check and chat p95 nonregression",
+      "source_document": "NOX v12.9 hardware fit append 07.12.2026",
+      "source_kind": "NOX_SUPERCODE_RESOURCE_ADMISSION",
+      "implementation": "deploy/nox_hardware_fit_v12_9.py",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0032",
+      "ns": "PAS",
+      "name": "Fixed 91-model cold warm hot map",
+      "code64": "0x0040266274f3",
+      "runtime_status": "SOURCE_PUBLISHED_K1_HARDWARE_UNATTESTED",
+      "contract": "All model IDs retained: 18 GPU tier, 29 RAM tier, 44 CPU tier; cold manifests retained without forced loading",
+      "acceptance": "No loss of MODEL names, legacy IDs, source hashes and rollback artifacts; no all-at-once RAM promise",
+      "source_document": "NOX v12.9 hardware fit append 07.12.2026",
+      "source_kind": "NOX_SUPERCODE_RESOURCE_ADMISSION",
+      "implementation": "deploy/nox_hardware_fit_v12_9.py",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0033",
+      "ns": "PAS",
+      "name": "CPU fair-share service admission",
+      "code64": "0x004025627360",
+      "runtime_status": "SOURCE_PUBLISHED_K1_HARDWARE_UNATTESTED",
+      "contract": "Only cgroup quota and affinity authorize total CPU threads; reserve at least 50% foreground then share micro/background",
+      "acceptance": "Sum thread budgets never exceeds effective CPU quota; live enforcement requires separate owner integration",
+      "source_document": "NOX v12.9 hardware fit append 07.12.2026",
+      "source_kind": "NOX_SUPERCODE_RESOURCE_ADMISSION",
+      "implementation": "deploy/nox_hardware_fit_v12_9.py",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0034",
+      "ns": "PAS",
+      "name": "GPU chat-first single-heavy owner",
+      "code64": "0x00402c627e65",
+      "runtime_status": "SOURCE_PUBLISHED_K1_HARDWARE_UNATTESTED",
+      "contract": "One large GPU weight group at a time; model swap only via incumbent lease; preserve running chat and native mmproj",
+      "acceptance": "Measured VRAM + 4GiB floor + STOP epoch + cold replay; no model eviction in audit",
+      "source_document": "NOX v12.9 hardware fit append 07.12.2026",
+      "source_kind": "NOX_SUPERCODE_RESOURCE_ADMISSION",
+      "implementation": "deploy/nox_hardware_fit_v12_9.py",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0035",
+      "ns": "PAS",
+      "name": "Context quality and KV measured exam",
+      "code64": "0x00402b627cd2",
+      "runtime_status": "SOURCE_PUBLISHED_K1_HARDWARE_UNATTESTED",
+      "contract": "A/B prefill, KV q8, ngram speculative and prefix reuse on exact llama.cpp build with source citations and fallbacks",
+      "acceptance": "No quality loss, controlled p95, accepted output remains the same and rollback works",
+      "source_document": "NOX v12.9 hardware fit append 07.12.2026",
+      "source_kind": "NOX_SUPERCODE_RESOURCE_ADMISSION",
+      "implementation": "deploy/nox_hardware_fit_v12_9.py",
+      "state": "SOURCE_CODE_ONLY"
+    },
+    {
+      "id": "PAS-0036",
+      "ns": "PAS",
+      "name": "No-loss lifecycle atomic audit",
+      "code64": "0x00402a627b3f",
+      "runtime_status": "SOURCE_PUBLISHED_K1_HARDWARE_UNATTESTED",
+      "contract": "Read-only report with IDs, source SHA, resource gates, dependencies, hold reason; cold source and S03 preserved",
+      "acceptance": "One native report, no second S03/queue/COMBANK, never confuse source RUN with PASS",
+      "source_document": "NOX v12.9 hardware fit append 07.12.2026",
+      "source_kind": "NOX_SUPERCODE_RESOURCE_ADMISSION",
+      "implementation": "deploy/nox_hardware_fit_v12_9.py",
+      "state": "SOURCE_CODE_ONLY"
     }
   ],
   "namespace_reserved": {
@@ -55903,5 +56007,34 @@
     "old_weights_preserved": true,
     "one_s03_owner": true,
     "one_combank": true
+  },
+  "hardware_fit_v12_9": {
+    "schema": "nox.hardware-fit.readonly.v12.9",
+    "status": "SOURCE_CODE_ONLY_K1_NOT_ATTESTED",
+    "source": "deploy/nox_hardware_fit_v12_9.py",
+    "report": "control_reports/NOX_HARDWARE_FIT_V12_9.json",
+    "added_ids": [
+      "PAS-0029",
+      "PAS-0030",
+      "PAS-0031",
+      "PAS-0032",
+      "PAS-0033",
+      "PAS-0034",
+      "PAS-0035",
+      "PAS-0036"
+    ],
+    "preserved_legacy_ids": true,
+    "all_91_models_preserved": true,
+    "all_28_micro_roles_preserved": true,
+    "all_15_organs_preserved": true,
+    "supercontext": [
+      "LONG",
+      "WORKING",
+      "TASK"
+    ],
+    "council_waves": "1..20 bounded and lease gated",
+    "no_service_activation": true,
+    "no_weight_deletion": true,
+    "no_second_owner": true
   }
 }
