@@ -18,6 +18,7 @@ pin() {
     [[ "$(git -C "$R" rev-parse --verify "HEAD:$rel")" == "$blob" ]] || { echo "HOLD_SOURCE:$rel"; exit 75; }
     [[ "$(git -C "$R" hash-object --no-filters "$R/$rel")" == "$blob" ]] || { echo "HOLD_DIRTY:$rel"; exit 75; }
 }
+pin deploy/nox_v137_dl100_guarded_launch.py 7b38963a3830db82897dcc1105e871c85728d57d
 pin deploy/nox_dl100_launch.sh 978240dda4948fe026b143f38b433ebf460c1763
 pin deploy/nox_dl100_exact_clean.py 44dd46da17a1d1c35f4a27f04a9b978332d4bcb1
 pin deploy/nox_dl100_worker_v12.py 5a359aefc35e1b3fd4cf25691636c9c6139fa676
@@ -32,5 +33,5 @@ for mark in STOP STOP_ALL stop.active stop_global NOX_STOP owner_stop.active; do
 done
 timeout -k 3s 30s python3 -I -B "$R/deploy/nox_dl100_worker_v12.py" --selftest
 echo "NOX_V137_MODEL_RECOVERY: incumbent DL100 exact cleanup + adaptive staging, background final receipt required"
-timeout -k 8s 280s bash "$R/deploy/nox_dl100_launch.sh"
-echo "NOX_V137_DISPATCHED_NOT_ATTESTED: read /workspace/nox/control_reports/nox_dl100_final.json"
+timeout -k 8s 315s python3 -I -B "$R/deploy/nox_v137_dl100_guarded_launch.py" --apply
+echo "NOX_V137_DISPATCHED_NOT_ATTESTED: read /workspace/nox/control_reports/NOX_V137_DL100_GUARDED.json and nox_dl100_final.json"
