@@ -3,7 +3,7 @@
 Never infer model inference or COMBANK success from a status string or HTTP 200.
 No service, queue, model, supervisor or S03 modifications.
 """
-import argparse, datetime as dt, hashlib, json, os, stat, sys
+import argparse, datetime as dt, hashlib, json, os, stat, sys, subprocess, tempfile
 from pathlib import Path
 
 ROOT=Path("/workspace/nox")
@@ -13,6 +13,8 @@ EXPECTED={
  "micro":("NOX_MICRO_FAST_V12_10.json","nox.micro.fastlane.v12.10"),
 }
 ROLES={"MIC-009","MIC-010","MIC-011","MIC-013"}
+MODELS={"MIC-009":"silero-vad","MIC-010":"coderankembed-gguf",
+        "MIC-011":"dinov2-small","MIC-013":"qwen3-reranker-0.6b"}
 STOP=("STOP","STOP_ALL","stop.active","stop_global","NOX_STOP","owner_stop.active")
 def read_json(path):
     if path.is_symlink(): raise ValueError("SYMLINK")
@@ -42,6 +44,31 @@ def evaluate():
         except (OSError,ValueError,TypeError) as e:
             out["checks"][key]={"receipt_present":False,
                                  "reason":type(e).__name__}
+    # Rehash real weights on K1 independently of installer receipts.
+    # This proves staging only; it is deliberately not a functional inference PASS.
+    proofs={}
+    proof_script=ROOT/"control_repo/deploy/nox_micro_weight_proof_v12_10.py"
+    for role,name in sorted(MODELS.items()):
+        status="HOLD_PROOF_SOURCE_UNAVAILABLE"
+        if proof_script.is_file() and not proof_script.is_symlink():
+            try:
+                p=subprocess.run([sys.executable,"-I","-B",str(proof_script),
+                                  "--verify",name],
+                                 cwd=str(ROOT),capture_output=True,text=True,
+                                 timeout=180,check=False)
+                data=json.loads(p.stdout[-2000:])
+                if (p.returncode==0 and data.get("schema")=="nox.micro.weight-proof.v12.10"
+                    and data.get("model")==name
+                    and data.get("status")=="SHA_INDEPENDENTLY_CROSSCHECKED"
+                    and data.get("weight_file_count",0)>0):
+                    status="SHA_REHASHED_PINNED_OR_CROSSCHECKED"
+                else:
+                    status="HOLD_PROOF_REJECTED"
+            except (OSError,ValueError,TypeError,subprocess.TimeoutExpired):
+                status="HOLD_PROOF_EXECUTION_ERROR"
+        proofs[role]={"model":name,"status":status,
+                      "inference_tested":False}
+    out["checks"]["physical_weight_proofs"]=proofs
     if len(docs)<2:
         out["reason"]="MISSING_OR_INVALID_NATIVE_RECEIPTS";return out
     exp,mic=docs["express"],docs["micro"]
@@ -57,7 +84,7 @@ def evaluate():
           "integrity_claim":rec.get("integrity","UNKNOWN"),
           "runtime_state":service.get("state","UNKNOWN"),
           "runtime_inference_proof":False,
-          "actual_weight_SHA256_recomputed_here":False
+          "actual_weight_SHA256_recomputed_here":proofs[role]["status"]=="SHA_REHASHED_PINNED_OR_CROSSCHECKED"
         }
     out["checks"]["models"]=audit
     out["checks"]["express_backup"]={"present":isinstance(exp.get("backup"),dict),
@@ -69,10 +96,33 @@ def evaluate():
     out["reason"]="SOURCE_OR_PARTIAL_RUNTIME_ONLY_E2E_ACCEPTANCE_NOT_ESTABLISHED"
     return out
 
+def persist(report):
+    """Atomic K1-local receipt only; no external publishing or model modifications."""
+    if not REPORTS.is_dir() or REPORTS.is_symlink():
+        raise ValueError("HOLD_REPORT_DIRECTORY")
+    target=REPORTS/"NOX_RELEASE_AUDIT_V12_10.json"
+    if target.is_symlink():
+        raise ValueError("HOLD_REPORT_SYMLINK")
+    fd,temp=tempfile.mkstemp(prefix=".nox-v1210-audit-",dir=str(REPORTS))
+    try:
+        with os.fdopen(fd,"w",encoding="utf-8") as out:
+            json.dump(report,out,ensure_ascii=False,sort_keys=True,allow_nan=False)
+            out.write("\\n");out.flush();os.fsync(out.fileno())
+        os.chmod(temp,0o600)
+        os.replace(temp,target)
+    finally:
+        if os.path.exists(temp):
+            os.unlink(temp)
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("--audit",action="store_true",required=True)
     ap.parse_args()
     o=evaluate()
+    try:
+        persist(o)
+    except (OSError,ValueError):
+        o["status"]="HOLD"
+        o["reason"]="K1_LOCAL_AUDIT_RECEIPT_WRITE_FAILED"
     print(json.dumps(o,ensure_ascii=False,sort_keys=True))
     sys.exit(0 if o["status"]=="ACCEPTED" else 75)
