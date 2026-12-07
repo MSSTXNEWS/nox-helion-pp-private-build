@@ -74,7 +74,7 @@ fd,tmp=tempfile.mkstemp(prefix=".nox-master-inventory-",dir=state)
 try:
     with os.fdopen(fd,"w",encoding="utf-8") as out:
         json.dump(work,out,ensure_ascii=False,indent=1)
-        out.write("\\n")
+        out.write("\n")
         out.flush()
         os.fsync(out.fileno())
     os.chmod(tmp,0o600)
