@@ -33,7 +33,7 @@ MAX_JOURNAL = 60_000_000
 MAX_RECENT_PROBLEMS = 80
 VALID_ID = re.compile(r"^[A-Z][A-Z0-9]{0,15}(?:-(?:[A-Z]{2,9}-)?[0-9]{2,10}|[0-9]{2,10})$")
 SAFE_PROGRAM = re.compile(r"^[A-Za-z0-9_.-]{1,110}$")
-SAFE_NAME = re.compile(r"^[^\x00-\x1f\x7f]{1,180}$")
+SAFE_NAME = re.compile(r"^[^\x00-\x1f\x7f]{1,400}$")
 SUFFIX = re.compile(r"([0-9]{2,10})$")
 EXTENSIONS = {".py", ".js", ".ts", ".tsx", ".jsx", ".json", ".sh", ".mjs",
               ".cjs", ".rs", ".go", ".c", ".h", ".cpp", ".hpp",
@@ -65,10 +65,13 @@ def code64(ns, identity, namespaces):
 def read_regular(path, max_bytes=MAX_INPUT):
     path = Path(path)
     try:
-        st = path.lstat()
-        if not stat.S_ISREG(st.st_mode) or st.st_size > max_bytes:
-            raise ValueError("BAD_SOURCE_TYPE_OR_SIZE:" + path.name)
-        with open(path, "rb") as f:
+        # Atomic fd-based trust check: no symlink swap between lstat and open.
+        fd = os.open(str(path), os.O_RDONLY | os.O_NONBLOCK |
+                     getattr(os, "O_NOFOLLOW", 0))
+        with os.fdopen(fd, "rb") as f:
+            st = os.fstat(f.fileno())
+            if not stat.S_ISREG(st.st_mode) or st.st_size > max_bytes:
+                raise ValueError("BAD_SOURCE_TYPE_OR_SIZE:" + path.name)
             raw = f.read(max_bytes + 1)
         if len(raw) > max_bytes:
             raise ValueError("SOURCE_EXCEEDS_BUDGET")
@@ -231,7 +234,7 @@ def state_load(state_dir, base_hash, base):
     return obj
 
 def observed(ns, name, key, revision, scope, source_kind, **extra):
-    name, key = clean(name), clean(key, 400)
+    name, key = clean(name, 400), clean(key, 400)
     if len(revision) > 130:
         raise ValueError("REVISION_TOO_LONG")
     d = {"ns": ns, "name": name, "key": key, "revision": str(revision),
@@ -595,6 +598,8 @@ def read_locked(root, registry_path, include_functions=False, include_supervisor
     if not plan:
         state_dir.mkdir(parents=True, exist_ok=True)
     lockfile = state_dir / "identity.lock"
+    # The canonical baseline is code-owned, while runtime observations are
+    # a derived journal. Never alter the base registry from source watchers.
     # --plan never creates even a lock file, but may read an existing snapshot.
     if plan:
         from contextlib import nullcontext
