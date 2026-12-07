@@ -51,12 +51,12 @@ run_stage() {
 
 # Purposefully serial: stage private source; run protected owner-tick;
 # then publish *current* 512/514 status via existing private OAuth Drive.
-S512="$(run_stage slot512 439a5e1b0d40edaffabd7d7667765fbd0b9006ab 210)"
-S514="$(run_stage slot514 36a76ea3483f75a9f8940c9fcd1608e82572a9f5 150)"
-S516="$(run_stage slot516 83b4a6159fa6e4a74023ad82f70b477a08412a2d 190)"
-S517="$(run_stage slot517 fd509cc1792c90ea85def7f58e86918d65dd9cf4 95)"
-S518="$(run_stage slot518 b2f19197dde8f993cda1ac563e6809b14b779825 190)"
-S513="$(run_stage slot513 c78d35107c757821ecec5b82ea5de2db400f5691 110)"
+S512="$(run_stage slot512 439a5e1b0d40edaffabd7d7667765fbd0b9006ab 155)"
+S514="$(run_stage slot514 36a76ea3483f75a9f8940c9fcd1608e82572a9f5 105)"
+S516="$(run_stage slot516 83b4a6159fa6e4a74023ad82f70b477a08412a2d 105)"
+S517="$(run_stage slot517 fd509cc1792c90ea85def7f58e86918d65dd9cf4 70)"
+S518="$(run_stage slot518 b2f19197dde8f993cda1ac563e6809b14b779825 175)"
+S513="$(run_stage slot513 c78d35107c757821ecec5b82ea5de2db400f5691 90)"
 python3 - "$REPORT" "$S512" "$S514" "$S516" "$S517" "$S518" "$S513" <<'PY'
 import datetime,json,os,sys,tempfile
 path,s512,s514,s516,s517,s518,s513=sys.argv[1:]
