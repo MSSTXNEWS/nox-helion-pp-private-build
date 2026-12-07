@@ -107,7 +107,7 @@ def persist(report):
     try:
         with os.fdopen(fd,"w",encoding="utf-8") as out:
             json.dump(report,out,ensure_ascii=False,sort_keys=True,allow_nan=False)
-            out.write("\\n");out.flush();os.fsync(out.fileno())
+            out.write("\n");out.flush();os.fsync(out.fileno())
         os.chmod(temp,0o600)
         os.replace(temp,target)
     finally:
