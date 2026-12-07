@@ -506,7 +506,10 @@ def start_body_guard():
     threading.Thread(target=g, daemon=True).start()
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--plan", action="store_true"); ap.add_argument("--warm-only", action="store_true")
-    ap.add_argument("--emit-map"); ap.add_argument("--assume-hold", action="store_true"); a = ap.parse_args()
+    ap.add_argument("--emit-map"); ap.add_argument("--assume-hold", action="store_true")
+    ap.add_argument("--only", action="append", metavar="MODEL_NAME", default=[],
+                    help="Load only exact model name(s) from model_map.json, never whole 91-model pool")
+    a = ap.parse_args()
     if a.emit_map: print(emit_map(a.emit_map, HOLD_ASSUMED if a.assume_hold else [], live=not a.assume_hold)); return 0
     log("=== load_all_models start root=%s ramdir=%s workers=%d ===" % (R, D.RAMDIR, W))
     import ram_budget as RB; _bj = RB.compute(D.RAMDIR); log("RAM-бюджет (cgroup):", json.dumps(_bj, ensure_ascii=False)); [log(w_) for w_ in _bj["warnings"]]
@@ -515,6 +518,16 @@ def main():
     log("до: /health roles ACTIVE=%s HOLD=%s | VRAM занято МБ=%s | диск своб %.1f ГБ | RAM-бюджет %.1f ГБ" % (len(a0) if r0 else "?", len([1 for v in (r0 or {}).values() if v != "ACTIVE"]) if r0 else "?", v0, D.disk_free(), D.ram_free()))
     probe()                                   # ПЕРВЫМ делом: что достижимо с сервера (hf-mirror -> huggingface.co -> modelscope)
     mp = load_map(); byname = {e["name"]: e for e in mp}
+    if len(byname) != len(mp):
+        log("HOLD_MODEL_MAP_DUPLICATE_NAMES"); return 2
+    if a.only:
+        requested = set(a.only)
+        missing = requested - set(byname)
+        if missing:
+            log("HOLD_UNKNOWN_MODEL_NAME", ",".join(sorted(missing))); return 2
+        mp = [e for e in mp if e["name"] in requested]
+        byname = {e["name"]: e for e in mp}
+        log("EXACT_MODEL_SELECTION", ",".join(sorted(requested)))
     plan = []; excl = {}
     for e in mp:
         if vacated(e): excl[e["name"]] = "вытеснен vacate.py (restore вручную)"; continue
