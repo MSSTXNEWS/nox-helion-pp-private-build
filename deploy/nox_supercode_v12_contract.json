@@ -11,7 +11,8 @@
     "canon": "https://docs.google.com/document/d/1uBKzyoTalzK4ugQhsbZNRy-C44-YlqbS6ALj_sTD3oc/edit",
     "life_appendix": "https://docs.google.com/document/d/1pSLutoMpfvxrgllT_WiQFpUZ2P7yd-CM7RCeF3fDw5Q/edit",
     "UC530": "https://docs.google.com/spreadsheets/d/1ETykVzJFw3cZ_k99o_sO-9Qr2IwiJpwud_ew-G3rI-k/edit",
-    "organism": "deploy/nox_organism_contracts_v12.json@8411363dfedbb23be2e7379358468e08c2d245a9"
+    "organism": "deploy/nox_organism_contracts_v12.json@8411363dfedbb23be2e7379358468e08c2d245a9",
+    "organism_v12_6": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490"
   },
   "namespace_codes": {
     "CAT": 1,
@@ -77,7 +78,12 @@
     "RDC": 61,
     "IMP": 62,
     "ORG": 63,
-    "PAS": 64
+    "PAS": 64,
+    "LYM": 65,
+    "BLD": 66,
+    "BRH": 67,
+    "BDY": 68,
+    "OLK": 69
   },
   "opcodes": {
     "INVOKE_INTAKE": 4097,
@@ -124,8 +130,11 @@
     "AUTO": 15,
     "AUX": 13,
     "AWA": 20,
+    "BDY": 12,
+    "BLD": 12,
     "BLK": 15,
     "BRG": 30,
+    "BRH": 12,
     "CAS": 28,
     "CAT": 36,
     "CH": 11,
@@ -152,11 +161,13 @@
     "LOAD": 22,
     "LOOP": 20,
     "LVB": 76,
+    "LYM": 29,
     "M": 202,
     "MOD": 91,
     "NEG": 100,
     "NXC": 54,
     "NXSVC": 36,
+    "OLK": 36,
     "OP": 38,
     "ORG": 15,
     "PAS": 20,
@@ -190,7 +201,8 @@
     "v12.5 added 530 original UC source IDs with distinct UC-0001..0530 mapping; original `UC ...` retained as alias, never rename legacy requirement.",
     "v12.5 created typed target contracts for time, goals, simulated dreams, continuity, knowledge, relations, reality checking and improvement; NOX consciousness and omniscience NOT claimed.",
     "v12.5 corrected exact original UC source spreadsheet row positions; 15 organ contracts ORG-0001..0015 retain original ORG-BODY etc as aliases.",
-    "v12.5 adds PAS-0001..0020 for autonomous source-driven passport reconciliation; Drive auto-write needs authorized sync and readback."
+    "v12.5 adds PAS-0001..0020 for autonomous source-driven passport reconciliation; Drive auto-write needs authorized sync and readback.",
+    "v12.6 LYM-001..029 BLD-001..012 BRH-001..012 BDY-001..012 OLK-001..036 are specification codes only; no K1 runtime claims."
   ],
   "entries": [
     {
@@ -834,6 +846,318 @@
       "code64": "0x001fd543601f"
     },
     {
+      "id": "BDY-001",
+      "ns": "BDY",
+      "name": "Disk capacity",
+      "code64": "0x0044613e2c00",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "statvfs/free and actual bytes",
+      "acceptance": "No invented free space",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-002",
+      "ns": "BDY",
+      "name": "RAM cgroup",
+      "code64": "0x0044643e30b9",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "memory.max/current, 15% reserve",
+      "acceptance": "Do not trust host RAM for cgroup",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-003",
+      "ns": "BDY",
+      "name": "GPU VRAM",
+      "code64": "0x0044633e2f26",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "nvidia-smi total/used + KV budget",
+      "acceptance": "Never infer free = loadable",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-004",
+      "ns": "BDY",
+      "name": "CPU quota",
+      "code64": "0x0044663e33df",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "cgroup quota/current and contention",
+      "acceptance": "Physical cores vs quota separated",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-005",
+      "ns": "BDY",
+      "name": "Priority of chat",
+      "code64": "0x0044653e324c",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "foreground over background",
+      "acceptance": "p95 latency guard",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-006",
+      "ns": "BDY",
+      "name": "Model hot/warm/cold",
+      "code64": "0x0044683e3705",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "VRAM/RAM/SSD tier role",
+      "acceptance": "No constant heavy resids by slogan",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-007",
+      "ns": "BDY",
+      "name": "Clock",
+      "code64": "0x0044673e3572",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "UTC + local TZ + monotonic",
+      "acceptance": "Timestamps valid across restart",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-008",
+      "ns": "BDY",
+      "name": "Energy and thermal",
+      "code64": "0x00446a3e3a2b",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "if native sensor known",
+      "acceptance": "No invented feelings",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-009",
+      "ns": "BDY",
+      "name": "PC/K1 differences",
+      "code64": "0x0044693e3898",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "Ryzen 6600H RX6650M vs RTX8000",
+      "acceptance": "No CUDA on PC AMD",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-010",
+      "ns": "BDY",
+      "name": "Observability freshness",
+      "code64": "0x00447c3c17ea",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "age and source receipt",
+      "acceptance": "Stale telemetry UNKNOWN",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-011",
+      "ns": "BDY",
+      "name": "Recovery reserves",
+      "code64": "0x00447d3c197d",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "stop before OOM/disk exhaustion",
+      "acceptance": "No deliberate stress",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BDY-012",
+      "ns": "BDY",
+      "name": "Sensing is operational",
+      "code64": "0x00447a3c14c4",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "telemetry not subjective consciousness",
+      "acceptance": "No false first-person claims",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-001",
+      "ns": "BLD",
+      "name": "Single outbox owner",
+      "code64": "0x00425f8d5e33",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "Queue/outbox native writer only",
+      "acceptance": "No second queue",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-002",
+      "ns": "BLD",
+      "name": "Typed envelope",
+      "code64": "0x0042608d5fc6",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "TaskID/revision/SourceID/Scope/opcode",
+      "acceptance": "No free-text peer command",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-003",
+      "ns": "BLD",
+      "name": "Auth boundary",
+      "code64": "0x0042618d6159",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "capability and owner permit",
+      "acceptance": "No outbox-as-auth",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-004",
+      "ns": "BLD",
+      "name": "Delivery idempotency",
+      "code64": "0x0042628d62ec",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "attempt ID/fencing token/dedup",
+      "acceptance": "Exactly-once effects",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-005",
+      "ns": "BLD",
+      "name": "Ack matching",
+      "code64": "0x0042638d647f",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "message SHA, operation, provider receipt",
+      "acceptance": "No fake delivered",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-006",
+      "ns": "BLD",
+      "name": "Clock and ordering",
+      "code64": "0x0042648d6612",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "seq number, causal parent and time",
+      "acceptance": "Consistent replay",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-007",
+      "ns": "BLD",
+      "name": "Retry budget",
+      "code64": "0x0042658d67a5",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "backoff and finite retries",
+      "acceptance": "No spam storm",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-008",
+      "ns": "BLD",
+      "name": "Offline delivery",
+      "code64": "0x0042668d6938",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "spool under owner journal",
+      "acceptance": "Resume after restart",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-009",
+      "ns": "BLD",
+      "name": "Cryptography",
+      "code64": "0x0042678d6acb",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "standard AEAD on untrusted transports",
+      "acceptance": "No homemade cipher",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-010",
+      "ns": "BLD",
+      "name": "Sensitive redaction",
+      "code64": "0x0042648fa4a9",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "no tokens or keys to drive",
+      "acceptance": "No secret leaks",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-011",
+      "ns": "BLD",
+      "name": "Cross-core flow",
+      "code64": "0x0042638fa316",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "BODY→BLOOD→BRAIN/ACT/COMBANK",
+      "acceptance": "No side effect without owner",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BLD-012",
+      "ns": "BLD",
+      "name": "Progress states",
+      "code64": "0x0042628fa183",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "QUEUED→ACKED→VERIFIED/HOLD",
+      "acceptance": "Never mark acceptance from file placement",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
       "id": "BLK-001",
       "ns": "BLK",
       "name": "P0",
@@ -1282,6 +1606,162 @@
       "source_kind": "PASSPORT_SPEC_OR_SOURCE",
       "runtime_status": "UNKNOWN_NO_LIVE_CENSUS",
       "code64": "0x002543a73300"
+    },
+    {
+      "id": "BRH-001",
+      "ns": "BRH",
+      "name": "Inference lease",
+      "code64": "0x00436dbfc84d",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "GPU broker and stop epoch",
+      "acceptance": "Active chat has priority",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-002",
+      "ns": "BRH",
+      "name": "Useful POST test",
+      "code64": "0x00436abfc394",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "generate real answer plus source and model revision",
+      "acceptance": "HTTP 200 not enough",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-003",
+      "ns": "BRH",
+      "name": "Model resource admission",
+      "code64": "0x00436bbfc527",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "VRAM+KV/p95 and cgroup",
+      "acceptance": "No overcommit",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-004",
+      "ns": "BRH",
+      "name": "Real model identity",
+      "code64": "0x004368bfc06e",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "model file SHA vs loaded PID",
+      "acceptance": "Registry entry not loaded",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-005",
+      "ns": "BRH",
+      "name": "Streaming source",
+      "code64": "0x004369bfc201",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "token and prompt-source provenance",
+      "acceptance": "No fake advisor response",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-006",
+      "ns": "BRH",
+      "name": "Liveness vs quality",
+      "code64": "0x004366bfbd48",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "health/POST/content/accept are distinct",
+      "acceptance": "No false PASS",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-007",
+      "ns": "BRH",
+      "name": "Cancellation",
+      "code64": "0x004367bfbedb",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "STOP cuts generation at write and commit",
+      "acceptance": "Late result excluded",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-008",
+      "ns": "BRH",
+      "name": "Context routing",
+      "code64": "0x004364bfba22",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "LONG/WORKING/TASK typed only",
+      "acceptance": "No unbounded prompts",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-009",
+      "ns": "BRH",
+      "name": "Degraded mode",
+      "code64": "0x004365bfbbb5",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "fallback only on accepted actual model",
+      "acceptance": "Unknown openly labeled",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-010",
+      "ns": "BRH",
+      "name": "Neural weights placement",
+      "code64": "0x0043d2c2a5e3",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "MAIN GPU, smaller roles CPU/on-demand",
+      "acceptance": "Measured resident set",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-011",
+      "ns": "BRH",
+      "name": "User response gate",
+      "code64": "0x0043d1c2a450",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "CRITIC→REVISION→FINAL REVIEW",
+      "acceptance": "No pre-reviewed final",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "BRH-012",
+      "ns": "BRH",
+      "name": "Latency and warmup",
+      "code64": "0x0043d4c2a909",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "record TTFT/p50/p95 and first-token",
+      "acceptance": "Use benchmark not assumptions",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
     },
     {
       "id": "CAS-001",
@@ -13708,6 +14188,383 @@
       "code64": "0x001b22293a4b"
     },
     {
+      "id": "LYM-001",
+      "ns": "LYM",
+      "name": "CANONICAL_OWNER",
+      "code64": "0x004103ef810f",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "nox_lymph only",
+      "acceptance": "No two cleaners evict same paths",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-002",
+      "ns": "LYM",
+      "name": "DRY_RUN_DEFAULT",
+      "code64": "0x004104ef82a2",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "state/lymph.json enabled:false",
+      "acceptance": "No mutation without explicit owner mode",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-003",
+      "ns": "LYM",
+      "name": "TRIGGER_THRESHOLDS",
+      "code64": "0x004105ef8435",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "disk start 85 target 75 hard warning 95%; shm start 85",
+      "acceptance": "Thresholds measured not invented",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-004",
+      "ns": "LYM",
+      "name": "PASS_INTERVAL",
+      "code64": "0x0041feef7930",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "default 180s bounded 900s per pass",
+      "acceptance": "CPU/I/O bounded and chat yielded",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-005",
+      "ns": "LYM",
+      "name": "AGE_GATE",
+      "code64": "0x0041ffef7ac3",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "min_age_s>=900; old tmp >=24h",
+      "acceptance": "Fresh active staging never deleted",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-006",
+      "ns": "LYM",
+      "name": "SOURCE_REGISTRY_GUARD",
+      "code64": "0x004100ef7c56",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "model_map+model_pins+active_roles",
+      "acceptance": "Mapped weight cannot be removed",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-007",
+      "ns": "LYM",
+      "name": "RUNNING_FILE_GUARD",
+      "code64": "0x004101ef7de9",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "/proc fd/maps+cmdline+Supervisor refs",
+      "acceptance": "Open file not removed",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-008",
+      "ns": "LYM",
+      "name": "PROC_BLIND_HOLD",
+      "code64": "0x00410aef8c14",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "require_full_proc_view:true",
+      "acceptance": "No model GC when cannot inspect active processes",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-009",
+      "ns": "LYM",
+      "name": "S03_IMMUTABLE",
+      "code64": "0x00410bef8da7",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "memory, M0-M7, source history, owner receipts",
+      "acceptance": "Never delete authoritative memory",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-010",
+      "ns": "LYM",
+      "name": "CODE_AND_ID_GUARD",
+      "code64": "0x004108f1c785",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "control_repo, ops, state, selfwork, venv",
+      "acceptance": "No deletion of source/ID/queue",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-011",
+      "ns": "LYM",
+      "name": "REPRODUCIBLE_CACHE",
+      "code64": "0x004107f1c5f2",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "pip/npm/torch/triton/Python cache",
+      "acceptance": "Safe Tier1 only and new build not running",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-012",
+      "ns": "LYM",
+      "name": "INCOMPLETE_DOWNLOAD",
+      "code64": "0x004106f1c45f",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "*.part/.incomplete + stalled shards",
+      "acceptance": "No delete active writer; age/manifest",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-013",
+      "ns": "LYM",
+      "name": "HF_ORPHAN_BLOB",
+      "code64": "0x004105f1c2cc",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "unreferenced HF blob only",
+      "acceptance": "No snapshot ref or active file",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-014",
+      "ns": "LYM",
+      "name": "OLD_TMP_FILES",
+      "code64": "0x004104f1c139",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "/tmp 24h excluding socket/SSH/NOX",
+      "acceptance": "No cross-user path",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-015",
+      "ns": "LYM",
+      "name": "LOG_ROTATION",
+      "code64": "0x004103f1bfa6",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "7-day rotated logs; append-only active tail",
+      "acceptance": "Keep evidence and active tracing",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-016",
+      "ns": "LYM",
+      "name": "ACCEPTANCE_RECEIPT_PROTECTION",
+      "code64": "0x004102f1be13",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "receipt/proof/evidence/COMBANK/rollback/report files",
+      "acceptance": "No loss of factual acceptance",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-017",
+      "ns": "LYM",
+      "name": "BACKUP_RECOVERY_GUARD",
+      "code64": "0x004101f1bc80",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "age/count alone never proves backup redundant",
+      "acceptance": "Old backup only proposed; never age-delete",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-018",
+      "ns": "LYM",
+      "name": "TIER2_ORPHAN_SMALL",
+      "code64": "0x004110f1d41d",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "unmapped orphan <= big_mb",
+      "acceptance": "SHA + two scans + trusted process census",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-019",
+      "ns": "LYM",
+      "name": "TMPFS_TWIN",
+      "code64": "0x00410ff1d28a",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "RAM-only orphan with exact disk byte twin",
+      "acceptance": "SHA and same-size proof",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-020",
+      "ns": "LYM",
+      "name": "LARGE_AND_DUPLICATE_PROPOSALS",
+      "code64": "0x00418ef4d90e",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "Tier3 only state/lymph_proposals.json",
+      "acceptance": "No silent removal of big or sole copy",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-021",
+      "ns": "LYM",
+      "name": "PC_REFETCH_GATE",
+      "code64": "0x00418ff4daa1",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "PC SHA or verified pinned HF revision",
+      "acceptance": "No reliance on unverified internet availability",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-022",
+      "ns": "LYM",
+      "name": "NO_AUTOMATED_MASTER_REMOVAL",
+      "code64": "0x00418cf4d5e8",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "MAIN native mmproj S03 Final S1 and unique local weights",
+      "acceptance": "Protect active and irreproducible",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-023",
+      "ns": "LYM",
+      "name": "DELETE_ATOMIC_AUDIT",
+      "code64": "0x00418df4d77b",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "fsync evidence journal PRE/POST, size and SHA",
+      "acceptance": "No fake freed bytes",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-024",
+      "ns": "LYM",
+      "name": "QUARANTINE_IS_NOT_FREE",
+      "code64": "0x004192f4df5a",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "move within filesystem does not free storage",
+      "acceptance": "Disk delta measured after actual removal",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-025",
+      "ns": "LYM",
+      "name": "STOP_AND_OWNER",
+      "code64": "0x004193f4e0ed",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "STOP epoch + incumbent lease check",
+      "acceptance": "No cleanup race with model loader",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-026",
+      "ns": "LYM",
+      "name": "LEGACY_GUARD_ADVISORY",
+      "code64": "0x004190f4dc34",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "tools/nox_lymph_guard.py disabled for deletion",
+      "acceptance": "Only one canonical cleanup owner",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-027",
+      "ns": "LYM",
+      "name": "LYMPH_DIAGNOSTIC",
+      "code64": "0x004191f4ddc7",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "state/lymph.hb, control_reports/lymph.txt, lymph_manifest",
+      "acceptance": "State can be stale/unknown",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-028",
+      "ns": "LYM",
+      "name": "NO_AUTO_TRAINING",
+      "code64": "0x004186f4cc76",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "cleanup must not install/learn/train/download",
+      "acceptance": "No implicit GPU action",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "LYM-029",
+      "ns": "LYM",
+      "name": "EMERGENCY_DISK_PRESSURE",
+      "code64": "0x004187f4ce09",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "ORGANISM_CONTRACT_MECHANISM",
+      "existing_organ_refs": null,
+      "implementation_contract": "fail closed if no safe targets; report urgent",
+      "acceptance": "Do not delete S03 for free space",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
       "id": "M001",
       "ns": "M",
       "name": "Рабочая память хода",
@@ -19084,6 +19941,582 @@
       "code64": "0x0015ca99feca"
     },
     {
+      "id": "OLK-001",
+      "ns": "OLK",
+      "name": "ORG-BODY→ORG-HEART",
+      "code64": "0x00453205884d",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BODY",
+        "ORG-HEART"
+      ],
+      "implementation_contract": "ResourceBudgetIR",
+      "acceptance": "health ticks only; no STOP authorization",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-002",
+      "ns": "OLK",
+      "name": "ORG-BODY→ORG-LYMPH",
+      "code64": "0x00452f058394",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BODY",
+        "ORG-LYMPH"
+      ],
+      "implementation_contract": "DiskPressureIR",
+      "acceptance": "bounded cleanup only",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-003",
+      "ns": "OLK",
+      "name": "ORG-BODY→ORG-BREATH",
+      "code64": "0x004530058527",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BODY",
+        "ORG-BREATH"
+      ],
+      "implementation_contract": "GpuAdmissionIR",
+      "acceptance": "one lease and measured context",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-004",
+      "ns": "OLK",
+      "name": "ORG-BODY→ORG-NUTRITION",
+      "code64": "0x00452d05806e",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BODY",
+        "ORG-NUTRITION"
+      ],
+      "implementation_contract": "FreeCapacityIR",
+      "acceptance": "allow downloads only if budget",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-005",
+      "ns": "OLK",
+      "name": "ORG-HEART→ORG-NERVES",
+      "code64": "0x00452e058201",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-HEART",
+        "ORG-NERVES"
+      ],
+      "implementation_contract": "HeartbeatFailureIR",
+      "acceptance": "2 votes/3 observations for bounded recovery",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-006",
+      "ns": "OLK",
+      "name": "ORG-HEART→ORG-GROWTH",
+      "code64": "0x00452b057d48",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-HEART",
+        "ORG-GROWTH"
+      ],
+      "implementation_contract": "ServiceIncidentIR",
+      "acceptance": "incidents as source-grounded cases",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-007",
+      "ns": "OLK",
+      "name": "ORG-NERVES→ORG-ACT",
+      "code64": "0x00452c057edb",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-NERVES",
+        "ORG-ACT"
+      ],
+      "implementation_contract": "StopEpochIR",
+      "acceptance": "cancel and fence late actions",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-008",
+      "ns": "OLK",
+      "name": "ORG-NERVES→ORG-BREATH",
+      "code64": "0x004529057a22",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-NERVES",
+        "ORG-BREATH"
+      ],
+      "implementation_contract": "StopEpochIR",
+      "acceptance": "generation cancellation",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-009",
+      "ns": "OLK",
+      "name": "ORG-NERVES→ORG-LYMPH",
+      "code64": "0x00452a057bb5",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-NERVES",
+        "ORG-LYMPH"
+      ],
+      "implementation_contract": "CleanupStopIR",
+      "acceptance": "abort mutation on STOP",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-010",
+      "ns": "OLK",
+      "name": "ORG-NERVES→ORG-E2E",
+      "code64": "0x0045970865e3",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-NERVES",
+        "ORG-E2E"
+      ],
+      "implementation_contract": "StopEpochIR",
+      "acceptance": "cannot accept stopped work",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-011",
+      "ns": "OLK",
+      "name": "ORG-BLOOD→ORG-BRAIN",
+      "code64": "0x004596086450",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BLOOD",
+        "ORG-BRAIN"
+      ],
+      "implementation_contract": "EvidenceDeliveryIR",
+      "acceptance": "typed outbox does not grant tool permissions",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-012",
+      "ns": "OLK",
+      "name": "ORG-BLOOD→ORG-LONG-MEMORY",
+      "code64": "0x004599086909",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BLOOD",
+        "ORG-LONG-MEMORY"
+      ],
+      "implementation_contract": "MemoryDeliveryIR",
+      "acceptance": "only authorized S03 commits",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-013",
+      "ns": "OLK",
+      "name": "ORG-BLOOD→ORG-E2E",
+      "code64": "0x004598086776",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BLOOD",
+        "ORG-E2E"
+      ],
+      "implementation_contract": "ArtifactReceiptIR",
+      "acceptance": "exact output SHA proof",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-014",
+      "ns": "OLK",
+      "name": "ORG-BREATH→ORG-BRAIN",
+      "code64": "0x00459b086c2f",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BREATH",
+        "ORG-BRAIN"
+      ],
+      "implementation_contract": "InferenceTextIR",
+      "acceptance": "draft not final",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-015",
+      "ns": "OLK",
+      "name": "ORG-BREATH→ORG-IMMUNE",
+      "code64": "0x00459a086a9c",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BREATH",
+        "ORG-IMMUNE"
+      ],
+      "implementation_contract": "CandidateAnswerIR",
+      "acceptance": "critic must run independently",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-016",
+      "ns": "OLK",
+      "name": "ORG-BREATH→ORG-BODY",
+      "code64": "0x00459d086f55",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BREATH",
+        "ORG-BODY"
+      ],
+      "implementation_contract": "RuntimeCostIR",
+      "acceptance": "report TTFT/p95/resource use",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-017",
+      "ns": "OLK",
+      "name": "ORG-IMMUNE→ORG-BRAIN",
+      "code64": "0x00459c086dc2",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-IMMUNE",
+        "ORG-BRAIN"
+      ],
+      "implementation_contract": "CritiqueIR",
+      "acceptance": "return defects and falsifiers",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-018",
+      "ns": "OLK",
+      "name": "ORG-IMMUNE→ORG-GROWTH",
+      "code64": "0x00459f08727b",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-IMMUNE",
+        "ORG-GROWTH"
+      ],
+      "implementation_contract": "NegativeExampleIR",
+      "acceptance": "source-linked only",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-019",
+      "ns": "OLK",
+      "name": "ORG-IMMUNE→ORG-E2E",
+      "code64": "0x00459e0870e8",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-IMMUNE",
+        "ORG-E2E"
+      ],
+      "implementation_contract": "FinalReviewIR",
+      "acceptance": "no self-certification",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-020",
+      "ns": "OLK",
+      "name": "ORG-LYMPH→ORG-BODY",
+      "code64": "0x00452500f6a8",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-LYMPH",
+        "ORG-BODY"
+      ],
+      "implementation_contract": "FreedBytesIR",
+      "acceptance": "actual measured storage delta",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-021",
+      "ns": "OLK",
+      "name": "ORG-LYMPH→ORG-HEART",
+      "code64": "0x00452600f83b",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-LYMPH",
+        "ORG-HEART"
+      ],
+      "implementation_contract": "CleanupHeartbeatIR",
+      "acceptance": "liveness without PASS",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-022",
+      "ns": "OLK",
+      "name": "ORG-LYMPH→ORG-E2E",
+      "code64": "0x00452700f9ce",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-LYMPH",
+        "ORG-E2E"
+      ],
+      "implementation_contract": "CleanupReceiptIR",
+      "acceptance": "free-space effects independently checked",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-023",
+      "ns": "OLK",
+      "name": "ORG-BRAIN→ORG-ACT",
+      "code64": "0x00452800fb61",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BRAIN",
+        "ORG-ACT"
+      ],
+      "implementation_contract": "TaskPlanIR",
+      "acceptance": "no dispatch without owner",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-024",
+      "ns": "OLK",
+      "name": "ORG-BRAIN→ORG-BLOOD",
+      "code64": "0x00452900fcf4",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-BRAIN",
+        "ORG-BLOOD"
+      ],
+      "implementation_contract": "TypedSourceEventIR",
+      "acceptance": "no raw LLM peer text",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-025",
+      "ns": "OLK",
+      "name": "ORG-ACT→ORG-BLOOD",
+      "code64": "0x00452a00fe87",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-ACT",
+        "ORG-BLOOD"
+      ],
+      "implementation_contract": "ToolOutcomeIR",
+      "acceptance": "effects pass exact receipt",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-026",
+      "ns": "OLK",
+      "name": "ORG-ACT→ORG-E2E",
+      "code64": "0x00452b01001a",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-ACT",
+        "ORG-E2E"
+      ],
+      "implementation_contract": "ExecutionArtifactIR",
+      "acceptance": "test not just completion",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-027",
+      "ns": "OLK",
+      "name": "ORG-NUTRITION→ORG-BREATH",
+      "code64": "0x00452c0101ad",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-NUTRITION",
+        "ORG-BREATH"
+      ],
+      "implementation_contract": "AcceptedModelArtifactIR",
+      "acceptance": "new weight only after A/B",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-028",
+      "ns": "OLK",
+      "name": "ORG-NUTRITION→ORG-GROWTH",
+      "code64": "0x00451d00ea10",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-NUTRITION",
+        "ORG-GROWTH"
+      ],
+      "implementation_contract": "SourceProvenanceIR",
+      "acceptance": "donor candidates not learning",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-029",
+      "ns": "OLK",
+      "name": "ORG-SLEEP→ORG-LONG-MEMORY",
+      "code64": "0x00451e00eba3",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-SLEEP",
+        "ORG-LONG-MEMORY"
+      ],
+      "implementation_contract": "AcceptedExperienceIR",
+      "acceptance": "read verified only",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-030",
+      "ns": "OLK",
+      "name": "ORG-SLEEP→ORG-GROWTH",
+      "code64": "0x00452b033eb1",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-SLEEP",
+        "ORG-GROWTH"
+      ],
+      "implementation_contract": "SimulatedHypothesisIR",
+      "acceptance": "no hypothesis as fact",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-031",
+      "ns": "OLK",
+      "name": "ORG-PERCEPTION→ORG-BRAIN",
+      "code64": "0x00452a033d1e",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-PERCEPTION",
+        "ORG-BRAIN"
+      ],
+      "implementation_contract": "ObservedMediaIR",
+      "acceptance": "consent and event time preserved",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-032",
+      "ns": "OLK",
+      "name": "ORG-LONG-MEMORY→ORG-BRAIN",
+      "code64": "0x004529033b8b",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-LONG-MEMORY",
+        "ORG-BRAIN"
+      ],
+      "implementation_contract": "SourceContextIR",
+      "acceptance": "ACL/bitemporal; one S03",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-033",
+      "ns": "OLK",
+      "name": "ORG-GROWTH→ORG-ACT",
+      "code64": "0x0045280339f8",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-GROWTH",
+        "ORG-ACT"
+      ],
+      "implementation_contract": "PatchCandidateIR",
+      "acceptance": "stage only under authority",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-034",
+      "ns": "OLK",
+      "name": "ORG-GROWTH→ORG-E2E",
+      "code64": "0x00452f0344fd",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-GROWTH",
+        "ORG-E2E"
+      ],
+      "implementation_contract": "RegressionEvidenceIR",
+      "acceptance": "A/B validation",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-035",
+      "ns": "OLK",
+      "name": "ORG-E2E→ORG-LONG-MEMORY",
+      "code64": "0x00452e03436a",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-E2E",
+        "ORG-LONG-MEMORY"
+      ],
+      "implementation_contract": "AcceptedExperienceIR",
+      "acceptance": "persist only proven outcomes",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
+      "id": "OLK-036",
+      "ns": "OLK",
+      "name": "ORG-E2E→ORG-BRAIN",
+      "code64": "0x00452d0341d7",
+      "source_document": "deploy/nox_organism_circulation_v12_6.json",
+      "source_revision": "1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "source_kind": "TYPED_ORGANISM_LINK",
+      "existing_organ_refs": [
+        "ORG-E2E",
+        "ORG-BRAIN"
+      ],
+      "implementation_contract": "AcceptanceDecisionIR",
+      "acceptance": "quality feedback, not passive completion",
+      "runtime_status": "CANON_SPEC_ONLY_K1_NOT_ATTESTED"
+    },
+    {
       "id": "OP-001",
       "ns": "OP",
       "name": "INVOKE_INTAKE",
@@ -19476,7 +20909,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C06",
+      "organism_original_id": "ORG-BODY",
+      "packet_in": "ReadOnlyResourceIR",
+      "packet_out": "ResourceBudgetIR"
     },
     {
       "id": "ORG-0002",
@@ -19491,7 +20929,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C06",
+      "organism_original_id": "ORG-HEART",
+      "packet_in": "ChannelHeartbeatIR",
+      "packet_out": "LivenessEventIR"
     },
     {
       "id": "ORG-0003",
@@ -19506,7 +20949,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C06+C07",
+      "organism_original_id": "ORG-NERVES",
+      "packet_in": "StopLeaseIR",
+      "packet_out": "AuthoritativeRevocationIR"
     },
     {
       "id": "ORG-0004",
@@ -19521,7 +20969,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C06+C07",
+      "organism_original_id": "ORG-BLOOD",
+      "packet_in": "DeliveryPacketIR",
+      "packet_out": "DeliveryReceiptIR"
     },
     {
       "id": "ORG-0005",
@@ -19536,7 +20989,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C01+C06",
+      "organism_original_id": "ORG-BREATH",
+      "packet_in": "ModelRouteIR",
+      "packet_out": "InferenceReceiptIR"
     },
     {
       "id": "ORG-0006",
@@ -19551,7 +21009,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C05+C07",
+      "organism_original_id": "ORG-IMMUNE",
+      "packet_in": "ClaimGraphIR",
+      "packet_out": "CriticReceiptIR"
     },
     {
       "id": "ORG-0007",
@@ -19566,7 +21029,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C06",
+      "organism_original_id": "ORG-LYMPH",
+      "packet_in": "CleanupCandidateIR",
+      "packet_out": "CleanupReceiptIR"
     },
     {
       "id": "ORG-0008",
@@ -19581,7 +21049,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C01+C02+C03+C05",
+      "organism_original_id": "ORG-BRAIN",
+      "packet_in": "GoalContextIR",
+      "packet_out": "AnswerDraftIR"
     },
     {
       "id": "ORG-0009",
@@ -19596,7 +21069,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C06+C07+C08",
+      "organism_original_id": "ORG-ACT",
+      "packet_in": "AuthorizedTaskIR",
+      "packet_out": "ActionReceiptIR"
     },
     {
       "id": "ORG-0010",
@@ -19611,7 +21089,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C03+C07+C08",
+      "organism_original_id": "ORG-NUTRITION",
+      "packet_in": "UntrustedSourceIR",
+      "packet_out": "VerifiedModelArtifactIR"
     },
     {
       "id": "ORG-0011",
@@ -19626,7 +21109,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C02+C03+C08",
+      "organism_original_id": "ORG-SLEEP",
+      "packet_in": "AcceptedExperienceIR",
+      "packet_out": "SimulatedHypothesisIR"
     },
     {
       "id": "ORG-0012",
@@ -19641,7 +21129,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C04",
+      "organism_original_id": "ORG-PERCEPTION",
+      "packet_in": "MediaSourceIR",
+      "packet_out": "ObservedMultimodalEventIR"
     },
     {
       "id": "ORG-0013",
@@ -19656,7 +21149,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C03",
+      "organism_original_id": "ORG-LONG-MEMORY",
+      "packet_in": "MemoryProposalIR",
+      "packet_out": "S03CommitReceiptIR"
     },
     {
       "id": "ORG-0014",
@@ -19671,7 +21169,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C05+C08",
+      "organism_original_id": "ORG-GROWTH",
+      "packet_in": "FailureEvidenceIR",
+      "packet_out": "PatchCandidateIR"
     },
     {
       "id": "ORG-0015",
@@ -19686,7 +21189,12 @@
       "source_document": "deploy/nox_organism_contracts_v12.json",
       "source_revision": "8411363dfedbb23be2e7379358468e08c2d245a9",
       "source_kind": "CANON_ORGANISM_CONTRACT",
-      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED"
+      "state": "CANON_DEFINED_NOT_LIVE_VERIFIED",
+      "source_wiring": "deploy/nox_organism_circulation_v12_6.json@1bea6490f3d4726f87669c70aceb4eb47907b490",
+      "organism_owner_core": "C05+C06",
+      "organism_original_id": "ORG-E2E",
+      "packet_in": "AcceptanceBundleIR",
+      "packet_out": "IndependentDecisionReceiptIR"
     },
     {
       "id": "PAS-0001",
@@ -52730,5 +54238,25 @@
       "auto_publish_drive_active": false,
       "status": "PROPOSED_NOT_LIVE_K1"
     }
+  },
+  "organism_v12_6": {
+    "status": "SOURCE_POLICY_ONLY_K1_NOT_ATTESTED",
+    "single_cleaner": "nox_lymph",
+    "other_guard": "advisory_only",
+    "lymph_mechanisms": 29,
+    "blood": 12,
+    "breath": 12,
+    "body": 12,
+    "links": 36,
+    "original_organs": 15,
+    "guards": [
+      "S03",
+      "STOP",
+      "OwnerCAS",
+      "COMBANK",
+      "active_models",
+      "no_report_deletion",
+      "no_backup_age_only"
+    ]
   }
 }
