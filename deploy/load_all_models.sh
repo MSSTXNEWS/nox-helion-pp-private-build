@@ -5,8 +5,15 @@
 # Режимы: (пусто)=полный | --plan | --warm-only.  env: см. шапку load_all_models.py
 R="${NOX_ROOT:-/workspace/nox}"; export NOX_ROOT="$R"; D="${NOX_DEPLOY_DIR:-$(cd "$(dirname "$0")" && pwd)}"
 mkdir -p "$R/state" "$R/logs" 2>/dev/null; cd "$R" 2>/dev/null || cd /
-# политика размещения (docs/NOX_COMPUTE_ARCHITECTURE.md): state/nox_compute.env пишет nox_mem_arch.py; значения вида ${VAR:=...} НЕ перебивают env вызывающего
+# политика размещения: existing compute.env is data, never allowed to
+# override a DL100 explicitly authorized download-only, no-GPU, no-service run.
+DL100_PINNED_SKIP="${NOX_LOAD_SKIP:-}"
 [ -f "$R/state/nox_compute.env" ] && . "$R/state/nox_compute.env"
+if [ "${NOX_DOWNLOAD_ONLY:-0}" = "1" ]; then
+  export NOX_PLACEMENT=disk NOX_LOAD_SERVE=0 NOX_LOAD_WARM=0
+  export NOX_LOAD_GPU_TIER=0 NOX_LOAD_HEAVY=0 NOX_LOAD_FORCE=0
+  export NOX_LOAD_SKIP="$DL100_PINNED_SKIP" CUDA_VISIBLE_DEVICES=""
+fi
 PY="$R/venv/bin/python"; [ -x "$PY" ] || PY=python3
 export NOX_RAMDIR="${NOX_RAMDIR:-/dev/shm/nox}" NOX_HF_CACHE="${NOX_HF_CACHE:-/dev/shm/nox_cache}"
 export HF_ENDPOINT="${NOX_MIRROR:-https://hf-mirror.com}" HF_HUB_ENDPOINT="${NOX_MIRROR:-https://hf-mirror.com}" HF_HOME="$NOX_HF_CACHE" HF_HUB_ENABLE_HF_TRANSFER=0 HF_HUB_DOWNLOAD_TIMEOUT="${HF_HUB_DOWNLOAD_TIMEOUT:-60}"
