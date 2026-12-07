@@ -389,7 +389,7 @@ def activate():
             state["selected_route"]=current
             try:state["inference_status"]=bounded_inference(current)
             except Hold as exc:state["inference_status"]=str(exc)
-            state["status"]="EXISTING_CODER_ROUTE_CHOSEN"
+            state["status"]=("EXISTING_CODER_INFERENCE_VERIFIED" if state.get("inference_status")=="MODEL_POST_INFERENCE_CONFIRMED" else "HOLD_MODEL_POST_UNVERIFIED")
             return state
         existing=backup_file()
         state["fallback_file"]=existing
@@ -425,7 +425,7 @@ def activate():
                         state["selected_route"]=route
                         try:state["inference_status"]=bounded_inference(route)
                         except Hold as exc:state["inference_status"]=str(exc)
-                        state["status"]="FALLBACK_CODER_INDEX_RESPONDED"
+                        state["status"]=("FALLBACK_CODER_INFERENCE_VERIFIED" if state.get("inference_status")=="MODEL_POST_INFERENCE_CONFIRMED" else "HOLD_FALLBACK_POST_UNVERIFIED")
                         break
                 time.sleep(3)
         return state
@@ -444,8 +444,8 @@ def main():
     try:atomic(REPORT,state)
     except Exception:pass
     print(json.dumps(state,ensure_ascii=False,sort_keys=True))
-    if state.get("status") not in ("EXISTING_CODER_ROUTE_CHOSEN",
-                                  "FALLBACK_CODER_INDEX_RESPONDED"):
+    if state.get("status") not in ("EXISTING_CODER_INFERENCE_VERIFIED",
+                                  "FALLBACK_CODER_INFERENCE_VERIFIED"):
         raise SystemExit(75)
 
 if __name__=="__main__":

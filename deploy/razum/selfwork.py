@@ -264,26 +264,37 @@ def _untried(h, model_name):
 def next_task(model_name):
     with _lock:
         done, holds = jload(DONE, {}), jload(HOLDS, {})
+        staged = jload(SW + "/pending_review.json", {})
         for t in load_queue():
             i = t["id"]
-            if i in done or i in _claimed: continue
+            if i in done or i in staged or i in _claimed: continue
             h = holds.get(i, {})
+            if h.get("status") == "blocked": continue
             if time.time() - h.get("ts", 0) < HOLD_RETRY and not _untried(h, model_name): continue
             _claimed.add(i); return t
     return None
+
 def finish(t, ok, info):
-    # A single read-modify-write transaction prevents lost updates at 15 workers.
+    """Staged/blocked work never enters done.json or native COMBANK.
+
+    done.json stays as an unchanged legacy record for reconciliation.
+    pending_review.json is derived staging metadata, NOT a second queue.
+    """
     with _lock:
-        for p, d in ((DONE, ok), (HOLDS, not ok)):
-            if d:
-                x = jload(p, {}); inf = dict(info, ts=time.time())
-                if p == HOLDS and V4 and info.get("model"): inf["models"] = sorted(set(x.get(t["id"], {}).get("models", [])) | {info["model"]})
-                x[t["id"]] = inf; jsave(p, x)
-        if ok:  # снять hold
-            x = jload(HOLDS, {})
-            if x.pop(t["id"], None) is not None: jsave(HOLDS, x)
+        status = str(info.get("status") or "")
+        dest = SW + "/pending_review.json" if status == "ready_for_review" else HOLDS
+        row = dict(info, ts=time.time())
+        if status != "ready_for_review" and ok:
+            row.update(status="HOLD_LOCAL_SUCCESS_NOT_COMBANK",
+                       why="native acceptance not verified")
+        if dest == HOLDS and V4 and info.get("model"):
+            old = jload(HOLDS, {}).get(t["id"], {})
+            row["models"] = sorted(set(old.get("models", [])) | {info["model"]})
+        data = jload(dest, {})
+        data[t["id"]] = row
+        jsave(dest, data)
         _claimed.discard(t["id"])
-        _ACTIVE.pop(t["id"],None)
+        _ACTIVE.pop(t["id"], None)
         _runtime_receipt()
 
 # ---- исполнение задачи
@@ -301,7 +312,7 @@ def read_ctx(files, desc=""):
     return "\n\n".join(out)
 def run_task(t, m, stop):
     w = banned(t["desc"])
-    if w: return finish(t, True, dict(status="blocked", why=w, model=None)) or log("%s: ЗАБЛОКИРОВАНА (%s)" % (t["id"], w))
+    if w: return finish(t, False, dict(status="blocked", why=w, model=None)) or log("%s: ЗАБЛОКИРОВАНА (%s)" % (t["id"], w))
     if not yield_gpu(stop): return finish(t, False, dict(why="остановка")) or None
     ctx = read_ctx(t["files"], t["desc"]); lk = _swap_locks.setdefault(m["url"], threading.Lock()) if m["via"] == "swap" else None
     ask = ("Задача (%s): %s\n\n%s\n\nДай: 1) РАЗБОР (кратко, по делу), 2) КОД/РЕШЕНИЕ в блоках, 3) риски. Не применяй ничего к живым службам — только предложение."
@@ -330,7 +341,7 @@ def run_task(t, m, stop):
     if not yield_gpu(stop): return finish(t, False, dict(why="остановка"))
     ti, e2 = call([{"role": "system", "content": SYS}, {"role": "user", "content": "Для задачи «%s» предложи идею тестов (что и как проверить, граничные случаи), кратко.\n\nРешение:\n%s" % (t["desc"], a[:6000])}])
     wb = banned(a) or banned(ti or "")
-    if wb: return finish(t, True, dict(status="blocked", why="выход: " + wb, model=m["name"])) or log("%s: выход заблокирован (%s)" % (t["id"], wb))
+    if wb: return finish(t, False, dict(status="blocked", why="выход: " + wb, model=m["name"])) or log("%s: выход заблокирован (%s)" % (t["id"], wb))
     d = OUT + "/" + re.sub(r"[^\w.-]", "_", t["id"]); os.makedirs(d, exist_ok=True); files = {}
     g = GUARD % m["name"]
     files["razbor.md"] = "# %s\n\n> %s\n\n%s\n" % (t["desc"], g, a)
@@ -347,7 +358,7 @@ def run_task(t, m, stop):
     man = dict(task=t, model=m["name"], model_id=m.get("model"), url=m["url"], ts=time.time(), took_s=round(time.time() - t0, 1), status="ready_for_review",
                applied=False, note="стейджинг; ручной гейт перед продом; обучение не включалось", v4=dict(enabled=V4, packet_id=t.get("packet_id"), provenance=t.get("provenance"), picked=m.get("_v4")),
                files={n: sha(c) for n, c in files.items()})
-    jsave(d + "/MANIFEST.json", man); finish(t, True, dict(status="ready_for_review", model=m["name"], out=d)); log("%s: готово к ревью (%s, %.0fс)" % (t["id"], m["name"], man["took_s"]))
+    jsave(d + "/MANIFEST.json", man); finish(t, False, dict(status="ready_for_review", model=m["name"], out=d)); log("%s: готово к ревью (%s, %.0fс)" % (t["id"], m["name"], man["took_s"]))
 def worker(m, stop):
     while not stop.is_set():
         t = next_task(m["name"])
@@ -397,10 +408,24 @@ def serve():
             except Exception as e: log("цикл: %s" % e); idle = 60
             time.sleep(idle)
 def status():
-    q = load_queue(); done, holds = jload(DONE, {}), jload(HOLDS, {})
-    return dict(queue_open=[t["id"] for t in q if t["id"] not in done], done=len(done), ready_for_review=[k for k, v in done.items() if v.get("status") == "ready_for_review"],
-                blocked=[k for k, v in done.items() if v.get("status") == "blocked"], holds={k: v.get("why") for k, v in holds.items()},
-                models=[m["name"] for m in code_models()], chat_active=chat_active(), gpu_leased=gpu_leased())
+    q = load_queue()
+    done, holds = jload(DONE, {}), jload(HOLDS, {})
+    staged = jload(SW + "/pending_review.json", {})
+    blocked = {k for k, v in holds.items() if v.get("status") == "blocked"}
+    blocked.update(k for k, v in done.items() if v.get("status") == "blocked")
+    pending = set(staged)
+    pending.update(k for k, v in done.items() if v.get("status") == "ready_for_review")
+    excluded = set(done) | set(staged) | blocked
+    return dict(
+        queue_open=[t["id"] for t in q if t["id"] not in excluded],
+        done_native_combank=0,
+        legacy_done_unverified=len(done),
+        ready_for_review=sorted(pending),
+        blocked=sorted(blocked),
+        holds={k: v.get("why") for k, v in holds.items()},
+        models=[m["name"] for m in code_models()],
+        chat_active=chat_active(), gpu_leased=gpu_leased(),
+        local_staging_not_native_accepted=True)
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     if c == "serve": serve()

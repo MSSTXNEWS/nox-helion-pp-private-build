@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Ядро консилиума (C10G-6WOLC57TD47-*, C10G-R47H3AXZU3GC-*): запись run_id, положения (claims), решение о следующей волне,
 панель настроек, передача старшему, итог «ответ первым», дедлайн/единый run_id. stdlib, без весов; решения детерминированы."""
-import hashlib, re, time
+import hashlib, re, time, uuid
 
 # --- 8PFD32 панель настроек: модели 2..10, волны 1..20; ёмкость = модели*волны
 def panel(models, waves):
@@ -30,7 +30,8 @@ class Run:
     """Одна запись на запуск: run_id, исходный и рабочий вопрос, закреплённая версия и разрешённые источники, волны, положения."""
     def __init__(self, original_q, working_q=None, sources=(), qver=1, deadline=None, clock=time.monotonic, owner_reqs=None):
         self.original_q = original_q; self.working_q = working_q or original_q
-        self.run_id = "run-" + hashlib.sha256((original_q + str(sources) + str(qver)).encode()).hexdigest()[:10]   # 1APDLYZ: один идентификатор на запуск
+        self.task_key = "task-" + hashlib.sha256((original_q + str(sources) + str(qver)).encode()).hexdigest()[:16]
+        self.run_id = "run-" + uuid.uuid4().hex  # unique attempt; stable task_key is separate
         self.pin = {"qver": qver, "sources": tuple(sorted(sources))}; self.clock = clock; self.t0 = clock(); self.deadline = deadline
         self.waves = []; self.claims = {}; self.owner_reqs = owner_reqs or {}; self.closed_q = set(); self.analysed_sums = {}; self.legend = []
     # --- 13QJQ3R/C1QGAQ/1W3PEKH: первая волна — одна версия, одни ограничения
