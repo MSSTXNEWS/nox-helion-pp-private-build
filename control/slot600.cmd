@@ -19,6 +19,6 @@ check deploy/nox_dl100_exact_clean.py 44dd46da17a1d1c35f4a27f04a9b978332d4bcb1
 check deploy/nox_dl100_worker_v12.py b5ba6f08964356c6485048c57fb300b12072ac32
 check deploy/nox_k1_megafast_census_v12.py 67df93b0ee14b4108046dafdc620e1c58cd88ba6
 check deploy/load_all_models.py 106a589e8836acdc2590a858858808a307d95ee3
-check deploy/load_all_models.sh 1cbed975f1b7043b5796678e701a56e648965213
+check deploy/load_all_models.sh 7c1e1d6139afeb83f3bd19ee1815a53bcf1a82f4
 echo "NOX_MEGAFAST_SOURCE_LOCK=PASS CHANNEL_CAP=100 NATIVE_RESULTS=UNVERIFIED"
 exec timeout -k 8s 280s bash "$R/deploy/nox_dl100_launch.sh"
