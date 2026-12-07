@@ -18,7 +18,7 @@ if [ "$1" != "--plan" ]; then
   BJ=$("$PY" -I "$D/ram_budget.py" --json 2>>"$R/logs/load_all_models.txt"); BG=$("$PY" -I "$D/ram_budget.py" 2>/dev/null); BG=${BG:-0}
   echo "RAM budget: ${BG}G  $BJ" | tee -a "$R/logs/load_all_models.txt"
   # tmpfs: если $NOX_RAMDIR не tmpfs — монтируем отдельный (размер = бюджет без учёта tmpfs-free), иначе используем как есть.
-  if [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" != "tmpfs" ]; then
+  if [ "${NOX_PLACEMENT:-ram}" != "disk" ] && [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" != "tmpfs" ]; then
     SZ=$("$PY" -I "$D/ram_budget.py" --mount-size 2>/dev/null); SZ=${SZ:-0}; [ "$SZ" -gt 4 ] && mount -t tmpfs -o size=${SZ}G tmpfs "$NOX_RAMDIR" 2>&1 | tail -1
   fi
   [ "$NOX_PLACEMENT" = disk ] || [ "$BG" -ge 1 ] || { echo "RAM-бюджет ${BG}G < 1G (cgroup-запас мал) — НЕ качаем (защита тела :8104)" | tee -a "$R/logs/load_all_models.txt"; exit 0; }
@@ -27,6 +27,6 @@ if [ "$1" != "--plan" ]; then
 fi
 "$PY" -I "$D/load_all_models.py" "$@"
 # auto-prune кэша загрузок (tmpfs): только файлы внутри кэша; каталоги — rmdir (пустые). Рекурсивного удаления нет.
-"$PY" -I "$D/hf_cache_prune.py" "$NOX_HF_CACHE" >> "$R/logs/load_all_models.txt" 2>&1 || true
+[ "${1:-}" = "--plan" ] || "$PY" -I "$D/hf_cache_prune.py" "$NOX_HF_CACHE" >> "$R/logs/load_all_models.txt" 2>&1 || true
 echo "лог: $R/logs/load_all_models.txt | отчёт: $R/state/load_all_models_report.json | карта: $R/state/NOX_DOWNLOAD_MAP.live.md"
 exit 0
