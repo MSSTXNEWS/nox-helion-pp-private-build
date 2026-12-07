@@ -7,7 +7,7 @@
 ВЫХОД ТОЛЬКО В СТЕЙДЖИНГ state/selfwork/out/<id>/ + MANIFEST.json (status=ready_for_review). Живой код/службы НЕ трогаем и НЕ применяем.
 Рамки: три запрета (reflex.BAN) на вход и выход; Guard честности в каждом файле; обучение не включаем, TRAIN_OK не создаём; модель недоступна -> HOLD.
 CLI: selfwork.py serve | once | status | add "<описание>" [code|task] | models"""
-import ast, hashlib, importlib, json, os, re, sys, threading, time, urllib.request
+import ast, fcntl, hashlib, importlib, json, os, re, sys, threading, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 ROOT, STATE = C.ROOT, C.STATE
@@ -24,6 +24,62 @@ SYS = ("Ты — инженерный модуль NOX. Отвечай по-ру
 _lock = threading.Lock(); _swap_locks = {}
 # ---- Лист 4 (v4): capability-назначение, карта репозитория, пакет задачи, общий GPU admission. За флагом NOX_SELFWORK_V4=1 (по умолчанию ВЫКЛ; staging applied=false не меняется)
 V4 = os.environ.get("NOX_SELFWORK_V4", "0") == "1"; _v4m = {}
+# Opt-in 15 independent logical staging workers; NEVER 15 duplicate model copies.
+# Native accepted TaskID/COMBANK live acceptance is still controlled by owner/CAS.
+MULTI15 = os.environ.get("NOX_SELFWORK_MULTI15", "0") == "1"
+AUTO_SLOTS = tuple("AUTO-%02d" % i for i in range(1, 16))
+_ACTIVE = {} # in-process TaskID -> real slot and model; not production acceptance
+CODE_CAPABLE = re.compile(r"(?:coder|codestral|devstral|nemotron.*code|glm|qwq|qwen(?:2|3)|mistral|gpt[-_]?oss|phi)", re.I)
+NON_GENERATIVE = re.compile(r"(?:embed|rerank|guard|reward|tts|asr|whisper|ocr|vision|mmproj|classifier|draft|nli|stt|prm)", re.I)
+LOCAL_ENDPOINT = re.compile(r"^https?://(?:127\\.0\\.0\\.1|localhost):[0-9]{2,5}$")
+def code_capable_model(m):
+    """Use all currently loaded code-capable LLM endpoints, not all 91 catalog entries."""
+    name = str(m.get("model") or m.get("name") or "")
+    role = str(m.get("name") or "")
+    url = str(m.get("url") or "")
+    return bool(LOCAL_ENDPOINT.fullmatch(url) and not NON_GENERATIVE.search(name+" "+role)
+                and (CODE_CAPABLE.search(name+" "+role) or role in ("body","opus","coder","glm","qwq","ctx","cascade"))
+                and m.get("_v4", {}).get("skipped") is None)
+def worker_plan(models, parallelism=None):
+    """15 independent task contexts can share fewer resident model routes."""
+    if not models: return []
+    if not MULTI15:
+        n = max(1,min(len(models),int(parallelism or os.environ.get("NOX_SELFWORK_CONCURRENCY",len(models)))))
+        return [dict(m) for m in models[:n]]
+    allowed = [m for m in models if code_capable_model(m)]
+    if not allowed: return []
+    requested = int(parallelism or os.environ.get("NOX_SELFWORK_CONCURRENCY",15))
+    n = max(1,min(15,requested))
+    return [dict(allowed[i % len(allowed)], _worker_slot=AUTO_SLOTS[i]) for i in range(n)]
+def _runtime_receipt():
+    """Only observed threads, never fabricated accepted jobs."""
+    if not MULTI15: return
+    try:
+        # Called under _lock; completed tasks are removed before the receipt.
+        out = dict(schema="nox.selfwork.staging15.v12", pid=os.getpid(), observed_at_epoch=time.time(),
+                   configured_slots=15, active_task_ids=sorted(_ACTIVE),
+                   active_workers=[dict(slot=x["slot"], task_id=task, model=x["model"]) for task,x in _ACTIVE.items()],
+                   accepted_by_combank=False, source="PROCESS_LOCAL_RUNTIME")
+        os.makedirs(SW, exist_ok=True)
+        target=SW+"/runtime_staging15.json"
+        tmp=target+".tmp."+str(os.getpid())
+        with open(tmp,"w",encoding="utf-8") as f:
+            json.dump(out,f,ensure_ascii=False,sort_keys=True)
+            f.flush();os.fsync(f.fileno())
+        os.replace(tmp,target)
+    except OSError:
+        pass
+def _engine_lock():
+    """Blocks parallel serve/once processes from re-claiming the same JSON queue."""
+    os.makedirs(SW,exist_ok=True)
+    file=open(SW+"/selfwork_engine.lock","a+")
+    try:
+        fcntl.flock(file,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:
+        file.close()
+        return None
+    return file
+
 def v4(name):
     """Модуль nox_v4/<name> или None (любой сбой = откат на прежнее поведение)."""
     if not V4: return None
@@ -164,8 +220,8 @@ def _untried(h, model_name):
     """v4: провал ОДНОЙ модели не вешает задачу на HOLD_RETRY, пока её не пробовал другой специалист (смена исполнителя при ошибке, а не повтор того же)."""
     return bool(V4 and model_name and h.get("models") and model_name not in h["models"])
 def next_task(model_name):
-    done, holds = jload(DONE, {}), jload(HOLDS, {})
     with _lock:
+        done, holds = jload(DONE, {}), jload(HOLDS, {})
         for t in load_queue():
             i = t["id"]
             if i in done or i in _claimed: continue
@@ -174,15 +230,19 @@ def next_task(model_name):
             _claimed.add(i); return t
     return None
 def finish(t, ok, info):
-    with _lock: _claimed.discard(t["id"])
-    for p, d in ((DONE, ok), (HOLDS, not ok)):
-        if d:
-            x = jload(p, {}); inf = dict(info, ts=time.time())
-            if p == HOLDS and V4 and info.get("model"): inf["models"] = sorted(set(x.get(t["id"], {}).get("models", [])) | {info["model"]})
-            x[t["id"]] = inf; jsave(p, x)
-    if ok:  # снять hold
-        x = jload(HOLDS, {}); 
-        if x.pop(t["id"], None) is not None: jsave(HOLDS, x)
+    # A single read-modify-write transaction prevents lost updates at 15 workers.
+    with _lock:
+        for p, d in ((DONE, ok), (HOLDS, not ok)):
+            if d:
+                x = jload(p, {}); inf = dict(info, ts=time.time())
+                if p == HOLDS and V4 and info.get("model"): inf["models"] = sorted(set(x.get(t["id"], {}).get("models", [])) | {info["model"]})
+                x[t["id"]] = inf; jsave(p, x)
+        if ok:  # снять hold
+            x = jload(HOLDS, {})
+            if x.pop(t["id"], None) is not None: jsave(HOLDS, x)
+        _claimed.discard(t["id"])
+        _ACTIVE.pop(t["id"],None)
+        _runtime_receipt()
 
 # ---- исполнение задачи
 def read_ctx(files, desc=""):
@@ -248,30 +308,46 @@ def worker(m, stop):
     while not stop.is_set():
         t = next_task(m["name"])
         if not t: return
+        if MULTI15:
+            with _lock:
+                _ACTIVE[t["id"]]=dict(slot=m.get("_worker_slot","UNKNOWN"),model=m["name"])
+                _runtime_receipt()
         try: run_task(t, m, stop)
         except Exception as e: log("%s: сбой %s" % (t["id"], e)); finish(t, False, dict(why=str(e)[:200], model=m["name"]))
 def cycle(stop=None):
-    """Один проход очереди: воркеры по моделям параллельно. -> dict."""
-    stop = stop or threading.Event(); ms = code_models()
-    if not ms:
+    """Real model-backed staging work only, never native COMBANK acceptance."""
+    stop = stop or threading.Event()
+    if MULTI15 and (not V4 or not v4("worktrees")):
+        return dict(status="HOLD",reason="MULTI15_REQUIRES_SHARED_GPU_ADMISSION")
+    ms = code_models()
+    pool = worker_plan(ms)
+    if not pool:
         q = [t for t in load_queue() if t["id"] not in jload(DONE, {})]
-        log("HOLD: нет живых код-моделей в topology (очередь %d) — не выдумываю" % len(q)); return dict(status="HOLD", reason="нет живых код-моделей", queue=len(q))
-    n = max(1, min(len(ms), int(os.environ.get("NOX_SELFWORK_CONCURRENCY", len(ms)))))
-    for _pass in range(len(ms) if V4 else 1):   # v4: задача, на которой упал один специалист, добирается другим в следующем проходе
-        ths = [threading.Thread(target=worker, args=(m, stop), daemon=True) for m in ms[:n]]
+        log("HOLD: нет доступных code-capable моделей (очередь %d)" % len(q))
+        return dict(status="HOLD",reason="NO_LIVE_CODE_CAPABLE_MODEL",queue=len(q))
+    for _pass in range(len(ms) if V4 else 1):
+        ths = [threading.Thread(target=worker, args=(m, stop), daemon=True, name=m.get("_worker_slot","nox-"+m["name"])) for m in pool]
         [x.start() for x in ths]; [x.join() for x in ths]
         if not V4 or stop.is_set(): break
         done, holds = jload(DONE, {}), jload(HOLDS, {})
-        if not any(t["id"] not in done and holds.get(t["id"]) and any(_untried(holds[t["id"]], m["name"]) for m in ms[:n]) for t in load_queue()): break
-    return dict(status="OK", models=[m["name"] for m in ms[:n]])
+        if not any(t["id"] not in done and holds.get(t["id"]) and any(_untried(holds[t["id"]], m["name"]) for m in pool) for t in load_queue()): break
+    return dict(status="OK",worker_slots=[m.get("_worker_slot") for m in pool if m.get("_worker_slot")],
+                model_routes=sorted(set((m["name"],m.get("model")) for m in pool)),
+                synthetic_workers=0,production_combank_accepted=False)
 def serve():
-    log("selfwork старт (обучение НЕ включается, TRAIN_OK не создаётся)"); stop = threading.Event()
-    while True:
-        try:
-            r = cycle(stop); idle = float(os.environ.get("NOX_SELFWORK_IDLE", 60))
-            if r["status"] == "HOLD": idle = max(idle, 120)
-        except Exception as e: log("цикл: %s" % e); idle = 60
-        time.sleep(idle)
+    lock = _engine_lock()
+    if lock is None:
+        print(json.dumps({"status":"HOLD","reason":"OTHER_SELFWORK_PROCESS_OWNS_QUEUE"}))
+        return
+    with lock:
+        log("selfwork старт (training OFF, ready_for_review only; AUTO15=%s)"%MULTI15)
+        stop = threading.Event()
+        while True:
+            try:
+                r = cycle(stop); idle = float(os.environ.get("NOX_SELFWORK_IDLE", 60))
+                if r["status"] == "HOLD": idle = max(idle, 120)
+            except Exception as e: log("цикл: %s" % e); idle = 60
+            time.sleep(idle)
 def status():
     q = load_queue(); done, holds = jload(DONE, {}), jload(HOLDS, {})
     return dict(queue_open=[t["id"] for t in q if t["id"] not in done], done=len(done), ready_for_review=[k for k, v in done.items() if v.get("status") == "ready_for_review"],
@@ -280,7 +356,12 @@ def status():
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     if c == "serve": serve()
-    elif c == "once": print(json.dumps(cycle(), ensure_ascii=False))
+    elif c == "once":
+        lock=_engine_lock()
+        if lock is None:
+            print(json.dumps({"status":"HOLD","reason":"OTHER_SELFWORK_PROCESS_OWNS_QUEUE"},ensure_ascii=False))
+        else:
+            with lock: print(json.dumps(cycle(), ensure_ascii=False))
     elif c == "add": print(add_task(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))
     elif c == "models": print(json.dumps(code_models(), ensure_ascii=False, indent=1))
     else: print(json.dumps(status(), ensure_ascii=False, indent=1))
