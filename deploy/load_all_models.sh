@@ -12,7 +12,11 @@ DL100_PINNED_SKIP="${NOX_LOAD_SKIP:-}"
 DL100_PINNED_WORKERS="${NOX_DL_WORKERS:-1}"
 DL100_PINNED_FILE_WORKERS="${NOX_DL_FILE_WORKERS:-1}"
 DL100_PINNED_FLOOR="${NOX_DL_FLOOR_GB:-10}"
-[ -f "$R/state/nox_compute.env" ] && . "$R/state/nox_compute.env"
+# In the download-only safety profile, do not execute mutable compute.env
+# shell content at all; the worker already provided the required resource limits.
+if [ "$DL100_PINNED_ONLY" != "1" ] && [ -f "$R/state/nox_compute.env" ]; then
+  . "$R/state/nox_compute.env"
+fi
 if [ "$DL100_PINNED_ONLY" = "1" ]; then
   export NOX_PLACEMENT=disk NOX_LOAD_SERVE=0 NOX_LOAD_WARM=0
   export NOX_LOAD_GPU_TIER=0 NOX_LOAD_HEAVY=0 NOX_LOAD_FORCE=0
@@ -37,7 +41,13 @@ if [ "$1" != "--plan" ]; then
   fi
   [ "$NOX_PLACEMENT" = disk ] || [ "$BG" -ge 1 ] || { echo "RAM-бюджет ${BG}G < 1G (cgroup-запас мал) — НЕ качаем (защита тела :8104)" | tee -a "$R/logs/load_all_models.txt"; exit 0; }
   [ "$NOX_PLACEMENT" = disk ] || [ "$(stat -f -c %T "$NOX_RAMDIR" 2>/dev/null)" = "tmpfs" ] || { echo "RAMDIR $NOX_RAMDIR не tmpfs — НЕ качаем (защита диска)" | tee -a "$R/logs/load_all_models.txt"; exit 0; }
-  "$PY" -c "import huggingface_hub" 2>/dev/null || "$PY" -m pip install -q --no-cache-dir huggingface_hub 2>&1 | tail -1
+  if [ "$DL100_PINNED_ONLY" = "1" ]; then
+    "$PY" -c "import huggingface_hub" 2>/dev/null ||
+      { echo "NOX_DOWNLOAD_ONLY=HOLD_HF_DEPENDENCY_MISSING"; exit 75; }
+  else
+    "$PY" -c "import huggingface_hub" 2>/dev/null ||
+      "$PY" -m pip install -q --no-cache-dir huggingface_hub 2>&1 | tail -1
+  fi
 fi
 "$PY" -I "$D/load_all_models.py" "$@"
 # auto-prune кэша загрузок (tmpfs): только файлы внутри кэша; каталоги — rmdir (пустые). Рекурсивного удаления нет.
