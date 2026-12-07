@@ -225,7 +225,8 @@ def chat_probe(port):
         ids=[m.get("id") for m in (roster.get("data") or [])
              if isinstance(m,dict) and isinstance(m.get("id"),str)]
         if not ids:raise Hold("HOLD_NO_CHAT_MODEL_ID")
-        response=local_json(port,"/v1/chat/completions",{
+        # Never autoload a cold model during smoke: router could evict the live GPU chat.
+        response=local_json(port,"/v1/chat/completions?autoload=false",{
             "model":ids[0],"messages":[{"role":"user","content":"Reply with READY"}],
             "max_tokens":24,"stream":False,"temperature":0.0},timeout=24)
         choices=response.get("choices") or []
