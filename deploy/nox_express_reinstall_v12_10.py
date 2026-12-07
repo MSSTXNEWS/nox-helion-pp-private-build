@@ -407,20 +407,37 @@ def main():
             report["steps"]["NOX_SAFE_RELAUNCH"]=safe_restart_selfstate(start)
             # Without tests/new-model native acceptance old weight retirement
             # is not safe; preserve them, log exact reason and provenance.
+            retirement=jsonfile(DEPLOY/"nox_model_printpatch_manifest_v12_6.json")
+            retirements=retirement.get("retirement_plan",[])
             report["steps"]["OLD_WEIGHT_RETIRE"]={
               "state":"HOLD_NO_ACCEPTED_REPLACEMENT_OR_INDEPENDENT_ROLLBACK",
+              "candidates":len(retirements),
+              "dry_run_source_ids":[v.get("id") for v in retirements],
+              "protected_ids":["DEL-007","DEL-008","DEL-009"],
               "models_deleted":0,"eligible_after":"COMBANK_SHA_AND_NO_CONSUMERS"}
+            report["steps"]["MICRO_FASTLANE"]={
+              "state":"SEPARATE_SOURCE_PINNED_SLOT_REQUIRES_NATIVE_EXECUTION",
+              "script":"deploy/nox_micro_fastlane_v12_10.py",
+              "slot":"control/slot97637.cmd",
+              "reason":"bounded poller timeout; avoid concurrent downloads"}
             report["resources_after"]=system_resources()
             report["completed"]=iso()
-            report["status"]="EXPRESS_CONTROL_PLANE_ATTEMPTED_NATIVE_G3_G5_UNVERIFIED"
+            boot_ok=boot["exit_code"]==0
+            restart_state=report["steps"]["NOX_SAFE_RELAUNCH"]["state"]
+            if boot_ok and not restart_state.startswith("HOLD_"):
+                report["status"]="EXPRESS_G0_G2_ACTIVATION_ATTEMPTED_G3_G5_NATIVE_NOT_ATTESTED"
+                exit_code=0
+            else:
+                report["status"]="PARTIAL_HOLD_CHECK_NATIVE_REPORTS_NO_FAKE_PASS"
+                exit_code=75
             report_save(report)
             print(json.dumps({"schema":SCHEMA,"status":report["status"],
                 "g0_g2_rc":boot["exit_code"],
                 "model":report["steps"]["MODEL_STAGING"]["state"],
-                "safe_restart":report["steps"]["NOX_SAFE_RELAUNCH"]["state"],
+                "safe_restart":restart_state,
                 "old_weights_deleted":0,
                 "native_production_accepted":False},ensure_ascii=False),flush=True)
-            return 0
+            return exit_code
     except Exception as e:
         report["status"]="HOLD"
         report["reason"]=str(e)[:160] if isinstance(e,Hold) else type(e).__name__
