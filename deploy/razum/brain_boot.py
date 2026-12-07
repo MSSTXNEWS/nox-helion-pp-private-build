@@ -14,6 +14,8 @@ OUT = os.environ.get("NOX_TOPOLOGY") or (ROOT + "/state/nox_topology.json")
 HOST = os.environ.get("NOX_HOST", "127.0.0.1")
 SWAP = os.environ.get("NOX_SWAP_URL", f"http://{HOST}:8200").rstrip("/")
 SCAN = (int(os.environ.get("NOX_SCAN_FROM", 8090)), int(os.environ.get("NOX_SCAN_TO", 8200)))
+# Existing NOX coder routes: never omit these from discovery.
+EXTRA_CODER_PORTS = (8813, 8832, 8833)
 ROLES = ("opus", "glm", "coder", "qwq", "cascade", "ctx")
 DEFAULT_PORT = {"body": 8104, "opus": 8192, "glm": 8191, "coder": 8193, "cascade": 8194}
 PAT = {  # роль по имени модели (нижний регистр)
@@ -73,8 +75,9 @@ def probe_port(p):
 def build():
     t0 = time.time()
     ports = {}
+    ports_to_probe = sorted(set(range(SCAN[0], SCAN[1] + 1)).union(EXTRA_CODER_PORTS))
     with cf.ThreadPoolExecutor(max_workers=64) as ex:
-        for r in ex.map(probe_port, range(SCAN[0], SCAN[1] + 1)):
+        for r in ex.map(probe_port, ports_to_probe):
             if r: ports[str(r["port"])] = r
     swap_models = model_list(SWAP)
     swap_port = int(re.search(r":(\d+)$", SWAP).group(1)) if re.search(r":(\d+)$", SWAP) else 8200
