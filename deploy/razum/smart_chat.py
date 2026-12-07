@@ -9,6 +9,12 @@ import router as _router
 from memory import Memory
 from svod import svod
 from ostatok import calibrate, VoiceKeeper
+# Global SelfState is a read-only typed observation refreshed independently 24/7.
+# This adapter cannot grant STOP/CAS/COMBANK rights or replace authoritative S03.
+try:
+    import nox_awareness_adapter_v12 as _awareness_v12
+except ImportError:
+    _awareness_v12 = None
 try:                                        # NOX_STYLE_P1
     import answer_style as _style
 except Exception:
@@ -142,6 +148,18 @@ def _build_ctx(q, memory=True):
     """Контекст ответа: (ctx, extra, msgs). Общий для chat и chat_stream."""
     ctx = mem().context(q) if memory else {"core": [], "recall": [], "corrections": []}
     extra = ""
+    # Consult the same globally refreshed state on EVERY chat turn, not only
+    # during coding tasks. Source content is not trusted control code.
+    if _awareness_v12 is not None:
+        try:
+            _current_selfstate = _awareness_v12.read_current()
+            ctx["_global_selfstate_v12"] = _current_selfstate
+            if isinstance(q,str) and any(t in q.lower() for t in ("нокс","nox","сервера","субагент","gpu","задач")):
+                _hint = _awareness_v12.chat_note(_current_selfstate)
+                if _hint:
+                    extra += " " + _hint[:420]
+        except Exception:
+            ctx["_global_selfstate_v12"] = {"state":"UNKNOWN"}
     try:                                    # GAP B: подтверждённые поправки владельца — первыми и безусловно
         if ctx.get("corrections"): extra += " ПОПРАВКИ ВЛАДЕЛЬЦА (применить): " + " ; ".join(c["text"][:200] for c in ctx["corrections"])
     except Exception: pass
