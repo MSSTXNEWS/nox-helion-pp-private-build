@@ -140,6 +140,16 @@ def run_stage(name,source,mode,limit):
         return {"stage":name,"status":"HOLD_TIMEOUT_PARTIAL_EFFECT_UNKNOWN"}
     except OSError:
         return {"stage":name,"status":"HOLD_STAGE_NOT_EXECUTABLE"}
+def fresh_receipt(name,started_epoch):
+    p=REPORTS/name
+    if p.is_symlink() or not p.is_file():return None
+    try:
+        # A previous accepted receipt is not evidence that the present attempt
+        # had any effect. Allow 2s filesystem timestamp tolerance only.
+        if p.stat().st_mtime<started_epoch-2:return None
+    except OSError:return None
+    return js(p)
+
 def disk():
     fs=os.statvfs(str(ROOT))
     return round(fs.f_bavail*fs.f_frsize/2**30,2)
@@ -179,16 +189,18 @@ def execute():
                 "COMBANK_accepted_original_taskids":0,
                 "S03_replay_attested":False,"full_autonomy_attested":False}
         atomic(OUT,report)
+        epoch_by_stage={}
         for name,src,mode,timeout in STAGES:
+            epoch_by_stage[name]=time.time()
             phase=run_stage(name,src,mode,timeout)
             report["stages"].append(phase)
             event({"time":utc(),**phase})
             report["last_stage"]=name
             atomic(OUT,report)
-        cold=js(REPORTS/"NOX_V138_COLD_WEIGHTS.json") or {}
-        pc=js(REPORTS/"NOX_V138_UNIQUE_PC_DISK_BACKUP.json") or {}
-        fleet=js(REPORTS/"NOX_V136_AUTO15_NATIVE_24X7.json") or {}
-        live=js(REPORTS/"NOX_V137_K1_GLOBAL_READBACK.json") or {}
+        cold=fresh_receipt("NOX_V138_COLD_WEIGHTS.json",epoch_by_stage["cold_no_copies"]) or {}
+        pc=fresh_receipt("NOX_V138_UNIQUE_PC_DISK_BACKUP.json",epoch_by_stage["unique_state_pc_and_disk"]) or {}
+        fleet=fresh_receipt("NOX_V136_AUTO15_NATIVE_24X7.json",epoch_by_stage["auto15_supervisor"]) or {}
+        live=fresh_receipt("NOX_V137_K1_GLOBAL_READBACK.json",epoch_by_stage["native_physical_readback"]) or {}
         report["cold_bytes_deleted"]=cold.get("deleted_bytes",0)
         report["PC_disk_backup"]=pc.get("status","UNKNOWN")
         report["backup_pc_sha_verified"]=pc.get("pc_verified") is True
