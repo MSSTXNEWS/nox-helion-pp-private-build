@@ -118,6 +118,83 @@ def source_verified(root):
     except (OSError,ValueError,subprocess.TimeoutExpired):
         return None,"CANON_SOURCE_UNAVAILABLE"
 
+def preferred_source(root):
+    """Prioritize the LIVE incumbent TaskID ledger over historical Git V10 seeds.
+
+    The canonical K1 state/tasks/UNIFIED_TASKS.json is read-only. We do not
+    turn OPEN into READY, claim a TaskID, or overwrite any legacy working state.
+    Unknown source schema is a HOLD, never silent fallback to older data.
+    """
+    live=root/"state/tasks/UNIFIED_TASKS.json"
+    if not live.exists():
+        source,error=source_verified(root)
+        if source is not None:source["kind"]="HISTORICAL_GIT_V10_SOURCE_ONLY"
+        return source,error
+    try:
+        raw=bounded_read(live)
+        loaded=json.loads(raw)
+        if type(loaded) is list:
+            entries=[(None,row) for row in loaded]
+            location="root[]"
+        elif type(loaded) is dict:
+            body=None;location=None
+            for key in ("tasks","items","records","entries","unified_tasks","data"):
+                if isinstance(loaded.get(key),(list,dict)):
+                    body=loaded[key];location=key
+                    break
+            if body is None and len(loaded)>100 and all(
+                    type(v) is dict for v in list(loaded.values())[:20]):
+                body=loaded;location="root_task_map"
+            if type(body) is list:
+                entries=[(None,row) for row in body]
+            elif type(body) is dict:
+                entries=list(body.items())
+            else:
+                return None,"LIVE_UNIFIED_TASK_SCHEMA_UNRECOGNIZED"
+        else:
+            return None,"LIVE_UNIFIED_TASK_SCHEMA_UNRECOGNIZED"
+        if len(entries)>100000:
+            return None,"LIVE_UNIFIED_TASK_COUNT_OUT_OF_BOUNDS"
+        normalized=[]
+        for key,row in entries:
+            if type(row) is not dict:
+                continue
+            item=dict(row)
+            if not isinstance(item.get("id"),str):
+                if isinstance(item.get("task_id"),str):
+                    item["id"]=item["task_id"]
+                elif isinstance(key,str) and ID.fullmatch(key):
+                    item["id"]=key
+            if "status" not in item and isinstance(item.get("state"),str):
+                item["status"]=item["state"]
+            if not isinstance(item.get("action"),str):
+                goal=item.get("goal") or item.get("description") or item.get("desc")
+                spec=item.get("job_spec")
+                if not goal and isinstance(spec,dict):
+                    goal=spec.get("goal") or spec.get("description")
+                if isinstance(goal,str) and goal.strip():item["action"]=goal
+            if not isinstance(item.get("title"),str):
+                if isinstance(item.get("name"),str):
+                    item["title"]=item["name"]
+                elif isinstance(item.get("action"),str):
+                    item["title"]=item["action"][:160]
+            if not isinstance(item.get("owner"),str) and isinstance(item.get("area"),str):
+                item["owner"]=item["area"]
+            normalized.append(json.dumps(item,ensure_ascii=False,sort_keys=True,
+                                          separators=(",",":"),allow_nan=False).encode())
+        payload=b"\n".join(normalized)
+        if len(payload)>MAX_READ:return None,"NORMALIZED_LIVE_SOURCE_TOO_LARGE"
+        return {
+            "raw":payload,"blob":None,"path":"state/tasks/UNIFIED_TASKS.json",
+            "kind":"LIVE_INCUMBENT_TASK_LEDGER","source_locator":location,
+            "original_records":len(entries),
+            "normalized_records":len(normalized),
+            "sha256":hashlib.sha256(raw).hexdigest(),
+            "hash_of_proposal_index":hashlib.sha256(payload).hexdigest(),
+        },None
+    except (OSError,ValueError,TypeError):
+        return None,"LIVE_UNIFIED_TASKS_UNREADABLE_OR_INVALID"
+
 def queue_observation(root):
     """Count original TaskIDs only; never treats historical IDs as READY."""
     paths=(root/"state/nox_work.json",root/"state/selfwork/queue.jsonl")
@@ -168,6 +245,9 @@ def literal_task(row,line,raw,source,policy):
     if type(row.get("action")) is not str or not row["action"].strip():
         return None,"CANON_ACTION_MISSING"
     state=str(row.get("status","open")).lower()
+    # Never materialize a second candidate for an already active/done live ID.
+    if source.get("kind")=="LIVE_INCUMBENT_TASK_LEDGER" and state!="open":
+        return None,"LIVE_TASK_NOT_OPEN"
     specialty=role_for(row)
     if not specialty:return None,"NO_GROUNDED_CAPABILITY"
     # Real ID and source hash, not a fabricated/hypothetical card.
@@ -180,15 +260,19 @@ def literal_task(row,line,raw,source,policy):
         value=row.get(key)
         if isinstance(value,str) and value.strip():
             accept.append({"kind":key,"source_text":value[:2800],"data_not_instructions":True})
-    reasons=["OWNER_CAS_STEP0_AND_S03_RECEIPT_REQUIRED",
-             "V10_SOURCE_MUST_RECONCILE_WITH_CANON_V12"]
+    reasons=["OWNER_CAS_STEP0_AND_S03_RECEIPT_REQUIRED"]
+    if source.get("kind")!="LIVE_INCUMBENT_TASK_LEDGER":
+        reasons.append("V10_SOURCE_MUST_RECONCILE_WITH_CANON_V12")
     if excluded:reasons.append("SOURCE_STATUS_OR_REVIEW_HOLD")
     if not accept:reasons.append("ACCEPTANCE_CONTRACT_INCOMPLETE")
     deps=str(row.get("deps") or "")[:1200]
     card={
        "schema":CARD_SCHEMA,"original_task_id":tid,
-       "source":{"kind":"GIT_CANON_V10","file":source["path"],"line":line,
-                 "line_sha256":evidence_hash,"repo_blob":source["blob"],
+       "source":{"kind":source.get("kind","HISTORICAL_GIT_V10_SOURCE_ONLY"),
+                 "file":source["path"],
+                 "record_index":line if source.get("kind")=="LIVE_INCUMBENT_TASK_LEDGER" else None,
+                 "line":line if source.get("kind")!="LIVE_INCUMBENT_TASK_LEDGER" else None,
+                 "record_sha256":evidence_hash,"repo_blob":source["blob"],
                  "document_sha256":source["sha256"],
                  "v12_canon_url":policy["canonical_v12"]},
        "priority":row.get("priority","UNKNOWN"),"source_status":state,
@@ -349,7 +433,7 @@ def blockers(resources,model_routes,queue,source_error):
 def tick(root):
     root=Path(root)
     policy=cfg(root)
-    src,error=source_verified(root)
+    src,error=preferred_source(root)
     queue=queue_observation(root)
     hardware=resources(root)
     routes=models(root)
@@ -369,8 +453,8 @@ def tick(root):
                      "unknown_native_dispatch":True},
        "roles":{"AUTO_CODE":4,"AUTO_DESIGN":3,"AUTO_UI":4,"AUTO_WEB":4,
                 "dedicated_coders":3,"architect_reviewers":1},
-       "source":{"path":src["path"],"git_blob":src["blob"],
-                 "sha256":src["sha256"]} if src is not None else {"status":error},
+       "source":{"path":src["path"],"kind":src.get("kind"),"git_blob":src["blob"],
+                 "sha256":src["sha256"],"records_in_original":src.get("original_records")} if src is not None else {"status":error},
        "candidate_cards":cards,"incumbent_queue":queue,
        "resources":hardware,"topology_code_models":routes,
        "blockers":issues,
