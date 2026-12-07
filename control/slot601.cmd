@@ -18,5 +18,12 @@ check deploy/nox_k1_native_boot_v12.py e0d5be4988d007c012b4212a60c06532f0e66714
 check deploy/nox_autonomic_micro_v12.py b266642e725b5f4fd01785139354cb3bade459dd
 check deploy/nox_autonomic_full_boot_v12.json 36a7ac74648511150fdaaf07ac5c538357bbea4b
 check deploy/nox_k1_megafast_census_v12.py 64f8a4af0849477a215b064edaca4dd02d936253
+python3 - "$R/deploy/nox_k1_native_boot_v12.py" "$R/deploy/nox_autonomic_micro_v12.py" <<'PY'
+from pathlib import Path
+import sys
+for file in sys.argv[1:]:
+    compile(Path(file).read_bytes(), file, "exec")
+print("NOX_K1_NATIVE_BOOT_SYNTAX=PASS")
+PY
 echo "NOX_K1_NATIVE_BOOT_SOURCE_LOCK=PASS CHANNEL=INCUMBENT_POLLER"
 exec timeout -k 8s 280s python3 -B "$R/deploy/nox_k1_native_boot_v12.py" --once
