@@ -20,6 +20,7 @@ jobs:
           name: NOX AUTO15 physical fleet syntax and source selftest (K1 NOT RUN)
           command: |
             python3 -m py_compile deploy/nox_auto15_physical_observers_v12.py
+            python3 -m py_compile deploy/nox_auto15_private_receipt_v12.py
             python3 -B deploy/nox_auto15_physical_observers_v12.py --selftest
           no_output_timeout: 5m
 workflows:
