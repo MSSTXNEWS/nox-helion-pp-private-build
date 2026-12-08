@@ -1,0 +1,1544 @@
+{
+  "schema": "NOX.Passport.Autonomous.K1.v12.11",
+  "instructions_version": "0.0.6",
+  "version": "12.11.20261208",
+  "status": "SOURCE_POLICY_PENDING_NATIVE_K1",
+  "owner": "incumbent Native OwnerPort / authorised K1 operators",
+  "source_master": "https://docs.google.com/document/d/1mPvQXfNp7Wvq8orXH8HD4hcpWLZZ62LKiUfdIdX6ByI/edit",
+  "source_megacanon": "https://docs.google.com/document/d/1X5JnXssGZxFscYlewDsbVYYZoCZwnjUYvEBzWhy5_W0/edit",
+  "source_coverage_ref": "deploy/nox_onemind_remaining_v4.json@3fc76dd06d6f245c9d25b580953ad648414ff977",
+  "source_model_map": "deploy/model_map.json@f45b6bed31d3008762f4539ae68acc06b62f465f",
+  "source_tiers": "deploy/nox_v138_weight_tiers.json@701791a8856182b38c27cdaae9d89110bbd4dc0e",
+  "source_private_pin": "6e7522ea306aa64b1eacf71adec3e8ae4d179c2c",
+  "source_pins": {
+    "deploy/nox_k1_native_boot_v12.py": "57585ac6723bbf652f68a6769ebac64b697660ac",
+    "deploy/nox_v136_auto15_native_24x7.py": "18511bb6d3b0f5837a9412da2782e043b9ea5a17",
+    "deploy/nox_auto15_native_megafleet_v12_8.py": "313f798177fdb3c98781ccf0f1487635f52f4282",
+    "deploy/nox_v138_cold_weight_lifecycle.py": "fefc43e3b32f033a20a05939f1b9bea3fc3df223",
+    "deploy/load_all_models.py": "40fdea5678f154dea4cd13379e6f2308ecb1b566",
+    "deploy/nox_v137_global_readback.py": "b04d38d75ffd15a4e5ed09004abcc32b81210051",
+    "deploy/nox_v138_unique_backup_pc_disk.py": "753d435d041aa511e5d8ed469e0e994a5569b519",
+    "deploy/model_map.json": "f45b6bed31d3008762f4539ae68acc06b62f465f",
+    "deploy/nox_v138_weight_tiers.json": "701791a8856182b38c27cdaae9d89110bbd4dc0e"
+  },
+  "immutable": [
+    "STOP_IS_OWNER_INTENT_NEVER_CLEAR",
+    "INCUMBENT_POLLER_ONLY",
+    "NO_NEW_OWNERPORT",
+    "ONE_TASKADMIN_QUEUE",
+    "ONE_COMBANK_ACCEPTANCE_WRITER",
+    "ONE_S03_AUTHORITATIVE_MEMORY",
+    "UNIQUE_TASK_IDS_NO_SYNTHESIS",
+    "FENCE_AND_CAS_BEFORE_TOOL_EFFECT",
+    "NO_COLD_WEIGHT_BACKUPS",
+    "NO_DELETE_ACTIVE_WEIGHTS_OR_CHECKPOINTS",
+    "FULL_PASS_REQUIRES_NATIVE_RECEIPTS"
+  ],
+  "physical_boot": {
+    "target_pids": 15,
+    "monitor_processes": 1,
+    "launch_order": [
+      "G0_G2_FOUNDATION",
+      "NATIVE_AUTO15_15_PIDS",
+      "OWNER_APPROVED_G3_G4",
+      "MODEL_RECONCILE",
+      "ORIGINAL_TASK_AND_COMBANK_S03"
+    ],
+    "hard_gates": [
+      "K1_SOURCE_PIN",
+      "ROOT_APPROVED_SUPERVISOR",
+      "STOP_CLEAR",
+      "RAM_HEADROOM_1_5_GIB",
+      "DISK_HEADROOM_5_GIB",
+      "NO_CONFLICTING_OWNER"
+    ],
+    "nonblocking": [
+      "COLD35_COMPLETE",
+      "HOT_WARM56_COMPLETE",
+      "ALL_555_RESEARCH",
+      "PC_BACKUP_COMPLETE",
+      "24H_SOAK_COMPLETE"
+    ],
+    "owner_task_gate": [
+      "EXACT_BINDING_SOURCE_SHA",
+      "READY_EXISTING_TASK_ID",
+      "REVISION_AND_STOP_EPOCH",
+      "CAS_LEASE_FENCE",
+      "RESOURCE_PERMIT",
+      "TOOLGRANT",
+      "EFFECT_RECEIPT",
+      "INDEPENDENT_REVIEW",
+      "COMBANK_ACCEPTED",
+      "S03_REPLAY"
+    ]
+  },
+  "watch": {
+    "mode": "SUPERVISOR_MANAGED_OBSERVER_NOT_TASK_SCHEDULER",
+    "interval_s": 1800,
+    "model_attempts_per_cycle": 1,
+    "cleanup_passes_per_day": 2,
+    "backup_interval_h": 24,
+    "physical_supervisor_name": "nox_passport_guardian_v5",
+    "service_id": "AUX-014",
+    "state_path": "state/nox_passport_v5",
+    "receipt_path": "control_reports/NOX_PASSPORT_V5_NATIVE.json",
+    "max_restart_stopped_per_cycle": 3
+  },
+  "resource_policy": {
+    "fleet_disk_gib_floor": 5,
+    "fleet_ram_gib_floor": 1.5,
+    "model_download_free_disk_gib_floor": 12,
+    "model_download_min_headroom_gib": 3,
+    "one_active_model_download": true,
+    "exclude_active_model_from_cleanup": true,
+    "warm_load_only_when_task_needs": true,
+    "cold_model_on_demand_re_download": true,
+    "model_file_duplicate_delete": "EXACT_SHA_CONFIRMED_NONLAST_NOT_ACTIVE_ONLY",
+    "chat_first": true,
+    "gpu_inference_concurrent_limit": "INCUMBENT_BROKER_DYNAMIC_HEALTH"
+  },
+  "model_priorities": {
+    "tier_policy": "HOT39_WARM17_COLD35",
+    "priority_boot_models": [
+      "body",
+      "arch-router-1.5b",
+      "qwen3-embed-4b",
+      "qwen3-reranker-4b",
+      "qwen3guard-4b",
+      "minicheck",
+      "qwen25-coder-7b"
+    ],
+    "priority_capabilities": [
+      "CODE",
+      "WEB",
+      "UI",
+      "TRANSLATION",
+      "VISION",
+      "MEMORY"
+    ],
+    "background_policy": "ONE_MODEL_PER_CYCLE_WHEN_DISK_AND_OWNER_ALLOW",
+    "unverified_hash": "HOLD_MISSING_INDEPENDENT_SHA_NOT_PASS"
+  },
+  "worker_specialty": {
+    "CODE": 4,
+    "DESIGN": 3,
+    "UI": 4,
+    "WEB": 4,
+    "manual_modes": [
+      "fast",
+      "deep",
+      "pro",
+      "mega",
+      "max"
+    ],
+    "physical_workers": "AUTO-01…15",
+    "logical_subagents": "SHARE_NATIVE_WORKER_POOL_WITHOUT_EXTRA_PID",
+    "cascade": "TWO_INDEPENDENT_ADVISORS_PLUS_JUDGE"
+  },
+  "stages": [
+    {
+      "id": "P0",
+      "name": "NATIVE_PREFLIGHT",
+      "mode": "READ_ONLY",
+      "release_gate": true
+    },
+    {
+      "id": "P1",
+      "name": "FOUNDATION_G0_G2",
+      "mode": "TARGETED_START",
+      "release_gate": true
+    },
+    {
+      "id": "P2",
+      "name": "AUTO15_PHYSICAL",
+      "mode": "NATIVE_V136_INSTALL",
+      "release_gate": true
+    },
+    {
+      "id": "P3",
+      "name": "PROTECTED_CASCADE_G3_G4",
+      "mode": "OWNER_GATED",
+      "release_gate": false
+    },
+    {
+      "id": "P4",
+      "name": "ROLE_ROUTER_MODEL_ROUTER_TOOLPORT",
+      "mode": "SOURCE_AND_NATIVE_OBSERVATION",
+      "release_gate": false
+    },
+    {
+      "id": "P5",
+      "name": "COLD35_NO_BACKUP",
+      "mode": "NATIVE_V138_SHA_SAFE",
+      "release_gate": false
+    },
+    {
+      "id": "P6",
+      "name": "HOT39_WARM17_SELECTIVE_DOWNLOAD",
+      "mode": "ONE_AT_A_TIME",
+      "release_gate": false
+    },
+    {
+      "id": "P7",
+      "name": "ORIGINAL_TASK_CAS_GRANT_EFFECT_REVIEW_COMBANK_S03",
+      "mode": "NATIVE_OWNER_ONLY",
+      "release_gate": false
+    },
+    {
+      "id": "P8",
+      "name": "UNIQUE_STATE_PC_K1_BACKUP",
+      "mode": "NATIVE_V138_OWNER_PC",
+      "release_gate": false
+    },
+    {
+      "id": "P9",
+      "name": "SOAK_RESTART_AND_555_EXPERIMENTS",
+      "mode": "DEFERRED_AFTER_ACCEPTED_TASKS",
+      "release_gate": false
+    }
+  ],
+  "acceptance": {
+    "A_FLEET15_PHYSICAL": "15 distinct PID verified by native v13.6 sample+heartbeat+source identity (not task success)",
+    "B_FIRST_TASK_ACCEPTED": "original READY TaskID+ToolEffect+independent JUDGE+authoritative COMBANK_ACCEPTED+S03 readback",
+    "C_15_PRODUCTIVE": "1-3-6-10-15 original task effects accepted without chat latency regression under GPU permit budget",
+    "D_FULL_AUTONOMY": "two encrypted unique-state backups+decrypted sandbox restore+24h native restart soak+model policies+role and capability E2E"
+  },
+  "legacy": {
+    "old_cold44": "DISABLED_SLOT_97669",
+    "old_v4_slot": "SUPERSEDE_BY_NEW_PINNED_SLOT_WITH_NOOP",
+    "poller_v2": "INSECURE_CURSOR_PREACK_AND_RESET_HARD_NEEDS_K1_ROOT_APPROVED_V4_CUTOVER"
+  },
+  "source_counts": {
+    "exec": 36,
+    "av": 50,
+    "au": 71,
+    "svc": 18,
+    "aux": 13,
+    "ch": 11,
+    "cpu": 9,
+    "auto": 15,
+    "dep": 24,
+    "roles": 30,
+    "model_catalog": 91,
+    "original_task_ids": 4524,
+    "original_namespaces": 74,
+    "research_mechanisms": 555
+  },
+  "services": [
+    {
+      "id": "SVC-001",
+      "name": "nox_autonomic_a_v12",
+      "group": "G0",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-002",
+      "name": "nox_autonomic_b_v12",
+      "group": "G0",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-003",
+      "name": "nox_autonomic_c_v12",
+      "group": "G0",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-004",
+      "name": "nox_control_poll",
+      "group": "G1",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-005",
+      "name": "nox_channels",
+      "group": "G1",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-006",
+      "name": "nox_selfmodel_v1",
+      "group": "G1",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-007",
+      "name": "nox_queue_watch_v1",
+      "group": "G1",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-008",
+      "name": "nox_lymph",
+      "group": "G2",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-009",
+      "name": "nox_global_ops_v12",
+      "group": "G2",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-010",
+      "name": "nox_metacognition_v12",
+      "group": "G2",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-011",
+      "name": "nox_gpu_owner_v1",
+      "group": "G3",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-012",
+      "name": "nox_dispatch_brain",
+      "group": "G3",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-013",
+      "name": "nox_selfwork",
+      "group": "G3",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-014",
+      "name": "nox_coder30b",
+      "group": "G4",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-015",
+      "name": "nox_cascade",
+      "group": "G4",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-016",
+      "name": "nox_judges",
+      "group": "G4",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-017",
+      "name": "nox_cards15_review_v1",
+      "group": "G4",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-018",
+      "name": "nox_selfwork_auto15",
+      "group": "G5",
+      "native_status": "NOT_ATTESTED"
+    }
+  ],
+  "channels": [
+    {
+      "id": "CH-01",
+      "name": "poller",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-02",
+      "name": "reports",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-03",
+      "name": "status",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-04",
+      "name": "tasks",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-05",
+      "name": "reportspage",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-06",
+      "name": "bridge",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-07",
+      "name": "drive",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-08",
+      "name": "upcycle",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-09",
+      "name": "watch",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-10",
+      "name": "channels",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-11",
+      "name": "lymph",
+      "native_status": "NOT_ATTESTED"
+    }
+  ],
+  "auxiliary": [
+    {
+      "id": "AUX-001",
+      "name": "nox_bringup_watch",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-002",
+      "name": "nox_integrator",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-003",
+      "name": "nox_v12_continuity",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-004",
+      "name": "nox_autonomy_cortex_v12",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-005",
+      "name": "nox_self_impl",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-006",
+      "name": "nox_web8080",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-007",
+      "name": "nox_body_llama",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-008",
+      "name": "nox_drive_sync",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-009",
+      "name": "nox_codermodel_0.5b",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-010",
+      "name": "nox_codermodel_1.5b",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-011",
+      "name": "nox_s03_memory_service",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-012",
+      "name": "nox_combank",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-013",
+      "name": "nox_sensory_vision",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-014",
+      "name": "nox_passport_guardian_v5",
+      "function": "source pinned observer and one-shot idempotent maintenance, no owner/queue/COMBANK authority",
+      "native_status": "NOT_INSTALLED"
+    }
+  ],
+  "roles": [
+    {
+      "id": "NX26-ROLE-001",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-002",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-003",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-004",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-005",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-006",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-007",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-008",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-009",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-010",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-011",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-012",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-013",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-014",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-015",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-016",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-017",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-018",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-019",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-020",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-021",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-022",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-023",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-024",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-025",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-026",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-027",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-028",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-029",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-030",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    }
+  ],
+  "capability_families": {
+    "COG": 120,
+    "FIC": 35,
+    "LIVE": 100,
+    "CAP": 300
+  },
+  "models": [
+    {
+      "ModelID": "MOD-001",
+      "name": "body",
+      "tier": "hot",
+      "relative_path": "models/body/unsloth/Qwen3.6-35B-A3B-GGUF",
+      "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "size_gb": null,
+      "include": "*UD-Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-002",
+      "name": "opus-35b",
+      "tier": "warm",
+      "relative_path": "models/big/council/huihui-opus-35b",
+      "repo": "mradermacher/Huihui-Qwen3.6-35B-A3B-Claude-4.6-Opus-abliterated-i1-GGUF",
+      "size_gb": null,
+      "include": "*i1-Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-003",
+      "name": "glm-47",
+      "tier": "warm",
+      "relative_path": "models/big/council/glm-4.7-flash",
+      "repo": "unsloth/GLM-4.7-Flash-GGUF",
+      "size_gb": null,
+      "include": "*UD-Q4_K_XL*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-004",
+      "name": "coder-30b",
+      "tier": "warm",
+      "relative_path": "models/agents/qwen3coder30b",
+      "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+      "size_gb": null,
+      "include": "*IQ4_XS*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-005",
+      "name": "qwen3-30b-a3b",
+      "tier": "warm",
+      "relative_path": "models/subcores/qwen3-30b-a3b-instruct",
+      "repo": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-006",
+      "name": "qwq-32b",
+      "tier": "warm",
+      "relative_path": "models/warm/qwq-32b",
+      "repo": "bartowski/Qwen_QwQ-32B-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-007",
+      "name": "qwen3-32b",
+      "tier": "warm",
+      "relative_path": "models/warm/qwen3-32b",
+      "repo": "bartowski/Qwen_Qwen3-32B-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-008",
+      "name": "gpt-oss-20b",
+      "tier": "warm",
+      "relative_path": "models/warm/gpt-oss-20b",
+      "repo": "ggml-org/gpt-oss-20b-GGUF",
+      "size_gb": null,
+      "include": "gpt-oss-20b-MXFP4.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-009",
+      "name": "gemma3-12b",
+      "tier": "warm",
+      "relative_path": "models/warm/gemma3-12b",
+      "repo": "unsloth/gemma-3-12b-it-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-010",
+      "name": "mistral-small-24b",
+      "tier": "warm",
+      "relative_path": "models/warm/mistral-small-24b",
+      "repo": "unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-011",
+      "name": "ctx-14b-1m",
+      "tier": "cold",
+      "relative_path": "models/context/qwen25-14b-1m",
+      "repo": "bartowski/Qwen2.5-14B-Instruct-1M-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-012",
+      "name": "ctx-7b-1m",
+      "tier": "cold",
+      "relative_path": "models/context/qwen25-7b-1m",
+      "repo": "bartowski/Qwen2.5-7B-Instruct-1M-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-013",
+      "name": "gen_fuser",
+      "tier": "hot",
+      "relative_path": "models/svod/gen_fuser_3b",
+      "repo": "llm-blender/gen_fuser_3b",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-014",
+      "name": "pairrm",
+      "tier": "hot",
+      "relative_path": "models/svod/pairrm",
+      "repo": "llm-blender/PairRM",
+      "size_gb": 1.74,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-015",
+      "name": "skywork-reward",
+      "tier": "cold",
+      "relative_path": "models/judge/skywork-reward-v2-8b",
+      "repo": "Skywork/Skywork-Reward-V2-Llama-3.1-8B",
+      "size_gb": 15.01,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-016",
+      "name": "skywork-reward-small",
+      "tier": "hot",
+      "relative_path": "models/judge/skywork-reward-1.7b",
+      "repo": "Skywork/Skywork-Reward-V2-Qwen3-1.7B",
+      "size_gb": 3.44,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-017",
+      "name": "bge-m3",
+      "tier": "cold",
+      "relative_path": "models/memory/bge-m3",
+      "repo": "BAAI/bge-m3",
+      "size_gb": 2.27,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-018",
+      "name": "bge-reranker",
+      "tier": "cold",
+      "relative_path": "models/memory/bge-reranker",
+      "repo": "BAAI/bge-reranker-v2-m3",
+      "size_gb": 2.27,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-019",
+      "name": "qwen3-reranker-0.6b",
+      "tier": "cold",
+      "relative_path": "models/memory/qwen3-reranker-0.6b",
+      "repo": "Qwen/Qwen3-Reranker-0.6B",
+      "size_gb": 1.19,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-020",
+      "name": "qwen3-embed-0.6b",
+      "tier": "cold",
+      "relative_path": "models/memory/qwen3-embed-0.6b",
+      "repo": "Qwen/Qwen3-Embedding-0.6B",
+      "size_gb": 1.19,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-021",
+      "name": "gte-multilingual",
+      "tier": "cold",
+      "relative_path": "models/memory/gte-multilingual",
+      "repo": "Alibaba-NLP/gte-multilingual-base",
+      "size_gb": 0.6,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-022",
+      "name": "mdeberta-xnli",
+      "tier": "hot",
+      "relative_path": "models/spec/nli",
+      "repo": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-023",
+      "name": "deberta-zeroshot",
+      "tier": "hot",
+      "relative_path": "models/spec/zeroshot",
+      "repo": "MoritzLaurer/deberta-v3-base-zeroshot-v2.0",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-024",
+      "name": "minicheck",
+      "tier": "hot",
+      "relative_path": "models/spec/minicheck",
+      "repo": "lytang/MiniCheck-Flan-T5-Large",
+      "size_gb": 3.13,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-025",
+      "name": "bespoke-minicheck-7b",
+      "tier": "cold",
+      "relative_path": "models/spec/bespoke-minicheck-7b",
+      "repo": "bespokelabs/Bespoke-MiniCheck-7B",
+      "size_gb": 15.48,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-026",
+      "name": "lynx-8b",
+      "tier": "cold",
+      "relative_path": "models/spec/lynx-8b",
+      "repo": "PatronusAI/Llama-3-Patronus-Lynx-8B-Instruct",
+      "size_gb": 16.06,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-027",
+      "name": "math-1.5b",
+      "tier": "cold",
+      "relative_path": "models/spec/math-1.5b",
+      "repo": "bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF",
+      "size_gb": 0.99,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-028",
+      "name": "math-7b",
+      "tier": "cold",
+      "relative_path": "models/spec/math-7b",
+      "repo": "bartowski/Qwen2.5-Math-7B-Instruct-GGUF",
+      "size_gb": 4.68,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-029",
+      "name": "coder-1.5b",
+      "tier": "cold",
+      "relative_path": "models/spec/coder-1.5b",
+      "repo": "bartowski/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-030",
+      "name": "nemotron-code-7b",
+      "tier": "warm",
+      "relative_path": "models/big/bartowski/nvidia_OpenCodeReasoning-Nemotron-7B-GGUF",
+      "repo": "bartowski/nvidia_OpenCodeReasoning-Nemotron-7B-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-031",
+      "name": "shieldgemma-2b",
+      "tier": "hot",
+      "relative_path": "models/spec/shieldgemma-2b",
+      "repo": "QuantFactory/shieldgemma-2b-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-032",
+      "name": "llama-guard-3-1b",
+      "tier": "hot",
+      "relative_path": "models/spec/llama-guard-3-1b",
+      "repo": "QuantFactory/Llama-Guard-3-1B-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-033",
+      "name": "prompt-guard",
+      "tier": "hot",
+      "relative_path": "models/spec/prompt-guard",
+      "repo": "meta-llama/Llama-Prompt-Guard-2-86M",
+      "size_gb": 1.1,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-034",
+      "name": "gliner",
+      "tier": "hot",
+      "relative_path": "models/spec/gliner",
+      "repo": "urchade/gliner_multi_pii-v1",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-035",
+      "name": "cedr-emotion",
+      "tier": "hot",
+      "relative_path": "models/emotion/fyaronskiy/ruRoberta-large-ru-go-emotions",
+      "repo": "fyaronskiy/ruRoberta-large-ru-go-emotions",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-036",
+      "name": "rubert-tiny2",
+      "tier": "hot",
+      "relative_path": "models/emotion/rubert-tiny2",
+      "repo": "cointegrated/rubert-tiny2",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-037",
+      "name": "qwen-vl-7b",
+      "tier": "cold",
+      "relative_path": "models/vision/qwen-vl",
+      "repo": "ggml-org/Qwen2.5-VL-7B-Instruct-GGUF",
+      "size_gb": 4.68,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-038",
+      "name": "skywork-vl-reward",
+      "tier": "cold",
+      "relative_path": "models/vision/skywork-vl-reward",
+      "repo": "Skywork/Skywork-VL-Reward-7B",
+      "size_gb": 16.58,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-039",
+      "name": "mt-ru-es",
+      "tier": "hot",
+      "relative_path": "models/spec/mt-ru-es",
+      "repo": "Helsinki-NLP/opus-mt-ru-es",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-040",
+      "name": "mt-es-ru",
+      "tier": "hot",
+      "relative_path": "models/spec/mt-es-ru",
+      "repo": "Helsinki-NLP/opus-mt-es-ru",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-041",
+      "name": "mt-ru-en",
+      "tier": "hot",
+      "relative_path": "models/warm/Helsinki-NLP/opus-mt-ru-en",
+      "repo": "Helsinki-NLP/opus-mt-ru-en",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-042",
+      "name": "mt-en-ru",
+      "tier": "hot",
+      "relative_path": "models/warm/Helsinki-NLP/opus-mt-en-ru",
+      "repo": "Helsinki-NLP/opus-mt-en-ru",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-043",
+      "name": "nllb-600m",
+      "tier": "cold",
+      "relative_path": "models/spec/nllb-600m",
+      "repo": "facebook/nllb-200-distilled-600M",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-044",
+      "name": "draft-0.5b",
+      "tier": "cold",
+      "relative_path": "models/draft/qwen05b",
+      "repo": "bartowski/Qwen2.5-0.5B-Instruct-GGUF",
+      "size_gb": 0.4,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-045",
+      "name": "whisper-small",
+      "tier": "cold",
+      "relative_path": "models/voice/whisper-small",
+      "repo": "ggerganov/whisper.cpp",
+      "size_gb": 0.49,
+      "include": "ggml-small.bin",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-046",
+      "name": "silero-vad",
+      "tier": "hot",
+      "relative_path": "models/voice/silero-vad",
+      "repo": "onnx-community/silero-vad",
+      "size_gb": 0.002,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-047",
+      "name": "kokoro-tts",
+      "tier": "cold",
+      "relative_path": "models/voice/kokoro-tts",
+      "repo": "onnx-community/Kokoro-82M-v1.0-ONNX",
+      "size_gb": 0.45,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-048",
+      "name": "nemotron-nano-4b",
+      "tier": "warm",
+      "relative_path": "models/warm/nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF",
+      "repo": "bartowski/nvidia_Nemotron-3-Nano-4B-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-049",
+      "name": "tlite-2.1",
+      "tier": "warm",
+      "relative_path": "models/warm/t-tech/T-lite-it-2.1-GGUF",
+      "repo": "t-tech/T-lite-it-2.1-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-050",
+      "name": "stewards-9b",
+      "tier": "warm",
+      "relative_path": "models/stewards/unsloth/Qwen3.5-9B-GGUF",
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-051",
+      "name": "nemotron-cascade-8b",
+      "tier": "warm",
+      "relative_path": "models/warm/nemotron-cascade-8b-thinking",
+      "repo": "mradermacher/Nemotron-Cascade-8B-Thinking-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-052",
+      "name": "qwen3guard-0.6b",
+      "tier": "cold",
+      "relative_path": "models/guard/Qwen3Guard-Gen-0.6B",
+      "repo": "Qwen/Qwen3Guard-Gen-0.6B",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-053",
+      "name": "math-prm",
+      "tier": "cold",
+      "relative_path": "models/spec/math-prm-7b",
+      "repo": "Qwen/Qwen2.5-Math-PRM-7B",
+      "size_gb": 15.26,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-054",
+      "name": "qwen3-embed-4b",
+      "tier": "hot",
+      "relative_path": "models/memory/qwen3-embed-4b",
+      "repo": "Qwen/Qwen3-Embedding-4B-GGUF",
+      "size_gb": 2.5,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-055",
+      "name": "qwen3-reranker-4b",
+      "tier": "hot",
+      "relative_path": "models/memory/qwen3-reranker-4b",
+      "repo": "mradermacher/Qwen3-Reranker-4B-GGUF",
+      "size_gb": 2.5,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-056",
+      "name": "qwen3-vl-8b",
+      "tier": "hot",
+      "relative_path": "models/vision/qwen3-vl-8b",
+      "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+      "size_gb": 5.03,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-057",
+      "name": "qwen3-vl-8b-mmproj",
+      "tier": "hot",
+      "relative_path": "models/vision/qwen3-vl-8b-mmproj",
+      "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+      "size_gb": 0.75,
+      "include": "*mmproj*Q8_0*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-058",
+      "name": "whisper-large-v3-turbo",
+      "tier": "cold",
+      "relative_path": "models/voice/whisper-large-v3-turbo",
+      "repo": "ggerganov/whisper.cpp",
+      "size_gb": 0.57,
+      "include": "*large-v3-turbo-q5_0.bin",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-059",
+      "name": "gigaam-v3",
+      "tier": "hot",
+      "relative_path": "models/voice/gigaam-v3",
+      "repo": "istupakov/gigaam-v3-onnx",
+      "size_gb": 1.12,
+      "include": "*e2e_rnnt*",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-060",
+      "name": "devstral-small-2-24b",
+      "tier": "warm",
+      "relative_path": "models/agents/devstral-small-2-24b",
+      "repo": "unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-061",
+      "name": "qwen3-4b-thinking-2507",
+      "tier": "hot",
+      "relative_path": "models/spec/qwen3-4b-thinking-2507",
+      "repo": "unsloth/Qwen3-4B-Thinking-2507-GGUF",
+      "size_gb": 2.5,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-062",
+      "name": "arch-router-1.5b",
+      "tier": "hot",
+      "relative_path": "models/spec/arch-router-1.5b",
+      "repo": "katanemo/Arch-Router-1.5B.gguf",
+      "size_gb": 0.99,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-063",
+      "name": "hy-mt1.5-7b",
+      "tier": "hot",
+      "relative_path": "models/spec/hy-mt1.5-7b",
+      "repo": "tencent/HY-MT1.5-7B-GGUF",
+      "size_gb": null,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-064",
+      "name": "qwen3guard-4b",
+      "tier": "hot",
+      "relative_path": "models/guard/Qwen3Guard-Gen-4B",
+      "repo": "Qwen/Qwen3Guard-Gen-4B",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-065",
+      "name": "qwen3-tts-1.7b",
+      "tier": "hot",
+      "relative_path": "models/voice/qwen3-tts-1.7b",
+      "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+      "size_gb": 4.52,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-066",
+      "name": "body-mtp",
+      "tier": "cold",
+      "relative_path": "models/body/unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+      "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+      "size_gb": 22.66,
+      "include": "*UD-Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-067",
+      "name": "draft-qwen3-0.6b",
+      "tier": "hot",
+      "relative_path": "models/draft/qwen3-0.6b",
+      "repo": "unsloth/Qwen3-0.6B-GGUF",
+      "size_gb": 0.64,
+      "include": "*Q8_0*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-068",
+      "name": "query-expander-1.7b",
+      "tier": "hot",
+      "relative_path": "models/spec/query-expander-1.7b",
+      "repo": "tobil/qmd-query-expansion-1.7B-gguf",
+      "size_gb": 1.28,
+      "include": "*q4_k_m*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-069",
+      "name": "paddleocr-vl-1.6",
+      "tier": "hot",
+      "relative_path": "models/vision/paddleocr-vl-1.6",
+      "repo": "PaddlePaddle/PaddleOCR-VL-1.6",
+      "size_gb": 1.92,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-070",
+      "name": "qwen3-asr-0.6b",
+      "tier": "cold",
+      "relative_path": "models/voice/qwen3-asr-0.6b",
+      "repo": "Qwen/Qwen3-ASR-0.6B",
+      "size_gb": 1.88,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-071",
+      "name": "qwen3-asr-1.7b-gguf",
+      "tier": "cold",
+      "relative_path": "models/voice/qwen3-asr-1.7b-gguf",
+      "repo": "ggml-org/Qwen3-ASR-1.7B-GGUF",
+      "size_gb": 2.52,
+      "include": "*Q8_0*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-072",
+      "name": "coderankembed-gguf",
+      "tier": "hot",
+      "relative_path": "models/memory/coderankembed-gguf",
+      "repo": "brandtcormorant/CodeRankEmbed-Q8_0-GGUF",
+      "size_gb": 0.15,
+      "include": "*q8_0*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-073",
+      "name": "sam2.1-hiera-tiny",
+      "tier": "cold",
+      "relative_path": "models/vision/sam2.1-hiera-tiny",
+      "repo": "facebook/sam2.1-hiera-tiny",
+      "size_gb": 0.16,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-074",
+      "name": "qwen3-tts-0.6b",
+      "tier": "cold",
+      "relative_path": "models/voice/qwen3-tts-0.6b",
+      "repo": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "size_gb": 2.49,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-075",
+      "name": "qwen25-coder-7b",
+      "tier": "warm",
+      "relative_path": "models/spec/qwen25-coder-7b",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "size_gb": null,
+      "include": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-076",
+      "name": "ui-tars-1.5-7b",
+      "tier": "cold",
+      "relative_path": "models/vision/ui-tars-1.5-7b",
+      "repo": "mradermacher/UI-TARS-1.5-7B-GGUF",
+      "size_gb": 4.68,
+      "include": "*Q4_K_M*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-077",
+      "name": "ui-tars-1.5-7b-mmproj",
+      "tier": "cold",
+      "relative_path": "models/vision/ui-tars-1.5-7b-mmproj",
+      "repo": "mradermacher/UI-TARS-1.5-7B-GGUF",
+      "size_gb": 0.86,
+      "include": "*mmproj-Q8_0*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-078",
+      "name": "mt5-xlsum",
+      "tier": "hot",
+      "relative_path": "models/spec/mt5-xlsum",
+      "repo": "csebuetnlp/mT5_multilingual_XLSum",
+      "size_gb": 2.33,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-079",
+      "name": "faster-whisper-small",
+      "tier": "cold",
+      "relative_path": "models/voice/faster-whisper-small",
+      "repo": "Systran/faster-whisper-small",
+      "size_gb": 0.49,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-080",
+      "name": "dinov2-small",
+      "tier": "hot",
+      "relative_path": "models/vision/dinov2-small",
+      "repo": "facebook/dinov2-small",
+      "size_gb": 0.09,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-081",
+      "name": "sweep-next-edit-1.5b",
+      "tier": "hot",
+      "relative_path": "models/spec/sweep-next-edit-1.5b",
+      "repo": "sweepai/sweep-next-edit-1.5B",
+      "size_gb": 1.54,
+      "include": "*q8_0*.gguf",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-082",
+      "name": "mdeberta-mnli-xnli",
+      "tier": "cold",
+      "relative_path": "models/spec/nli-mnli-xnli",
+      "repo": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "size_gb": null,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-083",
+      "name": "gliner25-multi",
+      "tier": "cold",
+      "relative_path": "models/mx/gliner25",
+      "repo": "fastino/gliner2.5-multi-v1",
+      "size_gb": 1.2,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-084",
+      "name": "llmlingua2-mbert",
+      "tier": "cold",
+      "relative_path": "models/mx/llmlingua2",
+      "repo": "microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank",
+      "size_gb": 0.8,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-085",
+      "name": "siglip2-base",
+      "tier": "hot",
+      "relative_path": "models/mx/siglip2",
+      "repo": "google/siglip2-base-patch16-224",
+      "size_gb": 1.6,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-086",
+      "name": "tabicl-v2-clf",
+      "tier": "hot",
+      "relative_path": "models/mx/tabicl2",
+      "repo": "jingang/TabICL",
+      "size_gb": 0.12,
+      "include": "tabicl-classifier-v2-20260212.ckpt",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-087",
+      "name": "compassverifier-3b",
+      "tier": "hot",
+      "relative_path": "models/mx/compassverifier",
+      "repo": "opencompass/CompassVerifier-3B",
+      "size_gb": 6.8,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-088",
+      "name": "flux2-klein-4b",
+      "tier": "warm",
+      "relative_path": "models/mx/flux2klein",
+      "repo": "black-forest-labs/FLUX.2-klein-4B",
+      "size_gb": 23.7,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-089",
+      "name": "chatterbox-mtl",
+      "tier": "cold",
+      "relative_path": "models/mx/chatterbox",
+      "repo": "ResembleAI/chatterbox",
+      "size_gb": 3.4,
+      "include": "t3_mtl23ls_v3.safetensors|s3gen_v3.safetensors|ve.safetensors|conds.pt|mtl_tokenizer.json|grapheme_mtl_merged_expanded_v1.json|Cangjie5_TC.json|tokenizer.json",
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-090",
+      "name": "protectai-rejection",
+      "tier": "hot",
+      "relative_path": "models/spec/protectai-rejection",
+      "repo": "protectai/distilroberta-base-rejection-v1",
+      "size_gb": 0.35,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    },
+    {
+      "ModelID": "MOD-091",
+      "name": "ace-step-1.5",
+      "tier": "cold",
+      "relative_path": "models/mx/ace-step-1.5",
+      "repo": "ACE-Step/Ace-Step1.5",
+      "size_gb": 10.1,
+      "include": null,
+      "activation": "BY_NEED_NATIVE_SHA_ATTESTED"
+    }
+  ],
+  "non_goals": [
+    "NOT_CONSCIOUSNESS_PROOF",
+    "NO_100_PERCENT_ERROR_FREE_GUARANTEE",
+    "NO_FAKE_K1_PASS_FROM_CI",
+    "NOT_SECOND_SCHEDULER",
+    "NOT_AUTO_APPROVED_SELF_MODIFICATION"
+  ]
+}
