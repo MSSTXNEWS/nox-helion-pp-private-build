@@ -24,7 +24,7 @@ jobs:
         (
           github.event_name == 'issue_comment' &&
           github.event.issue.number == 256 &&
-          !github.event.issue.pull_request &&
+          github.event.issue.pull_request != null &&
           github.event.sender.id == 340718567 &&
           github.event.comment.user.id == 340718567 &&
           github.event.comment.author_association == 'OWNER' &&
