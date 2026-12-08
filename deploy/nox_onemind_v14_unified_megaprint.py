@@ -202,6 +202,15 @@ def native_readback():
     src=CHECKOUT/"deploy/nox_v137_global_readback.py"
     if not src.is_file():return 75
     return run([sys.executable,"-I","-B",str(src),"--once"],145)
+def attested_readback(start_epoch):
+    p=REPORTS/"NOX_V137_K1_GLOBAL_READBACK.json"
+    try:
+        if p.is_symlink() or p.stat().st_mtime<start_epoch-2:
+            return False
+        x=json.loads(regular(p))
+        return x.get("status")=="FLEET_15_PHYSICAL_OBSERVED_NOT_PRODUCTION_ACCEPTED"
+    except (OSError,ValueError,TypeError,Hold):
+        return False
 def summary():
     try:
         st=os.statvfs(str(ROOT))
@@ -245,7 +254,8 @@ def execute():
             result={"schema":SCHEMA,"status":"HOLD_PRIOR_ATTEMPT_READBACK_ONLY",
                     "native_readback_rc":rc,"runtime":summary(),
                     "no_replay":True,"full_autonomy_attested":False}
-            receipt(result);return result
+            # Preserve the first effect report; reconciliation never overwrites it.
+            return result
         r=summary()
         if r["stop_active"]:
             result={"schema":SCHEMA,"status":"HOLD_STOP_UNCHANGED","runtime":r,
@@ -282,11 +292,14 @@ def execute():
             result["stages"].append({"stage":name,"rc":rc,
                                      "status":"EXECUTED_NOT_NATIVE_ACCEPTANCE" if rc==0 else "HOLD_STAGE"})
             if rc!=0:break
+        native_readback_started=time.time()
         result["native_readback_rc"]=native_readback()
         result["runtime_after"]=summary()
         s=result["runtime_after"]["supervisor"]
-        result["physical_15_observed_not_accepted"]=(s.get("workers")==15 and
-            s.get("worker_slots")==15 and s.get("worker_pids")==15)
+        result["physical_15_observed_not_accepted"]=(result["native_readback_rc"]==0 and
+            attested_readback(native_readback_started) and
+            s.get("workers")==15 and s.get("worker_slots")==15 and
+            s.get("worker_pids")==15)
         result["status"]=("PHYSICAL_15_OBSERVED_NOT_COMBANK_S03_ACCEPTED"
                          if result["physical_15_observed_not_accepted"]
                          else "HOLD_PARTIAL_OR_UNKNOWN_NATIVE_EFFECTS")
