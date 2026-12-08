@@ -212,9 +212,86 @@ def audit(mod18):
     p["v136_native_receipt"] = receipt_state(
         REPORTS / "NOX_V136_AUTO15_NATIVE_24X7.json")
     p["poller_v4_native_cutover"] = "NOT_ATTESTED"
+    p["resource_fairness"] = owner_resource_fairness(mod18)
     p["original_task_and_combank"] = "NOT_ATTESTED_BY_ONEPRINT"
     p["s03_restart_replay"] = "NOT_ATTESTED_BY_ONEPRINT"
     return p
+
+
+# A throughput goal, not permission to run synthetic load, overheat hardware
+# or override an incumbent resource lease. V12.8 already has CPU/GPU caps
+# 90/90, stable-IDLE chat yielding and a native per-slot capacity gate.
+CPU_TARGET = 90.0
+GPU_TARGET = 90.0
+FILL_BAND_LOW = 82.0
+LATENCY_REGRESSION_LIMIT = 1.35
+
+def resource_fairness(snapshot):
+    """Read-only admission advice from the original trusted OwnerPort snapshot.
+
+    This does NOT schedule work or make utilization equal to 90%. Existing
+    AUTO15 workers and the GPU Owner remain the sole enforcers.
+    """
+    base = {"target_cpu_pct": CPU_TARGET, "target_gpu_pct": GPU_TARGET,
+            "target_is_not_guaranteed_actual_utilization": True,
+            "shared_owner": "INCUMBENT_NATIVE_GPU_OWNER",
+            "chat_always_wins": True, "cpu_lane": "HOLD_UNATTESTED",
+            "gpu_lane": "HOLD_UNATTESTED", "fair_yield": True,
+            "owner_runtime_admission": "NOT_MODIFIED_BY_ONEPRINT"}
+    if type(snapshot) is not dict or snapshot.get("schema") != "nox.owner-auto15.v12":
+        return base
+    mandatory = ("native_attested", "queue_is_incumbent", "owner_cas_healthy",
+                 "stop_healthy", "s03_healthy", "combank_healthy")
+    if not all(snapshot.get(x) is True for x in mandatory):
+        return dict(base, reason="HOLD_OWNER_NOT_ATTESTED")
+    if snapshot.get("stop_active") is not False:
+        return dict(base, cpu_lane="YIELD_STOP", gpu_lane="YIELD_STOP")
+    age = snapshot.get("sample_age_s")
+    if type(age) not in (int, float) or not 0 <= age <= 30:
+        return dict(base, reason="HOLD_STALE_OWNER_SNAPSHOT")
+    keys = ("cpu_pct", "gpu_pct", "ram_headroom_pct", "vram_headroom_pct",
+            "free_disk_gib", "chat_p95_ms", "chat_baseline_p95_ms")
+    for key in keys:
+        v = snapshot.get(key)
+        if type(v) not in (int, float) or not 0 <= v < float("inf"):
+            return dict(base, reason="HOLD_UNVERIFIED_RESOURCE_" + key)
+        if key in ("cpu_pct", "gpu_pct", "ram_headroom_pct",
+                   "vram_headroom_pct") and v > 100:
+            return dict(base, reason="HOLD_RESOURCE_RANGE_" + key)
+    if snapshot["free_disk_gib"] < 5 or snapshot["ram_headroom_pct"] < 10 or \
+       snapshot["vram_headroom_pct"] < 10:
+        return dict(base, cpu_lane="YIELD_MEMORY_OR_DISK",
+                    gpu_lane="YIELD_MEMORY_OR_DISK")
+    if snapshot["chat_baseline_p95_ms"] <= 0 or \
+       snapshot["chat_p95_ms"] > snapshot["chat_baseline_p95_ms"] * LATENCY_REGRESSION_LIMIT:
+        return dict(base, cpu_lane="YIELD_CHAT_LATENCY",
+                    gpu_lane="YIELD_CHAT_LATENCY")
+    pulses = snapshot.get("chat_idle_stable_pulses")
+    if snapshot.get("chat_state") != "IDLE" or type(pulses) is not int or pulses < 3:
+        return dict(base, cpu_lane="YIELD_ACTIVE_CHAT",
+                    gpu_lane="YIELD_ACTIVE_CHAT")
+    def lane(load, goal):
+        if load >= goal:
+            return "YIELD_AT_90_CAP"
+        if load >= FILL_BAND_LOW:
+            return "SOFT_BACKOFF_FAIR_SHARE"
+        return "ALLOW_INCUMBENT_READY_TASK_BACKFILL"
+    return dict(base, cpu_lane=lane(snapshot["cpu_pct"], CPU_TARGET),
+                gpu_lane=lane(snapshot["gpu_pct"], GPU_TARGET),
+                observed_cpu_pct=snapshot["cpu_pct"],
+                observed_gpu_pct=snapshot["gpu_pct"],
+                ready_to_use_existing_owner_only=True)
+
+def owner_resource_fairness(mod18):
+    try:
+        fleet = mod18.load_fleet()  # exact SHA pinned existing worker API
+        if fleet.INFER_CAP_CPU != 90 or fleet.INFER_CAP_GPU != 90:
+            return dict(resource_fairness(None),
+                        reason="HOLD_INCUMBENT_CAP_DIFFERS_FROM_90")
+        port = fleet.valid_owner()
+        return resource_fairness(port.read_attested_snapshot())
+    except Exception:
+        return resource_fairness(None)
 
 def may_boot(p):
     # Unknown historical effect blocks a new *installation*, not monitoring.
@@ -339,6 +416,9 @@ def native(mode):
                   "effects": effects, "candidate": candidate,
                   "blocker_ids": errors, "capability_gates": GATES,
                   "one_queue": True, "one_owner": True,
+                  "cpu_target_pct": CPU_TARGET, "gpu_target_pct": GPU_TARGET,
+                  "resource_priority": "CHAT_THEN_OWNER_STOP_THEN_FAIR_AUTO15",
+                  "fairness_advisory_only": True,
                   "combank_accepted_tasks": "UNVERIFIED",
                   "s03_replay": "UNVERIFIED",
                   "full_semantic_self_build": False,
