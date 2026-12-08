@@ -1,0 +1,33 @@
+name: NOX OneMind v15 SOURCE QA (not K1)
+on:
+  push:
+    branches: [ops-activate]
+    paths:
+      - "deploy/nox_onemind_v15_unified_megaprint.py"
+      - "docs/NOX_PHOTO_PIXEL_CURVE_REALISM_v15.md"
+      - ".github/workflows/nox-v15-source-selftest.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout sources only
+        uses: actions/checkout@v4
+      - name: Compile v15 without native K1
+        run: |
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          path=Path('deploy/nox_onemind_v15_unified_megaprint.py')
+          ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+          print('PYTHON_AST_PASS')
+          PY
+      - name: Test 12 binary IR contracts + C05 + 12 council waves + pixel curves
+        run: python3 deploy/nox_onemind_v15_unified_megaprint.py selftest
+      - name: Confirm no native side effects in CI
+        run: |
+          test ! -e /workspace/nox/state/nox_onemind_v15/intent.json
+          echo SOURCE_QA_ONLY_NO_K1_ATTESTATION
