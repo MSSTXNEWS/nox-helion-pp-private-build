@@ -92,7 +92,8 @@ def validate_root(root):
 def pinned(root,rel,expected):
     repo=root/"control_repo"
     path=repo/rel
-    read_regular(path)
+    try: read_regular(path)
+    except Unsafe: return False
     a=run(["git","-C",str(repo),"rev-parse","--verify","HEAD:"+rel])
     b=run(["git","-C",str(repo),"hash-object","--no-filters",str(path)])
     return (a is not None and b is not None and a.returncode==b.returncode==0
@@ -194,6 +195,15 @@ def cens(root):
     if result["auto15_pids_running"]==15:
         result["exec"]["EXEC-015"]="15_SUPERVISOR_PIDS_NOT_15_TASKS"
     return result
+def foundation_fresh(root):
+    p=root/"control_reports/nox_k1_native_boot_v12.json"
+    try:
+        raw=json.loads(read_regular(p,500000))
+        return (type(raw)==dict and raw.get("schema")=="nox.k1.native-boot.v12.4"
+                and raw.get("status")=="G0_G2_SUPERVISOR_RUNNING_G3_G5_HOLD_NATIVE"
+                and -3<=time.time()-p.stat().st_mtime<=350)
+    except (OSError,ValueError,TypeError,Unsafe):return False
+
 def private_guard(root):
     repo=root/PRIVATE_STAGE
     path=repo/PRIVATE_REL
@@ -268,7 +278,9 @@ def apply(root):
     elif report["supervisor"]=="UNKNOWN":
         report["needs"].append("SUPERVISOR_UNAVAILABLE")
     else:
-        if not report["g0_g2_ready"]:
+        # Refresh the existing G0-G2 native proof only if the protected
+        # G3/G4 installer needs it; never restart healthy services for a report.
+        if not report["g0_g2_ready"] or (private_guard(root) is not None and not foundation_fresh(root)):
             path="deploy/nox_k1_native_boot_v12.py"
             if report["source_pins"].get(path):
                 perform(root,report,"EXISTING_G0_G2_NATIVE_BOOT",

@@ -7,7 +7,7 @@ export GIT_TERMINAL_PROMPT=0
 R=/workspace/nox
 C="$R/control_repo"
 P=deploy/nox_onemind_unhold_v1.py
-SHA=9925ebbd0eeb0bc9115a6a00ffa105bb433e6b3d
+SHA=656a130e531588eafca6e62c6387e651899e784b
 for d in "$R" "$R/state" "$R/control_reports" "$C/.git"; do
   [[ -d "$d" && ! -L "$d" ]] || { echo NOX_K1_ROOT_UNVERIFIED; exit 75; }
 done
