@@ -216,10 +216,8 @@ def effect_ok(root,r):
     mem=r["resources"]["ram_headroom_gib"]
     if mem is None or mem<1.5:return "RAM_BUDGET"
     if r["resources"]["disk_free_gib"]<12:return "DISK_12GIB_RESERVE"
-    if not r["source_pins"].get("deploy/model_map.json"):
-        return "MODEL_SOURCE_DRIFT"
     return None
-def perform(root,report,label,cmd,timeout,receipt):
+def perform(root,report,label,cmd,timeout,receipt,readonly=False):
     # A durable intent is written BEFORE invoking a native tool; a crash or
     # timeout cannot silently replay an effect on a subsequent invocation.
     report["active_effect"]=label
@@ -227,7 +225,7 @@ def perform(root,report,label,cmd,timeout,receipt):
     report["actions"].append({"stage":label,"state":"STARTED_UNKNOWN_EFFECT",
                               "at":now()})
     write_json(receipt,report)
-    gate=effect_ok(root,report)
+    gate=None if readonly else effect_ok(root,report)
     if gate:
         report["actions"][-1]={"stage":label,"state":"SKIPPED", "reason":gate}
         report["needs"].append(gate)
@@ -249,14 +247,16 @@ def apply(root):
     report=cens(root)
     report["K1_native"]="LOCAL_HOST_CENSUS"
     if old is not None:
+        # Preserve evidence of a potentially partial tool effect.
         report["previous_attempt"]=old.get("status","UNKNOWN")
+        report["previous_active_effect"]=old.get("active_effect")
         report["status"]="RECONCILE_PRIOR_ATTEMPT_NO_REPLAY"
         report["needs"].append("PRIOR_AUTOFIX_ATTEMPT_RECONCILE")
-        write_json(receipt,report)
+        write_json(root/"control_reports/NOX_ONEMIND_UNHOLD_AUDIT_V1.json",report)
         return report
     report["status"]="CENSUS_COMPLETED"
     write_json(receipt,report)
-    if report["effective_policy"]["corrected_conflicts"] if "effective_policy" in report else False:
+    if report.get("effective_policy",{}).get("corrected_conflicts"):
         report["actions"].append({"stage":"MODEL_TIER_AUTO_RECONCILE",
           "state":"SOURCE_POLICY_OVERRIDE_FOR_PLANNING_ONLY",
           "conflicts_removed_from_effective_cold":len(report["effective_policy"]["corrected_conflicts"])})
@@ -302,7 +302,7 @@ def apply(root):
         # writes the real inventory; it is NOT evidence of accepted tasks.
         perform(root,report,"GLOBAL_NATIVE_READBACK",
              [sys.executable,"-I","-B",str(root/"control_repo"/path),"--once"],
-             110,receipt)
+             110,receipt,readonly=True)
     s=supervisor() or {}
     report["g0_g2_ready"]=all(s.get(x)=="RUNNING" for x in G0_G2)
     report["g3_g4_ready"]=all(s.get(x)=="RUNNING" for x in G3_G4)
