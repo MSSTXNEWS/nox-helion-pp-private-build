@@ -947,11 +947,14 @@ def native_run():
             audit["status"]="HOLD_PRIOR_V15_ATTEMPT_NO_REPLAY"
         elif prior_effects_unknown():
             audit["status"]="HOLD_LEGACY_EFFECT_NEEDS_RECONCILIATION"
-        elif not pre["owner"]["owner_attested"]:
-            audit["status"]="HOLD_NATIVE_OWNER_UNBOUND"
-        elif pre["owner"]["chat_active"]:
-            audit["status"]="HOLD_FOREGROUND_CHAT_ACTIVE"
         else:
+            # Physical workers may be brought up by the existing guarded
+            # installer even if OwnerPort is unbound or chat is active.
+            # They cannot claim/execute tasks without the trusted owner
+            # snapshot, lease, STOP epoch and foreground priority gates.
+            audit["owner_task_admission"]=(
+                "INCUMBENT_OWNER_PORT_GATED" if pre["owner"]["owner_attested"]
+                else "HOLD_NATIVE_OWNER_UNBOUND_NO_TASK_CLAIMS")
             durable_json(INTENT,{"schema":SCHEMA,"state":"POSSIBLE_EFFECT",
                                 "boot_id":pre["boot_id"],"created_at":utc(),
                                 "graph_sha256":sha(graph)})
