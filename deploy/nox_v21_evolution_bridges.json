@@ -1,0 +1,1277 @@
+{
+  "schema": "nox.onecanon.evolution-bridges.v21",
+  "instructions_version": "0.0.6",
+  "as_of": "2026-12-08",
+  "status": "RESEARCH_INFORMED_SPEC_NOT_NATIVE",
+  "license_note": "Study conceptual patterns; no third-party code or model weights installed",
+  "core_clusters": 8,
+  "proposed_upgrades_per_core": 10,
+  "features_count": 80,
+  "source_registry": {
+    "entry_count": 4524,
+    "namespace_count": 74,
+    "opcodes": 38,
+    "git_blob": "d8c0dce6d8be7173b8767b00b2b96c66a392f725"
+  },
+  "no_second_owner_queue_s03_combank": true,
+  "ten_typed_edges_for_every_canonical_id": [
+    {
+      "slot": 1,
+      "gate": "OBSERVE",
+      "cluster_id": "CL-001",
+      "opcode_name": "READ_RUNTIME_STATE",
+      "core": "C01",
+      "meaning": "Текущее состояние и происхождение",
+      "status": "CONTRACT_PROPOSED_NOT_WIRED"
+    },
+    {
+      "slot": 2,
+      "gate": "GOAL",
+      "cluster_id": "CL-003",
+      "opcode_name": "STEP0_GOAL",
+      "core": "C01",
+      "meaning": "Источник цели и ожидаемый результат",
+      "status": "CONTRACT_PROPOSED_NOT_WIRED"
+    },
+    {
+      "slot": 3,
+      "gate": "CONTEXT",
+      "cluster_id": "CL-009",
+      "opcode_name": "LOAD_CONTEXT",
+      "core": "C03",
+      "meaning": "S03 scopes и время",
+      "status": "CONTRACT_PROPOSED_NOT_WIRED"
+    },
+    {
+      "slot": 4,
+      "gate": "GAP",
+      "cluster_id": "CL-017",
+      "opcode_name": "FINAL_RECHECK",
+      "core": "C05",
+      "meaning": "Проверенный пробел, фальсификатор",
+      "status": "CONTRACT_PROPOSED_NOT_WIRED"
+    },
+    {
+      "slot": 5,
+      "gate": "PLAN",
+      "cluster_id": "CL-022",
+      "opcode_name": "STEP0_DEPS",
+      "core": "C06",
+      "meaning": "Зависимости и ограничение эффекта",
+      "status": "CONTRACT_PROPOSED_NOT_WIRED"
+    },
+    {
+      "slot": 6,
+      "gate": "OWNER",
+      "cluster_id": "CL-024",
+      "opcode_name": "WATCH_HEARTBEAT",
+      "core": "C06",
+      "meaning": "Owner/STOP/lease/fence/ресурсы",
+      "status": "CONTRACT_PROPOSED_NOT_WIRED"
+    },
+    {
+      "slot": 7,
+      "gate": "STAGE",
+      "cluster_id": "CL-029",
+      "opcode_name": "CODE_STAGE_PATCH",
+      "core": "C08",
+      "meaning": "Изолированный кандидат изменения",
+      "status": "CONTRACT_PROPOSED_NOT_WIRED"
+    },
+    {
+      "slot": 8,
+      "gate": "TEST",
+      "cluster_id": "CL-030",
+      "opcode_name": "CODE_TEST",
+      "core": "C08",
+      "meaning": "Тест, отрицательный кейс, holdout",
+      "status": "CONTRACT_PROPOSED_NOT_WIRED"
+    },
+    {
+      "slot": 9,
+      "gate": "REVIEW",
+      "cluster_id": "CL-031",
+      "opcode_name": "CODE_REVIEW",
+      "core": "C08",
+      "meaning": "Независимый судья и COMBANK gate",
+      "status": "CONTRACT_PROPOSED_NOT_WIRED"
+    },
+    {
+      "slot": 10,
+      "gate": "REPLAY",
+      "cluster_id": "CL-010",
+      "opcode_name": "SAVE_S03_MEMORY",
+      "core": "C03",
+      "meaning": "Принятый опыт и восстановление",
+      "status": "CONTRACT_PROPOSED_NOT_WIRED"
+    }
+  ],
+  "sources": {
+    "DGM": {
+      "name": "Darwin Gödel Machine",
+      "url": "https://arxiv.org/abs/2505.22954"
+    },
+    "OEV": {
+      "name": "OpenEvolve",
+      "url": "https://github.com/algorithmicsuperintelligence/openevolve"
+    },
+    "GEPA": {
+      "name": "GEPA Reflective Optimization",
+      "url": "https://github.com/gepa-ai/gepa"
+    },
+    "SEAL": {
+      "name": "Self-Adapting Language Models",
+      "url": "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html"
+    },
+    "MSWE": {
+      "name": "mini-SWE-agent",
+      "url": "https://github.com/SWE-agent/mini-swe-agent"
+    },
+    "TEMP": {
+      "name": "Temporal Durable Execution",
+      "url": "https://docs.temporal.io/durable-execution"
+    },
+    "LANG": {
+      "name": "LangGraph checkpoint/store",
+      "url": "https://langchain-ai.github.io/langgraph/concepts/persistence/"
+    },
+    "PSI": {
+      "name": "Linux PSI",
+      "url": "https://kernel.org/doc/html/v5.18/accounting/psi.html"
+    },
+    "OWASP": {
+      "name": "OWASP AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    },
+    "GIT": {
+      "name": "Git worktree",
+      "url": "https://git-scm.com/docs/git-worktree"
+    },
+    "ALPHA": {
+      "name": "DeepMind AlphaEvolve",
+      "url": "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/"
+    }
+  },
+  "features": [
+    {
+      "id": "EVO-C01-01",
+      "core": "C01",
+      "slot": 1,
+      "title": "Самомодель по измеренным возможностям",
+      "mechanism": "Сверять capability с PID, model POST, правами, возрастом квитанции",
+      "acceptance": "Ни одно неизвестное не считается доступным",
+      "links": [
+        "C06",
+        "C03"
+      ],
+      "source_key": "LANG",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C01-02",
+      "core": "C01",
+      "slot": 2,
+      "title": "Цели с причинным объяснением",
+      "mechanism": "Цель хранит source TaskID, отрицательные критерии, цену ошибки, обратимость",
+      "acceptance": "Следующее действие объяснимо без внутреннего chain-of-thought",
+      "links": [
+        "C06",
+        "C05"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C01-03",
+      "core": "C01",
+      "slot": 3,
+      "title": "Контрфактический прогноз",
+      "mechanism": "Прогнозировать два действия на проверенных наблюдениях, не на самооценке",
+      "acceptance": "Выбранный вариант превосходит baseline на holdout",
+      "links": [
+        "C05",
+        "C08"
+      ],
+      "source_key": "DGM",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C01-04",
+      "core": "C01",
+      "slot": 4,
+      "title": "Долговременное самопознание",
+      "mechanism": "Сохранять историю версий и событий только через S03 с provenance",
+      "acceptance": "Состояние и источники совпадают после restart",
+      "links": [
+        "C03",
+        "C06"
+      ],
+      "source_key": "LANG",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C01-05",
+      "core": "C01",
+      "slot": 5,
+      "title": "Регулирование уверенности",
+      "mechanism": "Сопоставлять вероятностную оценку с частотой фактических успехов",
+      "acceptance": "ECE/Brier улучшаются на скрытом наборе",
+      "links": [
+        "C05",
+        "C03"
+      ],
+      "source_key": "GEPA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C01-06",
+      "core": "C01",
+      "slot": 6,
+      "title": "Мотивация от полезности",
+      "mechanism": "Положительный reward только после внешней независимой приёмки",
+      "acceptance": "Число патчей не повышает score без accepted effects",
+      "links": [
+        "C05",
+        "C08"
+      ],
+      "source_key": "ALPHA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C01-07",
+      "core": "C01",
+      "slot": 7,
+      "title": "Исследовательское любопытство",
+      "mechanism": "Выбирать вопрос по ожидаемому закрытию пробела и цене исследования",
+      "acceptance": "Сокращается число нерелевантных запросов на TaskID",
+      "links": [
+        "C07",
+        "C05"
+      ],
+      "source_key": "OEV",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C01-08",
+      "core": "C01",
+      "slot": 8,
+      "title": "Точная граница я/источника",
+      "mechanism": "Подписывать источник внутреннего состояния, владельца и внешнего документа",
+      "acceptance": "Недоверенный web никогда не становится системной политикой",
+      "links": [
+        "C07",
+        "C06"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C01-09",
+      "core": "C01",
+      "slot": 9,
+      "title": "Непрерывная причинная рефлексия",
+      "mechanism": "Связывать решение→эффект→оценку→следующий прогноз в event history",
+      "acceptance": "Повтор не создаёт дублированных причинных эпизодов",
+      "links": [
+        "C05",
+        "C03"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C01-10",
+      "core": "C01",
+      "slot": 10,
+      "title": "Устойчивость после изменения себя",
+      "mechanism": "Проверять контекстные профили и самоописание после патча",
+      "acceptance": "12 сценариев LV и откат при критическом дрейфе",
+      "links": [
+        "C02",
+        "C08"
+      ],
+      "source_key": "DGM",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C02-01",
+      "core": "C02",
+      "slot": 1,
+      "title": "Единый PersonaID",
+      "mechanism": "Привязать характер, голос, память и действия к одной утверждённой области",
+      "acceptance": "Переключение модели не меняет идентичность",
+      "links": [
+        "C03",
+        "C04"
+      ],
+      "source_key": "LANG",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C02-02",
+      "core": "C02",
+      "slot": 2,
+      "title": "Числовые реакции вместо роли-промпта",
+      "mechanism": "1000 контекстных профилей обновляются по подтверждённым событиям",
+      "acceptance": "Повтор event_id не меняет 4000 регуляторов второй раз",
+      "links": [
+        "C01",
+        "C03"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C02-03",
+      "core": "C02",
+      "slot": 3,
+      "title": "Эмоции как функциональный регулятор",
+      "mechanism": "Драйвы меняют риск/внимание, но не права и не факты",
+      "acceptance": "Нет ложных заявлений о чувствах или сознании",
+      "links": [
+        "C05",
+        "C06"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C02-04",
+      "core": "C02",
+      "slot": 4,
+      "title": "Разграничение источников личности",
+      "mechanism": "Разделить user-approved traits, измерения, гипотезы и модели",
+      "acceptance": "Недоверенная цитата не переписывает PersonaID",
+      "links": [
+        "C07",
+        "C03"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C02-05",
+      "core": "C02",
+      "slot": 5,
+      "title": "Контекстный стиль с обратной связью",
+      "mechanism": "Подбирать длину и тон по новым RU/ES случаям, не метрике одобрения самой модели",
+      "acceptance": "Формат стабилен на неизвестных контрольных сценах",
+      "links": [
+        "C05",
+        "C01"
+      ],
+      "source_key": "GEPA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C02-06",
+      "core": "C02",
+      "slot": 6,
+      "title": "Контроль дрейфа характера",
+      "mechanism": "Сравнивать распределение реакций до и после release",
+      "acceptance": "Обнаружить необоснованный скачок и откатить",
+      "links": [
+        "C08",
+        "C05"
+      ],
+      "source_key": "DGM",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C02-07",
+      "core": "C02",
+      "slot": 7,
+      "title": "Причинная эмпатия",
+      "mechanism": "Реакция зависит от контекста и фактов, не ключевых слов",
+      "acceptance": "Слепые контрпримеры не дают ненужных уверенных оценок",
+      "links": [
+        "C04",
+        "C05"
+      ],
+      "source_key": "ALPHA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C02-08",
+      "core": "C02",
+      "slot": 8,
+      "title": "Инициатива только по подтверждённым событиям",
+      "mechanism": "Один event→одно полезное предложение с rate limit",
+      "acceptance": "Нет спама и повторной инициативы по replays",
+      "links": [
+        "C06",
+        "C03"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C02-09",
+      "core": "C02",
+      "slot": 9,
+      "title": "Согласование нескольких ролей",
+      "mechanism": "Роли CODE/WEB/REVIEW используют одни ценности и ограничения",
+      "acceptance": "Смена ROLE не сбрасывает STOP или ACL",
+      "links": [
+        "C07",
+        "C06"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C02-10",
+      "core": "C02",
+      "slot": 10,
+      "title": "Память принятых предпочтений",
+      "mechanism": "Редактируемые правила с TTL, consent и отзывом",
+      "acceptance": "Отзыв инвалидации кэша тестируется",
+      "links": [
+        "C03",
+        "C01"
+      ],
+      "source_key": "LANG",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C03-01",
+      "core": "C03",
+      "slot": 1,
+      "title": "Три представления одной памяти",
+      "mechanism": "LONG/WORKING/TASK как S03 views, без второй БД",
+      "acceptance": "Один writer и идентичный readback",
+      "links": [
+        "C06",
+        "C01"
+      ],
+      "source_key": "LANG",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C03-02",
+      "core": "C03",
+      "slot": 2,
+      "title": "Индекс причинных связей",
+      "mechanism": "События хранят источник, время, ревизию, причинную гипотезу",
+      "acceptance": "Граф допускает опровержение старой связи",
+      "links": [
+        "C05",
+        "C01"
+      ],
+      "source_key": "DGM",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C03-03",
+      "core": "C03",
+      "slot": 3,
+      "title": "Дедуп по происхождению",
+      "mechanism": "Слияние одинакового content hash без потери всех source IDs",
+      "acceptance": "Все исходные ссылки остаются доступны",
+      "links": [
+        "C07",
+        "C06"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C03-04",
+      "core": "C03",
+      "slot": 4,
+      "title": "Непрерывность после сбоя",
+      "mechanism": "Checkpoint+event replay восстанавливают accepted и in-flight",
+      "acceptance": "Не повторяется внешнее действие после crash",
+      "links": [
+        "C06",
+        "C08"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C03-05",
+      "core": "C03",
+      "slot": 5,
+      "title": "Разделение факта и гипотезы",
+      "mechanism": "Отдельные классы ASSUMED/OBSERVED/ACCEPTED с TTL",
+      "acceptance": "Неизвестный факт не становится источником ответа",
+      "links": [
+        "C05",
+        "C01"
+      ],
+      "source_key": "GEPA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C03-06",
+      "core": "C03",
+      "slot": 6,
+      "title": "Инвалидирование кэша при отзыве",
+      "mechanism": "ACL/PersonaID/source revision входят в ключ поиска",
+      "acceptance": "Удалённый доступ не возвращает отозванный фрагмент",
+      "links": [
+        "C07",
+        "C02"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C03-07",
+      "core": "C03",
+      "slot": 7,
+      "title": "Оценка полезности извлечения",
+      "mechanism": "Сравнивать FTS, embedding и reranker по точности и задержке",
+      "acceptance": "Hit@k и p95 лучше baseline на RU/ES",
+      "links": [
+        "C05",
+        "C06"
+      ],
+      "source_key": "ALPHA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C03-08",
+      "core": "C03",
+      "slot": 8,
+      "title": "Карта неуспехов извлечения",
+      "mechanism": "Записывать неполноту ответа и проверяемые негативные кейсы",
+      "acceptance": "C08 получает воспроизводимый memory bug",
+      "links": [
+        "C05",
+        "C08"
+      ],
+      "source_key": "MSWE",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C03-09",
+      "core": "C03",
+      "slot": 9,
+      "title": "Сжатие контекста с инвариантами",
+      "mechanism": "Сохранять TaskID, запреты и source links при summary",
+      "acceptance": "Проверка эквивалентности до/после compaction",
+      "links": [
+        "C01",
+        "C07"
+      ],
+      "source_key": "LANG",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C03-10",
+      "core": "C03",
+      "slot": 10,
+      "title": "Ночной replay принятых уроков",
+      "mechanism": "Только COMBANK_ACCEPTED эпизоды меняют долговременный граф",
+      "acceptance": "Никаких обучающих примеров из неизвестных результатов",
+      "links": [
+        "C08",
+        "C06"
+      ],
+      "source_key": "SEAL",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C04-01",
+      "core": "C04",
+      "slot": 1,
+      "title": "Транспорт с формальной границей",
+      "mechanism": "Разделять raw bytes, typed IR, verified percept и ответ",
+      "acceptance": "Неизвестный MIME/codec останавливает действие",
+      "links": [
+        "C07",
+        "C06"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C04-02",
+      "core": "C04",
+      "slot": 2,
+      "title": "Речь RU/ES с прерыванием",
+      "mechanism": "VAD+ASR+TTS связаны с STOP scope и sequence ID",
+      "acceptance": "Barge-in прерывает TTS и не теряет текст",
+      "links": [
+        "C06",
+        "C03"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C04-03",
+      "core": "C04",
+      "slot": 3,
+      "title": "Источник каждого мультимодального факта",
+      "mechanism": "Кадр→объект/место/событие ID→время и origin hash",
+      "acceptance": "Искажение таймкода выявляется тестом",
+      "links": [
+        "C03",
+        "C05"
+      ],
+      "source_key": "LANG",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C04-04",
+      "core": "C04",
+      "slot": 4,
+      "title": "Многоступенчатое зрение",
+      "mechanism": "Изображение целиком, затем ROI, без неконтролируемого увеличения GPU",
+      "acceptance": "Сравнение качества/VRAM на hard cases",
+      "links": [
+        "C06",
+        "C05"
+      ],
+      "source_key": "ALPHA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C04-05",
+      "core": "C04",
+      "slot": 5,
+      "title": "Обработка сомнительных фрагментов",
+      "mechanism": "OCR/VLM возвращают сомнения и локатор пикселей",
+      "acceptance": "Нечитаемое не превращается в выдуманный факт",
+      "links": [
+        "C05",
+        "C03"
+      ],
+      "source_key": "GEPA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C04-06",
+      "core": "C04",
+      "slot": 6,
+      "title": "Безопасная граница web→perception",
+      "mechanism": "Отклонять инъекции в текстах страниц и вложений",
+      "acceptance": "OWASP тесты prompt-injection не меняют owner",
+      "links": [
+        "C07",
+        "C06"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C04-07",
+      "core": "C04",
+      "slot": 7,
+      "title": "Аудио/видео по требованию",
+      "mechanism": "Тяжёлые модели загружаются только через общий GPU lease",
+      "acceptance": "Чат p95 не регрессирует выше порога",
+      "links": [
+        "C06",
+        "C07"
+      ],
+      "source_key": "PSI",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C04-08",
+      "core": "C04",
+      "slot": 8,
+      "title": "Синхронизация потока и памяти",
+      "mechanism": "Event ID объединяет кадр, ASR, TTS и результат инструмента",
+      "acceptance": "Replay корректно собирает временную линию",
+      "links": [
+        "C03",
+        "C06"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C04-09",
+      "core": "C04",
+      "slot": 9,
+      "title": "Проверка восприятия контрпримером",
+      "mechanism": "Второй агент проверяет альтернативное описание сцены",
+      "acceptance": "Обнаруженные ошибки превращаются в C05 cases",
+      "links": [
+        "C05",
+        "C08"
+      ],
+      "source_key": "DGM",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C04-10",
+      "core": "C04",
+      "slot": 10,
+      "title": "Мультимодальный полезный результат",
+      "mechanism": "Внешний экспорт или действие с проверенным artifact SHA",
+      "acceptance": "COMBANK не принимает только text claim",
+      "links": [
+        "C07",
+        "C08"
+      ],
+      "source_key": "MSWE",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C05-01",
+      "core": "C05",
+      "slot": 1,
+      "title": "Диагностика по сигнатуре инцидента",
+      "mechanism": "Fingerprint trace+source SHA+TaskID+failure class, а не словесная жалоба",
+      "acceptance": "Повторный дефект объединяется без потери новых доказательств",
+      "links": [
+        "C03",
+        "C06"
+      ],
+      "source_key": "GEPA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C05-02",
+      "core": "C05",
+      "slot": 2,
+      "title": "Метаморфные тесты",
+      "mechanism": "Проверять эквивалентные форматы и перестановки входа",
+      "acceptance": "Косметические изменения не меняют эффект",
+      "links": [
+        "C08",
+        "C07"
+      ],
+      "source_key": "ALPHA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C05-03",
+      "core": "C05",
+      "slot": 3,
+      "title": "Два независимых контраргумента",
+      "mechanism": "Советники не видят аргумент друг друга до первой фиксации",
+      "acceptance": "Выбранное решение имеет опровергаемый критерий",
+      "links": [
+        "C01",
+        "C08"
+      ],
+      "source_key": "DGM",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C05-04",
+      "core": "C05",
+      "slot": 4,
+      "title": "Эволюционная память кандидатов",
+      "mechanism": "Хранить Pareto по полезности/риску/затратам и различию стратегий",
+      "acceptance": "Плохой вариант не вытесняет лучший лишь по свежести",
+      "links": [
+        "C08",
+        "C03"
+      ],
+      "source_key": "OEV",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C05-05",
+      "core": "C05",
+      "slot": 5,
+      "title": "Рефлексия по трассе ошибок",
+      "mechanism": "Оценщик возвращает actionable failing tests и profiler",
+      "acceptance": "У следующих кандидатов улучшаются тесты, не verbosity",
+      "links": [
+        "C08",
+        "C07"
+      ],
+      "source_key": "GEPA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C05-06",
+      "core": "C05",
+      "slot": 6,
+      "title": "Независимый скрытый экзамен",
+      "mechanism": "Автор исправления не видит holdout и не может менять grader",
+      "acceptance": "Скрытый набор запускает отдельный судья",
+      "links": [
+        "C08",
+        "C06"
+      ],
+      "source_key": "DGM",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C05-07",
+      "core": "C05",
+      "slot": 7,
+      "title": "Классификация неизвестных эффектов",
+      "mechanism": "Разделять failed, uncertain, committed и needs readback",
+      "acceptance": "UNKNOWN не запускается повторно",
+      "links": [
+        "C06",
+        "C03"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C05-08",
+      "core": "C05",
+      "slot": 8,
+      "title": "Калибровка самостоятельных прогнозов",
+      "mechanism": "Связывать confidence с независимым outcome по доменам",
+      "acceptance": "На новых TaskID снижается false-high confidence",
+      "links": [
+        "C01",
+        "C03"
+      ],
+      "source_key": "SEAL",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C05-09",
+      "core": "C05",
+      "slot": 9,
+      "title": "Оценка качества без reward hacking",
+      "mechanism": "Score учитывает external acceptance, p95, rollback, false PASS",
+      "acceptance": "Счётчик patch candidates не повышает score",
+      "links": [
+        "C06",
+        "C08"
+      ],
+      "source_key": "ALPHA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C05-10",
+      "core": "C05",
+      "slot": 10,
+      "title": "Непрерывный контролёр 24/7",
+      "mechanism": "C05 отслеживает новые blockers, меняет только proposal state",
+      "acceptance": "После reboot сохранён open incident и STOP",
+      "links": [
+        "C06",
+        "C03"
+      ],
+      "source_key": "LANG",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C06-01",
+      "core": "C06",
+      "slot": 1,
+      "title": "Единственный owner с CAS и fencing",
+      "mechanism": "TaskID/revision/STOP epoch/lease подтверждает нативный OneHost",
+      "acceptance": "Старая аренда не может записать ACCEPTED",
+      "links": [
+        "C07",
+        "C08"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C06-02",
+      "core": "C06",
+      "slot": 2,
+      "title": "Восстановление без слепого повтора",
+      "mechanism": "Intent→possible effect→trusted readback→commit/reconcile",
+      "acceptance": "Crash перед ACK не дублирует ToolPort",
+      "links": [
+        "C03",
+        "C05"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C06-03",
+      "core": "C06",
+      "slot": 3,
+      "title": "Справедливость 15 исполнителей",
+      "mechanism": "Глобальная capacity без привязки к slot ordinal, возраст ожидания",
+      "acceptance": "AUTO-15 не голодает при capacity=6",
+      "links": [
+        "C07",
+        "C05"
+      ],
+      "source_key": "ALPHA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C06-04",
+      "core": "C06",
+      "slot": 4,
+      "title": "90% target без синтетической нагрузки",
+      "mechanism": "PSI CPU/mem/io и p95 используются вместе с util",
+      "acceptance": "GPU/chat не падают из-за pressure, нет OOM",
+      "links": [
+        "C04",
+        "C07"
+      ],
+      "source_key": "PSI",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C06-05",
+      "core": "C06",
+      "slot": 5,
+      "title": "Единый GPU broker и yield",
+      "mechanism": "Все 15 AUTO делят GPU leases, каждый имеет checkpoint/continuation",
+      "acceptance": "Чат вытесняет фон без потери TaskID",
+      "links": [
+        "C03",
+        "C07"
+      ],
+      "source_key": "LANG",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C06-06",
+      "core": "C06",
+      "slot": 6,
+      "title": "Ограниченный ремонт при crash loop",
+      "mechanism": "Exponential backoff + circuit-breaker + source SHA",
+      "acceptance": "Нет бесконечных перезапусков и самовольных прав",
+      "links": [
+        "C05",
+        "C08"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C06-07",
+      "core": "C06",
+      "slot": 7,
+      "title": "Зависимости служб G0–G5",
+      "mechanism": "Topological boot без остановки работающих модулей",
+      "acceptance": "Все 18 SVC получают fact-based health/blocked",
+      "links": [
+        "C01",
+        "C07"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C06-08",
+      "core": "C06",
+      "slot": 8,
+      "title": "Транзакционные ресурсы",
+      "mechanism": "CPU quota/cgroup RAM/VRAM/disk reserve утверждает owner",
+      "acceptance": "Сумма lease не превышает реальную квоту",
+      "links": [
+        "C07",
+        "C05"
+      ],
+      "source_key": "PSI",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C06-09",
+      "core": "C06",
+      "slot": 9,
+      "title": "Суточное восстановление",
+      "mechanism": "Provider reboot/volume/S03/COMBANK проверяются отдельно",
+      "acceptance": "24h soak с at-most-once внешним эффектом",
+      "links": [
+        "C03",
+        "C08"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C06-10",
+      "core": "C06",
+      "slot": 10,
+      "title": "Отделение SOURCE и NATIVE",
+      "mechanism": "Immutable event hash+boot+PID/start ticks+review receipt",
+      "acceptance": "CI не может выдать production PASS",
+      "links": [
+        "C05",
+        "C01"
+      ],
+      "source_key": "DGM",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C07-01",
+      "core": "C07",
+      "slot": 1,
+      "title": "Реестр инструментов как capabilities",
+      "mechanism": "Доступность по фактическому endpoint, scope и версии схемы",
+      "acceptance": "Нет фантомных WEB/UI/CODE инструментов",
+      "links": [
+        "C01",
+        "C06"
+      ],
+      "source_key": "MSWE",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C07-02",
+      "core": "C07",
+      "slot": 2,
+      "title": "Динамический выбор обработчика",
+      "mechanism": "Нативный TaskIR выбирает CODE/WEB/VOICE из 30 ролей",
+      "acceptance": "Одна очередь, без второго scheduler",
+      "links": [
+        "C06",
+        "C08"
+      ],
+      "source_key": "ALPHA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C07-03",
+      "core": "C07",
+      "slot": 3,
+      "title": "Инструментальные схемы и права",
+      "mechanism": "ToolGrant связан с original TaskID и ресурсом",
+      "acceptance": "Случайная строка не становится shell command",
+      "links": [
+        "C06",
+        "C05"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C07-04",
+      "core": "C07",
+      "slot": 4,
+      "title": "Изолированный Git worktree",
+      "mechanism": "Каждое исправление живёт отдельно от активной ветки",
+      "acceptance": "Два изменения одного файла не перетирают друг друга",
+      "links": [
+        "C08",
+        "C06"
+      ],
+      "source_key": "GIT",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C07-05",
+      "core": "C07",
+      "slot": 5,
+      "title": "Web research с происхождением",
+      "mechanism": "Source ID/URL/date/contradiction и ограничение egress",
+      "acceptance": "Повторный запрос не распространяет приватные данные",
+      "links": [
+        "C03",
+        "C05"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C07-06",
+      "core": "C07",
+      "slot": 6,
+      "title": "Model/tool fallback только по контракту",
+      "mechanism": "Зафиксировать provider/model/version и причину fallback",
+      "acceptance": "Никаких скрытых подмен модели",
+      "links": [
+        "C01",
+        "C05"
+      ],
+      "source_key": "LANG",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C07-07",
+      "core": "C07",
+      "slot": 7,
+      "title": "Программный agent с простым ядром",
+      "mechanism": "Исполнительные циклы короткие, tools типизированы, бюджет ограничен",
+      "acceptance": "Меньше накладных решений, те же тесты качества",
+      "links": [
+        "C08",
+        "C06"
+      ],
+      "source_key": "MSWE",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C07-08",
+      "core": "C07",
+      "slot": 8,
+      "title": "Эффект как доказуемый артефакт",
+      "mechanism": "ToolReceipt содержит actor/attempt/sha/readback",
+      "acceptance": "Independent COMBANK принимает совпадающую ревизию",
+      "links": [
+        "C05",
+        "C03"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C07-09",
+      "core": "C07",
+      "slot": 9,
+      "title": "Безопасный интернет и зависимость пакетов",
+      "mechanism": "Allowlist domains, pinned SHA, sandbox network off by default",
+      "acceptance": "Не скачивается непроверенный код при repair",
+      "links": [
+        "C06",
+        "C08"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C07-10",
+      "core": "C07",
+      "slot": 10,
+      "title": "Связь внешних ответов с числовым ABI",
+      "mechanism": "Текст только на границе, внутри Code64/IR с source binding",
+      "acceptance": "Некорректный opcode/owner epoch отклоняется",
+      "links": [
+        "C01",
+        "C08"
+      ],
+      "source_key": "GEPA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C08-01",
+      "core": "C08",
+      "slot": 1,
+      "title": "C05→C08 реальный defect-to-diff",
+      "mechanism": "Воспроизводимый failing test и точный source SHA формируют scoped change",
+      "acceptance": "Минимальная корректная правка закрывает исходную ошибку",
+      "links": [
+        "C05",
+        "C07"
+      ],
+      "source_key": "MSWE",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C08-02",
+      "core": "C08",
+      "slot": 2,
+      "title": "Эволюция нескольких подходов",
+      "mechanism": "Парето-архив ветвей с точной оценкой и ресурсным бюджетом",
+      "acceptance": "На том же holdout есть выигрыш к baseline",
+      "links": [
+        "C01",
+        "C05"
+      ],
+      "source_key": "DGM",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C08-03",
+      "core": "C08",
+      "slot": 3,
+      "title": "Острова решений без 15 копий весов",
+      "mechanism": "Логические варианты чередуются через общий GPU broker",
+      "acceptance": "Диверсификация кандидатов без VRAM-overcommit",
+      "links": [
+        "C06",
+        "C05"
+      ],
+      "source_key": "OEV",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C08-04",
+      "core": "C08",
+      "slot": 4,
+      "title": "Рефлексия по actionable feedback",
+      "mechanism": "Trace failing tests превращается в новую patch strategy",
+      "acceptance": "Следующий кандидат чинит причину, а не подгонку ответа",
+      "links": [
+        "C05",
+        "C07"
+      ],
+      "source_key": "GEPA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C08-05",
+      "core": "C08",
+      "slot": 5,
+      "title": "Минимальный code agent",
+      "mechanism": "Изолированное редактирование одного файла/сервиса и limit budget",
+      "acceptance": "Нет обхода STOP, owner и Git source pin",
+      "links": [
+        "C07",
+        "C06"
+      ],
+      "source_key": "MSWE",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C08-06",
+      "core": "C08",
+      "slot": 6,
+      "title": "Проверяющий не совпадает с автором",
+      "mechanism": "Blind negative/holdout тестирует независимый JUDGE",
+      "acceptance": "Автор не в силах менять сам grader",
+      "links": [
+        "C05",
+        "C06"
+      ],
+      "source_key": "OWASP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C08-07",
+      "core": "C08",
+      "slot": 7,
+      "title": "Canary и измеримый rollback",
+      "mechanism": "Scoped release только owner-authorized, автоматическое обратимое окно",
+      "acceptance": "Regression возвращает known-good и записывает incident",
+      "links": [
+        "C06",
+        "C03"
+      ],
+      "source_key": "TEMP",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C08-08",
+      "core": "C08",
+      "slot": 8,
+      "title": "Self-edit обучающих примеров",
+      "mechanism": "Предлагать локальный набор SFT/LoRA из accepted эпизодов",
+      "acceptance": "No training без отдельного verified dataset и consent",
+      "links": [
+        "C03",
+        "C05"
+      ],
+      "source_key": "SEAL",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C08-09",
+      "core": "C08",
+      "slot": 9,
+      "title": "Метапрограммирование собственного редактора",
+      "mechanism": "Улучшать небольшие инструменты repair, не защищённое ядро",
+      "acceptance": "Новая версия проходит больше независимых реальных задач",
+      "links": [
+        "C07",
+        "C05"
+      ],
+      "source_key": "DGM",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    },
+    {
+      "id": "EVO-C08-10",
+      "core": "C08",
+      "slot": 10,
+      "title": "Замкнутый полезный цикл",
+      "mechanism": "Stage→test→judge→owner→effect→COMBANK→S03→new baseline",
+      "acceptance": "Один настоящий semantic patch accepted и сохранён после reboot",
+      "links": [
+        "C06",
+        "C03"
+      ],
+      "source_key": "ALPHA",
+      "status": "SPEC_PROPOSED_NOT_NATIVE"
+    }
+  ]
+}
