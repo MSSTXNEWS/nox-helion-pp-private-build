@@ -15,7 +15,7 @@ import tempfile
 
 NONCE = "8c770f46e5b14687bebf1072bb83984d"
 REQUEST_SHA = "34d1ea70f4ff9d27bd2a870c7ce384779c7d5c4206d83d7a80db68f446483dd8"
-EXPIRES = datetime.datetime.fromisoformat("2026-12-08T19:31:58.4206771+00:00")
+EXPIRES = datetime.datetime.fromisoformat("2026-12-08T19:31:58+00:00")
 NAME = f"NOX_K1_PROBE_{NONCE}"
 ROOT = Path("/workspace/nox")
 
@@ -120,7 +120,7 @@ for remote in remotes:
         with tempfile.TemporaryDirectory(prefix="nox-k1-probe-") as temp:
             path = Path(temp, NAME + ".receipt.json")
             path.write_text(json.dumps(proof, sort_keys=True) + "\n")
-            rc, _ = capture(["rclone", "copyto", str(path), prefix + path.name, "--retries", "1", "--low-level-retries", "1"], timeout=20)
+            rc, _ = capture(["rclone", "copyto", str(path), prefix + path.name, "--immutable", "--retries", "1", "--low-level-retries", "1"], timeout=20)
             print("NOX_PROBE_PRIVATE_RECEIPT_SENT" if rc == 0 else "NOX_PROBE_PRIVATE_RECEIPT_HOLD")
             raise SystemExit(0 if rc == 0 else 75)
 print("NOX_PROBE_NO_BOUND_PRIVATE_DESTINATION")
