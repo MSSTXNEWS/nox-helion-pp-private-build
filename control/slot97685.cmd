@@ -8,7 +8,7 @@ export GIT_TERMINAL_PROMPT=0
 ROOT=/workspace/nox
 REPO="$ROOT/control_repo"
 REL=deploy/nox_onemind_v15_unified_megaprint.py
-BLOB=967d264df82ee8b64e2b27164e28c8b5abe410d8
+BLOB=0dff7659778230d414785f20f405278f740cf404
 hold(){ echo "HOLD_NOX_V15_$1"; exit 75; }
 [[ "$EUID" -eq 0 ]] || hold ROOT
 for d in "$ROOT" "$ROOT/state" "$ROOT/control_reports" "$REPO/.git"; do
