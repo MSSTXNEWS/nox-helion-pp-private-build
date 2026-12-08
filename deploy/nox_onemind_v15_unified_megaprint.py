@@ -50,6 +50,8 @@ PINS={
  "deploy/nox_auto15_native_megafleet_v12_8.py":"313f798177fdb3c98781ccf0f1487635f52f4282",
  "deploy/nox_v136_auto15_native_24x7.py":"18511bb6d3b0f5837a9412da2782e043b9ea5a17",
  "deploy/nox_v137_global_readback.py":"b04d38d75ffd15a4e5ed09004abcc32b81210051",
+ "deploy/model_map.json":"f45b6bed31d3008762f4539ae68acc06b62f465f",
+ "deploy/nox_v138_weight_tiers.json":"701791a8856182b38c27cdaae9d89110bbd4dc0e",
 }
 # All IR type IDs are internal typed values, never new opcode/Code64.
 IR_NAMES=("SelfStateIR","GoalIR","EvidenceIR","BeliefIR","WorldStateIR",
@@ -566,6 +568,9 @@ def prior_effects_unknown():
             return True
     except (OSError,ValueError,GuardError):
         return True
+    legacy=STATE/"control_hashes.json"
+    if not legacy.is_file() or legacy.is_symlink() or not inflight.is_file():
+        return True
     if (STATE/"nox_onemind_v14"/"attempt.json").exists() and not (
             REPORTS/"NOX_ONEMIND_V14_UNIFIED_MEGAPRINT.json").is_file():
         return True
@@ -577,7 +582,7 @@ def native_model_census():
     """
     import fnmatch
     report={"catalog_expected":91,"catalog_entries":0,"files_present":0,
-            "files_missing":0,"hot_present":0,"warm_present":0,
+            "files_missing":0,"files_unknown":0,"hot_present":0,"warm_present":0,
             "cold_on_disk":0,"weights_loaded":"UNVERIFIED",
             "model_inference":"UNVERIFIED","status":"UNKNOWN"}
     try:
@@ -599,8 +604,15 @@ def native_model_census():
             report["catalog_entries"]+=1
             rel=entry.get("path")
             pattern=entry.get("include")
-            if type(rel) is not str or type(pattern) is not str:
+            if type(rel) is not str:
                 raise GuardError("HOLD_MODEL_PATH")
+            # Some canonical model entries intentionally have no include glob.
+            # Do NOT infer missing weights or download when the glob is unknown.
+            if pattern is None or pattern=="":
+                report["files_unknown"]+=1
+                continue
+            if type(pattern) is not str:
+                raise GuardError("HOLD_MODEL_GLOB_TYPE")
             p=Path(rel)
             if p.is_absolute() or ".." in p.parts or not p.parts or p.parts[0]!="models":
                 raise GuardError("HOLD_MODEL_PATH")
@@ -625,7 +637,10 @@ def native_model_census():
                 elif tier=="warm":report["warm_present"]+=1
                 else:report["cold_on_disk"]+=1
             else:report["files_missing"]+=1
-        report["status"]="FILE_PRESENCE_ONLY_NOT_INFERENCE_ATTESTED"
+            if report["catalog_entries"] != (
+                report["files_present"]+report["files_missing"]+report["files_unknown"]):
+            raise GuardError("HOLD_MODEL_COUNT_INCONSISTENT")
+        report["status"]="FILE_PRESENCE_PARTIAL_UNKNOWN_NO_INFERENCE_ATTESTED"
     except (OSError,ValueError,TypeError,KeyError,GuardError) as e:
         report["status"]="HOLD_CENSUS_"+(str(e) if type(e) is GuardError else type(e).__name__)
     return report
@@ -635,7 +650,7 @@ def native_service_census():
     report={"services_expected":18,"services_registered":0,
             "running":0,"autostart_config_count":0,
             "autorestart_config_count":0,"reboot_test":"NOT_PERFORMED",
-            "status":"UNKNOWN"}
+            "supervisor_host_autostart":"UNKNOWN","status":"UNKNOWN"}
     try:
         register=json.loads(raw_regular(CHECKOUT/"deploy/nox_supercode_v12_contract.json",2500000))
         names=[row["name"].split("=",1)[-1] for row in register["entries"]
@@ -661,6 +676,13 @@ def native_service_census():
                         report["autostart_config_count"]+=1
                     if re.search(r"(?m)^\s*autorestart\s*=\s*true\s*$",data):
                         report["autorestart_config_count"]+=1
+        try:
+            systemd=subprocess.run(["systemctl","is-enabled","supervisor"],
+                                   text=True,capture_output=True,timeout=10,
+                                   check=False,stdin=subprocess.DEVNULL)
+            if systemd.returncode==0 and systemd.stdout.strip()=="enabled":
+                report["supervisor_host_autostart"]="SYSTEMD_ENABLED_NO_REBOOT_PROOF"
+        except (OSError,subprocess.TimeoutExpired):pass
         report["status"]="SUPERVISOR_CONFIG_OBSERVED_REBOOT_UNVERIFIED"
     except (OSError,ValueError,TypeError,KeyError,GuardError) as e:
         report["status"]="HOLD_SERVICES_"+(str(e) if type(e) is GuardError else type(e).__name__)
