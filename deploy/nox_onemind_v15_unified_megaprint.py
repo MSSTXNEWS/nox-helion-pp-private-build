@@ -392,6 +392,125 @@ def photo_gate(c):
     if c.unrequested_blur or c.unrequested_masking:return "HOLD_UNREQUESTED_IMAGE_ALTERATION"
     return "PHOTO_OUTPUT_NEEDS_NATIVE_VISUAL_REVIEW"
 
+
+# PIXEL+CURVE photograph pipeline: values are geometry/graphic channels, not
+# model prompts or censorship controls. Real image generation happens only in
+# an existing authorized image adapter; these checks NEVER claim it happened.
+@dataclass(frozen=True)
+class PixelCurvePhotoIR:
+    task_ref:int
+    original_sha:str
+    output_sha:str
+    width:int
+    height:int
+    bit_depth:int
+    channels:int
+    color_space:int
+    mask_ref:int
+    # Fixed-point normalized Q0.16 tone curve knots (x,y) in ascending order.
+    tone_curve:tuple
+    # Cubic Bezier path: ((x0,y0),(x1,y1),(x2,y2),(x3,y3)).
+    bezier_paths:tuple
+    original_preserved:bool
+    edits_isolated_to_mask:bool
+    unrequested_blur:bool
+    unrequested_coverage:bool
+    unrequested_stylization:bool
+    optics_consistent:bool
+    anatomy_consistent:bool
+    skin_microtexture_consistent:bool
+    lighting_shadows_consistent:bool
+    identity_preserved_when_required:bool
+    authorized:bool
+    image_policy_pass:bool
+    model_attested:bool
+
+def q16(v):
+    if type(v) is not int or not 0<=v<=65535:
+        raise GuardError("HOLD_PHOTO_FIXED_POINT")
+    return v
+def bezier_q16(segment,t):
+    """Pure integer cubic Bezier for raster masks in normalized coordinates."""
+    if type(segment) is not tuple or len(segment)!=4:
+        raise GuardError("HOLD_PHOTO_BEZIER_POINTS")
+    for p in segment:
+        if type(p) is not tuple or len(p)!=2:raise GuardError("HOLD_PHOTO_BEZIER_POINT")
+        for value in p:q16(value)
+    q16(t)
+    w=65535;u=w-t
+    denom=w*w*w
+    return tuple((
+        u*u*u*segment[0][axis]+3*u*u*t*segment[1][axis]+
+        3*u*t*t*segment[2][axis]+t*t*t*segment[3][axis]+denom//2
+    )//denom for axis in (0,1))
+def apply_tone_curve_q16(knots,value):
+    q16(value)
+    if type(knots) is not tuple or not 2<=len(knots)<=32:
+        raise GuardError("HOLD_PHOTO_TONE_KNOTS")
+    prevx=-1; prevy=-1
+    for p in knots:
+        if type(p) is not tuple or len(p)!=2:raise GuardError("HOLD_PHOTO_CURVE_KNOT")
+        x,y=p;q16(x);q16(y)
+        if x<=prevx or y<prevy:raise GuardError("HOLD_PHOTO_NONMONOTONE_CURVE")
+        prevx=x;prevy=y
+    if knots[0][0]!=0 or knots[-1][0]!=65535:
+        raise GuardError("HOLD_PHOTO_CURVE_ENDPOINT")
+    for (x0,y0),(x1,y1) in zip(knots,knots[1:]):
+        if value<=x1:
+            return y0+(y1-y0)*(value-x0)//(x1-x0)
+    return knots[-1][1]
+def composite_masked_u16(original,edited,alpha):
+    """Integer pixel compositing; alpha=0 preserves original bit-exactly.
+    For final photometric blending, the native editor should first convert
+    color into a linear-light working profile, then convert back on export.
+    """
+    q16(alpha)
+    if type(original) is not tuple or type(edited) is not tuple or \
+       len(original)!=3 or len(edited)!=3:
+        raise GuardError("HOLD_PHOTO_RGB")
+    for v in original+edited:q16(v)
+    return tuple((a*(65535-alpha)+b*alpha+32767)//65535
+                 for a,b in zip(original,edited))
+def pixel_curve_gate(p):
+    if type(p) is not PixelCurvePhotoIR:
+        raise GuardError("HOLD_PHOTO_IR")
+    u64(p.task_ref,True);u64(p.mask_ref,True)
+    if any(type(x) is not str or re.fullmatch(r"[a-f0-9]{64}",x) is None
+           for x in (p.original_sha,p.output_sha)):
+        raise GuardError("HOLD_PHOTO_HASH")
+    if type(p.width) is not int or type(p.height) is not int or \
+       not 64<=p.width<=16384 or not 64<=p.height<=16384:
+        raise GuardError("HOLD_PHOTO_DIMENSIONS")
+    if p.bit_depth not in (8,16) or p.channels not in (3,4) or \
+       p.color_space not in (1,2,3):  # sRGB, P3, linear RGB
+        raise GuardError("HOLD_PHOTO_PIXEL_MODE")
+    if type(p.bezier_paths) is not tuple or not 1<=len(p.bezier_paths)<=128:
+        raise GuardError("HOLD_PHOTO_VECTOR_MASK")
+    for segment in p.bezier_paths:
+        bezier_q16(segment,0);bezier_q16(segment,65535)
+    apply_tone_curve_q16(p.tone_curve,32767)
+    bool_fields=("original_preserved","edits_isolated_to_mask",
+        "unrequested_blur","unrequested_coverage","unrequested_stylization",
+        "optics_consistent","anatomy_consistent","skin_microtexture_consistent",
+        "lighting_shadows_consistent","identity_preserved_when_required",
+        "authorized","image_policy_pass","model_attested")
+    if any(type(getattr(p,name)) is not bool for name in bool_fields):
+        raise GuardError("HOLD_PHOTO_BOOL")
+    if not p.authorized or not p.image_policy_pass:
+        return "HOLD_PHOTO_AUTH_POLICY"
+    if not p.original_preserved or not p.edits_isolated_to_mask:
+        return "HOLD_PHOTO_UNAUTHORIZED_PIXEL_CHANGE"
+    if p.unrequested_blur or p.unrequested_coverage or p.unrequested_stylization:
+        return "HOLD_PHOTO_UNREQUESTED_ARTIFACT"
+    if not all((p.optics_consistent,p.anatomy_consistent,
+                p.skin_microtexture_consistent,p.lighting_shadows_consistent,
+                p.identity_preserved_when_required)):
+        return "HOLD_PHOTOREALISM_FIDELITY"
+    if not p.model_attested:
+        return "HOLD_IMAGE_MODEL_NOT_ATTESTED"
+    # Claims here are only asserted flags, not independent proof.
+    return "PHOTO_PIXEL_CURVE_SOURCE_READY_NATIVE_VISUAL_JUDGE_REQUIRED"
+
 def code_bound_ir(cmap,kind,task=123,revision=1,phase=0,evidence=44):
     core=IR_OWNERS[kind-1]
     return IR(kind,core,0,task,revision,100+kind,0,evidence,12,4,
@@ -453,11 +572,27 @@ def selftest():
     photo=PhotoTask(123,example,100,True,True,False,False,True,True,"b"*64)
     assert photo_gate(photo)=="PHOTO_OUTPUT_NEEDS_NATIVE_VISUAL_REVIEW"
     assert photo_gate(replace(photo,unrequested_blur=True))=="HOLD_UNREQUESTED_IMAGE_ALTERATION"
+    bez=((0,0),(10000,15000),(40000,50000),(65535,65535))
+    assert bezier_q16(bez,0)==(0,0) and bezier_q16(bez,65535)==(65535,65535)
+    assert apply_tone_curve_q16(((0,0),(65535,65535)),32767)==32767
+    assert composite_masked_u16((1024,33000,65535),(65535,0,0),0)==(1024,33000,65535)
+    assert composite_masked_u16((1024,33000,65535),(65535,0,0),65535)==(65535,0,0)
+    gp=PixelCurvePhotoIR(123,example,"b"*64,1024,768,16,3,1,123,
+        ((0,0),(65535,65535)),(bez,),
+        True,True,False,False,False,True,True,True,True,True,True,True,True)
+    assert pixel_curve_gate(gp)=="PHOTO_PIXEL_CURVE_SOURCE_READY_NATIVE_VISUAL_JUDGE_REQUIRED"
+    assert pixel_curve_gate(replace(gp,unrequested_coverage=True))=="HOLD_PHOTO_UNREQUESTED_ARTIFACT"
+    assert pixel_curve_gate(replace(gp,skin_microtexture_consistent=False))=="HOLD_PHOTOREALISM_FIDELITY"
+    assert pixel_curve_gate(replace(gp,model_attested=False))=="HOLD_IMAGE_MODEL_NOT_ATTESTED"
+    try:apply_tone_curve_q16(((0,0),(40000,50000),(65535,100)),1000);raise AssertionError()
+    except GuardError:pass
     return {"schema":SCHEMA,"status":"OFFLINE_SELFTEST_PASS",
             "IR_types_roundtrip":12,"C05_phases":7,"numeric_cas":True,
             "anti_loop":True,"negative_digest_tests":12,
             "council_waves_tested":12,"vibe_gate":True,
             "sworn_gate":True,"photo_gate":True,
+            "pixel_curve_photo":True,"bezier_mask_math":True,
+            "pixel_compositing":True,"photoreal_fidelity_checks":True,
             "live_native":"NOT_ATTESTED"}
 
 def stop_markers():
@@ -696,7 +831,9 @@ def capabilities():
      "vibe_code":"C08_GUARD_SOURCE_NOT_CONNECTED_TO_TOOLPORT",
      "sworn_translation":"SRV-BACKEND-011_POST_/v7/translate/sworn_NOT_ROUTED",
      "sworn_nllb":"RESEARCH_NONCOMMERCIAL_ONLY",
-     "photo_edit":"PRESERVE_ORIGINAL_UNREQUESTED_MASK_HOLD_SOURCE_ONLY",
+     "photo_edit":"PIXEL_CURVE_LAYERED_PHOTOREAL_SOURCE_ONLY_NATIVE_RENDER_UNVERIFIED",
+     "photo_pipeline":"NONDESTRUCTIVE_BEZIER_MASK_TONE_CURVE_PIXEL_COMPOSITE",
+     "photo_no_unrequested_censorship":"NO_BLUR_NO_COVER_NO_STYLIZE_WHEN_UNREQUESTED",
      "C05":"SEVEN_GATES_SOURCE_NOT_NATIVE_HOOK",
      "binary_transport":"V14_GRAPH_STAGED_NOT_RUNTIME_ACTIVATED",
      "poller_v4":"PRIVATE_CANDIDATE_NOT_CUTOVER",
@@ -725,6 +862,7 @@ def native_run():
                "graph_sha256":sha(graph),"types_sha256":sha(types),
                "clusters":32,"canonical_opcodes":38,"links":45,
                "IR":12,"C05_phases":7,"wave_max":12,
+               "photo_pipeline":"PIXEL_CURVE_MASK_NONDESTRUCTIVE_V1",
                "selftest":selftest(),"before":pre,"capabilities":capabilities(),
                "models":native_model_census(),"services":native_service_census(),
                "actual_15_tasks_accepted":False,"full_autonomy_attested":False,
