@@ -772,7 +772,7 @@ def native_model_census():
                 elif tier=="warm":report["warm_present"]+=1
                 else:report["cold_on_disk"]+=1
             else:report["files_missing"]+=1
-            if report["catalog_entries"] != (
+        if report["catalog_entries"] != (
                 report["files_present"]+report["files_missing"]+report["files_unknown"]):
             raise GuardError("HOLD_MODEL_COUNT_INCONSISTENT")
         report["status"]="FILE_PRESENCE_PARTIAL_UNKNOWN_NO_INFERENCE_ATTESTED"
