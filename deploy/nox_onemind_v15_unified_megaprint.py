@@ -593,6 +593,7 @@ def selftest():
             "sworn_gate":True,"photo_gate":True,
             "pixel_curve_photo":True,"bezier_mask_math":True,
             "pixel_compositing":True,"photoreal_fidelity_checks":True,
+            "passport_gap_scout":"SOURCE_FUNCTION_READY_NATIVE_PROOF_REQUIRED",
             "live_native":"NOT_ATTESTED"}
 
 def stop_markers():
@@ -842,6 +843,69 @@ def capabilities():
      "autostart_after_reboot":"NOT_NATIVE_REBOOT_TESTED",
      "model_weights_all_downloaded":"NOT_ATTESTED",
     }
+
+def passport_selfcompletion_gaps(registry,services,models,owner):
+    """C05 factual gap detection → C08 candidate specifications (not TaskIDs).
+
+    The authoritative catalog contains 4524 ID labels; only the native
+    OwnerPort and canonical one-queue can admit real TaskIDs. No invented
+    handler, no auto claim, no untrusted model output executing shell.
+    """
+    if type(registry) is not dict or type(services) is not dict or \
+            type(models) is not dict or type(owner) is not dict:
+        raise GuardError("HOLD_GAP_INPUT_TYPE")
+    rows=registry.get("entries")
+    if type(rows) is not list or len(rows)!=4524:
+        raise GuardError("HOLD_GAP_CANON_UNVERIFIED")
+    idx={row["id"]:row for row in rows
+         if type(row) is dict and type(row.get("id")) is str}
+    targets=(
+        ("NOX_OWNER_TASK_ORIGIN","CL-027",0,not owner.get("owner_attested",False),
+         "NATIVE_OWNER_CAS_STOP_PORT_PROOF"),
+        ("AUTO15_ACTUAL_PID","AUTO-15",0,
+         services.get("running",0)<18,
+         "NATIVE_15_PID_HEARTBEAT_AND_TASK_OWNERSHIP"),
+        ("ONE_MIND_RUNTIME","CL-001",1,True,
+         "C01_C08_TYPED_STATE_REAL_ADAPTER"),
+        ("C05_SEMANTIC_REVIEW","CL-017",1,True,
+         "SEVEN_STAGE_REAL_TASK_EVIDENCE_AND_REVISION"),
+        ("FORGE_AUTOCODE","CL-030",1,True,
+         "NATIVE_ISOLATED_CANDIDATE_TEST_INDEPENDENT_JUDGE"),
+        ("S03_MEMORY_REPLAY","AUX-011",0,True,
+         "EXACT_ACCEPTED_TASK_S03_RESTART_READBACK"),
+        ("SWORN_TRANSLATOR","CL-025",1,True,
+         "SRV_BACKEND_011_OPUS_MT_LEGAL_SEED_JURADO"),
+        ("PHOTO_PIXEL_CURVE","CL-016",1,True,
+         "REAL_IMAGE_MODEL_PIXELS_AND_UNMODIFIED_ROI"),
+        ("COUNCIL_WAVES","CL-028",1,True,
+         "NATIVE_ADVISOR_TWO_AND_INDEPENDENT_JUDGE_PER_WAVE"),
+        ("HOT_WARM_WEIGHTS","MOD-001",1,
+         models.get("files_missing",0)>0 or
+         models.get("files_unknown",0)>0,
+         "REAL_MODEL_SHA_LOADER_INFERENCE_CENSUS"),
+    )
+    out=[]
+    for gap,canonical_id,priority,needed,proof in targets:
+        row=idx.get(canonical_id)
+        if row is None:
+            # Never generate a replacement Code64 in a new namespace.
+            raise GuardError("HOLD_GAP_CANON_ID_"+canonical_id)
+        out.append({
+            "gap":gap,"source_id":canonical_id,"code64":row.get("code64"),
+            "priority":priority,
+            "state":"NEEDS_NATIVE_HANDLER_AND_PROOF" if needed else
+                    "SOURCE_RECONCILED_PROOF_STILL_REQUIRED",
+            "next_required_proof":proof,"existing_queue_only":True,
+            "original_TaskID_created":False,"code_auto_applied":False,
+            "routing_owner":"C05" if gap.startswith("C05") else "C08"
+        })
+    out.sort(key=lambda t:(t["priority"],t["gap"]))
+    return {"schema":"nox.onemind.gaps.v15",
+            "catalogue_total":len(rows),"candidates":out,
+            "ready_taskid_count":"UNKNOWN_NATIVE_OWNER_ONLY",
+            "runtime_change_applied":False,
+            "one_existing_queue_only":True}
+
 def native_run():
     verify_source()
     stage_dir()
@@ -857,6 +921,7 @@ def native_run():
         types=schema_bytes(cmap)
         if len(cmap)!=32 or len(links)!=45 or len(ops)!=38:
             raise GuardError("HOLD_SUPERCODE_REGISTRY")
+        registry=json.loads(raw_regular(CHECKOUT/"deploy/nox_supercode_v12_contract.json",2500000))
         audit={"schema":SCHEMA,"started_at":utc(),"status":"SOURCE_AND_STAGE_ONLY",
                "source_sha256":sha(raw_regular(Path(__file__),100000)),
                "graph_sha256":sha(graph),"types_sha256":sha(types),
@@ -865,8 +930,11 @@ def native_run():
                "photo_pipeline":"PIXEL_CURVE_MASK_NONDESTRUCTIVE_V1",
                "selftest":selftest(),"before":pre,"capabilities":capabilities(),
                "models":native_model_census(),"services":native_service_census(),
+               "passport_gap_reconciliation":None,
                "actual_15_tasks_accepted":False,"full_autonomy_attested":False,
                "native_actions":[]}
+        audit["passport_gap_reconciliation"]=passport_selfcompletion_gaps(
+            registry,audit["services"],audit["models"],pre["owner"])
         if pre["stop_active"]:
             audit["status"]="HOLD_STOP_UNCHANGED"
             durable_json(OUT,audit);return audit
@@ -937,6 +1005,12 @@ def main(argv=None):
         data={"schema":SCHEMA,"status":"AUDIT_READ_ONLY_NOT_ATTESTED",
               "observed":root_snapshot(),"capabilities":capabilities(),
               "models":native_model_census(),"services":native_service_census()}
+        try:
+            reg=json.loads(raw_regular(CHECKOUT/"deploy/nox_supercode_v12_contract.json",2500000))
+            data["passport_gap_reconciliation"]=passport_selfcompletion_gaps(
+                reg,data["services"],data["models"],data["observed"]["owner"])
+        except (OSError,ValueError,TypeError,KeyError,GuardError):
+            data["passport_gap_reconciliation"]={"status":"HOLD_CANON_UNVERIFIED"}
         print(json.dumps(data,sort_keys=True));return 0
     try:
         obj=native_run()
