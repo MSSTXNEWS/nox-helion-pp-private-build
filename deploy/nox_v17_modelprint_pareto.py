@@ -21,6 +21,7 @@ REPORTS=ROOT/"control_reports"
 WORK=STATE/"nox_modelprint_v17"
 LOCK=WORK/"single_worker.lock"
 REPORT=REPORTS/"NOX_MODELPRINT_V17_NATIVE.json"
+COLD_REPORT=REPORTS/"NOX_MODELPRINT_V17_COLD.json"
 ROUTES=WORK/"micro_routes.nxb"
 SERVICE="nox_modelprint_pareto_v17"
 CONF=Path("/etc/supervisor/conf.d")/(SERVICE+".conf")
@@ -32,6 +33,7 @@ PINS={
  "deploy/nox_micro_runtime_policy_v12_6.json":"ddfe7dd4f531f62ce68170efccd0706923fe0a8a",
  "deploy/nox_onemind_v16_selfcompletion.py":"14489148532e79771dba7047027b04b6d87e41be",
  "deploy/nox_auto15_native_megafleet_v12_8.py":"313f798177fdb3c98781ccf0f1487635f52f4282",
+ "deploy/nox_v138_cold_weight_lifecycle.py":"fefc43e3b32f033a20a05939f1b9bea3fc3df223",
 }
 CORE=("body","coder-30b","qwen3-vl-8b","qwen3-vl-8b-mmproj")
 MICRO=("silero-vad","coderankembed-gguf","dinov2-small",
@@ -280,7 +282,23 @@ def download_one(row,tier,hf_api=None,hf_snapshot=None):
         except ImportError:raise Hold("HOLD_HUGGINGFACE_DEPENDENCY") from None
     name=fixed_name(row["name"])
     repo=row["repo"]
-    info=hf_api.model_info(repo,files_metadata=True)
+    try:
+        # Metadata authority: Hugging Face main. An untrusted mirror cannot
+        # authorize a different revision or a forged LFS checksum.
+        info=hf_api.model_info(repo,files_metadata=True)
+    except Exception as exc:
+        # Check that a mirror actually knows the same repository; no weight
+        # bytes are accepted unless main metadata or owner pins can verify it.
+        mirror_found=False
+        try:
+            from huggingface_hub import HfApi
+            mirror=HfApi(endpoint="https://hf-mirror.com")
+            alt=mirror.model_info(repo,files_metadata=True)
+            mirror_found=bool(getattr(alt,"sha",None))
+        except Exception:
+            pass
+        raise Hold("HOLD_PRIMARY_METADATA_UNAVAILABLE_MIRROR_"+
+                   ("FOUND_NEEDS_PIN" if mirror_found else "UNAVAILABLE")) from None
     revision=getattr(info,"sha",None)
     if type(revision) is not str or re.fullmatch(r"[0-9a-f]{40}",revision) is None:
         raise Hold("HOLD_HF_IMMUTABLE_REVISION")
@@ -312,11 +330,30 @@ def download_one(row,tier,hf_api=None,hf_snapshot=None):
         if not dest.exists():
             dest.mkdir(parents=True,mode=0o700)
         if stop_flags():raise Hold("HOLD_STOP")
-        hf_snapshot(repo_id=repo,revision=revision,
+        endpoints=("https://huggingface.co","https://hf-mirror.com")
+        attempts=[]
+        good=False
+        for endpoint in endpoints:
+            if stop_flags():raise Hold("HOLD_STOP_DURING_DOWNLOAD")
+            try:
+                # The exact canonical repo, immutable HF revision and selected
+                # files are identical across endpoints; independent origin
+                # LFS SHA-256 is required after download.
+                hf_snapshot(repo_id=repo,revision=revision,
                     allow_patterns=[s.rfilename for s in selected],
-                    local_dir=str(dest),max_workers=2,
-                    endpoint="https://huggingface.co")
+                    local_dir=str(dest),max_workers=2,endpoint=endpoint)
+                if verify_existing(dest,weights):
+                    good=True
+                    break
+                attempts.append("SHA_MISMATCH")
+                raise Hold("HOLD_MIRROR_BYTES_SHA_MISMATCH")
+            except Hold:
+                raise
+            except Exception:
+                attempts.append("TRANSPORT_"+endpoint.split("//")[1])
         if stop_flags():raise Hold("HOLD_STOP_AFTER_DOWNLOAD")
+        if not good:
+            raise Hold("HOLD_ALL_VERIFIED_DOWNLOAD_MIRRORS_FAILED")
         if not verify_existing(dest,weights):
             raise Hold("HOLD_DOWNLOAD_INCOMPLETE")
     files=[{"name":s.rfilename,"sha256":lfs_hash(s),"bytes":s.size}
@@ -325,9 +362,114 @@ def download_one(row,tier,hf_api=None,hf_snapshot=None):
             "model":name,"tier":tier,"source_repo":repo,"revision":revision,
             "weights":files,"source":"HUGGINGFACE_MAIN_IMMUTABLE_LFS",
             "downloaded":not existing,"observed_at":now(),
+            "mirror_attempts":("PRIMARY_THEN_HF_MIRROR"),
             "inference_verified":False,"service_healthy":False,
             "owner_task_accepted":False}
     return record
+
+def cold_protected(tiers,micro):
+    """Legacy HOT use outranks an outdated COLD category."""
+    if type(tiers) is not dict or type(micro) is not dict:
+        raise Hold("HOLD_COLD_POLICY_SCHEMA")
+    rows=micro.get("active_old_models_protected")
+    if type(rows) is not list or not rows or any(type(x) is not str for x in rows):
+        raise Hold("HOLD_HOT_LEGACY_GUARD")
+    return sorted(set(rows).intersection(tiers["cold"]))
+
+def cold_cleanup(max_models=3):
+    """Only exact, unused, remotely SHA-proven COLD weight files are removed.
+    Uses original v13.8 per-inode safe unlink, original lifecycle lock,
+    durable restore manifests; protected legacy HOT models remain untouched.
+    """
+    if type(max_models) is not int or not 1<=max_models<=5:
+        raise Hold("HOLD_COLD_WAVE_SIZE")
+    root_proof()
+    if stop_flags():raise Hold("HOLD_STOP")
+    if foreground_busy() is not False:
+        hold={"schema":SCHEMA,"status":"HOLD_COLD_FOREGROUND_OR_OWNER_UNKNOWN",
+                "deleted_files":0,"deleted_bytes":0}
+        atomic(COLD_REPORT,as_json(hold))
+        return hold
+    model,tiers,micro,reg=source()
+    legacy=cold_protected(tiers,micro)
+    import importlib.util
+    relative="deploy/nox_v138_cold_weight_lifecycle.py"
+    if relative not in PINS:raise Hold("HOLD_COLD_MODULE_PIN")
+    spec=importlib.util.spec_from_file_location("noxv17cold",str(CHECKOUT/relative))
+    if spec is None or spec.loader is None:raise Hold("HOLD_COLD_MODULE_SPEC")
+    mod=importlib.util.module_from_spec(spec)
+    sys.modules[spec.name]=mod
+    spec.loader.exec_module(mod)
+    entries,old_tiers,policy=mod.registry()
+    if old_tiers!=tiers or set(entries)!={row["name"] for row in model}:
+        raise Hold("HOLD_COLD_REGISTRY_DRIFT")
+    if mod.LOCK.is_symlink() or mod.MAN_DIR.is_symlink():
+        raise Hold("HOLD_COLD_LOCK_OR_MANIFEST_SYMLINK")
+    ensure_dir(mod.MAN_DIR)
+    result={"schema":SCHEMA,"status":"COLD_RECONCILIATION_PARTIAL",
+            "classified_cold":len(tiers["cold"]),
+            "legacy_active_hot_protected":legacy,"deleted_files":0,
+            "deleted_bytes":0,"items":[],"unique_state_deleted":False}
+    with mod.LOCK.open("a+") as lk:
+        try:fcntl.flock(lk,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise Hold("HOLD_COLD_LIFECYCLE_BUSY")
+        started=time.monotonic()
+        inspected=0
+        used=mod.occupied_paths()
+        configs=mod.config_references()
+        for name in tiers["cold"]:
+            if inspected>=max_models:break
+            if name in legacy:
+                result["items"].append({"name":name,
+                    "status":"PROTECTED_LEGACY_HOT_NEEDS_OWNER_RECONCILIATION"})
+                continue
+            if stop_flags():raise Hold("HOLD_STOP_DURING_COLD")
+            folder=ROOT/path_guard(entries[name]["path"])
+            if not mod.local_weight_files(entries[name]["path"]):continue
+            inspected+=1
+            manifest=mod.MAN_DIR/(name+".json")
+            if manifest.exists() or manifest.is_symlink():
+                result["items"].append({"name":name,
+                    "status":"HOLD_EXISTING_MANIFEST_RECONCILE"})
+                continue
+            try:
+                candidate=mod.eligible(name,entries[name],started,used,configs)
+                if candidate.get("state")!="SHA_REMOTE_VERIFIED_CANDIDATE":
+                    result["items"].append({"name":name,"status":candidate.get("state")})
+                    continue
+                if candidate["weight_bytes"]>50*1024**3:
+                    raise Hold("HOLD_COLD_WAVE_BYTES")
+                candidate["status"]="PREPARED_DELETE"
+                candidate["created_at"]=now()
+                candidate["deleted_files"]=[]
+                mod.atomic(manifest,candidate)
+                for detail in candidate["files"]:
+                    if stop_flags():raise Hold("HOLD_STOP_DURING_COLD")
+                    if foreground_busy() is not False:
+                        raise Hold("HOLD_FOREGROUND_CHANGED")
+                    active=mod.occupied_paths()
+                    config=mod.config_references()
+                    if any(str(folder) in p for p in active) or \
+                       str(folder) in config or entries[name]["path"] in config:
+                        raise Hold("HOLD_COLD_BECAME_IN_USE")
+                    mod.checked_unlink(folder,detail)
+                    candidate["deleted_files"].append(detail["file"])
+                    candidate["status"]="PARTIAL_DELETE"
+                    mod.atomic(manifest,candidate)
+                    result["deleted_files"]+=1
+                    result["deleted_bytes"]+=detail["bytes"]
+                candidate["status"]="DELETED_RESTORABLE_BY_PINNED_HF"
+                candidate["completed_at"]=now()
+                mod.atomic(manifest,candidate)
+                result["items"].append({"name":name,"status":candidate["status"],
+                                       "bytes":candidate["weight_bytes"]})
+            except (Hold,OSError,ValueError,TypeError) as err:
+                result["items"].append({"name":name,"status":"HOLD_"+type(err).__name__,
+                    "reason":str(err)[:110] if isinstance(err,Hold) else ""})
+    result["at"]=now()
+    atomic(COLD_REPORT,as_json(result))
+    return result
+
 def supervisor_status():
     try:
         p=subprocess.run(["supervisorctl","status"],capture_output=True,
@@ -452,6 +594,19 @@ def reconcile_cycle(max_models=1):
             # Network error is not a license to retry blindly or claim success.
             res={"model":name,"status":"HOLD_REMOTE_"+type(err).__name__,
                  "retry_after_epoch":epoch+900}
+        # A missing model yields a finite list of registered alternatives
+        # for the same job. A different model is never auto-swapped live.
+        if res.get("status")!="WEIGHTS_SHA_VERIFIED_NOT_LOADED":
+            role=row.get("fn_role")
+            res["registered_alternatives"]=[
+                other["name"] for other in model
+                if other.get("fn_role")==role and other["name"]!=name
+                and other["name"] not in tiers["cold"]][:8]
+            res["unverified_mirrors"]=(
+                ["https://hf-mirror.com"]+
+                (["modelscope:"+str(row.get("sources",{}).get("modelscope"))]
+                 if row.get("sources",{}).get("modelscope_verified") is True
+                 and row.get("sources",{}).get("modelscope") else []))
         records[name]=res
         attempted+=1
         atomic(WORK/"progress.json",as_json({"schema":SCHEMA,"records":records,"updated_at":now()}))
@@ -480,9 +635,14 @@ def serve():
     stopping=[False]
     signal.signal(signal.SIGTERM,lambda *_:stopping.__setitem__(0,True))
     signal.signal(signal.SIGINT,lambda *_:stopping.__setitem__(0,True))
+    cycles=0
     while not stopping[0]:
+        cycles+=1
         try:
             state=run_daemon_once(1)
+            if cycles%3==0 and foreground_busy() is False:
+                try:cold_cleanup(2)
+                except Hold:pass
             pause=40 if state.get("attempted_now") else 540
         except Hold as err:
             pause=180
@@ -511,6 +671,8 @@ def selftest():
     for bad in ("/root/.ssh","models/../../ssh","models\\evil"):
         try:path_guard(bad);raise AssertionError()
         except Hold:pass
+    assert cold_protected({"cold":["qwen3-embed-0.6b","other"]},
+           {"active_old_models_protected":["qwen3-embed-0.6b"]})==["qwen3-embed-0.6b"]
     assert blocked_license(type("X",(),{"card_data":{"license":"cc-by-nc-4.0"},"tags":[]})())
     assert not blocked_license(type("X",(),{"card_data":{"license":"apache-2.0"},"tags":[]})())
     return {"schema":SCHEMA,"source_selftest":"PASS","models":91,
@@ -519,7 +681,7 @@ def selftest():
             "native_downloaded":0,"K1":"NOT_PROBED"}
 def main(argv=None):
     p=argparse.ArgumentParser()
-    p.add_argument("mode",choices=("selftest","plan","install","once","serve"))
+    p.add_argument("mode",choices=("selftest","plan","install","once","serve","prune-cold"))
     args=p.parse_args(argv)
     if args.mode=="selftest":
         print(json.dumps(selftest(),sort_keys=True));return 0
@@ -533,11 +695,14 @@ def main(argv=None):
             return 0
         if args.mode=="install":
             res=install()
+        elif args.mode=="prune-cold":
+            res=cold_cleanup(3)
         elif args.mode=="once":
             res=run_daemon_once(1)
         else:
             serve();return 0
-        print(json.dumps(res,sort_keys=True));return 0
+        print(json.dumps(res,sort_keys=True))
+        return 75 if str(res.get("status","")).startswith("HOLD") else 0
     except (Hold,OSError,KeyError,ValueError,TypeError) as err:
         reason=str(err) if isinstance(err,Hold) else type(err).__name__
         print(json.dumps({"schema":SCHEMA,"status":"HOLD",
