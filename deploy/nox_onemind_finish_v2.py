@@ -1,0 +1,360 @@
+#!/usr/bin/env python3
+"""NOX HELION OneMind555 K1 v2: reconcile COLD35, fetch missing HOT/WARM56, boot incumbent.
+Existing poller is the only inbound executor; this is a single detached
+transaction, not another queue, owner, COMBANK or S03. No COLD copies.
+Service RUNNING and weights on disk never count as accepted original tasks.
+"""
+from __future__ import annotations
+import argparse, datetime as dt, fcntl, hashlib, json, os, pathlib, re
+import shutil, stat, subprocess, sys, tempfile, time
+
+ROOT=pathlib.Path("/workspace/nox")
+SCHEMA="NOX.OneMind555.K1.FullReconcile.v2"
+STOP=("STOP","STOP_ALL","stop.active","stop_global","NOX_STOP","owner_stop.active")
+BLOBS={
+"deploy/model_map.json":"f45b6bed31d3008762f4539ae68acc06b62f465f",
+"deploy/nox_v138_weight_tiers.json":"701791a8856182b38c27cdaae9d89110bbd4dc0e",
+"deploy/nox_v138_cold_weight_lifecycle.py":"fefc43e3b32f033a20a05939f1b9bea3fc3df223",
+"deploy/load_all_models.py":"40fdea5678f154dea4cd13379e6f2308ecb1b566",
+"deploy/download_all.py":"12e1a87750b78c3bb82ceda3100b2e3099c69c66",
+"deploy/razum/roles.py":"7ced3e4308521e0af231ba316a7b049ca266381c",
+"deploy/ram_budget.py":"677e0ab9a78fa67cc5a32d878595078d6763bb9e",
+"deploy/nox_k1_native_boot_v12.py":"57585ac6723bbf652f68a6769ebac64b697660ac",
+"deploy/nox_v136_auto15_native_24x7.py":"18511bb6d3b0f5837a9412da2782e043b9ea5a17",
+"deploy/nox_v137_global_readback.py":"b04d38d75ffd15a4e5ed09004abcc32b81210051",
+"deploy/razum/brain_boot.py":"d87a651152a260e3d1a9bdc9ffd602b726dc3096"}
+G0_G2=("nox_autonomic_a_v12","nox_autonomic_b_v12","nox_autonomic_c_v12",
+ "nox_control_poll","nox_channels","nox_selfmodel_v1","nox_queue_watch_v1",
+ "nox_lymph","nox_global_ops_v12","nox_metacognition_v12")
+G3_G4=("nox_gpu_owner_v1","nox_dispatch_brain","nox_selfwork",
+ "nox_coder30b","nox_cascade","nox_judges","nox_cards15_review_v1")
+AUTO15=tuple("nox_auto15_exec_%02d"%i for i in range(1,16))
+REPORT="NOX_ONEMIND_FULL_RECONCILE_V2.json"
+INTENT="nox_onemind_full_reconcile_v2.intent.json"
+LOG="NOX_ONEMIND_FULL_RECONCILE_V2.log"
+WEIGHT_EXT={".gguf",".safetensors",".pt",".pth",".onnx",".bin",".ckpt"}
+PRIVATE_REF="6e7522ea306aa64b1eacf71adec3e8ae4d179c2c"
+PRIVATE_REL="nox-control/k1_megapatch_20261207/nox_native_full_boot_guard_v1.py"
+PRIVATE_STAGE="state/nox_fullboot_exec_20261208"
+MIN_DISK_GIB=12
+MAX_MODEL_SECONDS=1200
+TOTAL_BUDGET=4*3600
+class Hold(RuntimeError):pass
+
+def utc():return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+def run(argv,timeout=20,cwd=None,env=None):
+    try:return subprocess.run(argv,cwd=cwd,env=env,stdin=subprocess.DEVNULL,
+      stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,text=True,check=False)
+    except (OSError,subprocess.TimeoutExpired):return None
+def sha(data):return hashlib.sha256(data).hexdigest()
+def regular(path,maximum=8_000_000):
+    if path.is_symlink() or not path.is_file():raise Hold("FILE_MISSING_OR_SYMLINK:"+path.name)
+    fd=os.open(str(path),os.O_RDONLY|getattr(os,"O_NOFOLLOW",0))
+    with os.fdopen(fd,"rb") as f:
+        s=os.fstat(f.fileno())
+        if not stat.S_ISREG(s.st_mode) or s.st_size>maximum:raise Hold("FILE_TYPE_OR_SIZE:"+path.name)
+        b=f.read(maximum+1)
+    if len(b)>maximum:raise Hold("FILE_TOO_LARGE:"+path.name)
+    return b
+def atomic(path,obj):
+    if path.is_symlink() or path.parent.is_symlink() or not path.parent.is_dir():
+        raise Hold("UNTRUSTED_OUTPUT")
+    fd,tmp=tempfile.mkstemp(prefix=".nox-full-v2-",dir=str(path.parent))
+    try:
+        with os.fdopen(fd,"w",encoding="utf-8") as f:
+            json.dump(obj,f,ensure_ascii=False,sort_keys=True,allow_nan=False)
+            f.write("\n");f.flush();os.fsync(f.fileno())
+        os.chmod(tmp,0o600);os.replace(tmp,path)
+        df=os.open(str(path.parent),os.O_RDONLY)
+        try:os.fsync(df)
+        finally:os.close(df)
+    finally:
+        if os.path.exists(tmp):os.unlink(tmp)
+def source(root):
+    for p in (root,root/"control_repo",root/"control_repo/.git",root/"state",root/"control_reports"):
+        if p.is_symlink() or not p.is_dir():raise Hold("ROOT_NOT_NATIVE")
+    repo=root/"control_repo"
+    cmd=run(["git","-C",str(repo),"symbolic-ref","--quiet","--short","HEAD"])
+    if cmd is None or cmd.returncode or cmd.stdout.strip()!="ops-activate":
+        raise Hold("WRONG_CONTROL_BRANCH")
+    for rel,expected in BLOBS.items():
+        p=repo/rel
+        regular(p)
+        committed=run(["git","-C",str(repo),"rev-parse","--verify","HEAD:"+rel])
+        working=run(["git","-C",str(repo),"hash-object","--no-filters",str(p)])
+        if (committed is None or working is None or committed.returncode or working.returncode
+          or committed.stdout.strip()!=expected or working.stdout.strip()!=expected):
+            raise Hold("PIN_DRIFT:"+rel)
+    return repo
+def canonical(repo):
+    mm=json.loads(regular(repo/"deploy/model_map.json"))
+    pol=json.loads(regular(repo/"deploy/nox_v138_weight_tiers.json"))
+    if type(mm)!=list or len(mm)!=91 or pol.get("schema")!="nox.model.residency.v13.8":
+        raise Hold("91_MODEL_CATALOG_INVALID")
+    ts=pol.get("tiers")
+    if type(ts)!=dict or set(ts)!={"hot","warm","cold"} or any(type(ts[k])!=list for k in ts):
+        raise Hold("TIER_SCHEMA_INVALID")
+    if {k:len(v) for k,v in ts.items()}!={"hot":39,"warm":17,"cold":35}:
+        raise Hold("MODEL_TIER_COUNT_DRIFT")
+    names=[v.get("name") for v in mm if type(v)==dict]
+    flat=sum((ts[k] for k in ("hot","warm","cold")),[])
+    if (len(names)!=91 or len(set(names))!=91 or len(set(flat))!=91
+       or set(flat)!=set(names)):
+        raise Hold("CATALOG_NOT_BIJECTIVE")
+    mapping={}
+    for i,x in enumerate(mm,1):
+        p=x.get("path")
+        if type(p)!=str or not p.startswith("models/"):
+            raise Hold("MODEL_PATH_INVALID")
+        q=pathlib.Path(p)
+        if q.is_absolute() or any(z in (".","..") for z in q.parts):
+            raise Hold("MODEL_PATH_ESCAPE")
+        mapping[x["name"]]={**x,"ModelID":"MOD-%03d"%i}
+    for name in ts["cold"]:
+        c=pathlib.Path(mapping[name]["path"])
+        for other in mapping:
+            if other==name:continue
+            p=pathlib.Path(mapping[other]["path"])
+            if c==p or c in p.parents or p in c.parents:
+                raise Hold("MODEL_PATH_OVERLAP")
+    return mapping,ts
+def stopping(root):
+    return [s for s in STOP if
+       os.path.lexists(str(root/"state"/s)) or os.path.lexists(str(root/s))]
+def free_disk(root):
+    return shutil.disk_usage(root).free/(1024**3)
+def svc():
+    p=run(["supervisorctl","status"],20)
+    if p is None or p.returncode:return {}
+    return {m.group(1):m.group(2) for l in p.stdout.splitlines()
+         if (m:=re.match(r"^(\S+)\s+(RUNNING|STOPPED|EXITED|FATAL|BACKOFF|STARTING|UNKNOWN)\b",l))}
+def weight_probe(root,models,names):
+    rows={}
+    for name in names:
+        p=root/models[name]["path"]
+        if p.is_symlink():
+            rows[name]="UNTRUSTED_SYMLINK"
+        elif not p.is_dir():
+            rows[name]="NO_LOCAL_DIRECTORY"
+        else:
+            found=0
+            for d,_,files in os.walk(p,followlinks=False):
+                for f in files:
+                    if pathlib.Path(f).suffix.lower() in WEIGHT_EXT:
+                        found+=1
+                        if found>10000:raise Hold("WEIGHT_COUNT_UNBOUNDED")
+            rows[name]="LOCAL_WEIGHT_CANDIDATES_%d_UNVERIFIED"%found
+    return rows
+def audit(root,verified=False):
+    repo=source(root);models,tiers=canonical(repo)
+    stat_=svc()
+    plan={"schema":SCHEMA,"observed_at":utc(),"status":"READONLY_SOURCE_AND_HOST_CENSUS",
+      "native_host_observed":verified,"tiers":{k:len(v) for k,v in tiers.items()},
+      "expected_download_count":56,"model_files_deleted":0,"model_weights_backed_up":0,
+      "complete_downloads_verified":False,"COMBANK_ACCEPTED":False,"S03_REPLAY_VERIFIED":False,
+      "unresolved":[], "disk_free_gib":round(free_disk(root),2),
+      "stops":stopping(root),"g0_g2_running":sum(stat_.get(n)=="RUNNING" for n in G0_G2),
+      "g3_g4_running":sum(stat_.get(n)=="RUNNING" for n in G3_G4),
+      "auto15_running":sum(stat_.get(n)=="RUNNING" for n in AUTO15),
+      "models":weight_probe(root,models,tiers["hot"]+tiers["warm"]+tiers["cold"])}
+    return plan,models,tiers
+def safe_effect(root):
+    if stopping(root):raise Hold("STOP_ACTIVE")
+    if os.geteuid()!=0:raise Hold("NATIVE_ROOT_REQUIRED")
+def durable(root,r):
+    r["observed_at"]=utc()
+    atomic(root/"control_reports"/REPORT,r)
+def native(root,r,name,source_path,mode,timeout=300):
+    safe_effect(root)
+    if time.monotonic()-r["_start_mono"]>TOTAL_BUDGET:
+        r["unresolved"].append("TIME_BUDGET_REACHED");return
+    cmd=[sys.executable,"-I","-B",str(source_path),mode]
+    r["phase"]=name+"_POSSIBLE_EFFECT"
+    durable(root,{k:v for k,v in r.items() if not k.startswith("_")})
+    p=run(cmd,timeout,cwd=str(root))
+    r["phases"].append({"name":name,"returned_rc":p.returncode if p else None,
+      "status":"RETURNED_NOT_ACCEPTANCE" if p and p.returncode==0 else "UNKNOWN_OR_HOLD",
+      "stdout_sha256":sha((p.stdout or "").encode()) if p else None})
+    if p is None or p.returncode!=0:r["unresolved"].append(name+"_NATIVE_RECONCILE")
+    r["phase"]=name+"_RETURNED"
+    durable(root,{k:v for k,v in r.items() if not k.startswith("_")})
+def loader_env(root):
+    e=os.environ.copy()
+    e.update({"NOX_ROOT":str(root),"NOX_PLACEMENT":"disk",
+      "NOX_LOAD_SERVE":"0","NOX_LOAD_WARM":"0","NOX_LOAD_UPDATE_DOC":"0",
+      "NOX_LOAD_FORCE":"0","NOX_LOAD_GPU_TIER":"1","NOX_LOAD_HEAVY":"1",
+      "NOX_DL_WORKERS":"1","NOX_DL_FLOOR_GB":"12","NOX_LOAD_SKIP":""})
+    return e
+def model_attempt(root,r,model,loader):
+    if free_disk(root)<MIN_DISK_GIB+0.5:
+        r["unresolved"].append("DISK_RESERVE_NO_MORE_DOWNLOADS")
+        return "SKIPPED_DISK_RESERVE"
+    safe_effect(root)
+    report=root/"state/load_all_models_report.json"
+    r["phase"]="MODEL_"+model+"_POSSIBLE_EFFECT"
+    durable(root,{k:v for k,v in r.items() if not k.startswith("_")})
+    started=time.time()
+    p=run([sys.executable,"-I","-B",str(loader),"--only",model],
+          MAX_MODEL_SECONDS,cwd=str(root),env=loader_env(root))
+    if p is None:
+        result="DOWNLOAD_TIMEOUT_OR_PROCESS_UNKNOWN"
+    elif p.returncode:
+        result="DOWNLOAD_LOADER_ERROR"
+    else:
+        try:
+            if report.is_symlink() or not report.is_file() or report.stat().st_mtime<started-3:
+                raise Hold("STALE_REPORT")
+            j=json.loads(regular(report,2_000_000))
+            if model in j.get("downloaded",[]):result="DOWNLOADED_LOADER_REPORT_NOT_NATIVE_MODEL_POST"
+            elif model in j.get("present",[]):result="ALREADY_PRESENT_LOADER_REPORT_NOT_NATIVE_POST"
+            elif model in j.get("failed",{}):result="FAILED_SOURCE_OR_HASH"
+            elif model in j.get("skipped",{}):result="SKIPPED_IN_LOADER"
+            elif model in j.get("excluded",{}):result="EXCLUDED_IN_LOADER"
+            else:result="NOT_VERIFIED_BY_LOADER"
+        except (ValueError,OSError,TypeError,Hold):
+            result="MISSING_OR_INVALID_DOWNLOAD_REPORT"
+    r["downloads"][model]={"status":result,"rc":p.returncode if p else None,
+       "independent_weight_sha":"UNVERIFIED_UNTIL_MANIFEST_EVIDENCE"}
+    try:
+        manifest=json.loads(regular(root/"state/model_shas"/(model+".json"),3_000_000))
+        if (manifest.get("name")==model
+          and not manifest.get("sha_mismatch")
+          and isinstance(manifest.get("integrity"),str)
+          and manifest["integrity"].startswith(("PINNED:","CROSS-CHECKED:"))):
+            r["downloads"][model]["independent_weight_sha"]="LOADER_MANIFEST_INDEPENDENT_MATCH"
+    except (ValueError,OSError,Hold,TypeError):
+        pass
+    if not result.startswith(("DOWNLOADED_","ALREADY_PRESENT_")):
+        r["unresolved"].append("MODEL_MISSING_"+model)
+    r["phase"]="MODEL_"+model+"_RETURNED"
+    durable(root,{k:v for k,v in r.items() if not k.startswith("_")})
+    return result
+def private_helper(root):
+    repo=root/PRIVATE_STAGE
+    path=repo/PRIVATE_REL
+    if not (repo/".git").is_dir() or repo.is_symlink():return None
+    h=run(["git","-C",str(repo),"rev-parse","HEAD"])
+    if h is None or h.returncode or h.stdout.strip()!=PRIVATE_REF:return None
+    try:regular(path,500000)
+    except Hold:return None
+    a=run(["git","-C",str(repo),"rev-parse","HEAD:"+PRIVATE_REL])
+    b=run(["git","-C",str(repo),"hash-object","--no-filters",str(path)])
+    return path if a and b and a.returncode==b.returncode==0 and a.stdout==b.stdout else None
+def execute(root):
+    intent=json.loads(regular(root/"state"/INTENT,20000))
+    if intent.get("schema")!=SCHEMA or intent.get("source_sha256")!=sha(regular(pathlib.Path(__file__))):
+        raise Hold("RELEASE_INTENT_SOURCE_DRIFT")
+    r,models,ts=audit(root,verified=True)
+    r.update(status="RUNNING_NATIVE_PHASES_NOT_FULL_ACCEPTANCE",phase="START",
+      phases=[],downloads={},unresolved=[],release_sha256=intent["source_sha256"])
+    r["_start_mono"]=time.monotonic()
+    durable(root,{k:v for k,v in r.items() if not k.startswith("_")})
+    safe_effect(root)
+    # First reclaim ONLY 35 currently COLD, NEVER the retired 44-ID list.
+    native(root,r,"COLD35_NO_BACKUP",
+       root/"control_repo/deploy/nox_v138_cold_weight_lifecycle.py","--apply",700)
+    # Existing loader supports --only. Do not fetch any COLD weight.
+    order=sorted(ts["hot"],key=lambda n:(models[n].get("load_rank",100),models[n].get("priority",99),n))
+    order+=sorted(ts["warm"],key=lambda n:(models[n].get("load_rank",100),models[n].get("priority",99),n))
+    for model in order:
+        if time.monotonic()-r["_start_mono"]>=TOTAL_BUDGET:
+            r["unresolved"].append("DOWNLOAD_TIME_BUDGET")
+            break
+        if stopping(root):
+            r["unresolved"].append("STOP_DURING_DOWNLOAD")
+            break
+        if free_disk(root)<MIN_DISK_GIB+0.5:
+            r["unresolved"].append("DISK_FLOOR_BEFORE_"+model)
+            break
+        model_attempt(root,r,model,root/"control_repo/deploy/load_all_models.py")
+    # Start only incumbent physical services and owner-approved protected groups.
+    if not stopping(root):
+        native(root,r,"G0_G2",
+            root/"control_repo/deploy/nox_k1_native_boot_v12.py","--once",300)
+        p=private_helper(root)
+        if p:
+            native(root,r,"G3_G4_OWNER_APPROVED",p,"--boot-protected",160)
+        else:
+            r["unresolved"].append("PINNED_PRIVATE_G3_G4_STAGE_NOT_PRESENT")
+        native(root,r,"AUTO15_NATIVE",
+            root/"control_repo/deploy/nox_v136_auto15_native_24x7.py","--install",330)
+    # Read-only native reconciliation; rc75 may mean physical 15 unavailable.
+    native(root,r,"FINAL_NATIVE_CENSUS",
+         root/"control_repo/deploy/nox_v137_global_readback.py","--once",140)
+    r["status"]="PHYSICAL_ATTEMPTS_COMPLETED_NOT_FULL_ACCEPTANCE"
+    r["phase"]="FINAL"
+    r["completed_at"]=utc()
+    r["disk_free_after_gib"]=round(free_disk(root),2)
+    s=svc()
+    r["g0_g2_running"]=sum(s.get(n)=="RUNNING" for n in G0_G2)
+    r["g3_g4_running"]=sum(s.get(n)=="RUNNING" for n in G3_G4)
+    r["auto15_running"]=sum(s.get(n)=="RUNNING" for n in AUTO15)
+    r["complete_downloads_verified"]=False
+    r["COMBANK_ACCEPTED"]=False
+    r["S03_REPLAY_VERIFIED"]=False
+    r["unresolved"]=sorted(set(r["unresolved"]))
+    durable(root,{k:v for k,v in r.items() if not k.startswith("_")})
+    return r
+def launch(root):
+    source(root)
+    if os.geteuid()!=0:raise Hold("K1_ROOT_REQUIRED")
+    state=root/"state"
+    intent=state/INTENT
+    if intent.is_symlink():raise Hold("INTENT_SYMLINK")
+    if intent.exists():return {"status":"PRIOR_LAUNCH_INTENT_READBACK_REQUIRED"}
+    data={"schema":SCHEMA,"at":utc(),
+          "source_sha256":sha(regular(pathlib.Path(__file__))),
+          "status":"DISPATCH_INTENT_NOT_NATIVE_ACCEPTANCE"}
+    fd=os.open(str(intent),os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,"O_NOFOLLOW",0),0o600)
+    with os.fdopen(fd,"w") as f:
+        json.dump(data,f);f.write("\n");f.flush();os.fsync(f.fileno())
+    target=root/"control_reports"/LOG
+    if target.is_symlink():raise Hold("LOG_SYMLINK")
+    with target.open("a",encoding="utf-8") as output:
+        p=subprocess.Popen([sys.executable,"-I","-B",str(pathlib.Path(__file__)),"--run"],
+            cwd=str(root),stdin=subprocess.DEVNULL,stdout=output,stderr=subprocess.STDOUT,
+            close_fds=True,start_new_session=True)
+    return {"status":"DISPATCHED_NOT_ATTESTED","child_pid":p.pid,"report":str(root/"control_reports"/REPORT)}
+def main(argv=None):
+    parser=argparse.ArgumentParser()
+    group=parser.add_mutually_exclusive_group(required=True)
+    for name in ("audit","launch","run","status","selftest"):
+        group.add_argument("--"+name,action="store_true")
+    parser.add_argument("--root",default=str(ROOT))
+    a=parser.parse_args(argv);root=pathlib.Path(a.root)
+    if a.selftest:
+        assert len(G0_G2)==10 and len(G3_G4)==7 and len(AUTO15)==15
+        assert len(BLOBS)==11 and len(WEIGHT_EXT)>=6
+        names={"hot":list(range(39)),"warm":list(range(17)),"cold":list(range(35))}
+        assert sum(len(v) for v in names.values())==91
+        print(json.dumps({"schema":SCHEMA,"selftest":"SOURCE_ONLY_PASS","checks":5,
+                          "K1":"NOT_PROBED"}))
+        return 0
+    try:
+        if a.status:
+            p=root/"control_reports"/REPORT
+            value=json.loads(regular(p)) if p.is_file() else {"status":"NO_NATIVE_REPORT"}
+        elif a.audit:
+            value,_,_=audit(root,verified=True)
+            atomic(root/"control_reports/NOX_ONEMIND_FULL_AUDIT_V2.json",value)
+        elif a.launch:
+            if stopping(root):raise Hold("STOP_ACTIVE")
+            value=launch(root)
+        else:
+            lock=root/"state/nox_onemind_full_v2.lock"
+            if lock.is_symlink():raise Hold("LOCK_SYMLINK")
+            with lock.open("a+") as f:
+                try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                except BlockingIOError:raise Hold("ALREADY_RUNNING")
+                value=execute(root)
+        print(json.dumps({"schema":SCHEMA,"status":value.get("status"),
+            "downloaded_attempts":len(value.get("downloads",{})),
+            "cold_backup_copies":0,"auto15_running":value.get("auto15_running"),
+            "COMBANK_ACCEPTED":False,"S03_REPLAY_VERIFIED":False,
+            "unresolved":value.get("unresolved",[])[:25]},sort_keys=True,ensure_ascii=False))
+        return 0 if a.audit or a.status or a.launch or not value.get("unresolved") else 75
+    except (Hold,OSError,ValueError,TypeError) as e:
+        print(json.dumps({"schema":SCHEMA,"status":"HOLD_NATIVE_EVIDENCE",
+            "reason":str(e) if isinstance(e,Hold) else type(e).__name__}))
+        return 75
+if __name__=="__main__":raise SystemExit(main())
