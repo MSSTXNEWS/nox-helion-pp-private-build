@@ -5,20 +5,36 @@ on:
       script:
         description: script name in nox-control/c300
         required: true
+  issue_comment:
+    types: [created]
 permissions:
   contents: read
 concurrency:
-  group: nox-k1-${{ inputs.script }}
+  group: nox-k1-${{ github.event_name == 'issue_comment' && 'v25-owner-native' || inputs.script }}
   cancel-in-progress: false
 jobs:
   run:
     runs-on: [self-hosted, k1]
     timeout-minutes: 30
-    if: github.actor == 'MSSTXNEWS'
+    if: >-
+      github.repository == 'MSSTXNEWS/nox-helion-pp-private-build' &&
+      github.actor == 'MSSTXNEWS' &&
+      (
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event_name == 'issue_comment' &&
+          github.event.issue.number == 256 &&
+          !github.event.issue.pull_request &&
+          github.event.sender.id == 340718567 &&
+          github.event.comment.user.id == 340718567 &&
+          github.event.comment.author_association == 'OWNER' &&
+          github.event.comment.body == '/nox-run-v25 efec6abe9888328fee86753dff1911cce0634cce'
+        )
+      )
     steps:
       - name: Run script locally on K1
         env:
-          C300: ${{ inputs.script }}
+          C300: ${{ github.event_name == 'issue_comment' && 'nox_v25_launch.sh' || inputs.script }}
           REF: ${{ github.sha }}
         run: |
           case "$C300" in *[!A-Za-z0-9_.-]*) echo bad name; exit 1;; esac
