@@ -1,0 +1,6138 @@
+{
+  "schema": "NOX.ONEMIND.REMAINING.MAP.V4",
+  "instructions_version": "0.0.6",
+  "date": "2026-12-08",
+  "truth": "RESEARCH_SOURCE_MAP_NOT_K1_NATIVE",
+  "source_refs": {
+    "mega_canon": "https://docs.google.com/document/d/1X5JnXssGZxFscYlewDsbVYYZoCZwnjUYvEBzWhy5_W0/edit",
+    "av50": "https://gitlab.com/s-grouptwet/nox-helion-pp-private-build/-/blob/codex/nox-core-life-247-20261207/nox-control/k1_megapatch_20261207/nox_auto15_physical_work_gaps_v1.json",
+    "au71": "https://gitlab.com/s-grouptwet/nox-helion-pp-private-build/-/blob/codex/nox-core-life-247-20261207/nox-control/k1_megapatch_20261207/nox_k1_physical_life_247_v1.json",
+    "roles30": "https://gitlab.com/s-grouptwet/nox-helion-pp-private-build/-/blob/codex/nox-core-life-247-20261207/nox-control/k1_megapatch_20261207/supermind/one_all/roles30v2/NOX_ROLES_030_MASTER_V2.json",
+    "source91": "deploy/nox_model_id_crosswalk_v3.json@e95f046bb0c5c9223be10b8220afb7ec152adbbd",
+    "supercode": "deploy/nox_supercode_v12_contract.json@d8c0dce6d8be7173b8767b00b2b96c66a392f725"
+  },
+  "counts": {
+    "exec": 36,
+    "av": 50,
+    "au": 71,
+    "svc": 18,
+    "aux": 13,
+    "ch": 11,
+    "cpu": 9,
+    "auto": 15,
+    "dep": 24,
+    "roles": 30,
+    "model_catalog": 91,
+    "original_task_ids": 4524,
+    "original_namespaces": 74,
+    "research_mechanisms": 555
+  },
+  "preserve": {
+    "one_poller": true,
+    "one_ownerport": true,
+    "one_queue": true,
+    "one_combank": true,
+    "one_s03": true,
+    "original_TaskIDs": true,
+    "cold_model_backups": false,
+    "cold_on_demand_only": true
+  },
+  "stages": [
+    {
+      "id": "P00",
+      "purpose": "ROOT_IDENTITY_AND_SOURCE_PIN",
+      "exec": [
+        "EXEC-001",
+        "EXEC-016"
+      ],
+      "mutates": false
+    },
+    {
+      "id": "P01",
+      "purpose": "POLLER_SAFE_V4_AUDIT_AND_MIGRATION_GATES",
+      "exec": [
+        "EXEC-002",
+        "EXEC-003",
+        "EXEC-004"
+      ],
+      "mutates": false
+    },
+    {
+      "id": "P02",
+      "purpose": "OWNERPORT_CAS_STOP_LEASE_SNAPSHOT",
+      "exec": [
+        "EXEC-005",
+        "EXEC-006"
+      ],
+      "mutates": false
+    },
+    {
+      "id": "P03",
+      "purpose": "COLD35_NO_WEIGHT_BACKUP",
+      "exec": [
+        "EXEC-016",
+        "EXEC-018"
+      ],
+      "mutates": true,
+      "executor": "v31-verified",
+      "evidence": "NOX_V138_COLD_WEIGHTS.json"
+    },
+    {
+      "id": "P04",
+      "purpose": "HOT_WARM56_SELECTIVE_FETCH",
+      "exec": [
+        "EXEC-007",
+        "EXEC-016"
+      ],
+      "mutates": true,
+      "executor": "v31-verified",
+      "evidence": "NOX_ONEMIND_FULL_RECONCILE_V31.json"
+    },
+    {
+      "id": "P05",
+      "purpose": "INCUMBENT_G0_TO_G2",
+      "exec": [
+        "EXEC-001"
+      ],
+      "mutates": true,
+      "executor": "v31-verified",
+      "evidence": "nox_k1_native_boot_v12.json"
+    },
+    {
+      "id": "P06",
+      "purpose": "PROTECTED_G3_G4_AND_CPU_ROUTES",
+      "exec": [
+        "EXEC-007",
+        "EXEC-020"
+      ],
+      "mutates": true,
+      "executor": "v31-verified",
+      "evidence": "NOX_ONEMIND_FULL_RECONCILE_V31.json"
+    },
+    {
+      "id": "P07",
+      "purpose": "AUTO15_INSTALLED",
+      "exec": [
+        "EXEC-012",
+        "EXEC-013",
+        "EXEC-014",
+        "EXEC-015"
+      ],
+      "mutates": true,
+      "executor": "v31-verified",
+      "evidence": "NOX_V136_AUTO15_NATIVE_24X7.json"
+    },
+    {
+      "id": "P08",
+      "purpose": "ORIGINAL_TASK_AND_OWNER_READBACK",
+      "exec": [
+        "EXEC-005",
+        "EXEC-006",
+        "EXEC-008"
+      ],
+      "mutates": false,
+      "evidence": "OwnerPort.read_exact_task_outcome"
+    },
+    {
+      "id": "P09",
+      "purpose": "INDEPENDENT_REVIEW_COMBANK",
+      "exec": [
+        "EXEC-009",
+        "EXEC-010",
+        "EXEC-022"
+      ],
+      "mutates": false,
+      "evidence": "COMBANK authoritative one writer"
+    },
+    {
+      "id": "P10",
+      "purpose": "S03_ACCEPTED_LESSON_REPLAY",
+      "exec": [
+        "EXEC-011",
+        "EXEC-030"
+      ],
+      "mutates": false,
+      "evidence": "S03 authoritative readback post restart"
+    },
+    {
+      "id": "P11",
+      "purpose": "BACKUP_UNIQUE_STATE_PC_AND_K1",
+      "exec": [
+        "EXEC-017"
+      ],
+      "mutates": true,
+      "executor": "v138-verified",
+      "evidence": "NOX_V138_UNIQUE_PC_DISK_BACKUP.json"
+    },
+    {
+      "id": "P12",
+      "purpose": "SOAK_24H_PROVIDER_RESTART",
+      "exec": [
+        "EXEC-019"
+      ],
+      "mutates": false,
+      "evidence": "native 24h timeline + provider restart"
+    },
+    {
+      "id": "P13",
+      "purpose": "ROLE_ROUTER_P1_CAPABILITIES",
+      "exec": [
+        "EXEC-020",
+        "EXEC-021",
+        "EXEC-023",
+        "EXEC-024",
+        "EXEC-025",
+        "EXEC-026",
+        "EXEC-027",
+        "EXEC-028",
+        "EXEC-029"
+      ],
+      "mutates": false,
+      "evidence": "role router + domain E2E"
+    },
+    {
+      "id": "P14",
+      "purpose": "ONE_MIND_SELF_IMPROVEMENT_RESEARCH",
+      "exec": [
+        "EXEC-031",
+        "EXEC-032",
+        "EXEC-033",
+        "EXEC-034",
+        "EXEC-035",
+        "EXEC-036"
+      ],
+      "mutates": false,
+      "evidence": "frozen benchmark + signed owner release"
+    }
+  ],
+  "exec": [
+    {
+      "id": "EXEC-001",
+      "priority": "P0",
+      "title": "K1 Host/Supervisor",
+      "owner": "G0",
+      "criterion": "новый boot_id/PID1/supervisord/source SHA, нативная приватная квитанция",
+      "stage": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-001"
+    },
+    {
+      "id": "EXEC-002",
+      "priority": "P0",
+      "title": "Единственный control poller",
+      "owner": "SVC-004",
+      "criterion": "пин v4, отсутствие reset hard, полный cursor/command effect reconcile",
+      "stage": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-002"
+    },
+    {
+      "id": "EXEC-003",
+      "priority": "P0",
+      "title": "Все publishers / ACK",
+      "owner": "SVC-005,CH-01",
+      "criterion": "точная граница old inbox и durable offset без исторического replay",
+      "stage": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-003"
+    },
+    {
+      "id": "EXEC-004",
+      "priority": "P0",
+      "title": "Единый STOP epoch",
+      "owner": "AUTH-005/006",
+      "criterion": "claim/finish/COMBANK используют один STOP generation в транзакции",
+      "stage": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-004"
+    },
+    {
+      "id": "EXEC-005",
+      "priority": "P0",
+      "title": "TaskAdmin и исходные ID",
+      "owner": "ROL-002,AUTH-006",
+      "criterion": "один оригинальный READY с revision,source SHA,DAG,handler,criteria",
+      "stage": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-005"
+    },
+    {
+      "id": "EXEC-006",
+      "priority": "P0",
+      "title": "OwnerPort и lease",
+      "owner": "ROL-002,OwnerPort",
+      "criterion": "нативный exact source SHA,CAS,fence,lease,read_attested_snapshot",
+      "stage": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-006"
+    },
+    {
+      "id": "EXEC-007",
+      "priority": "P0",
+      "title": "GPU/CPU ресурсный бюджет",
+      "owner": "ROL-028,SVC-011",
+      "criterion": "бюджет CPU/RAM/VRAM/disk без overcommit, приоритет foreground",
+      "stage": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-007"
+    },
+    {
+      "id": "EXEC-008",
+      "priority": "P0",
+      "title": "Одна задача до фактического эффекта",
+      "owner": "AUTO-01,ToolPort",
+      "criterion": "полезный effect с artifact SHA, real readback и exact original TaskID",
+      "stage": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-008"
+    },
+    {
+      "id": "EXEC-009",
+      "priority": "P0",
+      "title": "Независимый ревизор",
+      "owner": "ROL-009,ROL-013",
+      "criterion": "reviewer не равен автору, отрицательный тест подтверждён",
+      "stage": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-009"
+    },
+    {
+      "id": "EXEC-010",
+      "priority": "P0",
+      "title": "COMBANK",
+      "owner": "ROL-045,AUX-012",
+      "criterion": "ровно одна запись per ID/revision/attempt/fence и точное чтение",
+      "stage": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-010"
+    },
+    {
+      "id": "EXEC-011",
+      "priority": "P0",
+      "title": "S03 опыт",
+      "owner": "ROL-003,AUX-011",
+      "criterion": "истинный accepted lesson переживает service restart с ACL и tombstone",
+      "stage": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-011"
+    },
+    {
+      "id": "EXEC-012",
+      "priority": "P0",
+      "title": "3 AUTO",
+      "owner": "AUTO-01…03",
+      "criterion": "три разных original TaskID и пересекающиеся полезные интервалы",
+      "stage": "EXECUTION",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-012"
+    },
+    {
+      "id": "EXEC-013",
+      "priority": "P0",
+      "title": "6 AUTO",
+      "owner": "AUTO-01…06",
+      "criterion": "шесть разных TaskID, нет OOM, чат не деградирует",
+      "stage": "EXECUTION",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-013"
+    },
+    {
+      "id": "EXEC-014",
+      "priority": "P0",
+      "title": "10 AUTO",
+      "owner": "AUTO-01…10",
+      "criterion": "десять полезных задач и независимых приёмок",
+      "stage": "EXECUTION",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-014"
+    },
+    {
+      "id": "EXEC-015",
+      "priority": "P0",
+      "title": "15 AUTO",
+      "owner": "AUTO-01…15,SVC-018",
+      "criterion": "15 отдельных живых PID, реальные перекрывающиеся ToolEffects, 15 COMBANK/S03",
+      "stage": "EXECUTION",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-015"
+    },
+    {
+      "id": "EXEC-016",
+      "priority": "P0",
+      "title": "Согласование 91 модели",
+      "owner": "MOD-001…091",
+      "criterion": "59 tier conflicts рассмотрены; 10 protected не удалены без доказательства",
+      "stage": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-016"
+    },
+    {
+      "id": "EXEC-017",
+      "priority": "P0",
+      "title": "Backup ПК+K1",
+      "owner": "K1-BKP,ROL-029",
+      "criterion": "2 проверенных decrypted sandbox restore и атомарная замена старой копии",
+      "stage": "BACKUP",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-017"
+    },
+    {
+      "id": "EXEC-018",
+      "priority": "P0",
+      "title": "Disk guardian",
+      "owner": "SVC-008,CH-11",
+      "criterion": "минимальный свободный резерв, отсутствие удаления работающих весов/S03",
+      "stage": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-018"
+    },
+    {
+      "id": "EXEC-019",
+      "priority": "P0",
+      "title": "24h reboot/soak",
+      "owner": "SVC-001…018",
+      "criterion": "проверенный provider restart и непрерывность состояния без двойного эффекта",
+      "stage": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-019"
+    },
+    {
+      "id": "EXEC-020",
+      "priority": "P0",
+      "title": "Общий read-only RoleRouter",
+      "owner": "NX26-ROLE-001…030",
+      "criterion": "только capability proposal, без новых прав/TaskID или новой очереди",
+      "stage": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-020"
+    },
+    {
+      "id": "EXEC-021",
+      "priority": "P1",
+      "title": "Интернет и доказательства",
+      "owner": "ROL-005/006,ToolPort",
+      "criterion": "SEARCH→READ→VERIFY с source SHA и URL без prompt-injection/SSRF",
+      "stage": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-021"
+    },
+    {
+      "id": "EXEC-022",
+      "priority": "P1",
+      "title": "CAS A/B/C",
+      "owner": "ROL-007…010",
+      "criterion": "A/B независимы, C проверяет falsifier на настоящем evidence",
+      "stage": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-022"
+    },
+    {
+      "id": "EXEC-023",
+      "priority": "P1",
+      "title": "Vibe coding",
+      "owner": "ROL-011…014",
+      "criterion": "исходный failing test→малый diff→JUDGE→installed SHA→effect",
+      "stage": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-023"
+    },
+    {
+      "id": "EXEC-024",
+      "priority": "P1",
+      "title": "Писатель и редакция",
+      "owner": "ROL-017/018,W01…W18",
+      "criterion": "Book Bible, сцены, редакционный совет, реальный EPUB/DOCX",
+      "stage": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-024"
+    },
+    {
+      "id": "EXEC-025",
+      "priority": "P1",
+      "title": "Присяжный перевод",
+      "owner": "SRV-BACKEND-011-01…25",
+      "criterion": "настоящий POST /v7/translate/sworn; RU↔ES/EN; human-certification boundary",
+      "stage": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-025"
+    },
+    {
+      "id": "EXEC-026",
+      "priority": "P1",
+      "title": "Юридический анализ",
+      "owner": "ROL-020",
+      "criterion": "точные правовые редакции и первичные доказательства без выдуманных ссылок",
+      "stage": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-026"
+    },
+    {
+      "id": "EXEC-027",
+      "priority": "P1",
+      "title": "Документы и аналитика",
+      "owner": "ROL-022/023",
+      "criterion": "редактируемый XLSX,DOCX,PDF,PPTX с проверкой артефактов",
+      "stage": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-027"
+    },
+    {
+      "id": "EXEC-028",
+      "priority": "P1",
+      "title": "Зрение/UI/медиа",
+      "owner": "ROL-024…026",
+      "criterion": "визуальный E2E, настоящее PNG/MP4/ASR/TTS, права и разрешения",
+      "stage": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-028"
+    },
+    {
+      "id": "EXEC-029",
+      "priority": "P1",
+      "title": "Браузер и ПК",
+      "owner": "ROL-021,ROL-027",
+      "criterion": "реальное разрешённое действие с DOM/readback и idempotency",
+      "stage": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-029"
+    },
+    {
+      "id": "EXEC-030",
+      "priority": "P1",
+      "title": "Суперконтекст/эмбеддинги",
+      "owner": "C03,CTX,MOD-054/055",
+      "criterion": "dual-read index, точный retrieval, отсутствие потери отрицаний",
+      "stage": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-030"
+    },
+    {
+      "id": "EXEC-031",
+      "priority": "P2",
+      "title": "Характер и SelfState",
+      "owner": "ROL-004,NX26-INN-04",
+      "criterion": "стабильный source-linked стиль и мотивация без фиктивных прав",
+      "stage": "SELF_IMPROVEMENT",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-031"
+    },
+    {
+      "id": "EXEC-032",
+      "priority": "P2",
+      "title": "WorldTwin/причинность",
+      "owner": "NX26-INN-03/05",
+      "criterion": "предсказание до действия и measured-error после",
+      "stage": "SELF_IMPROVEMENT",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-032"
+    },
+    {
+      "id": "EXEC-033",
+      "priority": "P2",
+      "title": "Самопереписывание",
+      "owner": "ROL-015,MutationGarden",
+      "criterion": "две независимые измеримые версии с frozen eval, rollback и owner release",
+      "stage": "SELF_IMPROVEMENT",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-033"
+    },
+    {
+      "id": "EXEC-034",
+      "priority": "P2",
+      "title": "Самодистилляция",
+      "owner": "ROL-016,Trainer",
+      "criterion": "только разрешённые verified lessons; student лучше baseline на unseen",
+      "stage": "SELF_IMPROVEMENT",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-034"
+    },
+    {
+      "id": "EXEC-035",
+      "priority": "P2",
+      "title": "Латентные межмодельные связи",
+      "owner": "CouncilZeroText,BinaryIR",
+      "criterion": "semantic roundtrip+качество+payload/latency лучше baseline",
+      "stage": "SELF_IMPROVEMENT",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-035"
+    },
+    {
+      "id": "EXEC-036",
+      "priority": "P2",
+      "title": "Проверка 555 механизмов",
+      "owner": "NX26-COG/FIC/LIVE/CAP",
+      "criterion": "каждая идея имеет alias, handler или RESEARCH_ONLY, тест и evidence; без новых fake PID",
+      "stage": "SELF_IMPROVEMENT",
+      "native_status": "NOT_ATTESTED",
+      "source_location": "MegaCanon EXEC EXEC-036"
+    }
+  ],
+  "av": [
+    {
+      "id": "AV-001",
+      "priority": "P0",
+      "group": "A",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-002",
+      "priority": "P0",
+      "group": "A",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-003",
+      "priority": "P0",
+      "group": "A",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-004",
+      "priority": "P1",
+      "group": "A",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-005",
+      "priority": "P1",
+      "group": "A",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-006",
+      "priority": "P0",
+      "group": "A",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-007",
+      "priority": "P0",
+      "group": "A",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-008",
+      "priority": "P0",
+      "group": "B",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-009",
+      "priority": "P0",
+      "group": "B",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-010",
+      "priority": "P1",
+      "group": "B",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-011",
+      "priority": "P0",
+      "group": "B",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-012",
+      "priority": "P0",
+      "group": "B",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-013",
+      "priority": "P0",
+      "group": "B",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-014",
+      "priority": "P0",
+      "group": "B",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-015",
+      "priority": "P1",
+      "group": "B",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-016",
+      "priority": "P0",
+      "group": "B",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-017",
+      "priority": "P1",
+      "group": "B",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-018",
+      "priority": "P0",
+      "group": "C",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-019",
+      "priority": "P0",
+      "group": "C",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-020",
+      "priority": "P0",
+      "group": "C",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-021",
+      "priority": "P0",
+      "group": "C",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-022",
+      "priority": "P1",
+      "group": "C",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-023",
+      "priority": "P1",
+      "group": "C",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-024",
+      "priority": "P0",
+      "group": "C",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-025",
+      "priority": "P1",
+      "group": "C",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-026",
+      "priority": "P0",
+      "group": "C",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-027",
+      "priority": "P1",
+      "group": "C",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-028",
+      "priority": "P0",
+      "group": "D",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-029",
+      "priority": "P1",
+      "group": "D",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-030",
+      "priority": "P1",
+      "group": "D",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-031",
+      "priority": "P1",
+      "group": "D",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-032",
+      "priority": "P0",
+      "group": "D",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-033",
+      "priority": "P0",
+      "group": "D",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-034",
+      "priority": "P0",
+      "group": "D",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-035",
+      "priority": "P1",
+      "group": "D",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-036",
+      "priority": "P0",
+      "group": "D",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-037",
+      "priority": "P1",
+      "group": "D",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-038",
+      "priority": "P0",
+      "group": "E",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-039",
+      "priority": "P0",
+      "group": "E",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-040",
+      "priority": "P1",
+      "group": "E",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-041",
+      "priority": "P1",
+      "group": "E",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-042",
+      "priority": "P1",
+      "group": "E",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-043",
+      "priority": "P1",
+      "group": "E",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-044",
+      "priority": "P1",
+      "group": "E",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-045",
+      "priority": "P2",
+      "group": "E",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-046",
+      "priority": "P1",
+      "group": "F",
+      "phase": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-047",
+      "priority": "P1",
+      "group": "F",
+      "phase": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-048",
+      "priority": "P1",
+      "group": "F",
+      "phase": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-049",
+      "priority": "P2",
+      "group": "F",
+      "phase": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    },
+    {
+      "id": "AV-050",
+      "priority": "P1",
+      "group": "F",
+      "phase": "CAPABILITIES",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "av50"
+    }
+  ],
+  "au": [
+    {
+      "id": "AU-001",
+      "priority": "P0",
+      "group": "HOST_BOOT",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-002",
+      "priority": "P0",
+      "group": "HOST_BOOT",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-003",
+      "priority": "P0",
+      "group": "HOST_BOOT",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-004",
+      "priority": "P0",
+      "group": "HOST_BOOT",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-005",
+      "priority": "P0",
+      "group": "HOST_BOOT",
+      "repair_class": "RESTART_SAFE",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-006",
+      "priority": "P0",
+      "group": "HOST_BOOT",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-007",
+      "priority": "P0",
+      "group": "HOST_BOOT",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-008",
+      "priority": "P1",
+      "group": "HOST_BOOT",
+      "repair_class": "RESTART_SAFE",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-009",
+      "priority": "P0",
+      "group": "CONTROL_TRUST",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-010",
+      "priority": "P0",
+      "group": "CONTROL_TRUST",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-011",
+      "priority": "P0",
+      "group": "CONTROL_TRUST",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-012",
+      "priority": "P0",
+      "group": "CONTROL_TRUST",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-013",
+      "priority": "P0",
+      "group": "CONTROL_TRUST",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-014",
+      "priority": "P0",
+      "group": "CONTROL_TRUST",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-015",
+      "priority": "P1",
+      "group": "CONTROL_TRUST",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-016",
+      "priority": "P1",
+      "group": "CONTROL_TRUST",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-017",
+      "priority": "P0",
+      "group": "SERVICE_BOOT",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-018",
+      "priority": "P0",
+      "group": "SERVICE_BOOT",
+      "repair_class": "RESTART_SAFE",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-019",
+      "priority": "P0",
+      "group": "SERVICE_BOOT",
+      "repair_class": "RESTART_SAFE",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-020",
+      "priority": "P0",
+      "group": "SERVICE_BOOT",
+      "repair_class": "RESTART_SAFE",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-021",
+      "priority": "P0",
+      "group": "SERVICE_BOOT",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-022",
+      "priority": "P1",
+      "group": "SERVICE_BOOT",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-023",
+      "priority": "P1",
+      "group": "SERVICE_BOOT",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-024",
+      "priority": "P0",
+      "group": "SERVICE_BOOT",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-025",
+      "priority": "P1",
+      "group": "SERVICE_BOOT",
+      "repair_class": "RESTART_SAFE",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-026",
+      "priority": "P0",
+      "group": "FUNCTIONAL_EXECUTION",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-027",
+      "priority": "P0",
+      "group": "FUNCTIONAL_EXECUTION",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-028",
+      "priority": "P0",
+      "group": "FUNCTIONAL_EXECUTION",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-029",
+      "priority": "P0",
+      "group": "FUNCTIONAL_EXECUTION",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-030",
+      "priority": "P0",
+      "group": "FUNCTIONAL_EXECUTION",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-031",
+      "priority": "P0",
+      "group": "FUNCTIONAL_EXECUTION",
+      "repair_class": "RELEASE_CANARY",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-032",
+      "priority": "P0",
+      "group": "FUNCTIONAL_EXECUTION",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-033",
+      "priority": "P0",
+      "group": "FUNCTIONAL_EXECUTION",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-034",
+      "priority": "P0",
+      "group": "FUNCTIONAL_EXECUTION",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-035",
+      "priority": "P0",
+      "group": "FUNCTIONAL_EXECUTION",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TASKADMIN",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-036",
+      "priority": "P0",
+      "group": "MODEL_POOL_AND_INPUTS",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-037",
+      "priority": "P0",
+      "group": "MODEL_POOL_AND_INPUTS",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-038",
+      "priority": "P0",
+      "group": "MODEL_POOL_AND_INPUTS",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-039",
+      "priority": "P1",
+      "group": "MODEL_POOL_AND_INPUTS",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-040",
+      "priority": "P1",
+      "group": "MODEL_POOL_AND_INPUTS",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-041",
+      "priority": "P1",
+      "group": "MODEL_POOL_AND_INPUTS",
+      "repair_class": "RELEASE_CANARY",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-042",
+      "priority": "P1",
+      "group": "MODEL_POOL_AND_INPUTS",
+      "repair_class": "RELEASE_CANARY",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-043",
+      "priority": "P1",
+      "group": "MODEL_POOL_AND_INPUTS",
+      "repair_class": "RELEASE_CANARY",
+      "phase": "RESOURCE_MODEL",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-044",
+      "priority": "P0",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-045",
+      "priority": "P0",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-046",
+      "priority": "P0",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-047",
+      "priority": "P0",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "RESTART_SAFE",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-048",
+      "priority": "P0",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-049",
+      "priority": "P0",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-050",
+      "priority": "P1",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "RESTART_SAFE",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-051",
+      "priority": "P1",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-052",
+      "priority": "P1",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "RELEASE_CANARY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-053",
+      "priority": "P1",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-054",
+      "priority": "P1",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-055",
+      "priority": "P1",
+      "group": "AUTOREPAIR_AND_WATCHDOG",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "TRUST_HOST",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-056",
+      "priority": "P0",
+      "group": "DURABILITY_AND_SECURITY",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "BACKUP",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-057",
+      "priority": "P1",
+      "group": "DURABILITY_AND_SECURITY",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "BACKUP",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-058",
+      "priority": "P0",
+      "group": "DURABILITY_AND_SECURITY",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "BACKUP",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-059",
+      "priority": "P1",
+      "group": "DURABILITY_AND_SECURITY",
+      "repair_class": "RESTART_SAFE",
+      "phase": "BACKUP",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-060",
+      "priority": "P1",
+      "group": "DURABILITY_AND_SECURITY",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "BACKUP",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-061",
+      "priority": "P1",
+      "group": "DURABILITY_AND_SECURITY",
+      "repair_class": "RELEASE_CANARY",
+      "phase": "BACKUP",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-062",
+      "priority": "P0",
+      "group": "PHYSICAL_ACCEPTANCE",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-063",
+      "priority": "P1",
+      "group": "PHYSICAL_ACCEPTANCE",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-064",
+      "priority": "P1",
+      "group": "PHYSICAL_ACCEPTANCE",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-065",
+      "priority": "P1",
+      "group": "PHYSICAL_ACCEPTANCE",
+      "repair_class": "DRAIN_AND_RECOVER",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-066",
+      "priority": "P1",
+      "group": "PHYSICAL_ACCEPTANCE",
+      "repair_class": "RELEASE_CANARY",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-067",
+      "priority": "P1",
+      "group": "PHYSICAL_ACCEPTANCE",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-068",
+      "priority": "P1",
+      "group": "PHYSICAL_ACCEPTANCE",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-069",
+      "priority": "P1",
+      "group": "PHYSICAL_ACCEPTANCE",
+      "repair_class": "MONITOR_ONLY",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-070",
+      "priority": "P1",
+      "group": "PHYSICAL_ACCEPTANCE",
+      "repair_class": "NO_AUTO_MUTATION",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    },
+    {
+      "id": "AU-071",
+      "priority": "P2",
+      "group": "PHYSICAL_ACCEPTANCE",
+      "repair_class": "RELEASE_CANARY",
+      "phase": "ACCEPTANCE",
+      "native_status": "NOT_ATTESTED",
+      "full_detail_ref": "au71"
+    }
+  ],
+  "svc": [
+    {
+      "id": "SVC-001",
+      "name": "nox_autonomic_a_v12",
+      "group": "G0",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-002",
+      "name": "nox_autonomic_b_v12",
+      "group": "G0",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-003",
+      "name": "nox_autonomic_c_v12",
+      "group": "G0",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-004",
+      "name": "nox_control_poll",
+      "group": "G1",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-005",
+      "name": "nox_channels",
+      "group": "G1",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-006",
+      "name": "nox_selfmodel_v1",
+      "group": "G1",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-007",
+      "name": "nox_queue_watch_v1",
+      "group": "G1",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-008",
+      "name": "nox_lymph",
+      "group": "G2",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-009",
+      "name": "nox_global_ops_v12",
+      "group": "G2",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-010",
+      "name": "nox_metacognition_v12",
+      "group": "G2",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-011",
+      "name": "nox_gpu_owner_v1",
+      "group": "G3",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-012",
+      "name": "nox_dispatch_brain",
+      "group": "G3",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-013",
+      "name": "nox_selfwork",
+      "group": "G3",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-014",
+      "name": "nox_coder30b",
+      "group": "G4",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-015",
+      "name": "nox_cascade",
+      "group": "G4",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-016",
+      "name": "nox_judges",
+      "group": "G4",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-017",
+      "name": "nox_cards15_review_v1",
+      "group": "G4",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "SVC-018",
+      "name": "nox_selfwork_auto15",
+      "group": "G5",
+      "native_status": "NOT_ATTESTED"
+    }
+  ],
+  "aux": [
+    {
+      "id": "AUX-001",
+      "name": "nox_bringup_watch",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-002",
+      "name": "nox_integrator",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-003",
+      "name": "nox_v12_continuity",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-004",
+      "name": "nox_autonomy_cortex_v12",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-005",
+      "name": "nox_self_impl",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-006",
+      "name": "nox_web8080",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-007",
+      "name": "nox_body_llama",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-008",
+      "name": "nox_drive_sync",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-009",
+      "name": "nox_codermodel_0.5b",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-010",
+      "name": "nox_codermodel_1.5b",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-011",
+      "name": "nox_s03_memory_service",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-012",
+      "name": "nox_combank",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUX-013",
+      "name": "nox_sensory_vision",
+      "native_status": "NOT_ATTESTED"
+    }
+  ],
+  "channels": [
+    {
+      "id": "CH-01",
+      "name": "poller",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-02",
+      "name": "reports",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-03",
+      "name": "status",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-04",
+      "name": "tasks",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-05",
+      "name": "reportspage",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-06",
+      "name": "bridge",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-07",
+      "name": "drive",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-08",
+      "name": "upcycle",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-09",
+      "name": "watch",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-10",
+      "name": "channels",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CH-11",
+      "name": "lymph",
+      "native_status": "NOT_ATTESTED"
+    }
+  ],
+  "cpu": [
+    {
+      "id": "CPU-01",
+      "process": "UNATTESTED_NO_INVENTED_NAME",
+      "role": "TO_BE_DISCOVERED_FROM_LIVE_PID_PORT_POST",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CPU-02",
+      "process": "UNATTESTED_NO_INVENTED_NAME",
+      "role": "TO_BE_DISCOVERED_FROM_LIVE_PID_PORT_POST",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CPU-03",
+      "process": "UNATTESTED_NO_INVENTED_NAME",
+      "role": "TO_BE_DISCOVERED_FROM_LIVE_PID_PORT_POST",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CPU-04",
+      "process": "UNATTESTED_NO_INVENTED_NAME",
+      "role": "TO_BE_DISCOVERED_FROM_LIVE_PID_PORT_POST",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CPU-05",
+      "process": "UNATTESTED_NO_INVENTED_NAME",
+      "role": "TO_BE_DISCOVERED_FROM_LIVE_PID_PORT_POST",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CPU-06",
+      "process": "UNATTESTED_NO_INVENTED_NAME",
+      "role": "TO_BE_DISCOVERED_FROM_LIVE_PID_PORT_POST",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CPU-07",
+      "process": "UNATTESTED_NO_INVENTED_NAME",
+      "role": "TO_BE_DISCOVERED_FROM_LIVE_PID_PORT_POST",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CPU-08",
+      "process": "UNATTESTED_NO_INVENTED_NAME",
+      "role": "TO_BE_DISCOVERED_FROM_LIVE_PID_PORT_POST",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "CPU-09",
+      "process": "UNATTESTED_NO_INVENTED_NAME",
+      "role": "TO_BE_DISCOVERED_FROM_LIVE_PID_PORT_POST",
+      "native_status": "NOT_ATTESTED"
+    }
+  ],
+  "workers": [
+    {
+      "id": "AUTO-01",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-02",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-03",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-04",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-05",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-06",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-07",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-08",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-09",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-10",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-11",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-12",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-13",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-14",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "AUTO-15",
+      "native_status": "NOT_ATTESTED"
+    }
+  ],
+  "deps": [
+    {
+      "id": "DEP-001",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-002",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-003",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-004",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-005",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-006",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-007",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-008",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-009",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-010",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-011",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-012",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-013",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-014",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-015",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-016",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-017",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-018",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-019",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-020",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-021",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-022",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-023",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    },
+    {
+      "id": "DEP-024",
+      "native_status": "NOT_ATTESTED",
+      "type": "SOURCE_REGISTRY_DEPENDENCY"
+    }
+  ],
+  "roles": [
+    {
+      "id": "NX26-ROLE-001",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-002",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-003",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-004",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-005",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-006",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-007",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-008",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-009",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-010",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-011",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-012",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-013",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-014",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-015",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-016",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-017",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-018",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-019",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-020",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-021",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-022",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-023",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-024",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-025",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-026",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-027",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-028",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-029",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    },
+    {
+      "id": "NX26-ROLE-030",
+      "source_status": "ROLE_PROPOSAL_ONLY",
+      "native_status": "NOT_ATTESTED"
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "NX26-COG-001",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-002",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-003",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-004",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-005",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-006",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-007",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-008",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-009",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-010",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-011",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-012",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-013",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-014",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-015",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-016",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-017",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-018",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-019",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-020",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-021",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-022",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-023",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-024",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-025",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-026",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-027",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-028",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-029",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-030",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-031",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-032",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-033",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-034",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-035",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-036",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-037",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-038",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-039",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-040",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-041",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-042",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-043",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-044",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-045",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-046",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-047",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-048",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-049",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-050",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-051",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-052",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-053",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-054",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-055",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-056",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-057",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-058",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-059",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-060",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-061",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-062",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-063",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-064",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-065",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-066",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-067",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-068",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-069",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-070",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-071",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-072",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-073",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-074",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-075",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-076",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-077",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-078",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-079",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-080",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-081",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-082",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-083",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-084",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-085",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-086",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-087",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-088",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-089",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-090",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-091",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-092",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-093",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-094",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-095",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-096",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-097",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-098",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-099",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-100",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-101",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-102",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-103",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-104",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-105",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-106",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-107",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-108",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-109",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-110",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-111",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-112",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-113",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-114",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-115",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-116",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-117",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-118",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-119",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-COG-120",
+      "family": "COG",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-001",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-002",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-003",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-004",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-005",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-006",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-007",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-008",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-009",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-010",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-011",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-012",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-013",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-014",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-015",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-016",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-017",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-018",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-019",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-020",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-021",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-022",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-023",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-024",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-025",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-026",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-027",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-028",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-029",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-030",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-031",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-032",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-033",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-034",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-FIC-035",
+      "family": "FIC",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-001",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-002",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-003",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-004",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-005",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-006",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-007",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-008",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-009",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-010",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-011",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-012",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-013",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-014",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-015",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-016",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-017",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-018",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-019",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-020",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-021",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-022",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-023",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-024",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-025",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-026",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-027",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-028",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-029",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-030",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-031",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-032",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-033",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-034",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-035",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-036",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-037",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-038",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-039",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-040",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-041",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-042",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-043",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-044",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-045",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-046",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-047",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-048",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-049",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-050",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-051",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-052",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-053",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-054",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-055",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-056",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-057",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-058",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-059",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-060",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-061",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-062",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-063",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-064",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-065",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-066",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-067",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-068",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-069",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-070",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-071",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-072",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-073",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-074",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-075",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-076",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-077",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-078",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-079",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-080",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-081",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-082",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-083",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-084",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-085",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-086",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-087",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-088",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-089",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-090",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-091",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-092",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-093",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-094",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-095",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-096",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-097",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-098",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-099",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-LIVE-100",
+      "family": "LIVE",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-001",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-002",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-003",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-004",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-005",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-006",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-007",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-008",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-009",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-010",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-011",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-012",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-013",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-014",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-015",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-016",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-017",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-018",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-019",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-020",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-021",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-022",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-023",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-024",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-025",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-026",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-027",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-028",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-029",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-030",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-031",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-032",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-033",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-034",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-035",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-036",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-037",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-038",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-039",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-040",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-041",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-042",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-043",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-044",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-045",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-046",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-047",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-048",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-049",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-050",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-051",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-052",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-053",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-054",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-055",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-056",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-057",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-058",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-059",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-060",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-061",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-062",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-063",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-064",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-065",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-066",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-067",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-068",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-069",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-070",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-071",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-072",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-073",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-074",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-075",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-076",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-077",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-078",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-079",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-080",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-081",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-082",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-083",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-084",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-085",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-086",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-087",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-088",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-089",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-090",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-091",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-092",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-093",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-094",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-095",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-096",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-097",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-098",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-099",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-100",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-101",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-102",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-103",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-104",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-105",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-106",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-107",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-108",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-109",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-110",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-111",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-112",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-113",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-114",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-115",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-116",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-117",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-118",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-119",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-120",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-121",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-122",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-123",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-124",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-125",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-126",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-127",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-128",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-129",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-130",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-131",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-132",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-133",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-134",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-135",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-136",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-137",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-138",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-139",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-140",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-141",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-142",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-143",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-144",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-145",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-146",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-147",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-148",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-149",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-150",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-151",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-152",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-153",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-154",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-155",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-156",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-157",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-158",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-159",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-160",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-161",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-162",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-163",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-164",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-165",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-166",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-167",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-168",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-169",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-170",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-171",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-172",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-173",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-174",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-175",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-176",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-177",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-178",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-179",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-180",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-181",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-182",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-183",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-184",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-185",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-186",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-187",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-188",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-189",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-190",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-191",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-192",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-193",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-194",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-195",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-196",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-197",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-198",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-199",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-200",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-201",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-202",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-203",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-204",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-205",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-206",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-207",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-208",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-209",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-210",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-211",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-212",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-213",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-214",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-215",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-216",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-217",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-218",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-219",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-220",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-221",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-222",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-223",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-224",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-225",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-226",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-227",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-228",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-229",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-230",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-231",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-232",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-233",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-234",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-235",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-236",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-237",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-238",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-239",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-240",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-241",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-242",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-243",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-244",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-245",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-246",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-247",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-248",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-249",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-250",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-251",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-252",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-253",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-254",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-255",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-256",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-257",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-258",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-259",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-260",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-261",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-262",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-263",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-264",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-265",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-266",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-267",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-268",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-269",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-270",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-271",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-272",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-273",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-274",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-275",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-276",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-277",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-278",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-279",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-280",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-281",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-282",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-283",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-284",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-285",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-286",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-287",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-288",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-289",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-290",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-291",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-292",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-293",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-294",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-295",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-296",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-297",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-298",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-299",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    },
+    {
+      "id": "NX26-CAP-300",
+      "family": "CAP",
+      "source_status": "RESEARCH_CANDIDATE",
+      "native_status": "NOT_ATTESTED",
+      "approved_task_id": null
+    }
+  ],
+  "map_version": "4.1",
+  "native_installation_claimed": false,
+  "qualification": "SOURCE_CATALOG_UNVERIFIED_NATIVE_K1",
+  "immutable_policies": [
+    "COLD_MODEL_WEIGHTS_NO_BACKUP",
+    "PROTECT_HOT_WARM_OPEN_FDS",
+    "PROTECT_S03_AND_COMBANK",
+    "NO_OWNER_STOP_CAS_FENCE_BYPASS",
+    "ONE_CONTROL_POLLER",
+    "NO_FAKE_TASKS",
+    "UNKNOWN_EFFECT_NO_REPLAY"
+  ]
+}
