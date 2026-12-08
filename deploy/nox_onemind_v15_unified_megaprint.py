@@ -232,7 +232,7 @@ class ReviewEngine:
             result=KEEP if m.independent_accepted else REJECT
         else:
             result=KEEP if m.independent_accepted and m.lesson_proven else HOLD
-        if result in (RESEARCH,DEEPEN,REPLAN,BUILD) and m.new_material_evidence:
+        if result in (RESEARCH,DEEPEN,REPLAN,BUILD):
             key=(task_ref,revision,phase,evidence_ref)
             self.seen[key]=self.seen.get(key,0)+1
             if self.seen[key]>self.max_revisits:return HOLD
@@ -357,7 +357,8 @@ def sworn_gate(c):
     if not c.opus_model_attested:return "HOLD_OPUS_MODEL_NOT_ATTESTED"
     if not(c.legal_seed_verified and c.legal_claims_have_exact_passages):
         return "HOLD_UNVERIFIED_LEGAL_CLAIMS"
-    return ("HUMAN_CERTIFIED_WITH_VERIFIABLE_SIGNATURE" if c.human_jurado_signed
+    # A model boolean is not a cryptographic certificate or a jurado identity.
+    return ("HOLD_NATIVE_JURADO_SIGNATURE_VERIFICATION" if c.human_jurado_signed
             else "MACHINE_DRAFT_NOT_OFFICIAL_SWORN")
 
 @dataclass(frozen=True)
@@ -445,6 +446,7 @@ def selftest():
     sworn=SwornTranslation(123,example,1,2,True,True,True,True,False,False)
     assert sworn_gate(sworn)=="MACHINE_DRAFT_NOT_OFFICIAL_SWORN"
     assert sworn_gate(replace(sworn,nllb_noncommercial=True))=="HOLD_NLLB_NC_FOR_PRODUCTION"
+    assert sworn_gate(replace(sworn,human_jurado_signed=True))=="HOLD_NATIVE_JURADO_SIGNATURE_VERIFICATION"
     assert sworn_gate(replace(sworn,legal_seed_verified=False))=="HOLD_UNVERIFIED_LEGAL_CLAIMS"
     photo=PhotoTask(123,example,100,True,True,False,False,True,True,"b"*64)
     assert photo_gate(photo)=="PHOTO_OUTPUT_NEEDS_NATIVE_VISUAL_REVIEW"
@@ -568,6 +570,102 @@ def prior_effects_unknown():
             REPORTS/"NOX_ONEMIND_V14_UNIFIED_MEGAPRINT.json").is_file():
         return True
     return False
+
+def native_model_census():
+    """Only on-disk presence against pinned model_map and tier policy.
+    A matching filename NEVER proves hash, loaded weights or usable inference.
+    """
+    import fnmatch
+    report={"catalog_expected":91,"catalog_entries":0,"files_present":0,
+            "files_missing":0,"hot_present":0,"warm_present":0,
+            "cold_on_disk":0,"weights_loaded":"UNVERIFIED",
+            "model_inference":"UNVERIFIED","status":"UNKNOWN"}
+    try:
+        models=json.loads(raw_regular(CHECKOUT/"deploy/model_map.json",150000))
+        policy=json.loads(raw_regular(CHECKOUT/"deploy/nox_v138_weight_tiers.json",12000))
+        tiers=policy["tiers"]
+        if type(models) is not dict or len(models)!=91:
+            raise GuardError("HOLD_MODEL_CATALOG")
+        tier_by_name={}
+        for tier in ("hot","warm","cold"):
+            for name in tiers[tier]:
+                if name in tier_by_name:raise GuardError("HOLD_MODEL_TIER_DUP")
+                tier_by_name[name]=tier
+        if len(tier_by_name)!=91:
+            raise GuardError("HOLD_MODEL_TIER_INCOMPLETE")
+        for entry in models.values():
+            if type(entry) is not dict or entry.get("name") not in tier_by_name:
+                raise GuardError("HOLD_MODEL_CATALOG_ENTRY")
+            report["catalog_entries"]+=1
+            rel=entry.get("path")
+            pattern=entry.get("include")
+            if type(rel) is not str or type(pattern) is not str:
+                raise GuardError("HOLD_MODEL_PATH")
+            p=Path(rel)
+            if p.is_absolute() or ".." in p.parts or not p.parts or p.parts[0]!="models":
+                raise GuardError("HOLD_MODEL_PATH")
+            folder=ROOT/p
+            found=False
+            if folder.is_dir() and not folder.is_symlink():
+                files_seen=0
+                for directory,subdirs,filenames in os.walk(folder,followlinks=False):
+                    subdirs[:]=[d for d in subdirs if not (Path(directory)/d).is_symlink()]
+                    for fname in filenames:
+                        files_seen+=1
+                        if files_seen>2500:break
+                        candidate=Path(directory)/fname
+                        if not candidate.is_symlink() and fnmatch.fnmatch(fname,pattern):
+                            found=True
+                            break
+                    if found or files_seen>2500:break
+            if found:
+                report["files_present"]+=1
+                tier=tier_by_name[entry["name"]]
+                if tier=="hot":report["hot_present"]+=1
+                elif tier=="warm":report["warm_present"]+=1
+                else:report["cold_on_disk"]+=1
+            else:report["files_missing"]+=1
+        report["status"]="FILE_PRESENCE_ONLY_NOT_INFERENCE_ATTESTED"
+    except (OSError,ValueError,TypeError,KeyError,GuardError) as e:
+        report["status"]="HOLD_CENSUS_"+(str(e) if type(e) is GuardError else type(e).__name__)
+    return report
+
+def native_service_census():
+    """Supervisor state+auto-restart config evidence, not proof of reboot recovery."""
+    report={"services_expected":18,"services_registered":0,
+            "running":0,"autostart_config_count":0,
+            "autorestart_config_count":0,"reboot_test":"NOT_PERFORMED",
+            "status":"UNKNOWN"}
+    try:
+        register=json.loads(raw_regular(CHECKOUT/"deploy/nox_supercode_v12_contract.json",2500000))
+        names=[row["name"].split("=",1)[-1] for row in register["entries"]
+               if row.get("ns")=="SVC" and str(row.get("name","")).startswith("Supervisor=")]
+        if len(names)!=18 or len(set(names))!=18:
+            raise GuardError("HOLD_SERVICE_CATALOG")
+        p=subprocess.run(["supervisorctl","status"],text=True,capture_output=True,
+                         timeout=20,check=False,stdin=subprocess.DEVNULL)
+        if p.returncode:raise GuardError("HOLD_SUPERVISOR")
+        status={}
+        for line in p.stdout.splitlines():
+            parts=line.split()
+            if len(parts)>=2:status[parts[0]]=parts[1]
+        for name in names:
+            if name in status:
+                report["services_registered"]+=1
+                if status[name]=="RUNNING":report["running"]+=1
+            filename=Path("/etc/supervisor/conf.d")/(name+".conf")
+            if filename.is_file() and not filename.is_symlink():
+                data=raw_regular(filename,100000).decode("utf-8")
+                if "[program:"+name+"]" in data:
+                    if re.search(r"(?m)^\s*autostart\s*=\s*true\s*$",data):
+                        report["autostart_config_count"]+=1
+                    if re.search(r"(?m)^\s*autorestart\s*=\s*true\s*$",data):
+                        report["autorestart_config_count"]+=1
+        report["status"]="SUPERVISOR_CONFIG_OBSERVED_REBOOT_UNVERIFIED"
+    except (OSError,ValueError,TypeError,KeyError,GuardError) as e:
+        report["status"]="HOLD_SERVICES_"+(str(e) if type(e) is GuardError else type(e).__name__)
+    return report
+
 def capabilities():
     # These are exact required integration endpoints, not running implementations.
     return {
@@ -582,6 +680,8 @@ def capabilities():
      "poller_v4":"PRIVATE_CANDIDATE_NOT_CUTOVER",
      "independent_COMBANK":"NO_FRESH_NATIVE_RECEIPT",
      "S03_replay":"NO_FRESH_RESTART_REPLAY",
+     "autostart_after_reboot":"NOT_NATIVE_REBOOT_TESTED",
+     "model_weights_all_downloaded":"NOT_ATTESTED",
     }
 def native_run():
     verify_source()
@@ -604,6 +704,7 @@ def native_run():
                "clusters":32,"canonical_opcodes":38,"links":45,
                "IR":12,"C05_phases":7,"wave_max":12,
                "selftest":selftest(),"before":pre,"capabilities":capabilities(),
+               "models":native_model_census(),"services":native_service_census(),
                "actual_15_tasks_accepted":False,"full_autonomy_attested":False,
                "native_actions":[]}
         if pre["stop_active"]:
@@ -642,11 +743,14 @@ def native_run():
         audit["global_readback_rc"]=check["rc"]
         receipt=native_receipt(REPORTS/"NOX_V137_K1_GLOBAL_READBACK.json",
                                check["started"])
-        v136=native_receipt(REPORTS/"NOX_V136_AUTO15_NATIVE_24X7.json",
-                            audit["native_actions"][-1]["started"] if
-                            audit["native_actions"] and
-                            audit["native_actions"][-1]["stage"]==
-                            "nox_v136_auto15_native_24x7.py" else time.time()+1)
+        # Read-only V136 sampling is permitted even if a prior attempt is held.
+        observed=next((x.get("started") for x in audit["native_actions"]
+                       if x.get("stage")=="nox_v136_auto15_native_24x7.py"),None)
+        if observed is None:
+            v136_audit=run_native("nox_v136_auto15_native_24x7.py",[],90)
+            audit["v136_observation_rc"]=v136_audit["rc"]
+            observed=v136_audit["started"]
+        v136=native_receipt(REPORTS/"NOX_V136_AUTO15_NATIVE_24X7.json",observed)
         audit["fleet_15_physical_verified"]=(check["rc"]==0 and
             receipt is not None and
             receipt.get("status")=="FLEET_15_PHYSICAL_OBSERVED_NOT_PRODUCTION_ACCEPTED" and
@@ -656,9 +760,11 @@ def native_run():
         audit["owner_after"]=root_snapshot()["owner"]
         audit["completed_at"]=utc()
         # The source release never implies accepted TaskIDs or sworn/photo output.
-        audit["status"]=("FLEET_15_PHYSICAL_ONLY_NOT_ACCEPTED"
-                         if audit["fleet_15_physical_verified"] else
-                         "HOLD_PARTIAL_OR_UNKNOWN_NATIVE_EFFECTS")
+        if audit["fleet_15_physical_verified"]:
+            audit["status"]="FLEET_15_PHYSICAL_ONLY_NOT_ACCEPTED"
+        elif audit["status"]=="NATIVE_ATTEMPTED_READBACK_REQUIRED":
+            audit["status"]="HOLD_PARTIAL_OR_UNKNOWN_NATIVE_EFFECTS"
+        # Preserve causal HOLD reason when attempting only readback.
         durable_json(OUT,audit)
         return audit
 def main(argv=None):
@@ -669,7 +775,8 @@ def main(argv=None):
         print(json.dumps(selftest(),sort_keys=True));return 0
     if args.mode=="audit":
         data={"schema":SCHEMA,"status":"AUDIT_READ_ONLY_NOT_ATTESTED",
-              "observed":root_snapshot(),"capabilities":capabilities()}
+              "observed":root_snapshot(),"capabilities":capabilities(),
+              "models":native_model_census(),"services":native_service_census()}
         print(json.dumps(data,sort_keys=True));return 0
     try:
         obj=native_run()
