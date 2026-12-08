@@ -1,0 +1,347 @@
+{
+  "schema": "NOX.Passport.Integrated.v12.13.SuperCodeOnly",
+  "version": "v12.13.2026-12-08",
+  "instructions_version": "0.0.6",
+  "status": "SOURCE_PROPOSED_BINARY_FIRST_NOT_K1_ACTIVE",
+  "owner_change": "INTERNAL_NOX_TRAFFIC_MUST_USE_ONLY_CANONICAL_SUPERCODE_FROM_PASSPORT",
+  "scope": [
+    "C01_C08_KERNEL",
+    "CL001_CL032",
+    "AUTO01_AUTO15",
+    "CASCADE_AND_COUNCIL",
+    "COMBANK_AND_S03_ADAPTER",
+    "MUTATION_GARDEN",
+    "GAP_ENGINE",
+    "ROLE_AND_MODEL_ROUTER"
+  ],
+  "canonical_source": "deploy/nox_supercode_v12_contract.json",
+  "canonical_sha": "d8c0dce6d8be7173b8767b00b2b96c66a392f725",
+  "registry_count": 4524,
+  "namespaces_count": 74,
+  "opcode_count": 38,
+  "unregistered_new_opcode_count": 0,
+  "proposal_ids_created": 100,
+  "original_taskid_created": 0,
+  "prior_deep_passport": "deploy/nox_passport_integrated_v12_12.json",
+  "prior_deep_passport_sha": "3b751e0a30b7d9a390ef09237cb97432b5e1dc93",
+  "prior_self100_index_sha": "470a35514de71d538916cf5a143c6be8fd25760f",
+  "self100_addendum": "deploy/nox_selfmind_100_v12_13.json",
+  "self100_blob": "3aec3092b44883b18c95dd8543fac128956024fa",
+  "binary_policy": "deploy/nox_supercode_only_v12_13.json",
+  "binary_policy_blob": "79de5e8a3b913a45f9a970ea5e84cc4820b6eff5",
+  "binary_codec": "deploy/nox_supercode_binary_v12_13.py",
+  "binary_codec_blob": "ea4ae51ffad1dbc445e390d9ca03a4eb6ee10fc4",
+  "binary_runtime_compiled": "state/nox_supercode_v12_13/registry.nxb",
+  "binary_transport": {
+    "source_only": true,
+    "format": "!IHHQQQQIII",
+    "size_bytes": 52,
+    "field_names": [
+      "magic",
+      "version",
+      "canonical_opcode",
+      "registered_code64",
+      "object_ref",
+      "trace_ref",
+      "task_ref",
+      "stop_epoch",
+      "flags",
+      "crc32"
+    ],
+    "content_ref_only": true,
+    "no_text_prompts_between_subsystems": true,
+    "no_json_internal_messages": true,
+    "no_new_opcodes": true,
+    "crc32_is_not_authorization": true,
+    "ownerport_approval_remains_separate": true
+  },
+  "boundary_rules": {
+    "input": "EDGE transforms human texts, documents, web pages, audio into authorized canonical object refs",
+    "internal": "Code64+numeric opcodes+typed binary frames only",
+    "model_forward": "Trusted isolated adapter may deference ACL-protected content to tokenize model input",
+    "s03": "One authoritative S03 data store; stores content safely but only numeric refs move across modules",
+    "output": "EDGE renders final answer in human-readable natural language",
+    "logs": "Code64+timestamps+sanitized numeric error codes; text debug only externally, access-controlled"
+  },
+  "all_100_new_ideas": [
+    {
+      "id": "SM01",
+      "priority": "P0",
+      "count": 10,
+      "canonical_runtime_opcodes": [
+        {
+          "name": "READ_RUNTIME_STATE",
+          "code": 4121
+        },
+        {
+          "name": "RECONCILE_REGISTRY",
+          "code": 4133
+        },
+        {
+          "name": "LOAD_CONTEXT",
+          "code": 4101
+        },
+        {
+          "name": "FINAL_RECHECK",
+          "code": 4116
+        }
+      ],
+      "status": "DESIGN_ONLY_TYPED_OPCODE_MAPPING_NOT_INSTALLED"
+    },
+    {
+      "id": "SM02",
+      "priority": "P0",
+      "count": 10,
+      "canonical_runtime_opcodes": [
+        {
+          "name": "WATCH_HEARTBEAT",
+          "code": 4132
+        },
+        {
+          "name": "READ_RUNTIME_STATE",
+          "code": 4121
+        },
+        {
+          "name": "STOP_SCOPE",
+          "code": 4120
+        },
+        {
+          "name": "RESERVE_GPU",
+          "code": 4123
+        },
+        {
+          "name": "YIELD_GPU",
+          "code": 4124
+        }
+      ],
+      "status": "DESIGN_ONLY_TYPED_OPCODE_MAPPING_NOT_INSTALLED"
+    },
+    {
+      "id": "SM03",
+      "priority": "P0",
+      "count": 10,
+      "canonical_runtime_opcodes": [
+        {
+          "name": "RECONCILE_REGISTRY",
+          "code": 4133
+        },
+        {
+          "name": "STEP0_DEPS",
+          "code": 4099
+        },
+        {
+          "name": "STEP0_ACCEPTANCE",
+          "code": 4100
+        },
+        {
+          "name": "OPPORTUNITY_SCOUT",
+          "code": 4106
+        }
+      ],
+      "status": "DESIGN_ONLY_TYPED_OPCODE_MAPPING_NOT_INSTALLED"
+    },
+    {
+      "id": "SM04",
+      "priority": "P1",
+      "count": 10,
+      "canonical_runtime_opcodes": [
+        {
+          "name": "CODE_STAGE_PATCH",
+          "code": 4128
+        },
+        {
+          "name": "CODE_TEST",
+          "code": 4129
+        },
+        {
+          "name": "CODE_REVIEW",
+          "code": 4130
+        },
+        {
+          "name": "CODE_ROLLBACK",
+          "code": 4131
+        }
+      ],
+      "status": "DESIGN_ONLY_TYPED_OPCODE_MAPPING_NOT_INSTALLED"
+    },
+    {
+      "id": "SM05",
+      "priority": "P1",
+      "count": 10,
+      "canonical_runtime_opcodes": [
+        {
+          "name": "STEP0_GOAL",
+          "code": 4098
+        },
+        {
+          "name": "WAVE_DISPATCH",
+          "code": 4107
+        },
+        {
+          "name": "MERGE_CONTRIBUTIONS",
+          "code": 4112
+        },
+        {
+          "name": "SYNTHESIZE",
+          "code": 4113
+        },
+        {
+          "name": "LOAD_CONTEXT",
+          "code": 4101
+        }
+      ],
+      "status": "DESIGN_ONLY_TYPED_OPCODE_MAPPING_NOT_INSTALLED"
+    },
+    {
+      "id": "SM06",
+      "priority": "P1",
+      "count": 10,
+      "canonical_runtime_opcodes": [
+        {
+          "name": "ROUTE_MODEL",
+          "code": 4122
+        },
+        {
+          "name": "COMPRESS_CONTEXT",
+          "code": 4127
+        },
+        {
+          "name": "CODE_TEST",
+          "code": 4129
+        },
+        {
+          "name": "CHECK_SOURCE",
+          "code": 4103
+        }
+      ],
+      "status": "DESIGN_ONLY_TYPED_OPCODE_MAPPING_NOT_INSTALLED"
+    },
+    {
+      "id": "SM07",
+      "priority": "P0",
+      "count": 10,
+      "canonical_runtime_opcodes": [
+        {
+          "name": "WAVE_DISPATCH",
+          "code": 4107
+        },
+        {
+          "name": "ADVISOR_SUBMIT",
+          "code": 4104
+        },
+        {
+          "name": "WAVE_REVIEW",
+          "code": 4110
+        },
+        {
+          "name": "GET_ACCEPTED_TASK",
+          "code": 4134
+        }
+      ],
+      "status": "DESIGN_ONLY_TYPED_OPCODE_MAPPING_NOT_INSTALLED"
+    },
+    {
+      "id": "SM08",
+      "priority": "P1",
+      "count": 10,
+      "canonical_runtime_opcodes": [
+        {
+          "name": "LOAD_CONTEXT",
+          "code": 4101
+        },
+        {
+          "name": "CHECK_SOURCE",
+          "code": 4103
+        },
+        {
+          "name": "COMBANK_ACCEPT",
+          "code": 4117
+        },
+        {
+          "name": "SAVE_S03_MEMORY",
+          "code": 4119
+        }
+      ],
+      "status": "DESIGN_ONLY_TYPED_OPCODE_MAPPING_NOT_INSTALLED"
+    },
+    {
+      "id": "SM09",
+      "priority": "P1",
+      "count": 10,
+      "canonical_runtime_opcodes": [
+        {
+          "name": "WEB_RESEARCH",
+          "code": 4105
+        },
+        {
+          "name": "FETCH_SOURCE",
+          "code": 4102
+        },
+        {
+          "name": "CHECK_SOURCE",
+          "code": 4103
+        },
+        {
+          "name": "RELEASE_RESPONSE",
+          "code": 4118
+        }
+      ],
+      "status": "DESIGN_ONLY_TYPED_OPCODE_MAPPING_NOT_INSTALLED"
+    },
+    {
+      "id": "SM10",
+      "priority": "P0",
+      "count": 10,
+      "canonical_runtime_opcodes": [
+        {
+          "name": "WATCH_HEARTBEAT",
+          "code": 4132
+        },
+        {
+          "name": "RECONCILE_REGISTRY",
+          "code": 4133
+        },
+        {
+          "name": "FINAL_RECHECK",
+          "code": 4116
+        },
+        {
+          "name": "STOP_SCOPE",
+          "code": 4120
+        }
+      ],
+      "status": "DESIGN_ONLY_TYPED_OPCODE_MAPPING_NOT_INSTALLED"
+    }
+  ],
+  "total_improvements_from_previous_context": 276,
+  "mental_claims": {
+    "self_state": "MEASURABLE_RUNTIME_MODEL",
+    "self_gap": "CANONICAL_SOURCE_INVENTORY_AND_EVIDENCE",
+    "self_build": "ISOLATED_PATCH_CANDIDATES_AND_INDEPENDENT_ACCEPTANCE",
+    "subjective_consciousness": "NOT_PROVEN_AND_NOT_AN_ACCEPTANCE_TARGET",
+    "no_unapproved_live_core_self_rewrite": true
+  },
+  "staged_release_steps": [
+    "SOURCE_VERIFY_CANONICAL_4524_CODE64_FNV",
+    "CHECK_38_ALLOWED_OPCODE_CODES_4097_4134",
+    "SOURCE_TEST_52_BYTE_FRAME_AND_CRC_AND_NEGATIVE_CASES",
+    "COMPILE_BINARY_REGISTRY_AT_EXACT_TRUSTED_K1",
+    "EDGE_ADAPTER_BRIDGE_TEST_IN_SANDBOX_NO_TEXT_BUS",
+    "C01_C08_CANARY_ONLY_AFTER_NATIVE_OWNER_APPROVAL",
+    "AUTO15_CANARY_WITH_OWNER_SCOPE_AND_STOP_EPOCH",
+    "COMBANK_S03_READBACK_AND_PRODUCTION_RAMP",
+    "NO_UNAPPROVED_GLOBAL_CUTOVER"
+  ],
+  "physical_trust": {
+    "source_test_is_native": false,
+    "k1_binary_compilation_attested": false,
+    "auto15_native_workers_attested": false,
+    "real_combank_accepted": false,
+    "real_s03_replay": false,
+    "installed_in_k1": false,
+    "last_known_git_branch_head": "ff9f543994f641267a1b35d90cc3fe63a742e7de"
+  },
+  "source_chat_requested": "https://chatgpt.com/share/6b176396-772c-83ed-a5dc-c0496576d17a",
+  "share_access": "HTTP_503_DONT_INVENT_CONTENT",
+  "new_decision": "TEXT_SOURCE_ALLOWED_AT_EDGE_AND_ENCRYPTED_CONTENT_STORAGE_ONLY; INTERNAL_ORCHESTRATION_SUPERCODE_ONLY"
+}

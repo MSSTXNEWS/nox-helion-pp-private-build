@@ -1,0 +1,3476 @@
+{
+  "schema": "NOX.SelfMind.100.IntegratedAddendum.v12.13",
+  "instructions_version": "0.0.6",
+  "date": "2026-12-08",
+  "intent": "Operational self-awareness, autonomous safe boot/gap detection/code proposals, NOT proof of subjective consciousness",
+  "user_share_url": "https://chatgpt.com/share/6b176396-772c-83ed-a5dc-c0496576d17a",
+  "share_readback": "UNAVAILABLE_HTTP_503_AND_AUTHENTICATED_FALLBACK_20261208",
+  "evidence_scope": "Rooted in previously verified NOX canon + independent external research; NOT source-derived from unavailable new share",
+  "upstream_master": "https://docs.google.com/document/d/1mPvQXfNp7Wvq8orXH8HD4hcpWLZZ62LKiUfdIdX6ByI/edit",
+  "upstream_megacanon": "https://docs.google.com/document/d/1X5JnXssGZxFscYlewDsbVYYZoCZwnjUYvEBzWhy5_W0/edit",
+  "previous_passport_blob": "3b751e0a30b7d9a390ef09237cb97432b5e1dc93",
+  "existing_upgrades": 176,
+  "new_upgrades": 100,
+  "total_upgrades": 276,
+  "groups": [
+    {
+      "id": "SM01",
+      "title": "SelfState — операционное самопонимание",
+      "owner": "C01/C08",
+      "priority": "P0",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "crosswalk": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "external_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "count": 10
+    },
+    {
+      "id": "SM02",
+      "title": "Homeostasis — автономный жизненный цикл служб",
+      "owner": "SVC-001…010/AUX-014",
+      "priority": "P0",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "crosswalk": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "external_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "count": 10
+    },
+    {
+      "id": "SM03",
+      "title": "SelfGap — обнаружение недостающих способностей",
+      "owner": "C02/C07/CapabilityGraph",
+      "priority": "P0",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "crosswalk": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "external_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "count": 10
+    },
+    {
+      "id": "SM04",
+      "title": "SelfBuild — самостоятельное написание недостающего кода",
+      "owner": "ROL-011…015/C07/C08",
+      "priority": "P1",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "crosswalk": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "external_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "count": 10
+    },
+    {
+      "id": "SM05",
+      "title": "OneMind Workspace — связывание ядер через код",
+      "owner": "C01…C08",
+      "priority": "P1",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "crosswalk": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "external_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "count": 10
+    },
+    {
+      "id": "SM06",
+      "title": "MicroSchool — дистилляция и обучение микромоделей",
+      "owner": "C06/ROL-016",
+      "priority": "P1",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "crosswalk": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "external_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "count": 10
+    },
+    {
+      "id": "SM07",
+      "title": "AUTO15 и консилиум — физические исполнители",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "priority": "P0",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "crosswalk": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "external_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "count": 10
+    },
+    {
+      "id": "SM08",
+      "title": "S03 и модель мира — долговременная память",
+      "owner": "C03/AUX-011",
+      "priority": "P1",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "crosswalk": [
+        "B07",
+        "B08"
+      ],
+      "external_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "count": 10
+    },
+    {
+      "id": "SM09",
+      "title": "Ассистентные навыки — интернет, код, мультимодальность",
+      "owner": "ROL-001…030/ToolPort",
+      "priority": "P1",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "crosswalk": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "external_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "count": 10
+    },
+    {
+      "id": "SM10",
+      "title": "Доказательства, безопасность и физическая зрелость",
+      "owner": "C08/COMBANK/K1",
+      "priority": "P0",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "crosswalk": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "external_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "count": 10
+    }
+  ],
+  "concepts": [
+    {
+      "id": "NX26-SELF-001",
+      "group_id": "SM01",
+      "priority": "P0",
+      "owner": "C01/C08",
+      "name": "Единый SelfState Snapshot",
+      "implementation": "Построить версионированное состояние K1 с PID/boot/owner_epoch/ресурсами/целью и временем источников; журнал не заменяет S03",
+      "native_acceptance": "Снимок отражает тот же boot_id, что /proc и Supervisor; stale отклонён",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "relates_to": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-002",
+      "group_id": "SM01",
+      "priority": "P0",
+      "owner": "C01/C08",
+      "name": "Граница собственной компетентности",
+      "implementation": "Вести матрицу подтверждённых способностей по реальным принятым TaskID и незакрытых пробелов, не по названиям ролей",
+      "native_acceptance": "Неустановленный ToolPort остаётся UNKNOWN после правильного текста модели",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "relates_to": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-003",
+      "group_id": "SM01",
+      "priority": "P0",
+      "owner": "C01/C08",
+      "name": "Вектор метакогнитивного контроля",
+      "implementation": "Вычислять confidence, contradiction, importance, experiential_match, expected_cost для выбора fast/deep",
+      "native_acceptance": "Калибровка Brier/ECE на исходных задачах улучшена без потери точности",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "relates_to": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-004",
+      "group_id": "SM01",
+      "priority": "P0",
+      "owner": "C01/C08",
+      "name": "Обнаружитель внутреннего противоречия",
+      "implementation": "Сравнивать заявленный этап с ToolReceipt, COMBANK и S03, блокировать несовместимые выводы",
+      "native_acceptance": "Фальшивый PASS при отсутствии receipt выявлен и исправлен на HOLD",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "relates_to": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-005",
+      "group_id": "SM01",
+      "priority": "P0",
+      "owner": "C01/C08",
+      "name": "SelfState после перезапуска",
+      "implementation": "Сопоставить новый boot_id, старый owner_epoch и durable checkpoints, восстановить только проверенные цели",
+      "native_acceptance": "После restart нет выдуманных новых TaskID и потерянных принятых результатов",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "relates_to": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-006",
+      "group_id": "SM01",
+      "priority": "P0",
+      "owner": "C01/C08",
+      "name": "Самооценка причин неудачи",
+      "implementation": "Разделять модельную ошибку, ошибку инструмента, сети, лицензии, ресурсов, прав и данных",
+      "native_acceptance": "Каждая отказавшая попытка классифицирована с доказательством и следующим проверяемым действием",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "relates_to": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-007",
+      "group_id": "SM01",
+      "priority": "P0",
+      "owner": "C01/C08",
+      "name": "Модель собственных временных ограничений",
+      "implementation": "Измерять время ответа, свежесть памяти, остаток TaskLease и фактическую доступность inference slots",
+      "native_acceptance": "TTL/дедлайн не вычисляются по устаревшим часам",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "relates_to": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-008",
+      "group_id": "SM01",
+      "priority": "P0",
+      "owner": "C01/C08",
+      "name": "Различать знание и предположение о себе",
+      "implementation": "Операционное состояние имеет provenance и uncertainty; субъективные заявления модели не меняют факты",
+      "native_acceptance": "Фраза «я запустил сервис» без /proc не меняет service_state",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "relates_to": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-009",
+      "group_id": "SM01",
+      "priority": "P0",
+      "owner": "C01/C08",
+      "name": "Самонаблюдение за качеством прогнозов",
+      "implementation": "Хранить прогноз исхода до действия, наблюдённый итог после и ошибку прогноза",
+      "native_acceptance": "Brier/MSE рассчитывается из timestamped до/после, не из переписанной истории",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "relates_to": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-010",
+      "group_id": "SM01",
+      "priority": "P0",
+      "owner": "C01/C08",
+      "name": "Операционная идентичность NOX",
+      "implementation": "Единый ID инстанса+версия модели/паспорта и непрерывность событий, без claims субъективного сознания",
+      "native_acceptance": "Restart меняет boot generation, но сохраняет происхождение и ACL состояния",
+      "depends_on": [
+        "K1-03",
+        "K1-07",
+        "K1-09"
+      ],
+      "relates_to": [
+        "B06",
+        "B17",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2608.15400",
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://link.springer.com/article/10.1007/s44163-026-01401-1"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-011",
+      "group_id": "SM02",
+      "priority": "P0",
+      "owner": "SVC-001…010/AUX-014",
+      "name": "BootGraph как измеряемая система",
+      "implementation": "Сверять manifest G0→G5 со штатным Supervisor без запуска нового supervisor и очереди",
+      "native_acceptance": "Десять G0–G2 служб имеют подтверждённые PID/источник/зависимости",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "relates_to": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-012",
+      "group_id": "SM02",
+      "priority": "P0",
+      "owner": "SVC-001…010/AUX-014",
+      "name": "Согласование до желаемого состояния",
+      "implementation": "Отличать RUNNING/STOPPED/FATAL/BACKOFF/UNKNOWN; возобновлять только одобренные STOPPED",
+      "native_acceptance": "Healthy RUNNING никогда не перезапущен без причины и разрешения",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "relates_to": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-013",
+      "group_id": "SM02",
+      "priority": "P0",
+      "owner": "SVC-001…010/AUX-014",
+      "name": "Сигналы здоровья с hysteresis",
+      "implementation": "Задать consecutive_misses, TTL, quorum и cooldown для Autonomic A/B/C",
+      "native_acceptance": "Потеря одного heartbeat не запускает restart storm",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "relates_to": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-014",
+      "group_id": "SM02",
+      "priority": "P0",
+      "owner": "SVC-001…010/AUX-014",
+      "name": "Предсказание исчерпания ресурсов",
+      "implementation": "Прогноз RAM/VRAM/SSD и inode по тренду с запасом на модель и KV-cache",
+      "native_acceptance": "При приближении к критическому порогу тяжёлый download откладывается",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "relates_to": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-015",
+      "group_id": "SM02",
+      "priority": "P0",
+      "owner": "SVC-001…010/AUX-014",
+      "name": "Самовосстановление после сбоя",
+      "implementation": "Fsync-journal на шагах INIT/INTENT/OBSERVED/RECOVERED с native readback",
+      "native_acceptance": "Crash между INTENT и эффектом не создаёт дубликат",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "relates_to": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-016",
+      "group_id": "SM02",
+      "priority": "P0",
+      "owner": "SVC-001…010/AUX-014",
+      "name": "Приоритет чата при перегрузке",
+      "implementation": "Возвращать GPU/CPU permit foreground чату через один incumb GPU broker, yield low-prio jobs",
+      "native_acceptance": "p95 latency/TTFT в пределах заданного canary бюджета",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "relates_to": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-017",
+      "group_id": "SM02",
+      "priority": "P0",
+      "owner": "SVC-001…010/AUX-014",
+      "name": "Сервисная диагностика причины падения",
+      "implementation": "Связать process exit status, OOM, cgroup, dependency health и hashes в одну квитанцию",
+      "native_acceptance": "HOLD содержит конкретный блокер, а не только PID отсутствует",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "relates_to": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-018",
+      "group_id": "SM02",
+      "priority": "P0",
+      "owner": "SVC-001…010/AUX-014",
+      "name": "Один лимит вмешательства",
+      "implementation": "Ограничивать количество restart/model download/cleanup за час и после стопа",
+      "native_acceptance": "Не более согласованного action budget при повторном отказе",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "relates_to": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-019",
+      "group_id": "SM02",
+      "priority": "P0",
+      "owner": "SVC-001…010/AUX-014",
+      "name": "Сохранение управляющих прав при STOP",
+      "implementation": "Все действия проверяют STOP epoch до и после возможного side effect",
+      "native_acceptance": "STOP отменяет новый effect, не удаляется watchdog",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "relates_to": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-020",
+      "group_id": "SM02",
+      "priority": "P0",
+      "owner": "SVC-001…010/AUX-014",
+      "name": "Репетиция восстановления",
+      "implementation": "В sandbox симулировать OOM, потерю сети, отсутствующий вес, stale lease и reboot",
+      "native_acceptance": "После инъекции нет duplicate ToolEffect, S03 повторов или потерянной очереди",
+      "depends_on": [
+        "K1-01",
+        "K1-03",
+        "K1-05",
+        "K1-07"
+      ],
+      "relates_to": [
+        "B03",
+        "B04",
+        "B19"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01296-8",
+        "https://docs.temporal.io/durable-execution",
+        "https://temporal.io/blog/idempotent-workflows-temporal"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-021",
+      "group_id": "SM03",
+      "priority": "P0",
+      "owner": "C02/C07/CapabilityGraph",
+      "name": "Граф требование→обработчик",
+      "implementation": "Для каждого canonical ID сопоставить код, API, модель, право, тест, квитанцию и ServiceRef",
+      "native_acceptance": "Ни одна функция не считается LIVE только по паспорту",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "source_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-022",
+      "group_id": "SM03",
+      "priority": "P0",
+      "owner": "C02/C07/CapabilityGraph",
+      "name": "Missing Handler Detector",
+      "implementation": "Проверять существование обработчика, его import-safe API и exact pinned source",
+      "native_acceptance": "Отсутствующий handler явно записан как MISSING_HANDLER",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "source_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-023",
+      "group_id": "SM03",
+      "priority": "P0",
+      "owner": "C02/C07/CapabilityGraph",
+      "name": "Missing Model Detector",
+      "implementation": "Разделять файл веса, валидный SHA и работающий inference endpoint",
+      "native_acceptance": "Каталог MOD-001 не считается загруженным без фактического файла/модели",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "source_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-024",
+      "group_id": "SM03",
+      "priority": "P0",
+      "owner": "C02/C07/CapabilityGraph",
+      "name": "Missing Service Detector",
+      "implementation": "Сравнивать Supervisor и /proc/boot_id с SVC/AUX контрактами, не имитировать процесс",
+      "native_acceptance": "Отсутствующие G3/G4 показаны с конкретным Supervisor состоянием",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "source_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-025",
+      "group_id": "SM03",
+      "priority": "P0",
+      "owner": "C02/C07/CapabilityGraph",
+      "name": "Missing ToolGrant Detector",
+      "implementation": "Проверять наличие настоящего scoped ToolPort для роли и задачи",
+      "native_acceptance": "Неразрешённая функция не получает фиктивный ToolEffect",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "source_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-026",
+      "group_id": "SM03",
+      "priority": "P0",
+      "owner": "C02/C07/CapabilityGraph",
+      "name": "Missing Test Detector",
+      "implementation": "Обнаруживать отсутствие позитивного, негативного и end-to-end теста для функции",
+      "native_acceptance": "Кандидат без теста уходит в test-authoring, не PASS",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "source_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-027",
+      "group_id": "SM03",
+      "priority": "P0",
+      "owner": "C02/C07/CapabilityGraph",
+      "name": "Dependency Conflict Finder",
+      "implementation": "Выявлять циклы DAG, конфликты версий/портов, конкурирующих GPU owners",
+      "native_acceptance": "Один конфликт представлен одной deduplicated gap-карточкой",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "source_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-028",
+      "group_id": "SM03",
+      "priority": "P0",
+      "owner": "C02/C07/CapabilityGraph",
+      "name": "Evidence Confidence Score",
+      "implementation": "Различать SOURCE, CI, K1_INSTALLED, NATIVE_EFFECT, COMBANK, S03 и SOAK",
+      "native_acceptance": "Source-only событие не повышает native readiness",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "source_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-029",
+      "group_id": "SM03",
+      "priority": "P0",
+      "owner": "C02/C07/CapabilityGraph",
+      "name": "Gap Priority Engine",
+      "implementation": "Ранжировать по P0/P1/P2, риску, cost-to-fix, зависимости критического пути и Value-of-Information",
+      "native_acceptance": "Для AUTO15 получаем короткую P0 цепочку, не 555 фальшивых задач",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "source_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-030",
+      "group_id": "SM03",
+      "priority": "P0",
+      "owner": "C02/C07/CapabilityGraph",
+      "name": "Gap→Original TaskAdmin bridge",
+      "implementation": "Готовить предложение исправления с source_id без создания TaskID; выдачу делегировать текущему TaskAdmin",
+      "native_acceptance": "Не появляется вторая очередь, все операции имеют оригинальный TaskID",
+      "depends_on": [
+        "K1-08",
+        "K1-11",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B11",
+        "B20",
+        "B22"
+      ],
+      "source_research": [
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://arxiv.org/abs/2606.22678",
+        "https://aclanthology.org/2026.acl-demo.27/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-031",
+      "group_id": "SM04",
+      "priority": "P1",
+      "owner": "ROL-011…015/C07/C08",
+      "name": "Specification Compiler",
+      "implementation": "Преобразовать Gap+Owner+Input/Output contract в ScopeIR и AcceptanceIR со ссылкой на оригинал",
+      "native_acceptance": "Спецификация воспроизводима и не включает лишние правки",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-032",
+      "group_id": "SM04",
+      "priority": "P1",
+      "owner": "ROL-011…015/C07/C08",
+      "name": "SourceGraph Mapper",
+      "implementation": "AST/CallGraph/ABI для уже работающих функций с детекцией дублей без импорта чужих модулей",
+      "native_acceptance": "Изменяемые зависимости и side effects найдены до патча",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-033",
+      "group_id": "SM04",
+      "priority": "P1",
+      "owner": "ROL-011…015/C07/C08",
+      "name": "Public Source Scout",
+      "implementation": "Искать готовые реализации с commit SHA, SPDX/атрибуцией и проверкой безопасности",
+      "native_acceptance": "Нелицензированный или неподтверждённый код не входит в build",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-034",
+      "group_id": "SM04",
+      "priority": "P1",
+      "owner": "ROL-011…015/C07/C08",
+      "name": "MicroCoder Draft First",
+      "implementation": "Выбирать маленький кодер для локального патча, крупную модель только при неуверенности",
+      "native_acceptance": "Тот же тестовый набор при меньшем p95/токенах",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-035",
+      "group_id": "SM04",
+      "priority": "P1",
+      "owner": "ROL-011…015/C07/C08",
+      "name": "Repro First",
+      "implementation": "До генерации патча собрать минимальный failing test и правильный baseline",
+      "native_acceptance": "Тест действительно падает до фикса и проходит после",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-036",
+      "group_id": "SM04",
+      "priority": "P1",
+      "owner": "ROL-011…015/C07/C08",
+      "name": "Disposable Worktree Builder",
+      "implementation": "Создать отдельный worktree без токенов/интернета, с whitelist файлов и limit time",
+      "native_acceptance": "Никакой записи в production repo до release",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-037",
+      "group_id": "SM04",
+      "priority": "P1",
+      "owner": "ROL-011…015/C07/C08",
+      "name": "Semantic Diff Guard",
+      "implementation": "Оценить изменения ABI, импорта, данных и безопасности, а не только diff-строки",
+      "native_acceptance": "Backward compatibility и отрицательные тесты не ухудшились",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-038",
+      "group_id": "SM04",
+      "priority": "P1",
+      "owner": "ROL-011…015/C07/C08",
+      "name": "Independent Council Judge",
+      "implementation": "Два независимых кандидата, затем судья с hidden tests и ссылками на ToolReceipt",
+      "native_acceptance": "Судья не знает желаемого исхода и воспроизводит ошибки",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-039",
+      "group_id": "SM04",
+      "priority": "P1",
+      "owner": "ROL-011…015/C07/C08",
+      "name": "Canary Release Actor",
+      "implementation": "Единственный owner-approved actor применяет pinned patch, фиксирует before/after hashes и health",
+      "native_acceptance": "Подтверждённый rollback восстанавливает прежний процесс",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-040",
+      "group_id": "SM04",
+      "priority": "P1",
+      "owner": "ROL-011…015/C07/C08",
+      "name": "No-Loop Self-Correction",
+      "implementation": "Сохранять failing evidence/attempt budget и эскалировать после повторов, а не переписывать то же место бесконечно",
+      "native_acceptance": "Три однотипных ошибки переводят задачу в HOLD с доказательствами",
+      "depends_on": [
+        "K1-12",
+        "K1-15"
+      ],
+      "relates_to": [
+        "B10",
+        "B11",
+        "B13"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2505.22954",
+        "https://arxiv.org/abs/2606.22678",
+        "https://arxiv.org/abs/2609.17817"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-041",
+      "group_id": "SM05",
+      "priority": "P1",
+      "owner": "C01…C08",
+      "name": "Event-Driven Global Workspace",
+      "implementation": "Собрать из существующего bus общий короткий поток важного: событие/источник/время/ID",
+      "native_acceptance": "Все C01–C08 получают одинаковый event hash без текста payload",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-042",
+      "group_id": "SM05",
+      "priority": "P1",
+      "owner": "C01…C08",
+      "name": "Typed CodeIR Schema Registry",
+      "implementation": "Проверять version/opcode/size и ABI test перед обменом между кластерами",
+      "native_acceptance": "Unknown opcode/version не вызывает неконтролируемого эффекта",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-043",
+      "group_id": "SM05",
+      "priority": "P1",
+      "owner": "C01…C08",
+      "name": "Salience Arbitration",
+      "implementation": "Вычислять приоритет broadcast по TaskID urgency, uncertainty, evidence novelty и cost",
+      "native_acceptance": "События низкой значимости не вытесняют чат",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-044",
+      "group_id": "SM05",
+      "priority": "P1",
+      "owner": "C01…C08",
+      "name": "Goal Stack Snapshot",
+      "implementation": "Привязать active GoalIR и subgoals к source TaskID и очередному checkpoint",
+      "native_acceptance": "После reboot цель восстанавливается без новых задач",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-045",
+      "group_id": "SM05",
+      "priority": "P1",
+      "owner": "C01…C08",
+      "name": "Cross-Nucleus Prediction Voting",
+      "implementation": "Ядра сообщают предсказание и фальсификатор, не прямые ToolGrant",
+      "native_acceptance": "Противоречие попадает к независимому арбитру",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-046",
+      "group_id": "SM05",
+      "priority": "P1",
+      "owner": "C01…C08",
+      "name": "Context Pointer Passing",
+      "implementation": "Вместо копирования больших контекстов передавать ID/version/ACL указатели на S03",
+      "native_acceptance": "Разные роли не видят чужую приватную память",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-047",
+      "group_id": "SM05",
+      "priority": "P1",
+      "owner": "C01…C08",
+      "name": "Attention Budget Controller",
+      "implementation": "Ограничивать количество глубоко рассуждающих советников по task value и latency",
+      "native_acceptance": "Сохранён p95 чата и accepted outcome при меньших токенах",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-048",
+      "group_id": "SM05",
+      "priority": "P1",
+      "owner": "C01…C08",
+      "name": "WorldState Digital Twin",
+      "implementation": "Хранить модель внешних зависимостей сервисов и памяти с проверкой реальными probes",
+      "native_acceptance": "Предсказанный сервисный эффект сравнен с фактическим",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-049",
+      "group_id": "SM05",
+      "priority": "P1",
+      "owner": "C01…C08",
+      "name": "Latent Channel Sandbox",
+      "implementation": "Скрытые состояния совместимых моделей только через обученный адаптер и честный baseline",
+      "native_acceptance": "Новый latent путь выключается при худшем score/latency",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-050",
+      "group_id": "SM05",
+      "priority": "P1",
+      "owner": "C01…C08",
+      "name": "Consciousness Claim Boundary",
+      "implementation": "Операционная самомодель измеряется тестами; субъективный опыт не заявляется как доказанный",
+      "native_acceptance": "Нет статуса CONSCIOUS=true по выводу одной LLM",
+      "depends_on": [
+        "K1-06",
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B06",
+        "B08",
+        "B09"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2604.08206",
+        "https://www.anthropic.com/research/global-workspace",
+        "https://arxiv.org/abs/2612.03355"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-051",
+      "group_id": "SM06",
+      "priority": "P1",
+      "owner": "C06/ROL-016",
+      "name": "Task-Aware Micro Routing",
+      "implementation": "Вместо роли «ещё одна LLM» выбирать конкретную функцию: embedding/classification/rerank/code/draft",
+      "native_acceptance": "Снижен inference cost per accepted TaskID",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "relates_to": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "source_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-052",
+      "group_id": "SM06",
+      "priority": "P1",
+      "owner": "C06/ROL-016",
+      "name": "Confidence-Calibrated Escalation",
+      "implementation": "Мини-специалист предсказывает uncertainty; при превышении порога обращается к body",
+      "native_acceptance": "На holdout не растёт false answer rate",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "relates_to": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "source_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-053",
+      "group_id": "SM06",
+      "priority": "P1",
+      "owner": "C06/ROL-016",
+      "name": "RU/ES Language Coverage Gate",
+      "implementation": "Не продвигать HS/Granite модели без реального RU/ES accuracy и multilingual benchmarks",
+      "native_acceptance": "Ошибки не скрыты за английской метрикой",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "relates_to": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "source_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-054",
+      "group_id": "SM06",
+      "priority": "P1",
+      "owner": "C06/ROL-016",
+      "name": "Knowledge Curriculum",
+      "implementation": "Создавать набор примеров из только разрешённых принятых задач, устранять дубли и leakage",
+      "native_acceptance": "Секретные/медицинские записи отсутствуют в manifest",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "relates_to": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "source_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-055",
+      "group_id": "SM06",
+      "priority": "P1",
+      "owner": "C06/ROL-016",
+      "name": "LoRA Candidate Generator",
+      "implementation": "Готовить отдельный student adapter, не перезаписывать живые веса",
+      "native_acceptance": "Точный student+dataset SHA и обратно совместимый rollout",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "relates_to": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "source_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-056",
+      "group_id": "SM06",
+      "priority": "P1",
+      "owner": "C06/ROL-016",
+      "name": "Frozen Holdout Evaluator",
+      "implementation": "Независимый тестовый набор без обучения и смены критериев во время итераций",
+      "native_acceptance": "Нет benchmark poisoning/score chasing",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "relates_to": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "source_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-057",
+      "group_id": "SM06",
+      "priority": "P1",
+      "owner": "C06/ROL-016",
+      "name": "Speculative Draft Acceptance",
+      "implementation": "При совместимом tokenizer/target проверять accepted token ratio и VRAM overhead",
+      "native_acceptance": "Ускорение measured tokens/s при сохранении точного output",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "relates_to": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "source_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-058",
+      "group_id": "SM06",
+      "priority": "P1",
+      "owner": "C06/ROL-016",
+      "name": "Activation by Demand",
+      "implementation": "ONNX CPU микро-модели открываются только при событии; нет 26 постоянных worker PID",
+      "native_acceptance": "RSS/GPU на idle остаются в пределах бюджета",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "relates_to": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "source_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-059",
+      "group_id": "SM06",
+      "priority": "P1",
+      "owner": "C06/ROL-016",
+      "name": "Champion/Challenger Registry",
+      "implementation": "Текущий production остаётся champion, challenger получает canary subset",
+      "native_acceptance": "При ухудшении автоматический rollback маршрута",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "relates_to": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "source_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-060",
+      "group_id": "SM06",
+      "priority": "P1",
+      "owner": "C06/ROL-016",
+      "name": "Night Idle Training Permit",
+      "implementation": "Ночное обучение стартует только при свободном GPU, STOP-clear и отсутствии чата",
+      "native_acceptance": "Ни один background train не блокирует foreground",
+      "depends_on": [
+        "K1-13",
+        "K1-14",
+        "K1-16"
+      ],
+      "relates_to": [
+        "B04",
+        "B05",
+        "B12"
+      ],
+      "source_research": [
+        "https://proceedings.nips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html",
+        "https://link.springer.com/article/10.1007/s10462-026-11651-1",
+        "https://www.nature.com/articles/s42256-026-01268-y"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-061",
+      "group_id": "SM07",
+      "priority": "P0",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "name": "Native 15-PID Identity Census",
+      "implementation": "На K1 фиксировать 15 уникальных PID, boot_id, exact source и свежие heartbeat",
+      "native_acceptance": "15 процессов реально в /proc, а не только в Supervisor config",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "relates_to": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-062",
+      "group_id": "SM07",
+      "priority": "P0",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "name": "Resource-Aware Task Admission",
+      "implementation": "Каждый AUTO запрашивает permit у единого OwnerPort/GPU broker по доступным слотам",
+      "native_acceptance": "Нет одновременных конфликтующих GPU leases",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "relates_to": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-063",
+      "group_id": "SM07",
+      "priority": "P0",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "name": "Dynamic Capability Roles",
+      "implementation": "CODE/DESIGN/UI/WEB — направления, назначаемые по TaskPacket, а не отдельные модели на процесс",
+      "native_acceptance": "15 PID используют общий model server без 15 копий весов",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "relates_to": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-064",
+      "group_id": "SM07",
+      "priority": "P0",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "name": "Two-Advisers-One-Judge Council",
+      "implementation": "Советники независимы, судья видит их evidence и воспроизводит ToolEffect",
+      "native_acceptance": "Согласие без тестов не создаёт COMBANK_ACCEPTED",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "relates_to": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-065",
+      "group_id": "SM07",
+      "priority": "P0",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "name": "Adaptive 1–20 Cascade Waves",
+      "implementation": "Количество волн зависит от ценности следующей проверки, а не максимума настройки",
+      "native_acceptance": "При простых задачах нет бесполезных волн",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "relates_to": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-066",
+      "group_id": "SM07",
+      "priority": "P0",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "name": "Causal DAG Scheduling",
+      "implementation": "Внутри одного TaskID параллельны только независимые операции, dependency barrier до side-effect",
+      "native_acceptance": "Нет гонок, потери scope или некорректного порядка",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "relates_to": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-067",
+      "group_id": "SM07",
+      "priority": "P0",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "name": "Yield/Resume on Chat",
+      "implementation": "Активность основного чата вызывает безопасную уступку GPU/CPU permit с checkpoint",
+      "native_acceptance": "Снижен p95 latency без дубля ToolEffect",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "relates_to": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-068",
+      "group_id": "SM07",
+      "priority": "P0",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "name": "Time-Bounded Council",
+      "implementation": "Советники получают общий deadline и бюджет, строгий timeout и canary abort",
+      "native_acceptance": "Результат появляется даже при отказе одного советника",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "relates_to": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-069",
+      "group_id": "SM07",
+      "priority": "P0",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "name": "Independent Accepted Outcome",
+      "implementation": "Доля правильных TaskIDs рассчитывается из COMBANK/S03, не из local heartbeat",
+      "native_acceptance": "15 PID != 15 accepted tasks",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "relates_to": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-070",
+      "group_id": "SM07",
+      "priority": "P0",
+      "owner": "AUTO-01…15/SVC-015/SVC-016",
+      "name": "Physical Ramp Evidence",
+      "implementation": "Проверять ступени 1→3→6→10→15 accepted разных исходных TaskID",
+      "native_acceptance": "Продуктивность подтверждена реальными действиями",
+      "depends_on": [
+        "K1-05",
+        "K1-06",
+        "K1-08",
+        "K1-10"
+      ],
+      "relates_to": [
+        "B03",
+        "B09",
+        "B22"
+      ],
+      "source_research": [
+        "https://www.nature.com/articles/s42256-026-01268-y",
+        "https://arxiv.org/abs/2610.35188",
+        "https://docs.temporal.io/durable-execution"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-071",
+      "group_id": "SM08",
+      "priority": "P1",
+      "owner": "C03/AUX-011",
+      "name": "Four-Kind Epistemic Store",
+      "implementation": "World/Experience/Observation/Opinion разделены внутри действующей S03",
+      "native_acceptance": "Opinion не может перезаписать факт без source change",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "relates_to": [
+        "B07",
+        "B08"
+      ],
+      "source_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-072",
+      "group_id": "SM08",
+      "priority": "P1",
+      "owner": "C03/AUX-011",
+      "name": "Temporal Causal Graph",
+      "implementation": "Entity/event/source/time/valid_until и версии для сохранения контекста в движении",
+      "native_acceptance": "Изменение статуса не уничтожает старую временную запись",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "relates_to": [
+        "B07",
+        "B08"
+      ],
+      "source_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-073",
+      "group_id": "SM08",
+      "priority": "P1",
+      "owner": "C03/AUX-011",
+      "name": "Causal Error Memory",
+      "implementation": "Каждая ошибка хранит root cause, negative test, урок и на что он влияет",
+      "native_acceptance": "Повтор задачи читает известную ошибку до эффекта",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "relates_to": [
+        "B07",
+        "B08"
+      ],
+      "source_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-074",
+      "group_id": "SM08",
+      "priority": "P1",
+      "owner": "C03/AUX-011",
+      "name": "Skill Outcome Memory",
+      "implementation": "Сохранять не слова «умею», а успешные/неуспешные исходные TaskID по capability",
+      "native_acceptance": "Компетентность измерима по доказательствам",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "relates_to": [
+        "B07",
+        "B08"
+      ],
+      "source_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-075",
+      "group_id": "SM08",
+      "priority": "P1",
+      "owner": "C03/AUX-011",
+      "name": "S03 Retrieval with Provenance",
+      "implementation": "Гибрид vector/keyword/graph/time с ACL и ограничением доверия",
+      "native_acceptance": "Источник каждого предложения показан или отмечен неизвестным",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "relates_to": [
+        "B07",
+        "B08"
+      ],
+      "source_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-076",
+      "group_id": "SM08",
+      "priority": "P1",
+      "owner": "C03/AUX-011",
+      "name": "Memory Conflict Resolution",
+      "implementation": "Решать противоречия по приоритету источника и дате, сохраняя dissent record",
+      "native_acceptance": "Новая ложная веб-страница не перезаписывает канон",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "relates_to": [
+        "B07",
+        "B08"
+      ],
+      "source_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-077",
+      "group_id": "SM08",
+      "priority": "P1",
+      "owner": "C03/AUX-011",
+      "name": "Privacy and Revocation",
+      "implementation": "Tombstones и scoped forget проходят через единственного S03 writer",
+      "native_acceptance": "Отозванные данные не возвращаются ни одному агенту",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "relates_to": [
+        "B07",
+        "B08"
+      ],
+      "source_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-078",
+      "group_id": "SM08",
+      "priority": "P1",
+      "owner": "C03/AUX-011",
+      "name": "Parallel Embedding Migration",
+      "implementation": "Новый микробэкэнд создаёт отдельный индекс, пока baseline не проиграл A/B",
+      "native_acceptance": "Старый индекс доступен для rollback",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "relates_to": [
+        "B07",
+        "B08"
+      ],
+      "source_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-079",
+      "group_id": "SM08",
+      "priority": "P1",
+      "owner": "C03/AUX-011",
+      "name": "Replay After Restart",
+      "implementation": "Проверить snapshot S03+COMBANK+queue на новом boot_id",
+      "native_acceptance": "Только exact accepted attempt восстанавливается",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "relates_to": [
+        "B07",
+        "B08"
+      ],
+      "source_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-080",
+      "group_id": "SM08",
+      "priority": "P1",
+      "owner": "C03/AUX-011",
+      "name": "Memory Consolidation at Idle",
+      "implementation": "Ночью устранять дубли знания без изменения единственного source ID, отмечать uncertain facts",
+      "native_acceptance": "Размер контекста падает без потери verified evidence",
+      "depends_on": [
+        "K1-09",
+        "K1-13",
+        "K1-17"
+      ],
+      "relates_to": [
+        "B07",
+        "B08"
+      ],
+      "source_research": [
+        "https://aclanthology.org/2026.acl-demo.27/",
+        "https://link.springer.com/article/10.1007/s10462-026-11669-5",
+        "https://www.nature.com/articles/s42256-026-01296-8"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-081",
+      "group_id": "SM09",
+      "priority": "P1",
+      "owner": "ROL-001…030/ToolPort",
+      "name": "Tool Capability Discovery",
+      "implementation": "Проверять действующий ToolPort registry вместо предположений о доступности сервиса",
+      "native_acceptance": "Каждый новый инструмент имеет реальный handler и scope",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "source_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-082",
+      "group_id": "SM09",
+      "priority": "P1",
+      "owner": "ROL-001…030/ToolPort",
+      "name": "Web Source Verification",
+      "implementation": "Поиск с freshness/URL/source citation и parser confidence для RU/ES/EN",
+      "native_acceptance": "Недостоверная страница не проходит к COMBANK",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "source_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-083",
+      "group_id": "SM09",
+      "priority": "P1",
+      "owner": "ROL-001…030/ToolPort",
+      "name": "Browser Computer-Use Loop",
+      "implementation": "Наблюдать UI→планировать click→выполнять scoped ToolGrant→проверять новый экран",
+      "native_acceptance": "Число успешных E2E GUI задач измерено",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "source_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-084",
+      "group_id": "SM09",
+      "priority": "P1",
+      "owner": "ROL-001…030/ToolPort",
+      "name": "Code and Repository Workflow",
+      "implementation": "Реальные repository edits в sandbox/PR, CI+independent review, owner-controlled release",
+      "native_acceptance": "Программа запущена, не просто сгенерирован код",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "source_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-085",
+      "group_id": "SM09",
+      "priority": "P1",
+      "owner": "ROL-001…030/ToolPort",
+      "name": "Office/PDF Production",
+      "implementation": "Документы, таблицы и презентации как физические файлы с validation/export",
+      "native_acceptance": "Файлы существуют и открываются после экспорта",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "source_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-086",
+      "group_id": "SM09",
+      "priority": "P1",
+      "owner": "ROL-001…030/ToolPort",
+      "name": "Vision OCR and Screen Grounding",
+      "implementation": "Микровизия для кадров, большая VL только по сложности; OCR с bbox",
+      "native_acceptance": "На изображении нет выдуманных объектов без source frame",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "source_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-087",
+      "group_id": "SM09",
+      "priority": "P1",
+      "owner": "ROL-001…030/ToolPort",
+      "name": "Speech/Translation Routing",
+      "implementation": "VAD→ASR→quality check→translator/TTS, включая RU/ES",
+      "native_acceptance": "WER/числа/имена проверены по golden corpus",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "source_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-088",
+      "group_id": "SM09",
+      "priority": "P1",
+      "owner": "ROL-001…030/ToolPort",
+      "name": "Connected Apps Permissions",
+      "implementation": "OAuth и least-privilege для Gmail/Drive/Notion/Calendar, внешние действия только по TaskGrant",
+      "native_acceptance": "Нет действий в аккаунтах без разрешения пользователя",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "source_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-089",
+      "group_id": "SM09",
+      "priority": "P1",
+      "owner": "ROL-001…030/ToolPort",
+      "name": "Routine Automation Without Duplicate Scheduler",
+      "implementation": "Планировщик использует существующий JobOwner и TaskID, а не свои фоновые очереди",
+      "native_acceptance": "Одинаковые события запускают эффект не больше одного раза",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "source_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-090",
+      "group_id": "SM09",
+      "priority": "P1",
+      "owner": "ROL-001…030/ToolPort",
+      "name": "Tool Failure Fallback",
+      "implementation": "При недоступности браузера/модели возвращать честное HOLD или CPU alternative",
+      "native_acceptance": "Чат отвечает даже когда один адаптер сломан",
+      "depends_on": [
+        "K1-11",
+        "K1-12"
+      ],
+      "relates_to": [
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B21"
+      ],
+      "source_research": [
+        "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+        "https://arxiv.org/abs/2606.07131",
+        "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-091",
+      "group_id": "SM10",
+      "priority": "P0",
+      "owner": "C08/COMBANK/K1",
+      "name": "Safe Poller v4 Cutover",
+      "implementation": "Мигрировать курсор без reset --hard и без pre-ACK из одной Supervisor службы",
+      "native_acceptance": "После crash нет повторного выполнения команды",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "relates_to": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-092",
+      "group_id": "SM10",
+      "priority": "P0",
+      "owner": "C08/COMBANK/K1",
+      "name": "Old Intent Reconciler",
+      "implementation": "Сравнить старые v2/v3/v4/v5 intents с COMBANK, native report и PID",
+      "native_acceptance": "UNKNOWN effect HOLD, не blind rerun",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "relates_to": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-093",
+      "group_id": "SM10",
+      "priority": "P0",
+      "owner": "C08/COMBANK/K1",
+      "name": "Capability-Based Execution Fence",
+      "implementation": "STOP epoch/CAS/fence/ACL перед каждым ToolEffect и после него",
+      "native_acceptance": "Отозванное право мгновенно останавливает новые эффекты",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "relates_to": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-094",
+      "group_id": "SM10",
+      "priority": "P0",
+      "owner": "C08/COMBANK/K1",
+      "name": "Primary SHA Supply Chain",
+      "implementation": "Проверить model files на primary LFS SHA/commit/license и запретить mirror-only PASS",
+      "native_acceptance": "Смена байтов вызывает HOLD до inference",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "relates_to": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-095",
+      "group_id": "SM10",
+      "priority": "P0",
+      "owner": "C08/COMBANK/K1",
+      "name": "Disk No-Garbage Lifecycle",
+      "implementation": "Для моделей 12GiB reserve, для 15 PID 5GiB; COLD удаляются только при /proc FD clear",
+      "native_acceptance": "Active/unique state не удалены при очистке",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "relates_to": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-096",
+      "group_id": "SM10",
+      "priority": "P0",
+      "owner": "C08/COMBANK/K1",
+      "name": "K1+PC Encrypted State Backup",
+      "implementation": "Age snapshots оригинальных TaskIDs/COMBANK/S03 и две SHA readback",
+      "native_acceptance": "Две копии существуют и независимо проверены",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "relates_to": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-097",
+      "group_id": "SM10",
+      "priority": "P0",
+      "owner": "C08/COMBANK/K1",
+      "name": "Restore-Verified Snapshot",
+      "implementation": "Проверить расшифрование и восстановление обеих копий в sandbox без записи в live S03",
+      "native_acceptance": "Бекап не PASS пока restore не успешен",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "relates_to": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-098",
+      "group_id": "SM10",
+      "priority": "P0",
+      "owner": "C08/COMBANK/K1",
+      "name": "Adversarial Benchmark Integrity",
+      "implementation": "Заморозить независимый hidden benchmark, защищённый от self-modifying agent",
+      "native_acceptance": "Агент не может переписать собственный критерий PASS",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "relates_to": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-099",
+      "group_id": "SM10",
+      "priority": "P0",
+      "owner": "C08/COMBANK/K1",
+      "name": "Native Evidence Only",
+      "implementation": "Разделить source CI, PID, TaskID/ToolEffect, COMBANK, S03 и soak на разные уровни",
+      "native_acceptance": "Статус FULL_ACTIVE невозможен из одних source-тестов",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "relates_to": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    },
+    {
+      "id": "NX26-SELF-100",
+      "group_id": "SM10",
+      "priority": "P0",
+      "owner": "C08/COMBANK/K1",
+      "name": "24h Soak and Crash Drills",
+      "implementation": "Тест reboot/потери GPU/временного STOP с нативным readback после каждого",
+      "native_acceptance": "Автовосстановление без повторных операций и потери памяти",
+      "depends_on": [
+        "K1-01",
+        "K1-02",
+        "K1-05",
+        "K1-17",
+        "K1-18"
+      ],
+      "relates_to": [
+        "B01",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "source_research": [
+        "https://arxiv.org/abs/2609.17817",
+        "https://docs.temporal.io/durable-execution",
+        "https://arxiv.org/abs/2606.22678"
+      ],
+      "status": "DESIGN_AND_SOURCE_RESEARCH_ONLY",
+      "implemented_code_sha": null,
+      "installed_k1": false,
+      "independent_native_test": "NOT_RUN",
+      "source_task_id": null,
+      "create_original_TaskID": false,
+      "protection": "NO_SECOND_OWNER_QUEUE_COMBANK_S03; STOP_EPOCH_ENFORCED"
+    }
+  ],
+  "hard_invariants": {
+    "original_task_ids_preserved": 4524,
+    "canonical_models_preserved": 91,
+    "fleet_target": 15,
+    "existing_roles": 30,
+    "research_555_not_installed": true,
+    "one_ownerport": true,
+    "one_poller": true,
+    "one_queue": true,
+    "one_combank": true,
+    "one_s03": true,
+    "no_delete_cold_during_active_use": true,
+    "no_cold_weight_backup": true,
+    "no_stop_override": true,
+    "no_unapproved_credential_access": true,
+    "no_auto_rewrite_protected_modules": true,
+    "no_subjective_consciousness_claim": true,
+    "no_fake_native_success": true
+  },
+  "levels": [
+    "L0_CANON_SOURCE",
+    "L1_K1_15_PHYSICAL_PIDS",
+    "L2_NATIVE_ORIGINAL_TASK_ACCEPTED_COMBANK_S03",
+    "L3_ACCEPTED_TASKS_1_3_6_10_15",
+    "L4_NATIVE_24H_SOAK_PC_K1_RESTORE",
+    "L5_MEASURED_AUTONOMOUS_GAP_REPAIR_AND_DISTILLATION"
+  ],
+  "blocker_releases": [
+    {
+      "id": "BKR-01",
+      "reason": "Poller v2 pre-ACK and reset --hard",
+      "safe_change": "root-approved pinned v4 migration and cursor replay proof",
+      "required": "K1 native owner access"
+    },
+    {
+      "id": "BKR-02",
+      "reason": "Old v2/v3/v4/v5 intent possibly incomplete",
+      "safe_change": "readback reconcile exact side effect",
+      "required": "native source, PID, receipt"
+    },
+    {
+      "id": "BKR-03",
+      "reason": "OwnerPort native binding unproven",
+      "safe_change": "validate exact SHA, CAS lease STOP and ToolGrant",
+      "required": "native trusted K1 owner"
+    },
+    {
+      "id": "BKR-04",
+      "reason": "15 OS-worker PID, heartbeat unattested",
+      "safe_change": "existing v13.6 exact installer, Supervisor source pin",
+      "required": "K1 root/approved release"
+    },
+    {
+      "id": "BKR-05",
+      "reason": "COMBANK/S03 task acceptance unproven",
+      "safe_change": "one original TaskID E2E and restart replay",
+      "required": "incumbent COMBANK single writer"
+    },
+    {
+      "id": "BKR-06",
+      "reason": "MicroMind 26 external candidates source-only",
+      "safe_change": "tiered SHA+license+A/B, one download per cycle",
+      "required": "K1 model inventory/resource budget"
+    },
+    {
+      "id": "BKR-07",
+      "reason": "No verified self-generating missing handler",
+      "safe_change": "SelfGap read-only→existing TaskAdmin→isolated patch→judge",
+      "required": "original TaskID+ToolGrant sandbox"
+    },
+    {
+      "id": "BKR-08",
+      "reason": "No native 24/7 rollout + restore report",
+      "safe_change": "guardian supervised observer + backup/soak staged evidence",
+      "required": "host boot, encrypted PC and disk backup"
+    }
+  ],
+  "release_status": "SOURCE_ADDENDUM_NOT_K1_INSTALLED",
+  "operational_self_awareness_definition": "Measured self-state + error-aware competence + grounded causal predictions + goal continuity + safe agency",
+  "training_policy": "No private data or sensitive records used without explicit owner approval; no training from unaccepted task outputs",
+  "source_references": [
+    "https://arxiv.org/abs/2608.15400",
+    "https://link.springer.com/article/10.1007/s44163-026-01401-1",
+    "https://www.nature.com/articles/s42256-026-01296-8",
+    "https://arxiv.org/abs/2604.08206",
+    "https://arxiv.org/abs/2612.03355",
+    "https://aclanthology.org/2026.acl-demo.27/",
+    "https://www.nature.com/articles/s42256-026-01268-y",
+    "https://arxiv.org/abs/2505.22954",
+    "https://arxiv.org/abs/2609.17817",
+    "https://docs.temporal.io/durable-execution",
+    "https://arxiv.org/abs/2606.22678"
+  ]
+}

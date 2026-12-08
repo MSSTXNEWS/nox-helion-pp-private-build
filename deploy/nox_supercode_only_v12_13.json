@@ -1,0 +1,322 @@
+{
+  "schema": "NOX.SuperCodeOnly.CanonicalABI.v12.13",
+  "instructions_version": "0.0.6",
+  "date": "2026-12-08",
+  "state": "SOURCE_POLICY_ONLY_NOT_K1_DEPLOYED",
+  "canonical_registry_rel": "deploy/nox_supercode_v12_contract.json",
+  "canonical_registry_git_blob": "d8c0dce6d8be7173b8767b00b2b96c66a392f725",
+  "registry_immutables": {
+    "entries": 4524,
+    "namespaces": 74,
+    "opcodes": 38,
+    "code64": "upper_u32=registered_namespace_code,lower_u32=FNV1a_32(ASCII canonical ID); collision rejected",
+    "new_100_self_items": "human requirement identifiers only until registered in canonical registry"
+  },
+  "previous_100_addendum_git_blob": "3aec3092b44883b18c95dd8543fac128956024fa",
+  "previous_passport_index_git_blob": "470a35514de71d538916cf5a143c6be8fd25760f",
+  "one_protocol": true,
+  "internal_transport": {
+    "mode": "BINARY_SUPERCODE_ONLY",
+    "allowed_between": [
+      "C01…C08",
+      "CL-001…CL-032",
+      "AUTO-01…15",
+      "RoleRouter",
+      "ModelRouter",
+      "ToolPortAdapter",
+      "COMBANKAdapter",
+      "S03Adapter"
+    ],
+    "forbidden": [
+      "natural_language_prompts_between_subsystems",
+      "plain_text_interservice_chat",
+      "JSON_task_messages",
+      "JSON_as_untrusted_tool_authority",
+      "free_form_status_labels",
+      "textual_opcodes_or_names_as_runtime_actions"
+    ],
+    "bytes": 52,
+    "endian": "NETWORK_BIG_ENDIAN",
+    "struct_format": "!IHHQQQQIII",
+    "magic_u32": 1313822769,
+    "header": [
+      {
+        "name": "magic",
+        "type": "u32",
+        "value": 1313822769
+      },
+      {
+        "name": "version",
+        "type": "u16",
+        "value": 13
+      },
+      {
+        "name": "opcode",
+        "type": "u16",
+        "values": "ONLY_CANONICAL_4097_TO_4134"
+      },
+      {
+        "name": "registered_code64",
+        "type": "u64",
+        "rule": "Must appear in immutable compiled registry"
+      },
+      {
+        "name": "object_ref",
+        "type": "u64",
+        "rule": "Nonzero capability scoped opaque object ID"
+      },
+      {
+        "name": "trace_ref",
+        "type": "u64",
+        "rule": "Nonzero unique trace for audit"
+      },
+      {
+        "name": "task_ref",
+        "type": "u64",
+        "rule": "Opaque ref to original native TaskID; never permits claim on its own"
+      },
+      {
+        "name": "stop_epoch",
+        "type": "u32",
+        "rule": "Must match live OwnerPort epoch before any effect"
+      },
+      {
+        "name": "flags",
+        "type": "u32",
+        "rule": "Bit flags only, no text payload"
+      },
+      {
+        "name": "crc32",
+        "type": "u32",
+        "rule": "Transmission integrity check, NOT authentication"
+      }
+    ],
+    "codec": "deploy/nox_supercode_binary_v12_13.py",
+    "authority": "OwnerPort/ToolGrant external trusted authority required; Code64 never grants privilege",
+    "mode_switch": "CANARY_BEFORE_REPLACE_LEGACY_INTERNAL_TEXT",
+    "legacy_bridge": "At input/output adapter only, never between nuclei",
+    "no_arbitrary_code_execution": true
+  },
+  "content_boundary": {
+    "user_input": "Text/video/audio/files enter via EDGE adapters, convert to typed object refs",
+    "document_content": "Stored under canonical S03 ACL, encryption and provenance; only scoped adapters may materialize content",
+    "model_forward": "LLM tokenizer and model input must see text when needed, but raw content never becomes inter-service message protocol",
+    "answer": "Only final EDGE adapter renders words to human",
+    "privacy": "No internal logs with prompt/PII; numeric refs and sanitized status counters only",
+    "code_source": "Source files are text at rest for engineering, compiled dataflow runtime uses code64 and numeric frames",
+    "s03_contract": "One authoritative S03 writer, memory may contain protected textual source data; cross-system transport uses refs"
+  },
+  "meaning_layer": {
+    "registry_ref": "Code64 meaning resolved using exact pinned canonical passport registry",
+    "task_ref": "OwnerPort-only original TaskID lookup; not a new task",
+    "values": "Typed numeric scalar/enum/ref, no text-bearing payload",
+    "opcodes_by_group": {
+      "SM01": [
+        {
+          "name": "READ_RUNTIME_STATE",
+          "code": 4121
+        },
+        {
+          "name": "RECONCILE_REGISTRY",
+          "code": 4133
+        },
+        {
+          "name": "LOAD_CONTEXT",
+          "code": 4101
+        },
+        {
+          "name": "FINAL_RECHECK",
+          "code": 4116
+        }
+      ],
+      "SM02": [
+        {
+          "name": "WATCH_HEARTBEAT",
+          "code": 4132
+        },
+        {
+          "name": "READ_RUNTIME_STATE",
+          "code": 4121
+        },
+        {
+          "name": "STOP_SCOPE",
+          "code": 4120
+        },
+        {
+          "name": "RESERVE_GPU",
+          "code": 4123
+        },
+        {
+          "name": "YIELD_GPU",
+          "code": 4124
+        }
+      ],
+      "SM03": [
+        {
+          "name": "RECONCILE_REGISTRY",
+          "code": 4133
+        },
+        {
+          "name": "STEP0_DEPS",
+          "code": 4099
+        },
+        {
+          "name": "STEP0_ACCEPTANCE",
+          "code": 4100
+        },
+        {
+          "name": "OPPORTUNITY_SCOUT",
+          "code": 4106
+        }
+      ],
+      "SM04": [
+        {
+          "name": "CODE_STAGE_PATCH",
+          "code": 4128
+        },
+        {
+          "name": "CODE_TEST",
+          "code": 4129
+        },
+        {
+          "name": "CODE_REVIEW",
+          "code": 4130
+        },
+        {
+          "name": "CODE_ROLLBACK",
+          "code": 4131
+        }
+      ],
+      "SM05": [
+        {
+          "name": "STEP0_GOAL",
+          "code": 4098
+        },
+        {
+          "name": "WAVE_DISPATCH",
+          "code": 4107
+        },
+        {
+          "name": "MERGE_CONTRIBUTIONS",
+          "code": 4112
+        },
+        {
+          "name": "SYNTHESIZE",
+          "code": 4113
+        },
+        {
+          "name": "LOAD_CONTEXT",
+          "code": 4101
+        }
+      ],
+      "SM06": [
+        {
+          "name": "ROUTE_MODEL",
+          "code": 4122
+        },
+        {
+          "name": "COMPRESS_CONTEXT",
+          "code": 4127
+        },
+        {
+          "name": "CODE_TEST",
+          "code": 4129
+        },
+        {
+          "name": "CHECK_SOURCE",
+          "code": 4103
+        }
+      ],
+      "SM07": [
+        {
+          "name": "WAVE_DISPATCH",
+          "code": 4107
+        },
+        {
+          "name": "ADVISOR_SUBMIT",
+          "code": 4104
+        },
+        {
+          "name": "WAVE_REVIEW",
+          "code": 4110
+        },
+        {
+          "name": "GET_ACCEPTED_TASK",
+          "code": 4134
+        }
+      ],
+      "SM08": [
+        {
+          "name": "LOAD_CONTEXT",
+          "code": 4101
+        },
+        {
+          "name": "CHECK_SOURCE",
+          "code": 4103
+        },
+        {
+          "name": "COMBANK_ACCEPT",
+          "code": 4117
+        },
+        {
+          "name": "SAVE_S03_MEMORY",
+          "code": 4119
+        }
+      ],
+      "SM09": [
+        {
+          "name": "WEB_RESEARCH",
+          "code": 4105
+        },
+        {
+          "name": "FETCH_SOURCE",
+          "code": 4102
+        },
+        {
+          "name": "CHECK_SOURCE",
+          "code": 4103
+        },
+        {
+          "name": "RELEASE_RESPONSE",
+          "code": 4118
+        }
+      ],
+      "SM10": [
+        {
+          "name": "WATCH_HEARTBEAT",
+          "code": 4132
+        },
+        {
+          "name": "RECONCILE_REGISTRY",
+          "code": 4133
+        },
+        {
+          "name": "FINAL_RECHECK",
+          "code": 4116
+        },
+        {
+          "name": "STOP_SCOPE",
+          "code": 4120
+        }
+      ]
+    },
+    "no_new_opcodes_automatically": true,
+    "extension_process": "Add code only to canonical registry after independent parser tests, no collision, root-approved release"
+  },
+  "tests": {
+    "registry_exact": "4,524 unique code64 namespace & FNV validation, 38 original opcodes only",
+    "frame_exact": "52-byte deterministic pack/unpack, crc, reject unknown opcode/version/Code64",
+    "fuzz": "reject length mismatch, corrupt crc, unknown code64, invalid flags, invalid stop epoch",
+    "mixed_system": "text injected into nuclei internal bus rejected, edge adapter may map content to object refs",
+    "safety": "forged ToolGrant not authorized by valid Code64 alone, STOP epoch checked by OwnerPort",
+    "continuity": "no collision or breaking change for old 4,524 IDs",
+    "canary": "1→3→6→15 physical AUTO with evidence before default cutover"
+  },
+  "source_only_statuses": {
+    "passport_updated_not_K1": true,
+    "supercode_binary_deployed": false,
+    "native_15_verified": false,
+    "combank_verified": false,
+    "subjective_consciousness_proven": false
+  }
+}
