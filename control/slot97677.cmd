@@ -8,7 +8,7 @@ export GIT_TERMINAL_PROMPT=0
 R=/workspace/nox
 C="$R/control_repo"
 P=deploy/nox_onemind_finish_v2.py
-SHA=0603b105503c20e857a146a911f54def74547665
+SHA=58f4dcebdfd4d9d7820a787134573a3abbd5fd4b
 for d in "$R" "$R/state" "$R/control_reports" "$C/.git"; do
   [[ -d "$d" && ! -L "$d" ]] || { echo HOLD_K1_NATIVE_ROOT; exit 75; }
 done

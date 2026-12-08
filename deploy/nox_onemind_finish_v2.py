@@ -171,7 +171,22 @@ def native(root,r,name,source_path,mode,timeout=300):
     cmd=[sys.executable,"-I","-B",str(source_path),mode]
     r["phase"]=name+"_POSSIBLE_EFFECT"
     durable(root,{k:v for k,v in r.items() if not k.startswith("_")})
+    phase_started=time.time()
     p=run(cmd,timeout,cwd=str(root))
+    if name=="COLD35_NO_BACKUP":
+        cold_report=root/"control_reports/NOX_V138_COLD_WEIGHTS.json"
+        try:
+            if cold_report.stat().st_mtime<phase_started-3:
+                raise Hold("STALE_COLD_NATIVE_RECEIPT")
+            v=json.loads(regular(cold_report,3_000_000))
+            if v.get("schema")!="nox.native.cold-lifecycle.v13.8":
+                raise Hold("COLD_NATIVE_RECEIPT_SCHEMA")
+            r["cold_native"]={"status":v.get("status"),
+                "deleted_files":v.get("deleted_files"),"deleted_bytes":v.get("deleted_bytes"),
+                "no_cold_backup_copies":v.get("no_cold_backup_copies") is True,
+                "model_details_count":len(v.get("details",[]))}
+        except (OSError,ValueError,TypeError,Hold):
+            r["cold_native"]={"status":"UNKNOWN_OR_STALE"}
     r["phases"].append({"name":name,"returned_rc":p.returncode if p else None,
       "status":"RETURNED_NOT_ACCEPTANCE" if p and p.returncode==0 else "UNKNOWN_OR_HOLD",
       "stdout_sha256":sha((p.stdout or "").encode()) if p else None})
@@ -240,6 +255,35 @@ def private_helper(root):
     a=run(["git","-C",str(repo),"rev-parse","HEAD:"+PRIVATE_REL])
     b=run(["git","-C",str(repo),"hash-object","--no-filters",str(path)])
     return path if a and b and a.returncode==b.returncode==0 and a.stdout==b.stdout else None
+def private_receipt(root,report):
+    """Publish only a bounded sanitized state to the existing PRIVATE GitLab channel."""
+    checkout=root/PRIVATE_STAGE
+    if private_helper(root) is None:
+        return "PRIVATE_SOURCE_UNAVAILABLE"
+    rel="nox-control/k1_megapatch_20261207/nox_k1_private_receipt.py"
+    publisher=checkout/rel
+    try: regular(publisher,200_000)
+    except Hold: return "PRIVATE_PUBLISHER_MISSING"
+    a=run(["git","-C",str(checkout),"rev-parse","HEAD:"+rel])
+    b=run(["git","-C",str(checkout),"hash-object","--no-filters",str(publisher)])
+    if a is None or b is None or a.returncode or b.returncode or a.stdout!=b.stdout:
+        return "PRIVATE_PUBLISHER_SHA_UNVERIFIED"
+    missing=any(k.startswith("MODEL_MISSING_") for k in report.get("unresolved",[]))
+    issues=["NO_COMBANK_NATIVE_TASK_ACCEPTANCE","NO_S03_REPLAY_ACCEPTANCE"]
+    if missing:issues.append("SOME_HOT_WARM_NOT_DOWNLOADED")
+    if report.get("cold_native",{}).get("status") in (None,"UNKNOWN_OR_STALE","HOLD"):
+        issues.append("COLD35_NATIVE_UNVERIFIED")
+    payload={"schema":"NOX.Core.OnePrint.v1","observed_at":utc(),
+        "status":"NOX_V2_PARTIAL_NOT_FULL_ACCEPTANCE",
+        "source_sha":report.get("release_sha256"),"autostart":"NOT_ATTESTED",
+        "all_64_packages_accepted":False,"blockers":issues,
+        "model_policy_status":"COLD35_SOURCE_PINNED",
+        "native_started":True}
+    target=root/"control_reports/NOX_ONEMIND_V2_PRIVATE_SANITIZED.json"
+    atomic(target,payload)
+    p=run([sys.executable,"-I","-B",str(publisher),"--checkout",str(checkout),
+           "--receipt",str(target)],95,cwd=str(root))
+    return "PRIVATE_RECEIPT_PUSHED" if p and p.returncode==0 else "PRIVATE_RECEIPT_NOT_DELIVERED"
 def execute(root):
     intent=json.loads(regular(root/"state"/INTENT,20000))
     if intent.get("schema")!=SCHEMA or intent.get("source_sha256")!=sha(regular(pathlib.Path(__file__))):
@@ -293,6 +337,8 @@ def execute(root):
     r["COMBANK_ACCEPTED"]=False
     r["S03_REPLAY_VERIFIED"]=False
     r["unresolved"]=sorted(set(r["unresolved"]))
+    durable(root,{k:v for k,v in r.items() if not k.startswith("_")})
+    r["private_evidence_delivery"]=private_receipt(root,r)
     durable(root,{k:v for k,v in r.items() if not k.startswith("_")})
     return r
 def launch(root):
