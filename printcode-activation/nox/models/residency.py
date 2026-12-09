@@ -1,19 +1,12 @@
-"""Резидентность советников суперконтекста и преемпция ДИАЛОГ <-> САМОДОПИСАНИЕ (правило владельца). Готовность: TL1 (клон); живые замеры/загрузка — K1.
-
-РЕЖИМ РЕЗИДЕНЦИИ pin_mode (CAN-OPUS-001, снятие противоречия §18<->§17):
-  PINNED (по умолчанию) — 5 ролей каскада (3 советника + критик + сборщик) HOT_PINNED: НЕ вытесняются; преемпция простоя целит ТОЛЬКО пул AUTO-воркеров (рой), гистерезис 60 с/30 с — к рою, не к резиденции; ответ <=1 с без подъёма весов;
-  LEGACY_DEMOTE — прежнее правило владельца (советники HOT->WARM на диск во время самодописания) — ОСТАЁТСЯ ЗА ВЛАДЕЛЬЦЕМ как альтернатива (HOLD: подтвердить, какой режим канон; влияет на HOT-ёмкость K1).
-ДИАЛОГ (чат активен или простой < 60 с): 3 советника HOT (VRAM+RAM) -> мгновенный осмысленный ответ через внутренний каскад.
-САМОДОПИСАНИЕ (простой >= 60 с, гистерезис): советники демотируются HOT->WARM (на ДИСК; веса НЕ удаляются), ресурсы занимает рой (ступень 1->15).
-ВОЗВРАТ: любое действие владельца -> рой уступает НЕМЕДЛЕННО (checkpoint, ступень 0), советники WARM->HOT; ответ разрешён только когда все 3 НАБЛЮДАЕМО HOT.
-Гарантии/границы:
- * план чистый (plan_step), исполнение — apply() только под refonly(EXEC_ENABLED_BY_OWNER)+guard.turn_check; executor инъектируется; операции только promote/demote/swarm_*; удаления нет (assert);
- * демотировать можно ТОЛЬКО если веса уже лежат на диске (on_disk) — единственную копию из памяти не «выгружаем в никуда»;
- * имена 3 советников назначает владелец (не выдуманы): иное число/неизвестная модель/неверифицированный источник = HOLD_UNKNOWN;
- * STOP/мандат: рой=0, смена режимов замораживается (fail-closed), советники остаются как есть; деградировать к SWARM при STOP нельзя;
- * hint_activity() — упреждающий возврат по сигналу «владелец печатает» до отправки сообщения;
- * реальное время возврата (return_deadline_s) — ЗАМЕР K1: пока не измерено, answer_ready() честно False в RETURNING (HOLD_NATIVE_EVIDENCE), без фиктивного «мгновенно».
-"""
+"""Резидентность и АДАПТИВНЫЙ ГОРЯЧИЙ НАБОР (решение владельца/архитектора; CAN-CASC-012, CAN-OPUS-001 уточнён): в VRAM+RAM — ТОЛЬКО горячий набор под текущую задачу, на диске — тёплые (WARM), холодных (COLD) нет нигде.
+Готовность: TL1 (клон); живые замеры/загрузка — K1. Имена моделей и матрица HOT/WARM — HOLD владельца; здесь СХЕМА.
+ * Пул советников 2..4 (порядок: r1, r2 — рассуждение; srch — поиск; r4 — доп. рассуждение/доменный). Сложность задачи (Шаг 0, orch/complexity.py) выбирает АКТИВНЫЙ набор: simple=2 (r1,r2), medium=3 (+srch), hard=4 (+r4).
+   Горячий набор = активные советники + критик + сборщик (всегда) ; быстрая модель подсказчика (fast) — всегда горячая. Остальные советники пула — WARM на диске (быстрая подгрузка), НЕ удаляются; всё вне HOT/WARM — retention (самоудаление с проверенным источником).
+ * ДИАЛОГ (чат активен или простой < 60 с): горячий набор в VRAM+RAM -> ответ без ожидания загрузки; смена сложности = plan_active(level): promote нужных из WARM, demote лишних в WARM (веса не удаляются).
+ * САМОДОПИСАНИЕ (простой >= 60 с, гистерезис 30 с): ВСЕ роли каскада HOT->WARM на диск (демотировать можно только если веса уже лежат на диске); остаётся горячей только fast; карту+ОЗУ занимает рой AUTO (ступень 1->15).
+ * ВОЗВРАТ: рой уступает НЕМЕДЛЕННО (swarm_pause); fast отвечает мгновенно (instant_ready), нужные роли подгружаются из WARM (promote) для полного каскада; answer_ready() честно False, пока набор не НАБЛЮДАЕМО HOT (HOLD_ADVISORS_WARMING, без фиктивного «мгновенно»).
+Гарантии: план чистый (plan_step/plan_active), исполнение — apply() только под refonly(EXEC_ENABLED_BY_OWNER)+guard.turn_check; операции только promote/demote/swarm_pause/swarm_resume (удаления нет: assert); STOP — рой=0 и заморозка смен режима (fail-closed);
+hint_activity() — упреждающий возврат (TTL 30 с); return_deadline_s — ЗАМЕР K1 (None = HOLD_NATIVE_EVIDENCE)."""
 from __future__ import annotations
 import time
 from dataclasses import dataclass, field
@@ -26,7 +19,8 @@ from .absorb import Registry, license_class, _SHA40
 IDLE_ENTER_SWARM = 60.0      # правило владельца: простой чата > 60 с
 HINT_TTL_S = 30.0            # упреждающий сигнал «владелец вернулся/печатает» живёт не дольше (иначе зависший hint вечно блокировал бы рой)
 MIN_DWELL_S = 30.0           # гистерезис: не переключаться чаще, чем раз в 30 с (кроме возврата к диалогу — он НИКОГДА не задерживается)
-N_ADVISORS = 3
+N_ADV_MIN, N_ADV_MAX = 2, 4
+LEVELS = {"simple": 2, "medium": 3, "hard": 4}
 MODES = ("DIALOG", "SWARM", "RETURNING", "STOPPED")
 OPS = ("promote", "demote", "swarm_pause", "swarm_resume")
 
@@ -41,15 +35,15 @@ class Plan:
 
 class Residency:
     def __init__(self, registry: Registry, advisors, on_disk: Callable[[str], bool], clock: Callable[[], float] = time.time,
-                 return_deadline_s: Optional[float] = None, pin_mode: str = "PINNED"):
-        if pin_mode not in ("PINNED", "LEGACY_DEMOTE"): raise HoldUnknown("BAD_PIN_MODE")
-        self.reg, self.adv, self.on_disk, self.clock, self.deadline, self.pin_mode = registry, tuple(advisors), on_disk, clock, return_deadline_s, pin_mode
+                 return_deadline_s: Optional[float] = None, level: str = "simple"):
+        if level not in LEVELS: raise HoldUnknown("BAD_LEVEL")
+        self.reg, self.adv, self.on_disk, self.clock, self.deadline, self.level = registry, tuple(advisors), on_disk, clock, return_deadline_s, level
         self.extra_pinned: tuple = (); self.fast: Optional[str] = None; self.fast_hot: set = set()
         self.mode = "DIALOG"; self.since = clock(); self.observed_hot: set = set(); self._hint = False; self.validate()
 
     # ---- валидация назначения ----
     def validate(self) -> None:
-        if len(self.adv) != N_ADVISORS or len(set(self.adv)) != N_ADVISORS: raise HoldUnknown(f"ADVISORS_NOT_DESIGNATED:need_{N_ADVISORS}_distinct")
+        if not (N_ADV_MIN <= len(self.adv) <= N_ADV_MAX) or len(set(self.adv)) != len(self.adv): raise HoldUnknown(f"ADVISORS_NOT_DESIGNATED:need_{N_ADV_MIN}_to_{N_ADV_MAX}_distinct")
         for n in self.adv:
             m = self.reg.get(n)                                    # неизвестная = HoldUnknown
             if license_class(m) != "AUTO_OK" or not _SHA40.fullmatch(m.revision or ""): raise HoldUnknown("ADVISOR_SOURCE_UNVERIFIED:" + n)
@@ -75,29 +69,55 @@ class Residency:
 
     def hint_activity(self) -> None: self._hint = self.clock() or 1e-9           # «владелец печатает»: упреждающий возврат
 
+    # ---- адаптивный горячий набор ----
+    def active_advisors(self, level: Optional[str] = None) -> tuple:
+        return self.adv[:min(LEVELS[level or self.level], len(self.adv))]
+    def capped(self, level: str) -> bool: return LEVELS[level] > len(self.adv)          # пул меньше, чем просит сложность: честно отмечается
+    def target_hot(self, level: Optional[str] = None) -> tuple: return self.active_advisors(level) + tuple(self.extra_pinned)
     def advisors_hot(self) -> bool:
-        return all(self.reg.get(n).tier == "HOT" and n in self.observed_hot for n in self.pinned_roles())   # 3 советника + (если назначены) критик и сборщик
+        return all(self.reg.get(n).tier == "HOT" and n in self.observed_hot for n in self.target_hot())
+    def instant_ready(self) -> bool:
+        """fast (крошечная модель подсказчика) горячая и наблюдаема -> мгновенное подтверждение/подсказка даже пока основной набор подгружается из WARM."""
+        return self.mode != "STOPPED" and bool(self.fast) and self.reg.get(self.fast).tier == "HOT" and self.fast in self.fast_hot
+    def set_level(self, level: str) -> None:
+        if level not in LEVELS: raise HoldUnknown("BAD_LEVEL")
+        self.level = level
+    def plan_active(self, level: str) -> Plan:
+        """Перестроить горячий набор под сложность: promote нужных из WARM, demote лишних советников в WARM (только если веса на диске). Режим не меняет."""
+        if stop.is_stopped(): return Plan("STOPPED", [], 0, "STOP")
+        want = set(self.target_hot(level)); ops = [{"op": "promote", "model": n} for n in self.target_hot(level) if self.reg.get(n).tier != "HOT"]
+        ops += [{"op": "demote", "model": n} for n in self.adv if n not in want and self.reg.get(n).tier == "HOT" and self.on_disk(n)]
+        return Plan(self.mode, ops, 0, f"ACTIVE_SET:{level}")
+
+    def ready_for(self, level: str) -> dict:
+        """Готовность горячего набора ИМЕННО под уровень сложности (2/3/4 советника + критик + сборщик + подсказчик)."""
+        if level not in LEVELS: raise HoldUnknown("BAD_LEVEL")
+        if self.mode == "STOPPED": return {"ready": False, "why": "STOPPED", "instant": False, "level": level}
+        ok = all(self.reg.get(n).tier == "HOT" and n in self.observed_hot for n in self.target_hot(level)); inst = self.instant_ready()
+        why = "ADVISORS_RESIDENT" if ok else ("HOLD_ADVISORS_WARMING" if self.mode in ("RETURNING", "DIALOG") else "SWARM_MODE_ADVISORS_ON_DISK")
+        return {"ready": ok, "why": why, "instant": inst, "level": level, "need": [n for n in self.target_hot(level) if not (self.reg.get(n).tier == "HOT" and n in self.observed_hot)]}
 
     def answer_ready(self) -> dict:
-        if self.mode == "STOPPED": return {"ready": False, "why": "STOPPED"}
-        if self.advisors_hot(): return {"ready": True, "why": "ADVISORS_RESIDENT"}
-        return {"ready": False, "why": "HOLD_ADVISORS_WARMING" if self.mode in ("RETURNING", "DIALOG") else "SWARM_MODE_ADVISORS_ON_DISK"}
+        if self.mode == "STOPPED": return {"ready": False, "why": "STOPPED", "instant": False}
+        inst = self.instant_ready()
+        if self.advisors_hot(): return {"ready": True, "why": "ADVISORS_RESIDENT", "instant": inst, "level": self.level}
+        return {"ready": False, "why": "HOLD_ADVISORS_WARMING" if self.mode in ("RETURNING", "DIALOG") else "SWARM_MODE_ADVISORS_ON_DISK", "instant": inst, "level": self.level}
 
     # ---- чистый план ----
     def plan_step(self, m: Metrics) -> Plan:
         if stop.is_stopped(): return Plan("STOPPED", [], 0, "STOP")
         now = self.clock(); activity = m.chat_busy or bool(self._hint and 0 <= now - self._hint < HINT_TTL_S) or m.idle_seconds < IDLE_ENTER_SWARM
+        cascade = tuple(self.adv) + tuple(self.extra_pinned)
         if activity:
-            if self.mode == "SWARM": return Plan("RETURNING", [{"op": "swarm_pause", "model": None}] + [{"op": "promote", "model": n} for n in self.pinned_roles() if self.reg.get(n).tier != "HOT" or self.pin_mode == "LEGACY_DEMOTE"], 0, "OWNER_ACTIVE")   #
-            ops = [{"op": "promote", "model": n} for n in self.pinned_roles() if self.reg.get(n).tier != "HOT"]
-            return Plan("RETURNING" if ops else "DIALOG", ops, 0, "OWNER_ACTIVE")
-        # простой >= порога
+            need = [{"op": "promote", "model": n} for n in self.target_hot() if self.reg.get(n).tier != "HOT"]
+            if self.mode == "SWARM": return Plan("RETURNING", [{"op": "swarm_pause", "model": None}] + need, 0, "OWNER_ACTIVE")          # рой уступает первым, затем подъём из WARM
+            return Plan("RETURNING" if need else "DIALOG", need, 0, "OWNER_ACTIVE")
+        # простой >= порога: все роли каскада HOT->WARM, горячей остаётся только fast
         if self.mode in ("DIALOG", "RETURNING"):
             if now - self.since < MIN_DWELL_S: return Plan(self.mode, [], 0, "HYSTERESIS_DWELL")
-            if self.pin_mode == "PINNED": return Plan("SWARM", [{"op": "swarm_resume", "model": None}], 1, "IDLE>=60_PINNED_ROLES_STAY_HOT")     # рой растёт, советники/критик/сборщик не трогаются
-            blocked = [n for n in self.adv if not self.on_disk(n)]
+            hot = [n for n in cascade if self.reg.get(n).tier == "HOT"]; blocked = [n for n in hot if not self.on_disk(n)]
             if blocked: return Plan(self.mode, [], 0, "HOLD_ADVISOR_NOT_ON_DISK:" + ",".join(blocked))        # единственную копию не выгружаем
-            return Plan("SWARM", [{"op": "demote", "model": n} for n in self.adv] + [{"op": "swarm_resume", "model": None}], 1, "IDLE>=60")
+            return Plan("SWARM", [{"op": "demote", "model": n} for n in hot] + [{"op": "swarm_resume", "model": None}], 1, "IDLE>=60")
         return Plan("SWARM", [], 1, "SWARM_CONTINUES")
 
     # ---- исполнение (только под флагом владельца) ----
@@ -116,7 +136,7 @@ class Residency:
             done.append(o)
         if failed and any(o["op"] == "demote" for o in failed): plan = Plan(self.mode, plan.ops, 0, "DEMOTE_FAILED")
         else: self._switch(plan.mode)
-        self._hint = False
+        if not str(plan.reason).startswith("ACTIVE_SET"): self._hint = False
         journal.append("RESIDENCY", "residency", f"{plan.mode}:{plan.reason}", done=len(done), failed=len(failed))
         return {"mode": self.mode, "done": done, "failed": failed, "swarm_cap": 0 if failed else plan.swarm_cap}
 

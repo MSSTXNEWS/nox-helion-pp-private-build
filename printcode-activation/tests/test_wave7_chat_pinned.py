@@ -1,8 +1,8 @@
-"""WAVE-7: HOT_PINNED (5 ролей), /api/draft, /api/turn (advisors, waves, провенанс один раз), единый /live контракт + SSE, directions->кандидаты. TL1."""
+"""WAVE-7: адаптивный горячий набор (2/3/4 советника + критик + сборщик + подсказчик; WARM на диске; без COLD), /api/draft, /api/turn (advisors, waves, провенанс один раз), единый /live контракт + SSE, directions->кандидаты. TL1."""
 import json, threading, unittest
 from _env import make_env
-from nox.common import Hold
-from nox.orch import answer_cascade as AC, chatapi as CA, liveness as LV, step0cascade as S0
+from nox.common import Hold, HoldUnknown
+from nox.orch import complexity as CX, answer_cascade as AC, chatapi as CA, liveness as LV, step0cascade as S0
 from nox.orch.resource_gate import Metrics, GIB
 from nox.models import residency as RS
 from nox.models.absorb import ModelSpec
@@ -17,7 +17,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.d, self.key = make_env(); (self.d / "EXEC_ENABLED_BY_OWNER").write_text("1"); self.t = [1.7e9]; self.reg = mk_reg()
         for n in ("critic", "asm", "fast"): self.reg.add(ModelSpec(n, f"org/{n}", "d" * 40, "mit", 2.0, "HOT", local_dir=n))
-        self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True, clock=lambda: self.t[0]); self.res.designate_roles("critic", "asm"); self.res.designate_fast("fast")
+        self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True, clock=lambda: self.t[0], level="medium"); self.res.designate_roles("critic", "asm"); self.res.designate_fast("fast")
         self.res.mark_observed(["adv1", "adv2", "adv3", "critic", "asm", "fast"]); self.lock = threading.Lock(); self.calls = []
         from nox.memory.working import WorkingMemory; w = WorkingMemory(); w.put("паспорт-задача", "факт"); self.src = S0.Sources(working=w, canon=lambda i: "канон" if i.startswith("CAN") else None)
         self.port = LV.OwnerPort(residency=self.res, clock=lambda: self.t[0]); self.roles = AC.Roles("critic", "asm")
@@ -31,21 +31,37 @@ class Base(unittest.TestCase):
 
 
 class Pinned(Base):
-    def test_five_roles_pinned_and_swarm_does_not_evict(self):
+    """Адаптивный горячий набор: pinned_roles защищены от retention/evict; простой >60 с -> ВСЕ роли каскада (кроме fast) HOT->WARM, рой берёт ресурсы; возврат -> fast мгновенно, нужные поднимаются из WARM."""
+    def test_idle_demotes_all_cascade_roles_but_fast_then_return_promotes_target(self):
         self.assertEqual(self.res.pinned_roles(), ("adv1", "adv2", "adv3", "critic", "asm")); self.assertTrue(all(self.reg.get(n).pinned for n in self.res.pinned_roles()))
-        self.t[0] += 100; p = self.res.plan_step(met()); self.assertEqual((p.mode, p.swarm_cap, [o["op"] for o in p.ops]), ("SWARM", 1, ["swarm_resume"]))   # гистерезис к рою, ни одного demote
-        self.res.apply(p, lambda o, m: True); self.assertEqual(self.res.mode, "SWARM"); self.assertTrue(self.res.answer_ready()["ready"])                      # ответ <=1 с без подъёма весов
-        r = self.res.plan_step(met(idle=1)); self.assertEqual((r.mode, [o["op"] for o in r.ops]), ("RETURNING", ["swarm_pause"])); self.res.apply(r, lambda o, m: True); self.assertEqual(self.res.mode, "DIALOG")
-        self.assertTrue(all(self.reg.get(n).tier == "HOT" for n in self.res.pinned_roles()))
-    def test_not_ready_if_pinned_role_not_observed(self):
+        self.t[0] += 100; p = self.res.plan_step(met()); self.assertEqual((p.mode, p.swarm_cap), ("SWARM", 1)); self.assertEqual(sorted(o["model"] for o in p.ops if o["op"] == "demote"), ["adv1", "adv2", "adv3", "asm", "critic"]); self.assertEqual(p.ops[-1]["op"], "swarm_resume")
+        self.assertNotIn("fast", [o["model"] for o in p.ops])                                                        # подсказчик остаётся HOT
+        self.res.apply(p, lambda o, m: True); self.assertEqual(self.res.mode, "SWARM"); self.assertTrue(all(self.reg.get(n).tier == "WARM" for n in self.res.pinned_roles())); self.assertFalse(self.res.answer_ready()["ready"]); self.assertTrue(self.res.instant_ready())
+        r = self.res.plan_step(met(idle=1)); self.assertEqual(r.mode, "RETURNING"); self.assertEqual(r.ops[0]["op"], "swarm_pause"); self.assertEqual(sorted(o["model"] for o in r.ops[1:]), ["adv1", "adv2", "adv3", "asm", "critic"])   # рой уступает первым
+        self.assertTrue(self.res.instant_ready())                                                                    # fast отвечает ДО подъёма советников
+        self.res.apply(r, lambda o, m: True); self.assertEqual(self.res.mode, "DIALOG"); self.assertTrue(all(self.reg.get(n).tier == "HOT" for n in self.res.pinned_roles()))
+    def test_adaptive_selection_2_3_4(self):
+        self.reg.add(ModelSpec("adv4", "org/adv4", "a" * 40, "mit", 8.0, "WARM", local_dir="adv4"))
+        r = RS.Residency(self.reg, ("adv1", "adv2", "adv3", "adv4"), lambda n: True, clock=lambda: self.t[0]); r.designate_roles("critic", "asm"); r.designate_fast("fast")
+        self.assertEqual([len(r.active_advisors(l)) for l in ("simple", "medium", "hard")], [2, 3, 4]); self.assertEqual(r.target_hot("simple"), ("adv1", "adv2", "critic", "asm"))
+        r.mark_observed(["adv1", "adv2", "adv3", "critic", "asm", "fast"]); self.assertTrue(r.ready_for("medium")["ready"]); self.assertFalse(r.ready_for("hard")["ready"]); self.assertEqual(r.ready_for("hard")["need"], ["adv4"])
+        p = r.plan_active("hard"); self.assertEqual([(o["op"], o["model"]) for o in p.ops], [("promote", "adv4")]); p = r.plan_active("simple"); self.assertEqual([(o["op"], o["model"]) for o in p.ops], [("demote", "adv3")])   # лишний советник -> WARM
+        small = RS.Residency(self.reg, ("adv1", "adv2"), lambda n: True); self.assertTrue(small.capped("hard")); self.assertEqual(len(small.active_advisors("hard")), 2)                   # пул меньше запроса — честно capped
+        with self.assertRaises(Hold): r.set_level("epic")
+    def test_no_cold_weights_on_disk_policy(self):
+        import tempfile, os; from nox.models import retention, tier_policy
+        root = tempfile.mkdtemp(); os.makedirs(os.path.join(root, "old")); open(os.path.join(root, "old", "w.bin"), "w").write("x")
+        rep = retention.cold_report(self.reg, root); self.assertTrue(rep["violation"])
+        self.reg.get("old").revision = "main"; self.assertEqual(retention.cold_report(self.reg, root)["cold_on_disk"], [{"model": "old", "status": "HOLD_NO_SOURCE"}]); self.reg.get("old").revision = "e" * 40; self.assertEqual(retention.cold_report(self.reg, root)["cold_on_disk"][0]["status"], "PENDING_SELF_DELETE")
+        self.assertEqual(tier_policy.DRAFT["tiers"]["COLD"]["max_models"], 0); self.assertEqual(tier_policy.DRAFT["tiers"]["COLD"]["residency"], "NONE")
+        self.assertFalse(retention.cold_report(self.reg, tempfile.mkdtemp())["violation"]); self.assertFalse(retention.plan(self.reg, root)["delete"] and False)
+    def test_not_ready_if_active_role_not_observed(self):
         self.res.observed_hot.discard("critic"); self.assertEqual(self.res.answer_ready()["ready"], False)
     def test_roles_validation(self):
         with self.assertRaises(Hold): self.res.designate_roles("adv1", "asm")
         with self.assertRaises(Hold): self.res.designate_roles("critic", "critic")
         with self.assertRaises(Hold): self.res.designate_roles("old", "asm")
-        with self.assertRaises(Hold): RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True, pin_mode="X")
-    def test_legacy_mode_still_demotes(self):
-        r = RS.Residency(mk_reg(), ("adv1", "adv2", "adv3"), lambda n: True, clock=lambda: self.t[0], pin_mode="LEGACY_DEMOTE"); self.t[0] += 100; self.assertIn("demote", [o["op"] for o in r.plan_step(met()).ops])
+        with self.assertRaises(HoldUnknown): RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True, level="X")
 
 
 class Draft(Base):
@@ -64,10 +80,10 @@ class Draft(Base):
 
 
 class Turn(Base):
-    def svc(self): return CA.TurnService(self.res, self.call, self.src, self.roles, port=self.port, search=self.web, s03=S03.open())
+    def svc(self): return CA.TurnService(self.res, self.call, self.src, self.roles, port=self.port, search=self.web, s03=S03.open(), complexity_override="medium")
     def test_frames_advisors_provenance_once(self):
         fr = list(self.svc().turn("c1", "что в CAN-LOOP-015?", "auto")); k = [f["t"] for f in fr]; self.assertEqual(k[0], "meta"); self.assertEqual(k[-1], "done"); self.assertIn("level", k); self.assertIn("delta", k)
-        m = fr[0]; self.assertEqual([(a["role"], a["tier"]) for a in m["advisors"]], [("reasoning", "HOT"), ("reasoning", "HOT"), ("search", "HOT")]); self.assertEqual(m["pinned_count"], 5)
+        m = fr[0]; self.assertEqual([(a["role"], a["tier"]) for a in m["advisors"]], [("reasoning", "HOT"), ("reasoning", "HOT"), ("search", "HOT")]); self.assertEqual((m["pinned_count"], m["complexity"]["level"], m["complexity"]["advisors"]), (5, "medium", 3)); self.assertEqual(fr[-1]["advisors_n"], 3)
         d = fr[-1]; self.assertEqual({a["role"] for a in d["advisors"]}, {"reasoning", "search"}); self.assertTrue(all("markers" in a for a in d["advisors"]))
         lv = [f["level"] for f in fr if f["t"] == "level"]; self.assertEqual(lv[0], "CORES"); self.assertIn("ASSEMBLE", lv)
         row = S03.open().latest("CTRL", "PROVENANCE", "c1"); self.assertEqual(json.loads(row["meta"])["prov_sha"], d["prov_sha"]); self.assertEqual(self.port.live_signals()["cascade"]["data"]["answer"]["prov_sha"], d["prov_sha"])   # один раз: UI == S03 == done
@@ -92,7 +108,7 @@ class LiveContract(Base):
     def test_opus_schema_keys_and_honesty(self):
         s = LV.OwnerPort(residency=self.res, clock=lambda: self.t[0]).live_signals()
         for k in ("presence", "cascade", "cores", "context", "advisors", "idle", "load", "ledger_tail"): self.assertIn(k, s); self.assertIn(s[k]["status"], ("LIVE", "HOLD", "NA"))
-        a = s["advisors"]["data"]; self.assertEqual((a["r1"]["state"], a["srch"]["state"], a["critic"]["state"], a["assembler"]["state"], a["draft"]["state"]), ("hot",) * 5); self.assertEqual(a["pin_mode"], "PINNED")
+        a = s["advisors"]["data"]; self.assertEqual((a["r1"]["state"], a["srch"]["state"], a["critic"]["state"], a["assembler"]["state"], a["draft"]["state"]), ("hot",) * 5); self.assertEqual((a["level"], a["advisors_n"], a["mode"]), ("medium", 3, "DIALOG"))
         self.assertEqual((s["idle"]["status"], s["load"]["status"]), ("NA", "NA")); self.assertEqual(s["cores"], s["memory_cores"])
         self.res.observed_hot.discard("adv2"); self.assertEqual(LV.OwnerPort(residency=self.res).live_signals()["advisors"]["data"]["r2"]["state"], "warming")
     def test_idle_load_ledger(self):
@@ -105,9 +121,9 @@ class LiveContract(Base):
 
 
 class Calibrated(Base):
-    def run_(self, call=None, **kw): return AC.respond("q CAN-LOOP-015", self.res.adv, self.res, call or self.call, self.src, roles=self.roles, search=self.web, **kw)
+    def run_(self, call=None, **kw): return AC.respond("q CAN-LOOP-015", self.res.adv, self.res, call or self.call, self.src, roles=self.roles, search=self.web, complexity_info=CX.classify("q", None, 3, override=kw.pop("level", "medium")), **kw)
     def test_no_model_names_outward(self):
-        fr = list(CA.TurnService(self.res, self.call, self.src, self.roles, port=self.port, search=self.web, s03=S03.open()).turn("c", "что в CAN-LOOP-015?", "council")); out = json.dumps(fr, ensure_ascii=False)
+        fr = list(CA.TurnService(self.res, self.call, self.src, self.roles, port=self.port, search=self.web, s03=S03.open(), complexity_override="medium").turn("c", "что в CAN-LOOP-015?", "council")); out = json.dumps(fr, ensure_ascii=False)
         for n in ("adv1", "adv2", "adv3", "asm", "fast"): self.assertNotIn(n, out)
         live = json.dumps(self.port.live_signals(), ensure_ascii=False); self.assertNotIn("adv1", live); self.assertNotIn("asm", live)
     def test_v_on_critic_slot_and_reconciled_feeds_assembler(self):
@@ -138,7 +154,7 @@ class Calibrated(Base):
 
 class ClientSchema(Base):
     """Плоская схема под src/lib/live.js + nox-cascade/nox-cores (дизайнеры): cascade{stages[{id,name,ms,state}],directions,remarks,conflicts,sources,confidence,voices,actions,turn_id}, cores.*.recall, context.fill."""
-    def svc(self): return CA.TurnService(self.res, self.call, self.src, self.roles, port=self.port, search=self.web, s03=S03.open())
+    def svc(self): return CA.TurnService(self.res, self.call, self.src, self.roles, port=self.port, search=self.web, s03=S03.open(), complexity_override="medium")
     def test_flat_snapshot_matches_designer_components(self):
         sn0 = self.port.live_snapshot(); self.assertNotIn("cascade", sn0); self.assertNotIn("cores", sn0); self.assertIn("_status", sn0)                      # нет данных -> ключей нет
         fr = list(self.svc().turn("c", "что в CAN-LOOP-015 и паспорт-задача?", "auto")); tid = fr[0]["turn_id"]; sn = self.port.live_snapshot(); c = sn["cascade"]

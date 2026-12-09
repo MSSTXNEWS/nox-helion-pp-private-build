@@ -2,7 +2,7 @@
 import json, threading, unittest
 from _env import make_env
 from nox.common import Hold
-from nox.orch import step0cascade as S0, answer_cascade as AC, websearch as WS, liveness as LV
+from nox.orch import complexity as CX, step0cascade as S0, answer_cascade as AC, websearch as WS, liveness as LV
 from nox.models import residency as RS
 from nox.models.absorb import ModelSpec
 from test_wave6_mind import mk_reg
@@ -12,7 +12,7 @@ class Casc(unittest.TestCase):
     def setUp(self):
         self.d, self.key = make_env(); (self.d / "EXEC_ENABLED_BY_OWNER").write_text("1"); self.reg = mk_reg()
         for n in ("critic", "asm"): self.reg.add(ModelSpec(n, f"org/{n}", "d" * 40, "mit", 4.0, "HOT", local_dir=n))
-        self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True); self.res.mark_observed(self.res.adv); self.calls = []; self.lock = threading.Lock(); self.remarks = 1
+        self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True, level="medium"); self.res.mark_observed(self.res.adv); self.calls = []; self.lock = threading.Lock(); self.remarks = 1
         from nox.memory.working import WorkingMemory; w = WorkingMemory(); w.put("паспорт-задача", "факт из рабочей памяти")
         self.src = S0.Sources(working=w, canon=lambda i: "канон" if i.startswith("CAN") else None); self.roles = AC.Roles("critic", "asm")
         self.web = lambda q: [{"url": "https://example.org/a", "title": "A", "content": "свежий факт"}, {"url": "javascript:x", "title": "bad", "content": "x"}, {"url": "https://e.org/b", "content": ""}]
@@ -22,9 +22,10 @@ class Casc(unittest.TestCase):
             with self.lock:
                 if self.remarks > 0: self.remarks -= 1; return "REMARK: добавь источник\nREMARK: проверь границы"
             return "OK"
-        if m == "asm": return "Итог: факт [S1], свежее [W1], выдумка [S99]"
+        if m == "asm": return "Ответ: факт [S1], свежее [W1], выдумка [S99]. Что ещё стоит запросить: данные. Следующий шаг: проверка."
         return f"- направление {m}\n- ещё\nтекст[{m}:{n}]"
-    def run_(self, **kw): return AC.respond(kw.pop("q", "что в CAN-LOOP-015 и паспорт-задача?"), self.res.adv, self.res, self.call, self.src, kw.pop("settings", AC.AnswerSettings(3, 1, "draft")), roles=kw.pop("roles", self.roles), **kw)
+    def run_(self, **kw):
+        q = kw.pop("q", "что в CAN-LOOP-015 и паспорт-задача?"); kw.setdefault("complexity_info", CX.classify(q, None, 3, override="medium")); return AC.respond(q, self.res.adv, self.res, self.call, self.src, kw.pop("settings", AC.AnswerSettings(3, 1, "draft")), roles=kw.pop("roles", self.roles), **kw)
     def test_stage_order_and_roles(self):
         r = self.run_(search=self.web); self.assertEqual(r["status"], "ANSWER"); names = [t["pass"] for t in r["trace"]]
         self.assertEqual(names[0], "CORES"); self.assertEqual([n for n in names if n in AC.STAGES][0], "UNFOLD"); self.assertEqual(names[-1], "ASSEMBLE")
@@ -75,7 +76,7 @@ class Casc(unittest.TestCase):
     def test_g4_independence_first_round_then_cross_check(self):
         r = self.run_(search=self.web, settings=AC.AnswerSettings(3, 2, "draft")); rs = [(m, p) for m, p in self.calls if m in ("adv1", "adv2") and "Рассуждай по шагам" in p]
         first = [p for m, p in rs if "раунд 1/2" in p]; second = [p for m, p in rs if "раунд 2/2" in p]; self.assertEqual((len(first), len(second)), (2, 2))
-        self.assertFalse(any("Черновик второго советника" in p for p in first)); self.assertTrue(all("Черновик второго советника" in p for p in second))      # EVO-C05-03
+        self.assertFalse(any("Черновики других советников" in p for p in first)); self.assertTrue(all("Черновики других советников" in p for p in second))      # EVO-C05-03
         g = r["roles"]["g4"]; self.assertEqual((g["advisors"], g["judge"], g["judge_accepts"]), (["adv1", "adv2"], "critic", False))
     def test_peer_failure_does_not_hang(self):
         def bad(m, p):
@@ -87,13 +88,13 @@ class Casc(unittest.TestCase):
         ap = [p for m, p in self.calls if m == "asm"][0]; self.assertIn("СПОРНОЕ", ap); self.assertIn("Согласованные опоры", ap)
         self.assertEqual(sorted(r["verify"]["agree"]), sorted(r["verify"]["agree"]))
     def test_assembler_best_of_n_and_final_gate(self):
-        outs = iter(["слабый вариант без опоры", "хороший [S1] [W1]", "плохой [S99] [S98]"]); seen = {"gate": 0}
+        outs = iter(["слабый вариант без опоры", "Ответ: хороший [S1] [W1]. Что ещё стоит запросить: данные. Следующий шаг: проверка.", "плохой [S99] [S98]"]); seen = {"gate": 0}
         def call(m, p):
             if m == "asm": return next(outs) if "вариант" in p else "исправленный [S1]"
             if m == "critic" and "Итоговый ответ" in p: seen["gate"] += 1; return "OK"
             return self.call(m, p)
-        self.remarks = 0; r = AC.respond("что в CAN-LOOP-015 и паспорт-задача?", self.res.adv, self.res, call, self.src, AC.AnswerSettings(3, 1, "high"), roles=self.roles, search=self.web)
-        a = r["assemble"]; self.assertEqual((a["candidates"], a["chosen"], a["gate"]), (3, 1, "OK")); self.assertEqual(r["answer"], "хороший [S1] [W1]"); self.assertEqual(seen["gate"], 1); self.assertTrue(a["scores"][1] > max(a["scores"][0], a["scores"][2]))
+        self.remarks = 0; r = AC.respond("что в CAN-LOOP-015 и паспорт-задача?", self.res.adv, self.res, call, self.src, AC.AnswerSettings(3, 1, "high"), roles=self.roles, search=self.web, complexity_info=CX.classify("q", None, 3, override="medium"))
+        a = r["assemble"]; self.assertEqual((a["candidates"], a["chosen"], a["gate"]), (3, 1, "OK")); self.assertTrue(r["answer"].startswith("Ответ: хороший [S1] [W1]")); self.assertEqual(seen["gate"], 1); self.assertTrue(a["scores"][1] > max(a["scores"][0], a["scores"][2]))
     def test_final_gate_remarks_trigger_repair(self):
         def call(m, p):
             if m == "critic" and "Итоговый ответ" in p: return "REMARK: противоречие"

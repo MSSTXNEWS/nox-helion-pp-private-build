@@ -9,7 +9,7 @@ from collections import OrderedDict
 from typing import Callable, Optional
 from ..common import Hold, sha256_text
 from ..safety import guard, secrets_guard
-from . import answer_cascade as AC
+from . import answer_cascade as AC, complexity
 from .step0cascade import Sources, _gather
 
 MIN_DRAFT, MAX_DRAFT_IN, MAX_SUGGEST = 8, 2000, 200
@@ -47,7 +47,8 @@ class DraftService:
 
 
 class TurnService:
-    def __init__(self, residency, call, src: Sources, roles: AC.Roles, port=None, search=None, s03=None, tokens_per_call: int = 0, fast_model: Optional[str] = None):
+    def __init__(self, residency, call, src: Sources, roles: AC.Roles, port=None, search=None, s03=None, tokens_per_call: int = 0, fast_model: Optional[str] = None, executor: Optional[Callable] = None, docs=None, complexity_override: Optional[str] = None):
+        self.executor, self.docs, self.cx_override = executor, docs, complexity_override
         self.res, self.call, self.src, self.roles, self.port, self.search, self.s03, self.tpc = residency, call, src, roles, port, search, s03, tokens_per_call
         self.last: dict = {}; self.last_thread: Optional[threading.Thread] = None
         if port is not None: port.actions.update({"deeper": lambda: self._act("deeper"), "rebuild": lambda: self._act("rebuild"), "recheck": lambda: self._act("recheck")})
@@ -61,21 +62,32 @@ class TurnService:
         else: l["mode"] = "council"
         self.last_thread = threading.Thread(target=lambda: [None for _ in self.turn(l["conv"], l["q"], l["mode"], l["length"], l.get("best_of"), l.get("depth"))], daemon=True); self.last_thread.start()
         return {"status": "LIVE", "accepted": a}
-    def advisors_meta(self) -> list:
-        """ВО-45: имена моделей наружу не отдаём — только роль/номер, tier и закрепление."""
-        r1, r2, sr = self.res.adv; tier = lambda n: self.res.reg.get(n).tier
-        return [{"id": "r1", "name": "советник 1", "role": "reasoning", "tier": tier(r1), "pinned": True}, {"id": "r2", "name": "советник 2", "role": "reasoning", "tier": tier(r2), "pinned": True},
-                {"id": "srch", "name": "поиск", "role": "search", "tier": tier(sr), "pinned": True}]
+    def advisors_meta(self, level: Optional[str] = None) -> list:
+        """ВО-45: имена моделей наружу не отдаём — только роль/номер, tier, активность в горячем наборе. Пул 2..4; активные = по сложности."""
+        act = set(self.res.active_advisors(level)); out = []
+        for i, n in enumerate(self.res.adv):
+            role = "search" if i == 2 else "reasoning"; out.append({"id": ("r1", "r2", "srch", "r4")[i], "name": "поиск" if i == 2 else f"советник {1 if i == 0 else 2 if i == 1 else 3}", "role": role, "tier": self.res.reg.get(n).tier, "active": n in act, "pinned": n in act})
+        return out
     def turn(self, conversation_id: str, message: str, mode: str = "auto", length: str = "normal", best_of: Optional[int] = None, depth: Optional[int] = None):
         """Генератор NDJSON-кадров (dict). Стадии идут кадрами level по мере выполнения (из on_stage), ответ — delta после ASSEMBLE (честно: не стримится токенами, пока нет потоковой модели)."""
         tid = "t-" + uuid.uuid4().hex[:10]; q: queue.Queue = queue.Queue(); box: dict = {}; self.last = {"conv": conversation_id, "q": message, "mode": mode, "length": length, "best_of": best_of, "depth": depth}
-        yield {"t": "meta", "turn_id": tid, "mode": mode, "advisors": self.advisors_meta(), "roles": ["critic", "assembler"], "pinned_count": len(self.res.pinned_roles())}
+        cx = complexity.classify(message, None, len(self.res.adv), self.cx_override); self.res.set_level(cx["level"]); pl = self.res.plan_active(cx["level"]); promoted = None; n_prom = sum(1 for o in pl.ops if o["op"] == "promote")       # Шаг 0: сложность -> число советников
+        if pl.ops and self.executor is not None:
+            try: promoted = self.res.apply(pl, self.executor)["done"]                                      # подъём нужных из WARM (под флагом владельца и guard); без executor — честно ждём наблюдаемого HOT
+            except Hold as h: promoted = [{"hold": str(h)[:120]}]
+        yield {"t": "meta", "turn_id": tid, "mode": mode, "advisors": self.advisors_meta(cx["level"]), "roles": ["critic", "assembler"], "pinned_count": len(self.res.target_hot(cx["level"])), "complexity": {k: cx[k] for k in ("level", "advisors", "score", "needs_search", "capped_by_pool")},
+               "instant": self.res.instant_ready(), "warming": n_prom}
+        if self.res.instant_ready() and self.call is not None and self.res.fast:                           # мгновенный подсказчик (fast, всегда HOT): короткое подтверждение, пока основной набор поднимается
+            try:
+                ack = " ".join(str(self.call(self.res.fast, "Ответь ОДНОЙ короткой фразой-подтверждением, что вопрос принят и разбирается (без фактов): " + message[:300])).split())[:160]
+                if ack and not secrets_guard.scan(ack): yield {"t": "ack", "text": ack, "role": "draft"}
+            except Hold: pass
         def on_stage(ev):
             if self.port is not None: self.port.trace.record(ev)
             q.put({"t": "level", "level": (ev.get("snapshot") or {}).get("stage"), **{k: v for k, v in (ev.get("snapshot") or {}).items() if k in ("role", "roles", "ms")}})
         s = AC.AnswerSettings(int(depth) if depth else {"fast": 3, "normal": 3, "long": 5}.get(length, 3), 2, "high" if mode == "council" else "standard")
         def work():
-            try: box["res"] = AC.respond(message, self.res.adv, self.res, self.call, self.src, s, roles=self.roles, search=self.search, on_stage=on_stage, tokens_per_call=self.tpc, s03=self.s03, conversation_id=conversation_id, best_of=best_of)
+            try: box["res"] = AC.respond(message, self.res.adv, self.res, self.call, self.src, s, complexity_info=cx, docs=self.docs, roles=self.roles, search=self.search, on_stage=on_stage, tokens_per_call=self.tpc, s03=self.s03, conversation_id=conversation_id, best_of=best_of)
             except Hold as h: box["err"] = str(h)
             except Exception as e: box["err"] = "TURN_FAILED:" + type(e).__name__
             finally: q.put(None)
@@ -95,7 +107,7 @@ class TurnService:
             for w in P["waves"]: yield {"t": "wave", **w}                                        # волнами — в раздел «Консилиум» (роли, не имена)
         txt = r["answer"]
         for i in range(0, len(txt), 400): yield {"t": "delta", "text": txt[i:i + 400]}
-        yield {"t": "done", "status": "ok", "turn_id": tid, "advisors": [{**a, **P["contrib"].get(a["id"], {})} for a in self.advisors_meta()], "critic": P["contrib"].get("critic"), "assembler": P["contrib"].get("assembler"),
+        yield {"t": "done", "status": "ok", "turn_id": tid, "advisors": [{**a, **P["contrib"].get(a["id"], {})} for a in self.advisors_meta(cx["level"]) if a["active"]], "complexity": P["complexity"], "advisors_n": cx["advisors"], "quality_gate": P["quality_gate"], "documents": P["documents"], "critic": P["contrib"].get("critic"), "assembler": P["contrib"].get("assembler"),
                "provenance": P["provenance"], "prov_sha": P["prov_sha"], "confidence": P["confidence"], "conflicts": P["verify"]["disputed"], "sources": P["sources"], "stages": P["stages"], "ui": P["ui"],
                "search": r["search"], "directions": P["directions"], "total_ms": r["total_ms"]}
 

@@ -74,6 +74,18 @@ def plan(reg: Registry, models_root, limit: int = MAX_FILES_PER_PASS) -> dict:
     return out
 
 
+def cold_report(reg: Registry, models_root) -> dict:
+    """Запрет COLD-весов (решение владельца): НИКАКИХ COLD на диске. Любой COLD-файл — нарушение:
+    с проверенным источником возврата (repo+SHA+лицензия) -> PENDING_SELF_DELETE (удалит apply() под флагом владельца); без источника -> HOLD_NO_SOURCE (владельцу, не удаляем);
+    no_purge -> HOLD_PROTECTED_NO_PURGE. Только отчёт, ничего не трогает."""
+    root = Path(models_root); rows = []
+    for m in sorted(reg._m.values(), key=lambda x: x.name):
+        if m.tier != "COLD" or m.pinned or not m.local_dir or not (root / m.local_dir).exists(): continue
+        st = "HOLD_PROTECTED_NO_PURGE" if m.no_purge else ("PENDING_SELF_DELETE" if source_verified(m) else "HOLD_NO_SOURCE")
+        rows.append({"model": m.name, "status": st})
+    return {"cold_on_disk": rows, "violation": bool(rows), "policy": "NO_COLD: на диске только HOT+WARM; COLD самоудаляется через retention только при проверенном источнике"}
+
+
 def apply(p: dict, reg: Registry, models_root, deleter: Callable[[str], None] = os.unlink) -> dict:
     """Удалить по плану ПООДИНОЧКЕ. Повторно проверяет источник и путь прямо перед каждым удалением; журнал на каждый файл."""
     refonly.require_exec_permission("models.retention.apply")

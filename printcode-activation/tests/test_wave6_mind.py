@@ -72,11 +72,12 @@ class Step0(unittest.TestCase):
 class Residency(unittest.TestCase):
     def setUp(self):
         self.d, self.key = make_env(); self.t = [1000.0]; self.reg = mk_reg(); self.disk = {"adv1", "adv2", "adv3"}
-        self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: n in self.disk, clock=lambda: self.t[0], pin_mode="LEGACY_DEMOTE"); self.res.mark_observed(["adv1", "adv2", "adv3"]); self.log = []
+        self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: n in self.disk, clock=lambda: self.t[0], level="medium"); self.res.mark_observed(["adv1", "adv2", "adv3"]); self.log = []
         (self.d / "EXEC_ENABLED_BY_OWNER").write_text("x")
     def ex(self, op, model): self.log.append((op, model)); return True
     def test_designation_validation(self):
-        with self.assertRaises(HoldUnknown): RS.Residency(self.reg, ("adv1", "adv2"), lambda n: True)
+        with self.assertRaises(HoldUnknown): RS.Residency(self.reg, ("adv1",), lambda n: True)
+        RS.Residency(self.reg, ("adv1", "adv2"), lambda n: True)                                                                 # 2 советника — допустимый минимум адаптивного набора
         with self.assertRaises(HoldUnknown): RS.Residency(self.reg, ("adv1", "adv1", "adv2"), lambda n: True)
         with self.assertRaises(HoldUnknown): RS.Residency(self.reg, ("adv1", "adv2", "ghost"), lambda n: True)
         self.reg.get("adv3").revision = "main"
@@ -127,7 +128,7 @@ class Residency(unittest.TestCase):
 
 class Aware(unittest.TestCase):
     def setUp(self):
-        self.d, self.key = make_env(); self.t = [1000.0]; self.reg = mk_reg(); self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True, clock=lambda: self.t[0], pin_mode="LEGACY_DEMOTE"); self.res.mark_observed(self.res.adv)
+        self.d, self.key = make_env(); self.t = [1000.0]; self.reg = mk_reg(); self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True, clock=lambda: self.t[0], level="medium"); self.res.mark_observed(self.res.adv)
         self.aw = AW.Awareness(self.res, clock=lambda: self.t[0], max_age=60)
     def test_tick_fresh_stale_paused(self):
         s = self.aw.tick(met(idle=1)); self.assertEqual((s["status"], s["owner_active"]), ("AWARE", True)); self.assertIn("без заявлений о сознании", s["honesty"]); self.assertTrue(self.aw.ready_for_owner()["ready"]); self.assertTrue((self.d / "awareness.json").exists())

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Optional
 from ..common import Hold, state_dir, sha256_text, file_lock
 from ..safety import secrets_guard, journal
+from . import sensitive
 
 VIEWS = ("LONG", "WORKING", "TASK", "CTRL")
 SCHEMA = """CREATE TABLE IF NOT EXISTS records(
@@ -48,7 +49,7 @@ class S03:
     # ---- ЕДИНСТВЕННАЯ точка записи ----
     def _write(self, view: str, key: str, value: str, scope: str = "", source: str = "", source_sha: str = "", supersedes=None, ref=None, verified=False, pin=False, actor="nox", meta=None) -> int:
         if view not in VIEWS: raise Hold("S03_BAD_VIEW")
-        if view != "CTRL": secrets_guard.assert_clean(f"{key}\n{value}", "memory.s03." + view.lower())
+        if view != "CTRL": secrets_guard.assert_clean(f"{key}\n{value}", "memory.s03." + view.lower()); sensitive.assert_not_sensitive(f"{key}\n{value}", "s03." + view.lower())
         m = json.dumps(meta or {}, sort_keys=True, ensure_ascii=False); ts = time.time(); value = str(value)
         sha = _rsha(view, scope, key, value, source, source_sha, ts, supersedes, ref, verified, pin, actor, m)
         with file_lock("s03"):

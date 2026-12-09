@@ -13,7 +13,7 @@ import json, re
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 from ..common import Hold, sha256_text
-from . import step0, context_budget
+from . import step0, context_budget, complexity
 
 PASS_NAMES = ("PARSE", "AUGMENT", "CLARIFY")
 MIN_PASSES, MAX_PASSES = 3, 6
@@ -74,7 +74,8 @@ def run(task_id: str, revision: str, card: dict, src: Sources, depth: int = 3, r
     need = str(card.get("spec") or card.get("need") or "").strip(); text = " ".join([task_id, need, json.dumps(card.get("acceptance", ""), ensure_ascii=False)])
     entities = [task_id] + [e for e in dict.fromkeys(_ID.findall(text)) if e != task_id]
     ambiguities = sorted(set(m.group(0).lower() for m in _AMBIG.finditer(text)))
-    rec("PARSE", 1, {"goal": need, "entities": entities, "ambiguities": ambiguities})
+    cx = complexity.classify(need or text, card.get("acceptance", card.get("criterion", "")), int(card.get("advisor_pool", 4)), card.get("complexity_override"))     # детерминированно, в Шаге 0
+    rec("PARSE", 1, {"goal": need, "entities": entities, "ambiguities": ambiguities, "complexity": cx})
     # 2 AUGMENT
     budget = max(256, src.window // 2)                          # половина окна — контексту; вторая — генерации/органам (CAN-TASK-187)
     items, gaps = _gather(entities, src, budget); rec("AUGMENT", 2, {"items": [i["sha"] for i in items], "gaps": gaps})
@@ -103,13 +104,13 @@ def run(task_id: str, revision: str, card: dict, src: Sources, depth: int = 3, r
     rec("PLAN", level + 1, {"plan": plan, **review})
     base = step0.seal(task_id, revision, card)
     cascade = {"passes": passes, "context": [{k: i[k] for k in ("core", "key", "sha")} for i in items], "gaps": gaps, "plan": plan, "limits": limits,
-               "questions": questions, "reviewer_ok": review["reviewer_ok"], "tip": prev}
+               "questions": questions, "reviewer_ok": review["reviewer_ok"], "tip": prev, "complexity": cx}
     cascade["sha"] = _seal(base["sha"], cascade)
     return {**base, "cascade": cascade}
 
 
 def _seal(base_sha: str, c: dict) -> str:
-    body = json.dumps({"ctx": c["context"], "plan": c["plan"], "gaps": c["gaps"], "tip": c["tip"], "limits": c["limits"]}, sort_keys=True, ensure_ascii=False, default=str)
+    body = json.dumps({"ctx": c["context"], "plan": c["plan"], "gaps": c["gaps"], "tip": c["tip"], "limits": c["limits"], "cx": c.get("complexity")}, sort_keys=True, ensure_ascii=False, default=str)
     return sha256_text(base_sha + "|" + body)
 
 

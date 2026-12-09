@@ -175,9 +175,13 @@ class OwnerPort:
     def _advisors(self) -> dict:
         src = "residency"
         if self.res is None: return _hold("NA", "NO_RESIDENCY", src)
-        st = lambda n: "down" if stop.is_stopped() else ("hot" if self.res.reg.get(n).tier == "HOT" and n in self.res.observed_hot else "warming")
-        r1, r2, sr = self.res.adv; d = {"r1": {"state": st(r1)}, "r2": {"state": st(r2)}, "srch": {"state": st(sr)}, "pin_mode": self.res.pin_mode,
-                                      "hot_advisors": sum(1 for n in self.res.adv if st(n) == "hot")}                                                # тройка советников (CAN-OPUS-004б) — отдельно от 3 представлений S03 (а)
+        def st(n):
+            if stop.is_stopped(): return "down"
+            t = self.res.reg.get(n).tier
+            return "hot" if t == "HOT" and n in self.res.observed_hot else ("warm" if t == "WARM" else "warming")
+        act = self.res.active_advisors(); names = ("r1", "r2", "srch", "r4"); d = {}
+        for k, n in zip(names, self.res.adv): d[k] = {"state": st(n), "active": n in act}                       # пул: активные — в горячем наборе, остальные WARM на диске (НИКАКОГО COLD)
+        d["level"] = self.res.level; d["advisors_n"] = len(act); d["hot_advisors"] = sum(1 for n in self.res.adv if st(n) == "hot"); d["mode"] = self.res.mode
         for k, n in zip(("critic", "assembler"), self.res.extra_pinned): d[k] = {"state": st(n)}
         if self.res.fast: d["draft"] = {"state": "hot" if self.res.fast in self.res.fast_hot else "warming"}
         return _live(d, src)

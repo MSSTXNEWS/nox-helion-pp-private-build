@@ -261,11 +261,11 @@ class TierPolicy(unittest.TestCase):
     def test_draft_unsigned_is_unknown_not_ok(self):
         from nox.models import tier_policy as tp
         self.assertEqual(tp.active()["state"], "DRAFT_UNSIGNED"); self.assertEqual(tp.drift({"m": "HOT"})["state"], "UNKNOWN")
-        self.assertTrue(all(t["max_models"] is None for t in tp.DRAFT["tiers"].values()))        # чисел не выдумано
+        self.assertTrue(all(t["max_models"] is None for k, t in tp.DRAFT["tiers"].items() if k != "COLD")); self.assertEqual(tp.DRAFT["tiers"]["COLD"]["max_models"], 0)        # чисел не выдумано; COLD запрещён
     def test_signed_policy_drift(self):
         from nox.models import tier_policy as tp
         pol = {"version": "v1", "tiers": {"HOT": {"max_models": 1}, "COLD": {"max_models": None}}}; (self.d / "tier_policy.json").write_text(json.dumps(sign(pol, self.key)))
-        self.assertEqual(tp.drift({"a": "HOT", "b": "COLD"})["state"], "OK")
+        self.assertEqual(tp.drift({"a": "HOT"})["state"], "OK"); self.assertEqual(tp.drift({"a": "HOT", "b": "COLD"})["problems"], ["COLD_ON_DISK:b"])        # COLD-весов быть не должно
         r = tp.drift({"a": "HOT", "b": "HOT", "c": "LUKEWARM"}); self.assertEqual(r["state"], "DRIFT"); self.assertEqual(set(r["problems"]), {"OVER_LIMIT:HOT", "UNKNOWN_TIER:c=LUKEWARM"})
         p = json.loads((self.d / "tier_policy.json").read_text()); p["tiers"]["HOT"]["max_models"] = 99; (self.d / "tier_policy.json").write_text(json.dumps(p))
         self.assertEqual(tp.active()["state"], "DRAFT_UNSIGNED")
