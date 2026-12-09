@@ -8,7 +8,7 @@ from __future__ import annotations
 from ..common import Hold
 from ..safety import guard, refonly, journal
 
-ORDER = ("body", "brain", "cascade")
+from ..orch.cascade import ORDER
 
 def _rank(svc: dict) -> int:
     layer = svc.get("layer", "cascade")

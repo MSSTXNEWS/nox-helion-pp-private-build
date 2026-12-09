@@ -33,7 +33,9 @@ class _Builder(Role):
     direction = "general"
     def perform(self, task, ctx):
         part = task.get("part") or []
-        code = self.ask(f"Построй часть {part} задачи {task['task_id']} (направление {self.direction}). Только код. Без заглушек. Без секретов. Не трогай nox/safety.")
+        spec = str(task.get("spec", ""))[:1800]
+        code = self.ask(f"Построй часть {part} задачи {task['task_id']} (направление {self.direction}). "
+                        + (f"ТЗ: {spec} " if spec else "") + "Только код. Без заглушек. Без секретов. Не трогай nox/safety.")
         return {"artifact": staticcheck.extract_code(code), "part": part, "author": self.author_id}
 
 @register
@@ -87,7 +89,7 @@ class Heal(Role):
     spec = RoleSpec("ACT-ROLE-08", "HEAL (janitor): само-исцеление", model="none", inputs=("base_url",), outputs=("report",))
     def perform(self, task, ctx):
         from ..heal.janitor import janitor_pass
-        return {"report": janitor_pass(self.svc.need("admin"), self.svc.need("metrics"), self.svc.need("registry"), task["base_url"], task.get("fetch"))}
+        return {"report": janitor_pass(self.svc.need("admin"), self.svc.need("metrics"), self.svc.need("registry"), task["base_url"], task.get("fetch"), models_root=task.get("models_root"), apply_retention=bool(task.get("apply_retention")))}
 
 @register
 class JournalRole(Role):

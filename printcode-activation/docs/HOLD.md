@@ -17,3 +17,26 @@
 
 ## TODO нативных тестов на K1
 Пороги resource_gate.STEP_REQ; схема TaskAdmin vs живой TaskAdmin; health-эндпоинты /chat,/council,/svod; AWAY_TTL; подписанные мандат/манифест ядра владельца; реальный model backend (ModelBackend); прогон sandbox (unshare -n); канарейка и rollback; WebAuthn-passkey для cool-off.
+
+---
+# Обновление 2026-12-09 (EXEC): что доведено и что остаётся честным TODO на K1
+
+Доведено в клоне (TL1, фейковый/локальный бэкенд, тесты tests/test_k1_wiring.py): boot.main (preflight/readiness/ingest/taskadmin/loop/council/resume/status),
+wiring (конфиг владельца, HttpBackend, K1Probe, Supervisorctl, слот-воркеры), PoolLoop (N<=15 потоков, ступени 1->3->6->10->15 под потолком STEP_CAP),
+индекс паспорта + очередь, vibecode-путь в петле (forge -> тесты BUILD-B -> VERIFY -> sandbox), PROPOSED вместо DONE без нативной приёмки,
+retention весов (ACT-MODEL-RETAIN), owner_tool/gate_report.
+
+## TODO только на живом K1 / у владельца (не закрываются из клона)
+- Реальные модели: заполнить state/nox_config.json (model_map, models[] с SHA-пинами, порт API); HttpBackend нативно не проверен -> readiness post --smoke.
+- Пороги resource_gate.STEP_REQ и gb_per_slot — кандидаты, калибровать по nvidia-smi на K1.
+- Имена supervisor-программ body/brain/web/bridge и порты health — из реальных юнитов K1 (в шаблоне <<OWNER:...>>).
+- Подпись мандата и манифеста ядра — ключом владельца (owner_tool); ключ создаёт и хранит владелец.
+- WebAuthn-passkey для cool-off: сейчас подтверждение = HMAC владельца (owner_tool confirm); passkey-привязка — отдельная работа с владельцем.
+- sandbox_tester требует unshare -n на K1 (readiness: sandbox_net_isolation).
+- state/pkg_allow.json (auto_resolver) — наполняет владелец.
+- 4228 BUILD-задач строятся как ПРЕДЛОЖЕНИЯ (state/proposals); применение в репозиторий и main — только владелец (patch_gate dry-run, TL4).
+- 785 CLARIFY (HOLD_UNKNOWN), 5 OWNER, 122 MODEL, 865 DEFER — не в очереди строителей.
+- Все 15 слотов идут одним конвейером (forge/tests/verify); маршрутизация BUILD-C/D/E по направлениям (сервер/веб/студии) не включена.
+- vibecode.mandate.charge(tokens) и ModelPort.charge_tokens считают токены оба: расход учитывается с запасом (консервативно).
+- Журнал: verify_chain читает файл целиком каждый оборот; на очень большом журнале — оценить задержку на K1.
+- Правило весов: удаление COLD включается только apply_retention=True + флаг владельца; на K1 не проверено (models_root, пути local_dir).

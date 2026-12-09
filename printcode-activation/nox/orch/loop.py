@@ -12,9 +12,10 @@
 """
 from __future__ import annotations
 import time
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Callable, Optional
-from ..common import Hold, TL, sha256_text
+from ..common import Hold, TL, sha256_text, read_json, state_dir, atomic_write_json
 from ..safety import guard, journal, mandate, stop
 from ..safety.hold_unknown import Evidence, judge, tl_of
 from ..safety.trust_ladder import clamp_autonomous, may_integrate_sandbox, may_integrate_main
@@ -33,10 +34,24 @@ class TurnResult:
 
 Tester = Callable[[dict], Optional[bool]]     # None = нативно не проверено
 
+def owner_step_cap() -> int:
+    """Потолок ступени 1/3/6/10/15 от владельца: state/STEP_CAP (целое). Нет файла/мусор = 1 (fail-closed к минимуму)."""
+    try:
+        v = int((state_dir() / "STEP_CAP").read_text().strip())
+    except (OSError, ValueError):
+        return 1
+    return max(0, min(v, 15))
+
 class NoxLoop:
     def __init__(self, svc: Services, admin: TaskAdmin, metrics_fn: Callable[[], "resource_gate.Metrics"],
-                 tester: Optional[Tester] = None, reflect_every: int = 5, hold_cooldown_turns: int = 10):
+                 tester: Optional[Tester] = None, reflect_every: int = 5, hold_cooldown_turns: int = 10,
+                 card_fn: Optional[Callable[[str], dict]] = None, repo_root: Optional[Path] = None, name: str = "loop",
+                 step_cap_fn: Optional[Callable[[], int]] = None):
         self.svc, self.admin, self.metrics_fn = svc, admin, metrics_fn
+        self.card_fn = card_fn or (lambda tid: {})              # паспорт -> карточка (nox.passport.queue.make_card_fn)
+        self.repo_root = Path(repo_root) if repo_root else None  # куда владелец применяет предложения (только чтение для диффа)
+        self.name = name
+        self.step_cap_fn = step_cap_fn or owner_step_cap
         self.tester = tester or (lambda art: None)         # по умолчанию нативных тестов нет -> HOLD_NATIVE_EVIDENCE
         self.ladder = resource_gate.Ladder(1)
         from ..roles.base import REGISTRY
@@ -74,16 +89,24 @@ class NoxLoop:
 
     def _turn(self) -> TurnResult:
         m = self.metrics_fn()                                                   # 3: допуск ресурсов
-        step = self.ladder.update(m)
+        cap = self.step_cap_fn()                                       # потолок ступени задаёт владелец (state/STEP_CAP)
+        step = min(self.ladder.update(m), cap)
+        self.ladder.step = min(self.ladder.step, max(cap, 1))
         if m.chat_busy: return TurnResult("YIELD", detail={"reason": "CHAT_FIRST", "step": step})
-        if step == 0: raise Hold("RESOURCES_NOT_ADMITTED")
+        if step == 0: raise Hold("RESOURCES_NOT_ADMITTED_OR_STEP_CAP_0")
         pick = get_role("ACT-ROLE-01", self.svc).run({"blocked": list(self._held)}).output     # 1-2
         if not pick.get("pick"): return TurnResult("IDLE")
         card = pick["pick"]; tid, rev = card["task_id"], card["revision"]
-        a = self.admin.claim(tid, rev, "loop")                                  # 4: атомарный захват
+        card = {**card, **self.card_fn(tid)}                                    # карточка паспорта (потребность, критерий, target_path)
+        try:
+            a = self.admin.claim(tid, rev, self.name)                           # 4: атомарный захват
+        except Hold as h:
+            if str(h) in ("TASK_NOT_OPEN", "CLAIM_FENCE_REFUSED"):
+                return TurnResult("YIELD", tid, detail={"reason": "CLAIM_CONTENTION"})   # другой воркер взял — это не ошибка
+            raise
         released = False
         try:
-            built = self._build(tid, rev, card)                                 # 5-6
+            built = self._build_vibe(tid, card) if card.get("target_path") else self._build(tid, rev, card)   # 5-6
             ev = built["evidence"]
             verdict = judge(ev, need_native=True)                               # 7: PASS только с нативным доказательством
             tl = clamp_autonomous(tl_of(ev))
@@ -97,12 +120,17 @@ class NoxLoop:
                 canary = get_role("ACT-ROLE-10", self.svc).run({"task_id": tid}).output["status"]
             if verdict == "PASS":
                 self.admin.complete(a, rcpt["hash"], ok=True)
+            elif verdict == "HOLD_NATIVE_EVIDENCE" and tl >= TL.TL3 and not built["findings"]:
+                self.admin.finish(a, "PROPOSED", rcpt["hash"])                   # предложение TL3: ждёт нативного принятия владельцем
+                if built.get("proposal_path") is None:
+                    built["proposal_path"] = self._persist_proposal(tid, built, ev, int(tl))
             else:
                 self.admin.complete(a, "", ok=False); released = True
                 self._held[tid] = self.cooldown                                 # не крутимся на том же ID
             journal.append("LOOP_TURN", "loop", verdict, task_id=tid, tl=int(tl))   # 11
             return TurnResult("DONE" if verdict == "PASS" else "HOLD", tid, verdict, int(tl),
-                              {"reason": verdict, "integration": integ, "canary": canary, "findings": built["findings"]})
+                              {"reason": verdict, "integration": integ, "canary": canary, "findings": built["findings"],
+                               "proposal": built.get("proposal_path")})
         except BaseException:
             if not released:
                 try: self.admin.complete(a, "", ok=False)
@@ -130,6 +158,34 @@ class NoxLoop:
         return {"evidence": ev, "findings": findings + vr.output["findings"],
                 "parts": [{"files": {f"sandbox/{tid}_a.py": ra.output["artifact"]}, "author": A.author_id},
                           {"files": {f"sandbox/{tid}_b.py": rb.output["artifact"]}, "author": B.author_id}]}
+
+    def _build_vibe(self, tid: str, card: dict) -> dict:
+        """Паспортная задача: forge(ROLE-012) пишет модуль, BUILD-B пишет тесты, VERIFY проверяет, тесты — только в sandbox.
+        Автор != проверяющий; нативный прогон тестов — через tester (sandbox_tester закрыт refonly). Результат — предложение, не применение."""
+        from . import vibecode
+        root = self.repo_root or Path(".")
+        tgt = card["target_path"]; existing = None
+        try:
+            f = (root / tgt)
+            existing = f.read_text(encoding="utf-8") if f.is_file() else None
+        except OSError:
+            existing = None
+        res = vibecode.vibecode({k: card[k] for k in ("task_id", "spec", "acceptance", "target_path")}, self.svc, root,
+                                tester=(lambda payload: self.tester({"task_id": tid, **payload})), existing=existing)
+        prop = read_json(res["proposal_path"], default={}) or {}
+        ev = Evidence(author="ROLE-012#forge+ACT-ROLE-03#tests", verifier="ACT-ROLE-04#a", source_sha=res["sha"],
+                      verifier_receipt=("rcpt:ACT-ROLE-04#a" if not res["findings"] else ""), native_receipt="",
+                      tests_passed=(None if res["tests_ran_natively"] is None else bool(res["tests_ran_natively"]) and not res["findings"]))
+        parts = [{"files": {tgt: prop.get("code", "")}, "author": "ROLE-012#forge"}]
+        if prop.get("tests"):
+            parts.append({"files": {"tests/test_" + Path(tgt).stem + ".py": prop["tests"]}, "author": "ACT-ROLE-03#tests"})
+        return {"evidence": ev, "findings": res["findings"], "parts": parts, "proposal_path": res["proposal_path"]}
+
+    def _persist_proposal(self, tid: str, built: dict, ev, tl: int) -> str:
+        p = state_dir() / "proposals" / f"loop_{tid}_{ev.source_sha[:10]}.json"
+        atomic_write_json(p, {"task_id": tid, "tl": tl, "sha": ev.source_sha, "applied": False,
+                              "apply_requires": "OWNER_APPROVAL+TL4+patch_gate", "parts": built["parts"]})
+        return str(p)
 
     # ---- 24/7 ----
     def run_forever(self, max_turns: Optional[int] = None, sleep: Callable[[float], None] = time.sleep) -> str:

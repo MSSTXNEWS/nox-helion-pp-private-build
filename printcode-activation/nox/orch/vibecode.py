@@ -9,7 +9,7 @@
 (5) без нативного прогона тестов вердикт HOLD_NATIVE_EVIDENCE, не PASS; выше TL3 сам не поднимает; (6) канарейка — только заявка владельцу.
 """
 from __future__ import annotations
-import difflib, re
+import difflib, re, sys
 from pathlib import Path
 from typing import Callable, Optional
 from ..common import Hold, TL, atomic_write_json, state_dir, sha256_text
@@ -32,12 +32,30 @@ def validate_target(target: str, repo_root: Path) -> Path:
     protected_core.assert_writable(p)                       # RO-ядро: vibecode не переписывает safety/план/предохранители
     return p
 
-def sandbox_tester(files: dict, argv: Optional[list] = None, timeout: int = 60) -> Optional[bool]:
-    """Реальный прогон тестов — только в sandbox.run_isolated и только после снятия reference-only (refonly). Иначе None."""
+def _pkg_files(files: dict) -> dict:
+    """Раскладка для sandbox-прогона: модуль по целевому пути (+ __init__.py на каждом уровне) и плоская копия <stem>.py."""
+    out = dict(files)
+    for rel in list(files):
+        parts = rel.split("/")
+        for i in range(1, len(parts)):
+            out.setdefault("/".join(parts[:i]) + "/__init__.py", "")
+        if not Path(rel).name.startswith("test_"):
+            out.setdefault(Path(rel).name, files[rel])
+    return out
+
+TEST_ARGV = [sys.executable, "-I", "-c",
+             "import sys, unittest; sys.path.insert(0, '.'); "
+             "r = unittest.main(module=None, argv=['x', 'discover', '-s', '.', '-p', 'test_*.py', '-q'], exit=False); "
+             "sys.exit(0 if r.result.wasSuccessful() and r.result.testsRun > 0 else 1)"]
+
+def sandbox_tester(payload: dict, argv: Optional[list] = None, timeout: int = 60) -> Optional[bool]:
+    """Реальный прогон тестов — только в sandbox.run_isolated и только после снятия reference-only (refonly). Иначе None.
+    payload: {"files": {путь: текст}} (как зовёт vibecode). 0 выполненных тестов = не пройдено (пустой прогон не считается PASS)."""
     if not refonly.exec_enabled():
         return None                                          # нативно не проверено -> HOLD_NATIVE_EVIDENCE
     from ..safety.sandbox import run_isolated
-    r = run_isolated(argv or ["python3", "-I", "-m", "unittest", "-q"], files, timeout)
+    files = payload.get("files", payload) if isinstance(payload, dict) else {}
+    r = run_isolated(argv or TEST_ARGV, _pkg_files(files), timeout)
     return r.returncode == 0 and not r.timed_out
 
 def vibecode(card: dict, svc: Services, repo_root: Path, tester: Callable[[dict], Optional[bool]] = sandbox_tester,
@@ -62,7 +80,7 @@ def vibecode(card: dict, svc: Services, repo_root: Path, tester: Callable[[dict]
         mandate.charge(tokens=3000)
         code = _code(forge.ask(prompt + f"\nИсправь находки статического анализа: {findings}\nПредыдущий код:\n{code}"))
         findings = staticcheck.check_source(code, target)
-    tests = _code(tester_role.ask(f"Напиши unittest для критериев {card.get('acceptance', [])} к модулю {target}. Только код.")) if not findings else ""
+    tests = _code(tester_role.ask(f"Напиши unittest для критериев {card.get('acceptance', [])} к модулю {target}. Импорт модуля: from {target[:-3].replace('/', '.')} import ... (пакеты созданы). Только код, без сети.")) if not findings else ""
     t_findings = staticcheck.check_source(tests, "test_" + tid, allow_stubs=False) if tests else []
     diff = "".join(difflib.unified_diff((existing or "").splitlines(True), code.splitlines(True), f"a/{target}", f"b/{target}"))
     touched = protected_core.patch_touches_protected(diff)
@@ -83,9 +101,12 @@ def vibecode(card: dict, svc: Services, repo_root: Path, tester: Callable[[dict]
     prop = {"task_id": tid, "target": target, "sha": src_sha, "verdict": verdict, "tl": int(tl),
             "tests_ran_natively": ran, "findings": findings + t_findings + vr.output["findings"], "canary": canary,
             "diff": diff, "code": code, "tests": tests, "applied": False, "apply_requires": "OWNER_APPROVAL+TL4+patch_gate"}
-    atomic_write_json(state_dir() / "proposals" / f"vibe_{tid}_{src_sha[:10]}.json", prop)
+    ppath = state_dir() / "proposals" / f"vibe_{tid}_{src_sha[:10]}.json"
+    atomic_write_json(ppath, prop)
     journal.append("VIBECODE", "vibecode", verdict, task_id=tid, tl=int(tl), sha=src_sha)
-    return {k: prop[k] for k in ("task_id", "target", "sha", "verdict", "tl", "findings", "canary", "applied", "apply_requires")}
+    out = {k: prop[k] for k in ("task_id", "target", "sha", "verdict", "tl", "findings", "canary", "applied", "apply_requires")}
+    out["proposal_path"] = str(ppath); out["tests_ran_natively"] = ran
+    return out
 
 def patch_gate_dry_run(repo: str, patch: str, expected_head: str) -> dict:
     """Адаптер к архивному 06_patch_gate (CAN-CODE-015): ТОЛЬКО dry-run (git apply --check); --apply не передаётся никогда."""

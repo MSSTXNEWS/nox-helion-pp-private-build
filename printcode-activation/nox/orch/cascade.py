@@ -14,7 +14,7 @@ from ..council import events as E
 from ..council.council import Council
 from ..safety import guard, refonly, journal
 
-ORDER = ("body", "brain", "cascade")
+ORDER = ("body", "brain", "cascade", "web", "bridge")   # web = веб-слой (документ 3), bridge = мост (relay/control)
 ROLES_WITHOUT_SERVICE = ("stt", "tts", "ocr", "segment", "visfeat", "summarizer", "pairrank", "jailbreak", "factcheck")
 
 # ---- 1. стадии каскада ----
@@ -49,7 +49,7 @@ class Cascade:
 # ---- 2. упорядоченный подъём ----
 @dataclass
 class Layer:
-    name: str                       # body|brain|cascade
+    name: str                       # body|brain|cascade|web|bridge
     services: tuple                 # имена служб supervisor (nox_*)
     health: Callable[[], bool]      # хук здоровья (инъектируется)
 
@@ -61,7 +61,7 @@ class BringupResult:
     rolled_back: list = field(default_factory=list)
 
 def plan(layers: list) -> list:
-    """Порядок подъёма: строго body -> brain -> cascade (остальное после)."""
+    """Порядок подъёма: строго body -> brain -> cascade -> web -> bridge (остальное после)."""
     return sorted(layers, key=lambda l: ORDER.index(l.name) if l.name in ORDER else len(ORDER))
 
 def ordered_bringup(layers: list, start: Callable[[str], int], stop_svc: Callable[[str], int],

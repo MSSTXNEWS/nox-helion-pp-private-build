@@ -1,0 +1,86 @@
+{
+  "_comment": "Шаблон state/nox_config.json. Пишет ВЛАДЕЛЕЦ. Секретов нет (только пути/имена/URL). Значения <<OWNER:...>> нужно заменить: пока они есть, boot/readiness дают Hold CONFIG_PLACEHOLDER.",
+  "repo_root": "<<OWNER: путь к клону репозитория NOX на K1, куда владелец применяет предложения (только чтение для диффа)>>",
+  "backend": {
+    "base_url": "http://127.0.0.1:<<OWNER: порт llama-swap/llama.cpp OpenAI-совместимого API>>/v1",
+    "api_key_file": null,
+    "timeout_s": 300,
+    "max_tokens": 4096,
+    "model_map": {
+      "_comment": "логическое имя роли -> имя модели на сервере. Пары автор/проверяющий (forge/verifier, builder-b/verifier, builder-a/verifier, forge/builder-b, builder-a/builder-b) ДОЛЖНЫ быть разными серверными моделями.",
+      "builder-a": "<<OWNER>>",
+      "builder-b": "<<OWNER>>",
+      "builder-c": "<<OWNER>>",
+      "builder-d": "<<OWNER>>",
+      "builder-e": "<<OWNER>>",
+      "verifier": "<<OWNER>>",
+      "forge": "<<OWNER>>",
+      "reflector": "<<OWNER>>",
+      "advisor-a": "<<OWNER>>",
+      "advisor-b": "<<OWNER>>",
+      "auditor": "<<OWNER>>",
+      "scout": "<<OWNER>>",
+      "judge": "<<OWNER>>"
+    }
+  },
+  "models": [
+    {
+      "name": "builder-a",
+      "repo": "<<OWNER: org/repo>>",
+      "revision": "<<OWNER: 40-hex commit SHA>>",
+      "license": "apache-2.0",
+      "vram_gb": 0,
+      "tier": "HOT",
+      "role_tags": [
+        "build"
+      ],
+      "local_dir": "hot/builder-a"
+    }
+  ],
+  "layers": {
+    "body": {
+      "services": [
+        "<<OWNER: supervisor-программа тела>>"
+      ],
+      "health": "http://127.0.0.1:<<OWNER: порт>>/health"
+    },
+    "brain": {
+      "services": [
+        "<<OWNER: supervisor-программа мозга>>"
+      ],
+      "health": "http://127.0.0.1:<<OWNER: порт>>/health"
+    },
+    "cascade": {
+      "services": [
+        "nox_council"
+      ],
+      "health": "http://127.0.0.1:8792/council/health"
+    },
+    "web": {
+      "services": [
+        "<<OWNER: supervisor-программа веба>>"
+      ],
+      "health": "http://127.0.0.1:<<OWNER: порт>>/health"
+    },
+    "bridge": {
+      "services": [
+        "<<OWNER: supervisor-программа моста>>"
+      ],
+      "health": "http://127.0.0.1:<<OWNER: порт>>/health"
+    }
+  },
+  "council": {
+    "host": "127.0.0.1",
+    "port": 8792
+  },
+  "supervisorctl": "supervisorctl",
+  "chat_busy_file": "chat_busy",
+  "chat_busy_ttl": 30,
+  "gpu_busy_util_pct": 15,
+  "pool_interval_s": 5,
+  "passport_types": null,
+  "passport_limit": null,
+  "models_root": "<<OWNER: корень весов на K1 (например каталог models/)>>",
+  "gb_per_slot": 0,
+  "_comment_retention": "ACT-MODEL-RETAIN: на диске только HOT+WARM; COLD удаляется поштучно только при repo+SHA(40hex)+открытой лицензии в models[]; без источника — HOLD. gb_per_slot: резерв VRAM на воркера (калибровать на K1)."
+}

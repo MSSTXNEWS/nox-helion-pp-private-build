@@ -15,11 +15,13 @@ from ..safety import refonly
 from . import events as E
 from .council import Council
 
-def make_app(council: Council):
+def make_app(council, health_only: bool = False):
     def app(path: str):
         u = urlparse(path); qs = parse_qs(u.query)
         if u.path == "/council/health":
-            return 200, "application/json", [json.dumps({"ok": True}).encode()]
+            return 200, "application/json", [json.dumps({"ok": True, "mode": "health_only" if health_only else "full"}).encode()]
+        if health_only:
+            return 503, "application/json", [b'{"error":"HOLD_NATIVE_EVIDENCE: reference-only, council health-only"}']
         if u.path == "/council/columns":
             return 200, "application/json", [json.dumps(council.columns({}), ensure_ascii=False).encode()]
         if u.path == "/council":
@@ -30,11 +32,13 @@ def make_app(council: Council):
         return 404, "application/json", [b'{"error":"not found"}']
     return app
 
-def serve(council: Council, host: str = "127.0.0.1", port: int = 8791):
-    refonly.require_exec_permission("council.serve")
+def serve(council, host: str = "127.0.0.1", port: int = 8792, health_only: bool = False):
+    """health_only=True — только /council/health (mode=health_only) без доступа к моделям; полный режим требует флага владельца."""
+    if not health_only:
+        refonly.require_exec_permission("council.serve")
     if host not in ("127.0.0.1", "localhost", "::1"):
         raise Hold("COUNCIL_BIND_LOCAL_ONLY")
-    app = make_app(council)
+    app = make_app(council, health_only)
     class H(BaseHTTPRequestHandler):
         def do_GET(self):
             code, ctype, body = app(self.path)

@@ -19,6 +19,8 @@ from ..safety import stop
 
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}\Z")
 LOCK_TTL = 1800     # протухший lock снимается по TTL (ACT-BLK-AUTO)
+MAX_ATTEMPTS = 3    # после 3 неудачных оборотов ID уходит в отчёт владельцу (не крутимся вечно)
+FINAL_STATUSES = ("PROPOSED", "PARKED")   # PROPOSED: предложение в sandbox (TL<=3), ждёт нативного принятия владельцем
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS state(id INTEGER PRIMARY KEY CHECK(id=1), epoch INTEGER NOT NULL, stopped INTEGER NOT NULL, read_pos INTEGER NOT NULL);
@@ -76,7 +78,7 @@ class TaskAdmin:
     def candidates(self, limit: int = 20, blocked=()) -> list:
         with self._atomic() as c:
             done = self._done_ids(c)
-            rows = c.execute("SELECT task_id,revision,value,effort,deps FROM tasks WHERE status='OPEN'").fetchall()
+            rows = c.execute("SELECT task_id,revision,value,effort,deps FROM tasks WHERE status='OPEN' AND attempt<?", (MAX_ATTEMPTS,)).fetchall()
         out = []
         for tid, rev, v, e, deps in rows:
             if tid in blocked: continue
@@ -114,6 +116,42 @@ class TaskAdmin:
             if n != 1: raise Hold("COMPLETE_FENCE_REFUSED")
             if not ok:
                 c.execute("UPDATE tasks SET fence=NULL,worker=NULL,claimed_at=NULL,epoch=NULL WHERE task_id=? AND revision=?", (a.task_id, a.revision))
+
+    def finish(self, a: Assignment, status: str, receipt_sha: str = "") -> None:
+        """Закрыть назначение НЕ как DONE: PROPOSED (предложение, ждёт владельца) или PARKED (в отчёт владельцу).
+        DONE выставляет только complete(ok=True) при PASS (нужно нативное доказательство)."""
+        if status not in FINAL_STATUSES:
+            raise Hold("FINISH_STATUS_INVALID")
+        with self._atomic() as c:
+            epoch, stopped = c.execute("SELECT epoch,stopped FROM state WHERE id=1").fetchone()
+            if stopped or epoch != a.epoch: raise Hold("EPOCH_CHANGED_OR_STOPPED")
+            n = c.execute("UPDATE tasks SET status=?,receipt_sha=? WHERE task_id=? AND revision=? AND fence=? AND status='CLAIMED'",
+                          (status, receipt_sha or None, a.task_id, a.revision, a.fence)).rowcount
+            if n != 1: raise Hold("FINISH_FENCE_REFUSED")
+
+    def add_many(self, items) -> int:
+        """Пакетный приём (одна транзакция). items: (task_id, revision, value, effort, deps). Дубликаты игнорируются."""
+        rows = []
+        for tid, rev, v, e, deps in items:
+            if not (_NAME.fullmatch(tid) and _NAME.fullmatch(rev)) or e <= 0:
+                raise Hold("INVALID_TASK_IDENTITY:" + str(tid))
+            rows.append((tid, rev, v, e, deps))
+        with self._atomic() as c:
+            before = c.execute("SELECT count(*) FROM tasks").fetchone()[0]
+            c.executemany("INSERT OR IGNORE INTO tasks(task_id,revision,value,effort,deps) VALUES(?,?,?,?,?)", rows)
+            return c.execute("SELECT count(*) FROM tasks").fetchone()[0] - before
+
+    def counts(self) -> dict:
+        with self._atomic() as c:
+            out = {st: n for st, n in c.execute("SELECT status,count(*) FROM tasks GROUP BY status")}
+            out["EXHAUSTED"] = c.execute("SELECT count(*) FROM tasks WHERE status='OPEN' AND attempt>=?", (MAX_ATTEMPTS,)).fetchone()[0]
+        return out
+
+    def owner_report(self, limit: int = 200) -> dict:
+        """Что ждёт владельца: PROPOSED (принять/отклонить на K1), PARKED и исчерпавшие попытки."""
+        with self._atomic() as c:
+            q = lambda w: [r[0] for r in c.execute(f"SELECT task_id FROM tasks WHERE {w} ORDER BY task_id LIMIT ?", (limit,))]
+            return {"proposed": q("status='PROPOSED'"), "parked": q("status='PARKED'"), "exhausted": q(f"status='OPEN' AND attempt>={MAX_ATTEMPTS}")}
 
     def release_stale(self, ttl: float = LOCK_TTL) -> int:
         """Снять протухший lock по TTL (ACT-BLK-AUTO). Только CLAIMED старше ttl."""

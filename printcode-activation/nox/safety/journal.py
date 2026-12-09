@@ -7,7 +7,7 @@ Append-only JSONL с хеш-цепочкой (prev_hash). Любая правк�
 from __future__ import annotations
 import json, os, re
 from pathlib import Path
-from ..common import state_dir, now, sha256_text
+from ..common import state_dir, now, sha256_text, file_lock
 
 GENESIS = "0" * 64
 _SECRET = re.compile(r"(?i)(authorization|bearer|api[_-]?key|token|password|secret|passkey)\s*[:=]\s*[^\s,;&]+")
@@ -28,6 +28,10 @@ def _last_hash(p: Path) -> str:
 
 def append(kind: str, actor: str, message: str, **fields) -> dict:
     p = _path()
+    with file_lock("journal"):                     # N параллельных воркеров: цепь не рвётся
+        return _append_locked(p, kind, actor, message, fields)
+
+def _append_locked(p, kind, actor, message, fields) -> dict:
     rec = {"ts": now(), "kind": str(kind)[:40], "actor": str(actor)[:80], "message": redact(message),
            "fields": {k: redact(v, 500) if isinstance(v, str) else v for k, v in fields.items()},
            "prev": _last_hash(p)}
@@ -40,8 +44,13 @@ def verify_chain() -> bool:
     p = _path(); prev = GENESIS
     if not p.exists():
         return True
-    for line in p.read_text(encoding="utf-8").splitlines():
-        r = json.loads(line); h = r.pop("hash")
+    with file_lock("journal"):                     # не читаем наполовину записанную строку
+        text = p.read_text(encoding="utf-8")
+    for line in text.splitlines():
+        try:
+            r = json.loads(line); h = r.pop("hash")
+        except (ValueError, KeyError):
+            return False
         if r["prev"] != prev or sha256_text(json.dumps(r, sort_keys=True, ensure_ascii=False)) != h:
             return False
         prev = h

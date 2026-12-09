@@ -1,9 +1,10 @@
 """Общие примитивы NOX (ACT-*). Критерий готовности: TL1 (py_compile + unit в клоне); TL2 после SHA-манифеста.
 
-TODO(K1-native): фактические пути STATE_DIR на K1 подтвердить PREFLIGHT владельцем.
+STATE_DIR на K1 задаётся env NOX_STATE_DIR (юниты supervisor); путь подтверждает readiness (boot.py readiness).
 """
 from __future__ import annotations
-import hashlib, json, os, tempfile, time
+import fcntl, hashlib, json, os, tempfile, threading, time
+from contextlib import contextmanager
 from enum import IntEnum
 from pathlib import Path
 
@@ -70,3 +71,23 @@ def atomic_write_json(path, data) -> None:
         try: os.unlink(tmp)
         except OSError: pass
         raise
+
+
+_TLOCKS: dict = {}
+_TLOCKS_GUARD = threading.Lock()
+
+
+@contextmanager
+def file_lock(name: str):
+    """Межпоточный + межпроцессный эксклюзивный лок (flock на state/<name>.lock). Нужен при N параллельных воркерах:
+    журнал (хеш-цепь) и учёт расхода мандата читаются-меняются-пишутся атомарно."""
+    with _TLOCKS_GUARD:
+        tl = _TLOCKS.setdefault(name, threading.RLock())
+    with tl:
+        fd = os.open(str(state_dir() / f"{name}.lock"), os.O_CREAT | os.O_RDWR, 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            try: fcntl.flock(fd, fcntl.LOCK_UN)
+            finally: os.close(fd)

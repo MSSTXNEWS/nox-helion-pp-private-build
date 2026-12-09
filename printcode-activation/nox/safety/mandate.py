@@ -8,7 +8,7 @@ NOX_OWNER_MAC_KEY_FILE (сам ключ в код/репо не попадает
 from __future__ import annotations
 import hashlib, hmac, json, os
 from pathlib import Path
-from ..common import state_dir, read_json, atomic_write_json, now, Hold
+from ..common import state_dir, read_json, atomic_write_json, now, Hold, file_lock
 
 KEY_ENV = "NOX_OWNER_MAC_KEY_FILE"
 RESOURCES = ("seconds", "tokens", "units")
@@ -56,12 +56,14 @@ def spent() -> dict:
 def charge(**amount) -> dict:
     """Списать расход. Только неотрицательные величины; превышение бюджета -> Hold."""
     m = load()
-    s = spent()
     for r, v in amount.items():
         if r not in RESOURCES or type(v) not in (int, float) or v < 0:
             raise Hold("CHARGE_INVALID")
-        s[r] += v
-    atomic_write_json(state_dir() / "mandate_spent.json", s)
+    with file_lock("mandate_spent"):               # N воркеров: read-modify-write расхода атомарно
+        s = spent()
+        for r, v in amount.items():
+            s[r] += v
+        atomic_write_json(state_dir() / "mandate_spent.json", s)
     for r in RESOURCES:
         if s[r] > m.get("budget", {}).get(r, 0):
             raise Hold(f"MANDATE_BUDGET_EXHAUSTED:{r}")

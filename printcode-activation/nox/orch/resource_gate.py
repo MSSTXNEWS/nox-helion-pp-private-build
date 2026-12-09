@@ -70,7 +70,7 @@ def evict_hot_to_warm(models_registry, need_vram_gb: float) -> list:
     return evict_plan(models_registry, need_vram_gb)
 
 def probe_linux() -> Metrics:
-    """Чтение метрик (read-only). TODO(K1-native): VRAM через nvidia-smi — только на K1 по PREFLIGHT."""
+    """Чтение метрик без GPU (read-only, observed=False). Рабочий зонд K1 с nvidia-smi — nox.orch.wiring.K1Probe."""
     import os, shutil
     with open("/proc/meminfo") as f:
         mi = {l.split(":")[0]: int(l.split()[1]) * 1024 for l in f}
@@ -78,3 +78,16 @@ def probe_linux() -> Metrics:
     load1 = os.getloadavg()[0]
     return Metrics(ram_free=mi.get("MemAvailable", 0), vram_free=0, disk_free=du.free, temp_c=0.0,
                    idle_seconds=int(max(0, 600 - load1 * 100)), chat_busy=False, observed=False)  # observed=False: без nvidia-smi VRAM неизвестен
+
+
+def circuit_reserve_gb(step: int, gb_per_slot: float = 0.0) -> float:
+    """Резерв VRAM под контур субагентов (ступень x на воркер). gb_per_slot задаёт владелец в конфиге (калибровка на K1); 0 = не резервируем."""
+    return max(0.0, float(gb_per_slot)) * max(0, step)
+
+def weights_policy(models_registry, m: Metrics, step: int, gb_per_slot: float = 0.0, floor_free_gb: float = 4.0) -> dict:
+    """ACT-MODEL-RETAIN п.2: в VRAM/RAM резидентны только HOT (+ резерв контура). Нужен свободный объём -> эвикция HOT->WARM по LRU
+    (веса НЕ удаляются). Диск: см. nox.models.retention (удаление только COLD с проверенным источником)."""
+    from ..models.absorb import evict_plan
+    need = max(0.0, floor_free_gb + circuit_reserve_gb(step, gb_per_slot) - m.vram_free / GIB)
+    return {"resident": sorted(x.name for x in models_registry.by_tier("HOT")), "need_free_gb": need,
+            "evict": evict_plan(models_registry, need) if need > 0 else []}

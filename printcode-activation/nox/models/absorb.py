@@ -28,6 +28,7 @@ class ModelSpec:
     tier: str = "COLD"
     role_tags: tuple = ()
     last_used: float = 0.0
+    local_dir: str = ""       # каталог весов относительно models_root (нужен политике хранения retention)
 
 class Registry:
     def __init__(self):
@@ -84,15 +85,20 @@ class ModelBackend(Protocol):
 class NullBackend:
     """Нет нативного бэкенда -> HOLD_NATIVE_EVIDENCE (не фиктивный ответ)."""
     def generate(self, model, prompt, **kw):
-        raise Hold("HOLD_NATIVE_EVIDENCE:no model backend wired (TODO K1: vLLM/llama.cpp endpoint)")
+        raise Hold("HOLD_NATIVE_EVIDENCE:no model backend wired (config.backend -> nox.models.backend_http.HttpBackend)")
 
 class ModelPort:
     """Вызов других моделей как инструментов. Учёт расхода в мандат делает вызывающий (charge tokens)."""
-    def __init__(self, reg: Registry, backend: Optional[ModelBackend] = None):
-        self.reg, self.backend = reg, backend or NullBackend()
+    def __init__(self, reg: Registry, backend: Optional[ModelBackend] = None, charge_tokens: bool = False):
+        self.reg, self.backend, self.charge_tokens = reg, backend or NullBackend(), charge_tokens
     def call(self, model: str, prompt: str, **kw) -> str:
         spec = self.reg.get(model)
         if spec.tier == "COLD":
             raise Hold("MODEL_COLD_NOT_LOADED:" + model)
         self.reg.touch(model)
-        return self.backend.generate(model, prompt, **kw)
+        out = self.backend.generate(model, prompt, **kw)
+        if self.charge_tokens:                # реальный расход токенов — в мандат (исчерпание = остановка контура)
+            from ..safety import mandate
+            used = getattr(self.backend, "last_tokens", lambda: 0)() or (len(prompt) + len(out)) // 3
+            mandate.charge(tokens=max(1, int(used)))
+        return out

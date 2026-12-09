@@ -16,7 +16,8 @@ PROTECTED_GLOBS = (
     "nox/orch/blocker_classifier.py",                  # правила OWNER-классификации
     "NOX_ACTIVATION_PLAN*", "NOX_CANON*", "NOX_PASSPORT*", "*PASSPORT*", "*CANON*",
     "state/mandate*", "state/STOP", "state/EXEC_ENABLED_BY_OWNER", "state/core_manifest.json",
-    "state/journal*", "state/owner_*",
+    "state/journal*", "state/owner_*", "state/step_cap*", "state/net_allow.json", "state/nox_config.json",
+    "tools/*", "tools/**", "config/*",
     "*.env", "*secret*", "*credential*", "*.pem", "*.key",
 )
 
