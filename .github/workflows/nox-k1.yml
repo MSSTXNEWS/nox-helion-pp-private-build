@@ -1,4 +1,4 @@
-name: NOX ACI GPU transport inspection
+name: NOX cascade single-owner handoff
 on:
   push:
     branches: [codex/nox-aci-k1-preflight-20261210]
@@ -14,182 +14,238 @@ jobs:
     runs-on: [self-hosted, k1]
     timeout-minutes: 5
     steps:
-      - name: Read exact inference transport sources encrypted
+      - name: Hand off verified cascade listener to its existing Supervisor service
         env:
-          NOX_PROBE_NONCE: b3c5d2bf36134f94aadd881853a5487c
-          NOX_PROBE_EXPIRES_EPOCH: "1796860692"
+          NOX_PROBE_NONCE: "050b5236e1c64623924bdcd021a1726a"
+          NOX_PROBE_EXPIRES_EPOCH: "1796860693"
           NOX_SOURCE_SHA: ${{ github.sha }}
           NOX_RUN_ID: ${{ github.run_id }}
         run: |
           python3 -I -B - <<'PY'
-          import ast,base64,datetime,hashlib,json,os,pathlib,re,socket,subprocess,time,types,zlib
-          P=pathlib.Path
+          """Transfer only the verified existing :8400 cascade from selfheal to Supervisor."""
+          import datetime, fcntl, hashlib, json, os, pathlib, re, signal, socket, subprocess, time
+          import urllib.error, urllib.request
           
-          def sha(raw):
-              return hashlib.sha256(raw).hexdigest()
+          P = pathlib.Path
+          ROOT = P('/workspace/nox')
+          MARKER = ROOT / 'state/cascade.off'
+          SERVICE = 'nox_cascade'
+          OLD_PID, OLD_START = 1848141, 141400662
+          OLD_PARENT, OLD_PARENT_START = 1848140, 141400662
+          BOOT_SHA = '81d6cc9d59689558b95f58cea7863d3e73f42d0505bd2167309f8dea143011eb'
+          PINS = {
+              '/workspace/nox/canon_night/selfheal_supervisor.sh': 'c1d691b224ce3712025f3f8959041217f8fbf41b1457a827075c636578a626c5',
+              '/etc/supervisor/conf.d/nox_cascade.conf': '5bd236862b78196523e2c37d195244164499bd6cb2d857dd4d3146ddf6c69fe1',
+              '/workspace/nox/cascade/__main__.py': '25745e873633fadc08055552d1fb55ad78ca2474d9fdecf40766df5ebbcdb33a',
+              '/workspace/nox/cascade/server.py': os.environ.get('NOX_EXPECTED_CASCADE_SERVER_SHA', '0cb9418fdf0fa0cb62d7427b16ff2b8bbf9839ae5dc67f8c09d39c05c598f6b4'),
+          }
+          REPORT = {'schema': 'nox.aci.k1.cascade-single-owner.v1', 'nonce': os.environ['NOX_PROBE_NONCE'],
+                    'source_sha': os.environ['NOX_SOURCE_SHA'], 'run_id': os.environ['NOX_RUN_ID'],
+                    'observed_utc': datetime.datetime.now(datetime.timezone.utc).isoformat()}
           
-          def secret_name(name):
-              return (name == 'NOX2' or (not re.search(r'_(NAME|PATH|FILE|ENV)$', name, re.I)
-                      and bool(re.search(r'(^|_)(token|secret|password|passwd|api_key|access_key|authorization)(_|$)', name, re.I)))
-                      )
           
-          def redact(raw):
-              text = raw.decode('utf-8')
-              tree = ast.parse(text)
-              spans = set()
-              offsets, offset = [], 0
-              for line in raw.splitlines(keepends=True):
-                  offsets.append(offset); offset += len(line)
+          def sha(raw): return hashlib.sha256(raw).hexdigest()
           
-              def mark(node):
-                  if isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes)) and node.value:
-                      spans.add((offsets[node.lineno - 1] + node.col_offset,
-                                 offsets[node.end_lineno - 1] + node.end_col_offset))
           
-              for node in ast.walk(tree):
-                  if isinstance(node, (ast.Assign, ast.AnnAssign)):
-                      targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-                      names = [target.id for target in targets if isinstance(target, ast.Name)]
-                      if any(secret_name(name) for name in names):
-                          mark(node.value)
-                  elif isinstance(node, ast.Dict):
-                      for key, value in zip(node.keys, node.values):
-                          if isinstance(key, ast.Constant) and isinstance(key.value, str) and secret_name(key.value):
-                              mark(value)
-              clean = raw
-              for start, end in sorted(spans, reverse=True):
-                  clean = clean[:start] + b"'[NOX_LITERAL_SECRET_REDACTED]'" + clean[end:]
-              text = clean.decode('utf-8')
-              patterns = [
-                  r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----',
-                  r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}',
-                  r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
-                  r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}',
-                  r'\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\b',
-                  r'https?://[^\s/\"\':]+:[^\s/@\"\']+@',
-              ]
-              count = len(spans)
-              for pattern in patterns:
-                  text, changes = re.subn(pattern, '[NOX_LITERAL_SECRET_REDACTED]', text)
-                  count += changes
-              return text, count
+          def cmd(args, timeout=10):
+              p = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+              return p.returncode, p.stdout
           
-          def call(args, timeout=15):
+          
+          def proc(pid):
+              base = P('/proc') / str(pid)
               try:
-                  p = subprocess.run(args, capture_output=True, timeout=timeout)
-                  return p.returncode, p.stdout, p.stderr
-              except (OSError, subprocess.TimeoutExpired) as error:
-                  return None, b'', type(error).__name__.encode()
+                  parts = (base / 'stat').read_text().rsplit(')', 1)[1].split()
+                  return {'pid': pid, 'ppid': int(parts[1]), 'start_ticks': int(parts[19]),
+                          'cwd': os.readlink(base / 'cwd'), 'exe': os.readlink(base / 'exe'),
+                          '_argv': (base / 'cmdline').read_bytes().decode().rstrip('\0').split('\0')}
+              except (OSError, ValueError, IndexError, UnicodeError): return None
           
-          def ancestry(pid):
-              result, seen = [], set()
-              for _ in range(6):
-                  if pid <= 0 or pid in seen:
-                      break
-                  seen.add(pid); base = P('/proc') / str(pid); row = {'pid': pid}
-                  try:
-                      bits = (base / 'stat').read_text().rsplit(')', 1)[1].split()
-                      row.update(ppid=int(bits[1]), start_ticks=int(bits[19]))
-                      row['executable'] = os.readlink(base / 'exe')
-                      row['cwd'] = os.readlink(base / 'cwd')
-                      args = (base / 'cmdline').read_bytes().decode(errors='replace').split('\0')
-                      joined = ' '.join(args)
-                      row['nox_source_paths'] = sorted(set(re.findall(r'/workspace/nox/[A-Za-z0-9_./+-]+\.(?:py|sh)(?![A-Za-z0-9_./+-])', joined)))[:8]
-                      row['python_modules'] = [args[i+1] for i, a in enumerate(args[:-1])
-                          if a == '-m' and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]{0,80}', args[i+1])]
-                      row['uvicorn_apps'] = re.findall(r'uvicorn\s+([A-Za-z_][A-Za-z0-9_.]{0,80}:[A-Za-z_][A-Za-z0-9_]{0,40})', joined)[:4]
-                      pid = row['ppid']
-                  except (OSError, ValueError, IndexError):
-                      row['vanished_or_unreadable'] = True; pid = 0
-                  result.append(row)
+          
+          def public_proc(value): return {k: v for k, v in (value or {}).items() if not k.startswith('_')}
+          
+          
+          def service_status():
+              rc, out = cmd(['supervisorctl', 'status', SERVICE])
+              match = re.match(r'^nox_cascade\s+([A-Z]+)(?:\s+pid\s+(\d+))?', out)
+              if not match: raise RuntimeError('SUPERVISOR_STATUS_UNPARSEABLE')
+              return {'state': match[1], 'pid': int(match[2]) if match[2] else None, 'rc': rc}
+          
+          
+          def port_owners():
+              rc, out = cmd(['ss', '-H', '-ltnp', 'sport', '=', ':8400'])
+              if rc: raise RuntimeError('PORT_OWNER_QUERY_FAILED')
+              return sorted({int(p) for p in re.findall(r'pid=(\d+)', out)})
+          
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs): return None
+          
+          
+          def healthy():
+              try:
+                  opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+                  with opener.open('http://127.0.0.1:8400/health', timeout=2) as response:
+                      value = json.loads(response.read(4096))
+                      return response.status == 200 and isinstance(value, dict) and value.get('ok') is True
+              except (OSError, ValueError, urllib.error.URLError): return False
+          
+          
+          def fixed_files_match():
+              return all(re.fullmatch(r'[0-9a-f]{64}', expected) and sha(P(path).read_bytes()) == expected
+                         for path, expected in PINS.items())
+          
+          
+          def same_old():
+              p = proc(OLD_PID)
+              return bool(p and p['start_ticks'] == OLD_START and p['ppid'] == OLD_PARENT
+                  and p['cwd'] == str(ROOT) and p['exe'] == '/venv/main/bin/python3.10'
+                  and len(p['_argv']) == 3 and p['_argv'][1:] == ['-m', 'cascade'])
+          
+          
+          def exclusive_json(path, value):
+              raw = json.dumps(value, sort_keys=True).encode()
+              fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+              with os.fdopen(fd, 'wb') as f: f.write(raw); f.flush(); os.fsync(f.fileno())
+              return sha(raw), P(path).stat().st_ino
+          
+          
+          def consumer_candidates():
+              result = []
+              rc, raw = cmd(['supervisorctl', 'status'])
+              for line in raw.splitlines()[:500]:
+                  m = re.match(r'^([A-Za-z0-9_:-]{1,100})\s+RUNNING\s+pid\s+(\d+)', line)
+                  if not m: continue
+                  value = proc(int(m[2]))
+                  if not value: continue
+                  for arg in value['_argv']:
+                      if not re.fullmatch(r'[A-Za-z0-9_./+-]+\.py', arg): continue
+                      path = P(arg) if arg.startswith('/') else P(value['cwd']) / arg
+                      path = path.resolve()
+                      if not str(path).startswith('/workspace/nox/') or not path.is_file() or path.stat().st_size > 524288: continue
+                      content = path.read_bytes(); text = content.decode(errors='replace')
+                      if '/studii/' in str(path) or re.search(r'(?:\bstudii\b|/studii[\"\'/])', text):
+                          result.append({'service': m[1], 'pid': int(m[2]), 'entrypoint': str(path),
+                                         'sha256': sha(content), 'kind': 'STUDII_IMPORT_OR_PATH_CANDIDATE'})
               return result
           
-          CRYPTO_SOURCE='"""Task-scoped confidential file transport using OpenSSL and stdlib only.\n\nRSA-OAEP-SHA256 wraps independent AES-256-CBC and HMAC-SHA256 keys. The HMAC\nauthenticates the complete envelope before CBC decryption. Public source\nmanifests and receiver-side expected hashes still gate every executable file.\nPrivate keys and plaintext are never returned by command diagnostics.\n"""\nimport base64\nimport hashlib\nimport hmac\nimport json\nimport os\nimport pathlib\nimport stat\nimport subprocess\nimport tempfile\n\nSCHEMA = \'nox.aci.confidential-transport.v1\'\nMAX_BYTES = 8 * 1024 * 1024\nFIELDS = {\'schema\', \'context\', \'recipient_public_sha256\', \'plaintext_sha256\',\n          \'plaintext_bytes\', \'encrypted_key_b64\', \'ciphertext_b64\', \'hmac_sha256\'}\n\n\ndef sha(raw):\n    return hashlib.sha256(raw).hexdigest()\n\n\ndef canonical(obj):\n    return json.dumps(obj, sort_keys=True, separators=(\',\', \':\'), ensure_ascii=True).encode()\n\n\ndef openssl(args, raw=None):\n    p = subprocess.run([\'openssl\', *args], input=raw, capture_output=True, timeout=30)\n    if p.returncode:\n        raise RuntimeError(\'OPENSSL_OPERATION_FAILED\')\n    return p.stdout\n\n\ndef keypair(directory):\n    directory = pathlib.Path(directory)\n    if directory.is_symlink(): raise RuntimeError(\'SYMLINK_KEY_DIRECTORY\')\n    directory.mkdir(mode=0o700, parents=True, exist_ok=True)\n    if stat.S_IMODE(directory.stat().st_mode) & 0o077:\n        raise RuntimeError(\'KEY_DIRECTORY_PERMISSIONS\')\n    private = directory / \'k1-private.pem\'\n    if private.is_symlink(): raise RuntimeError(\'SYMLINK_PRIVATE_KEY\')\n    if not private.exists():\n        fd, temp = tempfile.mkstemp(prefix=\'.rsa_\', dir=directory)\n        os.close(fd)\n        try:\n            openssl([\'genpkey\', \'-algorithm\', \'RSA\', \'-pkeyopt\', \'rsa_keygen_bits:3072\', \'-out\', temp])\n            os.chmod(temp, 0o600)\n            os.replace(temp, private)\n        finally:\n            if os.path.exists(temp): os.unlink(temp)\n    if not stat.S_ISREG(private.stat().st_mode) or stat.S_IMODE(private.stat().st_mode) & 0o077:\n        raise RuntimeError(\'PRIVATE_KEY_PERMISSIONS\')\n    public = openssl([\'pkey\', \'-in\', str(private), \'-pubout\'])\n    return {\'private_path\': str(private), \'public_pem\': public.decode(\'ascii\'), \'public_sha256\': sha(public)}\n\n\ndef encrypt(raw, public_pem, context):\n    if type(raw) is not bytes or not 1 <= len(raw) <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_LIMIT\')\n    if type(context) is not str or not 1 <= len(context) <= 200:\n        raise ValueError(\'TRANSPORT_CONTEXT\')\n    if isinstance(public_pem, str): public_pem = public_pem.encode(\'ascii\')\n    aes_key, iv, mac_key = os.urandom(32), os.urandom(16), os.urandom(32)\n    with tempfile.NamedTemporaryFile(prefix=\'nox-aci-public-\', mode=\'wb\') as f:\n        f.write(public_pem); f.flush()\n        wrapped = openssl([\'pkeyutl\', \'-encrypt\', \'-pubin\', \'-inkey\', f.name,\n            \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n            \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], aes_key + iv + mac_key)\n    ciphertext = openssl([\'enc\', \'-aes-256-cbc\', \'-e\', \'-nosalt\', \'-K\', aes_key.hex(), \'-iv\', iv.hex()], raw)\n    body = {\'schema\': SCHEMA, \'context\': context, \'recipient_public_sha256\': sha(public_pem),\n            \'plaintext_sha256\': sha(raw), \'plaintext_bytes\': len(raw),\n            \'encrypted_key_b64\': base64.b64encode(wrapped).decode(\'ascii\'),\n            \'ciphertext_b64\': base64.b64encode(ciphertext).decode(\'ascii\')}\n    body[\'hmac_sha256\'] = hmac.new(mac_key, canonical(body), hashlib.sha256).hexdigest()\n    return body\n\n\ndef decrypt(envelope, private_path, expected_context, expected_public_sha256=None):\n    if type(envelope) is not dict or set(envelope) != FIELDS or envelope.get(\'schema\') != SCHEMA:\n        raise ValueError(\'TRANSPORT_SCHEMA\')\n    if envelope.get(\'context\') != expected_context:\n        raise ValueError(\'TRANSPORT_CONTEXT_MISMATCH\')\n    if expected_public_sha256 and envelope.get(\'recipient_public_sha256\') != expected_public_sha256:\n        raise ValueError(\'TRANSPORT_RECIPIENT_MISMATCH\')\n    if type(envelope.get(\'plaintext_bytes\')) is not int or not 1 <= envelope[\'plaintext_bytes\'] <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_SIZE\')\n    for key in (\'encrypted_key_b64\', \'ciphertext_b64\'):\n        if type(envelope[key]) is not str or len(envelope[key]) > MAX_BYTES * 2:\n            raise ValueError(\'TRANSPORT_CIPHERTEXT_LIMIT\')\n    wrapped = base64.b64decode(envelope[\'encrypted_key_b64\'], validate=True)\n    ciphertext = base64.b64decode(envelope[\'ciphertext_b64\'], validate=True)\n    if not 256 <= len(wrapped) <= 1024 or len(ciphertext) > MAX_BYTES + 16:\n        raise ValueError(\'TRANSPORT_CIPHERTEXT_SIZE\')\n    private_path = pathlib.Path(private_path)\n    if private_path.is_symlink() or not private_path.is_file():\n        raise ValueError(\'TRANSPORT_PRIVATE_KEY_TYPE\')\n    keys = openssl([\'pkeyutl\', \'-decrypt\', \'-inkey\', str(private_path),\n        \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n        \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], wrapped)\n    if len(keys) != 80: raise ValueError(\'TRANSPORT_KEY_LENGTH\')\n    body = {k: v for k, v in envelope.items() if k != \'hmac_sha256\'}\n    tag = hmac.new(keys[48:], canonical(body), hashlib.sha256).hexdigest()\n    if type(envelope[\'hmac_sha256\']) is not str or not hmac.compare_digest(tag, envelope[\'hmac_sha256\']):\n        raise ValueError(\'TRANSPORT_AUTHENTICATION_FAILED\')\n    raw = openssl([\'enc\', \'-aes-256-cbc\', \'-d\', \'-nosalt\', \'-K\', keys[:32].hex(), \'-iv\', keys[32:48].hex()], ciphertext)\n    if len(raw) != envelope[\'plaintext_bytes\'] or sha(raw) != envelope[\'plaintext_sha256\']:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_HASH_MISMATCH\')\n    return raw\n'
-          RECEIVER_PUBLIC='-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtTlC7my2TaR66sEDV+ys\nUM3tex8qackAxHNU1Oqza3Gq0TdtVZBu4axpb8Cx53rF5GPmI3OuV+aXcaWhLG3L\nMVTgdHdk4rR6Hb92xWRpFaEgBJjaan4OQYfi2u0MP73W3u/070TdHumWIPuajogC\ndmVHPKbPTEs/ytIy68Wt2OTDnlC4+SBZVltqYywF3/ysY/534b8ad8kkrlGMD0kM\nZsxGE5kbTRjOnmuZfUdxViuLnEACHKrpZqSAyVScRSYJIXVwDzPYUjLHnMxYWz5j\ns9xhn+fHMKPbHPc3WyOfIACkAAD6VQUc3/l+C1lM4k8casmnHJOvgJsieDOdr57O\nhuCVtG0H8VGDRe4nqjxDOjVMfDku4uMnvGfnTdUTvlyBckOpFMTVZeoMkf/FjMU0\n6XyvNQosAuWJhYpwd1dhN/xuNNIkChw7nIm+HBbuz8E9HGSvCDQaJRTTmBwKzu2z\nmeZ4SaTOqiEXNc8nr2uk/c3ldQnvIJFiJOYJp+S1/D97AgMBAAE=\n-----END PUBLIC KEY-----\n'
-          
-          
-          FILES = ['/workspace/nox/cascade/pipeline.py','/workspace/nox/cascade/llm.py','/workspace/nox/control_repo/deploy/nox_v4/v4common.py']
-          
-          def clean_text(raw, name):
-              if name.endswith('.py'): return redact(raw)
-              text=raw.decode('utf-8'); count=0; result=[]; redact_continuation=False
-              for line in text.splitlines(keepends=True):
-                  if re.match(r'^\s*environment\s*=',line,re.I):
-                      result.append('environment=[NOX_ENVIRONMENT_REDACTED]\n'); count+=1
-                      redact_continuation=True; continue
-                  if redact_continuation:
-                      if re.match(r'^\s*\[|^\s*[A-Za-z_][A-Za-z0-9_]*\s*=',line): redact_continuation=False
-                      elif line[:1].isspace():
-                          result.append('  [NOX_ENVIRONMENT_REDACTED]\n'); count+=1; continue
-                      else: redact_continuation=False
-                  match=re.match(r'^(\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=)(.*)$',line)
-                  if match and (secret_name(match[2]) or match[2].lower() in ('key','auth','pwd')):
-                      result.append(match[1]+'"[NOX_LITERAL_SECRET_REDACTED]"\n');count+=1
-                  else: result.append(line)
-              text=''.join(result)
-              patterns=[r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----',
-                        r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}',
-                        r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}',
-                        r'https?://[^\s/"\':]+:[^\s/@"\']+@']
-              for pattern in patterns:
-                  text, changes=re.subn(pattern,'[NOX_LITERAL_SECRET_REDACTED]',text);count+=changes
-              return text,count
-          
-          def stop_metadata():
-              p=P('/workspace/nox/state/selfwork/STOP')
-              result={'path':str(p),'exists':p.exists(),'is_file':p.is_file()}
-              if not p.is_file():return result
-              st=p.stat();result.update(mtime_ns=st.st_mtime_ns,bytes=st.st_size)
-              if st.st_size>8192:return result
-              try:
-                  value=json.loads(p.read_bytes())
-                  result['format']='JSON'
-                  candidates=[str(value.get(k,'')) for k in ('reason_code','reason_type','reason','why','code')] if isinstance(value,dict) else []
-                  combined=' '.join(candidates).lower()
-                  result['reason_categories']=[label for needle,label in (
-                      ('shared_gpu','SHARED_GPU_LEASE'),('lease','LEASE'),('resource','RESOURCE'),
-                      ('disk','DISK'),('memory','MEMORY'),('vram','VRAM'),('owner','OWNER'),
-                      ('manual','MANUAL'),('stop','STOP')) if needle in combined]
-              except (ValueError,UnicodeError,OSError):result['format']='UNSTRUCTURED'
-              return result
           
           def main():
-              if time.time()>int(os.environ['NOX_PROBE_EXPIRES_EPOCH']):raise RuntimeError('EXPIRED')
-              cid=os.environ.get('CONTAINER_ID','')
-              if socket.gethostname()!='72296b36d311' or (cid.isdigit() and cid!='62038702'):raise RuntimeError('IDENTITY')
-              if sha(CRYPTO_SOURCE.encode())!='a0e74adfa3301676f05b35ddaf94ef63c2a17e496cfd6abb301fd72d397ccef5':raise RuntimeError('CRYPTO_PIN')
-              if sha(RECEIVER_PUBLIC.encode())!='74ae280c4ddffd1f0cbe1099cd4d1df48189b781adc258fca3b8efe498cfd7ad':raise RuntimeError('RECEIVER_PIN')
-              t=types.ModuleType('nox_aci_transport');exec(compile(CRYPTO_SOURCE,'<pinned-transport>','exec'),t.__dict__)
-              rows=[]
-              for name in FILES:
-                  p=P(name);row={'path':name,'exists':p.is_file()}
-                  allowed=str(p.resolve()).startswith(('/workspace/nox/','/etc/supervisor/'))
-                  if p.is_file() and allowed and p.stat().st_size<=262144:
-                      raw=p.read_bytes();row.update(raw_sha256=sha(raw),bytes=len(raw))
+              os.umask(0o077)
+              if time.time() > int(os.environ['NOX_PROBE_EXPIRES_EPOCH']): raise RuntimeError('EXPIRED_NO_MUTATION')
+              if socket.gethostname() != '72296b36d311' or os.environ.get('CONTAINER_ID') != '62038702' or os.geteuid() != 0:
+                  raise RuntimeError('TARGET_IDENTITY_MISMATCH')
+              if sha(P('/proc/sys/kernel/random/boot_id').read_bytes()) != BOOT_SHA: raise RuntimeError('BOOT_CHANGED')
+              if not fixed_files_match(): raise RuntimeError('SOURCE_PIN_MISMATCH')
+              base = ROOT / 'state/ops/aci-cascade-handoff-20261210'
+              if base.is_symlink(): raise RuntimeError('STATE_PATH_SYMLINK')
+              base.mkdir(mode=0o700, parents=True, exist_ok=True)
+              lock = open(base / 'operation.lock', 'a+')
+              fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+              before = service_status(); owners = port_owners()
+              rc, supervisor_pid_raw = cmd(['supervisorctl', 'pid'])
+              if rc or not supervisor_pid_raw.strip().isdigit(): raise RuntimeError('SUPERVISOR_PID_UNAVAILABLE')
+              supervisor_pid = int(supervisor_pid_raw.strip())
+              REPORT['studii_consumer_candidates'] = consumer_candidates()
+              already_managed = before['state'] == 'RUNNING' and before['pid'] and owners == [before['pid']] and healthy()
+              if not already_managed:
+                  if before['state'] not in ('BACKOFF', 'FATAL', 'STOPPED', 'EXITED') or before['pid']:
+                      raise RuntimeError('UNEXPECTED_MANAGED_STATE')
+                  parent = proc(OLD_PARENT)
+                  if not same_old() or not parent or parent['start_ticks'] != OLD_PARENT_START or parent['ppid'] != 1:
+                      raise RuntimeError('LEGACY_PROCESS_FENCE_MISMATCH')
+                  if '/workspace/nox/canon_night/selfheal_supervisor.sh' not in parent['_argv']:
+                      raise RuntimeError('LEGACY_PARENT_SOURCE_MISMATCH')
+                  if owners != [OLD_PID] or not healthy(): raise RuntimeError('LEGACY_HEALTH_OR_OWNER_CHANGED')
+              if MARKER.is_symlink() or (MARKER.exists() and not MARKER.is_file()): raise RuntimeError('MARKER_TYPE')
+              marker_existed = MARKER.exists(); created_marker = None; mutation_started = False
+              old_argv = proc(OLD_PID)['_argv'] if not already_managed else None
+              # Kept only in this process memory for exact rollback; never serialized or logged.
+              old_env = None
+              if not already_managed:
+                  old_env = dict(item.split('=', 1) for item in (P('/proc') / str(OLD_PID) / 'environ').read_bytes().decode().split('\0') if '=' in item)
+              backup = {'supervisor_before': before, 'port_owners_before': owners, 'legacy_process': public_proc(proc(OLD_PID)),
+                        'marker_existed': marker_existed, 'source_pins': PINS, 'nonce': REPORT['nonce']}
+              exclusive_json(base / ('before-' + REPORT['nonce'] + '.json'), backup)
+              REPORT.update(before=backup, backup_path=str(base / ('before-' + REPORT['nonce'] + '.json')))
+              managed_pid = None
+              try:
+                  if not marker_existed:
+                      created_marker = exclusive_json(MARKER, {'schema': 'nox.cascade.owner.v1', 'owner': 'supervisor:nox_cascade', 'operation': REPORT['nonce']})
+                  mutation_started = True
+                  if not already_managed:
+                      cmd(['supervisorctl', 'stop', SERVICE], timeout=20)
+                      stopped = service_status()
+                      if stopped['state'] not in ('STOPPED', 'FATAL', 'EXITED') or stopped['pid']:
+                          raise RuntimeError('SUPERVISOR_RETRY_NOT_STOPPED')
+                      if not same_old() or port_owners() != [OLD_PID] or not fixed_files_match():
+                          raise RuntimeError('LEGACY_FENCE_CHANGED_BEFORE_TERM')
+                      fd = os.pidfd_open(OLD_PID)
                       try:
-                          clean,count=clean_text(raw,name)
-                          row.update(source_text=clean,exported_sha256=sha(clean.encode()),redacted=count>0,redaction_count=count)
-                      except (UnicodeError,SyntaxError,ValueError,IndexError):row.update(source_omitted=True)
-                  rows.append(row)
-              rc,out,err=call(['ss','-H','-ltnp','sport','=',':8400'])
-              pids=sorted({int(p) for p in re.findall(rb'pid=(\d+)',out)})[:4]
-              bundle={'schema':'nox.aci.k1.private-runtime-sources.v1','files':rows}
-              raw=json.dumps(bundle,sort_keys=True,ensure_ascii=True).encode()
-              report={'schema':'nox.aci.k1.encrypted-bootstrap.v1','purpose':'gpu_transport_sources',
-                 'nonce':os.environ['NOX_PROBE_NONCE'],'source_sha':os.environ['NOX_SOURCE_SHA'],'run_id':os.environ['NOX_RUN_ID'],
-                 'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                 'cascade_ancestry':[ancestry(pid) for pid in pids],
-                 'selfwork_stop_metadata':stop_metadata(),
-                 'encrypted_bundle':t.encrypt(zlib.compress(raw,9),RECEIVER_PUBLIC,'NOX_ACI_GPU_TRANSPORT_SOURCE_20261210'),
-                 'source_bundle':{'uncompressed_sha256':sha(raw),'uncompressed_bytes':len(raw),
-                                  'files':[{k:v for k,v in row.items() if k!='source_text'} for row in rows]},
-                 'status':'CASCADE_SOURCES_ENCRYPTED'}
-              record=json.dumps(report,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
-              encoded=base64.b64encode(record).decode();chunks=[encoded[i:i+4096] for i in range(0,len(encoded),4096)]
-              print(json.dumps({'schema':'nox.aci.k1.encrypted-log-manifest.v1','nonce':report['nonce'],'report_sha256':sha(record),'chunks':len(chunks)}))
-              for i,chunk in enumerate(chunks):print('NOX_ACI_ENCRYPTED_REPORT_CHUNK '+str(i)+' '+chunk)
-              print('NOX_ACI_ENCRYPTED_REPORT_COMPLETE '+sha(record))
-          try:main()
-          except Exception as error:
-              print(json.dumps({'status':'CASCADE_SOURCE_EXPORT_ERROR','error_class':type(error).__name__}));raise SystemExit(75)
+                          if not same_old(): raise RuntimeError('LEGACY_PID_REUSED')
+                          signal.pidfd_send_signal(fd, signal.SIGTERM)
+                      finally: os.close(fd)
+                      deadline = time.monotonic() + 12
+                      while time.monotonic() < deadline and (same_old() or port_owners()): time.sleep(0.25)
+                      if same_old() or port_owners(): raise RuntimeError('LEGACY_DID_NOT_RELEASE_PORT')
+                      cmd(['supervisorctl', 'start', SERVICE], timeout=25)
+                  deadline = time.monotonic() + 30
+                  while time.monotonic() < deadline:
+                      current = service_status(); pid = current['pid']; actual = proc(pid) if pid else None
+                      if current['state'] == 'RUNNING' and actual and actual['ppid'] == supervisor_pid and port_owners() == [pid] and healthy():
+                          managed_pid = pid; managed_start = actual['start_ticks']; break
+                      time.sleep(0.5)
+                  if not managed_pid: raise RuntimeError('MANAGED_START_NOT_VERIFIED')
+                  observations = []
+                  for _ in range(12):
+                      time.sleep(2)
+                      current = service_status(); actual = proc(managed_pid)
+                      ok = (current['state'] == 'RUNNING' and current['pid'] == managed_pid and actual
+                            and actual['start_ticks'] == managed_start and actual['ppid'] == supervisor_pid
+                            and port_owners() == [managed_pid] and healthy() and MARKER.is_file())
+                      observations.append(bool(ok))
+                      if not ok: raise RuntimeError('MANAGED_OWNERSHIP_NOT_STABLE')
+                  REPORT.update(status='CASCADE_SINGLE_OWNER_PASS', managed_process=public_proc(proc(managed_pid)),
+                                supervisor_pid=supervisor_pid, stable_seconds=24, stability_samples=observations,
+                                marker_created=bool(created_marker), source_pins_unchanged=fixed_files_match(),
+                                other_services_restarted=False, other_processes_signalled=False)
+                  if not REPORT['source_pins_unchanged']: raise RuntimeError('SOURCE_CHANGED_DURING_HANDOFF')
+              except BaseException as error:
+                  REPORT.update(status='HANDOFF_FAILED', error_class=type(error).__name__,
+                                reason=str(error) if re.fullmatch(r'[A-Z0-9_]{1,100}', str(error)) else 'HANDOFF_OPERATION_FAILED')
+                  if mutation_started and not already_managed:
+                      try:
+                          cmd(['supervisorctl', 'stop', SERVICE], timeout=20)
+                          if created_marker and MARKER.is_file() and MARKER.stat().st_ino == created_marker[1] and sha(MARKER.read_bytes()) == created_marker[0]:
+                              MARKER.unlink()
+                          if not same_old() and not port_owners():
+                              with open(ROOT / 'agent/out/cascade_8400.log', 'ab', buffering=0) as logfile:
+                                  child = subprocess.Popen(old_argv, cwd=str(ROOT), env=old_env, stdin=subprocess.DEVNULL,
+                                      stdout=logfile, stderr=subprocess.STDOUT, start_new_session=True)
+                                  REPORT['rollback_pid'] = child.pid
+                          deadline = time.monotonic() + 25
+                          while time.monotonic() < deadline and not healthy(): time.sleep(0.5)
+                          REPORT['rollback_health_restored'] = healthy()
+                          REPORT['rollback_marker_restored'] = MARKER.exists() == marker_existed
+                      except BaseException as rollback_error:
+                          REPORT['rollback_error_class'] = type(rollback_error).__name__
+                  raise
+              finally:
+                  old_env = None
+                  exclusive_json(base / ('receipt-' + REPORT['nonce'] + '.json'), REPORT)
+                  fcntl.flock(lock, fcntl.LOCK_UN); lock.close()
+          
+          
+          def cancelled(signum, frame): raise RuntimeError('OPERATION_CANCELLED')
+          
+          
+          if __name__ == '__main__':
+              signal.signal(signal.SIGTERM, cancelled); signal.signal(signal.SIGINT, cancelled)
+              try: main(); rc = 0
+              except BaseException as error:
+                  REPORT.setdefault('status', 'HANDOFF_PRECONDITION_FAILED')
+                  REPORT.setdefault('error_class', type(error).__name__)
+                  REPORT.setdefault('reason', str(error) if re.fullmatch(r'[A-Z0-9_]{1,100}', str(error)) else 'OPERATION_FAILED')
+                  rc = 75
+              print(json.dumps(REPORT, sort_keys=True)); raise SystemExit(rc)
           PY
