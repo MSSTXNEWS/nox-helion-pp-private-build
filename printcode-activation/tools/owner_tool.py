@@ -17,6 +17,10 @@ NOX сам создать/изменить/снять не умеет. Секр�
   confirm OP                  подтвердить заявку cool-off (канарейка и пр.) после отсрочки
   bringup [--down]            упорядоченный подъём body->brain->cascade->web->bridge по config + health (или обратный останов)
   print-units                 вывести секции supervisor для nox_council/nox_taskadmin/nox_loop (текст; на диск не пишется)
+  backup [--keep N]           снимок состояния (поколение с SHA+CRC) в state/backups; verify-backup — restore-проверка последнего поколения (во временный каталог)
+  clarify                     список вопросов владельцу: ID со статусом CLARIFY/OWNER (state/passport_dispositions.json + индекс), сгруппировано
+  decide SPACE {BUILD|CLOSE|KEEP}   подписанное решение по группе CLARIFY (state/owner_decisions.json); BUILD -> задачи строителям при следующем ingest
+  opguards [--storage PATH ...] [--min-free-gib G] [--clock] [--fg-slo S] [--off]   подписанные флаги стражей оборота (state/owner_opguards.json); без флагов стражи выкл
   status                      состояние
 """
 from __future__ import annotations
@@ -52,6 +56,10 @@ def main(argv=None) -> int:
     ap.add_argument("--state", required=True); ap.add_argument("--key-file")
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("keygen"); sp.add_parser("sign-core-manifest"); sp.add_parser("enable-exec"); sp.add_parser("disable-exec")
+    bk = sp.add_parser("backup"); bk.add_argument("--keep", type=int, default=5); sp.add_parser("verify-backup"); sp.add_parser("clarify")
+    dc = sp.add_parser("decide"); dc.add_argument("space"); dc.add_argument("action", choices=["BUILD", "CLOSE", "KEEP"])
+    og = sp.add_parser("opguards"); og.add_argument("--storage", action="append", default=[]); og.add_argument("--min-free-gib", type=float, default=5.0)
+    og.add_argument("--clock", action="store_true"); og.add_argument("--fg-slo", type=float, default=0.0); og.add_argument("--off", action="store_true")
     sp.add_parser("seen"); sp.add_parser("clear-stop"); sp.add_parser("status"); sp.add_parser("print-units")
     m = sp.add_parser("sign-mandate")
     m.add_argument("--ttl-hours", type=float, required=True); m.add_argument("--seconds", type=float, required=True)
@@ -115,6 +123,33 @@ def main(argv=None) -> int:
         if not pend: sys.exit("нет заявки owner_pending_" + a.op)
         mac = hmac.new(_key(a), f"{a.op}|{pend['requested']}".encode(), hashlib.sha256).hexdigest()
         _w(sd / f"owner_confirm_{a.op}.json", {"op": a.op, "mac": mac}); print("подтверждено:", a.op, "(действует после отсрочки cool-off)"); return 0
+    if a.cmd == "backup":
+        from nox.heal import backup
+        print(json.dumps(backup.backup_state(sd / "backups", keep=a.keep), ensure_ascii=False)); return 0
+    if a.cmd == "verify-backup":
+        from nox.heal import backup
+        gens = sorted((sd / "backups").glob("gen_*"), key=lambda p: int(p.name[4:]))
+        if not gens: sys.exit("нет поколений: сначала backup")
+        r = backup.restore_check(gens[-1]); print(json.dumps(r, ensure_ascii=False)); return 0 if r.get("restore_ok") else 1
+    if a.cmd == "decide":
+        from nox.common import read_json
+        cur = (read_json(sd / "owner_decisions.json", default={}) or {}).get("decisions", {}); cur[a.space] = a.action
+        _w(sd / "owner_decisions.json", _sign({"decisions": cur}, _key(a))); print("решение записано:", a.space, "->", a.action); return 0
+    if a.cmd == "opguards":
+        d = {}
+        if not a.off:
+            if a.storage: d["storage"] = {"on": True, "paths": a.storage, "min_free_gib": a.min_free_gib, "min_inode_frac": 0.05}
+            if a.clock: d["clock"] = {"on": True, "max_skew_s": 5}
+            if a.fg_slo > 0: d["fg_slo"] = {"on": True, "slo_s": a.fg_slo}
+        _w(sd / "owner_opguards.json", _sign(d, _key(a))); print("стражи оборота:", sorted(d) or "ВЫКЛ"); return 0
+    if a.cmd == "clarify":
+        from nox.passport import index
+        from collections import defaultdict
+        g = defaultdict(list)
+        for r in index.load().values():
+            if r["disposition"] in ("CLARIFY", "OWNER"): g[(r["disposition"], r["type"], r["space"])].append(r["id"])
+        for (d, t, sp_), ids in sorted(g.items()): print(f"{d}\t{t}/{sp_}\t{len(ids)}\t{ids[0]}..{ids[-1]}")
+        return 0
     if a.cmd == "print-units":
         from nox.orch import boot
         for name, text in boot.units().items(): print(text)

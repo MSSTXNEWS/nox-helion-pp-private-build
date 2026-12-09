@@ -40,3 +40,27 @@ retention весов (ACT-MODEL-RETAIN), owner_tool/gate_report.
 - vibecode.mandate.charge(tokens) и ModelPort.charge_tokens считают токены оба: расход учитывается с запасом (консервативно).
 - Журнал: verify_chain читает файл целиком каждый оборот; на очень большом журнале — оценить задержку на K1.
 - Правило весов: удаление COLD включается только apply_retention=True + флаг владельца; на K1 не проверено (models_root, пути local_dir).
+
+---
+# Обновление 2026-12-09 (WAVE-2: сверка паспорта/канона, маршрутизация, закрытие блокеров канона в клоне)
+
+## Что добавлено (клон, TL1-2, 102 тестов; НЕ нативное доказательство)
+- Маршрутизация по направлениям (nox/orch/routing.py): server -> BUILD-C (builder-c), web -> BUILD-D, studios -> BUILD-E, иначе forge; карточка паспорта несёт direction; независимость автор/проверяющий/тесты проверяется для всех пар (wiring.INDEPENDENT_PAIRS).
+- Канон сверен с индексом: tools/build_canon_map.py -> записи type=CAN (103) + 37 строк паспорта PROC-CAN-{CHAT,OWN,FORG} (были в паспорте, не в PER_ID.tsv). Диспозиции: COVERED/OWNER/CLARIFY/DEFER/XREF. Карта: nox/passport/canon_map.json; отчёт: docs/COVERAGE.tsv (носитель каждого ID), docs/SYNC.json (SHA паспорта/канона/индекса на момент сверки). tools/coverage_report.py rc=0 = у каждого ID есть носитель.
+- Новые модули под блокеры канона: effects.py (BLK-009/043), heal/backup.py (BLK-029), heal/storage_guard.py (BLK-044), heal/clock_guard.py (BLK-057), orch/context_budget.py (BLK-045), orch/meters.py (BLK-059/060), memory/constraints.py (BLK-022), models/eval_guard.py (BLK-031), orch/reward_guard.py (BLK-032), models/source_label.py (BLK-042), roles/persona_pause.py (BLK-046).
+- readiness: storage_reserve, state_backup_restore, canon_crosswalk. owner_tool: backup / verify-backup / clarify.
+
+## Новые TODO только на K1 / у владельца
+- Модули выше проверены только в клоне: пороги storage_guard (5 ГиБ / 5% inode), окно ClockGuard (5 с), NTP-источник (ntp_offset ждёт читателя), SLO FgLatency p95 (2 с), context_tokens моделей (в конфиге владельца) — калибровать/заполнить на K1. Модули пока НЕ подключены в петлю как обязательные шаги: storage_guard/clock_guard/context_budget/meters вызываются readiness/оператором; вшивание в каждый оборот — после замеров на K1 (иначе ложные остановки).
+- builder-c/d/e обязательны в model_map (CORE_MODELS) и должны быть РАЗНЫМИ серверными моделями с verifier и builder-b; эвристика direction_of() (ключевые слова) — проверить на реальных задачах: web 93 / studios 115 / server 366 / general 3654 карточек BUILD.
+- CAN-BLK OWNER (K1-нативно): 001 snapshot, 002 poller pre-ACK (poller не вендорен), 006/007 READY crosswalk, 013 GPU broker, 014 PR #2284, 017 SOURCE_LIVE_DRIFT, 027 manifest Drive, 039 TRAIN_OK, 041 24h soak, 049 census Drive, 051 архив 401. Полный список: docs/COVERAGE.tsv (disposition=OWNER/CLARIFY).
+- Журнал: verify_chain по-прежнему читает файл целиком каждый оборот (nox/safety — RO-ядро, не менялось); оптимизация (инкрементальная проверка + периодическая полная) — только владельцем с повторной подписью манифеста ядра.
+- 821 CLARIFY (HOLD_UNKNOWN: нет источника) и 53 OWNER — не в очереди строителей; сводка: owner_tool clarify.
+
+---
+# Обновление WAVE-3 (проходы 2-3: интеграция стражей, решения по CLARIFY, Step0, утренний отчёт) — 102 теста в клоне
+- Стражи оборота (nox/orch/opguards.py) встроены в NoxLoop/слот-фабрику ПОД ФЛАГАМИ: без подписанного state/owner_opguards.json все выключены (ложных остановок нет); включение: `owner_tool opguards --storage PATH --clock --fg-slo S`. Включённый страж даёт HOLD/YIELD оборота, не обход. Метры backfill пишутся всегда (наблюдение). Пороги калибровать на K1 перед включением.
+- Решения владельца по группам CLARIFY: `owner_tool decide SPACE BUILD|CLOSE|KEEP` (подписано; неподписанное игнорируется). BUILD -> задачи строителям с производной целью nox/spec/<space>/<id>.py (value 0.5); CLOSE -> ARCHIVED. Сводка вопросов: docs/OWNER_QUESTIONS.md (tools/owner_questions.py).
+- Забытые связи: 56 записей CLARIFY переведены в COVERED (tools/build_clarify_map.py: шаги цикла CAN-LOOP, связи CAN-LINK, принципы, слои, роли, BLK-057/059/060 и т.д.) с носителем в пакете; HOLD_UNKNOWN в status_raw сохранён (нативно не подтверждено).
+- Новое: nox/orch/step0.py (CAN-LOOP-002, неизменяемый sealed-пакет; sha в журнале), nox/orch/nightly.py (CAN-LOOP-014 утренний отчёт state/morning_report.json).
+- Остаётся TODO K1/владелец: калибровка и включение стражей; ответы владельца по docs/OWNER_QUESTIONS.md (CLARIFY 765, OWNER 53); ночной планировщик вызова morning_report (cron/supervisor) — юнит владельца; nox/safety/* не менялся.

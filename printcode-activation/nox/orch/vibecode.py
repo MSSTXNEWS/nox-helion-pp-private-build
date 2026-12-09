@@ -65,7 +65,9 @@ def vibecode(card: dict, svc: Services, repo_root: Path, tester: Callable[[dict]
     tid, spec, target = card["task_id"], card["spec"], card["target_path"]
     secrets_guard.assert_clean(spec, "vibecode.spec")
     tgt = validate_target(target, repo_root)
-    forge = get_role("ROLE-012", svc, "forge")               # автор
+    from .routing import author_for
+    author_rid, _m, direction = author_for(card)             # направление: server/web/studios -> BUILD-C/D/E, иначе forge
+    forge = get_role(author_rid, svc, "forge" if author_rid == "ROLE-012" else direction)   # автор
     tester_role = get_role("ACT-ROLE-03", svc, "tests")      # автор тестов (другая роль/модель)
     verifier = get_role("ACT-ROLE-04", svc)                  # независимая проверка
     assert_independent(forge, verifier); assert_independent(tester_role, verifier); assert_independent(forge, tester_role)
@@ -98,7 +100,7 @@ def vibecode(card: dict, svc: Services, repo_root: Path, tester: Callable[[dict]
     canary = None
     if tl >= TL.TL3 and may_integrate_sandbox(tl):
         canary = get_role("ACT-ROLE-10", svc).run({"task_id": tid}).output["status"]     # заявка владельцу
-    prop = {"task_id": tid, "target": target, "sha": src_sha, "verdict": verdict, "tl": int(tl),
+    prop = {"task_id": tid, "target": target, "direction": direction, "author": forge.author_id, "sha": src_sha, "verdict": verdict, "tl": int(tl),
             "tests_ran_natively": ran, "findings": findings + t_findings + vr.output["findings"], "canary": canary,
             "diff": diff, "code": code, "tests": tests, "applied": False, "apply_requires": "OWNER_APPROVAL+TL4+patch_gate"}
     ppath = state_dir() / "proposals" / f"vibe_{tid}_{src_sha[:10]}.json"
@@ -106,6 +108,7 @@ def vibecode(card: dict, svc: Services, repo_root: Path, tester: Callable[[dict]
     journal.append("VIBECODE", "vibecode", verdict, task_id=tid, tl=int(tl), sha=src_sha)
     out = {k: prop[k] for k in ("task_id", "target", "sha", "verdict", "tl", "findings", "canary", "applied", "apply_requires")}
     out["proposal_path"] = str(ppath); out["tests_ran_natively"] = ran
+    out["author"] = forge.author_id; out["direction"] = direction
     return out
 
 def patch_gate_dry_run(repo: str, patch: str, expected_head: str) -> dict:

@@ -13,7 +13,8 @@ from . import index
 
 
 def ingest(admin: TaskAdmin, types: Optional[Iterable[str]] = None, limit: Optional[int] = None, path=None) -> dict:
-    recs = index.load(path)
+    dec = index.decisions()
+    recs = {k: index.effective(r, dec) for k, r in index.load(path).items()}    # решения владельца по группам CLARIFY (подписанные)
     want = set(types) if types else None
     build = [r for r in recs.values() if r["disposition"] == "BUILD" and (want is None or r["type"] in want)]
     build.sort(key=lambda r: (-r["value"], r["id"]))

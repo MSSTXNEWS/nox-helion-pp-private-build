@@ -81,6 +81,22 @@ def run(phase: str = "pre", smoke: bool = False, cfg_path: Optional[Path] = None
     # журнал и «нет фиктивных PASS»
     add(_c("journal_chain", "OK" if journal.verify_chain() else "FAIL", "хеш-цепь цела"))
     add(_c("no_fictive_pass", *_fictive_pass()))
+    # диск/inode (CAN-BLK-044), резервные копии состояния (CAN-BLK-029), сверка канона (CAN-BLK-049/GAP)
+    from ..heal import storage_guard, backup
+    roots = [state_dir()] + [Path(m["local_dir"]).parent for m in cfg.get("models", []) if m.get("local_dir", "").startswith("/")][:3]
+    sg = storage_guard.check(roots)
+    add(_c("storage_reserve", {"OK": "OK", "LOW": "HOLD_UNKNOWN", "UNKNOWN": "HOLD_UNKNOWN"}.get(sg["worst"], "FAIL"), json.dumps(sg["paths"], ensure_ascii=False)[:400]))
+    gens = sorted((state_dir() / "backups").glob("gen_*")) if (state_dir() / "backups").is_dir() else []
+    if gens:
+        rc = backup.restore_check(gens[-1])
+        add(_c("state_backup_restore", "OK" if rc.get("restore_ok") else "FAIL", f"{gens[-1].name}: restore_ok={rc.get('restore_ok')}", required=False))
+    else:
+        add(_c("state_backup_restore", "HOLD_UNKNOWN", "нет поколений state/backups: restore-тест не проводился (owner_tool backup)", required=False))
+    try:
+        cm = [r for r in recs.values() if r["type"] == "CAN" or r["disposition"] == "XREF"]
+        add(_c("canon_crosswalk", "OK" if cm else "FAIL", f"{len(cm)} записей сверки канона в индексе" if cm else "в индексе нет сверки канона (tools/build_canon_map.py)"))
+    except NameError:
+        pass
     if phase == "post":
         d = guard.turn_check()
         add(_c("guard", "OK" if d.allow else "FAIL", f"{d.mode}:{d.reason}"))

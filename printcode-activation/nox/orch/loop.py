@@ -46,11 +46,12 @@ class NoxLoop:
     def __init__(self, svc: Services, admin: TaskAdmin, metrics_fn: Callable[[], "resource_gate.Metrics"],
                  tester: Optional[Tester] = None, reflect_every: int = 5, hold_cooldown_turns: int = 10,
                  card_fn: Optional[Callable[[str], dict]] = None, repo_root: Optional[Path] = None, name: str = "loop",
-                 step_cap_fn: Optional[Callable[[], int]] = None):
+                 step_cap_fn: Optional[Callable[[], int]] = None, opguards=None):
         self.svc, self.admin, self.metrics_fn = svc, admin, metrics_fn
         self.card_fn = card_fn or (lambda tid: {})              # паспорт -> карточка (nox.passport.queue.make_card_fn)
         self.repo_root = Path(repo_root) if repo_root else None  # куда владелец применяет предложения (только чтение для диффа)
         self.name = name
+        self.opguards = opguards                           # nox.orch.opguards.OpGuards | None (None = стражи выключены)
         self.step_cap_fn = step_cap_fn or owner_step_cap
         self.tester = tester or (lambda art: None)         # по умолчанию нативных тестов нет -> HOLD_NATIVE_EVIDENCE
         self.ladder = resource_gate.Ladder(1)
@@ -76,6 +77,8 @@ class NoxLoop:
         except Exception as e:                                                  # любое неожиданное = ERROR, не падение контура
             journal.append("LOOP_ERROR", "loop", type(e).__name__); r = TurnResult("ERROR", detail={"error": type(e).__name__})
         dt = time.time() - t0
+        if self.opguards is not None:
+            self.opguards.record_turn(0, r.task_id, dt, r.status in ("DONE", "HOLD") and bool(r.task_id))
         try: mandate.charge(seconds=dt, units=1)
         except Hold as h:
             r.detail["mandate"] = str(h)
@@ -94,6 +97,9 @@ class NoxLoop:
         self.ladder.step = min(self.ladder.step, max(cap, 1))
         if m.chat_busy: return TurnResult("YIELD", detail={"reason": "CHAT_FIRST", "step": step})
         if step == 0: raise Hold("RESOURCES_NOT_ADMITTED_OR_STEP_CAP_0")
+        if self.opguards is not None:                                           # стражи под флагами владельца (без флагов — выключены)
+            og = self.opguards.pre_turn()
+            if og: return TurnResult(og[0], detail={"reason": og[1]})
         pick = get_role("ACT-ROLE-01", self.svc).run({"blocked": list(self._held)}).output     # 1-2
         if not pick.get("pick"): return TurnResult("IDLE")
         card = pick["pick"]; tid, rev = card["task_id"], card["revision"]
@@ -105,7 +111,10 @@ class NoxLoop:
                 return TurnResult("YIELD", tid, detail={"reason": "CLAIM_CONTENTION"})   # другой воркер взял — это не ошибка
             raise
         released = False
+        from . import step0
+        s0 = step0.seal(tid, rev, card)                                         # 2: Step0 — неизменяемый пакет; sha в журнале и в квитанции
         try:
+            step0.verify(s0)
             built = self._build_vibe(tid, card) if card.get("target_path") else self._build(tid, rev, card)   # 5-6
             ev = built["evidence"]
             verdict = judge(ev, need_native=True)                               # 7: PASS только с нативным доказательством
@@ -127,7 +136,7 @@ class NoxLoop:
             else:
                 self.admin.complete(a, "", ok=False); released = True
                 self._held[tid] = self.cooldown                                 # не крутимся на том же ID
-            journal.append("LOOP_TURN", "loop", verdict, task_id=tid, tl=int(tl))   # 11
+            journal.append("LOOP_TURN", "loop", verdict, task_id=tid, tl=int(tl), step0=s0["sha"])   # 11
             return TurnResult("DONE" if verdict == "PASS" else "HOLD", tid, verdict, int(tl),
                               {"reason": verdict, "integration": integ, "canary": canary, "findings": built["findings"],
                                "proposal": built.get("proposal_path")})
@@ -170,13 +179,13 @@ class NoxLoop:
             existing = f.read_text(encoding="utf-8") if f.is_file() else None
         except OSError:
             existing = None
-        res = vibecode.vibecode({k: card[k] for k in ("task_id", "spec", "acceptance", "target_path")}, self.svc, root,
+        res = vibecode.vibecode({**{k: card[k] for k in ("task_id", "spec", "acceptance", "target_path")}, "direction": card.get("direction", "")}, self.svc, root,
                                 tester=(lambda payload: self.tester({"task_id": tid, **payload})), existing=existing)
         prop = read_json(res["proposal_path"], default={}) or {}
-        ev = Evidence(author="ROLE-012#forge+ACT-ROLE-03#tests", verifier="ACT-ROLE-04#a", source_sha=res["sha"],
+        ev = Evidence(author=f"{res['author']}+ACT-ROLE-03#tests", verifier="ACT-ROLE-04#a", source_sha=res["sha"],
                       verifier_receipt=("rcpt:ACT-ROLE-04#a" if not res["findings"] else ""), native_receipt="",
                       tests_passed=(None if res["tests_ran_natively"] is None else bool(res["tests_ran_natively"]) and not res["findings"]))
-        parts = [{"files": {tgt: prop.get("code", "")}, "author": "ROLE-012#forge"}]
+        parts = [{"files": {tgt: prop.get("code", "")}, "author": res["author"]}]
         if prop.get("tests"):
             parts.append({"files": {"tests/test_" + Path(tgt).stem + ".py": prop["tests"]}, "author": "ACT-ROLE-03#tests"})
         return {"evidence": ev, "findings": res["findings"], "parts": parts, "proposal_path": res["proposal_path"]}

@@ -85,7 +85,9 @@ def required_model_names(core_only: bool = False) -> list:
     return sorted(core | {c.spec.model for c in REGISTRY.values() if c.spec.model != "none"})
 
 
-INDEPENDENT_PAIRS = (("forge", "verifier"), ("builder-b", "verifier"), ("builder-a", "verifier"), ("forge", "builder-b"), ("builder-a", "builder-b"))
+INDEPENDENT_PAIRS = (("forge", "verifier"), ("builder-b", "verifier"), ("builder-a", "verifier"), ("forge", "builder-b"), ("builder-a", "builder-b"),
+                     ("builder-c", "verifier"), ("builder-d", "verifier"), ("builder-e", "verifier"),
+                     ("builder-c", "builder-b"), ("builder-d", "builder-b"), ("builder-e", "builder-b"))
 
 def independence_gaps(cfg: dict) -> list:
     """Автор != проверяющий должно держаться и на уровне СЕРВЕРНЫХ моделей (иначе «разные роли» — один и тот же ответ)."""
@@ -93,10 +95,26 @@ def independence_gaps(cfg: dict) -> list:
     return [f"{a}~{b}" for a, b in INDEPENDENT_PAIRS if mm.get(a) and mm.get(a) == mm.get(b)]
 
 
+class ContextGuardBackend:
+    """CAN-BLK-045: окно контекста из models[].context_tokens; вход + резерв выхода не помещается -> Hold CONTEXT_OVERFLOW (без молчаливого усечения).
+    Окно не задано в конфиге -> пропускаем как есть (иначе остановили бы все модели); readiness сообщает об отсутствии окон."""
+    def __init__(self, inner, windows: dict, out_reserve: int):
+        self.inner, self.windows, self.out_reserve = inner, windows, out_reserve
+    def generate(self, model, prompt, **kw):
+        w = self.windows.get(model)
+        if w:
+            from . import context_budget
+            context_budget.check_prompt(prompt, w, int(kw.get("max_tokens") or self.out_reserve))
+        return self.inner.generate(model, prompt, **kw)
+
+
 def build_port(cfg: dict, backend=None, charge_tokens: bool = True) -> ModelPort:
     be = cfg["backend"]
     backend = backend or HttpBackend(be["base_url"], be["model_map"], timeout=float(be.get("timeout_s", 300)),
                                      max_tokens=int(be.get("max_tokens", 4096)), api_key_file=be.get("api_key_file"))
+    windows = {m["name"]: int(m["context_tokens"]) for m in cfg.get("models", []) if m.get("context_tokens")}
+    if windows:
+        backend = ContextGuardBackend(backend, windows, int(be.get("max_tokens", 4096)))
     return ModelPort(build_registry(cfg), backend, charge_tokens=charge_tokens)
 
 
@@ -210,10 +228,11 @@ def build_slot_factory(cfg: dict, backend=None, tester: Optional[Callable] = Non
     probe = probe or K1Probe(cfg)
     card_fn = pqueue.make_card_fn()
     root = Path(cfg.get("repo_root", "."))
+    from .opguards import OpGuards
     def factory(i: int) -> NoxLoop:
         admin = TaskAdmin(admin_path)                      # своё sqlite-соединение в потоке воркера
         svc = Services(admin=admin, model=port, registry=port.reg)
-        return NoxLoop(svc, admin, probe, tester=(tester or sandbox_tester), card_fn=card_fn, repo_root=root, name=f"w{i+1:02d}")
+        return NoxLoop(svc, admin, probe, tester=(tester or sandbox_tester), card_fn=card_fn, repo_root=root, name=f"w{i+1:02d}", opguards=OpGuards())
     return factory
 
 

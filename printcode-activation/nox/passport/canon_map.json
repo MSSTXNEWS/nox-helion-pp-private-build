@@ -1,0 +1,842 @@
+{
+ "CAN-BLK-001": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "K1: свежий snapshot boot_id/SHA/epoch",
+  "name": "K1_SNAPSHOT: Свежие boot_id/start_ticks, исходный K1 host, точный SHA и owner epoch. [P0]"
+ },
+ "CAN-BLK-002": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "poller не вендорен (CAN-CODE-013, docs/HOLD.md)",
+  "name": "POLLER_PREACK: ACK только после эффекта; восстановление crash-window; без reset --hard. [P0]"
+ },
+ "CAN-BLK-003": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/orch/taskadmin.py + nox/common.py::file_lock",
+  "link": "один writer/lock в клоне; нативно на K1",
+  "name": "DOUBLE_WRITER: Один writer курсора, lock и согласованное восстановление. [P0]"
+ },
+ "CAN-BLK-006": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "K1: crosswalk original READY; synthetic READY запрещён (passport/queue не создаёт)",
+  "name": "READY_CROSSWALK: Сопоставить source ID/revision с нативной очередью; не создавать synthetic READY. [P0]"
+ },
+ "CAN-BLK-007": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "K1: настоящий READY TaskPacket",
+  "name": "HANDLER_UNPROVEN: Подтвердить настоящий READY TaskPacket и независимо проверенный handler. [P0]"
+ },
+ "CAN-BLK-008": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/orch/taskadmin.py",
+  "link": "схема сверяется с живым TaskAdmin на K1",
+  "name": "TASKADMIN_SCHEMA: Схема/restore TaskAdmin сохраняет owner claim и fence. [P0]"
+ },
+ "CAN-BLK-009": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/orch/effects.py",
+  "link": "ключ идемпотентности + reconcile",
+  "name": "UNKNOWN_EFFECT: Стабильный idempotency key и сверка внешнего эффекта. [P0]"
+ },
+ "CAN-BLK-010": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/safety/journal.py::combank_receipt",
+  "link": "readback принятого результата — нативно на K1",
+  "name": "COMBANK_GATE: Авторитетный COMBANK readback настоящего принятого результата. [P0]"
+ },
+ "CAN-BLK-011": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/memory/long.py + nox/heal/backup.py",
+  "link": "post-reboot тест на K1",
+  "name": "S03_OWNER: Исправление/отзыв факта в памяти сохраняется после рестарта. [P0]"
+ },
+ "CAN-BLK-012": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/orch/resource_gate.py + nox/orch/wiring.py::K1Probe + nox/heal/storage_guard.py",
+  "link": "пороги калибруются на K1",
+  "name": "RESOURCE_HEADROOM: Измерить cgroup/PSI/disk/GPU/VRAM/KV и допуск по пику. [P0]"
+ },
+ "CAN-BLK-013": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "K1: единый GPU broker",
+  "name": "GPU_OWNER_COLLISION: Один GPU broker, occupancy и доказательство preemption. [P0]"
+ },
+ "CAN-BLK-014": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "внешний PR #2284 (вне пакета)",
+  "name": "AUTO_FAIRNESS: Исправить fairness PR \\#2284 и согласовать все SHA pins. [P0]"
+ },
+ "CAN-BLK-015": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/orch/pool_loop.py",
+  "link": "15 PID/задач — нативная проверка на K1",
+  "name": "AUTO_PHYSICAL: Нативные leases/effects/independent receipts на ступенях 1→3→6→10→15. [P0]"
+ },
+ "CAN-BLK-016": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/heal/supervisor.py",
+  "link": "backoff через watchdog; единый recovery lock — K1",
+  "name": "RESTART_FIGHT: Один recovery lock, владелец рестарта и backoff. [P0]"
+ },
+ "CAN-BLK-017": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "трёхсторонний diff SHA — владелец",
+  "name": "SOURCE_LIVE_DRIFT: Сверить SHA установленного дерева с источниками; трёхсторонне разрешить drift. [P0]"
+ },
+ "CAN-BLK-018": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "в каноне нет самостоятельного описания (HOLD_UNKNOWN)",
+  "name": "TIER_POLICY_DRIFT: Утвердить HOT/WARM/COLD матрицу, handles и восстановление. [P1]"
+ },
+ "CAN-BLK-022": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/memory/constraints.py",
+  "link": "",
+  "name": "COMPACTION_LOSS: Жёсткие ограничения сохраняются при compact/expand. [P1]"
+ },
+ "CAN-BLK-023": {
+  "disposition": "DEFER",
+  "implemented_by": "",
+  "link": "web/чат E2E — документ 3",
+  "name": "FORGOTTEN_WEB_CHAT: Browser/API/SSE/STOP/S03 E2E и UX-приёмка. [P1]"
+ },
+ "CAN-BLK-024": {
+  "disposition": "DEFER",
+  "implemented_by": "",
+  "link": "выбор chat client — документ 3",
+  "name": "CHAT_CLIENT_COLLISION: Выбрать один основной chat client по live E2E. [P1]"
+ },
+ "CAN-BLK-025": {
+  "disposition": "DEFER",
+  "implemented_by": "",
+  "link": "/v7/translate/sworn — документ 3",
+  "name": "SWORN_TRANSLATOR: Grounded /v7/translate/sworn с ограничением legal certification. [P1]"
+ },
+ "CAN-BLK-027": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "manifest Drive до удаления — владелец",
+  "name": "DATA_PROVENANCE: До удаления зафиксировать manifest Drive/native assets/tabs и происхождение. [P0]"
+ },
+ "CAN-BLK-028": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/safety/secrets_guard.py + nox/safety/journal.py::redact",
+  "link": "видимость репо — владелец",
+  "name": "SOURCE_CODE_PRIVACY: Сохранить исходники и приватные квитанции в закрытом контуре. [P0]"
+ },
+ "CAN-BLK-030": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/models/retention.py",
+  "link": "удаление только при проверенном источнике + флаг владельца",
+  "name": "COLD_WEIGHT_DELETE: Перед удалением проверить handles, owner permit и повторную загрузку. [P0]"
+ },
+ "CAN-BLK-031": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/models/eval_guard.py",
+  "link": "",
+  "name": "EVAL_LEAKAGE: Закрытый blind holdout, mutation tests, без подглядывания. [P1]"
+ },
+ "CAN-BLK-032": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/orch/reward_guard.py",
+  "link": "",
+  "name": "REWARD_HACKING: Оценивать только принятые native effects, учитывать rollback loss. [P1]"
+ },
+ "CAN-BLK-034": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/safety/protected_core.py + nox/safety/owner_rules.py",
+  "link": "owner-signed manifest",
+  "name": "TRUST_ROOT_MUTATION: Независимый owner-signed admission; self-code не заменяет trust root. [P0]"
+ },
+ "CAN-BLK-035": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/safety/sandbox.py + nox/safety/net_allow.py",
+  "link": "unshare -n — нативно на K1",
+  "name": "SANDBOX_EGRESS: Rootless/no-net/read-only sandbox; отвергать escape. [P1]"
+ },
+ "CAN-BLK-036": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/orch/auto_resolver.py",
+  "link": "pkg_allow; OSV/SLSA — владелец (TODO K1)",
+  "name": "OSS_DEPENDENCIES: OSV/SLSA provenance и license verification. [P1]"
+ },
+ "CAN-BLK-037": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/safety/journal.py::redact + nox/safety/secrets_guard.py",
+  "link": "",
+  "name": "TRACE_PRIVACY: Redacted telemetry с retention и typed receipts. [P1]"
+ },
+ "CAN-BLK-038": {
+  "disposition": "DEFER",
+  "implemented_by": "",
+  "link": "Windows GUI — вне контура",
+  "name": "WINDOWS_EXE_TCL: Реальная Windows signed-source GUI/FirstBoot E2E. [P2]"
+ },
+ "CAN-BLK-039": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "TRAIN_OK — только владелец",
+  "name": "DISTILL_TRAINER: Teacher-off cold-start и сохранение unseen abilities. [P2]"
+ },
+ "CAN-BLK-040": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "назначение не определено (HOLD_UNKNOWN)",
+  "name": "CAUSAL_BENCH: Same-budget self-state ablations на unseen tasks. [P1]"
+ },
+ "CAN-BLK-041": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "K1: 24h soak",
+  "name": "SUPERVISOR_24H: 24h accepted progress, crash recovery и отсутствие дублей. [P0]"
+ },
+ "CAN-BLK-042": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/models/source_label.py",
+  "link": "",
+  "name": "RESEARCH_AUTH: Source version/date/license/SHA и observation labels. [P1]"
+ },
+ "CAN-BLK-043": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/orch/effects.py",
+  "link": "replay по бизнес-ключу",
+  "name": "CURSOR_REPLAY: Сверить прошлый TaskID/эффект и продолжить тот же business key. [P0]"
+ },
+ "CAN-BLK-046": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/roles/persona_pause.py",
+  "link": "",
+  "name": "PERSONAS_PAUSE: ACL паузы P01–P05 без остановки ядра. [P1]"
+ },
+ "CAN-BLK-048": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/orch/meters.py",
+  "link": "метрики DCGM — K1",
+  "name": "MODEL_APPEARANCE: Сверять метрики/DCGM с accepted tasks/hour и latency. [P1]"
+ },
+ "CAN-BLK-049": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "census Drive — владелец; census паспорта: docs/COVERAGE.tsv",
+  "name": "ALL_SOURCES_CENSUS: Индексировать Drive файлы/tabs/assets/references по ID/digest. [P1]"
+ },
+ "CAN-BLK-051": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "401-частный архив — владелец",
+  "name": "ARCHIVE_401: 401-частный архив 42 011 313 884 байт не восстановлен [P1, предложено]"
+ },
+ "CAN-CODE-001": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "не вендорен",
+  "name": "V1: шесть Python CLI 01-06 (catalog/ledger/owner/receipt/capacity/release): Аудит/разделение на исполнителей, индекс исполнения (аудит: не п"
+ },
+ "CAN-CODE-002": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "не вендорен",
+  "name": "V2: шесть offline CLI collectors/snapshot validators 11-16: Offline collectors; заметка аудита: K1 и реестр не изменялись, интеграция и prod"
+ },
+ "CAN-CODE-003": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/vendor_archive/nox3_gate.py + nox3_card.py",
+  "link": "справочно",
+  "name": "V3: шесть модулей nox3_* (accept/store/card/run/owner/gate) с временной SQLite: Изолированная проверка; аудит: не production receipt и не Ta"
+ },
+ "CAN-CODE-004": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "не вендорен",
+  "name": "V4: patch 21_taskadmin_entry.patch + observer/integration scripts 22-26: Патч рассчитан на integrated candidate, не активный процесс и не ра"
+ },
+ "CAN-CODE-005": {
+  "disposition": "DEFER",
+  "implemented_by": "",
+  "link": "справочный",
+  "name": "V23: печатный скрипт канона ONECANON V23 (4.5 МБ): Print/runner скрипт V23 (генератор документа); ссылка владельца V23 с Drive"
+ },
+ "CAN-CODE-006": {
+  "disposition": "DEFER",
+  "implemented_by": "",
+  "link": "справочный",
+  "name": "V24: print/runner K1 + slot cmd: NOX_V24_ONEPRINT_K1.py и NOX_V24_SLOT97724.cmd"
+ },
+ "CAN-CODE-007": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "shell/cmd на K1 не запускать",
+  "name": "V25: print/runner K1, тест, diagnostic/launch/accelerate, slot cmd: NOX_V25_ONEPRINT_K1.py + test_nox_v25_oneprint.py + K1_DIAGNOSTIC/RUNNER"
+ },
+ "CAN-CODE-008": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "архив не распаковывался, нет SHA/ревью",
+  "name": "V27 unified program + real patches (zip): Программа и реальные патчи V27 (архив)"
+ },
+ "CAN-CODE-009": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "архив не распаковывался, нет SHA/ревью",
+  "name": "V28 baseline memory source (zip): Baseline source V28 (stage 00/01, memory)"
+ },
+ "CAN-CODE-010": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "архив не распаковывался, нет SHA/ревью",
+  "name": "V28 future cognition patch/tests (zip): 140 WOW program, патч и тесты"
+ },
+ "CAN-CODE-011": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "архив не распаковывался, нет SHA/ревью",
+  "name": "V28 Genesis Future WOW150 (zip): Source/program Genesis V28 WOW150 + все патчи"
+ },
+ "CAN-CODE-012": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "архив не распаковывался, нет SHA/ревью",
+  "name": "V29 onepass MAX (zip): V29 onepass source archive (real code native + patches)"
+ },
+ "CAN-CODE-013": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "poller: удалённое исполнение кода — только владелец",
+  "name": "K1 candidate poller + test + installer: Кандидатный poller v4 (active-копия), source, тест p03, install-скрипт. Аудит: candidate, не deploy-"
+ },
+ "CAN-CODE-014": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "",
+  "name": "GitHub ops-activate lineage (3 файла): control_poll, receipt, receipt_router из commit 15739f7e741500cb3a36f8f31a4a00feb40fe6fa; публичная л"
+ },
+ "CAN-CODE-015": {
+  "disposition": "COVERED",
+  "implemented_by": "nox/vendor_archive/*",
+  "link": "вендорено, SHA",
+  "name": "ALLTASKS / 06_* tools + README: ingest_native_queue, next_task, journal, relay_watchdog, patch_gate, test_nox_self_improve (дубль-пары 06_*/"
+ },
+ "CAN-CODE-016": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "многотомный/шифрованный: сборка частей + SHA",
+  "name": "ALL_TASKS_PARETO split (5 частей + join + manifest): Пакет всех задач по Парето, многотомный; join.py/join.ps1, manifest.json"
+ },
+ "CAN-CODE-017": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "многотомный/шифрованный: сборка частей + SHA",
+  "name": "NOX_ONE_FINAL source (9 частей + join): Исходный архив в 9 бинарных частях; аудит: части не собирались, только имена/метаданные"
+ },
+ "CAN-CODE-018": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "многотомный/шифрованный: сборка частей + SHA",
+  "name": "V29 WEB WOW (5 частей + README/MANIFEST/JOIN): Веб-архив V29 WOW, split; README, manifest, join PS"
+ },
+ "CAN-CODE-019": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "",
+  "name": "V295 server/voice/firstboot/apply/diagnostic/acceptance + windows_preflight: 03_NOX_V295_*: native_server (106 КБ), native_voice, voice_ru_e"
+ },
+ "CAN-CODE-020": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "",
+  "name": "V27 build/verify + v13.3 source snapshot: 03_build_nox_web_v27.py, 03_verify_nox_v27.py, 03_v13.3_source_transport_snapshot.txt"
+ },
+ "CAN-CODE-021": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "архив не распаковывался, нет SHA/ревью",
+  "name": "local-first patch ZIPs 1/2: 03_NOX_local_first_patch_1/2.zip"
+ },
+ "CAN-CODE-022": {
+  "disposition": "DEFER",
+  "implemented_by": "",
+  "link": "справочный",
+  "name": "DS41 launch + teachers_warm scripts: 03_DS41_launch_8098_*.sh, 03_NOX_teachers_warm.sh"
+ },
+ "CAN-CODE-023": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "архив не распаковывался, нет SHA/ревью",
+  "name": "Express source/build archives + Setup.iss: 90_NOX_HELION_EXPRESS_SOURCE_part001/002, EXPRESS_v2_SOURCES, EXPRESS_BUILD_READY, EXPRESS_UPDATE"
+ },
+ "CAN-CODE-024": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "архив не распаковывался, нет SHA/ревью",
+  "name": "Patch A / Patch B sealed / R8 WIN64 / WOW_CANON / wine-cross: Пакеты патчей и сборки Windows"
+ },
+ "CAN-CODE-025": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "бинарники/внешние ветки/сервисы — не переносились",
+  "name": "Исторические EXE/Setup (Express v2/v3, WOW): 90_NOX_HELION_EXPRESS.exe, 90_NOX_EXPRESS_SETUP_v2/v3.exe, 90_NOX_HELION_EXPRESS_v3.exe, 03_NOX"
+ },
+ "CAN-CODE-026": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "архив не распаковывался, нет SHA/ревью",
+  "name": "V32-V47, V132 и ONEPASS V2/V3 исходники: V32 trainer, V33 complete S03, V34 forge, V35 cortex map, V37 first hour, V38.1 memory control (+re"
+ },
+ "CAN-CODE-027": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "служебный",
+  "name": "Служебные: ZIP-пакет и аудит: NOX_CODE_ARCHIVE_2026-12-09.zip (K1 candidate poller/test/installer, 3 файла GitHub ops-activate, 4 заметки-ко"
+ },
+ "CAN-CODE-028": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "бинарники/внешние ветки/сервисы — не переносились",
+  "name": "GitHub release: prerelease smoke asset NOX_HELION_WOW.exe: MSSTXNEWS/nox-helion-windows-build prerelease: 32 855 851 байт, SHA-256 ce01ad3e5"
+ },
+ "CAN-CODE-029": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "бинарники/внешние ветки/сервисы — не переносились",
+  "name": "GitHub release1-windows: нет опубликованного release; README: RELEASE BLOCKED; импорт исходников не проверен"
+ },
+ "CAN-CODE-030": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "бинарники/внешние ветки/сервисы — не переносились",
+  "name": "GitLab s-grouptwet/nox-helion-pp-private-build: Windows source ZIP (3 части): pin 60 364 346 байт / SHA-256 ff8e2848c7c7ab776b90cbd8ac28e41e"
+ },
+ "CAN-CODE-031": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "бинарники/внешние ветки/сервисы — не переносились",
+  "name": "GitLab: main e3012a21… pre-pre build input, 471 ветка, пайплайны: нет ops-activate; не runtime poller; pipeline 3172537677 skipped без jobs;"
+ },
+ "CAN-CODE-032": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "бинарники/внешние ветки/сервисы — не переносились",
+  "name": "GitHub: ещё 2 545 экспериментальных/agent/task веток: в nox-helion-pp-private-build (репо публичный, несмотря на название; всего 2 548 веток"
+ },
+ "CAN-CODE-033": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "бинарники/внешние ветки/сервисы — не переносились",
+  "name": "GitHub: прочие репозитории: 6 доступных: 1 пустой; nox и nox-helion-release1-windows малые; nox-helion-windows-build (линия Windows); runpod"
+ },
+ "CAN-CODE-034": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "бинарники/внешние ветки/сервисы — не переносились",
+  "name": "Живой исходник Supervisor poller (K1): действующий runtime-исходник вне репозитория; tracked poller отличается от активной Supervisor-копии"
+ },
+ "CAN-CODE-035": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "бинарники/внешние ветки/сервисы — не переносились",
+  "name": "Vercel: 5 NOX-проектов: production-control (READY, live=false), r60-online-report (READY prod), orbital-14-public-demo (READY prod), real-ho"
+ },
+ "CAN-CODE-036": {
+  "disposition": "DEFER",
+  "implemented_by": "",
+  "link": "контекст, не код",
+  "name": "Notion Task Control: B01/B04/B05/B06/D01/D05/F01-F03, V38/V44/V77: контекст и статусы, не код. B05 и B06 = Blocked; B04: owner release HOLD,"
+ },
+ "CAN-CODE-037": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "многотомный/шифрованный: сборка частей + SHA",
+  "name": "V32-V70 legacy многотомники, V29 WEB WOW UI 01-40, V61/V70 ciphertext, старые EXE/Setup (вне выбранных): не распаковывались; часть шифрована"
+ },
+ "CAN-CODE-038": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "ограничение инвентаризации",
+  "name": "Ограничение инвентаризации Drive: листинги папок ограничены 100 прямыми потомками без курсора в части папок; архив НЕ полный byte-for-byte э"
+ },
+ "CAN-CODE-039": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "негативный результат",
+  "name": "Alexandria / Slack / Gmail: по NOX+HELION: пользовательского кода нет / 0 результатов (негативный результат)"
+ },
+ "CAN-GAP-01": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-002",
+  "link": "закрывается кодом/решением BLK",
+  "name": "poller pre-ACK/force-reset"
+ },
+ "CAN-GAP-02": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-028",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет приватного K1 receipt transport/readback"
+ },
+ "CAN-GAP-03": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-004",
+  "link": "закрывается кодом/решением BLK",
+  "name": "OwnerPort native binding unknown"
+ },
+ "CAN-GAP-04": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-006",
+  "link": "закрывается кодом/решением BLK",
+  "name": "crosswalk original READY не доказан"
+ },
+ "CAN-GAP-05": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-010",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет единого ToolEffect+COMBANK+S03"
+ },
+ "CAN-GAP-06": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-015",
+  "link": "закрывается кодом/решением BLK",
+  "name": "15 уникальных PID+tasks не доказаны"
+ },
+ "CAN-GAP-07": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-014",
+  "link": "закрывается кодом/решением BLK",
+  "name": "риск starvation owner fairness"
+ },
+ "CAN-GAP-08": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-020",
+  "link": "закрывается кодом/решением BLK",
+  "name": "main model POST неопределён"
+ },
+ "CAN-GAP-09": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-019",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет manifests моделей"
+ },
+ "CAN-GAP-10": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-018",
+  "link": "закрывается кодом/решением BLK",
+  "name": "конфликт tier"
+ },
+ "CAN-GAP-11": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-013",
+  "link": "закрывается кодом/решением BLK",
+  "name": "GPU owner/cascade split"
+ },
+ "CAN-GAP-12": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-033",
+  "link": "закрывается кодом/решением BLK",
+  "name": "C05->C08 semantic код не подключён"
+ },
+ "CAN-GAP-13": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-034",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет независимого reviewer"
+ },
+ "CAN-GAP-14": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-033",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет canary+rollback"
+ },
+ "CAN-GAP-15": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-011",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет post-reboot S03"
+ },
+ "CAN-GAP-16": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-029",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет restore test"
+ },
+ "CAN-GAP-17": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-016",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет proof provider restart"
+ },
+ "CAN-GAP-18": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-041",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет 24h soak"
+ },
+ "CAN-GAP-19": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-028",
+  "link": "закрывается кодом/решением BLK",
+  "name": "публичные GitHub receipts запретить"
+ },
+ "CAN-GAP-20": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-049",
+  "link": "закрывается кодом/решением BLK",
+  "name": "1 492 TaskID неполны"
+ },
+ "CAN-GAP-21": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-026",
+  "link": "закрывается кодом/решением BLK",
+  "name": "конфликт authority web/council"
+ },
+ "CAN-GAP-22": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-012",
+  "link": "закрывается кодом/решением BLK",
+  "name": "pressure/thermal quota не измерены"
+ },
+ "CAN-GAP-23": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-019",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет proof загрузки весов"
+ },
+ "CAN-GAP-24": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-039",
+  "link": "закрывается кодом/решением BLK",
+  "name": "нет trusted training provenance"
+ },
+ "CAN-GAP-28": {
+  "disposition": "XREF",
+  "implemented_by": "CAN-BLK-030",
+  "link": "закрывается кодом/решением BLK",
+  "name": "удаление может нарушить уникальные версии без SHA-verify"
+ },
+ "PROC-CAN-CHAT-001": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Бэкенд POST /v7/translate/sworn на razum; раскладка 3 колонки; пояснения с пометкой неуверенности; экспорт с пометкой «заверяет присяжный переводчик». Состояние: НЕ ПОСТРОЕНО: DES-TRANS 0 DONE, 5 TODO, 5 NEEDS-BACKEND; кода в src нет. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskI",
+  "name": "Присяжный переводчик: 3 колонки (оригинал / дословно с пояснениями, напр. «автозак» / обратный перевод)"
+ },
+ "PROC-CAN-CHAT-002": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Задача «режим статьи»: поиск -> новости -> глубокий ответ -> карточки источников с датой; указать источник новостей и правила проверки свежести. Состояние: ЧАСТИЧНО: блок «Источники» в cards.js; режима «статья» нет; веб-поиск только каталог (FEATURE_CATALOG #18, ddgs); виджет новостей W44 о",
+  "name": "Ответ как статья: веб-поиск + свежие новости + глубокий ответ, источники карточками (Perplexity-подобно)"
+ },
+ "PROC-CAN-CHAT-003": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Вынести движок консилиума в репозиторий или зафиксировать внешний контракт; привязать ступени к backend-режимам; видимый диспут ролей (DES-SEC-102). Состояние: ЧАСТИЧНО: UI-ступени Мгновенно/Обдуманно/Глубоко/Совет есть; движок консилиума внешний (/home/claude/consilium_build), DES-SEC-003/",
+  "name": "Режимы: быстрый / обдуманно (deep) / Консилиум"
+ },
+ "PROC-CAN-CHAT-004": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Правило «каждый ответ содержит диаграмму/график, если есть данные»; без данных честный HOLD, не выдуманный график; решить число шаблонов в релизе (3-5 или 8+). Состояние: ЧАСТИЧНО: шаблоны Объяснение/Сравнение/Данные/Шаги/Сводка (DES-CARD-003..007); DES-CARD: 8 DONE, 4 PARTIAL, 3 TODO, 3 NE",
+  "name": "Ответ-карточка: 3-5 шаблонов, всегда с графикой/диаграммой"
+ },
+ "PROC-CAN-CHAT-005": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Проверить на живом экране против эталона; зафиксировать числа: шрифт, отступы, ширина колонки. Состояние: ЧАСТИЧНО: переключатель плотности есть (hdDens, nox.chat.density); DES-TOK-013 не сверен построчно. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-005`: `python3 -I",
+  "name": "Плотность чата как у Claude/GPT (мельче шрифт, рамки, интервалы)"
+ },
+ "PROC-CAN-CHAT-006": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Подключить источник подсказок к backend/mini-nox; без него показывать HOLD, не пустую строку. Состояние: ЧАСТИЧНО/HOLD: ghost-подсказка по Tab есть; источник (mini-nox) не подключён. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-006`: `python3 -I -m nox.proc.queue --ad",
+  "name": "Подсказки в чате (владелец: «нет подсказок»)"
+ },
+ "PROC-CAN-CHAT-007": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Выполнить DES-SEC-048; панель с привязкой к сообщению, поиском и экспортом; заметки на сервере, не только localStorage. Состояние: НЕ ПОСТРОЕНО как панель (в SECTIONS_AUDIT сделано на ветке web-live-sections: Alt+N, /api/notes); зависит от слияния DES-SEC-048. | **ЗАПУСК:** поставить в очер",
+  "name": "Правая панель заметок в чате"
+ },
+ "PROC-CAN-CHAT-008": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Описать для каждой студии роль, набор шаблонов карточки, кнопки, входы/выходы; решить: один чат с переключением или отдельные чаты. Состояние: НЕ В СПЕКЕ РЕПО: studio.js только шаблоны документов; Creative V5 описывает роли (W01-W18), не структуру чата. | **ЗАПУСК:** поставить в очередь PRO",
+  "name": "Студии со своей структурой чата: писатель/дизайнер/юрист/фото/видео/музыка"
+ },
+ "PROC-CAN-CHAT-009": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Пройти 20 пунктов, отметить DONE/PARTIAL/TODO с путём к файлу. Состояние: ЧАСТИЧНО/план: проверены в коде п.7, 8, 9, 12; остальные (1-6, 10-11, 13-20) построчно не проверены. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-009`: `python3 -I -m nox.proc.queue --add CAN-CH",
+  "name": "Chat-матрица WOW: 20 функций CHAT (пп.1-20 WEB_WOW_MASTER)"
+ },
+ "PROC-CAN-CHAT-010": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Задачи по зависимостям upload API и media API; до появления HOLD. Состояние: НЕ ПРОВЕРЕНО по коду; зависит от upload/media API, которых на сервере нет. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-010`: `python3 -I -m nox.proc.queue --add CAN-CHAT-010 --dry-run` (скри",
+  "name": "Медиа-функции чата пп.41-60 (файлы в чат, PDF-вопрос по фрагменту, голосовое с волной, субтитры, PiP)"
+ },
+ "PROC-CAN-CHAT-011": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: R0.1-R0.2: перенацелить прокси на 8085/8087 и маршруты /api/nox/*; приёмка по 5 пунктам Resonance V2 (localhost SSE, STOP <=1 с, S03 после рестарта, fallback, HOLD). Состояние: НЕ ПОДТВЕРЖДЕНО ЖИВЬЁМ: /api/nox/chat 404, nox-chat-8081 STOPPED, весов 8081 нет; группа 02 accepted = N/D. | **ЗА",
+  "name": "Живой чат от реального NOX: SSE-стрим, STOP <=1 с, S03 после рестарта, fallback 8085->8087, при обоих мёртвых HOLD"
+ },
+ "PROC-CAN-CHAT-012": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Проверить серверный STOP на живом стриме; добавить request_id в ответы. Состояние: ЧАСТИЧНО: серверный STOP есть в R2 zip, не проверен живой моделью; в ветке только локальный abort. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-012`: `python3 -I -m nox.proc.queue --add",
+  "name": "Серверный STOP с request_id и scope (не только локальный AbortController)"
+ },
+ "PROC-CAN-CHAT-013": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Перед приёмкой проверить запись в S03 и чтение после перезапуска моста. Состояние: НЕ ПОСТРОЕНО: localStorage != запись S03; файл S03 STATUS последний раз 16.11. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-013`: `python3 -I -m nox.proc.queue --add CAN-CHAT-013 --dry-",
+  "name": "Сохранение диалога и S03 после перезагрузки; память с источником (факт -> S03 item_id)"
+ },
+ "PROC-CAN-CHAT-014": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Хук к C02 сразу после R0.4. Состояние: НЕ ПОСТРОЕНО; зависит от R0. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-014`: `python3 -I -m nox.proc.queue --add CAN-CHAT-014 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14.4). **СВЯЗЬ:** Reson",
+  "name": "Эмоциональный контур чата (C02 mood -> тон ответа и подсветка)"
+ },
+ "PROC-CAN-CHAT-015": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Выбрать свободный порт; whisper medium/small; снять HOLD только после живого WAV. Состояние: НЕ ПОСТРОЕНО: voice_service.py не запущен, порт 8093 занят Guard. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-015`: `python3 -I -m nox.proc.queue --add CAN-CHAT-015 --dry-run",
+  "name": "Голос RU/ES в чате (ASR, TTS, барж-ин)"
+ },
+ "PROC-CAN-CHAT-016": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Делать последним, после живого чата и lease. Состояние: НЕ ПОСТРОЕНО: нет Win64 executor с подтверждением и аудитом. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-016`: `python3 -I -m nox.proc.queue --add CAN-CHAT-016 --dry-run` (скрипт к написанию, образец PROC-DRV-01",
+  "name": "Управление ПК из чата (предпросмотр -> подтверждение -> выполнение -> квитанция)"
+ },
+ "PROC-CAN-CHAT-017": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Поднять на свободном порту после решения по VRAM. Состояние: НЕ ПОСТРОЕНО: веса есть в /dev/shm, сервера нет. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-017`: `python3 -I -m nox.proc.queue --add CAN-CHAT-017 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕ",
+  "name": "Мультимедиа-ответ: vision-учитель Qwen2.5-VL, описание кадра в чате"
+ },
+ "PROC-CAN-CHAT-018": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Интегрировать R7 с основным web-деревом; приёмка на 320 px. Состояние: ЧАСТИЧНО: nox-fastwow.js (Dock, Ctrl+K, мини-чат) в R7 zip, не live в репо. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-018`: `python3 -I -m nox.proc.queue --add CAN-CHAT-018 --dry-run` (скрипт к ",
+  "name": "Ctrl+K по всем функциям, Dock, мини-NOX на всех страницах"
+ },
+ "PROC-CAN-CHAT-019": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Выбрать primary по HTML и сетевому контракту; остальные убрать после E2E. Состояние: НЕ РЕШЕНО: сосуществуют 4 клиента. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-019`: `python3 -I -m nox.proc.queue --add CAN-CHAT-019 --dry-run` (скрипт к написанию, образец PROC-DRV",
+  "name": "Один чат, а не несколько клиентов (resonance-v22, v24, nox-chat, nox-chat-local-v21)"
+ },
+ "PROC-CAN-CHAT-020": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: Замер FPS и скрины на 320/390/800/1024/1440/1920. Состояние: ПЛАН: NOT_MEASURED, без кадров и живого HTTP. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-CHAT-020`: `python3 -I -m nox.proc.queue --add CAN-CHAT-020 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗ",
+  "name": "Визуал чата: 10+10+10, Pareto, MAX/BALANCED/ECO, reduced motion"
+ },
+ "PROC-CAN-FORG-001": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: учесть в соответствующем модуле/ТЗ; источник: SECTIONS_AUDIT №8: карточка-источник без живого статуса; нужен эндпоинт. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-FORG-001`: `python3 -I -m nox.proc.queue --add CAN-FORG-001 --dry-run` (скрипт к написанию, образец PROC-DRV-",
+  "name": "GET /v7/advisors/status: живой монитор советников вне чата (сейчас статический data/advisors_free.json)"
+ },
+ "PROC-CAN-FORG-002": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: учесть в соответствующем модуле/ТЗ; источник: DOWNLOAD_MAP: политика источников hf-mirror -> HF -> direct -> ModelScope(выкл). | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-FORG-002`: `python3 -I -m nox.proc.queue --add CAN-FORG-002 --dry-run` (скрипт к написанию, образец P",
+  "name": "NOX_USE_MODELSCOPE=1: ModelScope в цикле загрузки выключен (DNS-блок на сервере); ids 22 из 92, часть UNVERIFIED"
+ },
+ "PROC-CAN-FORG-003": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: учесть в соответствующем модуле/ТЗ; источник: DOWNLOAD_MAP: примечания. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-FORG-003`: `python3 -I -m nox.proc.queue --add CAN-FORG-003 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14.4). **СВЯЗЬ:** C",
+  "name": "Реестр state/cpu_roles.json и резидентные CPU-службы 8301-8309 (вне скана 8090-8200), конфиг supervisor nox_cpu_<роль>"
+ },
+ "PROC-CAN-FORG-004": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: учесть в соответствующем модуле/ТЗ; источник: Канон v10 доп. 03.12 §2/§11. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-FORG-004`: `python3 -I -m nox.proc.queue --add CAN-FORG-004 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14.4). **СВЯЗЬ:*",
+  "name": "Баг reasoning-budget 0 у Qwen3.5-9B (stewards): рассуждения были выключены -> 4096 (ФАКТ)"
+ },
+ "PROC-CAN-FORG-005": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: учесть в соответствующем модуле/ТЗ; источник: Канон v10 доп. 03.12 §6. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-FORG-005`: `python3 -I -m nox.proc.queue --add CAN-FORG-005 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14.4). **СВЯЗЬ:** CA",
+  "name": "Юридическая студия РФ+Испания: корпус Ley 12/2009 (derecho de asilo), Reglamento, директивы ЕС, процедура OAR; адверсарный критик (истец/прокурор/офицер) + защи"
+ },
+ "PROC-CAN-FORG-006": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: учесть в соответствующем модуле/ТЗ; источник: LOG02 (замер до: load 32/16, ОЗУ avail 16.9 ГБ, закрытий/ч 12, p50 244 с, coder_fail 10/14, VRAM 83%). | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-FORG-006`: `python3 -I -m nox.proc.queue --add CAN-FORG-006 --dry-run` (скрипт ",
+  "name": "Журнал 02.12 (оптимизатор): ionice -c3 для judge_service; oom_score_adj=700 для distill_v2 judge/judge_service/nano_ctl (откат echo 0 > /proc/PID/oom_score_adj;"
+ },
+ "PROC-CAN-FORG-007": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: учесть в соответствующем модуле/ТЗ; источник: Пульт управления (индекс) 04.12. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-FORG-007`: `python3 -I -m nox.proc.queue --add CAN-FORG-007 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14.4). **СВЯ",
+  "name": "Канал control-слотов: обратная отправка отчётов в ветку server-reports (slot10) требует токена GitHub с записью; на сервере токен только на чтение - отчёты в Gi"
+ },
+ "PROC-CAN-FORG-008": {
+  "disposition": "CLARIFY",
+  "implemented_by": "",
+  "link": "Закрыть: учесть в соответствующем модуле/ТЗ; источник: Свод задач по дизайну 04.12: 3 из 212 ID отсутствовали в финалах. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-FORG-008`: `python3 -I -m nox.proc.queue --add CAN-FORG-008 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **",
+  "name": "DES-A11Y-001 axe + контраст AA: 5 миров x 2 схемы; DES-PERF-007 перф- и тестовые ворота в CI; DES-PERF-008 утечки при смене маршрутов"
+ },
+ "PROC-CAN-OWN-001": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "Закрыть: действие только по слову владельца (ждёт слова владельца); без слова не выполнять и не обходить. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-OWN-001`: `python3 -I -m nox.proc.queue --add CAN-OWN-001 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-",
+  "name": "Подпись политики червей NOX-NATIVE-WORMS-POLICY-v1"
+ },
+ "PROC-CAN-OWN-002": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "Закрыть: действие только по слову владельца (ждёт владельца; FLUX/uncensored Flux закрыты лицензией HF); без слова не выполнять и не обходить. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-OWN-002`: `python3 -I -m nox.proc.queue --add CAN-OWN-002 --dry-run` (скрипт к написанию, обра",
+  "name": "Бесплатный аккаунт Hugging Face и акцепт лицензии FLUX.1-dev / uncensored Flux (HF отдаёт 401)"
+ },
+ "PROC-CAN-OWN-003": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "Закрыть: действие только по слову владельца (ждёт владельца); без слова не выполнять и не обходить. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-OWN-003`: `python3 -I -m nox.proc.queue --add CAN-OWN-003 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14",
+  "name": "Облачные API-ключи (OpenRouter, Groq, AI Studio, Cerebras, HF и т.п.) регистрирует только владелец; ключей в документах не хранить"
+ },
+ "PROC-CAN-OWN-004": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "Закрыть: действие только по слову владельца (ждёт владельца); без слова не выполнять и не обходить. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-OWN-004`: `python3 -I -m nox.proc.queue --add CAN-OWN-004 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14",
+  "name": "SSH нового сервера вместо прежнего; аренду заказывает только владелец; диск >=140-200 ГБ (дефолт Vast 16 ГБ мало)"
+ },
+ "PROC-CAN-OWN-005": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "Закрыть: действие только по слову владельца (ждёт владельца); без слова не выполнять и не обходить. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-OWN-005`: `python3 -I -m nox.proc.queue --add CAN-OWN-005 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14",
+  "name": "Установка новой модели в Ollama как `nox` только после проверки качества и пробного чата; старая S1-L05 рядом не затирается"
+ },
+ "PROC-CAN-OWN-006": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "Закрыть: действие только по слову владельца (ждёт владельца); без слова не выполнять и не обходить. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-OWN-006`: `python3 -I -m nox.proc.queue --add CAN-OWN-006 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14",
+  "name": "Прямое копирование A40 -> ПК по уже стоящему SSH (без слова владельца не запускать)"
+ },
+ "PROC-CAN-OWN-007": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "Закрыть: действие только по слову владельца (ждёт владельца); без слова не выполнять и не обходить. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-OWN-007`: `python3 -I -m nox.proc.queue --add CAN-OWN-007 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14",
+  "name": "Что делать со старым деревом A40 / уборка после сверки SHA"
+ },
+ "PROC-CAN-OWN-008": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "Закрыть: действие только по слову владельца (ждёт владельца); без слова не выполнять и не обходить. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-OWN-008`: `python3 -I -m nox.proc.queue --add CAN-OWN-008 --dry-run` (скрипт к написанию, образец PROC-DRV-01). **ПЕРЕЗАПИСЬ:** RW-1 (§14",
+  "name": "Выключение ПК только после финала и успешного чата"
+ },
+ "PROC-CAN-OWN-009": {
+  "disposition": "OWNER",
+  "implemented_by": "",
+  "link": "Закрыть: действие только по слову владельца (факт на срез 12.11 22:03; повторно не проверялось); без слова не выполнять и не обходить. | **ЗАПУСК:** поставить в очередь PROC-PLANNER как TaskID `CAN-OWN-009`: `python3 -I -m nox.proc.queue --add CAN-OWN-009 --dry-run` (скрипт к написанию, образец PROC",
+  "name": "ЗАКРЫТО (не долг, не удалять): склад C:\\NOX_STORE и склейка nox-latest-Q4_K_M.gguf с SHA (установкой не является); CEDR LIVE в чате; SearXNG с живыми движками; "
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "by_disposition": {
+  "BUILD": 4228,
+  "CLARIFY": 765,
+  "COVERED": 150,
+  "DEFER": 873,
+  "MODEL": 122,
+  "OWNER": 53,
+  "XREF": 25
+ },
+ "by_type_disposition": {
+  "ACT/COVERED": 41,
+  "CAN/CLARIFY": 8,
+  "CAN/COVERED": 23,
+  "CAN/DEFER": 8,
+  "CAN/OWNER": 39,
+  "CAN/XREF": 25,
+  "FUNC/BUILD": 1666,
+  "MECH/BUILD": 2019,
+  "MECH/CLARIFY": 305,
+  "MECH/COVERED": 30,
+  "MECH/DEFER": 865,
+  "MODEL/MODEL": 122,
+  "PROC/BUILD": 319,
+  "PROC/CLARIFY": 441,
+  "PROC/COVERED": 21,
+  "PROC/OWNER": 12,
+  "ROLE/BUILD": 86,
+  "ROLE/CLARIFY": 11,
+  "ROLE/COVERED": 35,
+  "SVC/BUILD": 138,
+  "SVC/OWNER": 2
+ },
+ "canon": {
+  "bytes": 684915,
+  "ids": 278,
+  "path": "NOX_CANON_DETAILED.md",
+  "sha256": "a05de8c3d5ce6cceb93a2f683d8837f7dcf9ccee7221391d5d9e51ec058af53b",
+  "unknown_count": 0,
+  "unknown_ids": []
+ },
+ "index_sha256": "bd4ef42c3e2857b0bae053174d93bc49b66f4e464336a7531b9c093f14a64b89",
+ "passport": {
+  "bytes": 1977364,
+  "ids": 4959,
+  "path": "NOX_PASSPORT_EXECUTABLE.md",
+  "sha256": "e9a6b2a53e8045c2aed50d5fad8f801e65a2029aade9725c2ebbbe920f077e50",
+  "unknown_count": 0,
+  "unknown_ids": []
+ },
+ "records": 6216
+}

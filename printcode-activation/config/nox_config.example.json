@@ -7,7 +7,7 @@
     "timeout_s": 300,
     "max_tokens": 4096,
     "model_map": {
-      "_comment": "логическое имя роли -> имя модели на сервере. Пары автор/проверяющий (forge/verifier, builder-b/verifier, builder-a/verifier, forge/builder-b, builder-a/builder-b) ДОЛЖНЫ быть разными серверными моделями.",
+      "_comment": "логическое имя роли -> имя модели на сервере. Пары автор/проверяющий (forge/verifier, builder-b/verifier, builder-a/verifier, forge/builder-b, builder-a/builder-b, а также builder-c/d/e с verifier и builder-b) ДОЛЖНЫ быть разными серверными моделями.",
       "builder-a": "<<OWNER>>",
       "builder-b": "<<OWNER>>",
       "builder-c": "<<OWNER>>",
@@ -30,6 +30,7 @@
       "revision": "<<OWNER: 40-hex commit SHA>>",
       "license": "apache-2.0",
       "vram_gb": 0,
+      "context_tokens": "<<OWNER: окно контекста модели в токенах (CAN-BLK-045); без него защита от усечения для модели не работает>>",
       "tier": "HOT",
       "role_tags": [
         "build"

@@ -3,7 +3,7 @@
 Файл индекса строится tools/build_passport_index.py из NOX_PASSPORT_PER_ID.tsv; здесь — загрузка с проверкой SHA256
 (passport_index.sha256) и выдача карточек для самодописания. Паспорт/канон не меняются; индекс для NOX только читается
 (путь внутри nox/passport/ — vibecode/loop писать в него не могут: target_path каждой карточки лежит вне этого каталога).
-disposition: BUILD | COVERED | OWNER | DEFER | CLARIFY | MODEL | PROTECTED (см. tools/build_passport_index.py).
+disposition: BUILD | COVERED | OWNER | DEFER | CLARIFY | MODEL | PROTECTED | XREF (закрывается элементом crosswalk) (см. tools/build_passport_index.py).
 """
 from __future__ import annotations
 import hashlib, json
@@ -58,9 +58,42 @@ def summary(path: Optional[Path] = None) -> dict:
     return out
 
 
+DECISIONS = "owner_decisions.json"
+
+
+def decisions() -> dict:
+    """Решения ВЛАДЕЛЬЦА по группам CLARIFY: {space: "BUILD"|"CLOSE"|"KEEP"}. Подписано как мандат; неподписанное/битое = {} (всё остаётся CLARIFY)."""
+    from ..common import state_dir, read_json
+    from ..safety import mandate
+    d = read_json(state_dir() / DECISIONS, default=None)
+    if not isinstance(d, dict) or not mandate.verify_mac(d):
+        return {}
+    return {k: v for k, v in (d.get("decisions") or {}).items() if v in ("BUILD", "CLOSE", "KEEP")}
+
+
+def effective(r: dict, dec: Optional[dict] = None) -> dict:
+    """Запись с учётом решения владельца. CLARIFY в группе с решением BUILD становится BUILD с производной целью nox/spec/<space>/<id>.py
+    (value 0.5; критерий по умолчанию); CLOSE = закрыто владельцем (ARCHIVED, в очередь не идёт). Всё остальное — без изменений."""
+    dec = decisions() if dec is None else dec
+    if r["disposition"] != "CLARIFY" or r["type"] == "CAN":
+        return r
+    a = dec.get(r["space"])
+    if a == "BUILD":
+        slug = lambda x: "".join(c if c.isalnum() else "_" for c in x.lower())
+        return {**r, "disposition": "BUILD", "value": 0.5, "target_path": f"nox/spec/{slug(r['space'])}/{slug(r['id'])}.py"}
+    if a == "CLOSE":
+        return {**r, "disposition": "ARCHIVED"}
+    return r
+
+
+def _routing():
+    from ..orch import routing
+    return routing
+
+
 def card_for(task_id: str, path: Optional[Path] = None) -> dict:
     """Карточка для vibecode/loop: {task_id, spec, acceptance, target_path, ...}. Только disposition=BUILD."""
-    r = get(task_id, path)
+    r = effective(get(task_id, path))
     if r["disposition"] != "BUILD" or not r["target_path"]:
         raise Hold(f"PASSPORT_NOT_BUILDABLE:{task_id}:{r['disposition']}")
     spec = (f"{r['id']} ({r['type']}): {r['name']}. Потребность: {r['need']}. "
@@ -69,4 +102,5 @@ def card_for(task_id: str, path: Optional[Path] = None) -> dict:
     secrets_guard.assert_clean(spec, "passport.card")
     return {"task_id": r["id"], "spec": spec, "target_path": r["target_path"],
             "acceptance": [r["criterion"], "позитивный тест", "негативный тест: нет данных -> UNKNOWN, не выдумка"],
-            "target_tl": r["target_tl"], "row_sha": r["row_sha"]}
+            "target_tl": r["target_tl"], "row_sha": r["row_sha"],
+            "direction": _routing().direction_of(r)}

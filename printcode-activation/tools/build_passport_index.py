@@ -13,7 +13,7 @@ import csv, hashlib, json, re, sys
 from pathlib import Path
 
 PKG = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PKG))
+sys.path.insert(0, str(PKG)); sys.path.insert(0, str(PKG / 'tools'))
 
 csv.field_size_limit(10 ** 8)
 TYPE_VALUE = {"SVC": 5.0, "PROC": 4.0, "ROLE": 4.0, "MODEL": 2.0, "MECH": 2.0, "FUNC": 1.0}
@@ -126,6 +126,12 @@ def main(argv=None) -> int:
     out = PKG / "nox" / "passport" / "passport_index.jsonl"
     if "--out" in a:
         i = a.index("--out"); out = Path(a[i + 1]); del a[i:i + 2]
+    canon = None
+    if "--canon" in a:
+        i = a.index("--canon"); canon = a[i + 1]; del a[i:i + 2]
+    passport = None
+    if "--passport" in a:
+        i = a.index("--passport"); passport = a[i + 1]; del a[i:i + 2]
     recs = build(Path(a[0]))
     out.parent.mkdir(parents=True, exist_ok=True)
     body = "".join(json.dumps(x, ensure_ascii=False, sort_keys=True) + "\n" for x in recs)
@@ -133,6 +139,12 @@ def main(argv=None) -> int:
     (out.parent / "passport_index.sha256").write_text(hashlib.sha256(body.encode()).hexdigest() + "  passport_index.jsonl\n")
     from collections import Counter
     print(len(recs), dict(Counter(x["disposition"] for x in recs)))
+    if canon:                                   # записи type=CAN (сверка канона) пересобираются поверх свежего индекса
+        import build_canon_map
+        rc = build_canon_map.main([canon] + ([passport] if passport else []))
+        import build_clarify_map
+        return rc or build_clarify_map.main()
+    print("ВНИМАНИЕ: без --canon записи type=CAN (канон) не добавлены: python3 -I tools/build_canon_map.py <канон.md>")
     return 0
 
 

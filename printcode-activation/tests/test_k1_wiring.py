@@ -27,7 +27,7 @@ class Passport(unittest.TestCase):
         from nox.passport import index
         recs = index.load()
         self.assertGreaterEqual(len(recs), 6035)
-        self.assertTrue(all(r["id"] and r["disposition"] in ("BUILD", "COVERED", "OWNER", "DEFER", "CLARIFY", "MODEL", "PROTECTED") for r in recs.values()))
+        self.assertTrue(all(r["id"] and r["disposition"] in ("BUILD", "COVERED", "OWNER", "DEFER", "CLARIFY", "MODEL", "PROTECTED", "XREF") for r in recs.values()))
         for i in range(1, 31): self.assertEqual(recs[f"ROLE-{i:03d}"]["disposition"], "COVERED")
         for i in range(1, 16): self.assertIn(f"ACT-ROLE-{i:02d}", recs)
         from nox.safety import protected_core
@@ -36,7 +36,7 @@ class Passport(unittest.TestCase):
                 self.assertTrue(r["target_path"].startswith("nox/") and not protected_core.is_protected(Path("/x") / r["target_path"]), r["id"])
                 self.assertTrue(r["criterion"] and r["need"])
         # HOLD_UNKNOWN не превращается в задачу, модели — не код
-        self.assertTrue(all(r["disposition"] == "CLARIFY" for r in recs.values() if r["status_raw"].startswith("HOLD_UNKNOWN")))
+        self.assertTrue(all(r["disposition"] == "CLARIFY" or (r["disposition"] in ("COVERED", "XREF") and (r["implemented_by"] or r["crosswalk"])) for r in recs.values() if r["status_raw"].startswith("HOLD_UNKNOWN")))
         self.assertTrue(all(r["disposition"] == "MODEL" for r in recs.values() if r["type"] == "MODEL"))
 
     def test_tampered_index_refused(self):
