@@ -47,8 +47,8 @@ class DraftService:
 
 
 class TurnService:
-    def __init__(self, residency, call, src: Sources, roles: AC.Roles, port=None, search=None, s03=None, tokens_per_call: int = 0, fast_model: Optional[str] = None, executor: Optional[Callable] = None, docs=None, complexity_override: Optional[str] = None):
-        self.executor, self.docs, self.cx_override = executor, docs, complexity_override
+    def __init__(self, residency, call, src: Sources, roles: AC.Roles, port=None, search=None, s03=None, tokens_per_call: int = 0, fast_model: Optional[str] = None, executor: Optional[Callable] = None, docs=None, complexity_override: Optional[str] = None, best_of_default: Optional[int] = None):
+        self.executor, self.docs, self.cx_override, self.bo_default = executor, docs, complexity_override, best_of_default
         self.res, self.call, self.src, self.roles, self.port, self.search, self.s03, self.tpc = residency, call, src, roles, port, search, s03, tokens_per_call
         self.last: dict = {}; self.last_thread: Optional[threading.Thread] = None
         if port is not None: port.actions.update({"deeper": lambda: self._act("deeper"), "rebuild": lambda: self._act("rebuild"), "recheck": lambda: self._act("recheck")})
@@ -87,7 +87,7 @@ class TurnService:
             q.put({"t": "level", "level": (ev.get("snapshot") or {}).get("stage"), **{k: v for k, v in (ev.get("snapshot") or {}).items() if k in ("role", "roles", "ms")}})
         s = AC.AnswerSettings(int(depth) if depth else {"fast": 3, "normal": 3, "long": 5}.get(length, 3), 2, "high" if mode == "council" else "standard")
         def work():
-            try: box["res"] = AC.respond(message, self.res.adv, self.res, self.call, self.src, s, complexity_info=cx, docs=self.docs, roles=self.roles, search=self.search, on_stage=on_stage, tokens_per_call=self.tpc, s03=self.s03, conversation_id=conversation_id, best_of=best_of)
+            try: box["res"] = AC.respond(message, self.res.adv, self.res, self.call, self.src, s, complexity_info=cx, docs=self.docs, roles=self.roles, search=self.search, on_stage=on_stage, tokens_per_call=self.tpc, s03=self.s03, conversation_id=conversation_id, best_of=best_of if best_of else self.bo_default)
             except Hold as h: box["err"] = str(h)
             except Exception as e: box["err"] = "TURN_FAILED:" + type(e).__name__
             finally: q.put(None)

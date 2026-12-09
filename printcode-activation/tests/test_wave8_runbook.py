@@ -13,7 +13,7 @@ class Live(unittest.TestCase):
         make_env(); r = wiring.build_live_chat({"backend": {"base_url": "http://127.0.0.1:1/v1", "model_map": {}}})
         self.assertIsNone(r["chat"]); self.assertEqual(r["why"], "HOLD_CONSILIUM_NOT_DESIGNATED"); self.assertIsNotNone(r["live"])
     def test_example_config_has_consilium_placeholders(self):
-        c = json.loads((ROOT / "config/nox_config.example.json").read_text()); self.assertTrue(c["consilium"]["advisors"][0].startswith("<<OWNER"))
+        c = json.loads((ROOT / "config/nox_config.example.json").read_text()); self.assertEqual(c["consilium"]["advisors"], ["r1", "r2", "srch", "r4"]); self.assertIn("предложено координатором", c["consilium"]["_proposed"])
 
 
 class Swarm(unittest.TestCase):

@@ -19,6 +19,17 @@ DRAFT = {
                   "return_deadline_s": None, "note": "return_deadline_s=None: измеряет K1/задаёт владелец; имена моделей назначает владелец (не выдуманы)"},
 }
 
+# ДЕФОЛТ-ПЛАН (предложено координатором, NOX_DECISIONS_AUTO.md §2; владелец может сменить; наблюдение реального VRAM/RAM — на K1). Не подписанная матрица: не активирует правил жёстче.
+DEFAULT_PLAN = {
+    "proposed_by": "coordinator", "state": "DEFAULT_SET_AWAITING_OWNER_CONFIRMATION", "hardware_assumed": {"vram_gb": 48, "ram_gb": 128, "note": "K1; факт — замером"},
+    "HOT": {"where": "VRAM (всегда)", "roles": ["body", "fast", "context"], "plus": "1–2 активных советника текущей волны (бюджет ~24 ГБ)"},
+    "WARM": {"where": "RAM (mmap/page-cache), подъём в VRAM 1–1.5 с (замер K1)", "roles": ["r1", "r2", "srch", "r4", "critic", "assembler"], "also": ["генераторы flux/ACE-Step", "модели свода"], "prefetch": "следующая волна RAM->VRAM в фоне"},
+    "COLD": "нет нигде; вне HOT/WARM — самоудаление по retention только при repo+SHA+лицензии",
+    "preemption": "простой 60 с: советники HOT->WARM, рой берёт VRAM; fast и body/context остаются горячими -> мгновенный ответ при возврате",
+}
+
+def default_plan() -> dict: return DEFAULT_PLAN
+
 def active() -> dict:
     d = read_json(state_dir() / "tier_policy.json", default=None)
     if isinstance(d, dict) and mandate.verify_mac(d) and isinstance(d.get("tiers"), dict):

@@ -87,7 +87,8 @@ def required_model_names(core_only: bool = False) -> list:
 
 INDEPENDENT_PAIRS = (("forge", "verifier"), ("builder-b", "verifier"), ("builder-a", "verifier"), ("forge", "builder-b"), ("builder-a", "builder-b"),
                      ("builder-c", "verifier"), ("builder-d", "verifier"), ("builder-e", "verifier"),
-                     ("builder-c", "builder-b"), ("builder-d", "builder-b"), ("builder-e", "builder-b"))
+                     ("builder-c", "builder-b"), ("builder-d", "builder-b"), ("builder-e", "builder-b"),
+                     ("r1", "r2"), ("r1", "critic"), ("r2", "critic"), ("r4", "critic"))       # CONS-02 консилиума: советники и критик — разные серверные модели
 
 def independence_gaps(cfg: dict) -> list:
     """Автор != проверяющий должно держаться и на уровне СЕРВЕРНЫХ моделей (иначе «разные роли» — один и тот же ответ)."""
@@ -238,6 +239,8 @@ def build_slot_factory(cfg: dict, backend=None, tester: Optional[Callable] = Non
 
 def build_pool(cfg: dict, backend=None, tester=None, probe=None, **kw) -> PoolLoop:
     probe = probe or K1Probe(cfg)
+    from .hub import Hub
+    kw.setdefault("hub", Hub())                          # общая шина роя AUTO (команда w01..w15 + порождаемые субагенты)
     return PoolLoop(build_slot_factory(cfg, backend, tester, probe), probe, interval=float(cfg.get("pool_interval_s", 5)), **kw)
 
 
@@ -258,10 +261,16 @@ def build_live_chat(cfg: dict, backend=None) -> dict:
         return {"live": liveness.OwnerPort(), "chat": None, "why": "HOLD_CONSILIUM_NOT_DESIGNATED"}
     reg = build_registry(cfg); root = Path(cfg.get("models_root") or ".")
     on_disk = lambda n: bool(reg.get(n).local_dir) and (root / reg.get(n).local_dir).exists()
-    res = RS.Residency(reg, tuple(cs["advisors"]), on_disk); res.designate_roles(cs["critic"], cs["assembler"])
-    if cs.get("fast"): res.designate_fast(cs["fast"])
+    d = cfg.get("defaults") or {}
+    try:
+        res = RS.Residency(reg, tuple(cs["advisors"]), on_disk, idle_s=float(d.get("idle_timeout_s", RS.IDLE_ENTER_SWARM)), dwell_s=float(d.get("hysteresis_s", RS.MIN_DWELL_S)), wave_roles_warm=bool(cs.get("wave_roles_warm", False)))
+        res.designate_roles(cs["critic"], cs["assembler"])
+        if cs.get("resident"): res.designate_resident(*cs["resident"])
+        if cs.get("fast"): res.designate_fast(cs["fast"])
+    except Hold as h:                                                    # PIN_ON_DEPLOY / не назначено / неизвестная модель -> честный HOLD, без падения совета
+        return {"live": liveness.OwnerPort(), "chat": None, "why": "HOLD_CONSILIUM:" + str(h)[:160]}
     port = liveness.OwnerPort(residency=res); mp = build_port(cfg, backend); call = lambda m, p: mp.call(m, p)
     from ..memory.s03 import S03
     src = Sources(); roles = AC.Roles(cs["critic"], cs["assembler"])
-    chat = {"draft": chatapi.DraftService(res, call, cs.get("fast"), src, port=port), "turn": chatapi.TurnService(res, call, src, roles, port=port, s03=S03.open())}
+    chat = {"draft": chatapi.DraftService(res, call, cs.get("fast"), src, port=port), "turn": chatapi.TurnService(res, call, src, roles, port=port, s03=S03.open(), best_of_default=d.get("best_of"))}
     return {"live": port, "chat": chat, "residency": res, "why": None}

@@ -35,10 +35,11 @@ class Plan:
 
 class Residency:
     def __init__(self, registry: Registry, advisors, on_disk: Callable[[str], bool], clock: Callable[[], float] = time.time,
-                 return_deadline_s: Optional[float] = None, level: str = "simple"):
+                 return_deadline_s: Optional[float] = None, level: str = "simple", idle_s: float = IDLE_ENTER_SWARM, dwell_s: float = MIN_DWELL_S, wave_roles_warm: bool = False):
         if level not in LEVELS: raise HoldUnknown("BAD_LEVEL")
         self.reg, self.adv, self.on_disk, self.clock, self.deadline, self.level = registry, tuple(advisors), on_disk, clock, return_deadline_s, level
-        self.extra_pinned: tuple = (); self.fast: Optional[str] = None; self.fast_hot: set = set()
+        self.idle_s, self.dwell_s, self.wave_roles_warm = float(idle_s), float(dwell_s), bool(wave_roles_warm)           # дефолты 60/30 с; конфиг владельца может сменить
+        self.resident: tuple = (); self.extra_pinned: tuple = (); self.fast: Optional[str] = None; self.fast_hot: set = set()
         self.mode = "DIALOG"; self.since = clock(); self.observed_hot: set = set(); self._hint = False; self.validate()
 
     # ---- валидация назначения ----
@@ -65,7 +66,11 @@ class Residency:
         if license_class(m) != "AUTO_OK" or not _SHA40.fullmatch(m.revision or ""): raise HoldUnknown("FAST_SOURCE_UNVERIFIED:" + name)
         if m.tier == "COLD": raise HoldUnknown("FAST_COLD:" + name)
         m.pinned = True; self.fast = name
-    def pinned_roles(self) -> tuple: return tuple(self.adv) + tuple(self.extra_pinned)
+    def designate_resident(self, *names: str) -> None:
+        """Всегда-HOT роли (тело body, держатель суперконтекста context): входят в целевой горячий набор и защищены от retention/evict; в простое НЕ демотируются (резидентны по плану)."""
+        for n in names: self.reg.get(n).pinned = True
+        self.resident = tuple(dict.fromkeys(names))
+    def pinned_roles(self) -> tuple: return tuple(self.adv) + tuple(self.extra_pinned) + tuple(self.resident)
 
     def hint_activity(self) -> None: self._hint = self.clock() or 1e-9           # «владелец печатает»: упреждающий возврат
 
@@ -73,7 +78,9 @@ class Residency:
     def active_advisors(self, level: Optional[str] = None) -> tuple:
         return self.adv[:min(LEVELS[level or self.level], len(self.adv))]
     def capped(self, level: str) -> bool: return LEVELS[level] > len(self.adv)          # пул меньше, чем просит сложность: честно отмечается
-    def target_hot(self, level: Optional[str] = None) -> tuple: return self.active_advisors(level) + tuple(self.extra_pinned)
+    def target_hot(self, level: Optional[str] = None) -> tuple:
+        """Горячий набор: активные советники + (критик/сборщик, если не «волнами из WARM») + резидентные (body/context). fast проверяется отдельно (instant_ready)."""
+        return self.active_advisors(level) + (() if self.wave_roles_warm else tuple(self.extra_pinned)) + tuple(self.resident)
     def advisors_hot(self) -> bool:
         return all(self.reg.get(n).tier == "HOT" and n in self.observed_hot for n in self.target_hot())
     def instant_ready(self) -> bool:
@@ -106,7 +113,7 @@ class Residency:
     # ---- чистый план ----
     def plan_step(self, m: Metrics) -> Plan:
         if stop.is_stopped(): return Plan("STOPPED", [], 0, "STOP")
-        now = self.clock(); activity = m.chat_busy or bool(self._hint and 0 <= now - self._hint < HINT_TTL_S) or m.idle_seconds < IDLE_ENTER_SWARM
+        now = self.clock(); activity = m.chat_busy or bool(self._hint and 0 <= now - self._hint < HINT_TTL_S) or m.idle_seconds < self.idle_s
         cascade = tuple(self.adv) + tuple(self.extra_pinned)
         if activity:
             need = [{"op": "promote", "model": n} for n in self.target_hot() if self.reg.get(n).tier != "HOT"]
@@ -114,7 +121,7 @@ class Residency:
             return Plan("RETURNING" if need else "DIALOG", need, 0, "OWNER_ACTIVE")
         # простой >= порога: все роли каскада HOT->WARM, горячей остаётся только fast
         if self.mode in ("DIALOG", "RETURNING"):
-            if now - self.since < MIN_DWELL_S: return Plan(self.mode, [], 0, "HYSTERESIS_DWELL")
+            if now - self.since < self.dwell_s: return Plan(self.mode, [], 0, "HYSTERESIS_DWELL")
             hot = [n for n in cascade if self.reg.get(n).tier == "HOT"]; blocked = [n for n in hot if not self.on_disk(n)]
             if blocked: return Plan(self.mode, [], 0, "HOLD_ADVISOR_NOT_ON_DISK:" + ",".join(blocked))        # единственную копию не выгружаем
             return Plan("SWARM", [{"op": "demote", "model": n} for n in hot] + [{"op": "swarm_resume", "model": None}], 1, "IDLE>=60")

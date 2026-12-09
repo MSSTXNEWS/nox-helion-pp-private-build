@@ -18,7 +18,8 @@ from .loop import NoxLoop, owner_step_cap
 class PoolLoop:
     def __init__(self, slot_factory: Callable[[int], NoxLoop], metrics_fn: Callable[[], "resource_gate.Metrics"],
                  step_cap_fn: Callable[[], int] = owner_step_cap, interval: float = 5.0, max_slots: int = 15,
-                 sleep_unit: float = 1.0):
+                 sleep_unit: float = 1.0, hub=None):
+        self.hub, self._chat_prev = hub, False                  # общий хаб-шина (nox/orch/hub.py): команда роя + статусы; None = без шины
         self.factory, self.metrics_fn, self.cap_fn = slot_factory, metrics_fn, step_cap_fn
         self.interval, self.max_slots, self.sleep_unit = interval, max_slots, sleep_unit
         self.ladder = resource_gate.Ladder(1)
@@ -35,7 +36,13 @@ class PoolLoop:
             if not self.halt_reason: self.halt_reason = reason
         self._halt.set()
 
+    def _hub(self, topic: str, sender: str, kind: str, body: str) -> None:
+        if self.hub is None: return
+        try: self.hub.publish(topic, sender, kind, body)
+        except Hold: pass                                       # шина закрыта/STOP: пул сам остановится по guard
+
     def _record(self, i: int, status: str) -> None:
+        self._hub("swarm", f"w{i+1:02d}", "result", status)
         with self._lock:
             self.stats["turns"] += 1
             d = self.stats["by_status"]; d[status] = d.get(status, 0) + 1
@@ -71,6 +78,8 @@ class PoolLoop:
         self.ladder.step = min(self.ladder.step, max(cap, 1))   # ступень растёт только под потолком владельца: снятие потолка не даёт скачка 1->15
         if m.chat_busy:
             step = min(step, 1)                             # чат владельца первым
+            if not self._chat_prev and self.hub is not None: self._hub("owner", "owner", "yield", "chat_busy")
+        self._chat_prev = bool(m.chat_busy)
         self.n_active = step
         return step
 
@@ -78,6 +87,8 @@ class PoolLoop:
         """Блокирующий запуск пула. Возврат: 'WAITING_OWNER:<причина>' | 'MAX_TURNS'. Требует снятия reference-only."""
         refonly.require_exec_permission("pool.run")
         self.max_turns = max_turns
+        if self.hub is not None:
+            for k in range(self.max_slots): self.hub.register(f"w{k+1:02d}")
         threads = [threading.Thread(target=self._slot_main, args=(i,), name=f"nox-slot-{i+1:02d}", daemon=True) for i in range(self.max_slots)]
         for t in threads: t.start()
         try:

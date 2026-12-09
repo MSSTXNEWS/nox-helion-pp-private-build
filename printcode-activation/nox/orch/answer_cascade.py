@@ -56,7 +56,7 @@ def _bullets(t: str, n: int = 5) -> list:
 
 def respond(question: str, advisors, residency, call: Optional[Callable[[str, str], str]], src: Sources, settings: Optional[AnswerSettings] = None,
             awareness=None, tokens_per_call: int = 0, roles: Optional[Roles] = None, search: Optional[Callable[[str], list]] = None,
-            on_stage: Optional[Callable[[dict], None]] = None, require_search: bool = False, s03=None, conversation_id: str = "", best_of: Optional[int] = None, complexity_info: Optional[dict] = None, docs=None, clock: Callable[[], float] = time.monotonic) -> dict:
+            on_stage: Optional[Callable[[dict], None]] = None, require_search: bool = False, s03=None, conversation_id: str = "", best_of: Optional[int] = None, complexity_info: Optional[dict] = None, docs=None, eo_rounds: int = 2, clock: Callable[[], float] = time.monotonic) -> dict:
     s = (settings or AnswerSettings()).clamped(); advisors = tuple(advisors); trace = []; roles = roles or Roles(); t_all = clock()
     if call is None: raise Hold("HOLD_NATIVE_EVIDENCE:no model call wired")
     secrets_guard.assert_clean(question, "answer.question")
@@ -162,6 +162,7 @@ def respond(question: str, advisors, residency, call: Optional[Callable[[str, st
     reconciled = stage("VERIFY", roles.critic, lambda: ask(roles.critic, base + f"\n{wblock}\nМатериалы:\n{cur}\n{dispute}\nСОГЛАСУЙ: слей выводы в один черновик, противоречия разреши по силе опоры, спорное и без опоры пометь UNKNOWN, маркеры [S#]/[W#] сохрани."), role="reconcile")
     cur = cur + "\n[Согласованный черновик]\n" + reconciled
     # E ASSEMBLE (WOW): best-of-N по коду-оценке + финальный шлюз критика (другая модель) на противоречия
+    EO = max(1, min(int(eo_rounds), 4))                                  # раундов оценки evaluator-optimizer (дефолт 2: оценка -> правка -> оценка)
     N = max(1, min(int(best_of), 5)) if best_of else {"draft": 1, "standard": 3, "high": 3}[s.quality]      # N по умолчанию 3 (OPUS-008; точное N — HOLD владельца)
     def score(t):
         u = cited(t); sup = len(u & known); uns = len(u - known); dis = len((u & set(vr["disputed"])) - known) + len(u & set(vr["only_r1"] + vr["only_r2"])) * 0
@@ -173,13 +174,18 @@ def respond(question: str, advisors, residency, call: Optional[Callable[[str, st
                 f"\nСОБЕРИ итоговый ответ владельцу наивысшего качества (вариант {k + 1}/{N}): точно по сути запроса, глубоко, структурно, с конкретикой и следующим шагом; каждое утверждение с маркером опоры [S#]/[W#]; "
                 "неизвестное и спорное — явно UNKNOWN; без воды и без выдумок. Формат СТРОГО: «Ответ» (конкретный, решительный), «Что ещё стоит запросить», «Следующий шаг»; укажи уверенность и опору. Если документов несколько — свести все, различать версии (исправленный/оригинал)."))
         sc = [score(c) for c in cands]; best = cands[sc.index(max(sc))]; info["candidates"], info["scores"], info["chosen"] = N, sc, sc.index(max(sc))
-        gate("ASSEMBLE"); g = ask(roles.critic, base + f"\nИтоговый ответ:\n{best}\nМатериалы:\n{cur}\n{dispute}\nПРОВЕРЬ итог на противоречия материалам и неподтверждённые утверждения. Каждое — «REMARK: ...»; иначе «OK».")
-        gr = [m.strip()[:300] for m in _REMARK.findall(g)]; info["gate"] = "OK" if not gr else "REPAIRED"; info["gate_remarks"] = gr
-        if gr:
-            gate("ASSEMBLE"); best = ask(roles.assembler, base + f"\n{wblock}\nИтог:\n{best}\nЗамечания проверяющего:\n" + "\n".join("- " + x for x in gr) + "\nИсправь итог, сохранив маркеры опоры; спорное — UNKNOWN.")
-        qg = answer_gate.check(best, support, {"label": "x"} if (cited(best) & known) else None, n_rel)
-        if not qg["ok"]:
-            gate("ASSEMBLE"); best = ask(roles.assembler, base + f"\n{wblock}\nИтог:\n{best}\n" + answer_gate.repair_prompt(qg)); info["quality_repaired"] = True
+        # EVALUATOR-OPTIMIZER (Anthropic «Building Effective Agents»): черновик -> оценка (критик другой модели + код-шлюз качества) -> правка сборщиком -> повторная оценка; до EO раундов оценки
+        eo: list = []; optimized = 0
+        for r in range(EO):
+            gate("ASSEMBLE"); g = ask(roles.critic, base + f"\nИтоговый ответ:\n{best}\nМатериалы:\n{cur}\n{dispute}\nПРОВЕРЬ итог на противоречия материалам и неподтверждённые утверждения. Каждое — «REMARK: ...»; иначе «OK».")
+            gr = [m.strip()[:300] for m in _REMARK.findall(g)]; qg = answer_gate.check(best, support, {"label": "x"} if (cited(best) & known) else None, n_rel)
+            eo.append({"round": r + 1, "remarks": len(gr), "quality_ok": qg["ok"], "quality_issues": qg["issues"][:6], "score": score(best)})
+            if r == 0: info["gate_remarks"] = gr
+            if not gr and qg["ok"]: break
+            if r == EO - 1: break                                   # последняя оценка: правки уже не будет, остаток честно виден в eval_opt
+            gate("ASSEMBLE"); best = ask(roles.assembler, base + f"\n{wblock}\nИтог:\n{best}\n" + ("Замечания проверяющего:\n" + "\n".join("- " + x for x in gr) + "\n" if gr else "") + (answer_gate.repair_prompt(qg) if not qg["ok"] else "") + "\nИсправь итог, сохранив маркеры опоры; спорное — UNKNOWN.")
+            optimized += 1
+        info["gate"] = "OK" if not optimized else "REPAIRED"; info["eval_opt"] = eo; info["converged"] = bool(eo and eo[-1]["remarks"] == 0 and eo[-1]["quality_ok"]); info["quality_repaired"] = bool(optimized and any(not e["quality_ok"] for e in eo[:-1]))
         return best
     info: dict = {}; final = stage("ASSEMBLE", roles.assembler, assemble); trace[-1].update(info)
     if len(trace) < MIN_PASSES: raise Hold("ANSWER_CASCADE_TOO_SHALLOW")      # инвариант «не сырой проход»
@@ -232,7 +238,7 @@ def respond(question: str, advisors, residency, call: Optional[Callable[[str, st
     actions = [a for a, v in (("deeper", ui["deeper"]), ("rebuild", ui["rebuild"]), ("recheck", ui["recheck"]), ("more_advisor", ui["more_advisor"])) if v.get("available")]
     cores_recall = {c: (sum(1 for x in support if x["kind"] == "memory" and x["core"] == c and x["marker"] in uf) / max(1, len([m for m in uf if m in known]))) for c in ("long", "working", "task")} if prov["grounded"] else None
     public = {"stages": stages, "client": {"stages": stg, "conflicts": conflicts, "voices": voices, "actions": actions, "cores_recall": cores_recall}, "complexity": {k: cx.get(k) for k in ("level", "advisors", "score", "needs_search", "signals")}, "contrib": {role_of[m]: v for m, v in contrib.items()}, "waves": [{**strip(w), "role_id": role_of.get(w["model"]), "role": w["role"]} for w in waves], "confidence": conf, "quality_gate": qgate, "documents": {k: docres.get(k) for k in ("status", "reason", "chosen", "ambiguous", "note")}, "verify": vr, "provenance": prov, "prov_sha": prov_sha,
-              "sources": [{k: x.get(k) for k in ("marker", "kind", "core", "key", "sha", "retrieved_at", "source", "doc_date", "received_date", "version")} for x in support], "directions": directions, "remarks": remarks_all, "assemble": {k: v for k, v in info.items() if k != "gate_remarks"}, "ui": ui}
+              "sources": [{k: x.get(k) for k in ("marker", "kind", "core", "key", "sha", "retrieved_at", "source", "doc_date", "received_date", "version")} for x in support], "directions": directions, "remarks": remarks_all, "assemble": {k: v for k, v in info.items() if k != "gate_remarks"}, "evaluator_optimizer": {"rounds": info.get("eval_opt"), "converged": info.get("converged")}, "ui": ui}
     return {"status": "ANSWER", "public": public, "answer": final, "trace": trace, "settings": s.__dict__, "complexity": cx, "context_sha": sha256_text(ctx), "advisors": list(advisors), "roles": {"critic": roles.critic, "assembler": roles.assembler, "tiers": tiers, "complexity": cx, "g4": {"advisors": [m for m in advisors if m != SRCH], "judge": roles.critic, "judge_accepts": False, "note": "судья совета != COMBANK: принимает только COMBANK (CAN-RULE-010)"}},
             "support": support, "quality_gate": qgate, "documents": docres, "provenance": prov, "confidence": conf, "prov_sha": prov_sha, "s03_id": s03_id, "contrib": contrib, "waves": waves, "verify": vr, "assemble": info, "directions": directions, "critic_remarks": remarks_all, "search": {"status": web["status"], "reason": web["reason"]}, "total_ms": round((clock() - t_all) * 1000, 2),
             "latency_note": "HOLD_NATIVE_EVIDENCE: p95 ответа и возврат <=1 с измеряются на K1" + ("; ВНИМАНИЕ: роль не HOT: " + ",".join(k for k, v in tiers.items() if v != "HOT") if any(v != "HOT" for v in tiers.values()) else "")}

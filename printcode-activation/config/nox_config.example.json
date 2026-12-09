@@ -20,7 +20,17 @@
       "advisor-b": "<<OWNER>>",
       "auditor": "<<OWNER>>",
       "scout": "<<OWNER>>",
-      "judge": "<<OWNER>>"
+      "judge": "<<OWNER>>",
+      "body": "Qwen3.6-35B-A3B",
+      "r1": "QwQ-32B",
+      "r2": "Qwen3-32B",
+      "srch": "GLM-4.7",
+      "critic": "GLM-4.7",
+      "assembler": "swod-pipeline",
+      "fast": "Qwen3.5-9B",
+      "context": "Qwen2.5-14B-1M",
+      "r4": "Coder-30B",
+      "_proposed_roles": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить: body/r1/r2/srch/critic/assembler/fast/context/r4. Гетерогенность CONS-02: r1/r2/critic — разные модели. ЗАМЕТКА: srch и critic = один серверный GLM-4.7 (решение координатора) — если владелец требует critic != любой советник, сменить одну из ролей. assembler = пайплайн свода (Skywork-Reward+bge-reranker -> mDeBERTa-xnli -> bge-m3 -> LLM-Blender GenFuser -> Best-of-N), финал голосом body."
     }
   },
   "models": [
@@ -36,20 +46,165 @@
         "build"
       ],
       "local_dir": "hot/builder-a"
+    },
+    {
+      "name": "body",
+      "family": "Qwen3.6-35B-A3B (UD-Q4_K_M)",
+      "repo": "PIN_ON_DEPLOY",
+      "revision": "PIN_ON_DEPLOY",
+      "license": "PIN_ON_DEPLOY",
+      "vram_gb": 0,
+      "context_tokens": 131072,
+      "tier": "HOT",
+      "role_tags": [
+        "body",
+        "voice"
+      ],
+      "local_dir": "hot/body",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить"
+    },
+    {
+      "name": "fast",
+      "family": "Qwen3.5-9B",
+      "repo": "PIN_ON_DEPLOY",
+      "revision": "PIN_ON_DEPLOY",
+      "license": "PIN_ON_DEPLOY",
+      "vram_gb": 0,
+      "context_tokens": 131072,
+      "tier": "HOT",
+      "role_tags": [
+        "fast",
+        "draft"
+      ],
+      "local_dir": "hot/fast",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить"
+    },
+    {
+      "name": "context",
+      "family": "Qwen2.5-14B-1M (q8)",
+      "repo": "PIN_ON_DEPLOY",
+      "revision": "PIN_ON_DEPLOY",
+      "license": "PIN_ON_DEPLOY",
+      "vram_gb": 0,
+      "context_tokens": 131072,
+      "tier": "HOT",
+      "role_tags": [
+        "context",
+        "superctx"
+      ],
+      "local_dir": "hot/context",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить"
+    },
+    {
+      "name": "r1",
+      "family": "QwQ-32B",
+      "repo": "PIN_ON_DEPLOY",
+      "revision": "PIN_ON_DEPLOY",
+      "license": "PIN_ON_DEPLOY",
+      "vram_gb": 0,
+      "context_tokens": 131072,
+      "tier": "HOT",
+      "role_tags": [
+        "advisor",
+        "reasoning"
+      ],
+      "local_dir": "hot/r1",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить"
+    },
+    {
+      "name": "r2",
+      "family": "Qwen3-32B",
+      "repo": "PIN_ON_DEPLOY",
+      "revision": "PIN_ON_DEPLOY",
+      "license": "PIN_ON_DEPLOY",
+      "vram_gb": 0,
+      "context_tokens": 131072,
+      "tier": "HOT",
+      "role_tags": [
+        "advisor",
+        "reasoning"
+      ],
+      "local_dir": "hot/r2",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить"
+    },
+    {
+      "name": "srch",
+      "family": "GLM-4.7",
+      "repo": "PIN_ON_DEPLOY",
+      "revision": "PIN_ON_DEPLOY",
+      "license": "PIN_ON_DEPLOY",
+      "vram_gb": 0,
+      "context_tokens": 131072,
+      "tier": "WARM",
+      "role_tags": [
+        "advisor",
+        "search"
+      ],
+      "local_dir": "warm/srch",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить"
+    },
+    {
+      "name": "r4",
+      "family": "Coder-30B | Qwen3-30B-A3B по домену",
+      "repo": "PIN_ON_DEPLOY",
+      "revision": "PIN_ON_DEPLOY",
+      "license": "PIN_ON_DEPLOY",
+      "vram_gb": 0,
+      "context_tokens": 131072,
+      "tier": "WARM",
+      "role_tags": [
+        "advisor",
+        "reasoning"
+      ],
+      "local_dir": "warm/r4",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить"
+    },
+    {
+      "name": "critic",
+      "family": "GLM-4.7 (режим судьи)",
+      "repo": "PIN_ON_DEPLOY",
+      "revision": "PIN_ON_DEPLOY",
+      "license": "PIN_ON_DEPLOY",
+      "vram_gb": 0,
+      "context_tokens": 131072,
+      "tier": "WARM",
+      "role_tags": [
+        "critic",
+        "judge"
+      ],
+      "local_dir": "warm/critic",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить"
+    },
+    {
+      "name": "assembler",
+      "family": "свод-пайплайн + LLM-Blender GenFuser",
+      "repo": "PIN_ON_DEPLOY",
+      "revision": "PIN_ON_DEPLOY",
+      "license": "PIN_ON_DEPLOY",
+      "vram_gb": 0,
+      "context_tokens": 131072,
+      "tier": "WARM",
+      "role_tags": [
+        "assembler"
+      ],
+      "local_dir": "warm/assembler",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить"
     }
   ],
   "layers": {
     "body": {
       "services": [
-        "<<OWNER: supervisor-программа тела>>"
+        "nox_body"
       ],
-      "health": "http://127.0.0.1:<<OWNER: порт>>/health"
+      "health": "http://127.0.0.1:8080/health",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить; supervisor-программа nox_body — имя предложено, юнит не поставляется (HOLD)"
     },
     "brain": {
       "services": [
-        "<<OWNER: supervisor-программа мозга>>"
+        "nox_advisors"
       ],
-      "health": "http://127.0.0.1:<<OWNER: порт>>/health"
+      "health": "http://127.0.0.1:8081/health",
+      "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить"
     },
     "cascade": {
       "services": [
@@ -85,13 +240,47 @@
   "gb_per_slot": 0,
   "_comment_retention": "ACT-MODEL-RETAIN: на диске только HOT+WARM; COLD удаляется поштучно только при repo+SHA(40hex)+открытой лицензии в models[]; без источника — HOLD. gb_per_slot: резерв VRAM на воркера (калибровать на K1).",
   "consilium": {
-    "_comment": "владелец назначает РАЗНЫЕ модели (CONS-02): 2..4 советника (2 рассуждения, 3-й поиск, 4-й доп.), критик, сборщик, fast (крошечный подсказчик). Имена — из models[].",
+    "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить. advisors по порядку: [r1, r2, srch, r4] (индекс 2 = поиск). resident = всегда HOT. wave_roles_warm=true: критик/сборщик WARM, поднимаются волной после советников (подъём 1–1.5 с — замер K1).",
     "advisors": [
-      "<<OWNER: советник 1>>",
-      "<<OWNER: советник 2>>"
+      "r1",
+      "r2",
+      "srch",
+      "r4"
     ],
-    "critic": "<<OWNER: критик>>",
-    "assembler": "<<OWNER: сборщик>>",
-    "fast": "<<OWNER: быстрый подсказчик>>"
-  }
+    "critic": "critic",
+    "assembler": "assembler",
+    "fast": "fast",
+    "resident": [
+      "body",
+      "context"
+    ],
+    "wave_roles_warm": true
+  },
+  "ports": {
+    "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить",
+    "council_live_api": 8792,
+    "body_serve": 8080,
+    "advisor_serve": 8081,
+    "context": 8082,
+    "svod_service": 8083,
+    "comfyui": 8500,
+    "owner_port_health": 8790
+  },
+  "defaults": {
+    "_proposed": "предложено координатором (NOX_DECISIONS_AUTO.md), владелец может сменить; ждёт подтверждения владельца и замеров K1",
+    "idle_timeout_s": 60,
+    "hysteresis_s": 30,
+    "best_of": 3,
+    "return_target_s": 1.0,
+    "step_cap_start": 1,
+    "context_window_tokens": 131072,
+    "context_window_check_on_k1": 262144,
+    "complexity": {
+      "simple": 2,
+      "medium": 3,
+      "hard": 4
+    },
+    "evaluator_optimizer_rounds": 2
+  },
+  "_pins": "repo/revision/license = PIN_ON_DEPLOY: реальные 40-hex SHA пиннятся на K1 из фактического HEAD при деплое; до этого Residency.validate даёт HOLD (ADVISOR_SOURCE_UNVERIFIED), retention не удаляет (нет источника)."
 }
