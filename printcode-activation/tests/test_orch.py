@@ -85,6 +85,8 @@ class Orch(unittest.TestCase):
         from nox.common import Hold
         l, w = LongMemory(), WorkingMemory()
         w.put("k", "v", source="doc", verified=True); w.put("u", "x", source="", verified=False)
+        self.assertEqual(w.consolidate(l), 0)                                             # без приёмки COMBANK в LONG не идёт (EVO-C03-10)
+        from nox.safety import journal; w.accept("k", journal.combank_receipt("T", "принято", "e" * 64, "judge"))
         self.assertEqual(w.consolidate(l), 1); self.assertIsNone(l.get("u"))
         with self.assertRaises(Hold): w.put("s", "password = 'abcdefghijklmnop'")
         t = TaskMemory("T1"); t.note("a", "b"); self.assertTrue(t.close("ok").endswith("T1.json"))

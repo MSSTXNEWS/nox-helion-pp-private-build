@@ -51,7 +51,7 @@ class OwnerPort:
     def __init__(self, residency=None, long=None, working=None, task=None, awareness=None, trace: Optional[StageTrace] = None, window: Optional[int] = None,
                  yielder: Optional[Callable[[], None]] = None, sleep_status: Optional[Callable[[], dict]] = None, clock: Callable[[], float] = now):
         self.res, self.long, self.working, self.task, self.aw, self.trace, self.window = residency, long, working, task, awareness, trace or StageTrace(clock), window
-        self.yielder, self.sleep_status, self.clock = yielder, sleep_status, clock
+        self.yielder, self.sleep_status, self.clock = yielder, sleep_status, clock; self.last_metrics = None; self.actions: dict = {}; self.last_answer: Optional[dict] = None
         self.last_active: Optional[float] = None; self.idle_since: Optional[float] = None; self.devices: dict = {}; self._away_from: Optional[float] = None; self._rep: tuple = (0.0, None)
 
     # ---- включатель владельца (CAN-ALIVE-001/012) ----
@@ -94,12 +94,21 @@ class OwnerPort:
         journal.append("OWNER_SIGNAL", "ownerport", kind, device=dev)                         # минимальный набор полей, без payload
         return out
 
+    def note_answer(self, res: dict, turn_id: Optional[str] = None) -> None:
+        """Опора и стадии последнего ответа каскада (ALIVE-004/011): только метаданные (core/key/sha/url), без текста ответа и без секретов."""
+        if isinstance(res, dict) and res.get("status") == "ANSWER":
+            P = res["public"]       # ВО-45: роли, не имена моделей
+            self.last_answer = {"ts": self.clock(), "support": P["sources"][:80], "provenance": P["provenance"], "prov_sha": P["prov_sha"], "confidence": P["confidence"], "conflicts": P["verify"]["disputed"][:12],
+                                "stages": [{k: t.get(k) for k in ("pass", "role", "roles", "ms", "sha", "agree", "disputed") if k in t} for t in P["stages"]], "directions": P["directions"][:5], "search": res.get("search"), "ui": P["ui"], "turn_id": turn_id, "remarks": P["remarks"][:8],
+                                "stages_c": P["client"]["stages"], "conflicts_c": P["client"]["conflicts"], "voices": P["client"]["voices"], "actions": P["client"]["actions"], "cores_recall": P["client"]["cores_recall"],
+                                "sources_c": [{"id": x["marker"], "kind": "url" if x["kind"] == "web" else "S03", "label": (x["key"] if x["kind"] == "web" else f"{x['core'].upper()}: {x['key']}"), **({"url": x["key"]} if x["kind"] == "web" else {}), "sha": x["sha"], **({"ts": int(x["retrieved_at"] * 1000)} if x.get("retrieved_at") else {})} for x in P["sources"]]}
+
     # ---- наложение на метрики ресурсного гейта ----
     def server_idle(self) -> Optional[float]:
         return None if (self.last_active is None or not self.enabled()) else max(0.0, self.clock() - self.last_active)
     def overlay(self, m):
         """Метрики -> метрики с учётом сигнала простоя клиента. Только ужесточает: min(idle); typing/недавняя активность -> chat_busy. Нет сигнала -> без изменений."""
-        si = self.server_idle()
+        self.last_metrics = m; si = self.server_idle()
         if si is None: return m
         return replace(m, idle_seconds=int(min(m.idle_seconds, si)), chat_busy=bool(m.chat_busy or si < 1.0))
 
@@ -125,11 +134,69 @@ class OwnerPort:
         S["preemption"] = self._preemption()
         S["memory_cores"] = self._cores()
         S["supercontext"] = self._supercontext()
-        S["cascade"] = _live({"run": self.trace.run_state, "stages": self.trace.stages[-16:]}, "cascade.trace") if self.trace.stages else _hold("NA", "NO_CASCADE_RUN_YET", "cascade.trace")
+        S["cascade"] = _live({"run": self.trace.run_state, "stages": self.trace.stages[-16:], "answer": self.last_answer}, "cascade.trace") if self.trace.stages else _hold("NA", "NO_CASCADE_RUN_YET", "cascade.trace")
         S["away"] = self._away()
         S["sleep"] = self._sleep()
         S["continuity"] = self._continuity()
+        # ОДИН контракт OPUS-01 / CAN-OPUS-003: presence·cascade·cores·context·advisors·idle·load·ledger_tail (алиасы поверх секций выше; нет данных -> NA/HOLD)
+        S["cores"] = S["memory_cores"]; S["context"] = S["supercontext"]; S["advisors"] = self._advisors(); S["idle"] = self._idle(); S["load"] = self._load(); S["ledger_tail"] = self._ledger_tail()
         return S
+
+    def live_snapshot(self) -> dict:
+        """ПЛОСКАЯ схема клиента (OPUS-01 / src/lib/live.js liveStore): значения без конвертов; поля нет -> ключа нет (UI «н/д»/скрыто). Статусы секций — в `_status` (честный HOLD/NA с причиной). Имена моделей не отдаются (ВО-45)."""
+        E = self.live_signals(); out: dict = {"ts": E["ts"], "_status": {k: {"status": v["status"], "reason": v["reason"], "source": v["source"]} for k, v in E.items() if isinstance(v, dict) and "status" in v}}
+        d = lambda k: E[k]["data"] if isinstance(E.get(k), dict) and E[k].get("status") == "LIVE" else None
+        if d("presence"): out["presence"] = {"state": d("presence")["state"], "mode": d("presence").get("mode")}
+        c = {}; la = self.last_answer
+        if self.trace.stages and self.trace.run_state != "idle": c["run"] = self.trace.run_state; c["stages"] = [{"id": x["stage"], "name": x["stage"], "state": "run" if i == len(self.trace.stages) - 1 else "done"} for i, x in enumerate(self.trace.stages[-8:])]
+        if la:
+            c.update({"turn_id": la.get("turn_id"), "directions": [{"text": t} for t in la.get("directions", [])], "remarks": [{"text": t} for t in la.get("remarks", [])], "conflicts": la.get("conflicts_c", []), "voices": la.get("voices", []),
+                      "actions": la.get("actions", []), "sources": la.get("sources_c", []), "prov_sha": la.get("prov_sha")})
+            if not (self.trace.stages and self.trace.run_state != "idle"): c["stages"] = la.get("stages_c", [])
+            if isinstance(la.get("confidence"), dict) and la["confidence"].get("value") is not None: c["confidence"] = la["confidence"]["value"]
+        if c: out["cascade"] = c
+        cr = (la or {}).get("cores_recall")
+        if cr: out["cores"] = {k: {"recall": round(v, 3)} for k, v in cr.items()}
+        sc = d("supercontext")
+        if sc and sc.get("window"): out["context"] = {"fill": round(min(1.0, sc["used_est"] / sc["window"]), 4), "limit": sc["window"], "reserve": sc["reserve_generation"]}
+        for k in ("advisors", "idle", "load", "ledger_tail"):
+            if d(k) is not None: out[k] = d(k)
+        for k in ("away", "sleep", "continuity", "preemption", "owner"):
+            if d(k) is not None: out[k] = d(k)
+        return out
+
+    def action(self, body: dict) -> dict:
+        """POST /live/action {action, turn_id}: только то, что каскад объявил в cascade.actions и что подключено (TurnService.bind); иначе Hold. Результат приходит обратно через /live."""
+        a = str((body or {}).get("action", "")); la = self.last_answer or {}
+        if a not in la.get("actions", []) or a not in self.actions: raise Hold("ACTION_NOT_AVAILABLE:" + a[:20])
+        if (body or {}).get("turn_id") not in (None, la.get("turn_id")): raise Hold("ACTION_STALE_TURN")
+        return self.actions[a]()
+
+    def _advisors(self) -> dict:
+        src = "residency"
+        if self.res is None: return _hold("NA", "NO_RESIDENCY", src)
+        st = lambda n: "down" if stop.is_stopped() else ("hot" if self.res.reg.get(n).tier == "HOT" and n in self.res.observed_hot else "warming")
+        r1, r2, sr = self.res.adv; d = {"r1": {"state": st(r1)}, "r2": {"state": st(r2)}, "srch": {"state": st(sr)}, "pin_mode": self.res.pin_mode,
+                                      "hot_advisors": sum(1 for n in self.res.adv if st(n) == "hot")}                                                # тройка советников (CAN-OPUS-004б) — отдельно от 3 представлений S03 (а)
+        for k, n in zip(("critic", "assembler"), self.res.extra_pinned): d[k] = {"state": st(n)}
+        if self.res.fast: d["draft"] = {"state": "hot" if self.res.fast in self.res.fast_hot else "warming"}
+        return _live(d, src)
+    def _idle(self) -> dict:
+        if not self.enabled(): return _hold("HOLD", "SIGNAL_DISABLED_BY_OWNER", "/owner/idle")
+        if self.last_active is None: return _hold("NA", "NO_CLIENT_SIGNAL_YET", "/owner/idle")
+        return _live({"since": self.idle_since, "active": self.idle_since is None, "idle_s": self.server_idle()}, "/owner/idle")
+    def _load(self) -> dict:
+        m = self.last_metrics
+        if m is None or not getattr(m, "observed", False): return _hold("NA", "NO_OBSERVED_METRICS (probe K1)", "resource_gate")
+        return _live({"ram_free": m.ram_free, "vram_free": m.vram_free, "temp_c": m.temp_c, "chat_busy": m.chat_busy}, "resource_gate")
+    def _ledger_tail(self) -> dict:
+        src = "journal"; p = journal._path()
+        if not p.exists(): return _hold("NA", "EMPTY_LEDGER", src)
+        rows = []
+        for line in p.read_text(encoding="utf-8").splitlines()[-8:]:
+            try: r = json.loads(line); rows.append({"ts": r["ts"], "kind": r["kind"], "hash": r["hash"][:12]})      # без текста: только факт/время/хеш
+            except (ValueError, KeyError): continue
+        return _live(rows[-5:], src) if rows else _hold("NA", "EMPTY_LEDGER", src)
 
     def _preemption(self) -> dict:
         src = "residency"
@@ -141,7 +208,7 @@ class OwnerPort:
     def _cores(self) -> dict:
         src = "memory.{long,working,task}"; d, missing = {}, []
         if self.long is not None:
-            try: d["LONG"] = {"facts": int(self.long.db.execute("SELECT COUNT(*) FROM facts").fetchone()[0])}
+            try: d["LONG"] = {"facts": int(self.long.count())}
             except Exception as e: missing.append("LONG:" + type(e).__name__)
         else: missing.append("LONG")
         if self.working is not None: d["WORKING"] = {"items": len(getattr(self.working, "_d", {}))}
@@ -184,6 +251,15 @@ class OwnerPort:
         return _live({k: d[k] for k in ("goal", "unfinished", "ts", "device") if k in d}, src)
 
 
+def live_stream(op: OwnerPort, period: float = 2.0, sleep: Callable[[float], None] = time.sleep, max_events: Optional[int] = None):
+    """GET /live/stream (SSE): снимок каждые period с (<=2 с — «остановка сервера -> поля н/д»); STOP -> финальное событие HOLD и конец потока. Тот же контракт, что /live/signals."""
+    n = 0
+    while max_events is None or n < max_events:
+        snap = op.live_snapshot(); yield ("data: " + json.dumps(snap, ensure_ascii=False, default=str) + "\n\n").encode(); n += 1      # без `event:` -> onmessage клиента liveStore
+        if stop.is_stopped(): yield b"event: hold\ndata: {\"status\":\"HOLD\",\"reason\":\"STOP\"}\n\n"; return
+        sleep(period)
+
+
 def route(op: OwnerPort, method: str, path: str, body: bytes = b""):
     """Чистый маршрутизатор для council.server: (code, ctype, [bytes]). Всегда JSON; Hold -> 409 с причиной (не 500, не молчаливый успех)."""
     J = lambda c, o: (c, "application/json", [json.dumps(o, ensure_ascii=False).encode()])
@@ -197,7 +273,13 @@ def route(op: OwnerPort, method: str, path: str, body: bytes = b""):
             if not isinstance(b, dict) or set(b) - {"enabled"} or not isinstance(b.get("enabled"), bool): raise Hold("OWNER_SIGNAL_CONFIG_BAD")
             return J(200, op.set_enabled(b["enabled"]))
         if method == "GET" and path == "/presence/state": return J(200, op.presence())
-        if method == "GET" and path == "/live/signals": return J(200, op.live_signals())
+        if method == "GET" and path == "/live/signals": return J(200, op.live_snapshot())
+        if method == "GET" and path == "/live/envelopes": return J(200, op.live_signals())
+        if method == "POST" and path == "/live/action":
+            b = json.loads(body or b"{}") if len(body) <= MAX_BODY else (_ for _ in ()).throw(Hold("ACTION_TOO_LARGE"))
+            if not isinstance(b, dict) or set(b) - {"action", "turn_id"}: raise Hold("ACTION_BAD_SHAPE")
+            return J(200, op.action(b))
+        if method == "GET" and path == "/live/stream": return 200, "text/event-stream", live_stream(op)
     except Hold as h: return J(409, {"status": "HOLD", "reason": str(h)})
     except ValueError: return J(400, {"status": "FAIL", "reason": "BAD_JSON"})
     return J(404, {"status": "HOLD", "reason": "NOT_FOUND"})

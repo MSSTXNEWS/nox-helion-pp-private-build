@@ -10,7 +10,7 @@ import './components/nox-palette.js';
 import './components/nox-mini.js';
 import './components/nox-presence.js';
 import { startIdleSignal } from './components/nox-idle.js';
-import { live } from './live.js';
+import { liveStore } from './lib/live.js';
 import { parseNox, hashFor } from './routes.js';
 import { startRouter } from './router.js';
 import { initCanon } from './canon.js';
@@ -65,7 +65,7 @@ document.querySelector('.tb-logo')?.append(document.createElement('nox-orb')); d
 document.addEventListener('nox:presence', (e) => scene.setDim?.(e.detail.state === 'think' ? .18 : 0));
 
 /* ---- «жизнь»: сигнал простоя 60 с (OwnerPort), реальные сигналы /live/signals, ссылки nox:// (K01) ---- */
-startIdleSignal(); live.start(); window.noxLive = live;
+startIdleSignal(); liveStore.subscribe(() => {}); window.noxLive = liveStore;
 document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="nox://"]'); if (!a) return; const p = parseNox(a.getAttribute('href')); e.preventDefault(); if (p) location.hash = hashFor(p.id, p.q); });
 
 /* ---- PWA: service worker (workbox) только на https/localhost; счётчик ошибок для «Правды о сборке» ---- */

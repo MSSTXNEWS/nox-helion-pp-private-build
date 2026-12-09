@@ -72,7 +72,7 @@ class Step0(unittest.TestCase):
 class Residency(unittest.TestCase):
     def setUp(self):
         self.d, self.key = make_env(); self.t = [1000.0]; self.reg = mk_reg(); self.disk = {"adv1", "adv2", "adv3"}
-        self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: n in self.disk, clock=lambda: self.t[0]); self.res.mark_observed(["adv1", "adv2", "adv3"]); self.log = []
+        self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: n in self.disk, clock=lambda: self.t[0], pin_mode="LEGACY_DEMOTE"); self.res.mark_observed(["adv1", "adv2", "adv3"]); self.log = []
         (self.d / "EXEC_ENABLED_BY_OWNER").write_text("x")
     def ex(self, op, model): self.log.append((op, model)); return True
     def test_designation_validation(self):
@@ -122,43 +122,12 @@ class Residency(unittest.TestCase):
         e = evict_plan(self.reg, 20.0); self.assertTrue(all(x.get("model") not in ("adv1", "adv2", "adv3") for x in e)); self.assertEqual(e[-1]["status"], "HOLD_INSUFFICIENT_EVICTABLE")
 
 
-class Answer(unittest.TestCase):
-    def setUp(self):
-        self.d, self.key = make_env(); self.reg = mk_reg(); self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True); self.res.mark_observed(self.res.adv); self.calls = []
-        from nox.memory.working import WorkingMemory; w = WorkingMemory(); w.put("паспорт-задача", "факт из рабочей памяти"); self.src = S0.Sources(working=w, canon=lambda i: "канон" if i.startswith("CAN") else None)
-    def call(self, m, p): self.calls.append((m, p)); return f"ответ[{m}:{len(self.calls)}]"
-    def test_cascade_not_raw_single_pass(self):
-        r = AC.respond("что в CAN-LOOP-015 и паспорт-задача?", self.res.adv, self.res, self.call, self.src, AC.AnswerSettings(depth=1, reasoning=1, quality="draft"))
-        self.assertEqual(r["status"], "ANSWER"); passes = [t["pass"] for t in r["trace"]]; self.assertEqual(passes[0], "RECALL"); self.assertGreaterEqual(len(passes), 3); self.assertEqual(passes[-1], "FUSE")
-        self.assertTrue(any(i[0] == "WORKING" for i in r["trace"][0]["items"])); self.assertTrue(any(i[0] == "CANON" for i in r["trace"][0]["items"])); self.assertIn("факт из рабочей памяти", self.calls[0][1])
-    def test_settings_scale_and_clamp(self):
-        lo = AC.respond("вопрос про CAN-LOOP-015", self.res.adv, self.res, self.call, self.src, AC.AnswerSettings(3, 1, "draft")); n_lo = len(self.calls); self.calls.clear()
-        hi = AC.respond("вопрос про CAN-LOOP-015", self.res.adv, self.res, self.call, self.src, AC.AnswerSettings(6, 5, "high")); self.assertGreater(len(self.calls), n_lo); self.assertEqual(hi["settings"], {"depth": 6, "reasoning": 5, "quality": "high"})
-        c = AC.AnswerSettings(100, 100, "zzz").clamped(); self.assertEqual((c.depth, c.reasoning, c.quality), (6, 5, "standard")); c = AC.AnswerSettings(-5, 0, "draft").clamped(); self.assertEqual((c.depth, c.reasoning), (3, 1))
-        self.assertEqual({m for m, _ in self.calls}, {"adv1", "adv2", "adv3"})                                                     # думают ВСЕ три советника
-    def test_holds_not_resident_no_model_stop_secret(self):
-        self.res.observed_hot.clear(); r = AC.respond("q", self.res.adv, self.res, self.call, self.src); self.assertEqual((r["status"], r["reason"], self.calls), ("HOLD", "HOLD_ADVISORS_WARMING", []))
-        self.res.mark_observed(self.res.adv)
-        with self.assertRaisesRegex(Hold, "HOLD_NATIVE_EVIDENCE"): AC.respond("q", self.res.adv, self.res, None, self.src)
-        with self.assertRaises(Hold): AC.respond("ключ ghp_" + "a" * 36, self.res.adv, self.res, self.call, self.src)
-        with self.assertRaisesRegex(Hold, "ADVISORS_NOT_DESIGNATED"): AC.respond("q", ("adv1",), self.res, self.call, self.src)
-        n = []
-        def stopper(m, p):
-            n.append(1)
-            if len(n) == 2: (self.d / "STOP").write_text("x")
-            return "x"
-        with self.assertRaisesRegex(Hold, "ANSWER_GUARD"): AC.respond("q", self.res.adv, self.res, stopper, self.src, AC.AnswerSettings(3, 3, "high")); 
-        self.assertEqual(len(n), 2)                                                                                                 # STOP между проходами останавливает каскад
-    def test_budget_and_mandate_charge(self):
-        d, k = make_env(budget={"seconds": 100, "tokens": 5, "units": 5}); self.res.mark_observed(self.res.adv)
-        with self.assertRaises(Hold): AC.respond("q", self.res.adv, self.res, self.call, self.src, AC.AnswerSettings(3, 3, "high"), tokens_per_call=2)
-        d, k = make_env(); self.res.mark_observed(self.res.adv); small = S0.Sources(window=100)
-        with self.assertRaisesRegex(Hold, "CONTEXT_OVERFLOW"): AC.respond("q" * 400, self.res.adv, self.res, self.call, small)
+# class Answer перенесён и переписан под схему владельца: tests/test_wave7_cascade.py
 
 
 class Aware(unittest.TestCase):
     def setUp(self):
-        self.d, self.key = make_env(); self.t = [1000.0]; self.reg = mk_reg(); self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True, clock=lambda: self.t[0]); self.res.mark_observed(self.res.adv)
+        self.d, self.key = make_env(); self.t = [1000.0]; self.reg = mk_reg(); self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: True, clock=lambda: self.t[0], pin_mode="LEGACY_DEMOTE"); self.res.mark_observed(self.res.adv)
         self.aw = AW.Awareness(self.res, clock=lambda: self.t[0], max_age=60)
     def test_tick_fresh_stale_paused(self):
         s = self.aw.tick(met(idle=1)); self.assertEqual((s["status"], s["owner_active"]), ("AWARE", True)); self.assertIn("без заявлений о сознании", s["honesty"]); self.assertTrue(self.aw.ready_for_owner()["ready"]); self.assertTrue((self.d / "awareness.json").exists())

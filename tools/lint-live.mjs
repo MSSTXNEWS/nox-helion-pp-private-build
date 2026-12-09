@@ -3,7 +3,7 @@
    Правила:
    L1  бесконечная CSS-анимация (animation*: ... infinite) без привязки к сигналу: в правиле/строке/предыдущей строке нет [data-live-src] | [data-demo] | комментарий nox-live-ok: причина
    L2  Math.random() как «данные» (вне идентификаторов uid/randomUUID/toString(36)) без комментарий nox-live-ok: причина
-   L3  data-live-src="X": X должен быть секцией live.sections (src/live.js) или путём API (начинается с '/')
+   L3  data-live-src="X": X — ключ схемы liveStore (cascade, cores, context.fill …) или путь API (начинается с '/')
    L4  жёстко прописанный hash-маршрут '#/id' / nox:///id, которого нет в routes.js (единый источник маршрутов, K01)
    L5  routes.js: validateRoutes() = [] (дубли/пустые поля)
    Базлайн tools/lint-live.baseline.json фиксирует УЖЕ существующие нарушения (ключ rule|file|sha1 строки): CI падает только на НОВЫЕ; список только сокращается (--update-baseline не разрешает рост без ревью: в CI запрещён). */
@@ -17,7 +17,8 @@ const files = walk(SRC).filter((f) => /\.(js|css|html)$/.test(f)), found = [];
 const sha = (s) => createHash('sha1').update(s.trim()).digest('hex').slice(0, 10), OK = /nox-live-ok\s*:\s*\S/;
 const add = (rule, f, i, line, msg) => found.push({ rule, file: relative(ROOT, f).replaceAll('\\', '/'), line: i + 1, msg, key: `${rule}|${relative(ROOT, f).replaceAll('\\', '/')}|${sha(line)}` });
 const routes = await import(pathToFileURL(join(SRC, 'routes.js')).href), IDS = new Set(routes.ROUTES.map((r) => r.id));
-const liveSrc = readFileSync(join(SRC, 'live.js'), 'utf8'), SECT = new Set([...(/const SECTIONS = \[([^\]]*)\]/.exec(liveSrc)?.[1] ?? '').matchAll(/'([a-z_]+)'/g)].map((m) => m[1]));
+/* допустимые источники data-live-src: верхние ключи схемы liveStore (OPUS-01) + секции OwnerPort; допускается путь через точку (context.fill) */
+const SECT = new Set(['presence', 'cascade', 'cores', 'context', 'advisors', 'idle', 'load', 'ledger_tail', 'away', 'sleep', 'continuity', 'preemption', 'owner']);
 for (const f of files) {
   const L = readFileSync(f, 'utf8').split('\n'), css = f.endsWith('.css');
   L.forEach((line, i) => {
@@ -27,7 +28,7 @@ for (const f of files) {
       if (!/\[data-(live-src|demo)/.test(sel) && !OK.test(sel)) add('L1', f, i, line, 'бесконечная анимация без источника сигнала (data-live-src) / метки демо / nox-live-ok');
     }
     if (!css && /Math\.random\s*\(/.test(line) && !/uid|randomUUID|toString\(36\)|nox-live-ok/.test(ctx)) add('L2', f, i, line, 'Math.random как данные: фиктивная живость запрещена');
-    for (const m of line.matchAll(/data-live-src\s*=\s*["']([^"']+)["']/g)) if (!SECT.has(m[1]) && !m[1].startsWith('/')) add('L3', f, i, line, `data-live-src="${m[1]}" не секция live.sections и не путь API`);
+    for (const m of line.matchAll(/data-live-src\s*=\s*["']([^"']+)["']/g)) if (!SECT.has(m[1].split('.')[0]) && !m[1].startsWith('/')) add('L3', f, i, line, `data-live-src="${m[1]}" не секция live.sections и не путь API`);
     if (!f.endsWith('routes.js')) for (const m of line.matchAll(/(?:href\s*=\s*["']|["'`(])(?:#\/|nox:\/\/\/)([a-z0-9_-]+)(?=[?"'`/)&])/gi)) if (!IDS.has(m[1]) && !/^(a-|ext|id$)/.test(m[1]) && !OK.test(ctx)) add('L4', f, i, line, `маршрут "${m[1]}" отсутствует в routes.js`);
   });
 }

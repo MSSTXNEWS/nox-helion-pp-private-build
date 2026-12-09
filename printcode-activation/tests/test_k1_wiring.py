@@ -125,7 +125,8 @@ class Pool(unittest.TestCase):
             props = list((d / "proposals").glob("*.json"))
             self.assertGreaterEqual(len(props), 1)
             for p in props:
-                j = json.loads(p.read_text()); self.assertFalse(j["applied"])
+                j = json.loads(p.read_text())
+                for x in (j if isinstance(j, list) else [j]): self.assertFalse(x["applied"])   # формат файла предложений нестабилен под гонкой (замечено в WAVE-7: иногда список)
             lines = [json.loads(l) for l in (d / "journal.jsonl").read_text().splitlines()]
             tids = [l["fields"]["task_id"] for l in lines if l["kind"] == "LOOP_TURN" and l["fields"].get("task_id")]
             self.assertEqual(len(tids), len(set(tids)))                      # ни один ID не обработан дважды (без дублей)

@@ -188,7 +188,7 @@ class WorkingMemory(unittest.TestCase):
         with self.assertRaises(Hold): p.put("y", "2", pin=True)
         t = WorkingMemory(ttl=-1); t.put("k", "v"); self.assertIsNone(t.get("k"))
         with self.assertRaises(Hold): w.put("s", "ghp_" + "q" * 36)
-        w2 = WorkingMemory(); w2.put("ok", "факт", source="doc", verified=True); w2.put("nosrc", "x", verified=True); w2.put("unver", "y", source="doc"); l = LongMemory(); self.assertEqual(w2.consolidate(l), 1); self.assertIsNotNone(l.get("ok")); self.assertIsNone(l.get("unver"))
+        w2 = WorkingMemory(); w2.put("ok", "факт", source="doc", verified=True); w2.put("nosrc", "x", verified=True); w2.put("unver", "y", source="doc"); l = LongMemory(); self.assertEqual(w2.consolidate(l), 0); from nox.safety import journal; w2.accept("ok", journal.combank_receipt("T", "ok", "e" * 64, "judge")); self.assertEqual(w2.consolidate(l), 1); self.assertIsNotNone(l.get("ok")); self.assertIsNone(l.get("unver"))
         with self.assertRaises(Hold): l.put("k", "v", "")
 
 

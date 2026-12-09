@@ -17,7 +17,7 @@ def met(idle=900, chat=False): return Metrics(64 * GIB, 32 * GIB, 500 * GIB, 60,
 class Live(unittest.TestCase):
     def setUp(self):
         self.d, self.key = make_env(); (self.d / "EXEC_ENABLED_BY_OWNER").write_text("1"); self.t = [1.7e9]; self.reg = mk_reg(); self.disk = {"adv1", "adv2", "adv3"}
-        self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: n in self.disk, clock=lambda: self.t[0])
+        self.res = RS.Residency(self.reg, ("adv1", "adv2", "adv3"), lambda n: n in self.disk, clock=lambda: self.t[0]); self.res.mark_observed(self.res.adv)
         self.yields = []; self.p = LV.OwnerPort(residency=self.res, window=8192, yielder=lambda: self.yields.append(1), clock=lambda: self.t[0])
     def test_no_payload_accepted(self):
         for bad in ({"kind": "idle", "text": "секрет"}, {"kind": "idle", "device": "a", "input": "x"}, {"kind": "active", "keys": [1]}):

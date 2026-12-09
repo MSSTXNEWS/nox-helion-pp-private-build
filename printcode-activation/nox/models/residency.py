@@ -1,5 +1,8 @@
 """Резидентность советников суперконтекста и преемпция ДИАЛОГ <-> САМОДОПИСАНИЕ (правило владельца). Готовность: TL1 (клон); живые замеры/загрузка — K1.
 
+РЕЖИМ РЕЗИДЕНЦИИ pin_mode (CAN-OPUS-001, снятие противоречия §18<->§17):
+  PINNED (по умолчанию) — 5 ролей каскада (3 советника + критик + сборщик) HOT_PINNED: НЕ вытесняются; преемпция простоя целит ТОЛЬКО пул AUTO-воркеров (рой), гистерезис 60 с/30 с — к рою, не к резиденции; ответ <=1 с без подъёма весов;
+  LEGACY_DEMOTE — прежнее правило владельца (советники HOT->WARM на диск во время самодописания) — ОСТАЁТСЯ ЗА ВЛАДЕЛЬЦЕМ как альтернатива (HOLD: подтвердить, какой режим канон; влияет на HOT-ёмкость K1).
 ДИАЛОГ (чат активен или простой < 60 с): 3 советника HOT (VRAM+RAM) -> мгновенный осмысленный ответ через внутренний каскад.
 САМОДОПИСАНИЕ (простой >= 60 с, гистерезис): советники демотируются HOT->WARM (на ДИСК; веса НЕ удаляются), ресурсы занимает рой (ступень 1->15).
 ВОЗВРАТ: любое действие владельца -> рой уступает НЕМЕДЛЕННО (checkpoint, ступень 0), советники WARM->HOT; ответ разрешён только когда все 3 НАБЛЮДАЕМО HOT.
@@ -38,8 +41,10 @@ class Plan:
 
 class Residency:
     def __init__(self, registry: Registry, advisors, on_disk: Callable[[str], bool], clock: Callable[[], float] = time.time,
-                 return_deadline_s: Optional[float] = None):
-        self.reg, self.adv, self.on_disk, self.clock, self.deadline = registry, tuple(advisors), on_disk, clock, return_deadline_s
+                 return_deadline_s: Optional[float] = None, pin_mode: str = "PINNED"):
+        if pin_mode not in ("PINNED", "LEGACY_DEMOTE"): raise HoldUnknown("BAD_PIN_MODE")
+        self.reg, self.adv, self.on_disk, self.clock, self.deadline, self.pin_mode = registry, tuple(advisors), on_disk, clock, return_deadline_s, pin_mode
+        self.extra_pinned: tuple = (); self.fast: Optional[str] = None; self.fast_hot: set = set()
         self.mode = "DIALOG"; self.since = clock(); self.observed_hot: set = set(); self._hint = False; self.validate()
 
     # ---- валидация назначения ----
@@ -51,10 +56,27 @@ class Residency:
             if m.tier == "COLD": raise HoldUnknown("ADVISOR_COLD:" + n)
             m.pinned = True
 
+    def designate_roles(self, critic: str, assembler: str) -> None:
+        """Критик и сборщик каскада -> HOT_PINNED вместе с 3 советниками (5 ролей). Имена назначает владелец; та же проверка источника/лицензии; не COLD; критик != советники != сборщик."""
+        if critic == assembler or critic in self.adv or assembler in self.adv: raise HoldUnknown("ROLES_NOT_DISTINCT")
+        for n in (critic, assembler):
+            m = self.reg.get(n)
+            if license_class(m) != "AUTO_OK" or not _SHA40.fullmatch(m.revision or ""): raise HoldUnknown("ROLE_SOURCE_UNVERIFIED:" + n)
+            if m.tier == "COLD": raise HoldUnknown("ROLE_COLD:" + n)
+        for n in (critic, assembler): self.reg.get(n).pinned = True
+        self.extra_pinned = (critic, assembler)
+    def designate_fast(self, name: str) -> None:
+        """Лёгкая быстрая модель подсказчика (/api/draft) из горячего пула: назначает владелец; тот же контроль источника; закрепляется (не вытесняется), но НЕ входит в 5 ролей каскада и не блокирует ответ."""
+        m = self.reg.get(name)
+        if license_class(m) != "AUTO_OK" or not _SHA40.fullmatch(m.revision or ""): raise HoldUnknown("FAST_SOURCE_UNVERIFIED:" + name)
+        if m.tier == "COLD": raise HoldUnknown("FAST_COLD:" + name)
+        m.pinned = True; self.fast = name
+    def pinned_roles(self) -> tuple: return tuple(self.adv) + tuple(self.extra_pinned)
+
     def hint_activity(self) -> None: self._hint = self.clock() or 1e-9           # «владелец печатает»: упреждающий возврат
 
     def advisors_hot(self) -> bool:
-        return all(self.reg.get(n).tier == "HOT" and n in self.observed_hot for n in self.adv)
+        return all(self.reg.get(n).tier == "HOT" and n in self.observed_hot for n in self.pinned_roles())   # 3 советника + (если назначены) критик и сборщик
 
     def answer_ready(self) -> dict:
         if self.mode == "STOPPED": return {"ready": False, "why": "STOPPED"}
@@ -66,12 +88,13 @@ class Residency:
         if stop.is_stopped(): return Plan("STOPPED", [], 0, "STOP")
         now = self.clock(); activity = m.chat_busy or bool(self._hint and 0 <= now - self._hint < HINT_TTL_S) or m.idle_seconds < IDLE_ENTER_SWARM
         if activity:
-            if self.mode == "SWARM": return Plan("RETURNING", [{"op": "swarm_pause", "model": None}] + [{"op": "promote", "model": n} for n in self.adv], 0, "OWNER_ACTIVE")   #
-            ops = [{"op": "promote", "model": n} for n in self.adv if self.reg.get(n).tier != "HOT"]
+            if self.mode == "SWARM": return Plan("RETURNING", [{"op": "swarm_pause", "model": None}] + [{"op": "promote", "model": n} for n in self.pinned_roles() if self.reg.get(n).tier != "HOT" or self.pin_mode == "LEGACY_DEMOTE"], 0, "OWNER_ACTIVE")   #
+            ops = [{"op": "promote", "model": n} for n in self.pinned_roles() if self.reg.get(n).tier != "HOT"]
             return Plan("RETURNING" if ops else "DIALOG", ops, 0, "OWNER_ACTIVE")
         # простой >= порога
         if self.mode in ("DIALOG", "RETURNING"):
             if now - self.since < MIN_DWELL_S: return Plan(self.mode, [], 0, "HYSTERESIS_DWELL")
+            if self.pin_mode == "PINNED": return Plan("SWARM", [{"op": "swarm_resume", "model": None}], 1, "IDLE>=60_PINNED_ROLES_STAY_HOT")     # рой растёт, советники/критик/сборщик не трогаются
             blocked = [n for n in self.adv if not self.on_disk(n)]
             if blocked: return Plan(self.mode, [], 0, "HOLD_ADVISOR_NOT_ON_DISK:" + ",".join(blocked))        # единственную копию не выгружаем
             return Plan("SWARM", [{"op": "demote", "model": n} for n in self.adv] + [{"op": "swarm_resume", "model": None}], 1, "IDLE>=60")
@@ -103,4 +126,4 @@ class Residency:
 
     def mark_observed(self, hot_names) -> None:
         """Наблюдение (probe K1/внешний зонд): какие советники реально в VRAM+RAM. До наблюдения answer_ready() = False (declared != observed, RULE-410)."""
-        self.observed_hot = {n for n in hot_names if n in self.adv}
+        self.observed_hot = {n for n in hot_names if n in self.pinned_roles()}; self.fast_hot = {n for n in hot_names if n == self.fast}
