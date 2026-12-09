@@ -1,4 +1,4 @@
-name: NOX ACI cascade ownership inspection
+name: NOX ACI GPU transport inspection
 on:
   push:
     branches: [codex/nox-aci-k1-preflight-20261210]
@@ -14,10 +14,10 @@ jobs:
     runs-on: [self-hosted, k1]
     timeout-minutes: 5
     steps:
-      - name: Export fixed cascade launcher and config sources encrypted
+      - name: Read exact inference transport sources encrypted
         env:
-          NOX_PROBE_NONCE: "1660bf756ce74a459538f789b65de593"
-          NOX_PROBE_EXPIRES_EPOCH: "1796859997"
+          NOX_PROBE_NONCE: b3c5d2bf36134f94aadd881853a5487c
+          NOX_PROBE_EXPIRES_EPOCH: "1796860692"
           NOX_SOURCE_SHA: ${{ github.sha }}
           NOX_RUN_ID: ${{ github.run_id }}
         run: |
@@ -108,12 +108,7 @@ jobs:
           RECEIVER_PUBLIC='-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtTlC7my2TaR66sEDV+ys\nUM3tex8qackAxHNU1Oqza3Gq0TdtVZBu4axpb8Cx53rF5GPmI3OuV+aXcaWhLG3L\nMVTgdHdk4rR6Hb92xWRpFaEgBJjaan4OQYfi2u0MP73W3u/070TdHumWIPuajogC\ndmVHPKbPTEs/ytIy68Wt2OTDnlC4+SBZVltqYywF3/ysY/534b8ad8kkrlGMD0kM\nZsxGE5kbTRjOnmuZfUdxViuLnEACHKrpZqSAyVScRSYJIXVwDzPYUjLHnMxYWz5j\ns9xhn+fHMKPbHPc3WyOfIACkAAD6VQUc3/l+C1lM4k8casmnHJOvgJsieDOdr57O\nhuCVtG0H8VGDRe4nqjxDOjVMfDku4uMnvGfnTdUTvlyBckOpFMTVZeoMkf/FjMU0\n6XyvNQosAuWJhYpwd1dhN/xuNNIkChw7nIm+HBbuz8E9HGSvCDQaJRTTmBwKzu2z\nmeZ4SaTOqiEXNc8nr2uk/c3ldQnvIJFiJOYJp+S1/D97AgMBAAE=\n-----END PUBLIC KEY-----\n'
           
           
-          FILES = ['/workspace/nox/canon_night/selfheal_supervisor.sh',
-                   '/etc/supervisor/conf.d/nox_cascade.conf',
-                   '/workspace/nox/cascade/__main__.py', '/workspace/nox/cascade/config.py',
-                   '/workspace/nox/studii/cascade.py',
-                   '/workspace/nox/control_repo/deploy/nox_v4/worktrees.py',
-                   '/workspace/nox/control_repo/deploy/nox_v4/common.py']
+          FILES = ['/workspace/nox/cascade/pipeline.py','/workspace/nox/cascade/llm.py','/workspace/nox/control_repo/deploy/nox_v4/v4common.py']
           
           def clean_text(raw, name):
               if name.endswith('.py'): return redact(raw)
@@ -180,12 +175,12 @@ jobs:
               pids=sorted({int(p) for p in re.findall(rb'pid=(\d+)',out)})[:4]
               bundle={'schema':'nox.aci.k1.private-runtime-sources.v1','files':rows}
               raw=json.dumps(bundle,sort_keys=True,ensure_ascii=True).encode()
-              report={'schema':'nox.aci.k1.encrypted-bootstrap.v1','purpose':'cascade_ownership_sources',
+              report={'schema':'nox.aci.k1.encrypted-bootstrap.v1','purpose':'gpu_transport_sources',
                  'nonce':os.environ['NOX_PROBE_NONCE'],'source_sha':os.environ['NOX_SOURCE_SHA'],'run_id':os.environ['NOX_RUN_ID'],
                  'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
                  'cascade_ancestry':[ancestry(pid) for pid in pids],
                  'selfwork_stop_metadata':stop_metadata(),
-                 'encrypted_bundle':t.encrypt(zlib.compress(raw,9),RECEIVER_PUBLIC,'NOX_ACI_CASCADE_SOURCE_20261210'),
+                 'encrypted_bundle':t.encrypt(zlib.compress(raw,9),RECEIVER_PUBLIC,'NOX_ACI_GPU_TRANSPORT_SOURCE_20261210'),
                  'source_bundle':{'uncompressed_sha256':sha(raw),'uncompressed_bytes':len(raw),
                                   'files':[{k:v for k,v in row.items() if k!='source_text'} for row in rows]},
                  'status':'CASCADE_SOURCES_ENCRYPTED'}
