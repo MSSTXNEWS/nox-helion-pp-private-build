@@ -1,4 +1,4 @@
-name: NOX ACI K1 private source inspection
+name: NOX ACI SystemIR verified installation
 on:
   push:
     branches: [codex/nox-aci-k1-preflight-20261210]
@@ -12,287 +12,184 @@ jobs:
   run:
     if: github.repository == 'MSSTXNEWS/nox-helion-pp-private-build' && github.actor == 'MSSTXNEWS' && github.actor_id == '340718567' && github.event_name == 'push'
     runs-on: [self-hosted, k1]
-    timeout-minutes: 4
+    timeout-minutes: 3
     steps:
-      - name: Inspect fixed sources and verify private export
+      - name: Install pinned private SystemIR package and invoke on K1
         env:
-          NOX_PROBE_NONCE: "1456f687f8e9431e973b36e8c5793b4b"
-          NOX_PROBE_EXPIRES_EPOCH: "1796859264"
+          NOX_PROBE_NONCE: "d836c1e49b334d66b71aa7ecb384cdf5"
+          NOX_PROBE_EXPIRES_EPOCH: "1796859387"
           NOX_SOURCE_SHA: ${{ github.sha }}
           NOX_RUN_ID: ${{ github.run_id }}
         run: |
           python3 -I -B - <<'PY'
-          """Export only fixed Python sources to the owner's already bound private Drive folder."""
-          import ast, configparser, datetime, hashlib, json, os, pathlib, re, socket
-          import subprocess, tempfile, time, urllib.parse
+          """Bounded one-shot deployment of the pinned, user-owned ACI source package."""
+          import configparser
+          import datetime
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import socket
+          import stat
+          import subprocess
+          import tempfile
+          import time
+          import zipfile
           
           P = pathlib.Path
-          FOLDER = '1ao4b98SkoDKcF832ptjKjrVD6g_nJ4fz'
-          PUBLIC_SELFWORK_SHA = 'f63d1fa45d9eeef779e0bf307c87044d99077c859904d3f6b13d28c0e9aa2656'
-          FILES = [
-              '/workspace/nox/razum/selfwork.py',
-              '/workspace/nox/agent/nox_ops/tasks_runner.py',
-              '/workspace/nox/agent/nox_ops/task_admin.py',
-              '/workspace/nox/agent/nox_ops/subagents/worker.py',
-              '/workspace/nox/agent/nox_ops/subagents/scaler.py',
-              '/workspace/nox/ops/dispatch_brain/brain.py',
-              '/workspace/nox/cascade/server.py',
-              '/workspace/nox/nox_v4/taskpacket.py',
-              '/workspace/nox/control_repo/deploy/nox_v4/taskpacket.py',
-              '/workspace/nox/razum/common.py',
-          ]
-          REPORT = {'schema': 'nox.aci.k1.source-inspection-receipt.v1',
-                    'nonce': os.environ['NOX_PROBE_NONCE'], 'source_sha': os.environ['NOX_SOURCE_SHA'],
-                    'run_id': os.environ['NOX_RUN_ID'],
-                    'observed_utc': datetime.datetime.now(datetime.timezone.utc).isoformat()}
+          ROOT = P('/workspace/nox')
+          FOLDER_ID = '1ao4b98SkoDKcF832ptjKjrVD6g_nJ4fz'
+          FILE_NAME = 'NOX_ACI_SYSTEMIR_PRINT_20261210.zip'
+          ZIP_SHA = '77c053843d9c721b4be22885c552a063a9e0a0aa2d7215fc4359141f9b45c42f'
+          MANIFEST_SHA = '9674351abdda1005f81dab0a4532da4d5dd211d752b466cbf5cd042644972fd8'
+          MODULE_SHA = 'ff8538322c69932528cfce1c02f43fcaa455c400a3992039cf05b7e81c57fdfa'
+          CODE_COMMIT = '70588f22c9fef2cc9db5e3a0cd8a259992d79a6e'
+          REPORT = {'schema': 'nox.aci.k1.source-install.v1', 'nonce': os.environ['NOX_PROBE_NONCE'],
+                    'workflow_source_sha': os.environ['NOX_SOURCE_SHA'], 'source_commit': CODE_COMMIT,
+                    'run_id': os.environ['NOX_RUN_ID'], 'observed_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    'native_accepted': False, 'native_handler_bound': False, 'service_restarted': False}
           
           
-          def sha(raw):
-              return hashlib.sha256(raw).hexdigest()
+          def sha(b):
+              return hashlib.sha256(b).hexdigest()
           
           
-          def run(args, timeout=10, env=None):
+          def atomic(path, raw):
+              if path.is_symlink():
+                  raise RuntimeError('SYMLINK_TARGET')
+              fd, temp = tempfile.mkstemp(prefix='.aci_', dir=path.parent)
               try:
-                  p = subprocess.run(args, capture_output=True, timeout=timeout, env=env)
-                  return p.returncode, p.stdout
-              except (OSError, subprocess.TimeoutExpired):
-                  return None, b''
+                  with os.fdopen(fd, 'wb') as h:
+                      h.write(raw); h.flush(); os.fsync(h.fileno()); os.fchmod(h.fileno(), 0o600)
+                  os.replace(temp, path)
+                  d = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+                  try: os.fsync(d)
+                  finally: os.close(d)
+              finally:
+                  if os.path.exists(temp): os.unlink(temp)
           
           
-          def secret_name(name):
-              return (name == 'NOX2' or (not re.search(r'_(NAME|PATH|FILE|ENV)$', name, re.I)
-                      and bool(re.search(r'(^|_)(token|secret|password|passwd|api_key|access_key|authorization)(_|$)', name, re.I)))
-                      )
+          def command(args, timeout=60, env=None):
+              p = subprocess.run(args, capture_output=True, timeout=timeout, env=env)
+              return p.returncode, p.stdout, p.stderr
           
           
-          def redact(raw):
-              text = raw.decode('utf-8')
-              tree = ast.parse(text)
-              spans = set()
-              offsets, offset = [], 0
-              for line in raw.splitlines(keepends=True):
-                  offsets.append(offset); offset += len(line)
-          
-              def mark(node):
-                  if isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes)) and node.value:
-                      spans.add((offsets[node.lineno - 1] + node.col_offset,
-                                 offsets[node.end_lineno - 1] + node.end_col_offset))
-          
-              for node in ast.walk(tree):
-                  if isinstance(node, (ast.Assign, ast.AnnAssign)):
-                      targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-                      names = [target.id for target in targets if isinstance(target, ast.Name)]
-                      if any(secret_name(name) for name in names):
-                          mark(node.value)
-                  elif isinstance(node, ast.Dict):
-                      for key, value in zip(node.keys, node.values):
-                          if isinstance(key, ast.Constant) and isinstance(key.value, str) and secret_name(key.value):
-                              mark(value)
-              clean = raw
-              for start, end in sorted(spans, reverse=True):
-                  clean = clean[:start] + b"'[NOX_LITERAL_SECRET_REDACTED]'" + clean[end:]
-              text = clean.decode('utf-8')
-              patterns = [
-                  r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----',
-                  r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}',
-                  r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
-                  r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}',
-                  r'\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\b',
-                  r'https?://[^\s/\"\':]+:[^\s/@\"\']+@',
-              ]
-              count = len(spans)
-              for pattern in patterns:
-                  text, changes = re.subn(pattern, '[NOX_LITERAL_SECRET_REDACTED]', text)
-                  count += changes
-              return text, count
-          
-          
-          def metadata(text):
-              tree = ast.parse(text)
-              functions, routes, queues, classes = [], [], set(), []
-              for node in ast.walk(tree):
-                  if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                      functions.append({'name': node.name, 'args': [a.arg for a in node.args.args],
-                                        'line': node.lineno, 'async': isinstance(node, ast.AsyncFunctionDef)})
-                      for dec in node.decorator_list:
-                          if isinstance(dec, ast.Call) and isinstance(dec.func, ast.Attribute):
-                              if dec.func.attr in ('get', 'post', 'put', 'patch', 'delete', 'route') and dec.args:
-                                  value = dec.args[0]
-                                  if isinstance(value, ast.Constant) and isinstance(value.value, str) and value.value.startswith('/'):
-                                      routes.append({'method': dec.func.attr, 'path': value.value, 'handler': node.name})
-                  elif isinstance(node, ast.ClassDef):
-                      classes.append({'name': node.name, 'fields': [n.target.id for n in node.body
-                          if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)]})
-                  elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                      value = node.value
-                      if len(value) < 300 and re.fullmatch(r'[A-Za-z0-9_./+-]+', value) and value.endswith(('.jsonl', '.json', '.sqlite3', '.db')):
-                          if any(k in value.lower() for k in ('queue', 'task', 'state', 'combank', 'printmail')):
-                              queues.add(value)
-              return {'functions': functions[:120], 'routes': routes[:80],
-                      'classes': classes[:80], 'queue_path_literals': sorted(queues)[:80]}
-          
-          
-          def credential_probe():
-              domains = set()
-              path = P('/root/.git-credentials')
-              if path.is_file() and path.stat().st_size <= 65536:
-                  for line in path.read_text(errors='replace').splitlines()[:100]:
-                      try:
-                          host = urllib.parse.urlsplit(line.strip()).hostname
-                          if host and re.fullmatch(r'[A-Za-z0-9.-]{1,253}', host):
-                              domains.add(host.lower())
-                      except ValueError:
-                          pass
-              result = {'domains_only': sorted(domains), 'routes': []}
-              # Git can request store/erase after authentication; this helper intentionally supports get only.
-              helper = '!f() { if [ "$1" = get ]; then git credential-store --file=/root/.git-credentials get; fi; }; f'
-              env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='Never', GIT_ASKPASS='/bin/false',
-                         GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8')
-              repos = []
-              if 'github.com' in domains:
-                  repos.append(('github', 'https://github.com/MSSTXNEWS/nox-helion-windows-build.git'))
-              if 'gitlab.com' in domains:
-                  repos.append(('gitlab', 'https://gitlab.com/s-grouptwet/nox-helion-pp-private-build.git'))
-              for kind, url in repos:
-                  rc, output = run(['git', '-c', 'credential.helper=', '-c', 'credential.helper=' + helper,
-                                    'ls-remote', '--exit-code', url, 'HEAD'], timeout=15, env=env)
-                  match = re.fullmatch(rb'([0-9a-f]{40})\s+HEAD\s*', output)
-                  result['routes'].append({'provider': kind, 'rc': rc,
-                      'authenticated_read': bool(rc == 0 and match),
-                      'head_sha': match[1].decode() if rc == 0 and match else None})
+          def checked_json(args, timeout=60):
+              rc, out, err = command(args, timeout)
+              try: result = json.loads(out)
+              except (ValueError, UnicodeError): result = {}
+              if rc:
+                  REPORT['last_subprocess'] = {'rc': rc, 'status': result.get('status'),
+                                              'stdout_sha256': sha(out), 'stderr_sha256': sha(err)}
+                  raise RuntimeError('SUBPROCESS_FAILED')
               return result
-          
-          
-          def cascade_probe():
-              result = {'errors': [], 'port_8400_owners': []}
-              for stream in ('stderr', 'stdout'):
-                  rc, raw = run(['supervisorctl', 'tail', 'nox_cascade', stream], timeout=5)
-                  text = raw.decode(errors='replace')[-32768:]
-                  numbers = re.findall(r'\[Errno (\d{1,4})\]', text)
-                  result['errors'].append({'stream': stream, 'rc': rc,
-                      'errno': int(numbers[-1]) if numbers else None,
-                      'address_in_use': bool(re.search(r'address already in use', text, re.I))})
-              rc, raw = run(['ss', '-H', '-ltnp', 'sport', '=', ':8400'])
-              pids = sorted({int(p) for p in re.findall(rb'pid=(\d+)', raw)})[:8]
-              for pid in pids:
-                  base = P('/proc') / str(pid)
-                  row = {'pid': pid}
-                  try:
-                      fields = (base / 'stat').read_text().rsplit(')', 1)[1].split()
-                      row.update(ppid=int(fields[1]), start_ticks=int(fields[19]))
-                      row['executable'] = os.readlink(base / 'exe')
-                      row['cwd'] = os.readlink(base / 'cwd')
-                      args = (base / 'cmdline').read_bytes().decode(errors='replace').split('\0')
-                      row['nox_source_paths'] = [a for a in args if re.fullmatch(r'/workspace/nox/[A-Za-z0-9_./+-]+\.py', a)][:8]
-                  except (OSError, ValueError, IndexError):
-                      row['vanished_or_unreadable'] = True
-                  result['port_8400_owners'].append(row)
-              return result
-          
-          
-          def drive_remotes():
-              rc, raw = run(['rclone', 'listremotes', '--long'])
-              config = configparser.ConfigParser(interpolation=None)
-              try:
-                  config.read('/root/.config/rclone/rclone.conf')
-              except configparser.Error:
-                  pass
-              remotes = []
-              for line in raw.decode(errors='replace').splitlines()[:16]:
-                  match = re.fullmatch(r'([A-Za-z0-9_. -]{1,80}):\s+drive\s*', line)
-                  if not match:
-                      continue
-                  name = match[1]
-                  root = config.get(name, 'root_folder_id', fallback='')
-                  remotes.append({'name': name,
-                      'root_folder_id': root if re.fullmatch(r'[A-Za-z0-9_-]{1,150}', root) else None,
-                      'shared_drive': bool(config.get(name, 'team_drive', fallback='')),
-                      'service_account': bool(config.get(name, 'service_account_file', fallback='')
-                                              or config.get(name, 'service_account_credentials', fallback=''))})
-              REPORT['drive_remote_metadata_only'] = {'rc': rc, 'remotes': remotes}
-              return [r['name'] for r in remotes if not r['shared_drive'] and not r['service_account']]
-          
-          
-          def export_to_drive(bundle):
-              raw = json.dumps(bundle, sort_keys=True, ensure_ascii=True).encode()
-              if len(raw) > 2097152:
-                  return {'status': 'ARTIFACT_SIZE_LIMIT'}
-              name = 'NOX_ACI_RUNTIME_SOURCE_' + REPORT['nonce'] + '.json'
-              flags = ['--drive-root-folder-id', FOLDER, '--drive-auth-owner-only',
-                       '--retries', '1', '--low-level-retries', '1', '--contimeout', '5s', '--timeout', '15s']
-              attempts = []
-              for remote in drive_remotes():
-                  rc, observed = run(['rclone', 'lsjson', remote + ':', '--stat'] + flags, timeout=25)
-                  try:
-                      data = json.loads(observed) if rc == 0 else {}
-                  except (ValueError, UnicodeError):
-                      data = {}
-                  folder_match = isinstance(data, dict) and data.get('IsDir') is True and data.get('ID') == FOLDER
-                  attempt = {'remote_name': remote, 'folder_stat_rc': rc, 'exact_folder_id_match': folder_match}
-                  pin_rc, pinned = run(['rclone', 'cat', remote + ':NOX_ACI_SYSTEMIR_PRINT_20261210.zip',
-                                        '--head', '31493'] + flags, timeout=25)
-                  pinned_match = pin_rc == 0 and len(pinned) == 31492 and sha(pinned) == '77c053843d9c721b4be22885c552a063a9e0a0aa2d7215fc4359141f9b45c42f'
-                  attempt.update(pinned_source_read_rc=pin_rc, pinned_source_sha256_matches=pinned_match)
-                  attempts.append(attempt)
-                  if not folder_match and not pinned_match:
-                      continue
-                  with tempfile.TemporaryDirectory(prefix='nox-aci-source-inspection-') as tmp:
-                      path = P(tmp) / name
-                      path.write_bytes(raw); path.chmod(0o600)
-                      rc, _ = run(['rclone', 'copyto', '--immutable', str(path), remote + ':' + name] + flags, timeout=45)
-                  attempt['upload_rc'] = rc
-                  if rc != 0:
-                      continue
-                  rc, readback = run(['rclone', 'cat', remote + ':' + name, '--head', '2097153'] + flags, timeout=35)
-                  attempt['readback_rc'] = rc
-                  exact = rc == 0 and readback == raw
-                  attempt['readback_sha256_matches'] = exact
-                  return {'status': 'PRIVATE_SOURCE_EXPORT_VERIFIED' if exact else 'UPLOAD_WITHOUT_VERIFIED_READBACK',
-                          'folder_id': FOLDER, 'filename': name, 'sha256': sha(raw), 'bytes': len(raw),
-                          'attempts': attempts}
-              return {'status': 'PRIVATE_FOLDER_BINDING_UNAVAILABLE', 'folder_id': FOLDER, 'attempts': attempts}
           
           
           def main():
-              os.umask(0o077)
               if time.time() > int(os.environ['NOX_PROBE_EXPIRES_EPOCH']):
-                  REPORT['status'] = 'EXPIRED_NO_PROBE'; return 75
-              cid = os.environ.get('CONTAINER_ID', '')
-              if socket.gethostname() != '72296b36d311' or not P('/workspace/nox').is_dir() or (cid.isdigit() and cid != '62038702'):
-                  REPORT['status'] = 'IDENTITY_MISMATCH'; return 75
-              REPORT['credential_store_get_only'] = credential_probe()
-              REPORT['cascade'] = cascade_probe()
-              rows = []
-              for filename in FILES:
-                  p = P(filename); row = {'path': filename, 'exists': p.is_file()}
-                  if not str(p.resolve()).startswith('/workspace/nox/'):
-                      row.update(source_omitted=True, omission='SOURCE_PATH_OUTSIDE_NOX')
-                      rows.append(row); continue
-                  if p.is_file() and p.stat().st_size <= 524288:
-                      raw = p.read_bytes(); row.update(raw_sha256=sha(raw), bytes=len(raw))
-                      if filename == FILES[0] and sha(raw) == PUBLIC_SELFWORK_SHA:
-                          row.update(public_source_exact_match=True, source_omitted=True, redacted=False)
-                      else:
-                          try:
-                              source, count = redact(raw)
-                              row.update(source_text=source, exported_sha256=sha(source.encode()),
-                                         redacted=count > 0, redaction_count=count, ast=metadata(source))
-                          except (UnicodeError, SyntaxError, ValueError, IndexError):
-                              row.update(source_omitted=True, omission='SOURCE_PARSE_UNAVAILABLE')
-                  rows.append(row)
-              bundle = {'schema': 'nox.aci.k1.private-runtime-sources.v1',
-                        'nonce': REPORT['nonce'], 'created_utc': REPORT['observed_utc'], 'files': rows}
-              REPORT['source_metadata_only'] = [{k: v for k, v in row.items() if k not in ('source_text', 'ast')} for row in rows]
-              REPORT['private_export'] = export_to_drive(bundle)
-              REPORT['status'] = 'SOURCE_INSPECTION_COMPLETED'
-              return 0 if REPORT['private_export']['status'] == 'PRIVATE_SOURCE_EXPORT_VERIFIED' else 75
+                  raise RuntimeError('EXPIRED_NO_INSTALL')
+              if socket.gethostname() != '72296b36d311' or os.environ.get('CONTAINER_ID') != '62038702' or os.geteuid() != 0:
+                  raise RuntimeError('TARGET_IDENTITY_MISMATCH')
+              if not ROOT.is_dir() or ROOT.is_symlink() or not (ROOT / 'ops').is_dir():
+                  raise RuntimeError('RUNTIME_ROOT_MISMATCH')
+              stage_parent = ROOT / 'state/ops'
+              if not stage_parent.is_dir() or stage_parent.is_symlink():
+                  raise RuntimeError('STAGING_PARENT_MISMATCH')
+              stage = stage_parent / ('aci-systemir-' + CODE_COMMIT[:12])
+              if stage.is_symlink(): raise RuntimeError('SYMLINK_STAGE')
+              stage.mkdir(mode=0o700, exist_ok=True)
+              archive = stage / 'source-package.zip'
+              if archive.is_symlink(): raise RuntimeError('SYMLINK_ARCHIVE')
+              if not archive.exists() or sha(archive.read_bytes()) != ZIP_SHA:
+                  config = configparser.ConfigParser(interpolation=None, strict=False)
+                  config.read('/root/.config/rclone/rclone.conf')
+                  remotes = [s for s in config.sections() if config.get(s, 'type', fallback='') == 'drive']
+                  if len(remotes) != 1: raise RuntimeError('AMBIGUOUS_EXISTING_DRIVE_ROUTE')
+                  fd, download_name = tempfile.mkstemp(prefix='.download_', dir=stage)
+                  os.close(fd)
+                  try:
+                      rc, out, err = command(['rclone', 'copyto', remotes[0] + ':' + FILE_NAME, download_name,
+                          '--drive-root-folder-id', FOLDER_ID, '--retries', '1', '--low-level-retries', '1',
+                          '--contimeout', '8s', '--timeout', '25s', '--stats', '0', '--log-level', 'ERROR'], 50)
+                      if rc:
+                          REPORT['transfer'] = {'rc': rc, 'stderr_sha256': sha(err)}
+                          raise RuntimeError('PRIVATE_SOURCE_TRANSFER_FAILED')
+                      data = P(download_name).read_bytes()
+                      if len(data) != 31492 or sha(data) != ZIP_SHA: raise RuntimeError('PACKAGE_HASH_MISMATCH')
+                      atomic(archive, data)
+                  finally:
+                      if P(download_name).exists(): P(download_name).unlink()
+              if sha(archive.read_bytes()) != ZIP_SHA: raise RuntimeError('PACKAGE_HASH_MISMATCH')
+              with zipfile.ZipFile(archive) as z:
+                  infos = z.infolist()
+                  if len(infos) != 12 or sum(i.file_size for i in infos) > 400000:
+                      raise RuntimeError('PACKAGE_LIMIT_MISMATCH')
+                  manifest_raw = z.read('evidence/package_manifest.json')
+                  if sha(manifest_raw) != MANIFEST_SHA: raise RuntimeError('MANIFEST_HASH_MISMATCH')
+                  manifest = json.loads(manifest_raw)
+                  pins = {r['path']: r for r in manifest['files']}
+                  if {i.filename for i in infos} != set(pins) | {'evidence/package_manifest.json'}:
+                      raise RuntimeError('PACKAGE_CONTENT_MISMATCH')
+                  for info in infos:
+                      rel = P(info.filename)
+                      if rel.is_absolute() or '..' in rel.parts or not rel.parts or stat.S_ISLNK(info.external_attr >> 16):
+                          raise RuntimeError('UNSAFE_ARCHIVE_PATH')
+                      raw = z.read(info.filename)
+                      if info.filename in pins and (len(raw) != pins[info.filename]['bytes'] or sha(raw) != pins[info.filename]['sha256']):
+                          raise RuntimeError('SOURCE_PIN_MISMATCH')
+                      target = stage / rel
+                      for parent in target.parents:
+                          if parent == stage: break
+                          if parent.exists() and parent.is_symlink(): raise RuntimeError('SYMLINK_STAGE_PARENT')
+                      target.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+                      if target.exists() and target.read_bytes() != raw: raise RuntimeError('STAGE_COLLISION')
+                      if not target.exists(): atomic(target, raw)
+              upstream = ROOT / 'control_repo/deploy'
+              applied = checked_json(['/usr/bin/python3', '-B', str(stage / 'deploy/nox_system_ir_print_apply.py'),
+                  '--root', str(ROOT), '--source-dir', str(stage), '--upstream-dir', str(upstream), '--apply'])
+              if applied.get('status') != 'SOURCE_MODULE_INSTALLED_VERIFIED' or applied.get('source_readback_sha256') != MODULE_SHA:
+                  raise RuntimeError('INSTALL_READBACK_FAILED')
+              if any(applied.get(k) is not False for k in ('native_accepted', 'native_handler_bound', 'service_restarted')):
+                  raise RuntimeError('UNEXPECTED_INSTALL_STAGE')
+              test_lines = applied.get('tests_summary', [])
+              if not any('Ran 38 tests' in s for s in test_lines) or 'OK' not in test_lines:
+                  raise RuntimeError('TEST_COUNT_READBACK_MISMATCH')
+              report_dir = ROOT / 'control_reports'
+              if report_dir.is_symlink(): raise RuntimeError('SYMLINK_REPORTS')
+              report_dir.mkdir(mode=0o700, exist_ok=True)
+              common = ['/usr/bin/python3', '-B', str(ROOT / 'ops/nox_system_ir_v1.py'),
+                        '--codec', str(upstream / 'nox_supercode_binary_v12_13.py'),
+                        '--registry', str(upstream / 'nox_supercode_v12_contract.json')]
+              invocation = checked_json(common + ['print', str(stage / 'examples/nox_system_ir_pilot.json')], 20)
+              if invocation.get('source_sha256') != MODULE_SHA or invocation.get('status') != 'DESIGN_VALIDATED_SOURCE_ONLY':
+                  raise RuntimeError('NATIVE_CLI_INVOCATION_FAILED')
+              invocation_path = report_dir / 'aci-systemir-native-cli-20261210.json'
+              atomic(invocation_path, json.dumps(invocation, sort_keys=True).encode())
+              reconciled = checked_json(common + ['reconcile', '--root', str(ROOT), '--invocation-report', str(invocation_path)], 20)
+              if reconciled.get('status') != 'INSTALLED_SOURCE_VERIFIED' or reconciled.get('invocation_report', {}).get('status') != 'MATCHES_INSTALLED_SOURCE':
+                  raise RuntimeError('RECONCILE_MISMATCH')
+              if reconciled.get('installed_source_sha256') != MODULE_SHA or reconciled.get('native_accepted') is not False:
+                  raise RuntimeError('RECONCILE_SOURCE_MISMATCH')
+              REPORT.update(status='SOURCE_MODULE_INSTALLED_AND_INVOKED_ON_K1', source_sha256=MODULE_SHA,
+                            package_sha256=ZIP_SHA, manifest_sha256=MANIFEST_SHA, stage_path=str(stage),
+                            installed_path=str(ROOT / 'ops/nox_system_ir_v1.py'), tests=38,
+                            registry_entries=applied['dependency_check']['registry_entries'],
+                            frame_bytes=applied['dependency_check']['frame_bytes'],
+                            cli_invocation_sha256=sha(json.dumps(invocation, sort_keys=True).encode()),
+                            cli_model_sha256=invocation['model_sha256'], pareto_frontier_refs=invocation['pareto_frontier_refs'],
+                            source_reconcile=reconciled['status'],
+                            live_source_sha256=reconciled['runtime_source_sha256'])
+              atomic(report_dir / 'aci-systemir-install-20261210.json', json.dumps(REPORT, sort_keys=True).encode())
+              return 0
           
           
           try:
-              status = main()
+              result = main()
           except Exception as error:
-              REPORT.update(status='SOURCE_INSPECTION_ERROR', error_class=type(error).__name__)
-              status = 75
+              REPORT.update(status='INSTALL_FAILED', error_class=type(error).__name__)
+              if type(error) is RuntimeError: REPORT['reason_code'] = str(error)
+              result = 75
           print(json.dumps(REPORT, sort_keys=True))
-          raise SystemExit(status)
+          raise SystemExit(result)
           PY
+
