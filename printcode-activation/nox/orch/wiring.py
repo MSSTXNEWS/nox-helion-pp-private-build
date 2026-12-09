@@ -244,3 +244,24 @@ def build_pool(cfg: dict, backend=None, tester=None, probe=None, **kw) -> PoolLo
 def build_council(cfg: dict, backend=None):
     from ..council.council import Council
     return Council(build_port(cfg, backend))
+
+
+def build_live_chat(cfg: dict, backend=None) -> dict:
+    """ЖИВОЙ слой веба на порту совета: OwnerPort (/live*, /owner/*) всегда; DraftService+TurnService (/api/draft, /api/turn) ТОЛЬКО если владелец назначил
+    cfg["consilium"] = {advisors:[2..4], critic, assembler, fast} (имена моделей — HOLD владельца). Нет назначения -> chat=None (честный HOLD, 503), live работает без residency.
+    Подъём весов не делается: executor не передаётся (promote/demote — только внешний runner под EXEC_ENABLED_BY_OWNER)."""
+    from . import liveness, chatapi, answer_cascade as AC
+    from .step0cascade import Sources
+    from ..models import residency as RS
+    cs = cfg.get("consilium") or {}
+    if not (isinstance(cs.get("advisors"), list) and 2 <= len(cs["advisors"]) <= 4 and cs.get("critic") and cs.get("assembler")):
+        return {"live": liveness.OwnerPort(), "chat": None, "why": "HOLD_CONSILIUM_NOT_DESIGNATED"}
+    reg = build_registry(cfg); root = Path(cfg.get("models_root") or ".")
+    on_disk = lambda n: bool(reg.get(n).local_dir) and (root / reg.get(n).local_dir).exists()
+    res = RS.Residency(reg, tuple(cs["advisors"]), on_disk); res.designate_roles(cs["critic"], cs["assembler"])
+    if cs.get("fast"): res.designate_fast(cs["fast"])
+    port = liveness.OwnerPort(residency=res); mp = build_port(cfg, backend); call = lambda m, p: mp.call(m, p)
+    from ..memory.s03 import S03
+    src = Sources(); roles = AC.Roles(cs["critic"], cs["assembler"])
+    chat = {"draft": chatapi.DraftService(res, call, cs.get("fast"), src, port=port), "turn": chatapi.TurnService(res, call, src, roles, port=port, s03=S03.open())}
+    return {"live": port, "chat": chat, "residency": res, "why": None}

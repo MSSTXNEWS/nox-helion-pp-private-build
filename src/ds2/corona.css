@@ -1,0 +1,367 @@
+/* NOX · «ЗАТМЕНИЕ» — токены/сниппеты ECL-S00…S11, THEME-ALIAS-01, Монолит/HUD (разд. 26–29), цвета сцены (C-1), крючки Конструктора, WOW-lite.
+   Всё за prefers-reduced-motion и html[data-eco]. Цвета только из токенов мира/схемы. */
+@property --a  { syntax:'<angle>';  inherits:false; initial-value:0deg; }
+@property --p  { syntax:'<number>'; inherits:false; initial-value:0; }
+@property --br { syntax:'<number>'; inherits:true;  initial-value:1; }
+/* THEME-ALIAS-01 */
+:root,[data-nox-world]{
+  --nox-acc:var(--nox-accent); --nox-acc-hi:var(--nox-accent-2); --nox-hue:var(--h); --nox-chroma:var(--cc);
+  --nox-pulse-hz:var(--scene-pulse-hz,.55); --nox-bg-0:var(--nox-bg); --nox-bg-1:var(--nox-surface); --nox-bg-2:var(--nox-surface-2);
+  --nox-breath:5.5s; --nox-corona-w:1.5px; --nox-corona-speed:12s; --nox-d-page:520ms;
+  --nox-font-head:'Tektur','Inter Variable','Inter',system-ui,sans-serif;
+  /* C-1: каналы цвета сцены (солнце / сцена / корона) */
+  --hs:var(--nox-hue-sun,var(--h)); --hc:var(--nox-hue-crown,var(--h));
+}
+@keyframes nox-breathe{0%,100%{--br:.94}50%{--br:1.06}}
+@keyframes nox-spin{to{--a:360deg}}
+@keyframes nox-rot{to{transform:rotate(360deg)}}
+@keyframes nox-run{to{background-position:0 -200%}}
+@media (prefers-reduced-motion:reduce){:root{--nox-breath:0s}}
+/* ---------- ECL-S01: орб-корона (чистый CSS-компонент .nx-orb и апгрейд <nox-orb> присутствия) ---------- */
+.nx-orb,nox-orb{--s:28px;position:relative;display:inline-grid;place-items:center;width:var(--s);height:var(--s);flex:none;contain:layout}
+.nx-orb>i,nox-orb>i{position:absolute;border-radius:50%;pointer-events:none}
+.nx-orb .core,nox-orb .core{inset:18%;background:radial-gradient(circle at 35% 30%,oklch(.32 .02 var(--nox-hue,40)),oklch(.08 .01 var(--nox-hue,40)) 70%);box-shadow:inset 0 0 6px oklch(1 0 0/.12)}
+.nx-orb .corona,nox-orb .corona{inset:6%;padding:var(--nox-corona-w);background:conic-gradient(from var(--a),transparent 0 55%,var(--nox-acc-hi) 80%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:nox-spin var(--spd,12s) linear infinite;transform:scale(var(--br))} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+.nx-orb .rays,nox-orb .rays{inset:-35%;opacity:.45;background:repeating-conic-gradient(from var(--a),var(--nox-acc-hi) 0 1.2deg,transparent 1.2deg 15deg);
+  -webkit-mask:radial-gradient(circle,transparent 30%,#000 38%,transparent 70%);mask:radial-gradient(circle,transparent 30%,#000 38%,transparent 70%);animation:nox-spin 60s linear infinite reverse;filter:blur(.6px)}
+.nx-orb .halo,nox-orb .halo{inset:-20%;background:radial-gradient(circle,color-mix(in oklch,var(--nox-acc-hi) 35%,transparent),transparent 62%);animation:nox-breathe var(--nox-breath) ease-in-out infinite;transform:scale(var(--br))} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+.nx-orb[data-state=thinking],nox-orb[data-s=think],nox-orb[data-s=speak],nox-orb[data-think]{--spd:3s}
+.nx-orb[data-state=offline] .corona,nox-orb[data-s=na] .corona{animation:none;background:none;border:1.5px solid oklch(.6 0 0/.5);-webkit-mask:none;mask:none}
+.nx-orb[data-state=offline] :is(.halo,.rays),nox-orb[data-s=na] :is(.halo,.rays){display:none}
+.nx-orb[data-state=error]{--nox-acc-hi:oklch(.68 .21 25)}
+nox-orb .orb-core{display:none}
+nox-orb{--s:30px}nox-orb .orb-txt{position:absolute;left:100%;margin-left:6px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){:is(.nx-orb,nox-orb) :is(.corona,.rays,.halo){animation:none}}
+html[data-eco] :is(.nx-orb,nox-orb) :is(.corona,.rays,.halo){animation:none}html[data-eco] :is(.nx-orb,nox-orb) .rays{display:none}
+html[data-nox-scheme=day] .nx-orb .core,html[data-nox-scheme=day] nox-orb .core{box-shadow:0 0 0 1px oklch(.2 .01 var(--nox-hue,40)/.2)}
+.nx-orb.flash{animation:nox-flash .6s cubic-bezier(.22,.8,.24,1)}@keyframes nox-flash{50%{filter:brightness(1.8)}}
+/* ---------- ECL-S04: переход «Затмение» (520 мс, UNI-03) ---------- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){clip-path:circle(0 at var(--ex,50%) var(--ey,50%));animation:nox-eclipse var(--nox-d-page,520ms) cubic-bezier(.22,.8,.24,1) forwards}
+::view-transition-old(root){z-index:0}
+@keyframes nox-eclipse{to{clip-path:circle(var(--er,150vmax) at var(--ex,50%) var(--ey,50%))}}
+.nox-eclipse-ring{position:fixed;left:var(--ex);top:var(--ey);width:0;height:0;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1.5px var(--nox-acc-hi),0 0 24px 4px color-mix(in oklch,var(--nox-acc-hi) 50%,transparent);translate:-50% -50%;z-index:2147483000}
+/* ---------- ECL-S06: «Рассвет» (шапка экрана вместо цветных плашек) ---------- */
+.nox-dawn{position:absolute;inset:0 0 auto 0;height:var(--nox-dawn-h,140px);pointer-events:none;z-index:0;
+  background:radial-gradient(120% 90% at 18% -10%,color-mix(in oklch,var(--nox-acc) 22%,transparent),transparent 60%),linear-gradient(180deg,color-mix(in oklch,var(--nox-acc) 10%,transparent),transparent);
+  -webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
+.nox-dawn::after{content:"";position:absolute;inset:0;opacity:.03;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+html[data-nox-scheme=kino] .nox-dawn{background:radial-gradient(120% 90% at 18% -10%,color-mix(in oklch,var(--nox-acc) 30%,transparent),transparent 60%),linear-gradient(180deg,color-mix(in oklch,var(--nox-acc) 14%,transparent),transparent)}
+@media (prefers-reduced-motion:no-preference){.nox-dawn{transition:background 900ms}}
+html[data-eco] .nox-dawn::after{display:none}
+#view>.page,#view .page{position:relative}#view .page>.nox-dawn~*{position:relative;z-index:1}
+/* ---------- ECL-S08: корона-фокус ---------- */
+:where(button,a,input,textarea,[tabindex]):focus-visible{outline:none;box-shadow:0 0 0 1.5px var(--nox-acc-hi),0 0 0 4px color-mix(in oklch,var(--nox-acc) 25%,transparent)}
+.nox-corona{position:relative;border-radius:inherit}
+.nox-corona::before{content:"";position:absolute;inset:-1.5px;border-radius:inherit;padding:var(--sp-0);pointer-events:none;opacity:0;transition:opacity var(--dur-2);background:conic-gradient(from var(--a),transparent 0 55%,var(--nox-acc-hi) 80%,transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:nox-spin var(--nox-corona-speed) linear infinite} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+.nox-corona:is(:hover,:focus-visible,[aria-current],.is-active)::before{opacity:1}
+nox-side a[aria-current]{position:relative}nox-side a[aria-current]::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:var(--sp-0);pointer-events:none;background:conic-gradient(from var(--a),transparent 0 55%,var(--nox-acc-hi) 80%,transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:nox-spin 12s linear infinite;opacity:.8} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+@media (prefers-reduced-motion:reduce){.nox-corona::before,nox-side a[aria-current]::before{animation:none}}
+html[data-eco] nox-side a[aria-current]::before{animation:none}
+/* ---------- ECL-S10: кромка-нота ответа ---------- */
+nox-chat .msg.assistant .bub{position:relative;padding-inline-start:var(--sp-4)}
+nox-chat .msg.assistant .bub::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:var(--nox-note-w,2px);border-radius:var(--r-1);background:linear-gradient(180deg,var(--nox-mood,var(--nox-acc)),color-mix(in oklch,var(--nox-mood,var(--nox-acc)) 30%,transparent))}
+nox-chat .msg.assistant.crown .bub::before{background:linear-gradient(180deg,transparent,var(--nox-acc-hi),transparent) 0 0/100% 200%;animation:nox-run 1.4s linear infinite} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+@media (prefers-reduced-motion:reduce){nox-chat .msg.assistant.crown .bub::before{animation:none}}
+/* ---------- ECL-S09: «Итоги дня» ---------- */
+nox-daily{display:flex;gap:var(--sp-3);overflow-x:auto;scroll-snap-type:x mandatory;padding:var(--sp-1) var(--sp-0) var(--sp-2);scrollbar-width:none}
+nox-daily .d{flex:0 0 min(30vw,168px);aspect-ratio:9/16;scroll-snap-align:start;border-radius:var(--r-4);position:relative;isolation:isolate;padding:var(--sp-4);display:flex;flex-direction:column;justify-content:flex-end;gap:var(--sp-1);color:oklch(.97 .004 var(--nox-hue));
+  background:radial-gradient(90% 60% at 20% 0,color-mix(in oklch,var(--nox-acc) 40%,transparent),transparent 70%),oklch(.16 .012 var(--nox-hue));box-shadow:0 8px 24px -10px oklch(.3 .05 var(--nox-hue)/.35);font-size:var(--t-3)}
+nox-daily .d::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:var(--sp-0);z-index:-1;background:conic-gradient(var(--nox-acc-hi) calc(var(--p)*1turn),oklch(1 0 0/.12) 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+nox-daily .d h3{margin:0;font:600 var(--t-2) var(--nox-font-body);letter-spacing:.08em;text-transform:uppercase;opacity:.8}nox-daily .d b{font:650 2.1rem/1 var(--nox-font-head);font-variant-numeric:tabular-nums}
+nox-daily .d.full{position:fixed;inset:8vh 8vw;aspect-ratio:auto;flex:none;z-index:100;font-size:var(--t-4)}nox-daily .d .nox-seal-row{margin-top:6px;display:flex;gap:var(--sp-2);align-items:center;font-size:var(--t-1);opacity:.85}
+/* ---------- ECL-S07: печать доверия ---------- */
+nox-seal{display:inline-flex;width:16px;height:16px;cursor:help;vertical-align:middle;flex:none}
+/* ---------- ECL-S11: хаб-констелляция ---------- */
+nox-hub{display:block;position:relative}nox-hub .tile{transition:filter var(--dur-2)}
+/* ---------- Монолит (MON/HUD, THEME-07) ---------- */
+.hud{--c:10px;--lw:1px;position:relative;isolation:isolate;padding:var(--sp-5);color:var(--nox-text);background:var(--nox-bg-1);
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));box-shadow:inset 0 1px 0 var(--nox-rim,oklch(1 0 0/.18))}
+.hud::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;padding:var(--lw);
+  background:linear-gradient(var(--nox-acc),var(--nox-acc)) 0 var(--c)/1.5px 12px no-repeat,linear-gradient(var(--nox-acc),var(--nox-acc)) var(--c) 0/12px 1.5px no-repeat,
+    linear-gradient(var(--nox-acc),var(--nox-acc)) 100% calc(100% - var(--c))/1.5px 12px no-repeat,linear-gradient(var(--nox-acc),var(--nox-acc)) calc(100% - var(--c)) 100%/12px 1.5px no-repeat,linear-gradient(var(--nox-line),var(--nox-line));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html[data-nox-scheme=kino] :is(.panel,.col,.hm-card){--c:10px;position:relative;isolation:isolate;border:0;border-radius:0;box-shadow:inset 0 1px 0 var(--nox-rim,oklch(1 0 0/.18));
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+html[data-nox-scheme=kino] :is(.panel,.hm-card)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;padding:1px;
+  background:linear-gradient(var(--nox-acc),var(--nox-acc)) 0 var(--c)/1.5px 12px no-repeat,linear-gradient(var(--nox-acc),var(--nox-acc)) var(--c) 0/12px 1.5px no-repeat,
+    linear-gradient(var(--nox-acc),var(--nox-acc)) 100% calc(100% - var(--c))/1.5px 12px no-repeat,linear-gradient(var(--nox-acc),var(--nox-acc)) calc(100% - var(--c)) 100%/12px 1.5px no-repeat,linear-gradient(var(--nox-line),var(--nox-line));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html[data-nox-scheme=kino] nox-chat :is(.col,.panel){clip-path:none;border:1px solid var(--nox-line);border-radius:var(--r-2)}html[data-nox-scheme=kino] nox-chat :is(.col,.panel)::before{display:none}
+.mon-stone{position:relative}.mon-stone::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.035;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.2 -.1'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>")}
+html[data-nox-scheme=kino] #view::after{content:"";position:fixed;inset:52px 0 0 0;pointer-events:none;opacity:.03;mix-blend-mode:overlay;z-index:0;background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 3px)}
+html[data-eco] .mon-stone::after,html[data-eco] #view::after{display:none}
+.hud-rings{position:absolute;pointer-events:none}.hud-rings.spin{animation:nox-rot 120s linear infinite;transform-origin:50% 50%}html[data-eco] .spin{animation:none}@media (prefers-reduced-motion:reduce){.hud-rings.spin{animation:none}} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+.hud-react{position:relative}.hud-react::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;padding:var(--sp-0);opacity:0;transition:opacity var(--dur-3);background:radial-gradient(120px circle at var(--mx,50%) var(--my,50%),var(--nox-acc-hi),transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.hud-react.is-near::after{opacity:.5}@media (prefers-reduced-motion:reduce){.hud-react::after{display:none}}
+html[data-nox-scheme=kino] :is(.panel,.hm-card,.fx-card){--nox-hud:1}
+nox-gauge{display:inline-block;width:var(--g,120px)}
+.hud-col{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-4);align-items:start}
+.hud-g{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);font-size:var(--t-2);color:var(--nox-text-2)}
+/* ---------- Схемы: День (мир-окрашенный), Монолит/Кино, OLED. Токены на любом элементе (превью плиток) ---------- */
+[data-nox-scheme="day"][data-nox-world="chronos"]{--nox-day-hue:78}[data-nox-scheme="day"][data-nox-world="somnium"]{--nox-day-hue:285}
+[data-nox-scheme="day"][data-nox-world="forge"]{--nox-day-hue:28}[data-nox-scheme="day"][data-nox-world="synapse"]{--nox-day-hue:205}
+[data-nox-scheme="kino"]{color-scheme:dark;--nox-bg:oklch(.11 .006 var(--h));--nox-surface:oklch(.15 .007 var(--h)/.92);--nox-surface-2:oklch(.19 .008 var(--h)/.94);--nox-line:oklch(1 0 0/.09);--nox-rim:oklch(1 0 0/.18);
+  --nox-text:oklch(.95 .004 var(--h));--nox-text-dim:oklch(.78 .008 var(--h));--nox-text-2:oklch(.78 .008 var(--h));--nox-radius:6px;--nox-shadow:0 1px 0 #000;--nox-blur:12px;--nox-glow:0 0 16px -6px color-mix(in oklch,var(--nox-accent) 50%,transparent)}
+[data-nox-scheme="kino"][data-nox-world="synapse"]{--nox-radius:6px 2px 6px 2px}
+[data-nox-scheme="oled"]{color-scheme:dark;--nox-bg:#000;--nox-surface:oklch(.10 .004 var(--h));--nox-surface-2:oklch(.14 .005 var(--h));--nox-line:oklch(1 0 0/.08);--nox-text:oklch(.96 .004 var(--h));--nox-text-dim:oklch(.74 .008 var(--h));--nox-text-2:oklch(.74 .008 var(--h));
+  --nox-shadow:none;--nox-blur:0px;--nox-glow:0 0 18px -6px color-mix(in oklch,var(--nox-accent) 40%,transparent);--scene-neb-a:oklch(.06 .02 var(--h));--scene-neb-b:oklch(.04 .02 var(--h))}
+html[data-nox-scheme="oled"] body,html[data-nox-scheme="oled"] nox-head,html[data-nox-scheme="oled"] nox-side{background:#000}
+html[data-nox-scheme="oled"] :where(.panel,.col,.hm-card,nox-head,nox-side){backdrop-filter:none!important}
+/* ---------- Конструктор: крючки вариантов (C-1) — один набор правил под html[data-nox-<слой>] ---------- */
+:is(html,.con-pv)[data-nox-card="plate"] :is(.panel,.col,.hm-card,.pv-card){background:var(--nox-surface);border:0;border-radius:var(--nox-radius);box-shadow:inset 0 1px 0 var(--nox-rim,oklch(1 0 0/.12)),var(--nox-shadow)}
+:is(html,.con-pv)[data-nox-card="line"] :is(.panel,.hm-card,.pv-card){background:transparent;border:0;border-top:1px solid var(--nox-line);border-radius:0;box-shadow:none}
+:is(html,.con-pv)[data-nox-card="glass"] :is(.panel,.hm-card,.pv-card){background:color-mix(in oklch,var(--nox-surface) 70%,transparent);backdrop-filter:blur(var(--nox-blur,12px)) saturate(1.4)}
+:is(html,.con-pv)[data-nox-card="paper"] :is(.panel,.hm-card,.pv-card){background:oklch(.985 .01 85);color:oklch(.2 .01 85);border:1px solid oklch(.85 .02 85);box-shadow:0 2px 6px oklch(.3 .05 85/.12)}
+:is(html,.con-pv)[data-nox-card="bento"] :is(.panel,.hm-card,.pv-card){border-radius:var(--r-4);border:1px solid var(--nox-line);box-shadow:var(--nox-shadow)}
+:is(html,.con-pv)[data-nox-card="hud"] :is(.panel,.hm-card,.pv-card){border-radius:0;border:1px solid var(--nox-line-strong);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+:is(html,.con-pv)[data-nox-btn="flat"] :is(.pv-btn,wa-button,.btn,.fx-chip)::part(base),:is(html,.con-pv)[data-nox-btn="flat"] :is(.pv-btn,.btn,.fx-chip){background:transparent;border:1px solid var(--nox-line-strong);box-shadow:none}
+:is(html,.con-pv)[data-nox-btn="shine"] :is(.pv-btn,.btn,.fx-chip,.tile,.fx-tile){background-image:linear-gradient(115deg,transparent 40%,oklch(1 0 0/.35) 50%,transparent 60%);background-size:250% 100%;background-position:120% 0;transition:background-position var(--dur-3) var(--nox-var(--ease-out),var(--ease-out))}
+:is(html,.con-pv)[data-nox-btn="shine"] :is(.pv-btn,.btn,.fx-chip,.tile,.fx-tile):hover{background-position:-20% 0}
+:is(html,.con-pv)[data-nox-btn="hud"] :is(.pv-btn,.btn,.fx-chip,.fx-tile){border-radius:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+:is(html,.con-pv)[data-nox-btn="magnet"] :is(.pv-btn,.btn,.fx-chip,.fx-tile){transition:transform var(--dur-2) var(--nox-var(--ease-out),var(--ease-out))}
+html[data-nox-density="compact"]{--nox-pad:8px}html[data-nox-density="airy"]{--nox-pad:clamp(20px,3vw,36px)}
+html[data-nox-bg="aurora"] #view::before,html[data-nox-bg="mesh"] #view::before{content:"";position:fixed;inset:52px 0 0 0;pointer-events:none;z-index:0;
+  background:radial-gradient(40% 50% at 15% 0,color-mix(in oklch,var(--nox-acc) 18%,transparent),transparent 70%),radial-gradient(35% 45% at 90% 10%,color-mix(in oklch,var(--nox-acc-hi) 14%,transparent),transparent 70%)}
+html[data-nox-bg="aurora"] #view::before{animation:nox-aur 18s ease-in-out infinite alternate;filter:blur(8px)}@keyframes nox-aur{to{transform:translate3d(3%,2%,0) scale(1.05)}} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+html[data-nox-bg="stars"] #view::before,html[data-nox-bg="grid"] #view::before{content:"";position:fixed;inset:52px 0 0 0;pointer-events:none;z-index:0;opacity:.5}
+html[data-nox-bg="stars"] #view::before{background:radial-gradient(1px 1px at 20% 30%,var(--nox-text-dim),transparent),radial-gradient(1px 1px at 70% 60%,var(--nox-text-dim),transparent),radial-gradient(1.5px 1.5px at 45% 80%,var(--nox-acc-hi),transparent),radial-gradient(1px 1px at 85% 20%,var(--nox-text-dim),transparent)}
+html[data-nox-bg="grid"] #view::before{background:linear-gradient(var(--nox-line) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,var(--nox-line) 1px,transparent 1px) 0 0/32px 32px}
+html[data-nox-bg="none"] #view::before{display:none}
+html[data-eco] #view::before{animation:none!important;filter:none!important}@media (prefers-reduced-motion:reduce){#view::before{animation:none!important}}
+#view>*{position:relative;z-index:1}
+html[data-nox-menu="dock"] nox-side{width:64px}html[data-nox-menu="dock"] nox-side a span{display:none}
+/* ---------- WOW-lite: кнопки-искра, ripple, magnetic, spotlight, press ---------- */
+.wow-ripple{position:absolute;border-radius:50%;pointer-events:none;background:color-mix(in oklch,var(--nox-acc-hi) 40%,transparent);transform:scale(0);animation:wow-rp .55s cubic-bezier(.22,.8,.24,1) forwards}@keyframes wow-rp{to{transform:scale(1);opacity:0}}
+.wow-spark{position:fixed;width:5px;height:5px;margin:-2.5px;border-radius:50%;pointer-events:none;z-index:2147483000;background:var(--nox-acc-hi);box-shadow:0 0 8px var(--nox-acc-hi)}
+.btn-primary,wa-button[variant=brand]{position:relative;overflow:hidden}
+[data-wow-spot]{position:relative}[data-wow-spot]::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--dur-2);background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in oklch,var(--nox-acc) 14%,transparent),transparent 70%)}
+[data-wow-spot]:hover::before{opacity:1}
+nox-chat .msg{animation:wow-in .38s cubic-bezier(.22,.8,.24,1) both}@keyframes wow-in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){nox-chat .msg{animation:none}.wow-ripple,.wow-spark{display:none}}
+html[data-eco] :is(.wow-ripple,.wow-spark){display:none}
+/* заголовки: Manrope (OWN-STY-02, один шрифт; «шрифт мира» — опция) */
+h1,h2,h3,.page-h h1,nox-daily b,.fx-rstat b{font-family:var(--nox-font-head)}
+html[data-nox-hfont="world"][data-nox-world="chronos"]{--nox-font-head:'NoxWorldChronos','Inter Variable',serif}html[data-nox-hfont="world"][data-nox-world="somnium"]{--nox-font-head:'NoxWorldSomnium','Inter Variable',sans-serif}
+html[data-nox-hfont="world"][data-nox-world="forge"]{--nox-font-head:'NoxWorldForge','Inter Variable',sans-serif}html[data-nox-hfont="world"][data-nox-world="synapse"]{--nox-font-head:'NoxWorldSynapse','Inter Variable',sans-serif}
+/* ---------- переключатель тем ---------- */
+.ts-g{display:flex;gap:var(--sp-3);flex-wrap:wrap;margin:0 0 18px}.ts-h{font:600 var(--t-1)/1 var(--nox-font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--nox-text-2);margin:0 0 8px}
+.ts-t{all:unset;box-sizing:border-box;cursor:pointer;width:112px;height:92px;padding:var(--sp-3);border-radius:var(--nox-radius,14px);position:relative;background:var(--nox-bg);color:var(--nox-text);border:1px solid var(--nox-line-strong);
+  display:grid;grid-template-rows:auto 1fr auto;gap:var(--sp-1);transition:transform var(--dur-2) var(--ease-out),box-shadow var(--dur-2);overflow:visible}
+.ts-t:hover{transform:translateY(-2px)}.ts-t:focus-visible,.ts-t[aria-checked=true]{box-shadow:0 0 0 1.5px var(--nox-accent),0 0 0 4px color-mix(in oklch,var(--nox-accent) 25%,transparent)}
+.ts-r{display:flex;align-items:center;gap:var(--sp-2)}.ts-n{font:700 var(--t-1)/1.1 var(--nox-font-head);letter-spacing:.04em}.ts-m{font:var(--t-1)/1.15 var(--nox-font-body);color:var(--nox-text-dim)}
+.ts-ln{flex:1;height:14px;background:linear-gradient(90deg,transparent,var(--nox-accent) 40%,transparent) 0 50%/100% 1.5px no-repeat}.ts-sp{display:flex;gap:var(--sp-1);align-items:flex-end;height:16px}
+.ts-sp i{width:5px;border-radius:1px;background:var(--nox-accent);opacity:.7}
+@media (prefers-reduced-motion:reduce){.ts-t{transition:none}}
+
+/* слои навигации (data-nox-nav) */
+html[data-nox-nav="slide"] #view>.page{animation:nox-nv-s .4s cubic-bezier(.22,.8,.24,1)}html[data-nox-nav="fade"] #view>.page{animation:nox-nv-f .35s ease}html[data-nox-nav="morph"] #view>.page{animation:nox-nv-m .5s cubic-bezier(.22,.8,.24,1)}
+@keyframes nox-nv-s{from{opacity:0;transform:translateX(18px)}}@keyframes nox-nv-f{from{opacity:0}}@keyframes nox-nv-m{from{opacity:0;transform:scale(.97);filter:blur(3px)}}
+@media (prefers-reduced-motion:reduce){html[data-nox-nav] #view>.page{animation:none}}
+html[data-nox-feed="list"] nox-daily{display:none}html[data-nox-corona="minimal"] :is(.nx-orb,nox-orb) :is(.rays,.halo){display:none}html[data-nox-corona="rays"] :is(.nx-orb,nox-orb) .rays{opacity:.85}
+html[data-nox-corona="unified"]{--nox-hue-crown:40}
+/* конструктор интерфейса */
+.con{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:var(--sp-4);align-items:start}@media (max-width:1100px){.con{grid-template-columns:1fr}}
+.con-pv{position:sticky;top:8px;padding:var(--sp-4);border-radius:var(--nox-radius,14px);background:var(--nox-bg);color:var(--nox-text);border:1px solid var(--nox-line-strong);display:grid;gap:var(--sp-3);isolation:isolate;overflow:hidden}
+.con-pv .nox-dawn{height:90px}.con-pv .pv-h{display:flex;align-items:center;gap:var(--sp-3);position:relative;z-index:1}.con-pv .pv-h b{font:650 var(--t-4) var(--nox-font-head)}
+.pv-card{padding:var(--sp-3);border-radius:var(--nox-radius,12px);background:var(--nox-surface);border:1px solid var(--nox-line);position:relative;z-index:1;font-size:var(--t-3)}.pv-btn{all:unset;box-sizing:border-box;cursor:default;padding:var(--sp-2) var(--sp-4);border-radius:var(--r-ctl,8px);background:var(--nox-accent);color:#fff;font:600 var(--t-3) var(--nox-font-body);position:relative;z-index:1}
+.pv-row{display:flex;gap:var(--sp-2);flex-wrap:wrap;position:relative;z-index:1}.pv-bub{padding:var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);position:relative;border-radius:var(--r-2);background:var(--nox-surface-2);font-size:var(--t-3);z-index:1}.pv-bub::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:2px;border-radius:var(--r-1);background:linear-gradient(180deg,var(--nox-acc),transparent)}
+.pv-bars{display:flex;gap:var(--sp-1);align-items:flex-end;height:44px}.pv-bars i{flex:1;background:var(--nox-accent);opacity:.7;border-radius:var(--r-1)}.pv-mini{display:flex;gap:var(--sp-2)}.pv-mini .d{flex:1;padding:var(--sp-2);border-radius:var(--r-2);background:oklch(.16 .012 var(--nox-hue));color:#fff;font-size:var(--t-1);aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:flex-end}
+.con-l{display:grid;gap:var(--sp-3);margin-bottom:12px}.con-l h3{font:600 var(--t-1) var(--nox-font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--nox-text-2);margin:0 0 4px}.con-opts{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.con-o{all:unset;box-sizing:border-box;cursor:pointer;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-2);border:1px solid var(--nox-line-strong);font:500 var(--t-3) var(--nox-font-body);color:var(--nox-text);min-height:30px;display:inline-flex;align-items:center;gap:var(--sp-2)}.con-o[aria-pressed=true]{border-color:var(--nox-accent);background:var(--nox-accent-soft);color:var(--nox-accent-2)}
+.con-o[aria-disabled=true]{opacity:.55;border-style:dashed;cursor:not-allowed}.con-o:focus-visible{outline:2px solid var(--nox-accent)}
+.con-msg{padding:var(--sp-2) var(--sp-3);border-radius:var(--r-2);border:1px dashed var(--nox-warn);font-size:var(--t-2);color:var(--nox-text)}.con-sl{display:grid;grid-template-columns:110px 1fr 40px;gap:var(--sp-2);align-items:center;font-size:var(--t-2)}.con-sl input{accent-color:var(--nox-accent)}
+.con-pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--sp-2)}.con-pre .ts-t{width:auto;height:76px}
+.ts-t{height:auto;min-height:96px;width:120px}.ts-m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ts-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nox-head nox-orb{margin-inline-end:30px}
+.nox-aurora{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35}
+.nox-aurora canvas{width:100%;height:100%;display:block}
+.nox-aurora{width:100vw;height:100vh}
+#rGrid{min-height:960px}
+/* BRIDGE-BG-01..03 · мостик: Харконнен (чёрный монолит, бронза/янтарь) + Железный человек (циан, голо-HUD) */
+.nox-bridge{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#04050a;color:oklch(.78 .12 215);--bx:0;--by:0;--bs:0}
+html:not([data-theme="light"]) .nox-bridge{contain:strict}
+.nox-bridge i{position:absolute;inset:-4%;display:block}
+.br-shader{position:absolute;inset:0;opacity:.5}.br-shader canvas{width:100%;height:100%;display:block}
+.br-neb{background:radial-gradient(60% 50% at 18% 30%,oklch(.5 .12 65/.34),transparent 70%),radial-gradient(50% 45% at 82% 70%,oklch(.5 .1 215/.26),transparent 70%),radial-gradient(40% 40% at 55% 10%,oklch(.4 .08 40/.2),transparent 70%);transform:translate3d(calc(var(--bx)*-26px),calc(var(--by)*-18px),0)}
+.br-stars{background:radial-gradient(1.2px 1.2px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 38% 64%,#fff9,transparent),radial-gradient(1.4px 1.4px at 71% 18%,#ffe2b0,transparent),radial-gradient(1px 1px at 88% 82%,#fff8,transparent),radial-gradient(1px 1px at 55% 40%,#9fe8ff,transparent),radial-gradient(1.2px 1.2px at 27% 86%,#fff9,transparent);background-size:340px 300px;opacity:.7;transform:translate3d(calc(var(--bx)*-12px),calc(var(--by)*-9px + var(--bs)*-.01px),0)}
+.br-s2{background-size:210px 190px;opacity:.4;transform:translate3d(calc(var(--bx)*-30px),calc(var(--by)*-22px + var(--bs)*-.02px),0)}
+.br-hud{position:absolute;inset:0;width:100%;height:100%;opacity:.28;transform:translate3d(calc(var(--bx)*14px),calc(var(--by)*10px),0)}
+.br-r1{transform-origin:500px 300px;animation:br-spin 140s linear infinite}.br-r2{transform-origin:500px 300px;animation:br-spin 38s linear infinite reverse}@keyframes br-spin{to{transform:rotate(360deg)}} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+.br-vig{background:radial-gradient(120% 90% at 50% 40%,transparent 45%,#000 100%);inset:0}
+@media(prefers-reduced-motion:reduce){.br-r1,.br-r2{animation:none}.nox-bridge i{transform:none}}
+html[data-eco="1"] .br-r1,html[data-eco="1"] .br-r2{animation:none}
+html[data-bridge] #view::before{display:none!important}
+html[data-bridge] body,html[data-bridge] #view{background:transparent}
+/* GLASS-01 · <nox-glass-card>: матовое/жидкое стекло, срезанные углы, подсвеченная кромка, параллакс */
+nox-glass-card,html[data-bridge] .panel,html[data-bridge] nox-daily .d,html[data-bridge] nox-hub .tile{--c:14px;--gx:0;--gy:0}
+nox-glass-card{display:block;position:relative;isolation:isolate;padding:var(--sp-4) var(--sp-4);color:var(--nox-text);
+  background:linear-gradient(135deg,oklch(1 0 0/.1),oklch(1 0 0/.03)),oklch(.2 .02 250/.42);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));
+  box-shadow:inset 0 1px 0 oklch(1 0 0/.28),inset 0 0 0 1px oklch(1 0 0/.1);transform:perspective(900px) rotateX(calc(var(--gy)*-3deg)) rotateY(calc(var(--gx)*3deg));transition:transform var(--dur-2) var(--ease-out)}
+nox-glass-card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(240px 160px at calc(50% + var(--gx)*50%) calc(50% + var(--gy)*50%),var(--nox-acc-hi,oklch(.8 .12 215))/0,transparent);background:radial-gradient(240px 160px at calc(50% + var(--gx)*50%) calc(50% + var(--gy)*50%),oklch(.85 .12 215/.18),transparent 70%)}
+nox-glass-card::after{content:"";position:absolute;left:var(--c);right:var(--c);top:0;height:1.5px;background:linear-gradient(90deg,transparent,var(--nox-acc-hi,oklch(.8 .12 215)),transparent);opacity:.7}
+html[data-nox-scheme="day"] nox-glass-card{background:linear-gradient(135deg,oklch(1 0 0/.7),oklch(1 0 0/.35));box-shadow:inset 0 1px 0 oklch(1 0 0/.9),0 6px 24px oklch(.3 .05 250/.1),inset 0 0 0 1px oklch(.3 .03 250/.1)}
+html[data-bridge] .panel,html[data-bridge] nox-daily .d{background:oklch(.16 .02 250/.52);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-color:oklch(1 0 0/.1)}
+@media(prefers-reduced-motion:reduce){nox-glass-card{transition:none;transform:none}}
+html[data-eco="1"] nox-glass-card,html[data-eco="1"][data-bridge] .panel{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(max-width:700px){nox-glass-card{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
+html #sceneChip{left:auto;right:16px;bottom:10px;padding:var(--sp-0) var(--sp-2);border-radius:var(--r-pill);background:oklch(.14 .02 250/.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-route=home] #sceneChip{left:auto;right:16px}
+/* BRIDGE-BG-04 · в «Кино» (3D-сцена на заднем плане): мостик — читаемый HUD-слой поверх сцены, без своего фона */
+html[data-nox-scheme="kino"] .nox-bridge{background:transparent;z-index:calc(var(--nox-z-scene,0) + 1);mix-blend-mode:screen}
+html[data-nox-scheme="kino"] .br-neb,html[data-nox-scheme="kino"] .br-shader,html[data-nox-scheme="kino"] .br-stars{display:none}
+html[data-nox-scheme="kino"] .br-hud{opacity:.55;color:oklch(.82 .13 215);filter:drop-shadow(0 0 6px oklch(.8 .13 215/.5))}
+html[data-nox-scheme="kino"] .br-vig{background:radial-gradient(120% 90% at 50% 45%,transparent 55%,#0008 100%)}
+/* GLASS-02 · ленты/сервисы/карточки ответа/хаб — «стеклянный пульт» при мостике или card=glass */
+html[data-bridge] :is(.fx-card,.sv-tile),html[data-nox-card="glass"] :is(.fx-card,.sv-tile){--c:12px;position:relative;
+  background:linear-gradient(135deg,oklch(1 0 0/.09),oklch(1 0 0/.02)),oklch(.17 .02 250/.5);-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));
+  box-shadow:inset 0 1px 0 oklch(1 0 0/.22),inset 0 0 0 1px oklch(1 0 0/.08)}
+html[data-bridge] :is(.fx-card,.sv-tile,.panel)::after{content:"";position:absolute;left:var(--c);right:var(--c);top:0;height:1.5px;pointer-events:none;background:linear-gradient(90deg,transparent,oklch(.82 .12 215/.8),transparent);opacity:calc(.35 + var(--gx,0)*var(--gx,0)*2)}
+html[data-bridge] :is(.fx-card,.sv-tile){transition:box-shadow var(--dur-2)}
+html[data-bridge] :is(.fx-card,.sv-tile):hover{box-shadow:inset 0 1px 0 oklch(1 0 0/.3),inset 0 0 0 1px oklch(.82 .12 215/.45),0 0 18px oklch(.8 .12 215/.18)}
+html[data-bridge] .panel{overflow:visible}
+html[data-eco="1"] :is(.fx-card,.sv-tile,.panel){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* WAVE-VIZ-01 / HUDC-01 */
+nox-wave-flow{display:block;margin:14px 0 0;padding:var(--sp-4) var(--sp-4);border:1px solid var(--nox-line);border-radius:var(--r-3);background:var(--nox-surface)}
+.wv-h{display:flex;gap:var(--sp-3);align-items:center;margin-bottom:10px}.wv-chip{font:700 var(--t-1) var(--nox-font-mono);padding:var(--sp-0) var(--sp-2);border-radius:var(--r-pill);border:1px solid var(--nox-warn,#c58a00);color:var(--nox-warn,#c58a00)}.wv-chip[data-s=live]{border-color:var(--nox-ok,#1a9e5a);color:var(--nox-ok,#1a9e5a)}
+.wv-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--sp-2)}
+.wv{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);padding:var(--sp-2) var(--sp-1);border-radius:var(--r-2);border:1px solid var(--nox-line);position:relative}
+.wv::after{content:"";position:absolute;top:50%;right:-9px;width:8px;height:1px;background:var(--nox-line)}.wv:last-child::after{display:none}
+.wv-n{font:700 var(--t-1) var(--nox-font-mono);color:var(--nox-text-dim)}
+.wv-p{display:block;width:70%;height:6px;border-radius:var(--r-1);background:var(--nox-line);transition:background var(--dur-3)}.wv-p[data-on="1"].wv-b{background:oklch(.7 .15 250)}.wv-p[data-on="1"].wv-r{background:oklch(.78 .14 85)}.wv-p[data-on="1"].wv-f{background:oklch(.72 .15 150)}
+nox-wave-flow:not([data-live]) .wv-p{opacity:.45}
+nox-wave-flow[data-live] .wv[data-d] .wv-p[data-on="1"]{box-shadow:0 0 8px currentColor}
+.wv-lg{display:flex;gap:var(--sp-4);margin-top:10px;font-size:var(--t-2);color:var(--nox-text-dim)}.wv-lg span{display:flex;gap:var(--sp-2);align-items:center}.wv-lg .wv-p{width:18px}
+nox-hud-chart{display:block;position:relative;height:130px;margin-top:4px}.hc-box{position:absolute;inset:0}.hc-hold{position:absolute;right:8px;top:4px;font:700 var(--t-1) var(--nox-font-mono);color:var(--nox-warn,#c58a00)}
+.mo-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:var(--sp-2);max-width:420px}.mo-i{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border:1px solid var(--nox-line);border-radius:var(--r-2);background:var(--nox-surface);cursor:grab}.mo-i.mo-over{border-color:var(--nox-acc);box-shadow:0 0 0 2px var(--nox-acc) inset}.mo-t{flex:1}.mo-g{opacity:.5}.mo-b{border:1px solid var(--nox-line);background:transparent;color:inherit;border-radius:var(--r-2);width:28px;height:28px;cursor:pointer}.mo-b:focus-visible{outline:2px solid var(--nox-acc)}
+/* ORB-GL-01 / HOLO-01 */
+nox-orb-gl{display:block;width:140px;height:140px;margin:0 auto}nox-orb-gl canvas,nox-holo canvas{width:100%;height:100%;display:block}
+nox-orb-gl[data-fallback]{border-radius:50%;background:radial-gradient(circle,#000 38%,var(--nox-acc) 42%,transparent 70%)}
+nox-holo{position:absolute;inset:0;pointer-events:none;opacity:.55;border-radius:inherit;mix-blend-mode:screen}
+html[data-nox-scheme="day"] nox-holo{display:none}
+/* WOW-BTN-03 · блик по основной кнопке; WOW-CARD-02 · каскад входа карточек; WOW-CHAT-01/02 · свет у поля ввода и «пульс» отправки; WOW-MIC-03 · плавная смена фона кнопок */
+@media(prefers-reduced-motion:no-preference){
+wa-button[variant="brand"]::part(base){position:relative;overflow:hidden;background-image:linear-gradient(115deg,transparent 35%,oklch(1 0 0/.28) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;transition:background-position var(--dur-3) var(--ease-out)}
+wa-button[variant="brand"]:hover::part(base){background-position:-50% 0}
+#view .page>:is(section,nox-glass-card).panel,#view .sv-tile,#view .fx-card{animation:wow-in .42s cubic-bezier(.22,.8,.24,1) both}
+#view .page>:is(section,nox-glass-card).panel:nth-child(2){animation-delay:.04s}#view .page>:is(section,nox-glass-card).panel:nth-child(3){animation-delay:.08s}#view .page>:is(section,nox-glass-card).panel:nth-child(4){animation-delay:.12s}#view .page>:is(section,nox-glass-card).panel:nth-child(5){animation-delay:.16s}
+@keyframes wow-in{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+.composer:focus-within,.cs-composer:focus-within{box-shadow:0 0 0 1px var(--nox-acc),0 0 22px color-mix(in oklch,var(--nox-acc) 35%,transparent);transition:box-shadow var(--dur-2)}
+[data-wow-send]{animation:wow-pulse .5s ease-out}@keyframes wow-pulse{0%{box-shadow:0 0 0 0 color-mix(in oklch,var(--nox-acc) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+}
+/* ===== WOW-2 · каталог NOX_WOW_500: стили (ID в комментариях) ===== */
+.hf-row{display:flex;gap:var(--sp-4);align-items:center;flex-wrap:wrap;margin:12px 0}.wow-fs{border:1px solid var(--nox-line);border-radius:var(--r-2);padding:var(--sp-2) var(--sp-3);display:flex;gap:var(--sp-3)}.wow-fs legend{font-size:var(--t-2);color:var(--nox-text-dim);padding:0 var(--sp-2)}.wow-fs label{display:flex;gap:var(--sp-2);align-items:center;cursor:pointer}
+/* WOW-MICRO-006 · tabular-nums для чисел */
+nox-daily b,.cs-capn,nox-gauge,.hc-wrap,nox-state,.fx-rstat b,time{font-variant-numeric:tabular-nums}
+/* WOW-BTN-006 · focus-visible: двойное кольцо; WOW-BTN-007 · disabled «погасшее ядро»; WOW-BTN-012 · иконка выезжает; WOW-CARD-008 · слоистая тень */
+:is(button,a,wa-button,[role=button],.tile,.con-o):focus-visible{outline:2px solid var(--nox-acc);outline-offset:2px;box-shadow:0 0 0 5px color-mix(in oklch,var(--nox-bg,#fff) 90%,transparent),0 0 14px color-mix(in oklch,var(--nox-acc) 45%,transparent)}
+wa-button[disabled]::part(base),button:disabled{filter:grayscale(.7) brightness(.85);box-shadow:none}
+wa-button [slot=start]{transition:translate var(--dur-2)}wa-button:hover [slot=start]{translate:3px 0}
+html[data-nox-scheme="day"] .panel{box-shadow:0 1px 1px oklch(.3 .03 250/.05),0 3px 6px oklch(.3 .03 250/.05),0 12px 24px oklch(.3 .03 250/.06),0 0 0 1px oklch(.3 .03 250/.04)}
+/* WOW-MICRO-007/008/009/010 · чекбокс, свитч-ядро, радио, слайдер */
+wa-checkbox::part(control){transition:transform var(--dur-1)}wa-checkbox:active::part(control){transform:scale(.92)}
+wa-switch[checked]::part(thumb){box-shadow:0 0 10px color-mix(in oklch,var(--nox-acc) 70%,transparent)}
+wa-radio::part(checked-icon){animation:wow-pop .3s cubic-bezier(.34,1.56,.64,1)}@keyframes wow-pop{from{transform:scale(0)}to{transform:scale(1)}}
+wa-slider::part(indicator){background:linear-gradient(90deg,var(--nox-acc),var(--nox-acc-hi,var(--nox-acc)))}
+/* WOW-BTN-009/010 · success/error morph */
+[data-wow-ok]{animation:wow-ok .9s ease both}@keyframes wow-ok{0%{box-shadow:0 0 0 0 oklch(.75 .17 150/.7)}60%{box-shadow:0 0 0 12px transparent}100%{box-shadow:none}}
+[data-wow-err]{animation:wow-shake .5s ease both;box-shadow:0 0 0 2px oklch(.62 .22 25)!important}@keyframes wow-shake{0%,100%{translate:0}20%,60%{translate:-4px}40%,80%{translate:4px}}
+/* WOW-CHAT-001/003/004/007 · спарк-курсор стрима, вылет сообщения, каскад блоков, дыхание composer */
+nox-chat .live-ind .caret{width:8px;height:8px;border-radius:50%;background:var(--nox-acc);box-shadow:0 0 10px var(--nox-acc),0 0 22px color-mix(in oklch,var(--nox-acc) 50%,transparent);animation:wow-spark 1.1s ease-in-out infinite} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+@keyframes wow-spark{50%{transform:scale(.6);opacity:.6}}
+@media(prefers-reduced-motion:no-preference){
+html:not([data-nox-wow=min]) nox-chat .msg.user{animation:wow-up .38s cubic-bezier(.34,1.4,.64,1) both}@keyframes wow-up{from{opacity:0;transform:translate3d(0,12px,0)}}
+html:not([data-nox-wow=min]) nox-chat .msg .fx-card:nth-child(1){animation-delay:.05s}html:not([data-nox-wow=min]) nox-chat .msg .fx-card:nth-child(2){animation-delay:.1s}html:not([data-nox-wow=min]) nox-chat .msg .fx-card:nth-child(3){animation-delay:.15s}
+html[data-gen] .composer,html[data-gen] .cs-composer{animation:wow-breathe 2.2s ease-in-out infinite}@keyframes wow-breathe{50%{box-shadow:0 0 0 1px var(--nox-acc),0 0 26px color-mix(in oklch,var(--nox-acc) 40%,transparent)}} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+/* WOW-CARD-009 · подъём 4 px с пружиной; WOW-CARD-011 · @starting-style; WOW-CARD-012 · появление по скроллу */
+html:not([data-nox-wow=min]) :is(.fx-card,.sv-tile){transition:translate var(--dur-2) var(--ease-out),box-shadow var(--dur-2)}
+html:not([data-nox-wow=min]) :is(.fx-card,.sv-tile):hover{translate:0 -4px}
+@supports(animation-timeline:view()){html[data-nox-wow=wow] #view :is(.fx-card,.sv-tile){animation:wow-in linear both;animation-timeline:view();animation-range:entry 0% entry 40%}}
+/* WOW-TRANS-010 · морфинг заголовка между экранами (shared element во View Transition «Затмение») */
+html[data-nox-wow=wow] #view .page-h h1{view-transition-name:nox-h1}::view-transition-group(nox-h1){animation-duration:.4s}
+/* WOW-BG-003 · зерно 2.5% на мостике; WOW-BG-004 · виньетка усиливается в «Фокус»; WOW-BG-011 · время суток */
+.nox-bridge::after{content:"";position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html[data-nox-focus="1"] .br-vig{background:radial-gradient(100% 80% at 50% 45%,transparent 35%,#000 100%)}
+html[data-nox-tod="morning"] .nox-dawn{filter:hue-rotate(-12deg) saturate(1.1)}html[data-nox-tod="evening"] .nox-dawn{filter:hue-rotate(18deg) saturate(1.15)}html[data-nox-tod="night"] .nox-dawn{filter:saturate(.8) brightness(.95)}
+/* WOW-CUR-001/008/011 · точка-курсор, фонарик, затемнение соседей */
+.nox-cur{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--nox-acc);pointer-events:none;z-index:var(--nox-z-modal,100);mix-blend-mode:difference;opacity:.9;transition:width var(--dur-1),height var(--dur-1),opacity var(--dur-1);will-change:transform}
+.nox-cur[data-h="1"]{width:22px;height:22px;margin:-6px 0 0 -6px;opacity:.45}.nox-cur[data-t="1"]{opacity:0}
+html[data-nox-cur="torch"]:not([data-nox-scheme="day"])::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(160px at var(--mx,50%) var(--my,50%),oklch(1 0 0/.08),transparent 70%)}
+.sv-grid:has(.sv-tile:hover) .sv-tile:not(:hover){opacity:.88}
+}
+/* LOAD-009 · «Минимум» гасит все WOW-анимации */
+html[data-nox-wow=min] :is(.fx-card,.sv-tile,.panel,nox-chat .msg){animation:none!important;translate:none!important}
+html[data-nox-wow=min] nox-chat .live-ind .caret{animation:none}
+html .panel.fx-active{box-shadow:0 0 0 1px color-mix(in oklch,var(--nox-accent) 45%,transparent)}
+.lo-i{display:flex;align-items:center;gap:var(--sp-2);height:100%;padding:0 var(--sp-3);border:1px solid var(--nox-line);border-radius:var(--r-2);background:var(--nox-surface)}.lo-t{flex:1}.lo-h{cursor:grab;opacity:.55}.lo-grid .grid-stack-item-content{inset:2px}
+/* CON-U02 · мобильная раскладка Конструктора: вертикальная лента слоёв; опции слоя — горизонтальная прокрутка; превью сверху, действия липкие снизу */
+@media(max-width:700px){
+.con{grid-template-columns:1fr;gap:var(--sp-3)}.con-pv{position:static}
+.con-l{margin:0;padding:var(--sp-3) 0;border-top:1px solid var(--nox-line)}.con-l .con-opts{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:var(--sp-2);padding-bottom:var(--sp-2);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.con-l .con-o{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;scroll-snap-align:start}
+.con-pre{grid-template-columns:repeat(2,1fr)}.con-sl{grid-template-columns:90px 1fr}
+.con-l:has([data-a=apply]){position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;background:var(--nox-surface);padding:var(--sp-2);border-radius:var(--r-2);border:1px solid var(--nox-line);flex-wrap:wrap}
+.lo-i,.mo-i{min-height:48px}.mo-list{max-width:none}
+}
+/* Кино = чистый «Монолит»: 3D-сцена приглушена до тёмного нейтрального силуэта (без зелёного отлива и шумной текстуры), читаемость карточек */
+html[data-nox-scheme="kino"] #scene{filter:grayscale(1) brightness(.55) contrast(1.15) blur(1.5px);opacity:.38}
+html[data-nox-scheme="kino"] body{background:#02030a}
+/* Консилиум: компактный орб + волны не обрезаются */
+.cs-thread nox-orb-gl{width:110px!important;height:110px!important}.cs-thread nox-wave-flow{margin:8px 12px 12px}.cs-thread{overflow:auto}
+/* ===== WOW-3 ===== */
+/* STORY-001/002/003/004/005/006/008/010 */
+nox-stories{display:flex;gap:var(--sp-4);overflow-x:auto;padding:var(--sp-2) var(--sp-0) var(--sp-3);scrollbar-width:none}
+.sty-c{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);flex:0 0 auto;width:72px}.sty-c:focus-visible{outline:2px solid var(--nox-acc);outline-offset:3px;border-radius:var(--r-2)}
+.sty-r{width:64px;height:64px;border-radius:50%;padding:var(--sp-1);background:conic-gradient(from 200deg,var(--nox-acc),var(--nox-acc-hi,var(--nox-acc)),oklch(.8 .12 calc(var(--hs,250) + 60)),var(--nox-acc));display:grid;place-items:center}
+.sty-c[data-seen="1"] .sty-r{background:var(--nox-line-strong,#8884)}
+.sty-a{width:100%;height:100%;border-radius:50%;background:var(--nox-surface);display:grid;place-items:center;font:700 var(--t-6) var(--nox-font-head);border:2px solid var(--nox-bg,#fff)}.sty-l{font-size:var(--t-1);color:var(--nox-text-dim);max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sty-v{position:fixed;inset:0;z-index:calc(var(--nox-z-modal,100) + 5);background:radial-gradient(120% 90% at 50% 20%,color-mix(in oklch,var(--nox-acc) 35%,#05060a),#05060a);color:#fff;display:grid;place-items:center;touch-action:pan-y}
+.sty-p{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:var(--sp-1)}.sty-p i{flex:1;height:3px;border-radius:var(--r-1);background:rgba(255,255,255,.28);overflow:hidden;position:relative}.sty-p i::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(var(--f,0))}
+.sty-x{all:unset;position:absolute;top:calc(26px + env(safe-area-inset-top));right:14px;cursor:pointer;font-size:var(--t-7);width:44px;height:44px;text-align:center;line-height:44px;border-radius:50%}.sty-x:focus-visible{outline:2px solid #fff}
+.sty-s{text-align:center;padding:var(--sp-5);max-width:560px;animation:sty-kb 6s ease-out both}@keyframes sty-kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+.sty-s h2{font:700 clamp(26px,5vw,40px) var(--nox-font-head);margin:0 0 12px}.sty-s h2 span{display:inline-block;animation:wow-in .45s calc(var(--k)*40ms) cubic-bezier(.22,.8,.24,1) both}
+.sty-n{display:block;font:800 clamp(64px,16vw,120px)/1 var(--nox-font-head);font-variant-numeric:tabular-nums}.sty-s p{font-size:var(--t-5);margin:8px 0}.sty-s small{opacity:.7;font:var(--t-2) var(--nox-font-mono)}
+.sty-e{all:unset;position:absolute;top:70px;bottom:0;width:30%;cursor:pointer}.sty-pv{left:0}.sty-nx{right:0}
+.sty-sw .sty-s{animation:sty-sl .32s cubic-bezier(.22,.8,.24,1) both,sty-kb 6s ease-out both}@keyframes sty-sl{from{opacity:0;transform:translate3d(30px,0,0)}}
+.sty-hold .sty-s{animation-play-state:paused}
+html[data-nox-wow=min] .sty-s,html[data-nox-wow=min] .sty-s h2 span{animation:none}
+::view-transition-group(nox-story),::view-transition-group(nox-card){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
+/* CHAT-005/006/008/011/012/013/014/015/016 */
+.fx-src .fx-hl{outline:2px solid var(--nox-acc);outline-offset:2px;border-radius:var(--r-2);background:color-mix(in oklch,var(--nox-acc) 10%,transparent);transition:background var(--dur-2)}
+.fx-cite{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 var(--sp-1);margin:0 2px;border-radius:var(--r-2);border:1px solid var(--nox-line-strong);background:var(--nox-surface);font:600 var(--t-1) var(--nox-font-mono);color:var(--nox-acc);vertical-align:2px;cursor:pointer;transition:background var(--dur-1),transform var(--dur-1)}.fx-cite:hover{background:color-mix(in oklch,var(--nox-acc) 14%,var(--nox-surface))}
+html[data-gen] .fx-think summary,html[data-gen] .fx-think>b{background:linear-gradient(90deg,var(--nox-text-dim) 30%,var(--nox-acc) 50%,var(--nox-text-dim) 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wow-shim 1.8s linear infinite} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+@keyframes wow-shim{to{background-position:-250% 0}}
+nox-chat .msg table{border-collapse:separate;border-spacing:0;display:block;overflow:auto;max-height:420px}nox-chat .msg table thead th{position:sticky;top:0;background:var(--nox-surface);z-index:1}nox-chat .msg table tbody tr:nth-child(even){background:color-mix(in oklch,var(--nox-text) 3%,transparent)}nox-chat .msg table tbody tr:hover{background:color-mix(in oklch,var(--nox-acc) 8%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+html:not([data-nox-wow=min]) nox-chat .hljs-addition,html:not([data-nox-wow=min]) nox-chat .hljs-deletion{animation:wow-in .35s both}
+html:not([data-nox-wow=min]) nox-chat .katex-html{animation:wow-reveal .6s ease-out both}@keyframes wow-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+html:not([data-nox-wow=min]) nox-chat .mermaid svg :is(.flowchart-link,.messageLine0,.relation,path.path){stroke-dasharray:600;stroke-dashoffset:600;animation:wow-draw 1.2s ease-out forwards}@keyframes wow-draw{to{stroke-dashoffset:0}}
+html:not([data-nox-wow=min]) nox-chat .msg li{animation:wow-in .3s both}html:not([data-nox-wow=min]) nox-chat .msg li:nth-child(2){animation-delay:.04s}html:not([data-nox-wow=min]) nox-chat .msg li:nth-child(3){animation-delay:.08s}html:not([data-nox-wow=min]) nox-chat .msg li:nth-child(4){animation-delay:.12s}
+nox-chat .msg .acts{transition:opacity var(--dur-2),translate var(--dur-2);translate:0 4px}nox-chat .msg:hover .acts,nox-chat .msg:focus-within .acts{translate:0 0}
+}
+nox-chat .msg :is(h2,h3):hover::after{content:" #";color:var(--nox-text-dim);font-weight:400}
+/* CUR-002/004/007/010/012, CORE-012/013 */
+.nox-cur[data-o="1"]{width:30px;height:30px;margin:-10px 0 0 -10px;background:transparent;border:2px solid var(--nox-acc);box-shadow:0 0 12px var(--nox-acc);mix-blend-mode:normal}
+.nox-cur[data-busy="1"]{background:transparent;border:2px solid var(--nox-acc);border-top-color:transparent;animation:br-spin .8s linear infinite;mix-blend-mode:normal} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+.nox-trail{position:fixed;left:0;top:0;width:6px;height:6px;border-radius:50%;background:var(--nox-acc);pointer-events:none;z-index:calc(var(--nox-z-modal,100) - 1);will-change:transform}
+.nox-lp{position:fixed;z-index:var(--nox-z-modal,100);width:250px;padding:var(--sp-3) var(--sp-3);border-radius:var(--r-2);background:var(--nox-surface);border:1px solid var(--nox-line-strong);box-shadow:0 8px 28px #0004;font-size:var(--t-2);pointer-events:none;display:grid;gap:var(--sp-0)}.nox-lp span{color:var(--nox-text-dim);font-family:var(--nox-font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nox-rad{position:fixed;z-index:calc(var(--nox-z-modal,100) + 2);width:0;height:0}.nox-rad a{position:absolute;left:0;top:0;translate:-50% -50%;transform:rotate(var(--a)) translateX(84px) rotate(calc(var(--a)*-1));width:72px;padding:var(--sp-2) var(--sp-1);border-radius:var(--r-pill);background:var(--nox-surface);border:1px solid var(--nox-line-strong);color:var(--nox-text);text-align:center;font-size:var(--t-1);text-decoration:none;box-shadow:0 4px 16px #0003;animation:wow-pop .25s cubic-bezier(.34,1.56,.64,1) both}.nox-rad a:hover,.nox-rad a:focus-visible{background:var(--nox-acc);color:#fff;outline:none}
+.nox-shock{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--nox-acc);pointer-events:none;z-index:calc(var(--nox-z-modal,100) - 1);animation:nox-shock .8s ease-out forwards}@keyframes nox-shock{to{transform:scale(7);opacity:0}}
+/* CORE-009/010/060 · состояния орба: ошибка — сжатие и тёплый красный; HOLD — полумесяц; токены интенсивности/оттенка/скорости */
+nox-orb{--nox-orb-intensity:1;--nox-orb-speed:1}nox-orb :is(.corona,.halo){opacity:calc(var(--nox-orb-intensity)*1)}
+nox-orb[data-s=bad] :is(.corona,.halo,.rays){filter:hue-rotate(-40deg) saturate(1.2) brightness(.8);transform:scale(.88);transition:transform var(--dur-3),filter var(--dur-3)}
+nox-orb[data-s=hold] .corona{-webkit-mask:radial-gradient(circle at 70% 40%,transparent 55%,#000 56%);mask:radial-gradient(circle at 70% 40%,transparent 55%,#000 56%);animation:none}
+/* LOAD-014 / MICRO-014 / CARD-017 · скелетон загрузки в цвет мира */
+.nox-skel,html[data-loading] #view::after{content:"";display:block;border-radius:var(--r-2);background:linear-gradient(100deg,color-mix(in oklch,var(--nox-acc) 6%,var(--nox-surface)) 30%,color-mix(in oklch,var(--nox-acc) 18%,var(--nox-surface)) 50%,color-mix(in oklch,var(--nox-acc) 6%,var(--nox-surface)) 70%);background-size:250% 100%;animation:wow-shim 1.4s linear infinite} /* nox-live-ok: декоративная, не данные; пауза pulse.js и data-nox-hidden */
+html[data-loading] #view::after{position:fixed;left:252px;right:16px;top:70px;height:110px;pointer-events:none;z-index:1}
+html[data-nox-wow=min] html[data-loading] #view::after,html[data-nox-wow=min][data-loading] #view::after{display:none}
+/* STUDIO-001/012 · плеер Media Chrome в токенах NOX (ядро-ручка таймлайна, кромка цвета мира) */
+media-controller{--media-primary-color:var(--nox-text);--media-secondary-color:transparent;--media-accent-color:var(--nox-acc);--media-range-bar-color:var(--nox-acc);--media-range-thumb-background:var(--nox-acc);--media-range-thumb-box-shadow:0 0 10px var(--nox-acc);--media-font-family:var(--nox-font-body);border-radius:var(--nox-radius,14px);border:1px solid var(--nox-line)}

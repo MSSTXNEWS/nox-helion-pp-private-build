@@ -83,5 +83,15 @@
   "passport_limit": null,
   "models_root": "<<OWNER: корень весов на K1 (например каталог models/)>>",
   "gb_per_slot": 0,
-  "_comment_retention": "ACT-MODEL-RETAIN: на диске только HOT+WARM; COLD удаляется поштучно только при repo+SHA(40hex)+открытой лицензии в models[]; без источника — HOLD. gb_per_slot: резерв VRAM на воркера (калибровать на K1)."
+  "_comment_retention": "ACT-MODEL-RETAIN: на диске только HOT+WARM; COLD удаляется поштучно только при repo+SHA(40hex)+открытой лицензии в models[]; без источника — HOLD. gb_per_slot: резерв VRAM на воркера (калибровать на K1).",
+  "consilium": {
+    "_comment": "владелец назначает РАЗНЫЕ модели (CONS-02): 2..4 советника (2 рассуждения, 3-й поиск, 4-й доп.), критик, сборщик, fast (крошечный подсказчик). Имена — из models[].",
+    "advisors": [
+      "<<OWNER: советник 1>>",
+      "<<OWNER: советник 2>>"
+    ],
+    "critic": "<<OWNER: критик>>",
+    "assembler": "<<OWNER: сборщик>>",
+    "fast": "<<OWNER: быстрый подсказчик>>"
+  }
 }

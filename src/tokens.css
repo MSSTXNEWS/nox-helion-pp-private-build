@@ -17,6 +17,26 @@
   color-scheme: dark;
 }
 
+/* =====================================================================================
+   ШКАЛА СТИЛЯ NOX — ЗАМОРОЖЕНА 2026-12-09 (AUD2-P06/C01/C04/C07/C08). Менять только решением дизайнера-владельца.
+   Правило: в CSS нет литералов px для gap/padding/radius/font-size — только токены ниже (линтер: tools lint_scale.py).
+   Радиус: r-1 (чипы/мелочь) · r-2 (контролы) · r-3 (карточки = --nox-radius) · r-4 (модалки/hero) · pill. 50% — только круги.
+   Отступы: 4-pt лестница 2·4·8·12·16·24·32·48. Типографика: 8 ступеней 11…36. Рамка: hairline только hover/focus/selected.
+   ===================================================================================== */
+:root {
+  --sp-0: 2px; --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --r-1: 6px; --r-2: 10px; --r-3: 14px; --r-4: 20px; --r-pill: 999px;
+  --t-1: 11px; --t-2: 12px; --t-3: 13px; --t-4: 15px; --t-5: 17px; --t-6: 20px; --t-7: 28px; --t-8: 36px;
+  --lh-tight: 1.2; --lh-ui: 1.4; --lh-read: 1.6;
+  --nox-glass-budget: 2;               /* ≤2 стеклянных (backdrop-filter) слоя на экран, всё остальное — непрозрачный тон */
+  /* W20: состояния из одного акцента мира (новый мир = 1 акцент + 1 фон) */
+  --nox-accent-hover: color-mix(in oklch, var(--nox-accent), black 12%); --nox-accent-press: color-mix(in oklch, var(--nox-accent), black 22%); --nox-accent-off: color-mix(in oklch, var(--nox-accent) 35%, transparent);
+  --nox-hair: inset 0 0 0 1px var(--nox-line);   /* волосяная рамка: тенью, не бордером (без сдвига вёрстки) */
+}
+/* W03: оптическое выравнивание — глиф по центру без «фантомных» интервалов (Chrome 133+, иначе безвредно) */
+h2, h3, h4, .chip, .tag, .badge { text-box: trim-both cap alphabetic; }
+h2, h3, h4 { padding-block: .12em .3em; }   /* компенсирует trim: заголовок не липнет к тексту */
+
 /* ---------- 6 цветов ТЗ V6 (палитры оригинала V29.3: gold/copper/glacier/ion/amethyst/platinum; OKLCH-оттенок из RGB оригинала; пусто = цвет мира) ---------- */
 :root[data-nox-color="gold"]     { --nox-hue-user: 76; }
 :root[data-nox-color="copper"]   { --nox-hue-user: 42; }
@@ -27,19 +47,19 @@
 
 /* ---------- производные от мира (одинаковая формула, разные параметры); работает и на корне, и на плитке-превью [data-nox-world] ---------- */
 :root, [data-nox-world] {
-  --h: var(--nox-hue-user, var(--w-hue));
+  --h: calc(var(--nox-hue-user, var(--w-hue)) + var(--nox-emo, 0));   /* --nox-emo: эмоция/состояние NOX сдвигает оттенок ±12° (F-002) */
   --cc: calc(var(--w-c) * var(--nox-cs, 1));
-  transition: --h 1.2s ease;
+  transition: --h var(--dur-3) var(--ease-out);
   --nox-accent:   oklch(var(--w-l) var(--cc) var(--h));
   --nox-accent-2: oklch(calc(var(--w-l) + .08) calc(var(--cc) * .9) calc(var(--h) + var(--w-shift)));
   --nox-accent-soft: oklch(var(--w-l) var(--cc) var(--h) / .16);
   --nox-bg:       oklch(var(--w-bg-l) var(--w-bg-c) var(--h));
   --nox-surface:  oklch(calc(var(--w-bg-l) + .045) var(--w-bg-c) var(--h) / var(--w-surface-a));
   --nox-surface-2: oklch(calc(var(--w-bg-l) + .09) var(--w-bg-c) var(--h) / var(--w-surface-a));
-  --nox-line:     oklch(.86 .02 var(--h) / .13);
-  --nox-line-strong: oklch(var(--w-l) var(--cc) var(--h) / .45);
+  --nox-line:     oklch(.86 .02 var(--h) / calc(.13 * var(--nox-ct, 1)));
+  --nox-line-strong: oklch(var(--w-l) var(--cc) var(--h) / calc(.45 * var(--nox-ct, 1)));
   --nox-text:     oklch(.95 .012 var(--h));
-  --nox-text-dim: oklch(.76 .02 var(--h));
+  --nox-text-dim: oklch(calc(.76 + (var(--nox-ct, 1) - 1) * .12) .02 var(--h));
   --nox-shadow:   0 10px 40px -12px oklch(0 0 0 / .8), 0 0 0 1px var(--nox-line);
   --nox-glow:     0 0 28px -4px oklch(var(--w-l) var(--cc) var(--h) / .45);
   /* сцена читает эти токены (worlds.js) */
@@ -49,7 +69,11 @@
   --scene-neb-a: oklch(.24 calc(.12 * var(--nox-cs, 1)) var(--h));
   --scene-neb-b: oklch(.17 calc(.09 * var(--nox-cs, 1)) calc(var(--h) - 20));
   --nox-font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --nox-font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --nox-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* ЕДИНАЯ типографика и геометрия на все миры: миры различаем светом и цветом (LUT, корона, --h), а не шрифтом/радиусом */
+  --nox-font-head: 'Tektur', var(--nox-font-body);
+  --nox-heading-track: -.012em; --nox-heading-weight: 650; --nox-heading-case: none;
+  --nox-radius: var(--r-3); --r-ctl: var(--r-2); --r-ctl-lg: var(--r-2);
   /* Web Awesome: цвета бренда следуют миру */
   --wa-color-brand-fill-loud: var(--nox-accent);
   --wa-color-brand-fill-normal: var(--nox-accent-soft);
@@ -68,7 +92,7 @@
   --wa-color-text-quiet: var(--nox-text-dim);
   --wa-border-radius-m: var(--nox-radius);
   --wa-border-radius-l: calc(var(--nox-radius) * 1.4);
-  --wa-font-family-body: var(--nox-font-head);
+  --wa-font-family-body: var(--nox-font-body);
   --wa-focus-ring: 2px solid var(--nox-accent);
   --wa-form-control-border-color: var(--nox-line-strong);
   --wa-form-control-background-color: oklch(0 0 0 / .28);
@@ -82,9 +106,7 @@
 :root, [data-nox-world="helion"] {
   --w-hue: 40; --w-l: .76; --w-c: .17; --w-shift: 24;
   --w-bg-l: .125; --w-bg-c: .02; --w-surface-a: .62;
-  --nox-font-head: 'Manrope Variable', 'Manrope', var(--nox-font-body);
-  --nox-heading-track: .01em; --nox-heading-weight: 650; --nox-heading-case: none;
-  --nox-radius: 14px; --nox-edge: 1px solid var(--nox-line);
+  --nox-edge: 1px solid var(--nox-line);
   --nox-ease: cubic-bezier(.22, .8, .24, 1); --nox-dur: .42s;
   --nox-blur: 18px; --scene-pulse-hz: .55;
 }
@@ -92,9 +114,7 @@
 [data-nox-world="chronos"] {
   --w-hue: 78; --w-l: .78; --w-c: .12; --w-shift: 18;
   --w-bg-l: .14; --w-bg-c: .018; --w-surface-a: .70;
-  --nox-font-head: 'Cormorant Variable', 'Cormorant', Georgia, serif;
-  --nox-heading-track: .03em; --nox-heading-weight: 600; --nox-heading-case: none;
-  --nox-radius: 4px; --nox-edge: 1px solid oklch(.8 .1 78 / .35);
+  --nox-edge: 1px solid oklch(.8 .1 78 / .35);
   --nox-ease: cubic-bezier(.45, 0, .25, 1); --nox-dur: .7s;
   --nox-blur: 10px; --scene-pulse-hz: .2;
 }
@@ -102,9 +122,7 @@
 [data-nox-world="somnium"] {
   --w-hue: 285; --w-l: .78; --w-c: .14; --w-shift: -45;
   --w-bg-l: .135; --w-bg-c: .03; --w-surface-a: .42;
-  --nox-font-head: 'Comfortaa Variable', 'Comfortaa', var(--nox-font-body);
-  --nox-heading-track: .02em; --nox-heading-weight: 500; --nox-heading-case: none;
-  --nox-radius: 26px; --nox-edge: 1px solid oklch(.9 .06 calc(var(--h) + 40) / .28);
+  --nox-edge: 1px solid oklch(.9 .06 calc(var(--h) + 40) / .28);
   --nox-ease: cubic-bezier(.3, .7, .2, 1); --nox-dur: .9s;
   --nox-blur: 28px; --scene-pulse-hz: .12;
 }
@@ -112,9 +130,7 @@
 [data-nox-world="forge"] {
   --w-hue: 28; --w-l: .70; --w-c: .21; --w-shift: 30;
   --w-bg-l: .115; --w-bg-c: .012; --w-surface-a: .82;
-  --nox-font-head: 'Tektur Variable', 'Tektur', var(--nox-font-body);
-  --nox-heading-track: .04em; --nox-heading-weight: 600; --nox-heading-case: uppercase;
-  --nox-radius: 2px; --nox-edge: 1px solid oklch(.7 .02 260 / .35);
+  --nox-edge: 1px solid oklch(.7 .02 260 / .35);
   --nox-ease: cubic-bezier(.7, 0, .2, 1); --nox-dur: .28s;
   --nox-blur: 4px; --scene-pulse-hz: 1.1;
 }
@@ -122,9 +138,7 @@
 [data-nox-world="synapse"] {
   --w-hue: 205; --w-l: .78; --w-c: .15; --w-shift: 40;
   --w-bg-l: .12; --w-bg-c: .03; --w-surface-a: .55;
-  --nox-font-head: 'Exo 2 Variable', 'Exo 2', var(--nox-font-body);
-  --nox-heading-track: .02em; --nox-heading-weight: 600; --nox-heading-case: none;
-  --nox-radius: 18px 6px 18px 6px; --nox-edge: 1px solid oklch(.8 .1 var(--h) / .3);
+  --nox-edge: 1px solid oklch(.8 .1 var(--h) / .3);
   --nox-ease: cubic-bezier(.16, 1, .3, 1); --nox-dur: .5s;
   --nox-blur: 14px; --scene-pulse-hz: .8;
 }

@@ -85,7 +85,8 @@ def run_council(cfg: dict, backend=None) -> None:
     from ..council import server
     refonly.require_exec_permission("council.run")
     c = cfg.get("council", {})
-    server.serve(wiring.build_council(cfg, backend), c.get("host", "127.0.0.1"), int(c.get("port", 8792)))
+    lc = wiring.build_live_chat(cfg, backend)                    # /live*, /owner/*, /api/draft, /api/turn на том же порту (HOLD без назначения консилиума)
+    server.serve(wiring.build_council(cfg, backend), c.get("host", "127.0.0.1"), int(c.get("port", 8792)), live=lc["live"], chat=lc["chat"])
 
 def run_loop(cfg: dict, backend=None, tester=None, probe=None, max_turns=None) -> str:
     """Пул воркеров. Любая причина остановки по предохранителю -> 'WAITING_OWNER:...' (код выхода 0, supervisor не перезапускает)."""
