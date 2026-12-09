@@ -157,6 +157,12 @@ class VaultTests(unittest.TestCase):
         with self.assertRaises(Hold): v.write("s", "api_key = 'abcdefghijklmnopqrstuv'")
         v.write("t", "честный текст"); p = v.root / "notes" / "t.r1.md"; p.write_text(p.read_text().replace("честный", "подмена"))
         with self.assertRaises(Hold): v.read("t")
+    def test_symlinked_note_escape_refused(self):
+        import os, tempfile
+        from nox.memory.vault import Vault; from nox.common import Hold
+        v = Vault(); out = os.path.join(tempfile.mkdtemp(), "o.md"); from nox.common import sha256_text; open(out, "w").write("---\nid: evil\nrev: 1\nstatus: active\nsha: " + sha256_text("секрет снаружи") + "\n---\nсекрет снаружи\n")
+        os.symlink(out, v.root / "notes" / "evil.r1.md")
+        with self.assertRaises(Hold): v.read("evil")
     def test_reindex_derived_from_files(self):
         from nox.memory.vault import Vault
         v = Vault(); v.write("a", "альфа"); v.write("b", "бета"); v.invalidate("b", "x"); self.assertEqual(v.reindex(), {"a": "альфа"})

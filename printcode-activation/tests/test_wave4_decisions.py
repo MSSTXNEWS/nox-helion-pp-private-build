@@ -44,7 +44,8 @@ class Decisions(unittest.TestCase):
         self.assertTrue(b and all(r["target_path"].startswith("nox/spec/") for r in b))
         a = TaskAdmin(); rep = queue.ingest(a, limit=None, types=["MECH"]); self.assertGreater(rep["queued_new"], 100)
         self.assertNotIn("ARCHIVED", [k for k in rep["not_queued"] if False]); self.assertGreater(rep["not_queued"].get("ARCHIVED", 0), 0)
-        self.assertIn("MECH-CAN-RULE-006" if recs["MECH-CAN-RULE-006"]["disposition"] == "BUILD" else "MECH-CAN-RULE-007", [c["task_id"] for c in a.candidates(limit=5000)])
+        self.assertEqual(recs["MECH-CAN-RULE-206"]["disposition"], "BUILD"); self.assertIn("MECH-CAN-RULE-206", [c["task_id"] for c in a.candidates(limit=5000)])
+        self.assertNotIn("MECH-CAN-RULE-007", [c["task_id"] for c in a.candidates(limit=5000)])      # реализованное в очередь не идёт
     def test_owner_signed_decision_overrides_architect(self):
         from nox.passport import index
         recs = _by_id(); r = recs["PROC-CAN-TASK-129"]; self.assertIn(r["disposition"], ("BUILD", "DEFER"))

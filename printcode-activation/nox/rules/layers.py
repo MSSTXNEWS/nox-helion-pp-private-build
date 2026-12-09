@@ -75,3 +75,12 @@ class Link:
 
 def all_links() -> list:
     return [Link(i, n, c) for i, (n, c) in LINKS.items()]
+
+def logical_roles_check(recs: dict) -> list:
+    """CAN-ROLE-020/023: 30 логических ролей = ROLE-001..030 в паспорте, каждая с носителем; свёртка ROL-001..059 -> 30 не теряет ни одной."""
+    bad = []
+    for i in range(1, 31):
+        r = recs.get(f"ROLE-{i:03d}")
+        if r is None: bad.append(f"ROLE_MISSING:{i:03d}")
+        elif r["disposition"] != "COVERED" or not r.get("implemented_by"): bad.append(f"ROLE_NO_CARRIER:{i:03d}")
+    return bad

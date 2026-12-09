@@ -2327,8 +2327,8 @@ MECH-CAN-MECH-007	MECH	COVERED	nox/rules/compaction.py	4	1
 MECH-CAN-MECH-008	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_008.py	5	
 MECH-CAN-MECH-009	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_009.py	5	
 MECH-CAN-MECH-010	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_010.py	5	
-MECH-CAN-MECH-011	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_011.py	5	
-MECH-CAN-MECH-012	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_012.py	5	
+MECH-CAN-MECH-011	MECH	COVERED	nox/rules/mechanisms.py::semantic_diff	4	1
+MECH-CAN-MECH-012	MECH	COVERED	nox/rules/mechanisms.py::HoldoutSplit	4	1
 MECH-CAN-MECH-013	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_013.py	5	
 MECH-CAN-MECH-014	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_014.py	5	
 MECH-CAN-MECH-015	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_015.py	5	
@@ -2338,11 +2338,11 @@ MECH-CAN-MECH-018	MECH	BUILD	очередь строителей: nox/spec/can_m
 MECH-CAN-MECH-019	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_019.py	5	
 MECH-CAN-MECH-020	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_020.py	5	
 MECH-CAN-MECH-022	MECH	COVERED	nox/models/tier_policy.py	4	1
-MECH-CAN-MECH-023	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_023.py	5	
+MECH-CAN-MECH-023	MECH	COVERED	nox/rules/mechanisms.py::SoftDeleteManifest	4	1
 MECH-CAN-MECH-025	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_025.py	5	
 MECH-CAN-MECH-027	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_027.py	5	
 MECH-CAN-MECH-028	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_028.py	5	
-MECH-CAN-MECH-029	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_029.py	5	
+MECH-CAN-MECH-029	MECH	COVERED	nox/safety/journal.py	4	1
 MECH-CAN-MECH-030	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_030.py	5	
 MECH-CAN-MECH-101	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_101.py	5	
 MECH-CAN-MECH-102	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_102.py	5	
@@ -2366,12 +2366,12 @@ MECH-CAN-MECH-119	MECH	BUILD	очередь строителей: nox/spec/can_m
 MECH-CAN-MECH-120	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_120.py	5	
 MECH-CAN-MECH-121	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_121.py	5	
 MECH-CAN-MECH-122	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_122.py	5	
-MECH-CAN-MECH-123	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_123.py	5	
+MECH-CAN-MECH-123	MECH	COVERED	nox/rules/mechanisms.py::ProvenanceDedup	4	1
 MECH-CAN-MECH-124	MECH	COVERED	nox/orch/durable.py	4	1
-MECH-CAN-MECH-125	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_125.py	5	
-MECH-CAN-MECH-126	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_126.py	5	
-MECH-CAN-MECH-127	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_127.py	5	
-MECH-CAN-MECH-128	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_128.py	5	
+MECH-CAN-MECH-125	MECH	COVERED	nox/rules/mechanisms.py::FactHypothesis	4	1
+MECH-CAN-MECH-126	MECH	COVERED	nox/rules/mechanisms.py::RevocableCache	4	1
+MECH-CAN-MECH-127	MECH	COVERED	nox/rules/mechanisms.py::RetrievalStats	4	1
+MECH-CAN-MECH-128	MECH	COVERED	nox/rules/mechanisms.py::RetrievalStats	4	1
 MECH-CAN-MECH-129	MECH	COVERED	nox/rules/compaction.py	4	1
 MECH-CAN-MECH-130	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_130.py	5	
 MECH-CAN-MECH-131	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_131.py	5	
@@ -2385,31 +2385,31 @@ MECH-CAN-MECH-138	MECH	BUILD	очередь строителей: nox/spec/can_m
 MECH-CAN-MECH-139	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_139.py	5	
 MECH-CAN-MECH-140	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_140.py	5	
 MECH-CAN-MECH-141	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_141.py	5	
-MECH-CAN-MECH-142	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_142.py	5	
-MECH-CAN-MECH-143	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_143.py	5	
+MECH-CAN-MECH-142	MECH	COVERED	nox/rules/mechanisms.py::metamorphic_check	4	1
+MECH-CAN-MECH-143	MECH	COVERED	nox/rules/mechanisms.py::two_counterarguments	4	1
 MECH-CAN-MECH-144	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_144.py	5	
 MECH-CAN-MECH-145	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_145.py	5	
-MECH-CAN-MECH-146	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_146.py	5	
+MECH-CAN-MECH-146	MECH	COVERED	nox/rules/mechanisms.py::HoldoutSplit	4	1
 MECH-CAN-MECH-147	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_147.py	5	
-MECH-CAN-MECH-148	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_148.py	5	
+MECH-CAN-MECH-148	MECH	COVERED	nox/rules/mechanisms.py::brier	4	1
 MECH-CAN-MECH-149	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_149.py	5	
 MECH-CAN-MECH-150	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_150.py	5	
 MECH-CAN-MECH-151	MECH	COVERED	nox/orch/claim.py + nox/orch/taskadmin.py	4	1
 MECH-CAN-MECH-152	MECH	COVERED	nox/orch/durable.py	4	1
-MECH-CAN-MECH-153	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_153.py	5	
+MECH-CAN-MECH-153	MECH	COVERED	nox/rules/governance.py::fairness_ok	4	1
 MECH-CAN-MECH-154	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_154.py	5	
-MECH-CAN-MECH-155	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_155.py	5	
+MECH-CAN-MECH-155	MECH	COVERED	nox/rules/governance.py::GpuBroker	4	1
 MECH-CAN-MECH-156	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_156.py	5	
 MECH-CAN-MECH-157	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_157.py	5	
 MECH-CAN-MECH-158	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_158.py	5	
 MECH-CAN-MECH-159	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_159.py	5	
-MECH-CAN-MECH-160	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_160.py	5	
-MECH-CAN-MECH-161	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_161.py	5	
+MECH-CAN-MECH-160	MECH	COVERED	nox/rules/mechanisms.py::source_vs_native	4	1
+MECH-CAN-MECH-161	MECH	COVERED	nox/rules/mechanisms.py::ToolRegistry	4	1
 MECH-CAN-MECH-162	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_162.py	5	
-MECH-CAN-MECH-163	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_163.py	5	
+MECH-CAN-MECH-163	MECH	COVERED	nox/rules/mechanisms.py::ToolRegistry	4	1
 MECH-CAN-MECH-164	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_164.py	5	
 MECH-CAN-MECH-165	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_165.py	5	
-MECH-CAN-MECH-166	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_166.py	5	
+MECH-CAN-MECH-166	MECH	COVERED	nox/rules/mechanisms.py::ToolRegistry	4	1
 MECH-CAN-MECH-167	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_167.py	5	
 MECH-CAN-MECH-168	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_168.py	5	
 MECH-CAN-MECH-169	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_169.py	5	
@@ -2424,10 +2424,10 @@ MECH-CAN-MECH-177	MECH	BUILD	очередь строителей: nox/spec/can_m
 MECH-CAN-MECH-178	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_178.py	5	
 MECH-CAN-MECH-179	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_179.py	5	
 MECH-CAN-MECH-180	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_180.py	5	
-MECH-CAN-MECH-203	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_203.py	5	
+MECH-CAN-MECH-203	MECH	COVERED	nox/rules/mechanisms.py::ContentStore	4	1
 MECH-CAN-MECH-205	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_205.py	5	
-MECH-CAN-MECH-207	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_207.py	5	
-MECH-CAN-MECH-208	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_208.py	5	
+MECH-CAN-MECH-207	MECH	COVERED	nox/rules/mechanisms.py::BlockerRegistry	4	1
+MECH-CAN-MECH-208	MECH	COVERED	nox/rules/mechanisms.py::ladder_step	4	1
 MECH-CAN-MECH-213	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_213.py	5	
 MECH-CAN-MECH-214	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_214.py	5	
 MECH-CAN-PRIN-001	MECH	COVERED	nox/rules/guards.py::SingleInstance	4	1
@@ -2455,16 +2455,16 @@ MECH-CAN-RULE-003	MECH	COVERED	nox/orch/taskadmin.py	4	1
 MECH-CAN-RULE-004	MECH	COVERED	nox/orch/effects.py	4	1
 MECH-CAN-RULE-005	MECH	COVERED	nox/rules/guards.py::no_synthetic_ready	4	1
 MECH-CAN-RULE-006	MECH	COVERED	nox/rules/guards.py::SingleInstance	4	1
-MECH-CAN-RULE-007	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_007.py	5	
-MECH-CAN-RULE-008	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_008.py	5	
-MECH-CAN-RULE-009	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_009.py	5	
+MECH-CAN-RULE-007	MECH	COVERED	nox/rules/guards.py::Hysteresis	4	1
+MECH-CAN-RULE-008	MECH	COVERED	nox/rules/governance.py::fairness_ok	4	1
+MECH-CAN-RULE-009	MECH	COVERED	nox/rules/governance.py::GpuBroker	4	1
 MECH-CAN-RULE-010	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_010.py	5	
 MECH-CAN-RULE-011	MECH	COVERED	nox/rules/guards.py::normalize_status + nox/orch/staticcheck.py	4	1
 MECH-CAN-RULE-013	MECH	COVERED	nox/rules/layers.py::ROLES	4	1
-MECH-CAN-RULE-014	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_014.py	5	
-MECH-CAN-RULE-015	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_015.py	5	
-MECH-CAN-RULE-016	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_016.py	5	
-MECH-CAN-RULE-017	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_017.py	5	
+MECH-CAN-RULE-014	MECH	COVERED	nox/rules/governance.py::catalog_vs_installed	4	1
+MECH-CAN-RULE-015	MECH	COVERED	nox/rules/governance.py::catalog_vs_installed	4	1
+MECH-CAN-RULE-016	MECH	COVERED	nox/rules/governance.py::distillation_gates	4	1
+MECH-CAN-RULE-017	MECH	COVERED	nox/rules/governance.py::training_allowed	4	1
 MECH-CAN-RULE-018	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_018.py	5	
 MECH-CAN-RULE-019	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_019.py	5	
 MECH-CAN-RULE-020	MECH	COVERED	nox/safety/taint.py	4	1
@@ -2482,121 +2482,121 @@ MECH-CAN-RULE-031	MECH	BUILD	очередь строителей: nox/spec/can_r
 MECH-CAN-RULE-032	MECH	COVERED	nox/rules/compaction.py	4	1
 MECH-CAN-RULE-033	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_033.py	5	
 MECH-CAN-RULE-034	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_034.py	5	
-MECH-CAN-RULE-035	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_035.py	5	
-MECH-CAN-RULE-036	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_036.py	5	
+MECH-CAN-RULE-035	MECH	COVERED	nox/rules/governance.py::single_active_model	4	1
+MECH-CAN-RULE-036	MECH	COVERED	nox/rules/governance.py::cold_not_deleted	4	1
 MECH-CAN-RULE-037	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_037.py	5	
 MECH-CAN-RULE-038	MECH	COVERED	nox/memory/bitemporal.py	4	1
-MECH-CAN-RULE-039	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_039.py	5	
+MECH-CAN-RULE-039	MECH	COVERED	nox/rules/guards.py::no_public_receipts	4	1
 MECH-CAN-RULE-040	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_040.py	5	
 MECH-CAN-RULE-041	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_041.py	5	
 MECH-CAN-RULE-042	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_042.py	5	
-MECH-CAN-RULE-043	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_043.py	5	
-MECH-CAN-RULE-044	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_044.py	5	
+MECH-CAN-RULE-043	MECH	COVERED	nox/rules/governance.py::numbers_consistent	4	1
+MECH-CAN-RULE-044	MECH	COVERED	nox/rules/governance.py::slot_gate	4	1
 MECH-CAN-RULE-046	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_046.py	5	
 MECH-CAN-RULE-047	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_047.py	5	
 MECH-CAN-RULE-048	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_048.py	5	
 MECH-CAN-RULE-049	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_049.py	5	
-MECH-CAN-RULE-050	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_050.py	5	
+MECH-CAN-RULE-050	MECH	COVERED	nox/rules/governance.py::cold_not_deleted	4	1
 MECH-CAN-RULE-051	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_051.py	5	
 MECH-CAN-RULE-052	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_052.py	5	
 MECH-CAN-RULE-201	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_201.py	5	
 MECH-CAN-RULE-202	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_202.py	5	
 MECH-CAN-RULE-203	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_203.py	5	
-MECH-CAN-RULE-204	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_204.py	5	
+MECH-CAN-RULE-204	MECH	COVERED	nox/rules/governance.py::single_active_model	4	1
 MECH-CAN-RULE-205	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_205.py	5	
 MECH-CAN-RULE-206	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_206.py	5	
 MECH-CAN-RULE-207	MECH	COVERED	nox/orch/taskadmin.py	4	1
-MECH-CAN-RULE-208	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_208.py	5	
+MECH-CAN-RULE-208	MECH	COVERED	nox/rules/mechanisms.py::SoftDeleteManifest	4	1
 MECH-CAN-RULE-209	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_209.py	5	
 MECH-CAN-RULE-210	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_210.py	5	
 MECH-CAN-RULE-211	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_211.py	5	
-MECH-CAN-RULE-212	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_212.py	5	
+MECH-CAN-RULE-212	MECH	COVERED	nox/rules/governance.py::training_allowed	4	1
 MECH-CAN-RULE-214	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_214.py	5	
 MECH-CAN-RULE-215	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_215.py	5	
-MECH-CAN-RULE-300	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_300.py	5	
-MECH-CAN-RULE-301	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_301.py	5	
-MECH-CAN-RULE-302	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_302.py	5	
-MECH-CAN-RULE-303	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_303.py	5	
+MECH-CAN-RULE-300	MECH	COVERED	nox/rules/governance.py::diagnosis_gaps	4	1
+MECH-CAN-RULE-301	MECH	COVERED	nox/rules/governance.py::external_unavailable	4	1
+MECH-CAN-RULE-302	MECH	COVERED	nox/rules/governance.py::source_manifest_matches	4	1
+MECH-CAN-RULE-303	MECH	COVERED	nox/rules/governance.py::digests_comparable	4	1
 MECH-CAN-RULE-304	MECH	COVERED	nox/rules/guards.py::sparse_patch_ok + nox/vibe/diffedit.py	4	1
 MECH-CAN-RULE-305	MECH	COVERED	nox/rules/guards.py::done_requires	4	1
 MECH-CAN-RULE-306	MECH	COVERED	nox/rules/guards.py::integration_claim_allowed	4	1
 MECH-CAN-RULE-307	MECH	COVERED	nox/orch/taskadmin.py	4	1
-MECH-CAN-RULE-308	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_308.py	5	
+MECH-CAN-RULE-308	MECH	COVERED	nox/rules/governance.py::e07_ten_of_ten	4	1
 MECH-CAN-RULE-309	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_309.py	5	
 MECH-CAN-RULE-310	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_310.py	5	
-MECH-CAN-RULE-311	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_311.py	5	
-MECH-CAN-RULE-312	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_312.py	5	
+MECH-CAN-RULE-311	MECH	COVERED	nox/rules/governance.py::release_blockers	4	1
+MECH-CAN-RULE-312	MECH	COVERED	nox/rules/governance.py::critical_path	4	1
 MECH-CAN-RULE-313	MECH	COVERED	nox/rules/guards.py::AttemptTracker	4	1
 MECH-CAN-RULE-314	MECH	COVERED	nox/rules/guards.py::AttemptTracker	4	1
 MECH-CAN-RULE-315	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_315.py	5	
-MECH-CAN-RULE-316	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_316.py	5	
+MECH-CAN-RULE-316	MECH	COVERED	nox/rules/governance.py::promise_ok	4	1
 MECH-CAN-RULE-317	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_317.py	5	
-MECH-CAN-RULE-318	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_318.py	5	
-MECH-CAN-RULE-319	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_319.py	5	
-MECH-CAN-RULE-320	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_320.py	5	
-MECH-CAN-RULE-321	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_321.py	5	
-MECH-CAN-RULE-322	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_322.py	5	
-MECH-CAN-RULE-323	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_323.py	5	
-MECH-CAN-RULE-324	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_324.py	5	
-MECH-CAN-RULE-325	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_325.py	5	
+MECH-CAN-RULE-318	MECH	COVERED	nox/rules/governance.py::new_candidate_allowed	4	1
+MECH-CAN-RULE-319	MECH	COVERED	nox/rules/governance.py::dedup_key	4	1
+MECH-CAN-RULE-320	MECH	COVERED	nox/rules/governance.py::delete_allowed	4	1
+MECH-CAN-RULE-321	MECH	COVERED	nox/rules/governance.py::error_record_gaps	4	1
+MECH-CAN-RULE-322	MECH	COVERED	nox/rules/governance.py::ErrorLog	4	1
+MECH-CAN-RULE-323	MECH	COVERED	nox/rules/governance.py::schedule_change_ok	4	1
+MECH-CAN-RULE-324	MECH	COVERED	nox/rules/governance.py::automation_limit_ok	4	1
+MECH-CAN-RULE-325	MECH	COVERED	nox/rules/governance.py::agents_vs_roles	4	1
 MECH-CAN-RULE-326	MECH	COVERED	nox/orch/taskadmin.py	4	1
-MECH-CAN-RULE-327	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_327.py	5	
-MECH-CAN-RULE-328	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_328.py	5	
-MECH-CAN-RULE-329	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_329.py	5	
-MECH-CAN-RULE-330	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_330.py	5	
-MECH-CAN-RULE-331	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_331.py	5	
+MECH-CAN-RULE-327	MECH	COVERED	nox/rules/governance.py::partition_disjoint	4	1
+MECH-CAN-RULE-328	MECH	COVERED	nox/rules/governance.py::integrator_rights	4	1
+MECH-CAN-RULE-329	MECH	COVERED	nox/rules/governance.py::wave_size_ok	4	1
+MECH-CAN-RULE-330	MECH	COVERED	nox/rules/governance.py::critical_path	4	1
+MECH-CAN-RULE-331	MECH	COVERED	nox/rules/governance.py::scope_change_preserves	4	1
 MECH-CAN-RULE-332	MECH	COVERED	nox/orch/taskadmin.py	4	1
-MECH-CAN-RULE-333	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_333.py	5	
-MECH-CAN-RULE-334	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_334.py	5	
-MECH-CAN-RULE-335	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_335.py	5	
+MECH-CAN-RULE-333	MECH	COVERED	nox/rules/governance.py::intake_gaps	4	1
+MECH-CAN-RULE-334	MECH	COVERED	nox/rules/governance.py::freeze_allows	4	1
+MECH-CAN-RULE-335	MECH	COVERED	nox/rules/governance.py::report_from_snapshot	4	1
 MECH-CAN-RULE-336	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_336.py	5	
 MECH-CAN-RULE-337	MECH	COVERED	nox/rules/guards.py::progress_pct	4	1
-MECH-CAN-RULE-338	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_338.py	5	
-MECH-CAN-RULE-339	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_339.py	5	
-MECH-CAN-RULE-340	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_340.py	5	
+MECH-CAN-RULE-338	MECH	COVERED	nox/rules/governance.py::report_from_snapshot	4	1
+MECH-CAN-RULE-339	MECH	COVERED	nox/rules/governance.py::evidence_matrix_visible	4	1
+MECH-CAN-RULE-340	MECH	COVERED	nox/rules/governance.py::run_result_gaps	4	1
 MECH-CAN-RULE-341	MECH	COVERED	nox/rules/guards.py::progress_pct	4	1
 MECH-CAN-RULE-342	MECH	COVERED	nox/safety/mandate.py	4	1
-MECH-CAN-RULE-343	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_343.py	5	
+MECH-CAN-RULE-343	MECH	COVERED	nox/rules/governance.py::not_a_substitute	4	1
 MECH-CAN-RULE-344	MECH	COVERED	nox/rules/guards.py::done_requires	4	1
 MECH-CAN-RULE-381	MECH	COVERED	nox/rules/guards.py::done_requires	4	1
-MECH-CAN-RULE-382	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_382.py	5	
-MECH-CAN-RULE-383	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_383.py	5	
-MECH-CAN-RULE-384	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_384.py	5	
-MECH-CAN-RULE-385	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_385.py	5	
+MECH-CAN-RULE-382	MECH	COVERED	nox/rules/governance.py::inventory_before_assign	4	1
+MECH-CAN-RULE-383	MECH	COVERED	nox/rules/governance.py::single_active_doc	4	1
+MECH-CAN-RULE-384	MECH	COVERED	nox/rules/governance.py::HeadGate	4	1
+MECH-CAN-RULE-385	MECH	COVERED	nox/rules/governance.py::HeadGate	4	1
 MECH-CAN-RULE-386	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_386.py	5	
-MECH-CAN-RULE-387	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_387.py	5	
+MECH-CAN-RULE-387	MECH	COVERED	nox/rules/governance.py::task_roles_ok	4	1
 MECH-CAN-RULE-388	MECH	COVERED	nox/rules/guards.py::PathLeases	4	1
-MECH-CAN-RULE-389	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_389.py	5	
-MECH-CAN-RULE-390	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_390.py	5	
+MECH-CAN-RULE-389	MECH	COVERED	nox/rules/governance.py::matrix_gaps	4	1
+MECH-CAN-RULE-390	MECH	COVERED	nox/rules/governance.py::presence_state	4	1
 MECH-CAN-RULE-391	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_391.py	5	
 MECH-CAN-RULE-392	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_392.py	5	
-MECH-CAN-RULE-393	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_393.py	5	
-MECH-CAN-RULE-394	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_394.py	5	
-MECH-CAN-RULE-395	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_395.py	5	
+MECH-CAN-RULE-393	MECH	COVERED	nox/rules/governance.py::claim_class_ok	4	1
+MECH-CAN-RULE-394	MECH	COVERED	nox/rules/governance.py::originals_intact	4	1
+MECH-CAN-RULE-395	MECH	COVERED	nox/rules/governance.py::button_contract_gaps	4	1
 MECH-CAN-RULE-396	MECH	COVERED	nox/rules/guards.py::integration_claim_allowed	4	1
-MECH-CAN-RULE-397	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_397.py	5	
+MECH-CAN-RULE-397	MECH	COVERED	nox/rules/governance.py::dep_gaps	4	1
 MECH-CAN-RULE-398	MECH	COVERED	nox/rules/guards.py::normalize_status	4	1
-MECH-CAN-RULE-399	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_399.py	5	
+MECH-CAN-RULE-399	MECH	COVERED	nox/rules/governance.py::ci_failure_gaps	4	1
 MECH-CAN-RULE-401	MECH	COVERED	nox/rules/guards.py::sparse_patch_ok + nox/vibe/diffedit.py	4	1
 MECH-CAN-RULE-402	MECH	COVERED	nox/safety/mandate.py	4	1
 MECH-CAN-RULE-405	MECH	COVERED	nox/rules/guards.py::role_priority	4	1
-MECH-CAN-RULE-406	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_406.py	5	
-MECH-CAN-RULE-407	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_407.py	5	
-MECH-CAN-RULE-408	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_408.py	5	
+MECH-CAN-RULE-406	MECH	COVERED	nox/rules/governance.py::one_prefix_per_meaning	4	1
+MECH-CAN-RULE-407	MECH	COVERED	nox/rules/governance.py::fairness_ok	4	1
+MECH-CAN-RULE-408	MECH	COVERED	nox/rules/governance.py::three_metrics_header	4	1
 MECH-CAN-RULE-409	MECH	COVERED	nox/rules/guards.py::Hysteresis	4	1
 MECH-CAN-RULE-410	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_410.py	5	
 MECH-CAN-RULE-412	MECH	COVERED	nox/rules/guards.py::normalize_status	4	1
-MECH-CAN-RULE-414	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_414.py	5	
+MECH-CAN-RULE-414	MECH	COVERED	nox/rules/governance.py::functions_not_cut	4	1
 MECH-CAN-RULE-415	MECH	COVERED	nox/rules/guards.py::rag_not_training	4	1
 MECH-CAN-RULE-416	MECH	COVERED	nox/rules/guards.py::sparse_patch_ok + nox/vibe/diffedit.py	4	1
 MECH-CAN-RULE-417	MECH	COVERED	nox/rules/guards.py::normalize_status	4	1
-MECH-CAN-RULE-418	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_418.py	5	
-MECH-CAN-RULE-419	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_419.py	5	
-MECH-CAN-RULE-421	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_421.py	5	
-MECH-CAN-RULE-422	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_422.py	5	
-MECH-CAN-RULE-423	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_423.py	5	
-MECH-CAN-RULE-424	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_424.py	5	
-MECH-CAN-RULE-425	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_425.py	5	
+MECH-CAN-RULE-418	MECH	COVERED	nox/rules/governance.py::reuse_first	4	1
+MECH-CAN-RULE-419	MECH	COVERED	nox/rules/governance.py::source_coverage	4	1
+MECH-CAN-RULE-421	MECH	COVERED	nox/rules/governance.py::newer_overrides	4	1
+MECH-CAN-RULE-422	MECH	COVERED	nox/rules/governance.py::license_is_provenance	4	1
+MECH-CAN-RULE-423	MECH	COVERED	nox/rules/governance.py::e07_ten_of_ten	4	1
+MECH-CAN-RULE-424	MECH	COVERED	nox/rules/governance.py::one_prefix_per_meaning	4	1
+MECH-CAN-RULE-425	MECH	COVERED	nox/rules/governance.py::owner_checkpoints	4	1
 MECH-CAN-RULE-426	MECH	COVERED	nox/rules/guards.py::owner_prohibition	4	1
 MECH-CAN-RULE-427	MECH	COVERED	nox/rules/guards.py::owner_prohibition	4	1
 MECH-CAN-RULE-428	MECH	COVERED	nox/rules/guards.py::owner_prohibition	4	1
@@ -6354,10 +6354,10 @@ ROLE-CAN-ROLE-014	ROLE	COVERED	nox/orch/pool_loop.py	4	1
 ROLE-CAN-ROLE-015	ROLE	COVERED	nox/safety/journal.py	4	1
 ROLE-CAN-ROLE-018	ROLE	COVERED	nox/orch/taskadmin.py	4	1
 ROLE-CAN-ROLE-019	ROLE	COVERED	nox/council/advisors.py	4	1
-ROLE-CAN-ROLE-020	ROLE	BUILD	очередь строителей: nox/spec/can_role/role_can_role_020.py	5	
+ROLE-CAN-ROLE-020	ROLE	COVERED	nox/rules/layers.py::logical_roles_check	4	1
 ROLE-CAN-ROLE-021	ROLE	COVERED	nox/rules/layers.py::ROLES	4	1
 ROLE-CAN-ROLE-022	ROLE	COVERED	nox/rules/layers.py::ROLES	4	1
-ROLE-CAN-ROLE-023	ROLE	BUILD	очередь строителей: nox/spec/can_role/role_can_role_023.py	5	
+ROLE-CAN-ROLE-023	ROLE	COVERED	nox/rules/layers.py::logical_roles_check	4	1
 ROLE-CAN-ROLE-028	ROLE	BUILD	очередь строителей: nox/spec/can_role/role_can_role_028.py	5	
 ROLE-CAN-ROLE-029	ROLE	BUILD	очередь строителей: nox/spec/can_role/role_can_role_029.py	5	
 ROLE-CAN-ROLE-030	ROLE	COVERED	nox/roles/act_roles.py	4	1

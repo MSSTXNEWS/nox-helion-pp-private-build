@@ -37,7 +37,7 @@ CARRIERS = {  # id -> носитель в пакете (только то, чт�
  "MECH-CAN-MECH-152": "nox/orch/durable.py", "MECH-CAN-MECH-151": "nox/orch/claim.py + nox/orch/taskadmin.py", "MECH-CAN-MECH-176": "nox/rules/guards.py::done_requires + nox/roles/base.py::assert_independent",
  "PROC-CAN-TASK-128": "nox/orch/claim.py + nox/orch/taskadmin.py", "PROC-CAN-TASK-159": "nox/safety/taint.py", "PROC-CAN-TASK-160": "nox/safety/trifecta.py",
  "PROC-CAN-TASK-161": "nox/safety/deadman.py + nox/safety/heartbeat.py", "PROC-CAN-TASK-080": "nox/safety/isolation.py + nox/safety/sandbox.py",
- "CAN-BLK-018": "nox/models/tier_policy.py",
+ "CAN-BLK-018": "nox/models/tier_policy.py", "ROLE-CAN-ROLE-020": "nox/rules/layers.py::logical_roles_check", "ROLE-CAN-ROLE-023": "nox/rules/layers.py::logical_roles_check",
  "ROLE-CAN-ROLE-009": "nox/rules/layers.py::ROLES", "ROLE-CAN-ROLE-010": "nox/rules/layers.py::ROLES", "ROLE-CAN-ROLE-011": "nox/rules/layers.py::ROLES",
  "ROLE-CAN-ROLE-012": "nox/rules/layers.py::ROLES", "ROLE-CAN-ROLE-013": "nox/rules/layers.py::ROLES", "ROLE-CAN-ROLE-021": "nox/rules/layers.py::ROLES", "ROLE-CAN-ROLE-022": "nox/rules/layers.py::ROLES",
  "PROC-CAN-NIGHT-01": "nox/rules/night.py::check_council_reliability", "PROC-CAN-NIGHT-02": "nox/rules/night.py::check_cascade_invariants",
@@ -49,6 +49,11 @@ CARRIERS = {  # id -> носитель в пакете (только то, чт�
 def _rule_carriers() -> dict:
     from nox.rules.guards import RULE_CARRIERS
     return dict(RULE_CARRIERS)
+
+def _wave5() -> dict:
+    from nox.rules.governance import GOV_CARRIERS
+    from nox.rules.mechanisms import MECH_CARRIERS
+    return {**GOV_CARRIERS, **MECH_CARRIERS}
 
 def _extra() -> dict:
     from nox.rules import layers
@@ -65,11 +70,17 @@ def _exists(carrier: str) -> bool:
 def main() -> int:
     idx = PKG / "nox/passport/passport_index.jsonl"
     rows = [json.loads(l) for l in idx.read_text(encoding="utf-8").splitlines() if l.strip()]
-    car = {**CARRIERS, **_rule_carriers(), **_extra()}
+    log, stat = [], Counter()
+    car = {**CARRIERS, **_rule_carriers(), **_extra(), **_wave5()}
     miss = [(k, v) for k, v in car.items() if not _exists(v)]
     if miss: print("MISSING_CARRIER", miss); return 1
-    log, stat = [], Counter()
     slug = lambda x: "".join(c if c.isalnum() else "_" for c in x.lower())
+    for r in rows:      # проход 2 (WAVE-5): ранее применённые решения BUILD, для которых теперь есть носитель -> COVERED
+        if r.get("decision_src") and r["disposition"] == "BUILD" and r["id"] in car:
+            by = car[r["id"]]; r["disposition"], r["implemented_by"], r["target_tl"], r["clone_tl"] = "COVERED", by, 4, 1
+            r["link"] = ("реализовано в клоне (TL1), нативное доказательство K1 отсутствует. " + r.get("link", ""))[:300]
+            r["row_sha"] = hashlib.sha256((r["row_sha"] + "COVERED" + by).encode()).hexdigest()
+            stat[(r["space"], "COVERED(w5)")] += 1; log.append((r["id"], r["space"], "BUILD", "COVERED", by))
     for r in rows:
         if r["disposition"] != "CLARIFY": continue
         g = GROUP.get(r["space"])

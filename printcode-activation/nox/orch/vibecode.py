@@ -18,6 +18,10 @@ from ..safety.hold_unknown import Evidence, judge, tl_of
 from ..safety.trust_ladder import clamp_autonomous, may_integrate_sandbox
 from ..roles.base import Services, get as get_role, assert_independent
 from . import staticcheck
+from ..vibe import testfirst, gates as vgates
+
+MAX_DIFF_LINES = 800      # IMP-VIBE-026: лимит радиуса поражения диффа
+HARD_SPEC = ('NO_TESTS', 'NO_ASSERT', 'TAUTOLOGY', 'EMPTY_TEST', 'SYNTAX')
 
 ALLOWED_ROOTS = ("nox/", "sandbox/", "tests/")
 MAX_REPAIRS = 2
@@ -59,7 +63,7 @@ def sandbox_tester(payload: dict, argv: Optional[list] = None, timeout: int = 60
     return r.returncode == 0 and not r.timed_out
 
 def vibecode(card: dict, svc: Services, repo_root: Path, tester: Callable[[dict], Optional[bool]] = sandbox_tester,
-             existing: Optional[str] = None) -> dict:
+             existing: Optional[str] = None, gate_runner: Optional[Callable] = None) -> dict:
     d = guard.turn_check()
     if not d.allow: raise Hold("VIBE_GUARD:" + d.reason)
     tid, spec, target = card["task_id"], card["spec"], card["target_path"]
@@ -84,11 +88,17 @@ def vibecode(card: dict, svc: Services, repo_root: Path, tester: Callable[[dict]
         findings = staticcheck.check_source(code, target)
     tests = _code(tester_role.ask(f"Напиши unittest для критериев {card.get('acceptance', [])} к модулю {target}. Импорт модуля: from {target[:-3].replace('/', '.')} import ... (пакеты созданы). Только код, без сети.")) if not findings else ""
     t_findings = staticcheck.check_source(tests, "test_" + tid, allow_stubs=False) if tests else []
+    spec = testfirst.analyze_tests(tests) if tests else None      # IMP-VIBE-001: тесты как ТЗ — пустые/тавтологичные тесты не принимаются
+    if spec is not None:
+        t_findings += ["TEST_SPEC:" + f for f in spec.findings if f.split(":")[0] in HARD_SPEC]
     diff = "".join(difflib.unified_diff((existing or "").splitlines(True), code.splitlines(True), f"a/{target}", f"b/{target}"))
+    if len(diff.splitlines()) > MAX_DIFF_LINES: findings.append("DIFF_TOO_LARGE")
     touched = protected_core.patch_touches_protected(diff)
     if touched: findings += ["PATCH_TOUCHES_PROTECTED:" + t for t in touched]
     files = {target: code, "test_" + Path(target).stem + ".py": tests} if tests else {}
     ran = tester({"files": files}) if (files and not findings and not t_findings) else None
+    gate = vgates.run_gates(files, gate_runner)["verdict"] if files and not findings and not t_findings else "SKIPPED"   # ruff+pyright; без runner = HOLD_UNKNOWN
+    if gate == "FAIL": findings.append("GATES_FAIL")
     src_sha = sha256_text(code + "\n" + tests)
     vr = verifier.run({"artifact": code + "\n" + tests, "author": f"{forge.author_id}+{tester_role.author_id}", "source_sha": src_sha,
                        "tests_passed": ran, "name": target})
@@ -101,14 +111,14 @@ def vibecode(card: dict, svc: Services, repo_root: Path, tester: Callable[[dict]
     if tl >= TL.TL3 and may_integrate_sandbox(tl):
         canary = get_role("ACT-ROLE-10", svc).run({"task_id": tid}).output["status"]     # заявка владельцу
     prop = {"task_id": tid, "target": target, "direction": direction, "author": forge.author_id, "sha": src_sha, "verdict": verdict, "tl": int(tl),
-            "tests_ran_natively": ran, "findings": findings + t_findings + vr.output["findings"], "canary": canary,
+            "tests_ran_natively": ran, "gates": gate, "test_spec": (spec.status if spec else None), "spec_advisories": ([f for f in spec.findings if f.split(":")[0] not in HARD_SPEC] if spec else []), "findings": findings + t_findings + vr.output["findings"], "canary": canary,
             "diff": diff, "code": code, "tests": tests, "applied": False, "apply_requires": "OWNER_APPROVAL+TL4+patch_gate"}
     ppath = state_dir() / "proposals" / f"vibe_{tid}_{src_sha[:10]}.json"
     atomic_write_json(ppath, prop)
     journal.append("VIBECODE", "vibecode", verdict, task_id=tid, tl=int(tl), sha=src_sha)
     out = {k: prop[k] for k in ("task_id", "target", "sha", "verdict", "tl", "findings", "canary", "applied", "apply_requires")}
     out["proposal_path"] = str(ppath); out["tests_ran_natively"] = ran
-    out["author"] = forge.author_id; out["direction"] = direction
+    out["author"] = forge.author_id; out["direction"] = direction; out["gates"] = gate; out["test_spec"] = prop["test_spec"]
     return out
 
 def patch_gate_dry_run(repo: str, patch: str, expected_head: str) -> dict:

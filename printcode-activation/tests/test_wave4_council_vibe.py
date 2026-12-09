@@ -158,7 +158,7 @@ class Gates(unittest.TestCase):
         self.assertEqual(run_gates({}, mk(True, True))["verdict"], "PASS"); self.assertEqual(run_gates({}, mk(False, True))["verdict"], "FAIL"); self.assertEqual(run_gates({}, mk(True, False))["verdict"], "FAIL")
     def test_no_runner_and_runner_error_never_pass(self):
         from nox.vibe.gates import run_gates
-        self.assertEqual(run_gates({}, None)["verdict"], "HOLD_UNKNOWN")
+        r0 = run_gates({}, None); self.assertEqual(r0["verdict"], "HOLD_UNKNOWN"); self.assertEqual(r0["note"], "NO_RUNNER"); self.assertEqual(r0["results"], [])
         def boom(a, f): raise OSError()
         self.assertEqual(run_gates({}, boom)["verdict"], "HOLD_UNKNOWN")
     def test_argv_has_no_shell(self):

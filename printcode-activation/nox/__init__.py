@@ -5,5 +5,5 @@
 nox.safety.refonly.require_exec_permission() и требует явного флага владельца.
 Секретов в коде нет: только имена переменных окружения и пути.
 """
-__version__ = "0.3.0-reference-wave4"
+__version__ = "0.4.0-reference-wave5"
 REFERENCE_ONLY = True
