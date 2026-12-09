@@ -1,45 +1,76 @@
-name: NOX K1 local run
+name: NOX ACI K1 read-only preflight
 on:
-  workflow_dispatch:
-    inputs:
-      script:
-        description: script name in nox-control/c300
-        required: true
-  issue_comment:
-    types: [created]
+  push:
+    branches: [codex/nox-aci-k1-preflight-20261210]
+    paths: [.github/workflows/nox-k1.yml]
 permissions:
   contents: read
 concurrency:
-  group: nox-k1-${{ github.event_name == 'issue_comment' && 'v25-owner-native' || inputs.script }}
+  group: nox-aci-k1-preflight-20261210
   cancel-in-progress: false
 jobs:
   run:
+    if: github.repository == 'MSSTXNEWS/nox-helion-pp-private-build' && github.actor == 'MSSTXNEWS' && github.actor_id == '340718567' && github.event_name == 'push'
     runs-on: [self-hosted, k1]
-    timeout-minutes: 30
-    if: >-
-      github.repository == 'MSSTXNEWS/nox-helion-pp-private-build' &&
-      github.actor == 'MSSTXNEWS' &&
-      (
-        github.event_name == 'workflow_dispatch' ||
-        (
-          github.event_name == 'issue_comment' &&
-          github.event.issue.number == 256 &&
-          github.event.issue.pull_request != null &&
-          github.event.sender.id == 340718567 &&
-          github.event.comment.user.id == 340718567 &&
-          github.event.comment.author_association == 'OWNER' &&
-          github.event.comment.body == '/nox-run-v25 efec6abe9888328fee86753dff1911cce0634cce'
-        )
-      )
+    timeout-minutes: 3
     steps:
-      - name: Run script locally on K1
+      - name: Read identity and fixed runtime metadata
         env:
-          C300: ${{ github.event_name == 'issue_comment' && 'nox_v25_launch.sh' || inputs.script }}
-          REF: ${{ github.sha }}
+          NOX_PROBE_NONCE: 98d632d589d34ae7a32995af975a073d
+          NOX_PROBE_EXPIRES_EPOCH: "1796858485"
+          NOX_SOURCE_SHA: ${{ github.sha }}
+          NOX_RUN_ID: ${{ github.run_id }}
+          NOX_RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
-          case "$C300" in *[!A-Za-z0-9_.-]*) echo bad name; exit 1;; esac
-          echo "C300: $C300"
-          f=/tmp/k1_${C300}_${REF:0:10}.sh
-          curl -fsSL --retry 6 --retry-delay 5 --retry-all-errors "https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/${REF}/nox-control/c300/${C300}" -o "$f"
-          set -o pipefail
-          bash "$f" 2>&1 | tail -c 400000
+          python3 -I -B - <<'PY'
+          import datetime, hashlib, json, os, pathlib, re, socket, subprocess
+          P = pathlib.Path
+          def sha(raw): return hashlib.sha256(raw).hexdigest()
+          host_ok = socket.gethostname() == '72296b36d311'
+          root_ok = P('/workspace/nox').is_dir()
+          instance = os.environ.get('CONTAINER_ID', '')
+          instance_ok = instance == '62038702' if instance.isdigit() else None
+          report = {'schema': 'nox.aci.k1.readonly-preflight.v1',
+                    'nonce': os.environ['NOX_PROBE_NONCE'],
+                    'source_sha': os.environ['NOX_SOURCE_SHA'],
+                    'run_id': os.environ['NOX_RUN_ID'],
+                    'run_attempt': os.environ['NOX_RUN_ATTEMPT'],
+                    'observed_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    'hostname_match': host_ok, 'instance_match': instance_ok,
+                    'nox_root_exists': root_ok, 'euid': os.geteuid()}
+          if datetime.datetime.now(datetime.timezone.utc).timestamp() > int(os.environ['NOX_PROBE_EXPIRES_EPOCH']):
+              report['status'] = 'EXPIRED_NO_PROBE'
+              print(json.dumps(report, sort_keys=True)); raise SystemExit(75)
+          if not host_ok or not root_ok or instance_ok is False:
+              report['status'] = 'IDENTITY_MISMATCH'
+              print(json.dumps(report, sort_keys=True)); raise SystemExit(75)
+          try: report['boot_id_sha256'] = sha(P('/proc/sys/kernel/random/boot_id').read_bytes().strip())
+          except OSError: report['boot_id_sha256'] = None
+          paths = ['/etc/vast-agents-guide.md', '/workspace/nox/control_repo',
+                   '/workspace/nox/state/poller.hb', '/workspace/nox/ops/nox_native_owner_port_v12.py',
+                   '/workspace/nox/state/nox_owner_auto15_binding.json',
+                   '/workspace/nox/ops/nox_g06_native_readers.py',
+                   '/workspace/nox/ops/nox_selfwork.py', '/workspace/nox/ops/nox_selfwork_v4.py']
+          report['paths'] = {}
+          for name in paths:
+              p = P(name); item = {'exists': p.exists(), 'is_file': p.is_file()}
+              try:
+                  if p.is_file():
+                      st = p.stat(); item['mtime_ns'] = st.st_mtime_ns
+                      if st.st_size <= 2097152: item['sha256'] = sha(p.read_bytes())
+              except OSError: item['readable'] = False
+              report['paths'][name] = item
+          def command(args):
+              try:
+                  p = subprocess.run(args, capture_output=True, text=True, timeout=8)
+                  return p.returncode, p.stdout
+              except (OSError, subprocess.TimeoutExpired): return None, ''
+          rc, out = command(['git', '-C', '/workspace/nox/control_repo', 'rev-parse', '--verify', 'HEAD'])
+          report['control_head'] = out.strip() if rc == 0 and re.fullmatch('[0-9a-f]{40}', out.strip()) else None
+          rc, out = command(['supervisorctl', 'status'])
+          wanted = {'nox_control_poll', 'nox_channels', 'nox_selfwork', 'nox_cascade', 'nox_selfbuild'}
+          states = {p[0]: p[1] for l in out.splitlines() if len(p := l.split()) > 1 and p[0] in wanted and re.fullmatch('[A-Z]+', p[1])}
+          report['supervisor'] = {'rc': rc, 'selected_states': states}
+          report['status'] = 'IDENTITY_OBSERVED'
+          print(json.dumps(report, sort_keys=True))
+          PY
