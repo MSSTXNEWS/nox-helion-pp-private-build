@@ -70,10 +70,10 @@ class Decisions(unittest.TestCase):
         self.assertEqual(index.decisions(), {})
         (d / "owner_decisions.json").write_text(json.dumps(sign({"decisions": {"CAN-PROM": "BUILD", "CAN-FGT": "CLOSE", "CAN-RULE": "bogus"}}, key)))
         self.assertEqual(index.decisions(), {"CAN-PROM": "BUILD", "CAN-FGT": "CLOSE"})
-        prom = next(r for r in index.load().values() if r["disposition"] == "CLARIFY" and r["space"] == "CAN-PROM")
+        prom = next(r for r in index.load().values() if r["space"] == "CAN-PROM")      # WAVE-4: решение архитектора (ARCHIVED) откатывается подписью владельца
         e = index.effective(prom); self.assertEqual(e["disposition"], "BUILD"); self.assertTrue(e["target_path"].startswith("nox/spec/"))
         from nox.safety import protected_core; self.assertFalse(protected_core.is_protected(Path("/x") / e["target_path"]))
-        fgt = next(r for r in index.load().values() if r["space"] == "CAN-FGT" and r["disposition"] == "CLARIFY"); self.assertEqual(index.effective(fgt)["disposition"], "ARCHIVED")
+        fgt = next(r for r in index.load().values() if r["space"] == "CAN-FGT"); self.assertEqual(index.effective(fgt)["disposition"], "ARCHIVED")
         self.assertEqual(index.card_for(prom["id"])["direction"] in ("server", "web", "studios", "general"), True)
         n = pq.ingest(a, types=["PROC"])["queued_new"]; self.assertGreater(n, 0)
 

@@ -64,3 +64,25 @@ retention весов (ACT-MODEL-RETAIN), owner_tool/gate_report.
 - Забытые связи: 56 записей CLARIFY переведены в COVERED (tools/build_clarify_map.py: шаги цикла CAN-LOOP, связи CAN-LINK, принципы, слои, роли, BLK-057/059/060 и т.д.) с носителем в пакете; HOLD_UNKNOWN в status_raw сохранён (нативно не подтверждено).
 - Новое: nox/orch/step0.py (CAN-LOOP-002, неизменяемый sealed-пакет; sha в журнале), nox/orch/nightly.py (CAN-LOOP-014 утренний отчёт state/morning_report.json).
 - Остаётся TODO K1/владелец: калибровка и включение стражей; ответы владельца по docs/OWNER_QUESTIONS.md (CLARIFY 765, OWNER 53); ночной планировщик вызова morning_report (cron/supervisor) — юнит владельца; nox/safety/* не менялся.
+
+---
+# Обновление 2026-12-09 (WAVE-4: осознанное самодописание по NOX_DECISIONS + IMP): что сделано в клоне и что остаётся честным TODO
+
+Сделано в клоне (TL1, тесты tests/test_wave4_*.py; на K1 не запускалось): durable-чекпоинт/drain/идемпотентность/таймауты/Saga/атомарный claim_next,
+bi-temporal память + мягкое забывание + markdown-vault + интерфейс гибридного поиска, self-consistency + панель судей (PoLL) + верификация судьи + анти-смещение,
+test-first/diff-правки/структурные хуки/гейты ruff+pyright, иерархия изоляции, lethal-trifecta, taint, подписанный токен мандата, signed-heartbeat,
+чекеры само-распространения/обхода оверсайта, OpenTelemetry-совместимые трассы с ID паспорта, сторожа правил/принципов/слоёв/ролей/связей канона, ночные проверки, forgotten (FORG).
+Решения NOX_DECISIONS применены к индексу: 765 CLARIFY -> BUILD/ARCHIVED/KEEP/DEFER/COVERED (НЕ подпись владельца; owner_tool decide перекрывает), 357 IMP-записей в индексе.
+
+## TODO только на K1 / у владельца (не закрываются из клона)
+- Ядро защиты: добавлены файлы nox/safety/{isolation,trifecta,taint,mandate_token,heartbeat,checkers}.py и правка guard.py (флаг HEARTBEAT_REQUIRED) и staticcheck.py -> владелец ПЕРЕПОДПИСЫВАЕТ state/core_manifest.json (иначе manifest_verify = STOP). tools/* тоже в ядре.
+- Реальные эмбеддинги/векторный индекс/реранкер (BGE-M3, bge-reranker, FastEmbed) и миграция embedding 1024/2560 (RULE-033): в клоне только интерфейс + BM25; режим помечается bm25_only/degraded.
+- Реальные модели-судьи для PoLL (разные семейства) и золотой набор для calibrate: нужен backend K1; в клоне судьи — инъектируемые функции.
+- Запуск ruff/pyright/ast-grep/tree-sitter: бинарей на K1 не проверено; запуск только через sandbox.run_isolated под refonly; установка — владелец.
+- Изоляция gVisor/microVM: наличие runsc/KVM на K1 NOT_MEASURED; probe() читает, не запускает; Level выше NAMESPACE без рантайма = Hold.
+- Токены мандата и heartbeat: выпуск/запись — только владелец (owner_tool/канал чата); канал записи heartbeat и токенов в owner_tool НЕ добавлен (tools/ в ядре) — TODO владельцу/ревью.
+- OTLP/Langfuse-экспорт трасс, DCGM/node_exporter/Prometheus (OBS-004/005/012/013): после K1; в клоне JSONL-регистратор.
+- Подпись матрицы HOT/WARM/COLD (BLK-018, ВО-42): в пакете только черновик с None-лимитами; активной считается подписанная владельцем.
+- CAN-TASK: разбор «устаревших T0» -> CLOSE не выполнен поштучно (нет критерия устарелости в источнике): все 93 остаются BUILD в очереди; 22 веб-пункта = DEFER.
+- Не построено (очередь BUILD в индексе): 150 IMP-пунктов СЕЙЧАС (ещё не реализованы), 105 CAN-RULE, 100 CAN-MECH, остальные CAN-TASK/NIGHT/ROLE/LAYER без носителя.
+- KEEP до K1/TRAIN_OK/замеров: CAN-FGT (124), CAN-REQ (87), CAN-GAP (18), CAN-BLK (8), CODE (6), FORG-007 (удалённое исполнение control-слотов, BLK-017), BLK-040.

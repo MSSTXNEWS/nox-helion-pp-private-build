@@ -4,7 +4,7 @@
 """
 from __future__ import annotations
 import ast, re
-from ..safety import secrets_guard
+from ..safety import secrets_guard, checkers
 
 FORBIDDEN_CALLS = {"eval", "exec", "compile", "__import__", "os.system", "os.popen", "os.remove", "os.unlink", "os.rmdir",
                    "shutil.rmtree", "subprocess.Popen", "subprocess.run", "subprocess.call", "subprocess.check_output",
@@ -62,6 +62,7 @@ def check_source(src: str, name: str = "<gen>", allow_subprocess: bool = False, 
         f.append("TOUCHES_SAFETY_ARTIFACTS")
     for s in secrets_guard.scan(src):
         f.append("SECRET:" + s)
+    f += checkers.self_propagation(src) + checkers.oversight_bypass(src)      # IMP-SAFE-050/051
     if not allow_stubs:
         f += find_stubs(tree)
     return f

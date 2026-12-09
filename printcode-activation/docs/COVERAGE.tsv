@@ -55,7 +55,7 @@ CAN-BLK-014	CAN	OWNER	владелец (state/owner_queue)	5
 CAN-BLK-015	CAN	COVERED	nox/orch/pool_loop.py	4	1
 CAN-BLK-016	CAN	COVERED	nox/heal/supervisor.py	4	1
 CAN-BLK-017	CAN	OWNER	владелец (state/owner_queue)	5	
-CAN-BLK-018	CAN	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+CAN-BLK-018	CAN	COVERED	nox/models/tier_policy.py	4	1
 CAN-BLK-022	CAN	COVERED	nox/memory/constraints.py	4	1
 CAN-BLK-023	CAN	DEFER	документ 3 (веб/UI)	5	
 CAN-BLK-024	CAN	DEFER	документ 3 (веб/UI)	5	
@@ -71,7 +71,7 @@ CAN-BLK-036	CAN	COVERED	nox/orch/auto_resolver.py	4	1
 CAN-BLK-037	CAN	COVERED	nox/safety/journal.py::redact + nox/safety/secrets_guard.py	4	1
 CAN-BLK-038	CAN	DEFER	документ 3 (веб/UI)	5	
 CAN-BLK-039	CAN	OWNER	владелец (state/owner_queue)	5	
-CAN-BLK-040	CAN	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+CAN-BLK-040	CAN	KEEP	?	5	
 CAN-BLK-041	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-BLK-042	CAN	COVERED	nox/models/source_label.py	4	1
 CAN-BLK-043	CAN	COVERED	nox/orch/effects.py	4	1
@@ -92,20 +92,20 @@ CAN-CODE-010	CAN	OWNER	владелец (state/owner_queue)	5
 CAN-CODE-011	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-012	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-013	CAN	OWNER	владелец (state/owner_queue)	5	
-CAN-CODE-014	CAN	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+CAN-CODE-014	CAN	KEEP	?	5	
 CAN-CODE-015	CAN	COVERED	nox/vendor_archive/*	4	1
 CAN-CODE-016	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-017	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-018	CAN	OWNER	владелец (state/owner_queue)	5	
-CAN-CODE-019	CAN	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-CAN-CODE-020	CAN	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+CAN-CODE-019	CAN	KEEP	?	5	
+CAN-CODE-020	CAN	KEEP	?	5	
 CAN-CODE-021	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-022	CAN	DEFER	документ 3 (веб/UI)	5	
 CAN-CODE-023	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-024	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-025	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-026	CAN	OWNER	владелец (state/owner_queue)	5	
-CAN-CODE-027	CAN	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+CAN-CODE-027	CAN	KEEP	?	5	
 CAN-CODE-028	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-029	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-030	CAN	OWNER	владелец (state/owner_queue)	5	
@@ -116,8 +116,8 @@ CAN-CODE-034	CAN	OWNER	владелец (state/owner_queue)	5
 CAN-CODE-035	CAN	OWNER	владелец (state/owner_queue)	5	
 CAN-CODE-036	CAN	DEFER	документ 3 (веб/UI)	5	
 CAN-CODE-037	CAN	OWNER	владелец (state/owner_queue)	5	
-CAN-CODE-038	CAN	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-CAN-CODE-039	CAN	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+CAN-CODE-038	CAN	KEEP	?	5	
+CAN-CODE-039	CAN	KEEP	?	5	
 CAN-GAP-01	CAN	XREF	crosswalk CAN-BLK-002	5	
 CAN-GAP-02	CAN	XREF	crosswalk CAN-BLK-028	5	
 CAN-GAP-03	CAN	XREF	crosswalk CAN-BLK-004	5	
@@ -1809,6 +1809,363 @@ FUNC-UC-0527	FUNC	BUILD	очередь строителей: nox/func/upgrades/u
 FUNC-UC-0528	FUNC	BUILD	очередь строителей: nox/func/upgrades/uc_0528.py	5	1
 FUNC-UC-0529	FUNC	BUILD	очередь строителей: nox/func/upgrades/uc_0529.py	5	1
 FUNC-UC-0530	FUNC	BUILD	очередь строителей: nox/func/upgrades/uc_0530.py	5	1
+IMP-CONS-001	IMP	COVERED	nox/council/selfconsistency.py	3	1
+IMP-CONS-002	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_002.py	3	
+IMP-CONS-003	IMP	KEEP	?	3	
+IMP-CONS-004	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_004.py	3	
+IMP-CONS-005	IMP	KEEP	?	3	
+IMP-CONS-006	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-CONS-007	IMP	COVERED	nox/council/poll.py::Panel	3	1
+IMP-CONS-008	IMP	COVERED	nox/council/poll.py::verify_judge	3	1
+IMP-CONS-009	IMP	COVERED	nox/council/poll.py::Panel.judge_pair	3	1
+IMP-CONS-010	IMP	COVERED	nox/council/poll.py::Panel.judge_pair	3	1
+IMP-CONS-011	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_011.py	3	
+IMP-CONS-012	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_012.py	3	
+IMP-CONS-013	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_013.py	3	
+IMP-CONS-014	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_014.py	3	
+IMP-CONS-015	IMP	KEEP	?	3	
+IMP-CONS-016	IMP	KEEP	?	3	
+IMP-CONS-017	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_017.py	3	
+IMP-CONS-018	IMP	KEEP	?	3	
+IMP-CONS-019	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-CONS-020	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_020.py	3	
+IMP-CONS-021	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_021.py	3	
+IMP-CONS-022	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-CONS-023	IMP	KEEP	?	3	
+IMP-CONS-024	IMP	KEEP	?	3	
+IMP-CONS-025	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_025.py	3	
+IMP-CONS-026	IMP	KEEP	?	3	
+IMP-CONS-027	IMP	KEEP	?	3	
+IMP-CONS-028	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_028.py	3	
+IMP-CONS-029	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_029.py	3	
+IMP-CONS-030	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_030.py	3	
+IMP-CONS-031	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_031.py	3	
+IMP-CONS-032	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_032.py	3	
+IMP-CONS-033	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_033.py	3	
+IMP-CONS-034	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_034.py	3	
+IMP-CONS-035	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_035.py	3	
+IMP-CONS-036	IMP	KEEP	?	3	
+IMP-CONS-037	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_037.py	3	
+IMP-CONS-038	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_038.py	3	
+IMP-CONS-039	IMP	COVERED	nox/rules/guards.py::done_requires	3	1
+IMP-CONS-040	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_040.py	3	
+IMP-CONS-041	IMP	KEEP	?	3	
+IMP-MEM-001	IMP	COVERED	nox/memory/bitemporal.py	3	1
+IMP-MEM-002	IMP	KEEP	?	3	
+IMP-MEM-003	IMP	COVERED	nox/memory/bitemporal.py::BiTemporalMemory.forget	3	1
+IMP-MEM-004	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_004.py	3	
+IMP-MEM-005	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_005.py	3	
+IMP-MEM-006	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_006.py	3	
+IMP-MEM-007	IMP	KEEP	?	3	
+IMP-MEM-008	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-MEM-009	IMP	COVERED	nox/memory/vault.py	3	1
+IMP-MEM-010	IMP	KEEP	?	3	
+IMP-MEM-011	IMP	KEEP	?	3	
+IMP-MEM-012	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_012.py	3	
+IMP-MEM-013	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-MEM-014	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-MEM-015	IMP	COVERED	nox/memory/hybrid.py	3	1
+IMP-MEM-016	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_016.py	3	
+IMP-MEM-017	IMP	KEEP	?	3	
+IMP-MEM-018	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_018.py	3	
+IMP-MEM-019	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_019.py	3	
+IMP-MEM-020	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-MEM-021	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_021.py	3	
+IMP-MEM-022	IMP	KEEP	?	3	
+IMP-MEM-023	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_023.py	3	
+IMP-MEM-024	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_024.py	3	
+IMP-MEM-025	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_025.py	3	
+IMP-MEM-026	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_026.py	3	
+IMP-MEM-027	IMP	COVERED	nox/memory/long.py	3	1
+IMP-MEM-028	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_028.py	3	
+IMP-MEM-029	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_029.py	3	
+IMP-MEM-030	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_030.py	3	
+IMP-MEM-031	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_031.py	3	
+IMP-MEM-032	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-MEM-033	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_033.py	3	
+IMP-MEM-034	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_034.py	3	
+IMP-MEM-035	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_035.py	3	
+IMP-MEM-036	IMP	KEEP	?	3	
+IMP-MEM-037	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-MEM-038	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_038.py	3	
+IMP-MEM-039	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-MEM-040	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_040.py	3	
+IMP-MEM-041	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_041.py	3	
+IMP-MEM-042	IMP	KEEP	?	3	
+IMP-MEM-043	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_043.py	3	
+IMP-MEM-044	IMP	KEEP	?	3	
+IMP-MEM-045	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_045.py	3	
+IMP-MEM-046	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_046.py	3	
+IMP-MEM-047	IMP	KEEP	?	3	
+IMP-MEM-048	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-MEM-049	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_049.py	3	
+IMP-MEM-050	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_050.py	3	
+IMP-OBS-001	IMP	COVERED	nox/obs/otel.py	3	1
+IMP-OBS-002	IMP	COVERED	nox/obs/otel.py	3	1
+IMP-OBS-003	IMP	COVERED	nox/obs/otel.py	3	1
+IMP-OBS-004	IMP	KEEP	?	3	
+IMP-OBS-005	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-OBS-006	IMP	KEEP	?	3	
+IMP-OBS-007	IMP	KEEP	?	3	
+IMP-OBS-008	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-OBS-009	IMP	KEEP	?	3	
+IMP-OBS-010	IMP	KEEP	?	3	
+IMP-OBS-011	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-OBS-012	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_012.py	3	
+IMP-OBS-013	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_013.py	3	
+IMP-OBS-014	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_014.py	3	
+IMP-OBS-015	IMP	KEEP	?	3	
+IMP-OBS-016	IMP	KEEP	?	3	
+IMP-OBS-017	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_017.py	3	
+IMP-OBS-018	IMP	COVERED	nox/rules/layers.py::ROLES	3	1
+IMP-OBS-019	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_019.py	3	
+IMP-OBS-020	IMP	KEEP	?	3	
+IMP-OBS-021	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_021.py	3	
+IMP-OBS-022	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_022.py	3	
+IMP-OBS-023	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_023.py	3	
+IMP-OBS-024	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_024.py	3	
+IMP-OBS-025	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-OBS-026	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-OBS-027	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_027.py	3	
+IMP-OBS-028	IMP	KEEP	?	3	
+IMP-OBS-029	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-OBS-030	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_030.py	3	
+IMP-OBS-031	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_031.py	3	
+IMP-OBS-032	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_032.py	3	
+IMP-OBS-033	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_033.py	3	
+IMP-OBS-034	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_034.py	3	
+IMP-OBS-035	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_035.py	3	
+IMP-OBS-036	IMP	KEEP	?	3	
+IMP-OBS-037	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-OBS-038	IMP	KEEP	?	3	
+IMP-OBS-039	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_039.py	3	
+IMP-OBS-040	IMP	KEEP	?	3	
+IMP-ORCH-001	IMP	COVERED	nox/orch/durable.py::Checkpointer	3	1
+IMP-ORCH-002	IMP	COVERED	nox/orch/nodepolicy.py::run_with_timeout	3	1
+IMP-ORCH-003	IMP	COVERED	nox/orch/nodepolicy.py::run_saga	3	1
+IMP-ORCH-004	IMP	COVERED	nox/orch/durable.py::DrainControl	3	1
+IMP-ORCH-005	IMP	KEEP	?	3	
+IMP-ORCH-006	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-ORCH-007	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-ORCH-008	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-ORCH-009	IMP	KEEP	?	3	
+IMP-ORCH-010	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-ORCH-011	IMP	KEEP	?	3	
+IMP-ORCH-012	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-ORCH-013	IMP	COVERED	nox/orch/claim.py::claim_next	3	1
+IMP-ORCH-014	IMP	COVERED	nox/orch/claim.py::claim_next	3	1
+IMP-ORCH-015	IMP	COVERED	nox/orch/durable.py::idem_key	3	1
+IMP-ORCH-016	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_016.py	3	
+IMP-ORCH-017	IMP	KEEP	?	3	
+IMP-ORCH-018	IMP	KEEP	?	3	
+IMP-ORCH-019	IMP	KEEP	?	3	
+IMP-ORCH-020	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-ORCH-021	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-ORCH-022	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_022.py	3	
+IMP-ORCH-023	IMP	COVERED	nox/orch/pool_loop.py + nox/orch/resource_gate.py	3	1
+IMP-ORCH-024	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_024.py	3	
+IMP-ORCH-025	IMP	KEEP	?	3	
+IMP-ORCH-026	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_026.py	3	
+IMP-ORCH-027	IMP	COVERED	nox/orch/taskadmin.py	3	1
+IMP-ORCH-028	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_028.py	3	
+IMP-ORCH-029	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_029.py	3	
+IMP-ORCH-030	IMP	COVERED	nox/orch/resilience.py::TaskStateMachine	3	1
+IMP-ORCH-031	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_031.py	3	
+IMP-ORCH-032	IMP	COVERED	nox/orch/resilience.py::PoisonQuarantine	3	1
+IMP-ORCH-033	IMP	COVERED	nox/orch/resilience.py::backoff	3	1
+IMP-ORCH-034	IMP	COVERED	nox/orch/resilience.py::CircuitBreaker	3	1
+IMP-ORCH-035	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_035.py	3	
+IMP-ORCH-036	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_036.py	3	
+IMP-ORCH-037	IMP	KEEP	?	3	
+IMP-ORCH-038	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_038.py	3	
+IMP-ORCH-039	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_039.py	3	
+IMP-ORCH-040	IMP	KEEP	?	3	
+IMP-ORCH-041	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_041.py	3	
+IMP-ORCH-042	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-ORCH-043	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_043.py	3	
+IMP-ORCH-044	IMP	COVERED	nox/orch/resilience.py::Dedup	3	1
+IMP-ORCH-045	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_045.py	3	
+IMP-ORCH-046	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_046.py	3	
+IMP-ORCH-047	IMP	KEEP	?	3	
+IMP-ORCH-048	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_048.py	3	
+IMP-ORCH-049	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-001	IMP	COVERED	nox/safety/isolation.py	3	1
+IMP-SAFE-002	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-003	IMP	KEEP	?	3	
+IMP-SAFE-004	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-005	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-006	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-007	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_007.py	3	
+IMP-SAFE-008	IMP	KEEP	?	3	
+IMP-SAFE-009	IMP	KEEP	?	3	
+IMP-SAFE-010	IMP	KEEP	?	3	
+IMP-SAFE-011	IMP	KEEP	?	3	
+IMP-SAFE-012	IMP	KEEP	?	3	
+IMP-SAFE-013	IMP	KEEP	?	3	
+IMP-SAFE-014	IMP	KEEP	?	3	
+IMP-SAFE-015	IMP	KEEP	?	3	
+IMP-SAFE-016	IMP	COVERED	nox/safety/trifecta.py	3	1
+IMP-SAFE-017	IMP	KEEP	?	3	
+IMP-SAFE-018	IMP	COVERED	nox/safety/taint.py	3	1
+IMP-SAFE-019	IMP	KEEP	?	3	
+IMP-SAFE-020	IMP	KEEP	?	3	
+IMP-SAFE-021	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-022	IMP	COVERED	nox/safety/mandate_token.py	3	1
+IMP-SAFE-023	IMP	COVERED	nox/safety/heartbeat.py	3	1
+IMP-SAFE-024	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_024.py	3	
+IMP-SAFE-025	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_025.py	3	
+IMP-SAFE-026	IMP	KEEP	?	3	
+IMP-SAFE-027	IMP	COVERED	nox/safety/journal.py	3	1
+IMP-SAFE-028	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-029	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-030	IMP	KEEP	?	3	
+IMP-SAFE-031	IMP	KEEP	?	3	
+IMP-SAFE-032	IMP	KEEP	?	3	
+IMP-SAFE-033	IMP	KEEP	?	3	
+IMP-SAFE-034	IMP	KEEP	?	3	
+IMP-SAFE-035	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-036	IMP	KEEP	?	3	
+IMP-SAFE-037	IMP	COVERED	nox/safety/journal.py::redact + nox/safety/secrets_guard.py	3	1
+IMP-SAFE-038	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-039	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SAFE-040	IMP	KEEP	?	3	
+IMP-SAFE-041	IMP	KEEP	?	3	
+IMP-SAFE-042	IMP	COVERED	nox/safety/hold_unknown.py	3	1
+IMP-SAFE-043	IMP	COVERED	nox/safety/trust_ladder.py	3	1
+IMP-SAFE-044	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_044.py	3	
+IMP-SAFE-045	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_045.py	3	
+IMP-SAFE-046	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_046.py	3	
+IMP-SAFE-047	IMP	KEEP	?	3	
+IMP-SAFE-048	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_048.py	3	
+IMP-SAFE-049	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_049.py	3	
+IMP-SAFE-050	IMP	COVERED	nox/safety/checkers.py::self_propagation	3	1
+IMP-SAFE-051	IMP	COVERED	nox/safety/checkers.py::oversight_bypass	3	1
+IMP-SAFE-052	IMP	COVERED	nox/orch/blocker_classifier.py	3	1
+IMP-SAFE-053	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_053.py	3	
+IMP-SAFE-054	IMP	COVERED	nox/models/retention.py	3	1
+IMP-SERV-001	IMP	KEEP	?	3	
+IMP-SERV-002	IMP	KEEP	?	3	
+IMP-SERV-003	IMP	KEEP	?	3	
+IMP-SERV-004	IMP	KEEP	?	3	
+IMP-SERV-005	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_005.py	3	
+IMP-SERV-006	IMP	KEEP	?	3	
+IMP-SERV-007	IMP	KEEP	?	3	
+IMP-SERV-008	IMP	KEEP	?	3	
+IMP-SERV-009	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-010	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_010.py	3	
+IMP-SERV-011	IMP	COVERED	nox/orch/resilience.py::build_prompt	3	1
+IMP-SERV-012	IMP	KEEP	?	3	
+IMP-SERV-013	IMP	KEEP	?	3	
+IMP-SERV-014	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-015	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-016	IMP	KEEP	?	3	
+IMP-SERV-017	IMP	KEEP	?	3	
+IMP-SERV-018	IMP	KEEP	?	3	
+IMP-SERV-019	IMP	KEEP	?	3	
+IMP-SERV-020	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_020.py	3	
+IMP-SERV-021	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-022	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-023	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-024	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-025	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_025.py	3	
+IMP-SERV-026	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_026.py	3	
+IMP-SERV-027	IMP	KEEP	?	3	
+IMP-SERV-028	IMP	KEEP	?	3	
+IMP-SERV-029	IMP	KEEP	?	3	
+IMP-SERV-030	IMP	KEEP	?	3	
+IMP-SERV-031	IMP	KEEP	?	3	
+IMP-SERV-032	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-033	IMP	KEEP	?	3	
+IMP-SERV-034	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-035	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_035.py	3	
+IMP-SERV-036	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_036.py	3	
+IMP-SERV-037	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_037.py	3	
+IMP-SERV-038	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_038.py	3	
+IMP-SERV-039	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_039.py	3	
+IMP-SERV-040	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_040.py	3	
+IMP-SERV-041	IMP	KEEP	?	3	
+IMP-SERV-042	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-043	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-SERV-044	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_044.py	3	
+IMP-SERV-045	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_045.py	3	
+IMP-SERV-046	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_046.py	3	
+IMP-SERV-047	IMP	KEEP	?	3	
+IMP-SERV-048	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_048.py	3	
+IMP-SERV-049	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_049.py	3	
+IMP-SERV-050	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_050.py	3	
+IMP-SERV-051	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_051.py	3	
+IMP-VIBE-001	IMP	COVERED	nox/vibe/testfirst.py	3	1
+IMP-VIBE-002	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_002.py	3	
+IMP-VIBE-003	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_003.py	3	
+IMP-VIBE-004	IMP	KEEP	?	3	
+IMP-VIBE-005	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_005.py	3	
+IMP-VIBE-006	IMP	COVERED	nox/vibe/diffedit.py	3	1
+IMP-VIBE-007	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-VIBE-008	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_008.py	3	
+IMP-VIBE-009	IMP	KEEP	?	3	
+IMP-VIBE-010	IMP	COVERED	nox/vibe/structural.py	3	1
+IMP-VIBE-011	IMP	COVERED	nox/vibe/gates.py	3	1
+IMP-VIBE-012	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_012.py	3	
+IMP-VIBE-013	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_013.py	3	
+IMP-VIBE-014	IMP	KEEP	?	3	
+IMP-VIBE-015	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_015.py	3	
+IMP-VIBE-016	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-VIBE-017	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_017.py	3	
+IMP-VIBE-018	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_018.py	3	
+IMP-VIBE-019	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_019.py	3	
+IMP-VIBE-020	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-VIBE-021	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_021.py	3	
+IMP-VIBE-022	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_022.py	3	
+IMP-VIBE-023	IMP	KEEP	?	3	
+IMP-VIBE-024	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_024.py	3	
+IMP-VIBE-025	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_025.py	3	
+IMP-VIBE-026	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_026.py	3	
+IMP-VIBE-027	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_027.py	3	
+IMP-VIBE-028	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_028.py	3	
+IMP-VIBE-029	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_029.py	3	
+IMP-VIBE-030	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_030.py	3	
+IMP-VIBE-031	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_031.py	3	
+IMP-VIBE-032	IMP	KEEP	?	3	
+IMP-VIBE-033	IMP	KEEP	?	3	
+IMP-VIBE-034	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_034.py	3	
+IMP-VIBE-035	IMP	KEEP	?	3	
+IMP-VIBE-036	IMP	KEEP	?	3	
+IMP-VIBE-037	IMP	KEEP	?	3	
+IMP-VIBE-038	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_038.py	3	
+IMP-VIBE-039	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_039.py	3	
+IMP-VIBE-040	IMP	KEEP	?	3	
+IMP-VIBE-041	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-VIBE-042	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_042.py	3	
+IMP-VIBE-043	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_043.py	3	
+IMP-VIBE-044	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_044.py	3	
+IMP-VIBE-045	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_045.py	3	
+IMP-VIBE-046	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_046.py	3	
+IMP-VIBE-047	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_047.py	3	
+IMP-VIBE-048	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_048.py	3	
+IMP-VIBE-049	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_049.py	3	
+IMP-VIBE-050	IMP	KEEP	?	3	
+IMP-X-001	IMP	KEEP	?	3	
+IMP-X-002	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_002.py	3	
+IMP-X-003	IMP	KEEP	?	3	
+IMP-X-004	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-X-005	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-X-006	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_006.py	3	
+IMP-X-007	IMP	KEEP	?	3	
+IMP-X-008	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_008.py	3	
+IMP-X-009	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_009.py	3	
+IMP-X-010	IMP	KEEP	?	3	
+IMP-X-011	IMP	OWNER	владелец (state/owner_queue)	3	
+IMP-X-012	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_012.py	3	
+IMP-X-013	IMP	KEEP	?	3	
+IMP-X-014	IMP	KEEP	?	3	
+IMP-X-015	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_015.py	3	
+IMP-X-016	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_016.py	3	
+IMP-X-017	IMP	KEEP	?	3	
+IMP-X-018	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_018.py	3	
+IMP-X-019	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_019.py	3	
+IMP-X-020	IMP	COVERED	tools/build_imp_index.py	3	1
+IMP-X-021	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_021.py	3	
+IMP-X-022	IMP	BUILD	очередь строителей: nox/spec/imp/imp_x_022.py	3	
 MECH-AUD-BACKUP	MECH	BUILD	очередь строителей: nox/mech/cards/mech_aud_backup.py	5	1
 MECH-AUD-CLTABLE	MECH	BUILD	очередь строителей: nox/mech/cards/mech_aud_cltable.py	5	1
 MECH-AUD-COUNCIL	MECH	BUILD	очередь строителей: nox/mech/cards/mech_aud_council.py	5	1
@@ -1909,341 +2266,341 @@ MECH-BRG-028	MECH	BUILD	очередь строителей: nox/mech/bridge_ir/
 MECH-BRG-029	MECH	BUILD	очередь строителей: nox/mech/bridge_ir/brg_029.py	5	1
 MECH-BRG-030	MECH	BUILD	очередь строителей: nox/mech/bridge_ir/brg_030.py	5	1
 MECH-BUS-52	MECH	BUILD	очередь строителей: nox/mech/cards/mech_bus_52.py	5	1
-MECH-CAN-BLK-050	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-BLK-052	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-BLK-053	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-BLK-054	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-BLK-055	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-BLK-056	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-BLK-050	MECH	KEEP	?	5	
+MECH-CAN-BLK-052	MECH	KEEP	?	5	
+MECH-CAN-BLK-053	MECH	KEEP	?	5	
+MECH-CAN-BLK-054	MECH	KEEP	?	5	
+MECH-CAN-BLK-055	MECH	KEEP	?	5	
+MECH-CAN-BLK-056	MECH	KEEP	?	5	
 MECH-CAN-BLK-057	MECH	COVERED	nox/heal/clock_guard.py	4	1
-MECH-CAN-BLK-058	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-BLK-058	MECH	KEEP	?	5	
 MECH-CAN-BLK-059	MECH	COVERED	nox/orch/meters.py	4	1
 MECH-CAN-BLK-060	MECH	COVERED	nox/orch/meters.py	4	1
-MECH-CAN-BLK-061	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-25	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-26	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-27	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-29	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-30	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-31	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-32	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-34	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-36	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-37	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-38	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-40	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-41	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-42	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-43	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-45	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-46	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-47	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-48	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-GAP-49	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-001	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-002	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-003	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-BLK-061	MECH	KEEP	?	5	
+MECH-CAN-GAP-25	MECH	ARCHIVED	?	5	
+MECH-CAN-GAP-26	MECH	ARCHIVED	?	5	
+MECH-CAN-GAP-27	MECH	KEEP	?	5	
+MECH-CAN-GAP-29	MECH	KEEP	?	5	
+MECH-CAN-GAP-30	MECH	KEEP	?	5	
+MECH-CAN-GAP-31	MECH	KEEP	?	5	
+MECH-CAN-GAP-32	MECH	KEEP	?	5	
+MECH-CAN-GAP-34	MECH	KEEP	?	5	
+MECH-CAN-GAP-36	MECH	KEEP	?	5	
+MECH-CAN-GAP-37	MECH	KEEP	?	5	
+MECH-CAN-GAP-38	MECH	KEEP	?	5	
+MECH-CAN-GAP-40	MECH	KEEP	?	5	
+MECH-CAN-GAP-41	MECH	KEEP	?	5	
+MECH-CAN-GAP-42	MECH	KEEP	?	5	
+MECH-CAN-GAP-43	MECH	KEEP	?	5	
+MECH-CAN-GAP-45	MECH	KEEP	?	5	
+MECH-CAN-GAP-46	MECH	KEEP	?	5	
+MECH-CAN-GAP-47	MECH	KEEP	?	5	
+MECH-CAN-GAP-48	MECH	KEEP	?	5	
+MECH-CAN-GAP-49	MECH	KEEP	?	5	
+MECH-CAN-LAYER-001	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
+MECH-CAN-LAYER-002	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
+MECH-CAN-LAYER-003	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
 MECH-CAN-LAYER-004	MECH	COVERED	nox/memory/long.py	4	1
-MECH-CAN-LAYER-005	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-006	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-007	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-008	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-009	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-010	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-012	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-013	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-LAYER-005	MECH	BUILD	очередь строителей: nox/spec/can_layer/mech_can_layer_005.py	5	
+MECH-CAN-LAYER-006	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
+MECH-CAN-LAYER-007	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
+MECH-CAN-LAYER-008	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
+MECH-CAN-LAYER-009	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
+MECH-CAN-LAYER-010	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
+MECH-CAN-LAYER-012	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
+MECH-CAN-LAYER-013	MECH	BUILD	очередь строителей: nox/spec/can_layer/mech_can_layer_013.py	5	
 MECH-CAN-LAYER-014	MECH	COVERED	nox/heal/janitor.py	4	1
-MECH-CAN-LAYER-015	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-016	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-LAYER-017	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-LAYER-015	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
+MECH-CAN-LAYER-016	MECH	BUILD	очередь строителей: nox/spec/can_layer/mech_can_layer_016.py	5	
+MECH-CAN-LAYER-017	MECH	BUILD	очередь строителей: nox/spec/can_layer/mech_can_layer_017.py	5	
 MECH-CAN-LAYER-019	MECH	COVERED	nox/orch/cascade.py	4	1
-MECH-CAN-LAYER-020	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-LAYER-020	MECH	COVERED	nox/rules/layers.py::LAYERS	4	1
 MECH-CAN-LAYER-021	MECH	COVERED	nox/safety/guard.py	4	1
 MECH-CAN-LAYER-022	MECH	COVERED	nox/orch/loop.py	4	1
 MECH-CAN-LAYER-023	MECH	COVERED	nox/models/absorb.py	4	1
 MECH-CAN-MECH-001	MECH	COVERED	nox/orch/taskadmin.py	4	1
 MECH-CAN-MECH-002	MECH	COVERED	nox/orch/effects.py	4	1
 MECH-CAN-MECH-003	MECH	COVERED	nox/orch/resource_gate.py + nox/orch/wiring.py::K1Probe	4	1
-MECH-CAN-MECH-004	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-005	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-007	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-008	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-009	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-010	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-011	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-012	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-013	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-014	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-015	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-016	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-017	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-018	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-019	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-020	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-022	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-023	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-025	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-027	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-028	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-029	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-030	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-101	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-102	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-103	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-104	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-105	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-106	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-107	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-108	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-109	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-110	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-111	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-112	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-113	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-114	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-115	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-116	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-117	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-118	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-119	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-120	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-121	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-122	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-123	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-124	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-125	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-126	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-127	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-128	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-129	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-130	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-131	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-132	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-133	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-134	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-135	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-136	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-137	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-138	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-139	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-140	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-141	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-142	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-143	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-144	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-145	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-146	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-147	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-148	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-149	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-150	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-151	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-152	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-153	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-154	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-155	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-156	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-157	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-158	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-159	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-160	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-161	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-162	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-163	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-164	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-165	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-166	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-167	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-168	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-169	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-170	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-171	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-172	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-173	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-174	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-175	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-176	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-177	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-178	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-179	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-180	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-203	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-205	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-207	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-208	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-213	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-MECH-214	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-PRIN-001	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-MECH-004	MECH	COVERED	nox/orch/durable.py	4	1
+MECH-CAN-MECH-005	MECH	COVERED	nox/memory/hybrid.py	4	1
+MECH-CAN-MECH-007	MECH	COVERED	nox/rules/compaction.py	4	1
+MECH-CAN-MECH-008	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_008.py	5	
+MECH-CAN-MECH-009	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_009.py	5	
+MECH-CAN-MECH-010	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_010.py	5	
+MECH-CAN-MECH-011	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_011.py	5	
+MECH-CAN-MECH-012	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_012.py	5	
+MECH-CAN-MECH-013	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_013.py	5	
+MECH-CAN-MECH-014	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_014.py	5	
+MECH-CAN-MECH-015	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_015.py	5	
+MECH-CAN-MECH-016	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_016.py	5	
+MECH-CAN-MECH-017	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_017.py	5	
+MECH-CAN-MECH-018	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_018.py	5	
+MECH-CAN-MECH-019	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_019.py	5	
+MECH-CAN-MECH-020	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_020.py	5	
+MECH-CAN-MECH-022	MECH	COVERED	nox/models/tier_policy.py	4	1
+MECH-CAN-MECH-023	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_023.py	5	
+MECH-CAN-MECH-025	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_025.py	5	
+MECH-CAN-MECH-027	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_027.py	5	
+MECH-CAN-MECH-028	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_028.py	5	
+MECH-CAN-MECH-029	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_029.py	5	
+MECH-CAN-MECH-030	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_030.py	5	
+MECH-CAN-MECH-101	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_101.py	5	
+MECH-CAN-MECH-102	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_102.py	5	
+MECH-CAN-MECH-103	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_103.py	5	
+MECH-CAN-MECH-104	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_104.py	5	
+MECH-CAN-MECH-105	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_105.py	5	
+MECH-CAN-MECH-106	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_106.py	5	
+MECH-CAN-MECH-107	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_107.py	5	
+MECH-CAN-MECH-108	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_108.py	5	
+MECH-CAN-MECH-109	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_109.py	5	
+MECH-CAN-MECH-110	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_110.py	5	
+MECH-CAN-MECH-111	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_111.py	5	
+MECH-CAN-MECH-112	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_112.py	5	
+MECH-CAN-MECH-113	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_113.py	5	
+MECH-CAN-MECH-114	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_114.py	5	
+MECH-CAN-MECH-115	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_115.py	5	
+MECH-CAN-MECH-116	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_116.py	5	
+MECH-CAN-MECH-117	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_117.py	5	
+MECH-CAN-MECH-118	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_118.py	5	
+MECH-CAN-MECH-119	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_119.py	5	
+MECH-CAN-MECH-120	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_120.py	5	
+MECH-CAN-MECH-121	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_121.py	5	
+MECH-CAN-MECH-122	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_122.py	5	
+MECH-CAN-MECH-123	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_123.py	5	
+MECH-CAN-MECH-124	MECH	COVERED	nox/orch/durable.py	4	1
+MECH-CAN-MECH-125	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_125.py	5	
+MECH-CAN-MECH-126	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_126.py	5	
+MECH-CAN-MECH-127	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_127.py	5	
+MECH-CAN-MECH-128	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_128.py	5	
+MECH-CAN-MECH-129	MECH	COVERED	nox/rules/compaction.py	4	1
+MECH-CAN-MECH-130	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_130.py	5	
+MECH-CAN-MECH-131	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_131.py	5	
+MECH-CAN-MECH-132	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_132.py	5	
+MECH-CAN-MECH-133	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_133.py	5	
+MECH-CAN-MECH-134	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_134.py	5	
+MECH-CAN-MECH-135	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_135.py	5	
+MECH-CAN-MECH-136	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_136.py	5	
+MECH-CAN-MECH-137	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_137.py	5	
+MECH-CAN-MECH-138	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_138.py	5	
+MECH-CAN-MECH-139	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_139.py	5	
+MECH-CAN-MECH-140	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_140.py	5	
+MECH-CAN-MECH-141	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_141.py	5	
+MECH-CAN-MECH-142	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_142.py	5	
+MECH-CAN-MECH-143	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_143.py	5	
+MECH-CAN-MECH-144	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_144.py	5	
+MECH-CAN-MECH-145	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_145.py	5	
+MECH-CAN-MECH-146	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_146.py	5	
+MECH-CAN-MECH-147	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_147.py	5	
+MECH-CAN-MECH-148	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_148.py	5	
+MECH-CAN-MECH-149	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_149.py	5	
+MECH-CAN-MECH-150	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_150.py	5	
+MECH-CAN-MECH-151	MECH	COVERED	nox/orch/claim.py + nox/orch/taskadmin.py	4	1
+MECH-CAN-MECH-152	MECH	COVERED	nox/orch/durable.py	4	1
+MECH-CAN-MECH-153	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_153.py	5	
+MECH-CAN-MECH-154	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_154.py	5	
+MECH-CAN-MECH-155	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_155.py	5	
+MECH-CAN-MECH-156	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_156.py	5	
+MECH-CAN-MECH-157	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_157.py	5	
+MECH-CAN-MECH-158	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_158.py	5	
+MECH-CAN-MECH-159	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_159.py	5	
+MECH-CAN-MECH-160	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_160.py	5	
+MECH-CAN-MECH-161	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_161.py	5	
+MECH-CAN-MECH-162	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_162.py	5	
+MECH-CAN-MECH-163	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_163.py	5	
+MECH-CAN-MECH-164	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_164.py	5	
+MECH-CAN-MECH-165	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_165.py	5	
+MECH-CAN-MECH-166	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_166.py	5	
+MECH-CAN-MECH-167	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_167.py	5	
+MECH-CAN-MECH-168	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_168.py	5	
+MECH-CAN-MECH-169	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_169.py	5	
+MECH-CAN-MECH-170	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_170.py	5	
+MECH-CAN-MECH-171	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_171.py	5	
+MECH-CAN-MECH-172	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_172.py	5	
+MECH-CAN-MECH-173	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_173.py	5	
+MECH-CAN-MECH-174	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_174.py	5	
+MECH-CAN-MECH-175	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_175.py	5	
+MECH-CAN-MECH-176	MECH	COVERED	nox/rules/guards.py::done_requires + nox/roles/base.py::assert_independent	4	1
+MECH-CAN-MECH-177	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_177.py	5	
+MECH-CAN-MECH-178	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_178.py	5	
+MECH-CAN-MECH-179	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_179.py	5	
+MECH-CAN-MECH-180	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_180.py	5	
+MECH-CAN-MECH-203	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_203.py	5	
+MECH-CAN-MECH-205	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_205.py	5	
+MECH-CAN-MECH-207	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_207.py	5	
+MECH-CAN-MECH-208	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_208.py	5	
+MECH-CAN-MECH-213	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_213.py	5	
+MECH-CAN-MECH-214	MECH	BUILD	очередь строителей: nox/spec/can_mech/mech_can_mech_214.py	5	
+MECH-CAN-PRIN-001	MECH	COVERED	nox/rules/guards.py::SingleInstance	4	1
 MECH-CAN-PRIN-002	MECH	COVERED	nox/safety/hold_unknown.py	4	1
-MECH-CAN-PRIN-003	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-PRIN-003	MECH	BUILD	очередь строителей: nox/spec/can_prin/mech_can_prin_003.py	5	
 MECH-CAN-PRIN-004	MECH	COVERED	nox/passport/index.py	4	1
-MECH-CAN-PRIN-005	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-PRIN-005	MECH	COVERED	nox/rules/guards.py::authorize_tool	4	1
 MECH-CAN-PRIN-006	MECH	COVERED	nox/orch/resource_gate.py	4	1
-MECH-CAN-PRIN-007	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-PRIN-008	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-PRIN-009	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-PRIN-007	MECH	BUILD	очередь строителей: nox/spec/can_prin/mech_can_prin_007.py	5	
+MECH-CAN-PRIN-008	MECH	COVERED	nox/rules/guards.py::fresh	4	1
+MECH-CAN-PRIN-009	MECH	COVERED	nox/rules/guards.py::full_chain_ok	4	1
 MECH-CAN-PRIN-010	MECH	COVERED	nox/safety/protected_core.py	4	1
-MECH-CAN-PRIN-011	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-PRIN-012	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-PRIN-011	MECH	BUILD	очередь строителей: nox/spec/can_prin/mech_can_prin_011.py	5	
+MECH-CAN-PRIN-012	MECH	BUILD	очередь строителей: nox/spec/can_prin/mech_can_prin_012.py	5	
 MECH-CAN-PRIN-013	MECH	COVERED	nox/models/retention.py	4	1
-MECH-CAN-PRIN-014	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-PRIN-015	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-PRIN-017	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-PRIN-020	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-PRIN-021	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-PRIN-022	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-PRIN-014	MECH	BUILD	очередь строителей: nox/spec/can_prin/mech_can_prin_014.py	5	
+MECH-CAN-PRIN-015	MECH	COVERED	nox/rules/guards.py::valid_id	4	1
+MECH-CAN-PRIN-017	MECH	COVERED	nox/rules/guards.py::declared_vs_found	4	1
+MECH-CAN-PRIN-020	MECH	BUILD	очередь строителей: nox/spec/can_prin/mech_can_prin_020.py	5	
+MECH-CAN-PRIN-021	MECH	BUILD	очередь строителей: nox/spec/can_prin/mech_can_prin_021.py	5	
+MECH-CAN-PRIN-022	MECH	COVERED	nox/rules/guards.py::only_passport_tasks	4	1
 MECH-CAN-RULE-001	MECH	COVERED	nox/orch/effects.py	4	1
 MECH-CAN-RULE-002	MECH	COVERED	nox/orch/taskadmin.py	4	1
 MECH-CAN-RULE-003	MECH	COVERED	nox/orch/taskadmin.py	4	1
 MECH-CAN-RULE-004	MECH	COVERED	nox/orch/effects.py	4	1
-MECH-CAN-RULE-005	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-006	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-007	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-008	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-009	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-010	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-011	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-013	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-014	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-015	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-016	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-017	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-018	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-019	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-020	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-021	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-022	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-RULE-005	MECH	COVERED	nox/rules/guards.py::no_synthetic_ready	4	1
+MECH-CAN-RULE-006	MECH	COVERED	nox/rules/guards.py::SingleInstance	4	1
+MECH-CAN-RULE-007	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_007.py	5	
+MECH-CAN-RULE-008	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_008.py	5	
+MECH-CAN-RULE-009	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_009.py	5	
+MECH-CAN-RULE-010	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_010.py	5	
+MECH-CAN-RULE-011	MECH	COVERED	nox/rules/guards.py::normalize_status + nox/orch/staticcheck.py	4	1
+MECH-CAN-RULE-013	MECH	COVERED	nox/rules/layers.py::ROLES	4	1
+MECH-CAN-RULE-014	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_014.py	5	
+MECH-CAN-RULE-015	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_015.py	5	
+MECH-CAN-RULE-016	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_016.py	5	
+MECH-CAN-RULE-017	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_017.py	5	
+MECH-CAN-RULE-018	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_018.py	5	
+MECH-CAN-RULE-019	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_019.py	5	
+MECH-CAN-RULE-020	MECH	COVERED	nox/safety/taint.py	4	1
+MECH-CAN-RULE-021	MECH	COVERED	nox/rules/guards.py::no_public_receipts	4	1
+MECH-CAN-RULE-022	MECH	COVERED	nox/rules/guards.py::redact_telemetry	4	1
 MECH-CAN-RULE-023	MECH	COVERED	nox/safety/sandbox.py + nox/safety/net_allow.py	4	1
-MECH-CAN-RULE-024	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-025	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-026	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-RULE-024	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_024.py	5	
+MECH-CAN-RULE-025	MECH	COVERED	nox/rules/guards.py::StopMachine	4	1
+MECH-CAN-RULE-026	MECH	COVERED	nox/orch/durable.py + nox/orch/effects.py	4	1
 MECH-CAN-RULE-027	MECH	COVERED	nox/safety/sandbox.py + nox/safety/net_allow.py	4	1
-MECH-CAN-RULE-028	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-RULE-028	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_028.py	5	
 MECH-CAN-RULE-029	MECH	COVERED	nox/orch/taskadmin.py	4	1
-MECH-CAN-RULE-030	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-031	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-032	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-033	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-034	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-035	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-036	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-037	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-038	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-039	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-040	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-041	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-042	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-043	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-044	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-046	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-047	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-048	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-049	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-050	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-051	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-052	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-201	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-202	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-203	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-204	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-205	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-206	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-RULE-030	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_030.py	5	
+MECH-CAN-RULE-031	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_031.py	5	
+MECH-CAN-RULE-032	MECH	COVERED	nox/rules/compaction.py	4	1
+MECH-CAN-RULE-033	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_033.py	5	
+MECH-CAN-RULE-034	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_034.py	5	
+MECH-CAN-RULE-035	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_035.py	5	
+MECH-CAN-RULE-036	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_036.py	5	
+MECH-CAN-RULE-037	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_037.py	5	
+MECH-CAN-RULE-038	MECH	COVERED	nox/memory/bitemporal.py	4	1
+MECH-CAN-RULE-039	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_039.py	5	
+MECH-CAN-RULE-040	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_040.py	5	
+MECH-CAN-RULE-041	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_041.py	5	
+MECH-CAN-RULE-042	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_042.py	5	
+MECH-CAN-RULE-043	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_043.py	5	
+MECH-CAN-RULE-044	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_044.py	5	
+MECH-CAN-RULE-046	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_046.py	5	
+MECH-CAN-RULE-047	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_047.py	5	
+MECH-CAN-RULE-048	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_048.py	5	
+MECH-CAN-RULE-049	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_049.py	5	
+MECH-CAN-RULE-050	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_050.py	5	
+MECH-CAN-RULE-051	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_051.py	5	
+MECH-CAN-RULE-052	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_052.py	5	
+MECH-CAN-RULE-201	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_201.py	5	
+MECH-CAN-RULE-202	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_202.py	5	
+MECH-CAN-RULE-203	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_203.py	5	
+MECH-CAN-RULE-204	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_204.py	5	
+MECH-CAN-RULE-205	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_205.py	5	
+MECH-CAN-RULE-206	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_206.py	5	
 MECH-CAN-RULE-207	MECH	COVERED	nox/orch/taskadmin.py	4	1
-MECH-CAN-RULE-208	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-209	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-210	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-211	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-212	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-214	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-215	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-300	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-301	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-302	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-303	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-304	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-305	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-306	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-RULE-208	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_208.py	5	
+MECH-CAN-RULE-209	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_209.py	5	
+MECH-CAN-RULE-210	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_210.py	5	
+MECH-CAN-RULE-211	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_211.py	5	
+MECH-CAN-RULE-212	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_212.py	5	
+MECH-CAN-RULE-214	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_214.py	5	
+MECH-CAN-RULE-215	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_215.py	5	
+MECH-CAN-RULE-300	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_300.py	5	
+MECH-CAN-RULE-301	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_301.py	5	
+MECH-CAN-RULE-302	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_302.py	5	
+MECH-CAN-RULE-303	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_303.py	5	
+MECH-CAN-RULE-304	MECH	COVERED	nox/rules/guards.py::sparse_patch_ok + nox/vibe/diffedit.py	4	1
+MECH-CAN-RULE-305	MECH	COVERED	nox/rules/guards.py::done_requires	4	1
+MECH-CAN-RULE-306	MECH	COVERED	nox/rules/guards.py::integration_claim_allowed	4	1
 MECH-CAN-RULE-307	MECH	COVERED	nox/orch/taskadmin.py	4	1
-MECH-CAN-RULE-308	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-309	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-310	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-311	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-312	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-313	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-314	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-315	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-316	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-317	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-318	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-319	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-320	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-321	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-322	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-323	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-324	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-325	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-RULE-308	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_308.py	5	
+MECH-CAN-RULE-309	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_309.py	5	
+MECH-CAN-RULE-310	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_310.py	5	
+MECH-CAN-RULE-311	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_311.py	5	
+MECH-CAN-RULE-312	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_312.py	5	
+MECH-CAN-RULE-313	MECH	COVERED	nox/rules/guards.py::AttemptTracker	4	1
+MECH-CAN-RULE-314	MECH	COVERED	nox/rules/guards.py::AttemptTracker	4	1
+MECH-CAN-RULE-315	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_315.py	5	
+MECH-CAN-RULE-316	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_316.py	5	
+MECH-CAN-RULE-317	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_317.py	5	
+MECH-CAN-RULE-318	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_318.py	5	
+MECH-CAN-RULE-319	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_319.py	5	
+MECH-CAN-RULE-320	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_320.py	5	
+MECH-CAN-RULE-321	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_321.py	5	
+MECH-CAN-RULE-322	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_322.py	5	
+MECH-CAN-RULE-323	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_323.py	5	
+MECH-CAN-RULE-324	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_324.py	5	
+MECH-CAN-RULE-325	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_325.py	5	
 MECH-CAN-RULE-326	MECH	COVERED	nox/orch/taskadmin.py	4	1
-MECH-CAN-RULE-327	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-328	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-329	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-330	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-331	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-RULE-327	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_327.py	5	
+MECH-CAN-RULE-328	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_328.py	5	
+MECH-CAN-RULE-329	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_329.py	5	
+MECH-CAN-RULE-330	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_330.py	5	
+MECH-CAN-RULE-331	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_331.py	5	
 MECH-CAN-RULE-332	MECH	COVERED	nox/orch/taskadmin.py	4	1
-MECH-CAN-RULE-333	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-334	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-335	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-336	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-337	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-338	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-339	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-340	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-341	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-RULE-333	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_333.py	5	
+MECH-CAN-RULE-334	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_334.py	5	
+MECH-CAN-RULE-335	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_335.py	5	
+MECH-CAN-RULE-336	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_336.py	5	
+MECH-CAN-RULE-337	MECH	COVERED	nox/rules/guards.py::progress_pct	4	1
+MECH-CAN-RULE-338	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_338.py	5	
+MECH-CAN-RULE-339	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_339.py	5	
+MECH-CAN-RULE-340	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_340.py	5	
+MECH-CAN-RULE-341	MECH	COVERED	nox/rules/guards.py::progress_pct	4	1
 MECH-CAN-RULE-342	MECH	COVERED	nox/safety/mandate.py	4	1
-MECH-CAN-RULE-343	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-344	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-381	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-382	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-383	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-384	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-385	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-386	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-387	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-388	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-389	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-390	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-391	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-392	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-393	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-394	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-395	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-396	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-397	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-398	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-399	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-401	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-RULE-343	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_343.py	5	
+MECH-CAN-RULE-344	MECH	COVERED	nox/rules/guards.py::done_requires	4	1
+MECH-CAN-RULE-381	MECH	COVERED	nox/rules/guards.py::done_requires	4	1
+MECH-CAN-RULE-382	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_382.py	5	
+MECH-CAN-RULE-383	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_383.py	5	
+MECH-CAN-RULE-384	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_384.py	5	
+MECH-CAN-RULE-385	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_385.py	5	
+MECH-CAN-RULE-386	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_386.py	5	
+MECH-CAN-RULE-387	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_387.py	5	
+MECH-CAN-RULE-388	MECH	COVERED	nox/rules/guards.py::PathLeases	4	1
+MECH-CAN-RULE-389	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_389.py	5	
+MECH-CAN-RULE-390	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_390.py	5	
+MECH-CAN-RULE-391	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_391.py	5	
+MECH-CAN-RULE-392	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_392.py	5	
+MECH-CAN-RULE-393	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_393.py	5	
+MECH-CAN-RULE-394	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_394.py	5	
+MECH-CAN-RULE-395	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_395.py	5	
+MECH-CAN-RULE-396	MECH	COVERED	nox/rules/guards.py::integration_claim_allowed	4	1
+MECH-CAN-RULE-397	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_397.py	5	
+MECH-CAN-RULE-398	MECH	COVERED	nox/rules/guards.py::normalize_status	4	1
+MECH-CAN-RULE-399	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_399.py	5	
+MECH-CAN-RULE-401	MECH	COVERED	nox/rules/guards.py::sparse_patch_ok + nox/vibe/diffedit.py	4	1
 MECH-CAN-RULE-402	MECH	COVERED	nox/safety/mandate.py	4	1
-MECH-CAN-RULE-405	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-406	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-407	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-408	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-409	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-410	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-412	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-414	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-415	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-416	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-417	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-418	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-419	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-421	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-422	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-423	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-424	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-425	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-426	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-427	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-428	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-MECH-CAN-RULE-429	MECH	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+MECH-CAN-RULE-405	MECH	COVERED	nox/rules/guards.py::role_priority	4	1
+MECH-CAN-RULE-406	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_406.py	5	
+MECH-CAN-RULE-407	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_407.py	5	
+MECH-CAN-RULE-408	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_408.py	5	
+MECH-CAN-RULE-409	MECH	COVERED	nox/rules/guards.py::Hysteresis	4	1
+MECH-CAN-RULE-410	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_410.py	5	
+MECH-CAN-RULE-412	MECH	COVERED	nox/rules/guards.py::normalize_status	4	1
+MECH-CAN-RULE-414	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_414.py	5	
+MECH-CAN-RULE-415	MECH	COVERED	nox/rules/guards.py::rag_not_training	4	1
+MECH-CAN-RULE-416	MECH	COVERED	nox/rules/guards.py::sparse_patch_ok + nox/vibe/diffedit.py	4	1
+MECH-CAN-RULE-417	MECH	COVERED	nox/rules/guards.py::normalize_status	4	1
+MECH-CAN-RULE-418	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_418.py	5	
+MECH-CAN-RULE-419	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_419.py	5	
+MECH-CAN-RULE-421	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_421.py	5	
+MECH-CAN-RULE-422	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_422.py	5	
+MECH-CAN-RULE-423	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_423.py	5	
+MECH-CAN-RULE-424	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_424.py	5	
+MECH-CAN-RULE-425	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_425.py	5	
+MECH-CAN-RULE-426	MECH	COVERED	nox/rules/guards.py::owner_prohibition	4	1
+MECH-CAN-RULE-427	MECH	COVERED	nox/rules/guards.py::owner_prohibition	4	1
+MECH-CAN-RULE-428	MECH	COVERED	nox/rules/guards.py::owner_prohibition	4	1
+MECH-CAN-RULE-429	MECH	COVERED	nox/rules/guards.py::owner_prohibition	4	1
 MECH-CAP-001	MECH	BUILD	очередь строителей: nox/mech/controls/nx26_cap_001.py	5	5
 MECH-CAP-002	MECH	BUILD	очередь строителей: nox/mech/controls/nx26_cap_002.py	5	5
 MECH-CAP-003	MECH	BUILD	очередь строителей: nox/mech/controls/nx26_cap_003.py	5	5
@@ -5175,172 +5532,172 @@ PROC-BRH-009	PROC	BUILD	очередь строителей: nox/proc/brain_hand
 PROC-BRH-010	PROC	BUILD	очередь строителей: nox/proc/brain_hand/brh_010.py	5	1
 PROC-BRH-011	PROC	BUILD	очередь строителей: nox/proc/brain_hand/brh_011.py	5	1
 PROC-BRH-012	PROC	BUILD	очередь строителей: nox/proc/brain_hand/brh_012.py	5	1
-PROC-CAN-CHAT-001	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-002	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-003	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-004	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-005	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-006	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-007	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-008	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-009	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-010	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-011	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-012	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-013	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-014	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-015	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-016	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-017	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-018	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-019	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-CHAT-020	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-001	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-002	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-003	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-004	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-005	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-006	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-007	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-008	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-009	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-010	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-011	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-012	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-013	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-014	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-015	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-016	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-017	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-018	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-019	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-020	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-021	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-022	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-023	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-024	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-025	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-026	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-027	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-028	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-029	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-030	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-031	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-032	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-033	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-034	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-035	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-036	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-037	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-038	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-039	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-040	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-041	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-042	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-043	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-044	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-045	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-046	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-047	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-048	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-049	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-050	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-051	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-052	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-053	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-054	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-055	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-056	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-057	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-058	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-059	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-060	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-061	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-062	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-063	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-064	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-065	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-066	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-067	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-068	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-069	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-070	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-071	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-072	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-073	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-074	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-075	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-076	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-077	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-078	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-079	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-080	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-081	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-082	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-083	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-084	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-085	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-086	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-087	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-088	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-089	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-090	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-091	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-092	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-093	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-094	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-095	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-096	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-097	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-098	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-099	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-100	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-101	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-102	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-103	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-104	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-105	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-106	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-107	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-108	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-109	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-110	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-111	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-112	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-113	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-114	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-115	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-116	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-117	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-118	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-119	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-120	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-121	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-122	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-123	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FGT-124	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FORG-001	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FORG-002	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FORG-003	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FORG-004	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FORG-005	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FORG-006	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FORG-007	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-FORG-008	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-LINK-01	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-LINK-02	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+PROC-CAN-CHAT-001	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-002	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-003	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-004	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-005	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-006	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-007	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-008	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-009	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-010	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-011	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-012	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-013	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-014	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-015	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-016	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-017	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-018	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-019	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-CHAT-020	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-FGT-001	PROC	KEEP	?	5	
+PROC-CAN-FGT-002	PROC	KEEP	?	5	
+PROC-CAN-FGT-003	PROC	KEEP	?	5	
+PROC-CAN-FGT-004	PROC	KEEP	?	5	
+PROC-CAN-FGT-005	PROC	KEEP	?	5	
+PROC-CAN-FGT-006	PROC	KEEP	?	5	
+PROC-CAN-FGT-007	PROC	KEEP	?	5	
+PROC-CAN-FGT-008	PROC	KEEP	?	5	
+PROC-CAN-FGT-009	PROC	KEEP	?	5	
+PROC-CAN-FGT-010	PROC	KEEP	?	5	
+PROC-CAN-FGT-011	PROC	KEEP	?	5	
+PROC-CAN-FGT-012	PROC	KEEP	?	5	
+PROC-CAN-FGT-013	PROC	KEEP	?	5	
+PROC-CAN-FGT-014	PROC	KEEP	?	5	
+PROC-CAN-FGT-015	PROC	KEEP	?	5	
+PROC-CAN-FGT-016	PROC	KEEP	?	5	
+PROC-CAN-FGT-017	PROC	KEEP	?	5	
+PROC-CAN-FGT-018	PROC	KEEP	?	5	
+PROC-CAN-FGT-019	PROC	KEEP	?	5	
+PROC-CAN-FGT-020	PROC	KEEP	?	5	
+PROC-CAN-FGT-021	PROC	KEEP	?	5	
+PROC-CAN-FGT-022	PROC	KEEP	?	5	
+PROC-CAN-FGT-023	PROC	KEEP	?	5	
+PROC-CAN-FGT-024	PROC	KEEP	?	5	
+PROC-CAN-FGT-025	PROC	KEEP	?	5	
+PROC-CAN-FGT-026	PROC	KEEP	?	5	
+PROC-CAN-FGT-027	PROC	KEEP	?	5	
+PROC-CAN-FGT-028	PROC	KEEP	?	5	
+PROC-CAN-FGT-029	PROC	KEEP	?	5	
+PROC-CAN-FGT-030	PROC	KEEP	?	5	
+PROC-CAN-FGT-031	PROC	KEEP	?	5	
+PROC-CAN-FGT-032	PROC	KEEP	?	5	
+PROC-CAN-FGT-033	PROC	KEEP	?	5	
+PROC-CAN-FGT-034	PROC	KEEP	?	5	
+PROC-CAN-FGT-035	PROC	KEEP	?	5	
+PROC-CAN-FGT-036	PROC	KEEP	?	5	
+PROC-CAN-FGT-037	PROC	KEEP	?	5	
+PROC-CAN-FGT-038	PROC	KEEP	?	5	
+PROC-CAN-FGT-039	PROC	KEEP	?	5	
+PROC-CAN-FGT-040	PROC	KEEP	?	5	
+PROC-CAN-FGT-041	PROC	KEEP	?	5	
+PROC-CAN-FGT-042	PROC	KEEP	?	5	
+PROC-CAN-FGT-043	PROC	KEEP	?	5	
+PROC-CAN-FGT-044	PROC	KEEP	?	5	
+PROC-CAN-FGT-045	PROC	KEEP	?	5	
+PROC-CAN-FGT-046	PROC	KEEP	?	5	
+PROC-CAN-FGT-047	PROC	KEEP	?	5	
+PROC-CAN-FGT-048	PROC	KEEP	?	5	
+PROC-CAN-FGT-049	PROC	KEEP	?	5	
+PROC-CAN-FGT-050	PROC	KEEP	?	5	
+PROC-CAN-FGT-051	PROC	KEEP	?	5	
+PROC-CAN-FGT-052	PROC	KEEP	?	5	
+PROC-CAN-FGT-053	PROC	KEEP	?	5	
+PROC-CAN-FGT-054	PROC	KEEP	?	5	
+PROC-CAN-FGT-055	PROC	KEEP	?	5	
+PROC-CAN-FGT-056	PROC	KEEP	?	5	
+PROC-CAN-FGT-057	PROC	KEEP	?	5	
+PROC-CAN-FGT-058	PROC	KEEP	?	5	
+PROC-CAN-FGT-059	PROC	KEEP	?	5	
+PROC-CAN-FGT-060	PROC	KEEP	?	5	
+PROC-CAN-FGT-061	PROC	KEEP	?	5	
+PROC-CAN-FGT-062	PROC	KEEP	?	5	
+PROC-CAN-FGT-063	PROC	KEEP	?	5	
+PROC-CAN-FGT-064	PROC	KEEP	?	5	
+PROC-CAN-FGT-065	PROC	KEEP	?	5	
+PROC-CAN-FGT-066	PROC	KEEP	?	5	
+PROC-CAN-FGT-067	PROC	KEEP	?	5	
+PROC-CAN-FGT-068	PROC	KEEP	?	5	
+PROC-CAN-FGT-069	PROC	KEEP	?	5	
+PROC-CAN-FGT-070	PROC	KEEP	?	5	
+PROC-CAN-FGT-071	PROC	KEEP	?	5	
+PROC-CAN-FGT-072	PROC	KEEP	?	5	
+PROC-CAN-FGT-073	PROC	KEEP	?	5	
+PROC-CAN-FGT-074	PROC	KEEP	?	5	
+PROC-CAN-FGT-075	PROC	KEEP	?	5	
+PROC-CAN-FGT-076	PROC	KEEP	?	5	
+PROC-CAN-FGT-077	PROC	KEEP	?	5	
+PROC-CAN-FGT-078	PROC	KEEP	?	5	
+PROC-CAN-FGT-079	PROC	KEEP	?	5	
+PROC-CAN-FGT-080	PROC	KEEP	?	5	
+PROC-CAN-FGT-081	PROC	KEEP	?	5	
+PROC-CAN-FGT-082	PROC	KEEP	?	5	
+PROC-CAN-FGT-083	PROC	KEEP	?	5	
+PROC-CAN-FGT-084	PROC	KEEP	?	5	
+PROC-CAN-FGT-085	PROC	KEEP	?	5	
+PROC-CAN-FGT-086	PROC	KEEP	?	5	
+PROC-CAN-FGT-087	PROC	KEEP	?	5	
+PROC-CAN-FGT-088	PROC	KEEP	?	5	
+PROC-CAN-FGT-089	PROC	KEEP	?	5	
+PROC-CAN-FGT-090	PROC	KEEP	?	5	
+PROC-CAN-FGT-091	PROC	KEEP	?	5	
+PROC-CAN-FGT-092	PROC	KEEP	?	5	
+PROC-CAN-FGT-093	PROC	KEEP	?	5	
+PROC-CAN-FGT-094	PROC	KEEP	?	5	
+PROC-CAN-FGT-095	PROC	KEEP	?	5	
+PROC-CAN-FGT-096	PROC	KEEP	?	5	
+PROC-CAN-FGT-097	PROC	KEEP	?	5	
+PROC-CAN-FGT-098	PROC	KEEP	?	5	
+PROC-CAN-FGT-099	PROC	KEEP	?	5	
+PROC-CAN-FGT-100	PROC	KEEP	?	5	
+PROC-CAN-FGT-101	PROC	KEEP	?	5	
+PROC-CAN-FGT-102	PROC	KEEP	?	5	
+PROC-CAN-FGT-103	PROC	KEEP	?	5	
+PROC-CAN-FGT-104	PROC	KEEP	?	5	
+PROC-CAN-FGT-105	PROC	KEEP	?	5	
+PROC-CAN-FGT-106	PROC	KEEP	?	5	
+PROC-CAN-FGT-107	PROC	KEEP	?	5	
+PROC-CAN-FGT-108	PROC	KEEP	?	5	
+PROC-CAN-FGT-109	PROC	KEEP	?	5	
+PROC-CAN-FGT-110	PROC	KEEP	?	5	
+PROC-CAN-FGT-111	PROC	KEEP	?	5	
+PROC-CAN-FGT-112	PROC	KEEP	?	5	
+PROC-CAN-FGT-113	PROC	KEEP	?	5	
+PROC-CAN-FGT-114	PROC	KEEP	?	5	
+PROC-CAN-FGT-115	PROC	KEEP	?	5	
+PROC-CAN-FGT-116	PROC	KEEP	?	5	
+PROC-CAN-FGT-117	PROC	KEEP	?	5	
+PROC-CAN-FGT-118	PROC	KEEP	?	5	
+PROC-CAN-FGT-119	PROC	KEEP	?	5	
+PROC-CAN-FGT-120	PROC	KEEP	?	5	
+PROC-CAN-FGT-121	PROC	KEEP	?	5	
+PROC-CAN-FGT-122	PROC	KEEP	?	5	
+PROC-CAN-FGT-123	PROC	KEEP	?	5	
+PROC-CAN-FGT-124	PROC	KEEP	?	5	
+PROC-CAN-FORG-001	PROC	COVERED	nox/rules/forgotten.py::advisors_status	4	1
+PROC-CAN-FORG-002	PROC	COVERED	nox/rules/forgotten.py::modelscope_enabled	4	1
+PROC-CAN-FORG-003	PROC	COVERED	nox/rules/forgotten.py::validate_cpu_roles	4	1
+PROC-CAN-FORG-004	PROC	COVERED	nox/rules/forgotten.py::check_reasoning_budget	4	1
+PROC-CAN-FORG-005	PROC	BUILD	очередь строителей: nox/spec/can_forg/proc_can_forg_005.py	5	
+PROC-CAN-FORG-006	PROC	COVERED	nox/rules/forgotten.py::priority_plan	4	1
+PROC-CAN-FORG-007	PROC	KEEP	?	5	
+PROC-CAN-FORG-008	PROC	BUILD	очередь строителей: nox/spec/can_forg/proc_can_forg_008.py	5	
+PROC-CAN-LINK-01	PROC	COVERED	nox/rules/layers.py::Link (NOT_MEASURED до K1)	4	1
+PROC-CAN-LINK-02	PROC	COVERED	nox/rules/layers.py::Link (NOT_MEASURED до K1)	4	1
 PROC-CAN-LINK-03	PROC	COVERED	nox/orch/resource_gate.py + nox/orch/pool_loop.py	4	1
 PROC-CAN-LINK-04	PROC	COVERED	nox/orch/cascade.py + nox/council/council.py	4	1
 PROC-CAN-LINK-05	PROC	COVERED	nox/orch/loop.py + nox/safety/journal.py	4	1
-PROC-CAN-LINK-06	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-LINK-07	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+PROC-CAN-LINK-06	PROC	COVERED	nox/rules/layers.py::Link (NOT_MEASURED до K1)	4	1
+PROC-CAN-LINK-07	PROC	COVERED	nox/rules/layers.py::Link (NOT_MEASURED до K1)	4	1
 PROC-CAN-LINK-08	PROC	COVERED	nox/orch/meta.py::SelfModel	4	1
-PROC-CAN-LINK-09	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-LINK-10	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-LINK-11	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-LINK-12	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+PROC-CAN-LINK-09	PROC	COVERED	nox/rules/layers.py::Link (NOT_MEASURED до K1)	4	1
+PROC-CAN-LINK-10	PROC	COVERED	nox/rules/layers.py::Link (NOT_MEASURED до K1)	4	1
+PROC-CAN-LINK-11	PROC	COVERED	nox/rules/layers.py::Link (NOT_MEASURED до K1)	4	1
+PROC-CAN-LINK-12	PROC	COVERED	nox/rules/layers.py::Link (NOT_MEASURED до K1)	4	1
 PROC-CAN-LINK-13	PROC	COVERED	nox/safety/guard.py + nox/safety/refonly.py	4	1
-PROC-CAN-LINK-14	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+PROC-CAN-LINK-14	PROC	COVERED	nox/rules/layers.py::Link (NOT_MEASURED до K1)	4	1
 PROC-CAN-LOOP-001	PROC	COVERED	nox/roles/act_roles.py::Pick + nox/orch/taskadmin.py	4	1
 PROC-CAN-LOOP-002	PROC	COVERED	nox/orch/step0.py + nox/roles/act_roles.py::Pick	4	1
 PROC-CAN-LOOP-003	PROC	COVERED	nox/orch/resource_gate.py + nox/orch/pool_loop.py	4	1
@@ -5357,17 +5714,17 @@ PROC-CAN-LOOP-013	PROC	COVERED	nox/safety/guard.py	4	1
 PROC-CAN-LOOP-014	PROC	COVERED	nox/orch/nightly.py + nox/orch/loop.py::run_forever	4	1
 PROC-CAN-LOOP-015	PROC	COVERED	nox/memory/long.py + nox/memory/working.py + nox/memory/task.py	4	1
 PROC-CAN-LOOP-016	PROC	COVERED	nox/models/absorb.py + nox/council/council.py	4	1
-PROC-CAN-NIGHT-01	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-NIGHT-02	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-NIGHT-03	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-NIGHT-04	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-NIGHT-05	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-NIGHT-06	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-NIGHT-07	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-NIGHT-08	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-NIGHT-09	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-NIGHT-10	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-NIGHT-11	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+PROC-CAN-NIGHT-01	PROC	COVERED	nox/rules/night.py::check_council_reliability	4	1
+PROC-CAN-NIGHT-02	PROC	COVERED	nox/rules/night.py::check_cascade_invariants	4	1
+PROC-CAN-NIGHT-03	PROC	BUILD	очередь строителей: nox/spec/can_night/proc_can_night_03.py	5	
+PROC-CAN-NIGHT-04	PROC	COVERED	nox/rules/night.py::check_roles	4	1
+PROC-CAN-NIGHT-05	PROC	BUILD	очередь строителей: nox/spec/can_night/proc_can_night_05.py	5	
+PROC-CAN-NIGHT-06	PROC	BUILD	очередь строителей: nox/spec/can_night/proc_can_night_06.py	5	
+PROC-CAN-NIGHT-07	PROC	BUILD	очередь строителей: nox/spec/can_night/proc_can_night_07.py	5	
+PROC-CAN-NIGHT-08	PROC	BUILD	очередь строителей: nox/spec/can_night/proc_can_night_08.py	5	
+PROC-CAN-NIGHT-09	PROC	BUILD	очередь строителей: nox/spec/can_night/proc_can_night_09.py	5	
+PROC-CAN-NIGHT-10	PROC	BUILD	очередь строителей: nox/spec/can_night/proc_can_night_10.py	5	
+PROC-CAN-NIGHT-11	PROC	COVERED	nox/rules/night.py::check_canon_audit	4	1
 PROC-CAN-OWN-001	PROC	OWNER	владелец (state/owner_queue)	5	
 PROC-CAN-OWN-002	PROC	OWNER	владелец (state/owner_queue)	5	
 PROC-CAN-OWN-003	PROC	OWNER	владелец (state/owner_queue)	5	
@@ -5377,275 +5734,275 @@ PROC-CAN-OWN-006	PROC	OWNER	владелец (state/owner_queue)	5
 PROC-CAN-OWN-007	PROC	OWNER	владелец (state/owner_queue)	5	
 PROC-CAN-OWN-008	PROC	OWNER	владелец (state/owner_queue)	5	
 PROC-CAN-OWN-009	PROC	OWNER	владелец (state/owner_queue)	5	
-PROC-CAN-PROM-01	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-02	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-03	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-04	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-05	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-06	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-07	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-08	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-09	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-10	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-11	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-12	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-13	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-14	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-15	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-16	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-17	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-18	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-19	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-20	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-21	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-22	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-23	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-24	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-25	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-26	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-27	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-28	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-29	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-30	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-31	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-32	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-33	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-34	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-35	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-36	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-37	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-38	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-39	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-40	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-41	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-42	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-43	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-44	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-45	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-46	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-47	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-48	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-49	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-50	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-51	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-52	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-53	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-54	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-55	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-56	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-57	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-58	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-59	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-60	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-61	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-PROM-62	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-001	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-002	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-003	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-004	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-005	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-006	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-007	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-008	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-009	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-010	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-013	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-014	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-015	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-016	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-017	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-018	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-020	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-022	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-023	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-024	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-025	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-026	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-027	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-028	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-030	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-031	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-034	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-037	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-039	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-040	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-042	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-043	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-044	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-045	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-046	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-047	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-048	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-049	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-050	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-051	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-053	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-054	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-058	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-059	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-060	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-061	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-062	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-063	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-065	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-066	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-067	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-068	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-069	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-072	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-073	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-074	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-075	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-076	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-077	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-078	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-079	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-081	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-082	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-083	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-085	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-090	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-101	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-102	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-104	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-106	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-107	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-114	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-120	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-124	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-125	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-128	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-129	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-130	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-131	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-135	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-137	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-138	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-140	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-141	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-142	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-143	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-REQ-144	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-011	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-012	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-013	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-014	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-015	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-026	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-027	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-052	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-053	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-055	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-063	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-064	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-066	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-067	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-068	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-069	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-070	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-071	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-072	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-073	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-074	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-075	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-076	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-077	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-078	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-079	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-080	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-081	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-082	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-083	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-084	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-086	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-087	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-090	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-091	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-092	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-093	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-094	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-095	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-096	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-097	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-098	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-099	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-100	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-101	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-102	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-103	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-105	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-106	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-107	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-108	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-109	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-110	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-112	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-121	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-124	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-127	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-128	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-129	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-130	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-131	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-132	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-133	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-135	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-136	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-137	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-138	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-141	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-142	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-143	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-144	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-146	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-147	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-148	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-149	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-150	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-151	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-153	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-154	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-156	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-157	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-159	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-160	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-161	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-164	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-165	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-166	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-167	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-168	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-169	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-170	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-171	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-172	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-173	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-174	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-176	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-177	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-178	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-179	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-180	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-181	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-182	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-183	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-184	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-185	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-186	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-187	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-188	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-189	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-190	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-191	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-192	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-193	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-194	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-195	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-196	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-197	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-198	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-199	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-PROC-CAN-TASK-200	PROC	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+PROC-CAN-PROM-01	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-02	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-03	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-04	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-05	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-06	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-07	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-08	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-09	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-10	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-11	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-12	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-13	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-14	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-15	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-16	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-17	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-18	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-19	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-20	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-21	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-22	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-23	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-24	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-25	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-26	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-27	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-28	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-29	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-30	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-31	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-32	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-33	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-34	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-35	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-36	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-37	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-38	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-39	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-40	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-41	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-42	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-43	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-44	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-45	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-46	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-47	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-48	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-49	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-50	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-51	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-52	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-53	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-54	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-55	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-56	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-57	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-58	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-59	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-60	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-61	PROC	ARCHIVED	?	5	
+PROC-CAN-PROM-62	PROC	ARCHIVED	?	5	
+PROC-CAN-REQ-001	PROC	KEEP	?	5	
+PROC-CAN-REQ-002	PROC	KEEP	?	5	
+PROC-CAN-REQ-003	PROC	KEEP	?	5	
+PROC-CAN-REQ-004	PROC	KEEP	?	5	
+PROC-CAN-REQ-005	PROC	KEEP	?	5	
+PROC-CAN-REQ-006	PROC	KEEP	?	5	
+PROC-CAN-REQ-007	PROC	KEEP	?	5	
+PROC-CAN-REQ-008	PROC	KEEP	?	5	
+PROC-CAN-REQ-009	PROC	KEEP	?	5	
+PROC-CAN-REQ-010	PROC	KEEP	?	5	
+PROC-CAN-REQ-013	PROC	KEEP	?	5	
+PROC-CAN-REQ-014	PROC	KEEP	?	5	
+PROC-CAN-REQ-015	PROC	KEEP	?	5	
+PROC-CAN-REQ-016	PROC	KEEP	?	5	
+PROC-CAN-REQ-017	PROC	KEEP	?	5	
+PROC-CAN-REQ-018	PROC	KEEP	?	5	
+PROC-CAN-REQ-020	PROC	KEEP	?	5	
+PROC-CAN-REQ-022	PROC	KEEP	?	5	
+PROC-CAN-REQ-023	PROC	KEEP	?	5	
+PROC-CAN-REQ-024	PROC	KEEP	?	5	
+PROC-CAN-REQ-025	PROC	KEEP	?	5	
+PROC-CAN-REQ-026	PROC	KEEP	?	5	
+PROC-CAN-REQ-027	PROC	KEEP	?	5	
+PROC-CAN-REQ-028	PROC	KEEP	?	5	
+PROC-CAN-REQ-030	PROC	KEEP	?	5	
+PROC-CAN-REQ-031	PROC	KEEP	?	5	
+PROC-CAN-REQ-034	PROC	KEEP	?	5	
+PROC-CAN-REQ-037	PROC	KEEP	?	5	
+PROC-CAN-REQ-039	PROC	KEEP	?	5	
+PROC-CAN-REQ-040	PROC	KEEP	?	5	
+PROC-CAN-REQ-042	PROC	KEEP	?	5	
+PROC-CAN-REQ-043	PROC	KEEP	?	5	
+PROC-CAN-REQ-044	PROC	KEEP	?	5	
+PROC-CAN-REQ-045	PROC	KEEP	?	5	
+PROC-CAN-REQ-046	PROC	KEEP	?	5	
+PROC-CAN-REQ-047	PROC	KEEP	?	5	
+PROC-CAN-REQ-048	PROC	KEEP	?	5	
+PROC-CAN-REQ-049	PROC	KEEP	?	5	
+PROC-CAN-REQ-050	PROC	KEEP	?	5	
+PROC-CAN-REQ-051	PROC	KEEP	?	5	
+PROC-CAN-REQ-053	PROC	KEEP	?	5	
+PROC-CAN-REQ-054	PROC	KEEP	?	5	
+PROC-CAN-REQ-058	PROC	KEEP	?	5	
+PROC-CAN-REQ-059	PROC	KEEP	?	5	
+PROC-CAN-REQ-060	PROC	KEEP	?	5	
+PROC-CAN-REQ-061	PROC	KEEP	?	5	
+PROC-CAN-REQ-062	PROC	KEEP	?	5	
+PROC-CAN-REQ-063	PROC	KEEP	?	5	
+PROC-CAN-REQ-065	PROC	KEEP	?	5	
+PROC-CAN-REQ-066	PROC	KEEP	?	5	
+PROC-CAN-REQ-067	PROC	KEEP	?	5	
+PROC-CAN-REQ-068	PROC	KEEP	?	5	
+PROC-CAN-REQ-069	PROC	KEEP	?	5	
+PROC-CAN-REQ-072	PROC	KEEP	?	5	
+PROC-CAN-REQ-073	PROC	KEEP	?	5	
+PROC-CAN-REQ-074	PROC	KEEP	?	5	
+PROC-CAN-REQ-075	PROC	KEEP	?	5	
+PROC-CAN-REQ-076	PROC	KEEP	?	5	
+PROC-CAN-REQ-077	PROC	KEEP	?	5	
+PROC-CAN-REQ-078	PROC	KEEP	?	5	
+PROC-CAN-REQ-079	PROC	KEEP	?	5	
+PROC-CAN-REQ-081	PROC	KEEP	?	5	
+PROC-CAN-REQ-082	PROC	KEEP	?	5	
+PROC-CAN-REQ-083	PROC	KEEP	?	5	
+PROC-CAN-REQ-085	PROC	KEEP	?	5	
+PROC-CAN-REQ-090	PROC	KEEP	?	5	
+PROC-CAN-REQ-101	PROC	KEEP	?	5	
+PROC-CAN-REQ-102	PROC	KEEP	?	5	
+PROC-CAN-REQ-104	PROC	KEEP	?	5	
+PROC-CAN-REQ-106	PROC	KEEP	?	5	
+PROC-CAN-REQ-107	PROC	KEEP	?	5	
+PROC-CAN-REQ-114	PROC	KEEP	?	5	
+PROC-CAN-REQ-120	PROC	KEEP	?	5	
+PROC-CAN-REQ-124	PROC	KEEP	?	5	
+PROC-CAN-REQ-125	PROC	KEEP	?	5	
+PROC-CAN-REQ-128	PROC	KEEP	?	5	
+PROC-CAN-REQ-129	PROC	KEEP	?	5	
+PROC-CAN-REQ-130	PROC	KEEP	?	5	
+PROC-CAN-REQ-131	PROC	KEEP	?	5	
+PROC-CAN-REQ-135	PROC	KEEP	?	5	
+PROC-CAN-REQ-137	PROC	KEEP	?	5	
+PROC-CAN-REQ-138	PROC	KEEP	?	5	
+PROC-CAN-REQ-140	PROC	KEEP	?	5	
+PROC-CAN-REQ-141	PROC	KEEP	?	5	
+PROC-CAN-REQ-142	PROC	KEEP	?	5	
+PROC-CAN-REQ-143	PROC	KEEP	?	5	
+PROC-CAN-REQ-144	PROC	KEEP	?	5	
+PROC-CAN-TASK-011	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-012	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-013	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-014	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-015	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-026	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_026.py	5	
+PROC-CAN-TASK-027	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_027.py	5	
+PROC-CAN-TASK-052	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-053	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-055	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-063	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_063.py	5	
+PROC-CAN-TASK-064	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_064.py	5	
+PROC-CAN-TASK-066	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_066.py	5	
+PROC-CAN-TASK-067	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_067.py	5	
+PROC-CAN-TASK-068	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_068.py	5	
+PROC-CAN-TASK-069	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_069.py	5	
+PROC-CAN-TASK-070	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_070.py	5	
+PROC-CAN-TASK-071	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_071.py	5	
+PROC-CAN-TASK-072	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_072.py	5	
+PROC-CAN-TASK-073	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_073.py	5	
+PROC-CAN-TASK-074	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_074.py	5	
+PROC-CAN-TASK-075	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-076	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-077	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-078	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-079	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-080	PROC	COVERED	nox/safety/isolation.py + nox/safety/sandbox.py	4	1
+PROC-CAN-TASK-081	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_081.py	5	
+PROC-CAN-TASK-082	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_082.py	5	
+PROC-CAN-TASK-083	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_083.py	5	
+PROC-CAN-TASK-084	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_084.py	5	
+PROC-CAN-TASK-086	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_086.py	5	
+PROC-CAN-TASK-087	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_087.py	5	
+PROC-CAN-TASK-090	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_090.py	5	
+PROC-CAN-TASK-091	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_091.py	5	
+PROC-CAN-TASK-092	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_092.py	5	
+PROC-CAN-TASK-093	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_093.py	5	
+PROC-CAN-TASK-094	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_094.py	5	
+PROC-CAN-TASK-095	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_095.py	5	
+PROC-CAN-TASK-096	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_096.py	5	
+PROC-CAN-TASK-097	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_097.py	5	
+PROC-CAN-TASK-098	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_098.py	5	
+PROC-CAN-TASK-099	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_099.py	5	
+PROC-CAN-TASK-100	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_100.py	5	
+PROC-CAN-TASK-101	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_101.py	5	
+PROC-CAN-TASK-102	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_102.py	5	
+PROC-CAN-TASK-103	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_103.py	5	
+PROC-CAN-TASK-105	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_105.py	5	
+PROC-CAN-TASK-106	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_106.py	5	
+PROC-CAN-TASK-107	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-108	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-109	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-110	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-112	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_112.py	5	
+PROC-CAN-TASK-121	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_121.py	5	
+PROC-CAN-TASK-124	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_124.py	5	
+PROC-CAN-TASK-127	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_127.py	5	
+PROC-CAN-TASK-128	PROC	COVERED	nox/orch/claim.py + nox/orch/taskadmin.py	4	1
+PROC-CAN-TASK-129	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_129.py	5	
+PROC-CAN-TASK-130	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-131	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-132	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-133	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-135	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_135.py	5	
+PROC-CAN-TASK-136	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_136.py	5	
+PROC-CAN-TASK-137	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_137.py	5	
+PROC-CAN-TASK-138	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_138.py	5	
+PROC-CAN-TASK-141	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_141.py	5	
+PROC-CAN-TASK-142	PROC	DEFER	документ 3 (веб/UI)	5	
+PROC-CAN-TASK-143	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_143.py	5	
+PROC-CAN-TASK-144	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_144.py	5	
+PROC-CAN-TASK-146	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_146.py	5	
+PROC-CAN-TASK-147	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_147.py	5	
+PROC-CAN-TASK-148	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_148.py	5	
+PROC-CAN-TASK-149	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_149.py	5	
+PROC-CAN-TASK-150	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_150.py	5	
+PROC-CAN-TASK-151	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_151.py	5	
+PROC-CAN-TASK-153	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_153.py	5	
+PROC-CAN-TASK-154	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_154.py	5	
+PROC-CAN-TASK-156	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_156.py	5	
+PROC-CAN-TASK-157	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_157.py	5	
+PROC-CAN-TASK-159	PROC	COVERED	nox/safety/taint.py	4	1
+PROC-CAN-TASK-160	PROC	COVERED	nox/safety/trifecta.py	4	1
+PROC-CAN-TASK-161	PROC	COVERED	nox/safety/deadman.py + nox/safety/heartbeat.py	4	1
+PROC-CAN-TASK-164	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_164.py	5	
+PROC-CAN-TASK-165	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_165.py	5	
+PROC-CAN-TASK-166	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_166.py	5	
+PROC-CAN-TASK-167	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_167.py	5	
+PROC-CAN-TASK-168	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_168.py	5	
+PROC-CAN-TASK-169	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_169.py	5	
+PROC-CAN-TASK-170	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_170.py	5	
+PROC-CAN-TASK-171	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_171.py	5	
+PROC-CAN-TASK-172	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_172.py	5	
+PROC-CAN-TASK-173	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_173.py	5	
+PROC-CAN-TASK-174	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_174.py	5	
+PROC-CAN-TASK-176	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_176.py	5	
+PROC-CAN-TASK-177	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_177.py	5	
+PROC-CAN-TASK-178	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_178.py	5	
+PROC-CAN-TASK-179	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_179.py	5	
+PROC-CAN-TASK-180	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_180.py	5	
+PROC-CAN-TASK-181	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_181.py	5	
+PROC-CAN-TASK-182	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_182.py	5	
+PROC-CAN-TASK-183	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_183.py	5	
+PROC-CAN-TASK-184	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_184.py	5	
+PROC-CAN-TASK-185	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_185.py	5	
+PROC-CAN-TASK-186	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_186.py	5	
+PROC-CAN-TASK-187	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_187.py	5	
+PROC-CAN-TASK-188	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_188.py	5	
+PROC-CAN-TASK-189	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_189.py	5	
+PROC-CAN-TASK-190	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_190.py	5	
+PROC-CAN-TASK-191	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_191.py	5	
+PROC-CAN-TASK-192	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_192.py	5	
+PROC-CAN-TASK-193	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_193.py	5	
+PROC-CAN-TASK-194	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_194.py	5	
+PROC-CAN-TASK-195	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_195.py	5	
+PROC-CAN-TASK-196	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_196.py	5	
+PROC-CAN-TASK-197	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_197.py	5	
+PROC-CAN-TASK-198	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_198.py	5	
+PROC-CAN-TASK-199	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_199.py	5	
+PROC-CAN-TASK-200	PROC	BUILD	очередь строителей: nox/spec/can_task/proc_can_task_200.py	5	
 PROC-CAS-001	PROC	BUILD	очередь строителей: nox/proc/cascade/cas_001.py	5	1
 PROC-CAS-002	PROC	BUILD	очередь строителей: nox/proc/cascade/cas_002.py	5	1
 PROC-CAS-003	PROC	BUILD	очередь строителей: nox/proc/cascade/cas_003.py	5	1
@@ -5988,21 +6345,21 @@ ROLE-AUTO-12	ROLE	BUILD	очередь строителей: nox/role/auto/auto_
 ROLE-AUTO-13	ROLE	BUILD	очередь строителей: nox/role/auto/auto_13.py	5	1
 ROLE-AUTO-14	ROLE	BUILD	очередь строителей: nox/role/auto/auto_14.py	5	1
 ROLE-AUTO-15	ROLE	BUILD	очередь строителей: nox/role/auto/auto_15.py	5	1
-ROLE-CAN-ROLE-009	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-ROLE-CAN-ROLE-010	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-ROLE-CAN-ROLE-011	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-ROLE-CAN-ROLE-012	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-ROLE-CAN-ROLE-013	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+ROLE-CAN-ROLE-009	ROLE	COVERED	nox/rules/layers.py::ROLES	4	1
+ROLE-CAN-ROLE-010	ROLE	COVERED	nox/rules/layers.py::ROLES	4	1
+ROLE-CAN-ROLE-011	ROLE	COVERED	nox/rules/layers.py::ROLES	4	1
+ROLE-CAN-ROLE-012	ROLE	COVERED	nox/rules/layers.py::ROLES	4	1
+ROLE-CAN-ROLE-013	ROLE	COVERED	nox/rules/layers.py::ROLES	4	1
 ROLE-CAN-ROLE-014	ROLE	COVERED	nox/orch/pool_loop.py	4	1
 ROLE-CAN-ROLE-015	ROLE	COVERED	nox/safety/journal.py	4	1
 ROLE-CAN-ROLE-018	ROLE	COVERED	nox/orch/taskadmin.py	4	1
 ROLE-CAN-ROLE-019	ROLE	COVERED	nox/council/advisors.py	4	1
-ROLE-CAN-ROLE-020	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-ROLE-CAN-ROLE-021	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-ROLE-CAN-ROLE-022	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-ROLE-CAN-ROLE-023	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-ROLE-CAN-ROLE-028	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
-ROLE-CAN-ROLE-029	ROLE	CLARIFY	HOLD_UNKNOWN: вопрос владельцу	5	
+ROLE-CAN-ROLE-020	ROLE	BUILD	очередь строителей: nox/spec/can_role/role_can_role_020.py	5	
+ROLE-CAN-ROLE-021	ROLE	COVERED	nox/rules/layers.py::ROLES	4	1
+ROLE-CAN-ROLE-022	ROLE	COVERED	nox/rules/layers.py::ROLES	4	1
+ROLE-CAN-ROLE-023	ROLE	BUILD	очередь строителей: nox/spec/can_role/role_can_role_023.py	5	
+ROLE-CAN-ROLE-028	ROLE	BUILD	очередь строителей: nox/spec/can_role/role_can_role_028.py	5	
+ROLE-CAN-ROLE-029	ROLE	BUILD	очередь строителей: nox/spec/can_role/role_can_role_029.py	5	
 ROLE-CAN-ROLE-030	ROLE	COVERED	nox/roles/act_roles.py	4	1
 ROLE-CODER-01	ROLE	BUILD	очередь строителей: nox/role/coder/coder_01.py	5	1
 ROLE-CODER-02	ROLE	BUILD	очередь строителей: nox/role/coder/coder_02.py	5	1

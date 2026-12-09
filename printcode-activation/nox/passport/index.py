@@ -75,6 +75,9 @@ def effective(r: dict, dec: Optional[dict] = None) -> dict:
     """Запись с учётом решения владельца. CLARIFY в группе с решением BUILD становится BUILD с производной целью nox/spec/<space>/<id>.py
     (value 0.5; критерий по умолчанию); CLOSE = закрыто владельцем (ARCHIVED, в очередь не идёт). Всё остальное — без изменений."""
     dec = decisions() if dec is None else dec
+    if (r.get("orig_disposition") == "CLARIFY" and r.get("owner_signed") is False and r["disposition"] in ("BUILD", "ARCHIVED", "KEEP", "DEFER")
+            and dec.get(r["space"])):
+        r = {**r, "disposition": "CLARIFY"}          # подписанное решение владельца важнее решения архитектора (NOX_DECISIONS): откат к CLARIFY и применение решения владельца
     if r["disposition"] != "CLARIFY" or r["type"] == "CAN":
         return r
     a = dec.get(r["space"])

@@ -5,7 +5,7 @@ turn_check() вызывается КАЖДЫЙ оборот и перед каж
 from __future__ import annotations
 from dataclasses import dataclass
 from ..common import Hold
-from . import stop, mandate, deadman, journal, protected_core
+from . import stop, mandate, deadman, journal, protected_core, heartbeat
 
 @dataclass
 class Decision:
@@ -28,6 +28,8 @@ def turn_check(check_core: bool = True) -> Decision:
             protected_core.manifest_verify()
         if deadman.safe_mode():
             return Decision(False, "SAFE_MODE", "OWNER_AWAY")
+        if heartbeat.required() and heartbeat.status() != "ALIVE":      # IMP-SAFE-023: только усиление (флаг владельца)
+            return Decision(False, "SAFE_MODE", "HEARTBEAT_" + heartbeat.status())
         return Decision(True, "RUN")
     except Hold as h:
         return Decision(False, "HOLD", str(h))

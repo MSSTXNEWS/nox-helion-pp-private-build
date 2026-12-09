@@ -39,6 +39,12 @@ def main() -> int:
     for sp, rs in sorted(cl.items(), key=lambda kv: -len(kv[1])):
         q, eff = Q.get(sp, ("Принять группу в работу (BUILD), закрыть (CLOSE) или оставить (KEEP)?", ""))
         L += ["", f"### {sp} — {len(rs)} шт.", f"Вопрос: {q}" + (f" Эффект: {eff}." if eff else ""), "Примеры: " + "; ".join(f"{r['id']} {r['name'][:50]}" for r in rs[:3])]
+    rat = defaultdict(lambda: defaultdict(int))
+    for r in rows:
+        if r.get("decision_src") and r.get("owner_signed") is False: rat[(r["space"], r["decision"], r["decision_src"].split()[-1])][r["disposition"]] += 1
+    L += ["", "## A2. Решения архитектора (NOX_DECISIONS), ждут ратификации владельца", "Применены к индексу как НЕ подписанные владельцем; `owner_tool decide <SPACE> BUILD|CLOSE|KEEP` перекрывает любое из них (index.effective)."]
+    for (sp, act, k), d in sorted(rat.items()):
+        L += [f"- {sp} [{k}] решение {act}: " + ", ".join(f"{n} {st}" for st, n in sorted(d.items()))]
     L += ["", "## B. Только владелец (OWNER)"]
     for (t, sp), rs in sorted(ow.items()):
         L += [f"- {t}/{sp} ({len(rs)}): " + "; ".join(f"{r['id']} — {r['name'][:70]}" for r in rs[:60])]
