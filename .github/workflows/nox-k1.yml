@@ -1,4 +1,4 @@
-name: NOX ACI SystemIR verified installation
+name: NOX ACI K1 confidential bootstrap
 on:
   push:
     branches: [codex/nox-aci-k1-preflight-20261210]
@@ -12,184 +12,274 @@ jobs:
   run:
     if: github.repository == 'MSSTXNEWS/nox-helion-pp-private-build' && github.actor == 'MSSTXNEWS' && github.actor_id == '340718567' && github.event_name == 'push'
     runs-on: [self-hosted, k1]
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - name: Install pinned private SystemIR package and invoke on K1
+      - name: Inspect transport and exchange task-only encryption public keys
         env:
-          NOX_PROBE_NONCE: "d836c1e49b334d66b71aa7ecb384cdf5"
-          NOX_PROBE_EXPIRES_EPOCH: "1796859387"
+          NOX_PROBE_NONCE: "9528bfedd99148b3a2d6214ebfe61ab6"
+          NOX_PROBE_EXPIRES_EPOCH: "1796859708"
           NOX_SOURCE_SHA: ${{ github.sha }}
           NOX_RUN_ID: ${{ github.run_id }}
         run: |
           python3 -I -B - <<'PY'
-          """Bounded one-shot deployment of the pinned, user-owned ACI source package."""
-          import configparser
-          import datetime
-          import hashlib
-          import json
-          import os
-          import pathlib
-          import socket
-          import stat
-          import subprocess
-          import tempfile
-          import time
-          import zipfile
-          
+          import ast, base64, configparser, datetime, hashlib, json, os, pathlib, re, socket, subprocess, tempfile, time, types, zlib
           P = pathlib.Path
-          ROOT = P('/workspace/nox')
-          FOLDER_ID = '1ao4b98SkoDKcF832ptjKjrVD6g_nJ4fz'
-          FILE_NAME = 'NOX_ACI_SYSTEMIR_PRINT_20261210.zip'
-          ZIP_SHA = '77c053843d9c721b4be22885c552a063a9e0a0aa2d7215fc4359141f9b45c42f'
-          MANIFEST_SHA = '9674351abdda1005f81dab0a4532da4d5dd211d752b466cbf5cd042644972fd8'
-          MODULE_SHA = 'ff8538322c69932528cfce1c02f43fcaa455c400a3992039cf05b7e81c57fdfa'
-          CODE_COMMIT = '70588f22c9fef2cc9db5e3a0cd8a259992d79a6e'
-          REPORT = {'schema': 'nox.aci.k1.source-install.v1', 'nonce': os.environ['NOX_PROBE_NONCE'],
-                    'workflow_source_sha': os.environ['NOX_SOURCE_SHA'], 'source_commit': CODE_COMMIT,
-                    'run_id': os.environ['NOX_RUN_ID'], 'observed_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                    'native_accepted': False, 'native_handler_bound': False, 'service_restarted': False}
+          FOLDER = "1ao4b98SkoDKcF832ptjKjrVD6g_nJ4fz"
           
+          PUBLIC_SELFWORK_SHA = 'f63d1fa45d9eeef779e0bf307c87044d99077c859904d3f6b13d28c0e9aa2656'
           
-          def sha(b):
-              return hashlib.sha256(b).hexdigest()
+          FILES = [
+              '/workspace/nox/razum/selfwork.py',
+              '/workspace/nox/agent/nox_ops/tasks_runner.py',
+              '/workspace/nox/agent/nox_ops/task_admin.py',
+              '/workspace/nox/agent/nox_ops/subagents/worker.py',
+              '/workspace/nox/agent/nox_ops/subagents/scaler.py',
+              '/workspace/nox/ops/dispatch_brain/brain.py',
+              '/workspace/nox/cascade/server.py',
+              '/workspace/nox/nox_v4/taskpacket.py',
+              '/workspace/nox/control_repo/deploy/nox_v4/taskpacket.py',
+              '/workspace/nox/razum/common.py',
+          ]
           
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
           
-          def atomic(path, raw):
-              if path.is_symlink():
-                  raise RuntimeError('SYMLINK_TARGET')
-              fd, temp = tempfile.mkstemp(prefix='.aci_', dir=path.parent)
+          def secret_name(name):
+              return (name == 'NOX2' or (not re.search(r'_(NAME|PATH|FILE|ENV)$', name, re.I)
+                      and bool(re.search(r'(^|_)(token|secret|password|passwd|api_key|access_key|authorization)(_|$)', name, re.I)))
+                      )
+          
+          def redact(raw):
+              text = raw.decode('utf-8')
+              tree = ast.parse(text)
+              spans = set()
+              offsets, offset = [], 0
+              for line in raw.splitlines(keepends=True):
+                  offsets.append(offset); offset += len(line)
+          
+              def mark(node):
+                  if isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes)) and node.value:
+                      spans.add((offsets[node.lineno - 1] + node.col_offset,
+                                 offsets[node.end_lineno - 1] + node.end_col_offset))
+          
+              for node in ast.walk(tree):
+                  if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                      targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                      names = [target.id for target in targets if isinstance(target, ast.Name)]
+                      if any(secret_name(name) for name in names):
+                          mark(node.value)
+                  elif isinstance(node, ast.Dict):
+                      for key, value in zip(node.keys, node.values):
+                          if isinstance(key, ast.Constant) and isinstance(key.value, str) and secret_name(key.value):
+                              mark(value)
+              clean = raw
+              for start, end in sorted(spans, reverse=True):
+                  clean = clean[:start] + b"'[NOX_LITERAL_SECRET_REDACTED]'" + clean[end:]
+              text = clean.decode('utf-8')
+              patterns = [
+                  r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----',
+                  r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}',
+                  r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
+                  r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}',
+                  r'\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\b',
+                  r'https?://[^\s/\"\':]+:[^\s/@\"\']+@',
+              ]
+              count = len(spans)
+              for pattern in patterns:
+                  text, changes = re.subn(pattern, '[NOX_LITERAL_SECRET_REDACTED]', text)
+                  count += changes
+              return text, count
+          
+          def metadata(text):
+              tree = ast.parse(text)
+              functions, routes, queues, classes = [], [], set(), []
+              for node in ast.walk(tree):
+                  if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                      functions.append({'name': node.name, 'args': [a.arg for a in node.args.args],
+                                        'line': node.lineno, 'async': isinstance(node, ast.AsyncFunctionDef)})
+                      for dec in node.decorator_list:
+                          if isinstance(dec, ast.Call) and isinstance(dec.func, ast.Attribute):
+                              if dec.func.attr in ('get', 'post', 'put', 'patch', 'delete', 'route') and dec.args:
+                                  value = dec.args[0]
+                                  if isinstance(value, ast.Constant) and isinstance(value.value, str) and value.value.startswith('/'):
+                                      routes.append({'method': dec.func.attr, 'path': value.value, 'handler': node.name})
+                  elif isinstance(node, ast.ClassDef):
+                      classes.append({'name': node.name, 'fields': [n.target.id for n in node.body
+                          if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)]})
+                  elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                      value = node.value
+                      if len(value) < 300 and re.fullmatch(r'[A-Za-z0-9_./+-]+', value) and value.endswith(('.jsonl', '.json', '.sqlite3', '.db')):
+                          if any(k in value.lower() for k in ('queue', 'task', 'state', 'combank', 'printmail')):
+                              queues.add(value)
+              return {'functions': functions[:120], 'routes': routes[:80],
+                      'classes': classes[:80], 'queue_path_literals': sorted(queues)[:80]}
+          
+          def call(args, timeout=15):
               try:
-                  with os.fdopen(fd, 'wb') as h:
-                      h.write(raw); h.flush(); os.fsync(h.fileno()); os.fchmod(h.fileno(), 0o600)
-                  os.replace(temp, path)
-                  d = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-                  try: os.fsync(d)
-                  finally: os.close(d)
-              finally:
-                  if os.path.exists(temp): os.unlink(temp)
+                  p = subprocess.run(args, capture_output=True, timeout=timeout)
+                  return p.returncode, p.stdout, p.stderr
+              except (OSError, subprocess.TimeoutExpired) as error:
+                  return None, b'', type(error).__name__.encode()
           
+          def error_types(raw):
+              text = raw.decode(errors='replace')[-16384:]
+              low = text.lower()
+              flags = re.findall(r'unknown flag: (--[a-z0-9-]+)', low)
+              codes = re.findall(r'(?:googleapi: error|status code|http)[ :]+([1-5][0-9]{2})', low)
+              names = [name for name in ('invalid_grant', 'invalid_client', 'unauthorized_client',
+                  'access_denied', 'insufficientpermissions', 'invalid credentials', 'token expired',
+                  'directory not found', 'object not found', 'no such host', 'connection refused',
+                  'timeoutexpired', 'timeout', 'failed to create file system', 'permission denied') if name in low]
+              return {'unknown_flags': sorted(set(flags)), 'http_statuses': sorted(set(codes)),
+                      'classes': sorted(set(names))}
           
-          def command(args, timeout=60, env=None):
-              p = subprocess.run(args, capture_output=True, timeout=timeout, env=env)
-              return p.returncode, p.stdout, p.stderr
-          
-          
-          def checked_json(args, timeout=60):
-              rc, out, err = command(args, timeout)
-              try: result = json.loads(out)
-              except (ValueError, UnicodeError): result = {}
-              if rc:
-                  REPORT['last_subprocess'] = {'rc': rc, 'status': result.get('status'),
-                                              'stdout_sha256': sha(out), 'stderr_sha256': sha(err)}
-                  raise RuntimeError('SUBPROCESS_FAILED')
+          def ancestry(pid):
+              result, seen = [], set()
+              for _ in range(6):
+                  if pid <= 0 or pid in seen:
+                      break
+                  seen.add(pid); base = P('/proc') / str(pid); row = {'pid': pid}
+                  try:
+                      bits = (base / 'stat').read_text().rsplit(')', 1)[1].split()
+                      row.update(ppid=int(bits[1]), start_ticks=int(bits[19]))
+                      row['executable'] = os.readlink(base / 'exe')
+                      row['cwd'] = os.readlink(base / 'cwd')
+                      args = (base / 'cmdline').read_bytes().decode(errors='replace').split('\0')
+                      joined = ' '.join(args)
+                      row['nox_source_paths'] = sorted(set(re.findall(r'/workspace/nox/[A-Za-z0-9_./+-]+\.(?:py|sh)(?![A-Za-z0-9_./+-])', joined)))[:8]
+                      row['python_modules'] = [args[i+1] for i, a in enumerate(args[:-1])
+                          if a == '-m' and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]{0,80}', args[i+1])]
+                      row['uvicorn_apps'] = re.findall(r'uvicorn\s+([A-Za-z_][A-Za-z0-9_.]{0,80}:[A-Za-z_][A-Za-z0-9_]{0,40})', joined)[:4]
+                      pid = row['ppid']
+                  except (OSError, ValueError, IndexError):
+                      row['vanished_or_unreadable'] = True; pid = 0
+                  result.append(row)
               return result
           
+          def diagnose():
+              report = {'schema': 'nox.aci.k1.transport-diagnostics.v1',
+                        'nonce': os.environ['NOX_PROBE_NONCE'], 'source_sha': os.environ['NOX_SOURCE_SHA'],
+                        'run_id': os.environ['NOX_RUN_ID'],
+                        'observed_utc': datetime.datetime.now(datetime.timezone.utc).isoformat()}
+              if time.time() > int(os.environ['NOX_PROBE_EXPIRES_EPOCH']):
+                  report['status'] = 'EXPIRED_NO_PROBE'; return report
+              cid = os.environ.get('CONTAINER_ID', '')
+              if socket.gethostname() != '72296b36d311' or (cid.isdigit() and cid != '62038702'):
+                  report['status'] = 'IDENTITY_MISMATCH'; return report
+              rc, out, err = call(['rclone', 'version'])
+              first = out.decode(errors='replace').splitlines()[:1]
+              report['rclone_version'] = first[0] if first and re.fullmatch(r'rclone v[0-9A-Za-z.+~-]+', first[0]) else None
+              config = configparser.ConfigParser(interpolation=None)
+              try:
+                  config.read('/root/.config/rclone/rclone.conf')
+                  token = json.loads(config.get('gdrive', 'token', fallback='{}'))
+                  expiry = token.get('expiry')
+                  expired = None
+                  if isinstance(expiry, str):
+                      try: expired = datetime.datetime.fromisoformat(expiry.replace('Z', '+00:00')).timestamp() < time.time()
+                      except ValueError: pass
+                  report['gdrive_auth_metadata_only'] = {'token_configured': bool(token),
+                      'access_token_present': bool(token.get('access_token')),
+                      'refresh_token_present': bool(token.get('refresh_token')),
+                      'access_token_expired': expired,
+                      'custom_client_id_present': bool(config.get('gdrive', 'client_id', fallback='')),
+                      'custom_client_secret_present': bool(config.get('gdrive', 'client_secret', fallback=''))}
+              except (OSError, ValueError, configparser.Error):
+                  report['gdrive_auth_metadata_only'] = {'readable': False}
+              base = ['--retries', '1', '--low-level-retries', '1', '--contimeout', '5s', '--timeout', '8s']
+              commands = [('about_account', ['rclone', 'about', 'gdrive:', '--json']),
+                          ('folder_without_owner_filter', ['rclone', 'lsjson', 'gdrive:', '--stat', '--drive-root-folder-id', FOLDER]),
+                          ('folder_with_owner_filter', ['rclone', 'lsjson', 'gdrive:', '--stat', '--drive-root-folder-id', FOLDER, '--drive-auth-owner-only'])]
+              report['rclone_checks'] = []
+              for name, args in commands:
+                  rc, out, err = call(args + base, timeout=18)
+                  report['rclone_checks'].append({'operation': name, 'rc': rc,
+                      'error_types_only': error_types(err + out if rc != 0 else b'')})
+              credential = P('/root/.git-credentials')
+              report['git_credential_file_metadata'] = {'exists': credential.exists()}
+              if credential.is_file():
+                  st = credential.stat()
+                  report['git_credential_file_metadata'].update(bytes=st.st_size, mtime_ns=st.st_mtime_ns)
+              rc, out, err = call(['git', '-C', '/workspace/nox/control_repo', 'config', '--get-all', 'credential.helper'])
+              values = out.decode(errors='replace').splitlines()
+              report['git_helper_metadata'] = {'rc': rc, 'count': len(values),
+                  'store_present': any(v.strip().startswith('store') or 'credential-store' in v for v in values),
+                  'cache_present': any(v.strip().startswith('cache') for v in values)}
+              rc, out, err = call(['ss', '-H', '-ltnp', 'sport', '=', ':8400'])
+              pids = sorted({int(p) for p in re.findall(rb'pid=(\d+)', out)})[:4]
+              report['cascade_port_8400_ancestry'] = [ancestry(pid) for pid in pids]
+              report['status'] = 'DIAGNOSTICS_OBSERVED'
+              return report
+          
+          CRYPTO_SOURCE = '"""Task-scoped confidential file transport using OpenSSL and stdlib only.\n\nRSA-OAEP-SHA256 wraps independent AES-256-CBC and HMAC-SHA256 keys. The HMAC\nauthenticates the complete envelope before CBC decryption. Public source\nmanifests and receiver-side expected hashes still gate every executable file.\nPrivate keys and plaintext are never returned by command diagnostics.\n"""\nimport base64\nimport hashlib\nimport hmac\nimport json\nimport os\nimport pathlib\nimport stat\nimport subprocess\nimport tempfile\n\nSCHEMA = \'nox.aci.confidential-transport.v1\'\nMAX_BYTES = 8 * 1024 * 1024\nFIELDS = {\'schema\', \'context\', \'recipient_public_sha256\', \'plaintext_sha256\',\n          \'plaintext_bytes\', \'encrypted_key_b64\', \'ciphertext_b64\', \'hmac_sha256\'}\n\n\ndef sha(raw):\n    return hashlib.sha256(raw).hexdigest()\n\n\ndef canonical(obj):\n    return json.dumps(obj, sort_keys=True, separators=(\',\', \':\'), ensure_ascii=True).encode()\n\n\ndef openssl(args, raw=None):\n    p = subprocess.run([\'openssl\', *args], input=raw, capture_output=True, timeout=30)\n    if p.returncode:\n        raise RuntimeError(\'OPENSSL_OPERATION_FAILED\')\n    return p.stdout\n\n\ndef keypair(directory):\n    directory = pathlib.Path(directory)\n    if directory.is_symlink(): raise RuntimeError(\'SYMLINK_KEY_DIRECTORY\')\n    directory.mkdir(mode=0o700, parents=True, exist_ok=True)\n    if stat.S_IMODE(directory.stat().st_mode) & 0o077:\n        raise RuntimeError(\'KEY_DIRECTORY_PERMISSIONS\')\n    private = directory / \'k1-private.pem\'\n    if private.is_symlink(): raise RuntimeError(\'SYMLINK_PRIVATE_KEY\')\n    if not private.exists():\n        fd, temp = tempfile.mkstemp(prefix=\'.rsa_\', dir=directory)\n        os.close(fd)\n        try:\n            openssl([\'genpkey\', \'-algorithm\', \'RSA\', \'-pkeyopt\', \'rsa_keygen_bits:3072\', \'-out\', temp])\n            os.chmod(temp, 0o600)\n            os.replace(temp, private)\n        finally:\n            if os.path.exists(temp): os.unlink(temp)\n    if not stat.S_ISREG(private.stat().st_mode) or stat.S_IMODE(private.stat().st_mode) & 0o077:\n        raise RuntimeError(\'PRIVATE_KEY_PERMISSIONS\')\n    public = openssl([\'pkey\', \'-in\', str(private), \'-pubout\'])\n    return {\'private_path\': str(private), \'public_pem\': public.decode(\'ascii\'), \'public_sha256\': sha(public)}\n\n\ndef encrypt(raw, public_pem, context):\n    if type(raw) is not bytes or not 1 <= len(raw) <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_LIMIT\')\n    if type(context) is not str or not 1 <= len(context) <= 200:\n        raise ValueError(\'TRANSPORT_CONTEXT\')\n    if isinstance(public_pem, str): public_pem = public_pem.encode(\'ascii\')\n    aes_key, iv, mac_key = os.urandom(32), os.urandom(16), os.urandom(32)\n    with tempfile.NamedTemporaryFile(prefix=\'nox-aci-public-\', mode=\'wb\') as f:\n        f.write(public_pem); f.flush()\n        wrapped = openssl([\'pkeyutl\', \'-encrypt\', \'-pubin\', \'-inkey\', f.name,\n            \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n            \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], aes_key + iv + mac_key)\n    ciphertext = openssl([\'enc\', \'-aes-256-cbc\', \'-e\', \'-nosalt\', \'-K\', aes_key.hex(), \'-iv\', iv.hex()], raw)\n    body = {\'schema\': SCHEMA, \'context\': context, \'recipient_public_sha256\': sha(public_pem),\n            \'plaintext_sha256\': sha(raw), \'plaintext_bytes\': len(raw),\n            \'encrypted_key_b64\': base64.b64encode(wrapped).decode(\'ascii\'),\n            \'ciphertext_b64\': base64.b64encode(ciphertext).decode(\'ascii\')}\n    body[\'hmac_sha256\'] = hmac.new(mac_key, canonical(body), hashlib.sha256).hexdigest()\n    return body\n\n\ndef decrypt(envelope, private_path, expected_context, expected_public_sha256=None):\n    if type(envelope) is not dict or set(envelope) != FIELDS or envelope.get(\'schema\') != SCHEMA:\n        raise ValueError(\'TRANSPORT_SCHEMA\')\n    if envelope.get(\'context\') != expected_context:\n        raise ValueError(\'TRANSPORT_CONTEXT_MISMATCH\')\n    if expected_public_sha256 and envelope.get(\'recipient_public_sha256\') != expected_public_sha256:\n        raise ValueError(\'TRANSPORT_RECIPIENT_MISMATCH\')\n    if type(envelope.get(\'plaintext_bytes\')) is not int or not 1 <= envelope[\'plaintext_bytes\'] <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_SIZE\')\n    for key in (\'encrypted_key_b64\', \'ciphertext_b64\'):\n        if type(envelope[key]) is not str or len(envelope[key]) > MAX_BYTES * 2:\n            raise ValueError(\'TRANSPORT_CIPHERTEXT_LIMIT\')\n    wrapped = base64.b64decode(envelope[\'encrypted_key_b64\'], validate=True)\n    ciphertext = base64.b64decode(envelope[\'ciphertext_b64\'], validate=True)\n    if not 256 <= len(wrapped) <= 1024 or len(ciphertext) > MAX_BYTES + 16:\n        raise ValueError(\'TRANSPORT_CIPHERTEXT_SIZE\')\n    private_path = pathlib.Path(private_path)\n    if private_path.is_symlink() or not private_path.is_file():\n        raise ValueError(\'TRANSPORT_PRIVATE_KEY_TYPE\')\n    keys = openssl([\'pkeyutl\', \'-decrypt\', \'-inkey\', str(private_path),\n        \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n        \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], wrapped)\n    if len(keys) != 80: raise ValueError(\'TRANSPORT_KEY_LENGTH\')\n    body = {k: v for k, v in envelope.items() if k != \'hmac_sha256\'}\n    tag = hmac.new(keys[48:], canonical(body), hashlib.sha256).hexdigest()\n    if type(envelope[\'hmac_sha256\']) is not str or not hmac.compare_digest(tag, envelope[\'hmac_sha256\']):\n        raise ValueError(\'TRANSPORT_AUTHENTICATION_FAILED\')\n    raw = openssl([\'enc\', \'-aes-256-cbc\', \'-d\', \'-nosalt\', \'-K\', keys[:32].hex(), \'-iv\', keys[32:48].hex()], ciphertext)\n    if len(raw) != envelope[\'plaintext_bytes\'] or sha(raw) != envelope[\'plaintext_sha256\']:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_HASH_MISMATCH\')\n    return raw\n'
+          RECEIVER_PUBLIC = '-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtTlC7my2TaR66sEDV+ys\nUM3tex8qackAxHNU1Oqza3Gq0TdtVZBu4axpb8Cx53rF5GPmI3OuV+aXcaWhLG3L\nMVTgdHdk4rR6Hb92xWRpFaEgBJjaan4OQYfi2u0MP73W3u/070TdHumWIPuajogC\ndmVHPKbPTEs/ytIy68Wt2OTDnlC4+SBZVltqYywF3/ysY/534b8ad8kkrlGMD0kM\nZsxGE5kbTRjOnmuZfUdxViuLnEACHKrpZqSAyVScRSYJIXVwDzPYUjLHnMxYWz5j\ns9xhn+fHMKPbHPc3WyOfIACkAAD6VQUc3/l+C1lM4k8casmnHJOvgJsieDOdr57O\nhuCVtG0H8VGDRe4nqjxDOjVMfDku4uMnvGfnTdUTvlyBckOpFMTVZeoMkf/FjMU0\n6XyvNQosAuWJhYpwd1dhN/xuNNIkChw7nIm+HBbuz8E9HGSvCDQaJRTTmBwKzu2z\nmeZ4SaTOqiEXNc8nr2uk/c3ldQnvIJFiJOYJp+S1/D97AgMBAAE=\n-----END PUBLIC KEY-----\n'
+          
+          
+          def collect_sources():
+              rows = []
+              for filename in FILES:
+                  p = P(filename); row = {'path': filename, 'exists': p.is_file()}
+                  if not str(p.resolve()).startswith('/workspace/nox/'):
+                      row.update(source_omitted=True, omission='SOURCE_PATH_OUTSIDE_NOX')
+                      rows.append(row); continue
+                  if p.is_file() and p.stat().st_size <= 524288:
+                      raw = p.read_bytes(); row.update(raw_sha256=sha(raw), bytes=len(raw))
+                      if filename == FILES[0] and sha(raw) == PUBLIC_SELFWORK_SHA:
+                          row.update(public_source_exact_match=True, source_omitted=True, redacted=False)
+                      else:
+                          try:
+                              clean, count = redact(raw)
+                              row.update(source_text=clean, exported_sha256=sha(clean.encode()),
+                                         redacted=count > 0, redaction_count=count, ast=metadata(clean))
+                          except (UnicodeError, SyntaxError, ValueError, IndexError):
+                              row.update(source_omitted=True, omission='SOURCE_PARSE_UNAVAILABLE')
+                  rows.append(row)
+              return rows
           
           def main():
+              os.umask(0o077)
               if time.time() > int(os.environ['NOX_PROBE_EXPIRES_EPOCH']):
-                  raise RuntimeError('EXPIRED_NO_INSTALL')
-              if socket.gethostname() != '72296b36d311' or os.environ.get('CONTAINER_ID') != '62038702' or os.geteuid() != 0:
-                  raise RuntimeError('TARGET_IDENTITY_MISMATCH')
-              if not ROOT.is_dir() or ROOT.is_symlink() or not (ROOT / 'ops').is_dir():
-                  raise RuntimeError('RUNTIME_ROOT_MISMATCH')
-              stage_parent = ROOT / 'state/ops'
-              if not stage_parent.is_dir() or stage_parent.is_symlink():
-                  raise RuntimeError('STAGING_PARENT_MISMATCH')
-              stage = stage_parent / ('aci-systemir-' + CODE_COMMIT[:12])
-              if stage.is_symlink(): raise RuntimeError('SYMLINK_STAGE')
-              stage.mkdir(mode=0o700, exist_ok=True)
-              archive = stage / 'source-package.zip'
-              if archive.is_symlink(): raise RuntimeError('SYMLINK_ARCHIVE')
-              if not archive.exists() or sha(archive.read_bytes()) != ZIP_SHA:
-                  config = configparser.ConfigParser(interpolation=None, strict=False)
-                  config.read('/root/.config/rclone/rclone.conf')
-                  remotes = [s for s in config.sections() if config.get(s, 'type', fallback='') == 'drive']
-                  if len(remotes) != 1: raise RuntimeError('AMBIGUOUS_EXISTING_DRIVE_ROUTE')
-                  fd, download_name = tempfile.mkstemp(prefix='.download_', dir=stage)
-                  os.close(fd)
-                  try:
-                      rc, out, err = command(['rclone', 'copyto', remotes[0] + ':' + FILE_NAME, download_name,
-                          '--drive-root-folder-id', FOLDER_ID, '--retries', '1', '--low-level-retries', '1',
-                          '--contimeout', '8s', '--timeout', '25s', '--stats', '0', '--log-level', 'ERROR'], 50)
-                      if rc:
-                          REPORT['transfer'] = {'rc': rc, 'stderr_sha256': sha(err)}
-                          raise RuntimeError('PRIVATE_SOURCE_TRANSFER_FAILED')
-                      data = P(download_name).read_bytes()
-                      if len(data) != 31492 or sha(data) != ZIP_SHA: raise RuntimeError('PACKAGE_HASH_MISMATCH')
-                      atomic(archive, data)
-                  finally:
-                      if P(download_name).exists(): P(download_name).unlink()
-              if sha(archive.read_bytes()) != ZIP_SHA: raise RuntimeError('PACKAGE_HASH_MISMATCH')
-              with zipfile.ZipFile(archive) as z:
-                  infos = z.infolist()
-                  if len(infos) != 12 or sum(i.file_size for i in infos) > 400000:
-                      raise RuntimeError('PACKAGE_LIMIT_MISMATCH')
-                  manifest_raw = z.read('evidence/package_manifest.json')
-                  if sha(manifest_raw) != MANIFEST_SHA: raise RuntimeError('MANIFEST_HASH_MISMATCH')
-                  manifest = json.loads(manifest_raw)
-                  pins = {r['path']: r for r in manifest['files']}
-                  if {i.filename for i in infos} != set(pins) | {'evidence/package_manifest.json'}:
-                      raise RuntimeError('PACKAGE_CONTENT_MISMATCH')
-                  for info in infos:
-                      rel = P(info.filename)
-                      if rel.is_absolute() or '..' in rel.parts or not rel.parts or stat.S_ISLNK(info.external_attr >> 16):
-                          raise RuntimeError('UNSAFE_ARCHIVE_PATH')
-                      raw = z.read(info.filename)
-                      if info.filename in pins and (len(raw) != pins[info.filename]['bytes'] or sha(raw) != pins[info.filename]['sha256']):
-                          raise RuntimeError('SOURCE_PIN_MISMATCH')
-                      target = stage / rel
-                      for parent in target.parents:
-                          if parent == stage: break
-                          if parent.exists() and parent.is_symlink(): raise RuntimeError('SYMLINK_STAGE_PARENT')
-                      target.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
-                      if target.exists() and target.read_bytes() != raw: raise RuntimeError('STAGE_COLLISION')
-                      if not target.exists(): atomic(target, raw)
-              upstream = ROOT / 'control_repo/deploy'
-              applied = checked_json(['/usr/bin/python3', '-B', str(stage / 'deploy/nox_system_ir_print_apply.py'),
-                  '--root', str(ROOT), '--source-dir', str(stage), '--upstream-dir', str(upstream), '--apply'])
-              if applied.get('status') != 'SOURCE_MODULE_INSTALLED_VERIFIED' or applied.get('source_readback_sha256') != MODULE_SHA:
-                  raise RuntimeError('INSTALL_READBACK_FAILED')
-              if any(applied.get(k) is not False for k in ('native_accepted', 'native_handler_bound', 'service_restarted')):
-                  raise RuntimeError('UNEXPECTED_INSTALL_STAGE')
-              test_lines = applied.get('tests_summary', [])
-              if not any('Ran 38 tests' in s for s in test_lines) or 'OK' not in test_lines:
-                  raise RuntimeError('TEST_COUNT_READBACK_MISMATCH')
-              report_dir = ROOT / 'control_reports'
-              if report_dir.is_symlink(): raise RuntimeError('SYMLINK_REPORTS')
-              report_dir.mkdir(mode=0o700, exist_ok=True)
-              common = ['/usr/bin/python3', '-B', str(ROOT / 'ops/nox_system_ir_v1.py'),
-                        '--codec', str(upstream / 'nox_supercode_binary_v12_13.py'),
-                        '--registry', str(upstream / 'nox_supercode_v12_contract.json')]
-              invocation = checked_json(common + ['print', str(stage / 'examples/nox_system_ir_pilot.json')], 20)
-              if invocation.get('source_sha256') != MODULE_SHA or invocation.get('status') != 'DESIGN_VALIDATED_SOURCE_ONLY':
-                  raise RuntimeError('NATIVE_CLI_INVOCATION_FAILED')
-              invocation_path = report_dir / 'aci-systemir-native-cli-20261210.json'
-              atomic(invocation_path, json.dumps(invocation, sort_keys=True).encode())
-              reconciled = checked_json(common + ['reconcile', '--root', str(ROOT), '--invocation-report', str(invocation_path)], 20)
-              if reconciled.get('status') != 'INSTALLED_SOURCE_VERIFIED' or reconciled.get('invocation_report', {}).get('status') != 'MATCHES_INSTALLED_SOURCE':
-                  raise RuntimeError('RECONCILE_MISMATCH')
-              if reconciled.get('installed_source_sha256') != MODULE_SHA or reconciled.get('native_accepted') is not False:
-                  raise RuntimeError('RECONCILE_SOURCE_MISMATCH')
-              REPORT.update(status='SOURCE_MODULE_INSTALLED_AND_INVOKED_ON_K1', source_sha256=MODULE_SHA,
-                            package_sha256=ZIP_SHA, manifest_sha256=MANIFEST_SHA, stage_path=str(stage),
-                            installed_path=str(ROOT / 'ops/nox_system_ir_v1.py'), tests=38,
-                            registry_entries=applied['dependency_check']['registry_entries'],
-                            frame_bytes=applied['dependency_check']['frame_bytes'],
-                            cli_invocation_sha256=sha(json.dumps(invocation, sort_keys=True).encode()),
-                            cli_model_sha256=invocation['model_sha256'], pareto_frontier_refs=invocation['pareto_frontier_refs'],
-                            source_reconcile=reconciled['status'],
-                            live_source_sha256=reconciled['runtime_source_sha256'])
-              atomic(report_dir / 'aci-systemir-install-20261210.json', json.dumps(REPORT, sort_keys=True).encode())
-              return 0
-          
+                  raise RuntimeError('EXPIRED_NO_PROBE')
+              cid = os.environ.get('CONTAINER_ID', '')
+              if socket.gethostname() != '72296b36d311' or not P('/workspace/nox').is_dir() or (cid.isdigit() and cid != '62038702'):
+                  raise RuntimeError('IDENTITY_MISMATCH')
+              if sha(CRYPTO_SOURCE.encode()) != 'a0e74adfa3301676f05b35ddaf94ef63c2a17e496cfd6abb301fd72d397ccef5':
+                  raise RuntimeError('CRYPTO_SOURCE_PIN')
+              if sha(RECEIVER_PUBLIC.encode()) != '74ae280c4ddffd1f0cbe1099cd4d1df48189b781adc258fca3b8efe498cfd7ad':
+                  raise RuntimeError('RECEIVER_PIN')
+              t = types.ModuleType('nox_aci_transport')
+              exec(compile(CRYPTO_SOURCE, '<pinned-transport>', 'exec'), t.__dict__)
+              report = diagnose()
+              if report.get('status') != 'DIAGNOSTICS_OBSERVED':
+                  raise RuntimeError('DIAGNOSTICS_IDENTITY_FAILED')
+              report['schema'] = 'nox.aci.k1.encrypted-bootstrap.v1'
+              rows = collect_sources()
+              bundle = {'schema': 'nox.aci.k1.private-runtime-sources.v1',
+                        'nonce': os.environ['NOX_PROBE_NONCE'], 'created_utc': report['observed_utc'], 'files': rows}
+              raw = json.dumps(bundle, sort_keys=True, ensure_ascii=True).encode()
+              if len(raw) > 2097152:
+                  raise RuntimeError('SOURCE_BUNDLE_LIMIT')
+              report['encrypted_bundle'] = t.encrypt(zlib.compress(raw, 9), RECEIVER_PUBLIC, 'NOX_ACI_RUNTIME_SOURCE_20261210')
+              report['source_bundle'] = {'compression': 'zlib', 'uncompressed_sha256': sha(raw),
+                                        'uncompressed_bytes': len(raw), 'files': [
+                  {k: v for k, v in row.items() if k not in ('source_text', 'ast')} for row in rows]}
+              key = t.keypair('/workspace/nox/state/ops/aci-transport-20261210')
+              report['k1_recipient'] = {'public_pem': key['public_pem'], 'public_sha256': key['public_sha256']}
+              report['crypto_source_sha256'] = sha(CRYPTO_SOURCE.encode())
+              report['status'] = 'ENCRYPTED_SOURCE_AND_K1_RECIPIENT_READY'
+              record = json.dumps(report, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()
+              encoded = base64.b64encode(record).decode('ascii')
+              chunks = [encoded[i:i+4096] for i in range(0, len(encoded), 4096)]
+              print(json.dumps({'schema': 'nox.aci.k1.encrypted-log-manifest.v1', 'nonce': os.environ['NOX_PROBE_NONCE'],
+                                'report_sha256': sha(record), 'report_bytes': len(record), 'chunks': len(chunks)}))
+              for i, chunk in enumerate(chunks):
+                  print('NOX_ACI_ENCRYPTED_REPORT_CHUNK ' + str(i) + ' ' + chunk)
+              print('NOX_ACI_ENCRYPTED_REPORT_COMPLETE ' + sha(record))
           
           try:
-              result = main()
+              main()
           except Exception as error:
-              REPORT.update(status='INSTALL_FAILED', error_class=type(error).__name__)
-              if type(error) is RuntimeError: REPORT['reason_code'] = str(error)
-              result = 75
-          print(json.dumps(REPORT, sort_keys=True))
-          raise SystemExit(result)
+              print(json.dumps({'schema': 'nox.aci.k1.encrypted-bootstrap.v1',
+                                'status': 'BOOTSTRAP_ERROR', 'error_class': type(error).__name__}))
+              raise SystemExit(75)
           PY
-
