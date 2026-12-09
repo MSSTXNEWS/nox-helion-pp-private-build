@@ -1,8 +1,8 @@
 {
  "by_disposition": {
   "ARCHIVED": 64,
-  "BUILD": 4609,
-  "COVERED": 381,
+  "BUILD": 4574,
+  "COVERED": 416,
   "DEFER": 915,
   "KEEP": 349,
   "MODEL": 122,
@@ -17,13 +17,13 @@
   "CAN/OWNER": 39,
   "CAN/XREF": 25,
   "FUNC/BUILD": 1666,
-  "IMP/BUILD": 150,
-  "IMP/COVERED": 48,
+  "IMP/BUILD": 116,
+  "IMP/COVERED": 82,
   "IMP/KEEP": 104,
   "IMP/OWNER": 55,
   "MECH/ARCHIVED": 2,
-  "MECH/BUILD": 2146,
-  "MECH/COVERED": 180,
+  "MECH/BUILD": 2145,
+  "MECH/COVERED": 181,
   "MECH/DEFER": 865,
   "MECH/KEEP": 26,
   "MODEL/MODEL": 122,
@@ -38,6 +38,6 @@
   "SVC/BUILD": 138,
   "SVC/OWNER": 2
  },
- "index_sha256": "c96d4dc17db3ae97258c93a4eb397d9a4423825b40c478afe5c654b269def215",
+ "index_sha256": "9efb624652189cd11463e10664911449b2edc901382e10db2ea05894f6392ed4",
  "records": 6573
 }

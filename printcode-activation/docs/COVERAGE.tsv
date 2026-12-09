@@ -1819,10 +1819,10 @@ IMP-CONS-007	IMP	COVERED	nox/council/poll.py::Panel	3	1
 IMP-CONS-008	IMP	COVERED	nox/council/poll.py::verify_judge	3	1
 IMP-CONS-009	IMP	COVERED	nox/council/poll.py::Panel.judge_pair	3	1
 IMP-CONS-010	IMP	COVERED	nox/council/poll.py::Panel.judge_pair	3	1
-IMP-CONS-011	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_011.py	3	
+IMP-CONS-011	IMP	COVERED	nox/council/protocol.py	3	1
 IMP-CONS-012	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_012.py	3	
-IMP-CONS-013	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_013.py	3	
-IMP-CONS-014	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_014.py	3	
+IMP-CONS-013	IMP	COVERED	nox/council/protocol.py	3	1
+IMP-CONS-014	IMP	COVERED	nox/council/protocol.py	3	1
 IMP-CONS-015	IMP	KEEP	?	3	
 IMP-CONS-016	IMP	KEEP	?	3	
 IMP-CONS-017	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_017.py	3	
@@ -1839,13 +1839,13 @@ IMP-CONS-027	IMP	KEEP	?	3
 IMP-CONS-028	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_028.py	3	
 IMP-CONS-029	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_029.py	3	
 IMP-CONS-030	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_030.py	3	
-IMP-CONS-031	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_031.py	3	
+IMP-CONS-031	IMP	COVERED	nox/council/protocol.py	3	1
 IMP-CONS-032	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_032.py	3	
-IMP-CONS-033	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_033.py	3	
+IMP-CONS-033	IMP	COVERED	nox/council/protocol.py	3	1
 IMP-CONS-034	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_034.py	3	
-IMP-CONS-035	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_035.py	3	
+IMP-CONS-035	IMP	COVERED	nox/council/protocol.py	3	1
 IMP-CONS-036	IMP	KEEP	?	3	
-IMP-CONS-037	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_037.py	3	
+IMP-CONS-037	IMP	COVERED	nox/council/protocol.py	3	1
 IMP-CONS-038	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_038.py	3	
 IMP-CONS-039	IMP	COVERED	nox/rules/guards.py::done_requires	3	1
 IMP-CONS-040	IMP	BUILD	очередь строителей: nox/spec/imp/imp_cons_040.py	3	
@@ -1870,17 +1870,17 @@ IMP-MEM-017	IMP	KEEP	?	3
 IMP-MEM-018	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_018.py	3	
 IMP-MEM-019	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_019.py	3	
 IMP-MEM-020	IMP	OWNER	владелец (state/owner_queue)	3	
-IMP-MEM-021	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_021.py	3	
+IMP-MEM-021	IMP	COVERED	nox/memory/policy.py	3	1
 IMP-MEM-022	IMP	KEEP	?	3	
 IMP-MEM-023	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_023.py	3	
-IMP-MEM-024	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_024.py	3	
+IMP-MEM-024	IMP	COVERED	nox/memory/policy.py	3	1
 IMP-MEM-025	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_025.py	3	
-IMP-MEM-026	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_026.py	3	
+IMP-MEM-026	IMP	COVERED	nox/memory/policy.py	3	1
 IMP-MEM-027	IMP	COVERED	nox/memory/long.py	3	1
 IMP-MEM-028	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_028.py	3	
-IMP-MEM-029	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_029.py	3	
-IMP-MEM-030	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_030.py	3	
-IMP-MEM-031	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_031.py	3	
+IMP-MEM-029	IMP	COVERED	nox/memory/policy.py	3	1
+IMP-MEM-030	IMP	COVERED	nox/memory/policy.py	3	1
+IMP-MEM-031	IMP	COVERED	nox/memory/policy.py	3	1
 IMP-MEM-032	IMP	OWNER	владелец (state/owner_queue)	3	
 IMP-MEM-033	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_033.py	3	
 IMP-MEM-034	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_034.py	3	
@@ -1898,7 +1898,7 @@ IMP-MEM-045	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_
 IMP-MEM-046	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_046.py	3	
 IMP-MEM-047	IMP	KEEP	?	3	
 IMP-MEM-048	IMP	OWNER	владелец (state/owner_queue)	3	
-IMP-MEM-049	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_049.py	3	
+IMP-MEM-049	IMP	COVERED	nox/memory/policy.py	3	1
 IMP-MEM-050	IMP	BUILD	очередь строителей: nox/spec/imp/imp_mem_050.py	3	
 IMP-OBS-001	IMP	COVERED	nox/obs/otel.py	3	1
 IMP-OBS-002	IMP	COVERED	nox/obs/otel.py	3	1
@@ -1916,14 +1916,14 @@ IMP-OBS-013	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_
 IMP-OBS-014	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_014.py	3	
 IMP-OBS-015	IMP	KEEP	?	3	
 IMP-OBS-016	IMP	KEEP	?	3	
-IMP-OBS-017	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_017.py	3	
+IMP-OBS-017	IMP	COVERED	nox/safety/proofs.py	3	1
 IMP-OBS-018	IMP	COVERED	nox/rules/layers.py::ROLES	3	1
-IMP-OBS-019	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_019.py	3	
+IMP-OBS-019	IMP	COVERED	nox/safety/proofs.py	3	1
 IMP-OBS-020	IMP	KEEP	?	3	
 IMP-OBS-021	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_021.py	3	
-IMP-OBS-022	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_022.py	3	
+IMP-OBS-022	IMP	COVERED	nox/safety/proofs.py	3	1
 IMP-OBS-023	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_023.py	3	
-IMP-OBS-024	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_024.py	3	
+IMP-OBS-024	IMP	COVERED	nox/safety/proofs.py	3	1
 IMP-OBS-025	IMP	OWNER	владелец (state/owner_queue)	3	
 IMP-OBS-026	IMP	OWNER	владелец (state/owner_queue)	3	
 IMP-OBS-027	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_027.py	3	
@@ -1934,11 +1934,11 @@ IMP-OBS-031	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_
 IMP-OBS-032	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_032.py	3	
 IMP-OBS-033	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_033.py	3	
 IMP-OBS-034	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_034.py	3	
-IMP-OBS-035	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_035.py	3	
+IMP-OBS-035	IMP	COVERED	nox/safety/proofs.py	3	1
 IMP-OBS-036	IMP	KEEP	?	3	
 IMP-OBS-037	IMP	OWNER	владелец (state/owner_queue)	3	
 IMP-OBS-038	IMP	KEEP	?	3	
-IMP-OBS-039	IMP	BUILD	очередь строителей: nox/spec/imp/imp_obs_039.py	3	
+IMP-OBS-039	IMP	COVERED	nox/safety/proofs.py	3	1
 IMP-OBS-040	IMP	KEEP	?	3	
 IMP-ORCH-001	IMP	COVERED	nox/orch/durable.py::Checkpointer	3	1
 IMP-ORCH-002	IMP	COVERED	nox/orch/nodepolicy.py::run_with_timeout	3	1
@@ -1961,20 +1961,20 @@ IMP-ORCH-018	IMP	KEEP	?	3
 IMP-ORCH-019	IMP	KEEP	?	3	
 IMP-ORCH-020	IMP	OWNER	владелец (state/owner_queue)	3	
 IMP-ORCH-021	IMP	OWNER	владелец (state/owner_queue)	3	
-IMP-ORCH-022	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_022.py	3	
+IMP-ORCH-022	IMP	COVERED	nox/orch/scheduling.py	3	1
 IMP-ORCH-023	IMP	COVERED	nox/orch/pool_loop.py + nox/orch/resource_gate.py	3	1
-IMP-ORCH-024	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_024.py	3	
+IMP-ORCH-024	IMP	COVERED	nox/orch/scheduling.py	3	1
 IMP-ORCH-025	IMP	KEEP	?	3	
-IMP-ORCH-026	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_026.py	3	
+IMP-ORCH-026	IMP	COVERED	nox/orch/scheduling.py	3	1
 IMP-ORCH-027	IMP	COVERED	nox/orch/taskadmin.py	3	1
-IMP-ORCH-028	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_028.py	3	
-IMP-ORCH-029	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_029.py	3	
+IMP-ORCH-028	IMP	COVERED	nox/orch/scheduling.py	3	1
+IMP-ORCH-029	IMP	COVERED	nox/orch/scheduling.py	3	1
 IMP-ORCH-030	IMP	COVERED	nox/orch/resilience.py::TaskStateMachine	3	1
-IMP-ORCH-031	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_031.py	3	
+IMP-ORCH-031	IMP	COVERED	nox/orch/scheduling.py	3	1
 IMP-ORCH-032	IMP	COVERED	nox/orch/resilience.py::PoisonQuarantine	3	1
 IMP-ORCH-033	IMP	COVERED	nox/orch/resilience.py::backoff	3	1
 IMP-ORCH-034	IMP	COVERED	nox/orch/resilience.py::CircuitBreaker	3	1
-IMP-ORCH-035	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_035.py	3	
+IMP-ORCH-035	IMP	COVERED	nox/orch/scheduling.py	3	1
 IMP-ORCH-036	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_036.py	3	
 IMP-ORCH-037	IMP	KEEP	?	3	
 IMP-ORCH-038	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_038.py	3	
@@ -1984,8 +1984,8 @@ IMP-ORCH-041	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orc
 IMP-ORCH-042	IMP	OWNER	владелец (state/owner_queue)	3	
 IMP-ORCH-043	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_043.py	3	
 IMP-ORCH-044	IMP	COVERED	nox/orch/resilience.py::Dedup	3	1
-IMP-ORCH-045	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_045.py	3	
-IMP-ORCH-046	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_046.py	3	
+IMP-ORCH-045	IMP	COVERED	nox/orch/scheduling.py	3	1
+IMP-ORCH-046	IMP	COVERED	nox/orch/scheduling.py	3	1
 IMP-ORCH-047	IMP	KEEP	?	3	
 IMP-ORCH-048	IMP	BUILD	очередь строителей: nox/spec/imp/imp_orch_048.py	3	
 IMP-ORCH-049	IMP	OWNER	владелец (state/owner_queue)	3	
@@ -2012,8 +2012,8 @@ IMP-SAFE-020	IMP	KEEP	?	3
 IMP-SAFE-021	IMP	OWNER	владелец (state/owner_queue)	3	
 IMP-SAFE-022	IMP	COVERED	nox/safety/mandate_token.py	3	1
 IMP-SAFE-023	IMP	COVERED	nox/safety/heartbeat.py	3	1
-IMP-SAFE-024	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_024.py	3	
-IMP-SAFE-025	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_025.py	3	
+IMP-SAFE-024	IMP	COVERED	nox/safety/proofs.py	3	1
+IMP-SAFE-025	IMP	COVERED	nox/safety/proofs.py	3	1
 IMP-SAFE-026	IMP	KEEP	?	3	
 IMP-SAFE-027	IMP	COVERED	nox/safety/journal.py	3	1
 IMP-SAFE-028	IMP	OWNER	владелец (state/owner_queue)	3	
@@ -2037,7 +2037,7 @@ IMP-SAFE-045	IMP	BUILD	очередь строителей: nox/spec/imp/imp_saf
 IMP-SAFE-046	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_046.py	3	
 IMP-SAFE-047	IMP	KEEP	?	3	
 IMP-SAFE-048	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_048.py	3	
-IMP-SAFE-049	IMP	BUILD	очередь строителей: nox/spec/imp/imp_safe_049.py	3	
+IMP-SAFE-049	IMP	COVERED	nox/safety/proofs.py	3	1
 IMP-SAFE-050	IMP	COVERED	nox/safety/checkers.py::self_propagation	3	1
 IMP-SAFE-051	IMP	COVERED	nox/safety/checkers.py::oversight_bypass	3	1
 IMP-SAFE-052	IMP	COVERED	nox/orch/blocker_classifier.py	3	1
@@ -2095,7 +2095,7 @@ IMP-SERV-049	IMP	BUILD	очередь строителей: nox/spec/imp/imp_ser
 IMP-SERV-050	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_050.py	3	
 IMP-SERV-051	IMP	BUILD	очередь строителей: nox/spec/imp/imp_serv_051.py	3	
 IMP-VIBE-001	IMP	COVERED	nox/vibe/testfirst.py	3	1
-IMP-VIBE-002	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_002.py	3	
+IMP-VIBE-002	IMP	COVERED	nox/vibe/miniagent.py	3	1
 IMP-VIBE-003	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_003.py	3	
 IMP-VIBE-004	IMP	KEEP	?	3	
 IMP-VIBE-005	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_005.py	3	
@@ -2119,7 +2119,7 @@ IMP-VIBE-022	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vib
 IMP-VIBE-023	IMP	KEEP	?	3	
 IMP-VIBE-024	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_024.py	3	
 IMP-VIBE-025	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_025.py	3	
-IMP-VIBE-026	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_026.py	3	
+IMP-VIBE-026	IMP	COVERED	nox/safety/proofs.py	3	1
 IMP-VIBE-027	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_027.py	3	
 IMP-VIBE-028	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_028.py	3	
 IMP-VIBE-029	IMP	BUILD	очередь строителей: nox/spec/imp/imp_vibe_029.py	3	
@@ -2584,7 +2584,7 @@ MECH-CAN-RULE-406	MECH	COVERED	nox/rules/governance.py::one_prefix_per_meaning	4
 MECH-CAN-RULE-407	MECH	COVERED	nox/rules/governance.py::fairness_ok	4	1
 MECH-CAN-RULE-408	MECH	COVERED	nox/rules/governance.py::three_metrics_header	4	1
 MECH-CAN-RULE-409	MECH	COVERED	nox/rules/guards.py::Hysteresis	4	1
-MECH-CAN-RULE-410	MECH	BUILD	очередь строителей: nox/spec/can_rule/mech_can_rule_410.py	5	
+MECH-CAN-RULE-410	MECH	COVERED	nox/models/residency.py::Residency	4	1
 MECH-CAN-RULE-412	MECH	COVERED	nox/rules/guards.py::normalize_status	4	1
 MECH-CAN-RULE-414	MECH	COVERED	nox/rules/governance.py::functions_not_cut	4	1
 MECH-CAN-RULE-415	MECH	COVERED	nox/rules/guards.py::rag_not_training	4	1

@@ -46,7 +46,7 @@ class NoxLoop:
     def __init__(self, svc: Services, admin: TaskAdmin, metrics_fn: Callable[[], "resource_gate.Metrics"],
                  tester: Optional[Tester] = None, reflect_every: int = 5, hold_cooldown_turns: int = 10,
                  card_fn: Optional[Callable[[str], dict]] = None, repo_root: Optional[Path] = None, name: str = "loop",
-                 step_cap_fn: Optional[Callable[[], int]] = None, opguards=None):
+                 step_cap_fn: Optional[Callable[[], int]] = None, opguards=None, step0_sources=None, step0_depth: int = 3, step0_reviewer=None):
         self.svc, self.admin, self.metrics_fn = svc, admin, metrics_fn
         self.card_fn = card_fn or (lambda tid: {})              # паспорт -> карточка (nox.passport.queue.make_card_fn)
         self.repo_root = Path(repo_root) if repo_root else None  # куда владелец применяет предложения (только чтение для диффа)
@@ -60,6 +60,8 @@ class NoxLoop:
         self.monitor, self.meta = SelfMonitor(), MetaLayer()
         self.reflect_every, self.cooldown = reflect_every, hold_cooldown_turns
         self._held: dict = {}                              # task_id -> оборотов до повторной попытки
+        from .step0cascade import Sources
+        self.step0_sources, self.step0_depth, self.step0_reviewer = step0_sources or Sources(), step0_depth, step0_reviewer
         self.turn_no = 0
         self.proposals: list = []
 
@@ -111,10 +113,10 @@ class NoxLoop:
                 return TurnResult("YIELD", tid, detail={"reason": "CLAIM_CONTENTION"})   # другой воркер взял — это не ошибка
             raise
         released = False
-        from . import step0
-        s0 = step0.seal(tid, rev, card)                                         # 2: Step0 — неизменяемый пакет; sha в журнале и в квитанции
+        from . import step0cascade
         try:
-            step0.verify(s0)
+            s0 = step0cascade.run(tid, rev, card, self.step0_sources, depth=self.step0_depth, reviewer=self.step0_reviewer)   # 2: осознанный Шаг 0 (>=3 прохода)
+            step0cascade.require(s0)                                            # Шаг 0 нельзя пропустить: без доказательства сборка не начинается
             built = self._build_vibe(tid, card) if card.get("target_path") else self._build(tid, rev, card)   # 5-6
             ev = built["evidence"]
             verdict = judge(ev, need_native=True)                               # 7: PASS только с нативным доказательством
@@ -136,7 +138,7 @@ class NoxLoop:
             else:
                 self.admin.complete(a, "", ok=False); released = True
                 self._held[tid] = self.cooldown                                 # не крутимся на том же ID
-            journal.append("LOOP_TURN", "loop", verdict, task_id=tid, tl=int(tl), step0=s0["sha"])   # 11
+            journal.append("LOOP_TURN", "loop", verdict, task_id=tid, tl=int(tl), step0=s0["sha"], step0_cascade=s0["cascade"]["sha"])   # 11
             return TurnResult("DONE" if verdict == "PASS" else "HOLD", tid, verdict, int(tl),
                               {"reason": verdict, "integration": integ, "canary": canary, "findings": built["findings"],
                                "proposal": built.get("proposal_path")})

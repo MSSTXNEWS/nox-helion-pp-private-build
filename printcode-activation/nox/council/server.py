@@ -15,9 +15,13 @@ from ..safety import refonly
 from . import events as E
 from .council import Council
 
-def make_app(council, health_only: bool = False):
-    def app(path: str):
+def make_app(council, health_only: bool = False, live=None):
+    """live — liveness.OwnerPort (необязателен): /owner/{idle,active,typing,signal}, /presence/state, /live/signals (сигналы жизни, без payload ввода)."""
+    def app(path: str, method: str = "GET", body: bytes = b""):
         u = urlparse(path); qs = parse_qs(u.query)
+        if live is not None and not health_only and u.path in ("/owner/idle", "/owner/active", "/owner/typing", "/owner/signal", "/presence/state", "/live/signals"):
+            from ..orch import liveness
+            return liveness.route(live, method, u.path, body)
         if u.path == "/council/health":
             return 200, "application/json", [json.dumps({"ok": True, "mode": "health_only" if health_only else "full"}).encode()]
         if health_only:
@@ -32,13 +36,13 @@ def make_app(council, health_only: bool = False):
         return 404, "application/json", [b'{"error":"not found"}']
     return app
 
-def serve(council, host: str = "127.0.0.1", port: int = 8792, health_only: bool = False):
+def serve(council, host: str = "127.0.0.1", port: int = 8792, health_only: bool = False, live=None):
     """health_only=True — только /council/health (mode=health_only) без доступа к моделям; полный режим требует флага владельца."""
     if not health_only:
         refonly.require_exec_permission("council.serve")
     if host not in ("127.0.0.1", "localhost", "::1"):
         raise Hold("COUNCIL_BIND_LOCAL_ONLY")
-    app = make_app(council, health_only)
+    app = make_app(council, health_only, live)
     class H(BaseHTTPRequestHandler):
         def do_GET(self):
             code, ctype, body = app(self.path)
@@ -47,5 +51,10 @@ def serve(council, host: str = "127.0.0.1", port: int = 8792, health_only: bool 
             self.end_headers()
             for chunk in body:
                 self.wfile.write(chunk); self.wfile.flush()
+        def do_POST(self):
+            n = min(int(self.headers.get("Content-Length") or 0), 1024)
+            code, ctype, body = app(self.path, "POST", self.rfile.read(n))
+            self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Cache-Control", "no-store"); self.end_headers()
+            for chunk in body: self.wfile.write(chunk)
         def log_message(self, *a): pass
     ThreadingHTTPServer((host, port), H).serve_forever()

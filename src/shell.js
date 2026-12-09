@@ -9,6 +9,9 @@ import './components/nox-nav.js';
 import './components/nox-palette.js';
 import './components/nox-mini.js';
 import './components/nox-presence.js';
+import { startIdleSignal } from './components/nox-idle.js';
+import { live } from './live.js';
+import { parseNox, hashFor } from './routes.js';
 import { startRouter } from './router.js';
 import { initCanon } from './canon.js';
 
@@ -60,6 +63,10 @@ moodTick(); setInterval(moodTick, 30000); document.addEventListener('nox:mood-fo
 /* ---- орб присутствия (в логотипе) и центр уведомлений ---- */
 document.querySelector('.tb-logo')?.append(document.createElement('nox-orb')); document.body.append(document.createElement('nox-notify'));
 document.addEventListener('nox:presence', (e) => scene.setDim?.(e.detail.state === 'think' ? .18 : 0));
+
+/* ---- «жизнь»: сигнал простоя 60 с (OwnerPort), реальные сигналы /live/signals, ссылки nox:// (K01) ---- */
+startIdleSignal(); live.start(); window.noxLive = live;
+document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="nox://"]'); if (!a) return; const p = parseNox(a.getAttribute('href')); e.preventDefault(); if (p) location.hash = hashFor(p.id, p.q); });
 
 /* ---- PWA: service worker (workbox) только на https/localhost; счётчик ошибок для «Правды о сборке» ---- */
 window.__noxErrs = []; addEventListener('error', (e) => window.__noxErrs.push(String(e.message || e.error))); addEventListener('unhandledrejection', (e) => window.__noxErrs.push('rejection: ' + String(e.reason?.message || e.reason)));

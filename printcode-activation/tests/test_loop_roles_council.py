@@ -3,18 +3,22 @@ from pathlib import Path
 from _env import make_env, make_services
 
 class LoopRolesCouncil(unittest.TestCase):
-    def _loop(self):
+    def _loop(self, bare=False):
         d, _ = make_env()
         from nox.orch.taskadmin import TaskAdmin; from nox.orch.loop import NoxLoop; from nox.orch.resource_gate import Metrics, GIB
         svc, fb = make_services(); svc.admin = TaskAdmin(); svc.admin.add("T1", "r1", 3, 1)
         m = Metrics(64*GIB, 32*GIB, 500*GIB, 60, 900, False)
-        return NoxLoop(svc, svc.admin, lambda: m), svc, d
+        cf = None if bare else (lambda tid: {"spec": "реализовать " + tid, "acceptance": ["тесты зелёные"]})
+        return NoxLoop(svc, svc.admin, lambda: m, card_fn=cf), svc, d
     def test_turn_no_fake_pass_without_native_evidence(self):
         loop, svc, d = self._loop()
         r = loop.run_turn()
         self.assertEqual(r.status, "HOLD", r); self.assertEqual(r.verdict, "HOLD_UNKNOWN" if False else r.verdict)
         self.assertNotEqual(r.verdict, "PASS"); self.assertLessEqual(r.tl, 3)
         self.assertIsNone(svc.admin.db.execute("SELECT receipt_sha FROM tasks WHERE task_id='T1'").fetchone()[0])  # DONE не поставлен
+    def test_step0_blocks_bare_task(self):
+        loop, svc, d = self._loop(bare=True); r = loop.run_turn()
+        self.assertEqual((r.status, r.verdict), ("HOLD", "")); self.assertIn("STEP0_NEEDS_CLARIFICATION", r.detail["reason"])      # без цели/критерия пакет не выдаётся, сборка не начиналась
     def test_turn_stops_on_stop(self):
         loop, svc, d = self._loop()
         from nox.safety import stop; stop.engage("t")

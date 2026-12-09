@@ -10,7 +10,7 @@ def _metrics():
 
 
 class EndToEnd(unittest.TestCase):
-    def _setup(self, ids=("MECH-CAN-RULE-410", "MECH-CAN-RULE-206"), tester=None):
+    def _setup(self, ids=("MECH-CAN-RULE-018", "MECH-CAN-RULE-206"), tester=None):
         d, key = make_env(); (d / "STEP_CAP").write_text("3")
         from nox.orch.taskadmin import TaskAdmin; from nox.orch.loop import NoxLoop; from nox.passport import index, queue as pq
         svc, fb = make_services(); admin = TaskAdmin(); svc.admin = admin; recs = index.load()
@@ -43,7 +43,7 @@ class EndToEnd(unittest.TestCase):
     def test_two_turns_distinct_tasks_then_idle(self):
         loop, admin, fb, d, root = self._setup(tester=lambda p: True)
         loop.run_turn(); loop.run_turn(); props = [json.loads(p.read_text())["task_id"] for p in (d / "proposals").glob("vibe_*.json")]
-        self.assertEqual(sorted(props), ["MECH-CAN-RULE-206", "MECH-CAN-RULE-410"]); self.assertEqual(admin.counts().get("PROPOSED"), 2)
+        self.assertEqual(sorted(props), ["MECH-CAN-RULE-018", "MECH-CAN-RULE-206"]); self.assertEqual(admin.counts().get("PROPOSED"), 2)
         self.assertEqual(loop.run_turn().status, "IDLE"); self.assertEqual(admin.counts().get("DONE", 0), 0)
     def test_stop_between_turns_halts_cycle(self):
         loop, admin, fb, d, root = self._setup(tester=lambda p: True); loop.run_turn(); n = len(list((d / "proposals").glob("vibe_*.json")))

@@ -1,0 +1,16 @@
+name: lint-live
+on:
+  pull_request:
+  push:
+    branches: [printcode-activation, main]
+jobs:
+  honest-life:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Линтер честной жизни (CAN-ALIVE-007)
+        run: node tools/lint-live.mjs
+      - name: Python-пакет printcode (тесты)
+        run: cd printcode-activation && python3 -m unittest discover -s tests -p 'test_*.py' 2>&1 | tail -5

@@ -57,3 +57,22 @@ export const TEMPLATES = {
   T1: 'Командный пункт (многоколоночный чат)', T2: 'Дашборд-сетка', T3: 'Канбан / таймлайн', T4: 'Граф / холст',
   T5: 'Медиа-плеер / полка', T6: 'Студия (полотно + инструменты)', T7: 'Консоль согласия / журнал', T8: 'Каталог карточек состояний'
 };
+
+/* ===== K01 (AUD2-P20/K01, CAN-ALIVE-010): единый источник маршрутов и ссылок nox:// для меню, палитры, хаба, мобилки и устройств ===== */
+export const hashFor = (id, q = '') => '#/' + id + (q ? '?' + String(q).replace(/^\?/, '') : '');
+/** nox:///<id>[?q] или nox://<id>[?q] -> { id, q, route } | null (неизвестный маршрут = null, не молчаливая подмена) */
+export function parseNox(u) {
+  const m = /^nox:\/\/\/?([a-z0-9_-]+)(?:\/?\?(.*))?$/i.exec(String(u || '').trim()); if (!m) return null;
+  const route = byId(m[1]); return route ? { id: route.id, q: m[2] || '', route } : null;
+}
+export const noxUrl = (id, q = '') => (byId(id) ? 'nox:///' + id + (q ? '?' + q : '') : null);
+/** самопроверка реестра (вызывается линтером и в dev): дубли id, пустые поля, route без page/action */
+export function validateRoutes(list = ROUTES) {
+  const seen = new Set(), bad = [];
+  for (const r of list) {
+    if (!r.id || !r.title) bad.push('NO_ID_OR_TITLE:' + (r.id || '?'));
+    if (seen.has(r.id)) bad.push('DUP:' + r.id); seen.add(r.id);
+    if (!r.page && !r.action) bad.push('NO_PAGE_OR_ACTION:' + r.id);
+  }
+  return bad;
+}

@@ -6,8 +6,8 @@ import { call, poll } from '../api.js';
 import { icon } from '../icons.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = { j(k, d) { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? d; } catch { return d; } }, w(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } } };
-const MAP = { sleep: 'sleep', sleeping: 'sleep', idle: 'sleep', спит: 'sleep', listen: 'listen', listening: 'listen', слушает: 'listen', think: 'think', thinking: 'think', думает: 'think', speak: 'speak', speaking: 'speak', responding: 'speak', отвечает: 'speak' };
-const RU = { sleep: 'спит', listen: 'слушает', think: 'думает', speak: 'отвечает', na: 'н/д' };
+const MAP = { sleep: 'sleep', sleeping: 'sleep', idle: 'sleep', спит: 'sleep', listen: 'listen', listening: 'listen', слушает: 'listen', think: 'think', thinking: 'think', думает: 'think', speak: 'speak', speaking: 'speak', responding: 'speak', отвечает: 'speak', dream: 'dream', dreaming: 'dream', мечтает: 'dream' };
+const RU = { sleep: 'спит', listen: 'слушает', think: 'думает', speak: 'отвечает', dream: 'самодописание', na: 'н/д' };
 
 export class NoxOrb extends HTMLElement {
   connectedCallback() {
@@ -19,7 +19,7 @@ export class NoxOrb extends HTMLElement {
       this.title = s === 'na' ? `Присутствие: н/д (${r.cls.status}: ${r.cls.reason || 'нет данных'})` : `Присутствие: ${RU[s]} · /presence/state · ${r.ms} мс`;
     }, 8000);
   }
-  #pulse(s) { if (s === 'na' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const m = window.Motion; m?.animate?.(this.querySelector('.orb-core'), { scale: s === 'sleep' ? [1, .85] : [1, 1.35, 1] }, { duration: s === 'speak' ? .5 : 1.2, repeat: s === 'sleep' ? 0 : 3 }); }
+  #pulse(s) { if (s === 'na' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const m = window.Motion; m?.animate?.(this.querySelector('.orb-core'), { scale: s === 'sleep' || s === 'dream' ? [1, .85] : [1, 1.35, 1] }, { duration: s === 'speak' ? .5 : 1.2, repeat: s === 'sleep' || s === 'dream' ? 0 : 3 }); }
   disconnectedCallback() { this.stop?.(); }
 }
 customElements.define('nox-orb', NoxOrb);

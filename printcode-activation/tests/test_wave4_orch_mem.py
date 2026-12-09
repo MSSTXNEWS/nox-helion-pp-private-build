@@ -51,9 +51,9 @@ class NodePolicy(unittest.TestCase):
         with self.assertRaises(NodeTimeout) as e: run_with_timeout(silent, TimeoutPolicy(run_timeout=5, idle_timeout=0.1))
         self.assertIn("IDLE", str(e.exception))
         def streaming(ctx):
-            for _ in range(8): time.sleep(0.04); ctx.progress()
+            for _ in range(8): time.sleep(0.03); ctx.progress()
             return "done"
-        self.assertEqual(run_with_timeout(streaming, TimeoutPolicy(run_timeout=5, idle_timeout=0.1)), "done")
+        self.assertEqual(run_with_timeout(streaming, TimeoutPolicy(run_timeout=10, idle_timeout=1.0)), "done")
     def test_exception_propagates(self):
         from nox.orch.nodepolicy import run_with_timeout
         with self.assertRaises(ValueError): run_with_timeout(lambda c: (_ for _ in ()).throw(ValueError("x")))

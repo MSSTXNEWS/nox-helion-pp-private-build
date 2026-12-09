@@ -14,7 +14,9 @@ DRAFT = {
   "HOT": {"residency": "VRAM", "max_models": None, "evict_order": 3, "note": "резидентно для чата/консилиума"},
   "WARM": {"residency": "RAM", "max_models": None, "evict_order": 2, "note": "быстрый подъём в HOT"},
   "COLD": {"residency": "DISK", "max_models": None, "evict_order": 1, "note": "не удаляется без проверки handles/owner (ACT-MODEL-RETAIN)"},
- },
+},
+ "supercontext": {"advisors": 3, "dialog": "HOT: VRAM+RAM резидентно", "swarm": "WARM: на диск, веса не удаляются", "idle_threshold_s": 60,
+                  "return_deadline_s": None, "note": "return_deadline_s=None: измеряет K1/задаёт владелец; имена моделей назначает владелец (не выдуманы)"},
 }
 
 def active() -> dict:

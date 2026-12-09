@@ -42,15 +42,17 @@ def plan(reg: Registry, models_root, limit: int = MAX_FILES_PER_PASS) -> dict:
     """{"delete": [{model, path, bytes}], "hold": [{model, reason}], "keep": [имена HOT/WARM]}. Ничего не удаляет."""
     root = Path(models_root)
     out = {"delete": [], "hold": [], "keep": []}
-    keep_dirs = {m.local_dir for m in reg._m.values() if m.tier in KEEP_TIERS and m.local_dir}
+    keep_dirs = {m.local_dir for m in reg._m.values() if (m.tier in KEEP_TIERS or m.pinned) and m.local_dir}
     for m in sorted(reg._m.values(), key=lambda x: x.name):
-        if m.tier in KEEP_TIERS:
+        if m.tier in KEEP_TIERS or m.pinned:                  # pinned (советник суперконтекста) не удаляется ни в каком тире
             out["keep"].append(m.name); continue
         if not m.local_dir:
             continue                                            # на диске его нет/не известно где -> нечего удалять
         d = root / m.local_dir
         if not d.exists():
             continue
+        if m.no_purge:
+            out["hold"].append({"model": m.name, "reason": "HOLD_PROTECTED_NO_PURGE"}); continue     # паспорт R-03: побеждает более защитный план
         if not source_verified(m):
             out["hold"].append({"model": m.name, "reason": "HOLD_NO_SOURCE:единственная копия без repo+SHA+открытой лицензии не удаляется"}); continue
         if any(m.local_dir == k or m.local_dir.startswith(k.rstrip("/") + "/") or k.startswith(m.local_dir.rstrip("/") + "/") for k in keep_dirs):

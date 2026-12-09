@@ -1,0 +1,17 @@
+{
+ "note": "существующие нарушения (долг); только сокращать",
+ "keys": [
+  "L1|src/chat.css|97bcd3f8b5",
+  "L1|src/chat.css|acf28002e4",
+  "L1|src/chat.css|d46b861853",
+  "L1|src/consilium/consilium.css|78ce5e1df0",
+  "L1|src/consilium/consilium.css|ac4909a900",
+  "L1|src/materials.css|1a793f10da",
+  "L1|src/materials.css|7eb98a1ff3",
+  "L1|src/materials.css|829ce9b7ac",
+  "L1|src/materials.css|87655d940a",
+  "L1|src/materials.css|b6256f548f",
+  "L1|src/shell.css|1faa28a600",
+  "L2|src/scene.js|3f101f5f84"
+ ]
+}

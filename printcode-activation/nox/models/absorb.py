@@ -29,6 +29,8 @@ class ModelSpec:
     role_tags: tuple = ()
     last_used: float = 0.0
     local_dir: str = ""       # каталог весов относительно models_root (нужен политике хранения retention)
+    no_purge: bool = False    # PROTECTED_NO_PURGE (паспорт R-03): COLD по конфликту планов/без подписи владельца — лежащие файлы НЕ удалять
+    pinned: bool = False      # советник суперконтекста (WAVE-6): общий evict_plan его не трогает; HOT<->WARM только через nox.models.residency
 
 class Registry:
     def __init__(self):
@@ -71,7 +73,7 @@ def execute_download(plan: dict, runner: Callable[[list], int]) -> int:
 def evict_plan(reg: Registry, need_vram_gb: float) -> list:
     """HOT->WARM по LRU, пока не освободим need_vram_gb. Веса не удаляются."""
     out, freed = [], 0.0
-    for m in sorted(reg.by_tier("HOT"), key=lambda x: x.last_used):
+    for m in sorted((x for x in reg.by_tier("HOT") if not x.pinned), key=lambda x: x.last_used):
         if freed >= need_vram_gb: break
         out.append({"model": m.name, "from": "HOT", "to": "WARM", "delete_weights": False})
         freed += m.vram_gb

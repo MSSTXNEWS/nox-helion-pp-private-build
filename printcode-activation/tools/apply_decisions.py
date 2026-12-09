@@ -37,7 +37,7 @@ CARRIERS = {  # id -> носитель в пакете (только то, чт�
  "MECH-CAN-MECH-152": "nox/orch/durable.py", "MECH-CAN-MECH-151": "nox/orch/claim.py + nox/orch/taskadmin.py", "MECH-CAN-MECH-176": "nox/rules/guards.py::done_requires + nox/roles/base.py::assert_independent",
  "PROC-CAN-TASK-128": "nox/orch/claim.py + nox/orch/taskadmin.py", "PROC-CAN-TASK-159": "nox/safety/taint.py", "PROC-CAN-TASK-160": "nox/safety/trifecta.py",
  "PROC-CAN-TASK-161": "nox/safety/deadman.py + nox/safety/heartbeat.py", "PROC-CAN-TASK-080": "nox/safety/isolation.py + nox/safety/sandbox.py",
- "CAN-BLK-018": "nox/models/tier_policy.py", "ROLE-CAN-ROLE-020": "nox/rules/layers.py::logical_roles_check", "ROLE-CAN-ROLE-023": "nox/rules/layers.py::logical_roles_check",
+ "MECH-CAN-RULE-410": "nox/models/residency.py::Residency", "CAN-BLK-018": "nox/models/tier_policy.py", "ROLE-CAN-ROLE-020": "nox/rules/layers.py::logical_roles_check", "ROLE-CAN-ROLE-023": "nox/rules/layers.py::logical_roles_check",
  "ROLE-CAN-ROLE-009": "nox/rules/layers.py::ROLES", "ROLE-CAN-ROLE-010": "nox/rules/layers.py::ROLES", "ROLE-CAN-ROLE-011": "nox/rules/layers.py::ROLES",
  "ROLE-CAN-ROLE-012": "nox/rules/layers.py::ROLES", "ROLE-CAN-ROLE-013": "nox/rules/layers.py::ROLES", "ROLE-CAN-ROLE-021": "nox/rules/layers.py::ROLES", "ROLE-CAN-ROLE-022": "nox/rules/layers.py::ROLES",
  "PROC-CAN-NIGHT-01": "nox/rules/night.py::check_council_reliability", "PROC-CAN-NIGHT-02": "nox/rules/night.py::check_cascade_invariants",
