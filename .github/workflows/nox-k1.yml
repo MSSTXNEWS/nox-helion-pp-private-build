@@ -1,4 +1,4 @@
-name: NOX K1 verified Flux staging cleanup
+name: NOX K1 studio and body contracts
 on:
   push:
     branches: [codex/nox-aci-k1-preflight-20261210]
@@ -14,367 +14,364 @@ jobs:
     runs-on: [self-hosted, k1]
     timeout-minutes: 5
     steps:
-      - name: Remove two verified unused Flux staging weights and measure resources
+      - name: Read studio sources backend owner and bounded V4 callers
         env:
-          NOX_PROBE_NONCE: abd7c71588d64ad4af13a62db34ee5a8
-          NOX_PROBE_EXPIRES_EPOCH: "1796862610"
+          NOX_PROBE_NONCE: 9a28b84ce4374d2abb3f4575e5581eaf
+          NOX_PROBE_EXPIRES_EPOCH: "1796863336"
           NOX_SOURCE_SHA: ${{ github.sha }}
           NOX_RUN_ID: ${{ github.run_id }}
         run: |
           python3 -I -B - <<'PY'
-          """Owner-authorized removal of two reproducible, unused Flux staging weights only."""
-          import errno, fcntl, hashlib, json, os, pathlib, re, shutil, signal, socket, stat, subprocess, time, types
-          import urllib.error, urllib.parse, urllib.request
+          """Read-only studio completion sources, known GET contracts, and bounded V4 caller map."""
+          import ast, configparser, hashlib, json, os, pathlib, re, socket, stat, subprocess, time
+          import urllib.error, urllib.request
           P=pathlib.Path
-          ROOT=P('/workspace/nox')
-          STAGE=ROOT/'state/ops/nox-v12-flux.gx33jdbi'
-          CANONICAL=ROOT/'models/warm/flux2-klein-4b-canonical'
-          REV='5b3abca5c0dc1ecd4eaf3340868d09063fc1c965'
-          EXPECTED_MANIFEST_SHA='51a90b52398ff4a3bd129fe83c334339001ab3f4212b1f3b9459f9058c3d92fe'
-          FILES=[
-           {'relative':'split_files/diffusion_models/flux-2-klein-4b.safetensors','bytes':7751105712,
-            'sha256':'ec3d4e733a771f61c052fb4856c48b336c55eaf2c65487c2a1faeb9bbda7a343',
-            'device':66307,'inode':3252966352,'mtime_ns':1796529175909603274},
-           {'relative':'split_files/text_encoders/qwen_3_4b.safetensors','bytes':8044982048,
-            'sha256':'6c671498573ac2f7a5501502ccce8d2b08ea6ca2f661c458e708f36b36edfc5a',
-            'device':66307,'inode':2237692024,'mtime_ns':1796529182717600465}]
-          FIXED_SOURCE_PINS={
-           '/workspace/nox/svc/adapters/nox_candidate_reranker_06b.py':'c1ae6394832e64ec30264885273a0f8a5eb17c90005bf7ce0a1ea89564af41ef',
-           '/workspace/nox/svc/adapters/nox_candidate_asr_06b.py':'563f709fe94627f3298e426e609d7193971e718e610fe1ef2760b917b37087ae',
-           '/workspace/nox/svc/adapters/nox_candidate_topology_keeper.py':'05e2a58d7df3555dbcde2218191c72bd64f0cc20a51911df8e2e26095286b60f'}
-          LEASE_BREAK=[False]
+          FIXED_FILES=[
+           '/workspace/nox/studii/studio.py','/workspace/nox/studii/voice.py',
+           '/workspace/nox/studii/common.py','/workspace/nox/studii/models53.py',
+           '/workspace/nox/mods/voice_service.py','/workspace/nox/mods/music_service.py',
+           '/workspace/nox/imgsvc/flux2_canonical.py']
+          PORT_KEYS={'NOX_PORT_COMFY','NOX_PORT_WHISPER','NOX_VOICE_DEVICE'}
+          SYMBOLS=('GpuAdmission','gpu0.0.lock','nox_shared_gpu','nox_v4','worktrees')
           
           
-          def sha(raw):return hashlib.sha256(raw).hexdigest()
-          
-          
-          def regular(path,limit):
-              if path.is_symlink() or not path.is_file():raise RuntimeError('NOT_REGULAR')
-              with path.open('rb') as f:raw=f.read(limit+1)
-              if len(raw)>limit:raise RuntimeError('READ_LIMIT')
+          def read(path,limit=2*1024**2):
+              with open(path,'rb') as handle:raw=handle.read(limit+1)
+              if len(raw)>limit:raise ValueError('READ_LIMIT')
               return raw
           
           
-          def ancestors_plain(path):
-              for parent in (path,*path.parents):
-                  if parent.is_symlink():raise RuntimeError('SYMLINK_PATH')
-          
-          
-          def row(path):
-              st=path.lstat()
-              return {'path':str(path),'device':st.st_dev,'inode':st.st_ino,'bytes':st.st_size,
-                      'mtime_ns':st.st_mtime_ns,'nlink':st.st_nlink,'mode':stat.S_IMODE(st.st_mode),
-                      'allocated_bytes':st.st_blocks*512,'regular':stat.S_ISREG(st.st_mode)}
-          
-          
-          def file_guard(path,expected):
-              ancestors_plain(path);observed=row(path)
-              if not observed['regular'] or observed['nlink']!=1:raise RuntimeError('TARGET_TYPE_OR_LINKS')
-              for name in ('device','inode','bytes','mtime_ns'):
-                  if observed[name]!=expected[name]:raise RuntimeError('TARGET_CHANGED_'+name)
-              return observed
-          
-          
-          def resources(probe):
-              disk=shutil.disk_usage(ROOT);reserve=max(15*1024**3,int(disk.total*.10))
-              memory=probe.mem();current=int(memory['memory.current']);maximum=int(memory['memory.max'])
-              return {'observed_epoch':time.time(),'disk_total_bytes':disk.total,'disk_free_bytes':disk.free,
-                      'disk_reserve_bytes':reserve,'disk_reserve_satisfied':disk.free>=reserve,
-                      'memory_current_bytes':current,'memory_max_bytes':maximum,
-                      'memory_free_fraction':(maximum-current)/maximum,
-                      'memory_15pct_reserve_satisfied':current<=maximum*.85,
-                      'memory_stat':memory['memory.stat'],'memory_events':memory['memory.events'],
-                      'memory_pressure':memory['memory.pressure']}
-          
-          
-          def source_fences():
-              observed={}
-              for name,expected in FIXED_SOURCE_PINS.items():
-                  actual=sha(regular(P(name),2*1024**2))
-                  if actual!=expected:raise RuntimeError('REFERENCED_ADAPTER_CHANGED')
-                  observed[name]=actual
-              raw=regular(STAGE/'verified.json',10000)
-              if sha(raw)!=EXPECTED_MANIFEST_SHA:raise RuntimeError('STAGING_MANIFEST_CHANGED')
-              manifest=json.loads(raw)
-              if manifest.get('repo')!='Comfy-Org/Flux-2-Klein-4B' or manifest.get('revision')!=REV:
-                  raise RuntimeError('MANIFEST_SOURCE_CHANGED')
-              listed={v['path']:v for v in manifest['files']}
-              for item in FILES:
-                  if listed[item['relative']]['sha256']!=item['sha256'] or listed[item['relative']]['size']!=item['bytes']:
-                      raise RuntimeError('MANIFEST_ENTRY_CHANGED')
-              return observed
-          
-          
-          def canonical_guard():
-              result=[]
-              for expected in CANONICAL_PINS:
-                  path=P(expected['path']);ancestors_plain(path)
-                  observed=row(path)
-                  if not observed['regular']:raise RuntimeError('CANONICAL_TYPE_CHANGED')
-                  for key in ('device','inode','bytes','mtime_ns','nlink'):
-                      if observed[key]!=expected[key]:raise RuntimeError('CANONICAL_CHANGED_'+key)
-                  if expected.get('sha256'):
-                      if sha(regular(path,16*1024**2))!=expected['sha256']:raise RuntimeError('CANONICAL_HASH_CHANGED')
-                  if expected.get('safetensors_header'):
-                      with path.open('rb') as f:
-                          n=int.from_bytes(f.read(8),'little')
-                          if n>8*1024**2:raise RuntimeError('CANONICAL_HEADER_SIZE')
-                          header=json.loads(f.read(n))
-                      info=expected['safetensors_header']
-                      if sha(json.dumps(header,sort_keys=True).encode())!=info['header_sha256']:
-                          raise RuntimeError('CANONICAL_HEADER_CHANGED')
-                      tensors={k:v for k,v in header.items() if k!='__metadata__'}
-                      end=max(v['data_offsets'][1] for v in tensors.values())
-                      if observed['bytes']!=8+n+end:raise RuntimeError('CANONICAL_INCOMPLETE')
-                  result.append(observed)
-              index=json.loads(regular(CANONICAL/'model_index.json',10000))
-              for component in ('scheduler','text_encoder','tokenizer','transformer','vae'):
-                  if component not in index or not (CANONICAL/component).is_dir():raise RuntimeError('CANONICAL_COMPONENT_MISSING')
-              mapping=json.loads(regular(CANONICAL/'text_encoder/model.safetensors.index.json',100000))['weight_map']
-              for shard in set(mapping.values()):
-                  if shard not in ('model-00001-of-00002.safetensors','model-00002-of-00002.safetensors'):
-                      raise RuntimeError('CANONICAL_UNEXPECTED_SHARD')
-                  if not (CANONICAL/'text_encoder'/shard).is_file():raise RuntimeError('CANONICAL_SHARD_MISSING')
-              return {'files':result,'component_metadata_complete':True,'weights_structurally_complete':True,
-                      'runtime_inference_tested_by_cleanup':False,'source_files_unchanged':True}
-          
-          
-          class PinnedRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self,req,fp,code,msg,headers,newurl):
-                  u=urllib.parse.urlsplit(newurl)
-                  host=u.hostname or ''
-                  if u.scheme!='https' or u.username or u.password or not (host=='huggingface.co' or host.endswith('.huggingface.co') or host.endswith('.hf.co')):
-                      raise RuntimeError('ORIGIN_REDIRECT_HOST')
-                  return super().redirect_request(req,fp,code,msg,headers,newurl)
-          
-          
-          def origin_check(item,fd):
-              opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),PinnedRedirect())
-              root='https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/'
-              pointer_url=root+'raw/'+REV+'/'+item['relative']
-              with opener.open(pointer_url,timeout=12) as response:
-                  pointer=response.read(10001).decode('ascii');pointer_status=response.status
-              if len(pointer)>10000:raise RuntimeError('ORIGIN_POINTER_LIMIT')
-              if not re.search(r'^oid sha256:'+item['sha256']+r'\s*$',pointer,re.M):raise RuntimeError('ORIGIN_OID_MISMATCH')
-              if not re.search(r'^size '+str(item['bytes'])+r'\s*$',pointer,re.M):raise RuntimeError('ORIGIN_SIZE_MISMATCH')
-              download_url=root+'resolve/'+REV+'/'+item['relative']
-              request=urllib.request.Request(download_url,headers={'Range':'bytes=0-65535','Accept-Encoding':'identity'})
-              with opener.open(request,timeout=15) as response:
-                  prefix=response.read(65536);status=response.status
-                  content_range=response.headers.get('Content-Range','')
-              if len(prefix)!=65536 or prefix!=os.pread(fd,65536,0):raise RuntimeError('RESTORE_PREFIX_MISMATCH')
-              if status not in (200,206):raise RuntimeError('RESTORE_HTTP_STATUS')
-              if status==206 and not re.fullmatch(r'bytes 0-65535/'+str(item['bytes']),content_range):
-                  raise RuntimeError('RESTORE_RANGE_SIZE_MISMATCH')
-              return {'repository':'Comfy-Org/Flux-2-Klein-4B','revision':REV,'pointer_url':pointer_url,
-                      'download_url':download_url,'sha256':item['sha256'],'bytes':item['bytes'],
-                      'pointer_status':pointer_status,'download_status':status,'restore_prefix_bytes':65536,
-                      'restore_prefix_sha256':sha(prefix),'restore_prefix_verified':True,
-                      'full_remote_restore_performed':False}
-          
-          
-          def binding_checks(probe,deadline):
-              probe.TERMS=[str(STAGE),STAGE.name]
-              sources=probe.source_references(deadline)
-              if not sources['bounded_complete']:raise RuntimeError('SOURCE_SCAN_INCOMPLETE')
-              if sources['matches']:raise RuntimeError('STAGING_SOURCE_REFERENCE_PRESENT')
-              references=[];unreadable=[];me=os.getpid()
-              for proc in P('/proc').iterdir():
-                  if not proc.name.isdigit() or int(proc.name)==me:continue
-                  try:
-                      bits=(proc/'stat').read_text().rsplit(')',1)[1].split()
-                      if bits[0]=='Z':continue
-                  except (OSError,ValueError,IndexError):continue
-                  pid=int(proc.name)
-                  for field in ('cmdline','environ','maps'):
-                      try:
-                          raw=probe.read(proc/field,16*1024**2)
-                          if str(STAGE).encode() in raw or STAGE.name.encode() in raw:
-                              references.append({'pid':pid,'kind':field,'stage_reference':True})
-                      except (OSError,ValueError):unreadable.append({'pid':pid,'field':field})
-                  try:
-                      for fd in (proc/'fd').iterdir():
-                          try:
-                              link=os.readlink(fd)
-                              if link.startswith(str(STAGE)+'/'):
-                                  references.append({'pid':pid,'kind':'FD','path':link})
-                          except OSError:continue
-                  except OSError:unreadable.append({'pid':pid,'field':'fd'})
-              if references:raise RuntimeError('STAGING_PROCESS_REFERENCE_PRESENT')
-              roots=[ROOT/'models',ROOT/'studii',ROOT/'svc']
-              for parent in (P('/workspace'),ROOT):
-                  roots.extend(path for path in parent.iterdir() if 'comfy' in path.name.lower() and path.is_dir())
-              aliases=[];seen=0
-              for root in roots:
-                  for base,dirs,files in os.walk(root,followlinks=False):
-                      for name in dirs+files:
-                          seen+=1
-                          if time.monotonic()>deadline or seen>50000:raise RuntimeError('ALIAS_SCAN_INCOMPLETE')
-                          path=P(base)/name
-                          if path.is_symlink():
-                              try:resolved=path.resolve()
-                              except OSError:continue
-                              if resolved==STAGE or resolved.is_relative_to(STAGE):aliases.append(str(path))
-                      dirs[:]=[name for name in dirs if name not in ('.git','venv','.venv','node_modules','__pycache__') and not (P(base)/name).is_symlink()]
-              if aliases:raise RuntimeError('STAGING_ALIAS_PRESENT')
-              return {'source_files_scanned':sources['files_scanned'],'source_references':0,
-                      'observed_process_references':0,'reverse_symlink_entries_scanned':seen,'reverse_aliases':0,
-                      'proc_fields_unreadable':unreadable,'definitive_open_and_mmap_guard':'kernel_F_SETLEASE_write_lease_required'}
-          
-          
-          def draft_identity(probe):
-              result=probe.backends()
-              opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),probe.NoRedirect())
-              with opener.open('http://127.0.0.1:8104/v1/models',timeout=3) as response:
-                  raw=response.read(100001);status=response.status
-              if len(raw)>100000:raise RuntimeError('MODELS_REPLY_LIMIT')
-              decoded=json.loads(raw);models=[]
-              for value in decoded.get('data',[]):
-                  item={}
-                  for key in ('id','owned_by'):
-                      text=value.get(key)
-                      if isinstance(text,str) and re.fullmatch(r'[A-Za-z0-9_.:/+@ -]{1,240}',text):item[key]=text
-                  models.append(item)
-              result['draft_models']={'http_status':status,'models':models}
-              metrics={'endpoint':'/metrics','gauges':{}}
+          def file_export(path):
+              out={'path':str(path),'exists':path.is_file()}
+              if not out['exists']:return out
+              if path.is_symlink():return {**out,'skipped':'SYMLINK'}
               try:
-                  with opener.open('http://127.0.0.1:8104/metrics',timeout=3) as response:
-                      raw=response.read(300001);metrics['http_status']=response.status
-                  if len(raw)<=300000:
-                      for line in raw.decode(errors='replace').splitlines():
-                          match=re.fullmatch(r'([A-Za-z_:][A-Za-z0-9_:]*)(?:\{[^}]*\})?\s+([-+0-9.eE]+)(?:\s+\d+)?',line)
-                          if match and any(word in match[1] for word in ('requests_processing','requests_deferred','requests_pending','queue_depth','requests_running')):
-                              metrics['gauges'][match[1]]=float(match[2])
-                  else:metrics['body_skipped']='LIMIT'
-              except urllib.error.HTTPError as exc:metrics['http_status']=exc.code
-              except Exception as exc:metrics['error_type']=type(exc).__name__
-              result['draft_metrics']=metrics
-              for owner in result['listener_owners']:
-                  if 8104 not in owner['ports']:continue
-                  args=(P('/proc')/str(owner['pid'])/'cmdline').read_bytes().decode(errors='replace').split('\0')
-                  allowed={}
-                  for i,value in enumerate(args[:-1]):
-                      if value in ('--model','-m','--alias','--port','--ctx-size','--parallel'):
-                          allowed[value]=args[i+1][:500]
-                  for value in args:
-                      if value in ('--metrics','--slots'):allowed[value]=True
-                  owner['allowlisted_model_flags']=allowed
+                  raw=read(path);clean,count=clean_text(raw,str(path))
+                  clean,extra=re.subn(r'(--(?:api[-_]key|token|password|secret)(?:=|\s+))(?:"[^"]*"|\S+)',r'\1[REDACTED]',clean,flags=re.I)
+                  count+=extra
+                  out.update(bytes=len(raw),sha256=sha(raw),redacted=bool(count),redaction_count=count,source=clean)
+              except (OSError,ValueError,UnicodeError,SyntaxError) as exc:out['error_type']=type(exc).__name__
+              return out
+          
+          
+          def process_inventory():
+              rows=[];comfy_roots=set();entrypoints=set()
+              for proc in P('/proc').iterdir():
+                  if not proc.name.isdigit():continue
+                  try:
+                      args=read(proc/'cmdline',200000).decode(errors='replace').split('\0')
+                      sources=[v for v in args if v.startswith('/workspace/nox/') and v.endswith(('.py','.sh'))]
+                      entrypoints.update(sources)
+                      cwd=os.readlink(proc/'cwd');joined=' '.join(args)
+                      selected=bool(re.search(r'studii|studio|comfy|imgsvc|voice_service|music_service|nox_v4|worktrees',joined+' '+cwd,re.I))
+                      if not selected:continue
+                      bits=read(proc/'stat',10000).decode().rsplit(')',1)[1].split()
+                      row={'pid':int(proc.name),'ppid':int(bits[1]),'start_ticks':int(bits[19]),
+                           'cwd':cwd,'executable':os.readlink(proc/'exe'),'source_files':sources,'port_environment':{}}
+                      row['python_modules']=[args[i+1] for i,value in enumerate(args[:-1]) if value=='-m' and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]{0,100}',args[i+1])]
+                      try:
+                          for item in read(proc/'environ',1024**2).decode(errors='replace').split('\0'):
+                              key,sep,value=item.partition('=')
+                              if sep and key in PORT_KEYS and re.fullmatch(r'[A-Za-z0-9_-]{1,20}',value):row['port_environment'][key]=value
+                      except (OSError,ValueError):row['port_env_unreadable']=True
+                      row['port_flags']={}
+                      for i,value in enumerate(args[:-1]):
+                          if value in ('--port','--listen','--host') and re.fullmatch(r'[A-Za-z0-9_.:-]{1,80}',args[i+1]):row['port_flags'][value]=args[i+1]
+                      rows.append(row)
+                      if 'comfy' in (joined+' '+cwd).lower():
+                          if P(cwd,'server.py').is_file():comfy_roots.add(cwd)
+                          for source in sources:
+                              root=P(source).parent
+                              if (root/'server.py').is_file() and (root/'comfy').is_dir():comfy_roots.add(str(root))
+                  except (OSError,ValueError,IndexError):continue
+              return rows,comfy_roots,entrypoints
+          
+          
+          def static_ports(source):
+              found=[]
+              try:tree=ast.parse(source)
+              except SyntaxError:return found
+              for node in ast.walk(tree):
+                  if isinstance(node,ast.Dict):
+                      for key,value in zip(node.keys,node.values):
+                          if isinstance(key,ast.Constant) and key.value in ('comfy','whisper') and isinstance(value,ast.Constant):
+                              if isinstance(value.value,(int,str)) and str(value.value).isdigit():found.append({'name':key.value,'port':int(value.value),'source':'literal_dict'})
+                  elif isinstance(node,ast.Call) and len(node.args)>=2:
+                      key,value=node.args[:2]
+                      if isinstance(key,ast.Constant) and key.value in PORT_KEYS and isinstance(value,ast.Constant):
+                          if isinstance(value.value,(int,str)) and str(value.value).isdigit():found.append({'name':key.value,'port':int(value.value),'source':'literal_default'})
+              return found
+          
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          
+          
+          def safe_get(port,endpoint):
+              result={'port':port,'endpoint':endpoint,'observed_epoch':time.time()}
+              opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+              try:
+                  with opener.open('http://127.0.0.1:%d%s'%(port,endpoint),timeout=2) as response:
+                      raw=response.read(1000001);result['http_status']=response.status
+                  if len(raw)>1000000:return {**result,'body_skipped':'LIMIT'}
+                  obj=json.loads(raw)
+                  if endpoint=='/slots' and isinstance(obj,list):
+                      allowed={'id','id_slot','is_processing','n_ctx','n_past','n_decoded','n_predict',
+                               'n_prompt_tokens','n_prompt_tokens_processed','tokens_predicted','predicted_n',
+                               'predicted_ms','prompt_n','prompt_ms','n_remaining'}
+                      def slots_numeric(value,depth=0):
+                          if not isinstance(value,dict) or depth>3:return {}
+                          out={k:v for k,v in value.items() if k in allowed and type(v) in (int,float,bool)}
+                          for k in ('timings','generation_settings','progress'):
+                              if isinstance(value.get(k),dict):out[k]=slots_numeric(value[k],depth+1)
+                          return out
+                      return {**result,'slot_count':len(obj),'slots':[slots_numeric(v) for v in obj[:30]]}
+                  if not isinstance(obj,dict):return {**result,'json_type':type(obj).__name__}
+                  result['top_level_keys']=sorted(obj)[:50]
+                  if endpoint=='/queue':
+                      for key in ('queue_running','queue_pending'):
+                          if isinstance(obj.get(key),list):result[key+'_count']=len(obj[key])
+                  allowed={'busy','idle','loading','unloading','loaded','model_loaded','inflight','active_jobs',
+                           'pending_jobs','running_jobs','completed_jobs','queue_size','generation_active','gpu_loaded',
+                           'is_processing','total_vram','free_vram','torch_vram_total','torch_vram_free',
+                           'vram_total','vram_free','ram_total','ram_free','current_loaded_models','models_loaded'}
+                  result['numeric_boolean_fields']={k:v for k,v in obj.items() if k in allowed and type(v) in (int,float,bool)}
+                  if isinstance(obj.get('devices'),list):
+                      result['devices']=[{k:v for k,v in d.items() if k in allowed and type(v) in (int,float,bool)} for d in obj['devices'][:5] if isinstance(d,dict)]
+                  if isinstance(obj.get('system'),dict):
+                      result['system_version']={k:v for k,v in obj['system'].items() if k in ('comfyui_version','python_version') and isinstance(v,str) and len(v)<300}
+              except urllib.error.HTTPError as exc:result['http_status']=exc.code
+              except Exception as exc:result['error_type']=type(exc).__name__
               return result
           
           
-          def gpu_reference_map(probe,deadline):
-              symbols=('GpuAdmission','gpu0.0.lock','nox_shared_gpu')
-              roots=[ROOT/name for name in ('ops','svc','studii','razum','cascade','agent','control_repo/deploy/nox_v4')]
-              rows=[];scanned=0
-              for root in roots:
-                  for base,dirs,files in os.walk(root,followlinks=False):
-                      dirs[:]=[n for n in dirs if n not in ('.git','venv','.venv','__pycache__','node_modules') and not (P(base)/n).is_symlink()]
+          def listener_owners(ports):
+              sockets={}
+              for name in ('tcp','tcp6'):
+                  for line in read('/proc/net/'+name).decode().splitlines()[1:]:
+                      cols=line.split()
+                      if len(cols)>9 and cols[3]=='0A':
+                          port=int(cols[1].split(':')[1],16)
+                          if port in ports:sockets[cols[9]]=port
+              result=[]
+              for proc in P('/proc').iterdir():
+                  if not proc.name.isdigit():continue
+                  seen=set()
+                  try:
+                      for fd in (proc/'fd').iterdir():
+                          try:target=os.readlink(fd)
+                          except OSError:continue
+                          if target.startswith('socket:[') and target[8:-1] in sockets:seen.add(sockets[target[8:-1]])
+                      if seen:
+                          bits=read(proc/'stat',10000).decode().rsplit(')',1)[1].split()
+                          result.append({'pid':int(proc.name),'start_ticks':int(bits[19]),'ports':sorted(seen),'executable':os.readlink(proc/'exe')})
+                  except (OSError,ValueError,IndexError):continue
+              return result
+          
+          
+          def body_owner_details(owners):
+              body=[x for x in owners if 8104 in x['ports']]
+              details={'port':8104,'owners':body,'supervisor_states':{},'config_metadata':[],'source_candidates':[]}
+              pidset={x['pid'] for x in body};config_paths=[];direct_configs=set()
+              rc,out,err=call(['supervisorctl','status'],12)
+              for line in out.decode(errors='replace').splitlines():
+                  match=re.match(r'^(\S+)\s+(\S+)(?:\s+pid\s+(\d+))?',line)
+                  if not match:continue
+                  name,state=match[1],match[2];pid=int(match[3]) if match[3] else None
+                  if pid in pidset or re.search(r'body|draft|cascade',name,re.I):details['supervisor_states'][name]={'state':state,'pid':pid}
+              for owner in body:
+                  chain=ancestry(owner['pid']);owner['ancestry']=chain
+                  for row in chain:
+                      details['source_candidates'].extend(row.get('nox_source_paths',[]))
+              for path in P('/etc/supervisor').rglob('*.conf'):
+                  try:
+                      if path.is_symlink() or path.stat().st_size>200000:continue
+                      cp=configparser.ConfigParser(interpolation=None,strict=False);raw=read(path,200000);cp.read_string(raw.decode())
+                      for section in cp.sections():
+                          if not section.startswith('program:'):continue
+                          values=cp[section];command=values.get('command','');name=section.split(':',1)[1]
+                          if not ('8104' in command or 'Qwen3.6-35B-A3B' in command or name in details['supervisor_states']):continue
+                          direct=('8104' in command or 'Qwen3.6-35B-A3B' in command)
+                          if direct:direct_configs.add(path)
+                          sources=re.findall(r'/workspace/nox/[A-Za-z0-9_./+-]+\.(?:py|sh)(?![A-Za-z0-9_./+-])',command)
+                          details['config_metadata'].append({'path':str(path),'sha256':sha(raw),'program':name,
+                              'autostart':values.get('autostart'),'autorestart':values.get('autorestart'),
+                              'stopsignal':values.get('stopsignal'),'stopwaitsecs':values.get('stopwaitsecs'),
+                              'directory':values.get('directory'),'source_paths':sources,'direct_model_or_port_match':direct})
+                          details['source_candidates'].extend(sources);config_paths.append(path)
+                  except (OSError,ValueError,configparser.Error):continue
+              details['source_candidates']=sorted(set(details['source_candidates']))
+              return details,sorted(set(config_paths),key=lambda path:(path not in direct_configs,str(path)))
+          
+          
+          def v4_caller_map(entrypoints,deadline):
+              sources=set(P(p) for p in entrypoints)
+              for directory in ('/workspace/nox/control_repo/deploy','/workspace/nox/nox_v4'):
+                  for base,dirs,files in os.walk(directory,followlinks=False):
+                      dirs[:]=[name for name in dirs if name not in ('.git','venv','.venv','node_modules','__pycache__') and not (P(base)/name).is_symlink()]
                       for name in files:
-                          if time.monotonic()>deadline or scanned>=15000:return {'complete':False,'files_scanned':scanned,'references':rows}
-                          path=P(base)/name
-                          if path.suffix not in ('.py','.sh','.conf') or path.is_symlink():continue
-                          try:
-                              if path.stat().st_size>1024**2:continue
-                              raw=probe.read(path,1024**2);scanned+=1
-                              hits=[{'line':i,'symbols':[symbol for symbol in symbols if symbol in line]}
-                                    for i,line in enumerate(raw.decode(errors='replace').splitlines(),1) if any(symbol in line for symbol in symbols)]
-                              if hits:rows.append({'path':str(path),'sha256':sha(raw),'matches':hits})
-                          except (OSError,ValueError):continue
-              return {'complete':True,'files_scanned':scanned,'references':rows}
-          
-          
-          def save_json(path,value):
-              if path.exists() or path.is_symlink():raise RuntimeError('AUDIT_PATH_EXISTS')
-              fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'O_NOFOLLOW',0),0o600)
-              with os.fdopen(fd,'w') as f:
-                  json.dump(value,f,sort_keys=True,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+                          if name.endswith(('.py','.sh')):sources.add(P(base)/name)
+                      if len(sources)>15000 or time.monotonic()>deadline:return {'complete':False,'reason':'DISCOVERY_BUDGET'}
+              matches=[];scanned=0
+              for path in sorted(sources):
+                  if time.monotonic()>deadline:return {'complete':False,'files_scanned':scanned,'matches':matches}
+                  try:
+                      if path.is_symlink() or path.stat().st_size>1024**2:continue
+                      raw=read(path,1024**2);scanned+=1;text=raw.decode(errors='replace')
+                      hits=[{'line':i,'symbols':[symbol for symbol in SYMBOLS if symbol in line]} for i,line in enumerate(text.splitlines(),1) if any(symbol in line for symbol in SYMBOLS)]
+                      if hits:matches.append({'path':str(path),'sha256':sha(raw),'active_entrypoint_observed':str(path) in entrypoints,
+                                              'test_source':'/tests/' in str(path),'matches':hits[:100]})
+                  except (OSError,ValueError):continue
+              return {'complete':True,'files_scanned':scanned,'active_entrypoints_scanned':len(entrypoints),'matches':matches}
           
           
           def collect():
               if socket.gethostname()!='72296b36d311' or os.geteuid()!=0:raise RuntimeError('IDENTITY')
-              if sha(P('/proc/sys/kernel/random/boot_id').read_bytes())!='81d6cc9d59689558b95f58cea7863d3e73f42d0505bd2167309f8dea143011eb':raise RuntimeError('BOOT')
-              started=time.monotonic();deadline=started+220
-              probe=types.ModuleType('pinned_cleanup_proof');exec(compile(PROOF_SOURCE,'<pinned-cleanup-proof>','exec'),probe.__dict__)
-              report={'schema':'nox.aci.k1.flux-cleanup.v1','observed_epoch':time.time(),'status':'PREFLIGHT',
-                      'scope':'two_unused_reproducible_flux_staging_weights','before':resources(probe),'deleted':[]}
-              descriptors=[];leases=[]
-              signal.signal(signal.SIGIO,lambda *_:LEASE_BREAK.__setitem__(0,True))
-              audit=ROOT/'state/ops'/('aci-flux-cleanup-'+os.environ['NOX_PROBE_NONCE'])
-              try:
-                  report['source_pins']=source_fences();report['canonical_before']=canonical_guard()
-                  report['bindings_before']=binding_checks(probe,started+60)
-                  report['draft_backend_metadata']=draft_identity(probe)
-                  report['gpu_admission_reference_map']=gpu_reference_map(probe,started+80)
-                  prepared=[]
-                  for item in FILES:
-                      path=STAGE/item['relative'];observed=file_guard(path,item)
-                      fd=os.open(path,os.O_RDONLY|getattr(os,'O_NOFOLLOW',0));descriptors.append(fd)
-                      fstat=os.fstat(fd)
-                      if (fstat.st_dev,fstat.st_ino)!=(item['device'],item['inode']):raise RuntimeError('OPENED_INODE_CHANGED')
-                      origin=origin_check(item,fd)
-                      hasher=hashlib.sha256()
-                      while True:
-                          if time.monotonic()>deadline:raise RuntimeError('FULL_HASH_BUDGET')
-                          chunk=os.read(fd,4*1024**2)
-                          if not chunk:break
-                          hasher.update(chunk)
-                      if hasher.hexdigest()!=item['sha256']:raise RuntimeError('TARGET_FULL_SHA_MISMATCH')
-                      file_guard(path,item)
-                      prepared.append({'source':observed,'sha256':item['sha256'],'restoration':origin})
-                  report['prepared']=prepared
-                  report['bindings_after_hash']=binding_checks(probe,deadline)
-                  source_fences();report['canonical_pre_delete']=canonical_guard()
-                  audit.mkdir(mode=0o700,parents=False,exist_ok=False)
-                  save_json(audit/'manifest.before.json',report)
-                  report['audit_directory']=str(audit)
-                  for fd in descriptors:
-                      fcntl.fcntl(fd,fcntl.F_SETOWN,os.getpid())
-                      fcntl.fcntl(fd,fcntl.F_SETLEASE,fcntl.F_WRLCK);leases.append(fd)
-                  if LEASE_BREAK[0] or any(fcntl.fcntl(fd,fcntl.F_GETLEASE)!=fcntl.F_WRLCK for fd in leases):
-                      raise RuntimeError('OPEN_OR_MAPPING_DETECTED')
-                  for item in FILES:file_guard(STAGE/item['relative'],item)
-                  # No filesystem traversal or broad deletion is allowed after this point.
-                  for index,item in enumerate(FILES):
-                      if LEASE_BREAK[0] or fcntl.fcntl(descriptors[index],fcntl.F_GETLEASE)!=fcntl.F_WRLCK:
-                          raise RuntimeError('LEASE_BREAK_BEFORE_UNLINK')
-                      path=STAGE/item['relative'];parentfd=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY|getattr(os,'O_NOFOLLOW',0))
-                      try:
-                          st=os.stat(path.name,dir_fd=parentfd,follow_symlinks=False)
-                          if (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns)!=(item['device'],item['inode'],item['bytes'],item['mtime_ns']):
-                              raise RuntimeError('FINAL_INODE_CHANGED')
-                          os.unlink(path.name,dir_fd=parentfd);os.fsync(parentfd)
-                      finally:os.close(parentfd)
-                      report['deleted'].append({'path':str(path),'sha256':item['sha256'],'bytes':item['bytes'],
-                                                'kernel_lease_verified':True,'exists_after':path.exists()})
-                  report['status']='TWO_FLUX_STAGING_FILES_REMOVED'
-              except Exception as exc:
-                  report.update(status='CLEANUP_PREFLIGHT_FAILED' if not report['deleted'] else 'CLEANUP_PARTIAL',
-                                error_type=type(exc).__name__,error_code=str(exc) if isinstance(exc,RuntimeError) else getattr(exc,'errno',None))
-                  if isinstance(exc,urllib.error.HTTPError):report['http_error_status']=exc.code
-              finally:
-                  for fd in leases:
-                      try:fcntl.fcntl(fd,fcntl.F_SETLEASE,fcntl.F_UNLCK)
-                      except OSError:pass
-                  for fd in descriptors:
-                      try:os.close(fd)
-                      except OSError:pass
-              immediate=resources(probe)
-              time.sleep(2)
-              report['after']=resources(probe)
-              report['after_sample_initial']={key:immediate[key] for key in ('observed_epoch','disk_free_bytes','memory_current_bytes','disk_reserve_satisfied','memory_15pct_reserve_satisfied')}
-              try:report['canonical_after']=canonical_guard()
-              except Exception as exc:report['canonical_after_error']=type(exc).__name__
-              report['requested_unlinked_bytes']=sum(x['bytes'] for x in report['deleted'])
-              report['observed_disk_free_delta_bytes']=report['after']['disk_free_bytes']-report['before']['disk_free_bytes']
-              report['observed_memory_current_delta_bytes']=report['after']['memory_current_bytes']-report['before']['memory_current_bytes']
-              report['preserved']=['all_HOT_WARM_model_paths','active_ASR_reranker_staging_duplicates',
-                                   'Flux_staging_vae_and_metadata','all_runtime_source_and_service_configs','cgroup_mount_and_limits']
-              report['elapsed_seconds']=round(time.monotonic()-started,3)
-              if audit.is_dir():save_json(audit/'receipt.after.json',report)
-              return report
+              if sha(read('/proc/sys/kernel/random/boot_id'))!='81d6cc9d59689558b95f58cea7863d3e73f42d0505bd2167309f8dea143011eb':raise RuntimeError('BOOT')
+              started=time.monotonic();sources=[file_export(P(name)) for name in FIXED_FILES]
+              processes,comfy_roots,entrypoints=process_inventory()
+              for parent in (P('/workspace'),P('/workspace/nox'),P('/workspace/nox/studii')):
+                  if parent.is_dir():
+                      for child in parent.iterdir():
+                          if 'comfy' in child.name.lower() and child.is_dir() and (child/'server.py').is_file():comfy_roots.add(str(child))
+              for root in sorted(comfy_roots)[:2]:
+                  for relative in ('server.py','execution.py','main.py','comfy/model_management.py'):
+                      sources.append(file_export(P(root)/relative))
+              common=next((source.get('source','') for source in sources if source['path']=='/workspace/nox/studii/common.py'),'')
+              port_candidates=static_ports(common)
+              ports={8500,8104};comfy_ports=set()
+              for item in port_candidates:
+                  if item['name'] in ('comfy','NOX_PORT_COMFY') and 1<=item['port']<=65535:comfy_ports.add(item['port'])
+              for process in processes:
+                  value=process['port_environment'].get('NOX_PORT_COMFY','')
+                  if value.isdigit():comfy_ports.add(int(value))
+                  if 'comfy' in (process['cwd']+' '.join(process['source_files'])).lower():
+                      value=process['port_flags'].get('--port','')
+                      if value.isdigit():comfy_ports.add(int(value))
+              gets=[safe_get(8500,'/health'),safe_get(8104,'/slots')]
+              for port in sorted(comfy_ports)[:3]:
+                  ports.add(port)
+                  for endpoint in ('/queue','/system_stats'):gets.append(safe_get(port,endpoint))
+              lease=P('/workspace/nox/state/gpu_lease.json');lease_metadata={'exists':lease.is_file()}
+              if lease.is_file():
+                  try:
+                      obj=json.loads(read(lease,20000));lease_metadata['fields']={k:v for k,v in obj.items() if k in ('holder','kind','phase','ts','ttl') and isinstance(v,(str,int,float,bool))}
+                  except (OSError,ValueError):lease_metadata['unreadable']=True
+              owners=listener_owners(ports)
+              body,configs=body_owner_details(owners)
+              for path in configs[:4]:sources.append(file_export(path))
+              for name in body['source_candidates'][:3]:
+                  if name not in [source['path'] for source in sources]:sources.append(file_export(P(name)))
+              return {'schema':'nox.aci.k1.studio-contract-probe.v1','read_only':True,'observed_epoch':time.time(),
+                      'sources':sources,'processes':processes,'static_port_candidates':port_candidates,'comfy_roots':sorted(comfy_roots),
+                      'get_metadata':gets,'listener_owners':owners,'body_owner_details':body,'legacy_gpu_lease_metadata':lease_metadata,
+                      'v4_callers':v4_caller_map(entrypoints,started+80),'elapsed_seconds':round(time.monotonic()-started,3),
+                      'no_mutation':['no_restart','no_unload','no_inference','no_POST','no_source_execution']}
           
-          PROOF_SOURCE='"""Read-only exact duplicate, provenance, RAM and backend-idle inspection."""\nimport ast, configparser, hashlib, json, os, pathlib, re, socket, stat, subprocess, time\nimport urllib.error, urllib.parse, urllib.request\nP = pathlib.Path\nPAIRS = [\n    (\'/workspace/nox/models/staging/candidates-20261206-r1/asr-0.6b/model.safetensors\',\n     \'/workspace/nox/models/voice/qwen3-asr-0.6b/model.safetensors\'),\n    (\'/workspace/nox/models/staging/candidates-20261206-r1/reranker-0.6b/model.safetensors\',\n     \'/workspace/nox/models/memory/qwen3-reranker-0.6b/model.safetensors\')]\nSTAGE = \'/workspace/nox/state/ops/nox-v12-flux.gx33jdbi\'\nCANONICAL = \'/workspace/nox/models/warm/flux2-klein-4b-canonical\'\nTARGET_DIRS = [STAGE, CANONICAL, \'/workspace/nox/models/staging/candidates-20261206-r1\',\n               \'/workspace/nox/models/voice/qwen3-asr-0.6b\',\n               \'/workspace/nox/models/memory/qwen3-reranker-0.6b\']\nTERMS = TARGET_DIRS + [\'nox-v12-flux.gx33jdbi\', \'candidates-20261206-r1\', \'flux2-klein-4b-canonical\']\nSOURCE_ROOTS = [\'/etc/supervisor\', \'/workspace/nox/svc\', \'/workspace/nox/ops\',\n                \'/workspace/nox/studii\', \'/workspace/nox/config\', \'/workspace/nox/cascade\',\n                \'/workspace/nox/razum\', \'/workspace/nox/agent\', \'/workspace/nox/router\',\n                \'/workspace/nox/mods\', \'/workspace/nox/canon_night\', \'/workspace/nox/c300_voice\']\nEXTS = {\'.py\', \'.sh\', \'.json\', \'.yml\', \'.yaml\', \'.toml\', \'.conf\', \'.ini\', \'.md\', \'.txt\', \'.metadata\'}\nSECRET = re.compile(r\'(?i)(token|secret|password|passwd|api.?key|authorization|credential)\')\n\n\ndef digest(raw):\n    return hashlib.sha256(raw).hexdigest()\n\n\ndef read(path, limit=2*1024**2):\n    with open(path, \'rb\') as handle:\n        raw = handle.read(limit+1)\n    if len(raw) > limit:\n        raise ValueError(\'READ_LIMIT\')\n    return raw\n\n\ndef clean(text):\n    text = re.sub(r\'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\\s\\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----\', \'[REDACTED]\', text)\n    text = re.sub(r\'\\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}\', \'[REDACTED]\', text)\n    text = re.sub(r\'\\bBearer\\s+[A-Za-z0-9._~+/-]{12,}={0,2}\', \'[REDACTED]\', text)\n    text = re.sub(r\'https?://[^\\s/\\"\\\':]+:[^\\s/@\\"\\\']+@\', \'[REDACTED_URL]\', text)\n    output = []\n    for line in text.splitlines():\n        if SECRET.search(line) or re.match(r\'^\\s*environment\\s*=\', line, re.I):\n            output.append(\'[REDACTED_SECRET_OR_ENV_LINE]\')\n        else:\n            output.append(line)\n    return \'\\n\'.join(output)\n\n\ndef mem():\n    result = {}\n    for name in (\'memory.current\', \'memory.max\', \'memory.stat\', \'memory.events\', \'memory.pressure\'):\n        path = P(\'/sys/fs/cgroup\') / name\n        if path.is_file():\n            value = read(path, 50000).decode().strip()\n            result[name] = value\n    return result\n\n\ndef statrow(path):\n    st = path.lstat()\n    return {\'path\': str(path), \'device\': st.st_dev, \'inode\': st.st_ino, \'bytes\': st.st_size,\n            \'allocated_bytes\': st.st_blocks*512, \'nlink\': st.st_nlink,\n            \'mtime_ns\': st.st_mtime_ns, \'mode\': stat.S_IMODE(st.st_mode),\n            \'is_symlink\': stat.S_ISLNK(st.st_mode), \'is_regular\': stat.S_ISREG(st.st_mode)}\n\n\ndef signature(row):\n    return tuple(row[key] for key in (\'device\', \'inode\', \'bytes\', \'mtime_ns\', \'nlink\', \'is_symlink\', \'is_regular\'))\n\n\ndef sha_file(path, deadline):\n    before = statrow(path)\n    if not before[\'is_regular\'] or before[\'is_symlink\']:\n        raise ValueError(\'NOT_REGULAR\')\n    fd = os.open(path, os.O_RDONLY | getattr(os, \'O_NOFOLLOW\', 0))\n    hasher = hashlib.sha256()\n    try:\n        with os.fdopen(fd, \'rb\', buffering=0) as handle:\n            st = os.fstat(handle.fileno())\n            if (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns) != signature(before)[:4]:\n                raise ValueError(\'HASH_IDENTITY_CHANGED\')\n            while True:\n                if time.monotonic() > deadline:\n                    raise TimeoutError(\'HASH_BUDGET\')\n                chunk = handle.read(4*1024**2)\n                if not chunk:\n                    break\n                hasher.update(chunk)\n    except Exception:\n        raise\n    after = statrow(path)\n    return {**before, \'sha256\': hasher.hexdigest(), \'stable_during_hash\': signature(before)==signature(after)}\n\n\ndef selected_metadata():\n    result = []\n    for directory in TARGET_DIRS:\n        root = P(directory)\n        entry = {\'path\': directory, \'exists\': root.is_dir(), \'files\': []}\n        if not root.is_dir() or root.is_symlink():\n            result.append(entry); continue\n        for index, path in enumerate(sorted(root.rglob(\'*\'))):\n            if index >= 1200:\n                entry[\'truncated\'] = True; break\n            if path.is_dir():\n                continue\n            try:\n                row = statrow(path)\n                if row[\'is_symlink\']:\n                    row[\'link_target\'] = os.readlink(path)\n                elif row[\'is_regular\']:\n                    if row[\'bytes\'] <= 500000 and (path.suffix in EXTS or path.name in (\'config.json\', \'model_index.json\', \'download.log\')):\n                        raw = read(path, 500000)\n                        row.update(sha256=digest(raw), redacted_text=clean(raw.decode(\'utf-8\', errors=\'replace\')))\n                    elif path.suffix == \'.safetensors\':\n                        with path.open(\'rb\') as handle:\n                            prefix = handle.read(8)\n                            header_size = int.from_bytes(prefix, \'little\')\n                            if header_size > 8*1024**2:\n                                raise ValueError(\'SAFETENSORS_HEADER_LIMIT\')\n                            header = json.loads(handle.read(header_size))\n                        tensors = {k:v for k,v in header.items() if k != \'__metadata__\'}\n                        last = max((v[\'data_offsets\'][1] for v in tensors.values()), default=0)\n                        row[\'safetensors_header\'] = {\'header_bytes\': header_size, \'tensor_count\':len(tensors),\n                            \'payload_bytes\':last, \'structural_complete\': row[\'bytes\']==8+header_size+last,\n                            \'metadata\': clean(json.dumps(header.get(\'__metadata__\', {}))),\n                            \'header_sha256\':digest(json.dumps(header, sort_keys=True).encode()),\n                            \'tensor_keys_sample\':list(tensors)[:12]}\n                entry[\'files\'].append(row)\n            except (OSError, ValueError, KeyError, TypeError) as exc:\n                entry[\'files\'].append({\'path\':str(path), \'error_class\':type(exc).__name__})\n        result.append(entry)\n    return result\n\n\ndef source_references(deadline):\n    matches, scanned = [], 0\n    sources = []\n    for dirname in SOURCE_ROOTS:\n        for base, dirs, files in os.walk(dirname, followlinks=False):\n            dirs[:] = [n for n in dirs if n not in (\'.git\',\'venv\',\'.venv\',\'__pycache__\',\'node_modules\') and not (P(base)/n).is_symlink()]\n            for name in files:\n                path = P(base)/name\n                if path.suffix in EXTS:\n                    sources.append(path)\n    for root in (P(\'/workspace/nox/state\'), P(\'/workspace/nox\')):\n        sources.extend(p for p in root.glob(\'*\') if p.suffix in EXTS)\n    for path in sources:\n        if time.monotonic() > deadline or scanned >= 25000:\n            break\n        try:\n            if not path.is_file() or path.is_symlink() or path.stat().st_size>1024**2:\n                continue\n            raw = read(path, 1024**2)\n            text = raw.decode(\'utf-8\', errors=\'replace\')\n            scanned += 1\n            hits = [term for term in TERMS if term in text]\n            if not hits:\n                continue\n            lines = text.splitlines()\n            selected = [clean(line)[:1000] for line in lines if any(term in line for term in hits)]\n            matches.append({\'path\':str(path), \'sha256\':digest(raw), \'terms\':hits, \'lines\':selected[:30]})\n        except (OSError, ValueError):\n            continue\n    return {\'files_scanned\':scanned, \'bounded_complete\':time.monotonic()<=deadline and scanned<25000, \'matches\':matches[:300]}\n\n\ndef process_references(paths):\n    inodes = {}\n    for name in paths:\n        try:\n            st = P(name).stat();inodes[(st.st_dev,st.st_ino)] = name\n        except OSError:\n            pass\n    references, skipped, scanned = [], [], 0\n    for proc in P(\'/proc\').iterdir():\n        if not proc.name.isdigit():\n            continue\n        pid = int(proc.name)\n        try:\n            bits=read(proc/\'stat\',10000).decode().rsplit(\')\',1)[1].split()\n            if bits[0]==\'Z\':continue\n            start=int(bits[19]);scanned+=1\n            for field in (\'cmdline\',\'environ\'):\n                content=read(proc/field,1024**2).decode(errors=\'replace\')\n                terms=[term for term in TARGET_DIRS if term in content]\n                if terms:\n                    references.append({\'pid\':pid,\'start_ticks\':start,\'kind\':field,\'matched_directories\':terms})\n            for line in read(proc/\'maps\',16*1024**2).decode(errors=\'replace\').splitlines():\n                cols=line.split(None,5)\n                if len(cols)<6:continue\n                path=cols[5].removesuffix(\' (deleted)\')\n                if any(path.startswith(term+\'/\') for term in TARGET_DIRS):\n                    references.append({\'pid\':pid,\'start_ticks\':start,\'kind\':\'MMAP\',\'path\':path})\n            for fd in (proc/\'fd\').iterdir():\n                try:\n                    st=fd.stat();name=inodes.get((st.st_dev,st.st_ino));link=os.readlink(fd)\n                    if name or any(link.startswith(term+\'/\') for term in TARGET_DIRS):\n                        references.append({\'pid\':pid,\'start_ticks\':start,\'kind\':\'FD\',\'path\':name or link})\n                except OSError:pass\n        except (OSError,ValueError,IndexError):skipped.append(pid)\n    dedup={json.dumps(x,sort_keys=True):x for x in references}\n    return {\'scanned\':scanned,\'unreadable_or_vanished_pids\':skipped,\'references\':list(dedup.values())}\n\n\nclass NoRedirect(urllib.request.HTTPRedirectHandler):\n    def redirect_request(self,*args,**kwargs):\n        return None\n\n\ndef numeric_state(value):\n    allowed={\'slots_idle\',\'slots_processing\',\'n_slots\',\'id\',\'id_slot\',\'is_processing\',\'is_available\',\n             \'n_ctx\',\'n_predict\',\'n_past\',\'n_decoded\',\'is_loading\',\'is_busy\',\'is_idle\',\'inflight\',\n             \'active_requests\',\'pending_requests\',\'idle\',\'busy\',\'processing\',\'quarantined\'}\n    if isinstance(value,list):\n        return {\'list_count\':len(value),\'entries\':[numeric_state(v) for v in value[:30]]}\n    if isinstance(value,dict):\n        out={k:v for k,v in value.items() if k in allowed and type(v) in (bool,int,float)}\n        for key in (\'slots\',\'metrics\',\'health\',\'status\'):\n            if key in value and isinstance(value[key],(list,dict)):\n                out[key]=numeric_state(value[key])\n        return out\n    return {}\n\n\ndef backends():\n    p=subprocess.run([\'supervisorctl\',\'pid\',\'nox_cascade\'],capture_output=True,text=True,timeout=8)\n    pid=int(p.stdout.strip()) if p.returncode==0 and p.stdout.strip().isdigit() else None\n    defaults={\'NOX_DRAFT_URL\':\'http://127.0.0.1:8104/v1\',\'NOX_NANO_URL\':\'http://127.0.0.1:8210/v1\',\n              \'NOX_CANON_JUDGE_URL\':\'http://127.0.0.1:8200/v1\',\'NOX_RESIDENT_JUDGE_URL\':\'http://127.0.0.1:8201/v1\'}\n    actual={}\n    if pid:\n        for item in read(P(\'/proc\')/str(pid)/\'environ\',1024**2).decode(errors=\'replace\').split(\'\\0\'):\n            key,sep,value=item.partition(\'=\')\n            if sep and key in defaults:actual[key]=value\n    urls={**defaults,**actual,\'SELFWORK_FIXED\':\'http://127.0.0.1:8097/v1\'}\n    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())\n    result=[];ports=set()\n    for key,url in urls.items():\n        u=urllib.parse.urlsplit(url)\n        if u.scheme!=\'http\' or u.hostname not in (\'127.0.0.1\',\'localhost\',\'::1\') or u.username or u.password:\n            result.append({\'source\':key,\'skipped\':\'NOT_FIXED_LOOPBACK_HTTP\'});continue\n        port=u.port or 80;ports.add(port)\n        origin=\'http://127.0.0.1:\'+str(port)\n        row={\'source\':key,\'runtime_env_observed\':key in actual,\'port\':port,\'samples\':[]}\n        for suffix in (\'/health\',\'/slots\'):\n            sample={\'endpoint\':suffix,\'observed_epoch\':time.time()}\n            try:\n                with opener.open(origin+suffix,timeout=2) as response:\n                    raw=response.read(300001);sample[\'http_status\']=response.status\n                if len(raw)<=300000:\n                    sample[\'numeric_bool_state\']=numeric_state(json.loads(raw))\n                else:sample[\'body_skipped\']=\'LIMIT\'\n            except urllib.error.HTTPError as exc:sample[\'http_status\']=exc.code\n            except Exception as exc:sample[\'error_class\']=type(exc).__name__\n            row[\'samples\'].append(sample)\n        result.append(row)\n    sockets={}\n    for name in (\'tcp\',\'tcp6\'):\n        for line in read(\'/proc/net/\'+name,1024**2).decode().splitlines()[1:]:\n            cols=line.split()\n            if len(cols)>9 and cols[3]==\'0A\':\n                port=int(cols[1].split(\':\')[1],16)\n                if port in ports:sockets[cols[9]]=port\n    owners=[]\n    for proc in P(\'/proc\').iterdir():\n        if not proc.name.isdigit():continue\n        try:\n            found={sockets[link[8:-1]] for fd in (proc/\'fd\').iterdir()\n                   if (link:=os.readlink(fd)).startswith(\'socket:[\') and link[8:-1] in sockets}\n            if found:\n                bits=read(proc/\'stat\',10000).decode().rsplit(\')\',1)[1].split()\n                owners.append({\'pid\':int(proc.name),\'start_ticks\':int(bits[19]),\'ports\':sorted(found),\'executable\':os.readlink(proc/\'exe\')})\n        except (OSError,ValueError,IndexError):continue\n    return {\'cascade_pid\':pid,\'endpoints\':result,\'listener_owners\':owners}\n\n\ndef reclaim_capability():\n    path=P(\'/sys/fs/cgroup/memory.reclaim\')\n    rows=[]\n    for line in read(\'/proc/self/mountinfo\',1024**2).decode().splitlines():\n        left,sep,right=line.partition(\' - \')\n        if sep and right.startswith(\'cgroup2 \'):\n            cols=left.split();r=right.split()\n            rows.append({\'mountpoint\':cols[4],\'mount_options\':cols[5],\'super_options\':r[2]})\n    return {\'path\':str(path),\'exists\':path.exists(),\'access_writable\':os.access(path,os.W_OK),\n            \'mode\':stat.S_IMODE(path.stat().st_mode) if path.exists() else None,\n            \'cgroup2_mounts\':rows,\'write_attempted\':False}\n\n\ndef collect():\n    if socket.gethostname()!=\'72296b36d311\' or os.geteuid()!=0:raise RuntimeError(\'IDENTITY\')\n    if digest(read(\'/proc/sys/kernel/random/boot_id\'))!=\'81d6cc9d59689558b95f58cea7863d3e73f42d0505bd2167309f8dea143011eb\':raise RuntimeError(\'BOOT\')\n    started=time.monotonic()\n    report={\'schema\':\'nox.aci.k1.cleanup-proof.v1\',\'read_only\':True,\'observed_epoch\':time.time(),\n            \'memory_before\':mem(),\'reclaim_capability\':reclaim_capability()}\n    report[\'metadata\']=selected_metadata()\n    candidate_paths=[p for pair in PAIRS for p in pair]\n    candidate_paths.extend(str(p) for p in P(STAGE).rglob(\'*.safetensors\'))\n    report[\'process_references_before\']=process_references(candidate_paths)\n    report[\'source_references\']=source_references(started+70)\n    report[\'duplicate_pairs\']=[]\n    for source,canonical in PAIRS:\n        left=sha_file(P(source),started+210);right=sha_file(P(canonical),started+210)\n        report[\'duplicate_pairs\'].append({\'staged\':left,\'canonical\':right,\n             \'exact_byte_duplicate\':left[\'sha256\']==right[\'sha256\'] and left[\'bytes\']==right[\'bytes\'] and left[\'stable_during_hash\'] and right[\'stable_during_hash\']})\n    report[\'backend_idle_metadata\']=backends()\n    report[\'process_references_after\']=process_references(candidate_paths)\n    report[\'memory_after\']=mem();report[\'elapsed_seconds\']=round(time.monotonic()-started,3)\n    report[\'no_mutation\']=[\'no_unlink\',\'no_rename\',\'no_write\',\'no_fadvise\',\'no_reclaim\',\'no_restart\',\'no_model_load\']\n    return report\n'
-          CANONICAL_PINS=[{'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/NOX-STAGED.json', 'device': 66307, 'inode': 122114749, 'bytes': 222, 'mtime_ns': 1796483823852854038, 'nlink': 1, 'sha256': '7f40b0dd6a907155575a6453042b66b2b6c53f354786b324b066c936d1a44e6a'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/model_index.json', 'device': 66307, 'inode': 122114750, 'bytes': 446, 'mtime_ns': 1796483627935963395, 'nlink': 1, 'sha256': '51a76cb1cf3ed37423a1128c79c22faee8e6fbe7f5aaeb737f0a258930dbaac0'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/scheduler/scheduler_config.json', 'device': 66307, 'inode': 1153100527, 'bytes': 486, 'mtime_ns': 1796483627683962162, 'nlink': 1, 'sha256': '067afb012cef64553a763447d1efd93daeffcc0123ca7e25b09f8de20b90762e'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/text_encoder/config.json', 'device': 66307, 'inode': 2247734165, 'bytes': 1536, 'mtime_ns': 1796483626707957385, 'nlink': 1, 'sha256': '214b4c29a0d975e9fddf9994a5673f22cb2c4c5750352f9227c2c3251ebeab40'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/text_encoder/generation_config.json', 'device': 66307, 'inode': 2247734181, 'bytes': 214, 'mtime_ns': 1796483628328965317, 'nlink': 1, 'sha256': '4347b1aeed2b2b78bc059920a0b7f5fec71482e1344952b76d7665d638d71f13'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/text_encoder/model-00001-of-00002.safetensors', 'device': 66307, 'inode': 2247734204, 'bytes': 4967215360, 'mtime_ns': 1796483764930599193, 'nlink': 1, 'safetensors_header': {'header_sha256': '5b6ed1dbda9310758c1039af60ac3f7853db916983e300323480a3a66397973e'}}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/text_encoder/model-00002-of-00002.safetensors', 'device': 66307, 'inode': 2249829221, 'bytes': 3077766632, 'mtime_ns': 1796483748447526054, 'nlink': 1, 'safetensors_header': {'header_sha256': '8851836a7690541d293db72820bb60f30e6410094c506b5f05df744477c0b245'}}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/text_encoder/model.safetensors.index.json', 'device': 66307, 'inode': 2247734195, 'bytes': 32855, 'mtime_ns': 1796483624373945945, 'nlink': 1, 'sha256': '06b3d5319b6d76d1a4a2433419180016cfd54ed62d086a5e6567a809f8c82634'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/tokenizer/added_tokens.json', 'device': 66307, 'inode': 1154806521, 'bytes': 707, 'mtime_ns': 1796483627224959916, 'nlink': 1, 'sha256': 'c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/tokenizer/chat_template.jinja', 'device': 66307, 'inode': 1154806523, 'bytes': 4168, 'mtime_ns': 1796483625518951560, 'nlink': 1}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/tokenizer/merges.txt', 'device': 66307, 'inode': 1151392256, 'bytes': 1671853, 'mtime_ns': 1796483622649937481, 'nlink': 1}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/tokenizer/special_tokens_map.json', 'device': 66307, 'inode': 1151392257, 'bytes': 613, 'mtime_ns': 1796483627561961565, 'nlink': 1, 'sha256': '76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/tokenizer/tokenizer.json', 'device': 66307, 'inode': 1151392258, 'bytes': 11422654, 'mtime_ns': 1796483619378921389, 'nlink': 1}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/tokenizer/tokenizer_config.json', 'device': 66307, 'inode': 1154806503, 'bytes': 5404, 'mtime_ns': 1796483625167949839, 'nlink': 1, 'sha256': '443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/tokenizer/vocab.json', 'device': 66307, 'inode': 1151392259, 'bytes': 2776833, 'mtime_ns': 1796483621491931789, 'nlink': 1}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/transformer/config.json', 'device': 66307, 'inode': 2237484940, 'bytes': 541, 'mtime_ns': 1796483627620961853, 'nlink': 1, 'sha256': '09733c74a3da6d17dd0a0472a091a8950c7c6935889c32c16cc800ede05029de'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/transformer/diffusion_pytorch_model.safetensors', 'device': 66307, 'inode': 2237484942, 'bytes': 7751109744, 'mtime_ns': 1796483823851854034, 'nlink': 1, 'safetensors_header': {'header_sha256': '8345d6ebba008b18d49701e876e23d63d64581cf7e43f18d4178a85ed9fa1d13'}}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/vae/config.json', 'device': 66307, 'inode': 3300841275, 'bytes': 821, 'mtime_ns': 1796483626931958482, 'nlink': 1, 'sha256': '0d6dfb69ae95a5e2ac9836284bbb63d8b38ce67b25ba2dff380752b2a10ab948'}, {'path': '/workspace/nox/models/warm/flux2-klein-4b-canonical/vae/diffusion_pytorch_model.safetensors', 'device': 66307, 'inode': 3300808072, 'bytes': 168120878, 'mtime_ns': 1796483627382960689, 'nlink': 1, 'safetensors_header': {'header_sha256': 'f2692457034b50a03e07fae835e6a0afce2ef0f320cde28b0f26226fa6f085b0'}}]
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          def secret_name(name):
+              return (name == 'NOX2' or (not re.search(r'_(NAME|PATH|FILE|ENV)$', name, re.I)
+                      and bool(re.search(r'(^|_)(token|secret|password|passwd|api_key|access_key|authorization)(_|$)', name, re.I)))
+                      )
+          
+          def redact(raw):
+              text = raw.decode('utf-8')
+              tree = ast.parse(text)
+              spans = set()
+              offsets, offset = [], 0
+              for line in raw.splitlines(keepends=True):
+                  offsets.append(offset); offset += len(line)
+          
+              def mark(node):
+                  if isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes)) and node.value:
+                      spans.add((offsets[node.lineno - 1] + node.col_offset,
+                                 offsets[node.end_lineno - 1] + node.end_col_offset))
+          
+              for node in ast.walk(tree):
+                  if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                      targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                      names = [target.id for target in targets if isinstance(target, ast.Name)]
+                      if any(secret_name(name) for name in names):
+                          mark(node.value)
+                  elif isinstance(node, ast.Dict):
+                      for key, value in zip(node.keys, node.values):
+                          if isinstance(key, ast.Constant) and isinstance(key.value, str) and secret_name(key.value):
+                              mark(value)
+              clean = raw
+              for start, end in sorted(spans, reverse=True):
+                  clean = clean[:start] + b"'[NOX_LITERAL_SECRET_REDACTED]'" + clean[end:]
+              text = clean.decode('utf-8')
+              patterns = [
+                  r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----',
+                  r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}',
+                  r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
+                  r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}',
+                  r'\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\b',
+                  r'https?://[^\s/\"\':]+:[^\s/@\"\']+@',
+              ]
+              count = len(spans)
+              for pattern in patterns:
+                  text, changes = re.subn(pattern, '[NOX_LITERAL_SECRET_REDACTED]', text)
+                  count += changes
+              return text, count
+          
+          def call(args, timeout=15):
+              try:
+                  p = subprocess.run(args, capture_output=True, timeout=timeout)
+                  return p.returncode, p.stdout, p.stderr
+              except (OSError, subprocess.TimeoutExpired) as error:
+                  return None, b'', type(error).__name__.encode()
+          
+          def ancestry(pid):
+              result, seen = [], set()
+              for _ in range(6):
+                  if pid <= 0 or pid in seen:
+                      break
+                  seen.add(pid); base = P('/proc') / str(pid); row = {'pid': pid}
+                  try:
+                      bits = (base / 'stat').read_text().rsplit(')', 1)[1].split()
+                      row.update(ppid=int(bits[1]), start_ticks=int(bits[19]))
+                      row['executable'] = os.readlink(base / 'exe')
+                      row['cwd'] = os.readlink(base / 'cwd')
+                      args = (base / 'cmdline').read_bytes().decode(errors='replace').split('\0')
+                      joined = ' '.join(args)
+                      row['nox_source_paths'] = sorted(set(re.findall(r'/workspace/nox/[A-Za-z0-9_./+-]+\.(?:py|sh)(?![A-Za-z0-9_./+-])', joined)))[:8]
+                      row['python_modules'] = [args[i+1] for i, a in enumerate(args[:-1])
+                          if a == '-m' and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]{0,80}', args[i+1])]
+                      row['uvicorn_apps'] = re.findall(r'uvicorn\s+([A-Za-z_][A-Za-z0-9_.]{0,80}:[A-Za-z_][A-Za-z0-9_]{0,40})', joined)[:4]
+                      pid = row['ppid']
+                  except (OSError, ValueError, IndexError):
+                      row['vanished_or_unreadable'] = True; pid = 0
+                  result.append(row)
+              return result
+          
+          def clean_text(raw, name):
+              if name.endswith('.py'): return redact(raw)
+              text=raw.decode('utf-8'); count=0; result=[]; redact_continuation=False
+              for line in text.splitlines(keepends=True):
+                  if re.match(r'^\s*environment\s*=',line,re.I):
+                      result.append('environment=[NOX_ENVIRONMENT_REDACTED]\n'); count+=1
+                      redact_continuation=True; continue
+                  if redact_continuation:
+                      if re.match(r'^\s*\[|^\s*[A-Za-z_][A-Za-z0-9_]*\s*=',line): redact_continuation=False
+                      elif line[:1].isspace():
+                          result.append('  [NOX_ENVIRONMENT_REDACTED]\n'); count+=1; continue
+                      else: redact_continuation=False
+                  match=re.match(r'^(\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=)(.*)$',line)
+                  if match and (secret_name(match[2]) or match[2].lower() in ('key','auth','pwd')):
+                      result.append(match[1]+'"[NOX_LITERAL_SECRET_REDACTED]"\n');count+=1
+                  else: result.append(line)
+              text=''.join(result)
+              patterns=[r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----',
+                        r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}',
+                        r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}',
+                        r'https?://[^\s/"\':]+:[^\s/@"\']+@']
+              for pattern in patterns:
+                  text, changes=re.subn(pattern,'[NOX_LITERAL_SECRET_REDACTED]',text);count+=changes
+              return text,count
           
           CRYPTO_SOURCE='"""Task-scoped confidential file transport using OpenSSL and stdlib only.\n\nRSA-OAEP-SHA256 wraps independent AES-256-CBC and HMAC-SHA256 keys. The HMAC\nauthenticates the complete envelope before CBC decryption. Public source\nmanifests and receiver-side expected hashes still gate every executable file.\nPrivate keys and plaintext are never returned by command diagnostics.\n"""\nimport base64\nimport hashlib\nimport hmac\nimport json\nimport os\nimport pathlib\nimport stat\nimport subprocess\nimport tempfile\n\nSCHEMA = \'nox.aci.confidential-transport.v1\'\nMAX_BYTES = 8 * 1024 * 1024\nFIELDS = {\'schema\', \'context\', \'recipient_public_sha256\', \'plaintext_sha256\',\n          \'plaintext_bytes\', \'encrypted_key_b64\', \'ciphertext_b64\', \'hmac_sha256\'}\n\n\ndef sha(raw):\n    return hashlib.sha256(raw).hexdigest()\n\n\ndef canonical(obj):\n    return json.dumps(obj, sort_keys=True, separators=(\',\', \':\'), ensure_ascii=True).encode()\n\n\ndef openssl(args, raw=None):\n    p = subprocess.run([\'openssl\', *args], input=raw, capture_output=True, timeout=30)\n    if p.returncode:\n        raise RuntimeError(\'OPENSSL_OPERATION_FAILED\')\n    return p.stdout\n\n\ndef keypair(directory):\n    directory = pathlib.Path(directory)\n    if directory.is_symlink(): raise RuntimeError(\'SYMLINK_KEY_DIRECTORY\')\n    directory.mkdir(mode=0o700, parents=True, exist_ok=True)\n    if stat.S_IMODE(directory.stat().st_mode) & 0o077:\n        raise RuntimeError(\'KEY_DIRECTORY_PERMISSIONS\')\n    private = directory / \'k1-private.pem\'\n    if private.is_symlink(): raise RuntimeError(\'SYMLINK_PRIVATE_KEY\')\n    if not private.exists():\n        fd, temp = tempfile.mkstemp(prefix=\'.rsa_\', dir=directory)\n        os.close(fd)\n        try:\n            openssl([\'genpkey\', \'-algorithm\', \'RSA\', \'-pkeyopt\', \'rsa_keygen_bits:3072\', \'-out\', temp])\n            os.chmod(temp, 0o600)\n            os.replace(temp, private)\n        finally:\n            if os.path.exists(temp): os.unlink(temp)\n    if not stat.S_ISREG(private.stat().st_mode) or stat.S_IMODE(private.stat().st_mode) & 0o077:\n        raise RuntimeError(\'PRIVATE_KEY_PERMISSIONS\')\n    public = openssl([\'pkey\', \'-in\', str(private), \'-pubout\'])\n    return {\'private_path\': str(private), \'public_pem\': public.decode(\'ascii\'), \'public_sha256\': sha(public)}\n\n\ndef encrypt(raw, public_pem, context):\n    if type(raw) is not bytes or not 1 <= len(raw) <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_LIMIT\')\n    if type(context) is not str or not 1 <= len(context) <= 200:\n        raise ValueError(\'TRANSPORT_CONTEXT\')\n    if isinstance(public_pem, str): public_pem = public_pem.encode(\'ascii\')\n    aes_key, iv, mac_key = os.urandom(32), os.urandom(16), os.urandom(32)\n    with tempfile.NamedTemporaryFile(prefix=\'nox-aci-public-\', mode=\'wb\') as f:\n        f.write(public_pem); f.flush()\n        wrapped = openssl([\'pkeyutl\', \'-encrypt\', \'-pubin\', \'-inkey\', f.name,\n            \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n            \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], aes_key + iv + mac_key)\n    ciphertext = openssl([\'enc\', \'-aes-256-cbc\', \'-e\', \'-nosalt\', \'-K\', aes_key.hex(), \'-iv\', iv.hex()], raw)\n    body = {\'schema\': SCHEMA, \'context\': context, \'recipient_public_sha256\': sha(public_pem),\n            \'plaintext_sha256\': sha(raw), \'plaintext_bytes\': len(raw),\n            \'encrypted_key_b64\': base64.b64encode(wrapped).decode(\'ascii\'),\n            \'ciphertext_b64\': base64.b64encode(ciphertext).decode(\'ascii\')}\n    body[\'hmac_sha256\'] = hmac.new(mac_key, canonical(body), hashlib.sha256).hexdigest()\n    return body\n\n\ndef decrypt(envelope, private_path, expected_context, expected_public_sha256=None):\n    if type(envelope) is not dict or set(envelope) != FIELDS or envelope.get(\'schema\') != SCHEMA:\n        raise ValueError(\'TRANSPORT_SCHEMA\')\n    if envelope.get(\'context\') != expected_context:\n        raise ValueError(\'TRANSPORT_CONTEXT_MISMATCH\')\n    if expected_public_sha256 and envelope.get(\'recipient_public_sha256\') != expected_public_sha256:\n        raise ValueError(\'TRANSPORT_RECIPIENT_MISMATCH\')\n    if type(envelope.get(\'plaintext_bytes\')) is not int or not 1 <= envelope[\'plaintext_bytes\'] <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_SIZE\')\n    for key in (\'encrypted_key_b64\', \'ciphertext_b64\'):\n        if type(envelope[key]) is not str or len(envelope[key]) > MAX_BYTES * 2:\n            raise ValueError(\'TRANSPORT_CIPHERTEXT_LIMIT\')\n    wrapped = base64.b64decode(envelope[\'encrypted_key_b64\'], validate=True)\n    ciphertext = base64.b64decode(envelope[\'ciphertext_b64\'], validate=True)\n    if not 256 <= len(wrapped) <= 1024 or len(ciphertext) > MAX_BYTES + 16:\n        raise ValueError(\'TRANSPORT_CIPHERTEXT_SIZE\')\n    private_path = pathlib.Path(private_path)\n    if private_path.is_symlink() or not private_path.is_file():\n        raise ValueError(\'TRANSPORT_PRIVATE_KEY_TYPE\')\n    keys = openssl([\'pkeyutl\', \'-decrypt\', \'-inkey\', str(private_path),\n        \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n        \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], wrapped)\n    if len(keys) != 80: raise ValueError(\'TRANSPORT_KEY_LENGTH\')\n    body = {k: v for k, v in envelope.items() if k != \'hmac_sha256\'}\n    tag = hmac.new(keys[48:], canonical(body), hashlib.sha256).hexdigest()\n    if type(envelope[\'hmac_sha256\']) is not str or not hmac.compare_digest(tag, envelope[\'hmac_sha256\']):\n        raise ValueError(\'TRANSPORT_AUTHENTICATION_FAILED\')\n    raw = openssl([\'enc\', \'-aes-256-cbc\', \'-d\', \'-nosalt\', \'-K\', keys[:32].hex(), \'-iv\', keys[32:48].hex()], ciphertext)\n    if len(raw) != envelope[\'plaintext_bytes\'] or sha(raw) != envelope[\'plaintext_sha256\']:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_HASH_MISMATCH\')\n    return raw\n'
           RECEIVER_PUBLIC='-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtTlC7my2TaR66sEDV+ys\nUM3tex8qackAxHNU1Oqza3Gq0TdtVZBu4axpb8Cx53rF5GPmI3OuV+aXcaWhLG3L\nMVTgdHdk4rR6Hb92xWRpFaEgBJjaan4OQYfi2u0MP73W3u/070TdHumWIPuajogC\ndmVHPKbPTEs/ytIy68Wt2OTDnlC4+SBZVltqYywF3/ysY/534b8ad8kkrlGMD0kM\nZsxGE5kbTRjOnmuZfUdxViuLnEACHKrpZqSAyVScRSYJIXVwDzPYUjLHnMxYWz5j\ns9xhn+fHMKPbHPc3WyOfIACkAAD6VQUc3/l+C1lM4k8casmnHJOvgJsieDOdr57O\nhuCVtG0H8VGDRe4nqjxDOjVMfDku4uMnvGfnTdUTvlyBckOpFMTVZeoMkf/FjMU0\n6XyvNQosAuWJhYpwd1dhN/xuNNIkChw7nIm+HBbuz8E9HGSvCDQaJRTTmBwKzu2z\nmeZ4SaTOqiEXNc8nr2uk/c3ldQnvIJFiJOYJp+S1/D97AgMBAAE=\n-----END PUBLIC KEY-----\n'
@@ -388,8 +385,8 @@ jobs:
               transport = types.ModuleType('nox_aci_transport')
               exec(compile(CRYPTO_SOURCE, '<pinned-transport>', 'exec'), transport.__dict__)
               raw = json.dumps(detail, sort_keys=True, ensure_ascii=True, separators=(',', ':')).encode()
-              envelope = transport.encrypt(zlib.compress(raw, 6), RECEIVER_PUBLIC, 'NOX_ACI_FLUX_CLEANUP_20261210')
-              report = {'schema': 'nox.aci.k1.encrypted-bootstrap.v1', 'status': 'FLUX_CLEANUP_RECEIPT',
+              envelope = transport.encrypt(zlib.compress(raw, 6), RECEIVER_PUBLIC, 'NOX_ACI_STUDIO_CONTRACT_20261210')
+              report = {'schema': 'nox.aci.k1.encrypted-bootstrap.v1', 'status': 'READ_ONLY_STUDIO_CONTRACT',
                         'nonce': os.environ['NOX_PROBE_NONCE'], 'source_sha': os.environ.get('NOX_SOURCE_SHA'),
                         'run_id': os.environ.get('NOX_RUN_ID'), 'observed_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                         'encrypted_bundle': envelope, 'detail_sha256': sha(raw), 'detail_bytes': len(raw),
@@ -399,8 +396,6 @@ jobs:
               for index, start in enumerate(range(0, len(payload), 4096)):
                   print('NOX_ACI_ENCRYPTED_REPORT_CHUNK', index, payload[start:start+4096], flush=True)
               print('NOX_ACI_ENCRYPTED_REPORT_COMPLETE', sha(encoded), flush=True)
-              if detail['status'] != 'TWO_FLUX_STAGING_FILES_REMOVED':
-                  raise SystemExit(2)
           
           emit_inventory()
           PY
