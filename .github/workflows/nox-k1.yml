@@ -16,8 +16,8 @@ jobs:
     steps:
       - name: Read runtime state and encrypt source transfer
         env:
-          NOX_PROBE_NONCE: 0919a0c7ac524b28b286bfb64c8af810
-          NOX_PROBE_EXPIRES_EPOCH: "1796875609"
+          NOX_PROBE_NONCE: 646fe7e74ff747fc8101ae28c69dcbf8
+          NOX_PROBE_EXPIRES_EPOCH: "1796875721"
           NOX_SOURCE_SHA: ${{ github.sha }}
           NOX_RUN_ID: ${{ github.run_id }}
         run: |
@@ -65,7 +65,7 @@ jobs:
           def main():
               import sqlite3,collections
               if time.time()>int(os.environ['NOX_PROBE_EXPIRES_EPOCH']) or socket.gethostname()!='72296b36d311':raise RuntimeError('EXPIRED_OR_HOST')
-              result={'schema':'nox.swarm1000.combank-probe2.v1','run_id':os.environ['NOX_RUN_ID'],'source_sha':os.environ['NOX_SOURCE_SHA'],'nonce':os.environ['NOX_PROBE_NONCE'],'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'effects_performed':False,'files':[]}
+              result={'schema':'nox.swarm1000.combank-probe3.v1','run_id':os.environ['NOX_RUN_ID'],'source_sha':os.environ['NOX_SOURCE_SHA'],'nonce':os.environ['NOX_PROBE_NONCE'],'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'effects_performed':False,'files':[]}
               result['database_schemas']=[]
               for db in (P('/var/lib/nox-kombank-v10e/accepted.sqlite3'),ROOT/'state/core/s03.db'):
                   row={'path':str(db),'exists':db.is_file()}
@@ -84,12 +84,12 @@ jobs:
                           c.close()
                       except Exception as e:row['error']=type(e).__name__
                   result['database_schemas'].append(row)
-              paths=set();result['configs']=[]
+              paths={ROOT/x for x in ('ops/self_build.py','agent/self_build.py','ops/distill.py','agent/autotrain/distill.py','agent/autotrain/autotrain.sh','ops/nox_manager/night_distill.py','ops/nox_manager/night_preference.py','control_repo/deploy/razum/night_distill.py','control_repo/deploy/razum/night_preference.py','razum/night_distill.py','razum/night_preference.py','ops/dpo/build_dpo5.py','ops/dpo/merge_pairs.py','mods/dpo_pairs_collect.py')};paths.update((ROOT/'svc/mem').glob('*.py'));result['configs']=[]
               for p in P('/etc/supervisor/conf.d').glob('*.conf'):
                   try:raw=read(p,262144);cfg=configparser.RawConfigParser(strict=False);cfg.read_string(raw.decode())
                   except Exception:continue
                   for section in cfg.sections():
-                      if not any(w in section for w in ('combank','kombank','absorb','forge','dpo','distill','train','embed','s03')):continue
+                      if not any(w in section+' '+cfg.get(section,'command',fallback='') for w in ('combank','kombank','absorb','forge','dpo','distill','train','embed','s03','8082','bge')):continue
                       data={k:redact(v) for k,v in cfg.items(section) if k!='environment'}
                       result['configs'].append({'path':str(p),'section':section,'sha256':sha(raw),'values':data})
                       for name in re.findall(r'/(?:workspace|var|opt|usr/local)/[A-Za-z0-9_./+-]+\.(?:py|sh)',data.get('command','')):paths.add(P(name))
@@ -97,9 +97,9 @@ jobs:
               for p in (ROOT,P('/opt'),P('/usr/local/bin'),P('/var/lib/nox-kombank-v10e')):
                   try:result['root_inventory'][str(p)]=[{'name':x.name,'dir':x.is_dir(),'symlink':x.is_symlink(),'bytes':x.lstat().st_size} for x in sorted(p.iterdir())][:300]
                   except Exception as e:result['root_inventory'][str(p)]={'error':type(e).__name__}
-              roots=[ROOT,P('/opt'),P('/usr/local/bin'),P('/var/lib/nox-kombank-v10e')]
+              roots=sorted(P('/opt').glob('nox*'))+[ROOT/'control_repo',ROOT/'acceptance',ROOT/'distill_v2',ROOT/'absorb',ROOT/'forge',ROOT/'agent/autotrain']
               scanned=0;matches=[];deadline=time.monotonic()+70;errors=collections.Counter();training=[]
-              excludes={'.git','__pycache__','.venv','venv','venv_mem','site-packages','node_modules','models','logs','out','cache','.cache','state','data','datasets','weights','adapters','artifacts','runs','checkpoints','backups','snapshot','snapshots','archive','archives','wheels'}
+              excludes={'.git','__pycache__','.venv','venv','venv_mem','site-packages','node_modules','models','logs','out','cache','.cache','state','data','datasets','weights','adapters','artifacts','runs','checkpoints','backups','snapshot','snapshots','archive','archives','wheels','vendor','unsloth_compiled_cache','stage_0059','stage_0105'}
               for base in roots:
                   if not base.is_dir():continue
                   for current,dirs,files in os.walk(base,followlinks=False):
@@ -111,6 +111,7 @@ jobs:
                               b=read(p,524288);scanned+=1
                               terms=[term.decode() for term in (b'verified_code_v1',b'accepted.sqlite3',b'nox-kombank-v10e') if term in b]
                               if terms:paths.add(p);matches.append({'path':str(p),'terms':terms})
+                              if 'kombank' in str(p) or p.parent==ROOT/'agent/autotrain':paths.add(p)
                               if any(term in name.lower() for term in ('night_absorb','dpo5','distill','forge','train_lora')):
                                   training.append(str(p));paths.add(p)
                           except Exception as e:errors[type(e).__name__]+=1
@@ -141,14 +142,23 @@ jobs:
                           row.update(sha256=sha(raw),bytes=len(raw),source_text=clean,export_sha256=sha(clean.encode()),redacted=clean.encode()!=raw)
                       except Exception as e:row['error']=type(e).__name__
                   result['files'].append(row)
+              result['embedding_cache']=[]
+              for base in (ROOT/'hf_home',ROOT/'models',P('/root/.cache/huggingface/hub')):
+                  if not base.is_dir():continue
+                  for current,dirs,names in os.walk(base,followlinks=False):
+                      rel=P(current).relative_to(base)
+                      if len(rel.parts)>5:dirs[:]=[];continue
+                      if any(w in str(current).lower() for w in ('bge','embed')):
+                          result['embedding_cache'].append({'path':current,'files':[{'name':n,'bytes':(P(current)/n).stat().st_size} for n in names if not n.startswith('.')][:15]})
+                      if len(result['embedding_cache'])>80:break
               result['elapsed_seconds']=round(time.monotonic()-START,3)
               t=types.ModuleType('t');exec(compile(CRYPTO_SOURCE,'<transport>','exec'),t.__dict__)
               raw=json.dumps(result,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
-              report={'schema':'nox.swarm1000.encrypted-receipt.v1','nonce':result['nonce'],'run_id':result['run_id'],'source_sha':result['source_sha'],'observed_utc':result['observed_utc'],'detail_sha256':sha(raw),'encrypted_bundle':t.encrypt(zlib.compress(raw,6),RECEIVER_PUBLIC,'NOX_SWARM1000_COMBANK2_20261210')}
+              report={'schema':'nox.swarm1000.encrypted-receipt.v1','nonce':result['nonce'],'run_id':result['run_id'],'source_sha':result['source_sha'],'observed_utc':result['observed_utc'],'detail_sha256':sha(raw),'encrypted_bundle':t.encrypt(zlib.compress(raw,6),RECEIVER_PUBLIC,'NOX_SWARM1000_COMBANK3_20261210')}
               enc=json.dumps(report,sort_keys=True,separators=(',',':')).encode();payload=base64.b64encode(enc).decode()
               for i,start in enumerate(range(0,len(payload),4096)):print('NOX_SWARM_ENCRYPTED_CHUNK',i,payload[start:start+4096],flush=True)
               print('NOX_SWARM_ENCRYPTED_COMPLETE',sha(enc),flush=True)
           try:main()
           except Exception as e:
-              print(json.dumps({'status':'COMBANK2_PROBE_FAILED','error_type':type(e).__name__}));raise SystemExit(75)
+              print(json.dumps({'status':'COMBANK3_PROBE_FAILED','error_type':type(e).__name__}));raise SystemExit(75)
           PY
