@@ -80,6 +80,7 @@ jobs:
                   result['runtime_provenance']=fixed_json(root/'state/core/llama_runtime.provenance.v7.json')
                   result['post096_report']=fixed_json(root/'control_reports/NOX_POST096_INTEGRATION_07_20261210.json')
                   feed=root/'state/task_admin/idlefeeding_v7'
+                  result['idlefeeding_status']=fixed_json(feed/'status.json',262144)
                   result['idlefeeding_consumer']=fixed_json(feed/'consumer.json',65536)
                   result['idlefeeding_launch']=fixed_json(feed/'launch.json',65536)
                   result['idlefeeding_hold']=fixed_json(feed/'maintenance_hold.json',262144)
