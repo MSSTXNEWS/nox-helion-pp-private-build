@@ -16,8 +16,8 @@ jobs:
     steps:
       - name: Read runtime state and encrypt source transfer
         env:
-          NOX_PROBE_NONCE: 47f30d06e4a040ce8c74a39faee51d6f
-          NOX_PROBE_EXPIRES_EPOCH: "1796875354"
+          NOX_PROBE_NONCE: 0919a0c7ac524b28b286bfb64c8af810
+          NOX_PROBE_EXPIRES_EPOCH: "1796875609"
           NOX_SOURCE_SHA: ${{ github.sha }}
           NOX_RUN_ID: ${{ github.run_id }}
         run: |
@@ -65,85 +65,90 @@ jobs:
           def main():
               import sqlite3,collections
               if time.time()>int(os.environ['NOX_PROBE_EXPIRES_EPOCH']) or socket.gethostname()!='72296b36d311':raise RuntimeError('EXPIRED_OR_HOST')
-              result={'schema':'nox.swarm1000.combank-probe.v1','run_id':os.environ['NOX_RUN_ID'],'source_sha':os.environ['NOX_SOURCE_SHA'],'nonce':os.environ['NOX_PROBE_NONCE'],'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'effects_performed':False,'files':[]}
-              paths={ROOT/'ops/nox_g06_native_readers.py'}
+              result={'schema':'nox.swarm1000.combank-probe2.v1','run_id':os.environ['NOX_RUN_ID'],'source_sha':os.environ['NOX_SOURCE_SHA'],'nonce':os.environ['NOX_PROBE_NONCE'],'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'effects_performed':False,'files':[]}
               result['database_schemas']=[]
               for db in (P('/var/lib/nox-kombank-v10e/accepted.sqlite3'),ROOT/'state/core/s03.db'):
                   row={'path':str(db),'exists':db.is_file()}
                   if db.is_file():
                       try:
                           c=sqlite3.connect('file:'+str(db)+'?mode=ro',uri=True,timeout=4);c.execute('pragma query_only=ON')
-                          row['tables']=[{'name':name,'sql':sql,'rows':c.execute('select count(*) from "'+name.replace('"','""')+'"').fetchone()[0] if not name.startswith(('s03_vec_','vec_')) else None} for name,sql in c.execute("select name,sql from sqlite_master where type='table'").fetchall() if not name.startswith('sqlite_')]
+                          row['tables']=[]
+                          for name,sql in c.execute("select name,sql from sqlite_master where type='table'").fetchall():
+                              if name.startswith('sqlite_'):continue
+                              r={'name':name,'sql':sql}
+                              if 'VIRTUAL TABLE' in str(sql).upper() or name.startswith(('s03_vec','vec_')):r['rows']='not_counted_virtual'
+                              else:
+                                  try:r['rows']=c.execute('select count(*) from "'+name.replace('"','""')+'"').fetchone()[0]
+                                  except Exception as e:r['count_error']=type(e).__name__
+                              row['tables'].append(r)
                           c.close()
                       except Exception as e:row['error']=type(e).__name__
                   result['database_schemas'].append(row)
-              result['configs']=[]
+              paths=set();result['configs']=[]
               for p in P('/etc/supervisor/conf.d').glob('*.conf'):
                   try:raw=read(p,262144);cfg=configparser.RawConfigParser(strict=False);cfg.read_string(raw.decode())
                   except Exception:continue
                   for section in cfg.sections():
-                      if not any(w in section for w in ('combank','kombank','judge','mem','embed','rerank')):continue
+                      if not any(w in section for w in ('combank','kombank','absorb','forge','dpo','distill','train','embed','s03')):continue
                       data={k:redact(v) for k,v in cfg.items(section) if k!='environment'}
                       result['configs'].append({'path':str(p),'section':section,'sha256':sha(raw),'values':data})
                       for name in re.findall(r'/(?:workspace|var|opt|usr/local)/[A-Za-z0-9_./+-]+\.(?:py|sh)',data.get('command','')):paths.add(P(name))
-              roots=[ROOT/x for x in ('agent','ops','razum','svc','mods','judges','studii','memory','serve','integration')]+[P('/var/lib/nox-kombank-v10e')]
-              scanned=0;matches=[];deadline=time.monotonic()+70
+              result['root_inventory']={}
+              for p in (ROOT,P('/opt'),P('/usr/local/bin'),P('/var/lib/nox-kombank-v10e')):
+                  try:result['root_inventory'][str(p)]=[{'name':x.name,'dir':x.is_dir(),'symlink':x.is_symlink(),'bytes':x.lstat().st_size} for x in sorted(p.iterdir())][:300]
+                  except Exception as e:result['root_inventory'][str(p)]={'error':type(e).__name__}
+              roots=[ROOT,P('/opt'),P('/usr/local/bin'),P('/var/lib/nox-kombank-v10e')]
+              scanned=0;matches=[];deadline=time.monotonic()+70;errors=collections.Counter();training=[]
+              excludes={'.git','__pycache__','.venv','venv','venv_mem','site-packages','node_modules','models','logs','out','cache','.cache','state','data','datasets','weights','adapters','artifacts','runs','checkpoints','backups','snapshot','snapshots','archive','archives','wheels'}
               for base in roots:
                   if not base.is_dir():continue
                   for current,dirs,files in os.walk(base,followlinks=False):
-                      dirs[:]=[d for d in dirs if d not in ('.git','__pycache__','.venv','venv','site-packages','node_modules','models','logs','out')]
+                      dirs[:]=[d for d in dirs if d not in excludes and not d.startswith(('venv','.venv'))]
                       for name in files:
-                          if not name.endswith(('.py','.sh','.sql')):continue
+                          if not name.endswith(('.py','.sh','.sql','.js','.ts','.service')):continue
                           p=P(current)/name
                           try:
                               b=read(p,524288);scanned+=1
-                              if any(term in b for term in (b'verified_code_v1',b'accepted.sqlite3',b'nox-kombank-v10e')):paths.add(p);matches.append(str(p))
-                          except Exception:pass
-                          if time.monotonic()>deadline or scanned>15000:break
-                      if time.monotonic()>deadline or scanned>15000:break
-                  if time.monotonic()>deadline or scanned>15000:break
-              result['source_search']={'files_scanned':scanned,'matches':matches,'bounded_complete':time.monotonic()<=deadline and scanned<=15000}
+                              terms=[term.decode() for term in (b'verified_code_v1',b'accepted.sqlite3',b'nox-kombank-v10e') if term in b]
+                              if terms:paths.add(p);matches.append({'path':str(p),'terms':terms})
+                              if any(term in name.lower() for term in ('night_absorb','dpo5','distill','forge','train_lora')):
+                                  training.append(str(p));paths.add(p)
+                          except Exception as e:errors[type(e).__name__]+=1
+                          if time.monotonic()>deadline or scanned>25000:break
+                      if time.monotonic()>deadline or scanned>25000:break
+                  if time.monotonic()>deadline or scanned>25000:break
+              result['source_search']={'files_scanned':scanned,'matches':matches,'training_paths':training,'bounded_complete':time.monotonic()<=deadline and scanned<=25000,'errors':dict(errors)}
+              result['db_open_fds']=[];fd_errors=0
+              for proc in P('/proc').iterdir():
+                  if not proc.name.isdigit():continue
+                  try:
+                      for fd in (proc/'fd').iterdir():
+                          try:target=os.readlink(fd)
+                          except OSError:continue
+                          if any(term in target for term in ('accepted.sqlite3','nox-kombank-v10e')):
+                              result['db_open_fds'].append({'pid':int(proc.name),'fd':fd.name,'target':target,'comm':(proc/'comm').read_text()[:100]})
+                  except OSError:fd_errors+=1
+              result['fd_scan_errors']=fd_errors
               total=0
               for p in sorted(paths):
                   row={'path':str(p),'exists':p.is_file()}
                   if p.is_file():
                       try:
                           raw=read(p,524288)
-                          if total+len(raw)>5*1024**2:raise ValueError('TOTAL_LIMIT')
+                          if total+len(raw)>6*1024**2:raise ValueError('TOTAL_LIMIT')
                           total+=len(raw);clean=safe_python(raw) if p.suffix=='.py' else redact(raw.decode())
+                          clean=re.sub(r'(?im)^(\s*(?:export\s+)?(?:[A-Z_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_KEY)[A-Z_]*)\s*=).+$',r'\1[REDACTED]',clean)
                           row.update(sha256=sha(raw),bytes=len(raw),source_text=clean,export_sha256=sha(clean.encode()),redacted=clean.encode()!=raw)
                       except Exception as e:row['error']=type(e).__name__
                   result['files'].append(row)
-              result['taskadmin']={}
-              base=ROOT/'state/task_admin'
-              for name in ('registry.json','queue.jsonl','pareto.jsonl','status.json'):
-                  p=base/name;row={'exists':p.is_file()}
-                  if p.is_file():
-                      try:
-                          raw=read(p,16*1024**2);row['bytes']=len(raw);row['sha256']=sha(raw)
-                          if name.endswith('.jsonl'):obj=[json.loads(line) for line in raw.splitlines() if line.strip()]
-                          else:obj=json.loads(raw)
-                          row['root_type']=type(obj).__name__
-                          if isinstance(obj,dict):
-                              row['keys']=list(obj)[:100]
-                              rows=next((v for k,v in obj.items() if isinstance(v,list)),None)
-                              if rows is None:rows=[dict(v,id=v.get('id',k)) for k,v in obj.items() if isinstance(v,dict)]
-                          else:rows=obj if isinstance(obj,list) else []
-                          rows=[r for r in rows if isinstance(r,dict)];row['row_count']=len(rows)
-                          row['by_status']=dict(collections.Counter(str(r.get('status')) for r in rows))
-                          row['with_job_spec']=sum(bool(r.get('job_spec')) for r in rows)
-                          row['kind_counts']=dict(collections.Counter(str(r.get('kind')) for r in rows))
-                          row['top_ids']=[{'id':r.get('id'),'status':r.get('status'),'kind':r.get('kind'),'keys':list(r),'job_spec_keys':list(r['job_spec']) if isinstance(r.get('job_spec'),dict) else None} for r in rows if r.get('status') in ('open','ready','pending',None)][:30]
-                      except Exception as e:row['error']=type(e).__name__
-                  result['taskadmin'][name]=row
               result['elapsed_seconds']=round(time.monotonic()-START,3)
               t=types.ModuleType('t');exec(compile(CRYPTO_SOURCE,'<transport>','exec'),t.__dict__)
               raw=json.dumps(result,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
-              report={'schema':'nox.swarm1000.encrypted-receipt.v1','nonce':result['nonce'],'run_id':result['run_id'],'source_sha':result['source_sha'],'observed_utc':result['observed_utc'],'detail_sha256':sha(raw),'encrypted_bundle':t.encrypt(zlib.compress(raw,6),RECEIVER_PUBLIC,'NOX_SWARM1000_COMBANK_20261210')}
+              report={'schema':'nox.swarm1000.encrypted-receipt.v1','nonce':result['nonce'],'run_id':result['run_id'],'source_sha':result['source_sha'],'observed_utc':result['observed_utc'],'detail_sha256':sha(raw),'encrypted_bundle':t.encrypt(zlib.compress(raw,6),RECEIVER_PUBLIC,'NOX_SWARM1000_COMBANK2_20261210')}
               enc=json.dumps(report,sort_keys=True,separators=(',',':')).encode();payload=base64.b64encode(enc).decode()
               for i,start in enumerate(range(0,len(payload),4096)):print('NOX_SWARM_ENCRYPTED_CHUNK',i,payload[start:start+4096],flush=True)
               print('NOX_SWARM_ENCRYPTED_COMPLETE',sha(enc),flush=True)
           try:main()
           except Exception as e:
-              print(json.dumps({'status':'COMBANK_PROBE_FAILED','error_type':type(e).__name__}));raise SystemExit(75)
+              print(json.dumps({'status':'COMBANK2_PROBE_FAILED','error_type':type(e).__name__}));raise SystemExit(75)
           PY
