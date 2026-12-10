@@ -79,6 +79,10 @@ jobs:
                   result['runtime_backport']=fixed_json(state/'runtime_backport07/transaction.json')
                   result['runtime_provenance']=fixed_json(root/'state/core/llama_runtime.provenance.v7.json')
                   result['post096_report']=fixed_json(root/'control_reports/NOX_POST096_INTEGRATION_07_20261210.json')
+                  maintenance=fixed_json(root/'state/model_assets_v5/maintenance.json',262144)
+                  result['main096_maintenance']=None if maintenance is None else {
+                      'path':maintenance['path'],'sha256':maintenance['sha256'],'bytes':maintenance['bytes'],
+                      'data':{key:maintenance['data'].get(key) for key in ('schema','state','pid','start_ticks','started','expires','code_committed')}}
                   row=(result['main096_coordinator'] or {}).get('data',{})
                   digest=row.get('manifest_sha256')
                   if isinstance(digest,str) and scope['HEX'].fullmatch(digest):result['main096_completion']=fixed_json(state/'packages'/digest/'completion.json')
