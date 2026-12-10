@@ -1,4 +1,4 @@
-name: NOX K1 generated source deployment
+name: NOX K1 SWARM1000 read-only census
 on:
   push:
     branches: [codex/nox-aci-k1-preflight-20261210]
@@ -12,78 +12,106 @@ jobs:
   run:
     if: github.repository == 'MSSTXNEWS/nox-helion-pp-private-build' && github.actor == 'MSSTXNEWS' && github.actor_id == '340718567' && github.event_name == 'push'
     runs-on: [self-hosted, k1]
-    timeout-minutes: 7
+    timeout-minutes: 5
     steps:
-      - name: Install pinned nox_gen and check native owner peer boundary
+      - name: Read runtime state and encrypt source transfer
         env:
-          NOX_PROBE_NONCE: c519fdccc8d04806aa0a442f7194aea4
-          NOX_PROBE_EXPIRES_EPOCH: "1796874098"
+          NOX_PROBE_NONCE: 7a857e02d3424baa86ab5a6aaa6f9cc7
+          NOX_PROBE_EXPIRES_EPOCH: "1796874785"
           NOX_SOURCE_SHA: ${{ github.sha }}
           NOX_RUN_ID: ${{ github.run_id }}
         run: |
           python3 -I -B - <<'PY'
           CRYPTO_SOURCE='"""Task-scoped confidential file transport using OpenSSL and stdlib only.\n\nRSA-OAEP-SHA256 wraps independent AES-256-CBC and HMAC-SHA256 keys. The HMAC\nauthenticates the complete envelope before CBC decryption. Public source\nmanifests and receiver-side expected hashes still gate every executable file.\nPrivate keys and plaintext are never returned by command diagnostics.\n"""\nimport base64\nimport hashlib\nimport hmac\nimport json\nimport os\nimport pathlib\nimport stat\nimport subprocess\nimport tempfile\n\nSCHEMA = \'nox.aci.confidential-transport.v1\'\nMAX_BYTES = 8 * 1024 * 1024\nFIELDS = {\'schema\', \'context\', \'recipient_public_sha256\', \'plaintext_sha256\',\n          \'plaintext_bytes\', \'encrypted_key_b64\', \'ciphertext_b64\', \'hmac_sha256\'}\n\n\ndef sha(raw):\n    return hashlib.sha256(raw).hexdigest()\n\n\ndef canonical(obj):\n    return json.dumps(obj, sort_keys=True, separators=(\',\', \':\'), ensure_ascii=True).encode()\n\n\ndef openssl(args, raw=None):\n    p = subprocess.run([\'openssl\', *args], input=raw, capture_output=True, timeout=30)\n    if p.returncode:\n        raise RuntimeError(\'OPENSSL_OPERATION_FAILED\')\n    return p.stdout\n\n\ndef keypair(directory):\n    directory = pathlib.Path(directory)\n    if directory.is_symlink(): raise RuntimeError(\'SYMLINK_KEY_DIRECTORY\')\n    directory.mkdir(mode=0o700, parents=True, exist_ok=True)\n    if stat.S_IMODE(directory.stat().st_mode) & 0o077:\n        raise RuntimeError(\'KEY_DIRECTORY_PERMISSIONS\')\n    private = directory / \'k1-private.pem\'\n    if private.is_symlink(): raise RuntimeError(\'SYMLINK_PRIVATE_KEY\')\n    if not private.exists():\n        fd, temp = tempfile.mkstemp(prefix=\'.rsa_\', dir=directory)\n        os.close(fd)\n        try:\n            openssl([\'genpkey\', \'-algorithm\', \'RSA\', \'-pkeyopt\', \'rsa_keygen_bits:3072\', \'-out\', temp])\n            os.chmod(temp, 0o600)\n            os.replace(temp, private)\n        finally:\n            if os.path.exists(temp): os.unlink(temp)\n    if not stat.S_ISREG(private.stat().st_mode) or stat.S_IMODE(private.stat().st_mode) & 0o077:\n        raise RuntimeError(\'PRIVATE_KEY_PERMISSIONS\')\n    public = openssl([\'pkey\', \'-in\', str(private), \'-pubout\'])\n    return {\'private_path\': str(private), \'public_pem\': public.decode(\'ascii\'), \'public_sha256\': sha(public)}\n\n\ndef encrypt(raw, public_pem, context):\n    if type(raw) is not bytes or not 1 <= len(raw) <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_LIMIT\')\n    if type(context) is not str or not 1 <= len(context) <= 200:\n        raise ValueError(\'TRANSPORT_CONTEXT\')\n    if isinstance(public_pem, str): public_pem = public_pem.encode(\'ascii\')\n    aes_key, iv, mac_key = os.urandom(32), os.urandom(16), os.urandom(32)\n    with tempfile.NamedTemporaryFile(prefix=\'nox-aci-public-\', mode=\'wb\') as f:\n        f.write(public_pem); f.flush()\n        wrapped = openssl([\'pkeyutl\', \'-encrypt\', \'-pubin\', \'-inkey\', f.name,\n            \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n            \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], aes_key + iv + mac_key)\n    ciphertext = openssl([\'enc\', \'-aes-256-cbc\', \'-e\', \'-nosalt\', \'-K\', aes_key.hex(), \'-iv\', iv.hex()], raw)\n    body = {\'schema\': SCHEMA, \'context\': context, \'recipient_public_sha256\': sha(public_pem),\n            \'plaintext_sha256\': sha(raw), \'plaintext_bytes\': len(raw),\n            \'encrypted_key_b64\': base64.b64encode(wrapped).decode(\'ascii\'),\n            \'ciphertext_b64\': base64.b64encode(ciphertext).decode(\'ascii\')}\n    body[\'hmac_sha256\'] = hmac.new(mac_key, canonical(body), hashlib.sha256).hexdigest()\n    return body\n\n\ndef decrypt(envelope, private_path, expected_context, expected_public_sha256=None):\n    if type(envelope) is not dict or set(envelope) != FIELDS or envelope.get(\'schema\') != SCHEMA:\n        raise ValueError(\'TRANSPORT_SCHEMA\')\n    if envelope.get(\'context\') != expected_context:\n        raise ValueError(\'TRANSPORT_CONTEXT_MISMATCH\')\n    if expected_public_sha256 and envelope.get(\'recipient_public_sha256\') != expected_public_sha256:\n        raise ValueError(\'TRANSPORT_RECIPIENT_MISMATCH\')\n    if type(envelope.get(\'plaintext_bytes\')) is not int or not 1 <= envelope[\'plaintext_bytes\'] <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_SIZE\')\n    for key in (\'encrypted_key_b64\', \'ciphertext_b64\'):\n        if type(envelope[key]) is not str or len(envelope[key]) > MAX_BYTES * 2:\n            raise ValueError(\'TRANSPORT_CIPHERTEXT_LIMIT\')\n    wrapped = base64.b64decode(envelope[\'encrypted_key_b64\'], validate=True)\n    ciphertext = base64.b64decode(envelope[\'ciphertext_b64\'], validate=True)\n    if not 256 <= len(wrapped) <= 1024 or len(ciphertext) > MAX_BYTES + 16:\n        raise ValueError(\'TRANSPORT_CIPHERTEXT_SIZE\')\n    private_path = pathlib.Path(private_path)\n    if private_path.is_symlink() or not private_path.is_file():\n        raise ValueError(\'TRANSPORT_PRIVATE_KEY_TYPE\')\n    keys = openssl([\'pkeyutl\', \'-decrypt\', \'-inkey\', str(private_path),\n        \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n        \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], wrapped)\n    if len(keys) != 80: raise ValueError(\'TRANSPORT_KEY_LENGTH\')\n    body = {k: v for k, v in envelope.items() if k != \'hmac_sha256\'}\n    tag = hmac.new(keys[48:], canonical(body), hashlib.sha256).hexdigest()\n    if type(envelope[\'hmac_sha256\']) is not str or not hmac.compare_digest(tag, envelope[\'hmac_sha256\']):\n        raise ValueError(\'TRANSPORT_AUTHENTICATION_FAILED\')\n    raw = openssl([\'enc\', \'-aes-256-cbc\', \'-d\', \'-nosalt\', \'-K\', keys[:32].hex(), \'-iv\', keys[32:48].hex()], ciphertext)\n    if len(raw) != envelope[\'plaintext_bytes\'] or sha(raw) != envelope[\'plaintext_sha256\']:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_HASH_MISMATCH\')\n    return raw\n'
-          RECEIVER_PUBLIC='-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtTlC7my2TaR66sEDV+ys\nUM3tex8qackAxHNU1Oqza3Gq0TdtVZBu4axpb8Cx53rF5GPmI3OuV+aXcaWhLG3L\nMVTgdHdk4rR6Hb92xWRpFaEgBJjaan4OQYfi2u0MP73W3u/070TdHumWIPuajogC\ndmVHPKbPTEs/ytIy68Wt2OTDnlC4+SBZVltqYywF3/ysY/534b8ad8kkrlGMD0kM\nZsxGE5kbTRjOnmuZfUdxViuLnEACHKrpZqSAyVScRSYJIXVwDzPYUjLHnMxYWz5j\ns9xhn+fHMKPbHPc3WyOfIACkAAD6VQUc3/l+C1lM4k8casmnHJOvgJsieDOdr57O\nhuCVtG0H8VGDRe4nqjxDOjVMfDku4uMnvGfnTdUTvlyBckOpFMTVZeoMkf/FjMU0\n6XyvNQosAuWJhYpwd1dhN/xuNNIkChw7nIm+HBbuz8E9HGSvCDQaJRTTmBwKzu2z\nmeZ4SaTOqiEXNc8nr2uk/c3ldQnvIJFiJOYJp+S1/D97AgMBAAE=\n-----END PUBLIC KEY-----\n'
-          META={'context': 'NOX_K1_SOURCE_STAGE_PACKAGE_20261210', 'artifact_bytes': 4338752, 'artifact_sha256': 'ca788b152f2ad2ba89f69d2a723f5f75359b2da6ba22c547727ad7564784b8f7', 'plaintext_sha256': 'dafaf08553e347f2b96284a2716d0edd055f09ed8cae6d32cac4d58a77268d12', 'manifest_sha256': '1d3f0bdaeffd1fe18effdae19f92a75bacba3374db9e863e2a323de09de859f4', 'source_bundle_sha256': '23356299fbea25cd7c72f790e53435c27fe77c8f426ee25f3e77a9baf82d831d', 'files': 28, 'stage_apply_sha256': '20a1c56e72a46c2bd54cf6a1959531ccae4a6b557e636f8e5eb0b390eec3746a'}
-          ARTIFACT_URL='https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/31c63d1e59403873b5467b4196997abbb50de567/control/artifacts/nox-source-stage-ca788b152f2a.encrypted.json'
-          import base64,datetime,hashlib,io,json,os,pathlib,socket,stat,sys,tempfile,time,types,urllib.request,zipfile,zlib
-          P=pathlib.Path
-          def sha(raw):return hashlib.sha256(raw).hexdigest()
-          if socket.gethostname()!='72296b36d311' or os.geteuid()!=0:raise RuntimeError('WRONG_TARGET')
-          if sha(P('/proc/sys/kernel/random/boot_id').read_bytes())!='81d6cc9d59689558b95f58cea7863d3e73f42d0505bd2167309f8dea143011eb':raise RuntimeError('WRONG_BOOT')
-          if time.time()>int(os.environ['NOX_PROBE_EXPIRES_EPOCH']):raise RuntimeError('EXPIRED')
-          t=types.ModuleType('crypto');exec(compile(CRYPTO_SOURCE,'<pinned-crypto>','exec'),t.__dict__)
-          with urllib.request.urlopen(ARTIFACT_URL,timeout=30) as response:
-              artifact=response.read(META['artifact_bytes']+1)
-          if len(artifact)!=META['artifact_bytes'] or sha(artifact)!=META['artifact_sha256']:raise RuntimeError('ARTIFACT_DIGEST_MISMATCH')
-          encrypted=json.loads(artifact)
-          packed=t.decrypt(encrypted,'/workspace/nox/state/ops/aci-transport-20261210/k1-private.pem',META['context'],'9439b444f21e310b8659c0b34a3a17de9f7efd6e2783a283bbdc68a97ffdfa7c')
-          if sha(packed)!=META['plaintext_sha256']:raise RuntimeError('PACKAGE_DIGEST_MISMATCH')
-          raw=zlib.decompress(packed)
-          if len(raw)>32*1024*1024:raise RuntimeError('PACKAGE_LIMIT')
-          entries={}
-          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-              if not 1<=len(archive.infolist())<=64:raise RuntimeError('PACKAGE_ENTRIES')
-              total=0
-              for entry in archive.infolist():
-                  name=entry.filename;p=pathlib.PurePosixPath(name)
-                  if p.is_absolute() or p.as_posix()!=name or '..' in p.parts or '\x00' in name or '\\' in name or entry.is_dir() or name in entries:raise RuntimeError('PACKAGE_PATH')
-                  total+=entry.file_size
-                  if total>64*1024*1024 or entry.file_size>16*1024*1024 or entry.flag_bits&1:raise RuntimeError('PACKAGE_SIZE')
-                  if stat.S_IFMT(entry.external_attr>>16) not in (0,stat.S_IFREG):raise RuntimeError('PACKAGE_TYPE')
-                  entries[name]=archive.read(entry)
-          manifest_raw=entries.pop('package_manifest.json')
-          if sha(manifest_raw)!=META['manifest_sha256']:raise RuntimeError('MANIFEST_PIN')
-          manifest=json.loads(manifest_raw)
-          if {x['path'] for x in manifest['files']}!=set(entries):raise RuntimeError('MANIFEST_SET')
-          for item in manifest['files']:
-              b=entries[item['path']]
-              if len(b)!=item['bytes'] or sha(b)!=item['sha256']:raise RuntimeError('FILE_PIN')
-          if sha(entries['native_stage_apply.py'])!=META['stage_apply_sha256']:raise RuntimeError('ACTION_PIN')
-          os.umask(0o077)
-          base=P('/opt/nox-megaprint-work')
-          if not base.exists():base.mkdir(mode=0o700)
-          for parent in (base,*base.parents):
-              s=parent.lstat()
-              if not stat.S_ISDIR(s.st_mode) or s.st_uid!=0 or s.st_mode&0o022:raise RuntimeError('STAGING_PARENT')
-          begin=time.monotonic()
-          with tempfile.TemporaryDirectory(prefix='source-stage-',dir=base) as directory:
-              for name,b in entries.items():
-                  path=P(directory)/name;path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
-                  with path.open('xb') as stream:stream.write(b)
-              m=types.ModuleType('native_stage');m.__file__=str(P(directory)/'native_stage_apply.py')
-              exec(compile(entries['native_stage_apply.py'],m.__file__,'exec'),m.__dict__)
-              try:detail=m.run(directory,manifest)
-              except Exception as error:detail={'schema':'nox.k1.generated-source-deployment.v1','status':'STAGE_REFUSED','error_type':type(error).__name__,'error':str(error)[:1000],'native_accepted':False}
-          detail['hostname']=socket.gethostname();detail['boot_id_sha256']=sha(P('/proc/sys/kernel/random/boot_id').read_bytes())
-          detail['temporary_package_removed']=not P(directory).exists()
-          raw=json.dumps(detail,ensure_ascii=True,sort_keys=True,separators=(',',':')).encode()
-          report={'schema':'nox.aci.k1.encrypted-bootstrap.v1','nonce':os.environ['NOX_PROBE_NONCE'],
-           'status':detail['status'],'source_sha':os.environ['NOX_SOURCE_SHA'],'run_id':os.environ['NOX_RUN_ID'],
-           'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
-           'detail_sha256':sha(raw),'detail_bytes':len(raw),'elapsed_seconds':round(time.monotonic()-begin,3),
-           'encrypted_bundle':t.encrypt(zlib.compress(raw,6),RECEIVER_PUBLIC,'NOX_K1_SOURCE_STAGE_RECEIPT_20261210')}
-          encoded=json.dumps(report,sort_keys=True,separators=(',',':')).encode();payload=base64.b64encode(encoded).decode()
-          for i,start in enumerate(range(0,len(payload),4096)):print('NOX_ACI_ENCRYPTED_REPORT_CHUNK',i,payload[start:start+4096],flush=True)
-          print('NOX_ACI_ENCRYPTED_REPORT_COMPLETE',sha(encoded),flush=True)
+          RECEIVER_PUBLIC='-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA9F0dwZoSkMtuD1suY45I\nRMm2+HqCL46z2YWnFBIUL2QxK7yo3ftA21mmlrI2BTvC6vuBmXIk6CYVlJR/2zz3\n4D8FS8Qum5HhAw/1c44vDGt7KyHeqltqplGOPC4knODFFSp2CSr9L2eA8IvzhIxg\nNfOV1B3WaIIXy1LdIkVeLhCFDXhInw2VI/ruRfqhCU6bq//rmAegJNh8DJhnl0qV\nYeLY0U+5B5cDcd71gIuH+Y+WSHjoc3BzRWc0VuVP9hHljlmVo0kTnW81z9EwhJOh\nEU3ob6LAse5aOOgTMFtl9MLytX3VbiVI0hzKQWBn1sYIxyFvwaAG9FMX1QrIekVU\nLzHiMkD3zpmLrEaSfRs9ZuTpnpb3zkoN3IdEeAhaVIUSI1KiIrbNFR3dHgIJT+ew\na/pIpBce4zmkpZtLuAw1M4vU84KI+mmHEHtRb+2yFWXPINW0pRMKRagWRo71A9Rk\n6dSearjFgRJU0NgxzKgRaiGtXh7pq+t2L3GKzP2EW3MjAgMBAAE=\n-----END PUBLIC KEY-----\n'
+          import base64, datetime, hashlib, json, os, pathlib, re, shutil, socket, subprocess, time, types, zlib
+          P = pathlib.Path
+          ROOT = P('/workspace/nox')
+          START = time.monotonic()
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def read(p, maximum=1048576):
+              p=P(p)
+              if p.is_symlink() or not p.is_file(): raise ValueError('NOT_REGULAR')
+              with p.open('rb') as f: b=f.read(maximum+1)
+              if len(b)>maximum: raise ValueError('TOO_LARGE')
+              return b
+          def command(args, maximum=100000, timeout=15):
+              try:
+                  p=subprocess.run(args,capture_output=True,timeout=timeout)
+                  return {'rc':p.returncode,'stdout':p.stdout[:maximum].decode(errors='replace'),'stderr_type':'nonempty' if p.stderr else 'empty','truncated':len(p.stdout)>maximum}
+              except Exception as e: return {'error':type(e).__name__}
+          def redact(text):
+              # Omit common inline credentials before encrypting the package.
+              text=re.sub(r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----','[REDACTED_PRIVATE_KEY]',text)
+              text=re.sub(r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}','[REDACTED_TOKEN]',text)
+              text=re.sub(r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}','Bearer [REDACTED_TOKEN]',text)
+              return text
+          def main():
+              if time.time()>int(os.environ['NOX_PROBE_EXPIRES_EPOCH']): raise RuntimeError('EXPIRED')
+              if os.geteuid()!=0 or socket.gethostname()!='72296b36d311' or not ROOT.is_dir():raise RuntimeError('WRONG_HOST')
+              boot=sha(read('/proc/sys/kernel/random/boot_id'))
+              result={'schema':'nox.swarm1000.census.v1','observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'hostname':socket.gethostname(),'boot_id_sha256':boot,'nonce':os.environ['NOX_PROBE_NONCE'],'source_sha':os.environ['NOX_SOURCE_SHA'],'run_id':os.environ['NOX_RUN_ID'],'effects_performed':False}
+              result['supervisor']=command(['supervisorctl','status'])
+              result['listeners']=command(['ss','-H','-ltnp'])
+              result['gpu']=command(['nvidia-smi','--query-gpu=index,name,memory.total,memory.used,utilization.gpu,temperature.gpu','--format=csv,noheader,nounits'])
+              result['disk']=dict(zip(('total','used','free'),shutil.disk_usage(ROOT)))
+              result['cgroup']={}
+              for name in ('memory.max','memory.current','memory.stat','memory.events','cpu.max','pids.max','pids.current'):
+                  try: result['cgroup'][name]=read(P('/sys/fs/cgroup')/name,10000).decode()
+                  except Exception as e: result['cgroup'][name]={'error':type(e).__name__}
+              result['meminfo']=read('/proc/meminfo',20000).decode()
+              result['stop_flags']=[str(p) for base in (ROOT,ROOT/'state') for name in ('STOP','STOP_ALL','stop.active','stop_global','NOX_STOP','owner_stop.active') if (p:=base/name).exists()]
+              result['git_heads']={}
+              for base in (ROOT/'control_repo', ROOT):
+                  if (base/'.git').exists():result['git_heads'][str(base)]=command(['git','-C',str(base),'rev-parse','HEAD'])
+              result['processes']=[]
+              for proc in P('/proc').iterdir():
+                  if not proc.name.isdigit():continue
+                  try:
+                      args=(proc/'cmdline').read_bytes().decode(errors='replace').split('\0')
+                      joined=' '.join(args)
+                      if '/workspace/nox/' not in joined and 'supervisord' not in joined and 'llama-server' not in joined:continue
+                      bits=(proc/'stat').read_text().rsplit(')',1)[1].split()
+                      result['processes'].append({'pid':int(proc.name),'ppid':int(bits[1]),'start_ticks':int(bits[19]),'state':bits[0],'exe':os.readlink(proc/'exe'),'source_paths':sorted(set(re.findall(r'/workspace/nox/[A-Za-z0-9_./+-]+\.(?:py|sh)(?![A-Za-z0-9_./+-])',joined)))[:8]})
+                  except (OSError,ValueError,IndexError):continue
+              result['root_dirs']=[p.name for p in ROOT.iterdir() if p.is_dir()][:120]
+              result['state_entries']=[p.name for p in (ROOT/'state').iterdir()][:300]
+              result['reports_recent']=[{'name':p.name,'bytes':p.stat().st_size,'mtime':p.stat().st_mtime} for p in sorted((ROOT/'control_reports').iterdir(),key=lambda x:x.stat().st_mtime,reverse=True)[:50] if p.is_file()]
+              paths={ROOT/'agent/nox_ops/task_admin.py',ROOT/'razum/selfwork.py',ROOT/'ops/nox_system_ir_v1.py',ROOT/'ops/nox_native_owner_port_v12.py',ROOT/'ops/nox_system_ir_native_adapter.py'}
+              for base in (ROOT/'agent/nox_ops/subagents',ROOT/'nox_gen',ROOT/'agent/nox_gen',ROOT/'ops/nox_gen'):
+                  if not base.is_dir():continue
+                  for p in base.rglob('*.py'):
+                      if p.is_symlink() or any(v in ('.git','__pycache__','.venv','venv') for v in p.parts):continue
+                      paths.add(p)
+                      if len(paths)>120:break
+              for base in (ROOT/'ops',ROOT/'agent/nox_ops'):
+                  if base.is_dir():
+                      for p in base.glob('*.py'):
+                          if any(term in p.name for term in ('owner','combank','s03','gen','capacity','lease','resource','queue','swarm')):paths.add(p)
+              for proc in result['processes']:
+                  for name in proc['source_paths']:
+                      if name.endswith('.py'):paths.add(P(name))
+              result['files']=[]; total=0
+              for p in sorted(paths):
+                  row={'path':str(p),'exists':p.is_file()}
+                  if p.is_file():
+                      try:
+                          if not p.resolve().is_relative_to(ROOT):raise ValueError('OUTSIDE_ROOT')
+                          raw=read(p,524288)
+                          if total+len(raw)>5*1024**2:raise ValueError('TOTAL_LIMIT')
+                          total+=len(raw); text=raw.decode(); clean=redact(text)
+                          row.update(sha256=sha(raw),bytes=len(raw),source_text=clean,export_sha256=sha(clean.encode()),redacted=clean!=text)
+                      except Exception as e:row['error']=type(e).__name__
+                  result['files'].append(row)
+              result['elapsed_seconds']=round(time.monotonic()-START,3)
+              transport=types.ModuleType('transport');exec(compile(CRYPTO_SOURCE,'<transport>','exec'),transport.__dict__)
+              raw=json.dumps(result,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
+              envelope=transport.encrypt(zlib.compress(raw,6),RECEIVER_PUBLIC,'NOX_SWARM1000_CENSUS_20261210')
+              report={'schema':'nox.swarm1000.encrypted-receipt.v1','nonce':result['nonce'],'run_id':result['run_id'],'source_sha':result['source_sha'],'observed_utc':result['observed_utc'],'detail_sha256':sha(raw),'encrypted_bundle':envelope}
+              encoded=json.dumps(report,sort_keys=True,separators=(',',':')).encode();payload=base64.b64encode(encoded).decode()
+              for i,start in enumerate(range(0,len(payload),4096)): print('NOX_SWARM_ENCRYPTED_CHUNK',i,payload[start:start+4096],flush=True)
+              print('NOX_SWARM_ENCRYPTED_COMPLETE',sha(encoded),flush=True)
+          try:main()
+          except Exception as error:
+              print(json.dumps({'status':'READ_ONLY_CENSUS_FAILED','error_type':type(error).__name__}));raise SystemExit(75)
           PY
