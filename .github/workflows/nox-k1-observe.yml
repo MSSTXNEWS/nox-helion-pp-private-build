@@ -79,6 +79,12 @@ jobs:
                   result['runtime_backport']=fixed_json(state/'runtime_backport07/transaction.json')
                   result['runtime_provenance']=fixed_json(root/'state/core/llama_runtime.provenance.v7.json')
                   result['post096_report']=fixed_json(root/'control_reports/NOX_POST096_INTEGRATION_07_20261210.json')
+                  feed=root/'state/task_admin/idlefeeding_v7'
+                  result['idlefeeding_consumer']=fixed_json(feed/'consumer.json',65536)
+                  result['idlefeeding_launch']=fixed_json(feed/'launch.json',65536)
+                  result['idlefeeding_hold']=fixed_json(feed/'maintenance_hold.json',262144)
+                  result['idlefeeding_latest']=fixed_json(root/'state/ops/idlefeeding07/latest.json',2*1024**2)
+                  result['idlefeeding_catalog']=fixed_json(feed/'retrieval_catalog.json',2*1024**2)
                   maintenance=fixed_json(root/'state/model_assets_v5/maintenance.json',262144)
                   result['main096_maintenance']=None if maintenance is None else {
                       'path':maintenance['path'],'sha256':maintenance['sha256'],'bytes':maintenance['bytes'],
