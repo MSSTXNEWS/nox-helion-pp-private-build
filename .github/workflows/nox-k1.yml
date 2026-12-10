@@ -1,4 +1,4 @@
-name: NOX K1 SWARM1000 read-only census
+name: NOX K1 existing main model startup
 on:
   push:
     branches: [codex/nox-aci-k1-preflight-20261210]
@@ -12,62 +12,98 @@ jobs:
   run:
     if: github.repository == 'MSSTXNEWS/nox-helion-pp-private-build' && github.actor == 'MSSTXNEWS' && github.actor_id == '340718567' && github.event_name == 'push'
     runs-on: [self-hosted, k1]
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Read runtime state and encrypt source transfer
+      - name: Start existing main and observational services
         env:
-          NOX_PROBE_NONCE: 1188913bc4344d2aa4da7f074850f36e
-          NOX_PROBE_EXPIRES_EPOCH: "1796875102"
+          NOX_PROBE_NONCE: 9c514e5b27a04a67bf904ae6aee5d355
+          NOX_PROBE_EXPIRES_EPOCH: "1796875221"
           NOX_SOURCE_SHA: ${{ github.sha }}
           NOX_RUN_ID: ${{ github.run_id }}
         run: |
           python3 -I -B - <<'PY'
           CRYPTO_SOURCE='"""Task-scoped confidential file transport using OpenSSL and stdlib only.\n\nRSA-OAEP-SHA256 wraps independent AES-256-CBC and HMAC-SHA256 keys. The HMAC\nauthenticates the complete envelope before CBC decryption. Public source\nmanifests and receiver-side expected hashes still gate every executable file.\nPrivate keys and plaintext are never returned by command diagnostics.\n"""\nimport base64\nimport hashlib\nimport hmac\nimport json\nimport os\nimport pathlib\nimport stat\nimport subprocess\nimport tempfile\n\nSCHEMA = \'nox.aci.confidential-transport.v1\'\nMAX_BYTES = 8 * 1024 * 1024\nFIELDS = {\'schema\', \'context\', \'recipient_public_sha256\', \'plaintext_sha256\',\n          \'plaintext_bytes\', \'encrypted_key_b64\', \'ciphertext_b64\', \'hmac_sha256\'}\n\n\ndef sha(raw):\n    return hashlib.sha256(raw).hexdigest()\n\n\ndef canonical(obj):\n    return json.dumps(obj, sort_keys=True, separators=(\',\', \':\'), ensure_ascii=True).encode()\n\n\ndef openssl(args, raw=None):\n    p = subprocess.run([\'openssl\', *args], input=raw, capture_output=True, timeout=30)\n    if p.returncode:\n        raise RuntimeError(\'OPENSSL_OPERATION_FAILED\')\n    return p.stdout\n\n\ndef keypair(directory):\n    directory = pathlib.Path(directory)\n    if directory.is_symlink(): raise RuntimeError(\'SYMLINK_KEY_DIRECTORY\')\n    directory.mkdir(mode=0o700, parents=True, exist_ok=True)\n    if stat.S_IMODE(directory.stat().st_mode) & 0o077:\n        raise RuntimeError(\'KEY_DIRECTORY_PERMISSIONS\')\n    private = directory / \'k1-private.pem\'\n    if private.is_symlink(): raise RuntimeError(\'SYMLINK_PRIVATE_KEY\')\n    if not private.exists():\n        fd, temp = tempfile.mkstemp(prefix=\'.rsa_\', dir=directory)\n        os.close(fd)\n        try:\n            openssl([\'genpkey\', \'-algorithm\', \'RSA\', \'-pkeyopt\', \'rsa_keygen_bits:3072\', \'-out\', temp])\n            os.chmod(temp, 0o600)\n            os.replace(temp, private)\n        finally:\n            if os.path.exists(temp): os.unlink(temp)\n    if not stat.S_ISREG(private.stat().st_mode) or stat.S_IMODE(private.stat().st_mode) & 0o077:\n        raise RuntimeError(\'PRIVATE_KEY_PERMISSIONS\')\n    public = openssl([\'pkey\', \'-in\', str(private), \'-pubout\'])\n    return {\'private_path\': str(private), \'public_pem\': public.decode(\'ascii\'), \'public_sha256\': sha(public)}\n\n\ndef encrypt(raw, public_pem, context):\n    if type(raw) is not bytes or not 1 <= len(raw) <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_LIMIT\')\n    if type(context) is not str or not 1 <= len(context) <= 200:\n        raise ValueError(\'TRANSPORT_CONTEXT\')\n    if isinstance(public_pem, str): public_pem = public_pem.encode(\'ascii\')\n    aes_key, iv, mac_key = os.urandom(32), os.urandom(16), os.urandom(32)\n    with tempfile.NamedTemporaryFile(prefix=\'nox-aci-public-\', mode=\'wb\') as f:\n        f.write(public_pem); f.flush()\n        wrapped = openssl([\'pkeyutl\', \'-encrypt\', \'-pubin\', \'-inkey\', f.name,\n            \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n            \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], aes_key + iv + mac_key)\n    ciphertext = openssl([\'enc\', \'-aes-256-cbc\', \'-e\', \'-nosalt\', \'-K\', aes_key.hex(), \'-iv\', iv.hex()], raw)\n    body = {\'schema\': SCHEMA, \'context\': context, \'recipient_public_sha256\': sha(public_pem),\n            \'plaintext_sha256\': sha(raw), \'plaintext_bytes\': len(raw),\n            \'encrypted_key_b64\': base64.b64encode(wrapped).decode(\'ascii\'),\n            \'ciphertext_b64\': base64.b64encode(ciphertext).decode(\'ascii\')}\n    body[\'hmac_sha256\'] = hmac.new(mac_key, canonical(body), hashlib.sha256).hexdigest()\n    return body\n\n\ndef decrypt(envelope, private_path, expected_context, expected_public_sha256=None):\n    if type(envelope) is not dict or set(envelope) != FIELDS or envelope.get(\'schema\') != SCHEMA:\n        raise ValueError(\'TRANSPORT_SCHEMA\')\n    if envelope.get(\'context\') != expected_context:\n        raise ValueError(\'TRANSPORT_CONTEXT_MISMATCH\')\n    if expected_public_sha256 and envelope.get(\'recipient_public_sha256\') != expected_public_sha256:\n        raise ValueError(\'TRANSPORT_RECIPIENT_MISMATCH\')\n    if type(envelope.get(\'plaintext_bytes\')) is not int or not 1 <= envelope[\'plaintext_bytes\'] <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_SIZE\')\n    for key in (\'encrypted_key_b64\', \'ciphertext_b64\'):\n        if type(envelope[key]) is not str or len(envelope[key]) > MAX_BYTES * 2:\n            raise ValueError(\'TRANSPORT_CIPHERTEXT_LIMIT\')\n    wrapped = base64.b64decode(envelope[\'encrypted_key_b64\'], validate=True)\n    ciphertext = base64.b64decode(envelope[\'ciphertext_b64\'], validate=True)\n    if not 256 <= len(wrapped) <= 1024 or len(ciphertext) > MAX_BYTES + 16:\n        raise ValueError(\'TRANSPORT_CIPHERTEXT_SIZE\')\n    private_path = pathlib.Path(private_path)\n    if private_path.is_symlink() or not private_path.is_file():\n        raise ValueError(\'TRANSPORT_PRIVATE_KEY_TYPE\')\n    keys = openssl([\'pkeyutl\', \'-decrypt\', \'-inkey\', str(private_path),\n        \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n        \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], wrapped)\n    if len(keys) != 80: raise ValueError(\'TRANSPORT_KEY_LENGTH\')\n    body = {k: v for k, v in envelope.items() if k != \'hmac_sha256\'}\n    tag = hmac.new(keys[48:], canonical(body), hashlib.sha256).hexdigest()\n    if type(envelope[\'hmac_sha256\']) is not str or not hmac.compare_digest(tag, envelope[\'hmac_sha256\']):\n        raise ValueError(\'TRANSPORT_AUTHENTICATION_FAILED\')\n    raw = openssl([\'enc\', \'-aes-256-cbc\', \'-d\', \'-nosalt\', \'-K\', keys[:32].hex(), \'-iv\', keys[32:48].hex()], ciphertext)\n    if len(raw) != envelope[\'plaintext_bytes\'] or sha(raw) != envelope[\'plaintext_sha256\']:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_HASH_MISMATCH\')\n    return raw\n'
           RECEIVER_PUBLIC='-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA9F0dwZoSkMtuD1suY45I\nRMm2+HqCL46z2YWnFBIUL2QxK7yo3ftA21mmlrI2BTvC6vuBmXIk6CYVlJR/2zz3\n4D8FS8Qum5HhAw/1c44vDGt7KyHeqltqplGOPC4knODFFSp2CSr9L2eA8IvzhIxg\nNfOV1B3WaIIXy1LdIkVeLhCFDXhInw2VI/ruRfqhCU6bq//rmAegJNh8DJhnl0qV\nYeLY0U+5B5cDcd71gIuH+Y+WSHjoc3BzRWc0VuVP9hHljlmVo0kTnW81z9EwhJOh\nEU3ob6LAse5aOOgTMFtl9MLytX3VbiVI0hzKQWBn1sYIxyFvwaAG9FMX1QrIekVU\nLzHiMkD3zpmLrEaSfRs9ZuTpnpb3zkoN3IdEeAhaVIUSI1KiIrbNFR3dHgIJT+ew\na/pIpBce4zmkpZtLuAw1M4vU84KI+mmHEHtRb+2yFWXPINW0pRMKRagWRo71A9Rk\n6dSearjFgRJU0NgxzKgRaiGtXh7pq+t2L3GKzP2EW3MjAgMBAAE=\n-----END PUBLIC KEY-----\n'
-          import base64,datetime,hashlib,json,os,pathlib,re,socket,subprocess,time,types,zlib
-          P=pathlib.Path;ROOT=P('/workspace/nox')
+          import base64,datetime,fcntl,hashlib,json,os,pathlib,re,shutil,socket,subprocess,time,types,urllib.request,zlib
+          P=pathlib.Path;ROOT=P('/workspace/nox');START=time.monotonic()
           def sha(b):return hashlib.sha256(b).hexdigest()
-          def redact(s):
-              s=re.sub(r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}','[REDACTED]',s)
-              return re.sub(r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}','Bearer [REDACTED]',s)
+          def run(args,t=15):
+              p=subprocess.run(args,capture_output=True,timeout=t)
+              return {'rc':p.returncode,'stdout':p.stdout[-8000:].decode(errors='replace'),'stderr':p.stderr[-1000:].decode(errors='replace')}
+          def get(url,body=None,timeout=4):
+              request=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,headers={'Content-Type':'application/json'})
+              opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+              with opener.open(request,timeout=timeout) as response:
+                  raw=response.read(65537)
+                  if len(raw)>65536:raise RuntimeError('REPLY_SIZE')
+                  return response.status,json.loads(raw)
           def main():
-              if time.time()>int(os.environ['NOX_PROBE_EXPIRES_EPOCH']) or socket.gethostname()!='72296b36d311':raise RuntimeError('EXPIRED_OR_HOST')
-              pub=subprocess.run(['openssl','pkey','-in','/workspace/nox/state/ops/aci-transport-20261210/k1-private.pem','-pubout'],capture_output=True,check=True,timeout=10).stdout
-              if sha(pub)!='9439b444f21e310b8659c0b34a3a17de9f7efd6e2783a283bbdc68a97ffdfa7c':raise RuntimeError('PUBLIC_KEY_PIN')
-              r={'schema':'nox.swarm1000.keys-logs.v1','run_id':os.environ['NOX_RUN_ID'],'source_sha':os.environ['NOX_SOURCE_SHA'],'nonce':os.environ['NOX_PROBE_NONCE'],'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'k1_public_pem':pub.decode(),'k1_public_sha256':sha(pub),'effects_performed':False,'stdout_tails':{},'files':[]}
-              for service in ('nox_cascade_draft_recovery','nox_selfwork','nox_task_admin','nox_subagents_scaler','nox_llama_swap','nox_mem'):
-                  p=subprocess.run(['supervisorctl','tail',service,'stdout'],capture_output=True,timeout=5)
-                  r['stdout_tails'][service]={'rc':p.returncode,'stdout':redact(p.stdout[-12000:].decode(errors='replace'))}
-              r['rotated_logs']=[];r['active_fd_paths']=[]
-              for base in (ROOT/'logs',ROOT/'agent/out',ROOT/'state/nox_subagents'):
-                  if not base.is_dir():continue
-                  for p in base.iterdir():
-                      if not p.is_file() or p.is_symlink() or not re.search(r'\.log\.(?:[1-9][0-9]*|20[0-9]{6})$',p.name):continue
-                      st=p.stat();r['rotated_logs'].append({'path':str(p),'bytes':st.st_size,'mtime':st.st_mtime,'inode':st.st_ino,'device':st.st_dev})
-              candidates={x['path'] for x in r['rotated_logs']};errors=0
-              for proc in P('/proc').iterdir():
-                  if not proc.name.isdigit():continue
-                  try:
-                      for fd in (proc/'fd').iterdir():
-                          try:target=os.readlink(fd)
-                          except FileNotFoundError:continue
-                          except OSError:errors+=1;continue
-                          if target in candidates:r['active_fd_paths'].append({'pid':int(proc.name),'path':target})
-                  except FileNotFoundError:pass
-                  except OSError:errors+=1
-              r['fd_scan_errors']=errors
-              r['presence']={}
-              for p in (ROOT/'state/core/self_live.json',ROOT/'state/chat_active.json'):
-                  try:
-                      d=json.loads(p.read_bytes());r['presence'][str(p)]={k:v for k,v in d.items() if k in ('last_owner_ts','ts','busy','active','idle','chat_busy')}
-                  except Exception as e:r['presence'][str(p)]={'error':type(e).__name__}
+              if time.time()>int(os.environ['NOX_PROBE_EXPIRES_EPOCH']) or socket.gethostname()!='72296b36d311' or os.geteuid()!=0:raise RuntimeError('EXPIRED_OR_HOST')
+              if sha(P('/proc/sys/kernel/random/boot_id').read_bytes())!='81d6cc9d59689558b95f58cea7863d3e73f42d0505bd2167309f8dea143011eb':raise RuntimeError('BOOT_CHANGED')
+              result={'schema':'nox.swarm1000.core-start.v1','run_id':os.environ['NOX_RUN_ID'],'source_sha':os.environ['NOX_SOURCE_SHA'],'nonce':os.environ['NOX_PROBE_NONCE'],'observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'actions':[],'status':'STARTING','files':[]}
+              pins={'/etc/supervisor/conf.d/nox_cascade_draft_recovery.conf':'4117b9c213306927d7c3954b5f36ccb533ddbeef80a5d8cee0b69ec6ac528378','/workspace/nox/ops/nox_manager/nox_manager_loop.py':'70508f879174ea6736416c0d2a54a2d301d07dcb3f271a39dddc5f95793ffdae','/workspace/nox/ops/publish_nox_runtime.py':'eb334fb931f1695467cde0f99963366561a2590305803ae1a8d2e3b048d2ba09'}
+              for path,expected in pins.items():
+                  p=P(path)
+                  if not p.is_file() or p.is_symlink() or sha(p.read_bytes())!=expected:raise RuntimeError('SOURCE_OR_CONFIG_CHANGED')
+              for path,size in [('/workspace/nox/models/body/unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf',22134528992),('/workspace/nox/models/body/unsloth/Qwen3.6-35B-A3B-GGUF/mmproj-F16.gguf',899283680)]:
+                  p=P(path)
+                  if p.is_symlink() or p.stat().st_size!=size:raise RuntimeError('MODEL_PATH_CHANGED')
+                  with p.open('rb') as f:
+                      if f.read(4)!=b'GGUF':raise RuntimeError('MODEL_MAGIC')
+              cg=P('/sys/fs/cgroup');available=int((cg/'memory.max').read_text())-int((cg/'memory.current').read_text())
+              if available<32*1024**3:raise RuntimeError('CGROUP_RAM_RESERVE')
+              if shutil.disk_usage(ROOT).free<22*1024**3:raise RuntimeError('DISK_RESERVE')
+              lock=(ROOT/'state/owner_maintenance.lock').open('a+')
+              fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+              try:
+                  status=run(['supervisorctl','status','nox_cascade_draft_recovery']);result['before']=status
+                  if ' RUNNING ' not in status['stdout']:
+                      ports=run(['ss','-H','-ltnp','( sport = :8104 )'])
+                      if ports['stdout'].strip():raise RuntimeError('PORT_8104_OWNED_BY_OTHER')
+                      gpu=run(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'])
+                      if gpu['rc']!=0 or float(gpu['stdout'].splitlines()[0])<40000:raise RuntimeError('VRAM_RESERVE')
+                      result['actions'].append({'service':'nox_cascade_draft_recovery','action':'supervisor_start','result':run(['supervisorctl','start','nox_cascade_draft_recovery'],30)})
+                  deadline=time.monotonic()+210;healthy=False
+                  while time.monotonic()<deadline:
+                      try:
+                          http,body=get('http://127.0.0.1:8104/health');healthy=http==200 and body.get('status')=='ok'
+                          if healthy:break
+                      except Exception:pass
+                      st=run(['supervisorctl','status','nox_cascade_draft_recovery'],5)
+                      if ' FATAL ' in st['stdout'] or ' EXITED ' in st['stdout']:break
+                      time.sleep(2)
+                  result['healthy']=healthy
+                  result['after']=run(['supervisorctl','status','nox_cascade_draft_recovery'])
+                  result['pid_listener']=run(['ss','-H','-ltnp','( sport = :8104 )'])
+                  result['gpu_after']=run(['nvidia-smi','--query-gpu=index,name,memory.used,utilization.gpu','--format=csv,noheader,nounits'])
+                  if healthy:
+                      http,models=get('http://127.0.0.1:8104/v1/models');result['models']={'http':http,'ids':[r.get('id') for r in models.get('data',[])]}
+                      try:
+                          before=time.monotonic();http,out=get('http://127.0.0.1:8104/v1/chat/completions',{'model':'nox','messages':[{'role':'user','content':'Return exactly the integer 2.'}],'max_tokens':16,'temperature':0,'chat_template_kwargs':{'enable_thinking':False}},90)
+                          content=out.get('choices',[{}])[0].get('message',{}).get('content','')
+                          result['inference']={'http':http,'elapsed_seconds':round(time.monotonic()-before,3),'content_nonempty':bool(content),'content_sha256':sha(content.encode()),'usage':out.get('usage'),'finish_reason':out.get('choices',[{}])[0].get('finish_reason'),'semantic_integer2':content.strip()=='2'}
+                      except Exception as e:result['inference']={'error':type(e).__name__}
+                      for name in ('nox_model_manager','nox_runtime_activity'):
+                          st=run(['supervisorctl','status',name]);action={'service':name,'before':st}
+                          if ' RUNNING ' not in st['stdout']:action['start']=run(['supervisorctl','start',name],20)
+                          action['after']=run(['supervisorctl','status',name]);result['actions'].append(action)
+                      result['status']='MAIN_MODEL_READY' if result.get('inference',{}).get('content_nonempty') else 'MAIN_MODEL_READY_INFERENCE_REVIEW'
+                  else:
+                      result['status']='MAIN_MODEL_START_FAILED';result['main_tail']=run(['supervisorctl','tail','nox_cascade_draft_recovery','stdout'])
+                  result['elapsed_seconds']=round(time.monotonic()-START,3)
+              except Exception as e:
+                  result['status']='CORE_START_PARTIAL_OR_HELD';result['error_type']=type(e).__name__;result['error_code']=str(e)[:80]
+              finally:fcntl.flock(lock,fcntl.LOCK_UN);lock.close()
+              raw=json.dumps(result,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
+              report_path=ROOT/'control_reports/NOX_SWARM1000_CORE_START_20261210.json'
+              if report_path.is_symlink():raise RuntimeError('REPORT_SYMLINK')
+              temp=report_path.with_suffix('.tmp.'+str(os.getpid()));temp.write_bytes(raw);os.chmod(temp,0o600);os.replace(temp,report_path)
               t=types.ModuleType('t');exec(compile(CRYPTO_SOURCE,'<transport>','exec'),t.__dict__)
-              raw=json.dumps(r,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
-              report={'schema':'nox.swarm1000.encrypted-receipt.v1','nonce':r['nonce'],'run_id':r['run_id'],'source_sha':r['source_sha'],'observed_utc':r['observed_utc'],'detail_sha256':sha(raw),'encrypted_bundle':t.encrypt(zlib.compress(raw,6),RECEIVER_PUBLIC,'NOX_SWARM1000_KEYSLOGS_20261210')}
+              report={'schema':'nox.swarm1000.encrypted-receipt.v1','nonce':result['nonce'],'run_id':result['run_id'],'source_sha':result['source_sha'],'observed_utc':result['observed_utc'],'detail_sha256':sha(raw),'encrypted_bundle':t.encrypt(zlib.compress(raw,6),RECEIVER_PUBLIC,'NOX_SWARM1000_CORESTART_20261210')}
               enc=json.dumps(report,sort_keys=True,separators=(',',':')).encode();payload=base64.b64encode(enc).decode()
               for i,start in enumerate(range(0,len(payload),4096)):print('NOX_SWARM_ENCRYPTED_CHUNK',i,payload[start:start+4096],flush=True)
               print('NOX_SWARM_ENCRYPTED_COMPLETE',sha(enc),flush=True)
           try:main()
           except Exception as e:
-              print(json.dumps({'status':'KEY_LOGS_PROBE_FAILED','error_type':type(e).__name__}));raise SystemExit(75)
+              print(json.dumps({'status':'CORE_START_PREFLIGHT_FAILED','error_type':type(e).__name__,'error_code':str(e)[:80]}));raise SystemExit(75)
           PY
