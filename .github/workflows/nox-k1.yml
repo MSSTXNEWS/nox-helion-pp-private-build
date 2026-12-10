@@ -1,4 +1,4 @@
-name: NOX K1 studio and body contracts
+name: NOX K1 read only reconciliation
 on:
   push:
     branches: [codex/nox-aci-k1-preflight-20261210]
@@ -14,365 +14,340 @@ jobs:
     runs-on: [self-hosted, k1]
     timeout-minutes: 5
     steps:
-      - name: Read studio sources backend owner and bounded V4 callers
+      - name: Read current ownership sources manifests and STOP metadata
         env:
-          NOX_PROBE_NONCE: 9a28b84ce4374d2abb3f4575e5581eaf
-          NOX_PROBE_EXPIRES_EPOCH: "1796863336"
+          NOX_PROBE_NONCE: eda99de9bdba46ef81fc5ec1778ce57f
+          NOX_PROBE_EXPIRES_EPOCH: "1796866022"
           NOX_SOURCE_SHA: ${{ github.sha }}
           NOX_RUN_ID: ${{ github.run_id }}
         run: |
           python3 -I -B - <<'PY'
-          """Read-only studio completion sources, known GET contracts, and bounded V4 caller map."""
-          import ast, configparser, hashlib, json, os, pathlib, re, socket, stat, subprocess, time
-          import urllib.error, urllib.request
+          """Read-only reconciliation inventory; never imports or starts native NOX modules."""
+          import ast, collections, configparser, hashlib, json, os, pathlib, re, socket, stat, subprocess, time
           P=pathlib.Path
-          FIXED_FILES=[
-           '/workspace/nox/studii/studio.py','/workspace/nox/studii/voice.py',
-           '/workspace/nox/studii/common.py','/workspace/nox/studii/models53.py',
-           '/workspace/nox/mods/voice_service.py','/workspace/nox/mods/music_service.py',
-           '/workspace/nox/imgsvc/flux2_canonical.py']
-          PORT_KEYS={'NOX_PORT_COMFY','NOX_PORT_WHISPER','NOX_VOICE_DEVICE'}
-          SYMBOLS=('GpuAdmission','gpu0.0.lock','nox_shared_gpu','nox_v4','worktrees')
+          ROOT=P('/workspace/nox')
+          HOST='72296b36d311'
+          LIMIT=1024**2
+          FIXED_SOURCE=[
+           'agent/nox_ops/task_admin.py','agent/nox_ops/common.py','agent/nox_ops/selftask.py',
+           'agent/nox_ops/self_impl.py','agent/nox_ops/add_gaps.py','agent/nox_ops/tasks_runner.py',
+           'agent/nox_ops/subagents/common.py','agent/nox_ops/subagents/queue_adapter.py',
+           'agent/nox_ops/subagents/worker.py','agent/nox_ops/subagents/jobs.py',
+           'ops/nox_native_owner_port_v12.py','razum/razum_service.py','razum/common.py',
+           'razum/memory.py','razum/selfwork.py','ops/nox_system_ir_v1.py',
+           'ops/nox_system_ir_selfwork_v1.py','ops/nox_shared_gpu_admission_v1.py',
+           'control_repo/deploy/nox_v4/taskpacket.py','control_repo/deploy/nox_v4/worktrees.py',
+           'control_repo/deploy/nox_v4/v4common.py','control_repo/deploy/download_all.py',
+           'control_repo/deploy/load_all_models.py','download_all.py','load_all_models.py',
+           'control_repo/deploy/nox_supercode_binary_v12_13.py']
+          STATE_FIXED=[
+           'state/task_admin/registry.json','state/task_admin/status.json','state/task_admin/claims.json',
+           'state/task_admin/deps.json','state/task_admin/inbox.jsonl','state/task_admin/learn.json',
+           'state/selfwork/queue.jsonl','state/nox_owner_auto15_binding.json',
+           'state/nox_topology.json','state/nox_protected_boot_allow_v1.json',
+           'state/OWNER_STOP','state/OWNER_MAINTENANCE','state/STOP','STOP','state/task_admin.off',
+           'state/selfwork/STOP','state/cascade.off','state/gpu_lease.json','state/admission/gpu0.0.lock','state/TRAIN_OK',
+           '/run/nox/STOP','control_repo/deploy/nox_supercode_v12_contract.json']
+          MODEL_FIXED=['model_pins.json','model_manifest.json','model_map.json','models/model_pins.json',
+           'models/model_manifest.json','state/model_pins.json','state/model_manifest.json',
+           'state/modelprint/model_manifest.json','control_repo/deploy/model_map.json',
+           'control_repo/deploy/nox_micro_runtime_policy_v12_6.json','control_repo/deploy/model_pins.json','serve/llama-swap.yaml']
+          PORTS={22,8091,8093,8097,8104,8141,8188,8200,8201,8210,8300,8301,8302,8303,8304,
+                 8305,8306,8307,8308,8309,8400,8500,8777,8790,8791,8793,8861,8862}
+          REFERENCE=re.compile(r'OwnerPort|owner_port|COMBANK|combank|\bS03\b|s03_(?:append|recall|readback)|task_admin|gpu0\.0\.lock')
+          SKIP={'__pycache__','.git','venv','.venv','node_modules','models','logs','state','runners','cache','.cache','site-packages'}
           
           
-          def read(path,limit=2*1024**2):
-              with open(path,'rb') as handle:raw=handle.read(limit+1)
-              if len(raw)>limit:raise ValueError('READ_LIMIT')
+          def sha(raw): return hashlib.sha256(raw).hexdigest()
+          
+          
+          def read(path,limit=LIMIT):
+              with open(path,'rb') as f:raw=f.read(limit+1)
+              if len(raw)>limit:raise ValueError('SIZE_LIMIT')
               return raw
           
           
-          def file_export(path):
-              out={'path':str(path),'exists':path.is_file()}
-              if not out['exists']:return out
-              if path.is_symlink():return {**out,'skipped':'SYMLINK'}
+          def metadata(path,hash_limit=2*LIMIT):
+              path=P(path);row={'path':str(path),'exists':path.exists()}
               try:
-                  raw=read(path);clean,count=clean_text(raw,str(path))
-                  clean,extra=re.subn(r'(--(?:api[-_]key|token|password|secret)(?:=|\s+))(?:"[^"]*"|\S+)',r'\1[REDACTED]',clean,flags=re.I)
-                  count+=extra
-                  out.update(bytes=len(raw),sha256=sha(raw),redacted=bool(count),redaction_count=count,source=clean)
-              except (OSError,ValueError,UnicodeError,SyntaxError) as exc:out['error_type']=type(exc).__name__
-              return out
+                  s=path.lstat();row.update(bytes=s.st_size,mtime_ns=s.st_mtime_ns,ctime_ns=s.st_ctime_ns,
+                    inode=s.st_ino,device=s.st_dev,mode=stat.S_IMODE(s.st_mode),uid=s.st_uid,
+                    regular=stat.S_ISREG(s.st_mode),symlink=path.is_symlink(),directory=path.is_dir())
+                  if row['symlink']:
+                      row['link_target']=os.readlink(path)
+                      row['resolved_path']=str(path.resolve())
+                  if row['regular'] and not row['symlink'] and s.st_size<=hash_limit:
+                      row['sha256']=sha(read(path,hash_limit))
+              except (OSError,ValueError) as e:row['error_category']=type(e).__name__
+              return row
           
           
-          def process_inventory():
-              rows=[];comfy_roots=set();entrypoints=set()
-              for proc in P('/proc').iterdir():
-                  if not proc.name.isdigit():continue
+          def process(pid):
+              d=P('/proc')/str(pid);row={'pid':pid}
+              try:
+                  fields=read(d/'stat',10000).decode().rsplit(')',1)[1].split()
+                  row.update(ppid=int(fields[1]),start_ticks=int(fields[19]),state=fields[0])
+                  row['executable']=os.readlink(d/'exe');row['cwd']=os.readlink(d/'cwd')
+                  argv=read(d/'cmdline',200000).decode(errors='replace').split('\0')
+                  row['source_paths']=sorted(set(re.findall(r'/workspace/nox/[A-Za-z0-9_./+-]+\.(?:py|sh)(?![A-Za-z0-9_./+-])',' '.join(argv))))[:12]
+                  row['modules']=[argv[i+1] for i,v in enumerate(argv[:-1]) if v=='-m' and re.fullmatch(r'[A-Za-z0-9_.]{1,120}',argv[i+1])]
+                  row['port_flags']={}
+                  for i,v in enumerate(argv[:-1]):
+                      if v in ('--port','--listen','--host') and re.fullmatch(r'[A-Za-z0-9_.:-]{1,80}',argv[i+1]):row['port_flags'][v]=argv[i+1]
+                  row['state_open_paths']=[]
+                  for fd in (d/'fd').iterdir():
+                      try:target=os.readlink(fd)
+                      except OSError:continue
+                      if target.startswith(str(ROOT)+'/') and re.search(r'(?:task_admin|owner|combank|s03|registry|queue).*\.(?:db|sqlite|sqlite3|json|jsonl)(?:-wal|-shm)?$',target,re.I):
+                          row['state_open_paths'].append(target)
+                  row['state_open_paths']=sorted(set(row['state_open_paths']))[:25]
+              except (OSError,ValueError,IndexError) as e:row['error_category']=type(e).__name__
+              return row
+          
+          
+          def supervisor_inventory():
+              result={'services':{},'configurations':[]}
+              p=subprocess.run(['supervisorctl','status'],capture_output=True,text=True,timeout=15)
+              result['returncode']=p.returncode
+              for line in p.stdout.splitlines():
+                  m=re.match(r'^(\S+)\s+(\S+)(?:\s+pid\s+(\d+))?',line)
+                  if not m:continue
+                  pid=int(m[3]) if m[3] else None
+                  result['services'][m[1]]={'state':m[2],'pid':pid,'process':process(pid) if pid else None}
+              files=set(P('/etc/supervisor/conf.d').glob('*.conf'))
+              for path in sorted(files):
+                  row=metadata(path);sections=[]
                   try:
-                      args=read(proc/'cmdline',200000).decode(errors='replace').split('\0')
-                      sources=[v for v in args if v.startswith('/workspace/nox/') and v.endswith(('.py','.sh'))]
-                      entrypoints.update(sources)
-                      cwd=os.readlink(proc/'cwd');joined=' '.join(args)
-                      selected=bool(re.search(r'studii|studio|comfy|imgsvc|voice_service|music_service|nox_v4|worktrees',joined+' '+cwd,re.I))
-                      if not selected:continue
-                      bits=read(proc/'stat',10000).decode().rsplit(')',1)[1].split()
-                      row={'pid':int(proc.name),'ppid':int(bits[1]),'start_ticks':int(bits[19]),
-                           'cwd':cwd,'executable':os.readlink(proc/'exe'),'source_files':sources,'port_environment':{}}
-                      row['python_modules']=[args[i+1] for i,value in enumerate(args[:-1]) if value=='-m' and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]{0,100}',args[i+1])]
-                      try:
-                          for item in read(proc/'environ',1024**2).decode(errors='replace').split('\0'):
-                              key,sep,value=item.partition('=')
-                              if sep and key in PORT_KEYS and re.fullmatch(r'[A-Za-z0-9_-]{1,20}',value):row['port_environment'][key]=value
-                      except (OSError,ValueError):row['port_env_unreadable']=True
-                      row['port_flags']={}
-                      for i,value in enumerate(args[:-1]):
-                          if value in ('--port','--listen','--host') and re.fullmatch(r'[A-Za-z0-9_.:-]{1,80}',args[i+1]):row['port_flags'][value]=args[i+1]
-                      rows.append(row)
-                      if 'comfy' in (joined+' '+cwd).lower():
-                          if P(cwd,'server.py').is_file():comfy_roots.add(cwd)
-                          for source in sources:
-                              root=P(source).parent
-                              if (root/'server.py').is_file() and (root/'comfy').is_dir():comfy_roots.add(str(root))
-                  except (OSError,ValueError,IndexError):continue
-              return rows,comfy_roots,entrypoints
-          
-          
-          def static_ports(source):
-              found=[]
-              try:tree=ast.parse(source)
-              except SyntaxError:return found
-              for node in ast.walk(tree):
-                  if isinstance(node,ast.Dict):
-                      for key,value in zip(node.keys,node.values):
-                          if isinstance(key,ast.Constant) and key.value in ('comfy','whisper') and isinstance(value,ast.Constant):
-                              if isinstance(value.value,(int,str)) and str(value.value).isdigit():found.append({'name':key.value,'port':int(value.value),'source':'literal_dict'})
-                  elif isinstance(node,ast.Call) and len(node.args)>=2:
-                      key,value=node.args[:2]
-                      if isinstance(key,ast.Constant) and key.value in PORT_KEYS and isinstance(value,ast.Constant):
-                          if isinstance(value.value,(int,str)) and str(value.value).isdigit():found.append({'name':key.value,'port':int(value.value),'source':'literal_default'})
-              return found
-          
-          
-          class NoRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self,*args,**kwargs):return None
-          
-          
-          def safe_get(port,endpoint):
-              result={'port':port,'endpoint':endpoint,'observed_epoch':time.time()}
-              opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
-              try:
-                  with opener.open('http://127.0.0.1:%d%s'%(port,endpoint),timeout=2) as response:
-                      raw=response.read(1000001);result['http_status']=response.status
-                  if len(raw)>1000000:return {**result,'body_skipped':'LIMIT'}
-                  obj=json.loads(raw)
-                  if endpoint=='/slots' and isinstance(obj,list):
-                      allowed={'id','id_slot','is_processing','n_ctx','n_past','n_decoded','n_predict',
-                               'n_prompt_tokens','n_prompt_tokens_processed','tokens_predicted','predicted_n',
-                               'predicted_ms','prompt_n','prompt_ms','n_remaining'}
-                      def slots_numeric(value,depth=0):
-                          if not isinstance(value,dict) or depth>3:return {}
-                          out={k:v for k,v in value.items() if k in allowed and type(v) in (int,float,bool)}
-                          for k in ('timings','generation_settings','progress'):
-                              if isinstance(value.get(k),dict):out[k]=slots_numeric(value[k],depth+1)
-                          return out
-                      return {**result,'slot_count':len(obj),'slots':[slots_numeric(v) for v in obj[:30]]}
-                  if not isinstance(obj,dict):return {**result,'json_type':type(obj).__name__}
-                  result['top_level_keys']=sorted(obj)[:50]
-                  if endpoint=='/queue':
-                      for key in ('queue_running','queue_pending'):
-                          if isinstance(obj.get(key),list):result[key+'_count']=len(obj[key])
-                  allowed={'busy','idle','loading','unloading','loaded','model_loaded','inflight','active_jobs',
-                           'pending_jobs','running_jobs','completed_jobs','queue_size','generation_active','gpu_loaded',
-                           'is_processing','total_vram','free_vram','torch_vram_total','torch_vram_free',
-                           'vram_total','vram_free','ram_total','ram_free','current_loaded_models','models_loaded'}
-                  result['numeric_boolean_fields']={k:v for k,v in obj.items() if k in allowed and type(v) in (int,float,bool)}
-                  if isinstance(obj.get('devices'),list):
-                      result['devices']=[{k:v for k,v in d.items() if k in allowed and type(v) in (int,float,bool)} for d in obj['devices'][:5] if isinstance(d,dict)]
-                  if isinstance(obj.get('system'),dict):
-                      result['system_version']={k:v for k,v in obj['system'].items() if k in ('comfyui_version','python_version') and isinstance(v,str) and len(v)<300}
-              except urllib.error.HTTPError as exc:result['http_status']=exc.code
-              except Exception as exc:result['error_type']=type(exc).__name__
+                      cfg=configparser.RawConfigParser(strict=False);cfg.read_string(read(path).decode())
+                      for name in cfg.sections():
+                          if not name.startswith(('program:','eventlistener:','group:')):continue
+                          item={'section':name}
+                          for key in ('autostart','autorestart','startsecs','startretries','stopwaitsecs','stopasgroup','killasgroup','stopsignal','numprocs','user','directory','stdout_logfile','stderr_logfile','programs'):
+                              if cfg.has_option(name,key):item[key]=cfg.get(name,key)[:300]
+                          command=cfg.get(name,'command',fallback='')
+                          item['source_paths']=sorted(set(re.findall(r'/workspace/nox/[A-Za-z0-9_./+-]+\.(?:py|sh)(?![A-Za-z0-9_./+-])',command)))
+                          item['module_names']=re.findall(r'(?:^|\s)-m\s+([A-Za-z0-9_.]+)',command)
+                          item['command_sha256']=sha(command.encode())
+                          item['environment_keys']=re.findall(r'(?:^|,)\s*([A-Za-z_][A-Za-z0-9_]*)\s*=',cfg.get(name,'environment',fallback=''))
+                          sections.append(item)
+                  except (OSError,ValueError,configparser.Error) as e:row['parse_error_category']=type(e).__name__
+                  row['sections']=sections;result['configurations'].append(row)
               return result
           
           
-          def listener_owners(ports):
-              sockets={}
+          def listeners():
+              sockets={};port_set=set(PORTS)
               for name in ('tcp','tcp6'):
-                  for line in read('/proc/net/'+name).decode().splitlines()[1:]:
+                  for line in read('/proc/net/'+name,2*LIMIT).decode().splitlines()[1:]:
                       cols=line.split()
                       if len(cols)>9 and cols[3]=='0A':
                           port=int(cols[1].split(':')[1],16)
-                          if port in ports:sockets[cols[9]]=port
-              result=[]
-              for proc in P('/proc').iterdir():
-                  if not proc.name.isdigit():continue
-                  seen=set()
+                          sockets[cols[9]]=port
+              rows=[]
+              for d in P('/proc').iterdir():
+                  if not d.name.isdigit():continue
+                  found=set()
                   try:
-                      for fd in (proc/'fd').iterdir():
+                      for fd in (d/'fd').iterdir():
                           try:target=os.readlink(fd)
                           except OSError:continue
-                          if target.startswith('socket:[') and target[8:-1] in sockets:seen.add(sockets[target[8:-1]])
-                      if seen:
-                          bits=read(proc/'stat',10000).decode().rsplit(')',1)[1].split()
-                          result.append({'pid':int(proc.name),'start_ticks':int(bits[19]),'ports':sorted(seen),'executable':os.readlink(proc/'exe')})
-                  except (OSError,ValueError,IndexError):continue
-              return result
+                          if target.startswith('socket:[') and target[8:-1] in sockets:found.add(sockets[target[8:-1]])
+                      if found:rows.append({**process(int(d.name)),'ports':sorted(found)})
+                  except OSError:pass
+              return {'all_tcp_listener_ports':sorted(set(sockets.values())),'considered_ports':sorted(port_set),'owners':rows,'unbound_ports':sorted(port_set-set(sockets.values()))}
           
           
-          def body_owner_details(owners):
-              body=[x for x in owners if 8104 in x['ports']]
-              details={'port':8104,'owners':body,'supervisor_states':{},'config_metadata':[],'source_candidates':[]}
-              pidset={x['pid'] for x in body};config_paths=[];direct_configs=set()
-              rc,out,err=call(['supervisorctl','status'],12)
-              for line in out.decode(errors='replace').splitlines():
-                  match=re.match(r'^(\S+)\s+(\S+)(?:\s+pid\s+(\d+))?',line)
-                  if not match:continue
-                  name,state=match[1],match[2];pid=int(match[3]) if match[3] else None
-                  if pid in pidset or re.search(r'body|draft|cascade',name,re.I):details['supervisor_states'][name]={'state':state,'pid':pid}
-              for owner in body:
-                  chain=ancestry(owner['pid']);owner['ancestry']=chain
-                  for row in chain:
-                      details['source_candidates'].extend(row.get('nox_source_paths',[]))
-              for path in P('/etc/supervisor').rglob('*.conf'):
+          def secret_name(name):return bool(re.search(r'(?:token|secret|password|passwd|api_key|private_key|credential)',name,re.I))
+          
+          
+          def redact(raw):
+              text=raw.decode('utf-8');tree=ast.parse(text);spans=set();offsets=[];offset=0
+              for line in raw.splitlines(keepends=True):offsets.append(offset);offset+=len(line)
+              def mark(n):
+                  if isinstance(n,ast.Constant) and isinstance(n.value,(str,bytes)) and n.value:
+                      spans.add((offsets[n.lineno-1]+n.col_offset,offsets[n.end_lineno-1]+n.end_col_offset))
+              for n in ast.walk(tree):
+                  if isinstance(n,(ast.Assign,ast.AnnAssign)):
+                      targets=n.targets if isinstance(n,ast.Assign) else [n.target]
+                      if any(isinstance(t,ast.Name) and secret_name(t.id) for t in targets):mark(n.value)
+                  elif isinstance(n,ast.Dict):
+                      for k,v in zip(n.keys,n.values):
+                          if isinstance(k,ast.Constant) and isinstance(k.value,str) and secret_name(k.value):mark(v)
+              clean=raw
+              for a,b in sorted(spans,reverse=True):clean=clean[:a]+b"'[LITERAL_SECRET_REDACTED]'"+clean[b:]
+              text=clean.decode('utf-8');count=len(spans)
+              for pattern in [r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----',
+                r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}',r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
+                r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}',r'\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\b',
+                r'https?://[^\s/"\':]+:[^\s/@"\']+@']:
+                  text,n=re.subn(pattern,'[LITERAL_SECRET_REDACTED]',text);count+=n
+              return text,count
+          
+          
+          def source_snapshot(path):
+              row=metadata(path,LIMIT)
+              if not row.get('regular') or row.get('symlink') or row.get('bytes',LIMIT+1)>LIMIT:return row
+              try:
+                  raw=read(path);tree=ast.parse(raw);clean,count=redact(raw)
+                  row.update(source_text=clean,redacted=bool(count),redactions=count)
+                  row['callables']=[{'name':n.name,'line':n.lineno,'parameters':[a.arg for a in n.args.posonlyargs+n.args.args+n.args.kwonlyargs]}
+                                    for n in ast.walk(tree) if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef))][:200]
+              except (OSError,ValueError,SyntaxError,UnicodeError) as e:row['source_error_category']=type(e).__name__
+              return row
+          
+          
+          def source_discovery(supervision,deadline):
+              files=set(ROOT/x for x in FIXED_SOURCE);allfiles=set(files)
+              for c in supervision['configurations']:
+                  for section in c['sections']:allfiles.update(P(s) for s in section['source_paths'])
+              roots=['ops','agent/nox_ops','razum','memory','core','s03','combank','task_admin','owner_port',
+                     'control_repo/deploy/nox_v4','control_repo/deploy/razum','control_repo/deploy/ops']
+              complete=True
+              for rel in roots:
+                  base=ROOT/rel
+                  if not base.is_dir():continue
+                  for d,dirs,names in os.walk(base,followlinks=False):
+                      dirs[:]=sorted(n for n in dirs if n not in SKIP and not P(d,n).is_symlink())
+                      for name in sorted(names):
+                          if name.endswith('.py'):allfiles.add(P(d,name))
+                      if len(allfiles)>2200 or time.monotonic()>deadline:complete=False;break
+                  if not complete:break
+              refs=[];scanned=0;total_bytes=0;discovered=[]
+              for path in sorted(allfiles):
+                  if time.monotonic()>deadline or total_bytes>24*LIMIT:complete=False;break
                   try:
-                      if path.is_symlink() or path.stat().st_size>200000:continue
-                      cp=configparser.ConfigParser(interpolation=None,strict=False);raw=read(path,200000);cp.read_string(raw.decode())
-                      for section in cp.sections():
-                          if not section.startswith('program:'):continue
-                          values=cp[section];command=values.get('command','');name=section.split(':',1)[1]
-                          if not ('8104' in command or 'Qwen3.6-35B-A3B' in command or name in details['supervisor_states']):continue
-                          direct=('8104' in command or 'Qwen3.6-35B-A3B' in command)
-                          if direct:direct_configs.add(path)
-                          sources=re.findall(r'/workspace/nox/[A-Za-z0-9_./+-]+\.(?:py|sh)(?![A-Za-z0-9_./+-])',command)
-                          details['config_metadata'].append({'path':str(path),'sha256':sha(raw),'program':name,
-                              'autostart':values.get('autostart'),'autorestart':values.get('autorestart'),
-                              'stopsignal':values.get('stopsignal'),'stopwaitsecs':values.get('stopwaitsecs'),
-                              'directory':values.get('directory'),'source_paths':sources,'direct_model_or_port_match':direct})
-                          details['source_candidates'].extend(sources);config_paths.append(path)
-                  except (OSError,ValueError,configparser.Error):continue
-              details['source_candidates']=sorted(set(details['source_candidates']))
-              return details,sorted(set(config_paths),key=lambda path:(path not in direct_configs,str(path)))
+                      if path.is_symlink() or not path.is_file() or path.stat().st_size>LIMIT:continue
+                      raw=read(path);scanned+=1;total_bytes+=len(raw);text=raw.decode('utf-8')
+                      matches=[{'line':i,'symbols':sorted(set(REFERENCE.findall(line)))} for i,line in enumerate(text.splitlines(),1) if REFERENCE.search(line)]
+                      if matches:refs.append({'path':str(path),'sha256':sha(raw),'matches':matches[:80]})
+                      if re.search(r'(?:owner.*port|task.?admin|combank|s03)',path.name,re.I) and not re.search(r'(^test_|_test\.|tests)',str(path)):
+                          discovered.append(path)
+                  except (OSError,ValueError,UnicodeError):continue
+              files.update(sorted(discovered)[:18])
+              return {'references':refs,'scanned_files':scanned,'scanned_bytes':total_bytes,'selected_roots':roots,'complete_within_selected_roots':complete,
+                      'sources':[source_snapshot(p) for p in sorted(files)]}
           
           
-          def v4_caller_map(entrypoints,deadline):
-              sources=set(P(p) for p in entrypoints)
-              for directory in ('/workspace/nox/control_repo/deploy','/workspace/nox/nox_v4'):
-                  for base,dirs,files in os.walk(directory,followlinks=False):
-                      dirs[:]=[name for name in dirs if name not in ('.git','venv','.venv','node_modules','__pycache__') and not (P(base)/name).is_symlink()]
-                      for name in files:
-                          if name.endswith(('.py','.sh')):sources.add(P(base)/name)
-                      if len(sources)>15000 or time.monotonic()>deadline:return {'complete':False,'reason':'DISCOVERY_BUDGET'}
-              matches=[];scanned=0
-              for path in sorted(sources):
-                  if time.monotonic()>deadline:return {'complete':False,'files_scanned':scanned,'matches':matches}
-                  try:
-                      if path.is_symlink() or path.stat().st_size>1024**2:continue
-                      raw=read(path,1024**2);scanned+=1;text=raw.decode(errors='replace')
-                      hits=[{'line':i,'symbols':[symbol for symbol in SYMBOLS if symbol in line]} for i,line in enumerate(text.splitlines(),1) if any(symbol in line for symbol in SYMBOLS)]
-                      if hits:matches.append({'path':str(path),'sha256':sha(raw),'active_entrypoint_observed':str(path) in entrypoints,
-                                              'test_source':'/tests/' in str(path),'matches':hits[:100]})
-                  except (OSError,ValueError):continue
-              return {'complete':True,'files_scanned':scanned,'active_entrypoints_scanned':len(entrypoints),'matches':matches}
+          def schema_metadata(path):
+              row=metadata(path,16*LIMIT)
+              if not row.get('regular') or row.get('symlink') or row.get('bytes',LIMIT+1)>LIMIT or P(path).suffix!='.json':return row
+              try:
+                  obj=json.loads(read(path));row['json_type']=type(obj).__name__
+                  if isinstance(obj,dict):
+                      row['top_level_keys']=sorted(k for k in obj if re.fullmatch(r'[A-Za-z0-9_.:-]{1,120}',k))[:100]
+                      row['collection_counts']={k:len(v) for k,v in obj.items() if isinstance(v,(dict,list)) and re.fullmatch(r'[A-Za-z0-9_.:-]{1,120}',k)}
+                      row['schema_fields']={k:v for k,v in obj.items() if k in ('schema','protocol','version','epoch','stop_epoch','generation','owner_pid','pid','state','status') and
+                          (type(v) in (int,float,bool) or isinstance(v,str) and re.fullmatch(r'[A-Za-z0-9_.:/+-]{1,120}',v))}
+                  elif isinstance(obj,list):row['item_count']=len(obj)
+              except (OSError,ValueError,UnicodeError) as e:row['schema_error_category']=type(e).__name__
+              return row
+          
+          
+          def state_inventory():
+              paths={ROOT/x for x in STATE_FIXED};directory_entries=[]
+              root_dirs=['state','state/task_admin','state/task_admin/acks','state/selfwork','state/owner','state/combank','state/s03','state/memory','memory','combank','s03']
+              for rel in root_dirs:
+                  d=ROOT/rel;entry={'path':str(d),'exists':d.is_dir(),'entries':[]}
+                  if d.is_dir():
+                      for i,p in enumerate(sorted(d.iterdir())):
+                          if i>=1000:entry['truncated']=True;break
+                          if re.search(r'(?:STOP|PAUSE|HOLD|OWNER|\.off$|task|owner|combank|s03|schema|registry|queue|receipt|ledger|\.db$|\.sqlite)',p.name,re.I):
+                              entry['entries'].append(metadata(p,0));paths.add(p)
+                  directory_entries.append(entry)
+              return {'files':[schema_metadata(p) for p in sorted(paths) if not p.is_dir()],
+                      'directories':directory_entries,'payloads_exported':False,'queue_rows_exported':False,'messages_exported':False}
+          
+          
+          def model_inventory(deadline):
+              manifests={ROOT/x for x in MODEL_FIXED};weights=[];scanned=0;complete=True
+              bases=[ROOT/'models']
+              if P('/dev/shm').is_dir():
+                  bases.extend(p for p in P('/dev/shm').iterdir() if p.is_dir() and not p.is_symlink() and (p.name=='nox' or p.name.startswith('nox-canon-stage.')))
+              for base in bases:
+                  if not base.is_dir():continue
+                  for d,dirs,names in os.walk(base,followlinks=False):
+                      dirs[:]=sorted(n for n in dirs if n not in {'.git','__pycache__','cache','blobs'} and not P(d,n).is_symlink())
+                      for name in sorted(names):
+                          p=P(d,name);scanned+=1
+                          if re.search(r'(?:manifest|model_pins|NOX-STAGED|verified)',name,re.I) and p.suffix.lower() in ('.json','.txt','.md'):manifests.add(p)
+                          if p.suffix.lower() in ('.gguf','.safetensors','.onnx','.bin','.pt','.pth'):
+                              weights.append(metadata(p,0))
+                      if scanned>12000 or time.monotonic()>deadline:complete=False;break
+              selected=[]
+              keys={'id','model_id','name','role','fn_role','tier','declared_tier','repo','repo_id','repository','revision','commit','commit_sha','sha','sha256','size','bytes','path','file','filename','backend','consumer','consumers','protected','protected_no_purge','status','schema','format','stage'}
+              def filter_values(value,depth=0):
+                  if depth>8:return None
+                  if isinstance(value,dict):
+                      out={}
+                      for k,v in value.items():
+                          if secret_name(str(k)):continue
+                          if k in keys and (type(v) in (int,float,bool) or isinstance(v,str) and len(v)<=500 and '\n' not in v):out[k]=v
+                          elif isinstance(v,(dict,list)):
+                              child=filter_values(v,depth+1)
+                              if child and re.fullmatch(r'[A-Za-z0-9_./:+-]{1,160}',str(k)):out[k]=child
+                      return out
+                  if isinstance(value,list):return [z for x in value[:300] if (z:=filter_values(x,depth+1))]
+                  return None
+              for p in sorted(manifests)[:160]:
+                  row=metadata(p,2*LIMIT)
+                  if p.suffix=='.json' and row.get('regular') and not row.get('symlink') and row.get('bytes',2*LIMIT+1)<=2*LIMIT:
+                      try:row['model_fields_only']=filter_values(json.loads(read(p,2*LIMIT)))
+                      except (OSError,ValueError,UnicodeError):row['parse_error']=True
+                  selected.append(row)
+              return {'manifest_files':selected,'weight_files':weights,'entries_scanned':scanned,'complete_within_models_root':complete,
+                      'selected_weight_roots':[str(p) for p in bases],'weight_content_hashes_not_recomputed':True}
+          
+          
+          def resource_inventory():
+              out={}
+              for name in ('memory.max','memory.current'):
+                  try:out[name]=read('/sys/fs/cgroup/'+name,100).decode().strip()
+                  except OSError:out[name]=None
+              try:
+                  text=read('/proc/meminfo',20000).decode()
+                  out['host_mem_available_bytes']=int(re.search(r'^MemAvailable:\s+(\d+)',text,re.M)[1])*1024
+              except (OSError,ValueError,TypeError):out['host_mem_available_bytes']=None
+              try:
+                  p=subprocess.run(['nvidia-smi','--query-gpu=index,memory.total,memory.used,memory.free,utilization.gpu','--format=csv,noheader,nounits'],capture_output=True,text=True,timeout=6)
+                  out['gpu_returncode']=p.returncode
+                  out['gpu_numeric_rows']=[line.strip() for line in p.stdout.splitlines() if re.fullmatch(r'[0-9 ,]+',line.strip())]
+                  p=subprocess.run(['nvidia-smi','--query-compute-apps=pid,used_memory','--format=csv,noheader,nounits'],capture_output=True,text=True,timeout=6)
+                  out['gpu_process_rows']=[line.strip() for line in p.stdout.splitlines() if re.fullmatch(r'[0-9 ,]+',line.strip())]
+              except (OSError,subprocess.TimeoutExpired):out['gpu_observation_unavailable']=True
+              return out
+          
+          
+          def cron_inventory():
+              paths={P('/etc/crontab'),P('/var/spool/cron/crontabs/root')}
+              if P('/etc/cron.d').is_dir():paths.update(P('/etc/cron.d').iterdir())
+              rows=[]
+              for p in sorted(paths):
+                  row=metadata(p);row['source_references']=[]
+                  if row.get('regular') and not row.get('symlink') and row.get('bytes',LIMIT+1)<=LIMIT:
+                      try:
+                          for i,line in enumerate(read(p).decode(errors='replace').splitlines(),1):
+                              if line.lstrip().startswith('#'):continue
+                              refs=re.findall(r'/workspace/nox/[A-Za-z0-9_./+-]+\.(?:py|sh)(?![A-Za-z0-9_./+-])',line)
+                              if refs:row['source_references'].append({'line':i,'paths':sorted(set(refs))})
+                      except (OSError,ValueError):row['read_error']=True
+                  rows.append(row)
+              return rows
           
           
           def collect():
-              if socket.gethostname()!='72296b36d311' or os.geteuid()!=0:raise RuntimeError('IDENTITY')
-              if sha(read('/proc/sys/kernel/random/boot_id'))!='81d6cc9d59689558b95f58cea7863d3e73f42d0505bd2167309f8dea143011eb':raise RuntimeError('BOOT')
-              started=time.monotonic();sources=[file_export(P(name)) for name in FIXED_FILES]
-              processes,comfy_roots,entrypoints=process_inventory()
-              for parent in (P('/workspace'),P('/workspace/nox'),P('/workspace/nox/studii')):
-                  if parent.is_dir():
-                      for child in parent.iterdir():
-                          if 'comfy' in child.name.lower() and child.is_dir() and (child/'server.py').is_file():comfy_roots.add(str(child))
-              for root in sorted(comfy_roots)[:2]:
-                  for relative in ('server.py','execution.py','main.py','comfy/model_management.py'):
-                      sources.append(file_export(P(root)/relative))
-              common=next((source.get('source','') for source in sources if source['path']=='/workspace/nox/studii/common.py'),'')
-              port_candidates=static_ports(common)
-              ports={8500,8104};comfy_ports=set()
-              for item in port_candidates:
-                  if item['name'] in ('comfy','NOX_PORT_COMFY') and 1<=item['port']<=65535:comfy_ports.add(item['port'])
-              for process in processes:
-                  value=process['port_environment'].get('NOX_PORT_COMFY','')
-                  if value.isdigit():comfy_ports.add(int(value))
-                  if 'comfy' in (process['cwd']+' '.join(process['source_files'])).lower():
-                      value=process['port_flags'].get('--port','')
-                      if value.isdigit():comfy_ports.add(int(value))
-              gets=[safe_get(8500,'/health'),safe_get(8104,'/slots')]
-              for port in sorted(comfy_ports)[:3]:
-                  ports.add(port)
-                  for endpoint in ('/queue','/system_stats'):gets.append(safe_get(port,endpoint))
-              lease=P('/workspace/nox/state/gpu_lease.json');lease_metadata={'exists':lease.is_file()}
-              if lease.is_file():
-                  try:
-                      obj=json.loads(read(lease,20000));lease_metadata['fields']={k:v for k,v in obj.items() if k in ('holder','kind','phase','ts','ttl') and isinstance(v,(str,int,float,bool))}
-                  except (OSError,ValueError):lease_metadata['unreadable']=True
-              owners=listener_owners(ports)
-              body,configs=body_owner_details(owners)
-              for path in configs[:4]:sources.append(file_export(path))
-              for name in body['source_candidates'][:3]:
-                  if name not in [source['path'] for source in sources]:sources.append(file_export(P(name)))
-              return {'schema':'nox.aci.k1.studio-contract-probe.v1','read_only':True,'observed_epoch':time.time(),
-                      'sources':sources,'processes':processes,'static_port_candidates':port_candidates,'comfy_roots':sorted(comfy_roots),
-                      'get_metadata':gets,'listener_owners':owners,'body_owner_details':body,'legacy_gpu_lease_metadata':lease_metadata,
-                      'v4_callers':v4_caller_map(entrypoints,started+80),'elapsed_seconds':round(time.monotonic()-started,3),
-                      'no_mutation':['no_restart','no_unload','no_inference','no_POST','no_source_execution']}
-          
-          
-          def sha(raw):
-              return hashlib.sha256(raw).hexdigest()
-          
-          def secret_name(name):
-              return (name == 'NOX2' or (not re.search(r'_(NAME|PATH|FILE|ENV)$', name, re.I)
-                      and bool(re.search(r'(^|_)(token|secret|password|passwd|api_key|access_key|authorization)(_|$)', name, re.I)))
-                      )
-          
-          def redact(raw):
-              text = raw.decode('utf-8')
-              tree = ast.parse(text)
-              spans = set()
-              offsets, offset = [], 0
-              for line in raw.splitlines(keepends=True):
-                  offsets.append(offset); offset += len(line)
-          
-              def mark(node):
-                  if isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes)) and node.value:
-                      spans.add((offsets[node.lineno - 1] + node.col_offset,
-                                 offsets[node.end_lineno - 1] + node.end_col_offset))
-          
-              for node in ast.walk(tree):
-                  if isinstance(node, (ast.Assign, ast.AnnAssign)):
-                      targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-                      names = [target.id for target in targets if isinstance(target, ast.Name)]
-                      if any(secret_name(name) for name in names):
-                          mark(node.value)
-                  elif isinstance(node, ast.Dict):
-                      for key, value in zip(node.keys, node.values):
-                          if isinstance(key, ast.Constant) and isinstance(key.value, str) and secret_name(key.value):
-                              mark(value)
-              clean = raw
-              for start, end in sorted(spans, reverse=True):
-                  clean = clean[:start] + b"'[NOX_LITERAL_SECRET_REDACTED]'" + clean[end:]
-              text = clean.decode('utf-8')
-              patterns = [
-                  r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----',
-                  r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}',
-                  r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
-                  r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}',
-                  r'\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\b',
-                  r'https?://[^\s/\"\':]+:[^\s/@\"\']+@',
-              ]
-              count = len(spans)
-              for pattern in patterns:
-                  text, changes = re.subn(pattern, '[NOX_LITERAL_SECRET_REDACTED]', text)
-                  count += changes
-              return text, count
-          
-          def call(args, timeout=15):
-              try:
-                  p = subprocess.run(args, capture_output=True, timeout=timeout)
-                  return p.returncode, p.stdout, p.stderr
-              except (OSError, subprocess.TimeoutExpired) as error:
-                  return None, b'', type(error).__name__.encode()
-          
-          def ancestry(pid):
-              result, seen = [], set()
-              for _ in range(6):
-                  if pid <= 0 or pid in seen:
-                      break
-                  seen.add(pid); base = P('/proc') / str(pid); row = {'pid': pid}
-                  try:
-                      bits = (base / 'stat').read_text().rsplit(')', 1)[1].split()
-                      row.update(ppid=int(bits[1]), start_ticks=int(bits[19]))
-                      row['executable'] = os.readlink(base / 'exe')
-                      row['cwd'] = os.readlink(base / 'cwd')
-                      args = (base / 'cmdline').read_bytes().decode(errors='replace').split('\0')
-                      joined = ' '.join(args)
-                      row['nox_source_paths'] = sorted(set(re.findall(r'/workspace/nox/[A-Za-z0-9_./+-]+\.(?:py|sh)(?![A-Za-z0-9_./+-])', joined)))[:8]
-                      row['python_modules'] = [args[i+1] for i, a in enumerate(args[:-1])
-                          if a == '-m' and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]{0,80}', args[i+1])]
-                      row['uvicorn_apps'] = re.findall(r'uvicorn\s+([A-Za-z_][A-Za-z0-9_.]{0,80}:[A-Za-z_][A-Za-z0-9_]{0,40})', joined)[:4]
-                      pid = row['ppid']
-                  except (OSError, ValueError, IndexError):
-                      row['vanished_or_unreadable'] = True; pid = 0
-                  result.append(row)
-              return result
-          
-          def clean_text(raw, name):
-              if name.endswith('.py'): return redact(raw)
-              text=raw.decode('utf-8'); count=0; result=[]; redact_continuation=False
-              for line in text.splitlines(keepends=True):
-                  if re.match(r'^\s*environment\s*=',line,re.I):
-                      result.append('environment=[NOX_ENVIRONMENT_REDACTED]\n'); count+=1
-                      redact_continuation=True; continue
-                  if redact_continuation:
-                      if re.match(r'^\s*\[|^\s*[A-Za-z_][A-Za-z0-9_]*\s*=',line): redact_continuation=False
-                      elif line[:1].isspace():
-                          result.append('  [NOX_ENVIRONMENT_REDACTED]\n'); count+=1; continue
-                      else: redact_continuation=False
-                  match=re.match(r'^(\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=)(.*)$',line)
-                  if match and (secret_name(match[2]) or match[2].lower() in ('key','auth','pwd')):
-                      result.append(match[1]+'"[NOX_LITERAL_SECRET_REDACTED]"\n');count+=1
-                  else: result.append(line)
-              text=''.join(result)
-              patterns=[r'-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----',
-                        r'\b(?:ghp_|github_pat_|glpat-|sk-proj-|sk-ant-|AIza)[A-Za-z0-9_-]{12,}',
-                        r'\bBearer\s+[A-Za-z0-9._~+/-]{12,}={0,2}',
-                        r'https?://[^\s/"\':]+:[^\s/@"\']+@']
-              for pattern in patterns:
-                  text, changes=re.subn(pattern,'[NOX_LITERAL_SECRET_REDACTED]',text);count+=changes
-              return text,count
-          
+              if socket.gethostname()!=HOST or os.geteuid()!=0:raise RuntimeError('TARGET_IDENTITY_MISMATCH')
+              started=time.monotonic();supervision=supervisor_inventory();network=listeners()
+              source=source_discovery(supervision,started+95)
+              state=state_inventory();models=model_inventory(started+130)
+              disk=os.statvfs(ROOT)
+              return {'schema':'nox.k1.reconciliation-inventory.v1','read_only':True,'observed_epoch':time.time(),
+                'hostname':HOST,'boot_id_sha256':sha(read('/proc/sys/kernel/random/boot_id')),'euid':os.geteuid(),
+                'supervisor':supervision,'listeners':network,'source_inventory':source,'state_inventory':state,
+                'model_inventory':models,'cron_inventory':cron_inventory(),'resources':resource_inventory(),
+                'disk':{'total_bytes':disk.f_blocks*disk.f_frsize,'available_bytes':disk.f_bavail*disk.f_frsize},
+                'elapsed_seconds':round(time.monotonic()-started,3),
+                'constraints':['OWNER_STOP_PRESERVED','NO_SERVICE_START','NO_RESTART','NO_MODEL_POST','NO_NATIVE_IMPORT',
+                               'NO_QUEUE_WRITE','NO_DATABASE_ROW_READ','NO_MESSAGE_EXPORT','NO_CREDENTIAL_EXPORT']}
           CRYPTO_SOURCE='"""Task-scoped confidential file transport using OpenSSL and stdlib only.\n\nRSA-OAEP-SHA256 wraps independent AES-256-CBC and HMAC-SHA256 keys. The HMAC\nauthenticates the complete envelope before CBC decryption. Public source\nmanifests and receiver-side expected hashes still gate every executable file.\nPrivate keys and plaintext are never returned by command diagnostics.\n"""\nimport base64\nimport hashlib\nimport hmac\nimport json\nimport os\nimport pathlib\nimport stat\nimport subprocess\nimport tempfile\n\nSCHEMA = \'nox.aci.confidential-transport.v1\'\nMAX_BYTES = 8 * 1024 * 1024\nFIELDS = {\'schema\', \'context\', \'recipient_public_sha256\', \'plaintext_sha256\',\n          \'plaintext_bytes\', \'encrypted_key_b64\', \'ciphertext_b64\', \'hmac_sha256\'}\n\n\ndef sha(raw):\n    return hashlib.sha256(raw).hexdigest()\n\n\ndef canonical(obj):\n    return json.dumps(obj, sort_keys=True, separators=(\',\', \':\'), ensure_ascii=True).encode()\n\n\ndef openssl(args, raw=None):\n    p = subprocess.run([\'openssl\', *args], input=raw, capture_output=True, timeout=30)\n    if p.returncode:\n        raise RuntimeError(\'OPENSSL_OPERATION_FAILED\')\n    return p.stdout\n\n\ndef keypair(directory):\n    directory = pathlib.Path(directory)\n    if directory.is_symlink(): raise RuntimeError(\'SYMLINK_KEY_DIRECTORY\')\n    directory.mkdir(mode=0o700, parents=True, exist_ok=True)\n    if stat.S_IMODE(directory.stat().st_mode) & 0o077:\n        raise RuntimeError(\'KEY_DIRECTORY_PERMISSIONS\')\n    private = directory / \'k1-private.pem\'\n    if private.is_symlink(): raise RuntimeError(\'SYMLINK_PRIVATE_KEY\')\n    if not private.exists():\n        fd, temp = tempfile.mkstemp(prefix=\'.rsa_\', dir=directory)\n        os.close(fd)\n        try:\n            openssl([\'genpkey\', \'-algorithm\', \'RSA\', \'-pkeyopt\', \'rsa_keygen_bits:3072\', \'-out\', temp])\n            os.chmod(temp, 0o600)\n            os.replace(temp, private)\n        finally:\n            if os.path.exists(temp): os.unlink(temp)\n    if not stat.S_ISREG(private.stat().st_mode) or stat.S_IMODE(private.stat().st_mode) & 0o077:\n        raise RuntimeError(\'PRIVATE_KEY_PERMISSIONS\')\n    public = openssl([\'pkey\', \'-in\', str(private), \'-pubout\'])\n    return {\'private_path\': str(private), \'public_pem\': public.decode(\'ascii\'), \'public_sha256\': sha(public)}\n\n\ndef encrypt(raw, public_pem, context):\n    if type(raw) is not bytes or not 1 <= len(raw) <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_LIMIT\')\n    if type(context) is not str or not 1 <= len(context) <= 200:\n        raise ValueError(\'TRANSPORT_CONTEXT\')\n    if isinstance(public_pem, str): public_pem = public_pem.encode(\'ascii\')\n    aes_key, iv, mac_key = os.urandom(32), os.urandom(16), os.urandom(32)\n    with tempfile.NamedTemporaryFile(prefix=\'nox-aci-public-\', mode=\'wb\') as f:\n        f.write(public_pem); f.flush()\n        wrapped = openssl([\'pkeyutl\', \'-encrypt\', \'-pubin\', \'-inkey\', f.name,\n            \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n            \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], aes_key + iv + mac_key)\n    ciphertext = openssl([\'enc\', \'-aes-256-cbc\', \'-e\', \'-nosalt\', \'-K\', aes_key.hex(), \'-iv\', iv.hex()], raw)\n    body = {\'schema\': SCHEMA, \'context\': context, \'recipient_public_sha256\': sha(public_pem),\n            \'plaintext_sha256\': sha(raw), \'plaintext_bytes\': len(raw),\n            \'encrypted_key_b64\': base64.b64encode(wrapped).decode(\'ascii\'),\n            \'ciphertext_b64\': base64.b64encode(ciphertext).decode(\'ascii\')}\n    body[\'hmac_sha256\'] = hmac.new(mac_key, canonical(body), hashlib.sha256).hexdigest()\n    return body\n\n\ndef decrypt(envelope, private_path, expected_context, expected_public_sha256=None):\n    if type(envelope) is not dict or set(envelope) != FIELDS or envelope.get(\'schema\') != SCHEMA:\n        raise ValueError(\'TRANSPORT_SCHEMA\')\n    if envelope.get(\'context\') != expected_context:\n        raise ValueError(\'TRANSPORT_CONTEXT_MISMATCH\')\n    if expected_public_sha256 and envelope.get(\'recipient_public_sha256\') != expected_public_sha256:\n        raise ValueError(\'TRANSPORT_RECIPIENT_MISMATCH\')\n    if type(envelope.get(\'plaintext_bytes\')) is not int or not 1 <= envelope[\'plaintext_bytes\'] <= MAX_BYTES:\n        raise ValueError(\'TRANSPORT_SIZE\')\n    for key in (\'encrypted_key_b64\', \'ciphertext_b64\'):\n        if type(envelope[key]) is not str or len(envelope[key]) > MAX_BYTES * 2:\n            raise ValueError(\'TRANSPORT_CIPHERTEXT_LIMIT\')\n    wrapped = base64.b64decode(envelope[\'encrypted_key_b64\'], validate=True)\n    ciphertext = base64.b64decode(envelope[\'ciphertext_b64\'], validate=True)\n    if not 256 <= len(wrapped) <= 1024 or len(ciphertext) > MAX_BYTES + 16:\n        raise ValueError(\'TRANSPORT_CIPHERTEXT_SIZE\')\n    private_path = pathlib.Path(private_path)\n    if private_path.is_symlink() or not private_path.is_file():\n        raise ValueError(\'TRANSPORT_PRIVATE_KEY_TYPE\')\n    keys = openssl([\'pkeyutl\', \'-decrypt\', \'-inkey\', str(private_path),\n        \'-pkeyopt\', \'rsa_padding_mode:oaep\', \'-pkeyopt\', \'rsa_oaep_md:sha256\',\n        \'-pkeyopt\', \'rsa_mgf1_md:sha256\'], wrapped)\n    if len(keys) != 80: raise ValueError(\'TRANSPORT_KEY_LENGTH\')\n    body = {k: v for k, v in envelope.items() if k != \'hmac_sha256\'}\n    tag = hmac.new(keys[48:], canonical(body), hashlib.sha256).hexdigest()\n    if type(envelope[\'hmac_sha256\']) is not str or not hmac.compare_digest(tag, envelope[\'hmac_sha256\']):\n        raise ValueError(\'TRANSPORT_AUTHENTICATION_FAILED\')\n    raw = openssl([\'enc\', \'-aes-256-cbc\', \'-d\', \'-nosalt\', \'-K\', keys[:32].hex(), \'-iv\', keys[32:48].hex()], ciphertext)\n    if len(raw) != envelope[\'plaintext_bytes\'] or sha(raw) != envelope[\'plaintext_sha256\']:\n        raise ValueError(\'TRANSPORT_PLAINTEXT_HASH_MISMATCH\')\n    return raw\n'
           RECEIVER_PUBLIC='-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtTlC7my2TaR66sEDV+ys\nUM3tex8qackAxHNU1Oqza3Gq0TdtVZBu4axpb8Cx53rF5GPmI3OuV+aXcaWhLG3L\nMVTgdHdk4rR6Hb92xWRpFaEgBJjaan4OQYfi2u0MP73W3u/070TdHumWIPuajogC\ndmVHPKbPTEs/ytIy68Wt2OTDnlC4+SBZVltqYywF3/ysY/534b8ad8kkrlGMD0kM\nZsxGE5kbTRjOnmuZfUdxViuLnEACHKrpZqSAyVScRSYJIXVwDzPYUjLHnMxYWz5j\ns9xhn+fHMKPbHPc3WyOfIACkAAD6VQUc3/l+C1lM4k8casmnHJOvgJsieDOdr57O\nhuCVtG0H8VGDRe4nqjxDOjVMfDku4uMnvGfnTdUTvlyBckOpFMTVZeoMkf/FjMU0\n6XyvNQosAuWJhYpwd1dhN/xuNNIkChw7nIm+HBbuz8E9HGSvCDQaJRTTmBwKzu2z\nmeZ4SaTOqiEXNc8nr2uk/c3ldQnvIJFiJOYJp+S1/D97AgMBAAE=\n-----END PUBLIC KEY-----\n'
           
@@ -385,8 +360,8 @@ jobs:
               transport = types.ModuleType('nox_aci_transport')
               exec(compile(CRYPTO_SOURCE, '<pinned-transport>', 'exec'), transport.__dict__)
               raw = json.dumps(detail, sort_keys=True, ensure_ascii=True, separators=(',', ':')).encode()
-              envelope = transport.encrypt(zlib.compress(raw, 6), RECEIVER_PUBLIC, 'NOX_ACI_STUDIO_CONTRACT_20261210')
-              report = {'schema': 'nox.aci.k1.encrypted-bootstrap.v1', 'status': 'READ_ONLY_STUDIO_CONTRACT',
+              envelope = transport.encrypt(zlib.compress(raw, 6), RECEIVER_PUBLIC, 'NOX_K1_RECONCILIATION_20261210')
+              report = {'schema': 'nox.aci.k1.encrypted-bootstrap.v1', 'status': 'READ_ONLY_RECONCILIATION',
                         'nonce': os.environ['NOX_PROBE_NONCE'], 'source_sha': os.environ.get('NOX_SOURCE_SHA'),
                         'run_id': os.environ.get('NOX_RUN_ID'), 'observed_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                         'encrypted_bundle': envelope, 'detail_sha256': sha(raw), 'detail_bytes': len(raw),
