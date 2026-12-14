@@ -7,16 +7,16 @@ name: NOX c300 K1 sealed existing-service restoration
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/sealed_apply.sh
+      - nox-control/c300/fast_status.sh
   workflow_dispatch:
     inputs:
       script:
         description: Fixed encrypted restoration of existing K1 services
         required: true
-        default: sealed_apply.sh
+        default: fast_status.sh
         type: choice
         options:
-          - sealed_apply.sh
+          - fast_status.sh
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_apply.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'fast_status.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '1d0358c2cfddf572a76f0c4bd65161e80ba80d238975a3bdf35301e28154b4d6',
-              'nox-control/c300/sealed_apply.sh': 'fdc61461365f7d0e2896e861d6238b774ea7c09a94ade8936c9e5363e25699c9',
+              'nox-control/c300/run_c300.py': 'b7de7febe3560f3ddc89969f4d318f710f4e940dd614828fba5a28b26b10a9b5',
+              'nox-control/c300/fast_status.sh': '37c099930a26a3c987bfb37df943235cfa300f3086aa77a9718619ba4708f35b',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime(2026, 12, 14, 18, 0, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2026, 12, 14, 18, 30, tzinfo=datetime.timezone.utc)
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'RESTORE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -105,7 +105,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'sealed_apply.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'fast_status.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -132,7 +132,7 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-14T18:00:00Z',
+              'not_after_utc': '2026-12-14T18:30:00Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
@@ -140,6 +140,6 @@ jobs:
       - name: Restore the fixed existing K1 services through the C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: sealed_apply.sh
+          C300: fast_status.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
