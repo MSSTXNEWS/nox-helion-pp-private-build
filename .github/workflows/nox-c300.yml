@@ -1,4 +1,4 @@
-name: NOX c300 K1 Owner status and exact JSON observation
+name: NOX c300 K1 exact twelve file copy and six file search
 
 "on":
   push:
@@ -7,16 +7,17 @@ name: NOX c300 K1 Owner status and exact JSON observation
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/owner_exact18_readback.sh
+      - nox-control/c300/sealed_static12_copy.sh
+      - nox-control/c300/sealed_static12_copy_payload.encrypted.json
   workflow_dispatch:
     inputs:
       script:
-        description: One existing Owner status and exact pinned JSON search
+        description: Copy twelve exact native static JSON files and search six remaining pins
         required: true
-        default: owner_exact18_readback.sh
+        default: sealed_static12_copy.sh
         type: choice
         options:
-          - owner_exact18_readback.sh
+          - sealed_static12_copy.sh
 
 permissions:
   contents: read
@@ -35,7 +36,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'owner_exact18_readback.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_static12_copy.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
@@ -58,17 +59,18 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '9360392aeda5f5dcdbb8f1f3567e0e995996bcc8a65c77e8ff6a7e01d8816062',
-              'nox-control/c300/owner_exact18_readback.sh': 'c6749feb1eccda71b91f1ddc8bc5c364b00e72ee3c7fb948d2b510447886c55c',
+              'nox-control/c300/run_c300.py': 'd2f61ac633e5fd677350dfac32647a74d0d1c48e90e23ed4705a60ec90571e35',
+              'nox-control/c300/sealed_static12_copy.sh': '365dfdf488b347176b760327174396b4c967ed97d7dffd1b93716687e874bf2d',
+              'nox-control/c300/sealed_static12_copy_payload.encrypted.json': '735fa4101453a23229323565c90cced90103542d98991240a5bf938671450f80',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime(2026, 12, 14, 19, 15, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2026, 12, 14, 19, 30, tzinfo=datetime.timezone.utc)
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
-                  'PROBE_EXPIRED')
+                  'RESTORE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
           require(os.environ.get('GITHUB_ACTOR') == 'MSSTXNEWS', 'ACTOR')
           require(os.environ.get('GITHUB_ACTOR_ID') == '340718567', 'ACTOR_ID')
@@ -105,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'owner_exact18_readback.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'sealed_static12_copy.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -132,14 +134,14 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-14T19:15:00Z',
+              'not_after_utc': '2026-12-14T19:30:00Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Observe existing Owner and search exact JSON through C300
+      - name: Copy the fixed twelve native JSON files through C300
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: owner_exact18_readback.sh
+          C300: sealed_static12_copy.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
