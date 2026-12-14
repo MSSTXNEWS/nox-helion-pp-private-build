@@ -7,8 +7,8 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'sealed_owner_scaler.sh'
-SCRIPT_SHA = '3d33e494499d90524284d64d826d6459261cdd4d51ca7f5925d092fa1baf19a1'
+SCRIPT = 'sealed_static19.sh'
+SCRIPT_SHA = 'b5070aee72bbd40b428263bf46895d8353f93f4a85b28b7b587397052d27772b'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
 DEADLINE = datetime.datetime.fromisoformat('2026-12-14T18:30:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
@@ -135,13 +135,13 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'SEALED_APPLY_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 22922 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'SEALED_APPLY_SOURCE_PIN')
+    require(len(payload) == 24750 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'SEALED_APPLY_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
-    cipher_path = Path(__file__).resolve().with_name('sealed_owner_scaler_payload.encrypted.json')
+    cipher_path = Path(__file__).resolve().with_name('sealed_static19_payload.encrypted.json')
     require(not cipher_path.is_symlink() and cipher_path.is_file(), 'SEALED_CIPHERTEXT_FILE_TYPE')
-    with cipher_path.open('rb') as stream: ciphertext_input = stream.read(21245 + 1)
-    require(len(ciphertext_input) == 21245 and hashlib.sha256(ciphertext_input).hexdigest() ==
-            'bfe753551ea324e5f59f4cee3acd1f7a862da1ce059b40fd4fd4bc59c5044c9e', 'SEALED_CIPHERTEXT_PIN')
+    with cipher_path.open('rb') as stream: ciphertext_input = stream.read(345430 + 1)
+    require(len(ciphertext_input) == 345430 and hashlib.sha256(ciphertext_input).hexdigest() ==
+            'f7ef19f05ceae39007cdadb795279f331e833e4939032e5ae724afa892fbd87a', 'SEALED_CIPHERTEXT_PIN')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
     instance = instance.get('instances', instance) if isinstance(instance, dict) else instance
@@ -167,7 +167,7 @@ def main():
         public = key.with_suffix('.pub').read_text().strip()
         require(public.split()[-1] == comment, 'LOCAL_PUBLIC_KEY_COMMENT')
         try:
-            require(time.time() + 320 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
+            require(time.time() + 245 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
             REPORT['attach_attempted'] = True
             posted = api('POST', BASE, {'ssh_key': public})  # Never repeat an uncertain POST.
             posted_id = post_identifier(posted)
@@ -185,9 +185,9 @@ def main():
             argv = ['ssh', '-F', '/dev/null', '-T', '-i', str(key), '-p', str(PORT)]
             for option in options: argv += ['-o', option]
             argv += ['root@' + IP, 'bash -c ' + shlex.quote(body)]
-            require(time.time() + 220 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
+            require(time.time() + 145 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
             REPORT['ssh_attempted'] = True
-            result = subprocess.run(argv, input=ciphertext_input, capture_output=True, timeout=200)
+            result = subprocess.run(argv, input=ciphertext_input, capture_output=True, timeout=125)
             REPORT.update(ssh_exit_code=result.returncode, stdout_sha256=hashlib.sha256(result.stdout).hexdigest(),
                           stderr_sha256=hashlib.sha256(result.stderr).hexdigest())
             stderr_patterns = ((b'Permission denied (publickey).', 'PUBLICKEY_DENIED'),
@@ -212,8 +212,8 @@ def main():
                     type(identity.get('euid')) is int and identity['euid'] == 0 and
                     type(identity.get('uid')) is int and identity['uid'] == 0 and
                     identity.get('boot_id') == 'be476d3b-8d66-42ec-ad1f-d5316694f7c5', 'SEALED_APPLY_IDENTITY')
-            require(value.get('request_id') == '9423984a-c78a-46d3-a2ca-701f2d768f92' and value.get('installer_sha256') == 'cba555b4f3cab1e69c6f3724b944f812a10848e98d5b696f883f6c25f8841f83' and
-                    value.get('bundle_sha256') == '72960593a49d9f54af44e234e4ad8a8025804946ac21f4a8b6df8624dd05e810' and value.get('input_envelope_sha256') == 'bfe753551ea324e5f59f4cee3acd1f7a862da1ce059b40fd4fd4bc59c5044c9e',
+            require(value.get('request_id') == '82051239-4973-4adf-9ed0-24681004e97a' and value.get('installer_sha256') == 'f688249e52776bf65c3b9ae339dc565b76605908db25e47b00ce25a8a21d3b00' and
+                    value.get('bundle_sha256') == '2995abbecb09c2cf8ee5b9b240379afe057d2f4977bfd15c40a888bbad7bc851' and value.get('input_envelope_sha256') == 'f7ef19f05ceae39007cdadb795279f331e833e4939032e5ae724afa892fbd87a',
                     'SEALED_APPLY_REQUEST_BINDING')
             require(value.get('native_workload_acceptance_verified') is False and
                     all(type(value.get(k)) is bool for k in ('native_mutation_attempted', 'private_payload_staged', 'execution_requested')),
@@ -221,7 +221,7 @@ def main():
             if 'encrypted_detail' in value:
                 envelope = value['encrypted_detail']
                 require(isinstance(envelope, dict) and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
-                        envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:9423984a-c78a-46d3-a2ca-701f2d768f92' and envelope.get('recipient_public_sha256') ==
+                        envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:82051239-4973-4adf-9ed0-24681004e97a' and envelope.get('recipient_public_sha256') ==
                         '843aa83192aedd5984cbcad2fa4f332d52b0d96a4df5afa47b07ed1272146e21', 'SEALED_REPLY_BINDING')
                 require(hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
                         == value.get('encrypted_detail_sha256'), 'SEALED_REPLY_HASH')
