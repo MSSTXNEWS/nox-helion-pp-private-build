@@ -1,29 +1,144 @@
-name: NOX c300 S1 run
-on:
+name: NOX c300 K1 read-only recovery ping
+
+"on":
+  push:
+    branches:
+      - codex/k1-c300-recovery-20261214
+    paths:
+      - .github/workflows/nox-c300.yml
+      - nox-control/c300/run_c300.py
+      - nox-control/c300/k1_ping.sh
   workflow_dispatch:
     inputs:
       script:
-        description: script name in nox-control/c300
+        description: Fixed read-only K1 identity ping
         required: true
+        default: k1_ping.sh
+        type: choice
+        options:
+          - k1_ping.sh
+
 permissions:
   contents: read
+
 concurrency:
-  group: nox-c300-${{ inputs.script }}
+  group: nox-k1-c300-recovery-62038702
   cancel-in-progress: false
+
 jobs:
   run:
+    if: >-
+      github.repository == 'MSSTXNEWS/nox-helion-pp-private-build' &&
+      github.actor == 'MSSTXNEWS' &&
+      github.actor_id == '340718567' &&
+      github.run_attempt == 1 &&
+      github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'push' && github.event.deleted == false) ||
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_ping.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    if: github.actor == 'MSSTXNEWS'
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Check out the exact event commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
           persist-credentials: false
-      - name: Run c300 script on S1
+          submodules: false
+          lfs: false
+
+      - name: Verify the event binding and reviewed source pins
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import datetime, hashlib, json, os, pathlib, re, stat, subprocess
+
+          REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
+          REF = 'refs/heads/codex/k1-c300-recovery-20261214'
+          PINS = {
+              'nox-control/c300/run_c300.py': 'ce54c0696fc5110d90dfe858e55c83cf9c4711909274db17a3a8a10f027b19c7',
+              'nox-control/c300/k1_ping.sh': 'a96741798dcf06b433d0cf845e712be7d28304709d8380ce46674c24332fa698',
+          }
+
+          def require(condition, code):
+              if not condition:
+                  raise SystemExit('HOLD_' + code)
+
+          not_after = datetime.datetime(2026, 12, 14, 16, 50, tzinfo=datetime.timezone.utc)
+          require(datetime.datetime.now(datetime.timezone.utc) < not_after,
+                  'PROBE_EXPIRED')
+          require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
+          require(os.environ.get('GITHUB_ACTOR') == 'MSSTXNEWS', 'ACTOR')
+          require(os.environ.get('GITHUB_ACTOR_ID') == '340718567', 'ACTOR_ID')
+          require(os.environ.get('GITHUB_REF') == REF, 'REF')
+          require(os.environ.get('GITHUB_REF_TYPE') == 'branch', 'REF_TYPE')
+          require(os.environ.get('GITHUB_WORKFLOW_REF') ==
+                  REPOSITORY + '/.github/workflows/nox-c300.yml@' + REF, 'WORKFLOW_REF')
+          source_sha = os.environ.get('GITHUB_SHA', '')
+          require(re.fullmatch(r'[0-9a-f]{40}', source_sha) is not None, 'COMMIT_FORMAT')
+          require(os.environ.get('GITHUB_WORKFLOW_SHA') == source_sha, 'WORKFLOW_COMMIT')
+          for key in ('GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'):
+              value = os.environ.get(key, '')
+              require(re.fullmatch(r'[1-9][0-9]{0,19}', value) is not None, key)
+          require(os.environ.get('GITHUB_RUN_ATTEMPT') == '1', 'REPLAY_ATTEMPT')
+
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+          require(pathlib.Path.cwd().resolve(strict=True) == root, 'WORKSPACE')
+          head = subprocess.run(
+              ['git', 'rev-parse', '--verify', 'HEAD'], cwd=root,
+              check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+              text=True, timeout=5).stdout.strip()
+          require(head == source_sha, 'CHECKOUT_COMMIT')
+          event_path = pathlib.Path(os.environ['GITHUB_EVENT_PATH'])
+          require(event_path.stat().st_size <= 4194304, 'EVENT_SIZE')
+          event = json.loads(event_path.read_text(encoding='utf-8'))
+          require(isinstance(event, dict), 'EVENT_SHAPE')
+          require(event.get('repository', {}).get('full_name') == REPOSITORY,
+                  'EVENT_REPOSITORY')
+          sender = event.get('sender', {})
+          require(sender.get('login') == 'MSSTXNEWS' and sender.get('id') == 340718567,
+                  'EVENT_SENDER')
+          event_name = os.environ.get('GITHUB_EVENT_NAME')
+          if event_name == 'push':
+              require(event.get('ref') == REF and event.get('after') == source_sha
+                      and event.get('deleted') is False, 'PUSH_BINDING')
+          elif event_name == 'workflow_dispatch':
+              require(event.get('inputs') == {'script': 'k1_ping.sh'}, 'DISPATCH_INPUT')
+          else:
+              raise SystemExit('HOLD_EVENT_TYPE')
+
+          for relative, expected in PINS.items():
+              require(re.fullmatch(r'[0-9a-f]{64}', expected) is not None,
+                      'UNSEALED_SOURCE_PIN')
+              path = root / relative
+              parent = path.parent
+              while parent != root:
+                  require(stat.S_ISDIR(parent.lstat().st_mode), 'SOURCE_PARENT')
+                  parent = parent.parent
+              fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+              with os.fdopen(fd, 'rb') as stream:
+                  before = os.fstat(stream.fileno())
+                  require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                          and 1 <= before.st_size <= 2097152, 'SOURCE_TYPE')
+                  data = stream.read(2097153)
+                  after = os.fstat(stream.fileno())
+              require((before.st_dev, before.st_ino, before.st_size,
+                       before.st_mtime_ns, before.st_ctime_ns) ==
+                      (after.st_dev, after.st_ino, after.st_size,
+                       after.st_mtime_ns, after.st_ctime_ns), 'SOURCE_READ_RACE')
+              require(hashlib.sha256(data).hexdigest() == expected, 'SOURCE_SHA256')
+          print('NOX_C300_SOURCE_GATE ' + json.dumps({
+              'state': 'SOURCE_VERIFIED', 'commit': source_sha,
+              'ref': REF, 'source_pins': PINS,
+              'not_after_utc': '2026-12-14T16:50:00Z',
+              'native_execution_performed': False,
+          }, sort_keys=True))
+          PY
+
+      - name: Read the fixed K1 identity through the existing C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          TS_AUTHKEY: ${{ secrets.NOXXXXX }}
-          C300: ${{ inputs.script }}
-        run: |
-          case "$C300" in *[!A-Za-z0-9_.-]*) echo bad name; exit 1;; esac
-          python3 -B nox-control/c300/run_c300.py
+          C300: k1_ping.sh
+        shell: bash
+        run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
