@@ -7,16 +7,16 @@ name: NOX c300 K1 sealed existing-service restoration
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/sealed_post_startup.sh
+      - nox-control/c300/sealed_web_capacity.sh
   workflow_dispatch:
     inputs:
       script:
         description: Fixed encrypted restoration of existing K1 services
         required: true
-        default: sealed_post_startup.sh
+        default: sealed_web_capacity.sh
         type: choice
         options:
-          - sealed_post_startup.sh
+          - sealed_web_capacity.sh
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_post_startup.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_web_capacity.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
@@ -58,8 +58,8 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '0ede31a1f8dce98d4d365341b74585251297106a8539e4edeaa44fa2b0d22480',
-              'nox-control/c300/sealed_post_startup.sh': 'd7ba9015dda0be4536dbf639ee6dc3c0acc870bee260bb9f9b4a34092ba4f254',
+              'nox-control/c300/run_c300.py': '3eb35af18ad0046a3f3eec02c1343e32eca2d0542f3e2707b9597bd8a32975a8',
+              'nox-control/c300/sealed_web_capacity.sh': 'a5de94a9809bb656659256ce1d17fc682cf7fabbcbb663d3ba9b0a7ea58e3238',
           }
 
           def require(condition, code):
@@ -105,7 +105,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'sealed_post_startup.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'sealed_web_capacity.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -140,6 +140,6 @@ jobs:
       - name: Restore the fixed existing K1 services through the C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: sealed_post_startup.sh
+          C300: sealed_web_capacity.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
