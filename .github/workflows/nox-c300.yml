@@ -39,14 +39,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check out the exact event commit
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-          persist-credentials: false
-          submodules: false
-          lfs: false
+      - name: Fetch the exact commit from the owned public repository
+        shell: bash
+        timeout-minutes: 1
+        run: |
+          [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || { echo HOLD_COMMIT_FORMAT; exit 1; }
+          export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          git -c core.hooksPath=/dev/null -c credential.helper= init --template= -q .
+          timeout 45s git -c core.hooksPath=/dev/null -c credential.helper= -c submodule.recurse=false fetch --depth=1 --no-tags --no-recurse-submodules https://github.com/MSSTXNEWS/nox-helion-pp-private-build.git "$GITHUB_SHA"
+          git -c core.hooksPath=/dev/null -c credential.helper= -c submodule.recurse=false checkout --no-recurse-submodules -q --detach FETCH_HEAD
 
       - name: Verify the event binding and reviewed source pins
         shell: bash
