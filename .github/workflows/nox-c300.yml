@@ -1,4 +1,4 @@
-name: NOX c300 K1 sealed static dependency restoration
+name: NOX c300 K1 sealed existing coverage refresh
 
 "on":
   push:
@@ -7,17 +7,17 @@ name: NOX c300 K1 sealed static dependency restoration
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/sealed_static19.sh
-      - nox-control/c300/sealed_static19_payload.encrypted.json
+      - nox-control/c300/sealed_coverage_rebind.sh
+      - nox-control/c300/sealed_coverage_rebind_payload.encrypted.json
   workflow_dispatch:
     inputs:
       script:
-        description: Fixed encrypted restoration of verified static K1 dependencies
+        description: Fixed encrypted refresh of existing K1 coverage
         required: true
-        default: sealed_static19.sh
+        default: sealed_coverage_rebind.sh
         type: choice
         options:
-          - sealed_static19.sh
+          - sealed_coverage_rebind.sh
 
 permissions:
   contents: read
@@ -36,9 +36,9 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_static19.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_coverage_rebind.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - name: Fetch the exact commit from the owned public repository
         shell: bash
@@ -59,16 +59,16 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '4bd560e1b5c0e22f6b153a362fdf063feb112a9a65ea9aaf545646b5bc45325f',
-              'nox-control/c300/sealed_static19.sh': 'b5070aee72bbd40b428263bf46895d8353f93f4a85b28b7b587397052d27772b',
-              'nox-control/c300/sealed_static19_payload.encrypted.json': 'f7ef19f05ceae39007cdadb795279f331e833e4939032e5ae724afa892fbd87a',
+              'nox-control/c300/run_c300.py': '14edc4809e3c7d7a9923b6c74b4ab20e29f0fd9d67d707928537bef1d89820f0',
+              'nox-control/c300/sealed_coverage_rebind.sh': 'efeddb890188fcc1483512d3328b04b333587331aca9987893ef6fd99bcdcc36',
+              'nox-control/c300/sealed_coverage_rebind_payload.encrypted.json': '201ff06926c6e34ece45786809eddeee1328e4c34c1e398f16b3e3386720faed',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime(2026, 12, 14, 18, 30, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2026, 12, 14, 19, 15, tzinfo=datetime.timezone.utc)
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'RESTORE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -107,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'sealed_static19.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'sealed_coverage_rebind.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -134,14 +134,14 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-14T18:30:00Z',
+              'not_after_utc': '2026-12-14T19:15:00Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Restore the fixed static K1 dependencies through the C300 transport
+      - name: Refresh the fixed existing K1 coverage through the C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: sealed_static19.sh
+          C300: sealed_coverage_rebind.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null

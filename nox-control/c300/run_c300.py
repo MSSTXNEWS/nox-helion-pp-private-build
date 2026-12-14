@@ -7,10 +7,10 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'sealed_static19.sh'
-SCRIPT_SHA = 'b5070aee72bbd40b428263bf46895d8353f93f4a85b28b7b587397052d27772b'
+SCRIPT = 'sealed_coverage_rebind.sh'
+SCRIPT_SHA = 'efeddb890188fcc1483512d3328b04b333587331aca9987893ef6fd99bcdcc36'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
-DEADLINE = datetime.datetime.fromisoformat('2026-12-14T18:30:00+00:00').timestamp()
+DEADLINE = datetime.datetime.fromisoformat('2026-12-14T19:15:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
 REPORT = dict(schema='nox.c300.sealed-apply-k1.v1', instance=INSTANCE, status='HOLD',
               ssh_attempted=False, attach_attempted=False, cleanup_absence_verified=False,
@@ -135,13 +135,13 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'SEALED_APPLY_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 24750 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'SEALED_APPLY_SOURCE_PIN')
+    require(len(payload) == 24365 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'SEALED_APPLY_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
-    cipher_path = Path(__file__).resolve().with_name('sealed_static19_payload.encrypted.json')
+    cipher_path = Path(__file__).resolve().with_name('sealed_coverage_rebind_payload.encrypted.json')
     require(not cipher_path.is_symlink() and cipher_path.is_file(), 'SEALED_CIPHERTEXT_FILE_TYPE')
-    with cipher_path.open('rb') as stream: ciphertext_input = stream.read(345430 + 1)
-    require(len(ciphertext_input) == 345430 and hashlib.sha256(ciphertext_input).hexdigest() ==
-            'f7ef19f05ceae39007cdadb795279f331e833e4939032e5ae724afa892fbd87a', 'SEALED_CIPHERTEXT_PIN')
+    with cipher_path.open('rb') as stream: ciphertext_input = stream.read(16125 + 1)
+    require(len(ciphertext_input) == 16125 and hashlib.sha256(ciphertext_input).hexdigest() ==
+            '201ff06926c6e34ece45786809eddeee1328e4c34c1e398f16b3e3386720faed', 'SEALED_CIPHERTEXT_PIN')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
     instance = instance.get('instances', instance) if isinstance(instance, dict) else instance
@@ -167,7 +167,7 @@ def main():
         public = key.with_suffix('.pub').read_text().strip()
         require(public.split()[-1] == comment, 'LOCAL_PUBLIC_KEY_COMMENT')
         try:
-            require(time.time() + 245 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
+            require(time.time() + 270 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
             REPORT['attach_attempted'] = True
             posted = api('POST', BASE, {'ssh_key': public})  # Never repeat an uncertain POST.
             posted_id = post_identifier(posted)
@@ -185,9 +185,9 @@ def main():
             argv = ['ssh', '-F', '/dev/null', '-T', '-i', str(key), '-p', str(PORT)]
             for option in options: argv += ['-o', option]
             argv += ['root@' + IP, 'bash -c ' + shlex.quote(body)]
-            require(time.time() + 145 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
+            require(time.time() + 170 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
             REPORT['ssh_attempted'] = True
-            result = subprocess.run(argv, input=ciphertext_input, capture_output=True, timeout=125)
+            result = subprocess.run(argv, input=ciphertext_input, capture_output=True, timeout=150)
             REPORT.update(ssh_exit_code=result.returncode, stdout_sha256=hashlib.sha256(result.stdout).hexdigest(),
                           stderr_sha256=hashlib.sha256(result.stderr).hexdigest())
             stderr_patterns = ((b'Permission denied (publickey).', 'PUBLICKEY_DENIED'),
@@ -212,8 +212,8 @@ def main():
                     type(identity.get('euid')) is int and identity['euid'] == 0 and
                     type(identity.get('uid')) is int and identity['uid'] == 0 and
                     identity.get('boot_id') == 'be476d3b-8d66-42ec-ad1f-d5316694f7c5', 'SEALED_APPLY_IDENTITY')
-            require(value.get('request_id') == '82051239-4973-4adf-9ed0-24681004e97a' and value.get('installer_sha256') == 'f688249e52776bf65c3b9ae339dc565b76605908db25e47b00ce25a8a21d3b00' and
-                    value.get('bundle_sha256') == '2995abbecb09c2cf8ee5b9b240379afe057d2f4977bfd15c40a888bbad7bc851' and value.get('input_envelope_sha256') == 'f7ef19f05ceae39007cdadb795279f331e833e4939032e5ae724afa892fbd87a',
+            require(value.get('request_id') == 'cb58332e-c7ab-4fd0-a1ef-1bb7c1834085' and value.get('installer_sha256') == 'd11654bb7c0dff4ff8f2474d44203fd7cf3012982a6ef55486be600e5f71b916' and
+                    value.get('bundle_sha256') == '036caef9c2d5355e1f2db795843f1a45dcabad5a22b03f9fb3c022502bb1d1c9' and value.get('input_envelope_sha256') == '201ff06926c6e34ece45786809eddeee1328e4c34c1e398f16b3e3386720faed',
                     'SEALED_APPLY_REQUEST_BINDING')
             require(value.get('native_workload_acceptance_verified') is False and
                     all(type(value.get(k)) is bool for k in ('native_mutation_attempted', 'private_payload_staged', 'execution_requested')),
@@ -221,7 +221,7 @@ def main():
             if 'encrypted_detail' in value:
                 envelope = value['encrypted_detail']
                 require(isinstance(envelope, dict) and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
-                        envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:82051239-4973-4adf-9ed0-24681004e97a' and envelope.get('recipient_public_sha256') ==
+                        envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:cb58332e-c7ab-4fd0-a1ef-1bb7c1834085' and envelope.get('recipient_public_sha256') ==
                         '843aa83192aedd5984cbcad2fa4f332d52b0d96a4df5afa47b07ed1272146e21', 'SEALED_REPLY_BINDING')
                 require(hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
                         == value.get('encrypted_detail_sha256'), 'SEALED_REPLY_HASH')
