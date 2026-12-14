@@ -8,7 +8,7 @@ INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
 SCRIPT = 'k1_current_status_20261215.sh'
-SCRIPT_SHA = 'e49705a403545a60b9cba3ced08053d06b37b68b1f32eed6d06a732786f1349a'
+SCRIPT_SHA = 'c714f1702885618d306fc9eb7af4e0028a525fe84524666a05c922c4a7ab9fe2'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
 DEADLINE = datetime.datetime.fromisoformat('2026-12-15T04:00:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
@@ -232,7 +232,7 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 5123 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
+    require(len(payload) == 5125 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
@@ -294,7 +294,7 @@ def main():
             require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'STATUS_FRAME_UNCONFIRMED')
             readback = json.loads(lines[0][len(marker):])
             require(type(readback) is dict and readback.get('schema') == 'nox.k1.recovery-status.20261215.v1' and
-                    readback.get('request_id') == 'k1-status-20261215-two' and
+                    readback.get('request_id') == 'k1-status-20261215-three' and
                     readback.get('host') == HOST and
                     type(readback.get('boot_id')) is str and re.fullmatch(r'[0-9a-f-]{36}', readback['boot_id']) is not None and
                     readback.get('status') in ('OBSERVED','HOLD'), 'STATUS_BINDING')
@@ -305,9 +305,11 @@ def main():
                        'missing_scope_files','review_key_public','review_key_private','accepted_bank',
                        'supervisor_exit','services','running_services','http',
                        'worker_process_count_matching_specific_code_path','owner_identity','reason','boot_changed_since_20261214'}
-            require(set(readback) <= allowed and type(readback.get('services')) is list and
-                    type(readback.get('running_services')) is int and
-                    type(readback.get('worker_process_count_matching_specific_code_path')) is int, 'STATUS_FIELDS')
+            require(set(readback) <= allowed and
+                    ((readback['status'] == 'HOLD' and type(readback.get('reason')) is str) or
+                     (readback['status'] == 'OBSERVED' and type(readback.get('services')) is list and
+                      type(readback.get('running_services')) is int and
+                      type(readback.get('worker_process_count_matching_specific_code_path')) is int)), 'STATUS_FIELDS')
             REPORT.update(status='K1_STATUS_OBSERVED' if readback['status'] == 'OBSERVED' else 'K1_STATUS_HOLD', observed_hostname=HOST,
                           readback=readback)
 

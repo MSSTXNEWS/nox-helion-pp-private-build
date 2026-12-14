@@ -58,8 +58,8 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '004290b71bfbae9518a12a60bade767166c51a3f431a4db1be92f7001e9766d4',
-              'nox-control/c300/k1_current_status_20261215.sh': 'e49705a403545a60b9cba3ced08053d06b37b68b1f32eed6d06a732786f1349a',
+              'nox-control/c300/run_c300.py': '35118784c2ad0f0920024705f6752fef36946a26b151995545349629876351ec',
+              'nox-control/c300/k1_current_status_20261215.sh': 'c714f1702885618d306fc9eb7af4e0028a525fe84524666a05c922c4a7ab9fe2',
           }
 
           def require(condition, code):
