@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One expiring C300 fixed sealed K1 restore; no retries, arbitrary commands or secret stdin."""
+"""One expiring C300 read-only historical rootfs extraction; no retries, arbitrary commands or secret stdin."""
 import base64, datetime, hashlib, json, os, re, secrets, shlex, subprocess, tempfile, time
 import urllib.error, urllib.request
 from pathlib import Path
@@ -7,12 +7,12 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'sealed_web_capacity.sh'
-SCRIPT_SHA = 'a5de94a9809bb656659256ce1d17fc682cf7fabbcbb663d3ba9b0a7ea58e3238'
+SCRIPT = 'extract_rootfs.sh'
+SCRIPT_SHA = 'acdd012fe061afa5f259e3bd220a3c864e78e7fcb04f342a99e51b185d91ce6c'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
 DEADLINE = datetime.datetime.fromisoformat('2026-12-14T18:30:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
-REPORT = dict(schema='nox.c300.sealed-apply-k1.v1', instance=INSTANCE, status='HOLD',
+REPORT = dict(schema='nox.c300.readonly-k1.v1', instance=INSTANCE, status='HOLD',
               ssh_attempted=False, attach_attempted=False, cleanup_absence_verified=False,
               host_key_trust='PINNED_PREVIOUS_READ_ONLY_OBSERVATION', native_workload_acceptance=False)
 
@@ -133,10 +133,15 @@ def main():
     require(re.fullmatch(r'[0-9]{1,24}', run_id) and attempt == '1', 'RUN_ID_OR_ATTEMPT')
     require(bool(os.environ.get('NOX2')), 'VAST_CREDENTIAL_MISSING')
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
-    require(not payload_path.is_symlink(), 'SEALED_APPLY_SOURCE_SYMLINK')
+    require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 104445 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'SEALED_APPLY_SOURCE_PIN')
+    require(len(payload) == 21460 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
+    cipher_path = Path(__file__).resolve().parents[2] / 'control/artifacts/nox-core-swarm-serial59-20261211.encrypted.json'
+    require(not cipher_path.is_symlink() and cipher_path.is_file(), 'HISTORICAL_INPUT_FILE_TYPE')
+    with cipher_path.open('rb') as stream: ciphertext_input = stream.read(562640)
+    require(len(ciphertext_input) == 562639 and hashlib.sha256(ciphertext_input).hexdigest() ==
+            '8ba1dfacaf73b685c1cef8cb8feba6a5ede0246cc7a46e1286e08daa346573d2', 'HISTORICAL_INPUT_PIN')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
     instance = instance.get('instances', instance) if isinstance(instance, dict) else instance
@@ -155,14 +160,14 @@ def main():
         key = Path(directory) / 'identity'; known = Path(directory) / 'known_hosts'
         known.write_text(KNOWN_HOST + '\n', encoding='ascii'); known.chmod(0o600)
         host_key(known)
-        comment = 'nox-c300-k1-sealed-apply-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
+        comment = 'nox-c300-k1-readonly-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
         REPORT['temporary_key_comment'] = comment
         subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', comment, '-f', str(key)],
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=True)
         public = key.with_suffix('.pub').read_text().strip()
         require(public.split()[-1] == comment, 'LOCAL_PUBLIC_KEY_COMMENT')
         try:
-            require(time.time() + 330 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
+            require(time.time() + 180 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
             REPORT['attach_attempted'] = True
             posted = api('POST', BASE, {'ssh_key': public})  # Never repeat an uncertain POST.
             posted_id = post_identifier(posted)
@@ -177,12 +182,12 @@ def main():
                 'ForwardAgent=no', 'ClearAllForwardings=yes', 'PermitLocalCommand=no', 'ControlMaster=no',
                 'ControlPath=none', 'ConnectionAttempts=1', 'ConnectTimeout=10', 'ServerAliveInterval=10',
                 'ServerAliveCountMax=2', 'LogLevel=ERROR']
-            argv = ['ssh', '-F', '/dev/null', '-T', '-n', '-i', str(key), '-p', str(PORT)]
+            argv = ['ssh', '-F', '/dev/null', '-T', '-i', str(key), '-p', str(PORT)]
             for option in options: argv += ['-o', option]
             argv += ['root@' + IP, 'bash -c ' + shlex.quote(body)]
-            require(time.time() + 240 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
+            require(time.time() + 110 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
             REPORT['ssh_attempted'] = True
-            result = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=210)
+            result = subprocess.run(argv, input=ciphertext_input, capture_output=True, timeout=100)
             REPORT.update(ssh_exit_code=result.returncode, stdout_sha256=hashlib.sha256(result.stdout).hexdigest(),
                           stderr_sha256=hashlib.sha256(result.stderr).hexdigest())
             stderr_patterns = ((b'Permission denied (publickey).', 'PUBLICKEY_DENIED'),
@@ -192,42 +197,46 @@ def main():
             REPORT['stderr_reason'] = next((reason for marker, reason in stderr_patterns if marker in result.stderr), 'UNKNOWN')
             require(len(result.stdout) <= 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
             lines = result.stdout.decode('utf-8', 'strict').splitlines()
-            marker = 'NOX_K1_SEALED_APPLY '
-            require(len(lines) == 1 and lines[0].startswith(marker), 'SEALED_APPLY_FRAME_UNCONFIRMED')
+            marker = 'NOX_K1_ROOTFS_EXTRACTION '
+            require(len(lines) == 1 and lines[0].startswith(marker), 'EXTRACTION_FRAME_UNCONFIRMED')
             value = json.loads(lines[0][len(marker):])
-            allowed = {'schema', 'status', 'request_id', 'identity', 'installer_sha256', 'bundle_sha256',
-                'input_envelope_sha256', 'native_mutation_attempted', 'private_payload_staged', 'execution_requested',
-                'native_workload_acceptance_verified', 'installer_exit_code', 'installer_stdout_sha256',
-                'installer_stderr_sha256', 'installer_receipt', 'encrypted_detail', 'encrypted_detail_sha256',
-                'encrypted_detail_error', 'reason', 'observed_utc'}
-            require(isinstance(value, dict) and set(value) <= allowed and
-                    value.get('schema') == 'nox.k1.sealed_apply.v1', 'SEALED_APPLY_SCHEMA_UNCONFIRMED')
+            base_fields = {'schema', 'status', 'request_id', 'identity', 'native_mutation_attempted',
+                           'workload_acceptance_verified', 'archive_code_executed'}
+            extra_fields = {'input_sha256', 'packed_sha256', 'target_count', 'selected_count', 'missing_count',
+                            'archive_entry_count', 'recipient_public_sha256', 'envelope', 'envelope_sha256'}
+            require(isinstance(value, dict) and set(value) <= base_fields | extra_fields | {'reason'} and
+                    value.get('schema') == 'nox.k1.rootfs_extract.v1', 'EXTRACTION_SCHEMA_UNCONFIRMED')
             identity = value.get('identity')
             require(isinstance(identity, dict) and identity.get('hostname') == HOST and
-                    type(identity.get('euid')) is int and identity['euid'] == 0 and
                     type(identity.get('uid')) is int and identity['uid'] == 0 and
-                    identity.get('boot_id') == 'be476d3b-8d66-42ec-ad1f-d5316694f7c5', 'SEALED_APPLY_IDENTITY')
-            require(value.get('request_id') == '45ec868f-4485-4d7a-a5eb-b5b2610a0ac0' and value.get('installer_sha256') == 'dd6132ea909341f0104dc9c1a8c7cfd4c005da7b88cad8df1663967119756acf' and
-                    value.get('bundle_sha256') == '1fc66f5c757603e1b279ec12a6621e40c12a9a7c7b11964f0b42c12628e405aa' and value.get('input_envelope_sha256') == 'fbc1b4a3bf212ea69048e5fd1fca8ce69d0c37500192459ae4c297970486a054',
-                    'SEALED_APPLY_REQUEST_BINDING')
-            require(value.get('native_workload_acceptance_verified') is False and
-                    all(type(value.get(k)) is bool for k in ('native_mutation_attempted', 'private_payload_staged', 'execution_requested')),
-                    'SEALED_APPLY_SCOPE')
-            if 'encrypted_detail' in value:
-                envelope = value['encrypted_detail']
+                    type(identity.get('euid')) is int and identity['euid'] == 0 and
+                    identity.get('boot_id') == 'be476d3b-8d66-42ec-ad1f-d5316694f7c5' and
+                    value.get('request_id') == 'nox-rootfs-extract-20261214T180000Z-01', 'EXTRACTION_IDENTITY')
+            require(all(value.get(key) is False for key in ('native_mutation_attempted',
+                    'workload_acceptance_verified', 'archive_code_executed')), 'EXTRACTION_READ_ONLY_SCOPE')
+            if value.get('status') == 'HOLD':
+                require(result.returncode == 75 and set(value) == base_fields | {'reason'} and
+                        isinstance(value.get('reason'), str) and re.fullmatch(r'[A-Za-z0-9_]{1,128}', value['reason']),
+                        'EXTRACTION_HOLD_BINDING')
+                REPORT.update(status='READ_ONLY_EXTRACTION_HOLD', extraction=value)
+            else:
+                require(result.returncode == 0 and value.get('status') == 'ENCRYPTED_ROOTFS_EXTRACTION_READY' and
+                        set(value) == base_fields | extra_fields, 'EXTRACTION_STATUS_EXIT_BINDING')
+                require(value['input_sha256'] == '8ba1dfacaf73b685c1cef8cb8feba6a5ede0246cc7a46e1286e08daa346573d2' and
+                        value['packed_sha256'] == '476a4ab009fc59b5b71f0230eed964f948f2efb27e51a85082c63447f58ba89f',
+                        'EXTRACTION_INPUT_BINDING')
+                require(all(type(value.get(k)) is int for k in ('target_count', 'selected_count', 'missing_count', 'archive_entry_count')) and
+                        value['target_count'] == 37 and 0 <= value['selected_count'] <= 37 and
+                        value['missing_count'] == 37 - value['selected_count'] and
+                        1 <= value['archive_entry_count'] <= 256, 'EXTRACTION_COUNTS')
+                envelope = value['envelope']
                 require(isinstance(envelope, dict) and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
-                        envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:45ec868f-4485-4d7a-a5eb-b5b2610a0ac0' and envelope.get('recipient_public_sha256') ==
-                        '843aa83192aedd5984cbcad2fa4f332d52b0d96a4df5afa47b07ed1272146e21', 'SEALED_REPLY_BINDING')
+                        envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:' + value['request_id'] and
+                        envelope.get('recipient_public_sha256') == value['recipient_public_sha256'] ==
+                        '843aa83192aedd5984cbcad2fa4f332d52b0d96a4df5afa47b07ed1272146e21', 'EXTRACTION_RECIPIENT')
                 require(hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
-                        == value.get('encrypted_detail_sha256'), 'SEALED_REPLY_HASH')
-            state = value.get('status')
-            require((state == 'APPLY_RECEIPT_OBSERVED' and result.returncode == 0 and isinstance(value.get('installer_receipt'), dict)) or
-                    (state == 'HOLD' and result.returncode == 75 and value['execution_requested'] is False) or
-                    (state == 'UNKNOWN_RECONCILE' and result.returncode == 75 and value['execution_requested'] is True),
-                    'SEALED_APPLY_STATUS_EXIT_BINDING')
-            REPORT.update(status={'APPLY_RECEIPT_OBSERVED': 'SEALED_APPLY_RECEIPT_OBSERVED', 'HOLD': 'SEALED_APPLY_HOLD',
-                                  'UNKNOWN_RECONCILE': 'SEALED_APPLY_UNKNOWN'}[state], observed_hostname=HOST,
-                          sealed_apply={key: value[key] for key in allowed if key in value})
+                        == value.get('envelope_sha256'), 'EXTRACTION_ENVELOPE_HASH')
+                REPORT.update(status='READ_ONLY_ENCRYPTED_ROOTFS_EXTRACTION_OBSERVED', observed_hostname=HOST, extraction=value)
         finally:
             try: host_key(known)
             except Exception as error: REPORT['host_key_record_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
@@ -242,4 +251,4 @@ if __name__ == '__main__':
         REPORT['status'] = 'CLEANUP_UNCONFIRMED'
     REPORT['observed_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     print('NOX_C300_RECEIPT ' + json.dumps(REPORT, sort_keys=True, ensure_ascii=True), flush=True)
-    raise SystemExit(0 if REPORT['status'] == 'SEALED_APPLY_RECEIPT_OBSERVED' else 75)
+    raise SystemExit(0 if REPORT['status'] == 'READ_ONLY_ENCRYPTED_ROOTFS_EXTRACTION_OBSERVED' else 75)
