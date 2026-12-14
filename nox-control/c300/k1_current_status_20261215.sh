@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 exec python3 -I -B - <<'NOX_STATUS_PY'
-import datetime, hashlib, json, os, re, socket, stat, subprocess, time, urllib.request, urllib.error
+import datetime, hashlib, json, os, re, shutil, socket, stat, subprocess, time, urllib.request, urllib.error
 from pathlib import Path
 HOST = "196be165daab"
 BOOT = "be476d3b-8d66-42ec-ad1f-d5316694f7c5"
-RID = "k1-status-20261215-three"
+RID = "k1-status-20261215-four"
 DEADLINE = datetime.datetime.fromisoformat("2026-12-15T04:00:00+00:00").timestamp()
 r={"schema":"nox.k1.recovery-status.20261215.v1","request_id":RID,
 "checked_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"status":"HOLD",
@@ -51,7 +51,9 @@ try:
         r["review_key_public"]=metadata("/opt/nox-kombank-intake-v10e/reviewer-ed25519.pem")
         r["review_key_private"]=metadata("/var/lib/nox-review-v10e/ed25519.pem")
         r["accepted_bank"]=metadata("/var/lib/nox-kombank-v10e/accepted.sqlite3")
-        p=subprocess.run(["/usr/bin/supervisorctl","status"],capture_output=True,timeout=8,text=True,env={"PATH":"/usr/bin:/bin","LANG":"C"})
+        supervisor = shutil.which("supervisorctl", path="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin")
+        p=subprocess.run([supervisor,"status"],capture_output=True,timeout=8,text=True,env={"PATH":"/usr/local/bin:/usr/bin:/bin","LANG":"C"}) if supervisor else subprocess.CompletedProcess(args=["supervisorctl"],returncode=127,stdout="",stderr="")
+        r["supervisor_binary_found"]=supervisor is not None
         r["supervisor_exit"]=p.returncode
         services=[]
         for line in p.stdout.splitlines():
