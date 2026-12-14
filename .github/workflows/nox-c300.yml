@@ -1,4 +1,4 @@
-name: NOX c300 K1 sealed finite boot continuation
+name: NOX c300 K1 read-only recovery discovery
 
 "on":
   push:
@@ -7,17 +7,16 @@ name: NOX c300 K1 sealed finite boot continuation
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/sealed_boot_resume.sh
-      - nox-control/c300/sealed_boot_resume_payload.encrypted.json
+      - nox-control/c300/state_readback.sh
   workflow_dispatch:
     inputs:
       script:
-        description: Install one fixed finite continuation for existing K1 boot
+        description: Fixed read-only K1 recovery discovery
         required: true
-        default: sealed_boot_resume.sh
+        default: state_readback.sh
         type: choice
         options:
-          - sealed_boot_resume.sh
+          - state_readback.sh
 
 permissions:
   contents: read
@@ -36,9 +35,9 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_boot_resume.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'state_readback.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 5
     steps:
       - name: Fetch the exact commit from the owned public repository
         shell: bash
@@ -59,9 +58,8 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '7ced5d45c89437d4eb1bfdc9218e4592d986ba48efbc21f1b67acee5db95b7d6',
-              'nox-control/c300/sealed_boot_resume.sh': '3dbc7bc9f0cc70eeb6ab7990912e6077e20fde249a51c254c6c771022b0b8240',
-              'nox-control/c300/sealed_boot_resume_payload.encrypted.json': 'c8569923d568a5ac70a2ff467e738af35ad24b5d06cddb7b338ab1fe0f953c98',
+              'nox-control/c300/run_c300.py': '61e298b391a0d97080d7ffc15f5e5f88211a89a9685888e6e5b6b189c831b625',
+              'nox-control/c300/state_readback.sh': 'a17cfc6a425edca2ccabfcc6cc61af92f7ab78c8ba82194f64364b55bb6d6a22',
           }
 
           def require(condition, code):
@@ -70,7 +68,7 @@ jobs:
 
           not_after = datetime.datetime(2026, 12, 14, 19, 15, tzinfo=datetime.timezone.utc)
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
-                  'RESTORE_EXPIRED')
+                  'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
           require(os.environ.get('GITHUB_ACTOR') == 'MSSTXNEWS', 'ACTOR')
           require(os.environ.get('GITHUB_ACTOR_ID') == '340718567', 'ACTOR_ID')
@@ -107,7 +105,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'sealed_boot_resume.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'state_readback.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -139,9 +137,9 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Install the fixed finite K1 boot continuation through the C300 transport
+      - name: Read the fixed K1 discovery through the existing C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: sealed_boot_resume.sh
+          C300: state_readback.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
