@@ -1,4 +1,4 @@
-name: NOX c300 K1 read-only recovery inventory
+name: NOX c300 K1 read-only recovery discovery
 
 "on":
   push:
@@ -7,16 +7,16 @@ name: NOX c300 K1 read-only recovery inventory
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/inventory.sh
+      - nox-control/c300/discovery.sh
   workflow_dispatch:
     inputs:
       script:
-        description: Fixed read-only K1 recovery inventory
+        description: Fixed read-only K1 recovery discovery
         required: true
-        default: inventory.sh
+        default: discovery.sh
         type: choice
         options:
-          - inventory.sh
+          - discovery.sh
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'inventory.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'discovery.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': 'af931d15ceb362a96c20c2ddd734ea2dee3f31acb173f3e2b76f50320ce2fdbe',
-              'nox-control/c300/inventory.sh': '8a364dab8bc48b452ee168a294b71d60e4b25a33ec25b52c42dc5540fc1b5bd2',
+              'nox-control/c300/run_c300.py': '1af3f8c389b605d0fcc06d6f16b9d91ee6e57db57c04b96b50f8e644fb898453',
+              'nox-control/c300/discovery.sh': '38e0db45683527c72f2b9dfc2df5f0a5d1c49b0a26a233b1ab451cfaba1bf055',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime(2026, 12, 14, 17, 10, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2026, 12, 14, 17, 30, tzinfo=datetime.timezone.utc)
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -105,7 +105,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'inventory.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'discovery.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -132,14 +132,14 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-14T17:10:00Z',
+              'not_after_utc': '2026-12-14T17:30:00Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Read the fixed K1 inventory through the existing C300 transport
+      - name: Read the fixed K1 discovery through the existing C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: inventory.sh
+          C300: discovery.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null

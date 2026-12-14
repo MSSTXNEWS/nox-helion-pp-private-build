@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One expiring C300 read-only K1 inventory; no retries, arbitrary commands or secret stdin."""
+"""One expiring C300 read-only K1 discovery; no retries, arbitrary commands or secret stdin."""
 import base64, datetime, hashlib, json, os, re, secrets, shlex, subprocess, tempfile, time
 import urllib.error, urllib.request
 from pathlib import Path
@@ -7,10 +7,10 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'inventory.sh'
-SCRIPT_SHA = '8a364dab8bc48b452ee168a294b71d60e4b25a33ec25b52c42dc5540fc1b5bd2'
+SCRIPT = 'discovery.sh'
+SCRIPT_SHA = '38e0db45683527c72f2b9dfc2df5f0a5d1c49b0a26a233b1ab451cfaba1bf055'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
-DEADLINE = datetime.datetime.fromisoformat('2026-12-14T17:10:00+00:00').timestamp()
+DEADLINE = datetime.datetime.fromisoformat('2026-12-14T17:30:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
 REPORT = dict(schema='nox.c300.readonly-k1.v1', instance=INSTANCE, status='HOLD',
               ssh_attempted=False, attach_attempted=False, cleanup_absence_verified=False,
@@ -133,9 +133,9 @@ def main():
     require(re.fullmatch(r'[0-9]{1,24}', run_id) and attempt == '1', 'RUN_ID_OR_ATTEMPT')
     require(bool(os.environ.get('NOX2')), 'VAST_CREDENTIAL_MISSING')
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
-    require(not payload_path.is_symlink(), 'INVENTORY_SOURCE_SYMLINK')
+    require(not payload_path.is_symlink(), 'DISCOVERY_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 9128 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'INVENTORY_SOURCE_PIN')
+    require(len(payload) == 13734 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'DISCOVERY_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
@@ -190,23 +190,23 @@ def main():
                 (b'No ED25519 host key is known', 'HOST_KEY_FAILURE'), (b'Connection refused', 'CONNECTION_REFUSED'),
                 (b'Connection timed out', 'TIMEOUT'), (b'Operation timed out', 'TIMEOUT'))
             REPORT['stderr_reason'] = next((reason for marker, reason in stderr_patterns if marker in result.stderr), 'UNKNOWN')
-            require(len(result.stdout) <= 65536 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
+            require(len(result.stdout) <= 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
             lines = result.stdout.decode('utf-8', 'strict').splitlines()
-            marker = 'NOX_K1_READ_ONLY_INVENTORY '
-            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'INVENTORY_FRAME_UNCONFIRMED')
-            inventory = json.loads(lines[0][len(marker):])
-            allowed = {'schema', 'observed_utc', 'scope', 'identity', 'filesystem', 'paths', 'source_hashes',
-                       'supervisor', 'gpu', 'native_mutation_attempted', 'workload_acceptance_verified'}
-            require(isinstance(inventory, dict) and set(inventory) == allowed and
-                    inventory.get('schema') == 'nox.k1.readonly_inventory.v1', 'INVENTORY_SCHEMA_UNCONFIRMED')
-            identity = inventory.get('identity')
+            marker = 'NOX_K1_READ_ONLY_DISCOVERY '
+            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'DISCOVERY_FRAME_UNCONFIRMED')
+            discovery = json.loads(lines[0][len(marker):])
+            allowed = {'schema', 'observed_utc', 'identity', 'roots', 'limits', 'counts', 'truncated',
+                       'known_paths', 'candidates', 'processes', 'native_mutation_attempted', 'workload_acceptance_verified'}
+            require(isinstance(discovery, dict) and set(discovery) == allowed and
+                    discovery.get('schema') == 'nox.k1.readonly_discovery.v1', 'DISCOVERY_SCHEMA_UNCONFIRMED')
+            identity = discovery.get('identity')
             require(isinstance(identity, dict) and identity.get('hostname') == HOST and
                     type(identity.get('euid')) is int and identity['euid'] == 0 and
-                    type(identity.get('uid')) is int and identity['uid'] == 0, 'INVENTORY_IDENTITY_UNCONFIRMED')
-            require(inventory.get('native_mutation_attempted') is False and
-                    inventory.get('workload_acceptance_verified') is False, 'INVENTORY_SCOPE_UNCONFIRMED')
-            REPORT.update(status='READ_ONLY_INVENTORY_OBSERVED', observed_hostname=HOST,
-                          inventory={key: inventory[key] for key in allowed})
+                    type(identity.get('uid')) is int and identity['uid'] == 0, 'DISCOVERY_IDENTITY_UNCONFIRMED')
+            require(discovery.get('native_mutation_attempted') is False and
+                    discovery.get('workload_acceptance_verified') is False, 'DISCOVERY_SCOPE_UNCONFIRMED')
+            REPORT.update(status='READ_ONLY_DISCOVERY_OBSERVED', observed_hostname=HOST,
+                          discovery={key: discovery[key] for key in allowed})
         finally:
             try: host_key(known)
             except Exception as error: REPORT['host_key_record_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
@@ -221,4 +221,4 @@ if __name__ == '__main__':
         REPORT['status'] = 'CLEANUP_UNCONFIRMED'
     REPORT['observed_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     print('NOX_C300_RECEIPT ' + json.dumps(REPORT, sort_keys=True, ensure_ascii=True), flush=True)
-    raise SystemExit(0 if REPORT['status'] == 'READ_ONLY_INVENTORY_OBSERVED' else 75)
+    raise SystemExit(0 if REPORT['status'] == 'READ_ONLY_DISCOVERY_OBSERVED' else 75)
