@@ -1,4 +1,4 @@
-name: NOX c300 K1 read-only recovery ping
+name: NOX c300 K1 read-only recovery inventory
 
 "on":
   push:
@@ -7,16 +7,16 @@ name: NOX c300 K1 read-only recovery ping
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/k1_ping.sh
+      - nox-control/c300/inventory.sh
   workflow_dispatch:
     inputs:
       script:
-        description: Fixed read-only K1 identity ping
+        description: Fixed read-only K1 recovery inventory
         required: true
-        default: k1_ping.sh
+        default: inventory.sh
         type: choice
         options:
-          - k1_ping.sh
+          - inventory.sh
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_ping.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'inventory.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': 'ce54c0696fc5110d90dfe858e55c83cf9c4711909274db17a3a8a10f027b19c7',
-              'nox-control/c300/k1_ping.sh': 'a96741798dcf06b433d0cf845e712be7d28304709d8380ce46674c24332fa698',
+              'nox-control/c300/run_c300.py': '218e093a67d0c5f9efe0b0dc920412cb659c00189d3fcd4672db11585a33f5c1',
+              'nox-control/c300/inventory.sh': '8a364dab8bc48b452ee168a294b71d60e4b25a33ec25b52c42dc5540fc1b5bd2',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime(2026, 12, 14, 16, 50, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2026, 12, 14, 17, 10, tzinfo=datetime.timezone.utc)
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -105,7 +105,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'k1_ping.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'inventory.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -132,14 +132,14 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-14T16:50:00Z',
+              'not_after_utc': '2026-12-14T17:10:00Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Read the fixed K1 identity through the existing C300 transport
+      - name: Read the fixed K1 inventory through the existing C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: k1_ping.sh
+          C300: inventory.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
