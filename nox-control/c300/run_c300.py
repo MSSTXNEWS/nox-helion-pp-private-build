@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One expiring C300 fixed sealed K1 restore; no retries, arbitrary commands or secret stdin."""
+"""One expiring C300 read-only K1 readback; no retries, arbitrary commands or secret stdin."""
 import base64, datetime, hashlib, json, os, re, secrets, shlex, subprocess, tempfile, time
 import urllib.error, urllib.request
 from pathlib import Path
@@ -7,12 +7,12 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'sealed_static12_embedded.sh'
-SCRIPT_SHA = '658386eb674176d676aa7fc68e33b57b437323ac26d94ec6e205b92b4f0b0725'
+SCRIPT = 'compat_pinned_readback.sh'
+SCRIPT_SHA = 'd712f55e8cf652bd6e4d440881fede0a2884ca756902437a0ee79d38dc920dd6'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
-DEADLINE = datetime.datetime.fromisoformat('2026-12-14T19:30:00+00:00').timestamp()
+DEADLINE = datetime.datetime.fromisoformat('2026-12-14T19:45:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
-REPORT = dict(schema='nox.c300.sealed-apply-k1.v1', instance=INSTANCE, status='HOLD',
+REPORT = dict(schema='nox.c300.readonly-k1.v1', instance=INSTANCE, status='HOLD',
               ssh_attempted=False, attach_attempted=False, cleanup_absence_verified=False,
               host_key_trust='PINNED_PREVIOUS_READ_ONLY_OBSERVATION', native_workload_acceptance=False)
 
@@ -26,6 +26,35 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         raise Hold('API_REDIRECT_REFUSED')
 
+def api(method, path, body=None):
+    require(path.startswith('/instances/%d/' % INSTANCE), 'API_SCOPE')
+    req = urllib.request.Request('https://console.vast.ai/api/v0' + path, method=method,
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={'Authorization': 'Bearer ' + os.environ['NOX2'],
+                 'Accept': 'application/json', 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(req, timeout=8) as response:
+            raw = response.read(4 * 1024 * 1024 + 1)
+        require(len(raw) <= 4 * 1024 * 1024, 'API_RESPONSE_LIMIT')
+        return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as error:
+        code = error.code
+        header = error.headers.get('Retry-After', '') if error.headers is not None else ''
+        error.close()
+        if code == 429:
+            delay = None
+            if re.fullmatch(r'[0-9]{1,10}', header.strip()):
+                delay = float(header.strip())
+            elif len(header) <= 128:
+                try:
+                    moment = email.utils.parsedate_to_datetime(header)
+                    if moment.tzinfo is None:
+                        moment = moment.replace(tzinfo=datetime.timezone.utc)
+                    delay = max(0.0, moment.timestamp() - time.time())
+                except (ValueError, TypeError, OverflowError):
+                    pass
+            raise RateLimited(delay) from None
+        raise Hold('API_HTTP_%d' % code) from None
 
 def identifier(value):
     require(type(value) in (str, int) and re.fullmatch(r'[1-9][0-9]{0,23}', str(value)), 'KEY_ID_FORMAT')
@@ -89,44 +118,19 @@ def host_key(path):
     REPORT['ssh_host_key_known_hosts'] = ' '.join(lines[0])
     REPORT['ssh_host_key_sha256'] = 'SHA256:' + base64.b64encode(hashlib.sha256(key).digest()).decode().rstrip('=')
 
+def cleanup(public, bound_id):
+    try:
+        reconcile_key(public, bound_id, None, time.monotonic() + 75, 'cleanup')
+        REPORT['cleanup_absence_verified'] = True
+    except Exception as error:
+        REPORT['cleanup_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
 
 import email.utils
-
 
 class RateLimited(Hold):
     def __init__(self, retry_after):
         super().__init__('API_HTTP_429')
         self.retry_after = retry_after
-
-def api(method, path, body=None):
-    require(path.startswith('/instances/%d/' % INSTANCE), 'API_SCOPE')
-    req = urllib.request.Request('https://console.vast.ai/api/v0' + path, method=method,
-        data=json.dumps(body).encode() if body is not None else None,
-        headers={'Authorization': 'Bearer ' + os.environ['NOX2'],
-                 'Accept': 'application/json', 'Content-Type': 'application/json'})
-    try:
-        with urllib.request.build_opener(NoRedirect()).open(req, timeout=8) as response:
-            raw = response.read(4 * 1024 * 1024 + 1)
-        require(len(raw) <= 4 * 1024 * 1024, 'API_RESPONSE_LIMIT')
-        return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as error:
-        code = error.code
-        header = error.headers.get('Retry-After', '') if error.headers is not None else ''
-        error.close()
-        if code == 429:
-            delay = None
-            if re.fullmatch(r'[0-9]{1,10}', header.strip()):
-                delay = float(header.strip())
-            elif len(header) <= 128:
-                try:
-                    moment = email.utils.parsedate_to_datetime(header)
-                    if moment.tzinfo is None:
-                        moment = moment.replace(tzinfo=datetime.timezone.utc)
-                    delay = max(0.0, moment.timestamp() - time.time())
-                except (ValueError, TypeError, OverflowError):
-                    pass
-            raise RateLimited(delay) from None
-        raise Hold('API_HTTP_%d' % code) from None
 
 def rate_limit_wait(error, attempt, end, phase):
     delay = error.retry_after if error.retry_after is not None else (2, 4, 8, 8)[min(attempt, 3)]
@@ -215,15 +219,6 @@ def reconcile_key(public, bound_id, expected_comment, end, phase):
         return
     raise Hold('KEY_RECONCILIATION_INCOMPLETE')
 
-
-def cleanup(public, bound_id):
-    try:
-        reconcile_key(public, bound_id, None, time.monotonic() + 75, 'cleanup')
-        REPORT['cleanup_absence_verified'] = True
-    except Exception as error:
-        REPORT['cleanup_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
-
-
 def main():
     public = None; bound_id = None
     require(time.time() < DEADLINE, 'PROBE_EXPIRED')
@@ -235,15 +230,10 @@ def main():
     require(re.fullmatch(r'[0-9]{1,24}', run_id) and attempt == '1', 'RUN_ID_OR_ATTEMPT')
     require(bool(os.environ.get('NOX2')), 'VAST_CREDENTIAL_MISSING')
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
-    require(not payload_path.is_symlink(), 'SEALED_APPLY_SOURCE_SYMLINK')
+    require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 29898 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'SEALED_APPLY_SOURCE_PIN')
+    require(len(payload) == 15380 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
-    cipher_path = Path(__file__).resolve().with_name('sealed_static12_embedded_payload.encrypted.json')
-    require(not cipher_path.is_symlink() and cipher_path.is_file(), 'SEALED_CIPHERTEXT_FILE_TYPE')
-    with cipher_path.open('rb') as stream: ciphertext_input = stream.read(420606 + 1)
-    require(len(ciphertext_input) == 420606 and hashlib.sha256(ciphertext_input).hexdigest() ==
-            'f8ee42d982f456c44d875bfd0cc498d7a9373848e70edf1464dbacfc82934f99', 'SEALED_CIPHERTEXT_PIN')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
     instance = instance.get('instances', instance) if isinstance(instance, dict) else instance
@@ -262,7 +252,7 @@ def main():
         key = Path(directory) / 'identity'; known = Path(directory) / 'known_hosts'
         known.write_text(KNOWN_HOST + '\n', encoding='ascii'); known.chmod(0o600)
         host_key(known)
-        comment = 'nox-c300-k1-sealed-apply-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
+        comment = 'nox-c300-k1-readonly-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
         REPORT['temporary_key_comment'] = comment
         subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', comment, '-f', str(key)],
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=True)
@@ -270,7 +260,7 @@ def main():
         require(public.split()[-1] == comment, 'LOCAL_PUBLIC_KEY_COMMENT')
         REPORT['temporary_key_public_identity_sha256'] = hashlib.sha256(' '.join(public.split()[:2]).encode()).hexdigest()
         try:
-            require(time.time() + 245 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
+            require(time.time() + 180 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
             REPORT['attach_attempted'] = True
             posted = api('POST', BASE, {'ssh_key': public})  # Never repeat an uncertain POST.
             posted_id = post_identifier(posted)
@@ -285,12 +275,12 @@ def main():
                 'ForwardAgent=no', 'ClearAllForwardings=yes', 'PermitLocalCommand=no', 'ControlMaster=no',
                 'ControlPath=none', 'ConnectionAttempts=1', 'ConnectTimeout=10', 'ServerAliveInterval=10',
                 'ServerAliveCountMax=2', 'LogLevel=ERROR']
-            argv = ['ssh', '-F', '/dev/null', '-T', '-i', str(key), '-p', str(PORT)]
+            argv = ['ssh', '-F', '/dev/null', '-T', '-n', '-i', str(key), '-p', str(PORT)]
             for option in options: argv += ['-o', option]
             argv += ['root@' + IP, 'bash -c ' + shlex.quote(body)]
-            require(time.time() + 145 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
+            require(time.time() + 60 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
             REPORT['ssh_attempted'] = True
-            result = subprocess.run(argv, input=ciphertext_input, capture_output=True, timeout=125)
+            result = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=55)
             REPORT.update(ssh_exit_code=result.returncode, stdout_sha256=hashlib.sha256(result.stdout).hexdigest(),
                           stderr_sha256=hashlib.sha256(result.stderr).hexdigest())
             stderr_patterns = ((b'Permission denied (publickey).', 'PUBLICKEY_DENIED'),
@@ -298,44 +288,35 @@ def main():
                 (b'No ED25519 host key is known', 'HOST_KEY_FAILURE'), (b'Connection refused', 'CONNECTION_REFUSED'),
                 (b'Connection timed out', 'TIMEOUT'), (b'Operation timed out', 'TIMEOUT'))
             REPORT['stderr_reason'] = next((reason for marker, reason in stderr_patterns if marker in result.stderr), 'UNKNOWN')
-            require(len(result.stdout) <= 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
+            require(len(result.stdout) <= 4 * 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
             lines = result.stdout.decode('utf-8', 'strict').splitlines()
-            marker = 'NOX_K1_SEALED_APPLY '
-            require(len(lines) == 1 and lines[0].startswith(marker), 'SEALED_APPLY_FRAME_UNCONFIRMED')
-            value = json.loads(lines[0][len(marker):])
-            allowed = {'schema', 'status', 'request_id', 'identity', 'installer_sha256', 'bundle_sha256',
-                'input_envelope_sha256', 'native_mutation_attempted', 'private_payload_staged', 'execution_requested',
-                'native_workload_acceptance_verified', 'installer_exit_code', 'installer_stdout_sha256',
-                'installer_stderr_sha256', 'installer_receipt', 'encrypted_detail', 'encrypted_detail_sha256',
-                'encrypted_detail_error', 'reason', 'observed_utc'}
-            require(isinstance(value, dict) and set(value) <= allowed and
-                    value.get('schema') == 'nox.k1.sealed_apply.v1', 'SEALED_APPLY_SCHEMA_UNCONFIRMED')
-            identity = value.get('identity')
+            marker = 'NOX_K1_CLOSED_READBACK '
+            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'READBACK_FRAME_UNCONFIRMED')
+            readback = json.loads(lines[0][len(marker):])
+            allowed = {'schema', 'status', 'request_id', 'identity', 'recipient_public_sha256', 'file_count',
+                       'readable_file_count', 'envelope', 'envelope_sha256', 'native_mutation_attempted', 'workload_acceptance_verified'}
+            require(isinstance(readback, dict) and set(readback) == allowed and
+                    readback.get('schema') == 'nox.k1.closed_readback.v1', 'READBACK_SCHEMA_UNCONFIRMED')
+            identity = readback.get('identity')
             require(isinstance(identity, dict) and identity.get('hostname') == HOST and
                     type(identity.get('euid')) is int and identity['euid'] == 0 and
-                    type(identity.get('uid')) is int and identity['uid'] == 0 and
-                    identity.get('boot_id') == 'be476d3b-8d66-42ec-ad1f-d5316694f7c5', 'SEALED_APPLY_IDENTITY')
-            require(value.get('request_id') == 'ca045a10-327f-4314-b60a-d643a57038db' and value.get('installer_sha256') == '92a553910dea068fb01e25438c259496a6b5048ab2e1249d3841c13e94b9b27c' and
-                    value.get('bundle_sha256') == 'e97b20fe262fcdf6eb7428356336c0cdcfda9c78beaf50ddb0a68c48c671aec4' and value.get('input_envelope_sha256') == 'f8ee42d982f456c44d875bfd0cc498d7a9373848e70edf1464dbacfc82934f99',
-                    'SEALED_APPLY_REQUEST_BINDING')
-            require(value.get('native_workload_acceptance_verified') is False and
-                    all(type(value.get(k)) is bool for k in ('native_mutation_attempted', 'private_payload_staged', 'execution_requested')),
-                    'SEALED_APPLY_SCOPE')
-            if 'encrypted_detail' in value:
-                envelope = value['encrypted_detail']
-                require(isinstance(envelope, dict) and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
-                        envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:ca045a10-327f-4314-b60a-d643a57038db' and envelope.get('recipient_public_sha256') ==
-                        '843aa83192aedd5984cbcad2fa4f332d52b0d96a4df5afa47b07ed1272146e21', 'SEALED_REPLY_BINDING')
-                require(hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
-                        == value.get('encrypted_detail_sha256'), 'SEALED_REPLY_HASH')
-            state = value.get('status')
-            require((state == 'APPLY_RECEIPT_OBSERVED' and result.returncode == 0 and isinstance(value.get('installer_receipt'), dict)) or
-                    (state == 'HOLD' and result.returncode == 75 and value['execution_requested'] is False) or
-                    (state == 'UNKNOWN_RECONCILE' and result.returncode == 75 and value['execution_requested'] is True),
-                    'SEALED_APPLY_STATUS_EXIT_BINDING')
-            REPORT.update(status={'APPLY_RECEIPT_OBSERVED': 'SEALED_APPLY_RECEIPT_OBSERVED', 'HOLD': 'SEALED_APPLY_HOLD',
-                                  'UNKNOWN_RECONCILE': 'SEALED_APPLY_UNKNOWN'}[state], observed_hostname=HOST,
-                          sealed_apply={key: value[key] for key in allowed if key in value})
+                    type(identity.get('uid')) is int and identity['uid'] == 0, 'READBACK_IDENTITY_UNCONFIRMED')
+            envelope = readback.get('envelope')
+            require(readback.get('status') == 'ENCRYPTED_READBACK_READY' and
+                    readback.get('request_id') == '95460b37-64ff-4eac-9517-84237cc857aa' and
+                    identity.get('boot_id') == 'be476d3b-8d66-42ec-ad1f-d5316694f7c5', 'READBACK_REQUEST_BINDING')
+            require(isinstance(envelope, dict) and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
+                    envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:' + readback['request_id'] and
+                    envelope.get('recipient_public_sha256') == readback.get('recipient_public_sha256') ==
+                    '843aa83192aedd5984cbcad2fa4f332d52b0d96a4df5afa47b07ed1272146e21', 'READBACK_RECIPIENT_BINDING')
+            require(hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
+                    == readback.get('envelope_sha256'), 'READBACK_ENVELOPE_HASH')
+            require(type(readback.get('file_count')) is int and readback['file_count'] == 2 and
+                    type(readback.get('readable_file_count')) is int and 0 <= readback['readable_file_count'] <= 2, 'READBACK_FIXED_FILE_COUNT')
+            require(readback.get('native_mutation_attempted') is False and
+                    readback.get('workload_acceptance_verified') is False, 'READBACK_SCOPE_UNCONFIRMED')
+            REPORT.update(status='READ_ONLY_ENCRYPTED_READBACK_OBSERVED', observed_hostname=HOST,
+                          readback={key: readback[key] for key in allowed})
         finally:
             try: host_key(known)
             except Exception as error: REPORT['host_key_record_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
@@ -350,4 +331,4 @@ if __name__ == '__main__':
         REPORT['status'] = 'CLEANUP_UNCONFIRMED'
     REPORT['observed_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     print('NOX_C300_RECEIPT ' + json.dumps(REPORT, sort_keys=True, ensure_ascii=True), flush=True)
-    raise SystemExit(0 if REPORT['status'] == 'SEALED_APPLY_RECEIPT_OBSERVED' else 75)
+    raise SystemExit(0 if REPORT['status'] == 'READ_ONLY_ENCRYPTED_READBACK_OBSERVED' else 75)
