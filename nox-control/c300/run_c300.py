@@ -7,8 +7,8 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'sealed_capacity_web.sh'
-SCRIPT_SHA = '274f5e3d84f24fa0e17d002a338dbc2723d4cb0361d7d043b5793a6b7de3936e'
+SCRIPT = 'sealed_owner_scaler.sh'
+SCRIPT_SHA = '3d33e494499d90524284d64d826d6459261cdd4d51ca7f5925d092fa1baf19a1'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
 DEADLINE = datetime.datetime.fromisoformat('2026-12-14T18:30:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
@@ -122,51 +122,6 @@ def cleanup(public, bound_id):
     except Exception as error:
         REPORT['cleanup_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
 
-class PublicProbeRedirectRefused(Exception):
-    pass
-
-class PublicProbeNoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        raise PublicProbeRedirectRefused()
-
-def public_web_probe(origin):
-    """One unauthenticated external health read; never changes the apply result."""
-    report = {'schema': 'nox.c300.public_web_probe.v1', 'attempted': False,
-              'status': 'NOT_ATTEMPTED', 'credentials_sent': False, 'redirects_followed': False,
-              'auth_challenge_observed': False, 'authenticated_user_flow_verified': False}
-    if origin is None:
-        report['reason'] = 'PUBLIC_ORIGIN_NOT_OBSERVED'; return report
-    if not isinstance(origin, str) or not re.fullmatch(
-            r'https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.trycloudflare\.com/?', origin):
-        report['reason'] = 'PUBLIC_ORIGIN_OUTSIDE_FIXED_SCOPE'; return report
-    url = origin.rstrip('/') + '/v7/health'
-    request = urllib.request.Request(url, method='GET', headers={'Accept': 'application/json'})
-    response = None
-    try:
-        report.update(attempted=True, status='UNCONFIRMED', request_url=url)
-        try:
-            response = urllib.request.build_opener(PublicProbeNoRedirect()).open(request, timeout=8)
-        except urllib.error.HTTPError as error:
-            response = error
-        code = response.status if hasattr(response, 'status') else response.code
-        report.update(status='HTTP_STATUS_OBSERVED', http_status=code, auth_challenge_observed=code == 401)
-        # One buffered read, not an unbounded wait for an entire streamed body.
-        prefix = response.read1(65536)
-        size = response.headers.get('Content-Length', '')
-        report.update(body_prefix_sha256=hashlib.sha256(prefix).hexdigest(), body_prefix_bytes=len(prefix),
-                      body_complete=bool(re.fullmatch(r'[0-9]{1,10}', size) and int(size) == len(prefix)))
-    except PublicProbeRedirectRefused:
-        report.update(status='REDIRECT_REFUSED', reason='PUBLIC_REDIRECT_REFUSED')
-    except Exception as error:
-        report['reason'] = type(error).__name__
-        if report['status'] != 'HTTP_STATUS_OBSERVED': report['status'] = 'UNCONFIRMED'
-    finally:
-        if response is not None:
-            try: response.close()
-            except Exception as error: report['close_error_type'] = type(error).__name__
-    return report
-
-
 def main():
     public = None; bound_id = None
     require(time.time() < DEADLINE, 'PROBE_EXPIRED')
@@ -180,13 +135,13 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'SEALED_APPLY_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 21453 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'SEALED_APPLY_SOURCE_PIN')
+    require(len(payload) == 22922 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'SEALED_APPLY_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
-    cipher_path = Path(__file__).resolve().with_name('sealed_capacity_web_payload.encrypted.json')
+    cipher_path = Path(__file__).resolve().with_name('sealed_owner_scaler_payload.encrypted.json')
     require(not cipher_path.is_symlink() and cipher_path.is_file(), 'SEALED_CIPHERTEXT_FILE_TYPE')
-    with cipher_path.open('rb') as stream: ciphertext_input = stream.read(81085 + 1)
-    require(len(ciphertext_input) == 62205 and hashlib.sha256(ciphertext_input).hexdigest() ==
-            '037d99dab33226c20c28358ca863def70795593f1bed48cc2e54262c04b99a83', 'SEALED_CIPHERTEXT_PIN')
+    with cipher_path.open('rb') as stream: ciphertext_input = stream.read(21245 + 1)
+    require(len(ciphertext_input) == 21245 and hashlib.sha256(ciphertext_input).hexdigest() ==
+            'bfe753551ea324e5f59f4cee3acd1f7a862da1ce059b40fd4fd4bc59c5044c9e', 'SEALED_CIPHERTEXT_PIN')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
     instance = instance.get('instances', instance) if isinstance(instance, dict) else instance
@@ -212,7 +167,7 @@ def main():
         public = key.with_suffix('.pub').read_text().strip()
         require(public.split()[-1] == comment, 'LOCAL_PUBLIC_KEY_COMMENT')
         try:
-            require(time.time() + 360 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
+            require(time.time() + 320 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
             REPORT['attach_attempted'] = True
             posted = api('POST', BASE, {'ssh_key': public})  # Never repeat an uncertain POST.
             posted_id = post_identifier(posted)
@@ -230,9 +185,9 @@ def main():
             argv = ['ssh', '-F', '/dev/null', '-T', '-i', str(key), '-p', str(PORT)]
             for option in options: argv += ['-o', option]
             argv += ['root@' + IP, 'bash -c ' + shlex.quote(body)]
-            require(time.time() + 260 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
+            require(time.time() + 220 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
             REPORT['ssh_attempted'] = True
-            result = subprocess.run(argv, input=ciphertext_input, capture_output=True, timeout=240)
+            result = subprocess.run(argv, input=ciphertext_input, capture_output=True, timeout=200)
             REPORT.update(ssh_exit_code=result.returncode, stdout_sha256=hashlib.sha256(result.stdout).hexdigest(),
                           stderr_sha256=hashlib.sha256(result.stderr).hexdigest())
             stderr_patterns = ((b'Permission denied (publickey).', 'PUBLICKEY_DENIED'),
@@ -257,8 +212,8 @@ def main():
                     type(identity.get('euid')) is int and identity['euid'] == 0 and
                     type(identity.get('uid')) is int and identity['uid'] == 0 and
                     identity.get('boot_id') == 'be476d3b-8d66-42ec-ad1f-d5316694f7c5', 'SEALED_APPLY_IDENTITY')
-            require(value.get('request_id') == '5ef0ad37-c42a-49f0-a24a-2bbc5d817179' and value.get('installer_sha256') == '4aaab64974fe874772daeb2efcd4fa49f46e3774fdb5c49c8e49727d40c27e1b' and
-                    value.get('bundle_sha256') == '59e60bf44e924d984272d1eef9dfabd6da99f6a6310d2ff0c1a241df77a8cb15' and value.get('input_envelope_sha256') == '037d99dab33226c20c28358ca863def70795593f1bed48cc2e54262c04b99a83',
+            require(value.get('request_id') == '9423984a-c78a-46d3-a2ca-701f2d768f92' and value.get('installer_sha256') == 'cba555b4f3cab1e69c6f3724b944f812a10848e98d5b696f883f6c25f8841f83' and
+                    value.get('bundle_sha256') == '72960593a49d9f54af44e234e4ad8a8025804946ac21f4a8b6df8624dd05e810' and value.get('input_envelope_sha256') == 'bfe753551ea324e5f59f4cee3acd1f7a862da1ce059b40fd4fd4bc59c5044c9e',
                     'SEALED_APPLY_REQUEST_BINDING')
             require(value.get('native_workload_acceptance_verified') is False and
                     all(type(value.get(k)) is bool for k in ('native_mutation_attempted', 'private_payload_staged', 'execution_requested')),
@@ -266,7 +221,7 @@ def main():
             if 'encrypted_detail' in value:
                 envelope = value['encrypted_detail']
                 require(isinstance(envelope, dict) and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
-                        envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:5ef0ad37-c42a-49f0-a24a-2bbc5d817179' and envelope.get('recipient_public_sha256') ==
+                        envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:9423984a-c78a-46d3-a2ca-701f2d768f92' and envelope.get('recipient_public_sha256') ==
                         '843aa83192aedd5984cbcad2fa4f332d52b0d96a4df5afa47b07ed1272146e21', 'SEALED_REPLY_BINDING')
                 require(hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
                         == value.get('encrypted_detail_sha256'), 'SEALED_REPLY_HASH')
@@ -282,13 +237,6 @@ def main():
             try: host_key(known)
             except Exception as error: REPORT['host_key_record_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
             if REPORT['attach_attempted']: cleanup(public, bound_id)
-    if REPORT.get('status') == 'SEALED_APPLY_RECEIPT_OBSERVED':
-        try:
-            native = REPORT.get('sealed_apply', {}).get('installer_receipt', {})
-            REPORT['public_web_probe'] = public_web_probe(native.get('public_url'))
-        except Exception as error:
-            REPORT['public_web_probe'] = {'status': 'UNCONFIRMED', 'reason': type(error).__name__,
-                                          'credentials_sent': False, 'redirects_followed': False}
 
 if __name__ == '__main__':
     try: main()

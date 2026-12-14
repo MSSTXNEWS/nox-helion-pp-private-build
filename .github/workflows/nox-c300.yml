@@ -7,17 +7,17 @@ name: NOX c300 K1 sealed existing-service restoration
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/sealed_capacity_web.sh
-      - nox-control/c300/sealed_capacity_web_payload.encrypted.json
+      - nox-control/c300/sealed_owner_scaler.sh
+      - nox-control/c300/sealed_owner_scaler_payload.encrypted.json
   workflow_dispatch:
     inputs:
       script:
         description: Fixed encrypted restoration of existing K1 services
         required: true
-        default: sealed_capacity_web.sh
+        default: sealed_owner_scaler.sh
         type: choice
         options:
-          - sealed_capacity_web.sh
+          - sealed_owner_scaler.sh
 
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_capacity_web.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_owner_scaler.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
@@ -59,9 +59,9 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '988fa075b3d301c8ff86bc50550e12321d67e49b84d7ec16b85cf2628e359480',
-              'nox-control/c300/sealed_capacity_web.sh': '274f5e3d84f24fa0e17d002a338dbc2723d4cb0361d7d043b5793a6b7de3936e',
-              'nox-control/c300/sealed_capacity_web_payload.encrypted.json': '037d99dab33226c20c28358ca863def70795593f1bed48cc2e54262c04b99a83',
+              'nox-control/c300/run_c300.py': '04e160e84c2f551af61ee2644685f7abe7eac0674d689fbdf172ab06a5b47c31',
+              'nox-control/c300/sealed_owner_scaler.sh': '3d33e494499d90524284d64d826d6459261cdd4d51ca7f5925d092fa1baf19a1',
+              'nox-control/c300/sealed_owner_scaler_payload.encrypted.json': 'bfe753551ea324e5f59f4cee3acd1f7a862da1ce059b40fd4fd4bc59c5044c9e',
           }
 
           def require(condition, code):
@@ -107,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'sealed_capacity_web.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'sealed_owner_scaler.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -142,6 +142,6 @@ jobs:
       - name: Restore the fixed existing K1 services through the C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: sealed_capacity_web.sh
+          C300: sealed_owner_scaler.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
