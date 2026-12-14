@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One expiring C300 read-only K1 discovery; no retries, arbitrary commands or secret stdin."""
+"""One expiring C300 read-only K1 readback; no retries, arbitrary commands or secret stdin."""
 import base64, datetime, hashlib, json, os, re, secrets, shlex, subprocess, tempfile, time
 import urllib.error, urllib.request
 from pathlib import Path
@@ -7,8 +7,8 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'discovery.sh'
-SCRIPT_SHA = '38e0db45683527c72f2b9dfc2df5f0a5d1c49b0a26a233b1ab451cfaba1bf055'
+SCRIPT = 'readback.sh'
+SCRIPT_SHA = '7bdaaffb16bfc96aff9ee73fa86aece4a057a0e7c5f53c9538c71f414f21c5cb'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
 DEADLINE = datetime.datetime.fromisoformat('2026-12-14T17:30:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
@@ -133,9 +133,9 @@ def main():
     require(re.fullmatch(r'[0-9]{1,24}', run_id) and attempt == '1', 'RUN_ID_OR_ATTEMPT')
     require(bool(os.environ.get('NOX2')), 'VAST_CREDENTIAL_MISSING')
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
-    require(not payload_path.is_symlink(), 'DISCOVERY_SOURCE_SYMLINK')
+    require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 13734 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'DISCOVERY_SOURCE_PIN')
+    require(len(payload) == 12886 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
@@ -192,21 +192,31 @@ def main():
             REPORT['stderr_reason'] = next((reason for marker, reason in stderr_patterns if marker in result.stderr), 'UNKNOWN')
             require(len(result.stdout) <= 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
             lines = result.stdout.decode('utf-8', 'strict').splitlines()
-            marker = 'NOX_K1_READ_ONLY_DISCOVERY '
-            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'DISCOVERY_FRAME_UNCONFIRMED')
-            discovery = json.loads(lines[0][len(marker):])
-            allowed = {'schema', 'observed_utc', 'identity', 'roots', 'limits', 'counts', 'truncated',
-                       'known_paths', 'candidates', 'processes', 'native_mutation_attempted', 'workload_acceptance_verified'}
-            require(isinstance(discovery, dict) and set(discovery) == allowed and
-                    discovery.get('schema') == 'nox.k1.readonly_discovery.v1', 'DISCOVERY_SCHEMA_UNCONFIRMED')
-            identity = discovery.get('identity')
+            marker = 'NOX_K1_CLOSED_READBACK '
+            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'READBACK_FRAME_UNCONFIRMED')
+            readback = json.loads(lines[0][len(marker):])
+            allowed = {'schema', 'status', 'request_id', 'identity', 'recipient_public_sha256', 'file_count',
+                       'readable_file_count', 'envelope', 'envelope_sha256', 'native_mutation_attempted', 'workload_acceptance_verified'}
+            require(isinstance(readback, dict) and set(readback) == allowed and
+                    readback.get('schema') == 'nox.k1.closed_readback.v1', 'READBACK_SCHEMA_UNCONFIRMED')
+            identity = readback.get('identity')
             require(isinstance(identity, dict) and identity.get('hostname') == HOST and
                     type(identity.get('euid')) is int and identity['euid'] == 0 and
-                    type(identity.get('uid')) is int and identity['uid'] == 0, 'DISCOVERY_IDENTITY_UNCONFIRMED')
-            require(discovery.get('native_mutation_attempted') is False and
-                    discovery.get('workload_acceptance_verified') is False, 'DISCOVERY_SCOPE_UNCONFIRMED')
-            REPORT.update(status='READ_ONLY_DISCOVERY_OBSERVED', observed_hostname=HOST,
-                          discovery={key: discovery[key] for key in allowed})
+                    type(identity.get('uid')) is int and identity['uid'] == 0, 'READBACK_IDENTITY_UNCONFIRMED')
+            envelope = readback.get('envelope')
+            require(readback.get('status') == 'ENCRYPTED_READBACK_READY' and
+                    readback.get('request_id') == 'nox-recovery-readback-20261214T170000Z-01' and
+                    identity.get('boot_id') == 'be476d3b-8d66-42ec-ad1f-d5316694f7c5', 'READBACK_REQUEST_BINDING')
+            require(isinstance(envelope, dict) and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
+                    envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:' + readback['request_id'] and
+                    envelope.get('recipient_public_sha256') == readback.get('recipient_public_sha256') ==
+                    '843aa83192aedd5984cbcad2fa4f332d52b0d96a4df5afa47b07ed1272146e21', 'READBACK_RECIPIENT_BINDING')
+            require(hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
+                    == readback.get('envelope_sha256'), 'READBACK_ENVELOPE_HASH')
+            require(readback.get('native_mutation_attempted') is False and
+                    readback.get('workload_acceptance_verified') is False, 'READBACK_SCOPE_UNCONFIRMED')
+            REPORT.update(status='READ_ONLY_ENCRYPTED_READBACK_OBSERVED', observed_hostname=HOST,
+                          readback={key: readback[key] for key in allowed})
         finally:
             try: host_key(known)
             except Exception as error: REPORT['host_key_record_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
@@ -221,4 +231,4 @@ if __name__ == '__main__':
         REPORT['status'] = 'CLEANUP_UNCONFIRMED'
     REPORT['observed_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     print('NOX_C300_RECEIPT ' + json.dumps(REPORT, sort_keys=True, ensure_ascii=True), flush=True)
-    raise SystemExit(0 if REPORT['status'] == 'READ_ONLY_DISCOVERY_OBSERVED' else 75)
+    raise SystemExit(0 if REPORT['status'] == 'READ_ONLY_ENCRYPTED_READBACK_OBSERVED' else 75)

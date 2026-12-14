@@ -7,16 +7,16 @@ name: NOX c300 K1 read-only recovery discovery
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/discovery.sh
+      - nox-control/c300/readback.sh
   workflow_dispatch:
     inputs:
       script:
         description: Fixed read-only K1 recovery discovery
         required: true
-        default: discovery.sh
+        default: readback.sh
         type: choice
         options:
-          - discovery.sh
+          - readback.sh
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'discovery.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'readback.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -58,8 +58,8 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '1af3f8c389b605d0fcc06d6f16b9d91ee6e57db57c04b96b50f8e644fb898453',
-              'nox-control/c300/discovery.sh': '38e0db45683527c72f2b9dfc2df5f0a5d1c49b0a26a233b1ab451cfaba1bf055',
+              'nox-control/c300/run_c300.py': '1cd2f2eb240e12f52ec3b7eaa7622984d11d3d78c9764eba26ec908ae59b28fc',
+              'nox-control/c300/readback.sh': '7bdaaffb16bfc96aff9ee73fa86aece4a057a0e7c5f53c9538c71f414f21c5cb',
           }
 
           def require(condition, code):
@@ -105,7 +105,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'discovery.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'readback.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -140,6 +140,6 @@ jobs:
       - name: Read the fixed K1 discovery through the existing C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: discovery.sh
+          C300: readback.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
