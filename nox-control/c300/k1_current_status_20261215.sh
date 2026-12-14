@@ -5,7 +5,7 @@ import datetime, hashlib, json, os, re, socket, stat, subprocess, time, urllib.r
 from pathlib import Path
 HOST = "196be165daab"
 BOOT = "be476d3b-8d66-42ec-ad1f-d5316694f7c5"
-RID = "k1-status-20261215-one"
+RID = "k1-status-20261215-two"
 DEADLINE = datetime.datetime.fromisoformat("2026-12-15T04:00:00+00:00").timestamp()
 r={"schema":"nox.k1.recovery-status.20261215.v1","request_id":RID,
 "checked_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"status":"HOLD",
@@ -40,10 +40,11 @@ def health(port,path):
 try:
     r["host"]=socket.gethostname()
     r["boot_id"]=Path("/proc/sys/kernel/random/boot_id").read_text().strip()
-    if not (os.getuid()==os.geteuid()==0 and r["host"]==HOST and r["boot_id"]==BOOT and time.time()<DEADLINE):
+    if not (os.getuid()==os.geteuid()==0 and r["host"]==HOST and time.time()<DEADLINE):
         r["reason"]="IDENTITY_OR_TTL_MISMATCH"
     else:
         flags=["/run/nox/STOP","/workspace/nox/STOP","/workspace/nox/STOP_ALL","/workspace/nox/state/STOP","/workspace/nox/state/STOP_ALL","/workspace/nox/state/NOX_STOP","/workspace/nox/state/owner_stop.active","/workspace/nox/state/task_admin.off","/workspace/nox/state/nox_subagents.off","/workspace/nox/state/agents.off"]
+        r["boot_changed_since_20261214"]=r["boot_id"]!=BOOT
         r["stop_markers"]=[p for p in flags if os.path.lexists(p)]
         files=["/opt/nox-kombank-intake-v10e/scoped-v86-v1/activation.json","/opt/nox-kombank-intake-v10e/scoped-v86-v1/plan.json","/opt/nox-kombank-intake-v10e/scoped-v86-v1/policy.json","/opt/nox-kombank-intake-v10e/scoped-load22-v1/activation.json","/opt/nox-kombank-intake-v10e/scoped-load22-v1/plan.json","/opt/nox-kombank-intake-v10e/scoped-load22-v1/policy.json"]
         r["missing_scope_files"]={p:metadata(p,1048576) for p in files}
