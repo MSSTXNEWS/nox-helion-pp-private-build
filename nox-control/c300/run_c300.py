@@ -166,7 +166,7 @@ def main():
             REPORT['attach_attempted'] = True
             posted = api('POST', BASE, {'ssh_key': public})  # Never repeat an uncertain POST.
             posted_id = post_identifier(posted)
-            time.sleep(15)  # One bounded propagation allowance, not an SSH retry.
+            time.sleep(45)  # One bounded propagation allowance, not an SSH retry.
             rows, _ = key_list(api('GET', BASE)); hits = own_matches(rows, public)
             require(len(hits) == 1 and (posted_id is None or posted_id == hits[0]), 'OWN_KEY_ID_UNPROVEN')
             bound_id = hits[0]; REPORT.update(temporary_key_id=bound_id, key_binding_verified=True)
@@ -185,6 +185,11 @@ def main():
             result = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=55)
             REPORT.update(ssh_exit_code=result.returncode, stdout_sha256=hashlib.sha256(result.stdout).hexdigest(),
                           stderr_sha256=hashlib.sha256(result.stderr).hexdigest())
+            stderr_patterns = ((b'Permission denied (publickey).', 'PUBLICKEY_DENIED'),
+                (b'Host key verification failed', 'HOST_KEY_FAILURE'), (b'REMOTE HOST IDENTIFICATION HAS CHANGED', 'HOST_KEY_FAILURE'),
+                (b'No ED25519 host key is known', 'HOST_KEY_FAILURE'), (b'Connection refused', 'CONNECTION_REFUSED'),
+                (b'Connection timed out', 'TIMEOUT'), (b'Operation timed out', 'TIMEOUT'))
+            REPORT['stderr_reason'] = next((reason for marker, reason in stderr_patterns if marker in result.stderr), 'UNKNOWN')
             require(len(result.stdout) <= 65536 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
             lines = result.stdout.decode('utf-8', 'strict').splitlines()
             marker = 'NOX_K1_READ_ONLY_INVENTORY '
