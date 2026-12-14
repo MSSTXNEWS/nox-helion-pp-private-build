@@ -1,4 +1,4 @@
-name: NOX c300 K1 exact twelve file copy and six file search
+name: NOX c300 K1 exact embedded twelve file restoration
 
 "on":
   push:
@@ -7,17 +7,17 @@ name: NOX c300 K1 exact twelve file copy and six file search
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/sealed_static12_copy.sh
-      - nox-control/c300/sealed_static12_copy_payload.encrypted.json
+      - nox-control/c300/sealed_static12_embedded.sh
+      - nox-control/c300/sealed_static12_embedded_payload.encrypted.json
   workflow_dispatch:
     inputs:
       script:
-        description: Copy twelve exact native static JSON files and search six remaining pins
+        description: Restore twelve exact embedded static JSON files
         required: true
-        default: sealed_static12_copy.sh
+        default: sealed_static12_embedded.sh
         type: choice
         options:
-          - sealed_static12_copy.sh
+          - sealed_static12_embedded.sh
 
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_static12_copy.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_static12_embedded.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
@@ -59,9 +59,9 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': 'd2f61ac633e5fd677350dfac32647a74d0d1c48e90e23ed4705a60ec90571e35',
-              'nox-control/c300/sealed_static12_copy.sh': '365dfdf488b347176b760327174396b4c967ed97d7dffd1b93716687e874bf2d',
-              'nox-control/c300/sealed_static12_copy_payload.encrypted.json': '735fa4101453a23229323565c90cced90103542d98991240a5bf938671450f80',
+              'nox-control/c300/run_c300.py': '7bbf8d2ead589e5ef0db9295d4db5692c3f29a3272232eb89fdff60a1e754bf4',
+              'nox-control/c300/sealed_static12_embedded.sh': '658386eb674176d676aa7fc68e33b57b437323ac26d94ec6e205b92b4f0b0725',
+              'nox-control/c300/sealed_static12_embedded_payload.encrypted.json': 'f8ee42d982f456c44d875bfd0cc498d7a9373848e70edf1464dbacfc82934f99',
           }
 
           def require(condition, code):
@@ -107,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'sealed_static12_copy.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'sealed_static12_embedded.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -139,9 +139,9 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Copy the fixed twelve native JSON files through C300
+      - name: Restore the fixed embedded twelve JSON files through C300
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: sealed_static12_copy.sh
+          C300: sealed_static12_embedded.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
