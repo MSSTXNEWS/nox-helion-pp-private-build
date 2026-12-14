@@ -1,4 +1,4 @@
-name: NOX c300 K1 read-only recovery discovery
+name: NOX c300 K1 Owner status and exact JSON observation
 
 "on":
   push:
@@ -7,16 +7,16 @@ name: NOX c300 K1 read-only recovery discovery
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/state_readback.sh
+      - nox-control/c300/owner_exact18_readback.sh
   workflow_dispatch:
     inputs:
       script:
-        description: Fixed read-only K1 recovery discovery
+        description: One existing Owner status and exact pinned JSON search
         required: true
-        default: state_readback.sh
+        default: owner_exact18_readback.sh
         type: choice
         options:
-          - state_readback.sh
+          - owner_exact18_readback.sh
 
 permissions:
   contents: read
@@ -35,9 +35,9 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'state_readback.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'owner_exact18_readback.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - name: Fetch the exact commit from the owned public repository
         shell: bash
@@ -58,8 +58,8 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '61e298b391a0d97080d7ffc15f5e5f88211a89a9685888e6e5b6b189c831b625',
-              'nox-control/c300/state_readback.sh': 'a17cfc6a425edca2ccabfcc6cc61af92f7ab78c8ba82194f64364b55bb6d6a22',
+              'nox-control/c300/run_c300.py': '9360392aeda5f5dcdbb8f1f3567e0e995996bcc8a65c77e8ff6a7e01d8816062',
+              'nox-control/c300/owner_exact18_readback.sh': 'c6749feb1eccda71b91f1ddc8bc5c364b00e72ee3c7fb948d2b510447886c55c',
           }
 
           def require(condition, code):
@@ -105,7 +105,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'state_readback.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'owner_exact18_readback.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -137,9 +137,9 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Read the fixed K1 discovery through the existing C300 transport
+      - name: Observe existing Owner and search exact JSON through C300
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: state_readback.sh
+          C300: owner_exact18_readback.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null

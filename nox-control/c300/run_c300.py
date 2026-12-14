@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One expiring C300 read-only K1 readback; no retries, arbitrary commands or secret stdin."""
+"""One fixed K1 observation; one SSH, one Owner status, conditional cleanup reconciliation."""
 import base64, datetime, hashlib, json, os, re, secrets, shlex, subprocess, tempfile, time
 import urllib.error, urllib.request
 from pathlib import Path
@@ -7,12 +7,12 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'state_readback.sh'
-SCRIPT_SHA = 'a17cfc6a425edca2ccabfcc6cc61af92f7ab78c8ba82194f64364b55bb6d6a22'
+SCRIPT = 'owner_exact18_readback.sh'
+SCRIPT_SHA = 'c6749feb1eccda71b91f1ddc8bc5c364b00e72ee3c7fb948d2b510447886c55c'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
 DEADLINE = datetime.datetime.fromisoformat('2026-12-14T19:15:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
-REPORT = dict(schema='nox.c300.readonly-k1.v1', instance=INSTANCE, status='HOLD',
+REPORT = dict(schema='nox.c300.k1-observation.v1', instance=INSTANCE, status='HOLD',
               ssh_attempted=False, attach_attempted=False, cleanup_absence_verified=False,
               host_key_trust='PINNED_PREVIOUS_READ_ONLY_OBSERVATION', native_workload_acceptance=False)
 
@@ -26,20 +26,6 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         raise Hold('API_REDIRECT_REFUSED')
 
-def api(method, path, body=None):
-    require(path.startswith('/instances/%d/' % INSTANCE), 'API_SCOPE')
-    req = urllib.request.Request('https://console.vast.ai/api/v0' + path, method=method,
-        data=json.dumps(body).encode() if body is not None else None,
-        headers={'Authorization': 'Bearer ' + os.environ['NOX2'],
-                 'Accept': 'application/json', 'Content-Type': 'application/json'})
-    try:
-        with urllib.request.build_opener(NoRedirect()).open(req, timeout=8) as response:
-            raw = response.read(4 * 1024 * 1024 + 1)
-        require(len(raw) <= 4 * 1024 * 1024, 'API_RESPONSE_LIMIT')
-        return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as error:
-        code = error.code; error.close()
-        raise Hold('API_HTTP_%d' % code) from None
 
 def identifier(value):
     require(type(value) in (str, int) and re.fullmatch(r'[1-9][0-9]{0,23}', str(value)), 'KEY_ID_FORMAT')
@@ -103,24 +89,152 @@ def host_key(path):
     REPORT['ssh_host_key_known_hosts'] = ' '.join(lines[0])
     REPORT['ssh_host_key_sha256'] = 'SHA256:' + base64.b64encode(hashlib.sha256(key).digest()).decode().rstrip('=')
 
+
+import email.utils
+
+PREVIOUS_KEY_ID = '2434665'
+PREVIOUS_KEY_COMMENT = 'nox-c300-k1-readonly-49364822974-1-7a0b9d7f251d8956'
+
+class RateLimited(Hold):
+    def __init__(self, retry_after):
+        super().__init__('API_HTTP_429')
+        self.retry_after = retry_after
+
+def api(method, path, body=None):
+    require(path.startswith('/instances/%d/' % INSTANCE), 'API_SCOPE')
+    req = urllib.request.Request('https://console.vast.ai/api/v0' + path, method=method,
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={'Authorization': 'Bearer ' + os.environ['NOX2'],
+                 'Accept': 'application/json', 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(req, timeout=8) as response:
+            raw = response.read(4 * 1024 * 1024 + 1)
+        require(len(raw) <= 4 * 1024 * 1024, 'API_RESPONSE_LIMIT')
+        return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as error:
+        code = error.code
+        header = error.headers.get('Retry-After', '') if error.headers is not None else ''
+        error.close()
+        if code == 429:
+            delay = None
+            if re.fullmatch(r'[0-9]{1,10}', header.strip()):
+                delay = float(header.strip())
+            elif len(header) <= 128:
+                try:
+                    moment = email.utils.parsedate_to_datetime(header)
+                    if moment.tzinfo is None:
+                        moment = moment.replace(tzinfo=datetime.timezone.utc)
+                    delay = max(0.0, moment.timestamp() - time.time())
+                except (ValueError, TypeError, OverflowError):
+                    pass
+            raise RateLimited(delay) from None
+        raise Hold('API_HTTP_%d' % code) from None
+
+def rate_limit_wait(error, attempt, end, phase):
+    delay = error.retry_after if error.retry_after is not None else (2, 4, 8, 8)[min(attempt, 3)]
+    require(delay + 8 < end - time.monotonic(), 'RATE_LIMIT_EXCEEDS_CLEANUP_BUDGET')
+    REPORT.setdefault('api_rate_limit_waits', []).append(
+        {'phase': phase, 'seconds': round(delay, 3), 'retry_after_present': error.retry_after is not None})
+    until = time.monotonic() + delay
+    while True:
+        remaining = until - time.monotonic()
+        if remaining <= 0:
+            break
+        time.sleep(min(10.0, remaining))
+
+def key_snapshot(end, phase):
+    for attempt in range(4):
+        require(time.monotonic() + 8 < end, 'KEY_READ_BUDGET_EXHAUSTED')
+        try:
+            rows, complete = key_list(api('GET', BASE))
+            require(complete, 'KEY_LIST_COMPLETENESS_UNPROVEN')
+            return rows
+        except RateLimited as error:
+            if attempt == 3:
+                raise Hold('KEY_READ_RATE_LIMIT_RETRY_LIMIT') from None
+            rate_limit_wait(error, attempt, end, phase)
+    raise Hold('KEY_READ_INCOMPLETE')
+
+def exact_comment(row, expected):
+    values = [row[k].strip() for k in ('name', 'comment') if isinstance(row.get(k), str)]
+    for key in ('ssh_key', 'key', 'public_key'):
+        value = row.get(key)
+        if isinstance(value, str):
+            parts = value.strip().split(None, 2)
+            if len(parts) == 3:
+                values.append(parts[2])
+    return expected in values
+
+def selected_key(rows, public, bound_id, expected_comment):
+    if public is None:
+        hits = [identifier(row['id']) for row in rows if identifier(row['id']) == bound_id]
+    else:
+        hits = own_matches(rows, public)
+    require(len(hits) <= 1, 'CLEANUP_KEY_AMBIGUOUS')
+    if not hits:
+        require(bound_id is None or all(identifier(row['id']) != bound_id for row in rows),
+                'CLEANUP_KEY_BINDING_CHANGED')
+        return None
+    require(bound_id is None or hits[0] == bound_id, 'CLEANUP_KEY_BINDING_CHANGED')
+    row = next(row for row in rows if identifier(row['id']) == hits[0])
+    if expected_comment is not None:
+        require(exact_comment(row, expected_comment), 'PREVIOUS_KEY_COMMENT_MISMATCH')
+    return hits[0]
+
+def confirm_absence(public, bound_id, expected_comment, end, phase):
+    for observation in range(3):
+        rows = key_snapshot(end, phase)
+        if selected_key(rows, public, bound_id, expected_comment) is None:
+            return
+        if observation < 2:
+            require(time.monotonic() + 9 + observation < end, 'CLEANUP_CONFIRMATION_BUDGET')
+            time.sleep(1 + observation)
+    raise Hold('CLEANUP_ABSENCE_UNPROVEN')
+
+def reconcile_key(public, bound_id, expected_comment, end, phase):
+    for delete_attempt in range(3):
+        rows = key_snapshot(end, phase)
+        selected = selected_key(rows, public, bound_id, expected_comment)
+        if selected is None:
+            return
+        REPORT[phase + '_delete_requested'] = True
+        REPORT[phase + '_delete_requests'] = REPORT.get(phase + '_delete_requests', 0) + 1
+        try:
+            require(time.monotonic() + 8 < end, 'KEY_DELETE_BUDGET_EXHAUSTED')
+            api('DELETE', BASE + selected)
+        except RateLimited as error:
+            if delete_attempt == 2:
+                raise Hold('KEY_DELETE_RATE_LIMIT_RETRY_LIMIT') from None
+            rate_limit_wait(error, delete_attempt, end, phase)
+            continue  # A fresh complete GET and exact binding are required again.
+        except Exception as error:
+            REPORT[phase + '_delete_outcome_unconfirmed'] = True
+            REPORT[phase + '_delete_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
+            # Never repeat a DELETE with an uncertain result. Only read its outcome.
+            confirm_absence(public, selected, expected_comment, end, phase)
+            return
+        confirm_absence(public, selected, expected_comment, end, phase)
+        return
+    raise Hold('KEY_RECONCILIATION_INCOMPLETE')
+
+def reconcile_previous_key():
+    REPORT['previous_key_id'] = PREVIOUS_KEY_ID
+    REPORT['previous_key_absence_verified'] = False
+    try:
+        reconcile_key(None, PREVIOUS_KEY_ID, PREVIOUS_KEY_COMMENT,
+                      time.monotonic() + 90, 'previous_key')
+        REPORT['previous_key_absence_verified'] = True
+    except Exception as error:
+        REPORT['previous_key_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
+        raise Hold('PREVIOUS_OWN_KEY_RECONCILIATION_REQUIRED') from None
+
 def cleanup(public, bound_id):
     try:
-        rows, complete = key_list(api('GET', BASE)); hits = own_matches(rows, public)
-        require(len(hits) <= 1, 'CLEANUP_KEY_AMBIGUOUS')
-        if not hits:
-            require(complete and (bound_id is None or all(identifier(r['id']) != bound_id for r in rows)),
-                    'CLEANUP_ABSENCE_UNPROVEN')
-            REPORT['cleanup_absence_verified'] = True
-            return
-        require(bound_id is None or hits[0] == bound_id, 'CLEANUP_KEY_BINDING_CHANGED')
-        REPORT['cleanup_delete_requested'] = True
-        api('DELETE', BASE + hits[0])
-        after, complete = key_list(api('GET', BASE))
-        require(complete and not own_matches(after, public) and
-                all(identifier(r['id']) != hits[0] for r in after), 'CLEANUP_ABSENCE_UNPROVEN')
+        reconcile_key(public, bound_id, None, time.monotonic() + 75, 'cleanup')
         REPORT['cleanup_absence_verified'] = True
     except Exception as error:
         REPORT['cleanup_error'] = str(error) if isinstance(error, Hold) else type(error).__name__
+
 
 def main():
     public = None; bound_id = None
@@ -135,9 +249,11 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 15474 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
+    require(len(payload) == 31800 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
+    reconcile_previous_key()  # First API operation: no new attach until exact prior absence.
+    require(REPORT.get('previous_key_absence_verified') is True, 'PREVIOUS_OWN_KEY_NOT_CLEARED')
     instance = api('GET', '/instances/%d/' % INSTANCE)
     instance = instance.get('instances', instance) if isinstance(instance, dict) else instance
     if isinstance(instance, list):
@@ -155,14 +271,15 @@ def main():
         key = Path(directory) / 'identity'; known = Path(directory) / 'known_hosts'
         known.write_text(KNOWN_HOST + '\n', encoding='ascii'); known.chmod(0o600)
         host_key(known)
-        comment = 'nox-c300-k1-readonly-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
+        comment = 'nox-c300-k1-observe-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
         REPORT['temporary_key_comment'] = comment
         subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', comment, '-f', str(key)],
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=True)
         public = key.with_suffix('.pub').read_text().strip()
         require(public.split()[-1] == comment, 'LOCAL_PUBLIC_KEY_COMMENT')
+        REPORT['temporary_key_public_identity_sha256'] = hashlib.sha256(' '.join(public.split()[:2]).encode()).hexdigest()
         try:
-            require(time.time() + 90 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
+            require(time.time() + 190 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
             REPORT['attach_attempted'] = True
             posted = api('POST', BASE, {'ssh_key': public})  # Never repeat an uncertain POST.
             posted_id = post_identifier(posted)
@@ -180,7 +297,7 @@ def main():
             argv = ['ssh', '-F', '/dev/null', '-T', '-n', '-i', str(key), '-p', str(PORT)]
             for option in options: argv += ['-o', option]
             argv += ['root@' + IP, 'bash -c ' + shlex.quote(body)]
-            require(time.time() + 60 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
+            require(time.time() + 140 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
             REPORT['ssh_attempted'] = True
             result = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=55)
             REPORT.update(ssh_exit_code=result.returncode, stdout_sha256=hashlib.sha256(result.stdout).hexdigest(),
@@ -190,22 +307,21 @@ def main():
                 (b'No ED25519 host key is known', 'HOST_KEY_FAILURE'), (b'Connection refused', 'CONNECTION_REFUSED'),
                 (b'Connection timed out', 'TIMEOUT'), (b'Operation timed out', 'TIMEOUT'))
             REPORT['stderr_reason'] = next((reason for marker, reason in stderr_patterns if marker in result.stderr), 'UNKNOWN')
-            require(len(result.stdout) <= 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
+            require(len(result.stdout) <= 4 * 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
             lines = result.stdout.decode('utf-8', 'strict').splitlines()
-            marker = 'NOX_K1_CLOSED_READBACK '
+            marker = 'NOX_K1_CLOSED_OBSERVATION '
             require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'READBACK_FRAME_UNCONFIRMED')
             readback = json.loads(lines[0][len(marker):])
-            allowed = {'schema', 'status', 'request_id', 'identity', 'recipient_public_sha256', 'file_count',
-                       'readable_file_count', 'envelope', 'envelope_sha256', 'native_mutation_attempted', 'workload_acceptance_verified'}
+            allowed = set(['schema', 'status', 'request_id', 'identity', 'recipient_public_sha256', 'matched_file_count', 'returned_file_count', 'envelope', 'envelope_sha256', 'native_mutation_attempted', 'workload_acceptance_verified', 'native_housekeeping_may_run', 'owner_status_execution_requested', 'owner_rpc_attempted', 'owner_rpc_count', 'owner_effects_unknown', 'direct_file_mutations', 'task_claims_requested', 'leases_requested', 'registration_requested'])
             require(isinstance(readback, dict) and set(readback) == allowed and
-                    readback.get('schema') == 'nox.k1.closed_readback.v1', 'READBACK_SCHEMA_UNCONFIRMED')
+                    readback.get('schema') == 'nox.k1.closed_observation.v1', 'READBACK_SCHEMA_UNCONFIRMED')
             identity = readback.get('identity')
             require(isinstance(identity, dict) and identity.get('hostname') == HOST and
                     type(identity.get('euid')) is int and identity['euid'] == 0 and
                     type(identity.get('uid')) is int and identity['uid'] == 0, 'READBACK_IDENTITY_UNCONFIRMED')
             envelope = readback.get('envelope')
-            require(readback.get('status') == 'ENCRYPTED_READBACK_READY' and
-                    readback.get('request_id') == '4f241a42-786a-458c-90da-1a3ab64e1985' and
+            require(readback.get('status') == 'ENCRYPTED_OBSERVATION_READY' and
+                    readback.get('request_id') == '60d8e422-869f-4a05-a0c8-19d5a0ab98c9' and
                     identity.get('boot_id') == 'be476d3b-8d66-42ec-ad1f-d5316694f7c5', 'READBACK_REQUEST_BINDING')
             require(isinstance(envelope, dict) and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
                     envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:' + readback['request_id'] and
@@ -213,11 +329,14 @@ def main():
                     '843aa83192aedd5984cbcad2fa4f332d52b0d96a4df5afa47b07ed1272146e21', 'READBACK_RECIPIENT_BINDING')
             require(hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
                     == readback.get('envelope_sha256'), 'READBACK_ENVELOPE_HASH')
-            require(type(readback.get('file_count')) is int and readback['file_count'] == 1 and
-                    type(readback.get('readable_file_count')) is int and 0 <= readback['readable_file_count'] <= 1, 'READBACK_FIXED_FILE_COUNT')
-            require(readback.get('native_mutation_attempted') is False and
-                    readback.get('workload_acceptance_verified') is False, 'READBACK_SCOPE_UNCONFIRMED')
-            REPORT.update(status='READ_ONLY_ENCRYPTED_READBACK_OBSERVED', observed_hostname=HOST,
+            require(type(readback.get('matched_file_count')) is int and 0 <= readback['matched_file_count'] <= 18 and
+                    type(readback.get('returned_file_count')) is int and 0 <= readback['returned_file_count'] <= readback['matched_file_count'], 'EXACT18_FILE_COUNTS')
+            require(readback.get('native_housekeeping_may_run') is True and readback.get('owner_status_execution_requested') is True and
+                    type(readback.get('native_mutation_attempted')) is bool and type(readback.get('owner_rpc_attempted')) is bool and
+                    type(readback.get('owner_effects_unknown')) is bool and type(readback.get('owner_rpc_count')) is int and
+                    0 <= readback['owner_rpc_count'] <= 1 and readback['native_mutation_attempted'] == readback['owner_rpc_attempted'] == (readback['owner_rpc_count'] == 1) and
+                    all(readback.get(k) is False for k in ('direct_file_mutations', 'task_claims_requested', 'leases_requested', 'registration_requested', 'workload_acceptance_verified')), 'OBSERVATION_SCOPE_UNCONFIRMED')
+            REPORT.update(status='ENCRYPTED_OBSERVATION_OBSERVED', observed_hostname=HOST,
                           readback={key: readback[key] for key in allowed})
         finally:
             try: host_key(known)
@@ -233,4 +352,4 @@ if __name__ == '__main__':
         REPORT['status'] = 'CLEANUP_UNCONFIRMED'
     REPORT['observed_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     print('NOX_C300_RECEIPT ' + json.dumps(REPORT, sort_keys=True, ensure_ascii=True), flush=True)
-    raise SystemExit(0 if REPORT['status'] == 'READ_ONLY_ENCRYPTED_READBACK_OBSERVED' else 75)
+    raise SystemExit(0 if REPORT['status'] == 'ENCRYPTED_OBSERVATION_OBSERVED' else 75)
