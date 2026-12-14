@@ -1,4 +1,4 @@
-name: NOX c300 K1 read-only archive extraction
+name: NOX c300 K1 sealed existing-service restoration
 
 "on":
   push:
@@ -7,17 +7,17 @@ name: NOX c300 K1 read-only archive extraction
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/extract_rootfs.sh
-      - control/artifacts/nox-core-swarm-serial59-20261211.encrypted.json
+      - nox-control/c300/sealed_taskadmin.sh
+      - nox-control/c300/sealed_taskadmin_payload.encrypted.json
   workflow_dispatch:
     inputs:
       script:
-        description: Fixed read-only K1 archive extraction
+        description: Fixed encrypted restoration of existing K1 services
         required: true
-        default: extract_rootfs.sh
+        default: sealed_taskadmin.sh
         type: choice
         options:
-          - extract_rootfs.sh
+          - sealed_taskadmin.sh
 
 permissions:
   contents: read
@@ -36,9 +36,9 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'extract_rootfs.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_taskadmin.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - name: Fetch the exact commit from the owned public repository
         shell: bash
@@ -59,9 +59,9 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': 'bd7a3a0019443123b3f8e23f7f78181b5ce495747f94a9038f1d91bbc7bfa7e9',
-              'nox-control/c300/extract_rootfs.sh': 'acdd012fe061afa5f259e3bd220a3c864e78e7fcb04f342a99e51b185d91ce6c',
-              'control/artifacts/nox-core-swarm-serial59-20261211.encrypted.json': '8ba1dfacaf73b685c1cef8cb8feba6a5ede0246cc7a46e1286e08daa346573d2',
+              'nox-control/c300/run_c300.py': '6eb7b0604acc5e10baa5d4f20e2eee32917105ecd057830d6671ed1e0be0257c',
+              'nox-control/c300/sealed_taskadmin.sh': 'c90f460b1101ed46e8805a850d17f51e2886560d1d573b74a94fd30af44705c4',
+              'nox-control/c300/sealed_taskadmin_payload.encrypted.json': '860e5c42c6e3e87756b7f347f26fd322b29ad7f168fe03269f4909a2d7f6b120',
           }
 
           def require(condition, code):
@@ -70,7 +70,7 @@ jobs:
 
           not_after = datetime.datetime(2026, 12, 14, 18, 30, tzinfo=datetime.timezone.utc)
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
-                  'PROBE_EXPIRED')
+                  'RESTORE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
           require(os.environ.get('GITHUB_ACTOR') == 'MSSTXNEWS', 'ACTOR')
           require(os.environ.get('GITHUB_ACTOR_ID') == '340718567', 'ACTOR_ID')
@@ -107,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'extract_rootfs.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'sealed_taskadmin.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -139,9 +139,9 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Read the fixed K1 archive extraction through the existing C300 transport
+      - name: Restore the fixed existing K1 services through the C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: extract_rootfs.sh
+          C300: sealed_taskadmin.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
