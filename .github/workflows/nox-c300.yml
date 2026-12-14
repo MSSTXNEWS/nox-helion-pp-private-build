@@ -1,4 +1,4 @@
-name: NOX c300 K1 sealed existing coverage refresh
+name: NOX c300 K1 sealed canonical chat probe
 
 "on":
   push:
@@ -7,17 +7,17 @@ name: NOX c300 K1 sealed existing coverage refresh
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/sealed_coverage_rebind.sh
-      - nox-control/c300/sealed_coverage_rebind_payload.encrypted.json
+      - nox-control/c300/sealed_chat_turn.sh
+      - nox-control/c300/sealed_chat_turn_payload.encrypted.json
   workflow_dispatch:
     inputs:
       script:
-        description: Fixed encrypted refresh of existing K1 coverage
+        description: One fixed authenticated canonical K1 chat request
         required: true
-        default: sealed_coverage_rebind.sh
+        default: sealed_chat_turn.sh
         type: choice
         options:
-          - sealed_coverage_rebind.sh
+          - sealed_chat_turn.sh
 
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_coverage_rebind.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'sealed_chat_turn.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
@@ -59,9 +59,9 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '14edc4809e3c7d7a9923b6c74b4ab20e29f0fd9d67d707928537bef1d89820f0',
-              'nox-control/c300/sealed_coverage_rebind.sh': 'efeddb890188fcc1483512d3328b04b333587331aca9987893ef6fd99bcdcc36',
-              'nox-control/c300/sealed_coverage_rebind_payload.encrypted.json': '201ff06926c6e34ece45786809eddeee1328e4c34c1e398f16b3e3386720faed',
+              'nox-control/c300/run_c300.py': 'e7048056b8a7b2e92d0ef93bae11fd249a378f78178400598832f7d52b78454c',
+              'nox-control/c300/sealed_chat_turn.sh': 'e2afa06eaec89a4ccc4aa31eb5feb1bd315be260189daad00ceff81e85fdb840',
+              'nox-control/c300/sealed_chat_turn_payload.encrypted.json': '86429cab344241df57cbbbb40d0e8d3205dd3d836a1bbf98a5b63e86946a5cc1',
           }
 
           def require(condition, code):
@@ -107,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'sealed_coverage_rebind.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'sealed_chat_turn.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -139,9 +139,9 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Refresh the fixed existing K1 coverage through the C300 transport
+      - name: Send one fixed canonical chat request through the C300 transport
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: sealed_coverage_rebind.sh
+          C300: sealed_chat_turn.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
