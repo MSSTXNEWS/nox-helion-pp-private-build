@@ -1,4 +1,4 @@
-name: NOX c300 K1 post-HOLD core observation 2026-12-15
+name: NOX c300 K1 restore exact graphics safety assets 2026-12-15
 
 "on":
   push:
@@ -7,16 +7,17 @@ name: NOX c300 K1 post-HOLD core observation 2026-12-15
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/k1_core_reconcile_20261215.sh
+      - nox-control/c300/k1_graphics_safety_20261215.sh
+      - nox-control/c300/k1_graphics_safety_20261215.encrypted.json
   workflow_dispatch:
     inputs:
       script:
-        description: Read-only five service configs, web launcher and scoped process state
+        description: Restore two exact public safety assets without generation
         required: true
-        default: k1_core_reconcile_20261215.sh
+        default: k1_graphics_safety_20261215.sh
         type: choice
         options:
-          - k1_core_reconcile_20261215.sh
+          - k1_graphics_safety_20261215.sh
 
 permissions:
   contents: read
@@ -35,9 +36,9 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_core_reconcile_20261215.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_graphics_safety_20261215.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Fetch the exact commit from the owned public repository
         shell: bash
@@ -58,15 +59,16 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '4debc7f5dba77539f0a2cd2f4d484f8c729aca482454e9d1c588394450fc495e',
-              'nox-control/c300/k1_core_reconcile_20261215.sh': 'a75018dd8795e20c4e96f979209f5f9855da3cade74976db933abf6f4d1cc5d5',
+              'nox-control/c300/run_c300.py': '3231e095ac3ad522cc5280c3e2712e3fde9f90e58063520f4b48d9134cdcada0',
+              'nox-control/c300/k1_graphics_safety_20261215.sh': 'f52fd920694dbd9ca7ef8eb938d73cafb6ca432532d9fb60aa685f771a020fed',
+              'nox-control/c300/k1_graphics_safety_20261215.encrypted.json': '1c0a97f9a058c1dd8ebdf5d9746cdbfa62d414391a727f9203763a46b74bfe8c',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime(2026, 12, 15, 4, 0, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2026, 12, 15, 3, 30, tzinfo=datetime.timezone.utc)
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -105,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'k1_core_reconcile_20261215.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'k1_graphics_safety_20261215.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -132,14 +134,14 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-15T04:00:00Z',
+              'not_after_utc': '2026-12-15T03:30:00Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Observe fixed core processes without service or Owner actions
+      - name: Restore fixed safety assets and observe native readiness
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: k1_core_reconcile_20261215.sh
+          C300: k1_graphics_safety_20261215.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
