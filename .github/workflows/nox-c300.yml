@@ -1,4 +1,4 @@
-name: NOX c300 K1 runtime and web repair 2026-12-15
+name: NOX c300 K1 post-HOLD core observation 2026-12-15
 
 "on":
   push:
@@ -7,17 +7,16 @@ name: NOX c300 K1 runtime and web repair 2026-12-15
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/k1_runtime_repair_20261215.sh
-      - nox-control/c300/k1_runtime_repair_20261215.encrypted.json
+      - nox-control/c300/k1_core_reconcile_20261215.sh
   workflow_dispatch:
     inputs:
       script:
-        description: Apply exact reviewed native runtime and web repair
+        description: Read-only five service configs, web launcher and scoped process state
         required: true
-        default: k1_runtime_repair_20261215.sh
+        default: k1_core_reconcile_20261215.sh
         type: choice
         options:
-          - k1_runtime_repair_20261215.sh
+          - k1_core_reconcile_20261215.sh
 
 permissions:
   contents: read
@@ -36,9 +35,9 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_runtime_repair_20261215.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_core_reconcile_20261215.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 5
     steps:
       - name: Fetch the exact commit from the owned public repository
         shell: bash
@@ -59,9 +58,8 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': 'c48ac121df0452a4b9b9c27b396ec6d86994482fd92d9fd0a304faaa4fd0b2ce',
-              'nox-control/c300/k1_runtime_repair_20261215.sh': '650ab05485489a6a4c5a46e7ef4eea6428b7c2cf93307d360e9049b7435ca2c6',
-              'nox-control/c300/k1_runtime_repair_20261215.encrypted.json': '862ccd6d820143d4e3523cf26d0fe16e953f3c35ef0fcb05e84ba5cbd62c230f',
+              'nox-control/c300/run_c300.py': '4debc7f5dba77539f0a2cd2f4d484f8c729aca482454e9d1c588394450fc495e',
+              'nox-control/c300/k1_core_reconcile_20261215.sh': 'a75018dd8795e20c4e96f979209f5f9855da3cade74976db933abf6f4d1cc5d5',
           }
 
           def require(condition, code):
@@ -107,7 +105,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'k1_runtime_repair_20261215.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'k1_core_reconcile_20261215.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -139,9 +137,9 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Apply fixed runtime version and observe one translation
+      - name: Observe fixed core processes without service or Owner actions
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: k1_runtime_repair_20261215.sh
+          C300: k1_core_reconcile_20261215.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
