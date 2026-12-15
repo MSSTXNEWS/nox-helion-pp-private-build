@@ -1,4 +1,4 @@
-name: NOX c300 K1 post-apply Owner and runtime observation 2026-12-15
+name: NOX c300 K1 continue installed runtime 2026-12-15
 
 "on":
   push:
@@ -7,16 +7,17 @@ name: NOX c300 K1 post-apply Owner and runtime observation 2026-12-15
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/k1_core_status02_20261215.sh
+      - nox-control/c300/k1_runtime_resume03_20261215.sh
+      - nox-control/c300/k1_runtime_resume03_20261215.encrypted.json
   workflow_dispatch:
     inputs:
       script:
-        description: One native Owner status and bounded current runtime observation
+        description: Resume installed native runtime without source rewrites
         required: true
-        default: k1_core_status02_20261215.sh
+        default: k1_runtime_resume03_20261215.sh
         type: choice
         options:
-          - k1_core_status02_20261215.sh
+          - k1_runtime_resume03_20261215.sh
 
 permissions:
   contents: read
@@ -35,9 +36,9 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_core_status02_20261215.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_runtime_resume03_20261215.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Fetch the exact commit from the owned public repository
         shell: bash
@@ -58,8 +59,9 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '5c71119771c5634b8ca8be5df7a5b652bacd22b7b01d702214f630968443c30d',
-              'nox-control/c300/k1_core_status02_20261215.sh': 'dc14d2a24679e78d434281b95a3d597ff8558c340da550988739d351e777cc82',
+              'nox-control/c300/run_c300.py': 'd2f4b7abb8d6f98af7ecfdf96ca56ee862889b66485f2faa3c9899d31c11c73b',
+              'nox-control/c300/k1_runtime_resume03_20261215.sh': '6e75bca69e8a0dfde938e3cbe39288205ed768c6e9285f09406fea07d9c5fc92',
+              'nox-control/c300/k1_runtime_resume03_20261215.encrypted.json': 'd7ab1fdf12f4026faee6f489bb33618e84e7e796e6c7ee3ba0b28d3818bc5054',
           }
 
           def require(condition, code):
@@ -105,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'k1_core_status02_20261215.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'k1_runtime_resume03_20261215.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -137,9 +139,9 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Observe current Owner and services with native housekeeping
+      - name: Resume resource producer, manager and native feed consumer
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: k1_core_status02_20261215.sh
+          C300: k1_runtime_resume03_20261215.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
