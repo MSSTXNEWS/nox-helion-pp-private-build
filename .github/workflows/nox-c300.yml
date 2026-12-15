@@ -1,4 +1,4 @@
-name: NOX c300 K1 read-only native status 2026-12-15
+name: NOX c300 K1 encrypted native status and Owner observation 2026-12-15
 
 "on":
   push:
@@ -7,16 +7,16 @@ name: NOX c300 K1 read-only native status 2026-12-15
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/k1_current_status_20261215.sh
+      - nox-control/c300/k1_fresh_status_20261215.sh
   workflow_dispatch:
     inputs:
       script:
-        description: One native status readback without secrets or owner effects
+        description: One fixed status with native Owner housekeeping
         required: true
-        default: k1_current_status_20261215.sh
+        default: k1_fresh_status_20261215.sh
         type: choice
         options:
-          - k1_current_status_20261215.sh
+          - k1_fresh_status_20261215.sh
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_current_status_20261215.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_fresh_status_20261215.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '3bcf5c58bd888b206dad92ae0b84850aad7bcbffeb3edcee0904df42f9c8688d',
-              'nox-control/c300/k1_current_status_20261215.sh': '331c7c74f1d489adf2f9713fc3c1b6a4be05bccbb0e19b2b6c1e19e82452a73a',
+              'nox-control/c300/run_c300.py': '51e18b8363026894bf8ec285a4117ae706a08a618fd172be4944645cba100729',
+              'nox-control/c300/k1_fresh_status_20261215.sh': 'f5dee8c8fc999cb591d6f919f45471151003312b19c44c702726c8ede0b77cb8',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime(2026, 12, 15, 4, 0, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2026, 12, 15, 2, 0, tzinfo=datetime.timezone.utc)
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -105,7 +105,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'k1_current_status_20261215.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'k1_fresh_status_20261215.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -132,14 +132,14 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-15T04:00:00Z',
+              'not_after_utc': '2026-12-15T02:00:00Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Observe K1 live services, missing file pins and STOP without mutations
+      - name: Observe fixed K1 status and one native Owner status operation
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: k1_current_status_20261215.sh
+          C300: k1_fresh_status_20261215.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
