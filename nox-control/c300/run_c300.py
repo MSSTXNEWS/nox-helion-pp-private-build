@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One fixed approved graphics safety asset restoration; no model generation or retries."""
+"""One fixed approved runtime repair through existing C300; no retries or arbitrary commands."""
 import base64, datetime, hashlib, json, os, re, secrets, shlex, subprocess, tempfile, time
 import urllib.error, urllib.request
 from pathlib import Path
@@ -7,10 +7,10 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'k1_graphics_safety_cdn_20261215.sh'
-SCRIPT_SHA = '95d1987547b193f841968bd03ea428b54e298c0abbd42cc02f8a2470f65175ea'
+SCRIPT = 'k1_runtime_repair02_20261215.sh'
+SCRIPT_SHA = 'b5fa58ece5d4f41812dbecabaaba45fe00851d77d37032e982b6708c36d44803'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
-DEADLINE = datetime.datetime.fromisoformat('2026-12-15T03:30:00+00:00').timestamp()
+DEADLINE = datetime.datetime.fromisoformat('2026-12-15T04:00:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
 REPORT = dict(schema='nox.c300.status-k1.v1', instance=INSTANCE, status='HOLD',
               ssh_attempted=False, attach_attempted=False, cleanup_absence_verified=False,
@@ -232,13 +232,13 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 19619 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
+    require(len(payload) == 20948 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
-    cipher_path = Path(__file__).resolve().with_name('k1_graphics_safety_cdn_20261215.encrypted.json')
+    cipher_path = Path(__file__).resolve().with_name('k1_runtime_repair02_20261215.encrypted.json')
     require(not cipher_path.is_symlink(), 'CIPHERTEXT_SYMLINK')
     with cipher_path.open('rb') as stream:
-        input_cipher = stream.read(12246)
-    require(len(input_cipher) == 12245 and hashlib.sha256(input_cipher).hexdigest() == '7fb71afe5647601aa8f48e313eb1bbc3974c841bb50739655792c6b50f4a1587', 'FIXED_CIPHERTEXT_PIN')
+        input_cipher = stream.read(338904)
+    require(len(input_cipher) == 338903 and hashlib.sha256(input_cipher).hexdigest() == 'a0eb9219f34fb36c071b722d8d0cadbd2fef10881a6f07ac75f5df639a1a86d2', 'FIXED_CIPHERTEXT_PIN')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
     instance = instance.get('instances', instance) if isinstance(instance, dict) else instance
@@ -257,7 +257,7 @@ def main():
         key = Path(directory) / 'identity'; known = Path(directory) / 'known_hosts'
         known.write_text(KNOWN_HOST + '\n', encoding='ascii'); known.chmod(0o600)
         host_key(known)
-        comment = 'nox-c300-k1-graphics-safety-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
+        comment = 'nox-c300-k1-runtime-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
         REPORT['temporary_key_comment'] = comment
         subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', comment, '-f', str(key)],
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=True)
@@ -265,7 +265,7 @@ def main():
         require(public.split()[-1] == comment, 'LOCAL_PUBLIC_KEY_COMMENT')
         REPORT['temporary_key_public_identity_sha256'] = hashlib.sha256(' '.join(public.split()[:2]).encode()).hexdigest()
         try:
-            require(time.time() + 480 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
+            require(time.time() + 800 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
             REPORT['attach_attempted'] = True
             posted = api('POST', BASE, {'ssh_key': public})  # Never repeat an uncertain POST.
             posted_id = post_identifier(posted)
@@ -283,9 +283,9 @@ def main():
             argv = ['ssh', '-F', '/dev/null', '-T', '-i', str(key), '-p', str(PORT)]
             for option in options: argv += ['-o', option]
             argv += ['root@' + IP, 'bash -c ' + shlex.quote(body)]
-            require(time.time() + 350 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
+            require(time.time() + 670 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
             REPORT['ssh_attempted'] = True
-            result = subprocess.run(argv, input=input_cipher, capture_output=True, timeout=340)
+            result = subprocess.run(argv, input=input_cipher, capture_output=True, timeout=660)
             REPORT.update(ssh_exit_code=result.returncode, stdout_sha256=hashlib.sha256(result.stdout).hexdigest(),
                           stderr_sha256=hashlib.sha256(result.stderr).hexdigest())
             stderr_patterns = ((b'Permission denied (publickey).', 'PUBLICKEY_DENIED'),
@@ -295,37 +295,37 @@ def main():
             REPORT['stderr_reason'] = next((reason for marker, reason in stderr_patterns if marker in result.stderr), 'UNKNOWN')
             require(len(result.stdout) <= 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
             lines = result.stdout.decode('utf-8', 'strict').splitlines()
-            marker = 'NOX_K1_SEALED_GRAPHICS_SAFETY '
-            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'SEALED_GRAPHICS_SAFETY_FRAME')
+            marker = 'NOX_K1_SEALED_RUNTIME '
+            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'SEALED_RUNTIME_FRAME')
             readback = json.loads(lines[0][len(marker):])
             fields = {'schema','status','request_id','expires_utc','source_sha256','identity',
                 'private_file_staged','private_execution_requested','native_receipt_status','native_mutation_attempted',
                 'effects_unknown','full_nox_acceptance_verified','owner_rpc_count','model_requests_sent',
                 'child_exit_code','receipt_sha256','recipient_public_sha256','envelope','envelope_sha256'}
             require(type(readback) is dict and set(readback) == fields and
-                    readback.get('schema') == 'nox.k1.sealed_graphics_safety_restore.v1' and
-                    readback.get('status') == 'SEALED_GRAPHICS_SAFETY_RESULT_READY', 'SEALED_GRAPHICS_SAFETY_SCHEMA')
-            require(readback['request_id'] == 'b925df03-070e-4f4c-9925-5fc819204a20' and readback['expires_utc'] == '2026-12-15T03:30:00Z' and
-                    readback['source_sha256'] == '4a17563fa74a95097916908e25c88424569f4d31c718cd75f01cf420515d85e6', 'SEALED_GRAPHICS_SAFETY_REQUEST')
+                    readback.get('schema') == 'nox.k1.sealed_runtime_restore.v1' and
+                    readback.get('status') == 'SEALED_RUNTIME_RESULT_READY', 'SEALED_RUNTIME_SCHEMA')
+            require(readback['request_id'] == '9b31bff4-8144-4539-883a-433ce5fe1842' and readback['expires_utc'] == '2026-12-15T04:00:00Z' and
+                    readback['source_sha256'] == 'b15b4a597aca6accecf27548416ad84b5b5f262004760be55e5b514c5d8a2cec', 'SEALED_RUNTIME_REQUEST')
             require(readback['identity'] == {'hostname':HOST,'uid':0,'euid':0,
-                    'boot_id':'be476d3b-8d66-42ec-ad1f-d5316694f7c5'}, 'SEALED_GRAPHICS_SAFETY_TARGET')
+                    'boot_id':'be476d3b-8d66-42ec-ad1f-d5316694f7c5'}, 'SEALED_RUNTIME_TARGET')
             require(readback['private_file_staged'] is True and readback['private_execution_requested'] is True and
                     type(readback['native_mutation_attempted']) is bool and type(readback['effects_unknown']) is bool and
                     readback['full_nox_acceptance_verified'] is False and
-                    type(readback['owner_rpc_count']) is int and readback['owner_rpc_count'] == 0 and
-                    type(readback['model_requests_sent']) is int and readback['model_requests_sent'] == 0,
-                    'SEALED_GRAPHICS_SAFETY_SCOPE')
-            require((readback['native_receipt_status'] in {'ALREADY_AVAILABLE','SAFETY_ASSETS_RESTORED'} and readback['child_exit_code'] == 0) or
+                    type(readback['owner_rpc_count']) is int and 0 <= readback['owner_rpc_count'] <= 1024 and
+                    type(readback['model_requests_sent']) is int and 0 <= readback['model_requests_sent'] <= 1,
+                    'SEALED_RUNTIME_SCOPE')
+            require((readback['native_receipt_status'] in {'FEED_RUNTIME_VERSION_INSTALLED_OWNER_BOUND', 'SOURCES_INSTALLED_MIGRATION_HOLD'} and readback['child_exit_code'] == 0) or
                     (readback['native_receipt_status'] in {'HOLD','UNKNOWN_RECONCILE'} and readback['child_exit_code'] == 2),
-                    'SEALED_GRAPHICS_SAFETY_STATUS_EXIT')
+                    'SEALED_RUNTIME_STATUS_EXIT')
             envelope = readback['envelope']
             require(type(envelope) is dict and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
                     envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:' + readback['request_id'] and
                     envelope.get('recipient_public_sha256') == readback['recipient_public_sha256'] == '21243b35f76634f6a242bcae12cab052e372e954b8de2b8cbf503091e409291c',
-                    'SEALED_GRAPHICS_SAFETY_RECIPIENT')
+                    'SEALED_RUNTIME_RECIPIENT')
             require(hashlib.sha256(json.dumps(envelope,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
-                    == readback['envelope_sha256'], 'SEALED_GRAPHICS_SAFETY_ENVELOPE_HASH')
-            REPORT.update(status='K1_SEALED_GRAPHICS_SAFETY_DELIVERED', observed_hostname=HOST, readback=readback)
+                    == readback['envelope_sha256'], 'SEALED_RUNTIME_ENVELOPE_HASH')
+            REPORT.update(status='K1_SEALED_RUNTIME_DELIVERED', observed_hostname=HOST, readback=readback)
 
         finally:
             try: host_key(known)
@@ -341,4 +341,4 @@ if __name__ == '__main__':
         REPORT['status'] = 'CLEANUP_UNCONFIRMED'
     REPORT['observed_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     print('NOX_C300_RECEIPT ' + json.dumps(REPORT, sort_keys=True, ensure_ascii=True), flush=True)
-    raise SystemExit(0 if REPORT['status'] == 'K1_SEALED_GRAPHICS_SAFETY_DELIVERED' else 75)
+    raise SystemExit(0 if REPORT['status'] == 'K1_SEALED_RUNTIME_DELIVERED' else 75)
