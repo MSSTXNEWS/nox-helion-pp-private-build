@@ -1,4 +1,4 @@
-name: NOX c300 K1 reconcile current Owner and installed feed state 2026-12-15
+name: NOX c300 K1 resume installed feed services 2026-12-15
 
 "on":
   push:
@@ -7,16 +7,17 @@ name: NOX c300 K1 reconcile current Owner and installed feed state 2026-12-15
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/k1_feed_owner_reconcile05_20261215.sh
+      - nox-control/c300/k1_feed_resume05_20261215.sh
+      - nox-control/c300/k1_feed_resume05_20261215.encrypted.json
   workflow_dispatch:
     inputs:
       script:
-        description: One native Owner status and exact feed postimage observation
+        description: Resume two installed native feed services without source rewrites
         required: true
-        default: k1_feed_owner_reconcile05_20261215.sh
+        default: k1_feed_resume05_20261215.sh
         type: choice
         options:
-          - k1_feed_owner_reconcile05_20261215.sh
+          - k1_feed_resume05_20261215.sh
 
 permissions:
   contents: read
@@ -35,9 +36,9 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_feed_owner_reconcile05_20261215.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_feed_resume05_20261215.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Fetch the exact commit from the owned public repository
         shell: bash
@@ -58,15 +59,16 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '86190cbd10cf96ccf0fee6a56f88730bac8b202fd78ceeb2853f7a2e50e9ea05',
-              'nox-control/c300/k1_feed_owner_reconcile05_20261215.sh': '8812b886feee2378ec481960d4cab6767dfda0d83b84fa76071ceef7bc30e4e1',
+              'nox-control/c300/run_c300.py': '1971bd5b04130062e5528a9df128025894f23a6a12973c09bf125f9706c72080',
+              'nox-control/c300/k1_feed_resume05_20261215.sh': 'c2056ee8d07ec94532ff6cc60141c31c918b6a99b52ff33315cfea3a5c726a2d',
+              'nox-control/c300/k1_feed_resume05_20261215.encrypted.json': '695a4934065c9d05e9c28870de6ae098d9a785530d9418c5cb11a8d74d32839d',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime(2026, 12, 15, 4, 0, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2026, 12, 15, 4, 15, tzinfo=datetime.timezone.utc)
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -105,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'k1_feed_owner_reconcile05_20261215.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'k1_feed_resume05_20261215.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -132,14 +134,14 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-15T04:00:00Z',
+              'not_after_utc': '2026-12-15T04:15:00Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Observe current Owner and services with native housekeeping
+      - name: Start manager, observe readiness, then start the existing feed consumer
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: k1_feed_owner_reconcile05_20261215.sh
+          C300: k1_feed_resume05_20261215.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
