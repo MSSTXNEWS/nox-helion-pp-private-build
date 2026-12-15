@@ -7,8 +7,8 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'k1_graphics_safety_20261215.sh'
-SCRIPT_SHA = 'f52fd920694dbd9ca7ef8eb938d73cafb6ca432532d9fb60aa685f771a020fed'
+SCRIPT = 'k1_graphics_safety_cdn_20261215.sh'
+SCRIPT_SHA = '95d1987547b193f841968bd03ea428b54e298c0abbd42cc02f8a2470f65175ea'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
 DEADLINE = datetime.datetime.fromisoformat('2026-12-15T03:30:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
@@ -232,13 +232,13 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 19235 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
+    require(len(payload) == 19619 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
-    cipher_path = Path(__file__).resolve().with_name('k1_graphics_safety_20261215.encrypted.json')
+    cipher_path = Path(__file__).resolve().with_name('k1_graphics_safety_cdn_20261215.encrypted.json')
     require(not cipher_path.is_symlink(), 'CIPHERTEXT_SYMLINK')
     with cipher_path.open('rb') as stream:
-        input_cipher = stream.read(12054)
-    require(len(input_cipher) == 12053 and hashlib.sha256(input_cipher).hexdigest() == '1c0a97f9a058c1dd8ebdf5d9746cdbfa62d414391a727f9203763a46b74bfe8c', 'FIXED_CIPHERTEXT_PIN')
+        input_cipher = stream.read(12246)
+    require(len(input_cipher) == 12245 and hashlib.sha256(input_cipher).hexdigest() == '7fb71afe5647601aa8f48e313eb1bbc3974c841bb50739655792c6b50f4a1587', 'FIXED_CIPHERTEXT_PIN')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
     instance = instance.get('instances', instance) if isinstance(instance, dict) else instance
@@ -305,8 +305,8 @@ def main():
             require(type(readback) is dict and set(readback) == fields and
                     readback.get('schema') == 'nox.k1.sealed_graphics_safety_restore.v1' and
                     readback.get('status') == 'SEALED_GRAPHICS_SAFETY_RESULT_READY', 'SEALED_GRAPHICS_SAFETY_SCHEMA')
-            require(readback['request_id'] == '7de2beda-46b3-46b1-9e4d-05c2e83418e3' and readback['expires_utc'] == '2026-12-15T03:30:00Z' and
-                    readback['source_sha256'] == '30fbf5c471655248ded5bd217216c25eca42adfe04837476bd7fbf4c685d6946', 'SEALED_GRAPHICS_SAFETY_REQUEST')
+            require(readback['request_id'] == 'b925df03-070e-4f4c-9925-5fc819204a20' and readback['expires_utc'] == '2026-12-15T03:30:00Z' and
+                    readback['source_sha256'] == '4a17563fa74a95097916908e25c88424569f4d31c718cd75f01cf420515d85e6', 'SEALED_GRAPHICS_SAFETY_REQUEST')
             require(readback['identity'] == {'hostname':HOST,'uid':0,'euid':0,
                     'boot_id':'be476d3b-8d66-42ec-ad1f-d5316694f7c5'}, 'SEALED_GRAPHICS_SAFETY_TARGET')
             require(readback['private_file_staged'] is True and readback['private_execution_requested'] is True and

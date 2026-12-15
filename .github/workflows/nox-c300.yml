@@ -7,17 +7,17 @@ name: NOX c300 K1 restore exact graphics safety assets 2026-12-15
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/k1_graphics_safety_20261215.sh
-      - nox-control/c300/k1_graphics_safety_20261215.encrypted.json
+      - nox-control/c300/k1_graphics_safety_cdn_20261215.sh
+      - nox-control/c300/k1_graphics_safety_cdn_20261215.encrypted.json
   workflow_dispatch:
     inputs:
       script:
         description: Restore two exact public safety assets without generation
         required: true
-        default: k1_graphics_safety_20261215.sh
+        default: k1_graphics_safety_cdn_20261215.sh
         type: choice
         options:
-          - k1_graphics_safety_20261215.sh
+          - k1_graphics_safety_cdn_20261215.sh
 
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_graphics_safety_20261215.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_graphics_safety_cdn_20261215.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -59,9 +59,9 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '3231e095ac3ad522cc5280c3e2712e3fde9f90e58063520f4b48d9134cdcada0',
-              'nox-control/c300/k1_graphics_safety_20261215.sh': 'f52fd920694dbd9ca7ef8eb938d73cafb6ca432532d9fb60aa685f771a020fed',
-              'nox-control/c300/k1_graphics_safety_20261215.encrypted.json': '1c0a97f9a058c1dd8ebdf5d9746cdbfa62d414391a727f9203763a46b74bfe8c',
+              'nox-control/c300/run_c300.py': '7d72c9c53069e1dae137e4d0deee8ba9f18ea44ed10a7b97a5f760cad22cf0fc',
+              'nox-control/c300/k1_graphics_safety_cdn_20261215.sh': '95d1987547b193f841968bd03ea428b54e298c0abbd42cc02f8a2470f65175ea',
+              'nox-control/c300/k1_graphics_safety_cdn_20261215.encrypted.json': '7fb71afe5647601aa8f48e313eb1bbc3974c841bb50739655792c6b50f4a1587',
           }
 
           def require(condition, code):
@@ -107,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'k1_graphics_safety_20261215.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'k1_graphics_safety_cdn_20261215.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -142,6 +142,6 @@ jobs:
       - name: Restore fixed safety assets and observe native readiness
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: k1_graphics_safety_20261215.sh
+          C300: k1_graphics_safety_cdn_20261215.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
