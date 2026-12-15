@@ -1,4 +1,4 @@
-name: NOX c300 K1 previous-feed evidence and Owner observation 2026-12-15
+name: NOX c300 K1 reconcile prior feed and restore its service cycle 2026-12-15
 
 "on":
   push:
@@ -7,16 +7,17 @@ name: NOX c300 K1 previous-feed evidence and Owner observation 2026-12-15
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/k1_feed_effect_readback_20261215.sh
+      - nox-control/c300/k1_feed_reconcile04_20261215.sh
+      - nox-control/c300/k1_feed_reconcile04_20261215.encrypted.json
   workflow_dispatch:
     inputs:
       script:
-        description: One native Owner status and fixed previous-feed technical evidence
+        description: Apply fixed feed successor sources and observe the native cycle
         required: true
-        default: k1_feed_effect_readback_20261215.sh
+        default: k1_feed_reconcile04_20261215.sh
         type: choice
         options:
-          - k1_feed_effect_readback_20261215.sh
+          - k1_feed_reconcile04_20261215.sh
 
 permissions:
   contents: read
@@ -35,9 +36,9 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_feed_effect_readback_20261215.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_feed_reconcile04_20261215.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Fetch the exact commit from the owned public repository
         shell: bash
@@ -58,8 +59,9 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '32a36d2ef91d2df0cf13c6ea799e852dcb57cc240b9fbae18452ec6aec94a2fa',
-              'nox-control/c300/k1_feed_effect_readback_20261215.sh': '554e539fee3965cd658e28195e8c9b1ca4e00d0250aa12ca251835e751a8bc49',
+              'nox-control/c300/run_c300.py': '62cd09e3837c4e44e437b5ac9bee7bbcb08b4dbada3524854532fdb53f42c54a',
+              'nox-control/c300/k1_feed_reconcile04_20261215.sh': 'e926ea30441437f48c4fa9aea1138c4224aebf664b6987bf03a9bf747d6c404f',
+              'nox-control/c300/k1_feed_reconcile04_20261215.encrypted.json': 'c5ebb8c85811cd24ac246008696b80e662a15e896d4189199d844e695bc7e880',
           }
 
           def require(condition, code):
@@ -105,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'k1_feed_effect_readback_20261215.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'k1_feed_reconcile04_20261215.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -137,9 +139,9 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Observe current Owner and services with native housekeeping
+      - name: Reconcile previous feed evidence and preserve native service restoration
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: k1_feed_effect_readback_20261215.sh
+          C300: k1_feed_reconcile04_20261215.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One fixed post-apply observation with one native Owner status operation; no retries."""
+"""One fixed feed reconciliation through existing C300; no retries or model requests."""
 import base64, datetime, hashlib, json, os, re, secrets, shlex, subprocess, tempfile, time
 import urllib.error, urllib.request
 from pathlib import Path
@@ -7,8 +7,8 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'k1_feed_effect_readback_20261215.sh'
-SCRIPT_SHA = '554e539fee3965cd658e28195e8c9b1ca4e00d0250aa12ca251835e751a8bc49'
+SCRIPT = 'k1_feed_reconcile04_20261215.sh'
+SCRIPT_SHA = 'e926ea30441437f48c4fa9aea1138c4224aebf664b6987bf03a9bf747d6c404f'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
 DEADLINE = datetime.datetime.fromisoformat('2026-12-15T04:00:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
@@ -232,8 +232,13 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 44628 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
+    require(len(payload) == 20772 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
+    cipher_path = Path(__file__).resolve().with_name('k1_feed_reconcile04_20261215.encrypted.json')
+    require(not cipher_path.is_symlink(), 'CIPHERTEXT_SYMLINK')
+    with cipher_path.open('rb') as stream:
+        input_cipher = stream.read(258348)
+    require(len(input_cipher) == 258347 and hashlib.sha256(input_cipher).hexdigest() == 'c5ebb8c85811cd24ac246008696b80e662a15e896d4189199d844e695bc7e880', 'FIXED_CIPHERTEXT_PIN')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
     instance = instance.get('instances', instance) if isinstance(instance, dict) else instance
@@ -252,7 +257,7 @@ def main():
         key = Path(directory) / 'identity'; known = Path(directory) / 'known_hosts'
         known.write_text(KNOWN_HOST + '\n', encoding='ascii'); known.chmod(0o600)
         host_key(known)
-        comment = 'nox-c300-k1-feed-evidence-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
+        comment = 'nox-c300-k1-feed-reconciliation-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
         REPORT['temporary_key_comment'] = comment
         subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', comment, '-f', str(key)],
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=True)
@@ -260,7 +265,7 @@ def main():
         require(public.split()[-1] == comment, 'LOCAL_PUBLIC_KEY_COMMENT')
         REPORT['temporary_key_public_identity_sha256'] = hashlib.sha256(' '.join(public.split()[:2]).encode()).hexdigest()
         try:
-            require(time.time() + 250 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
+            require(time.time() + 800 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
             REPORT['attach_attempted'] = True
             posted = api('POST', BASE, {'ssh_key': public})  # Never repeat an uncertain POST.
             posted_id = post_identifier(posted)
@@ -275,12 +280,12 @@ def main():
                 'ForwardAgent=no', 'ClearAllForwardings=yes', 'PermitLocalCommand=no', 'ControlMaster=no',
                 'ControlPath=none', 'ConnectionAttempts=1', 'ConnectTimeout=10', 'ServerAliveInterval=10',
                 'ServerAliveCountMax=2', 'LogLevel=ERROR']
-            argv = ['ssh', '-F', '/dev/null', '-T', '-n', '-i', str(key), '-p', str(PORT)]
+            argv = ['ssh', '-F', '/dev/null', '-T', '-i', str(key), '-p', str(PORT)]
             for option in options: argv += ['-o', option]
             argv += ['root@' + IP, 'bash -c ' + shlex.quote(body)]
-            require(time.time() + 110 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
+            require(time.time() + 670 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
             REPORT['ssh_attempted'] = True
-            result = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=100)
+            result = subprocess.run(argv, input=input_cipher, capture_output=True, timeout=660)
             REPORT.update(ssh_exit_code=result.returncode, stdout_sha256=hashlib.sha256(result.stdout).hexdigest(),
                           stderr_sha256=hashlib.sha256(result.stderr).hexdigest())
             stderr_patterns = ((b'Permission denied (publickey).', 'PUBLICKEY_DENIED'),
@@ -288,39 +293,39 @@ def main():
                 (b'No ED25519 host key is known', 'HOST_KEY_FAILURE'), (b'Connection refused', 'CONNECTION_REFUSED'),
                 (b'Connection timed out', 'TIMEOUT'), (b'Operation timed out', 'TIMEOUT'))
             REPORT['stderr_reason'] = next((reason for marker, reason in stderr_patterns if marker in result.stderr), 'UNKNOWN')
-            require(len(result.stdout) <= 4 * 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
+            require(len(result.stdout) <= 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
             lines = result.stdout.decode('utf-8', 'strict').splitlines()
-            marker = 'NOX_K1_FEED_EFFECT_READBACK '
-            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'FEED_EFFECT_READBACK_FRAME')
+            marker = 'NOX_K1_SEALED_FEED_RECONCILIATION '
+            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'SEALED_FEED_RECONCILIATION_FRAME')
             readback = json.loads(lines[0][len(marker):])
-            keys = {'schema','status','request_id','expires_utc','identity','direct_file_mutations','deletions',
-                'owner_rpc_count','rpc_send_attempted','native_housekeeping_may_run','effects_unknown',
-                'model_requests_sent','service_actions_requested','full_nox_acceptance_verified',
-                'recipient_public_sha256','envelope','envelope_sha256'}
-            require(type(readback) is dict and set(readback) == keys and
-                    readback.get('schema') == 'nox.k1.feed_effect_readback_envelope.v1' and
-                    readback.get('status') == 'ENCRYPTED_FEED_EFFECT_READBACK_READY', 'FEED_EFFECT_READBACK_SCHEMA')
-            require(readback['request_id'] == 'a716af82-00d9-4404-a2c0-c884d18f24e9' and readback['expires_utc'] == '2026-12-15T04:00:00Z', 'FEED_EFFECT_READBACK_REQUEST')
-            live = readback['identity']
-            require(type(live) is dict and live.get('hostname') == HOST and type(live.get('uid')) is int and live['uid'] == 0 and
-                    type(live.get('euid')) is int and live['euid'] == 0 and type(live.get('boot_id')) is str and
-                    re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',live['boot_id']) is not None,
-                    'FEED_EFFECT_READBACK_TARGET')
-            require(all(readback[k] is False for k in ('direct_file_mutations','service_actions_requested','full_nox_acceptance_verified')) and
-                    all(type(readback[k]) is int and readback[k] == 0 for k in ('deletions','model_requests_sent')),
-                    'FEED_EFFECT_READBACK_READ_ONLY_SCOPE')
-            require(type(readback['owner_rpc_count']) is int and 0 <= readback['owner_rpc_count'] <= 1 and
-                    type(readback['rpc_send_attempted']) is bool and type(readback['effects_unknown']) is bool and
-                    readback['owner_rpc_count'] == int(readback['rpc_send_attempted']) and
-                    readback['native_housekeeping_may_run'] is True,'ONE_NATIVE_OWNER_STATUS_SCOPE')
+            fields = {'schema','status','request_id','expires_utc','source_sha256','identity',
+                'private_file_staged','private_execution_requested','native_receipt_status','native_mutation_attempted',
+                'effects_unknown','full_nox_acceptance_verified','owner_rpc_count','model_requests_sent',
+                'child_exit_code','receipt_sha256','recipient_public_sha256','envelope','envelope_sha256'}
+            require(type(readback) is dict and set(readback) == fields and
+                    readback.get('schema') == 'nox.k1.sealed_feed_reconciliation.v1' and
+                    readback.get('status') == 'SEALED_FEED_RECONCILIATION_RESULT_READY', 'SEALED_FEED_RECONCILIATION_SCHEMA')
+            require(readback['request_id'] == 'ef3afc10-6f0f-4962-b85b-37a3ac44f173' and readback['expires_utc'] == '2026-12-15T04:00:00Z' and
+                    readback['source_sha256'] == '6bf65996158014f0a50bd5ed5ec7cd066a110412bc68aa1cc8957d89f9599647', 'SEALED_FEED_RECONCILIATION_REQUEST')
+            require(readback['identity'] == {'hostname':HOST,'uid':0,'euid':0,
+                    'boot_id':'be476d3b-8d66-42ec-ad1f-d5316694f7c5'}, 'SEALED_FEED_RECONCILIATION_TARGET')
+            require(readback['private_file_staged'] is True and readback['private_execution_requested'] is True and
+                    type(readback['native_mutation_attempted']) is bool and type(readback['effects_unknown']) is bool and
+                    readback['full_nox_acceptance_verified'] is False and
+                    type(readback['owner_rpc_count']) is int and 0 <= readback['owner_rpc_count'] <= 12 and
+                    type(readback['model_requests_sent']) is int and readback['model_requests_sent'] == 0,
+                    'SEALED_FEED_RECONCILIATION_SCOPE')
+            require((readback['native_receipt_status'] in {'FEED_RECONCILIATION_INSTALLED','SOURCES_INSTALLED_FAST_HOLD'} and readback['child_exit_code'] == 0) or
+                    (readback['native_receipt_status'] in {'HOLD','UNKNOWN_RECONCILE'} and readback['child_exit_code'] == 2),
+                    'SEALED_FEED_RECONCILIATION_STATUS_EXIT')
             envelope = readback['envelope']
             require(type(envelope) is dict and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
                     envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:' + readback['request_id'] and
                     envelope.get('recipient_public_sha256') == readback['recipient_public_sha256'] == '21243b35f76634f6a242bcae12cab052e372e954b8de2b8cbf503091e409291c',
-                    'FEED_EFFECT_READBACK_RECIPIENT')
+                    'SEALED_FEED_RECONCILIATION_RECIPIENT')
             require(hashlib.sha256(json.dumps(envelope,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
-                    == readback['envelope_sha256'], 'FEED_EFFECT_READBACK_ENVELOPE_HASH')
-            REPORT.update(status='K1_FEED_EFFECT_READBACK_DELIVERED',observed_hostname=HOST,readback=readback)
+                    == readback['envelope_sha256'], 'SEALED_FEED_RECONCILIATION_ENVELOPE_HASH')
+            REPORT.update(status='K1_SEALED_FEED_RECONCILIATION_DELIVERED', observed_hostname=HOST, readback=readback)
 
         finally:
             try: host_key(known)
@@ -336,4 +341,4 @@ if __name__ == '__main__':
         REPORT['status'] = 'CLEANUP_UNCONFIRMED'
     REPORT['observed_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     print('NOX_C300_RECEIPT ' + json.dumps(REPORT, sort_keys=True, ensure_ascii=True), flush=True)
-    raise SystemExit(0 if REPORT['status'] == 'K1_FEED_EFFECT_READBACK_DELIVERED' else 75)
+    raise SystemExit(0 if REPORT['status'] == 'K1_SEALED_FEED_RECONCILIATION_DELIVERED' else 75)
