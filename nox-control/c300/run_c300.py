@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One expiring C300 status and native Owner observation; no retries or arbitrary commands."""
+"""One fixed sealed poller restoration through existing C300; no retries or arbitrary commands."""
 import base64, datetime, hashlib, json, os, re, secrets, shlex, subprocess, tempfile, time
 import urllib.error, urllib.request
 from pathlib import Path
@@ -7,10 +7,10 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'k1_fresh_status_20261215.sh'
-SCRIPT_SHA = 'f5dee8c8fc999cb591d6f919f45471151003312b19c44c702726c8ede0b77cb8'
+SCRIPT = 'k1_restore_control_poll_20261215.sh'
+SCRIPT_SHA = 'a566d8f12367bc3d56c79f82abe31da90352c950c0e92e15c908b6b598dfdc03'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
-DEADLINE = datetime.datetime.fromisoformat('2026-12-15T02:00:00+00:00').timestamp()
+DEADLINE = datetime.datetime.fromisoformat('2026-12-15T03:00:00+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
 REPORT = dict(schema='nox.c300.status-k1.v1', instance=INSTANCE, status='HOLD',
               ssh_attempted=False, attach_attempted=False, cleanup_absence_verified=False,
@@ -232,8 +232,13 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 47391 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
+    require(len(payload) == 18381 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
+    cipher_path = Path(__file__).resolve().with_name('k1_restore_control_poll_20261215.encrypted.json')
+    require(not cipher_path.is_symlink(), 'CIPHERTEXT_SYMLINK')
+    with cipher_path.open('rb') as stream:
+        input_cipher = stream.read(12906)
+    require(len(input_cipher) == 12905 and hashlib.sha256(input_cipher).hexdigest() == '3d706562ec31cf68f1b0e6cd74317980d3d5b3a1fb7d27392b62524e7dc48aa9', 'FIXED_CIPHERTEXT_PIN')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
     instance = instance.get('instances', instance) if isinstance(instance, dict) else instance
@@ -252,7 +257,7 @@ def main():
         key = Path(directory) / 'identity'; known = Path(directory) / 'known_hosts'
         known.write_text(KNOWN_HOST + '\n', encoding='ascii'); known.chmod(0o600)
         host_key(known)
-        comment = 'nox-c300-k1-status-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
+        comment = 'nox-c300-k1-poller-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
         REPORT['temporary_key_comment'] = comment
         subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', comment, '-f', str(key)],
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=True)
@@ -260,7 +265,7 @@ def main():
         require(public.split()[-1] == comment, 'LOCAL_PUBLIC_KEY_COMMENT')
         REPORT['temporary_key_public_identity_sha256'] = hashlib.sha256(' '.join(public.split()[:2]).encode()).hexdigest()
         try:
-            require(time.time() + 220 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
+            require(time.time() + 330 < DEADLINE, 'INSUFFICIENT_PROBE_TTL')
             REPORT['attach_attempted'] = True
             posted = api('POST', BASE, {'ssh_key': public})  # Never repeat an uncertain POST.
             posted_id = post_identifier(posted)
@@ -275,12 +280,12 @@ def main():
                 'ForwardAgent=no', 'ClearAllForwardings=yes', 'PermitLocalCommand=no', 'ControlMaster=no',
                 'ControlPath=none', 'ConnectionAttempts=1', 'ConnectTimeout=10', 'ServerAliveInterval=10',
                 'ServerAliveCountMax=2', 'LogLevel=ERROR']
-            argv = ['ssh', '-F', '/dev/null', '-T', '-n', '-i', str(key), '-p', str(PORT)]
+            argv = ['ssh', '-F', '/dev/null', '-T', '-i', str(key), '-p', str(PORT)]
             for option in options: argv += ['-o', option]
             argv += ['root@' + IP, 'bash -c ' + shlex.quote(body)]
-            require(time.time() + 100 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
+            require(time.time() + 190 < DEADLINE, 'INSUFFICIENT_SSH_TTL')
             REPORT['ssh_attempted'] = True
-            result = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=90)
+            result = subprocess.run(argv, input=input_cipher, capture_output=True, timeout=180)
             REPORT.update(ssh_exit_code=result.returncode, stdout_sha256=hashlib.sha256(result.stdout).hexdigest(),
                           stderr_sha256=hashlib.sha256(result.stderr).hexdigest())
             stderr_patterns = ((b'Permission denied (publickey).', 'PUBLICKEY_DENIED'),
@@ -290,43 +295,37 @@ def main():
             REPORT['stderr_reason'] = next((reason for marker, reason in stderr_patterns if marker in result.stderr), 'UNKNOWN')
             require(len(result.stdout) <= 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
             lines = result.stdout.decode('utf-8', 'strict').splitlines()
-            marker = 'NOX_K1_FRESH_STATUS '
-            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'FRESH_STATUS_FRAME')
+            marker = 'NOX_K1_SEALED_POLLER '
+            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'SEALED_POLLER_FRAME')
             readback = json.loads(lines[0][len(marker):])
-            allowed = {'schema', 'status', 'request_id', 'expires_utc', 'identity',
-                'direct_file_mutations', 'native_housekeeping_may_run', 'owner_rpc_attempted',
-                'owner_rpc_count', 'owner_effects_unknown', 'service_actions_requested',
-                'model_requests_sent', 'private_key_contents_read', 'bank_contents_read',
-                'full_nox_acceptance_verified', 'recipient_public_sha256', 'envelope', 'envelope_sha256'}
-            require(type(readback) is dict and set(readback) == allowed and
-                    readback.get('schema') == 'nox.k1.fresh_status_envelope.v1' and
-                    readback.get('status') == 'ENCRYPTED_STATUS_READY', 'FRESH_STATUS_SCHEMA')
-            require(readback.get('request_id') == '312c704c-9ec5-4e77-856e-d89390e4e29b' and
-                    readback.get('expires_utc') == '2026-12-15T02:00:00Z', 'FRESH_STATUS_REQUEST')
-            identity = readback['identity']
-            require(type(identity) is dict and identity.get('hostname') == HOST and
-                    type(identity.get('uid')) is int and identity['uid'] == 0 and
-                    type(identity.get('euid')) is int and identity['euid'] == 0 and
-                    type(identity.get('boot_id')) is str and
-                    re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', identity['boot_id']) is not None,
-                    'FRESH_STATUS_IDENTITY')
-            require(all(readback.get(k) is False for k in ('direct_file_mutations', 'service_actions_requested',
-                    'private_key_contents_read', 'bank_contents_read', 'full_nox_acceptance_verified')) and
-                    readback.get('native_housekeeping_may_run') is True and
-                    type(readback.get('model_requests_sent')) is int and readback['model_requests_sent'] == 0,
-                    'FRESH_STATUS_SCOPE')
-            require(type(readback['owner_rpc_attempted']) is bool and type(readback['owner_effects_unknown']) is bool and
-                    type(readback['owner_rpc_count']) is int and readback['owner_rpc_count'] in (0, 1) and
-                    readback['owner_rpc_attempted'] == (readback['owner_rpc_count'] == 1) and
-                    (not readback['owner_effects_unknown'] or readback['owner_rpc_attempted']), 'FRESH_OWNER_RPC_BOUND')
+            fields = {'schema','status','request_id','expires_utc','source_sha256','identity',
+                'private_file_staged','private_execution_requested','native_receipt_status','native_mutation_attempted',
+                'effects_unknown','full_nox_acceptance_verified','owner_rpc_count','model_requests_sent',
+                'child_exit_code','receipt_sha256','recipient_public_sha256','envelope','envelope_sha256'}
+            require(type(readback) is dict and set(readback) == fields and
+                    readback.get('schema') == 'nox.k1.sealed_poller_restore.v1' and
+                    readback.get('status') == 'SEALED_POLLER_RESULT_READY', 'SEALED_POLLER_SCHEMA')
+            require(readback['request_id'] == '2f6c9a0e-b257-4310-9453-9415c976957d' and readback['expires_utc'] == '2026-12-15T03:00:00Z' and
+                    readback['source_sha256'] == 'b52f7c8fd71a34815ab36d18267f202ed11a46f2b2b20d2966b6419216d3f9f0', 'SEALED_POLLER_REQUEST')
+            require(readback['identity'] == {'hostname':HOST,'uid':0,'euid':0,
+                    'boot_id':'be476d3b-8d66-42ec-ad1f-d5316694f7c5'}, 'SEALED_POLLER_TARGET')
+            require(readback['private_file_staged'] is True and readback['private_execution_requested'] is True and
+                    type(readback['native_mutation_attempted']) is bool and type(readback['effects_unknown']) is bool and
+                    readback['full_nox_acceptance_verified'] is False and
+                    type(readback['owner_rpc_count']) is int and readback['owner_rpc_count'] == 0 and
+                    type(readback['model_requests_sent']) is int and readback['model_requests_sent'] == 0,
+                    'SEALED_POLLER_SCOPE')
+            require((readback['native_receipt_status'] in {'POLLER_AND_CONSUMER_OBSERVED','POLLER_RESTORED_HEARTBEAT_UNCONFIRMED'} and readback['child_exit_code'] == 0) or
+                    (readback['native_receipt_status'] in {'HOLD','PARTIAL_HOLD','UNKNOWN_RECONCILE'} and readback['child_exit_code'] == 2),
+                    'SEALED_POLLER_STATUS_EXIT')
             envelope = readback['envelope']
             require(type(envelope) is dict and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
                     envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:' + readback['request_id'] and
                     envelope.get('recipient_public_sha256') == readback['recipient_public_sha256'] == '21243b35f76634f6a242bcae12cab052e372e954b8de2b8cbf503091e409291c',
-                    'FRESH_RECIPIENT_BINDING')
-            require(hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
-                    == readback['envelope_sha256'], 'FRESH_ENVELOPE_HASH')
-            REPORT.update(status='K1_FRESH_STATUS_DELIVERED', observed_hostname=HOST, readback=readback)
+                    'SEALED_POLLER_RECIPIENT')
+            require(hashlib.sha256(json.dumps(envelope,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
+                    == readback['envelope_sha256'], 'SEALED_POLLER_ENVELOPE_HASH')
+            REPORT.update(status='K1_SEALED_POLLER_DELIVERED', observed_hostname=HOST, readback=readback)
 
         finally:
             try: host_key(known)
@@ -342,4 +341,4 @@ if __name__ == '__main__':
         REPORT['status'] = 'CLEANUP_UNCONFIRMED'
     REPORT['observed_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     print('NOX_C300_RECEIPT ' + json.dumps(REPORT, sort_keys=True, ensure_ascii=True), flush=True)
-    raise SystemExit(0 if REPORT['status'] == 'K1_FRESH_STATUS_DELIVERED' else 75)
+    raise SystemExit(0 if REPORT['status'] == 'K1_SEALED_POLLER_DELIVERED' else 75)
