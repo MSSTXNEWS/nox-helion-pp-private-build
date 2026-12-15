@@ -1,4 +1,4 @@
-name: NOX c300 K1 fixed cleanup inventory 2026-12-15
+name: NOX c300 K1 fixed old staging cleanup 2026-12-15
 
 "on":
   push:
@@ -7,16 +7,17 @@ name: NOX c300 K1 fixed cleanup inventory 2026-12-15
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/k1_cleanup_inventory_20261215.sh
+      - nox-control/c300/k1_cleanup_old_staging_20261215.sh
+      - nox-control/c300/k1_cleanup_old_staging_20261215.encrypted.json
   workflow_dispatch:
     inputs:
       script:
-        description: Read-only exact cleanup candidates and web module inventory
+        description: Remove only two reviewed obsolete staging files
         required: true
-        default: k1_cleanup_inventory_20261215.sh
+        default: k1_cleanup_old_staging_20261215.sh
         type: choice
         options:
-          - k1_cleanup_inventory_20261215.sh
+          - k1_cleanup_old_staging_20261215.sh
 
 permissions:
   contents: read
@@ -35,9 +36,9 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_cleanup_inventory_20261215.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_cleanup_old_staging_20261215.sh'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - name: Fetch the exact commit from the owned public repository
         shell: bash
@@ -58,8 +59,9 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': 'ae078e6afcc060d3a86c6ae17dd158893cc6b02e6f5697df992eec6bc9f838d9',
-              'nox-control/c300/k1_cleanup_inventory_20261215.sh': '6979673a871fec984138029deb1ba41c1bf2bb167703952747ef2c97b293470d',
+              'nox-control/c300/run_c300.py': '330d460bd3f20afc1201067b119fec47c746cdd316c275c6a1cf5aef27efbf59',
+              'nox-control/c300/k1_cleanup_old_staging_20261215.sh': '55d4d97b3c933ce0d96665c93cf82c66476333a933690ea51748201cb93d5b20',
+              'nox-control/c300/k1_cleanup_old_staging_20261215.encrypted.json': '5d92114701e1fd4812229fb3488d9e9f7f604107390fbae7bd07d6b440a37bec',
           }
 
           def require(condition, code):
@@ -105,7 +107,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'k1_cleanup_inventory_20261215.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'k1_cleanup_old_staging_20261215.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -137,9 +139,9 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Observe fixed metadata and encrypted technical sources without deletion
+      - name: Apply fixed two-file cleanup and observe technical readiness
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: k1_cleanup_inventory_20261215.sh
+          C300: k1_cleanup_old_staging_20261215.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null
