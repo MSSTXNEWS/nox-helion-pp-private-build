@@ -1,5 +1,62 @@
 [
- {"id":"c001","type":"safe","cmd":"nvidia-smi -L"},
- {"id":"c002","type":"safe","cmd":"supervisorctl status"},
- {"id":"c003","type":"safe","cmd":"df -h /workspace"}
+ {
+  "id": "c001",
+  "type": "safe",
+  "cmd": "nvidia-smi -L"
+ },
+ {
+  "id": "c002",
+  "type": "safe",
+  "cmd": "supervisorctl status"
+ },
+ {
+  "id": "c003",
+  "type": "safe",
+  "cmd": "df -h /workspace"
+ },
+ {
+  "id": "c004",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox"
+ },
+ {
+  "id": "c005",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/control_reports"
+ },
+ {
+  "id": "c006",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/state"
+ },
+ {
+  "id": "c007",
+  "type": "safe",
+  "cmd": "ls -la /var/log/supervisor"
+ },
+ {
+  "id": "c008",
+  "type": "safe",
+  "cmd": "df -h"
+ },
+ {
+  "id": "c009",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/razum"
+ },
+ {
+  "id": "c010",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/control_repo/proprietary"
+ },
+ {
+  "id": "c011",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/ops"
+ },
+ {
+  "id": "c012",
+  "type": "safe",
+  "cmd": "head -n 60 /workspace/nox/state/nox_work.json"
+ }
 ]
