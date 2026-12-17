@@ -8,8 +8,8 @@ exec > >(tee -a "$LOG") 2>&1
 CFG=${NOX_RCLONE_CFG:-/workspace/nox/secrets/drive_media_gdrive.conf}
 REM='gdrive,root_folder_id=15as1momOE0ucXnTkg6OyJhp9k7UBNPEp:'
 R=https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/$SHA/nox-control/k1ch
-F="--timeout 30s --contimeout 20s --retries 1 --low-level-retries 2"
-RC() { timeout 90 env RCLONE_CONFIG="$CFG" rclone "$@" $F; }
+F="--timeout 60s --contimeout 30s --retries 3 --low-level-retries 12 --drive-pacer-min-sleep 500ms"
+RC() { timeout 240 env RCLONE_CONFIG="$CFG" rclone "$@" $F; }
 step() { echo "=== $(date -u +%H:%M:%S) $*"; }
 STATE=""
 step "1 fetch"
@@ -23,7 +23,7 @@ python3 --version; command -v rclone || { echo "NO_RCLONE"; STATE="$STATE NO_RCL
 step "3 drive list"
 RC lsd "$REM"; LSD=$?; echo "lsd rc=$LSD"
 step "4 drive write"
-echo "ok $(date -u +%FT%TZ)" | RC rcat "${REM}OUT/write_test.txt"; WR=$?; echo "write rc=$WR"
+WR=1; for i in 1 2 3 4 5; do echo "ok $(date -u +%FT%TZ)" | RC rcat "${REM}OUT/write_test.txt"; WR=$?; echo "write try $i rc=$WR"; [ $WR -eq 0 ] && break; sleep 20; done
 [ $LSD -ne 0 ] && STATE="$STATE LSD_FAIL"
 [ $WR -ne 0 ] && STATE="$STATE WRITE_FAIL"
 if [ $LSD -eq 0 ] && [ $WR -eq 0 ] && [ -s "$B/nox_drive_channel.py" ]; then
@@ -32,7 +32,7 @@ if [ $LSD -eq 0 ] && [ $WR -eq 0 ] && [ -s "$B/nox_drive_channel.py" ]; then
     cat > /etc/supervisor/conf.d/nox_drive_channel.conf <<S
 [program:nox_drive_channel]
 command=/usr/bin/env python3 -B $B/nox_drive_channel.py run
-environment=NOXCH_BASE="$B",NOXCH_REMOTE="$REM",NOXCH_POLL="30",RCLONE_CONFIG="$CFG"
+environment=NOXCH_BASE="$B",NOXCH_REMOTE="$REM",NOXCH_POLL="30",RCLONE_CONFIG="$CFG",RCLONE_LOW_LEVEL_RETRIES="12",RCLONE_DRIVE_PACER_MIN_SLEEP="500ms"
 autostart=true
 autorestart=true
 stdout_logfile=$B/channel.log
