@@ -18,6 +18,10 @@ MANIFEST_URL_DEFAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 KEEP = [
     "trained_synergy/body_inkling2_prime_v11", "trained_synergy/decision4_text",
     "trained_synergy/translation_quality7", "ROLES.json",
+    # уникальные обученные веса и данные — никогда (MASTER BODY §17: не удалять уникальные данные)
+    "synergy37", "synergy39", "selected_synergy", "nox-warm-050", "nox-warm-ru", "nano_lora", "living", "mind_nano",
+    # роли вне основного каскада (память, зрение, аудио, критики, генерация) — остаются до своей сверки
+    "memory", "vision", "voice", "audio", "tts", "vad", "guard", "judge", "emotion", "flux", "legal", "svod", "cascade17",
 ]
 PROTECT_PROGRAMS = ["nox_drive_channel", "caddy", "cron", "instance_portal", "syncthing", "tunnel_manager",
                     "nox_control_poll", "nox_web_server", "nox_web_chat_auth", "nox_web_chat_tunnel", "nox_web_chat_url"]
@@ -112,6 +116,7 @@ def phase_plan(a, m):
             "unresolved": [e["role"] for e in m["cascade"] if not e.get("repo") and not e.get("present")]}
     open(CH + "/recomplect_plan.json", "w").write(json.dumps(plan, ensure_ascii=False, indent=1))
     log("PLAN:", json.dumps({k: plan[k] for k in ("free_now_gib", "download_need_gib", "free_after_purge_gib", "fits", "unresolved")}, ensure_ascii=False))
+    for r_ in sorted(remove, key=lambda x: -x["gib"]): log("  удалить?", r_["path"], r_["gib"], "ГиБ")
     log("remove_candidates=%d keep=%d (см. %s/recomplect_plan.json)" % (len(remove), len(keep), CH))
     return plan
 
@@ -199,24 +204,35 @@ def phase_download(a, m):
         from huggingface_hub import snapshot_download, HfApi
     os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
     api = HfApi(); receipts = []
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = []; budget = free_gib()
     for e in m["cascade"]:
         if e.get("present") or not e.get("repo"):
             log("пропуск", e["role"], "(есть или repo не подтверждён)"); continue
-        info = api.model_info(e["repo"], revision=e.get("revision"), files_metadata=True)
+        info = api.model_info(e["repo"], revision=e.get("revision") or None, files_metadata=True)
         pat = e.get("file_pattern")
-        files = [s for s in info.siblings if not pat or re.search(pat, s.rfilename)]
-        size = sum((s.size or 0) for s in files) / 2**30
-        if free_gib() - size < RESERVE_SSD_GIB:
-            log("СТОП: не хватает места для", e["role"], round(size, 1), "ГиБ при резерве", RESERVE_SSD_GIB); break
+        files = [s2 for s2 in info.siblings if not pat or re.search(pat, s2.rfilename)]
+        size = sum((s2.size or 0) for s2 in files) / 2**30
+        if budget - size < RESERVE_SSD_GIB:
+            log("СТОП: не хватает места для", e["role"], round(size, 1), "ГиБ при резерве", RESERVE_SSD_GIB); continue
+        budget -= size
+        jobs.append((e, info, files, size))
+    per = max(1, int(a.workers) // max(1, len(jobs)))
+    def one(j):
+        e, info, files, size = j
         dst = os.path.join(MODELS, "cascade17", e["role"].replace("/", "_"))
-        log("download", e["role"], e["repo"], round(size, 1), "ГиБ ->", dst)
-        snapshot_download(e["repo"], revision=info.sha, local_dir=dst, allow_patterns=[f.rfilename for f in files],
-                          max_workers=int(a.workers))
+        log("download", e["role"], e["repo"], round(size, 1), "ГиБ потоков:", per, "->", dst)
+        snapshot_download(e["repo"], revision=info.sha, local_dir=dst, allow_patterns=[f.rfilename for f in files], max_workers=per)
+        out = []
         for f in files:
             h = hashlib.sha256(); fp = os.path.join(dst, f.rfilename)
             with open(fp, "rb") as fh:
                 for chunk in iter(lambda: fh.read(1 << 24), b""): h.update(chunk)
-            receipts.append({"role": e["role"], "file": fp, "sha256": h.hexdigest(), "repo": e["repo"], "rev": info.sha})
+            out.append({"role": e["role"], "file": fp, "sha256": h.hexdigest(), "repo": e["repo"], "rev": info.sha})
+        return out
+    os.environ["HF_XET_HIGH_PERFORMANCE"] = "1"
+    with ThreadPoolExecutor(max_workers=max(1, len(jobs))) as ex:
+        for res in ex.map(one, jobs): receipts += res
     json.dump(receipts, open(CH + "/recomplect_download_receipts.json", "w"), indent=1)
     log("загрузка завершена, квитанции:", len(receipts))
 
@@ -257,7 +273,7 @@ def main():
     ap.add_argument("phase", choices=list(PHASES) + ["all"])
     ap.add_argument("--manifest", default=MANIFEST_URL_DEFAULT)
     ap.add_argument("--final", action="store_true", help="purge: окончательно удалить карантин")
-    ap.add_argument("--workers", default="8")
+    ap.add_argument("--workers", default="100")
     a = ap.parse_args()
     m = load_manifest(a.manifest)
     rm = CH + "/recomplect_manifest_resolved.json"
@@ -265,6 +281,7 @@ def main():
     order = ["plan", "resolve", "stop", "purge", "download", "link", "start", "optimize"] if a.phase == "all" else [a.phase]
     for ph in order:
         log("=== фаза", ph)
+        if ph == "purge" and a.phase == "all": a.final = True
         PHASES[ph](a, m)
         if ph == "plan" and a.phase == "all":
             p = json.load(open(CH + "/recomplect_plan.json"))
