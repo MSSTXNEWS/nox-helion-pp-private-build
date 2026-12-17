@@ -164,12 +164,7 @@ def phase_stop(a, m):
         p = ln.split()
         if len(p) > 1 and p[1] == "RUNNING" and p[0].startswith("nox_") and p[0] not in PROTECT_PROGRAMS:
             sh("supervisorctl stop " + p[0]); stopped.append(p[0]); log("stop", p[0])
-    # BODY :8104 вне supervisor — мягко SIGTERM, если нет активного чата (lease)
-    if os.path.exists(NOX + "/state/chat_lease.json"):
-        log("активный chat lease — BODY не останавливаю; повторите позже")
-    else:
-        pid = sh("ss -ltnp 'sport = :8104' | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2").stdout.strip()
-        if pid: sh("kill -TERM " + pid); log("TERM llama-server pid", pid)
+    log("BODY :8104 не останавливаю (цель — тот же Inkling Prime); чат остаётся доступным")
     json.dump({"stopped": stopped, "ts": TS}, open(CH + "/recomplect_stopped.json", "w"))
 
 def phase_purge(a, m):
@@ -285,8 +280,10 @@ def main():
         PHASES[ph](a, m)
         if ph == "plan" and a.phase == "all":
             p = json.load(open(CH + "/recomplect_plan.json"))
-            if p["unresolved"] or not p["fits"]:
-                log("ОСТАНОВ: нерешённые роли %s или не хватает места" % p["unresolved"]); break
+            if p["unresolved"]:
+                log("ОСТАНОВ: нерешённые роли %s" % p["unresolved"]); break
+            if not p["fits"]:
+                log("ВНИМАНИЕ: все роли не поместятся при резерве; download возьмёт по очереди, пока хватает места")
 
 if __name__ == "__main__":
     main()
