@@ -88,5 +88,70 @@
   "id": "c018",
   "type": "safe",
   "cmd": "du -sh /workspace/nox/models"
+ },
+ {
+  "id": "c019",
+  "type": "safe",
+  "cmd": "cat /workspace/nox/models/ROLES.json"
+ },
+ {
+  "id": "c020",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/trained_synergy"
+ },
+ {
+  "id": "c021",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/warm"
+ },
+ {
+  "id": "c022",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/spec"
+ },
+ {
+  "id": "c023",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/vision"
+ },
+ {
+  "id": "c024",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/voice"
+ },
+ {
+  "id": "c025",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/guard"
+ },
+ {
+  "id": "c026",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/memory"
+ },
+ {
+  "id": "c027",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/judge"
+ },
+ {
+  "id": "c028",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/audio"
+ },
+ {
+  "id": "c029",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/flux"
+ },
+ {
+  "id": "c030",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/agents"
+ },
+ {
+  "id": "c031",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/stewards"
  }
 ]
