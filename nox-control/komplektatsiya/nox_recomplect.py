@@ -155,7 +155,7 @@ def phase_resolve(a, m):
         else:
             log("HOLD", e["role"], "кандидатов:", len(good), [g[0] for g in good][:6])
     json.dump(out, open(CH + "/recomplect_resolve.json", "w"), ensure_ascii=False, indent=1)
-    json.dump(m, open(CH + "/recomplect_manifest_resolved.json", "w"), ensure_ascii=False, indent=1)
+    json.dump(m, open(CH + "/recomplect_manifest_resolved.json", "w"), ensure_ascii=False, indent=1)  # только для справки
 
 def phase_stop(a, m):
     need_owner("stop")
@@ -271,8 +271,6 @@ def main():
     ap.add_argument("--workers", default="100")
     a = ap.parse_args()
     m = load_manifest(a.manifest)
-    rm = CH + "/recomplect_manifest_resolved.json"
-    if os.path.exists(rm) and a.phase != "resolve": m = load_manifest(rm)
     order = ["plan", "resolve", "stop", "purge", "download", "link", "start", "optimize"] if a.phase == "all" else [a.phase]
     for ph in order:
         log("=== фаза", ph)
