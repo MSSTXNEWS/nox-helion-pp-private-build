@@ -68,5 +68,10 @@
   "type": "sh",
   "timeout": 290,
   "cmd": "sleep 200; cat /workspace/nox/channel/purge_cold.log; echo ==TR; tail -8 /workspace/nox/channel/recomplect_translator.log; echo ==DONE; tail -25 /workspace/nox/channel/cold_then_translator.log; df -h /workspace | tail -1"
+ },
+ {
+  "id": "s016",
+  "type": "sh",
+  "cmd": "for p in 8104 8110 8111 8112 8115; do echo \":$p $(curl -s -m 3 localhost:$p/health)\"; done; python3 -c \"import json;[print(r['role'],r['file'].split('/')[-1],r['sha256'][:12]) for r in json.load(open('/workspace/nox/channel/recomplect_download_receipts.json')) if r['role']=='TRANSLATOR']\"; ls -la /workspace/nox/models/cascade17/*/ | grep -E 'gguf'; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; free -g | head -2; ls /workspace/nox/models/synergy37 | wc -l; df -h /workspace | tail -1"
  }
 ]
