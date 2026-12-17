@@ -45,5 +45,11 @@
   "id": "s011",
   "type": "sh",
   "cmd": "curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/cascade_after.sh?t=$(date +%s)\" -o /workspace/nox/channel/cascade_after.sh && setsid nohup bash /workspace/nox/channel/cascade_after.sh > /dev/null 2>&1 < /dev/null & echo started"
+ },
+ {
+  "id": "s012",
+  "type": "sh",
+  "timeout": 290,
+  "cmd": "sleep 240; tail -60 /workspace/nox/channel/purge_synergy37.log; echo ====AFTER; tail -30 /workspace/nox/channel/cascade_after.log; echo ====TR; tail -5 /workspace/nox/channel/recomplect_translator.log; df -h /workspace | tail -1"
  }
 ]
