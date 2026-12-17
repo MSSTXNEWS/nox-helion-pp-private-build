@@ -51,5 +51,11 @@
   "type": "sh",
   "timeout": 290,
   "cmd": "sleep 240; tail -60 /workspace/nox/channel/purge_synergy37.log; echo ====AFTER; tail -30 /workspace/nox/channel/cascade_after.log; echo ====TR; tail -5 /workspace/nox/channel/recomplect_translator.log; df -h /workspace | tail -1"
+ },
+ {
+  "id": "s013",
+  "type": "sh",
+  "timeout": 280,
+  "cmd": "head -45 /workspace/nox/channel/purge_synergy37.log; echo ==LINKS; ls -laL /workspace/nox/models/cascade17/*/ | grep -E 'gguf|^/' ; ls -la /workspace/nox/models/cascade17/SEARCH /workspace/nox/models/cascade17/EXTRA | grep -E 'gguf'; echo ==SRC; timeout 200 grep -rIoH --include='*.py' --include='*.json' --include='*.yaml' --include='*.yml' --include='*.conf' --include='*.sh' --exclude-dir=models --exclude-dir=.git --exclude-dir=channel --exclude-dir=node_modules -e 'synergy37/[A-Za-z0-9_.-]*' /workspace/nox /etc/supervisor* 2>/dev/null | sort | uniq -c | sort -rn | head -70"
  }
 ]
