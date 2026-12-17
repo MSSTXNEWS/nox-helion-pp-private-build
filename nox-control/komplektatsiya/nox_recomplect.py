@@ -121,13 +121,30 @@ def phase_plan(a, m):
     return plan
 
 
+def ensure_hf(extra=""):
+    """pip на K1 старый: флаг --break-system-packages может не поддерживаться -> пробуем без него."""
+    try:
+        import huggingface_hub  # noqa
+        if not extra: return
+        import hf_transfer  # noqa
+        return
+    except ImportError:
+        pass
+    pk = "huggingface_hub" + (" hf_transfer" if extra else "")
+    for cmd in ("python3 -m pip install -q " + pk,
+                "python3 -m pip install -q --break-system-packages " + pk,
+                "pip install -q " + pk):
+        try:
+            sh(cmd, check=True); return
+        except Exception as ex:
+            log("pip fail:", str(ex)[:120])
+    raise RuntimeError("не удалось поставить huggingface_hub")
+
+
 def phase_resolve(a, m):
     """Read-only: ищет на HF репозитории для ролей без repo. Берёт только однозначное совпадение, иначе HOLD + список кандидатов."""
-    try:
-        from huggingface_hub import HfApi
-    except ImportError:
-        sh("pip install -q --break-system-packages huggingface_hub", check=True)
-        from huggingface_hub import HfApi
+    ensure_hf()
+    from huggingface_hub import HfApi
     api = HfApi(); out = {}
     for e in m["cascade"]:
         if e.get("present") or e.get("repo"): continue
@@ -193,11 +210,15 @@ def phase_rollback(a, m):
 def phase_download(a, m):
     need_owner("download")
     try:
-        from huggingface_hub import snapshot_download, HfApi
+        ensure_hf("x")
+    except Exception as ex:
+        log("hf_transfer недоступен, ставлю только hub:", str(ex)[:100]); ensure_hf()
+    from huggingface_hub import snapshot_download, HfApi
+    try:
+        import hf_transfer  # noqa
+        os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
     except ImportError:
-        sh("pip install -q --break-system-packages huggingface_hub hf_transfer", check=True)
-        from huggingface_hub import snapshot_download, HfApi
-    os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
+        pass
     api = HfApi(); receipts = []
     from concurrent.futures import ThreadPoolExecutor
     jobs = []; budget = free_gib()
@@ -273,6 +294,8 @@ def main():
     m = load_manifest(a.manifest)
     order = ["plan", "resolve", "stop", "purge", "download", "link", "start", "optimize"] if a.phase == "all" else [a.phase]
     for ph in order:
+        if ph == "resolve" and a.phase == "all" and all(e.get("present") or e.get("repo") for e in m["cascade"]):
+            log("=== resolve пропущен: все репозитории закреплены в манифесте"); continue
         log("=== фаза", ph)
         if ph == "purge" and a.phase == "all": a.final = True
         PHASES[ph](a, m)
