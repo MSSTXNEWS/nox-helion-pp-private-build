@@ -20,6 +20,9 @@ RC = os.environ.get("NOXCH_RCLONE", "rclone")
 POLL = int(os.environ.get("NOXCH_POLL", "30"))
 STOPS = ["/run/nox/STOP", "/workspace/nox/STOP", str(BASE / "STOP")]
 MAXOUT, MAXAGE, MAXT = 200_000, 600, 300
+HB_EVERY = int(os.environ.get("NOXCH_HB_EVERY", "120"))  # Drive heartbeat period (quota-friendly)
+_last_hb = [0.0]
+_fails = [0]
 SAFE_PATHS = ("/workspace/nox", "/var/log", "/proc/meminfo", "/proc/loadavg", "/etc/supervisor")
 SAFE = {"nvidia-smi", "df", "du", "ps", "ss", "ls", "cat", "tail", "head", "uptime", "hostname",
         "date", "free", "wc", "grep", "stat", "lsblk", "id", "pwd", "sha256sum", "supervisorctl", "curl"}
@@ -85,7 +88,13 @@ def heartbeat(stopped):
           "disk": sh_out("df -h /workspace | tail -1")}
     data = json.dumps(hb, ensure_ascii=False).encode()
     (BASE / "hb.json").write_bytes(data)
-    rc("rcat", REMOTE + "OUT/hb.json", inp=data)
+    if time.time() - _last_hb[0] >= HB_EVERY:
+        r = rc("rcat", REMOTE + "OUT/hb.json", inp=data)
+        if r.returncode == 0:
+            _last_hb[0] = time.time()
+        else:
+            _fails[0] += 1
+            print("hb upload failed:", r.stderr.decode()[-200:], file=sys.stderr)
     return hb
 
 
@@ -102,8 +111,10 @@ def cycle():
         return 0
     r = rc("lsjson", REMOTE + "IN")
     if r.returncode:
-        print("lsjson failed:", r.stderr.decode()[:200], file=sys.stderr)
+        _fails[0] += 1
+        print("lsjson failed:", r.stderr.decode()[-200:], file=sys.stderr)
         return 0
+    _fails[0] = 0
     done = ledger()
     n = 0
     for e in sorted(json.loads(r.stdout or b"[]"), key=lambda e: e.get("ModTime", "")):
@@ -135,7 +146,11 @@ def cycle():
         except Exception as ex:
             cid = re.sub(r"\W", "", name)[:40]
             res.update(id=cid, ok=False, rc=125, err="BAD_COMMAND_FILE:" + repr(ex)[:200])
-        rc("rcat", REMOTE + "OUT/res_%s.json" % res["id"], inp=json.dumps(res, ensure_ascii=False).encode())
+        body = json.dumps(res, ensure_ascii=False).encode()
+        for _try in range(4):
+            if rc("rcat", REMOTE + "OUT/res_%s.json" % res["id"], inp=body).returncode == 0:
+                break
+            time.sleep(15 * (_try + 1))
         rc("moveto", REMOTE + "IN/" + name, REMOTE + "DONE/" + name)
         n += 1
     return n
@@ -162,4 +177,4 @@ if __name__ == "__main__":
                 cycle()
             except Exception as ex:
                 print("cycle error:", repr(ex), file=sys.stderr)
-            time.sleep(POLL)
+            time.sleep(min(300, POLL * (2 ** min(_fails[0], 4))) if _fails[0] else POLL)
