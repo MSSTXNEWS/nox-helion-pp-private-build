@@ -1,0 +1,18 @@
+{
+ "version": "2026-12-17",
+ "accepted_by": "owner",
+ "supersedes": ["deploy/model_map.json (ops-activate, 91 entries, body=Qwen3.6-35B-A3B)", "passport v15idx MODEL-001 body", "canon v10 body"],
+ "status": "TARGET (not deployed; K1 not changed)",
+ "cascade": [
+  {"role":"BODY","model":"Inkling-2-Mini-Prime v1.1","quant":"Q4_K_M","k1":"RUNNING :8104 pid 464318 models/trained_synergy/body_inkling2_prime_v11/17af4d352096/"},
+  {"role":"VISION_PROJECTOR","model":"Inkling mmproj","quant":"Q8","k1":"LOADED mmproj-Inkling-2-Mini-Q8_0.gguf"},
+  {"role":"S0/S1/S2","model":"T-pro-it-2.1","quant":"Q5_K_M","k1":"HOLD"},
+  {"role":"A1","model":"Nemotron-Cascade-2-30B-A3B","quant":"Q4_K_M","k1":"HOLD"},
+  {"role":"A2","model":"Nemotron-3.5-Bolt-E4B","quant":"Q4_K_M","k1":"HOLD"},
+  {"role":"SEARCH","model":"T-Search","quant":"Q5_K_M","k1":"HOLD"},
+  {"role":"EXTRA","model":"Flint v1.1","quant":"Q4_K_M","k1":"HOLD"},
+  {"role":"TRANSLATOR","model":"Hy-MT3-7B","quant":"Q8","k1":"HOLD"}
+ ],
+ "constraints": ["chat priority","STOP","resource reserves","parallelism profiles 35/50","no new tests/benchmarks"],
+ "note": "Full 91-role registry (memory/vision/audio/critics/gen/CPU) to be rebuilt from K1 inventory; main/эталон/production untouched."
+}
