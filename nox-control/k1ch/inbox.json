@@ -57,5 +57,16 @@
   "type": "sh",
   "timeout": 280,
   "cmd": "head -45 /workspace/nox/channel/purge_synergy37.log; echo ==LINKS; ls -laL /workspace/nox/models/cascade17/*/ | grep -E 'gguf|^/' ; ls -la /workspace/nox/models/cascade17/SEARCH /workspace/nox/models/cascade17/EXTRA | grep -E 'gguf'; echo ==SRC; timeout 200 grep -rIoH --include='*.py' --include='*.json' --include='*.yaml' --include='*.yml' --include='*.conf' --include='*.sh' --exclude-dir=models --exclude-dir=.git --exclude-dir=channel --exclude-dir=node_modules -e 'synergy37/[A-Za-z0-9_.-]*' /workspace/nox /etc/supervisor* 2>/dev/null | sort | uniq -c | sort -rn | head -70"
+ },
+ {
+  "id": "s014",
+  "type": "sh",
+  "cmd": "curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/cold_then_translator.sh?t=$(date +%s)\" -o /workspace/nox/channel/cold_then_translator.sh && setsid nohup bash /workspace/nox/channel/cold_then_translator.sh > /dev/null 2>&1 < /dev/null & echo started"
+ },
+ {
+  "id": "s015",
+  "type": "sh",
+  "timeout": 290,
+  "cmd": "sleep 200; cat /workspace/nox/channel/purge_cold.log; echo ==TR; tail -8 /workspace/nox/channel/recomplect_translator.log; echo ==DONE; tail -25 /workspace/nox/channel/cold_then_translator.log; df -h /workspace | tail -1"
  }
 ]
