@@ -23,8 +23,8 @@ KEEP = [
     # роли вне основного каскада (память, зрение, аудио, критики, генерация) — остаются до своей сверки
     "memory", "vision", "voice", "audio", "tts", "vad", "guard", "judge", "emotion", "flux", "legal", "svod", "cascade17",
 ]
-PROTECT_PROGRAMS = ["nox_drive_channel", "caddy", "cron", "instance_portal", "syncthing", "tunnel_manager",
-                    "nox_control_poll", "nox_web_server", "nox_web_chat_auth", "nox_web_chat_tunnel", "nox_web_chat_url"]
+PROTECT_PROGRAMS = ["nox_drive_channel", "caddy", "cron", "instance_portal", "tunnel_manager",
+                    "nox_web_chat_auth", "nox_web_chat_tunnel", "nox_web_chat_url"]  # только связь; остальное nox_* отключается
 
 def log(*a):
     s = time.strftime("%H:%M:%S ") + " ".join(str(x) for x in a)
