@@ -25,6 +25,7 @@ start a2 8112 "$(ls $M/A2/*Q4_K_M.gguf | head -1)" 0 4 8192 1
 F=$(ls $M/S0_S1_S2/*.gguf 2>/dev/null | head -1); NEED=$(( $(fsz "$F") + 2800 + 3072 ))
 if [ "$(free_vram)" -ge "$NEED" ]; then NGL=99; else NGL=0; echo "S0: VRAM мало (нужно $NEED МиБ) — CPU"; fi
 start s0 8110 "$F" $NGL 8 8192 1
+start tr 8115 "$(ls $M/TRANSLATOR/*.gguf 2>/dev/null | head -1)" 0 4 4096 1
 # прогрев SEARCH/EXTRA в page cache (idle IO), серверы по требованию
 for r in SEARCH EXTRA; do for f in $M/$r/*.gguf; do [ -f "$f" ] && (nohup nice -n 19 ionice -c3 cat "$f" > /dev/null 2>&1 &) && echo "$r: прогрев в RAM $f"; done; done
 for i in $(seq 1 24); do sleep 5; ok=0; for p in 8110 8111 8112; do curl -fs -m 2 localhost:$p/health >/dev/null 2>&1 && ok=$((ok+1)); done; [ $ok -ge 3 ] && break; done
