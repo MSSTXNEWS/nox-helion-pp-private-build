@@ -58,5 +58,35 @@
   "id": "c012",
   "type": "safe",
   "cmd": "head -n 60 /workspace/nox/state/nox_work.json"
+ },
+ {
+  "id": "c013",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models"
+ },
+ {
+  "id": "c014",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/models/body"
+ },
+ {
+  "id": "c015",
+  "type": "safe",
+  "cmd": "ps -o pid,etime,args -p 464318"
+ },
+ {
+  "id": "c016",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/control_repo/deploy"
+ },
+ {
+  "id": "c017",
+  "type": "safe",
+  "cmd": "ls -la /workspace/nox/advisors"
+ },
+ {
+  "id": "c018",
+  "type": "safe",
+  "cmd": "du -sh /workspace/nox/models"
  }
 ]
