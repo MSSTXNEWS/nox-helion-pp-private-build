@@ -34,5 +34,11 @@
   "type": "sh",
   "cmd": "cat /workspace/nox/channel/synergy37_sha.txt; ls -laL /workspace/nox/models/cascade17/SEARCH | tail -2; curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/serve_cascade.sh?t=$(date +%s)\" -o /workspace/nox/channel/serve_cascade.sh && setsid nohup bash /workspace/nox/channel/serve_cascade.sh > /workspace/nox/channel/serve_cascade.out 2>&1 < /dev/null & sleep 100; cat /workspace/nox/channel/serve_cascade.out | tail -40",
   "timeout": 200
+ },
+ {
+  "id": "s010",
+  "type": "sh",
+  "cmd": "M=/workspace/nox/models; S=$M/synergy37/improver_quality/cf18787d8901/T-pro-it-2.1-Q5_K_M.gguf; D=$M/cascade17/S0_S1_S2/T-pro-it-2.1-Q5_K_M.gguf\npkill -f 'alias nox-s0'; pkill -f 'alias nox-a1'; pkill -f 'alias nox-a2'; sleep 4\nH=$(grep T-pro-it /workspace/nox/channel/synergy37_sha.txt | cut -d' ' -f1); echo sha_s37=$H\nif [ \"$H\" = \"5c93325a18deb28e9842c877fdb7f453e63829bae57b0603157fdc82afbfd659\" ] && [ -f \"$S\" ]; then ln -sfn \"$S\" \"$D\" && echo \"T-pro копия заменена ссылкой на оригинал (sha совпал)\"; fi\ndf -h /workspace | tail -1\ncurl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/serve_cascade.sh?t=$(date +%s)\" -o /workspace/nox/channel/serve_cascade.sh && setsid nohup bash /workspace/nox/channel/serve_cascade.sh > /workspace/nox/channel/serve_cascade.out 2>&1 < /dev/null &\nRECOMPLECT_ONLY=TRANSLATOR setsid nohup bash -c 'curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/run.sh?t=$(date +%s)\" | bash -s download' > /workspace/nox/channel/recomplect_translator.log 2>&1 < /dev/null &\nsleep 110; tail -25 /workspace/nox/channel/serve_cascade.out; tail -6 /workspace/nox/channel/recomplect_translator.log; df -h /workspace | tail -1",
+  "timeout": 250
  }
 ]
