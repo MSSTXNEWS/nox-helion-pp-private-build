@@ -3,5 +3,10 @@
   "id": "s003",
   "type": "sh",
   "cmd": "touch /workspace/nox/channel/OWNER_OK_RECOMPLECT; setsid nohup bash -c 'curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/run.sh?t=$(date +%s)\" | bash -s all' > /workspace/nox/channel/recomplect_all.log 2>&1 < /dev/null & echo started"
+ },
+ {
+  "id": "s004",
+  "type": "sh",
+  "cmd": "tail -45 /workspace/nox/channel/recomplect_all.log; df -h /workspace | tail -1; supervisorctl status 2>&1 | head -40"
  }
 ]
