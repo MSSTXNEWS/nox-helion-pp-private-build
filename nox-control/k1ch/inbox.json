@@ -18,5 +18,10 @@
   "id": "s006",
   "type": "sh",
   "cmd": "cd /workspace/nox/models; find cascade17 -type f -size +50M -printf '%s %p\\n' | awk '{printf \"%.2f GiB %s\\n\",$1/1073741824,$2}'; echo ==ROLES; cat ROLES.json; echo ==receipts; python3 -c \"import json;[print(r['role'],r['file'].split('/')[-1],r['sha256'][:12]) for r in json.load(open('/workspace/nox/channel/recomplect_download_receipts.json'))]\"; echo ==s37; du -sh synergy37/* 2>/dev/null | sort -h | tail -12; ls -la --time-style=+%d.%m synergy37 | head -20; echo ==llama; ps aux | grep -E 'llama-server' | grep -v grep | awk '{print $2,$11,$12,$13,$14,$15,$16}' | head; ls /workspace/nox/control_repo/deploy/model_map_cascade_v17.json /workspace/nox/state/recomplect_optimize.json 2>&1; df -h /workspace | tail -1"
+ },
+ {
+  "id": "s007",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/models/synergy37; for x in */; do x=${x%/}; s=$(du -sm \"$x\" 2>/dev/null | cut -f1); t=$(stat -c %y \"$x\" | cut -c6-16); f=$(find \"$x\" -type f \\( -name '*.gguf' -o -name '*.safetensors' -o -name '*.onnx' -o -name '*.bin' -o -name '*.pt' \\) -printf '%f\\n' 2>/dev/null | head -2 | tr '\\n' ' '); r=$(grep -l \"synergy37/$x\\|/$x/\" /workspace/nox/control_repo/deploy/model_map*.json /workspace/nox/advisors/* 2>/dev/null | wc -l); u=$(lsof +D \"$x\" 2>/dev/null | wc -l); echo \"$s MB | $x | $t | refs=$r open=$u | $f\"; done | sort -n | awk -F'|' '{print}' ; ls /workspace/nox/models/synergy37/*/ 2>/dev/null | head -0; find /workspace/nox/models/synergy37 -maxdepth 2 \\( -iname 'README*' -o -iname 'MANIFEST*' -o -iname '*.json' \\) -size -20k 2>/dev/null | head -5"
  }
 ]
