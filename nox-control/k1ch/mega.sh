@@ -32,7 +32,7 @@ if [ $LSD -eq 0 ] && [ $WR -eq 0 ] && [ -s "$B/nox_drive_channel.py" ]; then
     cat > /etc/supervisor/conf.d/nox_drive_channel.conf <<S
 [program:nox_drive_channel]
 command=/usr/bin/env python3 -B $B/nox_drive_channel.py run
-environment=NOXCH_BASE="$B",NOXCH_REMOTE="$REM",NOXCH_POLL="30",RCLONE_CONFIG="$CFG",RCLONE_LOW_LEVEL_RETRIES="12",RCLONE_DRIVE_PACER_MIN_SLEEP="500ms",NOXCH_HB_EVERY="120"
+environment=NOXCH_BASE="$B",NOXCH_REMOTE="$REM",NOXCH_POLL="30",RCLONE_CONFIG="$CFG",RCLONE_LOW_LEVEL_RETRIES="12",RCLONE_DRIVE_PACER_MIN_SLEEP="500ms",NOXCH_HB_EVERY="120",NOXCH_GIT_INBOX="https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-inbox/nox-control/k1ch/inbox.json"
 autostart=true
 autorestart=true
 stdout_logfile=$B/channel.log

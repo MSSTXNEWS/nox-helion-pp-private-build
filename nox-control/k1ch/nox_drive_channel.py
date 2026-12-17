@@ -103,7 +103,7 @@ def ledger():
     return {json.loads(l)["id"] for l in f.read_text().splitlines() if l.strip()} if f.exists() else set()
 
 
-def cycle():
+def drive_cycle():
     BASE.mkdir(parents=True, exist_ok=True)
     stopped = any(os.path.lexists(p) for p in STOPS)
     heartbeat(stopped)
@@ -111,8 +111,9 @@ def cycle():
         return 0
     r = rc("lsjson", REMOTE + "IN")
     if r.returncode:
-        _fails[0] += 1
-        print("lsjson failed:", r.stderr.decode()[-200:], file=sys.stderr)
+        if r.returncode != 3:
+            _fails[0] += 1
+            print("lsjson failed:", r.stderr.decode()[-200:], file=sys.stderr)
         return 0
     _fails[0] = 0
     done = ledger()
@@ -153,6 +154,67 @@ def cycle():
             time.sleep(15 * (_try + 1))
         rc("moveto", REMOTE + "IN/" + name, REMOTE + "DONE/" + name)
         n += 1
+    return n
+
+
+GIT_INBOX = os.environ.get("NOXCH_GIT_INBOX", "")
+
+
+def git_cycle():
+    """Command source #2: public GitHub file (inbox.json = list of commands). Results still go to Drive OUT.
+    Needed because the rclone token (drive.file scope) cannot see files created by other apps in Drive IN."""
+    if not GIT_INBOX:
+        return 0
+    try:
+        p = subprocess.run(["curl", "-fsS", "--max-time", "20", "%s?t=%d" % (GIT_INBOX, time.time())],
+                           capture_output=True, timeout=30)
+        if p.returncode:
+            print("git inbox fetch failed:", p.stderr.decode()[-150:], file=sys.stderr)
+            return 0
+        items = json.loads(p.stdout or b"[]")
+    except Exception as ex:
+        print("git inbox error:", repr(ex)[:150], file=sys.stderr)
+        return 0
+    if not isinstance(items, list):
+        return 0
+    done, n = ledger(), 0
+    for m in items[:20]:
+        if not isinstance(m, dict):
+            continue
+        cid = re.sub(r"[^A-Za-z0-9_-]", "", str(m.get("id", "")))[:40]
+        if not cid or cid in done:
+            continue
+        res = {"ts": int(time.time()), "host": socket.gethostname(), "id": cid, "type": m.get("type"), "src": "git"}
+        try:
+            if str(m.get("id")) != cid or m.get("type") not in ("safe", "sh") or not isinstance(m.get("cmd"), str):
+                raise ValueError("BAD_COMMAND")
+            if m.get("ts") and time.time() - float(m["ts"]) > MAXAGE:
+                res.update(ok=False, rc=125, err="EXPIRED")
+            else:
+                t0 = time.time()
+                code, out, err = run_cmd(m)
+                res.update(ok=code == 0, rc=code, out=out[-MAXOUT:], err=err[-20000:], ms=int((time.time() - t0) * 1000))
+        except Exception as ex:
+            res.update(ok=False, rc=125, err="BAD_COMMAND:" + repr(ex)[:200])
+        with open(BASE / "ledger.jsonl", "a") as f:
+            f.write(json.dumps({"id": cid, "ts": res["ts"]}) + "\n")
+        with open(BASE / "lessons.jsonl", "a") as f:
+            f.write(json.dumps({"ts": res["ts"], "id": cid, "type": res.get("type"), "cmd": str(m.get("cmd"))[:300],
+                                "rc": res.get("rc"), "head": (res.get("out") or res.get("err") or "")[:300]},
+                               ensure_ascii=False) + "\n")
+        body = json.dumps(res, ensure_ascii=False).encode()
+        for _try in range(4):
+            if rc("rcat", REMOTE + "OUT/res_%s.json" % cid, inp=body).returncode == 0:
+                break
+            time.sleep(15 * (_try + 1))
+        n += 1
+    return n
+
+
+def cycle():
+    n = drive_cycle()
+    if not any(os.path.lexists(p) for p in STOPS):
+        n += git_cycle()
     return n
 
 
