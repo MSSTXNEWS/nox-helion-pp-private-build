@@ -153,5 +153,15 @@
   "id": "c031",
   "type": "safe",
   "cmd": "ls -la /workspace/nox/models/stewards"
+ },
+ {
+  "id": "c032",
+  "type": "safe",
+  "cmd": "cat /workspace/nox/channel/recomplect_resolve.json"
+ },
+ {
+  "id": "c033",
+  "type": "safe",
+  "cmd": "cat /workspace/nox/channel/recomplect_plan.json"
  }
 ]
