@@ -223,6 +223,8 @@ def phase_download(a, m):
     from concurrent.futures import ThreadPoolExecutor
     jobs = []; budget = free_gib()
     for e in m["cascade"]:
+        only = os.environ.get("RECOMPLECT_ONLY", "")
+        if only and e["role"] not in only.split(","): continue
         if e.get("present") or not e.get("repo"):
             log("пропуск", e["role"], "(есть или repo не подтверждён)"); continue
         info = api.model_info(e["repo"], revision=e.get("revision") or None, files_metadata=True)
@@ -249,7 +251,11 @@ def phase_download(a, m):
     os.environ["HF_XET_HIGH_PERFORMANCE"] = "1"
     with ThreadPoolExecutor(max_workers=max(1, len(jobs))) as ex:
         for res in ex.map(one, jobs): receipts += res
-    json.dump(receipts, open(CH + "/recomplect_download_receipts.json", "w"), indent=1)
+    rp = CH + "/recomplect_download_receipts.json"
+    try: old = json.load(open(rp))
+    except Exception: old = []
+    keep_old = [r for r in old if r["role"] not in {x["role"] for x in receipts}]
+    json.dump(keep_old + receipts, open(rp, "w"), indent=1)
     log("загрузка завершена, квитанции:", len(receipts))
 
 def phase_link(a, m):
