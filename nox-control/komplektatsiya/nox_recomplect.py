@@ -109,7 +109,7 @@ def phase_plan(a, m):
             "download_need_gib": round(need, 1), "free_after_purge_gib": round(free_after, 1),
             "reserve_ssd_gib": RESERVE_SSD_GIB,
             "fits": free_after - need >= RESERVE_SSD_GIB,
-            "unresolved": [e["role"] for e in m["cascade"] if not e.get("repo")]}
+            "unresolved": [e["role"] for e in m["cascade"] if not e.get("repo") and not e.get("present")]}
     open(CH + "/recomplect_plan.json", "w").write(json.dumps(plan, ensure_ascii=False, indent=1))
     log("PLAN:", json.dumps({k: plan[k] for k in ("free_now_gib", "download_need_gib", "free_after_purge_gib", "fits", "unresolved")}, ensure_ascii=False))
     log("remove_candidates=%d keep=%d (см. %s/recomplect_plan.json)" % (len(remove), len(keep), CH))
