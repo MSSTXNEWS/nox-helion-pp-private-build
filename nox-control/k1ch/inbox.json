@@ -163,5 +163,15 @@
   "id": "c033",
   "type": "safe",
   "cmd": "cat /workspace/nox/channel/recomplect_plan.json"
+ },
+ {
+  "id": "s001",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/channel && python3 -c \"import json;p=json.load(open('recomplect_plan.json'));print({k:p[k] for k in ('free_now_gib','download_need_gib','free_after_purge_gib','fits','unresolved')});print('KEEP',[(k['path'],k['gib']) for k in p['keep']]);print('REMOVE',[(r['path'],r['gib']) for r in sorted(p['remove_candidates'],key=lambda x:-x['gib'])])\""
+ },
+ {
+  "id": "s002",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/channel && python3 -c \"import json;r=json.load(open('recomplect_resolve.json'));print('A1',[x['repo'] for x in r.get('A1',[])]);print('A2',[(x['repo'],x['files'][:1]) for x in r.get('A2',[])]);print('SEARCH',[x['repo'] for x in r.get('SEARCH',[])])\""
  }
 ]
