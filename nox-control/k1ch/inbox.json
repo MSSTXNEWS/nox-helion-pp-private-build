@@ -8,5 +8,10 @@
   "id": "s004",
   "type": "sh",
   "cmd": "tail -45 /workspace/nox/channel/recomplect_all.log; df -h /workspace | tail -1; supervisorctl status 2>&1 | head -40"
+ },
+ {
+  "id": "s005",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; ls -la --time-style=+%H:%M channel | grep -i recomplect; ls -d _quarantine_* 2>&1; du -sh _quarantine_* 2>/dev/null; ls models | head -60; du -sh models/* 2>/dev/null | sort -h | tail -12; ls -la models/ROLES.json*; ls models/*/ 2>/dev/null | grep -i -E 'pro-it|T-pro|Nemotron|Bolt|Flint|Hy-MT|Search' ; head -c 1500 channel/recomplect_download_receipts.json 2>&1; for f in $(ls -t channel/recomplect_2*.log 2>/dev/null | head -2); do echo == $f; head -60 $f; done"
  }
 ]
