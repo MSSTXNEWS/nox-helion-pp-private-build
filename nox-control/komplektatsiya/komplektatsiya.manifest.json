@@ -17,7 +17,7 @@
   {
    "role": "S0/S1/S2",
    "model": "T-pro-it-2.1 Q5_K_M",
-   "repo": "",
+   "repo": "t-tech/T-pro-it-2.1-GGUF",
    "revision": "",
    "file_pattern": "(?i)q5_k_m",
    "size_gib": 23.5,
@@ -29,14 +29,15 @@
     "t-pro",
     "2.1",
     "gguf"
-   ]
+   ],
+   "pinned_by": "claude 17.12 from K1 resolve; owner may override"
   },
   {
    "role": "A1",
    "model": "Nemotron-Cascade-2-30B-A3B Q4_K_M",
-   "repo": "",
+   "repo": "bartowski/nvidia_Nemotron-Cascade-2-30B-A3B-GGUF",
    "revision": "",
-   "file_pattern": "(?i)q4_k_m",
+   "file_pattern": "(?i)q4_k_m\\.gguf$",
    "size_gib": 24.5,
    "search": [
     "Nemotron-Cascade-2-30B-A3B GGUF"
@@ -45,7 +46,8 @@
     "cascade-2",
     "30b",
     "gguf"
-   ]
+   ],
+   "pinned_by": "claude 17.12 from K1 resolve; owner may override"
   },
   {
    "role": "A2",
@@ -67,7 +69,7 @@
   {
    "role": "SEARCH",
    "model": "T-Search Q5_K_M",
-   "repo": "",
+   "repo": "t-tech/T-Search-GGUF",
    "revision": "",
    "file_pattern": "(?i)q5_k_m",
    "size_gib": 0,
@@ -76,12 +78,13 @@
    ],
    "must_tokens": [
     "t-search"
-   ]
+   ],
+   "pinned_by": "claude 17.12 from K1 resolve; owner may override"
   },
   {
    "role": "EXTRA",
    "model": "Flint v1.1 Q4_K_M",
-   "repo": "",
+   "repo": "ggml-org/Flint-v1.1-GGUF",
    "revision": "",
    "file_pattern": "(?i)q4_k_m",
    "size_gib": 0,
@@ -92,12 +95,13 @@
    "must_tokens": [
     "flint",
     "gguf"
-   ]
+   ],
+   "pinned_by": "claude 17.12 from K1 resolve; owner may override"
   },
   {
    "role": "TRANSLATOR",
    "model": "Hy-MT3-7B Q8_0",
-   "repo": "",
+   "repo": "tencent/Hy-MT3-7B-GGUF",
    "revision": "",
    "file_pattern": "(?i)q8_0",
    "size_gib": 8.0,
@@ -109,7 +113,8 @@
     "mt3",
     "7b",
     "gguf"
-   ]
+   ],
+   "pinned_by": "claude 17.12 from K1 resolve; owner may override"
   }
  ]
 }
