@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+# NOX HELION K1 — пересборка комплектации 17.12.2026 (BODY Inkling + каскад). Python 3.10-совместимо.
+# Фазы: plan | stop | purge | download | link | start | optimize | rollback | all
+# По умолчанию ничего не меняет. Разрушающие фазы требуют флаг И файл-подтверждение владельца
+#   /workspace/nox/channel/OWNER_OK_RECOMPLECT  (создаёт владелец командой touch).
+# Нет новых тестов/бенчмарков. Приоритет чата и STOP сохраняются. Удаление = карантин (mv), окончательно — только purge --final.
+import argparse, json, os, re, shutil, subprocess, sys, time, hashlib, glob
+
+NOX = "/workspace/nox"; MODELS = NOX + "/models"; CH = NOX + "/channel"
+OWNER_OK = CH + "/OWNER_OK_RECOMPLECT"
+RESERVE_SSD_GIB = 22; RESERVE_VRAM_GIB = 3; RESERVE_RAM_GIB = 10
+TS = time.strftime("%Y%m%dT%H%M%S")
+QUAR = NOX + "/_quarantine_" + TS
+LOG = CH + "/recomplect_%s.log" % TS
+MANIFEST_URL_DEFAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "komplektatsiya.manifest.json")
+
+# Что НЕЛЬЗЯ трогать никогда (уникальные обученные веса, действующее тело, служебное).
+KEEP = [
+    "trained_synergy/body_inkling2_prime_v11", "trained_synergy/decision4_text",
+    "trained_synergy/translation_quality7", "ROLES.json",
+]
+PROTECT_PROGRAMS = ["nox_drive_channel", "caddy", "cron", "instance_portal", "syncthing", "tunnel_manager",
+                    "nox_control_poll", "nox_web_server", "nox_web_chat_auth", "nox_web_chat_tunnel", "nox_web_chat_url"]
+
+def log(*a):
+    s = time.strftime("%H:%M:%S ") + " ".join(str(x) for x in a)
+    print(s, flush=True)
+    try:
+        os.makedirs(CH, exist_ok=True)
+        open(LOG, "a").write(s + "\n")
+    except Exception:
+        pass
+
+def sh(cmd, check=False, timeout=600):
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+    if check and r.returncode:
+        raise RuntimeError("%s -> rc=%s %s" % (cmd, r.returncode, r.stderr[-300:]))
+    return r
+
+def free_gib():
+    st = os.statvfs(NOX); return st.f_bavail * st.f_frsize / 2**30
+
+def need_owner(phase):
+    if not os.path.exists(OWNER_OK):
+        log("ОТКАЗ: фаза '%s' меняет сервер; нет %s (владелец: touch этого файла)" % (phase, OWNER_OK)); sys.exit(3)
+    for stop in ("/run/nox/STOP", NOX + "/STOP"):
+        if os.path.exists(stop):
+            log("STOP активен (%s) — выхожу" % stop); sys.exit(4)
+
+def load_manifest(path):
+    m = json.load(open(path))
+    return m
+
+def dir_size(p):
+    r = sh("du -sb %s 2>/dev/null | cut -f1" % shq(p)); 
+    try: return int(r.stdout.strip() or 0)
+    except Exception: return 0
+
+def shq(s):
+    return "'" + str(s).replace("'", "'\\''") + "'"
+
+def in_use_paths():
+    """Файлы весов, открытые/смапленные живыми процессами (не удаляем)."""
+    used = set()
+    for p in glob.glob("/proc/[0-9]*"):
+        try:
+            for ln in open(p + "/maps"):
+                m = re.search(r"(/workspace/nox/models/\S+)", ln)
+                if m: used.add(m.group(1))
+            for fd in os.listdir(p + "/fd"):
+                try:
+                    t = os.readlink("%s/fd/%s" % (p, fd))
+                    if t.startswith(MODELS): used.add(t)
+                except Exception: pass
+            cmd = open(p + "/cmdline").read().replace("\0", " ")
+            for m in re.finditer(r"(/workspace/nox/models/\S+)", cmd): used.add(m.group(1))
+        except Exception:
+            continue
+    return used
+
+def is_keep(rel):
+    return any(rel == k or rel.startswith(k + "/") or k.startswith(rel + "/") for k in KEEP)
+
+def top_entries():
+    out = []
+    for name in sorted(os.listdir(MODELS)):
+        full = os.path.join(MODELS, name)
+        out.append(name)
+    return out
+
+def phase_plan(a, m):
+    used = in_use_paths()
+    rows = []; remove = []; keep = []
+    for name in top_entries():
+        full = os.path.join(MODELS, name)
+        sz = dir_size(full)
+        # вложенный trained_synergy смотрим по подпапкам
+        subs = [name] if name != "trained_synergy" else ["trained_synergy/" + s for s in sorted(os.listdir(full))]
+        for rel in subs:
+            f = os.path.join(MODELS, rel); s = dir_size(f)
+            busy = any(u.startswith(f) for u in used)
+            if is_keep(rel) or busy:
+                keep.append({"path": rel, "gib": round(s / 2**30, 2), "why": "KEEP" if is_keep(rel) else "IN_USE"})
+            else:
+                remove.append({"path": rel, "gib": round(s / 2**30, 2)})
+    need = sum(e.get("size_gib", 0) for e in m["cascade"] if e.get("repo") and not e.get("present"))
+    free_after = free_gib() + sum(r["gib"] for r in remove)
+    plan = {"ts": TS, "free_now_gib": round(free_gib(), 1), "keep": keep, "remove_candidates": remove,
+            "download_need_gib": round(need, 1), "free_after_purge_gib": round(free_after, 1),
+            "reserve_ssd_gib": RESERVE_SSD_GIB,
+            "fits": free_after - need >= RESERVE_SSD_GIB,
+            "unresolved": [e["role"] for e in m["cascade"] if not e.get("repo")]}
+    open(CH + "/recomplect_plan.json", "w").write(json.dumps(plan, ensure_ascii=False, indent=1))
+    log("PLAN:", json.dumps({k: plan[k] for k in ("free_now_gib", "download_need_gib", "free_after_purge_gib", "fits", "unresolved")}, ensure_ascii=False))
+    log("remove_candidates=%d keep=%d (см. %s/recomplect_plan.json)" % (len(remove), len(keep), CH))
+    return plan
+
+def phase_stop(a, m):
+    need_owner("stop")
+    r = sh("supervisorctl status"); stopped = []
+    for ln in r.stdout.splitlines():
+        p = ln.split()
+        if len(p) > 1 and p[1] == "RUNNING" and p[0].startswith("nox_") and p[0] not in PROTECT_PROGRAMS:
+            sh("supervisorctl stop " + p[0]); stopped.append(p[0]); log("stop", p[0])
+    # BODY :8104 вне supervisor — мягко SIGTERM, если нет активного чата (lease)
+    if os.path.exists(NOX + "/state/chat_lease.json"):
+        log("активный chat lease — BODY не останавливаю; повторите позже")
+    else:
+        pid = sh("ss -ltnp 'sport = :8104' | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2").stdout.strip()
+        if pid: sh("kill -TERM " + pid); log("TERM llama-server pid", pid)
+    json.dump({"stopped": stopped, "ts": TS}, open(CH + "/recomplect_stopped.json", "w"))
+
+def phase_purge(a, m):
+    need_owner("purge")
+    plan = json.load(open(CH + "/recomplect_plan.json"))
+    used = in_use_paths(); moved = []
+    os.makedirs(QUAR, exist_ok=True)
+    for e in plan["remove_candidates"]:
+        src = os.path.join(MODELS, e["path"])
+        if not os.path.exists(src): continue
+        if any(u.startswith(src) for u in used): log("SKIP in-use", e["path"]); continue
+        dst = os.path.join(QUAR, e["path"].replace("/", "__"))
+        shutil.move(src, dst); moved.append({"from": src, "to": dst}); log("quarantine", e["path"])
+    json.dump(moved, open(QUAR + "/MOVED.json", "w"), indent=1)
+    log("карантин:", QUAR, "свободно ГиБ:", round(free_gib(), 1))
+    if a.final:
+        for d in sorted(glob.glob(NOX + "/_quarantine_*")):
+            shutil.rmtree(d); log("УДАЛЕНО окончательно", d)
+
+def phase_rollback(a, m):
+    need_owner("rollback")
+    d = sorted(glob.glob(NOX + "/_quarantine_*"))[-1]
+    for e in json.load(open(d + "/MOVED.json")):
+        if os.path.exists(e["to"]): shutil.move(e["to"], e["from"]); log("restore", e["from"])
+
+def phase_download(a, m):
+    need_owner("download")
+    try:
+        from huggingface_hub import snapshot_download, HfApi
+    except ImportError:
+        sh("pip install -q --break-system-packages huggingface_hub hf_transfer", check=True)
+        from huggingface_hub import snapshot_download, HfApi
+    os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
+    api = HfApi(); receipts = []
+    for e in m["cascade"]:
+        if e.get("present") or not e.get("repo"):
+            log("пропуск", e["role"], "(есть или repo не подтверждён)"); continue
+        info = api.model_info(e["repo"], revision=e.get("revision"), files_metadata=True)
+        pat = e.get("file_pattern")
+        files = [s for s in info.siblings if not pat or re.search(pat, s.rfilename)]
+        size = sum((s.size or 0) for s in files) / 2**30
+        if free_gib() - size < RESERVE_SSD_GIB:
+            log("СТОП: не хватает места для", e["role"], round(size, 1), "ГиБ при резерве", RESERVE_SSD_GIB); break
+        dst = os.path.join(MODELS, "cascade17", e["role"].replace("/", "_"))
+        log("download", e["role"], e["repo"], round(size, 1), "ГиБ ->", dst)
+        snapshot_download(e["repo"], revision=info.sha, local_dir=dst, allow_patterns=[f.rfilename for f in files],
+                          max_workers=int(a.workers))
+        for f in files:
+            h = hashlib.sha256(); fp = os.path.join(dst, f.rfilename)
+            with open(fp, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 24), b""): h.update(chunk)
+            receipts.append({"role": e["role"], "file": fp, "sha256": h.hexdigest(), "repo": e["repo"], "rev": info.sha})
+    json.dump(receipts, open(CH + "/recomplect_download_receipts.json", "w"), indent=1)
+    log("загрузка завершена, квитанции:", len(receipts))
+
+def phase_link(a, m):
+    need_owner("link")
+    mm = NOX + "/control_repo/deploy/model_map.json"
+    if os.path.exists(mm):
+        shutil.copy2(mm, mm + ".bak_" + TS); log("backup", mm)
+    rolesf = MODELS + "/ROLES.json"
+    if os.path.exists(rolesf): shutil.copy2(rolesf, rolesf + ".bak_" + TS)
+    roles = {"updated": TS, "BODY": m["cascade"][0]["model"], "cascade": {e["role"]: e["model"] for e in m["cascade"]}}
+    json.dump(roles, open(rolesf, "w"), ensure_ascii=False, indent=1)
+    json.dump(m, open(NOX + "/control_repo/deploy/model_map_cascade_v17.json", "w"), ensure_ascii=False, indent=1)
+    log("ROLES.json и model_map_cascade_v17.json записаны; старый model_map сохранён как .bak_" + TS)
+
+def phase_start(a, m):
+    need_owner("start")
+    # Резидентом поднимаем только BODY (VRAM). Остальные — через существующий nox_model_manager (WARM по lease).
+    sh("supervisorctl start all", timeout=300)
+    log("supervisor start all; BODY должен подняться штатным скриптом (launch_all/fix_body). Проверка :8104 ->",
+        sh("curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8104/health").stdout)
+
+def phase_optimize(a, m):
+    need_owner("optimize")
+    # Только конфигурация, без бенчмарков: KV q8_0, flash-attn, mmap, потоки по числу ядер, hf_transfer.
+    cores = os.cpu_count() or 4
+    cfg = {"llama_flags": "-ngl 99 -fa on -ctk q8_0 -ctv q8_0 --load-mode mmap -t %d --parallel 6" % max(4, cores // 2),
+           "download_workers": 8, "ssd_reserve_gib": RESERVE_SSD_GIB, "vram_reserve_gib": RESERVE_VRAM_GIB,
+           "ram_reserve_gib": RESERVE_RAM_GIB, "profiles": {"normal": 35, "idle": 50}}
+    json.dump(cfg, open(NOX + "/state/recomplect_optimize.json", "w"), indent=1)
+    log("optimize-конфиг записан:", cfg["llama_flags"])
+
+PHASES = {"plan": phase_plan, "stop": phase_stop, "purge": phase_purge, "download": phase_download,
+          "link": phase_link, "start": phase_start, "optimize": phase_optimize, "rollback": phase_rollback}
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("phase", choices=list(PHASES) + ["all"])
+    ap.add_argument("--manifest", default=MANIFEST_URL_DEFAULT)
+    ap.add_argument("--final", action="store_true", help="purge: окончательно удалить карантин")
+    ap.add_argument("--workers", default="8")
+    a = ap.parse_args()
+    m = load_manifest(a.manifest)
+    order = ["plan", "stop", "purge", "download", "link", "start", "optimize"] if a.phase == "all" else [a.phase]
+    for ph in order:
+        log("=== фаза", ph)
+        PHASES[ph](a, m)
+        if ph == "plan" and a.phase == "all":
+            p = json.load(open(CH + "/recomplect_plan.json"))
+            if p["unresolved"] or not p["fits"]:
+                log("ОСТАНОВ: нерешённые роли %s или не хватает места" % p["unresolved"]); break
+
+if __name__ == "__main__":
+    main()
