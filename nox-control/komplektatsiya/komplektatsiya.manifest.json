@@ -2,13 +2,114 @@
  "version": "2026-12-17",
  "note": "repo/revision/file_pattern заполняются ТОЛЬКО подтверждённым значением. Пустой repo = HOLD, не качается. Уже стоящие: present=true.",
  "cascade": [
-  {"role":"BODY","model":"Inkling-2-Mini-Prime v1.1 Q4_K_M","present":true,"path":"trained_synergy/body_inkling2_prime_v11"},
-  {"role":"VISION_PROJECTOR","model":"Inkling mmproj Q8","present":true,"path":"trained_synergy/body_inkling2_prime_v11"},
-  {"role":"S0/S1/S2","model":"T-pro-it-2.1 Q5_K_M","repo":"","revision":"","file_pattern":"(?i)q5_k_m","size_gib":23.5},
-  {"role":"A1","model":"Nemotron-Cascade-2-30B-A3B Q4_K_M","repo":"","revision":"","file_pattern":"(?i)q4_k_m","size_gib":24.5},
-  {"role":"A2","model":"Nemotron-3.5-Bolt-E4B Q4_K_M","repo":"","revision":"","file_pattern":"(?i)q4_k_m","size_gib":3.0},
-  {"role":"SEARCH","model":"T-Search Q5_K_M","repo":"","revision":"","file_pattern":"(?i)q5_k_m","size_gib":0},
-  {"role":"EXTRA","model":"Flint v1.1 Q4_K_M","repo":"","revision":"","file_pattern":"(?i)q4_k_m","size_gib":0},
-  {"role":"TRANSLATOR","model":"Hy-MT3-7B Q8_0","repo":"","revision":"","file_pattern":"(?i)q8_0","size_gib":8.0}
+  {
+   "role": "BODY",
+   "model": "Inkling-2-Mini-Prime v1.1 Q4_K_M",
+   "present": true,
+   "path": "trained_synergy/body_inkling2_prime_v11"
+  },
+  {
+   "role": "VISION_PROJECTOR",
+   "model": "Inkling mmproj Q8",
+   "present": true,
+   "path": "trained_synergy/body_inkling2_prime_v11"
+  },
+  {
+   "role": "S0/S1/S2",
+   "model": "T-pro-it-2.1 Q5_K_M",
+   "repo": "",
+   "revision": "",
+   "file_pattern": "(?i)q5_k_m",
+   "size_gib": 23.5,
+   "search": [
+    "T-pro-it-2.1",
+    "T-pro 2.1 GGUF"
+   ],
+   "must_tokens": [
+    "t-pro",
+    "2.1",
+    "gguf"
+   ]
+  },
+  {
+   "role": "A1",
+   "model": "Nemotron-Cascade-2-30B-A3B Q4_K_M",
+   "repo": "",
+   "revision": "",
+   "file_pattern": "(?i)q4_k_m",
+   "size_gib": 24.5,
+   "search": [
+    "Nemotron-Cascade-2-30B-A3B GGUF"
+   ],
+   "must_tokens": [
+    "cascade-2",
+    "30b",
+    "gguf"
+   ]
+  },
+  {
+   "role": "A2",
+   "model": "Nemotron-3.5-Bolt-E4B Q4_K_M",
+   "repo": "",
+   "revision": "",
+   "file_pattern": "(?i)q4_k_m",
+   "size_gib": 3.0,
+   "search": [
+    "Nemotron-3.5-Bolt-E4B GGUF",
+    "Nemotron Bolt E4B"
+   ],
+   "must_tokens": [
+    "bolt",
+    "e4b",
+    "gguf"
+   ]
+  },
+  {
+   "role": "SEARCH",
+   "model": "T-Search Q5_K_M",
+   "repo": "",
+   "revision": "",
+   "file_pattern": "(?i)q5_k_m",
+   "size_gib": 0,
+   "search": [
+    "T-Search GGUF"
+   ],
+   "must_tokens": [
+    "t-search"
+   ]
+  },
+  {
+   "role": "EXTRA",
+   "model": "Flint v1.1 Q4_K_M",
+   "repo": "",
+   "revision": "",
+   "file_pattern": "(?i)q4_k_m",
+   "size_gib": 0,
+   "search": [
+    "Flint v1.1 GGUF",
+    "Flint-v1.1"
+   ],
+   "must_tokens": [
+    "flint",
+    "gguf"
+   ]
+  },
+  {
+   "role": "TRANSLATOR",
+   "model": "Hy-MT3-7B Q8_0",
+   "repo": "",
+   "revision": "",
+   "file_pattern": "(?i)q8_0",
+   "size_gib": 8.0,
+   "search": [
+    "Hy-MT3-7B GGUF",
+    "HY-MT3 7B"
+   ],
+   "must_tokens": [
+    "mt3",
+    "7b",
+    "gguf"
+   ]
+  }
  ]
 }

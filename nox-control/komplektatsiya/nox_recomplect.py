@@ -115,6 +115,43 @@ def phase_plan(a, m):
     log("remove_candidates=%d keep=%d (см. %s/recomplect_plan.json)" % (len(remove), len(keep), CH))
     return plan
 
+
+def phase_resolve(a, m):
+    """Read-only: ищет на HF репозитории для ролей без repo. Берёт только однозначное совпадение, иначе HOLD + список кандидатов."""
+    try:
+        from huggingface_hub import HfApi
+    except ImportError:
+        sh("pip install -q --break-system-packages huggingface_hub", check=True)
+        from huggingface_hub import HfApi
+    api = HfApi(); out = {}
+    for e in m["cascade"]:
+        if e.get("present") or e.get("repo"): continue
+        toks = [t.lower() for t in e.get("must_tokens", [])]
+        cands = {}
+        for q in e.get("search", []):
+            try:
+                for mi in api.list_models(search=q, limit=40):
+                    mid = mi.id.lower()
+                    if all(t in mid for t in toks): cands[mi.id] = 1
+            except Exception as ex:
+                log("search error", q, str(ex)[:120])
+        good = []
+        for rid in cands:
+            try:
+                fs = api.list_repo_files(rid)
+            except Exception:
+                continue
+            pat = e.get("file_pattern", "")
+            hit = [f for f in fs if f.lower().endswith(".gguf") and re.search(pat, f)]
+            if hit: good.append((rid, hit))
+        out[e["role"]] = [{"repo": r, "files": h[:6]} for r, h in good]
+        if len(good) == 1:
+            e["repo"] = good[0][0]; log("RESOLVED", e["role"], "->", e["repo"], good[0][1][:2])
+        else:
+            log("HOLD", e["role"], "кандидатов:", len(good), [g[0] for g in good][:6])
+    json.dump(out, open(CH + "/recomplect_resolve.json", "w"), ensure_ascii=False, indent=1)
+    json.dump(m, open(CH + "/recomplect_manifest_resolved.json", "w"), ensure_ascii=False, indent=1)
+
 def phase_stop(a, m):
     need_owner("stop")
     r = sh("supervisorctl status"); stopped = []
@@ -212,7 +249,7 @@ def phase_optimize(a, m):
     json.dump(cfg, open(NOX + "/state/recomplect_optimize.json", "w"), indent=1)
     log("optimize-конфиг записан:", cfg["llama_flags"])
 
-PHASES = {"plan": phase_plan, "stop": phase_stop, "purge": phase_purge, "download": phase_download,
+PHASES = {"plan": phase_plan, "resolve": phase_resolve, "stop": phase_stop, "purge": phase_purge, "download": phase_download,
           "link": phase_link, "start": phase_start, "optimize": phase_optimize, "rollback": phase_rollback}
 
 def main():
@@ -223,7 +260,9 @@ def main():
     ap.add_argument("--workers", default="8")
     a = ap.parse_args()
     m = load_manifest(a.manifest)
-    order = ["plan", "stop", "purge", "download", "link", "start", "optimize"] if a.phase == "all" else [a.phase]
+    rm = CH + "/recomplect_manifest_resolved.json"
+    if os.path.exists(rm) and a.phase != "resolve": m = load_manifest(rm)
+    order = ["plan", "resolve", "stop", "purge", "download", "link", "start", "optimize"] if a.phase == "all" else [a.phase]
     for ph in order:
         log("=== фаза", ph)
         PHASES[ph](a, m)
