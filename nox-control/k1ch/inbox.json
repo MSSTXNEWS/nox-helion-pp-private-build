@@ -13,5 +13,10 @@
   "id": "s005",
   "type": "sh",
   "cmd": "cd /workspace/nox; ls -la --time-style=+%H:%M channel | grep -i recomplect; ls -d _quarantine_* 2>&1; du -sh _quarantine_* 2>/dev/null; ls models | head -60; du -sh models/* 2>/dev/null | sort -h | tail -12; ls -la models/ROLES.json*; ls models/*/ 2>/dev/null | grep -i -E 'pro-it|T-pro|Nemotron|Bolt|Flint|Hy-MT|Search' ; head -c 1500 channel/recomplect_download_receipts.json 2>&1; for f in $(ls -t channel/recomplect_2*.log 2>/dev/null | head -2); do echo == $f; head -60 $f; done"
+ },
+ {
+  "id": "s006",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/models; find cascade17 -type f -size +50M -printf '%s %p\\n' | awk '{printf \"%.2f GiB %s\\n\",$1/1073741824,$2}'; echo ==ROLES; cat ROLES.json; echo ==receipts; python3 -c \"import json;[print(r['role'],r['file'].split('/')[-1],r['sha256'][:12]) for r in json.load(open('/workspace/nox/channel/recomplect_download_receipts.json'))]\"; echo ==s37; du -sh synergy37/* 2>/dev/null | sort -h | tail -12; ls -la --time-style=+%d.%m synergy37 | head -20; echo ==llama; ps aux | grep -E 'llama-server' | grep -v grep | awk '{print $2,$11,$12,$13,$14,$15,$16}' | head; ls /workspace/nox/control_repo/deploy/model_map_cascade_v17.json /workspace/nox/state/recomplect_optimize.json 2>&1; df -h /workspace | tail -1"
  }
 ]
