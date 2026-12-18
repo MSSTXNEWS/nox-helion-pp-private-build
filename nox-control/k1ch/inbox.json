@@ -1,11 +1,5 @@
 [
  {
-  "id": "cat02",
-  "type": "sh",
-  "timeout": 100,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nfor i in 1 2 3 4 5 6 7 8 9 36; do echo \"== seg$i\"; tail -c 330 channel/seg$i.log 2>/dev/null | tr '\\r' '\\n' | tail -4; done\necho == receipts; ls -la state/seg*receipt* 2>/dev/null; python3 -c \"\nimport json;print(json.dumps(json.load(open('state/seg1_receipt.json')),ensure_ascii=False)[:700])\" 2>&1|head -3\necho == segall; head -c 900 channel/seg_all.sh"
- },
- {
   "id": "cat03",
   "type": "sh",
   "timeout": 100,
@@ -58,5 +52,11 @@
   "type": "sh",
   "timeout": 110,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nS=state/rebuild_20261218\necho '== du top (nox)'; timeout 50 du -x -d1 -BG /workspace/nox 2>/dev/null | sort -rn | head -22\necho '== du /workspace other'; timeout 20 du -x -d1 -BG /workspace 2>/dev/null | sort -rn | head -8\necho '== big files >=300M not under models/'; timeout 40 find /workspace -xdev -type f -size +300M -not -path '/workspace/nox/models/*' -printf '%s\\t%TY-%Tm-%Td\\t%p\\n' 2>/dev/null | sort -rn | awk -F'\\t' '{printf \"%.2f %s %s\\n\",$1/2^30,$2,substr($3,1,120)}' | head -45\necho '== models dirs'; du -x -d2 -BM /workspace/nox/models 2>/dev/null | sort -rn | head -30\necho '== other weight exts'; find /workspace /root /tmp -xdev -type f \\( -name '*.gguf' -o -name '*.safetensors' -o -name '*.pt' -o -name '*.pth' -o -name '*.ckpt' \\) -size +50M -not -path '/workspace/nox/models/*' 2>/dev/null | head -20\necho '== old logs/bak'; find /workspace/nox -xdev \\( -name '*.bak_*' -o -name '*.bak' \\) -mtime +7 2>/dev/null | wc -l; find /workspace/nox -xdev -name '*.log' -size +50M 2>/dev/null | head -10"
+ },
+ {
+  "id": "r004",
+  "type": "sh",
+  "timeout": 110,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nS=state/rebuild_20261218; J=$S/actions.jsonl\nlog(){ printf '{\"ts\":\"%s\",\"step\":\"stop\",\"what\":\"%s\",\"res\":\"%s\"}\\n' \"$(date -u +%FT%TZ)\" \"$1\" \"$2\" >> $J; }\nmkdir -p $S\nfor p in nox_web_server nox_web_frontend nox_web_legal nox_web_research nox_subagents_scaler nox_task_admin nox_runtime_activity nox_runtime_optimizer nox_api_bridge nox_model_proxy nox_model_manager nox_mem nox_rerank nox_bge_m3_embed nox_searxng nox_cascade_draft_recovery; do\n  r=$(supervisorctl stop $p 2>&1 | tail -1); log $p \"$r\"; echo \"$r\"\ndone\nsleep 3\n# manual llama/ik_llama processes by PID, only if cmdline is under /workspace/nox/bin\nfor pid in $(pgrep -f '/workspace/nox/bin/(ik_)?llama-server' ); do\n  c=$(tr '\\0' ' ' < /proc/$pid/cmdline 2>/dev/null); case \"$c\" in /workspace/nox/bin/*) echo \"TERM $pid $(echo $c | cut -c1-90)\"; log \"pid$pid\" \"TERM\"; kill -TERM $pid;; esac\ndone\nsleep 20\nfor pid in $(pgrep -f '/workspace/nox/bin/(ik_)?llama-server'); do echo \"KILL $pid\"; log \"pid$pid\" \"KILL\"; kill -KILL $pid; done\nsleep 3\necho '== left nox procs'; ps -eo pid,etimes,rss,cmd | grep -E 'workspace/nox|litellm' | grep -v grep | cut -c1-140\necho '== sup'; supervisorctl status | awk '{print $1,$2}'\necho '== gpu'; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader\necho '== chan'; ls channel | head -5; ls -l channel/STOP 2>&1 | head -1\n"
  }
 ]
