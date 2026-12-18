@@ -1,0 +1,1 @@
+{"embedder":"http","embed_url":"http://127.0.0.1:8082/embed","flashrank_model":"ms-marco-MiniLM-L-12-v2","cache_dir":"/workspace/nox/models/memory/flashrank_cache","note":"flashrank-модель скачивается при первом rerank (кэш в cache_dir); альтернативный реранкер — сервис nox_rerank (supervisor, nox_mem.conf)"}

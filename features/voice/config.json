@@ -1,0 +1,5 @@
+{"asr_default":"gigaam","gigaam_model":"gigaam-v3-e2e-rnnt","gigaam_path":"/workspace/nox/models/voice/gigaam-v3",
+ "whisper_path":"/workspace/nox/models/voice/whisper-large-v3-turbo","whisper_status":"HOLD: в каталоге нет model.bin (проверить/докачать)",
+ "tts_default":"piper","piper_model":"/workspace/nox/models/tts/ru_RU-dmitri-medium.onnx",
+ "kokoro_model":"/workspace/nox/models/voice/kokoro-tts/onnx/kokoro.onnx","kokoro_voices":"/workspace/nox/models/voice/kokoro-tts/voices","kokoro_voice":"af_sarah","kokoro_status":"HOLD: каталог onnx/ пуст (веса не скачаны)",
+ "vad_model":"/workspace/nox/models/vad/silero_vad.onnx"}
