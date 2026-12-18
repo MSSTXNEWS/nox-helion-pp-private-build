@@ -69,7 +69,7 @@ def tick():
     rsv = reserves()
     if not rsv["ok"]: journal(NAME, "reserve_breach", **rsv)
     l1 = jload(os.path.join(STATE, "gpu_lease.json")); l2 = os.path.exists(os.path.join(STATE, "admission", "gpu0.0.lock"))
-    if bool(l1) != l2: journal(NAME, "gpu_owner_mismatch", gpu_lease=bool(l1), admission_lock=l2)
+    if bool(l1) and not l2: journal(NAME, "gpu_owner_mismatch", gpu_lease=bool(l1), admission_lock=l2)
     process_blockers(st)
     st["last"] = {"ts": iso(), "problems": problems, "reserves": rsv}
     atomic_write(STATE_F, json.dumps(st, ensure_ascii=False, indent=1))
