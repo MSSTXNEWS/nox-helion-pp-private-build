@@ -31,9 +31,9 @@ def run_cycle(p, force=False, caller=C.call, mode=None):
             m = cal.metrics()
             goal = f"Дай план из 3 шагов, как набрать больше разрешённых пар прогноз/факт для калибровки (сейчас {m['resolved']})."
             pid = cal.bet("think_critic:probe"); t0 = now()
-            r = C.think_critic(p, goal, "NOX. Кратко.", caller=caller)
+            r = C.think_critic(p, goal, "NOX. Кратко.", caller=caller, busy=lambda: chat_busy(p) or stop_active(p))
             ms = int((now() - t0) * 1000)
-            if stop_active(p) or r.get("critic_ok") is None: out["llm"] = "aborted"
+            if r.get("critic_ok") is None: out["llm"] = "yielded_not_counted"
             else:
                 out["resolve"] = cal.resolve(pid, r["critic_ok"], ms); out["llm"] = {k: r.get(k) for k in ("stage", "verdict", "verdict_from", "critic_ok", "think", "critic")}
                 bg.upsert("probe:think_critic", f"последняя проба: verdict={r['verdict']}", 0.6 if r["critic_ok"] else 0.3, f"calibration:{pid}", "авто-проба цикла")

@@ -124,3 +124,13 @@ class TestProbe(B):
     def test_stop(self):
         from nox_organism_core.extras import probe_moderation as P
         os.makedirs(os.path.dirname(self.p.stop)); open(self.p.stop, "w").close(); self.assertEqual(P.probe(self.p)["skipped"], "STOP")
+
+class TestYield(B):
+    def test_yield_not_counted(self):
+        import nox_organism_core.extras.cycle as m
+        m.reserves = lambda p: {"vram_free_gb": 4.0, "ok": True}; calls = {"n": 0}
+        def busy(p): calls["n"] += 1; return calls["n"] > 1       # свободно на входе цикла, занято после think
+        m.chat_busy = busy
+        def caller(p, mo, s, u, **k): return {"ok": True, "text": "план", "content": "план", "reasoning": "", "ms": 1}
+        r = CY.run_cycle(self.p, mode="live", caller=caller)
+        self.assertEqual(r["llm"], "yielded_not_counted"); self.assertEqual(r["calibration"]["resolved"], 0)

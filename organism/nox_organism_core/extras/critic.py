@@ -6,7 +6,7 @@ from ..common import *
 
 URL = os.environ.get("NOX_PROXY_URL", "http://127.0.0.1:8200/v1/chat/completions")
 MIN_TOK = {"mind": 1800, "analyze": 1800, "think": 600, "reflex": 80}
-TMO = {"analyze": (75, 100), "mind": (75, 100), "think": (45, 100), "reflex": (12, 12)}   # (min, max) c
+TMO = {"analyze": (100, 100), "mind": (100, 100), "think": (45, 100), "reflex": (12, 12)}   # (min, max) c
 _V = re.compile(r"(?im)^\W*(?:verdict|вердикт)?\W*\b(PASS|FIX)\b")
 _VL = re.compile(r"(?i)(?:verdict|вердикт)\s*[:=]\s*(PASS|FIX)\b")
 
@@ -46,11 +46,12 @@ def call(p, model, system, user, max_tokens=None, timeout=None, opener=urlopen):
     if not c and not rs: return {"ok": False, "why": "EMPTY", "ms": ms, "max_tokens": mt, "timeout": to}
     return {"ok": True, "content": c, "reasoning": rs, "text": c or rs, "had_content": bool(c), "ms": ms, "max_tokens": mt, "timeout": to}
 
-def think_critic(p, goal, prefix="", caller=call):
+def think_critic(p, goal, prefix="", caller=call, busy=lambda: False):
     """think -> analyze. critic_ok=True ТОЛЬКО если analyze вернул разбираемый PASS/FIX. reflex — отдельное поле, вердикт не подменяет."""
     t = caller(p, "think", (prefix + "\nКороткий план в 3 шага.").strip(), goal)
     if not t["ok"]: return {"stage": "think", "think": _brief(t), "verdict": "NO_VERDICT", "critic_ok": False, "ok": False}
     plan = t["text"][-700:]
+    if busy(): return {"stage": "yielded", "ok": False, "think": _brief(t), "verdict": "NO_VERDICT", "critic_ok": None}   # чат/STOP появились: уступаем, пробу не засчитываем
     a = caller(p, "analyze", "Ты независимый критик. Найди конкретные изъяны плана. Первая строка ответа: PASS или FIX, затем одно предложение.", plan)
     if not a["ok"]: v, src = "NO_VERDICT", None
     else: v, src = verdict(a["content"], a["reasoning"])
