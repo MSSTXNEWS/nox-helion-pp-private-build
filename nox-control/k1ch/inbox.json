@@ -64,5 +64,11 @@
   "type": "sh",
   "timeout": 150,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho ==LOG1; tail -15 channel/safety_dl.log\nsed -i 's/want=.*/want=sys.argv[1:]/; s/max_workers=16/max_workers=100/' channel/safety_dl.py\nfor n in llama-guard-3-1b shieldgemma-2b gliner gliner25-multi chatterbox-mtl prompt-guard qwen3guard-4b; do\n  nohup env HF_HUB_ENABLE_HF_TRANSFER=0 python3 channel/safety_dl.py $n > channel/dl_$n.log 2>&1 &\ndone\necho launched; df -h /workspace | tail -1\necho ==WHERE; timeout 100 grep -rIl \"safety_models\" web ops agent --exclude-dir=node_modules --exclude=*.log 2>/dev/null | head -6"
+ },
+ {
+  "id": "s033",
+  "type": "sh",
+  "timeout": 150,
+  "cmd": "cd /workspace/nox; echo ==CAT; timeout 100 find . -maxdepth 4 \\( -iname '*catalog*' -o -iname '*каталог*' -o -iname '*ready_code*' -o -iname '*ready_build*' -o -iname '*READY_BUILDS*' \\) -not -path './models/*' -not -path './proxy/*' -not -path '*/node_modules/*' -not -path './data/*' -printf '%s %p\\n' 2>/dev/null | head -30\necho ==COUNTS; for f in docs/CONCEPT_CATALOG_247_20261201.md docs/CONCEPT_READY_BUILDS_20261201.md CONCEPT_CATALOG_247_20261201.md CONCEPT_READY_BUILDS_20261201.md; do [ -f $f ] && { echo $f; wc -l $f; head -c 500 $f; echo; }; done\necho ==DL; tail -3 channel/dl_*.log channel/safety_dl.log 2>/dev/null | tail -40; df -h /workspace | tail -1"
  }
 ]
