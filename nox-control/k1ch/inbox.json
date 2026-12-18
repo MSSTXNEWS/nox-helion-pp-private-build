@@ -106,5 +106,11 @@
   "type": "sh",
   "timeout": 60,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncat > launch/pkg_wave.py <<'Q'\nimport json,glob,subprocess,sys,os,time\nW=sys.argv[1]; lo,hi=map(int,W.split('-')); R='/workspace/nox'; V=R+'/venv_pkg'; rec=[]\nif not os.path.exists(V+'/bin/python'): subprocess.run(['python3','-m','venv',V],check=True)\nfor m in sorted(glob.glob(R+'/pkg/[0-9][0-9][0-9]_*/META.json')):\n    d=json.load(open(m)); n=d.get('no',0)\n    if not (lo<=n<=hi): continue\n    f=d.get('file','')\n    if not (f.endswith('.whl') and d.get('hash_match') and d.get('status','OK')=='OK'): rec.append({'no':n,'name':d['name'],'result':'skipped_non_wheel_or_hold'}); continue\n    r=subprocess.run([V+'/bin/pip','install','-q','--disable-pip-version-check',os.path.dirname(m)+'/'+f],capture_output=True,text=True,timeout=900)\n    rec.append({'no':n,'name':d['name'],'ver':d.get('ver'),'rc':r.returncode,'tail':(r.stderr or '')[-160:]})\njson.dump({'ts':time.strftime('%FT%TZ'),'wave':W,'venv':V,'rollback':'rm -rf '+V,'items':rec},open(R+'/state/pkg_wave_%s.json'%W,'w'),ensure_ascii=False,indent=1)\nprint('done',W,sum(1 for x in rec if x.get('rc')==0),'/',len(rec))\nQ\nsetsid nohup python3 launch/pkg_wave.py 3-12 > channel/pkgwave_3-12.log 2>&1 &\nsleep 2; echo started; df -BG --output=avail /workspace | tail -1"
+ },
+ {
+  "id": "sv-launch-15",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ntail -n 3 channel/pkgwave_3-12.log; ls state/pkg_wave_3-12.json 2>&1 | tail -1; python3 -c \"\nimport json;d=json.load(open('state/pkg_wave_3-12.json'));[print(x['no'],x['name'],x.get('rc'),x.get('result','')) for x in d['items']]\" 2>&1 | head -14; pgrep -f \"pkg_wav[e].py\" | wc -l; df -BG --output=avail /workspace | tail -1"
  }
 ]
