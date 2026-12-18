@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-lane-2",
+  "type": "sh",
+  "timeout": 40,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nF=$(ps aux | grep -E 'nox_drive_channel' | grep -v grep | grep -o '/[^ ]*nox_drive_channel[^ ]*\\.py' | head -1); echo F=$F\n[ -z \"$F\" ] && F=$(supervisorctl 2>/dev/null >/dev/null; grep -rh -A3 'program:nox_drive_channel' /etc/supervisor* 2>/dev/null | grep command | head -1)\necho CMD=$F; wc -l \"$F\" 2>&1\nsed -E 's/(ghp_|github_pat_|gho_|sk-|Bearer )[A-Za-z0-9_\\-]{6,}/\\1<REDACTED>/g; s/((token|secret|password|key)[A-Za-z_]*[ =:\"'\"'\"']+)[A-Za-z0-9_\\-]{12,}/\\1<REDACTED>/Ig' \"$F\" 2>/dev/null | head -130"
+ }
+]
