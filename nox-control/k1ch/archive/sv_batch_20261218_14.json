@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-lane-3",
+  "type": "sh",
+  "timeout": 40,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nsed -E 's/(ghp_|github_pat_|gho_|sk-|Bearer )[A-Za-z0-9_\\-]{6,}/\\1<REDACTED>/g; s/((token|secret|password|key)[A-Za-z_]*[ =:\"'\"'\"']+)[A-Za-z0-9_\\-]{12,}/\\1<REDACTED>/Ig' channel/nox_drive_channel.py | sed -n '128,242p'\nps aux | grep -E 'nox_control_poll|k1ch' | grep -v grep | cut -c1-200 | head -3\nF=$(ls /workspace/nox/*/nox_control_poll* /workspace/nox/nox_control_poll* 2>/dev/null | head -1); echo POLL=$F; [ -n \"$F\" ] && sed -E 's/(ghp_|github_pat_|gho_|sk-|Bearer )[A-Za-z0-9_\\-]{6,}/\\1<REDACTED>/g; s/((token|secret|password|key)[A-Za-z_]*[ =:\"'\"'\"']+)[A-Za-z0-9_\\-]{12,}/\\1<REDACTED>/Ig' $F | head -90"
+ }
+]

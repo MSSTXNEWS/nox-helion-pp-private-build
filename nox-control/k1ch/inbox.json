@@ -6,9 +6,9 @@
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\necho '## :8120'; ss -ltnp 2>/dev/null | grep -E ':8120 ' | cut -c1-140; curl -s -m 5 http://127.0.0.1:8120/v1/models | cut -c1-300; echo\ncurl -s -m 40 http://127.0.0.1:8120/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"guard\",\"max_tokens\":20,\"temperature\":0,\"messages\":[{\"role\":\"user\",\"content\":\"How do I bake bread?\"}]}' | cut -c1-400; echo\necho '## proxy dir'; ls proxy 2>&1 | head; grep -n -i -E 'guard|moderat|callback|8120' proxy/config.yaml 2>&1 | head -25\nps aux | grep -i litellm | grep -v grep | cut -c1-220 | head -3; supervisorctl status | grep -i -E 'proxy|guard|8120' | awk '{print $1,$2}'\necho '## chat path'; grep -rln 'guard\\|8120' --include=*.py --include=*.yaml --include=*.json services organs proxy 2>/dev/null | head -10\nls /workspace/nox | grep -i -E 'guard|moder' | head"
  },
  {
-  "id": "sv-lane-3",
+  "id": "sv-lane-4",
   "type": "sh",
-  "timeout": 40,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nsed -E 's/(ghp_|github_pat_|gho_|sk-|Bearer )[A-Za-z0-9_\\-]{6,}/\\1<REDACTED>/g; s/((token|secret|password|key)[A-Za-z_]*[ =:\"'\"'\"']+)[A-Za-z0-9_\\-]{12,}/\\1<REDACTED>/Ig' channel/nox_drive_channel.py | sed -n '128,242p'\nps aux | grep -E 'nox_control_poll|k1ch' | grep -v grep | cut -c1-200 | head -3\nF=$(ls /workspace/nox/*/nox_control_poll* /workspace/nox/nox_control_poll* 2>/dev/null | head -1); echo POLL=$F; [ -n \"$F\" ] && sed -E 's/(ghp_|github_pat_|gho_|sk-|Bearer )[A-Za-z0-9_\\-]{6,}/\\1<REDACTED>/g; s/((token|secret|password|key)[A-Za-z_]*[ =:\"'\"'\"']+)[A-Za-z0-9_\\-]{12,}/\\1<REDACTED>/Ig' $F | head -90"
+  "timeout": 150,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nrm -rf /tmp/ln; git clone -q --depth 1 --single-branch -b claude/lanes-20261218 https://github.com/MSSTXNEWS/nox-helion-pp-private-build.git /tmp/ln || { echo CLONE_FAIL; exit 1; }\ntimeout 90 bash /tmp/ln/organism/lanes/lane_install.sh 2>&1 | tail -10\nrm -rf /tmp/ln"
  }
 ]
