@@ -1,0 +1,20 @@
+[
+ {
+  "id": "sv-mind-3",
+  "type": "sh",
+  "timeout": 150,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\nS=/workspace/nox/tmp/mind_src; git -C $S fetch -q --depth 1 origin claude/nox-mind-20261218 && git -C $S reset -q --hard FETCH_HEAD; git -C $S log --oneline | head -1\necho '## tokens dry'; bash $S/organism/deploy/mind_tokens.sh --dry-run 2>&1 | tail -4\nif bash $S/organism/deploy/mind_tokens.sh --dry-run 2>&1 | grep -q compile_ok; then echo '## tokens apply'; bash $S/organism/deploy/mind_tokens.sh --apply 2>&1 | tail -4; fi\ngrep -c NOX_MIND_HOOK services/nox_svc/life.py; grep -c NOX_MIND_TOKENS services/nox_svc/common.py\nsupervisorctl restart nox_svc_life 2>&1 | tail -2; sleep 10; supervisorctl status nox_svc_life"
+ },
+ {
+  "id": "sv-mind-4",
+  "type": "sh",
+  "timeout": 210,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\necho '## hook proof (cycle by life.tick, mode dry)'; python3 -c \"import json,time;d=json.load(open('state/mind/cycle_latest.json'));print('age_s',int(time.time()-d['ts']),'mode',d['mode'])\"; supervisorctl status nox_svc_life; tail -2 soul/errors.jsonl 2>/dev/null | cut -c1-250\necho live > soul/MIND_MODE\npython3 -I - <<'PY'\nimport sys,json\nsys.path.insert(0,'/workspace/nox/services')\nfrom nox_svc.nox_organism_core.common import Paths\nfrom nox_svc.nox_organism_core.extras import cycle\np=Paths()\nfor i in range(3):\n    r=cycle.run_cycle(p,force=True,mode='live')\n    print(i,json.dumps({k:r.get(k) for k in ('skipped','llm','resolve')},ensure_ascii=False)[:700])\nprint(json.dumps(r.get('calibration'),ensure_ascii=False))\nprint(json.dumps((r.get('continuity') or {}).get('checks')), (r.get('continuity') or {}).get('continuity'), (r.get('continuity') or {}).get('t7_pass'))\nPY\nnvidia-smi --query-gpu=memory.free --format=csv,noheader"
+ },
+ {
+  "id": "sv-uni-2",
+  "type": "sh",
+  "timeout": 120,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\necho '## pods NOT_IMPLEMENTED'; grep -rl NOT_IMPLEMENTED --include=*.py --include=*.json --include=*.sh --exclude-dir=venv --exclude-dir=venv_pkg --exclude-dir=node_modules --exclude-dir=pkg_installed . 2>/dev/null | head -12\nsupervisorctl status | awk '{print $1,$2}' | grep -i pod | head -12\necho '## drafts classes'; python3 -I - <<'PY'\nimport json,collections\nL=collections.Counter(); G=collections.Counter(); S=collections.Counter(); n=0; ex=None\nfor l in open('state/proposals/contracts/drafts.jsonl'):\n    d=json.loads(l); n+=1; L[d.get('lane')]+=1; S[(d.get('observed') or {}).get('source')]+=1\n    for g in d.get('open_gaps',[])[:3]: G[g[:60]]+=1\n    ex=ex or d\nprint(n,'lanes',L.most_common(8)); print('sources',S.most_common(8)); print('gaps',G.most_common(8)); print('apply_allowed',sum(1 for l in open('state/proposals/contracts/drafts.jsonl') if json.loads(l).get('apply_allowed')))\nprint(sorted(ex)); print(json.dumps(ex.get('acceptance_candidates'))[:200], ex.get('handler'))\nPY\necho '## unhold'; cat state/unhold/MODE; python3 -c \"import json;s=json.load(open('state/unhold/status.json'));print(json.dumps({k:s.get(k) for k in ('time','mode','stats','wave')},ensure_ascii=False)[:600])\"; ls state/unhold runbooks 2>&1 | head -20\necho '## venv_pkg'; ls venv_pkg/lib/python3*/site-packages | grep -iE 'dist-info' | sed 's/.dist-info//' | head -45 | tr '\\n' ' '\necho; echo '## npm'; ls pkg_installed/npm | head -5; ls pkg_installed/npm/node_modules 2>/dev/null | wc -l; ls bin | head; echo '## models dir'; ls /workspace/models 2>/dev/null | head -20; grep -E '^  [a-z0-9_.-]+:' llama-swap*.yaml 2>/dev/null | head -20; ls | grep -i swap"
+ }
+]
