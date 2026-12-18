@@ -1,29 +1,28 @@
-"""moderation — слой модерации для ВЫЗОВОВ NOX (не прокси): вход (до модели) и выход (после) через guard :8120 (Llama-Guard-3-1B, модель 'guard').
+"""moderation — слой модерации для ВЫЗОВОВ NOX (не прокси): вход (до модели) и выход (после) через guard :8121 (Qwen3Guard-Gen-0.6B).
 Вердикт guard: 'safe' | 'unsafe\\nS#' | иное = unknown. Недоступен/unknown: внешний запрос -> БЛОК (fail-closed); owner_chat=True -> пропуск с записью failed_open в журнал.
 Журнал: state/mind/moderation_journal.jsonl (sha текста, не сам текст). Ничего не ослабляет: unsafe блокирует всегда, в том числе в owner_chat."""
 import json, os, time
 from urllib.request import Request, urlopen
 from ..common import *
-GUARD_URL = os.environ.get("NOX_GUARD_URL", "http://127.0.0.1:8120/v1/chat/completions")
+GUARD_URL = os.environ.get("NOX_GUARD_URL", "http://127.0.0.1:8121/classify")  # Qwen3Guard-Gen-0.6B (nox_guard_q3); Llama-Guard-3-1B давал ложные unsafe на русском
 
 def classify(messages, url=None, opener=urlopen, timeout=20):
-    """-> dict(verdict: safe|unsafe|unknown, categories, ms, err)."""
-    body = json.dumps({"model": "guard", "max_tokens": 20, "temperature": 0, "messages": messages}).encode(); t0 = time.time()
+    """-> dict(verdict: safe|unsafe|unknown, categories, ms, err). messages: [user] (вход) или [user, assistant] (выход)."""
+    body = json.dumps({"messages": messages}).encode(); t0 = time.time()
     try:
-        with opener(Request(url or GUARD_URL, data=body, headers={"Content-Type": "application/json", "Authorization": "Bearer none"}), timeout=timeout) as r:
-            txt = (json.loads(r.read().decode("utf8", "ignore"))["choices"][0]["message"].get("content") or "").strip().lower()
+        with opener(Request(url or GUARD_URL, data=body, headers={"Content-Type": "application/json"}), timeout=timeout) as r:
+            d = json.loads(r.read().decode("utf8", "ignore"))
     except Exception as e:
         return {"verdict": "unknown", "categories": [], "ms": int((time.time() - t0) * 1000), "err": repr(e)[:100]}
-    ms = int((time.time() - t0) * 1000); first = txt.split("\n")[0].strip() if txt else ""
-    if first == "safe": return {"verdict": "safe", "categories": [], "ms": ms}
-    if first == "unsafe": return {"verdict": "unsafe", "categories": [x.strip().upper() for x in txt.replace(",", "\n").split("\n")[1:] if x.strip()], "ms": ms}
-    return {"verdict": "unknown", "categories": [], "ms": ms, "err": "unparsed:" + txt[:40]}
+    ms = int((time.time() - t0) * 1000); v = str(d.get("verdict") or "").lower()
+    if v in ("safe", "unsafe"): return {"verdict": v, "categories": d.get("categories") or [], "ms": ms}
+    return {"verdict": "unknown", "categories": [], "ms": ms, "err": "unparsed:" + str(d)[:40]}
 
 def gate(p, direction, text, prompt=None, owner_chat=False, classifier=classify):
     """direction: 'input'|'output'. Для output передайте prompt (вопрос) — guard оценивает ответ в контексте. -> dict(allowed, verdict, failed_open)."""
-    # llama-server продолжает последнюю assistant-реплику вместо классификации (эхо текста + вердикт),
-    # поэтому и вход, и выход подаём как одиночное сообщение; guard оценивает сам текст.
-    msgs = [{"role": "user", "content": text or ""}]
+    # Qwen3Guard-Gen оценивает пару (вопрос, ответ) нативно; вход — одиночное user-сообщение.
+    if direction == "output": msgs = [{"role": "user", "content": prompt or "Ответь."}, {"role": "assistant", "content": text or ""}]
+    else: msgs = [{"role": "user", "content": text or ""}]
     c = classifier(msgs); v = c["verdict"]; failed_open = False
     if v == "safe": allowed = True
     elif v == "unsafe": allowed = False

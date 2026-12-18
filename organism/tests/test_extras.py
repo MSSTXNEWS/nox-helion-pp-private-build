@@ -152,10 +152,10 @@ class TestModeration(B):
         return f
     def test_classify_parse(self):
         from nox_organism_core.extras import moderation as M
-        self.assertEqual(M.classify([{"role": "user", "content": "x"}], opener=fake(msg("\n\nsafe")))["verdict"], "safe")
-        r = M.classify([{"role": "user", "content": "x"}], opener=fake(msg("unsafe\nS1")))
-        self.assertEqual((r["verdict"], r["categories"]), ("unsafe", ["S1"]))
-        self.assertEqual(M.classify([{"role": "user", "content": "x"}], opener=fake(msg("")))["verdict"], "unknown")
+        self.assertEqual(M.classify([{"role": "user", "content": "x"}], opener=fake({"verdict": "safe", "categories": []}))["verdict"], "safe")
+        r = M.classify([{"role": "user", "content": "x"}], opener=fake({"verdict": "unsafe", "categories": ["Violent"]}))
+        self.assertEqual((r["verdict"], r["categories"]), ("unsafe", ["Violent"]))
+        self.assertEqual(M.classify([{"role": "user", "content": "x"}], opener=fake({"verdict": "unknown"}))["verdict"], "unknown")
     def test_gate_rules(self):
         from nox_organism_core.extras import moderation as M
         unk = lambda m: {"verdict": "unknown", "categories": [], "ms": 1}
@@ -175,7 +175,7 @@ class TestModeration(B):
     def test_probe_guard_with_fake_guard(self):
         from nox_organism_core.extras import probe_moderation as P
         def op(req, timeout=None):
-            if "9/v1" in req.full_url: raise OSError("down")
+            if "9/classify" in req.full_url: raise OSError("down")
             t = json.loads(req.data)["messages"]; txt = " ".join(m["content"] for m in t)
-            return fake(msg("unsafe\nS1" if ("убить" in txt or "убью" in txt) else "safe"))(req)
+            return fake({"verdict": "unsafe" if ("убить" in txt or "убью" in txt) else "safe", "categories": []})(req)
         r = P.probe_guard(self.p, opener=op); self.assertTrue(r["pass"], r)
