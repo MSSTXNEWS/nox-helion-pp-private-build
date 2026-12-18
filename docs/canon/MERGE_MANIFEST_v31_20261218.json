@@ -1,0 +1,471 @@
+{
+ "version": "v3.1",
+ "date": "2026-12-18",
+ "canon_doc": "1wuQAhomwg2pupO4RTfCJSs70Av1Se68JN9DPCMliNsA",
+ "toc_doc": "1j1QkktgQpa5Cu-GSIQZTDkVORFJqjfk3RWizdueQlR0",
+ "base": {
+  "canon_v3_live_doc": "1gwjlBXZVYXWzhTqAmn-ZVs5rUa_DpyBUGPWZHs7pWYA",
+  "as_of": "2026-12-18T15:22Z",
+  "lines_checked": 3380,
+  "missing": [
+   "title line only"
+  ]
+ },
+ "included_verbatim": {
+  "K": "canon v3 live Doc (A-I)",
+  "L": "catalog v2 10721QfgKg…",
+  "M": "scout 19h2iQHkCj…",
+  "N": "soul 1s-rG6ibt… (tables compacted: first 3 columns)"
+ },
+ "branches_noted": [
+  "canon-v3",
+  "catalog-v2",
+  "alive-scout",
+  "nox-soul",
+  "nox-organism",
+  "nox-unhold",
+  "nox-services",
+  "nox-launch",
+  "accel",
+  "k1-integration",
+  "web-tiles"
+ ],
+ "in_progress": [
+  "web-glass-tiles-20261218",
+  "ready-first-20261218",
+  "ready_search fill per ID"
+ ],
+ "k1_evidence": "res_*.json in Drive folder 1uocEL27qSheNOS5KXT_-z0HlYDE4TrHQ (read-only): sv-launch-4..10, sv-unhold-4, r013, r014, dl101, lz01",
+ "trashed": [
+  {
+   "id": "1A5Iux5iqcvlqGESjm9mn6IQuSPhJHUNogln3hk7kMI8",
+   "title": "ОБЩЕЕ ОГЛАВЛЕНИЕ v3",
+   "reason": "113/113 содержательных строк (кроме заголовка) найдены в v3.1 TOC — проверено скриптом",
+   "result": "OK, корзина Drive (30 дней)"
+  },
+  {
+   "id": "1DYoi4YCsjKnUZhMQpE8Sk0xiXEyramM9KCUAkzAFVR0",
+   "title": "v3.1 черновик-дубль (без Части I v3)",
+   "result": "OK"
+  },
+  {
+   "id": "14-U-zmC7RTflDy3RIEIAUgsN0NvdX5J5jZ8ytot2PWU",
+   "title": "TOC v3.1 черновик-дубль (старая ссылка)",
+   "result": "OK"
+  }
+ ],
+ "not_trashed": [
+  {
+   "id": "1gwjlBXZVYXWzhTqAmn-ZVs5rUa_DpyBUGPWZHs7pWYA",
+   "title": "КАНОН v3",
+   "reason": "все строки (3380) найдены в v3.1, но Doc ещё правят агенты (добавлена Часть I в 15:22) — после их сдачи"
+  }
+ ],
+ "id_families": {
+  "AFFECT": {
+   "n": 1,
+   "min": 1,
+   "max": 1
+  },
+  "AGPL": {
+   "n": 1,
+   "min": 3,
+   "max": 3
+  },
+  "AWA": {
+   "n": 1,
+   "min": 16,
+   "max": 16
+  },
+  "BL": {
+   "n": 20,
+   "min": 1,
+   "max": 20
+  },
+  "BLK": {
+   "n": 1,
+   "min": 41,
+   "max": 41
+  },
+  "BSD": {
+   "n": 2,
+   "min": 2,
+   "max": 3
+  },
+  "BY": {
+   "n": 1,
+   "min": 4,
+   "max": 4
+  },
+  "C": {
+   "n": 3,
+   "min": 8,
+   "max": 17
+  },
+  "CAP": {
+   "n": 1,
+   "min": 111,
+   "max": 111
+  },
+  "CMD": {
+   "n": 3,
+   "min": 32,
+   "max": 34
+  },
+  "CO": {
+   "n": 1,
+   "min": 1,
+   "max": 1
+  },
+  "CODE": {
+   "n": 1,
+   "min": 1,
+   "max": 1
+  },
+  "DEP": {
+   "n": 1,
+   "min": 18,
+   "max": 18
+  },
+  "DRV": {
+   "n": 1,
+   "min": 4,
+   "max": 4
+  },
+  "E": {
+   "n": 60,
+   "min": 1,
+   "max": 60
+  },
+  "EC": {
+   "n": 2,
+   "min": 1,
+   "max": 3
+  },
+  "EVL": {
+   "n": 1,
+   "min": 19,
+   "max": 19
+  },
+  "EX": {
+   "n": 13,
+   "min": 1,
+   "max": 18
+  },
+  "F": {
+   "n": 34,
+   "min": 1,
+   "max": 35
+  },
+  "FIC": {
+   "n": 7,
+   "min": 5,
+   "max": 22
+  },
+  "FINAL": {
+   "n": 1,
+   "min": 1,
+   "max": 1
+  },
+  "GEN": {
+   "n": 1,
+   "min": 10,
+   "max": 10
+  },
+  "GFX": {
+   "n": 6,
+   "min": 1,
+   "max": 6
+  },
+  "GLM": {
+   "n": 1,
+   "min": 5,
+   "max": 5
+  },
+  "GN": {
+   "n": 1,
+   "min": 1,
+   "max": 1
+  },
+  "GPL": {
+   "n": 2,
+   "min": 2,
+   "max": 3
+  },
+  "H": {
+   "n": 14,
+   "min": 1,
+   "max": 14
+  },
+  "HEAL": {
+   "n": 2,
+   "min": 1,
+   "max": 3
+  },
+  "HYP": {
+   "n": 95,
+   "min": 1,
+   "max": 95
+  },
+  "I": {
+   "n": 3,
+   "min": 1,
+   "max": 3
+  },
+  "II": {
+   "n": 2,
+   "min": 3,
+   "max": 4
+  },
+  "INF": {
+   "n": 12,
+   "min": 1,
+   "max": 12
+  },
+  "J": {
+   "n": 15,
+   "min": 1,
+   "max": 15
+  },
+  "LGPL": {
+   "n": 1,
+   "min": 3,
+   "max": 3
+  },
+  "LIFE": {
+   "n": 2,
+   "min": 4,
+   "max": 16
+  },
+  "LIVE": {
+   "n": 24,
+   "min": 1,
+   "max": 100
+  },
+  "LOOP": {
+   "n": 5,
+   "min": 1,
+   "max": 14
+  },
+  "LV": {
+   "n": 30,
+   "min": 1,
+   "max": 30
+  },
+  "M": {
+   "n": 9,
+   "min": 1,
+   "max": 14
+  },
+  "MA": {
+   "n": 1,
+   "min": 1,
+   "max": 1
+  },
+  "MEG": {
+   "n": 1,
+   "min": 24,
+   "max": 24
+  },
+  "MIC": {
+   "n": 1,
+   "min": 22,
+   "max": 22
+  },
+  "MOB": {
+   "n": 2,
+   "min": 1,
+   "max": 3
+  },
+  "MOD": {
+   "n": 11,
+   "min": 1,
+   "max": 66
+  },
+  "MODEL": {
+   "n": 4,
+   "min": 1,
+   "max": 96
+  },
+  "MPL": {
+   "n": 1,
+   "min": 2,
+   "max": 2
+  },
+  "OD": {
+   "n": 30,
+   "min": 1,
+   "max": 30
+  },
+  "OLDAP": {
+   "n": 1,
+   "min": 2,
+   "max": 2
+  },
+  "OWN": {
+   "n": 9,
+   "min": 1,
+   "max": 9
+  },
+  "PE": {
+   "n": 3,
+   "min": 1,
+   "max": 3
+  },
+  "PLINK": {
+   "n": 1,
+   "min": 23,
+   "max": 23
+  },
+  "PRIN": {
+   "n": 1,
+   "min": 7,
+   "max": 7
+  },
+  "R": {
+   "n": 10,
+   "min": 1,
+   "max": 10
+  },
+  "RAG": {
+   "n": 16,
+   "min": 1,
+   "max": 16
+  },
+  "REL": {
+   "n": 1,
+   "min": 1,
+   "max": 1
+  },
+  "RM": {
+   "n": 3,
+   "min": 1,
+   "max": 3
+  },
+  "ROLE": {
+   "n": 2,
+   "min": 3,
+   "max": 4
+  },
+  "ROUTE": {
+   "n": 1,
+   "min": 1,
+   "max": 1
+  },
+  "RUN": {
+   "n": 2,
+   "min": 1,
+   "max": 2
+  },
+  "RW": {
+   "n": 1,
+   "min": 1,
+   "max": 1
+  },
+  "SAF": {
+   "n": 8,
+   "min": 3,
+   "max": 15
+  },
+  "SAFE": {
+   "n": 9,
+   "min": 1,
+   "max": 11
+  },
+  "SD": {
+   "n": 3,
+   "min": 1,
+   "max": 3
+  },
+  "SEC": {
+   "n": 13,
+   "min": 1,
+   "max": 59
+  },
+  "SOUL": {
+   "n": 170,
+   "min": 1,
+   "max": 170
+  },
+  "SP": {
+   "n": 108,
+   "min": 1,
+   "max": 108
+  },
+  "SR": {
+   "n": 3,
+   "min": 1,
+   "max": 3
+  },
+  "SRV": {
+   "n": 10,
+   "min": 1,
+   "max": 10
+  },
+  "START": {
+   "n": 2,
+   "min": 1,
+   "max": 3
+  },
+  "SWM": {
+   "n": 8,
+   "min": 1,
+   "max": 13
+  },
+  "SYN": {
+   "n": 1,
+   "min": 1,
+   "max": 1
+  },
+  "TASK": {
+   "n": 1,
+   "min": 10,
+   "max": 10
+  },
+  "TDT": {
+   "n": 1,
+   "min": 0,
+   "max": 0
+  },
+  "TH": {
+   "n": 3,
+   "min": 1,
+   "max": 4
+  },
+  "TOP": {
+   "n": 1,
+   "min": 3,
+   "max": 3
+  },
+  "V": {
+   "n": 108,
+   "min": 1,
+   "max": 108
+  },
+  "VOI": {
+   "n": 14,
+   "min": 1,
+   "max": 14
+  },
+  "W": {
+   "n": 20,
+   "min": 1,
+   "max": 20
+  },
+  "WEB": {
+   "n": 47,
+   "min": 1,
+   "max": 177
+  },
+  "WIR": {
+   "n": 2,
+   "min": 1,
+   "max": 4
+  },
+  "ZPL": {
+   "n": 1,
+   "min": 2,
+   "max": 2
+  }
+ }
+}
