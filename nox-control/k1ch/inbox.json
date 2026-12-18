@@ -1,11 +1,5 @@
 [
  {
-  "id": "d001",
-  "type": "sh",
-  "timeout": 120,
-  "cmd": "cd /workspace/nox/channel; [ -e STOP ] && { echo STOP; exit 0; }\ncat > dl_w.py <<'EOS'\nimport os,glob\nfrom huggingface_hub import snapshot_download as s\nM='/workspace/nox/models'\ndef find(pat):\n    r=[x for x in glob.glob(M+'/**/*',recursive=True) if os.path.isdir(x) and pat in os.path.basename(x).lower()]\n    return r[0] if r else None\nT=[('Qwen/Qwen3Guard-Gen-0.6B',find('qwen3guard-gen-0.6b') or find('qwen3guard-0.6b') or M+'/spec/qwen3guard-gen-0.6b',None),\n ('Qwen/Qwen3Guard-Gen-4B',find('qwen3guard-gen-4b') or find('qwen3guard-4b') or M+'/spec/qwen3guard-gen-4b',None),\n ('onnx-community/Kokoro-82M-v1.0-ONNX',find('kokoro') or M+'/mx/kokoro',None),\n ('mobiuslabsgmbh/faster-whisper-large-v3-turbo',M+'/mx/faster-whisper-large-v3-turbo',None)]\nimport concurrent.futures as cf\ndef go(t):\n    try: s(t[0],local_dir=t[1],max_workers=100); return 'OK '+t[0]+' -> '+t[1]\n    except Exception as e: return 'FAIL '+t[0]+' '+str(e)[:100]\nwith cf.ThreadPoolExecutor(4) as ex:\n    for r in ex.map(go,T): print(r,flush=True)\nEOS\nPY=$(ls /workspace/nox/*venv*/bin/python /workspace/nox/feature_venv/bin/python 2>/dev/null|head -1); [ -z \"$PY\" ] && PY=python3\nnohup nice -n 19 $PY dl_w.py > dl_w.log 2>&1 &\n# рестарт web_server с откатом\nCC=$(find /workspace/nox -name chat_core.py -path \"*pkg/server*\" | head -1); echo CC=$CC\nsupervisorctl restart nox_web_server 2>&1 | tail -1; sleep 25; supervisorctl status nox_web_server\nif ! supervisorctl status nox_web_server | grep -q RUNNING; then cp ${CC}.bak_20261218_integ $CC; supervisorctl restart nox_web_server; sleep 15; echo ROLLBACK; supervisorctl status nox_web_server; fi\ncurl -s -m 5 -o /dev/null -w \"front8081 %{http_code}\\n\" http://127.0.0.1:8081/health; curl -s -m 5 -o /dev/null -w \"proxy %{http_code}\\n\" http://127.0.0.1:8200/v1/models; sleep 1; cat dl_w.log"
- },
- {
   "id": "e001",
   "type": "sh",
   "timeout": 40,
@@ -58,5 +52,11 @@
   "type": "sh",
   "timeout": 100,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\npython3 - <<'Q'\nimport json,collections as C\nd=json.load(open('state/task_admin/registry.json'))\nitems=d.items() if isinstance(d,dict) else enumerate(d)\nc=C.Counter(); cand=[]\nfor k,v in items:\n    if not isinstance(v,dict): continue\n    st=v.get('status'); c[st]+=1\n    if st in ('open','OPEN') and v.get('contract') and not v.get('needs_advisor'):\n        cand.append((k,(v.get('source') or v.get('src') or '')[:40],(v.get('title') or v.get('name') or '')[:60]))\nprint('status',dict(c)); print('cand',len(cand))\nfor x in cand[:50]: print(x)\nprint('keys_sample',list(next(iter(d.values())).keys()) if isinstance(d,dict) else '')\nQ"
+ },
+ {
+  "id": "h001",
+  "type": "sh",
+  "timeout": 100,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho '--- REGISTRY'; python3 - <<'Q'\nimport json\nd=json.load(open('features/REGISTRY.json'))\nit=d.get('features',d) if isinstance(d,dict) else d\nif isinstance(it,dict): it=[dict(id=k,**(v if isinstance(v,dict) else {'v':v})) for k,v in it.items()]\nfor x in it: print(str(x.get('id') or x.get('name'))[:28], '|', str(x.get('status'))[:14], '|', str(x.get('blocker') or x.get('note') or x.get('hold') or '')[:70])\nQ\necho '--- catalog files'; find /workspace/nox -maxdepth 3 \\( -iname '*catalog*' -o -iname '*segment*' -o -iname 'seg[0-9]*' \\) -not -path '*/models/*' -not -path '*/node_modules/*' 2>/dev/null | head -30\necho '--- seg logs'; ls -t channel/*seg* channel/s0*.log 2>/dev/null | head -12"
  }
 ]
