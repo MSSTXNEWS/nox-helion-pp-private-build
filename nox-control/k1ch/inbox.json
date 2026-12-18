@@ -88,5 +88,11 @@
   "type": "sh",
   "timeout": 100,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\npkill -f launch/pilot_run.py; rm -f state/pilot/RUNNING; echo pilot_stopped_by_launcher; wc -l < state/pilot/results.jsonl; grep -c '\"ok\": true' state/pilot/results.jsonl; python3 launch/pilot_run.py --help >/dev/null 2>&1 & sleep 0\npython3 - <<'Q'\nimport json\nprint(open('state/pilot/results.jsonl').read().splitlines()[-1][:420])\nQ\necho --panel; timeout 60 python3 launch/selfmodel.py panel | python3 -c \"import sys,json;d=json.load(sys.stdin);[print(k,v.get('status'),v.get('value')) for k,v in d.items()]\"\necho --tests; timeout 60 python3 launch/selfmodel.py tests | python3 -c \"import sys,json;d=json.load(sys.stdin);[print(k,v.get('status'),v.get('value'),v.get('pass')) for k,v in d.items()]\"\npython3 launch/hourly_report.py\npython3 - <<'Q'\nimport time\nopen('state/unhold/OWNER_QUEUE.md','a').write(\"\\n## launch %s\\n- Prompt-Guard: ОТЛОЖЕН (нужен HF-токен владельца вручную); замена: Qwen3Guard-Gen 0.6B/4B, llama-guard-3-1b, shieldgemma-2b лежат в models/guard, models/spec; подключение к модерации — за прокси/пересборкой\\n- control vectors: НЕ ИЗМЕРЕНО (нет harness T-S155; гейт-заглушка), остаются выключены\\n- organism MODE: diagnose (apply не включён)\\n- pkg: wheel pyzmq cp312 несовместим с Python 3.10 на K1; пакеты в боевые каталоги не ставились\\n\" % time.strftime('%FT%TZ'))\nQ\nsupervisorctl status | grep -E 'nox_svc_|nox_unhold|nox_role|nox_model_proxy' | awk '{print $1,$2}'"
+ },
+ {
+  "id": "sv-launch-12",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nsleep 20; pkill -f launch/pilot_run.py; rm -f state/pilot/RUNNING; sleep 2; pgrep -f pilot_run.py | wc -l; wc -l < state/pilot/results.jsonl"
  }
 ]
