@@ -1,0 +1,12 @@
+{"source":"docs/NOX_FEATURE_CATALOG.md (66 позиций, снимок 04.12)","rule":"сегмент: скачать (100 потоков) -> поставить в feature_venv/офлайн -> проверить import -> удалить исходники/колёса; живой venv, VRAM и main не трогать",
+"segments":[
+{"n":1,"area":"RAG P0 (pip)","items":[10,11,12,13,14,15,16,17,18,30],"pkgs":["flashrank","bm25s","sqlite-vec","rerankers","fastembed","model2vec","trafilatura","markitdown","ddgs","json-repair"]},
+{"n":2,"area":"Голос P0 (pip)","items":[54,55,56,57,58,59],"pkgs":["faster-whisper","onnx-asr","sherpa-onnx","piper-tts","kokoro-onnx","lingua-language-detector"]},
+{"n":3,"area":"Витрина UI (npm)","items":[35,36,37,38,39,40,41,49,62],"pkgs":["mermaid","echarts","katex","highlight.js","markmap-lib","@hpcc-js/wasm","cytoscape","svg-pan-zoom","marked","dompurify","@ricky0123/vad-web"]},
+{"n":4,"area":"Качество","items":[31,33,34],"pkgs":["outlines","instructor","gliner","presidio-analyzer","ragas"]},
+{"n":5,"area":"Скорость: ik_llama.cpp (CPU, сборка)","items":[4]},
+{"n":6,"area":"Диаграммы D2, эмбед-сервер TEI","items":[43,24]},
+{"n":7,"area":"CPU-картинки stable-diffusion.cpp","items":[45]},
+{"n":8,"area":"PDF Docling/marker, Moondream","items":[20,48]},
+{"n":9,"area":"Серверинг/шлюз (LiteLLM уже стоит :8200)","items":[5,64,65,66]},
+{"n":10,"area":"P2/UNVERIFIED — только по слову владельца","items":[6,7,8,9,21,26,27,28,29,32,42,44,46,47,52,53,61,63]}]}
