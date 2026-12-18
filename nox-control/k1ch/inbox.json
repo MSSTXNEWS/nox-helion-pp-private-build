@@ -1,11 +1,5 @@
 [
  {
-  "id": "s025",
-  "type": "sh",
-  "timeout": 200,
-  "cmd": "set -u; cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nchmod 644 state/nox_subagents/resources.v2.json; ls -l state/nox_subagents/resources.v2.json\nV=proxy/venv/bin; $V/pip install -q -U a2a-sdk 2>&1 | tail -2\n$V/python -c \"import litellm.a2a_protocol.main\" 2>&1 | tail -2 && echo IMPORT_OK\nsupervisorctl restart nox_model_proxy 2>&1 | tail -1; sleep 25\ncurl -s -m 5 http://127.0.0.1:8200/v1/models | head -c 500; echo; tail -4 logs/nox_model_proxy.log"
- },
- {
   "id": "s026",
   "type": "sh",
   "timeout": 240,
@@ -64,5 +58,11 @@
   "type": "sh",
   "timeout": 60,
   "cmd": "cd /workspace/nox; echo ==COUNT; for dd in nox/mech/catalog skills/skills300 skills300 readymade ready_builds state/catalog_247; do [ -d $dd ] && echo $dd $(ls $dd | wc -l); done\nfind . -maxdepth 3 -type d \\( -name 'skills300' -o -name 'readymade' -o -name 'catalog' \\) -not -path './models/*' 2>/dev/null | head\npython3 - <<'P'\nimport json,glob\nfor f in glob.glob('/workspace/nox/state/catalog_247/CATALOG.json')+glob.glob('/workspace/nox/state/ready_verified_catalog.json'):\n    m=json.load(open(f)); print(f,type(m).__name__,len(m))\n    if isinstance(m,dict): print(list(m.keys())[:10])\nP\necho ==DLRES; tail -qn4 channel/dl_*.log | grep -E \"^(OK|FAIL|HAVE)\" | cut -c1-170; ls models/spec models/guard models/mx"
+ },
+ {
+  "id": "s036",
+  "type": "sh",
+  "timeout": 240,
+  "cmd": "set -u; cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncp -n proxy/config.yaml proxy/config.yaml.bak_20261218\ncat > proxy/config.yaml <<'EOF'\nmodel_list:\n  - {model_name: nox,        litellm_params: {model: openai/nox,        api_base: \"http://127.0.0.1:8104/v1\", api_key: none}}\n  - {model_name: tpro,       litellm_params: {model: openai/tpro,       api_base: \"http://127.0.0.1:8110/v1\", api_key: none}}\n  - {model_name: cascade,    litellm_params: {model: openai/cascade,    api_base: \"http://127.0.0.1:8111/v1\", api_key: none}}\n  - {model_name: bolt,       litellm_params: {model: openai/bolt,       api_base: \"http://127.0.0.1:8112/v1\", api_key: none}}\n  - {model_name: translator, litellm_params: {model: openai/translator, api_base: \"http://127.0.0.1:8115/v1\", api_key: none}}\n  - {model_name: mind,       litellm_params: {model: openai/nox,        api_base: \"http://127.0.0.1:8104/v1\", api_key: none}}\n  - {model_name: think,      litellm_params: {model: openai/tpro,       api_base: \"http://127.0.0.1:8110/v1\", api_key: none}}\n  - {model_name: analyze,    litellm_params: {model: openai/cascade,    api_base: \"http://127.0.0.1:8111/v1\", api_key: none}}\n  - {model_name: reflex,     litellm_params: {model: openai/bolt,       api_base: \"http://127.0.0.1:8112/v1\", api_key: none}}\n  - {model_name: translate,  litellm_params: {model: openai/translator, api_base: \"http://127.0.0.1:8115/v1\", api_key: none}}\nlitellm_settings: {drop_params: true, telemetry: false, num_retries: 1, request_timeout: 300}\nrouter_settings:\n  fallbacks:\n    - {mind: [think, reflex]}\n    - {think: [analyze, mind]}\n    - {analyze: [think, mind]}\n    - {reflex: [mind, think]}\n    - {translate: [think]}\nEOF\nsupervisorctl restart nox_model_proxy | tail -1; sleep 25\nfor m in mind think analyze reflex translate; do s=$(date +%s.%N); r=$(curl -s -m 90 http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -d \"{\\\"model\\\":\\\"$m\\\",\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"Ответь одним словом: жив?\\\"}],\\\"max_tokens\\\":12}\" | python3 -c \"import sys,json;d=json.load(sys.stdin);print(d['choices'][0]['message']['content'][:40].replace('\\n',' '),d.get('usage',{}).get('completion_tokens'))\" 2>&1|tail -1); e=$(date +%s.%N); echo $m $(python3 -c \"print(round($e-$s,2))\")s \"$r\"; done\necho ==WIRING; timeout 80 grep -rIn -E \"127\\.0\\.0\\.1:(8097|8104|8200|8813)|localhost:(8097|8104|8200|8813)\" web/pkg/server ops/razum ops/nox_manager agent/nox_ops 2>/dev/null --include=*.py --include=*.json --include=*.env --include=*.sh | cut -c1-170 | head -14\nls /workspace/nox/ops | head -40 | tr '\\n' ' '; ps aux | grep -E \"8790|razum\" | grep -v grep | awk '{print $11,$12,$13}' | head -3\ncurl -s -m 5 http://127.0.0.1:8790/health | head -c 300"
  }
 ]
