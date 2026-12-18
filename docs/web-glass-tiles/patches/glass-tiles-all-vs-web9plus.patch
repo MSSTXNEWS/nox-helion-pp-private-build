@@ -1,0 +1,374 @@
+diff --git a/src/glass-tiles.css b/src/glass-tiles.css
+new file mode 100644
+index 0000000..9a7b481
+--- /dev/null
++++ b/src/glass-tiles.css
+@@ -0,0 +1,74 @@
++/* NOX · стеклянные плитки (кандидат 18.12.2026). Общий компонент .gt: Windows-Store-раскладка размеров, фото-карточка (медиа + стеклянная плашка: название · цена · кнопка), ряд быстрых иконок.
++   Только принципы раскладки; никаких чужих знаков/цветов/шрифтов. Тема D02 (чёрно-янтарная). Все параметры — переменные --gt-* ЭТОГО файла; tokens.css не тронут.
++   Слои стекла: backdrop-filter получает ТОЛЬКО плитка с data-glass (JS держит ≤ --gt-max-live видимых; остальные — плотная тонированная заливка). Рефракция (SVG feDisplacementMap) — только .gt-refract (hero) и только Chromium. */
++:root{
++ --gt-tint:rgb(14 9 4 / .62);           /* плашка под текст: на ЛЮБОМ фоне даёт контраст ≥4.5:1 к --gt-tx (проверено расчётом) */
++ --gt-tint-solid:rgb(18 12 6 / .90);    /* без стекла (fallback / вне экрана / reduced-transparency) */
++ --gt-edge:rgb(255 214 150 / .20);      /* тонкая граница */
++ --gt-edge-hi:rgb(255 236 200 / .55);   /* верхняя specular-кромка */
++ --gt-tx:#f6efe4; --gt-dim:#d4c7b4;
++ --gt-ac:var(--nox-accent,#f0a64a); --gt-ac-ink:#1a1206;
++ --gt-r:var(--nox-radius,16px);
++ --gt-blur:14px; --gt-sat:1.45;
++ --gt-row:clamp(150px,15vw,190px);      /* высота единичной плитки (1×1) */
++ --gt-gap:14px; --gt-max-live:18;
++ --gt-shadow:0 1px 0 rgb(255 255 255 / .06) inset,0 14px 28px -14px rgb(0 0 0 / .85);
++}
++/* ---------- плитка ---------- */
++.gt{position:relative;isolation:isolate;display:block;overflow:hidden;border-radius:var(--gt-r);border:1px solid var(--gt-edge);box-shadow:var(--gt-shadow);color:var(--gt-tx);text-align:left;padding:0;
++ background:linear-gradient(160deg,hsl(var(--hu,30) 48% 24%),hsl(var(--hu,30) 40% 10%));transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,border-color .18s;-webkit-tap-highlight-color:transparent}
++.gt:hover{transform:translateY(-3px);border-color:var(--gt-ac);box-shadow:var(--gt-shadow),0 0 0 1px var(--gt-ac) inset}
++.gt:active{transform:translateY(0) scale(.985)}
++.gt:focus-visible{outline:2px solid var(--nox-accent-2,#ffd08a);outline-offset:2px}
++.gt::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;                         /* specular-блик, следует за курсором (--gx/--gy ставит JS) */
++ background:radial-gradient(120px circle at var(--gx,25%) var(--gy,0%),rgb(255 240 215 / .20),transparent 70%),linear-gradient(180deg,rgb(255 255 255 / .10),transparent 28%);mix-blend-mode:screen;opacity:.9}
++.gt-media{position:absolute;inset:0;z-index:0;display:grid;place-items:center;background:linear-gradient(160deg,hsl(var(--hu,30) 52% 30%),hsl(var(--hu,30) 42% 12%));width:100%;aspect-ratio:auto}
++.gt-media>i,.gt-media>svg{width:34%;max-width:96px;aspect-ratio:1;display:grid;place-items:center;border-radius:26%;font:700 clamp(22px,3vw,34px)/1 var(--nox-font-head,inherit);font-style:normal;background:hsl(var(--hu,30) 62% 56%);color:#10131c;margin-top:-14%}
++.gt-media>svg{background:none;color:hsl(var(--hu,30) 75% 84%);width:38%;max-width:84px}
++.gt-media>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
++.gt-media[data-kind=preview]::before{content:"превью";position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--gt-dim);opacity:.8}
++.gt-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;min-height:0;width:auto;background:var(--gt-tint-solid);border-top:1px solid var(--gt-edge)}
++.gt[data-glass] .gt-cap{background:var(--gt-tint);-webkit-backdrop-filter:blur(var(--gt-blur)) saturate(var(--gt-sat));backdrop-filter:blur(var(--gt-blur)) saturate(var(--gt-sat));border-top-color:var(--gt-edge-hi)}
++.gt-cap b{font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2;min-height:0;color:var(--gt-tx)}
++.gt-cap small{color:var(--gt-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.gt-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
++.gt-price{font-weight:700;color:var(--gt-tx);font-variant-numeric:tabular-nums}      /* слот цены: рисуется ТОЛЬКО если у элемента есть price (решение владельца ждёт) */
++.gt-pill,.gt .mk-st{margin:0 0 0 auto;align-self:auto;min-height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;background:var(--gt-ac);color:var(--gt-ac-ink);border:0}
++.gt-bdg{position:absolute;top:10px;left:10px;z-index:2;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--gt-ac);color:var(--gt-ac-ink)}
++.gt-bar{position:absolute;left:0;right:0;bottom:0;height:4px;z-index:4;background:rgb(255 255 255 / .18)}.gt-bar>i{display:block;height:100%;background:var(--gt-ac)}
++/* ---------- размеры (Windows-Store-принцип): 1×1 · 2×1 · 2×2 · hero ---------- */
++.gt-grid{display:grid;gap:var(--gt-gap);grid-template-columns:repeat(auto-fill,minmax(clamp(132px,38vw,176px),1fr));grid-auto-rows:var(--gt-row);grid-auto-flow:dense}
++.gt-grid>.gt{width:auto;height:auto;min-height:44px}
++.gt-w{grid-column:span 2}.gt-l{grid-column:span 2;grid-row:span 2}.gt-t{grid-row:span 2}
++.gt-l .gt-cap b{font-size:18px}.gt-l .gt-media>i{max-width:132px}
++@media (max-width:767px){.gt-l{grid-column:1/-1;grid-row:span 1}.gt-w{grid-column:1/-1}}
++/* ряд быстрых иконок (принцип «быстрые иконки-плитки» ВК): квадрат-иконка + подпись, прокрутка */
++.gt-quick{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:2px}.gt-quick::-webkit-scrollbar{display:none}
++.gt-q{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;background:none;border:0;color:var(--gt-tx);font:12px/1.2 inherit;text-decoration:none;scroll-snap-align:start;cursor:pointer}
++.gt-q>span.gt{width:64px;height:64px;display:grid;place-items:center;border-radius:20px}.gt-q>span.gt svg{width:28px;height:28px;color:hsl(var(--hu,30) 75% 84%);position:relative;z-index:1}
++.gt-q b{font-weight:500;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++/* маленькая иконка-плитка категории */
++.gt-s{min-height:92px}.gt-s .gt-media>svg,.gt-s .gt-media>i{width:30px;max-width:30px;margin:-18px 0 0}.gt-s .gt-cap{flex-direction:row;align-items:baseline;justify-content:space-between;padding:8px 12px}
++/* ---------- hero ≤260px ---------- */
++.gt-hero{min-height:clamp(180px,22vw,240px);max-height:260px}
++.gt-hero .gt-cap{padding:14px 18px 16px}.gt-hero .gt-cap b{font-size:clamp(20px,2.6vw,30px);-webkit-line-clamp:1}
++.gt-hero .gt-cap p{margin:0;color:var(--gt-dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:60ch}
++/* рефракция: SVG-фильтр (общий, из JS) поверх blur — ТОЛЬКО Chromium и ТОЛЬКО на hero (1–3 слоя) */
++.gt-refract[data-glass=refract] .gt-cap{-webkit-backdrop-filter:url(#gt-refract) blur(6px) saturate(var(--gt-sat));backdrop-filter:url(#gt-refract) blur(6px) saturate(var(--gt-sat))}
++/* ---------- производительность / доступность / fallback ---------- */
++.gt-grid>.gt,.mk-feed>.gt{content-visibility:auto;contain-intrinsic-size:auto var(--gt-row)}
++.gt:hover,.gt:active{will-change:transform}
++@media (hover:none){.gt:hover{transform:none;border-color:var(--gt-edge);box-shadow:var(--gt-shadow)}}
++@media (prefers-reduced-motion:reduce){.gt,.gt:hover,.gt:active{transition:none;transform:none}.gt::after{display:none}}
++@media (prefers-reduced-transparency:reduce){.gt[data-glass] .gt-cap,.gt-refract[data-glass=refract] .gt-cap{background:var(--gt-tint-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
++@media (prefers-contrast:more){.gt{border-color:var(--gt-edge-hi)}.gt-cap{background:#0b0703}}
++@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.gt[data-glass] .gt-cap{background:var(--gt-tint-solid)}}
++/* hold-карточки разделов (Загрузки и др.) — широкая стеклянная плитка со статусом, без выдуманных данных */
++.gt-hold{padding:14px 16px;min-height:120px;background:linear-gradient(160deg,hsl(30 40% 16%),hsl(30 35% 8%))}
++.gt-hold .hold-note{color:var(--gt-dim)}
++.gt-grid>li.gt,.gt-grid>div.gt{display:block}
++.gt-cap wa-button{min-height:44px}
++.gt-grid>.gt>a.gt-media{text-decoration:none}
++.gt-s .gt-cap b{flex:1;min-width:0;-webkit-line-clamp:1}.gt-s .gt-cap small{flex:none;overflow:visible;text-overflow:clip}
++.gt-media[data-kind=preview]::before{font-size:9px}
++.gt-cap wa-button{min-width:44px}.gt .mk-btn{min-height:44px}
+diff --git a/src/glass-tiles.js b/src/glass-tiles.js
+new file mode 100644
+index 0000000..32fe024
+--- /dev/null
++++ b/src/glass-tiles.js
+@@ -0,0 +1,51 @@
++/* NOX · стеклянные плитки: тонкий адаптер (ESM, без зависимостей). Подключает glass-tiles.css, ставит общий SVG-фильтр рефракции (только Chromium),
++   держит не более --gt-max-live стеклянных слоёв одновременно (IntersectionObserver), ведёт блик за курсором. Принципы раскладки — Windows-Store/Dodo/VK; чужих знаков нет.
++   Контракт данных элемента каталога (всё необязательно):
++     image:   { src, alt?, w?, h? }   — НАСТОЯЩЕЕ фото/картинка (src: ./ / https: data:image/). Заглушки сюда не класть.
++     preview: { hue?, glyph?, icon? } — генеративное превью (градиент+глиф); рисуется с пометкой «превью», за фото не выдаётся.
++     price:   { amount, currency?, label? } — слот цены; рисуется ТОЛЬКО если поле есть (ТЗ маркета запрещает цену — решение владельца ждёт).
++     pill:    строка статуса/кнопки (по умолчанию статус); progress: 0..1 — полоса прогресса. */
++export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
++const GT_CSS = new URL('./glass-tiles.css', import.meta.url).href;
++const SAFE_SRC = /^(\.{0,2}\/|https:\/\/|data:image\/(png|jpe?g|webp|avif|gif|svg\+xml)[;,])/i;
++export function ensureCss() { if (typeof document === 'undefined' || document.getElementById('gt-css') || document.querySelector('link[href$="glass-tiles.css"]')) return; const l = document.createElement('link'); l.id = 'gt-css'; l.rel = 'stylesheet'; l.href = GT_CSS; document.head.appendChild(l); }
++const isChromium = () => typeof navigator !== 'undefined' && !!navigator.userAgentData?.brands?.some((b) => /Chromium/i.test(b.brand)) && CSS_OK('url(#x) blur(1px)');
++const CSS_OK = (v) => typeof CSS !== 'undefined' && CSS.supports && (CSS.supports('backdrop-filter', v) || CSS.supports('-webkit-backdrop-filter', v));
++const NO_GLASS = () => !CSS_OK('blur(1px)') || matchMedia('(prefers-reduced-transparency:reduce)').matches;
++
++/* медиа: фото (если контракт image выполнен) либо превью (градиент+глиф), помеченное data-kind */
++export function gtMedia(o) {
++  const im = o.image && typeof o.image.src === 'string' && SAFE_SRC.test(o.image.src) ? o.image : null;
++  if (im) return `<span class="gt-media" data-kind="image"><img src="${esc(im.src)}" alt="${esc(im.alt ?? '')}" loading="lazy" decoding="async"${im.w ? ` width="${+im.w}"` : ''}${im.h ? ` height="${+im.h}"` : ''}>${o.glyph ? '' : ''}</span>`;
++  return `<span class="gt-media" data-kind="preview">${o.glyph ?? ''}</span>`;
++}
++export function priceHtml(p) { if (!p || p.amount == null || Number.isNaN(+p.amount)) return ''; const t = p.label || new Intl.NumberFormat('ru-RU', p.currency ? { style: 'currency', currency: p.currency, maximumFractionDigits: 0 } : {}).format(+p.amount); return `<span class="gt-price">${esc(t)}</span>`; }
++/* gtTile({tag,cls,size:'w|l|t|s',hue,title,sub,glyph,image,price,pill,badge,progress,attrs,label,hero,desc}) → HTML */
++export function gtTile(o) {
++  const tag = o.tag || 'button', size = o.size ? ' gt-' + o.size : '';
++  return `<${tag} class="gt${size}${o.hero ? ' gt-hero gt-refract' : ''}${o.cls ? ' ' + o.cls : ''}" style="--hu:${+o.hue || 0}"${tag === 'button' ? ' type="button"' : ''} ${o.attrs || ''}${o.label ? ` aria-label="${esc(o.label)}"` : ''}>${o.badge ? `<span class="gt-bdg">${esc(o.badge)}</span>` : ''}${gtMedia(o)}<span class="gt-cap"><b>${esc(o.title)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${o.desc ? `<p>${esc(o.desc)}</p>` : ''}${o.price || o.pill ? `<span class="gt-row">${priceHtml(o.price)}${o.pill ? `<span class="gt-pill">${esc(o.pill)}</span>` : ''}</span>` : ''}</span>${o.progress != null ? `<span class="gt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(o.progress * 100)}"><i style="width:${Math.round(o.progress * 100)}%"></i></span>` : ''}</${tag}>`;
++}
++export const gtGrid = (html, cls = '') => `<div class="gt-grid${cls ? ' ' + cls : ''}">${html}</div>`;
++export const gtQuick = (items) => `<div class="gt-quick" role="group">${items.map((i) => `<${i.href ? 'a href="' + esc(i.href) + '"' : 'button type="button"'} class="gt-q" ${i.attrs || ''}><span class="gt" style="--hu:${+i.hue || 0}">${i.glyph || ''}</span><b>${esc(i.title)}</b></${i.href ? 'a' : 'button'}>`).join('')}</div>`;
++
++let live = 0, io = null, inited = false;
++function filterSvg() {
++  if (document.getElementById('gt-svg')) return;
++  /* карта смещения: радиальный градиент (края преломляют сильнее центра) — data-URI, без внешних ресурсов */
++  const map = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><defs><radialGradient id="g"><stop offset=".55" stop-color="#808080"/><stop offset="1" stop-color="#f08080"/></radialGradient></defs><rect width="256" height="256" fill="url(#g)"/></svg>')}`;
++  document.body.insertAdjacentHTML('beforeend', `<svg id="gt-svg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false"><filter id="gt-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="${map}" result="m" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
++}
++function track(el) { io.observe(el); }
++export function initGlass(root = document) {
++  ensureCss();
++  if (NO_GLASS()) return;
++  if (!inited) {
++    inited = true; const refr = isChromium(); if (refr) filterSvg();
++    const max = () => +getComputedStyle(document.documentElement).getPropertyValue('--gt-max-live') || 18;
++    io = new IntersectionObserver((es) => { live = document.querySelectorAll('.gt[data-glass]').length; for (const e of es) { const el = e.target; if (e.isIntersecting && !el.dataset.glass && live < max()) { el.dataset.glass = refr && el.classList.contains('gt-refract') ? 'refract' : '1'; live++; } else if (!e.isIntersecting && el.dataset.glass) { delete el.dataset.glass; live--; } } }, { rootMargin: '80px' });
++    let raf = 0; addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || raf) return; raf = requestAnimationFrame(() => { raf = 0; const t = e.target.closest?.('.gt'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--gx', (e.clientX - r.left) + 'px'); t.style.setProperty('--gy', (e.clientY - r.top) + 'px'); }); }, { passive: true });
++    addEventListener('error', (e) => { const im = e.target; if (im?.tagName === 'IMG' && im.closest('.gt-media')) { const m = im.parentElement; m.dataset.kind = 'preview'; im.remove(); } }, true);  /* битое фото → превью, не пустота */
++    new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches?.('.gt')) track(n); n.querySelectorAll?.('.gt').forEach(track); } }).observe(document.body, { childList: true, subtree: true });
++  }
++  root.querySelectorAll('.gt').forEach(track);
++}
+diff --git a/src/market/market.css b/src/market/market.css
+index d6eab58..d7c2dc5 100644
+--- a/src/market/market.css
++++ b/src/market/market.css
+@@ -92,3 +92,45 @@ nox-market :focus-visible{outline:2px solid var(--mk-ac2);outline-offset:2px}
+ .mk-ico>svg{color:hsl(var(--hu) 70% 82%)}
+ .mk-bigico>svg{width:56px;height:56px}
+ a.mk-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;box-sizing:border-box}
++
++/* TILES-1 (Windows Store / Dodo / VK): размеры плиток hero · large 2×2 · wide 2×1 · medium 1×1; категории и лента — плитками; тап ≥44px */
++.mk-grid{grid-auto-flow:dense}
++.mk-tile.l{grid-column:span 2;grid-row:span 2}
++.mk-tile.w{grid-column:span 2}
++.mk-tile.l .mk-ico{flex:1;aspect-ratio:auto;min-height:0}
++.mk-tile.l .mk-ico i{width:30%}
++.mk-tile.l .mk-tm b{font-size:18px}
++.mk-tile.w .mk-ico{aspect-ratio:2/1}
++.mk-track .mk-tile.l{flex-basis:calc(var(--mk-tile) * 2 + 14px)}
++.mk-tm b{-webkit-line-clamp:2;min-height:2.8em}
++.mk-st{min-height:32px;display:inline-flex;align-items:center;padding:0 14px;background:var(--mk-ac);color:#1a1206;font-weight:700;border:0;border-radius:999px}
++.mk-cats{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
++.mk-cat{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:44px;padding:0 0 10px;text-align:left;overflow:hidden;border-radius:var(--mk-r);background:var(--mk-s1);border:1px solid var(--mk-line)}
++.mk-cat .mk-ico{aspect-ratio:16/9;margin-bottom:6px}
++.mk-cat b,.mk-cat small{padding:0 12px}.mk-cat small{color:var(--mk-dim)}
++.mk-feed{display:grid;max-width:none;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
++.mk-post{flex-direction:column;padding:0;overflow:hidden}
++.mk-post .mk-ico{flex:none;width:100%;border-radius:0;aspect-ratio:16/9}
++.mk-post>div{padding:0 12px 12px}
++.mk-dots button{position:relative}.mk-dots button::after{content:"";position:absolute;inset:-17px -8px}
++@media (max-width:767px){.mk-cols{grid-template-columns:repeat(2,1fr)}.mk-col:first-child{grid-column:1/-1}.mk-tile.l{grid-column:1/-1;grid-row:span 1}.mk-tile.w{grid-column:1/-1}}
++.mk-cats,.mk-feed{flex:none}
++.mk-cat{height:auto;width:auto}
++
++/* GLASS-1: стеклянные плитки (glass-tiles.css) в маркете. Размеры: 1×1 · 2×1 · 2×2; hero ≤260px; в полках одна высота ряда */
++nox-market .mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--mk-tile),1fr));grid-auto-rows:var(--gt-row,170px);grid-auto-flow:dense}
++nox-market .mk-grid .mk-tile{width:auto;height:auto}
++nox-market .mk-track .mk-tile{height:calc(var(--mk-tile) * 1.12);width:var(--mk-tile);flex:0 0 var(--mk-tile)}
++nox-market .mk-track .mk-tile.gt-l,nox-market .mk-track .mk-tile.gt-w{width:calc(var(--mk-tile) * 2 + 14px);flex-basis:calc(var(--mk-tile) * 2 + 14px)}
++nox-market .mk-cats{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));grid-auto-rows:92px}
++nox-market .mk-cat{width:auto}
++nox-market .mk-slide.gt-hero{min-height:clamp(180px,22vw,240px);max-height:260px;padding:0;display:block}
++nox-market .mk-slide .gt-cap{gap:6px;align-items:flex-start}
++nox-market .mk-slide .gt-cap .mk-btn{margin-top:4px}
++nox-market .mk-slide h2{display:none}
++nox-market .mk-col.gt{min-height:140px;display:block}
++nox-market .mk-feed{grid-auto-rows:minmax(150px,auto)}
++nox-market .mk-post.gt{min-height:150px;display:block}
++nox-market .mk-post.gt .gt-cap{position:absolute}
++nox-market .mk-track{align-items:stretch}
++@media (max-width:767px){nox-market .mk-grid .mk-tile.gt-l,nox-market .mk-grid .mk-tile.gt-w{grid-column:1/-1}nox-market .mk-track .mk-tile.gt-l,nox-market .mk-track .mk-tile.gt-w{width:calc(var(--mk-tile) * 1.6);flex-basis:calc(var(--mk-tile) * 1.6)}}
+diff --git a/src/market/market.js b/src/market/market.js
+index acd6282..dbbac85 100644
+--- a/src/market/market.js
++++ b/src/market/market.js
+@@ -2,6 +2,7 @@
+    Без зависимостей. Данные через provider.load(); по умолчанию макет (mock). Модерация: поле item.moderation==='blocked' не отображается (на сервере — основной фильтр). */
+ import { noxCatalog } from './nox-catalog.js';
+ import { icon } from '../icons.js';
++import { gtTile, gtGrid, initGlass, priceHtml } from '../glass-tiles.js';
+ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+ const IC = {
+   home: '<path d="M4 11l8-7 8 7M6 10v10h12V10"/>', apps: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+@@ -46,23 +47,24 @@ class NoxMarket extends HTMLElement {
+   skeleton() { this.wrap.setAttribute('aria-busy', 'true'); this.wrap.innerHTML = `<div class="mk-sk hero"></div><div class="mk-skrow">${'<div class="mk-sk tile"></div>'.repeat(8)}</div>`; }
+   ok(a) { return a.moderation !== 'blocked'; }
+   all() { return (this.data?.shelves || []).flatMap((s) => s.items).filter((a) => this.ok(a)); }
+-  tile(a) { return `<button class="mk-tile" data-app="${esc(a.id)}" style="--hu:${a.hue ?? 220}" aria-label="${esc(a.name)}, ${esc(a.genre)}, ${statusText(a)}">${(a.badges || []).slice(0, 1).map((b) => `<span class="mk-bdg">${esc(b)}</span>`).join('')}<span class="mk-ico">${glyph(a)}</span><span class="mk-tm"><b>${esc(a.name)}</b><small>${esc(a.genre)}</small><span class="mk-st">${statusText(a)}</span></span></button>`; }
+-  shelf(s) { const items = s.items.filter((a) => this.ok(a)); if (!items.length) return ''; return `<section class="mk-shelf" aria-labelledby="sh-${s.id}"><div class="mk-shelf-h"><h3 id="sh-${s.id}">${esc(s.title)}</h3><button class="go" data-a="more" data-id="${s.id}" aria-label="Все: ${esc(s.title)}">›</button><span class="sp"></span><button class="mk-ib" data-scroll="-1" aria-label="Назад">${svg('l')}</button><button class="mk-ib" data-scroll="1" aria-label="Вперёд">${svg('r')}</button></div><div class="mk-track" tabindex="0" role="group" aria-label="${esc(s.title)}">${items.map((a) => `${this.tile(a)}`).join('')}</div></section>`; }
+-  hero() { const h = this.data.hero || []; if (!h.length) return ''; return `<section class="mk-hero" aria-roledescription="карусель" aria-label="Витрина"><button class="mk-arr l" data-hero="-1" aria-label="Предыдущий слайд">${svg('l')}</button><div class="mk-hero-track" tabindex="0">${h.map((s, i) => `<article class="mk-slide" data-i="${i}" style="--hu:${s.hue ?? 220}">${s.mock ? '<span class="mk-mock">макет</span>' : ''}<h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><button class="mk-btn" data-app="${esc(s.appId)}">Подробнее</button></article>`).join('')}</div><button class="mk-arr r" data-hero="1" aria-label="Следующий слайд">${svg('r')}</button><div class="mk-dots">${h.map((_, i) => `<button data-dot="${i}" aria-label="Слайд ${i + 1}" ${i ? '' : 'aria-current="true"'}></button>`).join('')}</div></section>`; }
++  tile(a, sz = '') { const gs = sz === 'l' || sz === 'w' ? sz : ''; return gtTile({ cls: 'mk-tile', size: gs, hue: a.hue ?? 220, title: a.name, sub: a.genre, glyph: glyph(a), image: a.image, price: a.price, pill: statusText(a), badge: (a.badges || [])[0], label: `${a.name}, ${a.genre}, ${statusText(a)}${a.price ? ', ' + priceHtml(a.price).replace(/<[^>]+>/g, '') : ''}`, attrs: `data-app="${esc(a.id)}"` }); }
++  shelf(s) { const items = s.items.filter((a) => this.ok(a)); if (!items.length) return ''; return `<section class="mk-shelf" aria-labelledby="sh-${s.id}"><div class="mk-shelf-h"><h3 id="sh-${s.id}">${esc(s.title)}</h3><button class="go" data-a="more" data-id="${s.id}" aria-label="Все: ${esc(s.title)}">›</button><span class="sp"></span><button class="mk-ib" data-scroll="-1" aria-label="Назад">${svg('l')}</button><button class="mk-ib" data-scroll="1" aria-label="Вперёд">${svg('r')}</button></div><div class="mk-track" tabindex="0" role="group" aria-label="${esc(s.title)}">${items.map((a, i) => this.tile(a, i === 0 ? 'l' : '')).join('')}</div></section>`; }
++  hero() { const h = this.data.hero || []; if (!h.length) return ''; return `<section class="mk-hero" aria-roledescription="карусель" aria-label="Витрина"><button class="mk-arr l" data-hero="-1" aria-label="Предыдущий слайд">${svg('l')}</button><div class="mk-hero-track" tabindex="0">${h.map((s, i) => `<article class="mk-slide gt gt-hero gt-refract" data-i="${i}" style="--hu:${s.hue ?? 220}">${s.mock ? '<span class="mk-mock">макет</span>' : ''}<span class="gt-media" data-kind="preview"></span><div class="gt-cap"><b>${esc(s.title)}</b><p>${esc(s.text)}</p><button class="mk-btn" data-app="${esc(s.appId)}">Подробнее</button></div></article>`).join('')}</div><button class="mk-arr r" data-hero="1" aria-label="Следующий слайд">${svg('r')}</button><div class="mk-dots">${h.map((_, i) => `<button data-dot="${i}" aria-label="Слайд ${i + 1}" ${i ? '' : 'aria-current="true"'}></button>`).join('')}</div></section>`; }
+   chips() { return `<div class="mk-chips" role="group" aria-label="Категории">${(this.data.chips || []).map((c) => `<button class="mk-chip" data-chip="${esc(c)}" aria-pressed="${c === this.chip}">${esc(c)}</button>`).join('')}</div>`; }
+-  cols() { if (!(this.data.collections || []).length) return ''; return `<div class="mk-cols">${(this.data.collections || []).map((c) => `<a class="mk-col" href="#/market/collection/${esc(c.id)}" data-a="col" style="--hu:${c.hue ?? 220}">${esc(c.title)}</a>`).join('')}</div>`; }
+-  feed(from = 0, to = 20) { const f = this.data.feed || []; return f.slice(from, to).map((p) => `<article class="mk-post"><span class="mk-ico" style="--hu:${p.hue ?? 220}"><i>${esc(p.title).slice(0, 1)}</i></span><div><b>${esc(p.title)}</b><p>${esc(p.text)}</p></div></article>`).join(''); }
++  cats() { const it = this.all(), g = (this.data.chips || []).filter((c) => c !== 'Все'); return `<div class="gt-grid mk-cats" role="group" aria-label="Категории">${g.map((c) => { const f = it.filter((a) => a.genre === c); const a0 = f[0] || {}; return gtTile({ cls: 'mk-cat', size: 's', hue: a0.hue ?? 220, title: c, sub: String(f.length), glyph: a0.icon ? icon(a0.icon, 28) : '', attrs: `data-chip="${esc(c)}"` }); }).join('')}</div>`; }
++  cols() { if (!(this.data.collections || []).length) return ''; return `<div class="mk-cols">${(this.data.collections || []).map((c) => `<a class="mk-col gt" href="#/market/collection/${esc(c.id)}" data-a="col" style="--hu:${c.hue ?? 220}"><span class="gt-media" data-kind="preview"></span><span class="gt-cap"><b>${esc(c.title)}</b></span></a>`).join('')}</div>`; }
++  feed(from = 0, to = 20) { const f = this.data.feed || []; return f.slice(from, to).map((p) => gtTile({ tag: 'article', cls: 'mk-post', hue: p.hue ?? 220, title: p.title, desc: p.text, image: p.image, glyph: `<i>${esc(p.title).slice(0, 1)}</i>` })).join(''); }
+   empty(t) { return `<div class="mk-state"><p>${t}</p></div>`; }
+   render() {
+     if (!this.data) return; this.wrap.removeAttribute('aria-busy'); const d = this.data; let h = '';
+     const t = this.tab;
+-    if (this.app) { this.wrap.innerHTML = this.appScreen(this.app); this.bind(); (this.sc() || document.scrollingElement).scrollTop = 0; this.wrap.querySelector('button')?.focus(); return; }
+-    if (t === 'home') h = this.hero() + this.chips() + d.shelves.slice(0, 2).map((s) => this.shelf(s)).join('') + this.cols() + d.shelves.slice(2).map((s) => this.shelf(s)).join('') + `<section><h3 class="mk-h2">Лента</h3>${(d.feed || []).length ? `<div class="mk-feed">${this.feed(0, 5)}</div>` : this.empty('Событий пока нет.')}</section>`;
+-    else if (t === 'apps') { let it = this.all(); if (this.chip !== 'Все') it = it.filter((a) => a.genre === this.chip); if (this.q) it = it.filter((a) => (a.name + ' ' + a.genre).toLowerCase().includes(this.q)); h = `<h1 class="mk-h1">Приложения</h1>${this.chips()}` + (it.length ? `<div class="mk-grid">${it.map((a) => this.tile(a)).join('')}</div>` : this.empty(this.q ? 'Ничего не найдено' : 'В этой категории пока нет приложений')); }
++    if (this.app) { this.wrap.innerHTML = this.appScreen(this.app); this.bind(); initGlass(this.wrap); (this.sc() || document.scrollingElement).scrollTop = 0; this.wrap.querySelector('button')?.focus(); return; }
++    if (t === 'home') h = this.hero() + this.cats() + d.shelves.slice(0, 2).map((s) => this.shelf(s)).join('') + this.cols() + d.shelves.slice(2).map((s) => this.shelf(s)).join('') + `<section><h3 class="mk-h2">Лента</h3>${(d.feed || []).length ? `<div class="mk-feed">${this.feed(0, 5)}</div>` : this.empty('Событий пока нет.')}</section>`;
++    else if (t === 'apps') { let it = this.all(); if (this.chip !== 'Все') it = it.filter((a) => a.genre === this.chip); if (this.q) it = it.filter((a) => (a.name + ' ' + a.genre).toLowerCase().includes(this.q)); h = `<h1 class="mk-h1">Приложения</h1>${this.chips()}` + (it.length ? `<div class="mk-grid">${it.map((a, i) => this.tile(a, i % 13 === 0 ? 'l' : i % 7 === 4 ? 'w' : '')).join('')}</div>` : this.empty(this.q ? 'Ничего не найдено' : 'В этой категории пока нет приложений')); }
+     else if (t === 'themes') h = `<h1 class="mk-h1">Подборки</h1>${this.cols()}` + d.shelves.map((s) => this.shelf(s)).join('');
+     else if (t === 'feed') { h = `<h1 class="mk-h1">Лента</h1>` + ((d.feed || []).length ? `<div class="mk-feed">${this.feed(0, 20)}</div><div class="mk-more"></div>` : this.empty('Событий пока нет. Лента заполнится, когда появятся реальные обновления.')); this.feedN = 20; }
+     else if (t === 'lib') h = `<h1 class="mk-h1">Библиотека</h1>` + this.empty('Разделы NOX встроены и не требуют установки. Отдельных установленных приложений пока нет.') + '<p><a class="mk-btn ghost" href="#/downloads">Открыть «Загрузки»</a></p>';
+-    this.wrap.innerHTML = h; (this.sc() || document.scrollingElement).scrollTop = 0; this.bind();
++    this.wrap.innerHTML = h; (this.sc() || document.scrollingElement).scrollTop = 0; this.bind(); initGlass(this.wrap);
+   }
+   bind() {
+     const ht = this.wrap.querySelector('.mk-hero-track'); if (ht) { ht.addEventListener('scroll', () => { const i = Math.round(ht.scrollLeft / (ht.firstElementChild.offsetWidth + 14)); this.wrap.querySelectorAll('.mk-dots button').forEach((b, k) => b.setAttribute('aria-current', k === i)); }, { passive: true }); this.heroTimer && clearInterval(this.heroTimer); if (!REDUCED()) { this.heroTimer = setInterval(() => { if (!this.matches(':hover,:focus-within') && this.tab === 'home') this.heroGo(1, true); }, 7000); } }
+@@ -73,7 +75,7 @@ class NoxMarket extends HTMLElement {
+   onClick(e) {
+     const t = e.target;
+     const tab = t.closest('[data-tab]'); if (tab) { this.tab = tab.dataset.tab; this.app = null; this.syncNav(); this.render(); return; }
+-    const chip = t.closest('[data-chip]'); if (chip) { this.chip = chip.dataset.chip; this.render(); return; }
++    const chip = t.closest('[data-chip]'); if (chip) { this.chip = chip.dataset.chip; if (chip.closest('.mk-cats')) { this.tab = 'apps'; this.syncNav(); } this.render(); return; }
+     const sc = t.closest('[data-scroll]'); if (sc) { const tr = sc.closest('.mk-shelf').querySelector('.mk-track'); tr.scrollBy({ left: +sc.dataset.scroll * tr.clientWidth * .85, behavior: BEH() }); return; }
+     const hg = t.closest('[data-hero]'); if (hg) { this.heroGo(+hg.dataset.hero); return; }
+     const dot = t.closest('[data-dot]'); if (dot) { const ht = this.wrap.querySelector('.mk-hero-track'); ht.scrollTo({ left: +dot.dataset.dot * (ht.firstElementChild.offsetWidth + 14), behavior: BEH() }); return; }
+@@ -91,7 +93,8 @@ class NoxMarket extends HTMLElement {
+   closePop() { clearTimeout(this.ht); this.pe?.remove(); this.pe = null; }
+   openApp(id) { this.app = id; this.render(); }
+   appScreen(id) { const a = this.find(id);
+-    return a ? `<div class="mk-appv"><button class="mk-btn ghost" data-a="close">‹ Назад</button><div class="mk-apphead"><span class="mk-ico mk-bigico" style="--hu:${a.hue ?? 220}">${glyph(a, 56)}</span><div><h1 class="mk-h1">${esc(a.name)}</h1><small class="mk-dim">${esc(a.genre)} · ${statusText(a)}</small></div></div>${a.href ? `<a class="mk-btn" href="${esc(a.href)}">Открыть</a>` : `<button class="mk-btn" data-a="install">Установить</button>`}<section><h3>Описание</h3><p>${esc(a.desc || 'Нет данных')}</p></section><section><h3>Рейтинг и отзывы</h3><p class="mk-dim">Нет данных. Показываем только реальные отзывы и установки.</p></section></div>` : this.empty('Приложение не найдено') + '<button class="mk-btn ghost" data-a="close">Назад</button>'; }
++    return a ? `<div class="mk-appv"><button class="mk-btn ghost" data-a="close">‹ Назад</button><div class="mk-apphead"><span class="mk-ico mk-bigico" style="--hu:${a.hue ?? 220}">${glyph(a, 56)}</span><div><h1 class="mk-h1">${esc(a.name)}</h1><small class="mk-dim">${esc(a.genre)} · ${statusText(a)}</small></div></div>${a.href ? `<a class="mk-btn" href="${esc(a.href)}">Открыть</a>` : `<button class="mk-btn" data-a="install">Установить</button>`}<section><h3>Описание</h3><p>${esc(a.desc || 'Нет данных')}</p></section>${this.similar(a)}<section><h3>Рейтинг и отзывы</h3><p class="mk-dim">Нет данных. Показываем только реальные отзывы и установки.</p></section></div>` : this.empty('Приложение не найдено') + '<button class="mk-btn ghost" data-a="close">Назад</button>'; }
++  similar(a) { const r = this.all().filter((x) => x.id !== a.id && x.genre === a.genre).slice(0, 8); return r.length ? `<section><h3>Похожие</h3><div class="mk-track" role="group" aria-label="Похожие">${r.map((x) => this.tile(x)).join('')}</div></section>` : ''; }
+   toast(m) { this.querySelector('.mk-toast')?.remove(); const t = document.createElement('div'); t.className = 'mk-toast'; t.setAttribute('role', 'status'); t.textContent = m; this.appendChild(t); setTimeout(() => t.remove(), 3200); }
+ }
+ if (!customElements.get('nox-market')) customElements.define('nox-market', NoxMarket);
+diff --git a/src/pages/history.js b/src/pages/history.js
+index a8e64d2..57de8d2 100644
+--- a/src/pages/history.js
++++ b/src/pages/history.js
+@@ -4,6 +4,7 @@
+    Серверное хранилище тредов чата сюда не подмешивается (только то, что лежит в этом браузере). */
+ import Fuse from '../../vendor/fuse.mjs';
+ import { db, esc, uid, toastUndo, loadScript } from '../lib/db.js';
++import { gtTile, initGlass } from '../glass-tiles.js';
+ const J = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
+ const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+ const okUrl = (u) => { try { return ['http:', 'https:'].includes(new URL(u).protocol); } catch { return false; } };
+@@ -38,9 +39,10 @@ export async function mount(el) {
+   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }), msg = (t) => ($('#hsM').textContent = t);
+   async function paint() {
+     const W = await db.watch.orderBy('ts').reverse().toArray();
+-    $('#hsW').innerHTML = W.length ? `<ul style="list-style:none;padding:0;margin:0">${W.map((w) => `<li class="wow-bar" style="margin:4px 0"><b>${esc(w.title)}</b><span class="dim mono">${fmt(w.pos)} / ${fmt(w.dur || 0)}${w.dur ? ` · ${Math.round(w.pos / w.dur * 100)}%` : ''}</span><span class="sp"></span>${w.url ? `<wa-button size="s" data-open="${esc(w.key)}">Продолжить</wa-button>` : '<span class="dim">локальный файл: откройте его снова в Кинотеатре — позиция вернётся</span>'}<wa-button size="s" appearance="outlined" data-wdel="${esc(w.key)}">Удалить</wa-button></li>`).join('')}</ul>` : '<p class="dim">Пока ничего не смотрели: позиция сохраняется, когда вы смотрите видео в Кинотеатре.</p>';
++    $('#hsW').innerHTML = W.length ? `<div class="gt-grid" style="--gt-row:150px">${W.map((w) => `<div class="gt gt-w" style="--hu:${(w.key || w.title || '').length * 37 % 360}"><span class="gt-media" data-kind="preview"></span><span class="gt-cap"><b>${esc(w.title)}</b><small>${fmt(w.pos)} / ${fmt(w.dur || 0)}</small><span class="gt-row">${w.url ? `<wa-button size="s" data-open="${esc(w.key)}">Продолжить</wa-button>` : '<small>файл: откройте снова в Кинотеатре</small>'}<wa-button size="s" appearance="outlined" data-wdel="${esc(w.key)}">Удалить</wa-button></span></span>${w.dur ? `<span class="gt-bar"><i style="width:${Math.round(w.pos / w.dur * 100)}%"></i></span>` : ''}</div>`).join('')}</div>` : '<p class="dim">Пока ничего не смотрели: позиция сохраняется, когда вы смотрите видео в Кинотеатре.</p>';
+     const B = await db.bookmarks.orderBy('addedAt').reverse().toArray();
+-    $('#hsB').innerHTML = B.length ? B.map((b) => `<li class="wow-bar" style="margin:4px 0"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.title)}</a><span class="dim mono">${esc(new URL(b.url).host)}</span><span class="sp"></span><wa-button size="s" appearance="outlined" data-bdel="${b.id}">Удалить</wa-button></li>`).join('') : '<li class="dim">закладок нет</li>';
++    $('#hsB').innerHTML = B.length ? B.map((b) => `<li class="gt" style="--hu:${new URL(b.url).host.length * 41 % 360};display:block"><span class="gt-media" data-kind="preview"></span><span class="gt-cap"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit"><b>${esc(b.title)}</b></a><small>${esc(new URL(b.url).host)}</small><span class="gt-row"><wa-button size="s" appearance="outlined" data-bdel="${b.id}">Удалить</wa-button></span></span></li>`).join('') : '<li class="dim" style="grid-column:1/-1">закладок нет</li>';
++    $('#hsB').classList.add('gt-grid'); initGlass(el);
+   }
+   async function corpus() {
+     const [docs, books, tracks, graphs, canv, B, W] = await Promise.all([db.docs.toArray(), db.books.toArray(), db.tracks.toArray(), db.graphs.toArray(), db.canvases.toArray(), db.bookmarks.toArray(), db.watch.toArray()]);
+diff --git a/src/pages/home.js b/src/pages/home.js
+index a90bdcd..dbee8e6 100644
+--- a/src/pages/home.js
++++ b/src/pages/home.js
+@@ -2,6 +2,7 @@
+    Ничего не выдумываем: нет данных → н/д. Рабочий стол можно скрыть (персонализация, nox.home.hide). */
+ import { getWorld, WORLDS, getMood } from '../worlds.js';
+ import { ROUTES, byId } from '../routes.js';
++import { icon } from '../icons.js';
+ import { recent, startTour, tourState, showMenu } from '../canon.js';
+ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+ const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+@@ -22,7 +23,7 @@ export function mount(el) {
+     <section class="home-desk" id="hmDesk" aria-label="Рабочий стол" ${hide ? 'hidden' : ''}>
+       <h1 class="hm-h">${greet()}, Создатель</h1>
+       ${tour.done ? '' : `<div class="hm-card hm-first" role="note"><b>Первый запуск</b><span class="dim">Короткий тур по оболочке: ${tour.seen?.length ? 'пройдено шагов ' + tour.seen.length : 'займёт минуту'}.</span><button type="button" class="hm-b" id="hmTour">${tour.seen?.length ? 'Продолжить тур' : 'Начать тур'}</button></div>`}
+-      <div class="hm-row" role="group" aria-label="Быстрые действия">${QUICK.map(([id, t]) => `<a class="hm-b" href="#/${id}" data-quick="${id}">${t}</a>`).join('')}<button type="button" class="hm-b" id="hmMenu">Меню разделов</button></div>
++      <div class="hm-row" role="group" aria-label="Быстрые действия">${QUICK.map(([id, t]) => `<a class="hm-b hm-qt" href="#/${id}" data-quick="${id}">${icon(byId(id)?.icon || 'star', 26)}<span>${t}</span></a>`).join('')}<button type="button" class="hm-b hm-qt" id="hmMenu">${icon('layout-dashboard', 26)}<span>Меню разделов</span></button></div>
+       <div class="hm-grid">
+         <div class="hm-card" id="hmCont"><b>Продолжить работу</b>${contR ? `<a href="#/${contR.id}" class="hm-l">${esc(contR.title)}</a><span class="dim">там вы остановились</span>` : '<span class="dim">пока нечего продолжать</span>'}</div>
+         <div class="hm-card" id="hmRec"><b>Недавние</b>${rec.length ? rec.map((r) => `<a href="#/${r.id}" class="hm-l">${esc(byId(r.id).title)}</a>`).join('') : '<span class="dim">пока пусто</span>'}</div>
+diff --git a/src/pages/section.js b/src/pages/section.js
+index c01916a..66312ff 100644
+--- a/src/pages/section.js
++++ b/src/pages/section.js
+@@ -8,6 +8,7 @@ import { marked } from '../../vendor/marked.esm.js';
+ import DOMPurify from '../../vendor/purify.es.mjs';
+ import { ambilight } from '../lib/ambilight.js';
+ import { REDUCE, db } from '../lib/db.js';
++import { gtTile, gtGrid, initGlass } from '../glass-tiles.js';
+ 
+ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+ const LS = { g(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, s(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } } };
+@@ -38,8 +39,8 @@ async function fillSources(el, signal) {
+     b.innerHTML = r.cls.status === 'LIVE' ? kv(r.data) : `<p class="hold-note" style="margin:8px 0 0">${esc(r.cls.status)}: ${esc(r.cls.reason)}</p>`;
+   }));
+ }
+-const holdCard = (title, reason, extra = '') => `<section class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note" style="margin:8px 0 0">${esc(reason)}</p>${extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''}</section>`;
+-const grid = (cards, min = 320) => `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(${min}px,100%),1fr))">${cards.join('')}</div>`;
++const holdCard = (title, reason, extra = '') => `<section class="panel gt gt-hold" style="--hu:30"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note" style="margin:8px 0 0">${esc(reason)}</p>${extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''}</section>`;
++const grid = (cards, min = 240) => `<div class="tl-grid" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(${min}px,100%),1fr))">${cards.join('')}</div>`;
+ 
+ /* ---- конфиг разделов ---- */
+ const SECTIONS = {
+@@ -127,8 +128,8 @@ const CUSTOM = {
+   favorites(el, sig) {
+     const b = el.querySelector('.cb'), get = () => LS.g('nox.fav', []);
+     const draw = () => { const f = get(); b.innerHTML = `<section class="panel"><p class="dim">Закрепляйте разделы звездой. Хранится локально в браузере (nox.fav). Порядок — стрелками.</p>
+-      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">${f.map((id, i) => { const r = ROUTES.find((x) => x.id === id); return r ? `<li class="panel" data-flip="${id}" data-id="${id}" style="display:flex;gap:8px;align-items:center"><a href="#/${r.id}" style="flex:1">${esc(r.title)}</a><wa-button size="s" data-up="${i}" aria-label="Выше">↑</wa-button><wa-button size="s" data-dn="${i}" aria-label="Ниже">↓</wa-button><wa-button size="s" data-rm="${id}">убрать</wa-button></li>` : ''; }).join('') || '<li class="dim">пусто</li>'}</ul>
+-      <h2 style="font-size:16px;margin-top:16px">Добавить</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${ROUTES.filter((r) => r.id !== 'home' && r.id !== 'search' && !f.includes(r.id)).map((r) => `<wa-button size="s" appearance="outlined" data-add="${r.id}">★ ${esc(r.label)}</wa-button>`).join('')}</div></section>`; };
++      <ul class="gt-grid" style="list-style:none;padding:0;margin:0">${f.map((id, i) => { const r = ROUTES.find((x) => x.id === id); return r ? `<li class="gt" data-flip="${id}" data-id="${id}" style="--hu:${[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0)}"><a href="#/${r.id}" class="gt-media" data-kind="preview" aria-label="${esc(r.title)}"></a><span class="gt-cap"><b>${esc(r.title)}</b><span class="gt-row"><wa-button size="s" data-up="${i}" aria-label="Выше">↑</wa-button><wa-button size="s" data-dn="${i}" aria-label="Ниже">↓</wa-button><wa-button size="s" data-rm="${id}">убрать</wa-button></span></span></li>` : ''; }).join('') || '<li class="dim" style="grid-column:1/-1">закреплённых нет</li>'}</ul>
++      <h2 style="font-size:16px;margin-top:16px">Добавить</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${ROUTES.filter((r) => r.id !== 'home' && r.id !== 'search' && !f.includes(r.id)).map((r) => `<wa-button size="s" appearance="outlined" data-add="${r.id}">★ ${esc(r.label)}</wa-button>`).join('')}</div></section>`; initGlass(b); };
+     b.addEventListener('click', (e) => { const t = e.target.closest('[data-add],[data-rm],[data-up],[data-dn]'); if (!t) return; const f = get(), d = t.dataset;
+       if (d.add) f.push(d.add); if (d.rm) f.splice(f.indexOf(d.rm), 1);
+       if (d.up != null && +d.up > 0) [f[+d.up - 1], f[+d.up]] = [f[+d.up], f[+d.up - 1]];
+@@ -150,7 +151,7 @@ const CUSTOM = {
+   },
+   events(el, sig) {
+     const b = el.querySelector('.cb'), j = LS.g('nox.journal', []).slice(-50).reverse();
+-    b.innerHTML = `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))"><section class="panel"><div style="display:flex;gap:10px;align-items:center"><h2 style="font-size:16px">Журнал действий (локально)</h2><nox-state status="${j.length ? 'LIVE' : 'NA'}" source="localStorage nox.journal" reason="${j.length ? '' : 'действий с согласием ещё не было'}"></nox-state></div><ul class="mono" style="padding-left:18px">${j.map((x) => `<li>${esc(JSON.stringify(x).slice(0, 220))}</li>`).join('') || '<li class="dim">пусто</li>'}</ul></section>${sourceCard('n', 'Уведомления сервера', '/v7/state/notify')}</div>`;
++    b.innerHTML = `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))"><section class="panel"><div style="display:flex;gap:10px;align-items:center"><h2 style="font-size:16px">Журнал действий (локально)</h2><nox-state status="${j.length ? 'LIVE' : 'NA'}" source="localStorage nox.journal" reason="${j.length ? '' : 'действий с согласием ещё не было'}"></nox-state></div><div class="gt-grid" style="--gt-row:96px">${j.map((x) => gtTile({ tag: 'div', hue: 30, size: 'w', title: String(x.action || x.type || x.what || 'действие'), sub: x.ts ? new Date(x.ts).toLocaleString('ru-RU') : '', desc: JSON.stringify(x).slice(0, 120) })).join('') || '<p class="dim" style="grid-column:1/-1">пусто</p>'}</div></section>${sourceCard('n', 'Уведомления сервера', '/v7/state/notify')}</div>`; initGlass(b);
+   }
+ };
+ function toastUndo(fn) {
+diff --git a/src/pages/world.js b/src/pages/world.js
+index 53ffd2a..6adc1c9 100644
+--- a/src/pages/world.js
++++ b/src/pages/world.js
+@@ -12,7 +12,7 @@ export async function mount(el) {
+   <section class="panel" aria-labelledby="wcH"><h2 id="wcH" style="font-size:17px">Страны <span class="dim mono" id="wcN"></span></h2>
+    <div class="wow-bar"><label class="dim" for="wcQ">Поиск (название, ISO-2/ISO-3)</label><input id="wcQ" class="mono" style="min-width:220px" maxlength="40"></div>
+    <div class="wow-cols"><div><div id="wcMap" style="height:380px;max-width:100%" role="img" aria-label="Карта мира"></div></div>
+-   <div><ul id="wcL" style="margin:0;padding:0;list-style:none;max-height:380px;overflow:auto"></ul></div></div>
++   <div><ul id="wcL" class="tl-flags" style="margin:0;padding:0;list-style:none;max-height:380px;overflow:auto"></ul></div></div>
+    <dl id="wcD" class="mono" style="display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:10px 0 0" aria-live="polite"></dl></section>
+   <section class="panel" style="margin-top:14px" aria-labelledby="wlH"><h2 id="wlH" style="font-size:17px">Языки <span class="dim mono" id="wlN"></span></h2>
+    <div class="wow-bar"><label class="dim" for="wlQ">Поиск</label><input id="wlQ" class="mono" style="min-width:200px" maxlength="40"></div>
+diff --git a/src/shell.css b/src/shell.css
+index be72f39..5da1573 100644
+--- a/src/shell.css
++++ b/src/shell.css
+@@ -157,3 +157,15 @@ nox-chat .cluster .col{opacity:.92;transition:opacity .2s}nox-chat .cluster .col
+ @media (prefers-reduced-motion:reduce){nox-chat .cluster .col{transition:none}}
+ /* wa-input с видимо скрытой подписью: доступное имя из label, а не из placeholder/title */
+ wa-input.sr-label::part(form-control-label){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
++
++/* TILES-2: плитки на главной, в разделах и в «Страны и языки»; тап ≥44px; content-visibility для длинных рядов */
++.hm-row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
++.hm-qt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 8px;text-align:center;text-decoration:none;border-radius:var(--nox-radius);border:1px solid var(--nox-line);background:var(--nox-surface);color:var(--nox-text);font:inherit;font-size:12.5px;cursor:pointer}
++.hm-qt svg{color:var(--nox-accent)}
++.hm-qt:hover{box-shadow:var(--nox-glow);transform:translateY(-2px)}
++.tl-grid>:first-child{min-height:160px}
++@media (min-width:900px){.tl-grid>:first-child:not(:only-child){grid-column:span 2}}
++.tl-flags{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
++.tl-flags .wow-item{width:100%;min-height:var(--nox-tap);flex-direction:column;text-align:center;border-radius:var(--nox-radius);border:1px solid var(--nox-line);background:var(--nox-surface)}
++.tiles>*,.mat-grid>*,.tl-grid>*{content-visibility:auto;contain-intrinsic-size:auto 120px}
++@media (hover:none){.hm-qt:hover{transform:none}}
