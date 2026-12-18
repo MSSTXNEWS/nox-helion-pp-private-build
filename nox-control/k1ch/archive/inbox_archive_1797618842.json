@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-mind-5",
+  "type": "sh",
+  "timeout": 190,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\nS=/workspace/nox/tmp/mind_src; git -C $S fetch -q --depth 1 origin claude/nox-mind-20261218 && git -C $S reset -q --hard FETCH_HEAD; git -C $S log --oneline | head -1\nbash $S/organism/deploy/mind_install.sh --apply 2>&1 | tail -4\necho '## K1 role_call source'; grep -n 'def role_call' -A14 services/nox_svc/common.py | cut -c1-200\necho '## hook state'; python3 -c \"import json,time;d=json.load(open('state/mind/cycle_latest.json'));print('age_s',int(time.time()-d['ts']),d['mode'],json.dumps(d.get('calibration')))\"; cat soul/MIND_MODE\necho '## moderation probe'; python3 -I - <<'PY'\nimport sys,json\nsys.path.insert(0,'/workspace/nox/services')\nfrom nox_svc.nox_organism_core.common import Paths\nfrom nox_svc.nox_organism_core.extras import probe_moderation as P\nr=P.probe(Paths())\nprint(json.dumps(r['verdict']));[print(json.dumps({k:c.get(k) for k in ('case','http','content_len','marker_in_content','marker_in_reasoning','refusal_words','ms','preview')},ensure_ascii=False)[:300]) for c in r['cases']]\nPY"
+ }
+]
