@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-lane-1",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nF=$(find /workspace/nox -name nox_drive_channel.py -not -path '*/node_modules/*' | head -1); echo F=$F; wc -l $F\nsed -E 's/(ghp_|github_pat_|gho_|sk-|Bearer )[A-Za-z0-9_\\-]{6,}/\\1<REDACTED>/g; s/((token|secret|password|key)[A-Za-z_]*[ =:\"'\"'\"']+)[A-Za-z0-9_\\-]{12,}/\\1<REDACTED>/Ig' $F | head -140\ngrep -rl 'program:nox_drive_channel' /etc/supervisor* /workspace/nox 2>/dev/null | head -1"
+ }
+]
