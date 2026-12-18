@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-mind-7",
+  "type": "sh",
+  "timeout": 200,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\nS=/workspace/nox/tmp/mind_src; git -C $S fetch -q --depth 1 origin claude/nox-mind-20261218 && git -C $S reset -q --hard FETCH_HEAD; git -C $S log --oneline | head -1\nbash $S/organism/deploy/mind_install.sh --apply 2>&1 | tail -3\nsupervisorctl restart nox_svc_life 2>&1 | tail -1; sleep 8\npython3 -I - <<'PY'\nimport sys,json\nsys.path.insert(0,'/workspace/nox/services')\nfrom nox_svc.nox_organism_core.common import Paths\nfrom nox_svc.nox_organism_core.extras import cycle\np=Paths()\nfor i in range(2):\n    r=cycle.run_cycle(p,force=True,mode='live'); print(i,json.dumps({k:r.get(k) for k in ('skipped','llm')},ensure_ascii=False)[:420])\nprint(json.dumps(r.get('calibration'))); c=r.get('continuity') or {}; print('T7',c.get('continuity'),c.get('t7_pass'),c.get('checks'))\nPY\nwc -l state/mind/mind_predictions.jsonl state/mind/predictions.jsonl; supervisorctl status nox_svc_life; nvidia-smi --query-gpu=memory.free --format=csv,noheader"
+ }
+]
