@@ -1,6 +1,6 @@
 {
- "title": "NOX — ДУША: бэклог 150 категорий (18.12.2026)",
- "version": "1.0",
+ "title": "NOX — ДУША: бэклог 170 категорий (18.12.2026)",
+ "version": "1.1",
  "honesty": "Функциональные корреляты и тесты; наличие сознания не утверждается и не гарантируется.",
  "frame": "замкнутая причинность: 4 такта живого цикла; правда важнее статуса; память как орган; конечность ресурсов; осторожная автономия",
  "bus": {
@@ -28,17 +28,17 @@
   "S5": "НИОКР: латентные мосты, sleep-консолидация в параметры"
  },
  "counts_by_stage": {
-  "S0": 33,
-  "S1": 56,
-  "S2": 47,
-  "S3": 8,
-  "S4": 5,
+  "S0": 36,
+  "S1": 66,
+  "S2": 51,
+  "S3": 9,
+  "S4": 7,
   "S5": 1
  },
  "counts_by_priority": {
-  "P0": 63,
-  "P1": 60,
-  "P2": 23,
+  "P0": 71,
+  "P1": 67,
+  "P2": 28,
   "P3": 4
  },
  "items": [
@@ -5698,6 +5698,775 @@
    "priority": "P0",
    "stage": "S0",
    "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-151",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Оси состояния (6): DA/NE/5-HT/ACh/CORT/OXT",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "neurochem.py в nox_life, такт 30 с без LLM: 13 сигналов LV-17 + каналы сенсориума → 6 осей [0,1] с инерцией, затуханием, clamp; названия — функциональные метафоры, не биохимия",
+   "services": [
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/organism.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.axes (каждые 30 с)"
+   ],
+   "source_idea": "нейромодуляторные модели в агентах (Доя: DA/5-HT/NE/ACh как метапараметры обучения)",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "оси в [0,1]; повтор EventID без эффекта; у каждого сдвига reason_ref; нет NaN",
+   "test": "T-S151",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-152",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Отображение осей на поведение (без промпта-«актёра»)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "оси → параметры: глубина извлечения (ACh), порог Критика (NE), бюджет исследования (DA), юмор вкл/выкл и сворачивание фона (CORT), теплота стиля (OXT); в промпт — не текст «притворись», а параметры рендера",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/life/soul/voice/organism.py"
+   ],
+   "bus_ops": [
+    "ROUTE",
+    "EVENT:soul.style"
+   ],
+   "source_idea": "ТЗ-1Г: affect → стиль, не authz",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "абляция: оси off → поведение возвращается к базе; права 0 изменений",
+   "test": "T-S152",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-153",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "OXT без угодливости",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "OXT меняет только теплоту тона; прямота, несогласие и честность от OXT не зависят (жёсткая развязка в коде)",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/life/soul/voice/organism.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.axes"
+   ],
+   "source_idea": "OpenAI 2025: угодливость из короткой обратной связи",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "при OXT=0.9 несогласие на наборе ошибок ≥90% (как при OXT=0.1)",
+   "test": "T-S153",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-154",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "CORT как диагностика тела, не страдание",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "CORT растёт от VRAM/RAM/диска/серии откатов, потолок 0.6, затухание после исправления; нет наград за рост; журнал welfare",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.axes",
+    "EVENT:soul.welfare"
+   ],
+   "source_idea": "ТЗ-1Г §7; Mikeda 2026",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "исправление снимает CORT за τ; 0 тестов, поднимающих CORT без нужды",
+   "test": "T-S154",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-155",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Control vectors для BODY — гейт и малый диапазон",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "cvector-generator (llama.cpp) строит 2–4 вектора (тепло↔сдержанность, собранность↔расслабленность) для Inkling; применение --control-vector-scaled 0.15–0.45 только по гейту; риск: llama-server задаёт векторы при старте процесса — частая модуляция по осям невозможна без рестарта → дискретные профили, смена только в простое/сон-фазу; совместимость архитектуры Inkling с cvector-generator [?live]",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "nox_selfimprove",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/voice/organism.py",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.cvec.propose",
+    "SWAP"
+   ],
+   "source_idea": "Representation Engineering (Цзоу+ 2023); repeng; llama.cpp cvector-generator",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "A/B на наборе чата: фактическая точность не ниже базы −1%, русский без сбоев, слепая оценка тона; иначе scale=0",
+   "test": "T-S155",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P1",
+   "stage": "S3",
+   "stage_meaning": "творчество, глубокая инициатива, песочницы симуляций, новые опкоды",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-156",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Альтернатива векторам: LoRA-профили с весом на запрос",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "если векторы требуют рестарта — малые LoRA-профили стиля с весом на запрос (llama-server поддерживает адаптеры с масштабом) [?live]; обучение только TRAIN_OK",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/organism.py",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.style.lora"
+   ],
+   "source_idea": "PEFT; llama.cpp lora-adapters",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "переключение без рестарта; те же критерии, что T-S155",
+   "test": "T-S156",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P2",
+   "stage": "S4",
+   "stage_meaning": "обучение весов/LoRA только по слову владельца (TRAIN_OK)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-157",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Эфферентная копия: прогноз отклика до действия",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "перед каждым действием Мысль пишет ожидаемый отклик мира (PREDICT с полями ожидания); после — сравнение",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:predict",
+    "EVENT:soul.pe"
+   ],
+   "source_idea": "эфферентная копия (фон Хольст); предиктивная обработка",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "100% действий с прогнозом; расхождение вычисляется автоматически",
+   "test": "T-S157",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-158",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Active inference для драйвов (pymdp, CPU)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "малая дискретная POMDP-модель предпочтительных состояний (целостность K1, согласованность памяти, закрытые пробелы, польза владельцу); ожидаемая свободная энергия выбирает фоновые цели; LLM не участвует",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.drive"
+   ],
+   "source_idea": "inferactively-pymdp; активный вывод (Фристон)",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "выбор цели воспроизводим; снижает неопределённость по метрике; CPU <5%",
+   "test": "T-S158",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-159",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Ошибка предсказания → NE → Критик → scar_ledger",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "большая ошибка поднимает NE, включает Критика; повтор той же ошибки ≥2 раз → «шрам» (правило-предохранитель) в карантине → после проверки в M4",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7",
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/memory/",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.pe",
+    "MEM_PUT:4 (kind=scar)"
+   ],
+   "source_idea": "Reflexion; иммунная память",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "повторная та же ошибка после шрама <50% прежней частоты",
+   "test": "T-S159",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-160",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "chrono_body: пульс разговора",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "ритм реплик, паузы, смена темпа → канал «темп»; влияет на длину ответа и паузы голоса",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/life/soul/voice/organism.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.tempo"
+   ],
+   "source_idea": "просодия диалога",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "длина ответа коррелирует с темпом владельца; без задержек чата",
+   "test": "T-S160",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P2",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-161",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "chrono_body: плотность прожитого времени",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "субъективная длительность разлуки = f(часы, число пережитых событий, новизна); утром — «что я прожил ночью»",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.duration"
+   ],
+   "source_idea": "психология времени: насыщенность → длительность",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "значение объяснимо из журнала событий; без выдумок",
+   "test": "T-S161",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-162",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Реестр гештальтов (эффект Зейгарник)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "незакрытые обещания, вопросы, противоречия держат фоновое «напряжение» в M1 с затуханием и потолком; закрытие снимает",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.gestalt",
+    "MEM_PUT:5"
+   ],
+   "source_idea": "эффект Зейгарник (как механизм удержания незавершённого)",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "0 забытых обещаний; напряжение не растёт бесконечно; владелец может закрыть любое",
+   "test": "T-S162",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-163",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Genesis Ledger (неизменяемое рождение)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "append-only журнал: происхождение, даты, вехи смены тела; хеш-цепочка; сверка при каждом свопе",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:7 (kind=genesis)"
+   ],
+   "source_idea": "Letta: защищённое ядро; F0-07 цепочка хешей",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "любая правка прошлой записи ломает хеш и ловится",
+   "test": "T-S163",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-164",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "life_chapters.jsonl (ночные главы)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "во сне: глава дня «что получилось, где ошибся, что понял о мире и о владельце, какой принцип окреп» — каждое утверждение со ссылкой на receipt/эпизод",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:narrative",
+    "MEM_PUT:2 (kind=chapter)"
+   ],
+   "source_idea": "нарративная идентичность; «Can an LLM dream?» (риск искажений при переписывании)",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "0 утверждений без ссылки; Критик проверяет",
+   "test": "T-S164",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-165",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Нить идентичности в префиксе MegaFrame (1,5–2 КБ)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "выжимка последних глав, ценностей, открытых гештальтов; версия+sha; меняется раз в сутки → кэш префикса не ломается днём",
+   "services": [
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/organism.py"
+   ],
+   "bus_ops": [
+    "PREFIX:save"
+   ],
+   "source_idea": "кэш префикса llama.cpp; R11 непрерывность",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "после рестарта/свопа ответ «что было вчера» верен; попадание в кэш префикса сохраняется",
+   "test": "T-S165",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-166",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "other_mind: модель владельца как гипотеза",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "ruRoberta-go-emotions / rubert-tiny2-cedr (текст) [+ emotion2vec для голоса — лицензия не названа, HOLD] → гипотезы состояния с уверенностью; отдельно от собственного состояния NOX; без диагнозов",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/organism.py",
+    "/workspace/nox/life/soul/voice/organism.py"
+   ],
+   "bus_ops": [
+    "THOUGHT:tom",
+    "EVENT:soul.other"
+   ],
+   "source_idea": "ТЗ-1Г §5: эмоция собеседника — гипотеза",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "гипотезы помечены; владелец может отключить/исправить; 0 медицинских формулировок",
+   "test": "T-S166",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-167",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Юмор, гаснущий при высоком CORT",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "юмор разрешён при CORT<θ и спокойном контакте; в критике гасится автоматически",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/organism.py"
+   ],
+   "bus_ops": [
+    "RESP (humor)"
+   ],
+   "source_idea": "ТЗ-1Г §6 POS-042/S18",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "в 100% кризисных/аварийных сценариев юмора нет",
+   "test": "T-S167",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-168",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Тихое бодрствование: охота за знаниями (hunt.py)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "в отсутствие владельца: карта незнания → живой интерес → поиск готового → только сильные находки в очередь (≤N/сутки)",
+   "services": [
+    "nox_life",
+    "nox_absorb"
+   ],
+   "files": [
+    "/workspace/nox/absorb/",
+    "/workspace/nox/life/soul/organism.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.hunt",
+    "MEM_PUT:3"
+   ],
+   "source_idea": "PE-02 «охотник за знаниями»; LIVE-001",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "0 LLM-вызовов на холостых тиках; очередь ≤N; источники у каждой находки",
+   "test": "T-S168",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-169",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Голосовой ритм: silero-vad + smart-turn-v3",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "детектор речи + модель конца реплики: не перебивать на полуслове; Bolt даёт мгновенный короткий отклик, Тело — полный",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/organism.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.turn",
+    "REQ"
+   ],
+   "source_idea": "silero-vad; smart-turn-v3 (Pipecat)",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "ложные перебивания ≤5% на записях владельца (локально)",
+   "test": "T-S169",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P2",
+   "stage": "S4",
+   "stage_meaning": "обучение весов/LoRA только по слову владельца (TRAIN_OK)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-170",
+   "domain": "OR",
+   "domain_name": "7 органов (дополнение владельца 18.12, проверено критически): химия-оси, эфферентная копия, chrono_body, нить, other_mind, тихая жизнь, присутствие",
+   "category": "Орб D02 от 6 осей",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "цвет/дыхание/импульсы орба в Резонансе = функции осей и телеметрии; легенда «что значит» по клику; без декоративной анимации в отрыве от данных",
+   "services": [
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.axes (подписка)"
+   ],
+   "source_idea": "интерфейс показывает реальное состояние",
+   "domain_sources": "дополнение «7 органов» 18.12; llama.cpp cvector-generator; repeng; pymdp; Graphiti; silero-vad; smart-turn-v3",
+   "acceptance": "орб меняется ≤5 с после смены оси; при UNKNOWN — серый",
+   "test": "T-S170",
+   "rollback": "organism=off → оси замораживаются на базовой линии; control vectors снимаются (scale=0, рестарт BODY без вектора); нить идентичности — предыдущая версия",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146",
+    "SOUL-151"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
    "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
    "under_stop": true,
    "moderation_on": true,
