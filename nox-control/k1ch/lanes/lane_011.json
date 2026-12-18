@@ -1,0 +1,1 @@
+[{"id": "lane-q36", "type": "sh", "cmd": "cd /workspace/nox/config; for f in runtime_optimizer.json model_assets.v5.json role_graph.v5.json download_catalog.v5.json model_synergy37.json; do echo \"== $f $(wc -c <$f)\"; grep -n -i -E 'qwen3\\.6|qwen3_6|qwen36' $f | cut -c1-220 | head -8; done", "timeout": 40, "ts": 1797629146}]
