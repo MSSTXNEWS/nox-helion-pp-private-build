@@ -97,7 +97,7 @@ class TestCycle(B):
         m.chat_busy = lambda p: False; os.makedirs(os.path.dirname(self.p.stop), exist_ok=True); open(self.p.stop, "w").close()
         self.assertEqual(CY.run_cycle(self.p, force=True)["skipped"], "STOP")
     def test_dry_makes_no_bets(self):
-        self.good_res(); CY.run_cycle(self.p, mode="dry"); self.assertFalse(os.path.exists(os.path.join(self.p.state, "mind", "predictions.jsonl")))
+        self.good_res(); CY.run_cycle(self.p, mode="dry"); self.assertFalse(os.path.exists(os.path.join(self.p.state, "mind", "mind_predictions.jsonl")))
     def test_live_failure_is_recorded_as_failure(self):
         self.good_res()
         r = CY.run_cycle(self.p, mode="live", caller=lambda p, m, s, u, **k: {"ok": False, "why": "EMPTY", "ms": 3})
@@ -134,3 +134,10 @@ class TestYield(B):
         def caller(p, mo, s, u, **k): return {"ok": True, "text": "план", "content": "план", "reasoning": "", "ms": 1}
         r = CY.run_cycle(self.p, mode="live", caller=caller)
         self.assertEqual(r["llm"], "yielded_not_counted"); self.assertEqual(r["calibration"]["resolved"], 0)
+
+class TestMigrate(B):
+    def test_legacy_not_mixed(self):
+        d = os.path.join(self.p.state, "mind"); os.makedirs(d)
+        open(os.path.join(d, "predictions.jsonl"), "w").write(json.dumps({"legacy": 1}) + "\n" + json.dumps({"ev": "bet", "id": "a", "action": "x", "p": 0.7, "exp_ms": 5, "ts": 1}) + "\n" + json.dumps({"ev": "resolve", "id": "a", "action": "x", "p": 0.7, "ok": True, "ms": 5, "exp_ms": 5, "brier": 0.09, "ts": 2}) + "\n")
+        c = PredictionCalibrator(self.p); self.assertEqual(c.metrics()["resolved"], 1)
+        self.assertEqual(len(open(os.path.join(d, "predictions.jsonl")).read().splitlines()), 3)   # старый файл не изменён

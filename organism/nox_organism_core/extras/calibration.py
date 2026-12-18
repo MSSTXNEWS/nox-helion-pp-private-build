@@ -6,8 +6,13 @@ MIN_N = 10   # меньше — t5_pass=None (недостаточно данн�
 
 class PredictionCalibrator:
     def __init__(self, p):
-        self.p = p; self.dir = os.path.join(p.state, "mind"); self.f = os.path.join(self.dir, "predictions.jsonl")
+        self.p = p; self.dir = os.path.join(p.state, "mind"); self.f = os.path.join(self.dir, "mind_predictions.jsonl"); self._migrate(os.path.join(self.dir, "predictions.jsonl"))   # predictions.jsonl на K1 — старый файл другой системы
         self.out = os.path.join(self.dir, "calibration_metrics.json")
+    def _migrate(self, old):
+        """Одноразово: перенести только наши записи (ev=bet/resolve) из старого общего имени; чужие строки не трогаем."""
+        if os.path.exists(self.f) or not os.path.exists(old): return
+        mine = [r for r in jtail(old, 5000) if r.get("ev") in ("bet", "resolve") and "action" in r or r.get("ev") == "resolve"]
+        for r in mine: jappend(self.f, r)
     def suggest_p(self, action):
         hist = [r for r in jtail(self.f, 1000) if r.get("ev") == "resolve" and r.get("action") == action]
         return round((sum(1 for r in hist if r["ok"]) + 1) / (len(hist) + 2), 4), len(hist)
