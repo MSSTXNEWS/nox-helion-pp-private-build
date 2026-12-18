@@ -1,0 +1,5 @@
+id,title,status,reason
+1j1QkktgQpa5Cu-GSIQZTDkVORFJqjfk3RWizdueQlR0,NOX — ОБЩЕЕ ОГЛАВЛЕНИЕ v3.1,оставлен (canTrash=true),21 строка со ссылками в v3.2 отличается только экранированием URL; владелец может убрать в корзину вручную после проверки
+1yw3gGnp1UHAcppK3cb_UInKMod94XTSNzSaaxm4JMW0,NOX_TASK_IN (Doc),заменить содержимое (не удалять файл),содержит пакет TURBO_V5 с отключением модерации (P-д); canTrash=false для коннектора
+1i9kCAkYY7zYjKRQ0HzcsWfkHk1bi7oNV,K1-DRIVE-CHANNEL/IN/task_nox_turbo_v5.json,владельцу убрать в корзину,тот же пакет; canTrash=false
+146EhcZIgpb-fs3u77e3R8R5Cz5Rjphgk,K1-DRIVE-CHANNEL/IN/nox_turbo_all_roles_v5.sh,владельцу убрать в корзину,тот же пакет; canTrash=false

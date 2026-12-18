@@ -1,0 +1,20 @@
+{
+ "version": "v3.2",
+ "date": "2026-12-18",
+ "canon_doc": "139AtK5xQOoliUXC-lGAH3YmkmPEvDBK_5nBINFCnJOk",
+ "toc_doc": "13OUYHwN_NjO-jYGUpfxR7OVCgkaCj1n8h3Vfn4Jr3fw",
+ "md_sha256": "2823cdee941a70e8557be7cfdc38cf1153692d1c223bcfad5df3542c42cb6141",
+ "base": {"canon_v3_live_doc": "1gwjlBXZVYXWzhTqAmn-ZVs5rUa_DpyBUGPWZHs7pWYA", "revision": 14, "as_of": "2026-12-18T16:14Z", "touched": false},
+ "included_verbatim": {
+  "v3-A..K": "canon v3 live copy (incl. K: master plan v8, J: OMNI-SWARM v7, I, H, G)",
+  "L": "catalog v2 (from v3.1)",
+  "M": "scout 190 (from v3.1)",
+  "N": "soul 170 (from v3.1)",
+  "Q": "v3.1 title, intro and its own sections A-J"
+ },
+ "new_sections": {"O": "K1 state with receipts, up to 2026-12-18T16:57Z (res_*.json, hb.json; read-only)", "P": "conflict resolutions a-z + misc", "R": "document maintenance rule (K3 proposal)"},
+ "checks": {"v31_canon_lines_missing_in_v32": 0, "v31_toc_lines_missing_in_toc32": "21 link rows differ only by URL escaping in Docs conversion; v3.1 TOC kept, not trashed"},
+ "drive": {"trashed": ["1wuQAhomwg2pupO4RTfCJSs70Av1Se68JN9DPCMliNsA (canon v3.1)"], "kept": ["1j1QkktgQpa5Cu-GSIQZTDkVORFJqjfk3RWizdueQlR0 (TOC v3.1)"], "permanent_delete": false},
+ "k1_touched": false,
+ "flags": ["printcode TURBO_V5 in NOX_TASK_IN / K1-DRIVE-CHANNEL/IN disables moderation: HOLD, not executed per receipts (unconfirmed)"]
+}
