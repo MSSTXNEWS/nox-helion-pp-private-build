@@ -1,0 +1,1 @@
+[{"id": "lane-gd1", "type": "sh", "cmd": "timeout 200 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/guard_deploy.sh 2>&1 | tail -12", "timeout": 220, "ts": 1797631671}]
