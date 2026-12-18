@@ -1,11 +1,5 @@
 [
  {
-  "id": "s015",
-  "type": "sh",
-  "timeout": 290,
-  "cmd": "sleep 200; cat /workspace/nox/channel/purge_cold.log; echo ==TR; tail -8 /workspace/nox/channel/recomplect_translator.log; echo ==DONE; tail -25 /workspace/nox/channel/cold_then_translator.log; df -h /workspace | tail -1"
- },
- {
   "id": "s016",
   "type": "sh",
   "cmd": "for p in 8104 8110 8111 8112 8115; do echo \":$p $(curl -s -m 3 localhost:$p/health)\"; done; python3 -c \"import json;[print(r['role'],r['file'].split('/')[-1],r['sha256'][:12]) for r in json.load(open('/workspace/nox/channel/recomplect_download_receipts.json')) if r['role']=='TRANSLATOR']\"; ls -la /workspace/nox/models/cascade17/*/ | grep -E 'gguf'; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; free -g | head -2; ls /workspace/nox/models/synergy37 | wc -l; df -h /workspace | tail -1"
@@ -63,5 +57,11 @@
   "type": "sh",
   "timeout": 60,
   "cmd": "cd /workspace/nox; echo ==SIG; python3 - <<'P'\nimport json,os\nc=json.load(open('/workspace/nox/config/runtime_optimizer.json'))\nfor k in ('resource_signal','stop_paths','log_roots','hot_prewarm'): print(k,json.dumps(c.get(k))[:400])\nP\necho ==GREP; grep -n -E \"resource_signal|resources\\.v2|read_json_regular\\(\" ops/nox_runtime_optimizer.py | head -12\necho ==PERMS; find state/nox_subagents state/runtime_optimizer config -maxdepth 1 -type f \\( -perm -g+w -o -perm -o+w \\) -printf '%m %p\\n' | head\necho ==MGRST; for f in $(ls -t state/nox_manager/*.json 2>/dev/null | head -3); do echo $f; head -c 500 $f; echo; done\necho ==FRONT; sed -n 1,30p ops/nox_web8080.py | head -40; grep -n -E \"PORT|8080|argv\" ops/nox_web8080.py | head; ls webserve | head -5\necho ==TUN; supervisorctl status nox_web_chat_tunnel nox_web_chat_url; grep -A4 'program:nox_web_chat_tunnel' /etc/supervisor/conf.d/*.conf | head -8"
+ },
+ {
+  "id": "s028",
+  "type": "sh",
+  "timeout": 30,
+  "cmd": "cat > /workspace/nox/channel/mega_launch.sh <<'MEGAEOF'\n#!/bin/bash\n# NOX мега-патч запуска (18.12.2026). Идемпотентно, уважает STOP. Лог: /workspace/nox/channel/mega.log\ncd /workspace/nox || exit 1\n[ -e channel/STOP ] && { echo STOP; exit 0; }\nexec > >(tee -a channel/mega.log) 2>&1\necho \"== MEGA $(date -u +%FT%TZ)\"\nC=/etc/supervisor/conf.d\n# A. оптимизатор: scaler пишет resources.v2.json с правами 664 -> UNTRUSTED. umask 022 + права\ngrep -l 'program:nox_subagents_scaler' $C/*.conf | while read f; do\n  grep -q '^umask=' \"$f\" || sed -i '/^\\[program:nox_subagents_scaler\\]/a umask=022' \"$f\"; done\nfind state/nox_subagents -maxdepth 1 -type f -exec chmod g-w,o-w {} +\n# B. фронтенд на :8081 (8080 занят Jupyter)\nf=$(grep -l 'program:nox_web_frontend' $C/*.conf | head -1)\nif [ -n \"$f\" ] && ! grep -q NOX_WEB_PORT \"$f\"; then\n  if grep -q '^environment=' \"$f\"; then sed -i '/program:nox_web_frontend/,/^\\[/ s|^environment=|environment=NOX_WEB_PORT=\"8081\",|' \"$f\"\n  else sed -i '/^\\[program:nox_web_frontend\\]/a environment=NOX_WEB_PORT=\"8081\"' \"$f\"; fi\nfi\nsupervisorctl reread | tail -1; supervisorctl update | tail -3\nsupervisorctl restart nox_subagents_scaler nox_web_frontend | tail -2\nsleep 45\necho \"== STATUS\"; supervisorctl status | grep -E 'nox_(web_frontend|subagents|runtime_opt|model|bge|rerank|task_admin)'\necho \"== OPT\"; cat state/runtime_optimizer/last_receipt.json; echo\necho \"== FRONT\"; curl -s -m 5 http://127.0.0.1:8081/health | head -c 300; echo\necho \"== TUNNEL/CADDY\"; grep -A6 -E 'program:nox_web_chat_(tunnel|url)' $C/*.conf | grep -E 'command|environment' | head -4; grep -rn -E '8080|8081' /etc/caddy* $C/caddy.conf 2>/dev/null | head -5\necho \"== ORGANS\"; for p in 8082 8083 8790 8791 8091 8796; do printf \"%s \" $p; curl -s -m 4 -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:$p/health; done\necho \"== DELETED LIST\"; head -c 600 channel/synergy37_deleted_list.txt 2>/dev/null\necho \"== REGISTRY needs_advisor\"; python3 - <<'P'\nimport json,collections\nr=json.load(open('/workspace/nox/state/task_admin/registry.json'))\nc=collections.Counter(); a=collections.Counter()\nfor k,v in r.items():\n    if isinstance(v,dict):\n        c[v.get('status')]+=1\n        if v.get('status')=='needs_advisor': a[str(v.get('advisor') or v.get('required_advisor') or v.get('role'))]+=1\nprint(dict(c)); print(a.most_common(8))\nP\necho \"== PROXY\"; curl -s -m 5 http://127.0.0.1:8200/v1/models | head -c 120; echo; df -h /workspace | tail -1\necho \"== MEGA END\"\nMEGAEOF\nnohup bash /workspace/nox/channel/mega_launch.sh >/dev/null 2>&1 &\necho started"
  }
 ]
