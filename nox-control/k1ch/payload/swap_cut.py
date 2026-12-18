@@ -32,7 +32,10 @@ def cut(p):
     open(cfgp,"w").write(y)
     new=f"{SW} -config {cfgp} -listen 127.0.0.1:{port}"
     open(conf(p),"w").write(txt.replace(m.group(0),"command="+new))
-    restart(p); time.sleep(3)
+    restart(p)
+    for _ in range(60):
+        try: urllib.request.urlopen(f'http://127.0.0.1:{port}/health',timeout=2); break
+        except Exception: time.sleep(2)
     ok,dt,o=chat(port,names[0]); print(p,"smoke",ok,dt,o)
     if not ok:
         print("ROLLBACK",p); shutil.copy(f"{BK}/{p}.conf",conf(p)); restart(p)
