@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-gap-1",
+  "type": "sh",
+  "timeout": 150,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\necho \"## sup\"; supervisorctl status | awk '{print $1,$2}' | tr '\\n' ';' | cut -c1-1800; echo\necho \"## unhold\"; cat state/unhold/MODE; python3 -c \"import json;s=json.load(open('state/unhold/status.json'));print(json.dumps({k:s.get(k) for k in ('time','mode','stats','wave','reserves')},ensure_ascii=False))\" 2>&1|cut -c1-700\necho \"## panel\"; python3 -c \"import json;p=json.load(open('state/self_panel.json'));print(json.dumps(p,ensure_ascii=False)[:1500])\" 2>&1\necho \"## tests\"; python3 -c \"import json;p=json.load(open('state/self_tests.json'));print(json.dumps(p,ensure_ascii=False)[:1500])\" 2>&1\necho \"## soul\"; cat soul/MODE; ls soul | head -20; ls state/mind 2>&1 | head\necho \"## pilot\"; ls state/pilot* 2>&1 | head -5; ls state/proposals 2>&1 | head\necho \"## hb\"; ls state/omni/hb 2>/dev/null | wc -l; grep -l NOT_IMPLEMENTED state/omni/hb/* 2>/dev/null | wc -l\necho \"## runlog\"; ls -t state/runlog | head -3\necho \"## vram\"; nvidia-smi --query-gpu=memory.used,temperature.gpu,utilization.gpu --format=csv,noheader; free -g | sed -n 2p; df -h /workspace | tail -1\necho \"## mod\"; ls state/guard* config/*moder* 2>&1 | head -5; grep -c guard proxy/config.yaml"
+ }
+]
