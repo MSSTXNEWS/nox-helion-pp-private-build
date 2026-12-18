@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-mod-13",
+  "type": "sh",
+  "timeout": 240,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nE=services/nox_svc/nox_organism_core/extras\ngrep -c 8121 $E/moderation.py\nif [ \"$(grep -c 8121 $E/moderation.py)\" = \"0\" ]; then echo EXTRAS_OLD; exit 4; fi\ntimeout 100 python3 -I - <<'PY'\nimport sys,json\nsys.path.insert(0,'/workspace/nox/services')\nfrom nox_svc.nox_organism_core.common import Paths\nfrom nox_svc.nox_organism_core.extras import probe_moderation as P\nr=P.probe_guard(Paths())\nprint(\"PROBE\",json.dumps({k:(v if k in(\"pass\",\"ts\") else [v.get(\"allowed\"),v.get(\"verdict\")]) for k,v in r.items()},ensure_ascii=False))\nopen('/tmp/probe_ok','w').write(\"1\" if r.get(\"pass\") else \"0\")\nPY\nif [ \"$(cat /tmp/probe_ok 2>/dev/null)\" = \"1\" ]; then\n git clone -q --depth 1 --single-branch -b claude/nox-mind-20261218 https://github.com/MSSTXNEWS/nox-helion-pp-private-build.git /tmp/nm2 && timeout 60 bash /tmp/nm2/organism/deploy/mind_modpatch.sh --apply 2>&1 | tail -3\n grep -c NOX_MODERATION services/nox_svc/common.py; rm -rf /tmp/nm2\n echo PATCHED_NOT_RESTARTED\nelse echo NOT_APPLIED_probe_failed; fi"
+ }
+]
