@@ -3,11 +3,11 @@
 import re, os, sys, json, time, shutil, subprocess, urllib.request
 SW="/workspace/nox/bin/llama-swap_284/llama-swap"; D="/workspace/nox/swap"; BK=D+"/conf_backup"
 ROLES={ # prog: (port, ttl, model names)
- "nox_role_reflex":(8112,300,["bolt","reflex","nox-a2"]),
- "nox_role_translate":(8115,300,["translator","translate","nox-tr"]),
- "nox_role_analyze":(8111,300,["cascade","analyze","nox-a1"]),
- "nox_role_think":(8110,300,["tpro","think","nox-s0"]),
- "nox_cascade_draft_recovery":(8104,900,["nox","mind","body"]),
+ "nox_role_reflex":(8112,30,["bolt","reflex","nox-a2"]),
+ "nox_role_translate":(8115,30,["translator","translate","nox-tr"]),
+ "nox_role_analyze":(8111,30,["cascade","analyze","nox-a1"]),
+ "nox_role_think":(8110,30,["tpro","think","nox-s0"]),
+ "nox_cascade_draft_recovery":(8104,30,["nox","mind","body"]),
 }
 def sh(c,t=120):
     r=subprocess.run(c,shell=True,capture_output=True,text=True,timeout=t); return (r.stdout+r.stderr).strip()
@@ -23,7 +23,8 @@ def restart(p):
 def cut(p):
     port,ttl,names=ROLES[p]; txt=open(conf(p)).read()
     m=re.search(r"^command=(.*)$",txt,re.M); cmd=m.group(1)
-    if "llama-swap" in cmd: print(p,"already swap"); return
+    if "llama-swap" in cmd:
+        y=open(f"{D}/{p}.yaml").read(); open(f"{D}/{p}.yaml","w").write(re.sub(r"ttl: \d+",f"ttl: {ttl}",y)); restart(p); print(p,"ttl",ttl); return
     os.makedirs(BK,exist_ok=True); shutil.copy(conf(p),f"{BK}/{p}.conf")
     c2=cmd.replace(f"--port {port}","--port ${PORT}")
     assert "${PORT}" in c2

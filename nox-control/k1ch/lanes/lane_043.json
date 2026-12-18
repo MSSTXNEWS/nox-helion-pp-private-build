@@ -1,0 +1,1 @@
+[{"id": "lane-cut4", "type": "sh", "cmd": "timeout 280 python3 /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swap_cut.py nox_role_reflex nox_role_translate nox_role_think 2>&1 | tail -14", "timeout": 295, "ts": 1797636506}]
