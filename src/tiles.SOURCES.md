@@ -16,4 +16,4 @@
 - VKCOM/VKUI — MIT (подтверждено).
 - microsoft/fluentui — MIT; шрифты и иконки под отдельным assets-соглашением (не использованы).
 - tabler/tabler — MIT; сторонние библиотеки в dist/libs со своими лицензиями (не использованы).
-- GlassKit — по репозиторию не сверена, до релиза проверить.
+- JUNGHERZ/GlassKit — MIT (подтверждено по пакету npm @jungherz-de/glasskit на jsDelivr).
