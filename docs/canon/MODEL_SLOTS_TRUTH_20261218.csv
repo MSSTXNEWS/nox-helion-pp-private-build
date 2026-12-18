@@ -1,0 +1,11 @@
+role_id,model,quant,port,status_k1_18_12,supersedes_in_docs,source,note
+BODY,Inkling-2-Mini-Prime v1.1 (+mmproj Q8),Q4_K_M,8104,RUNNING (pid 464318 по Notion 17.12),MOD-001 Qwen3.6-35B-A3B; Qwen4-35B-A3B (ROLES91 MODEL-001),владелец 17.12; E-004,ROUTE-001 :8097 неверен
+S0,T-pro-it-2.1,Q5_K_M,8110-8112 (распределение S0/S1/S2 по портам уточнить readback),загружен 21.62 GiB; ответ на портах подтверждён,нет записи в каталоге/матрице,владелец 17.12; E-005,один вес на три слота — уточнить как S0/S1/S2 делят процессы
+S1,T-pro-it-2.1,Q5_K_M,см. S0,см. S0,нет записи,владелец 17.12; E-005,
+S2,T-pro-it-2.1,Q5_K_M,см. S0,см. S0,нет записи,владелец 17.12; E-005,
+A1,Nemotron-Cascade-2-30B-A3B,Q4_K_M,уточнить readback,загружен 23.03 GiB,MOD-051 Nemotron-Cascade-8B-Thinking; opus-35b (MOD-002 в каталоге/SEQ/MATRIX),владелец 17.12; E-018,
+A2,Nemotron-3.5-Bolt-E4B,Q4_K_M,уточнить readback,загружен 4.81 GiB,нет записи,владелец 17.12; E-005,
+Search,T-Search,Q5_K_M,уточнить readback,не подтверждено,нет записи,владелец 17.12; E-005,
+Extra,Flint v1.1,Q4_K_M,уточнить readback,не подтверждено,нет записи,владелец 17.12; E-005,
+Translator,Hy-MT3-7B,Q8,8115,отвечает по K1 (E-003); weights_verified=NO до readback SHA,MOD-063 HY-MT1.5-7B,владелец 17.12; E-003,
+PROXY,llama-proxy (OpenAI-совместимый текстовый),-,8200,работает,нет в каноне,E-042/E-014,шина nox_codec — в работе (accel)

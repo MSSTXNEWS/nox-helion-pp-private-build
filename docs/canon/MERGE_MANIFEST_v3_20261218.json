@@ -1,0 +1,264 @@
+{
+ "version": "v3",
+ "date": "2026-12-18",
+ "canon_doc": "1gwjlBXZVYXWzhTqAmn-ZVs5rUa_DpyBUGPWZHs7pWYA",
+ "toc_doc": "1A5Iux5iqcvlqGESjm9mn6IQuSPhJHUNogln3hk7kMI8",
+ "trashed": [
+  {
+   "id": "1msACTFP9rDRi54HSPS6dMGriPMG17vcs4rnkmYTHnOg",
+   "title": "ЕДИНЫЙ КАНОН v2",
+   "reason": "включён дословно в v3 Часть E (79/80 строк; 80-я — в repo-версии v2, Часть E)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1RX4aELeYDzv-icWDerdQ6Dd9q78S5rG6Wd-SKfsQc24",
+   "title": "ОБЩЕЕ ОГЛАВЛЕНИЕ ДИСКА v1",
+   "reason": "включено дословно в v3 F3 (35/35); заменено 1A5Iux5i",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1GCd6d7mvA_SQ1TnZ8RtedKFgxO52zDtDk9ODB-Xhw2Y",
+   "title": "v3 — пробная копия (кракозябра в заголовке)",
+   "reason": "заменена 1gwjlBXZ",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "17M67bSKm52B_l2E-xQgygUosAIs4rRCeHxha8foEN-Q",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-18 ~01:50 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1rtXni1pT3MqZnI1-cUqeGJBKwOeQtF0B53e2YWlvCwk",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-18 ~04:50 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1rbi1mOLAD3IWeX_A7my2MtiywQAgOTPgHst5Aa-KzG8",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-18 ~09:50 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1bGpAkyK08ASznQ6rnYkh4Xsm012tzntNf2aqzPcY24Y",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-18 ~11:50 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1d65HEMo_p088VWQQ1k5uKwVCcpsmnfvo_5HIPdpWS7Q",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-17 ~23:50 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1gWxuzRYmZ2uuWOKKvo6w91G7idk_gXE0OrERp58MUDo",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-17 ~21:50 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "17axjeVhtRy7nBZNfHzWuuMvFEgfR1KPV9jyYB1BDk0c",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-17 ~18:50 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1Y5BOawU2pD4CnLff17EfMn2ehQktX2Mm1fgoRlfPPJ0",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-17 ~15:55 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1htA_4I680ZdUsnqWFk0Sj47Sbxax4KDWnnTwDA6ysco",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-17 ~14:50 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1TyATNpwuMjnouQBS_C9hzCMrat3VtVxk3dycYRVYGLE",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-17 ~12:30 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "11V4sw2PQ6_nV_sqz-M7GIsrP889AIKxo89WZ7uoMZbE",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-12 ~07:00 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "18x-bFni8CS6TLtDFVgvQnlEyVf88LwWMsGgByv0vhKU",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-12 ~06:00 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1IosikzrOVs-bw39wGnctYZO1RLL1_0ogJk3mVUcc36Q",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-12 ~05:00 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "14TlOZSZfUfIRBPgtNULVl0g4nVYTEp_i7UK7h_BpWY8",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-11 ~21:00 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  },
+  {
+   "id": "1je_R74YItHmtzSSRYtZbkzqR4fC0fVeqXIPc94JprmQ",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-11 ~16:00 UTC)",
+   "reason": "включён дословно в v3 F2 (все содержательные строки найдены в v3 — проверено скриптом)",
+   "result": "OK: в корзине Drive 18.12 (восстановление 30 дней)"
+  }
+ ],
+ "read_new": [
+  {
+   "id": "1EeyfMv9kCwvnDD4_W0yxCUnGxFzpSlKPo2e5QiDy1Ew",
+   "title": "580 вау-пунктов + библиотеки (09.12)",
+   "chars": 164270
+  },
+  {
+   "id": "1RkzgfvFR1a8BbznVZhwrsxTjtdEPfz-dCGucjWMl4ZQ",
+   "title": "+300 фишек веба топ-100 (09.12)",
+   "chars": 72345
+  },
+  {
+   "id": "1bu7VpvfUyWKCiucuU8_GzfUKGGux5oDfMqSORsqO5Mk",
+   "title": "ЕДИНЫЙ ИНДЕКС И РЕШЕНИЯ v2 (26.11)",
+   "chars": 36133
+  },
+  {
+   "id": "1w7Gr7XQGjT0vsOBDDEqpf3lfFHwzBx2KmyGqz54bfLs",
+   "title": "ФИНАЛЫ: индекс (10.12)",
+   "chars": 7342
+  },
+  {
+   "id": "1PXGmxF_oon6bCGwZA9r4wJhYmNqavQ2aVeXvlDOUO74",
+   "title": "K1 остаток до запуска (10.12)",
+   "chars": 30424
+  },
+  {
+   "id": "1_vd5fQoiEv2DYhz-CkGWGmso4Wap6GqwSnsGfsDV7U4",
+   "title": "CONNECTION PASSPORT v2.1 (06.12)",
+   "chars": 20037
+  },
+  {
+   "id": "1aX5ISphPE78PQwa6iTcIAr8Ecrr-SifbFwtaJ6YzzOY",
+   "title": "Аудит ТЗ (10.11)",
+   "chars": 11227
+  },
+  {
+   "id": "1uyTt4sR2feNMAvdmXGDR521G6SKDyGF1kHsZ2u5TjgI",
+   "title": "Максимальная загрузка готового (24.11)",
+   "chars": 10607
+  },
+  {
+   "id": "1eNu9xApM8LxJ6nmrrYs2l1zhMy4PWWd6",
+   "title": "COMPUTE_ARCHITECTURE (04.12)",
+   "chars": 8579
+  },
+  {
+   "id": "1A3zWRYd1yB4uyf03s1PhP9PSRdyxKrrf",
+   "title": "NOX_LAUNCH_PROCEDURE (09.12)",
+   "chars": 7619
+  },
+  {
+   "id": "1kr6AQO6rPmV4muqRIbINC9UhszB_B_d0",
+   "title": "10_REMAINING / PRINT V2 (09.12)",
+   "chars": 13358
+  },
+  {
+   "id": "1tDRadmmZ52PDkNwJYpIni-xq-Q3sJhAi",
+   "title": "00_EXECUTION_INDEX: остаток и 6 участков",
+   "chars": 94713
+  },
+  {
+   "id": "17DBfBy1xJXv9KX9HeM_SUxDj0RlfR7SoIMfCprEzIXs",
+   "title": "PRINTCODE_ACTIVATION (09.12)",
+   "chars": 211652
+  },
+  {
+   "id": "1d8bAYl8p-nrSxaxAGh0t6FczekBdfc0hLSNh_wxSNH4",
+   "title": "Полный протокол и управление (01.12)",
+   "chars": 60488
+  },
+  {
+   "id": "145dTIW5GHvTr6lJSRGb2X70fVg85CoYnUrsNr4RpbNk",
+   "title": "EXPRESS FINAL PATCH A (03.11)",
+   "chars": 165975
+  },
+  {
+   "id": "1XftQaaA9Wamdc9EThADZVqj96SLF518fR16wQt1SadQ",
+   "title": "Мега-список доработок веба 10+10+10 (09.12)",
+   "chars": 34399
+  },
+  {
+   "id": "1TUVvJt_OUwOtdF7JFPeSO3rlnrmWW7YpiDe4e0aYAVE",
+   "title": "Паспорт Приложение C CAN-CODE (09.12)",
+   "chars": 63633
+  },
+  {
+   "id": "1AqgvGCAvYUEVJuDNq5CBsUFqtmqKfC5cWHkJ9ybAtfU",
+   "title": "MASTER GOVERNANCE 144 правила (31.10)",
+   "chars": 70097
+  },
+  {
+   "id": "1LwMkDn89vQaXyRwRHl27gT46aMw3zwGPfmBy_u4uqEs",
+   "title": "ДУША ИИ / Living Personas (31.10)",
+   "chars": 41271
+  },
+  {
+   "id": "18YLAo_Cja3HJKZn6qr57P-zsm0-AHcx2aag0rgSjwS4",
+   "title": "GENESIS / PRIME GENESIS (08.11)",
+   "chars": 42089
+  },
+  {
+   "id": "1UwL7WKEdp8SvQ_GSgrENC4oSC2lj2Oh_X49Aq_ubWzY",
+   "title": "Инструкция для другого ИИ (14.11)",
+   "chars": 7004
+  },
+  {
+   "id": "1pSLutoMpfvxrgllT_WiQFpUZ2P7yd-CM7RCeF3fDw5Q",
+   "title": "КАНОН v5: приложения П1–П16 (24.11)",
+   "chars": 326523
+  },
+  {
+   "id": "11EM0qW3PJN0WqV8Euc1A2X4c0UukHiVq_0WfaLYVYpc",
+   "title": "FIN ZAGR V16 — единое ТЗ (27.10)",
+   "chars": 284399
+  }
+ ],
+ "not_trashed_merged_pending": [
+  {
+   "id": "1kVYc4hbJOm__waR3iv69Q_KJlIWMg10Vw96gevxPO3I",
+   "why": "слит дословно (D2), но в работе у интегратора"
+  },
+  {
+   "id": "1IxQ4oBpFrLsQaCQcfcY_1sEArNL7X3L5AABQQI5JGi8",
+   "why": "слит дословно (D1), но в работе у интегратора"
+  },
+  {
+   "id": "1W2BCa5Ahma_RvQwYbGCw8uWBKhEKPifS9ej5I0Dy1HQ",
+   "why": "слит дословно (C1); живой реестр аудитора"
+  },
+  {
+   "id": "1kPwO2hm6RX-V8eBPfHqujSGSUcbDH9K63kjqR6lWdYQ",
+   "why": "слит дословно (C2); каталог v2 в работе"
+  }
+ ],
+ "untouched": [
+  "11 документов ChatGPT",
+  "K1/NOX2 каналы и res_*.json",
+  "личные/юридические",
+  "Говн",
+  "F-28/F-29",
+  "IDEAS_50_89"
+ ],
+ "counts": {
+  "total": 8719,
+  "trashed_before": 69,
+  "trashed_now": 18
+ }
+}
