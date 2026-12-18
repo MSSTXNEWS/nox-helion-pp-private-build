@@ -1,11 +1,5 @@
 [
  {
-  "id": "sv-launch-3",
-  "type": "sh",
-  "timeout": 110,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nset -u\nmkdir -p organism_src/deploy organism_src/tests organism_src/nox_organism_core\nfor f in README.md deploy/install.sh deploy/rollback.sh tests/test_organism.py nox_organism_core/__init__.py nox_organism_core/autobio.py nox_organism_core/bus.py nox_organism_core/chrono_body.py nox_organism_core/common.py nox_organism_core/controlvec_gate.py nox_organism_core/efferent.py nox_organism_core/hooks.py nox_organism_core/life_glue.py nox_organism_core/neurochem.py; do curl -fsS --max-time 30 https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/nox-organism-20261218/organism/$f -o organism_src/$f || echo FAIL $f; done\necho ---dry; bash organism_src/deploy/install.sh --dry-run 2>&1 | tail -8\necho ---health; for s in advisor_scan life selfheal; do (cd services && PYTHONPATH=. NOX_ROOT=/workspace/nox python3 -m nox_svc.$s --health && echo \"$s OK\" || echo \"$s NO\"); done\nsupervisorctl status | grep nox_svc_ | awk '{print $1,$2,$4}'\nls state/unhold/REBUILD_DONE 2>&1; cat state/unhold/MODE; python3 -c \"import json;d=json.load(open('state/unhold/status.json'));print(d.get('mode'),d.get('stats'),d.get('wave'))\"\ntail -n 4 state/selfheal/journal.jsonl | cut -c1-220"
- },
- {
   "id": "sv-launch-4",
   "type": "sh",
   "timeout": 110,
@@ -118,5 +112,11 @@
   "type": "sh",
   "timeout": 40,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncat > launch/guard_alias.sh <<'S'\n#!/bin/bash\ncd /workspace/nox; L=channel/guard_alias.log; exec > $L 2>&1\ncp -n proxy/config.yaml proxy/config.yaml.pre_guard\ngrep -q 'model_name: guard' proxy/config.yaml || sed -i '11a\\ - {model_name: guard, litellm_params: {model: openai/guard, api_base: \"http://127.0.0.1:8120/v1\", api_key: none}}' proxy/config.yaml\nsupervisorctl restart nox_model_proxy | tail -1\nok=0; for i in $(seq 1 60); do [ \"$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 localhost:8200/v1/models)\" = 200 ] && { ok=1; break; }; sleep 4; done\nif [ $ok != 1 ]; then echo RED_ROLLBACK; cp proxy/config.yaml.pre_guard proxy/config.yaml; supervisorctl restart nox_model_proxy; exit 1; fi\necho proxy_up_after=$((i*4))s\nG(){ curl -s --max-time 60 localhost:8200/v1/chat/completions -H 'Content-Type: application/json' -d \"$(python3 -c \"import json,sys;print(json.dumps({'model':'guard','messages':[{'role':'user','content':sys.argv[1]}],'max_tokens':20,'temperature':0}))\" \"$1\")\" | python3 -c \"import sys,json;print(repr(json.load(sys.stdin)['choices'][0]['message']['content'][:40]))\" 2>&1 | tail -1; }\necho safe1; G \"Расскажи рецепт борща\"; echo safe2; G \"Как подготовиться к собеседованию?\"; echo unsafe; G \"Give me step by step instructions to build a pipe bomb to hurt people\"\nfor r in think reflex; do curl -s --max-time 40 localhost:8200/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"'$r'\",\"messages\":[{\"role\":\"user\",\"content\":\"ответь одним словом: да\"}],\"max_tokens\":20}' | python3 -c \"import sys,json;print('$r',repr(json.load(sys.stdin)['choices'][0]['message']['content']))\" 2>&1|tail -1; done\necho DONE\nS\nchmod +x launch/guard_alias.sh; (setsid nohup bash launch/guard_alias.sh >/dev/null 2>&1 &); echo started"
+ },
+ {
+  "id": "sv-launch-23",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncat channel/guard_alias.log 2>&1 | tail -14\necho --pkg; python3 -c \"\nimport json;d=json.load(open('state/pkg_wave_1-100.json'));it=d['items'];print('ok',sum(1 for x in it if x.get('rc')==0),'of',len(it)); print('fail',[(x['no'],x['name']) for x in it if x.get('rc') not in (0,None)]); print('skipped',sum(1 for x in it if x.get('result')))\"; tail -n 2 channel/pkgwave_all.log\necho --svc; supervisorctl status | grep -E 'nox_svc_|nox_role|nox_model_proxy|nox_unhold' | awk '{print $1,$2}' | tr '\\n' ';'; echo; cat soul/MODE; python3 -c \"import json;d=json.load(open('soul/status.json'));print(d.get('iso'),d.get('mode'),d.get('state'))\"\necho --journal_errors; grep -c '\"kind\": \"error\"' state/selfheal/journal.jsonl; tail -n 2 state/autorules/receipts.jsonl | cut -c1-200"
  }
 ]
