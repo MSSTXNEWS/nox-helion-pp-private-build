@@ -1,41 +1,5 @@
 [
  {
-  "id": "s003",
-  "type": "sh",
-  "cmd": "touch /workspace/nox/channel/OWNER_OK_RECOMPLECT; setsid nohup bash -c 'curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/run.sh?t=$(date +%s)\" | bash -s all' > /workspace/nox/channel/recomplect_all.log 2>&1 < /dev/null & echo started"
- },
- {
-  "id": "s004",
-  "type": "sh",
-  "cmd": "tail -45 /workspace/nox/channel/recomplect_all.log; df -h /workspace | tail -1; supervisorctl status 2>&1 | head -40"
- },
- {
-  "id": "s005",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; ls -la --time-style=+%H:%M channel | grep -i recomplect; ls -d _quarantine_* 2>&1; du -sh _quarantine_* 2>/dev/null; ls models | head -60; du -sh models/* 2>/dev/null | sort -h | tail -12; ls -la models/ROLES.json*; ls models/*/ 2>/dev/null | grep -i -E 'pro-it|T-pro|Nemotron|Bolt|Flint|Hy-MT|Search' ; head -c 1500 channel/recomplect_download_receipts.json 2>&1; for f in $(ls -t channel/recomplect_2*.log 2>/dev/null | head -2); do echo == $f; head -60 $f; done"
- },
- {
-  "id": "s006",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/models; find cascade17 -type f -size +50M -printf '%s %p\\n' | awk '{printf \"%.2f GiB %s\\n\",$1/1073741824,$2}'; echo ==ROLES; cat ROLES.json; echo ==receipts; python3 -c \"import json;[print(r['role'],r['file'].split('/')[-1],r['sha256'][:12]) for r in json.load(open('/workspace/nox/channel/recomplect_download_receipts.json'))]\"; echo ==s37; du -sh synergy37/* 2>/dev/null | sort -h | tail -12; ls -la --time-style=+%d.%m synergy37 | head -20; echo ==llama; ps aux | grep -E 'llama-server' | grep -v grep | awk '{print $2,$11,$12,$13,$14,$15,$16}' | head; ls /workspace/nox/control_repo/deploy/model_map_cascade_v17.json /workspace/nox/state/recomplect_optimize.json 2>&1; df -h /workspace | tail -1"
- },
- {
-  "id": "s007",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/models/synergy37; for x in */; do x=${x%/}; s=$(du -sm \"$x\" 2>/dev/null | cut -f1); t=$(stat -c %y \"$x\" | cut -c6-16); f=$(find \"$x\" -type f \\( -name '*.gguf' -o -name '*.safetensors' -o -name '*.onnx' -o -name '*.bin' -o -name '*.pt' \\) -printf '%f\\n' 2>/dev/null | head -2 | tr '\\n' ' '); r=$(grep -l \"synergy37/$x\\|/$x/\" /workspace/nox/control_repo/deploy/model_map*.json /workspace/nox/advisors/* 2>/dev/null | wc -l); u=$(lsof +D \"$x\" 2>/dev/null | wc -l); echo \"$s MB | $x | $t | refs=$r open=$u | $f\"; done | sort -n | awk -F'|' '{print}' ; ls /workspace/nox/models/synergy37/*/ 2>/dev/null | head -0; find /workspace/nox/models/synergy37 -maxdepth 2 \\( -iname 'README*' -o -iname 'MANIFEST*' -o -iname '*.json' \\) -size -20k 2>/dev/null | head -5"
- },
- {
-  "id": "s008",
-  "type": "sh",
-  "cmd": "set -x; M=/workspace/nox/models; S=$M/synergy37\nmkdir -p $M/cascade17/SEARCH $M/cascade17/EXTRA\n[ -f $S/retrieval_quality/*/T-Search-Q5_K_M.gguf ] 2>/dev/null; \nf1=$(find $S/retrieval_quality -name 'T-Search-Q5_K_M.gguf' | head -1); f2=$(find $S/code_quality -name 'Flint-v1.1-Q4_K_M.gguf' | head -1)\necho F1=$f1 F2=$f2\n[ -n \"$f1\" ] && ln -sfn \"$f1\" $M/cascade17/SEARCH/T-Search-Q5_K_M.gguf\n[ -n \"$f2\" ] && ln -sfn \"$f2\" $M/cascade17/EXTRA/Flint-v1.1-Q4_K_M.gguf\nls -laL $M/cascade17/SEARCH $M/cascade17/EXTRA | head\n(nohup nice -n 19 ionice -c3 bash -c \"cd $M; for f in $f1 $f2 $(find $S/improver_quality -name '*.gguf'|head -1) $(find $S/deep_advisor_quality -name '*.gguf'|head -1) $(find $S/fact_research_advisor -name '*.gguf'|head -1); do sha256sum \\$f; done > /workspace/nox/channel/synergy37_sha.txt 2>&1\" >/dev/null 2>&1 &)\nset +x; free -g; nproc; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader\necho ==opt; cat /workspace/nox/state/recomplect_optimize.json; echo ==map; head -c 2500 /workspace/nox/control_repo/deploy/model_map_cascade_v17.json\necho ==body; tr '\\0' ' ' < /proc/$(pgrep -f 'llama-server.*8104' | head -1)/cmdline; echo; ss -ltnp 2>/dev/null | grep -E ':81[0-9][0-9]' | awk '{print $4,$6}'; ls /workspace/nox/bin | head -30"
- },
- {
-  "id": "s009",
-  "type": "sh",
-  "cmd": "cat /workspace/nox/channel/synergy37_sha.txt; ls -laL /workspace/nox/models/cascade17/SEARCH | tail -2; curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/serve_cascade.sh?t=$(date +%s)\" -o /workspace/nox/channel/serve_cascade.sh && setsid nohup bash /workspace/nox/channel/serve_cascade.sh > /workspace/nox/channel/serve_cascade.out 2>&1 < /dev/null & sleep 100; cat /workspace/nox/channel/serve_cascade.out | tail -40",
-  "timeout": 200
- },
- {
   "id": "s010",
   "type": "sh",
   "cmd": "M=/workspace/nox/models; S=$M/synergy37/improver_quality/cf18787d8901/T-pro-it-2.1-Q5_K_M.gguf; D=$M/cascade17/S0_S1_S2/T-pro-it-2.1-Q5_K_M.gguf\npkill -f 'alias nox-s0'; pkill -f 'alias nox-a1'; pkill -f 'alias nox-a2'; sleep 4\nH=$(grep T-pro-it /workspace/nox/channel/synergy37_sha.txt | cut -d' ' -f1); echo sha_s37=$H\nif [ \"$H\" = \"5c93325a18deb28e9842c877fdb7f453e63829bae57b0603157fdc82afbfd659\" ] && [ -f \"$S\" ]; then ln -sfn \"$S\" \"$D\" && echo \"T-pro копия заменена ссылкой на оригинал (sha совпал)\"; fi\ndf -h /workspace | tail -1\ncurl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/serve_cascade.sh?t=$(date +%s)\" -o /workspace/nox/channel/serve_cascade.sh && setsid nohup bash /workspace/nox/channel/serve_cascade.sh > /workspace/nox/channel/serve_cascade.out 2>&1 < /dev/null &\nRECOMPLECT_ONLY=TRANSLATOR setsid nohup bash -c 'curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/run.sh?t=$(date +%s)\" | bash -s download' > /workspace/nox/channel/recomplect_translator.log 2>&1 < /dev/null &\nsleep 110; tail -25 /workspace/nox/channel/serve_cascade.out; tail -6 /workspace/nox/channel/recomplect_translator.log; df -h /workspace | tail -1",
@@ -91,5 +55,11 @@
   "type": "sh",
   "timeout": 60,
   "cmd": "cd /workspace/nox; echo ==AVAIL; grep -n \"def availability\" -A28 ops/nox_manager/nox_manager_loop.py | head -50\necho ==OPT; sed -n 90,108p ops/nox_runtime_optimizer.py\necho ==GWREG; ls -la --time-style=+%d.%m_%H:%M state/advisors_external.json 2>&1; python3 -c \"\nimport json;d=json.load(open('/workspace/nox/state/advisors_external.json'));print(type(d).__name__,len(d));print(json.dumps(d,ensure_ascii=False)[:700])\" 2>&1 | head -8\necho ==8793; ss -ltn | grep 8793 || echo no8793; ps aux | grep -E 'advisors/gateway' | grep -v grep | head -3\necho ==SCALER; grep -n -E \"810[0-9]|811[0-9]|ports|PORT|slots|ROLES|cascade\" agent/nox_ops/subagents/scaler.py | head -20; df -h /workspace | tail -1"
+ },
+ {
+  "id": "s022",
+  "type": "sh",
+  "timeout": 120,
+  "cmd": "set -u; cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nmkdir -p proxy && cd proxy\nnohup bash -c 'python3 -m venv /workspace/nox/proxy/venv && /workspace/nox/proxy/venv/bin/pip install -q \"litellm[proxy]\" > /workspace/nox/proxy/install.log 2>&1; echo done >> /workspace/nox/proxy/install.log' >/dev/null 2>&1 &\necho bg_started\ncd /workspace/nox\necho ==CAT; python3 - <<'P'\nimport json\nn=json.load(open('/workspace/nox/control_repo/deploy/model_map_cascade_v17.json'))\nprint(type(n).__name__, len(n)); print(json.dumps(n,ensure_ascii=False)[:900])\nP\necho ==OPTGREP; grep -n \"read_json_regular(\" ops/nox_runtime_optimizer.py | head; ls -la --time-style=+%d.%m_%H:%M state/runtime_optimizer | head -15\necho ==EUID; ps -o user= -p 569755; id -u"
  }
 ]
