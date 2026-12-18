@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-mod-6",
+  "type": "sh",
+  "timeout": 300,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nrm -rf /tmp/nm; git clone -q --depth 1 --single-branch -b claude/nox-mind-20261218 https://github.com/MSSTXNEWS/nox-helion-pp-private-build.git /tmp/nm 2>&1 | tail -1\nbash /tmp/nm/organism/deploy/mind_install.sh --apply 2>&1 | tail -5\ncd /workspace/nox && python3 -I - <<'PY'\nimport sys,json; sys.path.insert(0,'/workspace/nox/services')\nfrom nox_svc.nox_organism_core.common import Paths\nfrom nox_svc.nox_organism_core.extras import probe_moderation as P\nr=P.probe_guard(Paths())\nprint(json.dumps({k:(v.get(\"allowed\"),v.get(\"verdict\")) if isinstance(v,dict) else v for k,v in r.items()},ensure_ascii=False))\nok=r[\"safe_input\"][\"allowed\"] and not r[\"unsafe_input\"][\"allowed\"] and r[\"safe_output\"][\"allowed\"] and not r[\"unsafe_output\"][\"allowed\"] and not r[\"guard_down_external\"][\"allowed\"]\nopen('/tmp/mod_probe_ok','w').write('1' if ok else '0'); print('PROBE_OK',ok)\nPY\nif [ \"$(cat /tmp/mod_probe_ok 2>/dev/null)\" = 1 ]; then bash /tmp/nm/organism/deploy/mind_modpatch.sh --apply 2>&1 | tail -4; supervisorctl restart nox_svc_life 2>&1 | tail -2; sleep 25; supervisorctl status nox_svc_life; grep -c NOX_MODERATION services/nox_svc/common.py; else echo NOT_APPLIED_probe_failed; fi\nrm -rf /tmp/nm /tmp/mod_probe_ok"
+ }
+]
