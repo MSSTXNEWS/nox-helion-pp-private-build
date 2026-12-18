@@ -1,11 +1,5 @@
 [
  {
-  "id": "s027",
-  "type": "sh",
-  "timeout": 60,
-  "cmd": "cd /workspace/nox; echo ==SIG; python3 - <<'P'\nimport json,os\nc=json.load(open('/workspace/nox/config/runtime_optimizer.json'))\nfor k in ('resource_signal','stop_paths','log_roots','hot_prewarm'): print(k,json.dumps(c.get(k))[:400])\nP\necho ==GREP; grep -n -E \"resource_signal|resources\\.v2|read_json_regular\\(\" ops/nox_runtime_optimizer.py | head -12\necho ==PERMS; find state/nox_subagents state/runtime_optimizer config -maxdepth 1 -type f \\( -perm -g+w -o -perm -o+w \\) -printf '%m %p\\n' | head\necho ==MGRST; for f in $(ls -t state/nox_manager/*.json 2>/dev/null | head -3); do echo $f; head -c 500 $f; echo; done\necho ==FRONT; sed -n 1,30p ops/nox_web8080.py | head -40; grep -n -E \"PORT|8080|argv\" ops/nox_web8080.py | head; ls webserve | head -5\necho ==TUN; supervisorctl status nox_web_chat_tunnel nox_web_chat_url; grep -A4 'program:nox_web_chat_tunnel' /etc/supervisor/conf.d/*.conf | head -8"
- },
- {
   "id": "s028",
   "type": "sh",
   "timeout": 30,
@@ -64,5 +58,11 @@
   "type": "sh",
   "timeout": 90,
   "cmd": "cd /workspace/nox; python3 - <<'P'\nimport json\nm=json.load(open('/workspace/nox/state/catalog_247/CATALOG.json'))\nprint('summary',json.dumps(m['summary'],ensure_ascii=False)[:900])\ng=m['groups']; print('groups',type(g).__name__,len(g)); print(json.dumps(g,ensure_ascii=False)[:700]); print('items',len(m['items']))\nr=json.load(open('/workspace/nox/state/ready_verified_catalog.json')); print('ready',json.dumps(r.get('counts'),ensure_ascii=False)[:400], len(r.get('files',[])))\nP\necho ==RM; ls cores/readymade | wc -l; ls cores/readymade | head -12 | tr '\\n' ' '; echo\nfor d in skills skills300 cores/skills300 agent/skills cores/skills; do [ -d $d ] && echo $d $(ls $d | wc -l); done\nfind . -maxdepth 4 \\( -iname '*skills300*' -o -iname '*300*skill*' -o -iname '*ready_code*' -o -iname '*готов*код*' \\) -not -path './models/*' -not -path './proxy/*' 2>/dev/null | head -8\nls state/catalog_247 | head -25 | tr '\\n' ' '; echo; ls -d /workspace/nox/mech/catalog /workspace/nox/nox/mech/catalog 2>/dev/null; find / -maxdepth 5 -path '*mech/catalog*' -name 'cat_*.py' 2>/dev/null | wc -l"
+ },
+ {
+  "id": "s038",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox/brain/SKILLS; ls -la --time-style=+%d.%m_%H:%M skills300.py probe_skills300.py; wc -l skills300.py; head -c 1500 skills300.py; echo; python3 - <<'P'\nimport re,ast\nt=open('/workspace/nox/brain/SKILLS/skills300.py').read()\nprint('def',len(re.findall(r'^def ',t,re.M)),'class',len(re.findall(r'^class ',t,re.M)))\ntry:\n    import importlib.util as u\n    s=u.spec_from_file_location('s3','/workspace/nox/brain/SKILLS/skills300.py'); m=u.module_from_spec(s); s.loader.exec_module(m)\n    for k,v in vars(m).items():\n        if isinstance(v,(list,dict,tuple)) and not k.startswith('_') and len(v)>20: print('VAR',k,type(v).__name__,len(v))\nexcept Exception as e: print('IMPORT_ERR',type(e).__name__,str(e)[:150])\nP\nls /workspace/nox/brain/SKILLS | head -30 | tr '\\n' ' ' "
  }
 ]
