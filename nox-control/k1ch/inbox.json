@@ -73,5 +73,11 @@
   "id": "s016",
   "type": "sh",
   "cmd": "for p in 8104 8110 8111 8112 8115; do echo \":$p $(curl -s -m 3 localhost:$p/health)\"; done; python3 -c \"import json;[print(r['role'],r['file'].split('/')[-1],r['sha256'][:12]) for r in json.load(open('/workspace/nox/channel/recomplect_download_receipts.json')) if r['role']=='TRANSLATOR']\"; ls -la /workspace/nox/models/cascade17/*/ | grep -E 'gguf'; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; free -g | head -2; ls /workspace/nox/models/synergy37 | wc -l; df -h /workspace | tail -1"
+ },
+ {
+  "id": "s019",
+  "type": "sh",
+  "timeout": 120,
+  "cmd": "supervisorctl status 2>&1 | grep -E 'nox_' ; echo ==PORTS; ss -ltnp 2>/dev/null | awk 'NR>1{print $4,$6}' | grep -E ':(8[0-9]{3}|9[0-9]{3}|3[0-9]{3}|5[0-9]{3})' | sed 's/users:(//' | head -40\nfor p in nox_model_manager nox_subagents_scaler nox_api_bridge nox_task_admin nox_runtime_optimizer nox_control_poll nox_web_frontend; do echo \"## $p\"; grep -h -E '^(command|directory|environment)' /etc/supervisor/conf.d/$p.conf 2>/dev/null | cut -c1-300; supervisorctl tail $p 2>&1 | tail -8 | cut -c1-260; supervisorctl tail $p stderr 2>&1 | tail -5 | cut -c1-260; done\necho ==ADV; ls /workspace/nox/advisors | head -40; echo ==DEPLOY; ls /workspace/nox/control_repo/deploy | grep -i -E 'swarm|roy|scaler|gateway|rout|cascade|manager|subagent' | head -30\necho ==REGISTRY; python3 - <<'P'\nimport json,collections\ntry:\n    r=json.load(open('/workspace/nox/state/task_admin/registry.json'))\n    print(type(r).__name__, len(r))\n    items=r if isinstance(r,list) else r.get('tasks') or list(r.values())\n    c=collections.Counter(str(x.get('status')) if isinstance(x,dict) else type(x).__name__ for x in items)\n    print(dict(c.most_common(10)))\n    if isinstance(r,dict): print(list(r.keys())[:15])\n    print(json.dumps(items[0],ensure_ascii=False)[:500] if items else '')\nexcept Exception as e: print('ERR',e)\nP\nls /workspace/nox/state | head -40; cat /workspace/nox/state/recomplect_optimize.json | head -3"
  }
 ]
