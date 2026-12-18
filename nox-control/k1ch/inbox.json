@@ -1,17 +1,5 @@
 [
  {
-  "id": "s022",
-  "type": "sh",
-  "timeout": 120,
-  "cmd": "set -u; cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nmkdir -p proxy && cd proxy\nnohup bash -c 'python3 -m venv /workspace/nox/proxy/venv && /workspace/nox/proxy/venv/bin/pip install -q \"litellm[proxy]\" > /workspace/nox/proxy/install.log 2>&1; echo done >> /workspace/nox/proxy/install.log' >/dev/null 2>&1 &\necho bg_started\ncd /workspace/nox\necho ==CAT; python3 - <<'P'\nimport json\nn=json.load(open('/workspace/nox/control_repo/deploy/model_map_cascade_v17.json'))\nprint(type(n).__name__, len(n)); print(json.dumps(n,ensure_ascii=False)[:900])\nP\necho ==OPTGREP; grep -n \"read_json_regular(\" ops/nox_runtime_optimizer.py | head; ls -la --time-style=+%d.%m_%H:%M state/runtime_optimizer | head -15\necho ==EUID; ps -o user= -p 569755; id -u"
- },
- {
-  "id": "s023",
-  "type": "sh",
-  "timeout": 60,
-  "cmd": "cd /workspace/nox; tail -c 400 proxy/install.log; ls proxy/venv/bin/litellm 2>&1\necho ==RCPT; cat state/runtime_optimizer/last_receipt.json; echo\necho ==PIN; grep -n \"def pinned_file\" -A22 ops/nox_runtime_optimizer.py | head -40\necho ==MM; ls -la --time-style=+%d.%m_%H:%M ops/nox_manager/model_map.json; python3 -c \"\nimport json;m=json.load(open('/workspace/nox/ops/nox_manager/model_map.json'));print(type(m).__name__,len(m));print(json.dumps(m[0],ensure_ascii=False))\"\necho ==FILES; find models/cascade17 -name '*.gguf' -printf '%p %s\\n'; ls trained_synergy/body_inkling2_prime_v11 | head; which supervisorctl; ls /etc/supervisor/conf.d 2>/dev/null | head -3"
- },
- {
   "id": "s024",
   "type": "sh",
   "timeout": 120,
@@ -70,5 +58,11 @@
   "type": "sh",
   "timeout": 150,
   "cmd": "cd /workspace/nox; echo ==CAT; timeout 100 find . -maxdepth 4 \\( -iname '*catalog*' -o -iname '*каталог*' -o -iname '*ready_code*' -o -iname '*ready_build*' -o -iname '*READY_BUILDS*' \\) -not -path './models/*' -not -path './proxy/*' -not -path '*/node_modules/*' -not -path './data/*' -printf '%s %p\\n' 2>/dev/null | head -30\necho ==COUNTS; for f in docs/CONCEPT_CATALOG_247_20261201.md docs/CONCEPT_READY_BUILDS_20261201.md CONCEPT_CATALOG_247_20261201.md CONCEPT_READY_BUILDS_20261201.md; do [ -f $f ] && { echo $f; wc -l $f; head -c 500 $f; echo; }; done\necho ==DL; tail -3 channel/dl_*.log channel/safety_dl.log 2>/dev/null | tail -40; df -h /workspace | tail -1"
+ },
+ {
+  "id": "s034",
+  "type": "sh",
+  "timeout": 120,
+  "cmd": "cd /workspace/nox; echo ==MEGAPRINT; python3 - <<'P'\nimport json\nm=json.load(open('/workspace/nox/state/task_admin/megaprint_catalog_20e79264b04824c8.json'))\nprint(type(m).__name__, len(m)); \nif isinstance(m,dict):\n    for k,v in list(m.items())[:8]: print(k, (len(v) if hasattr(v,'__len__') else v), json.dumps(v,ensure_ascii=False)[:160])\nelse: print(json.dumps(m[0],ensure_ascii=False)[:300])\nP\necho ==C247; cat state/CONCEPT_CATALOG_247_20261201.md | head -c 1500; echo; cat state/ready_catalog_index.json | head -c 400; echo; head -c 700 state/CONCEPT_READY_BUILDS_20261201.md\necho ==SAFEGREP; timeout 60 grep -rIn \"models_unavailable\" web/pkg/server ops 2>/dev/null | head -5\necho ==DL; tail -qn1 channel/dl_*.log | cut -c1-160; df -h /workspace | tail -1"
  }
 ]
