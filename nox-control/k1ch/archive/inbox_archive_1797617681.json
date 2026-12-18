@@ -1,0 +1,14 @@
+[
+ {
+  "id": "sv-mind-2",
+  "type": "sh",
+  "timeout": 175,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\nS=/workspace/nox/tmp/mind_src; git -C $S fetch -q --depth 1 origin claude/nox-mind-20261218 && git -C $S reset -q --hard FETCH_HEAD; git -C $S log --oneline | head -1\necho '## dry-run'; bash $S/organism/deploy/mind_install.sh --dry-run 2>&1 | tail -8; RC=${PIPESTATUS[0]}; echo dry_rc=$RC\nif [ $RC -eq 0 ]; then echo '## apply (MIND_MODE=dry)'; bash $S/organism/deploy/mind_install.sh --apply 2>&1 | tail -6\n supervisorctl status | grep -i life\n supervisorctl restart nox_svc_nox_life 2>&1 | tail -2; sleep 15\n echo '## forced dry cycles x2'\n python3 -I - <<'PY'\nimport sys,json\nsys.path.insert(0,'/workspace/nox/services')\nfrom nox_svc.nox_organism_core.common import Paths\nfrom nox_svc.nox_organism_core.extras import cycle\np=Paths()\nfor i in range(2):\n    r=cycle.run_cycle(p,force=True,mode='dry'); print(json.dumps({k:r.get(k) for k in ('skipped','mode','core_ok','continuity','calibration','beliefs')},ensure_ascii=False)[:900])\nPY\n ls -la state/mind; cat soul/MIND_MODE; cat soul/errors.jsonl 2>/dev/null | tail -3 | cut -c1-300\nfi"
+ },
+ {
+  "id": "sv-uni-1",
+  "type": "sh",
+  "timeout": 120,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\necho '## registry'; python3 -I - <<'PY'\nimport json,collections\ntry:\n    r=json.load(open('state/task_admin/registry.json'))\n    print(type(r).__name__, list(r)[:8] if isinstance(r,dict) else len(r))\n    its=r.get('tasks',r) if isinstance(r,dict) else r\n    its=list(its.values()) if isinstance(its,dict) else its\n    print(len(its), json.dumps(its[0],ensure_ascii=False)[:500])\n    print(collections.Counter(str(t.get('status')) for t in its if isinstance(t,dict)).most_common(8))\n    print(collections.Counter(str(t.get('class') or t.get('kind')) for t in its if isinstance(t,dict)).most_common(12))\nexcept Exception as e: print('ERR',e)\nPY\nls state/proposals/contracts 2>&1|head; wc -l state/proposals/contracts/drafts.jsonl 2>&1; head -c 700 state/proposals/contracts/drafts.jsonl\necho; echo '## pods'; grep -rl NOT_IMPLEMENTED --include=*.py . 2>/dev/null | head -8; ls services/nox_svc 2>/dev/null | head -30\necho '## pkgs'; ls venv_pkg 2>&1 | head -40; ls pkg_installed 2>&1|head; ls pkg_installed/npm 2>&1 | wc -l; ls ~/pkg 2>&1 | head -30\necho '## llama-swap'; ls /workspace/nox | grep -i swap; ss -ltnp 2>/dev/null | grep -E ':8290|:8200' | cut -c1-120; ls /workspace/nox/webserve_candidate 2>&1|head -3\necho '## panel/selftests keys'; python3 -c \"import json;d=json.load(open('state/self_tests.json'));print({k:(v.get('value'),v.get('pass'),v.get('status')) for k,v in d['tests'].items()})\" 2>&1|cut -c1-900"
+ }
+]
