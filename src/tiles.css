@@ -57,3 +57,47 @@
 @supports not (backdrop-filter:blur(1px)){.nz-tile{background:var(--nox-surface-2)}}
 @media (prefers-reduced-motion:reduce){.nz-tile,.nz-cta{transition:none}.nz-tile:hover,.nz-tile:active{transform:none}}
 @media (prefers-reduced-transparency:reduce){.nz-tile{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--nox-surface-2)}}
+
+/* ================= 4 варианта: [data-variant] на .nz-grid (или .nz-tile) =================
+   vk (по умолчанию) · dodo · fluent · mobile. Общий стиль без чужих логотипов/шрифтов/названий. */
+
+/* (2) Dodo-стиль: тёплые, плотные, «аппетитные» карточки: крупные радиусы, янтарная подложка, пилюли-кнопки */
+.nz-grid[data-variant="dodo"]{--nz-r:clamp(20px,calc(var(--nox-radius) + 12px),30px);--nz-glass:oklch(from var(--nox-surface-2) calc(l + .02) c h / .78)}
+[data-variant="dodo"] .nz-tile{background:linear-gradient(180deg,color-mix(in oklch,var(--nz-warm) 14%,transparent),transparent 60%),var(--nz-glass);
+  -webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid color-mix(in oklch,var(--nz-warm) 35%,transparent);box-shadow:0 8px 24px -14px oklch(0 0 0 / .7)}
+[data-variant="dodo"] .nz-tile::before{background:radial-gradient(90% 60% at 100% 0,color-mix(in oklch,var(--nz-warm) 30%,transparent),transparent 60%)}
+[data-variant="dodo"] .nz-media{aspect-ratio:1/1;border-radius:50% / 42%;border:1px dashed var(--nz-warm)}
+[data-variant="dodo"] .nz-title{font-size:17px}
+[data-variant="dodo"] .nz-price{font-size:16px;font-weight:700}
+[data-variant="dodo"] .nz-cta{background:var(--nz-warm);padding:0 20px}
+@media (hover:hover){[data-variant="dodo"] .nz-tile:hover{transform:translateY(-4px);box-shadow:0 14px 32px -14px color-mix(in oklch,var(--nz-warm) 60%,black)}}
+
+/* (3) Fluent-стекло 2026 (Windows-подобное): акрил/слюда, радиус 8–12, тонкая обводка, подсветка-«reveal» под курсором */
+.nz-grid[data-variant="fluent"]{--nz-r:12px;--nz-gap:8px;--nz-glass:oklch(from var(--nox-surface-2) l c h / .62)}
+[data-variant="fluent"] .nz-tile{--mx:50%;--my:0%;border:1px solid oklch(1 0 0 / .12);border-radius:var(--nz-r);padding:14px;
+  background:radial-gradient(240px circle at var(--mx) var(--my),oklch(1 0 0 / .07),transparent 70%),var(--nz-glass);
+  -webkit-backdrop-filter:blur(30px) saturate(1.25);backdrop-filter:blur(30px) saturate(1.25);
+  box-shadow:0 2px 4px oklch(0 0 0 / .25),0 8px 16px oklch(0 0 0 / .2);transition:background .15s,border-color .15s,transform .1s}
+[data-variant="fluent"] .nz-tile::before{display:none}
+[data-variant="fluent"] .nz-media{border-radius:8px;aspect-ratio:16/9}
+[data-variant="fluent"] .nz-title{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none}
+[data-variant="fluent"] .nz-badge{border-radius:4px}
+[data-variant="fluent"] .nz-cta{border-radius:6px;min-height:var(--nox-tap)}
+@media (hover:hover){[data-variant="fluent"] .nz-tile:hover{transform:none;border-color:oklch(1 0 0 / .28);box-shadow:0 2px 4px oklch(0 0 0 / .3),0 12px 24px oklch(0 0 0 / .25)}}
+[data-variant="fluent"] .nz-tile:active{transform:scale(.985)}
+
+/* (4) Мобильная версия: можно включить явно (data-variant="mobile") — совпадает с ≤430px.
+   Касания ≥44px, safe-area по всем сторонам, без hover-сдвигов, без горизонтального скролла. */
+.nz-grid[data-variant="mobile"],.nz-grid{max-width:100%;overflow-x:clip}
+.nz-tile,.nz-sub,.nz-title{min-width:0;overflow-wrap:anywhere}
+@media (max-width:430px),(pointer:coarse){
+  .nz-grid{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .nz-tile{min-height:max(var(--nox-tap),44px);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .nz-cta{min-height:44px;min-width:44px}
+  .nz-tile:hover{transform:none}
+}
+.nz-grid[data-variant="mobile"]{--nz-gap:10px;--nz-row:8rem;grid-template-columns:repeat(2,1fr);padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+[data-variant="mobile"] .nz-tile,[data-variant="mobile"] .nz-tile[data-span]{grid-column:span 1;padding:12px}
+[data-variant="mobile"] .nz-tile[data-span="2"],[data-variant="mobile"] .nz-tile[data-span="3"],[data-variant="mobile"] .nz-tile[data-wide]{grid-column:span 2}
+[data-variant="mobile"] .nz-media{aspect-ratio:4/3}
+[data-variant="mobile"] .nz-title{font-size:14px}[data-variant="mobile"] .nz-sub{font-size:12px}
