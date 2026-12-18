@@ -63,6 +63,9 @@ for m in sorted(glob.glob(R+'/pkg/[0-9][0-9][0-9]_*/META.json')):
                 rc,o=run([V+'/bin/pip','install','--disable-pip-version-check','-q','--only-binary=:all:',spec],1500)
                 v=pipver(key)
                 if not v:
+                    run([V+'/bin/pip','install','--disable-pip-version-check','-q','-U','pip'],300)  # resolvelib AssertionError лечится новым pip
+                    rc,o=run([V+'/bin/pip','install','--disable-pip-version-check','-q','--only-binary=:all:',spec],1500); v=pipver(key)
+                if not v:
                     it.update(status='HOLD',reason='pip --only-binary cp310: rc=%s %s'%(rc,o.replace('\n',' ')[-250:])); rep.append(it); continue
             it['license']=piplic(key) or it['license']
             if GPL.search(it['license']): it.update(status='HOLD',reason='лицензия %s (GPL/AGPL); venv_pkg: pip uninstall — решение владельца'%it['license'])
