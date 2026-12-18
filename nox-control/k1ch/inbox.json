@@ -100,5 +100,11 @@
   "type": "sh",
   "timeout": 60,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nsupervisorctl status | grep nox_pod; python3 -I - <<'PY'\nimport json,glob,collections\nh=[json.load(open(p)) for p in glob.glob('state/omni/hb/hb_S*.json')]\nprint(len(h),dict(collections.Counter(x['status'] for x in h)))\nfor s in ('S00','S34'):\n    try: print(open(f'state/omni/hb/hb_{s}.json').read()[:350])\n    except Exception as e: print(s,e)\nPY\ncat state/proposals/contracts/cursor.json; wc -l state/proposals/contracts/drafts.jsonl; ls -la state/proposals/goals_v6.json config/llama-swap-v6-warm.yaml; ls state/goals.json 2>&1\ntail -n 3 logs/pods/nox_pod_0.log; uptime"
+ },
+ {
+  "id": "sv-acc-11",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncat state/accel/log_s23_think2.txt | cut -c1-420; pgrep -af apply.py | grep -v pgrep | cut -c1-80\ncurl -s -m 5 http://127.0.0.1:8290/v1/models | grep -o '\"value\":\"[a-z]*\"'; nvidia-smi --query-gpu=memory.used --format=csv,noheader\nsupervisorctl status | grep -E 'role_|cascade'\ngrep -o -E -e '--cache-reuse [0-9]+|--spec-type [a-z-]+|-khad|-ncmoe [0-9]+' /etc/supervisor/conf.d/nox_role_think.conf | tr '\\n' ' '; ls state/slots | head -3"
  }
 ]
