@@ -6,6 +6,7 @@ ROOT = os.environ.get("NOX_ROOT", "/workspace/nox")
 REG = os.path.join(ROOT, "state/task_admin/registry.json")
 OUT = os.path.join(ROOT, "state/pilot/selected.json")
 N = int(os.environ.get("PILOT_N", "50"))
+PST = os.environ.get("PILOT_STATUS", "open")   # "needs_advisor" = advisory-only pilot (hypotheses, registry untouched)
 DONE = {"done", "DONE"}
 def rows(d):
     if isinstance(d, dict):
@@ -30,9 +31,9 @@ def main():
     cand, why = [], {"not_open": 0, "no_job_spec": 0, "advisor_wait": 0, "deps": 0}
     for t in reg:
         st = str(t.get("status", "")).lower()
-        if st != "open": why["not_open"] += 1; continue
+        if st != PST: why["not_open"] += 1; continue
         if not t.get("job_spec"): why["no_job_spec"] += 1; continue
-        if "advisor" in st or t.get("needs_advisor") or "advisor" in str(t.get("source", "")).lower() and t.get("advisor_pending"): why["advisor_wait"] += 1; continue
+        if PST == "open" and (t.get("needs_advisor") or (t.get("advisor_pending"))): why["advisor_wait"] += 1; continue
         if not deps_ok(t): why["deps"] += 1; continue
         cand.append(t)
     key = lambda t: (-num(t.get("pareto")), -num(t.get("rank")), -num(t.get("score")), num(t.get("effort_min")) or 9e9)
