@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-lane-4",
+  "type": "sh",
+  "timeout": 150,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nrm -rf /tmp/ln; git clone -q --depth 1 --single-branch -b claude/lanes-20261218 https://github.com/MSSTXNEWS/nox-helion-pp-private-build.git /tmp/ln || { echo CLONE_FAIL; exit 1; }\ntimeout 90 bash /tmp/ln/organism/lanes/lane_install.sh 2>&1 | tail -10\nrm -rf /tmp/ln"
+ }
+]
