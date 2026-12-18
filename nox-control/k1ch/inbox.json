@@ -1,11 +1,5 @@
 [
  {
-  "id": "sv-launch-4",
-  "type": "sh",
-  "timeout": 110,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\npython3 -m pip install --user -q msgpack zstandard 2>&1 | tail -2; python3 -c \"import msgpack,zstandard;print('codec deps OK')\"\nsupervisorctl restart nox_svc_bus >/dev/null 2>&1\necho --selfheal_tb; grep nox_selfheal state/selfheal/journal.jsonl | grep '\"error\"' | tail -1 | python3 -c \"import sys,json;d=json.loads(sys.stdin.read());print(d['tb'][-900:])\"\necho --advisor; grep nox_advisor_scan state/selfheal/journal.jsonl | tail -3 | cut -c1-250\necho --reflex; curl -s --max-time 40 localhost:8200/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"reflex\",\"messages\":[{\"role\":\"user\",\"content\":\"Проверь утверждение: 2+2=5. Ответь OK или НЕТ: причина\"}],\"max_tokens\":120}' | python3 -c \"import sys,json;d=json.load(sys.stdin)['choices'][0];print(d['finish_reason'],repr(d['message'].get('content'))[:150])\"\necho --organism; sed -i 's/df -P --output=avail -BG/df --output=avail -BG/' organism_src/deploy/install.sh; bash organism_src/deploy/install.sh --dry-run 2>&1 | tail -6\necho --pilot_select; NOX_ROOT=/workspace/nox python3 launch/pilot_select.py 2>&1 | tail -3\necho --unhold; python3 -c \"import json;d=json.load(open('state/unhold/status.json'));print(d.get('mode'),d.get('stats'),d.get('wave'))\"; tail -n 3 state/unhold/nox_unhold.log | cut -c1-200"
- },
- {
   "id": "sv-launch-5",
   "type": "sh",
   "timeout": 110,
@@ -118,5 +112,11 @@
   "type": "sh",
   "timeout": 60,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncat channel/guard_alias.log 2>&1 | tail -14\necho --pkg; python3 -c \"\nimport json;d=json.load(open('state/pkg_wave_1-100.json'));it=d['items'];print('ok',sum(1 for x in it if x.get('rc')==0),'of',len(it)); print('fail',[(x['no'],x['name']) for x in it if x.get('rc') not in (0,None)]); print('skipped',sum(1 for x in it if x.get('result')))\"; tail -n 2 channel/pkgwave_all.log\necho --svc; supervisorctl status | grep -E 'nox_svc_|nox_role|nox_model_proxy|nox_unhold' | awk '{print $1,$2}' | tr '\\n' ';'; echo; cat soul/MODE; python3 -c \"import json;d=json.load(open('soul/status.json'));print(d.get('iso'),d.get('mode'),d.get('state'))\"\necho --journal_errors; grep -c '\"kind\": \"error\"' state/selfheal/journal.jsonl; tail -n 2 state/autorules/receipts.jsonl | cut -c1-200"
+ },
+ {
+  "id": "sv-launch-24",
+  "type": "sh",
+  "timeout": 40,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nls -la channel/guard_alias.log 2>&1 | awk '{print $5,$8}'; tail -n 14 channel/guard_alias.log 2>&1\nsupervisorctl status nox_model_proxy | awk '{print $1,$2}'; curl -s -o /dev/null -w \"proxy=%{http_code}\\n\" --max-time 5 localhost:8200/v1/models; grep -c 'model_name: guard' proxy/config.yaml"
  }
 ]
