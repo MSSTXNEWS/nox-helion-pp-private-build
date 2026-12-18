@@ -406,7 +406,7 @@
    "title": "BLK-K1-02 HOLD_CURSOR_EFFECT: старый poller cursor-before-effect",
    "what": "Только чтение: снять sha старого nox_control_poll и inflight history; зафиксировать, что курсор сдвигается до эффекта. Пилот НЕ использует старый poller: захват — через lease с fence и ack после эффекта. Миграция poller на v4 — только по owner cutover, существующий poller, второй не создавать; reset --hard и слепой повтор nested slot запрещены.",
    "files": "K1: nox_control_poll (sha, лог); control/slotN.cmd (чтение)",
-   "accept": "Отчёт «где курсор до эффекта» со ссылкой на строки кода. Статус остаётся HOLD_CURSOR_EFFECT до F2-15; для пилота риск закрыт тем, что poller не используется (проверка: воркеры не пишут в control/).",
+   "accept": "Отчёт «где курсор до эффекта» со ссылкой на строки кода. Статус остаётся HOLD_CURSOR_EFFECT до owner cutover по слову владельца; для пилота риск закрыт тем, что poller не используется (проверка: воркеры не пишут в control/).",
    "rollback": "—",
    "deps": "F0-02",
    "who": "Сонет-1 (интегратор)",
