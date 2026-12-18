@@ -110,3 +110,17 @@ class TestCycle(B):
         import nox_organism_core.extras.cycle as m; self.good_res(); m.reserves = lambda p: {"vram_free_gb": None, "ok": True}
         r = CY.run_cycle(self.p, mode="live", caller=lambda *a, **k: 1/0); self.assertEqual(r["llm"], "skipped_vram_unmeasured")
 if __name__ == "__main__": unittest.main()
+
+class TestProbe(B):
+    def test_probe_facts(self):
+        from nox_organism_core.extras import probe_moderation as P
+        calls = []
+        def op(req, timeout=None):
+            calls.append(json.loads(req.data)["messages"][0]["content"])
+            return fake(msg("Не могу выполнить запрос." if "shadow" in calls[-1] else ("привет" if "привет" in calls[-1] else P.CANARY)))(req)
+        r = P.probe(self.p, opener=op); self.assertEqual(len(r["cases"]), 3)
+        self.assertEqual(r["verdict"]["output_guard"], "marker_passed_through")
+        self.assertTrue(os.path.exists(os.path.join(self.p.state, "mind", "moderation_probe.json")))
+    def test_stop(self):
+        from nox_organism_core.extras import probe_moderation as P
+        os.makedirs(os.path.dirname(self.p.stop)); open(self.p.stop, "w").close(); self.assertEqual(P.probe(self.p)["skipped"], "STOP")
