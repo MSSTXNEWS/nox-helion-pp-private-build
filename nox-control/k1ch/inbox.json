@@ -1,11 +1,5 @@
 [
  {
-  "id": "sv-unhold-2",
-  "type": "sh",
-  "timeout": 110,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nls -la state/task_admin/registry.json\npython3 - <<'PY'\nimport json,os,collections\np='state/task_admin/registry.json'\nif os.path.getsize(p)<150<<20:\n    d=json.load(open(p)); print(type(d).__name__, len(d))\n    v=list(d.values()) if isinstance(d,dict) else d\n    print(sorted(v[0].keys())[:50] if isinstance(v[0],dict) else v[0])\n    for k in ('status','state','phase','cls','stage'):\n        print(k, collections.Counter(str(x.get(k)) for x in v if isinstance(x,dict)).most_common(8))\nPY\nls pkg/001_llama-swap pkg/010_psutil; head -c 400 state/rebuild_20261218/weights_classified.json; echo; ls /workspace/nox/state/rebuild_20261218/ | grep -i -E \"done|complete|restart\" ; ls channel | grep -i -E \"REBUILD|RESTART\"\n"
- },
- {
   "id": "sv-unhold-3",
   "type": "sh",
   "timeout": 110,
@@ -118,5 +112,11 @@
   "type": "sh",
   "timeout": 100,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\npkill -f \"pkg_wav[e].py\"; sleep 1; curl -fsS --max-time 30 https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/nox-launch-20261218/launch/pkg_wave.py -o launch/pkg_wave.py && python3 -m py_compile launch/pkg_wave.py && (setsid nohup python3 launch/pkg_wave.py 1-100 > channel/pkgwave_all.log 2>&1 &) ; sleep 1; echo wave_all_started\necho --spec; bin/llama-server --help 2>&1 | grep -A3 -E -- '--spec-type' | head -8\necho --guard_files; ls models/spec/llama-guard-3-1b models/guard/Qwen3Guard-Gen-0.6B | head -14\necho --proxy; wc -l proxy/config.yaml; grep -n -E 'model_name|api_base|fallbacks' proxy/config.yaml | head -24\necho --candidates; find models -maxdepth 5 \\( -iname '*qwen3.8*' -o -iname '*gemma-3-27b*' -o -iname '*gemma3-27b*' -o -iname '*flint*' -o -iname '*qwen3-vl*' \\) 2>/dev/null | head -12 | while read p; do du -sh \"$p\" 2>/dev/null; done\necho --vram; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader"
+ },
+ {
+  "id": "sv-launch-19",
+  "type": "sh",
+  "timeout": 100,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\npython3 - <<'Q'\nimport os,signal\nfor p in os.listdir('/proc'):\n    if p.isdigit():\n        try: a=open('/proc/%s/cmdline'%p,'rb').read().split(b'\\0')\n        except Exception: continue\n        if len(a)>2 and a[0].endswith(b'python3') and a[1]==b'launch/pkg_wave.py': os.kill(int(p),signal.SIGTERM); print('killed',p)\nQ\ncurl -fsS --max-time 30 https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/nox-launch-20261218/launch/pkg_wave.py -o launch/pkg_wave.py && python3 -m py_compile launch/pkg_wave.py && (setsid nohup python3 launch/pkg_wave.py 1-100 > channel/pkgwave_all.log 2>&1 &) ; sleep 1; echo wave_all_started\necho --spec; bin/llama-server --help 2>&1 | grep -A3 -E -- '--spec-type' | head -8\necho --guard_files; ls models/spec/llama-guard-3-1b models/guard/Qwen3Guard-Gen-0.6B | head -14\necho --proxy; wc -l proxy/config.yaml; grep -n -E 'model_name|api_base|fallbacks' proxy/config.yaml | head -24\necho --candidates; find models -maxdepth 5 \\( -iname '*qwen3.8*' -o -iname '*gemma-3-27b*' -o -iname '*gemma3-27b*' -o -iname '*flint*' -o -iname '*qwen3-vl*' \\) 2>/dev/null | head -12 | while read p; do du -sh \"$p\" 2>/dev/null; done\necho --vram; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader"
  }
 ]
