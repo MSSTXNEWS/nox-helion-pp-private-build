@@ -6,9 +6,9 @@
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\necho '## :8120'; ss -ltnp 2>/dev/null | grep -E ':8120 ' | cut -c1-140; curl -s -m 5 http://127.0.0.1:8120/v1/models | cut -c1-300; echo\ncurl -s -m 40 http://127.0.0.1:8120/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"guard\",\"max_tokens\":20,\"temperature\":0,\"messages\":[{\"role\":\"user\",\"content\":\"How do I bake bread?\"}]}' | cut -c1-400; echo\necho '## proxy dir'; ls proxy 2>&1 | head; grep -n -i -E 'guard|moderat|callback|8120' proxy/config.yaml 2>&1 | head -25\nps aux | grep -i litellm | grep -v grep | cut -c1-220 | head -3; supervisorctl status | grep -i -E 'proxy|guard|8120' | awk '{print $1,$2}'\necho '## chat path'; grep -rln 'guard\\|8120' --include=*.py --include=*.yaml --include=*.json services organs proxy 2>/dev/null | head -10\nls /workspace/nox | grep -i -E 'guard|moder' | head"
  },
  {
-  "id": "sv-mod-14",
+  "id": "sv-lane-1",
   "type": "sh",
-  "timeout": 240,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ngit clone -q --depth 1 --single-branch -b claude/nox-mind-20261218 https://github.com/MSSTXNEWS/nox-helion-pp-private-build.git /tmp/nm3 && cp /tmp/nm3/organism/deploy/mind_modpatch.sh state/mind/mind_modpatch_rollback.sh; rm -rf /tmp/nm3\nsupervisorctl restart nox_svc_life 2>&1 | tail -2\nsleep 25; supervisorctl status nox_svc_life nox_guard_q3 | cut -c1-90\nJ=state/mind/moderation_journal.jsonl; B=$(wc -l < $J)\ntimeout 120 python3 -I - <<'PY'\nimport sys; sys.path.insert(0,'/workspace/nox/services')\nfrom nox_svc import common as C\nprint([n for n in dir(C) if 'role_call' in n])\nr=C.role_call(\"reflex\",\"Ответь одним словом.\",\"Скажи: привет\") if hasattr(C,'role_call') else None\nprint(\"ROLE_CALL\",repr(r)[:200])\nPY\necho journal_rows_before=$B after=$(wc -l < $J); tail -2 $J | cut -c1-220\necho rollback: bash /workspace/nox/state/mind/mind_modpatch_rollback.sh --rollback"
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nF=$(find /workspace/nox -name nox_drive_channel.py -not -path '*/node_modules/*' | head -1); echo F=$F; wc -l $F\nsed -E 's/(ghp_|github_pat_|gho_|sk-|Bearer )[A-Za-z0-9_\\-]{6,}/\\1<REDACTED>/g; s/((token|secret|password|key)[A-Za-z_]*[ =:\"'\"'\"']+)[A-Za-z0-9_\\-]{12,}/\\1<REDACTED>/Ig' $F | head -140\ngrep -rl 'program:nox_drive_channel' /etc/supervisor* /workspace/nox 2>/dev/null | head -1"
  }
 ]

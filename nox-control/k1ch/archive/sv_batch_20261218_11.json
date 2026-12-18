@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-mod-14",
+  "type": "sh",
+  "timeout": 240,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ngit clone -q --depth 1 --single-branch -b claude/nox-mind-20261218 https://github.com/MSSTXNEWS/nox-helion-pp-private-build.git /tmp/nm3 && cp /tmp/nm3/organism/deploy/mind_modpatch.sh state/mind/mind_modpatch_rollback.sh; rm -rf /tmp/nm3\nsupervisorctl restart nox_svc_life 2>&1 | tail -2\nsleep 25; supervisorctl status nox_svc_life nox_guard_q3 | cut -c1-90\nJ=state/mind/moderation_journal.jsonl; B=$(wc -l < $J)\ntimeout 120 python3 -I - <<'PY'\nimport sys; sys.path.insert(0,'/workspace/nox/services')\nfrom nox_svc import common as C\nprint([n for n in dir(C) if 'role_call' in n])\nr=C.role_call(\"reflex\",\"Ответь одним словом.\",\"Скажи: привет\") if hasattr(C,'role_call') else None\nprint(\"ROLE_CALL\",repr(r)[:200])\nPY\necho journal_rows_before=$B after=$(wc -l < $J); tail -2 $J | cut -c1-220\necho rollback: bash /workspace/nox/state/mind/mind_modpatch_rollback.sh --rollback"
+ }
+]
