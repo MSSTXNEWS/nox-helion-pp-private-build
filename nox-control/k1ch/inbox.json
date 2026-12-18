@@ -85,5 +85,11 @@
   "type": "sh",
   "timeout": 120,
   "cmd": "cd /workspace/nox; echo ==MGR_ENDPOINT; grep -n -E \"MODEL_SERVER_UNAVAILABLE|model_server|127\\.0\\.0\\.1:81|:81[0-9][0-9]|8105|8104\" ops/nox_manager/nox_manager_loop.py | head -25\necho ==GATEWAY; grep -n -E \"127\\.0\\.0\\.1:81|:81[0-9][0-9]|improver|deep_advisor|fact_research|code_quality|retrieval_quality|PORT|ROLES\" advisors/gateway.py | head -40\necho ==MAP; python3 - <<'P'\nimport json\nm=json.load(open('/workspace/nox/control_repo/deploy/model_map.json'))\ne=m if isinstance(m,list) else m.get('models') or m.get('entries') or list(m.values())\nprint(len(e))\nimport collections\nfor x in e[:6]: print(json.dumps(x,ensure_ascii=False)[:260])\nprint([k for k in (m.keys() if isinstance(m,dict) else [])][:12])\nP\necho ==ROLES; cat models/ROLES.json | head -20; ls -la --time-style=+%d.%m_%H:%M state/nox_subagents/ 2>/dev/null | head -12; echo ==OPT; ls -la --time-style=+%d.%m_%H:%M config/runtime_optimizer.json; head -c 600 config/runtime_optimizer.json; echo; grep -rn \"UNTRUSTED_CONTROL_FILE\" ops/nox_runtime_optimizer.py | head -5\necho ==LOCK; ps aux | grep -E 'nox_manager_loop|nox_manager' | grep -v grep | awk '{print $2,$9,$11,$12,$13}' | head -8; echo ==WEB; ss -ltnp | grep ':8080'; ps -p 1225 -o pid,lstart,cmd | cut -c1-200"
+ },
+ {
+  "id": "s021",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; echo ==AVAIL; grep -n \"def availability\" -A28 ops/nox_manager/nox_manager_loop.py | head -50\necho ==OPT; sed -n 90,108p ops/nox_runtime_optimizer.py\necho ==GWREG; ls -la --time-style=+%d.%m_%H:%M state/advisors_external.json 2>&1; python3 -c \"\nimport json;d=json.load(open('/workspace/nox/state/advisors_external.json'));print(type(d).__name__,len(d));print(json.dumps(d,ensure_ascii=False)[:700])\" 2>&1 | head -8\necho ==8793; ss -ltn | grep 8793 || echo no8793; ps aux | grep -E 'advisors/gateway' | grep -v grep | head -3\necho ==SCALER; grep -n -E \"810[0-9]|811[0-9]|ports|PORT|slots|ROLES|cascade\" agent/nox_ops/subagents/scaler.py | head -20; df -h /workspace | tail -1"
  }
 ]
