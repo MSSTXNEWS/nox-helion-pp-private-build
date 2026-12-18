@@ -6,7 +6,7 @@ ROOT=/workspace/nox; SRC="$(cd "$(dirname "$0")/.." && pwd)"; SVC=$ROOT/services
 ACT=${1:---dry-run}
 echo "src=$SRC target=$SVC/nox_organism_core life=$LIFE action=$ACT"
 [ -f "$LIFE" ] || { echo "life.py missing (services not installed)"; exit 2; }
-FREE=$(df -P --output=avail -BG $ROOT | tail -1 | tr -dc 0-9); [ "${FREE:-0}" -lt 23 ] && { echo "SSD reserve 22GiB would be crossed (free ${FREE}G)"; exit 3; }
+FREE=$(df -BG --output=avail $ROOT | tail -1 | tr -dc 0-9); [ "${FREE:-0}" -lt 23 ] && { echo "SSD reserve 22GiB would be crossed (free ${FREE}G)"; exit 3; }
 python3 -m unittest discover -s "$SRC/tests" 2>&1 | tail -3
 [ "$ACT" = "--apply" ] || { echo "dry-run only; nothing changed"; exit 0; }
 mkdir -p $ROOT/soul; [ -e $ROOT/soul/MODE ] || echo diagnose > $ROOT/soul/MODE
