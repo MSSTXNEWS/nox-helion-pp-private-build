@@ -1,0 +1,1 @@
+[{"id": "lane-sw2", "type": "sh", "cmd": "timeout 200 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swap2.sh 2>&1", "timeout": 220, "ts": 1797635246}]
