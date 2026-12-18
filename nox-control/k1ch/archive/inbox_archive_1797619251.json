@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-mind-6",
+  "type": "sh",
+  "timeout": 120,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\npython3 -I - <<'PY'\nimport json,time\nd=json.load(open('state/mind/cycle_latest.json'));print('cycle age_s',int(time.time()-d['ts']),'mode',d['mode'],'llm',json.dumps(d.get('llm'),ensure_ascii=False)[:400])\nprint(json.dumps(d.get('calibration')));c=d.get('continuity') or {};print('T7',c.get('continuity'),c.get('t7_pass'),c.get('checks'),'rebooted',c.get('rebooted'))\nn=[json.loads(l) for l in open('state/mind/predictions.jsonl')];print('bets',sum(1 for x in n if x['ev']=='bet'),'resolved',sum(1 for x in n if x['ev']=='resolve'))\nPY\ntail -3 soul/errors.jsonl 2>/dev/null | cut -c1-250; cat soul/MIND_MODE; supervisorctl status nox_svc_life; nvidia-smi --query-gpu=memory.free --format=csv,noheader; [ -e channel/STOP ] && echo STOP_PRESENT || echo no_stop"
+ }
+]
