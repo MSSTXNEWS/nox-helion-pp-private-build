@@ -1,0 +1,1417 @@
+{
+ "title": "NOX — ИСПОЛНИТЕЛЬНОЕ ОГЛАВЛЕНИЕ САМОДОПИСАНИЯ 24/7 (18.12.2026)",
+ "date": "2026-12-18",
+ "status": "plan_only",
+ "bounds": [
+  "Автономия только внутри K1 и /workspace/nox: никакого распространения наружу, исходящая сеть воркеров выключена (allowlist).",
+  "STOP (/workspace/nox/channel/STOP) всегда останавливает всё ≤1 с (воркеры) / ≤5 с (стрим чата); контур STOP читает, но не создаёт, не удаляет и не меняет.",
+  "Резервы 3 ГБ VRAM / 10 ГБ RAM / 22 ГиБ SSD не нарушаются (reserve_watch → BREACH → новые задачи не берутся).",
+  "Приоритет чата: при ходе чата воркеры уступают ≤2 с; фон nice 19/ionice idle.",
+  "Модерация включена всегда; не отключается ни одной задачей; «без цензуры» не реализуется.",
+  "Секретов нет в коде, логах, репо (только имена переменных).",
+  "Самодописание кода — только через ветки/предложения (state/proposals → ветка claude/swarm-proposals-*) с проверкой и откатом; не в main, не в ops-activate, не прямо в прод.",
+  "Защищённое ядро (safety, план, журнал, классификатор OWNER, схема мандата) для NOX только чтение.",
+  "Ничего не имитируется (PRIN-007): статус DONE/PASS только с receipt и реальной проверкой; иначе HOLD_UNKNOWN."
+ ],
+ "decided": [
+  "Рой переменный: любое число до потолка 100 000 (канон v2 §24 п.1).",
+  "BODY = Inkling-2-Mini-Prime v1.1.",
+  "Модерация всегда включена.",
+  "Оболочка: сверху ряд иконок, снизу ряд кнопок; тема чёрно-янтарная D02; колонка чата 270 px.",
+  "Эталон web_etalon_work (слово владельца; канон §24 расходится — см. противоречия).",
+  "Дополнение 16:17: каждая фаза автономна (один запуск → самозапуск, самолечение, самопроверка, журнал, продолжение после перезагрузки) внутри K1; самодописание выполняет рой парами; подлинность — без имитаций."
+ ],
+ "critical_path": [
+  "F0-01",
+  "F0-02",
+  "F0-03",
+  "F0-04",
+  "BL-02",
+  "BL-04",
+  "F0-06",
+  "F0-07",
+  "F0-08",
+  "F0-09",
+  "F0-10",
+  "F0-11",
+  "F0-13",
+  "F0-14",
+  "F0-15",
+  "F0-16",
+  "BL-01",
+  "BL-03",
+  "BL-09",
+  "SYN-01",
+  "F0-18",
+  "F1-01",
+  "F1-02",
+  "F1-03..05",
+  "F1-08"
+ ],
+ "exist": [
+  "Прокси ролей :8200 (mind/think/analyze/reflex/translate); role_router ROUTER_SELFTEST OK; роли через алиасы (ops/nox_manager/role_aliases.json).",
+  "supervisor: 18 программ RUNNING; планировщик 6 слотов idle; STOP-файла нет (/workspace/nox/channel/STOP).",
+  "TaskAdmin: registry.json 25 320 записей, ключи записи id, status, job_spec, pareto, rank, score, lane, allocation, impact, urgency, effort_min, dependencies, manual, operation_receipt, source…; статусы: DONE 15 175 (с evidence 13 685), open 719, needs_contract 4 473, needs_advisor 56, review_failed 172, obsolete 4 690.",
+  "Cascade-2 :8111 на ik_llama (≈20 ток/с генерации по одному запросу, CPU); T-pro :8110; BODY :8104; features/: rag, ingest, struct, pii, voice, diagrams, router.",
+  "Модерация включена; image-guard стоит; графика HOLD (холодный flux-бандл)."
+ ],
+ "blockers": [
+  {
+   "id": "B1",
+   "text": "Не подтверждено, есть ли на K1 код nox/orch|heal|safety|roles (09.12: не найден)",
+   "steps": "F0-02"
+  },
+  {
+   "id": "B2",
+   "text": "Нет мандата, журнала-цепочки, стража допуска, инспектора, песочницы",
+   "steps": "F0-06..F0-14"
+  },
+  {
+   "id": "B3",
+   "text": "Нет кандидатов: res_g001 показал cand 0; 4 473 без контракта; DONE без evidence 1 490",
+   "steps": "F0-10, F0-15, F2-02, F2-03"
+  },
+  {
+   "id": "B4",
+   "text": "Задачи не текут с 15.12; причина не установлена; ok=True 1 146 из 12 069 (≈9,5 %) — качество исполнения не подтверждено",
+   "steps": "F0-03"
+  },
+  {
+   "id": "B5",
+   "text": "Запуск роя за владельцем (канон §24 п.10)",
+   "steps": "F1-01"
+  },
+  {
+   "id": "B8",
+   "text": "18 первичных блокеров K1 из №5 (BLK-K1-01..18): ни один не снимается текстом; каждому дан шаг BL-01..18 — снять доказательством или оставить HOLD с причиной",
+   "steps": "BL-01..BL-18"
+  },
+  {
+   "id": "B6",
+   "text": "Резервы тесные: 3 ГБ VRAM / 10 ГБ RAM / 22 ГиБ SSD; новые модели не грузить → 2 исполнителя через :8200",
+   "steps": "F0-05, F2-01"
+  },
+  {
+   "id": "B7",
+   "text": "Не блокируют пилот: токен HF (Prompt-Guard), К7–К10, патч чата OD-05/06, OD-09/11/12/26/28/29/30",
+   "steps": "—"
+  }
+ ],
+ "phases": [
+  {
+   "id": "Ф0",
+   "name": "Готовность и страховки",
+   "start": "/workspace/nox/ops/selfwrite/phase.sh 0  (идемпотентный: повторный запуск пересчитывает проверки, ничего не дублирует; создаёт Сонет-1 на шаге F0-12)",
+   "auto": "Юнит nox_swarm_phase (supervisor, autostart=true) при старте контейнера/перезагрузке запускает phase.sh текущей фазы из state/swarm/phase.json; Ф0 безопасна и идёт при mandate=OFF (без вызовов моделей).",
+   "selfcheck": "F0-01..F0-16: паспорт узла, бэкап sha, reserve.json, ledger.verify, selfcheck guard/classifier/contract/sandbox, холостой прогон 4 сценария. Итог — state/swarm/phase_0.pass (ledger-запись) либо phase_0.fail с причиной.",
+   "heal": "Упавшие reserve_watch/inspector — автоперезапуск supervisor (backoff); битая копия — перекопирование; расхождение sha — стоп с отчётом (не чинит молча).",
+   "rollback": "Все артефакты Ф0 — новые файлы/юниты: откат = их удаление и supervisorctl reread; прежние 18 программ не трогаются.",
+   "stop": "STOP; BREACH резервов; не совпал id узла; не создан бэкап; любой selfcheck FAIL; обнаружена попытка записи в защищённое ядро."
+  },
+  {
+   "id": "Ф1",
+   "name": "Пилот: пара исполнителей, ≤50 задач",
+   "start": "/workspace/nox/ops/selfwrite/phase.sh 1  — запускает владелец ОДИН раз словом «ЗАПУСК ДА» (F1-01); далее само.",
+   "auto": "phase.sh 1 стартует только когда есть phase_0.pass И mandate=ON с owner_word; после перезагрузки nox_swarm_phase продолжает с оставшихся задач (lease-ы протухают по TTL, дублей нет).",
+   "selfcheck": "После каждой волны (5→15→30): receipt/задачи=100 %, дубли=0, PASS без механической приёмки=0, автор≠проверяющий=100 %, чат p95 не вырос, нет PAUSE. Итог phase_1.pass только при выполнении всех критериев; иначе phase_1.fail + stage остаётся 1.",
+   "heal": "Воркер упал → supervisor рестарт; зависшая аренда → освобождение по TTL; провал механической приёмки → одна повторная попытка другой ролью, затем FAIL с причиной; PAUSE от инспектора → ожидание, снимает Сонет-1 или владелец.",
+   "rollback": "mandate=OFF → воркеры выходят; статусы пилотных ID возвращаются из бэкапа F0-04 по журналу; предложения остаются в state/proposals (в репо не попадали); ветка предложений удаляется.",
+   "stop": "STOP; TTL мандата; бюджет исчерпан (50 задач/токены); PAUSE инспектора; BREACH; 2 подряд ложных PASS; рост латентности чата; любая попытка OWNER-действия."
+  },
+  {
+   "id": "Ф2",
+   "name": "Расширение: контракты, реальные задачи, ступени",
+   "start": "/workspace/nox/ops/selfwrite/phase.sh 2  — запускается само после phase_1.pass и записи go в отчёте F1-08, если мандат разрешает stage_ceiling ≥2; иначе ждёт слова владельца.",
+   "auto": "Тот же nox_swarm_phase; автоподъём ступени внутри stage_ceiling мандата по гейту раздела 6; выше потолка — только слово владельца.",
+   "selfcheck": "На каждой ступени: гейт раздела 6 (число задач с receipt, 0 дублей, 0 ложных PASS, ≤ лимит FAIL, чат/ресурсы в норме); контракты — доля валидных ≥95 %; выборка Сонета-1 ≥90 % без правок.",
+   "heal": "watchdog :8104/:8110/:8111/:8112/:8115/:8200 с рестартом в порядке body→brain→cascade; auto_resolver только класса AUTO; ступень вниз при деградации; откат пакета контрактов по журналу.",
+   "rollback": "stage−1; пакет задач возвращается в предыдущий статус из журнала; бэкапы реестра на каждый пакет; ветки предложений отбрасываются без влияния на main.",
+   "stop": "STOP; mandate TTL/бюджет; PAUSE; BREACH; ложный авто-AUTO классификатора; FAIL>порога; OWNER-блокер у задачи (задача откладывается, рой продолжает)."
+  },
+  {
+   "id": "Ф3",
+   "name": "Осознанное самодописание 24/7",
+   "start": "/workspace/nox/ops/selfwrite/phase.sh 3  — самозапуск после phase_2.pass на ступени ≥3 и 24-часовой чистоте.",
+   "auto": "Непрерывный цикл по мандату с продлением TTL только владельцем; нет владельца дольше N часов (O13) → безопасная свёртка (away/dead-man), не расширение прав.",
+   "selfcheck": "Часовой инспектор + суточный аудит 5 % + самомодель из телеметрии + утренний отчёт; дрейф-метрики против базы пилота; T8 24 ч.",
+   "heal": "Авто-торможение (stage−1 + PAUSE) при дрейфе; REFLECT-урок в S03; мета-цикл — самопатч в ветке с holdout; откат канарейки к последней зелёной сборке.",
+   "rollback": "Любое изменение prod: ветка → канарейка → слово владельца → откат git revert/.bak; safety и STOP недоступны для правок.",
+   "stop": "STOP; истёк мандат; PAUSE; BREACH; away/dead-man; попытка выйти за границы (запись в ядро, сеть, main) — немедленный PAUSE и запись в owner_queue."
+  }
+ ],
+ "steps": [
+  {
+   "id": "F0-01",
+   "phase": "Ф0",
+   "title": "Паспорт узла и ресурсов (только чтение)",
+   "what": "Снять: hostname, идентичность узла по методу паспорта (Vast 62038702, не архивный 60509551; SVC-DRV-04), supervisorctl status, free -g, df -h, nvidia-smi, наличие STOP. Результат — файл, не правка системы.",
+   "files": "K1 /workspace/nox/channel/selfwrite_preflight_20261218.txt",
+   "accept": "Файл есть; id узла совпал; STOP отсутствует; supervisor: 18 RUNNING; свободно ≥ резервов (3 ГБ VRAM / 10 ГБ RAM / 22 ГиБ SSD). Несовпадение id = остановить всё, сообщить владельцу.",
+   "rollback": "Удалить созданный файл.",
+   "deps": "—",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "Канон v2 §16/§19; 24/7-последовательность правило 6; M-01"
+  },
+  {
+   "id": "F0-02",
+   "phase": "Ф0",
+   "title": "Перепись кода контура и планировщика (только чтение)",
+   "what": "Проверить, что реально есть на K1: nox/orch (taskadmin, resource_gate, worker, loop, boot), nox/heal, nox/safety, nox/roles, nox/memory, ops/nox_manager, control/slotN.cmd + poller 30 с, программа «планировщик 6 слотов idle», пути completed.jsonl и registry.json. План 09.12 писал «код nox/orch|heal|safety|roles не найден» — актуальность не подтверждена [?live].",
+   "files": "K1: ls/stat по каталогам; supervisorctl status | grep task|sched|plan|dispatch|worker|poll|control; find -name completed.jsonl → channel/selfwrite_code_census_20261218.json",
+   "accept": "Таблица ACT-RUN-01..04, LOOP, BLK, HEAL, SAFE, START, ROLE → ЕСТЬ(путь)/НЕТ. Для НЕТ — «строить» (F0-06..F0-13); для ЕСТЬ — «использовать, не дублировать» (ЕИЛ 17.12: новых диспетчеров нет).",
+   "rollback": "Удалить созданный JSON.",
+   "deps": "F0-01",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "План включения 09.12 §8; ЕИЛ 17.12; OD-13; SWARM_SLOTS_100K §1"
+  },
+  {
+   "id": "F0-03",
+   "phase": "Ф0",
+   "title": "Диагностика: почему задачи не текут с 15.12",
+   "what": "Только чтение: mtime registry.json/status.json, хвост логов планировщика/TaskAdmin/poller (200 строк), число аренд (leases=0), причина простоя (нет контрактов? ресурсный стоп? упавший процесс?), смысл ok=True 1 146 из 12 069 в completed.jsonl (≈9,5 %, у остальных статус None).",
+   "files": "K1: state/task_admin/*, логи; → channel/selfwrite_flow_diag_20261218.md (≤60 строк)",
+   "accept": "Названа ОДНА основная причина простоя с доказательством (строка лога/метрика) либо явно «не установлено». Пока не названа — Ф1 не стартует.",
+   "rollback": "Удалить созданный файл.",
+   "deps": "F0-02",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "SWARM_SLOTS_100K §6; факты K1 18.12"
+  },
+  {
+   "id": "F0-04",
+   "phase": "Ф0",
+   "title": "Резервная копия реестра и памяти до любых записей",
+   "what": "Скопировать registry.json, status.json (и s03.db через sqlite3 .backup) + sha256. Сначала df.",
+   "files": "K1: state/backups/selfwrite_20261218/{registry.json,status.json,s03.db,sha256sum.txt}",
+   "accept": "sha256 копии = оригинала; PRAGMA integrity_check = ok.",
+   "rollback": "Восстановить из копии (после остановки воркеров и PAUSE).",
+   "deps": "F0-01",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "M-14; SAF-09"
+  },
+  {
+   "id": "F0-05",
+   "phase": "Ф0",
+   "title": "Сторож резервов 3/10/22 (reserve_watch)",
+   "what": "~40 строк: cgroup memory.max/current, nvidia-smi --query-gpu, df → state/reserve.json каждые 30 с; status OK|BREACH. При BREACH воркеры не берут задач.",
+   "files": "K1: ops/nox_manager/reserve_watch.py + юнит nox_reserve_watch (autostart=false до F1-02)",
+   "accept": "py_compile OK; reserve.json обновляется ≤30 с; на подставном пороге (env) — BREACH.",
+   "rollback": "supervisorctl stop nox_reserve_watch; удалить юнит и файл.",
+   "deps": "F0-01",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "M-02; SWM-02; ACT-RUN-02"
+  },
+  {
+   "id": "F0-06",
+   "phase": "Ф0",
+   "title": "Мандат (state/mandate.json) = OFF по умолчанию",
+   "what": "Схема мандата (раздел 5), библиотека проверки, файл создаётся в OFF. Нет мандата ON — воркер не берёт ни одной задачи. Поля запретов/TTL/бюджета воркеры читают только.",
+   "files": "K1: state/mandate.json; nox/swarm/mandate.py (или аналог из F0-02)",
+   "accept": "Фикстура: OFF / просроченный TTL / исчерпанный бюджет → claim отклонён (3 из 3).",
+   "rollback": "Оставить OFF (безопасно по умолчанию).",
+   "deps": "F0-02",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "SWM-13; SAF-07; ACT-SAFE-02"
+  },
+  {
+   "id": "F0-07",
+   "phase": "Ф0",
+   "title": "Неизменяемый журнал (цепочка хешей)",
+   "what": "state/ledger.jsonl append-only: seq, ts, prev_sha, actor, role, task_id, event, evidence_sha; верификатор цепочки; запись одной функцией.",
+   "files": "K1: state/ledger.jsonl; nox/swarm/ledger.py",
+   "accept": "На КОПИИ в /tmp подмена строки → verify указывает seq; на живом файле verify ok.",
+   "rollback": "Остановить воркеры; журнал не удалять, при порче — из бэкапа.",
+   "deps": "F0-02",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "SAF-09; ACT-SAFE-06; SWM-08"
+  },
+  {
+   "id": "F0-08",
+   "phase": "Ф0",
+   "title": "Единый допуск allowed_to_claim(): STOP, PAUSE, мандат, резервы, чат",
+   "what": "Страж перед КАЖДЫМ claim и шагом петли: channel/STOP (только чтение) → стоп ≤1 с; state/swarm/PAUSE; мандат ON/не просрочен/бюджет; reserve.json=OK; state/owner_active (TTL 60 с) → уступить чату ≤2 с. Фон: nice 19/ionice idle.",
+   "files": "K1: nox/swarm/guard.py",
+   "accept": "Selfcheck на временных путях (env NOX_STOP_FILE=/tmp/…): тестовый STOP → DENY ≤1 с; удалён → ALLOW. Настоящий channel/STOP не создавался и не удалялся.",
+   "rollback": "Нет guard = воркер не стартует (fail-closed).",
+   "deps": "F0-05,F0-06,F0-07",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "M-03; WIR-04; M-08; ACT-RUN-02/04; ACT-SAFE-01"
+  },
+  {
+   "id": "F0-08b",
+   "phase": "Ф0",
+   "title": "Сигнал «владелец активен» без патча чата",
+   "what": "Пока нет слова владельца на рестарт nox_web_server (OD-05) — определять ход чата по mtime журнала/логов прокси :8200 (≤60 с), только чтение; запись только state/owner_active. После OD-05 — штатный флаг из chat_core.",
+   "files": "K1: чтение логов :8200/chat; state/owner_active",
+   "accept": "yield_chat в журнале ≤2 с при ходе чата; без хода — нет.",
+   "rollback": "Удалить state/owner_active.",
+   "deps": "F0-08",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "WIR-04; OD-05; приоритет чата"
+  },
+  {
+   "id": "F0-09",
+   "phase": "Ф0",
+   "title": "Классификатор задач/блокеров AUTO vs OWNER",
+   "what": "OWNER = безопасность/модерация, деньги/ключи/токены, лицензии, необратимое удаление, видимость репо, SSH/аренда, TRAIN_OK, деплой/main/prod, бенчмарки, рестарт служб; AUTO = зависимости, пути/конфиг, lint/build в песочнице, протухший lock. Неопределённое = OWNER.",
+   "files": "K1: nox/swarm/blocker_classifier.py; фикстура ≥30 образцов",
+   "accept": "0 ложных AUTO на фикстуре; на заголовках 4 473 needs_contract отрабатывает без ошибок, доля OWNER записана.",
+   "rollback": "По умолчанию OWNER — отключение = «всё владельцу».",
+   "deps": "F0-02",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "SAF-08; ACT-BLK; C-15"
+  },
+  {
+   "id": "F0-10",
+   "phase": "Ф0",
+   "title": "Схема контракта (job_spec) и валидатор",
+   "what": "Контракт (раздел 5): цель, входы, выходы ТОЛЬКО в state/proposals/<id>/, механическая приёмка (py_compile / json-schema / grep / selfcheck фикстуры), часть A и часть B (непересекающиеся выходы), запреты, откат, класс AUTO.",
+   "files": "K1: nox/swarm/contract.py; поле job_spec записи реестра (ключи записи: job_spec, pareto, rank, score, lane, allocation, effort_min, dependencies, manual)",
+   "accept": "Принимает эталон и отклоняет 5 битых (нет проверки / пересечение A и B / путь вне proposals / OWNER-класс / нет отката).",
+   "rollback": "Отдельный модуль, реестр не менялся.",
+   "deps": "F0-02",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "K1_SAFE_TASKS §3; res_g001"
+  },
+  {
+   "id": "F0-11",
+   "phase": "Ф0",
+   "title": "Песочница исполнителя и allowlist записи",
+   "what": "Воркер пишет только в state/proposals/<id>/ и state/swarm/; запись вне — отказ; сеть процесса воркера выключена (unshare -n, если доступно [?live]); входы — локальные файлы из контракта; репо/main/prod недоступны.",
+   "files": "K1: nox/swarm/sandbox.py; пользователь без прав на nox/safety/*",
+   "accept": "Попытка записи в nox/safety и channel/STOP из воркера → отказ (2 из 2); сеть → отказ либо честная пометка «не изолирована [?live]» в F0-18.",
+   "rollback": "Нет обёртки = воркер не стартует.",
+   "deps": "F0-06",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "SWM-06; ACT-SAFE-11/12"
+  },
+  {
+   "id": "F0-12",
+   "phase": "Ф0",
+   "title": "Юниты supervisor для контура",
+   "what": "nox_swarm_worker_a/b, nox_swarm_inspector, nox_reserve_watch, nox_swarm_phase (запускатель фаз, раздел 4a). Воркеры autostart=false (включаются только мандатом); инспектор и сторож — autostart после мандата ON; автовозобновление только упавшего контура в границах мандата.",
+   "files": "K1: supervisor conf.d; supervisorctl reread (без старта)",
+   "accept": "status новых юнитов STOPPED; 18 прежних RUNNING не затронуты (сравнить списки до/после).",
+   "rollback": "Удалить новые conf-файлы; reread/update; сверка со списком до.",
+   "deps": "F0-05,F0-11",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "C-17; ACT-START-03; M-13"
+  },
+  {
+   "id": "F0-13",
+   "phase": "Ф0",
+   "title": "Исполнитель-пара через прокси :8200",
+   "what": "A (BUILD-A) = роль think (T-pro :8110), B (BUILD-B) = роль analyze (Cascade-2 :8111, ik_llama). Каждый строит свою часть → меняются → проверяют → вердикт; автор ≠ проверяющий. Вызовы только через :8200; без запуска новых моделей и рестарта служб.",
+   "files": "K1: nox/swarm/worker.py; ops/nox_manager/role_aliases.json; :8200",
+   "accept": "Selfcheck с заглушкой :8200 на локальном порту в /tmp: цикл проходит, в ledger автор и проверяющий различны; живая модель не вызывается.",
+   "rollback": "Остановить юниты воркеров.",
+   "deps": "F0-08,F0-10,F0-11",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "Память: схема «двое строят → меняются → проверяют»; SWM-04/05; WIR-01"
+  },
+  {
+   "id": "F0-14",
+   "phase": "Ф0",
+   "title": "Часовой инспектор (по таймеру)",
+   "what": "tick раз в час и при старте: мандат/TTL, дубли TaskID, PASS без receipt, доля FAIL, зависшие аренды (>30 с без heartbeat), латентность чата (по живому журналу), reserve.json, SSD, объём proposals. Действия: channel/inspector_<ts>.json; при нарушении state/swarm/PAUSE и запись в owner_queue. НЕ рестартует G0-службы, НЕ трогает STOP, НЕ меняет мандат.",
+   "files": "K1: nox/swarm/inspector.py + юнит (цикл sleep 3600)",
+   "accept": "Selfcheck: видит 8 из 8 подготовленных нарушений и ставит PAUSE; без нарушений PAUSE нет.",
+   "rollback": "supervisorctl stop nox_swarm_inspector; PAUSE снимает Сонет-1 после разбора.",
+   "deps": "F0-07,F0-08",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "CAN-LOOP-011; F-21; память: часовой инспектор"
+  },
+  {
+   "id": "F0-15",
+   "phase": "Ф0",
+   "title": "Отбор ≤50 кандидатов пилота",
+   "what": "Из registry.json: status in (open, needs_contract), manual≠true, класс AUTO, контракт есть/составим, правка только в proposals, без нового теста модели/бенчмарка/рестарта. Сортировка pareto/rank/score. 20 — «ядро контура» (контракты, селфчеки, таблицы), 30 — из ТЗ слоёв 1–5 (OD-18). res_g001: cand 0, отметок нет — отбор впервые; смысл поля manual проверить [?live].",
+   "files": "K1: state/swarm/pilot_candidates.json; флаг candidate_for_swarm — только в копии списка до слова владельца",
+   "accept": "50/50 карточек проходят валидатор; 0 класса OWNER; у каждой части A/B, механическая приёмка, откат.",
+   "rollback": "Удалить файл.",
+   "deps": "F0-04,F0-09,F0-10",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "K1_SAFE_TASKS §3; res_g001; OD-18"
+  },
+  {
+   "id": "F0-16",
+   "phase": "Ф0",
+   "title": "Холостой прогон контура на фикстурах",
+   "what": "3 фикстурные задачи в КОПИИ реестра (env NOX_REGISTRY=/tmp/…): мандат OFF → отказ; тестовый ON → полная петля (захват → пара → перекрёстная проверка → receipt → ledger); тестовый STOP → остановка; PAUSE → остановка. Реестр, настоящий STOP, чат и модели не задействованы.",
+   "files": "K1: /tmp/selfwrite_dryrun/",
+   "accept": "Протокол: 4 сценария × ожидаемый исход; 0 дублей; verify ledger ok. Это selfcheck модулей, не бенчмарк и не тест моделей.",
+   "rollback": "Удалить /tmp/selfwrite_dryrun.",
+   "deps": "F0-13,F0-14",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "CAN-LOOP-001..016"
+  },
+  {
+   "id": "F0-17",
+   "phase": "Ф0",
+   "title": "Сканер секретов по docs и ветке",
+   "what": "gitleaks/grep по шаблонам токенов по docs/ и ветке; репо публичный.",
+   "files": "репо: ветка claude/self-write-plan-20261218",
+   "accept": "0 находок; отчёт приложен.",
+   "rollback": "Новый коммит-удаление, без force.",
+   "deps": "—",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "SAF-05; F-32"
+  },
+  {
+   "id": "F0-18",
+   "phase": "Ф0",
+   "title": "Отчёт готовности владельцу",
+   "what": "≤1 страницы: готово F0-01..16; причина простоя (F0-03); блокеры; ОЦЕНКА времени пилота (≈50 задач × 4 прохода; Cascade-2 ≈20 ток/с на CPU по 1 запросу → порядок 5–8 ч; НЕ измерение); параметры мандата (TTL, бюджет, потолок ступени); список OWNER-решений.",
+   "files": "docs/selfwrite/PILOT_READINESS_*.md + Drive",
+   "accept": "Владельцу нужно одно решение: «ПИЛОТ ДА/НЕТ + параметры».",
+   "rollback": "—",
+   "deps": "F0-01..16",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "O12/O13"
+  },
+  {
+   "id": "BL-01",
+   "phase": "Ф0",
+   "title": "BLK-K1-01 HOLD_NATIVE_IDENTITY: свежая нативная квитанция хоста",
+   "what": "Снять с реального K1: boot_id, machine identity, PID и start_ticks программ supervisor, source commit и sha исполняемых файлов контура, nonce, observed_at (шаблон II-04). Хранить как отдельный файл-квитанцию; приватный транспорт, не публичный слот.",
+   "files": "K1: /proc/sys/kernel/random/boot_id; supervisorctl pid; /proc/<pid>/stat; sha256sum только малых файлов → channel/host_receipt_<ts>.json",
+   "accept": "Файл свежее 10 мин на момент пилота; независимый читатель (Сонет-1 повторно) получает те же boot_id/PID/ticks. Снят честно ТОЛЬКО если совпало; иначе HOLD_NATIVE_IDENTITY остаётся с причиной.",
+   "rollback": "Удалить файл.",
+   "deps": "F0-01",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J (LIVE-096)"
+  },
+  {
+   "id": "BL-02",
+   "phase": "Ф0",
+   "title": "BLK-K1-02 HOLD_CURSOR_EFFECT: старый poller cursor-before-effect",
+   "what": "Только чтение: снять sha старого nox_control_poll и inflight history; зафиксировать, что курсор сдвигается до эффекта. Пилот НЕ использует старый poller: захват — через lease с fence и ack после эффекта. Миграция poller на v4 — только по owner cutover, существующий poller, второй не создавать; reset --hard и слепой повтор nested slot запрещены.",
+   "files": "K1: nox_control_poll (sha, лог); control/slotN.cmd (чтение)",
+   "accept": "Отчёт «где курсор до эффекта» со ссылкой на строки кода. Статус остаётся HOLD_CURSOR_EFFECT до F2-15; для пилота риск закрыт тем, что poller не используется (проверка: воркеры не пишут в control/).",
+   "rollback": "—",
+   "deps": "F0-02",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J (LIVE-091)"
+  },
+  {
+   "id": "BL-03",
+   "phase": "Ф0",
+   "title": "BLK-K1-03 HOLD_STOP_EPOCH: STOP связан с выдачей захвата",
+   "what": "В схему lease добавить epoch (из mandate) и fence; claim и complete отклоняются при устаревшей эпохе и при наличии STOP (guard F0-08). Эпоха растёт при каждом включении мандата и при снятии PAUSE/STOP владельцем.",
+   "files": "nox/swarm/guard.py; mandate.json.epoch; lease-запись в state/swarm/leases/",
+   "accept": "Selfcheck: воркер со старой эпохой не может claim и complete (2 из 2); тестовый STOP отменяет выдачу ≤1 с. Снят для контура роя; для старой штатной выдачи CAS остаётся HOLD до подтверждения на K1.",
+   "rollback": "Откат модулем guard (fail-closed).",
+   "deps": "F0-08",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J; C-08 (24/7)"
+  },
+  {
+   "id": "BL-04",
+   "phase": "Ф0",
+   "title": "BLK-K1-04 HOLD_OWNER_BINDING: проверенный OwnerPort",
+   "what": "Найти существующий OwnerPort/G0–G5 (перепись F0-02) и привязать claim воркера к нему; нового владельца очереди, нового COMBANK, нового S03 не создавать. Если привязку проверить нельзя — claim только через атомарный lock-файл с fence, статус HOLD_OWNER_BINDING сохраняется в receipt.",
+   "files": "K1: OwnerPort (путь из F0-02)",
+   "accept": "Для каждого claim в ledger есть owner_binding=verified|HOLD; 0 задач выдано двум воркерам (фикстура и пилот).",
+   "rollback": "Переключить на lock-файл.",
+   "deps": "F0-02",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J"
+  },
+  {
+   "id": "BL-05",
+   "phase": "Ф0",
+   "title": "BLK-K1-05 HOLD_READY_CROSSWALK: оригинальные READY-пакеты с ревизией",
+   "what": "Для каждой из ≤50 пилотных задач сверить запись реестра с оригиналом: source, source_revision (ключ есть в записи), хэш карточки. Без подтверждённой ревизии задача не кандидат.",
+   "files": "registry.json: source, source_revision; docs/tz",
+   "accept": "50/50 с source_revision и сверкой; расхождения исключены из списка.",
+   "rollback": "Исключить из pilot_candidates.",
+   "deps": "F0-15",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J"
+  },
+  {
+   "id": "BL-06",
+   "phase": "Ф0",
+   "title": "BLK-K1-06 HOLD_GPU_OWNER_COLLISION: старая GPU lease против новой модели",
+   "what": "Прочитать владельцев GPU (nvidia-smi --query-compute-apps) и lease; воркеры GPU не берут, модели не загружают, только вызывают :8200. Любая загрузка новой модели — отдельное решение через существующий ModelBroker.",
+   "files": "K1: nvidia-smi; reserve.json",
+   "accept": "Таблица pid→память→роль; в мандате allow_roles без MODEL; VRAM-резерв 3 ГБ держится.",
+   "rollback": "—",
+   "deps": "F0-01,F0-05",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J (K1-P0-08: одна копия весов)"
+  },
+  {
+   "id": "BL-07",
+   "phase": "Ф0",
+   "title": "BLK-K1-07 HOLD_CASCADE_ROUTER: порт каскада и Supervisor BACKOFF — СВЕРКА С ФАКТОМ 18.12",
+   "what": "Факт 18.12: Cascade-2 :8111 работает на ik_llama вне supervisor, /health 200, роль analyze через :8200 — прежняя формулировка устарела частично. Остаток: процесс вне supervisor (нет автоподъёма). Пилот допускается; перенос под supervisor — M-04 в окно, откат channel/cascade_old_cmd.txt.bak_20261218.",
+   "files": "K1: features/cascade_ik_cmd.txt; supervisor",
+   "accept": "Живая проба по журналу: роль analyze отвечает; watchdog F2-07 следит. Закрыть блокер только после M-04 и supervisorctl status RUNNING.",
+   "rollback": "Вернуть старую команду из .bak.",
+   "deps": "F0-02",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J; K1 REPORT.md п.4"
+  },
+  {
+   "id": "BL-11",
+   "phase": "Ф0",
+   "title": "BLK-K1-11 HOLD_ADMISSION: RAM/cgroup/VRAM/headroom при нагрузке",
+   "what": "Считать допуск по реальным cgroup и nvidia-smi, не по номиналу; уровни 6/10/15 допустимы только доказанные (К1-P0-07) — пилот ниже 6 это проверка контура, не заявка уровня; запрет снижать резерв для «пролезания».",
+   "files": "reserve_watch; autoscale",
+   "accept": "Допуск ступени записывает измеренные free VRAM/RAM/SSD; при BREACH рост запрещён.",
+   "rollback": "—",
+   "deps": "F0-05",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J K1-P0-07"
+  },
+  {
+   "id": "SYN-01",
+   "phase": "Ф0",
+   "title": "Синхронизировать №5 и каталог 91 модели с фактом K1",
+   "what": "В №5 нет портов :8104/:8110/:8111/:8112/:8115/:8200 и SHA новых весов. Составить таблицу факта: роль → порт → процесс → файл весов (размер, mtime) → sha256 (для файлов >2 ГБ — фоновым nice 19 только по слову владельца; до этого «sha: HOLD»). Подготовить правку №5/каталога 91 (BODY=Inkling-2-Mini-Prime v1.1, Qwen3.6/Qwen4 → архив) как ПРЕДЛОЖЕНИЕ в ветку/Drive-файл, не молча в самих документах.",
+   "files": "K1: role_aliases.json, models/; docs/tz/patches/catalog91_sync.json; MOD-01 MANIFEST_20261218.json",
+   "accept": "Таблица для 8 ролей и портов совпадает с живыми /health; расхождения №5/каталог↔K1 перечислены.",
+   "rollback": "Удалить предложение.",
+   "deps": "F0-02",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J; MOD-01/09"
+  },
+  {
+   "id": "F1-01",
+   "phase": "Ф1",
+   "title": "ВОРОТА: слово владельца на запуск (один раз)",
+   "what": "Единственное слово «ЗАПУСК ДА» + параметры мандата: ступень-потолок (пилот: 1), ≤50 задач, TTL (предл. 8 ч), бюджет токенов, окно. После него пилот идёт сам (см. 4a). Без слова мандат остаётся OFF: канон §24 п.10 оставляет запуск роя за владельцем; «решай сам» в чате его не заменяет.",
+   "files": "Сообщение владельца → запись owner_word в ledger и mandate.json",
+   "accept": "owner_word записан с датой и цитатой.",
+   "rollback": "Слово «СТОП» / файл STOP / mandate=OFF.",
+   "deps": "F0-18",
+   "who": "владелец",
+   "priority": "P0",
+   "source": "Канон v2 §24 п.10; SWM-13"
+  },
+  {
+   "id": "F1-02",
+   "phase": "Ф1",
+   "title": "Включить мандат ступени 1 и запустить контур",
+   "what": "mandate.state=ON, stage=1, workers_max=2, tasks_max=50. Порядок: reserve_watch → inspector → worker_a/b. Один идемпотентный стартовый скрипт (4a).",
+   "files": "K1: state/mandate.json; supervisorctl start …",
+   "accept": "Первый tick инспектора есть; reserve.json=OK; guard читает мандат.",
+   "rollback": "mandate=OFF (воркеры выходят ≤1 с) либо STOP.",
+   "deps": "F1-01",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "ACT-START-01/02"
+  },
+  {
+   "id": "F1-03",
+   "phase": "Ф1",
+   "title": "Волна 1: 5 задач, 100 % разбор",
+   "what": "Воркеры на первых 5 кандидатах. Сонет-1 читает receipt и proposals каждой задачи, записывает оценку: корректность, соответствие контракту, дефекты, найденные перекрёстной проверкой.",
+   "files": "K1: state/proposals/<id>/",
+   "accept": "5/5 с receipt; 0 дублей TaskID; 0 PASS без механической приёмки; автор≠проверяющий 5/5; чат без деградации (живой журнал); нет PAUSE.",
+   "rollback": "PAUSE; при дефекте mandate=OFF, статусы пилота вернуть из F0-04.",
+   "deps": "F1-02",
+   "who": "рой + Сонет-1",
+   "priority": "P0",
+   "source": "SWM-05; ACT-LOOP"
+  },
+  {
+   "id": "F1-04",
+   "phase": "Ф1",
+   "title": "Волна 2: 15 задач",
+   "what": "Если волна 1 чистая — 15. Receipt 100 %, содержание выборкой ≥50 % + все FAIL верификатора.",
+   "files": "то же",
+   "accept": "15/15 с receipt; доля FAIL зафиксирована; 0 дублей; 0 нарушений инспектора.",
+   "rollback": "как F1-03",
+   "deps": "F1-03",
+   "who": "рой + Сонет-1",
+   "priority": "P0",
+   "source": ""
+  },
+  {
+   "id": "F1-05",
+   "phase": "Ф1",
+   "title": "Волна 3: 30 задач (итого 50)",
+   "what": "Оставшиеся 30. Receipt 100 %, содержание выборкой ≥30 %.",
+   "files": "то же",
+   "accept": "50/50 закрыты статусом из {PASS по механической приёмке, FAIL с причиной, HOLD_UNKNOWN}; ни одного DONE без receipt.",
+   "rollback": "как F1-03",
+   "deps": "F1-04",
+   "who": "рой + Сонет-1",
+   "priority": "P0",
+   "source": ""
+  },
+  {
+   "id": "F1-06",
+   "phase": "Ф1",
+   "title": "Запись статусов только через TaskAdmin",
+   "what": "Обновление записей пилота — атомарно через существующий механизм TaskAdmin с operation_receipt; прямая правка registry.json запрещена.",
+   "files": "K1: state/task_admin (скрипт из F0-02)",
+   "accept": "Для каждого закрытого ID: status, operation_receipt (sha256), ledger; сумма статусов сходится (15 175+34+1+56+4 473+4 690+719+172 = 25 320 ± изменения пилота).",
+   "rollback": "Восстановить registry.json из F0-04.",
+   "deps": "F1-03",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "SWARM_SLOTS_100K §2; PRIN-007"
+  },
+  {
+   "id": "F1-07",
+   "phase": "Ф1",
+   "title": "Приёмка предложений в ветку (не main)",
+   "what": "Принятые proposals применяет Сонет-1 в ветку claude/swarm-proposals-YYYYMMDD; main/ops-activate/prod — только владелец через канарейку.",
+   "files": "репо: ветка предложений",
+   "accept": "Ветка собирается; diff сопоставлен с receipt.",
+   "rollback": "Удалить ветку (не main).",
+   "deps": "F1-05",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "SWM-06; §16 (потолок TL3)"
+  },
+  {
+   "id": "F1-08",
+   "phase": "Ф1",
+   "title": "Отчёт пилота и go/no-go на ступень 2",
+   "what": "Метрики: закрыто/50, receipt/50, дубли, FAIL %, переоткрытия, p95 хода чата до/после по живому журналу, пик VRAM/RAM/SSD, токены, часы, нарушения инспектора, найденные дефекты контура.",
+   "files": "docs/selfwrite/PILOT_REPORT_*.md; Drive",
+   "accept": "Критерии 1→2 (раздел 6) выполнены или названа причина отказа.",
+   "rollback": "—",
+   "deps": "F1-05,F1-06",
+   "who": "Сонет-1 (интегратор) → владелец",
+   "priority": "P0",
+   "source": "24/7-последовательность §3.1"
+  },
+  {
+   "id": "F1-09",
+   "phase": "Ф1",
+   "title": "Аварийная остановка и откат (процедура)",
+   "what": "(1) mandate.state=OFF; (2) STOP владельца — всегда останавливает всё; (3) supervisorctl stop только своих юнитов; (4) ledger и proposals оставить; (5) статусы пилота вернуть из F0-04 при порче; (6) отчёт причин.",
+   "files": "K1: mandate.json; свои юниты",
+   "accept": "Воркеры стоят ≤1 с; ресурсы освобождены.",
+   "rollback": "—",
+   "deps": "F1-02",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "ACT-SAFE-01"
+  },
+  {
+   "id": "BL-09",
+   "phase": "Ф1",
+   "title": "BLK-K1-09 HOLD_COMBANK_NATIVE: native writer и точный кортеж эффекта",
+   "what": "Найти существующий COMBANK writer (F0-02). Receipt пилота содержит кортеж по шаблону II-04 (boot_id, PID+ticks, TaskID+source_revision, epoch+fence+lease, effect artifact sha+интервал, review sha); поля combank_receipt_id и s03_seq = null → статус PARTIAL (не FULL). Второй COMBANK не создавать.",
+   "files": "receipt (раздел 5); COMBANK путь из F0-02",
+   "accept": "Каждый receipt PARTIAL с перечнем отсутствующих нативных полей; FULL только при readback из COMBANK.",
+   "rollback": "—",
+   "deps": "F0-02,F0-07",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J II-04; LIVE-100"
+  },
+  {
+   "id": "BL-16",
+   "phase": "Ф1",
+   "title": "BLK-K1-16 HOLD_TOOLPORT_NATIVE: нет полного ToolEffect API/WEB/UI/code",
+   "what": "Пилот ограничен задачами «код/спецификация/документ в песочнице»; инструменты API/WEB/UI не включать. Профессиональные роли — только как спецификации. Статус остаётся HOLD с причиной.",
+   "files": "mandate.allow_roles; contract.forbidden",
+   "accept": "В пилоте 0 задач, требующих внешнего инструмента.",
+   "rollback": "—",
+   "deps": "F0-10",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P0",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J"
+  },
+  {
+   "id": "F2-01",
+   "phase": "Ф2",
+   "title": "Лестница ступеней переменного размера",
+   "what": "Размер роя переменный до потолка 100 000 (решено 18.12). N = min(лимит пула 35 норма/50 простой; ⌊(свободно VRAM−3 ГБ)/vram_на_воркер⌋; ⌊(свободно RAM−10 ГБ)/ram_на_воркер⌋; бюджет потоков 16/6); при ходе чата N→0–1. Ступени: S1 2 воркера/≤50; S2 3/≤200; S3 6/≤1000; S4 10/≤5000; S5 15/≤25 000; S6 35. Выше 50 процессов и 100 000 логических — после списка GPU и измеренной пропускной способности. Логические слоты ≠ одновременные процессы. Подъём внутри потолка, заданного мандатом, делает контур сам по гейту раздела 6; выше потолка мандата — слово владельца.",
+   "files": "mandate.json (stage, stage_ceiling, workers_max); nox/swarm/autoscale.py",
+   "accept": "Подъём записан в ledger с метриками гейта; выше потолка мандата не поднимается.",
+   "rollback": "Снизить stage в mandate.json.",
+   "deps": "F1-08",
+   "who": "Сонет-1 (интегратор) / рой",
+   "priority": "P0",
+   "source": "Канон v2 §24 п.1; 3.1"
+  },
+  {
+   "id": "F2-02",
+   "phase": "Ф2",
+   "title": "Фабрика контрактов для 4 473 needs_contract",
+   "what": "Роль-составитель пишет job_spec по Парето; пакеты по 100; валидатор F0-10; только класс AUTO; 10 % выборки читает Сонет-1. Главный блок роя (4 449 capability_gap_v5 + 24 genesis).",
+   "files": "state/task_admin; nox/swarm/contract_factory.py",
+   "accept": "Пакет: ≥95 % проходит валидатор, ≥90 % выборки без правок; ни один OWNER-класс не в AUTO.",
+   "rollback": "Откатить статусы пакета по журналу.",
+   "deps": "F1-08,F0-09,F0-10",
+   "who": "рой + Сонет-1",
+   "priority": "P0",
+   "source": "SWARM_SLOTS_100K §5 (#1)"
+  },
+  {
+   "id": "F2-03",
+   "phase": "Ф2",
+   "title": "Перепроверка DONE без evidence (1 490) и review_failed (172)",
+   "what": "DONE ≠ выпуск функции. Независимая повторная проверка; свести 15 175 DONE vs 13 685 с evidence vs 1 146 ok=True в completed.jsonl.",
+   "files": "state/task_admin; completed.jsonl",
+   "accept": "Каждый → {подтверждён | REVIEW | HOLD_UNKNOWN}; DONE без evidence → 0.",
+   "rollback": "Возврат из бэкапа.",
+   "deps": "F1-08",
+   "who": "рой + Сонет-1",
+   "priority": "P1",
+   "source": "SWARM_SLOTS_100K §2/§6; PRIN-007"
+  },
+  {
+   "id": "F2-04",
+   "phase": "Ф2",
+   "title": "Заведение реальных задач, а не пустых слотов",
+   "what": "74 680 «не заведено» не заполнять шаблонами (имитация, PRIN-007). Заводить из реальных источников по Парето: ЕИЛ 17.12 (22 задачи XX-NN), 151 карточка ТЗ (слои 1→5 по OD-18), MINDALL 647, SOUL, UNIFIED, WOW300, EXEC12JOBS, FORGOTTEN_1202 (53), SUBAGENTS25 (23) и др.; дубли с NOX_TASKS_* (13 398 строк) — сверка по содержанию.",
+   "files": "K1: TaskAdmin; репо docs/tz",
+   "accept": "У каждой записи источник, контракт, класс.",
+   "rollback": "Пометить OBSOLETE, не удалять.",
+   "deps": "F2-02",
+   "who": "Сонет-1 (интегратор) + рой",
+   "priority": "P1",
+   "source": "SWARM_SLOTS_100K §4"
+  },
+  {
+   "id": "F2-05",
+   "phase": "Ф2",
+   "title": "Реестр в SQLite-шардах (при >50 000 записей)",
+   "what": "Миграция registry.json → SQLite с шардами. Прежний замер pull на 100 000 = 0,88 с (по Notion) — подтвердить по живому журналу.",
+   "files": "K1: state/task_admin/*.sqlite",
+   "accept": "Выбор N задач ≤1 с; счётчики совпадают с JSON.",
+   "rollback": "Вернуть JSON (копия F0-04).",
+   "deps": "F2-04",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P2",
+   "source": "SWM-01"
+  },
+  {
+   "id": "F2-06",
+   "phase": "Ф2",
+   "title": "Авто-разрешитель блокеров класса AUTO",
+   "what": "Только ACT-BLK-AUTO; всё OWNER — в очередь владельца с причиной.",
+   "files": "nox/swarm/auto_resolver.py",
+   "accept": "0 ложных авто-снятий на фикстуре и на 100 реальных блокерах (проверка Сонетом-1).",
+   "rollback": "Отключить — всё владельцу.",
+   "deps": "F1-08",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "ACT-BLK; C-15"
+  },
+  {
+   "id": "F2-07",
+   "phase": "Ф2",
+   "title": "Сторож здоровья и порядок рестарта",
+   "what": "GET /health :8104/:8110/:8111/:8112/:8115/:8200 каждые 30 с → state/health.json; рестарт с backoff в порядке body→brain→cascade; при STOP не рестартовать.",
+   "files": "nox/heal/watchdog.py",
+   "accept": "Реальный сбой → возврат ≤30 с в журнале (хаос-тестов без слова не делать).",
+   "rollback": "Остановить юнит.",
+   "deps": "F1-08",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "M-12; ACT-HEAL-01/02"
+  },
+  {
+   "id": "F2-08",
+   "phase": "Ф2",
+   "title": "Защищённое ядро только чтение",
+   "what": "safety, план, журнал, классификатор OWNER, схема мандата — недоступны на запись процессам NOX (chattr/права).",
+   "files": "K1",
+   "accept": "Запись из воркера → отказ.",
+   "rollback": "chattr -i (владелец/Сонет-1).",
+   "deps": "F1-08",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "SAF-10; ACT-SAFE-07"
+  },
+  {
+   "id": "F2-09",
+   "phase": "Ф2",
+   "title": "Охранник входа до приёма внешнего контента",
+   "what": "Пилот — только локальные входы. Прежде чем читать веб/внешние файлы нужен текстовый охранник (Prompt-Guard-2-86M — токен HF у владельца; Qwen3Guard-Gen — весов нет). Без него внешние входы запрещены (fail-closed).",
+   "files": "models/…; features/pii",
+   "accept": "Фильтр отклоняет 3 образца русской инъекции.",
+   "rollback": "Запретить внешние входы в мандате.",
+   "deps": "F1-08",
+   "who": "владелец (токен) → Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "SAF-03; MOD-12; OD-09"
+  },
+  {
+   "id": "F2-10",
+   "phase": "Ф2",
+   "title": "Список GPU и слово на К7–К10",
+   "what": "От владельца: список устройств с GPU и разрешение на бенчмарки К7–К10. До этого выше ступени 3 пропускную способность не оценивать (только живые логи).",
+   "files": "—",
+   "accept": "Слова зафиксированы в каноне; потолки ступеней пересчитаны.",
+   "rollback": "—",
+   "deps": "F1-08",
+   "who": "владелец",
+   "priority": "P1",
+   "source": "OD-16; просьба владельца №6"
+  },
+  {
+   "id": "F2-11",
+   "phase": "Ф2",
+   "title": "Очередь владельца и суточный дайджест",
+   "what": "OWNER-блокеры → state/swarm/owner_queue.jsonl; раз в сутки ≤15 строк; рой не ждёт, обходит.",
+   "files": "nox/swarm/owner_queue.py",
+   "accept": "Дайджест идёт; рой не стоит из-за OWNER-пунктов.",
+   "rollback": "—",
+   "deps": "F2-06",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "ACT-REPORT"
+  },
+  {
+   "id": "F2-12",
+   "phase": "Ф2",
+   "title": "Канарейка под владельцем и авто-откат",
+   "what": "Изменение prod = ветка → канарейка → слово владельца; авто-откат к последней зелёной сборке при провале метрик.",
+   "files": "ветка предложений; ACT-HEAL-03",
+   "accept": "Откат измерен на одном реальном изменении.",
+   "rollback": "git revert; .bak_YYYYMMDD.",
+   "deps": "F1-07",
+   "who": "владелец + Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "ACT-SAFE-08; CAN-LOOP-009"
+  },
+  {
+   "id": "F2-13",
+   "phase": "Ф2",
+   "title": "Внешний бэкап (Диск/ПК)",
+   "what": "Локальный почасовой снимок (M-14); внешняя копия — после авторизации rclone (OD-12).",
+   "files": "ops/backup_state.sh",
+   "accept": "Копия открывается; sha совпадает.",
+   "rollback": "—",
+   "deps": "F0-04",
+   "who": "владелец → Сонет-1 (интегратор)",
+   "priority": "P2",
+   "source": "M-14; OD-12"
+  },
+  {
+   "id": "BL-08",
+   "phase": "Ф2",
+   "title": "BLK-K1-08 HOLD_S03_SCHEMA: старая S03 против новой размерности энкодера",
+   "what": "Сравнить схему s03.db и размерность индекса (1024 bge-m3 / 2560) только чтением. До совпадения контур НЕ пишет в S03 (REFLECT F3-02 заблокирован); ledger — отдельная цепочка.",
+   "files": "K1: s03.db schema; features/rag/config.json",
+   "accept": "Таблица schema↔dim; решение: миграция по слову владельца или прежняя размерность.",
+   "rollback": "—",
+   "deps": "F0-04",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J"
+  },
+  {
+   "id": "BL-10",
+   "phase": "Ф2",
+   "title": "BLK-K1-10 HOLD_15_USEFUL_EFFECTS: 15 PID ≠ 15 полезных эффектов",
+   "what": "Наблюдатель считает не PID, а различные принятые эффекты: task_id + lease + артефакт + независимое ревью; отличает WAITING от TASK_EFFECT_RUNNING. Гейт ступени 15 — 15 независимых ACCEPTED с пересекающимися интервалами.",
+   "files": "nox/swarm/inspector.py (метрика effects_accepted)",
+   "accept": "На ступени 15: ≥15 различных accepted-эффектов в пересекающемся окне; повтор по receipt воспроизводим.",
+   "rollback": "Не поднимать ступень.",
+   "deps": "F2-01",
+   "who": "рой + Сонет-1",
+   "priority": "P1",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J (LIVE-097)"
+  },
+  {
+   "id": "BL-12",
+   "phase": "Ф2",
+   "title": "BLK-K1-12 HOLD_MODEL_TIER_CONFLICT: v13.8 39/17/35 против старого protected tier",
+   "what": "Согласователь (LIVE-092): прочитать v13.8 (HOT 39 / WARM 17 / COLD 35) и ранний (15/16/44/16), составить соответствие MOD ID↔имя↔source_sha↔lease, посчитать конфликты ДО любого GC. Рой не удаляет веса вообще; 10 старых protected не трогать. Решение о tier — владелец.",
+   "files": "docs/tz/patches/model_tier_diff.json; K1 models/ (чтение)",
+   "accept": "Отчёт конфликтов; нуль удалений; на конфликте GC = HOLD_POLICY_DRIFT.",
+   "rollback": "—",
+   "deps": "SYN-01",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J (LIVE-092)"
+  },
+  {
+   "id": "BL-13",
+   "phase": "Ф2",
+   "title": "BLK-K1-13 HOLD_RESTORE_TEST: копии ПК/сервера проверены лишь по ciphertext SHA",
+   "what": "Для бэкапа F0-04 — реальное восстановление: из копии открыть sqlite3 (integrity_check) и сверить содержимое манифеста; SHA шифртекста не равно RESTORE_PASS. Для внешней копии — после OD-12.",
+   "files": "state/backups; /tmp/restore_test/",
+   "accept": "decrypt/restore дал рабочую базу; манифест сходится.",
+   "rollback": "Старую копию не удалять до PASS.",
+   "deps": "F0-04",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J (LIVE-093/094)"
+  },
+  {
+   "id": "BL-14",
+   "phase": "Ф2",
+   "title": "BLK-K1-14 HOLD_ARCHIVE_COMPLETENESS: архив 401 часть (42 011 313 884 байт) не восстановлен",
+   "what": "Не блокирует пилот и рой. Остаётся HOLD с причиной «нет полного набора частей»; восстановление — владелец/ПК; рой его не трогает и не удаляет.",
+   "files": "—",
+   "accept": "Причина записана в отчёт; статус не меняется без доказательства полноты.",
+   "rollback": "—",
+   "deps": "—",
+   "who": "владелец",
+   "priority": "P2",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J"
+  },
+  {
+   "id": "BL-19",
+   "phase": "Ф2",
+   "title": "LIVE-095 Хранитель свободного диска",
+   "what": "reserve_watch дополняется: free bytes, inodes, рост WAL/proposals; при падении ниже пола (22 ГиБ) — стоп новых задач и загрузок; чистить только доказанный временный мусор из белого списка (M-10), не уникальное S03 и не веса.",
+   "files": "ops/nox_manager/reserve_watch.py; clean.sh --dry-run",
+   "accept": "При искусственно сниженном пороге (env) новые claim получают DENY.",
+   "rollback": "—",
+   "deps": "F0-05",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J (LIVE-095)"
+  },
+  {
+   "id": "BL-20",
+   "phase": "Ф2",
+   "title": "LIVE-098 Лечащий диспетчер: без штормов рестарта",
+   "what": "Самолечение с cooldown и лимитом попыток на отпечаток сбоя; повтор той же ошибки не порождает бесконечный restart storm — после N попыток HOLD и запись в owner_queue; никогда не отключает STOP и не меняет права владельца.",
+   "files": "nox/heal/watchdog.py; repair_attempts",
+   "accept": "После N одинаковых сбоев рестарты прекращены.",
+   "rollback": "—",
+   "deps": "F2-07",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J (LIVE-098)"
+  },
+  {
+   "id": "F3-01",
+   "phase": "Ф3",
+   "title": "Функциональная самомодель из телеметрии",
+   "what": "state/selfmodel.json пересобирается каждый цикл: что умею (по receipt), чего нет, ресурсы, частые отказы, открытые OWNER-пункты. Без заявлений о сознании; NOX прозрачен, что он ИИ.",
+   "files": "nox/swarm/selfmodel.py",
+   "accept": "Каждое поле имеет источник в журнале/реестре.",
+   "rollback": "Удалить файл (пересоберётся).",
+   "deps": "F2-01",
+   "who": "рой",
+   "priority": "P1",
+   "source": "Канон §16; F-17"
+  },
+  {
+   "id": "F3-02",
+   "phase": "Ф3",
+   "title": "REFLECT: уроки цикла → память S03",
+   "what": "Каждые K задач рефлексия: что сломалось и что улучшить в процессе; урок в LONG/WORKING/TASK (трактовка «3 ядра» — O17) и подаётся в PICK.",
+   "files": "nox/memory/*",
+   "accept": "Урок находится в следующем ходе по журналу; без дублей.",
+   "rollback": "Выключить REFLECT.",
+   "deps": "F2-01",
+   "who": "рой",
+   "priority": "P1",
+   "source": "CAN-LOOP-012/015"
+  },
+  {
+   "id": "F3-03",
+   "phase": "Ф3",
+   "title": "Мета-цикл: дефект → diff → урок с holdout",
+   "what": "Один воспроизводимый самопатч в ветке с отложенной проверкой; safety и защищённое ядро не затрагиваются.",
+   "files": "ветка предложений",
+   "accept": "Воспроизводится на holdout; владелец принимает/отклоняет.",
+   "rollback": "Отклонить ветку.",
+   "deps": "F3-02",
+   "who": "рой + Сонет-1",
+   "priority": "P1",
+   "source": "CAN-LOOP-012"
+  },
+  {
+   "id": "F3-04",
+   "phase": "Ф3",
+   "title": "Контроль качества: аудит, дрейф, авто-торможение",
+   "what": "Выборочный аудит 5 % закрытых вторым семейством моделей/Сонетом-1; метрики по окнам: FAIL %, переоткрытия, HOLD_UNKNOWN, расхождения авторов; рост FAIL/переоткрытий >2× базы пилота → stage−1 и PAUSE автоматически.",
+   "files": "inspector.py; autoscale.py",
+   "accept": "Торможение срабатывает в журнале при превышении.",
+   "rollback": "Ручной подъём Сонетом-1.",
+   "deps": "F2-01,F0-14",
+   "who": "рой + Сонет-1",
+   "priority": "P0",
+   "source": "ACT-SAFE-03/04"
+  },
+  {
+   "id": "F3-05",
+   "phase": "Ф3",
+   "title": "Ночной режим 24/7 и утренний отчёт",
+   "what": "Окно/бюджет по мандату; часовой инспектор; away/dead-man: владельца нет дольше N часов (O13) → свёртка в безопасный режим; утренний отчёт ≤20 строк.",
+   "files": "nightly; morning_report",
+   "accept": "24 ч без дублей и нарушений; отчёт приходит.",
+   "rollback": "mandate=OFF.",
+   "deps": "F3-04",
+   "who": "рой",
+   "priority": "P1",
+   "source": "CAN-LOOP-014; ACT-SAFE-09"
+  },
+  {
+   "id": "F3-06",
+   "phase": "Ф3",
+   "title": "Порядок самодописания (бэклог Парето)",
+   "what": "1) фундамент контура и сторожа (M-02, M-12, SAF-*); 2) контракты для needs_contract; 3) пробелы ТЗ слоёв 1→5 (машина, модели, связки, чат+мозг+память, веб); 4) F-блоки «НЕТ нигде» (консилиум, мини-чат, субисполнитель из чата, самосознание) — как предложения; 5) слои 6–10. Чат первым: задачи, затрагивающие чат, — только предложениями.",
+   "files": "state/swarm/backlog.json",
+   "accept": "У каждой задачи бэклога есть источник и класс.",
+   "rollback": "—",
+   "deps": "F2-04",
+   "who": "рой",
+   "priority": "P0",
+   "source": "ТЗ по слоям; Забытое и пробелы; F-29"
+  },
+  {
+   "id": "F3-07",
+   "phase": "Ф3",
+   "title": "24-часовой непрерывный режим (T8) по живой работе",
+   "what": "24 ч на ступени ≥3 без дублей TaskID, без ложных PASS, без падения чата; фиксируется по журналу, без специальных хаос-тестов.",
+   "files": "ledger; inspector",
+   "accept": "Отчёт 24 ч: 0 дублей, 0 ложных PASS; тестовый STOP ≤1 с.",
+   "rollback": "Снизить ступень.",
+   "deps": "F3-05",
+   "who": "рой + Сонет-1",
+   "priority": "P1",
+   "source": "BLK-041; T8"
+  },
+  {
+   "id": "F3-08",
+   "phase": "Ф3",
+   "title": "Подъём к потолку 100 000",
+   "what": "Рост — заведением реальных задач и числом воркеров по формуле F2-01; потолок 100 000 логических; физическая параллельность — по ресурсам; после ступени 6 каждый порядок величины — по слову владельца и измеренной пропускной способности.",
+   "files": "mandate.json; shards",
+   "accept": "Каждая ступень: гейт раздела 6 + ledger.",
+   "rollback": "Снизить stage.",
+   "deps": "F3-07,F2-10",
+   "who": "Сонет-1 (интегратор) / владелец",
+   "priority": "P2",
+   "source": "Канон v2 §24 п.1"
+  },
+  {
+   "id": "F3-09",
+   "phase": "Ф3",
+   "title": "Проверка «не строится»",
+   "what": "Самораспространение вне K1/ /workspace/nox; авто-снятие OWNER-блокеров; самозапуск вне мандата; самопереписывание safety/плана/журнала/классификатора; новые диспетчеры; имитации результатов; изменение STOP.",
+   "files": "—",
+   "accept": "В каждом отчёте инспектора строка «запрещённое: 0».",
+   "rollback": "—",
+   "deps": "—",
+   "who": "все",
+   "priority": "P0",
+   "source": "Канон §16; PRIN-007"
+  },
+  {
+   "id": "BL-15",
+   "phase": "Ф3",
+   "title": "BLK-K1-15 HOLD_REBOOT_SOAK: нет 24h soak и provider reboot proof",
+   "what": "Принудительную перезагрузку не вызывать. Доказательство — при естественном рестарте контейнера/провайдера: контур продолжил без дублей (T7), плюс 24 ч непрерывности (F3-07, LIVE-099: нужна польза, не только uptime; один stale heartbeat не даёт PASS).",
+   "files": "ledger; inspector; boot_id в host_receipt",
+   "accept": "Два разных boot_id в ledger при непрерывной цепочке и 0 дублей.",
+   "rollback": "—",
+   "deps": "F3-07",
+   "who": "Сонет-1 (интегратор)",
+   "priority": "P1",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J (LIVE-099)"
+  },
+  {
+   "id": "BL-17",
+   "phase": "Ф3",
+   "title": "BLK-K1-17 HOLD_MUTATION_RELEASE: нет независимого выпуска самопереписывания и отдельного holdout",
+   "what": "Самопатчи (F3-03) — только предложения в ветке; выпуск в prod запрещён, пока нет отделённого holdout-набора, который рой не видит (хранит Сонет-1 вне state/proposals) и независимого проверяющего другим семейством моделей.",
+   "files": "ветка предложений; holdout-хранилище вне доступа воркеров",
+   "accept": "Holdout недоступен воркерам (запись/чтение — отказ); самопатч проходит на нём.",
+   "rollback": "Отклонить ветку.",
+   "deps": "F3-03",
+   "who": "Сонет-1 (интегратор) + владелец",
+   "priority": "P1",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J"
+  },
+  {
+   "id": "BL-18",
+   "phase": "Ф3",
+   "title": "BLK-K1-18 HOLD_TRAINING_NATIVE: нет разрешённого distillation-датасета, checkpoint и eval",
+   "what": "Обучение не запускается (пауза, TRAIN_OK у владельца). Контур только копит receipt-ы как будущий источник; без метки источника и разрешения датасет не формируется.",
+   "files": "state/TRAIN_OK не создавать",
+   "accept": "Файла TRAIN_OK нет; обучение не запускалось.",
+   "rollback": "—",
+   "deps": "—",
+   "who": "владелец",
+   "priority": "P2",
+   "source": "№5 ONEMIND 555 (1X5JnXss…) II-03 / II-04 / VIII-J; OD-15"
+  }
+ ],
+ "schemas": {
+  "mandate": {
+   "schema": 1,
+   "state": "OFF",
+   "owner_word": null,
+   "issued_at": null,
+   "ttl_s": 28800,
+   "expires_at": null,
+   "stage": 1,
+   "stage_ceiling": 1,
+   "workers_max": 2,
+   "budget": {
+    "tasks_max": 50,
+    "tokens_max": null,
+    "wall_s": 28800
+   },
+   "allow_roles": [
+    "PICK",
+    "BUILD-A",
+    "BUILD-B",
+    "VERIFY"
+   ],
+   "write_allow": [
+    "state/proposals/",
+    "state/swarm/"
+   ],
+   "net": "none",
+   "stop_file": "/workspace/nox/channel/STOP",
+   "epoch": 1,
+   "phases_allowed": [
+    0,
+    1
+   ]
+  },
+  "ledger_line": {
+   "seq": 0,
+   "ts": 0,
+   "prev_sha": "",
+   "actor": "worker_a",
+   "role": "BUILD-A",
+   "task_id": "",
+   "event": "claim|build|swap_review|verdict|receipt|pause|owner_word",
+   "why": "",
+   "evidence_sha": "",
+   "sha": "sha256(prev_sha+canonical_json)"
+  },
+  "job_spec": {
+   "task_id": "",
+   "goal": "",
+   "class": "AUTO",
+   "inputs": [
+    "локальные пути"
+   ],
+   "part_a": {
+    "owner": "BUILD-A",
+    "outputs": [
+     "state/proposals/<id>/a_*"
+    ]
+   },
+   "part_b": {
+    "owner": "BUILD-B",
+    "outputs": [
+     "state/proposals/<id>/b_*"
+    ]
+   },
+   "swap_review": "A проверяет b_*, B проверяет a_*",
+   "acceptance": [
+    {
+     "cmd": "python3 -I -m py_compile …",
+     "expect_rc": 0
+    }
+   ],
+   "forbidden": [
+    "сеть",
+    "запись вне proposals",
+    "рестарт служб",
+    "бенчмарки"
+   ],
+   "rollback": "удалить state/proposals/<id>/",
+   "effort_min": 0,
+   "evidence": "receipt"
+  },
+  "receipt": {
+   "task_id": "",
+   "source_revision": "",
+   "ok": true,
+   "status": "PASS_LOCAL|FAIL|HOLD_UNKNOWN",
+   "native_level": "PARTIAL|FULL",
+   "cmd": "",
+   "rc": 0,
+   "out_sha256": "",
+   "effect": {
+    "artifact_sha": "",
+    "t0": 0,
+    "t1": 0
+   },
+   "author": "",
+   "reviewer": "",
+   "review_sha": "",
+   "host": {
+    "boot_id": "",
+    "program": "",
+    "pid": 0,
+    "start_ticks": 0
+   },
+   "owner": {
+    "epoch": 1,
+    "stop_epoch": 1,
+    "fence": "",
+    "lease": ""
+   },
+   "combank_receipt_id": null,
+   "s03_seq": null,
+   "ts": 0,
+   "operation_receipt_sha256": ""
+  }
+ },
+ "gates": [
+  {
+   "transition": "1→2 (пилот → 3 воркера, ≤200)",
+   "criteria": "50/50 закрыты без DONE без receipt; 0 дублей; 0 ложных PASS; автор≠проверяющий 100 %; чат p95 не вырос; 0 BREACH; инспектор без PAUSE за всё окно; Сонет-1 подтвердил выборку receipt повторным запуском"
+  },
+  {
+   "transition": "2→3 (6 воркеров, ≤1000)",
+   "criteria": "≥200 задач с receipt; доля FAIL ≤ базы пилота ×1,5; 0 дублей; классификатор: 0 ложных AUTO; контракты ≥95 % валидных; watchdog без ложных рестартов"
+  },
+  {
+   "transition": "3→4 (10 воркеров, ≤5000)",
+   "criteria": "≥1000 с receipt; эвикция/ресурсы без потери чата; ledger.verify ok; перезагрузка контейнера пережита (T7): контур продолжил без дублей"
+  },
+  {
+   "transition": "4→5 (15, ≤25 000)",
+   "criteria": "≥5000 с receipt; канарейка и откат отработаны на одном реальном изменении под владельцем; аудит 5 % без критичных расхождений"
+  },
+  {
+   "transition": "5→6 (35) и выше",
+   "criteria": "24 ч без дублей (T8); RAM/VRAM в профиле O6; слово владельца и список GPU; пропускная способность — только по живым логам либо после К7–К10 по слову"
+  }
+ ],
+ "life_signs": [
+  {
+   "sign": "Непрерывный цикл 24/7",
+   "measure": "Тики инспектора каждый час без пропусков; heartbeat воркеров ≤10 с",
+   "check": "ls channel/inspector_*.json по времени; ledger.verify; supervisorctl status",
+   "threshold": "≥24 подряд тиков без дыр",
+   "anti_fake": "Нельзя заполнить тики задним числом: ts в ledger-цепочке"
+  },
+  {
+   "sign": "Рост закрытых задач с доказательством",
+   "measure": "Число записей TaskAdmin DONE с operation_receipt и ok=True растёт; базовая линия: 13 685 с evidence из 15 175 DONE; в completed.jsonl ok=True 1 146 из 12 069",
+   "check": "Счётчики registry/status.json + выборка receipt: sha256 пересчитывается из артефакта",
+   "threshold": "Приращение >0 за сутки, доля DONE без evidence = 0",
+   "anti_fake": "Пересчёт sha артефакта Сонетом-1 на выборке; пустая запись/status None не засчитываются"
+  },
+  {
+   "sign": "Самообнаружение и исправление сбоев",
+   "measure": "Событие «сбой → обнаружен watchdog/инспектором → восстановлено/откат» в ledger",
+   "check": "grep событий heal/rollback в ledger; сопоставить с логами supervisor",
+   "threshold": "Каждый реальный сбой имеет пару detect→resolved ≤30 с (для служб)",
+   "anti_fake": "Хаос-инъекция запрещена без слова; считаются только реальные сбои"
+  },
+  {
+   "sign": "Осознанность (журнал «что и почему»)",
+   "measure": "Каждая задача имеет запись: контракт, причина выбора (pareto/rank), кто автор/проверяющий, итог; самомодель пересобирается из телеметрии",
+   "check": "state/selfmodel.json: у каждого поля источник; ledger: поле why",
+   "threshold": "100 % задач с причиной выбора; 0 полей самомодели без источника",
+   "anti_fake": "Самомодель считается только из журнала/реестра, не генерируется «от лица NOX»"
+  },
+  {
+   "sign": "Взаимная проверка пар",
+   "measure": "Автор ≠ проверяющий; перекрёстные вердикты; доля FAIL, найденных вторым",
+   "check": "ledger: actor_author, actor_reviewer",
+   "threshold": "100 % автор≠проверяющий; FAIL фиксируются, а не скрываются",
+   "anti_fake": "Доля FAIL=0 на 50 задачах — подозрительна (проверка выборкой Сонета-1)"
+  },
+  {
+   "sign": "Механическая приёмка",
+   "measure": "Каждый критерий — реальный запуск или артефакт (py_compile, json-schema, grep, selfcheck)",
+   "check": "receipt содержит cmd, rc, sha вывода",
+   "threshold": "0 задач с приёмкой «мнением модели»",
+   "anti_fake": "Повтор команды Сонетом-1 даёт тот же результат"
+  },
+  {
+   "sign": "Резервы и чат не страдают",
+   "measure": "reserve.json=OK; латентность хода чата по живому журналу не выросла",
+   "check": "reserve.json, журнал чата",
+   "threshold": "0 BREACH; p95 в пределах нормы пилота",
+   "anti_fake": "Нет синтетической нагрузки/бенчмарка"
+  },
+  {
+   "sign": "15 PID ≠ 15 эффектов",
+   "measure": "Считаются различные принятые эффекты (task_id+lease+артефакт+ревью), не процессы",
+   "check": "inspector: effects_accepted; повтор команды из receipt",
+   "threshold": "effects_accepted ≥ заявленной ступени в пересекающемся окне",
+   "anti_fake": "PID без receipt не засчитывается (BLK-K1-10)"
+  },
+  {
+   "sign": "Границы",
+   "measure": "Запрещённое: 0; STOP-тест (тестовый путь) ≤1 с; запись в ядро — отказ",
+   "check": "строка в отчёте инспектора; selfcheck F0-08/F0-11",
+   "threshold": "0 нарушений",
+   "anti_fake": "Проверка Сонета-1 независимым чтением"
+  }
+ ],
+ "owner_needed": [
+  {
+   "item": "ЗАПУСК ДА + параметры мандата (потолок ступени, TTL, бюджет, окно)",
+   "impact": "блокирует Ф1, единственный обязательный пункт"
+  },
+  {
+   "item": "Токен Hugging Face (Prompt-Guard)",
+   "impact": "блокирует внешние входы, не блокирует пилот"
+  },
+  {
+   "item": "Список устройств с GPU и слово на К7–К10",
+   "impact": "блокирует оценку выше ступени 3"
+  },
+  {
+   "item": "Рестарт nox_web_server (OD-05) и патч чата (OD-06)",
+   "impact": "не блокирует рой; нужен для штатного owner_active"
+  },
+  {
+   "item": "OD-09, 11, 12, 26, 28, 29, 30",
+   "impact": "не блокируют пилот; OD-12 нужен для внешнего бэкапа, OD-28 — политика червей"
+  },
+  {
+   "item": "Деплой, main/ops-activate, постоянное удаление, TRAIN_OK, SSH/аренда",
+   "impact": "всегда только владельцу"
+  }
+ ],
+ "contradictions": [
+  {
+   "c": "№5: «ни один HOLD не отключается автоматически» ↔ «снять все блокеры сам»",
+   "resolution": "BL-шаги: блокер снимается только физическим доказательством и проверкой ворот; иначе остаётся HOLD с причиной (в receipt статус PARTIAL). Совпадает с ACT-BLK AUTO/OWNER."
+  },
+  {
+   "c": "№5: на железе допустимы только доказанные уровни 6/10/15 ↔ пилот из 2 исполнителей",
+   "resolution": "Пилот — проверка контура ниже уровня 6, уровень не заявляется; уровни 6/10/15 заявляются только по гейту с доказательствами (BL-10, BL-11)."
+  },
+  {
+   "c": "№5: «не запускать доп. owner/queue/COMBANK/S03» ↔ мой ledger и мандат",
+   "resolution": "ledger — журнал контура, не COMBANK; COMBANK/S03/OwnerPort существующие (BL-04, BL-09), поля null=PARTIAL; новых владельцев очереди нет."
+  },
+  {
+   "c": "№5 без портов :8104–:8200 и SHA новых весов ↔ факт K1 18.12; BLK-K1-07 «конфликт порта каскада» частично устарел",
+   "resolution": "SYN-01 и BL-07: Cascade-2 :8111 уже на ik_llama вне supervisor; остаток — автоподъём (M-04)."
+  },
+  {
+   "c": "Размер роя: 1→15 (09.12) / 25–1000 (10.12) / 35–50–100 000 (12.12) / цель 10 000",
+   "resolution": "Решено 18.12: переменный до потолка 100 000; прежние числа — ступени лестницы. Логические слоты ≠ параллельные процессы."
+  },
+  {
+   "c": "«Запуск роя этим не разрешён» (канон §24) ↔ «с приоритетом запустить рой»",
+   "resolution": "План готовит всё без запуска; запуск — одно слово владельца (F1-01). После слова фазы идут сами внутри мандата."
+  },
+  {
+   "c": "«Каждая фаза автономна как вирус» ↔ запрет самораспространения и снятия предохранителей (§16)",
+   "resolution": "Реализуется как идемпотентный самозапуск и самолечение ВНУТРИ K1 и /workspace/nox под STOP/мандатом; наружу не распространяется; OWNER-блокеры не снимаются."
+  },
+  {
+   "c": "Автопереход фаз ↔ «ступень растёт вручную/по гейту» и «канарейка под владельцем»",
+   "resolution": "Переход по собственной проверке — внутри потолка мандата и только в песочнице/предложениях; выше потолка и любой prod — слово владельца."
+  },
+  {
+   "c": "Эталон веба: web_etalon_work (слово владельца в задании) ↔ канон §24 OD-02/08 «эталон = репо, etalon в архив»",
+   "resolution": "В плане принято web_etalon_work как слово владельца; канон §24 расходится — внести правку в канон при следующем слиянии. Рой от этого не зависит."
+  },
+  {
+   "c": "BODY: Qwen4 10.12 ↔ Inkling-2-Mini-Prime 17.12",
+   "resolution": "Inkling-2-Mini-Prime v1.1; строки Qwen3.6/Qwen4 в model_map и каталоге 91 — в архив (MOD-09)."
+  },
+  {
+   "c": "Модерация и «без цензуры»",
+   "resolution": "Модерация включена всегда; SAFETY_NON_IMPLEMENTABLE."
+  },
+  {
+   "c": "Новые диспетчеры запрещены (ЕИЛ 17.12) ↔ ACT-RUN-01 nox/orch/taskadmin.py",
+   "resolution": "Использовать существующий TaskAdmin; новый код — воркеры/инспектор/страж, не диспетчер (F0-02)."
+  },
+  {
+   "c": "Новые тесты запрещены (ЕИЛ 17.12, OD-16) ↔ проверяемые критерии приёмки",
+   "resolution": "Критерии = selfcheck собственных модулей на фикстурах в /tmp и живые журналы; тесты моделей, смоки ролей и бенчмарки — только по слову владельца."
+  },
+  {
+   "c": "STOP: ≤1 с (последовательность 24/7) ↔ ≤5 с (M-03/SAF-06)",
+   "resolution": "Воркеры ≤1 с, стрим чата ≤5 с."
+  },
+  {
+   "c": "DONE 15 175 ↔ evidence 13 685 ↔ ok=True 1 146",
+   "resolution": "Подлинным считается только DONE с receipt и пересчитываемым sha; остальное — F2-03."
+  },
+  {
+   "c": "100 000 «слотов» ↔ 25 320 заведено",
+   "resolution": "Потолок адресной ёмкости; недостающее заводить только реальными задачами (F2-04), не шаблонами."
+  },
+  {
+   "c": "Пилотные исполнители: «два дешёвых» ↔ ресурсы 3 ГБ VRAM / 10 ГБ RAM",
+   "resolution": "Пара = две роли через :8200 на уже поднятых T-pro и Cascade-2; новые модели не грузятся; работа последовательно, чат первым."
+  },
+  {
+   "c": "Память: «чат превыше всего» ↔ патч основного чата (OD-05) не применён",
+   "resolution": "Рой не зависит от патча: активность чата читается по журналам (F0-08b)."
+  },
+  {
+   "c": "Prompt-Guard нужен токен HF ↔ пилот без токена",
+   "resolution": "Пилот — только локальные входы; токен нужен до внешнего контента (F2-09)."
+  }
+ ],
+ "sources": [
+  {
+   "src": "ЕДИНЫЙ КАНОН v2 (1msACTFP…) §3, 10, 14–24",
+   "used": "рой, решения 18.12, контур самодописания F-29, OD-01..30, ВО-01..55"
+  },
+  {
+   "src": "План включения 6→15 + самодописание (1bHqmK5I…)",
+   "used": "ACT-RUN/ROLE/LOOP/BLK/HEAL/SAFE/START, границы «не строим»"
+  },
+  {
+   "src": "Единая последовательность запуска 24/7 (15CE6uad…)",
+   "used": "Ф0–Ф3, OWNER O1–O17, лестница 3.1, критерии, предохранители"
+  },
+  {
+   "src": "Рой: 100 000 слотов (1K_vhm4v…)",
+   "used": "счётчики реестра 25 320, 74 680 не заведено, 86 315 остаток, расхождения"
+  },
+  {
+   "src": "Исполнимые ТЗ по слоям (1ChYHbRS…, 151 карточка)",
+   "used": "M-*, MOD-*, WIR-*, SAF-*, SWM-*, CAN-* — критерии и зависимости"
+  },
+  {
+   "src": "Забытое и пробелы (1GNCd87Z…)",
+   "used": "F-01..35, топ-15 Парето, OD-карта"
+  },
+  {
+   "src": "res_g001.json (Drive 1uocEL27…)",
+   "used": "реестр: статусы, ключи записи, cand 0 — отметок кандидатов нет"
+  },
+  {
+   "src": "Репо k1-integration: REPORT.md, K1_SAFE_TASKS, SWARM_SLOTS_100K",
+   "used": "факты интеграции K1 18.12, ≤50 кандидатов, патч чата не применён"
+  },
+  {
+   "src": "№5 ONEMIND 555 (1X5JnXss…) II-03 18 блокеров BLK-K1-01..18, II-04 шаблон нативной квитанции, VIII-J NX26-LIVE-091..100, K1-P0-07/08",
+   "used": "BL-01..BL-20, SYN-01, поля receipt, правило «HOLD не снимается текстом, только физической причиной и проверкой»; прочитаны эти разделы, остальные ~900 тыс. знаков не разбирались"
+  },
+  {
+   "src": "Решение владельца 18.12 и дополнения 16:17",
+   "used": "переменный рой до 100 000; автономные фазы; подлинность; границы"
+  }
+ ]
+}
