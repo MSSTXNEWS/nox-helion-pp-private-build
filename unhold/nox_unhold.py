@@ -116,7 +116,7 @@ def collect():
     for t in tasks if isinstance(tasks, list) else []:
         if not isinstance(t, dict): continue
         s = str(t.get("status") or t.get("state") or "")
-        u = t.get("updated_ts") or t.get("updated") or t.get("ts")
+        u = t.get("updated_ts") or t.get("updated") or t.get("claimed_at") or t.get("created")
         try: age = time.time() - float(u)
         except Exception: age = None
         stale = s == "open" and (age is None or age > 86400)
@@ -253,9 +253,10 @@ def cycle():
         e = led.setdefault(h["id"], {"first": now(), "attempts": 0})
         e.update(status=h["status"], cls=d["cls"], cause=d["cause"], seen=now())
         if d["cls"] == "OWNER": owner.append((h, d)); continue
-        if d["cls"] == "ADVISOR" and asked < 2 and not e.get("advised") and load_ok():
+        cl = led.setdefault("_asked", {})
+        if d["cls"] == "ADVISOR" and asked < 2 and d["cause"] not in cl and load_ok():
             alive = advisor_alive() if alive is None else alive
-            if alive and advisor_ask(d["cause"], h["id"]): e["advised"] = now(); asked += 1
+            if alive and advisor_ask(d["cause"], h["id"]): cl[d["cause"]] = now(); asked += 1
         if d["cls"] != "AUTO": continue
         if e.get("quarantine"): stats["quarantine"] += 1; continue
         if md != "apply" or not R["ok"] or applied >= w["cap"] or time.time() < e.get("next", 0) or not load_ok(): continue
@@ -270,7 +271,8 @@ def cycle():
                 e["quarantine"] = now()
                 with open(P("ADVISOR_QUEUE.jsonl"), "a") as f: f.write(json.dumps({"id": h["id"], "cause": d["cause"], "time": now()}, ensure_ascii=False) + "\n")
                 with open(P("LESSONS.md"), "a") as f: f.write("- %s %s: %s не снялось за 3 попытки → карантин\n" % (now(), h["id"], d["cause"]))
-    for hid, e in list(led.items()):  # сняты со стороны: был HOLD, теперь нет — квитанция «наблюдено» только при проверяемом факте
+    for hid, e in list(led.items()):
+        if hid == "_asked": continue  # сняты со стороны: был HOLD, теперь нет — квитанция «наблюдено» только при проверяемом факте
         if hid not in ids and e.get("status") != "СНЯТО" and not e.get("closed"):
             e["closed"] = now(); e["status"] = "исчез из источников"
             receipt(id=hid, cause=e.get("cause"), step="observed-gone", before=e.get("status"), after="нет в источниках (не доказана причина)", verified=False)
@@ -287,7 +289,7 @@ def cycle():
     if time.time() - last["t"] >= 3600:
         with open(P("HOURLY.md"), "a") as f:
             f.write("- %s mode=%s найдено=%d AUTO=%d ADVISOR=%d OWNER=%d снято(с квитанцией)=%d карантин=%d\n" % (
-                now(), md, stats["found"], stats["AUTO"], stats["ADVISOR"], stats["OWNER"], sum(1 for e in led.values() if e.get("status") == "СНЯТО"), sum(1 for e in led.values() if e.get("quarantine"))))
+                now(), md, stats["found"], stats["AUTO"], stats["ADVISOR"], stats["OWNER"], sum(1 for k, e in led.items() if k != "_asked" and e.get("status") == "СНЯТО"), sum(1 for k, e in led.items() if k != "_asked" and e.get("quarantine"))))
         jsave(P("hourly.json"), {"t": time.time()})
     return st
 
