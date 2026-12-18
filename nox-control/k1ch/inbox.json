@@ -1,11 +1,5 @@
 [
  {
-  "id": "i013",
-  "type": "sh",
-  "timeout": 30,
-  "cmd": "cd /workspace/nox; C=channel\ngrep -h -E \"^command\" /etc/supervisor/conf.d/nox_bge_m3_embed.conf /etc/supervisor/conf.d/nox_rerank.conf 2>&1 | cut -c1-400\nls /etc/supervisor/conf.d | grep -i rerank\nls models/spec/gliner | head; ls models/voice/kokoro-tts/onnx models/voice/kokoro-tts/voices | head -8; ls models/voice/whisper-large-v3-turbo | head -8\necho \"## build\"; tail -c 900 $C/ikbuild.log; echo; echo \"## swap\"; tail -c 1200 $C/cascade_swap.log\n"
- },
- {
   "id": "i014",
   "type": "sh",
   "timeout": 40,
@@ -58,5 +52,11 @@
   "type": "sh",
   "timeout": 100,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\npython3 - <<'P'\nimport json\nd=json.load(open('state/swarm_inventory_20261218.json'))\nprint(json.dumps({k:d[k] for k in ('catalog','subagents')},ensure_ascii=False))\nP\necho \"== needs_contract files\"; grep -rl --include=*.json --include=*.jsonl \"needs_contract\" state agent control_reports 2>/dev/null | head -12\necho \"== sizes\"; ls -la state/*.json state/*.jsonl 2>/dev/null | awk '$5>300000{print $5,$9}' | grep -v \"NOX_TASKS_\\|\\.bak\" | head -25\necho \"== taskadmin status ctx\"; grep -n \"needs_contract\\|needs_advisor\" agent/nox_ops/task_admin.py | head -8\nls control_reports | tail -8\n"
+ },
+ {
+  "id": "q004",
+  "type": "sh",
+  "timeout": 110,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nls -la state/task_admin | head -20\npython3 - <<'P'\nimport json,collections as C,re,os\nprint(open('state/task_admin/status.json').read()[:2500])\nf='state/task_admin/registry.json'; print('size',os.path.getsize(f))\nd=json.load(open(f)); print(type(d).__name__, list(d.keys())[:12] if isinstance(d,dict) else len(d))\ndef tasks(d):\n    if isinstance(d,dict):\n        for k,v in d.items():\n            if isinstance(v,dict) and len(v)>1000: return list(v.values()),k\n            if isinstance(v,list) and len(v)>1000: return v,k\n    return (d,'root') if isinstance(d,list) else ([],None)\nL,k=tasks(d); print('container',k,len(L)); \nif L:\n    x=L[0]; print(json.dumps(x,ensure_ascii=False)[:900])\n    keys=C.Counter(kk for t in L if isinstance(t,dict) for kk in t); print(dict(keys.most_common(40)))\n    for fld in ('status','state','kind','class','source','area','owner','package','by','type','priority','phase','group','contract_state'):\n        if any(isinstance(t,dict) and fld in t for t in L):\n            c=C.Counter(str(t.get(fld))[:50] for t in L if isinstance(t,dict)); print('BY',fld,len(c),dict(c.most_common(25)))\n    # id prefix\n    c=C.Counter(re.sub(r'[\\d_]+$','',str(t.get('id') or t.get('task_id') or t.get('tid')))[:40] for t in L if isinstance(t,dict)); print('PREFIX',len(c),dict(c.most_common(40)))\n"
  }
 ]
