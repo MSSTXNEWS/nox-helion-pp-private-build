@@ -1,0 +1,67 @@
+diff --git a/src/pages/home.js b/src/pages/home.js
+index a90bdcd..dbee8e6 100644
+--- a/src/pages/home.js
++++ b/src/pages/home.js
+@@ -2,6 +2,7 @@
+    Ничего не выдумываем: нет данных → н/д. Рабочий стол можно скрыть (персонализация, nox.home.hide). */
+ import { getWorld, WORLDS, getMood } from '../worlds.js';
+ import { ROUTES, byId } from '../routes.js';
++import { icon } from '../icons.js';
+ import { recent, startTour, tourState, showMenu } from '../canon.js';
+ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+ const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+@@ -22,7 +23,7 @@ export function mount(el) {
+     <section class="home-desk" id="hmDesk" aria-label="Рабочий стол" ${hide ? 'hidden' : ''}>
+       <h1 class="hm-h">${greet()}, Создатель</h1>
+       ${tour.done ? '' : `<div class="hm-card hm-first" role="note"><b>Первый запуск</b><span class="dim">Короткий тур по оболочке: ${tour.seen?.length ? 'пройдено шагов ' + tour.seen.length : 'займёт минуту'}.</span><button type="button" class="hm-b" id="hmTour">${tour.seen?.length ? 'Продолжить тур' : 'Начать тур'}</button></div>`}
+-      <div class="hm-row" role="group" aria-label="Быстрые действия">${QUICK.map(([id, t]) => `<a class="hm-b" href="#/${id}" data-quick="${id}">${t}</a>`).join('')}<button type="button" class="hm-b" id="hmMenu">Меню разделов</button></div>
++      <div class="hm-row" role="group" aria-label="Быстрые действия">${QUICK.map(([id, t]) => `<a class="hm-b hm-qt" href="#/${id}" data-quick="${id}">${icon(byId(id)?.icon || 'star', 26)}<span>${t}</span></a>`).join('')}<button type="button" class="hm-b hm-qt" id="hmMenu">${icon('layout-dashboard', 26)}<span>Меню разделов</span></button></div>
+       <div class="hm-grid">
+         <div class="hm-card" id="hmCont"><b>Продолжить работу</b>${contR ? `<a href="#/${contR.id}" class="hm-l">${esc(contR.title)}</a><span class="dim">там вы остановились</span>` : '<span class="dim">пока нечего продолжать</span>'}</div>
+         <div class="hm-card" id="hmRec"><b>Недавние</b>${rec.length ? rec.map((r) => `<a href="#/${r.id}" class="hm-l">${esc(byId(r.id).title)}</a>`).join('') : '<span class="dim">пока пусто</span>'}</div>
+diff --git a/src/pages/section.js b/src/pages/section.js
+index c01916a..21713bb 100644
+--- a/src/pages/section.js
++++ b/src/pages/section.js
+@@ -39,7 +39,7 @@ async function fillSources(el, signal) {
+   }));
+ }
+ const holdCard = (title, reason, extra = '') => `<section class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note" style="margin:8px 0 0">${esc(reason)}</p>${extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''}</section>`;
+-const grid = (cards, min = 320) => `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(${min}px,100%),1fr))">${cards.join('')}</div>`;
++const grid = (cards, min = 240) => `<div class="tl-grid" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(${min}px,100%),1fr))">${cards.join('')}</div>`;
+ 
+ /* ---- конфиг разделов ---- */
+ const SECTIONS = {
+diff --git a/src/pages/world.js b/src/pages/world.js
+index 53ffd2a..6adc1c9 100644
+--- a/src/pages/world.js
++++ b/src/pages/world.js
+@@ -12,7 +12,7 @@ export async function mount(el) {
+   <section class="panel" aria-labelledby="wcH"><h2 id="wcH" style="font-size:17px">Страны <span class="dim mono" id="wcN"></span></h2>
+    <div class="wow-bar"><label class="dim" for="wcQ">Поиск (название, ISO-2/ISO-3)</label><input id="wcQ" class="mono" style="min-width:220px" maxlength="40"></div>
+    <div class="wow-cols"><div><div id="wcMap" style="height:380px;max-width:100%" role="img" aria-label="Карта мира"></div></div>
+-   <div><ul id="wcL" style="margin:0;padding:0;list-style:none;max-height:380px;overflow:auto"></ul></div></div>
++   <div><ul id="wcL" class="tl-flags" style="margin:0;padding:0;list-style:none;max-height:380px;overflow:auto"></ul></div></div>
+    <dl id="wcD" class="mono" style="display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:10px 0 0" aria-live="polite"></dl></section>
+   <section class="panel" style="margin-top:14px" aria-labelledby="wlH"><h2 id="wlH" style="font-size:17px">Языки <span class="dim mono" id="wlN"></span></h2>
+    <div class="wow-bar"><label class="dim" for="wlQ">Поиск</label><input id="wlQ" class="mono" style="min-width:200px" maxlength="40"></div>
+diff --git a/src/shell.css b/src/shell.css
+index be72f39..5da1573 100644
+--- a/src/shell.css
++++ b/src/shell.css
+@@ -157,3 +157,15 @@ nox-chat .cluster .col{opacity:.92;transition:opacity .2s}nox-chat .cluster .col
+ @media (prefers-reduced-motion:reduce){nox-chat .cluster .col{transition:none}}
+ /* wa-input с видимо скрытой подписью: доступное имя из label, а не из placeholder/title */
+ wa-input.sr-label::part(form-control-label){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
++
++/* TILES-2: плитки на главной, в разделах и в «Страны и языки»; тап ≥44px; content-visibility для длинных рядов */
++.hm-row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
++.hm-qt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 8px;text-align:center;text-decoration:none;border-radius:var(--nox-radius);border:1px solid var(--nox-line);background:var(--nox-surface);color:var(--nox-text);font:inherit;font-size:12.5px;cursor:pointer}
++.hm-qt svg{color:var(--nox-accent)}
++.hm-qt:hover{box-shadow:var(--nox-glow);transform:translateY(-2px)}
++.tl-grid>:first-child{min-height:160px}
++@media (min-width:900px){.tl-grid>:first-child:not(:only-child){grid-column:span 2}}
++.tl-flags{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
++.tl-flags .wow-item{width:100%;min-height:var(--nox-tap);flex-direction:column;text-align:center;border-radius:var(--nox-radius);border:1px solid var(--nox-line);background:var(--nox-surface)}
++.tiles>*,.mat-grid>*,.tl-grid>*{content-visibility:auto;contain-intrinsic-size:auto 120px}
++@media (hover:none){.hm-qt:hover{transform:none}}

@@ -1,0 +1,2977 @@
+{
+"d:home": {
+"grids": [
+{
+"c": "home-desk",
+"n": 4,
+"cols": 1
+},
+{
+"c": "hm-grid",
+"n": 4,
+"cols": 4
+}
+],
+"ngrid": 2,
+"wraps": [
+"home-strip:5",
+"hm-row:5"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 5,
+"smallTargets": 0,
+"targets": 7,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 466
+},
+"d:constructor": {
+"grids": [
+{
+"c": "wow-cols",
+"n": 2,
+"cols": 2
+},
+{
+"c": "panel wow-list",
+"n": 5,
+"cols": 1
+},
+{
+"c": "wow-list",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 3,
+"wraps": [
+"page-h:3",
+"wow-bar:3",
+"wow-bar:9",
+"wow-bar:4"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 13,
+"targets": 14,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 329
+},
+"d:cinema": {
+"grids": [
+{
+"c": "sub-list",
+"n": 0,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 3,
+"targets": 3,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 228
+},
+"d:atelier": {
+"grids": [
+{
+"c": "DIV",
+"n": 2,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 340
+},
+"d:advisors": {
+"grids": [
+{
+"c": "tiles",
+"n": 6,
+"cols": 7
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 1,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 834
+},
+"d:board": {
+"grids": [
+{
+"c": "bd-cols",
+"n": 3,
+"cols": 3
+},
+{
+"c": "bd-cards",
+"n": 1,
+"cols": 1
+},
+{
+"c": "bd-cards",
+"n": 1,
+"cols": 1
+},
+{
+"c": "bd-cards",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 4,
+"wraps": [
+"page-h:3",
+"wow-bar:3",
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 3,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 201
+},
+"d:chat": {
+"grids": [
+{
+"c": "sp-out",
+"n": 2,
+"cols": 3
+},
+{
+"c": "cluster cl-left",
+"n": 2,
+"cols": 2
+},
+{
+"c": "sp-in",
+"n": 2,
+"cols": 3
+},
+{
+"c": "depth-l",
+"n": 4,
+"cols": 4
+},
+{
+"c": "cluster cl-right",
+"n": 2,
+"cols": 2
+}
+],
+"ngrid": 5,
+"wraps": [
+"in-foot:4",
+"vc:3",
+"vc-b:3"
+],
+"listEls": 2,
+"colRows": [
+"wide:4",
+"col-b:4",
+"cmd-list:8",
+"col col-chat:4",
+"col-b:4"
+],
+"cards": 0,
+"smallTargets": 5,
+"targets": 18,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 809
+},
+"d:consilium": {
+"grids": [
+{
+"c": "cs",
+"n": 3,
+"cols": 2
+},
+{
+"c": "cs-profs",
+"n": 5,
+"cols": 3
+},
+{
+"c": "cs-sl",
+"n": 2,
+"cols": 2
+},
+{
+"c": "cs-sl",
+"n": 2,
+"cols": 2
+},
+{
+"c": "cs-cap",
+"n": 3,
+"cols": 3
+},
+{
+"c": "cs-sw",
+"n": 4,
+"cols": 1
+},
+{
+"c": "cs-plan",
+"n": 7,
+"cols": 1
+},
+{
+"c": "pw",
+"n": 3,
+"cols": 3
+}
+],
+"ngrid": 14,
+"wraps": [
+"cs-h:3",
+"cs-cact:3"
+],
+"listEls": 0,
+"colRows": [
+"cs-panel panel:12"
+],
+"cards": 0,
+"smallTargets": 4,
+"targets": 11,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 956
+},
+"d:music": {
+"grids": [
+{
+"c": "wow-cols",
+"n": 2,
+"cols": 2
+},
+{
+"c": "panel wow-list",
+"n": 2,
+"cols": 1
+},
+{
+"c": "wow-list",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 3,
+"wraps": [
+"page-h:3",
+"wow-bar:4",
+"wow-bar:6",
+"wow-bar:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 5,
+"targets": 5,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 252
+},
+"d:voice": {
+"grids": [
+{
+"c": "tiles",
+"n": 1,
+"cols": 7
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 251
+},
+"d:scene": {
+"grids": [
+{
+"c": "tiles",
+"n": 5,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 7,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 4,
+"cols": 7
+},
+{
+"c": "mat-grid",
+"n": 7,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 6,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 13,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 3,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 3,
+"cols": 7
+}
+],
+"ngrid": 9,
+"wraps": [
+"wow-bar:3"
+],
+"listEls": 4,
+"colRows": [],
+"cards": 55,
+"smallTargets": 20,
+"targets": 75,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 4165
+},
+"d:effects": {
+"grids": [
+{
+"c": "tiles",
+"n": 7,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 4,
+"cols": 7
+}
+],
+"ngrid": 2,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 8,
+"smallTargets": 0,
+"targets": 11,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 343
+},
+"d:widgets": {
+"grids": [],
+"ngrid": 0,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 7,
+"targets": 7,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 256
+},
+"d:market": {
+"grids": [
+{
+"c": "mk-ib",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ib",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 51,
+"wraps": [],
+"listEls": 0,
+"colRows": [
+"mk-wrap:7"
+],
+"cards": 46,
+"smallTargets": 7,
+"targets": 76,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 2156
+},
+"d:dispatcher": {
+"grids": [
+{
+"c": "DIV",
+"n": 2,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3",
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 245
+},
+"d:downloads": {
+"grids": [
+{
+"c": "DIV",
+"n": 1,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 178
+},
+"d:training": {
+"grids": [
+{
+"c": "DIV",
+"n": 1,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 237
+},
+"d:memory": {
+"grids": [
+{
+"c": "DIV",
+"n": 1,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 205
+},
+"d:hw": {
+"grids": [
+{
+"c": "DIV",
+"n": 2,
+"cols": 3
+},
+{
+"c": "DL",
+"n": 8,
+"cols": 2
+}
+],
+"ngrid": 2,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 414
+},
+"d:status": {
+"grids": [
+{
+"c": "DIV",
+"n": 3,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3",
+"DIV:3",
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 335
+},
+"d:me": {
+"grids": [
+{
+"c": "DIV",
+"n": 4,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3",
+"DIV:3",
+"DIV:3",
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 531
+},
+"d:editor": {
+"grids": [
+{
+"c": "ed-grid",
+"n": 3,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"page-h:3",
+"panel ed-bar:14",
+"ed-foot dim mono:5",
+"seg:4"
+],
+"listEls": 0,
+"colRows": [
+"ed-main:4"
+],
+"cards": 0,
+"smallTargets": 22,
+"targets": 24,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 363
+},
+"d:search": {
+"grids": [
+{
+"c": "ed-grid",
+"n": 3,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"page-h:3",
+"panel ed-bar:14",
+"ed-foot dim mono:5",
+"seg:4"
+],
+"listEls": 0,
+"colRows": [
+"ed-main:4"
+],
+"cards": 0,
+"smallTargets": 22,
+"targets": 24,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 363
+},
+"d:favorites": {
+"grids": [
+{
+"c": "UL",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:44"
+],
+"listEls": 2,
+"colRows": [],
+"cards": 0,
+"smallTargets": 44,
+"targets": 44,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 684
+},
+"d:events": {
+"grids": [
+{
+"c": "UL",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:44"
+],
+"listEls": 2,
+"colRows": [],
+"cards": 0,
+"smallTargets": 44,
+"targets": 44,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 684
+},
+"d:notes": {
+"grids": [
+{
+"c": "UL",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 2,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 158
+},
+"d:system": {
+"grids": [
+{
+"c": "DIV",
+"n": 3,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3",
+"DIV:3",
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 335
+},
+"d:projects": {
+"grids": [
+{
+"c": "DIV",
+"n": 1,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 167
+},
+"d:install": {
+"grids": [
+{
+"c": "DIV",
+"n": 2,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 361
+},
+"d:books": {
+"grids": [
+{
+"c": "bk-shelf",
+"n": 1,
+"cols": 6
+}
+],
+"ngrid": 1,
+"wraps": [
+"page-h:3",
+"bk-bar:4"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 156
+},
+"d:brain": {
+"grids": [
+{
+"c": "br-grid",
+"n": 4,
+"cols": 2
+}
+],
+"ngrid": 1,
+"wraps": [
+"page-h:3",
+"br-h:3",
+"br-h:3",
+"br-h:3",
+"br-h:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 4,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 548
+},
+"d:journal": {
+"grids": [
+{
+"c": "DIV",
+"n": 2,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 2,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 119
+},
+"d:draw": {
+"grids": [
+{
+"c": "dr-grid",
+"n": 2,
+"cols": 2
+},
+{
+"c": "App-menu App-menu_top",
+"n": 3,
+"cols": 3
+},
+{
+"c": "Stack Stack_vertical App-menu_",
+"n": 1,
+"cols": 1
+},
+{
+"c": "Stack Stack_vertical",
+"n": 1,
+"cols": 1
+},
+{
+"c": "Stack Stack_horizontal App-too",
+"n": 1,
+"cols": 1
+},
+{
+"c": "Stack Stack_horizontal",
+"n": 15,
+"cols": 15
+},
+{
+"c": "Stack Stack_vertical",
+"n": 1,
+"cols": 1
+},
+{
+"c": "Stack Stack_vertical zoom-acti",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 10,
+"wraps": [
+"page-h:3",
+"dr-bar:5"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 1,
+"smallTargets": 26,
+"targets": 30,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 293
+},
+"d:pc": {
+"grids": [],
+"ngrid": 0,
+"wraps": [
+"page-h:4"
+],
+"listEls": 15,
+"colRows": [],
+"cards": 0,
+"smallTargets": 2,
+"targets": 3,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 917
+},
+"d:security": {
+"grids": [
+{
+"c": "hb-grid",
+"n": 4,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 594
+},
+"d:evidence": {
+"grids": [],
+"ngrid": 0,
+"wraps": [
+"wow-bar:3",
+"wow-bar:9"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 9,
+"targets": 10,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 820
+},
+"d:release": {
+"grids": [
+{
+"c": "hb-grid",
+"n": 4,
+"cols": 3
+},
+{
+"c": "wow-chk",
+"n": 16,
+"cols": 3
+},
+{
+"c": "hb-mx",
+"n": 30,
+"cols": 4
+},
+{
+"c": "panel hb-c",
+"n": 4,
+"cols": 4
+},
+{
+"c": "panel hb-c",
+"n": 4,
+"cols": 4
+},
+{
+"c": "panel hb-c",
+"n": 4,
+"cols": 4
+},
+{
+"c": "panel hb-c",
+"n": 4,
+"cols": 4
+},
+{
+"c": "panel hb-c",
+"n": 4,
+"cols": 4
+}
+],
+"ngrid": 33,
+"wraps": [],
+"listEls": 24,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 4437
+},
+"d:code": {
+"grids": [
+{
+"c": "cd-grid",
+"n": 7,
+"cols": 3
+},
+{
+"c": "cd-it",
+"n": 6,
+"cols": 1
+},
+{
+"c": "cd-it",
+"n": 6,
+"cols": 1
+},
+{
+"c": "cd-rail",
+"n": 1,
+"cols": 1
+},
+{
+"c": "cd-node",
+"n": 2,
+"cols": 2
+},
+{
+"c": "cd-rail",
+"n": 1,
+"cols": 1
+},
+{
+"c": "cd-node",
+"n": 2,
+"cols": 2
+},
+{
+"c": "cd-tl",
+"n": 0,
+"cols": 1
+}
+],
+"ngrid": 41,
+"wraps": [
+"page-h:4",
+"cd-it-h:4",
+"cd-it-h:4",
+"cd-lane-h:3",
+"cd-lane-h:3"
+],
+"listEls": 15,
+"colRows": [
+"panel cd-ed:5",
+"cm-gutter cm-lineNumbers:6",
+"panel cd-casc:4"
+],
+"cards": 1,
+"smallTargets": 46,
+"targets": 47,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 3870
+},
+"d:persona": {
+"grids": [
+{
+"c": "ph-grid",
+"n": 5,
+"cols": 4
+},
+{
+"c": "ph-ph",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-b",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-ph",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-b",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-ph",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-b",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-ph",
+"n": 2,
+"cols": 1
+}
+],
+"ngrid": 11,
+"wraps": [
+"page-h:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 5,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 296
+},
+"d:tools": {
+"grids": [
+{
+"c": "tiles",
+"n": 8,
+"cols": 3
+},
+{
+"c": "tiles",
+"n": 9,
+"cols": 3
+},
+{
+"c": "tiles",
+"n": 3,
+"cols": 3
+}
+],
+"ngrid": 3,
+"wraps": [
+"wow-bar:4",
+"wow-bar:5"
+],
+"listEls": 1,
+"colRows": [],
+"cards": 0,
+"smallTargets": 2,
+"targets": 2,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 224
+},
+"d:docs": {
+"grids": [
+{
+"c": "mono",
+"n": 0,
+"cols": 2
+},
+{
+"c": "wow-cols",
+"n": 2,
+"cols": 4
+}
+],
+"ngrid": 2,
+"wraps": [
+"wow-bar:3",
+"wow-bar:5",
+"wow-bar:3"
+],
+"listEls": 3,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 89
+},
+"d:history": {
+"grids": [],
+"ngrid": 0,
+"wraps": [
+"wow-bar:3",
+"wow-bar:3"
+],
+"listEls": 3,
+"colRows": [],
+"cards": 0,
+"smallTargets": 3,
+"targets": 3,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 225
+},
+"d:studio": {
+"grids": [
+{
+"c": "wow-cols",
+"n": 2,
+"cols": 2
+},
+{
+"c": "DIV",
+"n": 16,
+"cols": 1
+}
+],
+"ngrid": 2,
+"wraps": [
+"wow-bar:4",
+"wow-bar:8",
+"wow-bar:5",
+"wow-bar:3",
+"wow-bar:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 6,
+"smallTargets": 21,
+"targets": 27,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 906
+},
+"d:world": {
+"grids": [
+{
+"c": "wow-cols",
+"n": 2,
+"cols": 2
+},
+{
+"c": "mono",
+"n": 0,
+"cols": 2
+}
+],
+"ngrid": 2,
+"wraps": [],
+"listEls": 306,
+"colRows": [],
+"cards": 0,
+"smallTargets": 2,
+"targets": 252,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 7298
+},
+"d:atlas": {
+"grids": [
+{
+"c": "at-stats",
+"n": 3,
+"cols": 3
+},
+{
+"c": "at-grid",
+"n": 104,
+"cols": 4
+}
+],
+"ngrid": 2,
+"wraps": [
+"seg:12",
+"seg:4"
+],
+"listEls": 0,
+"colRows": [
+"panel at-card:4",
+"panel at-card:4",
+"panel at-card:4",
+"panel at-card:4",
+"panel at-card:4",
+"panel at-card:4"
+],
+"cards": 104,
+"smallTargets": 16,
+"targets": 120,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 14406
+},
+"d:settings": {
+"grids": [
+{
+"c": "tiles",
+"n": 5,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 7,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 4,
+"cols": 7
+},
+{
+"c": "mat-grid",
+"n": 7,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 6,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 13,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 3,
+"cols": 7
+},
+{
+"c": "tiles",
+"n": 3,
+"cols": 7
+}
+],
+"ngrid": 9,
+"wraps": [
+"wow-bar:3"
+],
+"listEls": 4,
+"colRows": [],
+"cards": 55,
+"smallTargets": 20,
+"targets": 75,
+"view": [
+60,
+780
+],
+"hscroll": false,
+"text": 4165
+},
+"d:errs": [],
+"m:home": {
+"grids": [
+{
+"c": "hm-grid",
+"n": 4,
+"cols": 3
+}
+],
+"ngrid": 1,
+"wraps": [
+"home-strip:5",
+"hm-row:5"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 113
+},
+"m:constructor": {
+"grids": [
+{
+"c": "wow-cols",
+"n": 2,
+"cols": 1
+},
+{
+"c": "panel wow-list",
+"n": 5,
+"cols": 1
+},
+{
+"c": "wow-list",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 3,
+"wraps": [
+"page-h:3",
+"wow-bar:3",
+"wow-bar:9",
+"wow-bar:4"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 13,
+"targets": 14,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 329
+},
+"m:cinema": {
+"grids": [
+{
+"c": "sub-list",
+"n": 0,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 3,
+"targets": 3,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 228
+},
+"m:atelier": {
+"grids": [
+{
+"c": "DIV",
+"n": 2,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 340
+},
+"m:advisors": {
+"grids": [
+{
+"c": "tiles",
+"n": 6,
+"cols": 2
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 1,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 834
+},
+"m:board": {
+"grids": [
+{
+"c": "bd-cols",
+"n": 3,
+"cols": 1
+},
+{
+"c": "bd-cards",
+"n": 1,
+"cols": 1
+},
+{
+"c": "bd-cards",
+"n": 1,
+"cols": 1
+},
+{
+"c": "bd-cards",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 4,
+"wraps": [
+"page-h:3",
+"wow-bar:3",
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 3,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 201
+},
+"m:chat": {
+"grids": [
+{
+"c": "depth-l",
+"n": 4,
+"cols": 4
+}
+],
+"ngrid": 1,
+"wraps": [
+"in-foot:4",
+"vc:3",
+"vc-b:3"
+],
+"listEls": 2,
+"colRows": [
+"NOX-CHAT:4",
+"col col-chat:4",
+"col-b:4",
+"cmd-list:8",
+"col-b:4"
+],
+"cards": 0,
+"smallTargets": 7,
+"targets": 11,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 211
+},
+"m:consilium": {
+"grids": [
+{
+"c": "cs",
+"n": 3,
+"cols": 1
+},
+{
+"c": "cs-profs",
+"n": 5,
+"cols": 3
+},
+{
+"c": "cs-sl",
+"n": 2,
+"cols": 2
+},
+{
+"c": "cs-sl",
+"n": 2,
+"cols": 2
+},
+{
+"c": "cs-cap",
+"n": 3,
+"cols": 3
+},
+{
+"c": "cs-sw",
+"n": 4,
+"cols": 1
+},
+{
+"c": "cs-plan",
+"n": 7,
+"cols": 1
+},
+{
+"c": "pw",
+"n": 3,
+"cols": 3
+}
+],
+"ngrid": 14,
+"wraps": [
+"cs-h:3",
+"cs-cact:3"
+],
+"listEls": 0,
+"colRows": [
+"cs-panel panel:12"
+],
+"cards": 0,
+"smallTargets": 4,
+"targets": 11,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 956
+},
+"m:music": {
+"grids": [
+{
+"c": "wow-cols",
+"n": 2,
+"cols": 1
+},
+{
+"c": "panel wow-list",
+"n": 2,
+"cols": 1
+},
+{
+"c": "wow-list",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 3,
+"wraps": [
+"page-h:3",
+"wow-bar:4",
+"wow-bar:6",
+"wow-bar:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 5,
+"targets": 5,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 252
+},
+"m:voice": {
+"grids": [
+{
+"c": "tiles",
+"n": 1,
+"cols": 2
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 251
+},
+"m:scene": {
+"grids": [
+{
+"c": "tiles",
+"n": 5,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 7,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 4,
+"cols": 2
+},
+{
+"c": "mat-grid",
+"n": 7,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 6,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 13,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 3,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 3,
+"cols": 2
+}
+],
+"ngrid": 9,
+"wraps": [
+"wow-bar:3"
+],
+"listEls": 4,
+"colRows": [],
+"cards": 56,
+"smallTargets": 20,
+"targets": 75,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 4165
+},
+"m:effects": {
+"grids": [
+{
+"c": "tiles",
+"n": 7,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 4,
+"cols": 2
+}
+],
+"ngrid": 2,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 9,
+"smallTargets": 0,
+"targets": 11,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 343
+},
+"m:widgets": {
+"grids": [],
+"ngrid": 0,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 7,
+"targets": 7,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 256
+},
+"m:market": {
+"grids": [
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+},
+{
+"c": "mk-ico",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 43,
+"wraps": [],
+"listEls": 0,
+"colRows": [
+"mk-wrap:7"
+],
+"cards": 46,
+"smallTargets": 7,
+"targets": 66,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 2156
+},
+"m:dispatcher": {
+"grids": [
+{
+"c": "DIV",
+"n": 2,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3",
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 245
+},
+"m:downloads": {
+"grids": [
+{
+"c": "DIV",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 178
+},
+"m:training": {
+"grids": [
+{
+"c": "DIV",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 237
+},
+"m:memory": {
+"grids": [
+{
+"c": "DIV",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 205
+},
+"m:hw": {
+"grids": [
+{
+"c": "DIV",
+"n": 2,
+"cols": 1
+},
+{
+"c": "DL",
+"n": 8,
+"cols": 2
+}
+],
+"ngrid": 2,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 414
+},
+"m:status": {
+"grids": [
+{
+"c": "DIV",
+"n": 3,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3",
+"DIV:3",
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 335
+},
+"m:me": {
+"grids": [
+{
+"c": "DIV",
+"n": 4,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3",
+"DIV:3",
+"DIV:3",
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 531
+},
+"m:editor": {
+"grids": [
+{
+"c": "ed-grid",
+"n": 3,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"page-h:3",
+"panel ed-bar:14",
+"ed-foot dim mono:5",
+"seg:4"
+],
+"listEls": 0,
+"colRows": [
+"ed-main:4"
+],
+"cards": 0,
+"smallTargets": 22,
+"targets": 24,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 363
+},
+"m:search": {
+"grids": [
+{
+"c": "ed-grid",
+"n": 3,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"page-h:3",
+"panel ed-bar:14",
+"ed-foot dim mono:5",
+"seg:4"
+],
+"listEls": 0,
+"colRows": [
+"ed-main:4"
+],
+"cards": 0,
+"smallTargets": 22,
+"targets": 24,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 363
+},
+"m:favorites": {
+"grids": [
+{
+"c": "UL",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:44"
+],
+"listEls": 2,
+"colRows": [],
+"cards": 0,
+"smallTargets": 44,
+"targets": 44,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 684
+},
+"m:events": {
+"grids": [
+{
+"c": "UL",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:44"
+],
+"listEls": 2,
+"colRows": [],
+"cards": 0,
+"smallTargets": 44,
+"targets": 44,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 684
+},
+"m:notes": {
+"grids": [
+{
+"c": "UL",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 2,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 158
+},
+"m:system": {
+"grids": [
+{
+"c": "DIV",
+"n": 3,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3",
+"DIV:3",
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 335
+},
+"m:projects": {
+"grids": [
+{
+"c": "DIV",
+"n": 1,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 167
+},
+"m:install": {
+"grids": [
+{
+"c": "DIV",
+"n": 2,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 361
+},
+"m:books": {
+"grids": [
+{
+"c": "bk-shelf",
+"n": 1,
+"cols": 2
+}
+],
+"ngrid": 1,
+"wraps": [
+"page-h:3",
+"bk-bar:4"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 156
+},
+"m:brain": {
+"grids": [
+{
+"c": "br-grid",
+"n": 4,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"page-h:3",
+"br-h:3",
+"br-h:3",
+"br-h:3",
+"br-h:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 4,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 548
+},
+"m:journal": {
+"grids": [
+{
+"c": "DIV",
+"n": 2,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [
+"DIV:3"
+],
+"listEls": 2,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 119
+},
+"m:draw": {
+"grids": [
+{
+"c": "dr-grid",
+"n": 2,
+"cols": 1
+},
+{
+"c": "Stack Stack_vertical",
+"n": 1,
+"cols": 1
+},
+{
+"c": "Stack Stack_horizontal App-too",
+"n": 2,
+"cols": 1
+},
+{
+"c": "Stack Stack_horizontal",
+"n": 12,
+"cols": 12
+}
+],
+"ngrid": 4,
+"wraps": [
+"page-h:3",
+"dr-bar:5"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 21,
+"targets": 25,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 126
+},
+"m:pc": {
+"grids": [],
+"ngrid": 0,
+"wraps": [
+"page-h:4"
+],
+"listEls": 15,
+"colRows": [],
+"cards": 0,
+"smallTargets": 2,
+"targets": 3,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 917
+},
+"m:security": {
+"grids": [
+{
+"c": "hb-grid",
+"n": 4,
+"cols": 1
+}
+],
+"ngrid": 1,
+"wraps": [],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 594
+},
+"m:evidence": {
+"grids": [],
+"ngrid": 0,
+"wraps": [
+"wow-bar:3",
+"wow-bar:9"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 0,
+"smallTargets": 9,
+"targets": 10,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 820
+},
+"m:release": {
+"grids": [
+{
+"c": "hb-grid",
+"n": 4,
+"cols": 1
+},
+{
+"c": "wow-chk",
+"n": 16,
+"cols": 3
+},
+{
+"c": "hb-mx",
+"n": 30,
+"cols": 1
+},
+{
+"c": "panel hb-c",
+"n": 4,
+"cols": 4
+},
+{
+"c": "panel hb-c",
+"n": 4,
+"cols": 4
+},
+{
+"c": "panel hb-c",
+"n": 4,
+"cols": 4
+},
+{
+"c": "panel hb-c",
+"n": 4,
+"cols": 4
+},
+{
+"c": "panel hb-c",
+"n": 4,
+"cols": 4
+}
+],
+"ngrid": 33,
+"wraps": [],
+"listEls": 24,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 4437
+},
+"m:code": {
+"grids": [
+{
+"c": "cd-grid",
+"n": 7,
+"cols": 1
+},
+{
+"c": "cd-it",
+"n": 6,
+"cols": 1
+},
+{
+"c": "cd-it",
+"n": 6,
+"cols": 1
+},
+{
+"c": "cd-rail",
+"n": 1,
+"cols": 1
+},
+{
+"c": "cd-node",
+"n": 2,
+"cols": 2
+},
+{
+"c": "cd-rail",
+"n": 1,
+"cols": 1
+},
+{
+"c": "cd-node",
+"n": 2,
+"cols": 2
+},
+{
+"c": "cd-tl",
+"n": 0,
+"cols": 1
+}
+],
+"ngrid": 41,
+"wraps": [
+"page-h:4",
+"cd-it-h:4",
+"cd-it-h:4",
+"cd-lane-h:3",
+"cd-lane-h:3"
+],
+"listEls": 15,
+"colRows": [
+"panel cd-ed:5",
+"cm-gutter cm-lineNumbers:6",
+"panel cd-casc:4"
+],
+"cards": 1,
+"smallTargets": 46,
+"targets": 47,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 3870
+},
+"m:persona": {
+"grids": [
+{
+"c": "ph-grid",
+"n": 5,
+"cols": 1
+},
+{
+"c": "ph-ph",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-b",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-ph",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-b",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-ph",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-b",
+"n": 2,
+"cols": 1
+},
+{
+"c": "ph-ph",
+"n": 2,
+"cols": 1
+}
+],
+"ngrid": 11,
+"wraps": [
+"page-h:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 5,
+"smallTargets": 0,
+"targets": 0,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 296
+},
+"m:tools": {
+"grids": [
+{
+"c": "tiles",
+"n": 8,
+"cols": 3
+},
+{
+"c": "tiles",
+"n": 9,
+"cols": 3
+},
+{
+"c": "tiles",
+"n": 3,
+"cols": 3
+}
+],
+"ngrid": 3,
+"wraps": [
+"wow-bar:4",
+"wow-bar:5"
+],
+"listEls": 1,
+"colRows": [],
+"cards": 0,
+"smallTargets": 2,
+"targets": 2,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 224
+},
+"m:docs": {
+"grids": [
+{
+"c": "mono",
+"n": 0,
+"cols": 2
+},
+{
+"c": "wow-cols",
+"n": 2,
+"cols": 2
+}
+],
+"ngrid": 2,
+"wraps": [
+"wow-bar:3",
+"wow-bar:5",
+"wow-bar:3"
+],
+"listEls": 3,
+"colRows": [],
+"cards": 0,
+"smallTargets": 1,
+"targets": 1,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 89
+},
+"m:history": {
+"grids": [],
+"ngrid": 0,
+"wraps": [
+"wow-bar:3",
+"wow-bar:3"
+],
+"listEls": 3,
+"colRows": [],
+"cards": 0,
+"smallTargets": 3,
+"targets": 3,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 225
+},
+"m:studio": {
+"grids": [
+{
+"c": "wow-cols",
+"n": 2,
+"cols": 1
+},
+{
+"c": "DIV",
+"n": 16,
+"cols": 1
+}
+],
+"ngrid": 2,
+"wraps": [
+"wow-bar:4",
+"wow-bar:8",
+"wow-bar:5",
+"wow-bar:3",
+"wow-bar:3"
+],
+"listEls": 0,
+"colRows": [],
+"cards": 6,
+"smallTargets": 21,
+"targets": 27,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 906
+},
+"m:world": {
+"grids": [
+{
+"c": "wow-cols",
+"n": 2,
+"cols": 1
+},
+{
+"c": "mono",
+"n": 0,
+"cols": 2
+}
+],
+"ngrid": 2,
+"wraps": [],
+"listEls": 306,
+"colRows": [],
+"cards": 0,
+"smallTargets": 2,
+"targets": 252,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 7298
+},
+"m:atlas": {
+"grids": [
+{
+"c": "at-stats",
+"n": 3,
+"cols": 3
+},
+{
+"c": "at-grid",
+"n": 104,
+"cols": 1
+}
+],
+"ngrid": 2,
+"wraps": [
+"seg:12",
+"seg:4"
+],
+"listEls": 0,
+"colRows": [
+"panel at-card:4",
+"panel at-card:4",
+"panel at-card:4",
+"panel at-card:4",
+"panel at-card:4",
+"panel at-card:4"
+],
+"cards": 104,
+"smallTargets": 16,
+"targets": 120,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 14406
+},
+"m:settings": {
+"grids": [
+{
+"c": "tiles",
+"n": 5,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 7,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 4,
+"cols": 2
+},
+{
+"c": "mat-grid",
+"n": 7,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 6,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 13,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 3,
+"cols": 2
+},
+{
+"c": "tiles",
+"n": 3,
+"cols": 2
+}
+],
+"ngrid": 9,
+"wraps": [
+"wow-bar:3"
+],
+"listEls": 4,
+"colRows": [],
+"cards": 56,
+"smallTargets": 20,
+"targets": 75,
+"view": [
+60,
+728
+],
+"hscroll": false,
+"text": 4165
+},
+"m:errs": []
+}
