@@ -40,5 +40,11 @@
   "type": "sh",
   "timeout": 200,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T; supervisorctl status | grep -E 'role_|cascade|proxy|swap'; nvidia-smi --query-gpu=memory.used --format=csv,noheader\nls state/accel; ls state/accel/chain.done 2>&1; pgrep -af 'apply.py|chain.sh' | grep -v pgrep\nfor f in state/accel/log_s*.txt; do echo \"## $f\"; tail -n 14 $f | cut -c1-400; done\nfor r in nox_role_analyze nox_role_think nox_cascade_draft_recovery; do echo \"## $r\"; grep ^command= /etc/supervisor/conf.d/$r.conf | grep -o -E -e '-khad|-ngl [0-9]+|-ncmoe [0-9]+|--cache-reuse [0-9]+|--spec-type [a-z-]+|--slot-save-path [^ ]+' | tr '\\n' ' '; echo; done\npython3 - <<'Q'\nimport json,urllib.request\nfor m in ['mind','think','analyze','reflex','translate']:\n    b=json.dumps({\"model\":m,\"messages\":[{\"role\":\"user\",\"content\":\"Скажи 'привет' по-русски.\"}],\"max_tokens\":512}).encode()\n    try:\n        r=json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8200/v1/chat/completions',b,{'Content-Type':'application/json'}),timeout=60))\n        c=r['choices'][0]; print(m,c['finish_reason'],repr((c['message'].get('content') or '')[:50]))\n    except Exception as e: print(m,'ERR',str(e)[:80])\nQ"
+ },
+ {
+  "id": "sv-unhold-9",
+  "type": "sh",
+  "timeout": 150,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T; cat state/unhold/MODE 2>&1; ls state/unhold/REBUILD_DONE 2>&1\nif [ -e state/unhold/REBUILD_DONE ] && [ \"$(cat state/unhold/MODE 2>/dev/null)\" != apply ]; then echo apply > state/unhold/MODE; echo SET_APPLY; fi\nsleep 45\npython3 -c \"import json;s=json.load(open('state/unhold/status.json'));print(json.dumps(s,ensure_ascii=False)[:1500])\" 2>&1\ntail -n 12 state/unhold/receipts.jsonl 2>&1 | cut -c1-300\nhead -n 40 state/unhold/OWNER_QUEUE.md 2>&1 | cut -c1-220\nsupervisorctl status nox_unhold"
  }
 ]
