@@ -1,0 +1,59 @@
+/* NOX · плитки 2026 (тонкий адаптер). Только токены мира (--nox-*, --h, --w-*).
+   Идеи/значения (не код): GlassKit (MIT, JUNGHERZ) — радиус карточки 24px, блюр 16–40px, внутренний блик;
+   VKUI (MIT, VKCOM) — крупные скругления, нажатие через scale; Tabler bento-grid (MIT) — 12 колонок, span-классы.
+   Dodo-тёплый акцент: сдвиг оттенка к янтарю через --nz-warm (hue 55). Цены/фото НЕ выдуманы: плейсхолдеры OWNER_DECISION. */
+:root{
+  --nz-r: clamp(18px, calc(var(--nox-radius) + 10px), 28px);   /* VK: крупное скругление, следует миру */
+  --nz-gap: 12px;
+  --nz-warm: oklch(.80 .15 55);                                 /* Dodo: тёплый акцент */
+  --nz-glass: oklch(from var(--nox-surface-2) l c h / .46);
+  --nz-row: 9.5rem;
+}
+.nz-grid{display:grid;gap:var(--nz-gap);grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(var(--nz-row),auto);padding:var(--nox-pad)}
+.nz-tile{grid-column:span 12}
+@media (min-width:640px){.nz-tile{grid-column:span 6}}
+@media (min-width:1024px){.nz-tile{grid-column:span 4}.nz-tile[data-span="2"]{grid-column:span 8}.nz-tile[data-span="3"]{grid-column:span 12}}
+.nz-tile[data-rows="2"]{grid-row:span 2}
+
+.nz-tile{position:relative;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:var(--nox-tap);
+  padding:16px;color:var(--nox-text);text-align:left;font:inherit;cursor:pointer;text-decoration:none;
+  background:linear-gradient(160deg,oklch(1 0 0 / .08),oklch(1 0 0 / .02)),var(--nz-glass);
+  -webkit-backdrop-filter:blur(var(--nox-blur)) saturate(1.4);backdrop-filter:blur(var(--nox-blur)) saturate(1.4);
+  border:var(--nox-edge);border-radius:var(--nz-r);
+  box-shadow:inset 0 1px 0 oklch(1 0 0 / .14),var(--nox-shadow);
+  transition:transform .22s var(--nox-ease),box-shadow .3s var(--nox-ease),border-color .3s}
+.nz-tile::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(120% 80% at 0 0,color-mix(in oklch,var(--nz-warm) 22%,transparent),transparent 55%)}
+.nz-tile>*{position:relative}
+@media (hover:hover){.nz-tile:hover{transform:translateY(-3px);border-color:var(--nox-line-strong);box-shadow:inset 0 1px 0 oklch(1 0 0 / .18),var(--nox-shadow),var(--nox-glow)}}
+.nz-tile:active{transform:scale(.97)}                                   /* VK-отклик нажатия */
+.nz-tile:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+
+.nz-media{aspect-ratio:16/10;border-radius:calc(var(--nz-r) - 8px);display:grid;place-items:center;overflow:hidden;
+  background:repeating-linear-gradient(45deg,oklch(1 0 0 / .05) 0 8px,transparent 8px 16px),var(--nox-surface);
+  border:1px dashed var(--nox-line-strong);color:var(--nox-text-dim);font-size:12px}
+.nz-media img{width:100%;height:100%;object-fit:cover;display:block}
+.nz-title{font:var(--nox-heading-weight) 16px/1.25 var(--nox-font-head);letter-spacing:var(--nox-heading-track);text-transform:var(--nox-heading-case);margin:0}
+.nz-sub{color:var(--nox-text-dim);font-size:13px;line-height:1.4;margin:0}
+.nz-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nz-price{font:600 15px var(--nox-font-body);color:var(--nz-warm)}
+.nz-price[data-owner-decision]{opacity:.7;border:1px dashed var(--nz-warm);border-radius:999px;padding:2px 10px;font-size:12px}
+.nz-badge{align-self:flex-start;font-size:11px;padding:3px 10px;border-radius:999px;color:oklch(.16 .02 var(--h));background:var(--nz-warm)}
+.nz-cta{min-height:var(--nox-tap);min-width:var(--nox-tap);padding:0 16px;border:0;border-radius:999px;font:600 14px var(--nox-font-body);
+  color:oklch(.16 .02 var(--h));background:var(--nox-accent);cursor:pointer}
+.nz-cta:active{transform:scale(.95)}
+
+/* ---- мобильная раскладка 360–430 ---- */
+@media (max-width:430px){
+  .nz-grid{--nz-gap:10px;--nz-row:8rem;padding:10px;grid-template-columns:repeat(2,1fr);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .nz-tile,.nz-tile[data-span]{grid-column:span 1;padding:12px;border-radius:calc(var(--nz-r) - 4px)}
+  .nz-tile[data-span="2"],.nz-tile[data-span="3"],.nz-tile[data-wide]{grid-column:span 2}
+  .nz-title{font-size:14px}.nz-sub{font-size:12px}
+  .nz-media{aspect-ratio:4/3}
+  /* iOS: 16px в полях и целевые зоны ≥44px уже заданы токеном --nox-tap */
+}
+@media (max-width:359px){.nz-grid{grid-template-columns:1fr}.nz-tile,.nz-tile[data-span],.nz-tile[data-wide]{grid-column:span 1}}
+/* без blur — плотная подложка (слабые GPU, iOS Low Power) */
+@supports not (backdrop-filter:blur(1px)){.nz-tile{background:var(--nox-surface-2)}}
+@media (prefers-reduced-motion:reduce){.nz-tile,.nz-cta{transition:none}.nz-tile:hover,.nz-tile:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){.nz-tile{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--nox-surface-2)}}
