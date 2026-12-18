@@ -6,7 +6,7 @@ sys.path.insert(0, os.environ.get("NOX_SVC", "/workspace/nox/services"))
 from nox_svc.common import *
 NAME = "nox_pilot"; PD = os.path.join(STATE, "pilot"); LEASE = os.path.join(PD, "lease.json")
 SLOTS = 3; TTL = 24 * 3600
-ROLE_A, ROLE_B = "think", "analyze"
+ROLE_A, ROLE_B = "think", "reflex"   # mind/analyze are reasoning models (empty content at low max_tokens)
 def lease():
     l = jload(LEASE)
     if not l: l = {"start": now(), "expires": now() + TTL, "slots": SLOTS, "extended": 0}; atomic_write(LEASE, json.dumps(l))
