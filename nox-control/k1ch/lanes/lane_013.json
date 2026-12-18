@@ -1,0 +1,1 @@
+[{"id": "lane-q36b", "type": "sh", "cmd": "cd /workspace/nox/config; for f in runtime_optimizer.json model_assets.v5.json role_graph.v5.json download_catalog.v5.json; do echo \"== $f\"; grep -o -i -E '.{70}qwen3\\.6.{70}' $f | head -4; done", "timeout": 40, "ts": 1797629194}]
