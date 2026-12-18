@@ -1,0 +1,2 @@
+{"id": "stale_lock", "class": "AUTO", "applies": "state/**/*.lock старше 1 ч, PID в файле мёртв",
+ "step": "перенос lock в state/unhold/rollback/<ts>/ (не удаление)", "verify": "исходного lock нет, PID не жив", "rollback": "вернуть файл из rollback/"}

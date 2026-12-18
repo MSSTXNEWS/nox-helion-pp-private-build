@@ -1,0 +1,5 @@
+{"id": "supervisor_restart", "class": "AUTO", "applies": "SUP:nox_* в FATAL/BACKOFF (STOPPED — только после REBUILD_DONE)",
+ "forbidden": ["nox_drive_channel","nox_control_poll","supervisord","cron","caddy","instance_portal","web_chat_auth","web_chat_tunnel","syncthing","rclone_bridge","nox_unhold"],
+ "pre": ["STOP отсутствует","резервы 3 ГБ VRAM / 10 ГБ RAM / 22 ГиБ SSD","снимок статуса в state/unhold/rollback/"],
+ "step": "supervisorctl start <prog> (не restart соседей)", "verify": "supervisorctl status <prog> == RUNNING через 10 с",
+ "rollback": "supervisorctl stop <prog>", "attempts": 3, "backoff_s": [600, 2400, 9600]}

@@ -1,0 +1,3 @@
+{"id": "not_implemented", "class": "ADVISOR",
+ "items": ["registry_rebuild (build_registry.py + docs/catalog/patches/build_registry_glob_fix.patch)", "model_truth_refresh", "requeue_task", "log_rotate"],
+ "note": "в v1 не автоматизированы: путь/формат не подтверждены на K1; идут в ADVISOR_QUEUE, а не выполняются вслепую"}
