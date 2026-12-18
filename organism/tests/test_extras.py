@@ -54,7 +54,7 @@ class TestCal(B):
     def test_suggest_p_from_history(self):
         c = PredictionCalibrator(self.p); self.assertEqual(c.suggest_p("y")[0], 0.5)
         for ok in (True, True, False): c.resolve(c.bet("y", 0.5, 1), ok, 1)
-        self.assertEqual(c.suggest_p("y"), (0.6, 3))
+        self.assertEqual(c.suggest_p("y"), (0.6154, 3))   # сжатие к общей частоте: (2+10*0.6)/(3+10)
 
 class TestCont(B):
     def test_first_none_then_honest(self):
