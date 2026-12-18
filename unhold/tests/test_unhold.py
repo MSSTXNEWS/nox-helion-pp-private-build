@@ -33,6 +33,8 @@ class T(unittest.TestCase):
         self.assertEqual(U.cycle()["stats"]["fixed"], 0)
     def test_protected_runbook_refuses(self):
         self.assertFalse(U.rb_supervisor_restart("caddy")[0]); self.assertFalse(U.rb_supervisor_restart("nox_drive_channel")[0])
+    def test_empty_flock_not_stale(self):
+        p = os.path.join(tmp, "state", "y.json.lock"); open(p, "w").close(); os.utime(p, (1, 1)); self.assertNotIn(p, U.stale_locks())
     def test_stale_lock_live_pid_kept(self):
         p = os.path.join(tmp, "state", "x.lock"); open(p, "w").write(str(os.getpid())); self.assertFalse(U.rb_stale_lock(p)[0]); self.assertTrue(os.path.exists(p))
 if __name__ == "__main__": unittest.main()

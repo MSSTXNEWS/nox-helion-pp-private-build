@@ -106,7 +106,11 @@ def collect():
                 H.append({"id": "CAT:" + it["id"], "src": "catalog", "status": s, "item": it,
                           "text": " ".join(str(it.get(k, "")) for k in ("название", "что_делать_v2", "доказательство_v2"))})
             break
-    reg = jload(os.path.join(ROOT, "state", "task_admin", "registry.json"))
+    rp = os.path.join(ROOT, "state", "task_admin", "registry.json")
+    try: big = os.path.getsize(rp) > 150 << 20
+    except Exception: big = False
+    if big: H.append({"id": "TASKADMIN:registry", "src": "state", "status": "не измерено", "text": "registry.json >150 МБ: не читаю целиком (не измерено)"})
+    reg = None if big else jload(rp)
     tasks = reg if isinstance(reg, list) else (reg.get("tasks", reg) if isinstance(reg, dict) else [])
     if isinstance(tasks, dict): tasks = [dict(v, id=v.get("id", k)) for k, v in tasks.items() if isinstance(v, dict)]
     for t in tasks if isinstance(tasks, list) else []:
@@ -193,7 +197,7 @@ def stale_locks():
         if "/unhold/" in p or time.time() - os.path.getmtime(p) < 3600: continue
         try: pid = int(open(p).read().split()[0])
         except Exception: pid = None
-        if not pid or not os.path.exists("/proc/%d" % pid): out.append(p)
+        if pid and not os.path.exists("/proc/%d" % pid): out.append(p)  # пустые flock-файлы не трогаем
     return out
 RUNBOOKS = {"supervisor_restart": rb_supervisor_restart, "pkg_verify": rb_pkg_verify, "stale_lock": rb_stale_lock}
 
