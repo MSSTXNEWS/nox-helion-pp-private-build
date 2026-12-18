@@ -66,7 +66,7 @@
 [data-variant="dodo"] .nz-tile{background:linear-gradient(180deg,color-mix(in oklch,var(--nz-warm) 14%,transparent),transparent 60%),var(--nz-glass);
   -webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid color-mix(in oklch,var(--nz-warm) 35%,transparent);box-shadow:0 8px 24px -14px oklch(0 0 0 / .7)}
 [data-variant="dodo"] .nz-tile::before{background:radial-gradient(90% 60% at 100% 0,color-mix(in oklch,var(--nz-warm) 30%,transparent),transparent 60%)}
-[data-variant="dodo"] .nz-media{aspect-ratio:1/1;border-radius:50% / 42%;border:1px dashed var(--nz-warm)}
+[data-variant="dodo"] .nz-media{aspect-ratio:1/1;max-height:clamp(120px,32vw,180px);margin-inline:auto;border-radius:50% / 42%;border:1px dashed var(--nz-warm)}
 [data-variant="dodo"] .nz-title{font-size:17px}
 [data-variant="dodo"] .nz-price{font-size:16px;font-weight:700}
 [data-variant="dodo"] .nz-cta{background:var(--nz-warm);padding:0 20px}
