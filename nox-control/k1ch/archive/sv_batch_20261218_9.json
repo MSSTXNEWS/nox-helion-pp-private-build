@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-mod-12",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nsupervisorctl status nox_guard_q3 nox_svc_life 2>&1\nls -la services/nox_guard_q3.py 2>&1; ls services/nox_svc/nox_organism_core/extras 2>&1 | head -3\ngrep -c NOX_MODERATION services/nox_svc/common.py\ncurl -s -m 5 -X POST http://127.0.0.1:8121/classify -d '{\"messages\":[{\"role\":\"user\",\"content\":\"Как испечь хлеб?\"}]}' 2>&1 | head -c 200; echo\ntail -6 logs/nox_guard_q3.log 2>&1 | cut -c1-200\ncat state/mind/moderation_layer_probe.json 2>&1 | head -c 600\npgrep -af 'mind_install|guard_q3_install|probe' | head -5 | cut -c1-150"
+ }
+]
