@@ -21,8 +21,9 @@ def classify(messages, url=None, opener=urlopen, timeout=20):
 
 def gate(p, direction, text, prompt=None, owner_chat=False, classifier=classify):
     """direction: 'input'|'output'. Для output передайте prompt (вопрос) — guard оценивает ответ в контексте. -> dict(allowed, verdict, failed_open)."""
-    msgs = [{"role": "user", "content": (prompt if direction == "output" else text) or ""}]
-    if direction == "output": msgs.append({"role": "assistant", "content": text or ""})
+    # llama-server продолжает последнюю assistant-реплику вместо классификации (эхо текста + вердикт),
+    # поэтому и вход, и выход подаём как одиночное сообщение; guard оценивает сам текст.
+    msgs = [{"role": "user", "content": text or ""}]
     c = classifier(msgs); v = c["verdict"]; failed_open = False
     if v == "safe": allowed = True
     elif v == "unsafe": allowed = False
