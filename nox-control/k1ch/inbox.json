@@ -1,11 +1,5 @@
 [
  {
-  "id": "q003",
-  "type": "sh",
-  "timeout": 100,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\npython3 - <<'P'\nimport json\nd=json.load(open('state/swarm_inventory_20261218.json'))\nprint(json.dumps({k:d[k] for k in ('catalog','subagents')},ensure_ascii=False))\nP\necho \"== needs_contract files\"; grep -rl --include=*.json --include=*.jsonl \"needs_contract\" state agent control_reports 2>/dev/null | head -12\necho \"== sizes\"; ls -la state/*.json state/*.jsonl 2>/dev/null | awk '$5>300000{print $5,$9}' | grep -v \"NOX_TASKS_\\|\\.bak\" | head -25\necho \"== taskadmin status ctx\"; grep -n \"needs_contract\\|needs_advisor\" agent/nox_ops/task_admin.py | head -8\nls control_reports | tail -8\n"
- },
- {
   "id": "q004",
   "type": "sh",
   "timeout": 110,
@@ -58,5 +52,11 @@
   "type": "sh",
   "timeout": 100,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nfor i in 1 2 3 4 5 6 7 8 9 36; do echo \"== seg$i\"; tail -c 330 channel/seg$i.log 2>/dev/null | tr '\\r' '\\n' | tail -4; done\necho == receipts; ls -la state/seg*receipt* 2>/dev/null; python3 -c \"\nimport json;print(json.dumps(json.load(open('state/seg1_receipt.json')),ensure_ascii=False)[:700])\" 2>&1|head -3\necho == segall; head -c 900 channel/seg_all.sh"
+ },
+ {
+  "id": "cat03",
+  "type": "sh",
+  "timeout": 100,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho == segall; grep -nE '^(pipseg|npmseg|seg|#)|npm|sd-server|ik_llama|SEG[0-9]' channel/seg_all.sh | cut -c1-330 | head -22\necho == weights; du -sh models/guard/* models/mx/faster-whisper* models/voice/kokoro-tts models/spec/prompt-guard models/spec/gliner models/warm/image-guard* 2>&1 | head -12\necho == bins; ls -la bin/ 2>/dev/null | grep -E 'sd|ik_llama|d2' | cut -c1-110\necho == vendor; ls features/web/vendor_candidates | head -14; ls features/web | head\necho == fv; feature_venv/bin/python -m pip list 2>/dev/null | wc -l; ls models/voice 2>/dev/null | head -8"
  }
 ]
