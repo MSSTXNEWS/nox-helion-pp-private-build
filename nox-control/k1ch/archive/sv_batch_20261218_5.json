@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-mod-8",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nls -la models/guard/ 2>&1 | head -30\nfind models/guard -maxdepth 3 -iname '*qwen3guard*' -o -maxdepth 3 -iname '*.gguf' 2>/dev/null | head -20\nls /workspace/nox/venv_pkg/bin 2>/dev/null | grep -i -E 'llama|python$' | head\nwhich llama-server llama-cli 2>&1 | head -3\nps aux | grep -E 'llama-server.*8120' | grep -v grep | cut -c1-300 | head -2\nnvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader"
+ }
+]
