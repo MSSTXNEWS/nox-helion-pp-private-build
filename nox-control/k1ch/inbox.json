@@ -1,11 +1,5 @@
 [
  {
-  "id": "e001",
-  "type": "sh",
-  "timeout": 40,
-  "cmd": "cd /workspace/nox; echo STOP=$([ -e channel/STOP ] && echo yes || echo no); supervisorctl status 2>&1 | awk '{print $1,$2}' | head -60\necho ---DL; tail -c 700 channel/dl_w.log | tr '\\r' '\\n' | tail -6; du -sh models/spec/qwen3guard* models/mx/faster-whisper* models/mx/kokoro* 2>/dev/null\necho ---SUB; ls -lat state/nox_subagents 2>/dev/null | head -12; python3 -c \"\nimport json;d=json.load(open('state/nox_subagents/resources.v2.json'));print(json.dumps(d)[:700])\" 2>&1|head -3\necho ---RCPT; ls -t state/*receipt* control_reports/* 2>/dev/null | head -8\necho ---FREE; free -g | sed -n 2p; nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader; df -h /workspace | tail -1\necho ---MGR; tail -n 6 logs/nox_manager*.log 2>/dev/null | cut -c1-220; ls ops/nox_manager | head -20\necho ---REG; ls state | grep -i -E \"regist|executor|swarm|self|writ|task\" | head -15"
- },
- {
   "id": "q001",
   "type": "sh",
   "timeout": 90,
@@ -58,5 +52,11 @@
   "type": "sh",
   "timeout": 100,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho '--- REGISTRY'; python3 - <<'Q'\nimport json\nd=json.load(open('features/REGISTRY.json'))\nit=d.get('features',d) if isinstance(d,dict) else d\nif isinstance(it,dict): it=[dict(id=k,**(v if isinstance(v,dict) else {'v':v})) for k,v in it.items()]\nfor x in it: print(str(x.get('id') or x.get('name'))[:28], '|', str(x.get('status'))[:14], '|', str(x.get('blocker') or x.get('note') or x.get('hold') or '')[:70])\nQ\necho '--- catalog files'; find /workspace/nox -maxdepth 3 \\( -iname '*catalog*' -o -iname '*segment*' -o -iname 'seg[0-9]*' \\) -not -path '*/models/*' -not -path '*/node_modules/*' 2>/dev/null | head -30\necho '--- seg logs'; ls -t channel/*seg* channel/s0*.log 2>/dev/null | head -12"
+ },
+ {
+  "id": "i001",
+  "type": "sh",
+  "timeout": 105,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho \"== time/boot\"; date -u +%FT%TZ; cat /proc/sys/kernel/random/boot_id; id -u\necho \"== ports\"; ss -ltnp 2>/dev/null | awk 'NR>1{print $4,$6}' | sed 's/users:((//' | sort -u | head -50\necho \"== sup conf\"; ls /etc/supervisor/conf.d 2>/dev/null | head -50; supervisorctl status 2>&1 | awk '{print $1,$2,$3,$4,$5,$6}' | head -40\necho \"== health\"; for p in 8200 8104 8110 8111 8112 8115 8084 8090; do printf \"$p \"; curl -s -m 3 -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:$p/health || echo down; done\necho \"== alias analyze/reflex\"; cat manager/role_aliases.json 2>/dev/null | head -c 1500; ls ops/nox_manager 2>/dev/null | head\necho \"== STOP/leases/cursors\"; ls -la channel | head -40; ls -la state/leases state/cursors state/lease* state/*cursor* 2>&1 | head -30\necho \"== BACKOFF/HOLD\"; find state channel control -maxdepth 3 \\( -iname '*BACKOFF*' -o -iname '*HOLD*' -o -iname '*.lease' -o -iname '*.lock' \\) -newermt '2026-12-01' 2>/dev/null | grep -v task_admin/NOX_TASKS | head -30\necho \"== selfheal exists?\"; ls -la state/selfheal nox/heal ops/selfwrite 2>&1 | head; ls nox 2>&1 | head -30\necho \"== BLK mentions\"; grep -rIl \"BLK-K1\\|NATIVE_IDENTITY\\|STOP_EPOCH\\|OWNER_BINDING\" state control control_reports channel nox 2>/dev/null | head -20\necho \"== poll code\"; wc -l manager/nox_control_poll.py ops/nox_manager/nox_control_poll.py 2>/dev/null; grep -n \"cursor\\|epoch\\|STOP\" ops/nox_manager/nox_control_poll.py 2>/dev/null | head -30\necho \"== task_admin\"; ls -la state/task_admin | head -25; tail -c 600 state/task_admin/*.log 2>/dev/null | tail -15\necho \"== ram/disk/gpu\"; free -g | sed -n 2p; df -h /workspace | tail -1; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; python3 --version\n"
  }
 ]
