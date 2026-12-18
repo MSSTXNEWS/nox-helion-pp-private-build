@@ -1,11 +1,5 @@
 [
  {
-  "id": "s020",
-  "type": "sh",
-  "timeout": 120,
-  "cmd": "cd /workspace/nox; echo ==MGR_ENDPOINT; grep -n -E \"MODEL_SERVER_UNAVAILABLE|model_server|127\\.0\\.0\\.1:81|:81[0-9][0-9]|8105|8104\" ops/nox_manager/nox_manager_loop.py | head -25\necho ==GATEWAY; grep -n -E \"127\\.0\\.0\\.1:81|:81[0-9][0-9]|improver|deep_advisor|fact_research|code_quality|retrieval_quality|PORT|ROLES\" advisors/gateway.py | head -40\necho ==MAP; python3 - <<'P'\nimport json\nm=json.load(open('/workspace/nox/control_repo/deploy/model_map.json'))\ne=m if isinstance(m,list) else m.get('models') or m.get('entries') or list(m.values())\nprint(len(e))\nimport collections\nfor x in e[:6]: print(json.dumps(x,ensure_ascii=False)[:260])\nprint([k for k in (m.keys() if isinstance(m,dict) else [])][:12])\nP\necho ==ROLES; cat models/ROLES.json | head -20; ls -la --time-style=+%d.%m_%H:%M state/nox_subagents/ 2>/dev/null | head -12; echo ==OPT; ls -la --time-style=+%d.%m_%H:%M config/runtime_optimizer.json; head -c 600 config/runtime_optimizer.json; echo; grep -rn \"UNTRUSTED_CONTROL_FILE\" ops/nox_runtime_optimizer.py | head -5\necho ==LOCK; ps aux | grep -E 'nox_manager_loop|nox_manager' | grep -v grep | awk '{print $2,$9,$11,$12,$13}' | head -8; echo ==WEB; ss -ltnp | grep ':8080'; ps -p 1225 -o pid,lstart,cmd | cut -c1-200"
- },
- {
   "id": "s021",
   "type": "sh",
   "timeout": 60,
@@ -64,5 +58,11 @@
   "type": "sh",
   "timeout": 40,
   "cmd": "cd /workspace/nox; echo ==DEL; awk '{print $1}' channel/synergy37_deleted_list.txt | tr '\\n' ' '; echo\necho ==SAFE; grep -rn \"safety_models_unavailable\" web/pkg/server/*.py 2>/dev/null | head -5\ngrep -rln \"safety_models_unavailable\" web ops agent 2>/dev/null | head -5\necho ==TUNNEL; grep -n -E \"8080|8081|localhost|127\" ops/web_chat_auth/run_tunnel.sh | head -6\necho ==OLDCAT; python3 - <<'P'\nimport json,re\nm=json.load(open('/workspace/nox/ops/nox_manager/model_map.json.bak_20261218'))\nfor x in m:\n    s=(x.get('name','')+' '+x.get('fn_role','')+' '+x.get('role','')).lower()\n    if re.search(r'guard|safe|moder|nsfw|pii|gliner|ground|llama.?guard|shield|toxic|asr|ocr|embed|rerank|vad|tts',s):\n        print(x['name'],'|',x.get('repo'),'|',x.get('path'),'|',x.get('include'),'|',x.get('fn_role'))\nP"
+ },
+ {
+  "id": "s031",
+  "type": "sh",
+  "timeout": 90,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncat > channel/safety_dl.py <<'PY'\nimport json,os,sys,shutil,traceback\nfrom huggingface_hub import snapshot_download\nR='/workspace/nox/'\nwant=\"qwen3guard-0.6b llama-guard-3-1b shieldgemma-2b gliner gliner25-multi silero-vad gigaam-v3 qwen3-asr-0.6b paddleocr-vl-1.6 kokoro-tts prompt-guard\".split()\nm={x['name']:x for x in json.load(open(R+'ops/nox_manager/model_map.json.bak_20261218'))}\nfor n in want:\n    x=m.get(n)\n    if not x: print('NOENTRY',n); continue\n    path=R+x['path']\n    if os.path.isdir(path) and any(os.scandir(path)): print('HAVE',n,path); continue\n    if shutil.disk_usage('/workspace').free<30*2**30: print('DISK_LOW stop'); break\n    inc=x.get('include'); pat=inc.split('|') if inc else None\n    try:\n        snapshot_download(repo_id=x['repo'],local_dir=path,allow_patterns=pat,max_workers=16)\n        print('OK',n,x['repo'],path,sum(f.stat().st_size for f in os.scandir(path) if f.is_file())>>20,'MiB')\n    except Exception as e: print('FAIL',n,x['repo'],type(e).__name__,str(e)[:120])\nprint('DL_END')\nPY\nnohup bash -c 'P=/workspace/nox/venv/bin/python; $P -c \"import huggingface_hub\" 2>/dev/null || P=python3; HF_HUB_ENABLE_HF_TRANSFER=0 $P /workspace/nox/channel/safety_dl.py > /workspace/nox/channel/safety_dl.log 2>&1' >/dev/null 2>&1 &\necho started\necho ==EXIST; for p in models/guard models/spec models/voice models/vision models/mx models/memory; do echo $p: $(ls $p 2>/dev/null | tr '\\n' ' '); done\necho ==WHERE; timeout 40 grep -rl \"safety_models\" --include=*.py web ops agent 2>/dev/null | head -5"
  }
 ]
