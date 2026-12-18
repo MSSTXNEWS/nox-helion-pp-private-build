@@ -1,11 +1,5 @@
 [
  {
-  "id": "s010",
-  "type": "sh",
-  "cmd": "M=/workspace/nox/models; S=$M/synergy37/improver_quality/cf18787d8901/T-pro-it-2.1-Q5_K_M.gguf; D=$M/cascade17/S0_S1_S2/T-pro-it-2.1-Q5_K_M.gguf\npkill -f 'alias nox-s0'; pkill -f 'alias nox-a1'; pkill -f 'alias nox-a2'; sleep 4\nH=$(grep T-pro-it /workspace/nox/channel/synergy37_sha.txt | cut -d' ' -f1); echo sha_s37=$H\nif [ \"$H\" = \"5c93325a18deb28e9842c877fdb7f453e63829bae57b0603157fdc82afbfd659\" ] && [ -f \"$S\" ]; then ln -sfn \"$S\" \"$D\" && echo \"T-pro копия заменена ссылкой на оригинал (sha совпал)\"; fi\ndf -h /workspace | tail -1\ncurl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/serve_cascade.sh?t=$(date +%s)\" -o /workspace/nox/channel/serve_cascade.sh && setsid nohup bash /workspace/nox/channel/serve_cascade.sh > /workspace/nox/channel/serve_cascade.out 2>&1 < /dev/null &\nRECOMPLECT_ONLY=TRANSLATOR setsid nohup bash -c 'curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/run.sh?t=$(date +%s)\" | bash -s download' > /workspace/nox/channel/recomplect_translator.log 2>&1 < /dev/null &\nsleep 110; tail -25 /workspace/nox/channel/serve_cascade.out; tail -6 /workspace/nox/channel/recomplect_translator.log; df -h /workspace | tail -1",
-  "timeout": 250
- },
- {
   "id": "s011",
   "type": "sh",
   "cmd": "curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/cascade_after.sh?t=$(date +%s)\" -o /workspace/nox/channel/cascade_after.sh && setsid nohup bash /workspace/nox/channel/cascade_after.sh > /dev/null 2>&1 < /dev/null & echo started"
@@ -61,5 +55,11 @@
   "type": "sh",
   "timeout": 120,
   "cmd": "set -u; cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nmkdir -p proxy && cd proxy\nnohup bash -c 'python3 -m venv /workspace/nox/proxy/venv && /workspace/nox/proxy/venv/bin/pip install -q \"litellm[proxy]\" > /workspace/nox/proxy/install.log 2>&1; echo done >> /workspace/nox/proxy/install.log' >/dev/null 2>&1 &\necho bg_started\ncd /workspace/nox\necho ==CAT; python3 - <<'P'\nimport json\nn=json.load(open('/workspace/nox/control_repo/deploy/model_map_cascade_v17.json'))\nprint(type(n).__name__, len(n)); print(json.dumps(n,ensure_ascii=False)[:900])\nP\necho ==OPTGREP; grep -n \"read_json_regular(\" ops/nox_runtime_optimizer.py | head; ls -la --time-style=+%d.%m_%H:%M state/runtime_optimizer | head -15\necho ==EUID; ps -o user= -p 569755; id -u"
+ },
+ {
+  "id": "s023",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; tail -c 400 proxy/install.log; ls proxy/venv/bin/litellm 2>&1\necho ==RCPT; cat state/runtime_optimizer/last_receipt.json; echo\necho ==PIN; grep -n \"def pinned_file\" -A22 ops/nox_runtime_optimizer.py | head -40\necho ==MM; ls -la --time-style=+%d.%m_%H:%M ops/nox_manager/model_map.json; python3 -c \"\nimport json;m=json.load(open('/workspace/nox/ops/nox_manager/model_map.json'));print(type(m).__name__,len(m));print(json.dumps(m[0],ensure_ascii=False))\"\necho ==FILES; find models/cascade17 -name '*.gguf' -printf '%p %s\\n'; ls trained_synergy/body_inkling2_prime_v11 | head; which supervisorctl; ls /etc/supervisor/conf.d 2>/dev/null | head -3"
  }
 ]
