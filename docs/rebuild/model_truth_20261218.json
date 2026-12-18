@@ -1,0 +1,27 @@
+{
+ "_doc": "Single machine-readable source of truth for model loaders on K1 (supersedes MODEL_LOAD_MATRIX / catalog MOD-xxx where they differ). Facts from live K1 snapshot 2026-12-18 13:42Z (res_r001/r002). Documents are edited by ChatGPT; this is a correction for K1, not an edit of them.",
+ "generated": "2026-12-18T14:10:00Z",
+ "gpu": {"name": "Quadro RTX 8000", "vram_mib": 49152, "arch": "Turing", "no_bf16": true, "no_fa2": true, "reserve_gb": {"vram": 3, "ram": 10, "ssd_gib": 22}},
+ "roles": [
+  {"role": "mind", "slot": "BODY", "model": "Inkling-2-Mini-Prime-v1.1", "quant": "Q4_K_M", "port": 8104, "engine": "llama-server", "ngl": 99, "ctx": 98304, "parallel": 6,
+   "path": "/workspace/nox/models/trained_synergy/body_inkling2_prime_v11/17af4d352096/Inkling-2-Mini-Prime-v1.1-Q4_K_M.gguf", "size_gib": 16.56,
+   "mmproj": {"path": "/workspace/nox/models/trained_synergy/body_inkling2_prime_v11/17af4d352096/mmproj-Inkling-2-Mini-Q8_0.gguf", "quant": "Q8_0", "size_gib": 0.32, "offload": false},
+   "supervisor": "nox_cascade_draft_recovery", "catalog_conflict": "MOD-001 says Qwen3.6-35B-A3B; catalog route main :8097 is obsolete -> :8104"},
+  {"role": "think", "slot": "S0/S1/S2", "model": "T-pro-it-2.1", "quant": "Q5_K_M", "port": 8110, "engine": "llama-server", "ngl": 99, "ctx": 8192, "parallel": 1,
+   "path": "/workspace/nox/models/cascade17/S0_S1_S2/T-pro-it-2.1-Q5_K_M.gguf", "size_gib": 21.62, "supervisor": null, "catalog_conflict": "slot absent in catalog and matrix"},
+  {"role": "analyze", "slot": "A1", "model": "Nemotron-Cascade-2-30B-A3B", "quant": "Q4_K_M", "port": 8111, "engine": "ik_llama-server.static", "ngl": 0, "ctx": 8192, "parallel": 1,
+   "flags": "-fa on -rtr -ctk q8_0 -ctv q8_0 -t 8 --jinja", "path": "/workspace/nox/models/cascade17/A1/nvidia_Nemotron-Cascade-2-30B-A3B-Q4_K_M.gguf", "size_gib": 23.03,
+   "supervisor": null, "catalog_conflict": "MOD-051 says Nemotron-Cascade-8B-Thinking"},
+  {"role": "reflex", "slot": "A2", "model": "NVIDIA-Nemotron-3.5-Bolt-E4B", "quant": "Q4_K_M", "port": 8112, "engine": "llama-server", "ngl": 0, "ctx": 8192, "parallel": 1,
+   "path": "/workspace/nox/models/cascade17/A2/NVIDIA-Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf", "size_gib": 4.81, "supervisor": null, "catalog_conflict": "slot absent in catalog and matrix"},
+  {"role": "translate", "slot": "TRANSLATOR", "model": "Hy-MT3-7B", "quant": "Q8_0", "port": 8115, "engine": "llama-server", "ngl": 0, "ctx": 4096, "parallel": 1,
+   "path": "/workspace/nox/models/cascade17/TRANSLATOR/Hy-MT3-7B-Q8_0.gguf", "size_gib": 8.13, "supervisor": null, "catalog_conflict": "MOD-063 says HY-MT1.5-7B"},
+  {"role": "search", "slot": "SEARCH", "model": "T-Search", "quant": "Q5_K_M", "port": null, "path": "/workspace/nox/models/cascade17/SEARCH/T-Search-Q5_K_M.gguf", "size_gib": 23.61, "state": "on disk, not loaded (no port assigned)"},
+  {"role": "extra", "slot": "EXTRA", "model": "Flint-v1.1", "quant": "Q4_K_M", "port": null, "path": "/workspace/nox/models/cascade17/EXTRA/Flint-v1.1-Q4_K_M.gguf", "size_gib": 21.78, "state": "on disk, not loaded (no port assigned)"}
+ ],
+ "proxy": {"port": 8200, "engine": "litellm", "config": "/workspace/nox/proxy/config.yaml", "aliases": {"mind": 8104, "think": 8110, "analyze": 8111, "reflex": 8112, "translate": 8115}},
+ "vram_note": "T-pro 21.62 + Inkling 16.56(+KV) + Bolt/Cascade partly CPU: observed 43/49 GiB at idle; Cascade-2 (ngl 0) runs on CPU/RAM (24 GB RSS). Swap needed before adding T-Search/Flint on GPU.",
+ "service_weights_keep": ["models/memory/bge-m3", "models/memory/bge-reranker", "models/guard/Qwen3Guard-Gen-0.6B", "models/guard/Qwen3Guard-Gen-4B", "models/mx/faster-whisper-large-v3-turbo", "models/voice/kokoro-tts", "models/warm/image-guard-20261215", "models/guard/Galvanize-3"],
+ "deprecated_do_not_load": ["Qwen3.6-35B-A3B", "Nemotron-Cascade-8B-Thinking", "HY-MT1.5-7B", "MODEL_LOAD_MATRIX (old)"],
+ "bodyless_note": "Inkling BODY and mmproj PRESENT on disk (res_r002). Not missing."
+}
