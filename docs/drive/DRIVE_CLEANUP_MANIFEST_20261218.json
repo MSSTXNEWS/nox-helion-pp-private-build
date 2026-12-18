@@ -1,0 +1,559 @@
+{
+ "date": "2026-12-18",
+ "total_drive": 8719,
+ "trashed": 69,
+ "items": [
+  {
+   "id": "1Ng2EyyuxrOImjprTnrse0uO6GzXZRtwsp3fGX1A5z2c",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-11 ~14:00 UTC)",
+   "modified": "2026-12-11T13:59:05",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1xS2ym0UdeRXJ7JHqZ4d94msRSjFiIFhCDHZU67gN_PQ",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-11 ~12:00 UTC)",
+   "modified": "2026-12-11T11:57:25",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1jxFr3-fLjw3mNqWajl1vlVfR4MsQPlIJT8MCeyWvSQo",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-11 ~09:00 UTC)",
+   "modified": "2026-12-11T09:01:37",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1oMcnToCF-3_K47_Sq48mQMV8F98FZ99cIF7Gn2ojDLM",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-11 ~04:00 UTC)",
+   "modified": "2026-12-11T03:58:17",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1VG8SuG19htAj0Xocs8Bg8YSGGwr1HjTEdrCfNmNYQDA",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~23:00 UTC)",
+   "modified": "2026-12-10T22:58:38",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1dVpr2oVIELXcOaP84F-6aUwO3V3AyMAYpWqW2U8c0g4",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~22:00 UTC)",
+   "modified": "2026-12-10T21:56:42",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1rxkuXDL_Jd1Z4Edcz3SzoK4MPMPyq-YcMTHsJ95R0bQ",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~21:00 UTC)",
+   "modified": "2026-12-10T20:58:44",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1-g_dVF7lLyhOMqueHlWcXSSe1GCvTiC43Pw1D6-yIzM",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~19:00 UTC)",
+   "modified": "2026-12-10T18:57:30",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1khEK7o0QeQG6UxG2mLnA_fqnFVWvHfV86Vq7eoHXwbI",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~15:00 UTC)",
+   "modified": "2026-12-10T14:58:54",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1OsoMuRsK7DcDCV6aZ3Xzd68xsReS-2_E4X7OPd75o18",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~13:00 UTC)",
+   "modified": "2026-12-10T13:00:07",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1WS2scvXFV4Oj6pkbHoIAIKn67nhLvnY2vwEvq8G8Ra4",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~12:00 UTC)",
+   "modified": "2026-12-10T11:57:30",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1qijFltnX86_BNxdy9uOIjBBqkEJYwWw72Piwi3sdQxk",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~10:00 UTC)",
+   "modified": "2026-12-10T09:57:07",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1kXiGpiJREpNHoGBtMyfZoEywOAFuQ6MxPdQCmDnlrfk",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~09:00 UTC)",
+   "modified": "2026-12-10T08:56:32",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1x1Q7CDwxan8A8zp5LrOA1M0vU4OxeCAAwkMi-WC0CjI",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~04:00 UTC)",
+   "modified": "2026-12-10T03:56:11",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1fLB2d9uSqpfa6do_5nrc5YpiwlG5A6W7OzZbKnt_Bso",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-10 ~00:00 UTC)",
+   "modified": "2026-12-09T23:57:09",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1ssxLMI6YO8qHwz1Hzz-jjSo7nYBZRFu-NJrdlnYRaR0",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-09 ~23:00 UTC)",
+   "modified": "2026-12-09T22:58:32",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1LOEfYPvRuJWy7VUYhflBtD0GShjd7mV-wb-tORgfEns",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-09 ~22:00 UTC)",
+   "modified": "2026-12-09T21:57:13",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1OL_VB5QykFmy2SGUjuFGc2ykn4080dRwRCuZu8aRIVk",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-09 ~21:00 UTC)",
+   "modified": "2026-12-09T20:57:08",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1753ZoyTx7ZjKHOOJYwoI4fRb_LoPKPwdjwH7Di-VTb4",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-09 ~20:00 UTC)",
+   "modified": "2026-12-09T19:55:56",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1zctCwNrSWzAlVCK8AzEX-ru1ibKWka_JqLJLV9Egs0s",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-09 ~19:00 UTC)",
+   "modified": "2026-12-09T18:55:40",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1aQrRfJbtXjKEixYh1IawVJuwNUmQAr7GiG6ZPmY_quA",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-09 ~14:00 UTC)",
+   "modified": "2026-12-09T13:59:10",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1svZR8hBBG7rf0UVHKCXGhnZPzHMytaSwB4pCAXaWkVg",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-09 ~12:00 UTC)",
+   "modified": "2026-12-09T11:57:28",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "109IVA2buAYI3iuSAgfflCrNMBjY2nmXe8F8GvjD6UB8",
+   "title": "NOX — РЕВИЗОР: статус (2026-12-09 ~08:00 UTC)",
+   "modified": "2026-12-09T07:57:44",
+   "cls": "E",
+   "basis": "hourly РЕВИЗОР status >7d; content sampled (14/23 read): «БЕЗ ИЗМЕНЕНИЙ», repeated owner-wait items already in единый канон §12; unique facts preserved in digest",
+   "result": "trashed"
+  },
+  {
+   "id": "1qe6UT7xvvLa9Uil2XKjETkNQRosz3b29",
+   "title": "run_0115.sh",
+   "modified": "2026-11-23T03:41:15",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1T7iJnNG76g_oBqN0VX_Aw1IRfDvPA86Z",
+   "title": "run_0112.sh",
+   "modified": "2026-11-23T03:29:18",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1f5Q_hbUA0ieA1oM2W32-kkrb6w_V4lC3",
+   "title": "run_0113.sh",
+   "modified": "2026-11-23T03:26:28",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "13FqgWwkZkk6ZGZeXOtn6dtbPCAICYpo4",
+   "title": "run_0057.sh",
+   "modified": "2026-11-23T03:24:51",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1oYy7J6Ch9S92fLQlnfHArDSBfNS3JAYm",
+   "title": "run_0087.sh",
+   "modified": "2026-11-23T03:24:41",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1FycfrHqRqG6My1Qm3s0e60LIi5g219oZ",
+   "title": "run_0085.sh",
+   "modified": "2026-11-23T03:24:40",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1W-56buUbrX3-epVsT34z_t7KLE3INNCF",
+   "title": "run_0095.sh",
+   "modified": "2026-11-23T03:23:32",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1yu6H_l8biOdOUZNzL-maWgC73g7vmlaX",
+   "title": "run_0052.sh",
+   "modified": "2026-11-23T03:23:32",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1g2kImRi6yJjw92sENLplwDo6QO1YpNtc",
+   "title": "run_0050.sh",
+   "modified": "2026-11-23T03:22:05",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1ZnS9MKVi_iTq3ScOhQCDEP7iSDWclNQk",
+   "title": "run_0109.sh",
+   "modified": "2026-11-23T03:21:02",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "17x9zMXc5ifvydnK_tw9t12B1wT_VZP7h",
+   "title": "run_0105.sh",
+   "modified": "2026-11-23T03:21:01",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1xzmMj8tjYhLux4QJtyquPdxS7ckQhTkx",
+   "title": "run_0059.sh",
+   "modified": "2026-11-23T03:21:01",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1xiY_5K4n5WM_Gt1wLygDT9_Eq9qpjIKz",
+   "title": "run_0077.sh",
+   "modified": "2026-11-23T03:19:26",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1blEBdZxECS0fZc29xQevZU1pOCszt_QF",
+   "title": "run_0078.sh",
+   "modified": "2026-11-23T03:19:26",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1SRnQYYjB26U6cKsmG5AIMeGS7UjrTXD1",
+   "title": "run_0076.sh",
+   "modified": "2026-11-23T03:19:25",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1RH2T7D50OmwJsZ44CgZX4j8fBj8sujBf",
+   "title": "run_0075.sh",
+   "modified": "2026-11-23T03:19:24",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1Iv2u1D0bRRa7fFj23TnAqSsl_LwLX1oB",
+   "title": "run_0111.sh",
+   "modified": "2026-11-23T03:18:50",
+   "cls": "C",
+   "basis": "byte-identical (md5 of text) to cmd_NNNN.sh same folder; cmd_ copy kept",
+   "result": "trashed"
+  },
+  {
+   "id": "1igzBhCNVCVkiGcO_CUeINPLaFkG-kL2Z",
+   "title": "NOX_V7_FULL_v3.zip.p28",
+   "modified": "2026-11-22T04:00:16",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "16GFOJYsOnxnOeACs_jlGJOMMpHBpkeLB",
+   "title": "NOX_V7_FULL_v3.zip.p27",
+   "modified": "2026-11-22T04:00:14",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1_mhshA6V7McAD_yD2q7UvKC-FtyH0jSg",
+   "title": "NOX_V7_FULL_v3.zip.p26",
+   "modified": "2026-11-22T04:00:12",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1JZaPoFHmU2WFB9VTPydweJXZQ1mG0DII",
+   "title": "NOX_V7_FULL_v3.zip.p25",
+   "modified": "2026-11-22T04:00:10",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1sbZKYoUpJob9_svnIJuOQ-HdJyXZ_DU0",
+   "title": "NOX_V7_FULL_v3.zip.p24",
+   "modified": "2026-11-22T04:00:08",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "15Z7073Bb9nxwfpfRsdFDMpej_5_C4EOh",
+   "title": "NOX_V7_FULL_v3.zip.p23",
+   "modified": "2026-11-22T04:00:06",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1tYYK8IQcaDM3BjVGt2H9lklnJ3bDxw9M",
+   "title": "NOX_V7_FULL_v3.zip.p22",
+   "modified": "2026-11-22T03:59:59",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1iLwqt8sxXeqMdvQD6RzYnnjhTLMclJuv",
+   "title": "NOX_V7_FULL_v3.zip.p21",
+   "modified": "2026-11-22T03:59:57",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1yebG0UIO7kTM85NqowI_52x1LoTRrYUf",
+   "title": "NOX_V7_FULL_v3.zip.p20",
+   "modified": "2026-11-22T03:59:55",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1k3Bnpcu2Y879fhGd6ueWfMr0_kSsgJJx",
+   "title": "NOX_V7_FULL_v3.zip.p19",
+   "modified": "2026-11-22T03:59:53",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "14z84No76qpvivjhUvWDZxH8OK1_Bb9xD",
+   "title": "NOX_V7_FULL_v3.zip.p18",
+   "modified": "2026-11-22T03:59:51",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1w0jvw5YIWhm8CzjGQSnqkPwO2SSqvMK2",
+   "title": "NOX_V7_FULL_v3.zip.p17",
+   "modified": "2026-11-22T03:59:49",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1jpXsykzi-GXWlG6gBVsIoueoVjnWaTd8",
+   "title": "NOX_V7_FULL_v3.zip.p16",
+   "modified": "2026-11-22T03:59:46",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1CPtUGbwYBCXW36281r3HtvgFn6t0z40G",
+   "title": "NOX_V7_FULL_v3.zip.p15",
+   "modified": "2026-11-22T03:59:44",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1tyWXObOvAn6ZqkR6py4VjdSkB0T1dScX",
+   "title": "NOX_V7_FULL_v3.zip.p14",
+   "modified": "2026-11-22T03:59:36",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1JrNVjpttuVPz9uEwufy-b4zK6hxtoIY1",
+   "title": "NOX_V7_FULL_v3.zip.p13",
+   "modified": "2026-11-22T03:59:34",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1txbNKAxEucxAoAF3BUXUPW4Nb-lZ005W",
+   "title": "NOX_V7_FULL_v3.zip.p11",
+   "modified": "2026-11-22T03:59:30",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1yCH-OMCaSJg3VI2ez6O5XHqtsvSoK5fk",
+   "title": "NOX_V7_FULL_v3.zip.p10",
+   "modified": "2026-11-22T03:59:28",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "15DsW7H8ceam8csi9ZdIVCsHhZhHVy7He",
+   "title": "NOX_V7_FULL_v3.zip.p09",
+   "modified": "2026-11-22T03:59:26",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1sbVYje5fMXLyBHLr_kibg5YEeQtKaOsv",
+   "title": "NOX_V7_FULL_v3.zip.p08",
+   "modified": "2026-11-22T03:59:23",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1lIDFDyifYJVwm0yxVqVsW7aE6m74fbJu",
+   "title": "NOX_V7_FULL_v3.zip.p07",
+   "modified": "2026-11-22T03:59:21",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1z8k8n0EGdm0INIyfzLuerxcoAs2Jqepi",
+   "title": "NOX_V7_FULL_v3.zip.p06",
+   "modified": "2026-11-22T03:59:19",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1ZEBVtyWlJIM5t734zW4t17P_vEU7g-rC",
+   "title": "NOX_V7_FULL_v3.zip.p05",
+   "modified": "2026-11-22T03:59:13",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1yNDCAGPPClt6PYGt6EVHRo8RTfpypgyM",
+   "title": "NOX_V7_FULL_v3.zip.p04",
+   "modified": "2026-11-22T03:59:11",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1sqCYsLQivYCl5puj9ZwT2-EoGlbzmgxJ",
+   "title": "NOX_V7_FULL_v3.zip.p03",
+   "modified": "2026-11-22T03:59:08",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1qbEkIYO4KjThmKPiBhYyVrjPXMZJeVe3",
+   "title": "NOX_V7_FULL_v3.zip.p02",
+   "modified": "2026-11-22T03:59:06",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1Vbg88o-LuN8dygDdK5CcE0al5FkLezD0",
+   "title": "NOX_V7_FULL_v3.zip.p01",
+   "modified": "2026-11-22T03:59:04",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "1LURt6jVr_UlZkFF95KjJGHLyoOfqshF1",
+   "title": "NOX_V7_FULL_v3.zip.p00",
+   "modified": "2026-11-22T03:59:02",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  },
+  {
+   "id": "14cHxNhTKE48U_n1bqnbsDxANv5gxEaFr",
+   "title": "NOX_V7_FULL_v3_ЧАСТИ_33",
+   "modified": "2026-11-22T03:58:57",
+   "cls": "D",
+   "basis": "incomplete multipart upload: 28 parts p00-p28 w/o p12, no tail part (all exactly 3,000,000 B); unusable; folder name declares 33",
+   "result": "trashed"
+  }
+ ]
+}
