@@ -74,4 +74,18 @@ nox-market :focus-visible{outline:2px solid var(--mk-ac2);outline-offset:2px}
 .mk-off[hidden]{display:none}.mk-off{position:sticky;top:0;z-index:6;background:var(--nox-warn,#e5c24a);color:#1a1400;text-align:center;font-size:13px;padding:4px}
 @media (max-width:767px){.mk-slide{padding-inline:18px}.mk-cols{grid-template-columns:1fr}.mk-arr,.mk-shelf-h .mk-ib{display:none}.mk-slide{flex-basis:88%}}
 @media (hover:none){.mk-tile:hover{transform:none}}
-@media (prefers-reduced-motion:reduce){nox-market *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){nox-market .mk-sk{animation:none}nox-market .mk-tile,nox-market .mk-seg button{transition:none}}
+.mk-h2{margin:0 0 10px;font-size:20px;font-family:var(--nox-font-head,inherit)}
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--mk-tile),1fr));gap:14px}
+.mk-grid .mk-tile{flex:none}
+.mk-skrow{display:flex;gap:14px;overflow:hidden}
+.mk-more{height:1px}
+.mk-apphead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mk-dim{color:var(--mk-dim)}
+.mk-state a{text-decoration:none}
+@media (min-width:768px){.mk-hero{padding-inline:56px}.mk-arr.l{left:0}.mk-arr.r{right:0}.mk-slide{padding-inline:clamp(16px,3vw,40px)}}
+.mk-arr svg,.mk-ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.mk-tile{align-items:stretch;justify-content:flex-start;width:var(--mk-tile);height:auto;min-height:0;font:inherit;color:inherit}
+.mk-ico{width:100%;box-sizing:border-box}
+.mk-tm{width:100%}
+.mk-grid .mk-tile{width:auto}

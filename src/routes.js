@@ -17,6 +17,7 @@ export const ROUTES = [
   { id: 'scene', label: 'ЦВЕТ СЦЕНЫ', title: 'Цвет сцены · миры', area: 'dock', row: 2, icon: 'color-swatch', cue: 'settings', tpl: 'T8', page: 'settings', pkg: 'B09,G05,G06' },
   { id: 'effects', label: 'ЭФФЕКТЫ', title: 'Эффекты', area: 'dock', row: 2, icon: 'sparkles', cue: 'settings', tpl: 'T8', page: 'section', pkg: 'B10,G18', next: 'каталог cue, ECO/BALANCED/MAX плитками' },
   { id: 'widgets', label: 'ВИДЖЕТЫ', title: 'Виджеты', area: 'dock', row: 2, icon: 'layout-dashboard', cue: 'work', tpl: 'T2', page: 'widgets', pkg: 'B11', next: 'GridStack 14 подключён' },
+  { id: 'market', label: 'МАРКЕТ', title: 'Маркет (модули и мини-аппы)', area: 'dock', row: 2, icon: 'package', cue: 'data', tpl: 'T5', page: 'market', pkg: 'MARKET-v2.2', next: 'кандидат: каталог-макет, провайдер выключен' },
 
   /* --- верхнее меню (T01–T16): слева 4 + 3, справа 5 + 4 --- */
   { id: 'dispatcher', label: 'ДИСПЕТЧЕР', title: 'Диспетчер', area: 'top', grp: 'L1', icon: 'route', cue: 'system', tpl: 'T8', page: 'section', pkg: 'T01,W05', next: 'таблица служб + <nox-state>, Cytoscape' },
