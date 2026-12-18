@@ -1,0 +1,74 @@
+/* NOX · стеклянные плитки (кандидат 18.12.2026). Общий компонент .gt: Windows-Store-раскладка размеров, фото-карточка (медиа + стеклянная плашка: название · цена · кнопка), ряд быстрых иконок.
+   Только принципы раскладки; никаких чужих знаков/цветов/шрифтов. Тема D02 (чёрно-янтарная). Все параметры — переменные --gt-* ЭТОГО файла; tokens.css не тронут.
+   Слои стекла: backdrop-filter получает ТОЛЬКО плитка с data-glass (JS держит ≤ --gt-max-live видимых; остальные — плотная тонированная заливка). Рефракция (SVG feDisplacementMap) — только .gt-refract (hero) и только Chromium. */
+:root{
+ --gt-tint:rgb(14 9 4 / .62);           /* плашка под текст: на ЛЮБОМ фоне даёт контраст ≥4.5:1 к --gt-tx (проверено расчётом) */
+ --gt-tint-solid:rgb(18 12 6 / .90);    /* без стекла (fallback / вне экрана / reduced-transparency) */
+ --gt-edge:rgb(255 214 150 / .20);      /* тонкая граница */
+ --gt-edge-hi:rgb(255 236 200 / .55);   /* верхняя specular-кромка */
+ --gt-tx:#f6efe4; --gt-dim:#d4c7b4;
+ --gt-ac:var(--nox-accent,#f0a64a); --gt-ac-ink:#1a1206;
+ --gt-r:var(--nox-radius,16px);
+ --gt-blur:14px; --gt-sat:1.45;
+ --gt-row:clamp(150px,15vw,190px);      /* высота единичной плитки (1×1) */
+ --gt-gap:14px; --gt-max-live:18;
+ --gt-shadow:0 1px 0 rgb(255 255 255 / .06) inset,0 14px 28px -14px rgb(0 0 0 / .85);
+}
+/* ---------- плитка ---------- */
+.gt{position:relative;isolation:isolate;display:block;overflow:hidden;border-radius:var(--gt-r);border:1px solid var(--gt-edge);box-shadow:var(--gt-shadow);color:var(--gt-tx);text-align:left;padding:0;
+ background:linear-gradient(160deg,hsl(var(--hu,30) 48% 24%),hsl(var(--hu,30) 40% 10%));transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,border-color .18s;-webkit-tap-highlight-color:transparent}
+.gt:hover{transform:translateY(-3px);border-color:var(--gt-ac);box-shadow:var(--gt-shadow),0 0 0 1px var(--gt-ac) inset}
+.gt:active{transform:translateY(0) scale(.985)}
+.gt:focus-visible{outline:2px solid var(--nox-accent-2,#ffd08a);outline-offset:2px}
+.gt::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;                         /* specular-блик, следует за курсором (--gx/--gy ставит JS) */
+ background:radial-gradient(120px circle at var(--gx,25%) var(--gy,0%),rgb(255 240 215 / .20),transparent 70%),linear-gradient(180deg,rgb(255 255 255 / .10),transparent 28%);mix-blend-mode:screen;opacity:.9}
+.gt-media{position:absolute;inset:0;z-index:0;display:grid;place-items:center;background:linear-gradient(160deg,hsl(var(--hu,30) 52% 30%),hsl(var(--hu,30) 42% 12%));width:100%;aspect-ratio:auto}
+.gt-media>i,.gt-media>svg{width:34%;max-width:96px;aspect-ratio:1;display:grid;place-items:center;border-radius:26%;font:700 clamp(22px,3vw,34px)/1 var(--nox-font-head,inherit);font-style:normal;background:hsl(var(--hu,30) 62% 56%);color:#10131c;margin-top:-14%}
+.gt-media>svg{background:none;color:hsl(var(--hu,30) 75% 84%);width:38%;max-width:84px}
+.gt-media>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gt-media[data-kind=preview]::before{content:"превью";position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--gt-dim);opacity:.8}
+.gt-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;min-height:0;width:auto;background:var(--gt-tint-solid);border-top:1px solid var(--gt-edge)}
+.gt[data-glass] .gt-cap{background:var(--gt-tint);-webkit-backdrop-filter:blur(var(--gt-blur)) saturate(var(--gt-sat));backdrop-filter:blur(var(--gt-blur)) saturate(var(--gt-sat));border-top-color:var(--gt-edge-hi)}
+.gt-cap b{font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2;min-height:0;color:var(--gt-tx)}
+.gt-cap small{color:var(--gt-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.gt-price{font-weight:700;color:var(--gt-tx);font-variant-numeric:tabular-nums}      /* слот цены: рисуется ТОЛЬКО если у элемента есть price (решение владельца ждёт) */
+.gt-pill,.gt .mk-st{margin:0 0 0 auto;align-self:auto;min-height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;background:var(--gt-ac);color:var(--gt-ac-ink);border:0}
+.gt-bdg{position:absolute;top:10px;left:10px;z-index:2;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--gt-ac);color:var(--gt-ac-ink)}
+.gt-bar{position:absolute;left:0;right:0;bottom:0;height:4px;z-index:4;background:rgb(255 255 255 / .18)}.gt-bar>i{display:block;height:100%;background:var(--gt-ac)}
+/* ---------- размеры (Windows-Store-принцип): 1×1 · 2×1 · 2×2 · hero ---------- */
+.gt-grid{display:grid;gap:var(--gt-gap);grid-template-columns:repeat(auto-fill,minmax(clamp(132px,38vw,176px),1fr));grid-auto-rows:var(--gt-row);grid-auto-flow:dense}
+.gt-grid>.gt{width:auto;height:auto;min-height:44px}
+.gt-w{grid-column:span 2}.gt-l{grid-column:span 2;grid-row:span 2}.gt-t{grid-row:span 2}
+.gt-l .gt-cap b{font-size:18px}.gt-l .gt-media>i{max-width:132px}
+@media (max-width:767px){.gt-l{grid-column:1/-1;grid-row:span 1}.gt-w{grid-column:1/-1}}
+/* ряд быстрых иконок (принцип «быстрые иконки-плитки» ВК): квадрат-иконка + подпись, прокрутка */
+.gt-quick{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:2px}.gt-quick::-webkit-scrollbar{display:none}
+.gt-q{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;background:none;border:0;color:var(--gt-tx);font:12px/1.2 inherit;text-decoration:none;scroll-snap-align:start;cursor:pointer}
+.gt-q>span.gt{width:64px;height:64px;display:grid;place-items:center;border-radius:20px}.gt-q>span.gt svg{width:28px;height:28px;color:hsl(var(--hu,30) 75% 84%);position:relative;z-index:1}
+.gt-q b{font-weight:500;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* маленькая иконка-плитка категории */
+.gt-s{min-height:92px}.gt-s .gt-media>svg,.gt-s .gt-media>i{width:30px;max-width:30px;margin:-18px 0 0}.gt-s .gt-cap{flex-direction:row;align-items:baseline;justify-content:space-between;padding:8px 12px}
+/* ---------- hero ≤260px ---------- */
+.gt-hero{min-height:clamp(180px,22vw,240px);max-height:260px}
+.gt-hero .gt-cap{padding:14px 18px 16px}.gt-hero .gt-cap b{font-size:clamp(20px,2.6vw,30px);-webkit-line-clamp:1}
+.gt-hero .gt-cap p{margin:0;color:var(--gt-dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:60ch}
+/* рефракция: SVG-фильтр (общий, из JS) поверх blur — ТОЛЬКО Chromium и ТОЛЬКО на hero (1–3 слоя) */
+.gt-refract[data-glass=refract] .gt-cap{-webkit-backdrop-filter:url(#gt-refract) blur(6px) saturate(var(--gt-sat));backdrop-filter:url(#gt-refract) blur(6px) saturate(var(--gt-sat))}
+/* ---------- производительность / доступность / fallback ---------- */
+.gt-grid>.gt,.mk-feed>.gt{content-visibility:auto;contain-intrinsic-size:auto var(--gt-row)}
+.gt:hover,.gt:active{will-change:transform}
+@media (hover:none){.gt:hover{transform:none;border-color:var(--gt-edge);box-shadow:var(--gt-shadow)}}
+@media (prefers-reduced-motion:reduce){.gt,.gt:hover,.gt:active{transition:none;transform:none}.gt::after{display:none}}
+@media (prefers-reduced-transparency:reduce){.gt[data-glass] .gt-cap,.gt-refract[data-glass=refract] .gt-cap{background:var(--gt-tint-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){.gt{border-color:var(--gt-edge-hi)}.gt-cap{background:#0b0703}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.gt[data-glass] .gt-cap{background:var(--gt-tint-solid)}}
+/* hold-карточки разделов (Загрузки и др.) — широкая стеклянная плитка со статусом, без выдуманных данных */
+.gt-hold{padding:14px 16px;min-height:120px;background:linear-gradient(160deg,hsl(30 40% 16%),hsl(30 35% 8%))}
+.gt-hold .hold-note{color:var(--gt-dim)}
+.gt-grid>li.gt,.gt-grid>div.gt{display:block}
+.gt-cap wa-button{min-height:44px}
+.gt-grid>.gt>a.gt-media{text-decoration:none}
+.gt-s .gt-cap b{flex:1;min-width:0;-webkit-line-clamp:1}.gt-s .gt-cap small{flex:none;overflow:visible;text-overflow:clip}
+.gt-media[data-kind=preview]::before{font-size:9px}
+.gt-cap wa-button{min-width:44px}.gt .mk-btn{min-height:44px}

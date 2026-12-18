@@ -4,6 +4,7 @@
    Серверное хранилище тредов чата сюда не подмешивается (только то, что лежит в этом браузере). */
 import Fuse from '../../vendor/fuse.mjs';
 import { db, esc, uid, toastUndo, loadScript } from '../lib/db.js';
+import { gtTile, initGlass } from '../glass-tiles.js';
 const J = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const okUrl = (u) => { try { return ['http:', 'https:'].includes(new URL(u).protocol); } catch { return false; } };
@@ -38,9 +39,10 @@ export async function mount(el) {
   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }), msg = (t) => ($('#hsM').textContent = t);
   async function paint() {
     const W = await db.watch.orderBy('ts').reverse().toArray();
-    $('#hsW').innerHTML = W.length ? `<ul style="list-style:none;padding:0;margin:0">${W.map((w) => `<li class="wow-bar" style="margin:4px 0"><b>${esc(w.title)}</b><span class="dim mono">${fmt(w.pos)} / ${fmt(w.dur || 0)}${w.dur ? ` · ${Math.round(w.pos / w.dur * 100)}%` : ''}</span><span class="sp"></span>${w.url ? `<wa-button size="s" data-open="${esc(w.key)}">Продолжить</wa-button>` : '<span class="dim">локальный файл: откройте его снова в Кинотеатре — позиция вернётся</span>'}<wa-button size="s" appearance="outlined" data-wdel="${esc(w.key)}">Удалить</wa-button></li>`).join('')}</ul>` : '<p class="dim">Пока ничего не смотрели: позиция сохраняется, когда вы смотрите видео в Кинотеатре.</p>';
+    $('#hsW').innerHTML = W.length ? `<div class="gt-grid" style="--gt-row:150px">${W.map((w) => `<div class="gt gt-w" style="--hu:${(w.key || w.title || '').length * 37 % 360}"><span class="gt-media" data-kind="preview"></span><span class="gt-cap"><b>${esc(w.title)}</b><small>${fmt(w.pos)} / ${fmt(w.dur || 0)}</small><span class="gt-row">${w.url ? `<wa-button size="s" data-open="${esc(w.key)}">Продолжить</wa-button>` : '<small>файл: откройте снова в Кинотеатре</small>'}<wa-button size="s" appearance="outlined" data-wdel="${esc(w.key)}">Удалить</wa-button></span></span>${w.dur ? `<span class="gt-bar"><i style="width:${Math.round(w.pos / w.dur * 100)}%"></i></span>` : ''}</div>`).join('')}</div>` : '<p class="dim">Пока ничего не смотрели: позиция сохраняется, когда вы смотрите видео в Кинотеатре.</p>';
     const B = await db.bookmarks.orderBy('addedAt').reverse().toArray();
-    $('#hsB').innerHTML = B.length ? B.map((b) => `<li class="wow-bar" style="margin:4px 0"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.title)}</a><span class="dim mono">${esc(new URL(b.url).host)}</span><span class="sp"></span><wa-button size="s" appearance="outlined" data-bdel="${b.id}">Удалить</wa-button></li>`).join('') : '<li class="dim">закладок нет</li>';
+    $('#hsB').innerHTML = B.length ? B.map((b) => `<li class="gt" style="--hu:${new URL(b.url).host.length * 41 % 360};display:block"><span class="gt-media" data-kind="preview"></span><span class="gt-cap"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit"><b>${esc(b.title)}</b></a><small>${esc(new URL(b.url).host)}</small><span class="gt-row"><wa-button size="s" appearance="outlined" data-bdel="${b.id}">Удалить</wa-button></span></span></li>`).join('') : '<li class="dim" style="grid-column:1/-1">закладок нет</li>';
+    $('#hsB').classList.add('gt-grid'); initGlass(el);
   }
   async function corpus() {
     const [docs, books, tracks, graphs, canv, B, W] = await Promise.all([db.docs.toArray(), db.books.toArray(), db.tracks.toArray(), db.graphs.toArray(), db.canvases.toArray(), db.bookmarks.toArray(), db.watch.toArray()]);

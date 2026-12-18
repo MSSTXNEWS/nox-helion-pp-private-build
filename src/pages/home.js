@@ -2,6 +2,7 @@
    Ничего не выдумываем: нет данных → н/д. Рабочий стол можно скрыть (персонализация, nox.home.hide). */
 import { getWorld, WORLDS, getMood } from '../worlds.js';
 import { ROUTES, byId } from '../routes.js';
+import { icon } from '../icons.js';
 import { recent, startTour, tourState, showMenu } from '../canon.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -22,7 +23,7 @@ export function mount(el) {
     <section class="home-desk" id="hmDesk" aria-label="Рабочий стол" ${hide ? 'hidden' : ''}>
       <h1 class="hm-h">${greet()}, Создатель</h1>
       ${tour.done ? '' : `<div class="hm-card hm-first" role="note"><b>Первый запуск</b><span class="dim">Короткий тур по оболочке: ${tour.seen?.length ? 'пройдено шагов ' + tour.seen.length : 'займёт минуту'}.</span><button type="button" class="hm-b" id="hmTour">${tour.seen?.length ? 'Продолжить тур' : 'Начать тур'}</button></div>`}
-      <div class="hm-row" role="group" aria-label="Быстрые действия">${QUICK.map(([id, t]) => `<a class="hm-b" href="#/${id}" data-quick="${id}">${t}</a>`).join('')}<button type="button" class="hm-b" id="hmMenu">Меню разделов</button></div>
+      <div class="hm-row" role="group" aria-label="Быстрые действия">${QUICK.map(([id, t]) => `<a class="hm-b hm-qt" href="#/${id}" data-quick="${id}">${icon(byId(id)?.icon || 'star', 26)}<span>${t}</span></a>`).join('')}<button type="button" class="hm-b hm-qt" id="hmMenu">${icon('layout-dashboard', 26)}<span>Меню разделов</span></button></div>
       <div class="hm-grid">
         <div class="hm-card" id="hmCont"><b>Продолжить работу</b>${contR ? `<a href="#/${contR.id}" class="hm-l">${esc(contR.title)}</a><span class="dim">там вы остановились</span>` : '<span class="dim">пока нечего продолжать</span>'}</div>
         <div class="hm-card" id="hmRec"><b>Недавние</b>${rec.length ? rec.map((r) => `<a href="#/${r.id}" class="hm-l">${esc(byId(r.id).title)}</a>`).join('') : '<span class="dim">пока пусто</span>'}</div>

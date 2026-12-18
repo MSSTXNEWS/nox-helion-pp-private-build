@@ -8,6 +8,7 @@ import { marked } from '../../vendor/marked.esm.js';
 import DOMPurify from '../../vendor/purify.es.mjs';
 import { ambilight } from '../lib/ambilight.js';
 import { REDUCE, db } from '../lib/db.js';
+import { gtTile, gtGrid, initGlass } from '../glass-tiles.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = { g(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, s(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } } };
@@ -38,8 +39,8 @@ async function fillSources(el, signal) {
     b.innerHTML = r.cls.status === 'LIVE' ? kv(r.data) : `<p class="hold-note" style="margin:8px 0 0">${esc(r.cls.status)}: ${esc(r.cls.reason)}</p>`;
   }));
 }
-const holdCard = (title, reason, extra = '') => `<section class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note" style="margin:8px 0 0">${esc(reason)}</p>${extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''}</section>`;
-const grid = (cards, min = 320) => `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(${min}px,100%),1fr))">${cards.join('')}</div>`;
+const holdCard = (title, reason, extra = '') => `<section class="panel gt gt-hold" style="--hu:30"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note" style="margin:8px 0 0">${esc(reason)}</p>${extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''}</section>`;
+const grid = (cards, min = 240) => `<div class="tl-grid" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(${min}px,100%),1fr))">${cards.join('')}</div>`;
 
 /* ---- конфиг разделов ---- */
 const SECTIONS = {
@@ -127,8 +128,8 @@ const CUSTOM = {
   favorites(el, sig) {
     const b = el.querySelector('.cb'), get = () => LS.g('nox.fav', []);
     const draw = () => { const f = get(); b.innerHTML = `<section class="panel"><p class="dim">Закрепляйте разделы звездой. Хранится локально в браузере (nox.fav). Порядок — стрелками.</p>
-      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">${f.map((id, i) => { const r = ROUTES.find((x) => x.id === id); return r ? `<li class="panel" data-flip="${id}" data-id="${id}" style="display:flex;gap:8px;align-items:center"><a href="#/${r.id}" style="flex:1">${esc(r.title)}</a><wa-button size="s" data-up="${i}" aria-label="Выше">↑</wa-button><wa-button size="s" data-dn="${i}" aria-label="Ниже">↓</wa-button><wa-button size="s" data-rm="${id}">убрать</wa-button></li>` : ''; }).join('') || '<li class="dim">пусто</li>'}</ul>
-      <h2 style="font-size:16px;margin-top:16px">Добавить</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${ROUTES.filter((r) => r.id !== 'home' && r.id !== 'search' && !f.includes(r.id)).map((r) => `<wa-button size="s" appearance="outlined" data-add="${r.id}">★ ${esc(r.label)}</wa-button>`).join('')}</div></section>`; };
+      <ul class="gt-grid" style="list-style:none;padding:0;margin:0">${f.map((id, i) => { const r = ROUTES.find((x) => x.id === id); return r ? `<li class="gt" data-flip="${id}" data-id="${id}" style="--hu:${[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0)}"><a href="#/${r.id}" class="gt-media" data-kind="preview" aria-label="${esc(r.title)}"></a><span class="gt-cap"><b>${esc(r.title)}</b><span class="gt-row"><wa-button size="s" data-up="${i}" aria-label="Выше">↑</wa-button><wa-button size="s" data-dn="${i}" aria-label="Ниже">↓</wa-button><wa-button size="s" data-rm="${id}">убрать</wa-button></span></span></li>` : ''; }).join('') || '<li class="dim" style="grid-column:1/-1">закреплённых нет</li>'}</ul>
+      <h2 style="font-size:16px;margin-top:16px">Добавить</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${ROUTES.filter((r) => r.id !== 'home' && r.id !== 'search' && !f.includes(r.id)).map((r) => `<wa-button size="s" appearance="outlined" data-add="${r.id}">★ ${esc(r.label)}</wa-button>`).join('')}</div></section>`; initGlass(b); };
     b.addEventListener('click', (e) => { const t = e.target.closest('[data-add],[data-rm],[data-up],[data-dn]'); if (!t) return; const f = get(), d = t.dataset;
       if (d.add) f.push(d.add); if (d.rm) f.splice(f.indexOf(d.rm), 1);
       if (d.up != null && +d.up > 0) [f[+d.up - 1], f[+d.up]] = [f[+d.up], f[+d.up - 1]];
@@ -150,7 +151,7 @@ const CUSTOM = {
   },
   events(el, sig) {
     const b = el.querySelector('.cb'), j = LS.g('nox.journal', []).slice(-50).reverse();
-    b.innerHTML = `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))"><section class="panel"><div style="display:flex;gap:10px;align-items:center"><h2 style="font-size:16px">Журнал действий (локально)</h2><nox-state status="${j.length ? 'LIVE' : 'NA'}" source="localStorage nox.journal" reason="${j.length ? '' : 'действий с согласием ещё не было'}"></nox-state></div><ul class="mono" style="padding-left:18px">${j.map((x) => `<li>${esc(JSON.stringify(x).slice(0, 220))}</li>`).join('') || '<li class="dim">пусто</li>'}</ul></section>${sourceCard('n', 'Уведомления сервера', '/v7/state/notify')}</div>`;
+    b.innerHTML = `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))"><section class="panel"><div style="display:flex;gap:10px;align-items:center"><h2 style="font-size:16px">Журнал действий (локально)</h2><nox-state status="${j.length ? 'LIVE' : 'NA'}" source="localStorage nox.journal" reason="${j.length ? '' : 'действий с согласием ещё не было'}"></nox-state></div><div class="gt-grid" style="--gt-row:96px">${j.map((x) => gtTile({ tag: 'div', hue: 30, size: 'w', title: String(x.action || x.type || x.what || 'действие'), sub: x.ts ? new Date(x.ts).toLocaleString('ru-RU') : '', desc: JSON.stringify(x).slice(0, 120) })).join('') || '<p class="dim" style="grid-column:1/-1">пусто</p>'}</div></section>${sourceCard('n', 'Уведомления сервера', '/v7/state/notify')}</div>`; initGlass(b);
   }
 };
 function toastUndo(fn) {

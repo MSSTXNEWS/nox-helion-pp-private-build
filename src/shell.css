@@ -157,3 +157,15 @@ nox-chat .cluster .col{opacity:.92;transition:opacity .2s}nox-chat .cluster .col
 @media (prefers-reduced-motion:reduce){nox-chat .cluster .col{transition:none}}
 /* wa-input с видимо скрытой подписью: доступное имя из label, а не из placeholder/title */
 wa-input.sr-label::part(form-control-label){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* TILES-2: плитки на главной, в разделах и в «Страны и языки»; тап ≥44px; content-visibility для длинных рядов */
+.hm-row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.hm-qt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 8px;text-align:center;text-decoration:none;border-radius:var(--nox-radius);border:1px solid var(--nox-line);background:var(--nox-surface);color:var(--nox-text);font:inherit;font-size:12.5px;cursor:pointer}
+.hm-qt svg{color:var(--nox-accent)}
+.hm-qt:hover{box-shadow:var(--nox-glow);transform:translateY(-2px)}
+.tl-grid>:first-child{min-height:160px}
+@media (min-width:900px){.tl-grid>:first-child:not(:only-child){grid-column:span 2}}
+.tl-flags{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.tl-flags .wow-item{width:100%;min-height:var(--nox-tap);flex-direction:column;text-align:center;border-radius:var(--nox-radius);border:1px solid var(--nox-line);background:var(--nox-surface)}
+.tiles>*,.mat-grid>*,.tl-grid>*{content-visibility:auto;contain-intrinsic-size:auto 120px}
+@media (hover:none){.hm-qt:hover{transform:none}}

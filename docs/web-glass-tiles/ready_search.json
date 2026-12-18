@@ -1,0 +1,19 @@
+{
+ "_note": "ready_search по экранам: что взято из готового (дата проверки 18.12.2026, npm registry). Новых зависимостей не добавлено — свой код только тонкий адаптер glass-tiles.js/.css.",
+ "libs_evaluated": {
+  "@real-human/liquid-glass": {"ver":"1.2.0","date":"2025-11-28","license":"MIT","unpacked":"27 КБ (<5 КБ gzip)","verdict":"техника «SVG-фильтр внутри backdrop-filter» — взята как принцип; сам <glass-element> не вендорен (оборачивает контент, не подходит под плитку-кнопку)"},
+  "@rethink-js/rt-liquid-glass": {"ver":"1.0.2","date":"2026-02-28","license":"MIT","unpacked":"85 КБ","verdict":"резерв"},
+  "liquid-glass-js": {"ver":"0.1.0","date":"2026-06-10","license":"MIT","unpacked":"293 КБ (WebGL)","verdict":"отклонён: тяжёлый, WebGL"},
+  "@fluentui/web-components": {"ver":"3.2.8","date":"2026-12-18","license":"MIT","unpacked":"5,2 МБ","verdict":"HOLD (дубль webawesome)"},
+  "@formkit/auto-animate": {"ver":"0.11.0","date":"2026-11-23","license":"MIT","unpacked":"74 КБ","verdict":"не нужен: motion уже в vendor"},
+  "native": "CSS Grid dense + scroll-snap + container/prefers-* media + content-visibility: 0 КБ — взято"
+ },
+ "screens": {
+  "market_home": "CSS Grid dense, scroll-snap, SVG displacement (Chromium), backdrop-filter; патч market-tiles-mosaic",
+  "market_apps": "тот же; размеры 1×1/2×1/2×2",
+  "market_app_card": "блок «Похожие» из тех же плиток",
+  "home": "патч shell-home-section-world-tiles (быстрые иконки-плитки)",
+  "favorites": "общий .gt (glass-tiles)", "events": "общий .gt", "history": "общий .gt + полоса прогресса", "downloads": "hold-плитка .gt",
+  "settings_worlds": "уже плитки (.tiles/.mat-grid)", "atlas": "уже плитки", "persona": "уже плитки", "widgets": "gridstack (vendor)"
+ }
+}

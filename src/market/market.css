@@ -92,3 +92,45 @@ nox-market :focus-visible{outline:2px solid var(--mk-ac2);outline-offset:2px}
 .mk-ico>svg{color:hsl(var(--hu) 70% 82%)}
 .mk-bigico>svg{width:56px;height:56px}
 a.mk-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;box-sizing:border-box}
+
+/* TILES-1 (Windows Store / Dodo / VK): размеры плиток hero · large 2×2 · wide 2×1 · medium 1×1; категории и лента — плитками; тап ≥44px */
+.mk-grid{grid-auto-flow:dense}
+.mk-tile.l{grid-column:span 2;grid-row:span 2}
+.mk-tile.w{grid-column:span 2}
+.mk-tile.l .mk-ico{flex:1;aspect-ratio:auto;min-height:0}
+.mk-tile.l .mk-ico i{width:30%}
+.mk-tile.l .mk-tm b{font-size:18px}
+.mk-tile.w .mk-ico{aspect-ratio:2/1}
+.mk-track .mk-tile.l{flex-basis:calc(var(--mk-tile) * 2 + 14px)}
+.mk-tm b{-webkit-line-clamp:2;min-height:2.8em}
+.mk-st{min-height:32px;display:inline-flex;align-items:center;padding:0 14px;background:var(--mk-ac);color:#1a1206;font-weight:700;border:0;border-radius:999px}
+.mk-cats{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.mk-cat{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:44px;padding:0 0 10px;text-align:left;overflow:hidden;border-radius:var(--mk-r);background:var(--mk-s1);border:1px solid var(--mk-line)}
+.mk-cat .mk-ico{aspect-ratio:16/9;margin-bottom:6px}
+.mk-cat b,.mk-cat small{padding:0 12px}.mk-cat small{color:var(--mk-dim)}
+.mk-feed{display:grid;max-width:none;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.mk-post{flex-direction:column;padding:0;overflow:hidden}
+.mk-post .mk-ico{flex:none;width:100%;border-radius:0;aspect-ratio:16/9}
+.mk-post>div{padding:0 12px 12px}
+.mk-dots button{position:relative}.mk-dots button::after{content:"";position:absolute;inset:-17px -8px}
+@media (max-width:767px){.mk-cols{grid-template-columns:repeat(2,1fr)}.mk-col:first-child{grid-column:1/-1}.mk-tile.l{grid-column:1/-1;grid-row:span 1}.mk-tile.w{grid-column:1/-1}}
+.mk-cats,.mk-feed{flex:none}
+.mk-cat{height:auto;width:auto}
+
+/* GLASS-1: стеклянные плитки (glass-tiles.css) в маркете. Размеры: 1×1 · 2×1 · 2×2; hero ≤260px; в полках одна высота ряда */
+nox-market .mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--mk-tile),1fr));grid-auto-rows:var(--gt-row,170px);grid-auto-flow:dense}
+nox-market .mk-grid .mk-tile{width:auto;height:auto}
+nox-market .mk-track .mk-tile{height:calc(var(--mk-tile) * 1.12);width:var(--mk-tile);flex:0 0 var(--mk-tile)}
+nox-market .mk-track .mk-tile.gt-l,nox-market .mk-track .mk-tile.gt-w{width:calc(var(--mk-tile) * 2 + 14px);flex-basis:calc(var(--mk-tile) * 2 + 14px)}
+nox-market .mk-cats{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));grid-auto-rows:92px}
+nox-market .mk-cat{width:auto}
+nox-market .mk-slide.gt-hero{min-height:clamp(180px,22vw,240px);max-height:260px;padding:0;display:block}
+nox-market .mk-slide .gt-cap{gap:6px;align-items:flex-start}
+nox-market .mk-slide .gt-cap .mk-btn{margin-top:4px}
+nox-market .mk-slide h2{display:none}
+nox-market .mk-col.gt{min-height:140px;display:block}
+nox-market .mk-feed{grid-auto-rows:minmax(150px,auto)}
+nox-market .mk-post.gt{min-height:150px;display:block}
+nox-market .mk-post.gt .gt-cap{position:absolute}
+nox-market .mk-track{align-items:stretch}
+@media (max-width:767px){nox-market .mk-grid .mk-tile.gt-l,nox-market .mk-grid .mk-tile.gt-w{grid-column:1/-1}nox-market .mk-track .mk-tile.gt-l,nox-market .mk-track .mk-tile.gt-w{width:calc(var(--mk-tile) * 1.6);flex-basis:calc(var(--mk-tile) * 1.6)}}

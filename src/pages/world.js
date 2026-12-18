@@ -12,7 +12,7 @@ export async function mount(el) {
   <section class="panel" aria-labelledby="wcH"><h2 id="wcH" style="font-size:17px">Страны <span class="dim mono" id="wcN"></span></h2>
    <div class="wow-bar"><label class="dim" for="wcQ">Поиск (название, ISO-2/ISO-3)</label><input id="wcQ" class="mono" style="min-width:220px" maxlength="40"></div>
    <div class="wow-cols"><div><div id="wcMap" style="height:380px;max-width:100%" role="img" aria-label="Карта мира"></div></div>
-   <div><ul id="wcL" style="margin:0;padding:0;list-style:none;max-height:380px;overflow:auto"></ul></div></div>
+   <div><ul id="wcL" class="tl-flags" style="margin:0;padding:0;list-style:none;max-height:380px;overflow:auto"></ul></div></div>
    <dl id="wcD" class="mono" style="display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:10px 0 0" aria-live="polite"></dl></section>
   <section class="panel" style="margin-top:14px" aria-labelledby="wlH"><h2 id="wlH" style="font-size:17px">Языки <span class="dim mono" id="wlN"></span></h2>
    <div class="wow-bar"><label class="dim" for="wlQ">Поиск</label><input id="wlQ" class="mono" style="min-width:200px" maxlength="40"></div>

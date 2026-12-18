@@ -1,0 +1,355 @@
+{
+ "d:home": {
+  "gt": 0,
+  "tiles": 9,
+  "gridsN": 2,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": [
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/health"
+  ]
+ },
+ "d:market": {
+  "gt": 52,
+  "tiles": 52,
+  "gridsN": 1,
+  "glass": 14,
+  "backdrop_layers": 14,
+  "small_tap": 3,
+  "hero_h": [
+   240,
+   240,
+   240
+  ],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": []
+ },
+ "d:favorites": {
+  "gt": 6,
+  "tiles": 6,
+  "gridsN": 1,
+  "glass": 6,
+  "backdrop_layers": 6,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": []
+ },
+ "d:events": {
+  "gt": 6,
+  "tiles": 6,
+  "gridsN": 1,
+  "glass": 6,
+  "backdrop_layers": 6,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": [
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/presence/state"
+  ]
+ },
+ "d:downloads": {
+  "gt": 1,
+  "tiles": 1,
+  "gridsN": 0,
+  "glass": 1,
+  "backdrop_layers": 0,
+  "small_tap": 1,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": []
+ },
+ "d:history": {
+  "gt": 0,
+  "tiles": 0,
+  "gridsN": 0,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": []
+ },
+ "d:settings": {
+  "gt": 0,
+  "tiles": 55,
+  "gridsN": 9,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": []
+ },
+ "d:atlas": {
+  "gt": 0,
+  "tiles": 107,
+  "gridsN": 2,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": []
+ },
+ "d:widgets": {
+  "gt": 0,
+  "tiles": 0,
+  "gridsN": 0,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": [
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/health",
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/state/mood_ui",
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/presence/state"
+  ]
+ },
+ "d:persona": {
+  "gt": 0,
+  "tiles": 5,
+  "gridsN": 1,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": []
+ },
+ "d:status": {
+  "gt": 0,
+  "tiles": 3,
+  "gridsN": 1,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": [
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/health",
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/state/mood_ui",
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/presence/state"
+  ]
+ },
+ "d:market_cat": {
+  "gt": 12,
+  "tiles": 12,
+  "gridsN": 1,
+  "glass": 12,
+  "backdrop_layers": 12,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": []
+ },
+ "d:market_app": {
+  "gt": 8,
+  "tiles": 8,
+  "gridsN": 0,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 1,
+  "hero_h": [],
+  "sw": 1440,
+  "cw": 1440,
+  "errs": []
+ },
+ "m:home": {
+  "gt": 0,
+  "tiles": 9,
+  "gridsN": 2,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": [
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/health"
+  ]
+ },
+ "m:market": {
+  "gt": 52,
+  "tiles": 52,
+  "gridsN": 1,
+  "glass": 8,
+  "backdrop_layers": 8,
+  "small_tap": 3,
+  "hero_h": [
+   180,
+   180,
+   180
+  ],
+  "sw": 390,
+  "cw": 390,
+  "errs": []
+ },
+ "m:favorites": {
+  "gt": 6,
+  "tiles": 6,
+  "gridsN": 1,
+  "glass": 6,
+  "backdrop_layers": 6,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": []
+ },
+ "m:events": {
+  "gt": 6,
+  "tiles": 6,
+  "gridsN": 1,
+  "glass": 6,
+  "backdrop_layers": 6,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": []
+ },
+ "m:downloads": {
+  "gt": 1,
+  "tiles": 1,
+  "gridsN": 0,
+  "glass": 1,
+  "backdrop_layers": 0,
+  "small_tap": 1,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": [
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/presence/state"
+  ]
+ },
+ "m:history": {
+  "gt": 0,
+  "tiles": 0,
+  "gridsN": 0,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": []
+ },
+ "m:settings": {
+  "gt": 0,
+  "tiles": 55,
+  "gridsN": 9,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": []
+ },
+ "m:atlas": {
+  "gt": 0,
+  "tiles": 3,
+  "gridsN": 1,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": []
+ },
+ "m:widgets": {
+  "gt": 0,
+  "tiles": 0,
+  "gridsN": 0,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": [
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/health",
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/state/mood_ui"
+  ]
+ },
+ "m:persona": {
+  "gt": 0,
+  "tiles": 0,
+  "gridsN": 0,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": []
+ },
+ "m:status": {
+  "gt": 0,
+  "tiles": 0,
+  "gridsN": 0,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": [
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/presence/state",
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/state/mood_ui",
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/health",
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/presence/state"
+  ]
+ },
+ "m:market_cat": {
+  "gt": 12,
+  "tiles": 12,
+  "gridsN": 1,
+  "glass": 5,
+  "backdrop_layers": 5,
+  "small_tap": 0,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": []
+ },
+ "m:market_app": {
+  "gt": 8,
+  "tiles": 8,
+  "gridsN": 0,
+  "glass": 0,
+  "backdrop_layers": 0,
+  "small_tap": 1,
+  "hero_h": [],
+  "sw": 390,
+  "cw": 390,
+  "errs": [
+   "CE Failed to load resource: the server responded with a status of 404 (File not found) http://localhost:8765/v7/state/notify"
+  ]
+ },
+ "contract": {
+  "price": 3,
+  "img": 1,
+  "preview": 54
+ },
+ "fps_scroll_headless_swiftshader": 35,
+ "contract_errs": []
+}
