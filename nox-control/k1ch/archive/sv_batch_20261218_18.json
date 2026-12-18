@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-lane-7",
+  "type": "sh",
+  "timeout": 40,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncat channel/lane_hb.json; echo\nls channel/lane_res 2>&1 | head; tail -3 channel/lane_ledger.jsonl 2>&1\ntail -8 logs/nox_lane_runner.log 2>&1 | cut -c1-200\nls state/lanes_repo/nox-control/k1ch/lanes 2>&1\nfor f in channel/lane_res/*.json; do head -c 300 $f; echo; done 2>/dev/null | head -8"
+ }
+]
