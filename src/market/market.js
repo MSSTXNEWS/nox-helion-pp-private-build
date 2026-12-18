@@ -1,6 +1,7 @@
 /* <nox-market> — Маркет приложений NOX (ТЗ v2). Тулбар сверху · скролл-тело · нижнее меню.
    Без зависимостей. Данные через provider.load(); по умолчанию макет (mock). Модерация: поле item.moderation==='blocked' не отображается (на сервере — основной фильтр). */
-import { mockCatalog } from './mock-catalog.js';
+import { noxCatalog } from './nox-catalog.js';
+import { icon } from '../icons.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const IC = {
   home: '<path d="M4 11l8-7 8 7M6 10v10h12V10"/>', apps: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
@@ -10,7 +11,8 @@ const IC = {
 };
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const TABS = [['home', 'Главная'], ['apps', 'Приложения'], ['themes', 'Подборки'], ['feed', 'Лента'], ['lib', 'Библиотека']];
-const statusText = (a) => (a.status === 'installed' ? 'Установлено' : a.status === 'update' ? 'Обновить' : a.status === 'mock' ? 'Макет' : 'Доступно'); /* цены не показываем (решение владельца) */
+const statusText = (a) => (a.status === 'installed' ? 'Установлено' : a.status === 'update' ? 'Обновить' : a.status === 'mock' ? 'Макет' : a.status === 'module' ? 'Раздел NOX' : 'Доступно'); /* цены не показываем (решение владельца) */
+const glyph = (a, n = 28) => (a.icon ? icon(a.icon, n) : `<i>${(String(a.name).match(/\d+/) || [esc(a.name).slice(0, 1)])[0]}</i>`);
 const REDUCED = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const BEH = () => (REDUCED() ? 'auto' : 'smooth');
 
@@ -18,7 +20,7 @@ class NoxMarket extends HTMLElement {
   sc() { for (let e = this.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if (o === 'auto' || o === 'scroll') return e; } return null; }
   provider = null; data = null; tab = 'home'; chip = 'Все'; q = '';
   connectedCallback() {
-    this.provider ||= { load: async () => mockCatalog() };
+    this.provider ||= { load: async () => noxCatalog() };
     this.innerHTML = `<div class="mk-off" role="status" hidden>Нет сети — показана сохранённая версия</div>
       <div class="mk-top"><div class="mk-seg" role="group" aria-label="Разделы маркета">${TABS.map(([id, l]) => `<button data-tab="${id}" ${id === 'home' ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</div>
       <form class="mk-search" role="search"><span aria-hidden="true">${svg('search').replace('<svg', '<svg width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.75"')}</span><input type="search" aria-label="Поиск по маркету" placeholder="Ищите приложения, подборки, ленту" autocomplete="off"></form></div>
@@ -44,22 +46,22 @@ class NoxMarket extends HTMLElement {
   skeleton() { this.wrap.setAttribute('aria-busy', 'true'); this.wrap.innerHTML = `<div class="mk-sk hero"></div><div class="mk-skrow">${'<div class="mk-sk tile"></div>'.repeat(8)}</div>`; }
   ok(a) { return a.moderation !== 'blocked'; }
   all() { return (this.data?.shelves || []).flatMap((s) => s.items).filter((a) => this.ok(a)); }
-  tile(a) { const l = (String(a.name).match(/\d+/) || [esc(a.name).slice(0, 1)])[0]; return `<button class="mk-tile" data-app="${esc(a.id)}" style="--hu:${a.hue ?? 220}" aria-label="${esc(a.name)}, ${esc(a.genre)}, ${statusText(a)}">${(a.badges || []).slice(0, 1).map((b) => `<span class="mk-bdg">${esc(b)}</span>`).join('')}<span class="mk-ico"><i>${l}</i></span><span class="mk-tm"><b>${esc(a.name)}</b><small>${esc(a.genre)}</small><span class="mk-st">${statusText(a)}</span></span></button>`; }
+  tile(a) { return `<button class="mk-tile" data-app="${esc(a.id)}" style="--hu:${a.hue ?? 220}" aria-label="${esc(a.name)}, ${esc(a.genre)}, ${statusText(a)}">${(a.badges || []).slice(0, 1).map((b) => `<span class="mk-bdg">${esc(b)}</span>`).join('')}<span class="mk-ico">${glyph(a)}</span><span class="mk-tm"><b>${esc(a.name)}</b><small>${esc(a.genre)}</small><span class="mk-st">${statusText(a)}</span></span></button>`; }
   shelf(s) { const items = s.items.filter((a) => this.ok(a)); if (!items.length) return ''; return `<section class="mk-shelf" aria-labelledby="sh-${s.id}"><div class="mk-shelf-h"><h3 id="sh-${s.id}">${esc(s.title)}</h3><button class="go" data-a="more" data-id="${s.id}" aria-label="Все: ${esc(s.title)}">›</button><span class="sp"></span><button class="mk-ib" data-scroll="-1" aria-label="Назад">${svg('l')}</button><button class="mk-ib" data-scroll="1" aria-label="Вперёд">${svg('r')}</button></div><div class="mk-track" tabindex="0" role="group" aria-label="${esc(s.title)}">${items.map((a) => `${this.tile(a)}`).join('')}</div></section>`; }
   hero() { const h = this.data.hero || []; if (!h.length) return ''; return `<section class="mk-hero" aria-roledescription="карусель" aria-label="Витрина"><button class="mk-arr l" data-hero="-1" aria-label="Предыдущий слайд">${svg('l')}</button><div class="mk-hero-track" tabindex="0">${h.map((s, i) => `<article class="mk-slide" data-i="${i}" style="--hu:${s.hue ?? 220}">${s.mock ? '<span class="mk-mock">макет</span>' : ''}<h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><button class="mk-btn" data-app="${esc(s.appId)}">Подробнее</button></article>`).join('')}</div><button class="mk-arr r" data-hero="1" aria-label="Следующий слайд">${svg('r')}</button><div class="mk-dots">${h.map((_, i) => `<button data-dot="${i}" aria-label="Слайд ${i + 1}" ${i ? '' : 'aria-current="true"'}></button>`).join('')}</div></section>`; }
   chips() { return `<div class="mk-chips" role="group" aria-label="Категории">${(this.data.chips || []).map((c) => `<button class="mk-chip" data-chip="${esc(c)}" aria-pressed="${c === this.chip}">${esc(c)}</button>`).join('')}</div>`; }
-  cols() { return `<div class="mk-cols">${(this.data.collections || []).map((c) => `<a class="mk-col" href="#/market/collection/${esc(c.id)}" data-a="col" style="--hu:${c.hue ?? 220}">${esc(c.title)}</a>`).join('')}</div>`; }
+  cols() { if (!(this.data.collections || []).length) return ''; return `<div class="mk-cols">${(this.data.collections || []).map((c) => `<a class="mk-col" href="#/market/collection/${esc(c.id)}" data-a="col" style="--hu:${c.hue ?? 220}">${esc(c.title)}</a>`).join('')}</div>`; }
   feed(from = 0, to = 20) { const f = this.data.feed || []; return f.slice(from, to).map((p) => `<article class="mk-post"><span class="mk-ico" style="--hu:${p.hue ?? 220}"><i>${esc(p.title).slice(0, 1)}</i></span><div><b>${esc(p.title)}</b><p>${esc(p.text)}</p></div></article>`).join(''); }
   empty(t) { return `<div class="mk-state"><p>${t}</p></div>`; }
   render() {
     if (!this.data) return; this.wrap.removeAttribute('aria-busy'); const d = this.data; let h = '';
     const t = this.tab;
     if (this.app) { this.wrap.innerHTML = this.appScreen(this.app); this.bind(); (this.sc() || document.scrollingElement).scrollTop = 0; this.wrap.querySelector('button')?.focus(); return; }
-    if (t === 'home') h = this.hero() + this.chips() + d.shelves.slice(0, 2).map((s) => this.shelf(s)).join('') + this.cols() + d.shelves.slice(2).map((s) => this.shelf(s)).join('') + `<section><h3 class="mk-h2">Лента</h3><div class="mk-feed">${this.feed(0, 5)}</div></section>`;
+    if (t === 'home') h = this.hero() + this.chips() + d.shelves.slice(0, 2).map((s) => this.shelf(s)).join('') + this.cols() + d.shelves.slice(2).map((s) => this.shelf(s)).join('') + `<section><h3 class="mk-h2">Лента</h3>${(d.feed || []).length ? `<div class="mk-feed">${this.feed(0, 5)}</div>` : this.empty('Событий пока нет.')}</section>`;
     else if (t === 'apps') { let it = this.all(); if (this.chip !== 'Все') it = it.filter((a) => a.genre === this.chip); if (this.q) it = it.filter((a) => (a.name + ' ' + a.genre).toLowerCase().includes(this.q)); h = `<h1 class="mk-h1">Приложения</h1>${this.chips()}` + (it.length ? `<div class="mk-grid">${it.map((a) => this.tile(a)).join('')}</div>` : this.empty(this.q ? 'Ничего не найдено' : 'В этой категории пока нет приложений')); }
     else if (t === 'themes') h = `<h1 class="mk-h1">Подборки</h1>${this.cols()}` + d.shelves.map((s) => this.shelf(s)).join('');
-    else if (t === 'feed') { h = `<h1 class="mk-h1">Лента</h1><div class="mk-feed">${this.feed(0, 20)}</div><div class="mk-more"></div>`; this.feedN = 20; }
-    else if (t === 'lib') h = `<h1 class="mk-h1">Библиотека</h1>` + this.empty('Установленного пока нет.') + '<p><a class="mk-btn ghost" href="#/downloads">Открыть «Загрузки»</a></p>';
+    else if (t === 'feed') { h = `<h1 class="mk-h1">Лента</h1>` + ((d.feed || []).length ? `<div class="mk-feed">${this.feed(0, 20)}</div><div class="mk-more"></div>` : this.empty('Событий пока нет. Лента заполнится, когда появятся реальные обновления.')); this.feedN = 20; }
+    else if (t === 'lib') h = `<h1 class="mk-h1">Библиотека</h1>` + this.empty('Разделы NOX встроены и не требуют установки. Отдельных установленных приложений пока нет.') + '<p><a class="mk-btn ghost" href="#/downloads">Открыть «Загрузки»</a></p>';
     this.wrap.innerHTML = h; (this.sc() || document.scrollingElement).scrollTop = 0; this.bind();
   }
   bind() {
@@ -84,12 +86,12 @@ class NoxMarket extends HTMLElement {
   find(id) { return this.all().find((a) => a.id === id) || null; }
   hover(e) { if (e.pointerType !== 'mouse') return; const el = e.target.closest('.mk-tile'); if (el && !this.pe) { clearTimeout(this.ht); this.ht = setTimeout(() => this.pop(el), 500); } if (!el) clearTimeout(this.ht); }
   pop(el) { this.closePop(); const a = this.find(el.dataset.app); if (!a) return; const r = el.getBoundingClientRect(); const p = document.createElement('div'); p.className = 'mk-pop'; p.dataset.id = a.id; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', a.name);
-    p.innerHTML = `<b>${esc(a.name)}</b><small class="mk-dim">${esc(a.genre)}</small><span>${esc(a.desc || 'Описания нет')}</span><button class="mk-btn" data-a="install">Установить</button><button class="mk-btn ghost" data-a="more-pop">Дополнительно…</button>`;
+    p.innerHTML = `<b>${esc(a.name)}</b><small class="mk-dim">${esc(a.genre)}</small><span>${esc(a.desc || 'Описания нет')}</span>${a.href ? `<a class="mk-btn" href="${esc(a.href)}">Открыть</a>` : `<button class="mk-btn" data-a="install">Установить</button>`}<button class="mk-btn ghost" data-a="more-pop">Дополнительно…</button>`;
     p.style.left = Math.max(8, Math.min(innerWidth - 308, r.right + 8 > innerWidth - 308 ? r.left - 308 : r.right + 8)) + 'px'; p.style.top = Math.max(8, Math.min(innerHeight - 240, r.top)) + 'px'; this.appendChild(p); this.pe = p; p.addEventListener('pointerleave', () => this.closePop()); }
   closePop() { clearTimeout(this.ht); this.pe?.remove(); this.pe = null; }
   openApp(id) { this.app = id; this.render(); }
   appScreen(id) { const a = this.find(id);
-    return a ? `<div class="mk-appv"><button class="mk-btn ghost" data-a="close">‹ Назад</button><div class="mk-apphead"><span class="mk-ico mk-bigico" style="--hu:${a.hue ?? 220}"><i>${(String(a.name).match(/\d+/) || [esc(a.name).slice(0, 1)])[0]}</i></span><div><h1 class="mk-h1">${esc(a.name)}</h1><small class="mk-dim">${esc(a.genre)} · ${statusText(a)}</small></div></div><button class="mk-btn" data-a="install">Установить</button><section><h3>Описание</h3><p>${esc(a.desc || 'Нет данных')}</p></section><section><h3>Рейтинг и отзывы</h3><p class="mk-dim">Нет данных. Показываем только реальные отзывы и установки.</p></section></div>` : this.empty('Приложение не найдено') + '<button class="mk-btn ghost" data-a="close">Назад</button>'; }
+    return a ? `<div class="mk-appv"><button class="mk-btn ghost" data-a="close">‹ Назад</button><div class="mk-apphead"><span class="mk-ico mk-bigico" style="--hu:${a.hue ?? 220}">${glyph(a, 56)}</span><div><h1 class="mk-h1">${esc(a.name)}</h1><small class="mk-dim">${esc(a.genre)} · ${statusText(a)}</small></div></div>${a.href ? `<a class="mk-btn" href="${esc(a.href)}">Открыть</a>` : `<button class="mk-btn" data-a="install">Установить</button>`}<section><h3>Описание</h3><p>${esc(a.desc || 'Нет данных')}</p></section><section><h3>Рейтинг и отзывы</h3><p class="mk-dim">Нет данных. Показываем только реальные отзывы и установки.</p></section></div>` : this.empty('Приложение не найдено') + '<button class="mk-btn ghost" data-a="close">Назад</button>'; }
   toast(m) { this.querySelector('.mk-toast')?.remove(); const t = document.createElement('div'); t.className = 'mk-toast'; t.setAttribute('role', 'status'); t.textContent = m; this.appendChild(t); setTimeout(() => t.remove(), 3200); }
 }
 if (!customElements.get('nox-market')) customElements.define('nox-market', NoxMarket);

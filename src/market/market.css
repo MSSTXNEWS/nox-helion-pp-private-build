@@ -89,3 +89,6 @@ nox-market :focus-visible{outline:2px solid var(--mk-ac2);outline-offset:2px}
 .mk-ico{width:100%;box-sizing:border-box}
 .mk-tm{width:100%}
 .mk-grid .mk-tile{width:auto}
+.mk-ico>svg{color:hsl(var(--hu) 70% 82%)}
+.mk-bigico>svg{width:56px;height:56px}
+a.mk-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;box-sizing:border-box}
