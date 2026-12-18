@@ -1,0 +1,1 @@
+[{"id": "lane-gb2", "type": "sh", "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nCUDA_VISIBLE_DEVICES= OMP_WAIT_POLICY=PASSIVE timeout 250 nice -n 5 venv_pkg/bin/python3 /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/nox_guard_q3_v2.py --bench 2>&1 | grep -v -i warn | tail -8", "timeout": 280, "ts": 1797631560}]
