@@ -1,0 +1,25 @@
+diff --git a/src/router.js b/src/router.js
+index b3a797a..301a063 100644
+--- a/src/router.js
++++ b/src/router.js
+@@ -4,7 +4,7 @@ import { ROUTES, byId } from './routes.js';
+ import { markActive } from './components/nox-nav.js';
+ import { isReduce } from './worlds.js';
+ 
+-const PAGES = { home: () => import('./pages/home.js'), chat: () => import('./pages/chat.js'), settings: () => import('./pages/settings.js'), hold: () => import('./pages/hold.js'), atlas: () => import('./pages/atlas.js'), books: () => import('./pages/books.js'), editor: () => import('./pages/editor.js'), brain: () => import('./pages/brain.js'), draw: () => import('./pages/draw.js'), hubs: () => import('./pages/hubs.js'), section: () => import('./pages/section.js'), widgets: () => import('./pages/widgets.js'), consilium: () => import('./pages/consilium.js'), code: () => import('./pages/code.js'), graph: () => import('./pages/graph.js'), board: () => import('./pages/board.js'), music: () => import('./pages/music.js'), persona: () => import('./pages/persona.js'), tools: () => import('./pages/tools.js'), docs: () => import('./pages/docs.js'), history: () => import('./pages/history.js'), studio: () => import('./pages/studio.js'), world: () => import('./pages/world.js') };
++const PAGES = { home: () => import('./pages/home.js'), chat: () => import('./pages/chat.js'), settings: () => import('./pages/settings.js'), hold: () => import('./pages/hold.js'), atlas: () => import('./pages/atlas.js'), books: () => import('./pages/books.js'), editor: () => import('./pages/editor.js'), brain: () => import('./pages/brain.js'), draw: () => import('./pages/draw.js'), hubs: () => import('./pages/hubs.js'), section: () => import('./pages/section.js'), widgets: () => import('./pages/widgets.js'), consilium: () => import('./pages/consilium.js'), code: () => import('./pages/code.js'), graph: () => import('./pages/graph.js'), board: () => import('./pages/board.js'), music: () => import('./pages/music.js'), persona: () => import('./pages/persona.js'), tools: () => import('./pages/tools.js'), docs: () => import('./pages/docs.js'), history: () => import('./pages/history.js'), studio: () => import('./pages/studio.js'), world: () => import('./pages/world.js'), market: () => import('./pages/market.js') };
+ export function startRouter({ view, scene, live }) {
+   let cleanup = null, cur = null, curKey = null, seq = 0;
+   const idFromHash = () => (location.hash.replace(/^#\/?/, '').split(/[?/]/)[0] || 'home'); const keyFromHash = () => location.hash.replace(/^#\/?/, '').split('?')[0];
+diff --git a/src/routes.js b/src/routes.js
+index d172026..d0e92d0 100644
+--- a/src/routes.js
++++ b/src/routes.js
+@@ -49,6 +49,7 @@ export const ROUTES = [
+   { id: 'history', label: 'ИСТОРИЯ', title: 'История, закладки, продолжить просмотр', area: 'palette', icon: 'star', cue: 'data', tpl: 'T8', page: 'history', pkg: '3.3.7', next: 'Dexie + Fuse; чужие архивы — HOLD' },
+   { id: 'studio', label: 'ШАБЛОНЫ', title: 'Шаблоны и бренд (резюме, карточка, пост; PPTX/SVG/PNG/PDF)', area: 'palette', icon: 'color-swatch', cue: 'work', tpl: 'T6', page: 'studio', pkg: '3.4.3', next: 'PptxGenJS + qrcode-generator; векторный PDF-студио — HOLD' },
+   { id: 'world', label: 'СТРАНЫ И ЯЗЫКИ', title: 'Страны и языки (справочник, карта)', area: 'palette', icon: 'star', cue: 'data', tpl: 'T8', page: 'world', pkg: '3.7.1,3.2.4', next: 'world-atlas + ECharts + Intl; население/валюты — HOLD' },
++  { id: 'market', label: 'МАРКЕТ', title: 'Маркет приложений', area: 'palette', icon: 'apps', cue: 'data', tpl: 'T5', page: 'market', pkg: 'MARKET-v2', next: 'кандидат: макетные данные, провайдер не подключён' },
+   { id: 'atlas', label: 'АТЛАС РАЗДЕЛОВ', title: 'Атлас разделов (151 экран пакета)', area: 'palette', icon: 'list-check', cue: 'data', tpl: 'T8', page: 'atlas', pkg: 'G,ORPHAN', next: 'все разделы пакета со статусом, V1/V2, подключением' },
+   { id: 'settings', label: 'НАСТРОЙКИ', title: 'Настройки', area: 'top', grp: 'R2', icon: 'settings', cue: 'settings', tpl: 'T8', page: 'settings', pkg: 'T16,S03' }
+ ];
