@@ -1,11 +1,5 @@
 [
  {
-  "id": "cat01",
-  "type": "sh",
-  "timeout": 100,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\npython3 - <<'Q'\nimport json,os,collections as C\ndef rows(d):\n    if isinstance(d,dict):\n        for k in ('entries','items','features','catalog','rows','models','data'):\n            if isinstance(d.get(k),(list,dict)): return rows(d[k])\n        return [dict(_k=k,**(v if isinstance(v,dict) else {'v':v})) for k,v in d.items()]\n    return [x if isinstance(x,dict) else {'v':x} for x in d]\nfor f in ['state/ready_catalog_index.json','state/ready_verified_catalog.json','state/catalog_247/CATALOG.json','features/REGISTRY.json']:\n    print('##',f,os.path.getsize(f) if os.path.exists(f) else 'MISSING')\n    try: d=json.load(open(f))\n    except Exception as e: print('ERR',e); continue\n    print('top',type(d).__name__,list(d)[:12] if isinstance(d,dict) else len(d))\n    r=rows(d); print('n',len(r)); \n    if not r: continue\n    print('keys',list(r[0])[:18])\n    for k in r[0]:\n        vs=[str(x.get(k))[:30] for x in r]; c=C.Counter(vs)\n        if 1<len(c)<=14: print(' ',k,dict(c.most_common(14)))\n    for x in r[:2]: print('S',json.dumps(x,ensure_ascii=False)[:260])\nQ"
- },
- {
   "id": "cat02",
   "type": "sh",
   "timeout": 100,
@@ -58,5 +52,11 @@
   "type": "sh",
   "timeout": 110,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncat > /tmp/inv.py <<'PYEOF'\nimport os,json,re,sys,subprocess\nR='/workspace/nox'; S=R+'/state/rebuild_20261218'; os.makedirs(S,exist_ok=True)\nEXT=('.gguf','.safetensors','.bin','.pt','.pth','.onnx','.ckpt','.npz','.pkl','.h5','.engine','.mmproj')\nrows=[]\nfor base in (R+'/models',R+'/hf_home',R+'/ggufs',R+'/cache',R+'/.cache'):\n    for dp,dn,fn in os.walk(base,followlinks=False):\n        for f in fn:\n            p=os.path.join(dp,f)\n            try:\n                st=os.lstat(p)\n                if os.path.islink(p): continue\n                if f.lower().endswith(EXT) and st.st_size>=50*2**20: rows.append((p,st.st_size,int(st.st_mtime)))\n            except OSError: pass\nrows.sort(key=lambda r:-r[1])\nopen(S+'/weights_inventory.tsv','w').write('\\n'.join(f'{p}\\t{s}\\t{m}' for p,s,m in rows))\n# references\nrefs=''\nfor g in ('/etc/supervisor/conf.d/*','%s/manager/*.json'%R,'%s/proxy/config.yaml'%R,'%s/features/REGISTRY.json'%R):\n    import glob\n    for f in glob.glob(g):\n        try: refs+=open(f,errors='ignore').read()\n        except: pass\n# open files / maps of running procs\nopenf=set()\nfor pid in os.listdir('/proc'):\n    if not pid.isdigit(): continue\n    try:\n        for fd in os.listdir(f'/proc/{pid}/fd'):\n            try: l=os.readlink(f'/proc/{pid}/fd/{fd}'); openf.add(l)\n            except: pass\n        for l in open(f'/proc/{pid}/maps'):\n            if '/workspace/' in l: openf.add(l.split()[-1])\n        openf.add(open(f'/proc/{pid}/cmdline').read().replace('\\0',' '))\n    except: pass\ncm=' '.join(o for o in openf)\nout=[]\nfor p,s,m in rows:\n    b=os.path.basename(p)\n    inuse = (p in cm) or (b in cm)\n    inref = (p in refs) or (b in refs)\n    out.append(dict(p=p,gb=round(s/2**30,2),use=inuse,ref=inref))\njson.dump(out,open(S+'/weights_classified.json','w'))\nprint('n',len(rows),'totalGB',round(sum(r[1] for r in rows)/2**30,1))\nfor o in out[:90]: print(f\"{o['gb']:6} U{int(o['use'])}R{int(o['ref'])} {o['p'].replace('/workspace/nox/','')[:110]}\")\nPYEOF\ntimeout 100 python3 /tmp/inv.py 2>&1 | head -c 9000"
+ },
+ {
+  "id": "r003",
+  "type": "sh",
+  "timeout": 110,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nS=state/rebuild_20261218\necho '== du top (nox)'; timeout 50 du -x -d1 -BG /workspace/nox 2>/dev/null | sort -rn | head -22\necho '== du /workspace other'; timeout 20 du -x -d1 -BG /workspace 2>/dev/null | sort -rn | head -8\necho '== big files >=300M not under models/'; timeout 40 find /workspace -xdev -type f -size +300M -not -path '/workspace/nox/models/*' -printf '%s\\t%TY-%Tm-%Td\\t%p\\n' 2>/dev/null | sort -rn | awk -F'\\t' '{printf \"%.2f %s %s\\n\",$1/2^30,$2,substr($3,1,120)}' | head -45\necho '== models dirs'; du -x -d2 -BM /workspace/nox/models 2>/dev/null | sort -rn | head -30\necho '== other weight exts'; find /workspace /root /tmp -xdev -type f \\( -name '*.gguf' -o -name '*.safetensors' -o -name '*.pt' -o -name '*.pth' -o -name '*.ckpt' \\) -size +50M -not -path '/workspace/nox/models/*' 2>/dev/null | head -20\necho '== old logs/bak'; find /workspace/nox -xdev \\( -name '*.bak_*' -o -name '*.bak' \\) -mtime +7 2>/dev/null | wc -l; find /workspace/nox -xdev -name '*.log' -size +50M 2>/dev/null | head -10"
  }
 ]
