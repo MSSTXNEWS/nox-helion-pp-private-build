@@ -1,0 +1,31 @@
+diff --git a/src/components/nox-nav.js b/src/components/nox-nav.js
+index fd56c4e..3150319 100644
+--- a/src/components/nox-nav.js
++++ b/src/components/nox-nav.js
+@@ -1,6 +1,6 @@
+ /* <nox-topbar> и <nox-dock> · навигация. Linear-принцип «тише»: пока не наведён/не активен — приглушены, без рамок;
+    активный раздел — тонкая линия акцента; подписи у утилит — в tooltip. Всё на Web Awesome (wa-button, wa-tooltip, wa-drawer).
+-   Верх: 4 + 3 | лого | 5 + 4 (группы L1 L2 · R1 R2 из MAP.md; см. BUILD_LOG «допущения»). Низ: пилюля, 2 ряда (6 + 5).
++   Верх: 4 + 3 | лого | 5 + 4 (группы L1 L2 · R1 R2 из MAP.md; см. BUILD_LOG «допущения»). Низ: пилюля, 2 ряда (6 + 7, во 2-м ряду МАРКЕТ; факт — routes.js).
+    Источник правды — routes.js; кнопка либо ведёт (href="#/id"), либо открывает палитру (action) — «мёртвых» кнопок нет. */
+ import { ROUTES } from '../routes.js';
+ import { icon } from '../icons.js';
+@@ -52,12 +52,18 @@ export class NoxDock extends HTMLElement {
+     const rows = [1, 2].map((n) => `<div class="dk-row">${ROUTES.filter((r) => r.area === 'dock' && r.row === n).map((r) =>
+       `<wa-button class="nx-btn dk-btn" appearance="plain" size="s" href="#/${r.id}" data-route="${r.id}" aria-label="${r.title}"><span slot="start" class="nx-ic">${icon(r.icon, 20)}</span><span class="nx-lb">${r.label}</span></wa-button>`).join('')}</div>`).join('');
+     this.innerHTML = `<nav class="dk-pill" aria-label="Нижнее меню">${rows}</nav>`;
++    // M2: на узких экранах ряды скроллятся — помечаем, есть ли что-то за краем (маска в shell.css), без изменения состава кнопок
++    const rowEls = [...this.querySelectorAll('.dk-row')];
++    const upd = () => rowEls.forEach((r) => { r.dataset.more = r.scrollLeft + r.clientWidth < r.scrollWidth - 2 ? '1' : ''; r.dataset.less = r.scrollLeft > 2 ? '1' : ''; });
++    rowEls.forEach((r) => r.addEventListener('scroll', upd, { passive: true }));
++    addEventListener('resize', upd); requestAnimationFrame(upd);
+   }
+ }
+ /** подсветка активного раздела (aria-current) */
+ export function markActive(id) {
+   for (const el of document.querySelectorAll('[data-route]')) { el.getAttribute('data-route') === id ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current'); }
+   document.documentElement.dataset.route = id;
++  document.querySelector('.dk-btn[aria-current="page"]')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' }); // активная кнопка dock видна на мобиле
+ }
+ customElements.define('nox-topbar', NoxTopbar);
+ customElements.define('nox-dock', NoxDock);

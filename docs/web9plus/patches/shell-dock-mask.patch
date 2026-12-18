@@ -1,0 +1,11 @@
+diff --git a/src/shell.css b/src/shell.css
+index be72f39..12ab4e9 100644
+--- a/src/shell.css
++++ b/src/shell.css
+@@ -157,3 +157,6 @@ nox-chat .cluster .col{opacity:.92;transition:opacity .2s}nox-chat .cluster .col
+ @media (prefers-reduced-motion:reduce){nox-chat .cluster .col{transition:none}}
+ /* wa-input с видимо скрытой подписью: доступное имя из label, а не из placeholder/title */
+ wa-input.sr-label::part(form-control-label){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
++
++/* M2: подсказка скролла dock на узких экранах (маска края; управляется data-more/data-less из nox-nav.js) */
++@media (max-width:760px){.dk-row[data-more="1"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.dk-row[data-less="1"][data-more="1"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}.dk-row[data-less="1"]:not([data-more="1"]){-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}}

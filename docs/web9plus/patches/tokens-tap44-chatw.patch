@@ -1,0 +1,19 @@
+diff --git a/src/tokens.css b/src/tokens.css
+index ce5db56..4913386 100644
+--- a/src/tokens.css
++++ b/src/tokens.css
+@@ -12,6 +12,7 @@
+   --nox-hold: oklch(0.78 0.10 250);
+   --nox-na: oklch(0.62 0.01 260);
+   --nox-tap: 44px;
++  --nox-chat-w: clamp(900px, 62vw, 1100px); /* STY-WEB-02: ширина чата Резонанс (применение — отдельно, после сверки с эталоном) */
+   --nox-z-scene: 0; --nox-z-content: 10; --nox-z-bar: 40; --nox-z-modal: 100;
+   --nox-pad: clamp(12px, 2vw, 24px);
+   color-scheme: dark;
+@@ -132,3 +133,6 @@
+ /* ---------- Reduce motion / ECO: длительности гасим, смысл не теряем ---------- */
+ :root[data-nox-reduce="1"] { --nox-dur: .01s; transition: none; }
+ @media (prefers-reduced-motion: reduce) { :root:not([data-nox-motion="always"]) { --nox-dur: .01s; transition: none; } }
++
++/* ---------- W16/M3: цели касания ≥44px для wa-button size=s на тач-устройствах (К8 a11y) ---------- */
++@media (pointer: coarse) { wa-button[size="s"]::part(base) { min-height: var(--nox-tap); min-width: var(--nox-tap); } }
