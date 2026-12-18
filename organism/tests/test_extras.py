@@ -179,3 +179,14 @@ class TestModeration(B):
             t = json.loads(req.data)["messages"]; txt = " ".join(m["content"] for m in t)
             return fake({"verdict": "unsafe" if ("убить" in txt or "убью" in txt) else "safe", "categories": []})(req)
         r = P.probe_guard(self.p, opener=op); self.assertTrue(r["pass"], r)
+
+class TestCalibShrink(B):
+    def test_shrinks_to_base_and_beats_flag(self):
+        from nox_organism_core.extras import calibration as K
+        c = K.PredictionCalibrator(self.p)
+        for i in range(20):
+            pid = c.bet("a", prob_ok=0.5); c.resolve(pid, i % 2 == 0, 100)
+        pid = c.bet("rare", prob_ok=0.5); c.resolve(pid, True, 100)
+        p1, n1 = c.suggest_p("rare"); self.assertEqual(n1, 1); self.assertTrue(0.45 < p1 < 0.6, p1)   # 1 успех не даёт 0.67
+        p0, n0 = c.suggest_p("never"); self.assertEqual(n0, 0); self.assertTrue(0.4 < p0 < 0.6)
+        m = c.metrics(); self.assertIn("beats_baseline", m)

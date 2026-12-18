@@ -13,9 +13,14 @@ class PredictionCalibrator:
         if os.path.exists(self.f) or not os.path.exists(old): return
         mine = [r for r in jtail(old, 5000) if r.get("ev") in ("bet", "resolve") and "action" in r or r.get("ev") == "resolve"]
         for r in mine: jappend(self.f, r)
-    def suggest_p(self, action):
-        hist = [r for r in jtail(self.f, 1000) if r.get("ev") == "resolve" and r.get("action") == action]
-        return round((sum(1 for r in hist if r["ok"]) + 1) / (len(hist) + 2), 4), len(hist)
+    def suggest_p(self, action, m=10):
+        """Иерархическое сжатие: частота действия тянется к общей частоте успехов с весом m (при малом n действия оценка не шумит).
+        Без данных вообще -> 0.5. Brier ниже константы только если действие реально отличается от среднего."""
+        allr = [r for r in jtail(self.f, 1000) if r.get("ev") == "resolve"]
+        hist = [r for r in allr if r.get("action") == action]
+        base = (sum(1 for r in allr if r["ok"]) + 1) / (len(allr) + 2)
+        k = sum(1 for r in hist if r["ok"])
+        return round((k + m * base) / (len(hist) + m), 4), len(hist)
     def bet(self, action, prob_ok=None, expected_ms=None):
         """Записать ставку до действия. prob_ok=None -> suggest_p. Возвращает id."""
         if prob_ok is None: prob_ok = self.suggest_p(action)[0]
@@ -45,6 +50,7 @@ class PredictionCalibrator:
             m["accuracy"] = round(sum((r["p"] >= 0.5) == r["ok"] for r in rs) / n, 4)
             m["latency_mae_ms"] = round(sum(abs(r["ms"] - r["exp_ms"]) for r in rs) / n, 1)
             m["success_rate"] = round(base, 4)
-            m["t5_pass"] = None if n < MIN_N else (m["accuracy"] >= 0.70)
+            m["beats_baseline"] = None if n < MIN_N else (m["brier"] < m["brier_baseline"])   # честный критерий: калибровка лучше константы
+            m["t5_pass"] = None if n < MIN_N else (m["accuracy"] >= 0.70 and m["beats_baseline"])
             m["note"] = "insufficient_n" if n < MIN_N else "ok"
         atomic_write(self.out, json.dumps(m, ensure_ascii=False, indent=1)); return m
