@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-lane-5",
+  "type": "sh",
+  "timeout": 40,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nsupervisorctl status nox_lane_runner 2>&1\nls -la services/nox_lane_runner.py channel/lane_hb.json channel/lane_res 2>&1 | head\ncat channel/lane_hb.json 2>&1; echo\ntail -5 logs/nox_lane_runner.log 2>&1\nls /etc/supervisor/conf.d 2>/dev/null | tail -5; ls state/lanes_repo/nox-control/k1ch/lanes 2>&1 | head"
+ }
+]
