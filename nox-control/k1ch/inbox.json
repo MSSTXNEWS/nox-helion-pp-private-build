@@ -106,5 +106,11 @@
   "type": "sh",
   "timeout": 110,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nmkdir -p state/unhold; curl -fsS -m 30 -o state/unhold/install.sh https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/nox-unhold-20261218/unhold/install.sh || { echo \"fetch install.sh failed\"; exit 2; }\nnohup bash state/unhold/install.sh > state/unhold/install.log 2>&1 &\nsleep 60; cat state/unhold/install.log; echo ---; supervisorctl status nox_unhold; ls state/unhold; cat state/unhold/status.json 2>&1 | head -c 1500\n"
+ },
+ {
+  "id": "sv-unhold-4",
+  "type": "sh",
+  "timeout": 110,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ngit -C unhold_src fetch -q --depth 1 origin claude/nox-unhold-20261218 && git -C unhold_src reset -q --hard FETCH_HEAD && python3 -m py_compile unhold_src/unhold/nox_unhold.py && supervisorctl restart nox_unhold\nsleep 45; supervisorctl status nox_unhold; cat state/unhold/status.json | head -c 900; echo; tail -3 state/unhold/nox_unhold.log; cat state/unhold/OWNER_QUEUE.md | head -c 1800; echo; python3 - <<'PY'\nimport json,collections\nl=json.load(open('state/unhold/ledger.json'))\nc=collections.Counter((v.get('cls'),v.get('status')) for k,v in l.items() if k!='_asked')\nfor k,v in sorted(c.items(),key=lambda x:-x[1])[:30]: print(k,v)\nPY\necho ---; tail -3 state/unhold/ADVISOR_NOTES.jsonl 2>&1 | head -c 600; supervisorctl status | grep -c RUNNING; ls channel/STOP 2>&1 | head -1\n"
  }
 ]
