@@ -1,0 +1,1 @@
+[{"id": "lane-cut6", "type": "sh", "cmd": "timeout 280 python3 /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swap_cut.py nox_cascade_draft_recovery 2>&1 | grep -v '^nox_.*RUNNING' | tail -10", "timeout": 295, "ts": 1797637736}]
