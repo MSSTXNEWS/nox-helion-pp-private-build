@@ -94,5 +94,17 @@
   "type": "sh",
   "timeout": 110,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho \"== py/git\"; python3 --version; git --version | head -1; which supervisord supervisorctl\necho \"== sup conf\"; ls /etc/supervisor/conf.d 2>&1 | head -60; grep -n \"^\\[include\\]\\|files\" /etc/supervisor/supervisord.conf 2>/dev/null | head\necho \"== sup status\"; supervisorctl status 2>&1 | head -70\necho \"== state\"; ls state | head -80\necho \"== task_admin\"; ls -la state/task_admin 2>&1 | head; head -c 1500 state/task_admin/registry.json 2>&1\necho \"== rebuild/pilot\"; ls state/rebuild_20261218 state/pilot 2>&1 | head -40\necho \"== catalog/pkg\"; ls pkg 2>&1 | head -30; ls docs/catalog 2>&1 | head\necho \"== BLK/onemind\"; grep -rl \"BLK-K1-01\" --include=*.md --include=*.json --include=*.txt . -s 2>/dev/null | head -8\necho \"== 8200\"; curl -s -m 5 localhost:8200/health | head -c 300; echo; curl -s -m 5 localhost:8200/v1/models | head -c 600\necho \"== res\"; free -g | head -2; df -h /workspace | tail -1; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader\necho \"== misc\"; ls channel | head -30; ls model_truth* docs 2>&1 | head -20; ls /workspace/nox | head -60\n"
+ },
+ {
+  "id": "sv-unhold-2",
+  "type": "sh",
+  "timeout": 110,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nls -la state/task_admin/registry.json\npython3 - <<'PY'\nimport json,os,collections\np='state/task_admin/registry.json'\nif os.path.getsize(p)<150<<20:\n    d=json.load(open(p)); print(type(d).__name__, len(d))\n    v=list(d.values()) if isinstance(d,dict) else d\n    print(sorted(v[0].keys())[:50] if isinstance(v[0],dict) else v[0])\n    for k in ('status','state','phase','cls','stage'):\n        print(k, collections.Counter(str(x.get(k)) for x in v if isinstance(x,dict)).most_common(8))\nPY\nls pkg/001_llama-swap pkg/010_psutil; head -c 400 state/rebuild_20261218/weights_classified.json; echo; ls /workspace/nox/state/rebuild_20261218/ | grep -i -E \"done|complete|restart\" ; ls channel | grep -i -E \"REBUILD|RESTART\"\n"
+ },
+ {
+  "id": "sv-unhold-3",
+  "type": "sh",
+  "timeout": 110,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nmkdir -p state/unhold; curl -fsS -m 30 -o state/unhold/install.sh https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/nox-unhold-20261218/unhold/install.sh || { echo \"fetch install.sh failed\"; exit 2; }\nnohup bash state/unhold/install.sh > state/unhold/install.log 2>&1 &\nsleep 60; cat state/unhold/install.log; echo ---; supervisorctl status nox_unhold; ls state/unhold; cat state/unhold/status.json 2>&1 | head -c 1500\n"
  }
 ]
