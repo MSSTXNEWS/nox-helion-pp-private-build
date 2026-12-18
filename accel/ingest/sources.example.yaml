@@ -1,0 +1,9 @@
+# Priority per owner: canon v2, ONEMIND 555, TZ 151 cards, self-writing plan. Paths are placeholders - confirm on K1.
+ledger: /workspace/nox/accel/run/ingest_ledger.sqlite
+sink: {type: jsonl, path: /workspace/nox/accel/run/ingest_spool.jsonl}   # swap to {type: http, url: http://127.0.0.1:<nox_mem port>/<ingest path>} after confirming API
+sources:
+  - {name: canon_v2,   priority: 1, tier: 0, glob: /workspace/nox/canon/v2/**/*.md}
+  - {name: onemind555, priority: 2, tier: 0, glob: /workspace/nox/canon/onemind555/**/*.md}
+  - {name: tz_151,     priority: 3, tier: 1, glob: /workspace/nox/canon/tz151/**/*.md}
+  - {name: selfwrite,  priority: 4, tier: 1, glob: /workspace/nox/canon/selfwrite/**/*.md}
+  - {name: journal,    priority: 5, tier: 4, glob: /workspace/nox/state/selfheal/journal.jsonl}

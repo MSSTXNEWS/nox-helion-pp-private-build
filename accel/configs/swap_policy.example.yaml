@@ -1,0 +1,10 @@
+# EXAMPLE ONLY. size_gb values are PLACEHOLDERS - replace from real file sizes / nvidia-smi before use.
+gpu: {vram_gb: 48, reserve_gb: 3}
+managed_port_base: 8300
+moderation_always_on: true
+protected_weights: []        # fill with the 10 protected old weight paths on K1
+models:
+  - {name: mind_inkling, tier: HOT,  size_gb: 20, port: 8304, chat_priority: true, path: /workspace/nox/models/PLACEHOLDER, cmd: "/workspace/llama.cpp/build/bin/llama-server --port ${PORT} -m PLACEHOLDER -fa on"}
+  - {name: reflex_bolt,   tier: HOT,  size_gb: 5,  port: 8312, cmd: "/workspace/llama.cpp/build/bin/llama-server --port ${PORT} -m PLACEHOLDER -fa on"}
+  - {name: think_tpro,    tier: WARM, size_gb: 18, port: 8310, ttl_s: 600, cmd: "/workspace/llama.cpp/build/bin/llama-server --port ${PORT} -m PLACEHOLDER -fa on"}
+  - {name: translate_hy,  tier: WARM, size_gb: 8,  port: 8315, ttl_s: 300, cmd: "/workspace/llama.cpp/build/bin/llama-server --port ${PORT} -m PLACEHOLDER -fa on"}
