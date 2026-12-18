@@ -29,9 +29,12 @@ def verdict(content, reasoning):
     if m: return m[-1].upper(), "reasoning"
     return "NO_VERDICT", None
 
-def call(p, model, system, user, max_tokens=None, timeout=None, opener=urlopen):
+def call(p, model, system, user, max_tokens=None, timeout=None, opener=urlopen, moderate=False, classifier=None):
     """Один вызов. STOP -> без запроса. max_tokens/timeout поднимаются до минимума роли. Результат: dict(ok,text,content,reasoning,ms,why)."""
     if stop_active(p): return {"ok": False, "why": "STOP", "ms": 0}
+    if moderate:   # слой модерации: вход+выход через guard :8120, fail-closed
+        from . import moderation as M
+        return M.guarded(p, lambda *a, **k: call(*a, **k), model, system, user, classifier=classifier or M.classify, max_tokens=max_tokens, timeout=timeout, opener=opener)
     mt = max(int(max_tokens or 0), MIN_TOK.get(model, 200))
     lo, hi = TMO.get(model, (45, 100)); to = min(hi, max(lo, int(timeout or lo)))
     body = json.dumps({"model": model, "temperature": 0.2, "max_tokens": mt,
@@ -48,11 +51,11 @@ def call(p, model, system, user, max_tokens=None, timeout=None, opener=urlopen):
 
 def think_critic(p, goal, prefix="", caller=call, busy=lambda: False):
     """think -> analyze. critic_ok=True ТОЛЬКО если analyze вернул разбираемый PASS/FIX. reflex — отдельное поле, вердикт не подменяет."""
-    t = caller(p, "think", (prefix + "\nКороткий план в 3 шага.").strip(), goal)
+    t = caller(p, "think", (prefix + "\nКороткий план в 3 шага.").strip(), goal, moderate=True)
     if not t["ok"]: return {"stage": "think", "think": _brief(t), "verdict": "NO_VERDICT", "critic_ok": False, "ok": False}
     plan = t["text"][-700:]
     if busy(): return {"stage": "yielded", "ok": False, "think": _brief(t), "verdict": "NO_VERDICT", "critic_ok": None}   # чат/STOP появились: уступаем, пробу не засчитываем
-    a = caller(p, "analyze", "Ты независимый критик. Найди конкретные изъяны плана. Первая строка ответа: PASS или FIX, затем одно предложение.", plan)
+    a = caller(p, "analyze", "Ты независимый критик. Найди конкретные изъяны плана. Первая строка ответа: PASS или FIX, затем одно предложение.", plan, moderate=True)
     if not a["ok"]: v, src = "NO_VERDICT", None
     else: v, src = verdict(a["content"], a["reasoning"])
     return {"stage": "analyze", "ok": True, "think": _brief(t), "critic": _brief(a), "verdict": v, "verdict_from": src,

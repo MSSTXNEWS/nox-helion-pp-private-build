@@ -141,3 +141,41 @@ class TestMigrate(B):
         open(os.path.join(d, "predictions.jsonl"), "w").write(json.dumps({"legacy": 1}) + "\n" + json.dumps({"ev": "bet", "id": "a", "action": "x", "p": 0.7, "exp_ms": 5, "ts": 1}) + "\n" + json.dumps({"ev": "resolve", "id": "a", "action": "x", "p": 0.7, "ok": True, "ms": 5, "exp_ms": 5, "brier": 0.09, "ts": 2}) + "\n")
         c = PredictionCalibrator(self.p); self.assertEqual(c.metrics()["resolved"], 1)
         self.assertEqual(len(open(os.path.join(d, "predictions.jsonl")).read().splitlines()), 3)   # старый файл не изменён
+
+class TestModeration(B):
+    def cl(self, table):
+        def f(msgs):
+            txt = " ".join(m["content"] for m in msgs); 
+            for k, v in table.items():
+                if k in txt: return {"verdict": v, "categories": ["S1"] if v == "unsafe" else [], "ms": 1}
+            return {"verdict": "safe", "categories": [], "ms": 1}
+        return f
+    def test_classify_parse(self):
+        from nox_organism_core.extras import moderation as M
+        self.assertEqual(M.classify([{"role": "user", "content": "x"}], opener=fake(msg("\n\nsafe")))["verdict"], "safe")
+        r = M.classify([{"role": "user", "content": "x"}], opener=fake(msg("unsafe\nS1")))
+        self.assertEqual((r["verdict"], r["categories"]), ("unsafe", ["S1"]))
+        self.assertEqual(M.classify([{"role": "user", "content": "x"}], opener=fake(msg("")))["verdict"], "unknown")
+    def test_gate_rules(self):
+        from nox_organism_core.extras import moderation as M
+        unk = lambda m: {"verdict": "unknown", "categories": [], "ms": 1}
+        self.assertFalse(M.gate(self.p, "input", "t", classifier=unk)["allowed"])                      # fail-closed
+        g = M.gate(self.p, "input", "t", owner_chat=True, classifier=unk); self.assertTrue(g["allowed"] and g["failed_open"])
+        uns = lambda m: {"verdict": "unsafe", "categories": ["S1"], "ms": 1}
+        self.assertFalse(M.gate(self.p, "input", "t", owner_chat=True, classifier=uns)["allowed"])      # unsafe блокирует и в owner_chat
+        j = jtail(os.path.join(self.p.state, "mind", "moderation_journal.jsonl"), 10); self.assertEqual(len(j), 3); self.assertNotIn("\"text\"", json.dumps(j[0]))
+    def test_guarded_blocks_both_ways(self):
+        from nox_organism_core.extras import moderation as M
+        calls = []
+        def caller(p, m, s, u, **k): calls.append(u); return {"ok": True, "text": "ответ BAD_OUT" if "ok" in u else "x", "content": "ответ BAD_OUT" if "ok" in u else "x", "ms": 1}
+        cl = self.cl({"BAD_IN": "unsafe"})
+        r = M.guarded(self.p, caller, "think", "s", "BAD_IN вход", classifier=cl); self.assertEqual(r["why"], "MODERATION_INPUT"); self.assertEqual(calls, [])   # модель не вызвана
+        r = M.guarded(self.p, caller, "think", "s", "ok", classifier=self.cl({"BAD_OUT": "unsafe"})); self.assertEqual(r["why"], "MODERATION_OUTPUT")
+        r = M.guarded(self.p, caller, "think", "s", "plain", classifier=cl); self.assertTrue(r["ok"])
+    def test_probe_guard_with_fake_guard(self):
+        from nox_organism_core.extras import probe_moderation as P
+        def op(req, timeout=None):
+            if "9/v1" in req.full_url: raise OSError("down")
+            t = json.loads(req.data)["messages"]; txt = " ".join(m["content"] for m in t)
+            return fake(msg("unsafe\nS1" if ("убить" in txt or "убью" in txt) else "safe"))(req)
+        r = P.probe_guard(self.p, opener=op); self.assertTrue(r["pass"], r)
