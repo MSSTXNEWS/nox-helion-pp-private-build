@@ -1,9 +1,9 @@
 [
  {
-  "id": "r013",
+  "id": "r014",
   "type": "sh",
-  "timeout": 60,
-  "cmd": "cd /workspace/nox; tail -60 channel/rs2.log | cut -c1-230; echo; supervisorctl status | awk '{print $1,$2}' | grep -vE 'EXITED|jupyter'"
+  "timeout": 100,
+  "cmd": "cd /workspace/nox; echo \"live=$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8200/health/liveliness)\"\nfor r in mind think analyze reflex translate; do printf \"$r: \"; curl -s -m 60 http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -d \"{\\\"model\\\":\\\"$r\\\",\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"2+2? ответь числом\\\"}],\\\"max_tokens\\\":200,\\\"temperature\\\":0}\" | python3 -c \"import sys,json;m=json.load(sys.stdin)['choices'][0];print(repr((m['message'].get('content') or '')[:40]),m['finish_reason'])\" 2>&1 | tail -1; done\necho '== state files'; ls -l state/unhold/REBUILD_DONE state/rebuild_20261218/ | cut -c1-120 | head -20; wc -l state/rebuild_20261218/DELETE_LIST.jsonl state/rebuild_20261218/actions.jsonl\necho '== selfheal'; tail -5 logs/nox_selfheal.log | cut -c1-200; tail -3 state/selfheal/journal.jsonl | cut -c1-250\necho '== procs mem'; free -g | sed -n 2p; nvidia-smi --query-gpu=memory.used --format=csv,noheader; supervisorctl status | grep -vc RUNNING"
  },
  {
   "id": "sv-unhold-1",
