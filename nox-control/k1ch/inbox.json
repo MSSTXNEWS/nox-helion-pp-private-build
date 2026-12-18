@@ -1,10 +1,5 @@
 [
  {
-  "id": "s014",
-  "type": "sh",
-  "cmd": "curl -fsSL \"https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-status-20261217/nox-control/komplektatsiya/cold_then_translator.sh?t=$(date +%s)\" -o /workspace/nox/channel/cold_then_translator.sh && setsid nohup bash /workspace/nox/channel/cold_then_translator.sh > /dev/null 2>&1 < /dev/null & echo started"
- },
- {
   "id": "s015",
   "type": "sh",
   "timeout": 290,
@@ -62,5 +57,11 @@
   "type": "sh",
   "timeout": 240,
   "cmd": "set -u; cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nsed -i 's|^environment=LITELLM_TELEMETRY=\"False\",HOME=\"/root\"|environment=LITELLM_TELEMETRY=\"False\",HOME=\"/root\",LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY=\"true\"|' /etc/supervisor/conf.d/nox_model_proxy.conf\nsupervisorctl reread 2>&1|tail -1; supervisorctl update nox_model_proxy 2>&1|tail -1; sleep 30\necho ==V1; curl -s -m 5 http://127.0.0.1:8200/v1/models | head -c 400; echo\necho ==CHAT; curl -s -m 60 http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"tpro\",\"messages\":[{\"role\":\"user\",\"content\":\"Скажи: ок\"}],\"max_tokens\":8}' | head -c 400; echo\nsupervisorctl restart nox_model_manager nox_subagents_scaler 2>&1|tail -2; sleep 40\nsupervisorctl status nox_model_manager nox_subagents_scaler nox_runtime_optimizer nox_model_proxy\necho ==MGR; ls -t state/nox_manager* 2>/dev/null | head -3; tail -c 700 logs/nox_model_manager.log 2>/dev/null\necho ==OPT; cat state/runtime_optimizer/last_receipt.json; echo ==SC; tail -c 500 logs/nox_subagents_scaler.log 2>/dev/null; df -h /workspace | tail -1"
+ },
+ {
+  "id": "s027",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; echo ==SIG; python3 - <<'P'\nimport json,os\nc=json.load(open('/workspace/nox/config/runtime_optimizer.json'))\nfor k in ('resource_signal','stop_paths','log_roots','hot_prewarm'): print(k,json.dumps(c.get(k))[:400])\nP\necho ==GREP; grep -n -E \"resource_signal|resources\\.v2|read_json_regular\\(\" ops/nox_runtime_optimizer.py | head -12\necho ==PERMS; find state/nox_subagents state/runtime_optimizer config -maxdepth 1 -type f \\( -perm -g+w -o -perm -o+w \\) -printf '%m %p\\n' | head\necho ==MGRST; for f in $(ls -t state/nox_manager/*.json 2>/dev/null | head -3); do echo $f; head -c 500 $f; echo; done\necho ==FRONT; sed -n 1,30p ops/nox_web8080.py | head -40; grep -n -E \"PORT|8080|argv\" ops/nox_web8080.py | head; ls webserve | head -5\necho ==TUN; supervisorctl status nox_web_chat_tunnel nox_web_chat_url; grep -A4 'program:nox_web_chat_tunnel' /etc/supervisor/conf.d/*.conf | head -8"
  }
 ]
