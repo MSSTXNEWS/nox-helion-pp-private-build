@@ -1,11 +1,5 @@
 [
  {
-  "id": "q004",
-  "type": "sh",
-  "timeout": 110,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nls -la state/task_admin | head -20\npython3 - <<'P'\nimport json,collections as C,re,os\nprint(open('state/task_admin/status.json').read()[:2500])\nf='state/task_admin/registry.json'; print('size',os.path.getsize(f))\nd=json.load(open(f)); print(type(d).__name__, list(d.keys())[:12] if isinstance(d,dict) else len(d))\ndef tasks(d):\n    if isinstance(d,dict):\n        for k,v in d.items():\n            if isinstance(v,dict) and len(v)>1000: return list(v.values()),k\n            if isinstance(v,list) and len(v)>1000: return v,k\n    return (d,'root') if isinstance(d,list) else ([],None)\nL,k=tasks(d); print('container',k,len(L)); \nif L:\n    x=L[0]; print(json.dumps(x,ensure_ascii=False)[:900])\n    keys=C.Counter(kk for t in L if isinstance(t,dict) for kk in t); print(dict(keys.most_common(40)))\n    for fld in ('status','state','kind','class','source','area','owner','package','by','type','priority','phase','group','contract_state'):\n        if any(isinstance(t,dict) and fld in t for t in L):\n            c=C.Counter(str(t.get(fld))[:50] for t in L if isinstance(t,dict)); print('BY',fld,len(c),dict(c.most_common(25)))\n    # id prefix\n    c=C.Counter(re.sub(r'[\\d_]+$','',str(t.get('id') or t.get('task_id') or t.get('tid')))[:40] for t in L if isinstance(t,dict)); print('PREFIX',len(c),dict(c.most_common(40)))\n"
- },
- {
   "id": "q005",
   "type": "sh",
   "timeout": 110,
@@ -58,5 +52,11 @@
   "type": "sh",
   "timeout": 100,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho == segall; grep -nE '^(pipseg|npmseg|seg|#)|npm|sd-server|ik_llama|SEG[0-9]' channel/seg_all.sh | cut -c1-330 | head -22\necho == weights; du -sh models/guard/* models/mx/faster-whisper* models/voice/kokoro-tts models/spec/prompt-guard models/spec/gliner models/warm/image-guard* 2>&1 | head -12\necho == bins; ls -la bin/ 2>/dev/null | grep -E 'sd|ik_llama|d2' | cut -c1-110\necho == vendor; ls features/web/vendor_candidates | head -14; ls features/web | head\necho == fv; feature_venv/bin/python -m pip list 2>/dev/null | wc -l; ls models/voice 2>/dev/null | head -8"
+ },
+ {
+  "id": "nx102",
+  "type": "sh",
+  "timeout": 105,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho \"== channel upload (grep)\"; grep -n \"drive\\|rclone\\|OUT\\|IN_\\|token\\|folder\\|creds\\|def \" channel/nox_drive_channel.py | cut -c1-160 | head -50\necho \"== env cfg\"; ls channel/*.json channel/*.env 2>/dev/null; cat channel/hb.json\necho \"== aliases\"; head -c 1800 ops/nox_manager/role_aliases.json; echo; head -c 800 state/progress/ext_backoff.json; echo; head -c 800 state/selfwork/holds.json; echo; ls -la state/keepers/restart.lock state/nox_subagents/*.lock; cat state/keepers/restart.lock | head -c 300\necho \"== litellm\"; curl -s -m5 -o /dev/null -w \"%{http_code} \" http://127.0.0.1:8200/v1/models; curl -s -m5 http://127.0.0.1:8200/health/liveliness | head -c 100; echo; curl -s -m5 http://127.0.0.1:8200/v1/models | head -c 600; echo; cat /etc/supervisor/conf.d/nox_model_proxy.conf\necho \"== poll reset/cursor\"; grep -n \"reset\\|hard\\|cursor\" ops/nox_manager/nox_control_poll.py | cut -c1-170 | head -25\necho \"== gpu lease\"; grep -rIl \"gpu_lease\\|GPU_LEASE\\|lease_epoch\" ops agent 2>/dev/null | head -8; ls state | grep -i \"lease\\|gpu\\|owner\\|s03\\|combank\\|stop\" | head -20\necho \"== sup logs\"; ls -la /var/log/supervisor 2>/dev/null | tail -8; grep -il \"BACKOFF\\|FATAL\" /var/log/supervisor/supervisord.log 2>/dev/null; grep -c \"BACKOFF\" /var/log/supervisor/supervisord.log 2>/dev/null; grep \"BACKOFF\\|FATAL\" /var/log/supervisor/supervisord.log 2>/dev/null | tail -5\necho \"== scaler\"; head -c 1500 state/nox_subagents/scaler.status.json; echo; tail -n 2 state/nox_subagents/completed.jsonl | cut -c1-500; ls state/nox_subagents | head -30\necho \"== registry\"; ls -la state/task_admin/registry.json state/task_admin/status* 2>&1 | head; ps -eo pid,etimes,rss,args | grep -i \"nox\\|task_admin\" | grep -v grep | cut -c1-160 | head -20\necho \"== s03/encoder\"; find state -maxdepth 3 -name '*.db' -size +1k 2>/dev/null | head -8; which sqlite3 rclone gdrive 2>&1 | head; python3 -c \"import psutil,requests;print('psutil+requests ok')\" 2>&1 | tail -1\necho \"== cascade\"; cat channel/cascade_ik_cmd.txt | cut -c1-300; tail -n 3 channel/ik_cascade.log | cut -c1-200\necho \"== release/mut\"; ls ops 2>/dev/null | head -30\n"
  }
 ]
