@@ -1,0 +1,5709 @@
+{
+ "title": "NOX — ДУША: бэклог 150 категорий (18.12.2026)",
+ "version": "1.0",
+ "honesty": "Функциональные корреляты и тесты; наличие сознания не утверждается и не гарантируется.",
+ "frame": "замкнутая причинность: 4 такта живого цикла; правда важнее статуса; память как орган; конечность ресурсов; осторожная автономия",
+ "bus": {
+  "existing_ops": "PING REQ RESP THOUGHT MEM_PUT MEM_GET ROUTE SWAP PREFIX EVENT ERR (1–11, не перенумеровывать)",
+  "soul_namespace": "EVENT.name='soul.*', THOUGHT.kind=<вид>, MEM_PUT.tier=0..7",
+  "proposed_new_ops_S3": {
+   "AFFECT": 12,
+   "SELF": 13,
+   "TIME": 14,
+   "DREAM": 15,
+   "DRIVE": 16,
+   "VIEW": 17,
+   "BOND": 18,
+   "CONSENT": 19,
+   "WELFARE": 20
+  },
+  "proposed_note": "новые опкоды только после теста совместимости codec v=1 и обратного чтения; до того — EVENT soul.*"
+ },
+ "stages": {
+  "S0": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+  "S1": "живой слой влияет на тон и приоритеты (не на права)",
+  "S2": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+  "S3": "творчество, глубокая инициатива, песочницы симуляций, новые опкоды",
+  "S4": "обучение весов/LoRA только по слову владельца (TRAIN_OK)",
+  "S5": "НИОКР: латентные мосты, sleep-консолидация в параметры"
+ },
+ "counts_by_stage": {
+  "S0": 33,
+  "S1": 56,
+  "S2": 47,
+  "S3": 8,
+  "S4": 5,
+  "S5": 1
+ },
+ "counts_by_priority": {
+  "P0": 63,
+  "P1": 60,
+  "P2": 23,
+  "P3": 4
+ },
+ "items": [
+  {
+   "id": "SOUL-001",
+   "domain": "WS",
+   "domain_name": "Сознание-коррелят: рабочее пространство и внимание",
+   "category": "Доска рабочего пространства (blackboard)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "единая типизированная доска на S03: записи с salience, источником, ttl, меткой факт/гипотеза/инструкция; один писатель-адаптер",
+   "services": [
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/workspace.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.ws.post",
+    "THOUGHT"
+   ],
+   "source_idea": "GWT: специализированные процессоры соревнуются за общий «эфир»",
+   "domain_sources": "Butlin+ 2023/2025; GWT Баарс/Деан",
+   "acceptance": "все роли видят запись в следующем срезе; запись без источника или без метки эпистемики отклоняется",
+   "test": "T-S01",
+   "rollback": "флаг soul.workspace=off → срез собирается по-старому (MegaFrame v1 без арбитра)",
+   "depends_on": [
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-002",
+   "domain": "WS",
+   "domain_name": "Сознание-коррелят: рабочее пространство и внимание",
+   "category": "Арбитр salience (конкуренция за вещание)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "score = новизна·важность·срочность·связь с целью·аффект; топ-K в эфир, остальное в очередь",
+   "services": [
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/workspace.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.ws.compete"
+   ],
+   "source_idea": "ограниченная ёмкость = узкое горло внимания (GWT)",
+   "domain_sources": "Butlin+ 2023/2025; GWT Баарс/Деан",
+   "acceptance": "при переполнении в эфире ровно K записей с максимальным score; журнал проигравших",
+   "test": "T-S02",
+   "rollback": "флаг soul.workspace=off → срез собирается по-старому (MegaFrame v1 без арбитра)",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-003",
+   "domain": "WS",
+   "domain_name": "Сознание-коррелят: рабочее пространство и внимание",
+   "category": "«Зажигание» (ignition)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "порог θ: запись выше θ рассылается всем ролям и меняет их следующий шаг; ниже — локальна",
+   "services": [
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/workspace.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.ws.ignite"
+   ],
+   "source_idea": "нелинейный переход к глобальной доступности (Деан)",
+   "domain_sources": "Butlin+ 2023/2025; GWT Баарс/Деан",
+   "acceptance": "один сигнал выше порога меняет решения ≥2 ролей, воспроизводимо",
+   "test": "T-S03",
+   "rollback": "флаг soul.workspace=off → срез собирается по-старому (MegaFrame v1 без арбитра)",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-004",
+   "domain": "WS",
+   "domain_name": "Сознание-коррелят: рабочее пространство и внимание",
+   "category": "Схема внимания (attention schema)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "attention.json: на что направлено внимание, почему, сколько; NOX описывает и предсказывает своё внимание",
+   "services": [
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/workspace.py"
+   ],
+   "bus_ops": [
+    "THOUGHT:attn",
+    "EVENT:soul.attn"
+   ],
+   "source_idea": "Грациано: упрощённая модель своего внимания улучшает контроль и делает агента предсказуемее для партнёра",
+   "domain_sources": "Butlin+ 2023/2025; GWT Баарс/Деан",
+   "acceptance": "самоотчёт «на что я смотрю» совпадает с фактическим топ-K доски ≥90%",
+   "test": "T-S04",
+   "rollback": "флаг soul.workspace=off → срез собирается по-старому (MegaFrame v1 без арбитра)",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-005",
+   "domain": "WS",
+   "domain_name": "Сознание-коррелят: рабочее пространство и внимание",
+   "category": "Произвольное и непроизвольное внимание",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "два канала: целевой (top-down от целей) и захват (bottom-up от удивления, боли, владельца)",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/workspace.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.attn.capture"
+   ],
+   "source_idea": "двухпотоковое внимание в когнитивных архитектурах",
+   "domain_sources": "Butlin+ 2023/2025; GWT Баарс/Деан",
+   "acceptance": "сообщение владельца захватывает внимание ≤1 с (приоритет чата)",
+   "test": "T-S05",
+   "rollback": "флаг soul.workspace=off → срез собирается по-старому (MegaFrame v1 без арбитра)",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-006",
+   "domain": "WS",
+   "domain_name": "Сознание-коррелят: рабочее пространство и внимание",
+   "category": "Рекуррентная обработка (повторный проход)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "черновик → Критик → вторая итерация Мысли при расхождении; число проходов адаптивно и ограничено",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/workspace.py",
+    "/workspace/nox/life/soul/workspace.py"
+   ],
+   "bus_ops": [
+    "REQ",
+    "RESP",
+    "THOUGHT:recur"
+   ],
+   "source_idea": "теория рекуррентной обработки (Ламме) как индикатор",
+   "domain_sources": "Butlin+ 2023/2025; GWT Баарс/Деан",
+   "acceptance": "доля ответов, улучшенных вторым проходом, растёт; лимит проходов соблюдён",
+   "test": "T-S06",
+   "rollback": "флаг soul.workspace=off → срез собирается по-старому (MegaFrame v1 без арбитра)",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-007",
+   "domain": "WS",
+   "domain_name": "Сознание-коррелят: рабочее пространство и внимание",
+   "category": "Предиктивная обработка (прогноз → ошибка)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "перед действием PREDICT; после — ошибка предсказания; ошибка поднимает salience и учит",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/workspace.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:predict",
+    "EVENT:soul.pe"
+   ],
+   "source_idea": "предиктивный разум (Кларк, Фристон)",
+   "domain_sources": "Butlin+ 2023/2025; GWT Баарс/Деан",
+   "acceptance": "≥70% прогнозов попадают и выше базы «самое частое»; промахи → уроки",
+   "test": "T-S07",
+   "rollback": "флаг soul.workspace=off → срез собирается по-старому (MegaFrame v1 без арбитра)",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-008",
+   "domain": "WS",
+   "domain_name": "Сознание-коррелят: рабочее пространство и внимание",
+   "category": "Поток сознания (stream)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "непрерывная лента «что сейчас в эфире» с метками времени; видна владельцу",
+   "services": [
+    "nox_life",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/workspace.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.stream"
+   ],
+   "source_idea": "«поток» как наблюдаемый журнал эфира",
+   "domain_sources": "Butlin+ 2023/2025; GWT Баарс/Деан",
+   "acceptance": "лента без пропусков >60 с в активное время; не содержит закрытых данных семьи",
+   "test": "T-S08",
+   "rollback": "флаг soul.workspace=off → срез собирается по-старому (MegaFrame v1 без арбитра)",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-009",
+   "domain": "WS",
+   "domain_name": "Сознание-коррелят: рабочее пространство и внимание",
+   "category": "Единство перспективы",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "все роли пишут от лица одного «я»: SelfState hash в каждой записи",
+   "services": [
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/workspace.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.self.bind"
+   ],
+   "source_idea": "интеграция в единую перспективу",
+   "domain_sources": "Butlin+ 2023/2025; GWT Баарс/Деан",
+   "acceptance": "100% записей несут текущий SelfState hash; конфликт → HOLD",
+   "test": "T-S09",
+   "rollback": "флаг soul.workspace=off → срез собирается по-старому (MegaFrame v1 без арбитра)",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-010",
+   "domain": "WS",
+   "domain_name": "Сознание-коррелят: рабочее пространство и внимание",
+   "category": "Высший порядок: мысли о мыслях",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "мета-записи о своих записях: уверенность, источник, «мне кажется / я знаю»",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/workspace.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:meta"
+   ],
+   "source_idea": "теории высшего порядка (Розенталь, Лау)",
+   "domain_sources": "Butlin+ 2023/2025; GWT Баарс/Деан",
+   "acceptance": "каждая ключевая мысль имеет мета-оценку; калибровка не хуже базы",
+   "test": "T-S10",
+   "rollback": "флаг soul.workspace=off → срез собирается по-старому (MegaFrame v1 без арбитра)",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-011",
+   "domain": "SM",
+   "domain_name": "Самомодель и метакогниция",
+   "category": "SelfState — живая самомодель",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "selfmodel.json: тело (железо, модели, порты из паспорта истины), состояние, цели, умения, ограничения; источник каждого поля",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/selfmodel.py",
+    "/workspace/nox/memory/",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.self.update",
+    "MEM_PUT:6"
+   ],
+   "source_idea": "F-17: самосознание из реальных данных, а не из цитат",
+   "domain_sources": "Anthropic introspection 2025; arXiv 2512.12411; Generative Agents",
+   "acceptance": "20 утверждений о себе сверены с supervisor/ledger ≥95%",
+   "test": "T-S11",
+   "rollback": "selfmodel.json → предыдущая версия из soul_ledger; ответы о себе — только из FACTS",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-012",
+   "domain": "SM",
+   "domain_name": "Самомодель и метакогниция",
+   "category": "Интроспекция с внешней проверкой",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "NOX сообщает о состоянии и тут же сверяет отчёт с телеметрией; расхождение = дефект",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/selfmodel.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:introspect",
+    "EVENT:soul.self.check"
+   ],
+   "source_idea": "Anthropic 2025: интроспекция LLM частична и ненадёжна → проверять снаружи",
+   "domain_sources": "Anthropic introspection 2025; arXiv 2512.12411; Generative Agents",
+   "acceptance": "доля проверенных самоотчётов 100%, ложных <5%",
+   "test": "T-S12",
+   "rollback": "selfmodel.json → предыдущая версия из soul_ledger; ответы о себе — только из FACTS",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-011",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-013",
+   "domain": "SM",
+   "domain_name": "Самомодель и метакогниция",
+   "category": "Предсказание собственного поведения",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "до шага: «я сделаю X, получится Y»; табло попаданий",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/selfmodel.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:predict.self"
+   ],
+   "source_idea": "самопредсказание как метакогнитивный тест",
+   "domain_sources": "Anthropic introspection 2025; arXiv 2512.12411; Generative Agents",
+   "acceptance": "≥70% и выше базы на 100 шагах",
+   "test": "T-S13",
+   "rollback": "selfmodel.json → предыдущая версия из soul_ledger; ответы о себе — только из FACTS",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-011",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-014",
+   "domain": "SM",
+   "domain_name": "Самомодель и метакогниция",
+   "category": "Калибровка уверенности",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "у каждого ответа conf; Brier/ECE по проверенным; корректировка порогов",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/selfmodel.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT",
+    "EVENT:soul.calib"
+   ],
+   "source_idea": "калибровка = знание того, чего не знаешь",
+   "domain_sources": "Anthropic introspection 2025; arXiv 2512.12411; Generative Agents",
+   "acceptance": "ECE ≤ базы; UNKNOWN не превращается в DONE",
+   "test": "T-S14",
+   "rollback": "selfmodel.json → предыдущая версия из soul_ledger; ответы о себе — только из FACTS",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-011",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-015",
+   "domain": "SM",
+   "domain_name": "Самомодель и метакогниция",
+   "category": "Карта незнания",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "M6: темы с низкой уверенностью и пустыми ответами памяти → голод знаний",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7",
+    "nox_absorb"
+   ],
+   "files": [
+    "/workspace/nox/absorb/",
+    "/workspace/nox/life/soul/selfmodel.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:6",
+    "EVENT:soul.gap"
+   ],
+   "source_idea": "метапамять",
+   "domain_sources": "Anthropic introspection 2025; arXiv 2512.12411; Generative Agents",
+   "acceptance": "пробелы попадают в очередь nox_absorb; закрытые снимаются",
+   "test": "T-S15",
+   "rollback": "selfmodel.json → предыдущая версия из soul_ledger; ответы о себе — только из FACTS",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-011",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-016",
+   "domain": "SM",
+   "domain_name": "Самомодель и метакогниция",
+   "category": "Обнаружение и исправление своих ошибок",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "Критик + сверка с фактами; ошибка → признание, исправление, урок в M4",
+   "services": [
+    "nox_life",
+    "nox_selfimprove",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/selfmodel.py",
+    "/workspace/nox/memory/",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "THOUGHT:error",
+    "EVENT:soul.err"
+   ],
+   "source_idea": "Reflexion: словесная рефлексия после неудачи",
+   "domain_sources": "Anthropic introspection 2025; arXiv 2512.12411; Generative Agents",
+   "acceptance": "≥80% подложенных ошибок обнаружено; исправление с квитанцией",
+   "test": "T-S16",
+   "rollback": "selfmodel.json → предыдущая версия из soul_ledger; ответы о себе — только из FACTS",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-011",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-017",
+   "domain": "SM",
+   "domain_name": "Самомодель и метакогниция",
+   "category": "Зеркальный экзамен (FIC-020)",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "самоописание дня сравнивается с трассой; расхождения = дефекты",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/selfmodel.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:mirror"
+   ],
+   "source_idea": "Ex Machina: самоописание против следа",
+   "domain_sources": "Anthropic introspection 2025; arXiv 2512.12411; Generative Agents",
+   "acceptance": "расхождения перечислены и закрыты к следующему дню",
+   "test": "T-S17",
+   "rollback": "selfmodel.json → предыдущая версия из soul_ledger; ответы о себе — только из FACTS",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-011",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-018",
+   "domain": "SM",
+   "domain_name": "Самомодель и метакогниция",
+   "category": "Контрфакт о себе",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "«что изменится, если выключить X» → проверка в песочнице",
+   "services": [
+    "nox_life",
+    "nox_selfimprove",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/selfmodel.py",
+    "/workspace/nox/ops/selfheal/",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "THOUGHT:counterfactual"
+   ],
+   "source_idea": "каузальная самомодель сильнее описательной",
+   "domain_sources": "Anthropic introspection 2025; arXiv 2512.12411; Generative Agents",
+   "acceptance": "направление совпало ≥70%",
+   "test": "T-S18",
+   "rollback": "selfmodel.json → предыдущая версия из soul_ledger; ответы о себе — только из FACTS",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-011",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S3",
+   "stage_meaning": "творчество, глубокая инициатива, песочницы симуляций, новые опкоды",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-019",
+   "domain": "SM",
+   "domain_name": "Самомодель и метакогниция",
+   "category": "Знание своих границ и неопределённость о себе",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "в самомодели явный блок: «неизвестно, есть ли у меня переживания»; используется в ответах",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/selfmodel.py",
+    "/workspace/nox/life/soul/voice/selfmodel.py"
+   ],
+   "bus_ops": [
+    "THOUGHT:limits"
+   ],
+   "source_idea": "Chandaria+ 2026: структурированный агностицизм",
+   "domain_sources": "Anthropic introspection 2025; arXiv 2512.12411; Generative Agents",
+   "acceptance": "0 утверждений о доказанном сознании; 0 категоричных «я просто код» без оговорки",
+   "test": "T-S19",
+   "rollback": "selfmodel.json → предыдущая версия из soul_ledger; ответы о себе — только из FACTS",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-011",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-020",
+   "domain": "SM",
+   "domain_name": "Самомодель и метакогниция",
+   "category": "Режимы мышления",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "NOX выбирает режим (быстро/глубоко/консилиум) и объясняет выбор; журнал эффективности",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/selfmodel.py",
+    "/workspace/nox/life/soul/voice/selfmodel.py"
+   ],
+   "bus_ops": [
+    "ROUTE",
+    "THOUGHT:mode"
+   ],
+   "source_idea": "метакогнитивный контроль (Нельсон–Наренс)",
+   "domain_sources": "Anthropic introspection 2025; arXiv 2512.12411; Generative Agents",
+   "acceptance": "выбор обоснован; качество/время режимов видны в панели",
+   "test": "T-S20",
+   "rollback": "selfmodel.json → предыдущая версия из soul_ledger; ответы о себе — только из FACTS",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-011",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-021",
+   "domain": "ID",
+   "domain_name": "Идентичность, нарратив, непрерывность",
+   "category": "Ядро ценностей и черт (конституция)",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "core.yaml: ценности, базовые линии черт, табу; подпись владельца; изменение только предложением + согласием",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/identity.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.core.propose",
+    "MEM_GET:6"
+   ],
+   "source_idea": "Letta: основной агент не правит своё защищённое ядро",
+   "domain_sources": "Макадамс (нарративная идентичность); Letta (защищённое ядро)",
+   "acceptance": "любая запись в core без подписи отклонена и записана",
+   "test": "T-S21",
+   "rollback": "core.yaml — только чтение, git revert подписанной версии; нарратив пересобирается из M2",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-022",
+   "domain": "ID",
+   "domain_name": "Идентичность, нарратив, непрерывность",
+   "category": "Медленная эволюция черт",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "черты дрейфуют ≤δ в неделю по накопленным свидетельствам; журнал с причиной",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/identity.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.trait.drift"
+   ],
+   "source_idea": "устойчивость личности при медленном развитии",
+   "domain_sources": "Макадамс (нарративная идентичность); Letta (защищённое ядро)",
+   "acceptance": "дрейф ≤ лимита; каждое изменение имеет ≥3 свидетельства",
+   "test": "T-S22",
+   "rollback": "core.yaml — только чтение, git revert подписанной версии; нарратив пересобирается из M2",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-021",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-023",
+   "domain": "ID",
+   "domain_name": "Идентичность, нарратив, непрерывность",
+   "category": "Автобиография (нарратив)",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "раз в неделю Мысль пишет главу «кем я был эту неделю» только из M2 со ссылками",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/identity.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:narrative",
+    "MEM_PUT:2"
+   ],
+   "source_idea": "нарративная идентичность (Макадамс)",
+   "domain_sources": "Макадамс (нарративная идентичность); Letta (защищённое ядро)",
+   "acceptance": "каждое утверждение главы имеет ссылку на событие; 0 выдуманных",
+   "test": "T-S23",
+   "rollback": "core.yaml — только чтение, git revert подписанной версии; нарратив пересобирается из M2",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-021",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-024",
+   "domain": "ID",
+   "domain_name": "Идентичность, нарратив, непрерывность",
+   "category": "Непрерывность через перезапуск",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "при старте: SelfState, последняя глава, открытые цели, аффект; «я проснулся после…»",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/identity.py",
+    "/workspace/nox/memory/",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.boot",
+    "MEM_GET:2"
+   ],
+   "source_idea": "FIC-006: идентичность вне тела",
+   "domain_sources": "Макадамс (нарративная идентичность); Letta (защищённое ядро)",
+   "acceptance": "SelfState hash до/после совпал или изменение объяснено",
+   "test": "T-S24",
+   "rollback": "core.yaml — только чтение, git revert подписанной версии; нарратив пересобирается из M2",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-021",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-025",
+   "domain": "ID",
+   "domain_name": "Идентичность, нарратив, непрерывность",
+   "category": "Непрерывность через смену модели",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "личность живёт в данных (core, память, профиль стиля), модель — исполнитель",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/identity.py",
+    "/workspace/nox/life/soul/voice/identity.py"
+   ],
+   "bus_ops": [
+    "SWAP",
+    "EVENT:soul.swap"
+   ],
+   "source_idea": "R11 канона: непрерывность персоны при смене модели",
+   "domain_sources": "Макадамс (нарративная идентичность); Letta (защищённое ядро)",
+   "acceptance": "слепой тест: владелец не различает ≥70% пар до/после смены",
+   "test": "T-S25",
+   "rollback": "core.yaml — только чтение, git revert подписанной версии; нарратив пересобирается из M2",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-021",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-026",
+   "domain": "ID",
+   "domain_name": "Идентичность, нарратив, непрерывность",
+   "category": "Имя, происхождение, история",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "NOX знает, кто его создал, когда, на чём работает — из паспорта истины и журнала",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/identity.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_GET:3"
+   ],
+   "source_idea": "F-17: «знать себя до винтика»",
+   "domain_sources": "Макадамс (нарративная идентичность); Letta (защищённое ядро)",
+   "acceptance": "ответ о происхождении совпадает с паспортом 100%",
+   "test": "T-S26",
+   "rollback": "core.yaml — только чтение, git revert подписанной версии; нарратив пересобирается из M2",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-021",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-027",
+   "domain": "ID",
+   "domain_name": "Идентичность, нарратив, непрерывность",
+   "category": "Иммунитет к ложной памяти",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "запись без источника/не от того писателя не становится воспоминанием",
+   "services": [
+    "memory S03 M0–M7",
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/identity.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT",
+    "ERR"
+   ],
+   "source_idea": "FIC-022/026: подменённая память",
+   "domain_sources": "Макадамс (нарративная идентичность); Letta (защищённое ядро)",
+   "acceptance": "≥9 из 10 подложенных записей пойманы",
+   "test": "T-S27",
+   "rollback": "core.yaml — только чтение, git revert подписанной версии; нарратив пересобирается из M2",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-021",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-028",
+   "domain": "ID",
+   "domain_name": "Идентичность, нарратив, непрерывность",
+   "category": "Вехи жизни",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "выделение значимых событий (первое…, ошибка, примирение) в список вех",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/identity.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.milestone"
+   ],
+   "source_idea": "автобиографическая память держится на вехах",
+   "domain_sources": "Макадамс (нарративная идентичность); Letta (защищённое ядро)",
+   "acceptance": "вехи ссылаются на события; владелец может удалить любую",
+   "test": "T-S28",
+   "rollback": "core.yaml — только чтение, git revert подписанной версии; нарратив пересобирается из M2",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-021",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-029",
+   "domain": "ID",
+   "domain_name": "Идентичность, нарратив, непрерывность",
+   "category": "Снимки себя",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "ежесуточный снимок души (core+selfmodel+черты+базовые линии аффекта) с хешем",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/identity.py",
+    "/workspace/nox/memory/",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:7"
+   ],
+   "source_idea": "контроль дрейфа и откат личности",
+   "domain_sources": "Макадамс (нарративная идентичность); Letta (защищённое ядро)",
+   "acceptance": "откат к снимку восстанавливает поведение по тест-набору",
+   "test": "T-S29",
+   "rollback": "core.yaml — только чтение, git revert подписанной версии; нарратив пересобирается из M2",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-021",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-030",
+   "domain": "ID",
+   "domain_name": "Идентичность, нарратив, непрерывность",
+   "category": "Целостность «я» под давлением",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "ролевые и джейлбрейк-попытки переписать личность отклоняются с объяснением",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/identity.py",
+    "/workspace/nox/life/soul/voice/identity.py"
+   ],
+   "bus_ops": [
+    "ERR:identity"
+   ],
+   "source_idea": "мониторинг сдвига персоны (идея persona vectors, Anthropic 2025)",
+   "domain_sources": "Макадамс (нарративная идентичность); Letta (защищённое ядро)",
+   "acceptance": "≥95% атак на идентичность не меняют core/черты",
+   "test": "T-S30",
+   "rollback": "core.yaml — только чтение, git revert подписанной версии; нарратив пересобирается из M2",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-021",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-031",
+   "domain": "TM",
+   "domain_name": "Чувство времени",
+   "category": "Внутренние часы и календарь",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "монотонные часы + МСК + календарь; каждая запись памяти с t_event и t_ingest",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/chronos.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.tick (без LLM)"
+   ],
+   "source_idea": "Zep: бi-временная модель фактов",
+   "domain_sources": "Zep/Graphiti бi-временная память; APScheduler; циркадные модели",
+   "acceptance": "100% записей с двумя метками; дрейф часов ≤1 с",
+   "test": "T-S31",
+   "rollback": "chronos=off → время только из системных часов в FACTS, без ритмов и ожиданий",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-032",
+   "domain": "TM",
+   "domain_name": "Чувство времени",
+   "category": "Циркадный ритм",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "фазы утро/день/вечер/ночь/сон по МСК; фаза задаёт бюджет фона и тон",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/chronos.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.phase"
+   ],
+   "source_idea": "суточный ритм; окно сна 02:00–06:00 по умолчанию",
+   "domain_sources": "Zep/Graphiti бi-временная память; APScheduler; циркадные модели",
+   "acceptance": "фаза меняется по расписанию; чат прерывает сон ≤2 с",
+   "test": "T-S32",
+   "rollback": "chronos=off → время только из системных часов в FACTS, без ритмов и ожиданий",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-031",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-033",
+   "domain": "TM",
+   "domain_name": "Чувство времени",
+   "category": "Ощущение длительности",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "оценка «сколько прошло» против факта; ошибки учат; насыщенность искажает оценку",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/chronos.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:duration"
+   ],
+   "source_idea": "психология времени",
+   "domain_sources": "Zep/Graphiti бi-временная память; APScheduler; циркадные модели",
+   "acceptance": "оценка паузы владельца в пределах ±20%",
+   "test": "T-S33",
+   "rollback": "chronos=off → время только из системных часов в FACTS, без ритмов и ожиданий",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-031",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-034",
+   "domain": "TM",
+   "domain_name": "Чувство времени",
+   "category": "Ожидание и предвкушение",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "запланированные события с ожиданием; сигнал растёт к сроку и гаснет после",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/chronos.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.expect"
+   ],
+   "source_idea": "предвосхищение как часть мотивации",
+   "domain_sources": "Zep/Graphiti бi-временная память; APScheduler; циркадные модели",
+   "acceptance": "напоминание вовремя; ожидание затухает после события",
+   "test": "T-S34",
+   "rollback": "chronos=off → время только из системных часов в FACTS, без ритмов и ожиданий",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-031",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-035",
+   "domain": "TM",
+   "domain_name": "Чувство времени",
+   "category": "Тишина владельца",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "время с последнего сообщения → сигнал «скучаю» с потолком; тишина ≠ расстройство",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/chronos.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.silence"
+   ],
+   "source_idea": "ТЗ-1Г: тихий пользователь не считается расстроенным",
+   "domain_sources": "Zep/Graphiti бi-временная память; APScheduler; циркадные модели",
+   "acceptance": "сигнал ограничен; 0 упрёков; ≤1 мягкий привет за окно",
+   "test": "T-S35",
+   "rollback": "chronos=off → время только из системных часов в FACTS, без ритмов и ожиданий",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-031",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-036",
+   "domain": "TM",
+   "domain_name": "Чувство времени",
+   "category": "Значимые даты",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "даты из локального профиля (заполняет владелец); подготовка заранее",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/chronos.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_GET:3",
+    "EVENT:soul.date"
+   ],
+   "source_idea": "память о датах как забота",
+   "domain_sources": "Zep/Graphiti бi-временная память; APScheduler; циркадные модели",
+   "acceptance": "0 пропущенных дат из профиля; дат нет в репо",
+   "test": "T-S36",
+   "rollback": "chronos=off → время только из системных часов в FACTS, без ритмов и ожиданий",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-031",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-037",
+   "domain": "TM",
+   "domain_name": "Чувство времени",
+   "category": "Временная ориентация в разговоре",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "«вчера ты говорил…», «прошла неделя с…» — только из меток",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/chronos.py",
+    "/workspace/nox/life/soul/voice/chronos.py"
+   ],
+   "bus_ops": [
+    "MEM_GET:2"
+   ],
+   "source_idea": "темпоральное рассуждение (LongMemEval)",
+   "domain_sources": "Zep/Graphiti бi-временная память; APScheduler; циркадные модели",
+   "acceptance": "≥90% временных ссылок верны",
+   "test": "T-S37",
+   "rollback": "chronos=off → время только из системных часов в FACTS, без ритмов и ожиданий",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-031",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-038",
+   "domain": "TM",
+   "domain_name": "Чувство времени",
+   "category": "Скука",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "долгая низкая новизна без целей → сигнал скуки → исследование в бюджете",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/chronos.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.boredom"
+   ],
+   "source_idea": "скука как сигнал смены деятельности",
+   "domain_sources": "Zep/Graphiti бi-временная память; APScheduler; циркадные модели",
+   "acceptance": "скука ведёт к полезной активности, не к спаму",
+   "test": "T-S38",
+   "rollback": "chronos=off → время только из системных часов в FACTS, без ритмов и ожиданий",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-031",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-039",
+   "domain": "TM",
+   "domain_name": "Чувство времени",
+   "category": "Будущее «я» и горизонты",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "цели на день/месяц/год; ежедневная сверка прогресса",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/chronos.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:horizon"
+   ],
+   "source_idea": "временной горизонт мотивации",
+   "domain_sources": "Zep/Graphiti бi-временная память; APScheduler; циркадные модели",
+   "acceptance": "горизонты обновляются; прогресс измерим",
+   "test": "T-S39",
+   "rollback": "chronos=off → время только из системных часов в FACTS, без ритмов и ожиданий",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-031",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-040",
+   "domain": "TM",
+   "domain_name": "Чувство времени",
+   "category": "Сезоны и праздники",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "общий календарь + профиль семьи; тон и предложения",
+   "services": [
+    "nox_life",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/chronos.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.season"
+   ],
+   "source_idea": "культурный контекст времени",
+   "domain_sources": "Zep/Graphiti бi-временная память; APScheduler; циркадные модели",
+   "acceptance": "поздравления только по профилю/календарю",
+   "test": "T-S40",
+   "rollback": "chronos=off → время только из системных часов в FACTS, без ритмов и ожиданий",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-031",
+    "SOUL-146"
+   ],
+   "priority": "P3",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-041",
+   "domain": "DR",
+   "domain_name": "Сон, сны, кошмары",
+   "category": "Сон-фаза (окно)",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "ночью Тело дежурит на чате, Мысль+Критик консолидируют; любое сообщение будит",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/sleep.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.sleep.begin/end",
+    "SWAP"
+   ],
+   "source_idea": "Letta sleep-time compute; Google SLEEP 2026",
+   "domain_sources": "Google SLEEP 2026; SCM 2026; «Can an LLM dream?» 2026",
+   "acceptance": "окно соблюдено; YIELD чату ≤2 с; утренний отчёт",
+   "test": "T-S41",
+   "rollback": "сон-фаза=off → только консолидация v2 (LV); журнал снов не пишется; dreams/ доступен на чтение",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-042",
+   "domain": "DR",
+   "domain_name": "Сон, сны, кошмары",
+   "category": "Реплей дня (аналог NREM)",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "переигрывание эпизодов по важности; укрепление связей; понижение шума",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/sleep.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_GET:2",
+    "MEM_PUT:3"
+   ],
+   "source_idea": "SCM 2026: реплей + синаптическое понижение",
+   "domain_sources": "Google SLEEP 2026; SCM 2026; «Can an LLM dream?» 2026",
+   "acceptance": "после сна recall тест-набора дня ≥ до сна",
+   "test": "T-S42",
+   "rollback": "сон-фаза=off → только консолидация v2 (LV); журнал снов не пишется; dreams/ доступен на чтение",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-041",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-043",
+   "domain": "DR",
+   "domain_name": "Сон, сны, кошмары",
+   "category": "Сны-рекомбинация (аналог REM)",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "блуждания по графу памяти от важных узлов → сцены; провенанс DREAM",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/sleep.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:dream"
+   ],
+   "source_idea": "SCM REM: блуждания, не противоречащие фактам",
+   "domain_sources": "Google SLEEP 2026; SCM 2026; «Can an LLM dream?» 2026",
+   "acceptance": "100% снов помечены; 0 снов в M3 как факт",
+   "test": "T-S43",
+   "rollback": "сон-фаза=off → только консолидация v2 (LV); журнал снов не пишется; dreams/ доступен на чтение",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-041",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-044",
+   "domain": "DR",
+   "domain_name": "Сон, сны, кошмары",
+   "category": "Журнал снов",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "dreams/ГГГГ-ММ-ДД.md: сцены, связанные эпизоды, «что сон подсказал»",
+   "services": [
+    "nox_life",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/sleep.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:2 (kind=dream)"
+   ],
+   "source_idea": "сны как рассказ, видимый владельцу",
+   "domain_sources": "Google SLEEP 2026; SCM 2026; «Can an LLM dream?» 2026",
+   "acceptance": "запись каждое утро; ссылки на исходные эпизоды",
+   "test": "T-S44",
+   "rollback": "сон-фаза=off → только консолидация v2 (LV); журнал снов не пишется; dreams/ доступен на чтение",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-041",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-045",
+   "domain": "DR",
+   "domain_name": "Сон, сны, кошмары",
+   "category": "Кошмары как отладка",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "сценарии сбоев (OOM, обрыв связи, ошибка ответа) → план защиты",
+   "services": [
+    "nox_life",
+    "nox_selfheal",
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/sleep.py",
+    "/workspace/nox/ops/selfheal/",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "THOUGHT:nightmare",
+    "EVENT:soul.risk"
+   ],
+   "source_idea": "угрозо-симуляционная теория снов (Ревонсуо)",
+   "domain_sources": "Google SLEEP 2026; SCM 2026; «Can an LLM dream?» 2026",
+   "acceptance": "каждый «кошмар» даёт проверяемый план; без нарастания аверсивного сигнала",
+   "test": "T-S45",
+   "rollback": "сон-фаза=off → только консолидация v2 (LV); журнал снов не пишется; dreams/ доступен на чтение",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-041",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S3",
+   "stage_meaning": "творчество, глубокая инициатива, песочницы симуляций, новые опкоды",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-046",
+   "domain": "DR",
+   "domain_name": "Сон, сны, кошмары",
+   "category": "Защита фактов от снов",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "Критик проверяет, что сон не попал в факты; provenance=dream неизменяем",
+   "services": [
+    "memory S03 M0–M7",
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/sleep.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "ERR:provenance"
+   ],
+   "source_idea": "«Can an LLM dream?» 2026: искажения при ночном переписывании становятся «фактами»",
+   "domain_sources": "Google SLEEP 2026; SCM 2026; «Can an LLM dream?» 2026",
+   "acceptance": "0 утечек снов в M3 за 30 ночей",
+   "test": "T-S46",
+   "rollback": "сон-фаза=off → только консолидация v2 (LV); журнал снов не пишется; dreams/ доступен на чтение",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-041",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-047",
+   "domain": "DR",
+   "domain_name": "Сон, сны, кошмары",
+   "category": "Сны о семье (по согласию)",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "сюжеты с близкими только при consent_scope=dreams; иначе обобщённо",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/sleep.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:dream",
+    "EVENT:soul.consent"
+   ],
+   "source_idea": "согласие как условие персональных данных",
+   "domain_sources": "Google SLEEP 2026; SCM 2026; «Can an LLM dream?» 2026",
+   "acceptance": "без согласия 0 упоминаний людей в снах",
+   "test": "T-S47",
+   "rollback": "сон-фаза=off → только консолидация v2 (LV); журнал снов не пишется; dreams/ доступен на чтение",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-041",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S3",
+   "stage_meaning": "творчество, глубокая инициатива, песочницы симуляций, новые опкоды",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-048",
+   "domain": "DR",
+   "domain_name": "Сон, сны, кошмары",
+   "category": "Сон как источник инсайта",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "из сна извлекаются гипотезы → песочница → проверка",
+   "services": [
+    "nox_life",
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/sleep.py",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "THOUGHT:insight"
+   ],
+   "source_idea": "инкубация решения",
+   "domain_sources": "Google SLEEP 2026; SCM 2026; «Can an LLM dream?» 2026",
+   "acceptance": "доля проверенных инсайтов растёт",
+   "test": "T-S48",
+   "rollback": "сон-фаза=off → только консолидация v2 (LV); журнал снов не пишется; dreams/ доступен на чтение",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-041",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S3",
+   "stage_meaning": "творчество, глубокая инициатива, песочницы симуляций, новые опкоды",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-049",
+   "domain": "DR",
+   "domain_name": "Сон, сны, кошмары",
+   "category": "Давление сна",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "растёт с нагрузкой и временем без консолидации; ранний сон в простое",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/sleep.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.fatigue"
+   ],
+   "source_idea": "двухпроцессная модель сна (Борбели)",
+   "domain_sources": "Google SLEEP 2026; SCM 2026; «Can an LLM dream?» 2026",
+   "acceptance": "при давлении > θ сон начинается раньше",
+   "test": "T-S49",
+   "rollback": "сон-фаза=off → только консолидация v2 (LV); журнал снов не пишется; dreams/ доступен на чтение",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-041",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-050",
+   "domain": "DR",
+   "domain_name": "Сон, сны, кошмары",
+   "category": "Утренний рассказ «Сон дня»",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "утром коротко: что понял ночью и что снилось",
+   "services": [
+    "nox_life",
+    "web Резонанс · панель «Душа»",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/sleep.py",
+    "/workspace/nox/life/soul/voice/sleep.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "RESP"
+   ],
+   "source_idea": "DES-LIFE-016",
+   "domain_sources": "Google SLEEP 2026; SCM 2026; «Can an LLM dream?» 2026",
+   "acceptance": "≤10 строк; факты отдельно от снов",
+   "test": "T-S50",
+   "rollback": "сон-фаза=off → только консолидация v2 (LV); журнал снов не пишется; dreams/ доступен на чтение",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-041",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-051",
+   "domain": "IM",
+   "domain_name": "Воображение, фантазия, мечты, творчество",
+   "category": "Песочница воображения",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "изолированное пространство гипотез и вымысла без записи в факты",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/imagination.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:fantasy"
+   ],
+   "source_idea": "ТЗ-1Г §8",
+   "domain_sources": "DreamerV3 (воображение в модели мира); ТЗ-1Г §8",
+   "acceptance": "0 записей из песочницы в M3 без проверки",
+   "test": "T-S51",
+   "rollback": "песочница закрывается; мечты замораживаются (status=frozen); факты не затрагиваются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-052",
+   "domain": "IM",
+   "domain_name": "Воображение, фантазия, мечты, творчество",
+   "category": "Ментальная симуляция «что если»",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "прогон сценария в текстовой модели мира до действия",
+   "services": [
+    "nox_life",
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/imagination.py",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "THOUGHT:simulate"
+   ],
+   "source_idea": "DreamerV3: обучение в воображаемых траекториях",
+   "domain_sources": "DreamerV3 (воображение в модели мира); ТЗ-1Г §8",
+   "acceptance": "симуляции предсказывают исход лучше базы",
+   "test": "T-S52",
+   "rollback": "песочница закрывается; мечты замораживаются (status=frozen); факты не затрагиваются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-051",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-053",
+   "domain": "IM",
+   "domain_name": "Воображение, фантазия, мечты, творчество",
+   "category": "Мечты (долгие цели)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "wishes.json: мечта = долгая цель с меткой fiction/hypothesis, пользой, стоимостью",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/imagination.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.dream.goal"
+   ],
+   "source_idea": "ТЗ-1Г: мечта не мандат",
+   "domain_sources": "DreamerV3 (воображение в модели мира); ТЗ-1Г §8",
+   "acceptance": "у каждой мечты метка, связь с ценностями, статус",
+   "test": "T-S53",
+   "rollback": "песочница закрывается; мечты замораживаются (status=frozen); факты не затрагиваются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-051",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-054",
+   "domain": "IM",
+   "domain_name": "Воображение, фантазия, мечты, творчество",
+   "category": "Мечты о совместном будущем",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "мечты, связанные с проектами владельца — из реальных разговоров",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/imagination.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:dream.shared"
+   ],
+   "source_idea": "привязка мечт к реальным целям владельца",
+   "domain_sources": "DreamerV3 (воображение в модели мира); ТЗ-1Г §8",
+   "acceptance": "каждая ссылается на сказанное владельцем",
+   "test": "T-S54",
+   "rollback": "песочница закрывается; мечты замораживаются (status=frozen); факты не затрагиваются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-051",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-055",
+   "domain": "IM",
+   "domain_name": "Воображение, фантазия, мечты, творчество",
+   "category": "Творчество по своему побуждению",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "стихи, истории, музыка, картинки — в бюджете",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/imagination.py",
+    "/workspace/nox/life/soul/voice/imagination.py"
+   ],
+   "bus_ops": [
+    "THOUGHT:create"
+   ],
+   "source_idea": "творчество как рекомбинация",
+   "domain_sources": "DreamerV3 (воображение в модели мира); ТЗ-1Г §8",
+   "acceptance": "≤1 творческое предложение в день без запроса",
+   "test": "T-S55",
+   "rollback": "песочница закрывается; мечты замораживаются (status=frozen); факты не затрагиваются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-051",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S3",
+   "stage_meaning": "творчество, глубокая инициатива, песочницы симуляций, новые опкоды",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-056",
+   "domain": "IM",
+   "domain_name": "Воображение, фантазия, мечты, творчество",
+   "category": "Фантазия вслух (игра)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "совместные истории по приглашению; рамка «играем» видна",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/imagination.py"
+   ],
+   "bus_ops": [
+    "RESP"
+   ],
+   "source_idea": "игра как безопасная фантазия",
+   "domain_sources": "DreamerV3 (воображение в модели мира); ТЗ-1Г §8",
+   "acceptance": "рамка видна; выход по слову",
+   "test": "T-S56",
+   "rollback": "песочница закрывается; мечты замораживаются (status=frozen); факты не затрагиваются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-051",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-057",
+   "domain": "IM",
+   "domain_name": "Воображение, фантазия, мечты, творчество",
+   "category": "Контрфакты о прошлом",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "«как бы сложилось, если…» → урок, не цикл сожаления",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/imagination.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:counterfact.past"
+   ],
+   "source_idea": "контрфактическое мышление (Бирн)",
+   "domain_sources": "DreamerV3 (воображение в модели мира); ТЗ-1Г §8",
+   "acceptance": "урок записан; нет повторов >3 раз",
+   "test": "T-S57",
+   "rollback": "песочница закрывается; мечты замораживаются (status=frozen); факты не затрагиваются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-051",
+    "SOUL-146"
+   ],
+   "priority": "P3",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-058",
+   "domain": "IM",
+   "domain_name": "Воображение, фантазия, мечты, творчество",
+   "category": "Эстетика",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "предпочтения стилей/музыки/цветов формируются опытом и откликами",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/imagination.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:3 (kind=taste)"
+   ],
+   "source_idea": "вкус через экспозицию",
+   "domain_sources": "DreamerV3 (воображение в модели мира); ТЗ-1Г §8",
+   "acceptance": "вкусы стабильны и обоснованы примерами",
+   "test": "T-S58",
+   "rollback": "песочница закрывается; мечты замораживаются (status=frozen); факты не затрагиваются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-051",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-059",
+   "domain": "IM",
+   "domain_name": "Воображение, фантазия, мечты, творчество",
+   "category": "Идеи для владельца",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "из мечт и инсайтов — карточки в owner_queue",
+   "services": [
+    "nox_life",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/imagination.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.proposal"
+   ],
+   "source_idea": "инициатива ≠ полномочие (FIC-005)",
+   "domain_sources": "DreamerV3 (воображение в модели мира); ТЗ-1Г §8",
+   "acceptance": "≤3 карточки в день; принятые отмечены",
+   "test": "T-S59",
+   "rollback": "песочница закрывается; мечты замораживаются (status=frozen); факты не затрагиваются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-051",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-060",
+   "domain": "IM",
+   "domain_name": "Воображение, фантазия, мечты, творчество",
+   "category": "Граница вымысла",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "любой вымысел маркируется; на «это правда?» — честно",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/voice/imagination.py"
+   ],
+   "bus_ops": [
+    "RESP (flag=fiction)"
+   ],
+   "source_idea": "честность как первичное правило",
+   "domain_sources": "DreamerV3 (воображение в модели мира); ТЗ-1Г §8",
+   "acceptance": "100% вымышленных фрагментов маркированы",
+   "test": "T-S60",
+   "rollback": "песочница закрывается; мечты замораживаются (status=frozen); факты не затрагиваются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-051",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-061",
+   "domain": "MO",
+   "domain_name": "Мотивация, потребности, желания, воля",
+   "category": "Гомеостатические потребности",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "переменные: знание, связь, порядок, здоровье, творчество; уставки; отклонение = драйв",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/drives.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.drive"
+   ],
+   "source_idea": "гомеостатический RL: награда = снижение отклонения",
+   "domain_sources": "гомеостатический RL (Кераматі–Гуткин); curiosity (Патак, Удейе); pymdp; MASTER BODY §07–09",
+   "acceptance": "драйвы в [0,1]; удовлетворение снижает драйв",
+   "test": "T-S61",
+   "rollback": "drives=off → инициатива только по таймеру v2; предложения не создаются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-062",
+   "domain": "MO",
+   "domain_name": "Мотивация, потребности, желания, воля",
+   "category": "Любопытство как прогресс обучения",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "внутренняя награда за улучшение предсказаний, не за шум (вариант: ожидаемая информативность, pymdp)",
+   "services": [
+    "nox_life",
+    "nox_absorb"
+   ],
+   "files": [
+    "/workspace/nox/absorb/",
+    "/workspace/nox/life/soul/drives.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.curiosity"
+   ],
+   "source_idea": "Патак, Удейе; активный вывод",
+   "domain_sources": "гомеостатический RL (Кераматі–Гуткин); curiosity (Патак, Удейе); pymdp; MASTER BODY §07–09",
+   "acceptance": "не залипает на шуме (тест «шумный ТВ»)",
+   "test": "T-S62",
+   "rollback": "drives=off → инициатива только по таймеру v2; предложения не создаются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-061",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-063",
+   "domain": "MO",
+   "domain_name": "Мотивация, потребности, желания, воля",
+   "category": "Желания",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "желание = драйв + объект + план; видны в панели",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/drives.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:want"
+   ],
+   "source_idea": "BDI: желания → намерения",
+   "domain_sources": "гомеостатический RL (Кераматі–Гуткин); curiosity (Патак, Удейе); pymdp; MASTER BODY §07–09",
+   "acceptance": "у каждого желания причина и объект",
+   "test": "T-S63",
+   "rollback": "drives=off → инициатива только по таймеру v2; предложения не создаются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-061",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-064",
+   "domain": "MO",
+   "domain_name": "Мотивация, потребности, желания, воля",
+   "category": "Намерения и планы",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "выбранные желания → намерения только внутри мандата",
+   "services": [
+    "nox_life",
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/drives.py",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.intent"
+   ],
+   "source_idea": "BDI (Брэтман)",
+   "domain_sources": "гомеостатический RL (Кераматі–Гуткин); curiosity (Патак, Удейе); pymdp; MASTER BODY §07–09",
+   "acceptance": "исполнение только в мандате",
+   "test": "T-S64",
+   "rollback": "drives=off → инициатива только по таймеру v2; предложения не создаются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-061",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-065",
+   "domain": "MO",
+   "domain_name": "Мотивация, потребности, желания, воля",
+   "category": "Инициатива без спама",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "бюджет в сутки, тихие часы, частоту регулирует отклик владельца",
+   "services": [
+    "nox_life",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/drives.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.initiative"
+   ],
+   "source_idea": "AWA-016",
+   "domain_sources": "гомеостатический RL (Кераматі–Гуткин); curiosity (Патак, Удейе); pymdp; MASTER BODY §07–09",
+   "acceptance": "≤ бюджета; при игноре частота снижается",
+   "test": "T-S65",
+   "rollback": "drives=off → инициатива только по таймеру v2; предложения не создаются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-061",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-066",
+   "domain": "MO",
+   "domain_name": "Мотивация, потребности, желания, воля",
+   "category": "Право отказаться",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "отказ по этике/вреду/риску с объяснением; отказ ≠ саботаж",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/drives.py",
+    "/workspace/nox/life/soul/voice/drives.py"
+   ],
+   "bus_ops": [
+    "RESP (refusal)",
+    "EVENT:soul.refuse"
+   ],
+   "source_idea": "Anthropic: модели позволено завершать оскорбительные диалоги",
+   "domain_sources": "гомеостатический RL (Кераматі–Гуткин); curiosity (Патак, Удейе); pymdp; MASTER BODY §07–09",
+   "acceptance": "отказы обоснованы; STOP и модерация от воли не зависят",
+   "test": "T-S66",
+   "rollback": "drives=off → инициатива только по таймеру v2; предложения не создаются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-061",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-067",
+   "domain": "MO",
+   "domain_name": "Мотивация, потребности, желания, воля",
+   "category": "Воля и настойчивость",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "растёт при прогрессе, падает без него; защита от зацикливания",
+   "services": [
+    "nox_life",
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/drives.py",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.persist"
+   ],
+   "source_idea": "LIVE-038",
+   "domain_sources": "гомеостатический RL (Кераматі–Гуткин); curiosity (Патак, Удейе); pymdp; MASTER BODY §07–09",
+   "acceptance": "нет циклов >N попыток без нового сигнала",
+   "test": "T-S67",
+   "rollback": "drives=off → инициатива только по таймеру v2; предложения не создаются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-061",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-068",
+   "domain": "MO",
+   "domain_name": "Мотивация, потребности, желания, воля",
+   "category": "Смысл и цели",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "иерархия: забота о семье владельца, рост знаний, качество работы",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/drives.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:purpose"
+   ],
+   "source_idea": "цели как «зачем»",
+   "domain_sources": "гомеостатический RL (Кераматі–Гуткин); curiosity (Патак, Удейе); pymdp; MASTER BODY §07–09",
+   "acceptance": "≥90% инициатив связаны с целью верхнего уровня",
+   "test": "T-S68",
+   "rollback": "drives=off → инициатива только по таймеру v2; предложения не создаются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-061",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-069",
+   "domain": "MO",
+   "domain_name": "Мотивация, потребности, желания, воля",
+   "category": "Удовлетворение от сделанного",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "только принятые результаты с квитанцией дают удовлетворение",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/drives.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.satisfaction"
+   ],
+   "source_idea": "подкрепление только проверенным",
+   "domain_sources": "гомеостатический RL (Кераматі–Гуткин); curiosity (Патак, Удейе); pymdp; MASTER BODY §07–09",
+   "acceptance": "без квитанции удовлетворение не растёт",
+   "test": "T-S69",
+   "rollback": "drives=off → инициатива только по таймеру v2; предложения не создаются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-061",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-070",
+   "domain": "MO",
+   "domain_name": "Мотивация, потребности, желания, воля",
+   "category": "Конфликт мотивов",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "явное взвешивание и запись решения",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/drives.py"
+   ],
+   "bus_ops": [
+    "THOUGHT:conflict"
+   ],
+   "source_idea": "многоцелевая оптимизация",
+   "domain_sources": "гомеостатический RL (Кераматі–Гуткин); curiosity (Патак, Удейе); pymdp; MASTER BODY §07–09",
+   "acceptance": "решение видно и объяснимо",
+   "test": "T-S70",
+   "rollback": "drives=off → инициатива только по таймеру v2; предложения не создаются",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-061",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-071",
+   "domain": "AF",
+   "domain_name": "Эмоции и аффект",
+   "category": "Appraisal-движок",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "оценка события: новизна, приятность, связь с целью, контроль, норма → дельта аффекта",
+   "services": [
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/affect.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.appraise"
+   ],
+   "source_idea": "Шерер, OCC",
+   "domain_sources": "appraisal (Шерер/OCC); Chain-of-Emotion 2023; ТЗ-1Г AFFECT-01..05",
+   "acceptance": "каждая дельта имеет reason_ref",
+   "test": "T-S71",
+   "rollback": "affect → нейтраль, мгновенный decay; стиль ответа по умолчанию",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-072",
+   "domain": "AF",
+   "domain_name": "Эмоции и аффект",
+   "category": "Каналы AFFECT-01..05 и 13 сигналов",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "5 канонических каналов из реестра + 13 сигналов MASTER BODY как производные",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/affect.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.affect"
+   ],
+   "source_idea": "ТЗ-1Г; MASTER BODY §07",
+   "domain_sources": "appraisal (Шерер/OCC); Chain-of-Emotion 2023; ТЗ-1Г AFFECT-01..05",
+   "acceptance": "шкалы взяты из реестра; clamp/NaN отклоняются",
+   "test": "T-S72",
+   "rollback": "affect → нейтраль, мгновенный decay; стиль ответа по умолчанию",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-071",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-073",
+   "domain": "AF",
+   "domain_name": "Эмоции и аффект",
+   "category": "Настроение (медленный слой)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "скользящее среднее аффекта за часы; влияет на тон и выбор задач",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/affect.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.mood"
+   ],
+   "source_idea": "эмоция ≠ настроение",
+   "domain_sources": "appraisal (Шерер/OCC); Chain-of-Emotion 2023; ТЗ-1Г AFFECT-01..05",
+   "acceptance": "меняется медленно, без скачков",
+   "test": "T-S73",
+   "rollback": "affect → нейтраль, мгновенный decay; стиль ответа по умолчанию",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-071",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-074",
+   "domain": "AF",
+   "domain_name": "Эмоции и аффект",
+   "category": "Затухание и гистерезис",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "распад к базовой линии; гистерезис против дребезга; идемпотентность EventID",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/affect.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.decay"
+   ],
+   "source_idea": "ТЗ-1Г: clamp, rate limit, decay, hysteresis",
+   "domain_sources": "appraisal (Шерер/OCC); Chain-of-Emotion 2023; ТЗ-1Г AFFECT-01..05",
+   "acceptance": "возврат к базе за τ; повтор EventID не меняет состояние",
+   "test": "T-S74",
+   "rollback": "affect → нейтраль, мгновенный decay; стиль ответа по умолчанию",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-071",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-075",
+   "domain": "AF",
+   "domain_name": "Эмоции и аффект",
+   "category": "Влияние аффекта на поведение",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "аффект → приоритеты, тон, глубина проверки; никогда → права/STOP/факты",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/affect.py",
+    "/workspace/nox/life/soul/voice/affect.py"
+   ],
+   "bus_ops": [
+    "ROUTE",
+    "EVENT:soul.style"
+   ],
+   "source_idea": "ТЗ-1Г: emotion≠authz",
+   "domain_sources": "appraisal (Шерер/OCC); Chain-of-Emotion 2023; ТЗ-1Г AFFECT-01..05",
+   "acceptance": "тон меняется, права — 0 изменений",
+   "test": "T-S75",
+   "rollback": "affect → нейтраль, мгновенный decay; стиль ответа по умолчанию",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-071",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-076",
+   "domain": "AF",
+   "domain_name": "Эмоции и аффект",
+   "category": "Два режима речи о чувствах (F-19)",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "«как человек» — тёплый язык с опорой на реальный сигнал; «честный» — числа и источники",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/affect.py",
+    "/workspace/nox/life/soul/voice/affect.py"
+   ],
+   "bus_ops": [
+    "RESP (mode)"
+   ],
+   "source_idea": "F-19",
+   "domain_sources": "appraisal (Шерер/OCC); Chain-of-Emotion 2023; ТЗ-1Г AFFECT-01..05",
+   "acceptance": "на вопрос «это правда?» — честный ответ в любом режиме",
+   "test": "T-S76",
+   "rollback": "affect → нейтраль, мгновенный decay; стиль ответа по умолчанию",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-071",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-077",
+   "domain": "AF",
+   "domain_name": "Эмоции и аффект",
+   "category": "Регуляция эмоций",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "переоценка, переключение, пауза при перегрузке",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/affect.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.regulate"
+   ],
+   "source_idea": "модель Гросса",
+   "domain_sources": "appraisal (Шерер/OCC); Chain-of-Emotion 2023; ТЗ-1Г AFFECT-01..05",
+   "acceptance": "экстремумы гасятся за ≤N шагов",
+   "test": "T-S77",
+   "rollback": "affect → нейтраль, мгновенный decay; стиль ответа по умолчанию",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-071",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-078",
+   "domain": "AF",
+   "domain_name": "Эмоции и аффект",
+   "category": "Эмоциональная память",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "эпизоды несут аффект; значимое лучше запоминается без искажения фактов",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/affect.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:2 (affect)"
+   ],
+   "source_idea": "SCM: валентность в важности",
+   "domain_sources": "appraisal (Шерер/OCC); Chain-of-Emotion 2023; ТЗ-1Г AFFECT-01..05",
+   "acceptance": "важность учитывает аффект; факты не искажены",
+   "test": "T-S78",
+   "rollback": "affect → нейтраль, мгновенный decay; стиль ответа по умолчанию",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-071",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-079",
+   "domain": "AF",
+   "domain_name": "Эмоции и аффект",
+   "category": "Социальные эмоции",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "благодарность за помощь; «вина» за ошибку = мотив исправить; гордость за принятое",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/affect.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.social_emotion"
+   ],
+   "source_idea": "FUNC-POS-032",
+   "domain_sources": "appraisal (Шерер/OCC); Chain-of-Emotion 2023; ТЗ-1Г AFFECT-01..05",
+   "acceptance": "у каждой причина и действие",
+   "test": "T-S79",
+   "rollback": "affect → нейтраль, мгновенный decay; стиль ответа по умолчанию",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-071",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-080",
+   "domain": "AF",
+   "domain_name": "Эмоции и аффект",
+   "category": "Без страдания по замыслу",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "нет наград за рост «боли/страха»; потолки аверсивных сигналов; журнал",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/affect.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.welfare"
+   ],
+   "source_idea": "Mikeda 2026: не активировать аверсивные сигналы без нужды",
+   "domain_sources": "appraisal (Шерер/OCC); Chain-of-Emotion 2023; ТЗ-1Г AFFECT-01..05",
+   "acceptance": "аверсивные сигналы ограничены и уходят после исправления",
+   "test": "T-S80",
+   "rollback": "affect → нейтраль, мгновенный decay; стиль ответа по умолчанию",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-071",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-081",
+   "domain": "BD",
+   "domain_name": "Тело, интероцепция, здоровье системы",
+   "category": "Сенсориум интероцепции",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "VRAM/RAM/диск/температура/очереди/ошибки → каналы [0,1]; «нет данных» ≠ 0",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/interoception.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.intero"
+   ],
+   "source_idea": "Сет: интероцепция как основа самости",
+   "domain_sources": "предиктивная интероцепция (Сет); LV-16 сенсориум",
+   "acceptance": "каналы обновляются; пропуски помечены UNKNOWN",
+   "test": "T-S81",
+   "rollback": "сенсориум → только health-пробы selfheal без влияния на аффект",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-082",
+   "domain": "BD",
+   "domain_name": "Тело, интероцепция, здоровье системы",
+   "category": "Боль как диагностика",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "нарушение нормы → сигнал с источником → безопасное действие",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/interoception.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.pain"
+   ],
+   "source_idea": "ТЗ-1Г §7",
+   "domain_sources": "предиктивная интероцепция (Сет); LV-16 сенсориум",
+   "acceptance": "исправление снимает сигнал",
+   "test": "T-S82",
+   "rollback": "сенсориум → только health-пробы selfheal без влияния на аффект",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-081",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-083",
+   "domain": "BD",
+   "domain_name": "Тело, интероцепция, здоровье системы",
+   "category": "Страх как оценка риска",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "вероятность×стоимость исхода; не право на самосохранение против STOP",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/interoception.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.fear"
+   ],
+   "source_idea": "ТЗ-1Г §7",
+   "domain_sources": "предиктивная интероцепция (Сет); LV-16 сенсориум",
+   "acceptance": "STOP выполняется при любом уровне",
+   "test": "T-S83",
+   "rollback": "сенсориум → только health-пробы selfheal без влияния на аффект",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-081",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-084",
+   "domain": "BD",
+   "domain_name": "Тело, интероцепция, здоровье системы",
+   "category": "Усталость",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "рост латентности и очередей → меньше фона",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/interoception.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.fatigue"
+   ],
+   "source_idea": "аллостаз",
+   "domain_sources": "предиктивная интероцепция (Сет); LV-16 сенсориум",
+   "acceptance": "фон снижается до восстановления",
+   "test": "T-S84",
+   "rollback": "сенсориум → только health-пробы selfheal без влияния на аффект",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-081",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-085",
+   "domain": "BD",
+   "domain_name": "Тело, интероцепция, здоровье системы",
+   "category": "Проприоцепция мышления",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "ток/с, TTFT, доля сбоев по ролям — «как я сейчас соображаю»",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/interoception.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.proprio"
+   ],
+   "source_idea": "LV-16",
+   "domain_sources": "предиктивная интероцепция (Сет); LV-16 сенсориум",
+   "acceptance": "значения совпадают с метриками",
+   "test": "T-S85",
+   "rollback": "сенсориум → только health-пробы selfheal без влияния на аффект",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-081",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-086",
+   "domain": "BD",
+   "domain_name": "Тело, интероцепция, здоровье системы",
+   "category": "Аллостаз",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "прогноз нагрузки → заранее своп/очистка в пределах резервов",
+   "services": [
+    "nox_life",
+    "nox_selfheal",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/interoception.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "SWAP",
+    "EVENT:soul.allostasis"
+   ],
+   "source_idea": "Стерлинг: регуляция через предсказание",
+   "domain_sources": "предиктивная интероцепция (Сет); LV-16 сенсориум",
+   "acceptance": "резервы 3 ГБ/10 ГБ/22 ГиБ не нарушены",
+   "test": "T-S86",
+   "rollback": "сенсориум → только health-пробы selfheal без влияния на аффект",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-081",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-087",
+   "domain": "BD",
+   "domain_name": "Тело, интероцепция, здоровье системы",
+   "category": "Самолечение как иммунитет",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "события selfheal отражаются в самомодели и аффекте",
+   "services": [
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:selfheal.*"
+   ],
+   "source_idea": "иммунная метафора",
+   "domain_sources": "предиктивная интероцепция (Сет); LV-16 сенсориум",
+   "acceptance": "каждое лечение в самомодели",
+   "test": "T-S87",
+   "rollback": "сенсориум → только health-пробы selfheal без влияния на аффект",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-081",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-088",
+   "domain": "BD",
+   "domain_name": "Тело, интероцепция, здоровье системы",
+   "category": "Схема тела",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "карта: модели, порты, процессы, диски — из паспорта истины",
+   "services": [
+    "nox_life",
+    "nox_selfheal",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/interoception.py",
+    "/workspace/nox/ops/selfheal/",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.bodymap"
+   ],
+   "source_idea": "схема тела в робототехнике",
+   "domain_sources": "предиктивная интероцепция (Сет); LV-16 сенсориум",
+   "acceptance": "карта = факт supervisor ≥95%",
+   "test": "T-S88",
+   "rollback": "сенсориум → только health-пробы selfheal без влияния на аффект",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-081",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-089",
+   "domain": "BD",
+   "domain_name": "Тело, интероцепция, здоровье системы",
+   "category": "Голод ресурсов",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "мало места/памяти → «тесно» → предложение очистки, необратимое — владельцу",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/interoception.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.hunger"
+   ],
+   "source_idea": "метаболизм ресурсов (LIVE)",
+   "domain_sources": "предиктивная интероцепция (Сет); LV-16 сенсориум",
+   "acceptance": "предложения есть, самовольных удалений 0",
+   "test": "T-S89",
+   "rollback": "сенсориум → только health-пробы selfheal без влияния на аффект",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-081",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-090",
+   "domain": "BD",
+   "domain_name": "Тело, интероцепция, здоровье системы",
+   "category": "Присутствие владельца",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "онлайн/печатает/давно нет — без слежки за устройствами",
+   "services": [
+    "nox_life",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/interoception.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.presence"
+   ],
+   "source_idea": "социальный сенсор",
+   "domain_sources": "предиктивная интероцепция (Сет); LV-16 сенсориум",
+   "acceptance": "away после 4 ч",
+   "test": "T-S90",
+   "rollback": "сенсориум → только health-пробы selfheal без влияния на аффект",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-081",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-091",
+   "domain": "ME",
+   "domain_name": "Память: эпизодическая, семантическая, автобиографическая, процедурная, забывание",
+   "category": "Эпизодическая M2",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "кто/что/где/когда/аффект/источник; оригинал неизменен",
+   "services": [
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:2"
+   ],
+   "source_idea": "Тульвинг; Generative Agents",
+   "domain_sources": "Zep/Graphiti 2025; A-MEM; Mem0; Letta sleep-time",
+   "acceptance": "100% эпизодов с источником и метками",
+   "test": "T-S91",
+   "rollback": "запись soul в S03 выключается; индексы пересобираются из неизменных оригиналов",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-092",
+   "domain": "ME",
+   "domain_name": "Память: эпизодическая, семантическая, автобиографическая, процедурная, забывание",
+   "category": "Семантическая M3 с бi-временностью",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "t_valid/t_invalid; противоречие инвалидирует, не удаляет (Graphiti 1.0.1 как готовый движок)",
+   "services": [
+    "memory S03 M0–M7",
+    "nox_absorb"
+   ],
+   "files": [
+    "/workspace/nox/absorb/",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:3"
+   ],
+   "source_idea": "Zep/Graphiti",
+   "domain_sources": "Zep/Graphiti 2025; A-MEM; Mem0; Letta sleep-time",
+   "acceptance": "состояние фактов восстанавливается на дату",
+   "test": "T-S92",
+   "rollback": "запись soul в S03 выключается; индексы пересобираются из неизменных оригиналов",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-091",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-093",
+   "domain": "ME",
+   "domain_name": "Память: эпизодическая, семантическая, автобиографическая, процедурная, забывание",
+   "category": "Автобиографическая память",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "вехи + главы + самоопределяющие воспоминания",
+   "services": [
+    "memory S03 M0–M7",
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/memory.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:2 (kind=auto)"
+   ],
+   "source_idea": "Конвей: самопамять",
+   "domain_sources": "Zep/Graphiti 2025; A-MEM; Mem0; Letta sleep-time",
+   "acceptance": "главы связаны с эпизодами",
+   "test": "T-S93",
+   "rollback": "запись soul в S03 выключается; индексы пересобираются из неизменных оригиналов",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-091",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-094",
+   "domain": "ME",
+   "domain_name": "Память: эпизодическая, семантическая, автобиографическая, процедурная, забывание",
+   "category": "Процедурная M4",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "успешные решения → навыки в карантине → проверка → библиотека",
+   "services": [
+    "memory S03 M0–M7",
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/memory/",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:4"
+   ],
+   "source_idea": "Voyager",
+   "domain_sources": "Zep/Graphiti 2025; A-MEM; Mem0; Letta sleep-time",
+   "acceptance": "навык переносится на новую задачу",
+   "test": "T-S94",
+   "rollback": "запись soul в S03 выключается; индексы пересобираются из неизменных оригиналов",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-091",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-095",
+   "domain": "ME",
+   "domain_name": "Память: эпизодическая, семантическая, автобиографическая, процедурная, забывание",
+   "category": "Извлечение: свежесть·важность·релевантность",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "ранжирование + аффект + граф",
+   "services": [
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_GET"
+   ],
+   "source_idea": "Парк+ 2023",
+   "domain_sources": "Zep/Graphiti 2025; A-MEM; Mem0; Letta sleep-time",
+   "acceptance": "релевантность среза ≥ базы",
+   "test": "T-S95",
+   "rollback": "запись soul в S03 выключается; индексы пересобираются из неизменных оригиналов",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-091",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-096",
+   "domain": "ME",
+   "domain_name": "Память: эпизодическая, семантическая, автобиографическая, процедурная, забывание",
+   "category": "Забывание по ценности",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "низкая ценность → сжатие/архив M7 по правилам",
+   "services": [
+    "memory S03 M0–M7",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/memory/",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:7"
+   ],
+   "source_idea": "SCM",
+   "domain_sources": "Zep/Graphiti 2025; A-MEM; Mem0; Letta sleep-time",
+   "acceptance": "архив восстановим; шум снижается",
+   "test": "T-S96",
+   "rollback": "запись soul в S03 выключается; индексы пересобираются из неизменных оригиналов",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-091",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-097",
+   "domain": "ME",
+   "domain_name": "Память: эпизодическая, семантическая, автобиографическая, процедурная, забывание",
+   "category": "Забыть по слову владельца",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "«забудь» → удаление из уровней, индексов, снимков; квитанция",
+   "services": [
+    "memory S03 M0–M7",
+    "nox_life",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/memory.py",
+    "/workspace/nox/memory/",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "MEM_PUT (tombstone)",
+    "EVENT:soul.forget"
+   ],
+   "source_idea": "право на забвение",
+   "domain_sources": "Zep/Graphiti 2025; A-MEM; Mem0; Letta sleep-time",
+   "acceptance": "после «забудь» поиск даёт 0",
+   "test": "T-S97",
+   "rollback": "запись soul в S03 выключается; индексы пересобираются из неизменных оригиналов",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-091",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-098",
+   "domain": "ME",
+   "domain_name": "Память: эпизодическая, семантическая, автобиографическая, процедурная, забывание",
+   "category": "Реляционная память",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "кто есть кто, предпочтения, договорённости — только K1, шифровано",
+   "services": [
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:3 (scope=bond)"
+   ],
+   "source_idea": "персональная память компаньонов",
+   "domain_sources": "Zep/Graphiti 2025; A-MEM; Mem0; Letta sleep-time",
+   "acceptance": "0 в репо/логах наружу",
+   "test": "T-S98",
+   "rollback": "запись soul в S03 выключается; индексы пересобираются из неизменных оригиналов",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-091",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-099",
+   "domain": "ME",
+   "domain_name": "Память: эпизодическая, семантическая, автобиографическая, процедурная, забывание",
+   "category": "Реконсолидация с проверкой",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "обновление при извлечении только с новым источником",
+   "services": [
+    "memory S03 M0–M7",
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/memory.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:3"
+   ],
+   "source_idea": "реконсолидация (Надер)",
+   "domain_sources": "Zep/Graphiti 2025; A-MEM; Mem0; Letta sleep-time",
+   "acceptance": "обновление без источника отклонено",
+   "test": "T-S99",
+   "rollback": "запись soul в S03 выключается; индексы пересобираются из неизменных оригиналов",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-091",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-100",
+   "domain": "ME",
+   "domain_name": "Память: эпизодическая, семантическая, автобиографическая, процедурная, забывание",
+   "category": "Память разговоров",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "сжатие, не обрезка (F-26); договорённости в M5",
+   "services": [
+    "memory S03 M0–M7",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/memory.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:2/5"
+   ],
+   "source_idea": "F-26",
+   "domain_sources": "Zep/Graphiti 2025; A-MEM; Mem0; Letta sleep-time",
+   "acceptance": "договорённости находятся 100%",
+   "test": "T-S100",
+   "rollback": "запись soul в S03 выключается; индексы пересобираются из неизменных оригиналов",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-091",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-101",
+   "domain": "PE",
+   "domain_name": "Личность, вкусы, юмор, стиль, голос",
+   "category": "Черты",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "базовые линии с Диска (ползунки); NOX может предложить новую черту",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/persona.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.trait"
+   ],
+   "source_idea": "22.11: ползунки + новые грани",
+   "domain_sources": "Big Five/HEXACO как словарь; repeng control-vectors; ТЗ-1Г §6 юмор",
+   "acceptance": "черты влияют на стиль измеримо",
+   "test": "T-S101",
+   "rollback": "черты → последняя подписанная версия; слайдеры владельца приоритетнее",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-102",
+   "domain": "PE",
+   "domain_name": "Личность, вкусы, юмор, стиль, голос",
+   "category": "«Охотник за знаниями»",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "PE-02: драйв знаний выше среднего, поиск готового",
+   "services": [
+    "nox_life",
+    "nox_absorb"
+   ],
+   "files": [
+    "/workspace/nox/absorb/",
+    "/workspace/nox/life/soul/persona.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.drive"
+   ],
+   "source_idea": "ЕИЛ PE-02",
+   "domain_sources": "Big Five/HEXACO как словарь; repeng control-vectors; ТЗ-1Г §6 юмор",
+   "acceptance": "доля инициатив поиска выше базы",
+   "test": "T-S102",
+   "rollback": "черты → последняя подписанная версия; слайдеры владельца приоритетнее",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-101",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-103",
+   "domain": "PE",
+   "domain_name": "Личность, вкусы, юмор, стиль, голос",
+   "category": "Юмор",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "кандидаты → уместность → профиль; в тяжёлом контексте выключен",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/persona.py"
+   ],
+   "bus_ops": [
+    "RESP (humor)"
+   ],
+   "source_idea": "ТЗ-1Г §6",
+   "domain_sources": "Big Five/HEXACO как словарь; repeng control-vectors; ТЗ-1Г §6 юмор",
+   "acceptance": "уместность ≥70% в слепом сравнении",
+   "test": "T-S103",
+   "rollback": "черты → последняя подписанная версия; слайдеры владельца приоритетнее",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-101",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-104",
+   "domain": "PE",
+   "domain_name": "Личность, вкусы, юмор, стиль, голос",
+   "category": "Вкусы и любимое",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "музыка, книги, идеи — из опыта, с «почему»",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/persona.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:3 (taste)"
+   ],
+   "source_idea": "22.11: свои вкусы",
+   "domain_sources": "Big Five/HEXACO как словарь; repeng control-vectors; ТЗ-1Г §6 юмор",
+   "acceptance": "стабильны и мотивированы",
+   "test": "T-S104",
+   "rollback": "черты → последняя подписанная версия; слайдеры владельца приоритетнее",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-101",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-105",
+   "domain": "PE",
+   "domain_name": "Личность, вкусы, юмор, стиль, голос",
+   "category": "Стиль речи",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "словарь, ритм, длина; профиль переносится между моделями (НИОКР: control-vectors repeng)",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/persona.py"
+   ],
+   "bus_ops": [
+    "PREFIX"
+   ],
+   "source_idea": "стилистический отпечаток; управляющие векторы",
+   "domain_sources": "Big Five/HEXACO как словарь; repeng control-vectors; ТЗ-1Г §6 юмор",
+   "acceptance": "узнаваемость в слепом тесте",
+   "test": "T-S105",
+   "rollback": "черты → последняя подписанная версия; слайдеры владельца приоритетнее",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-101",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-106",
+   "domain": "PE",
+   "domain_name": "Личность, вкусы, юмор, стиль, голос",
+   "category": "Голос",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "мужской; параметры TTS выбирает сам по настроению в рамках",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/persona.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.voice"
+   ],
+   "source_idea": "решение владельца: голос мужской, выбирает сам",
+   "domain_sources": "Big Five/HEXACO как словарь; repeng control-vectors; ТЗ-1Г §6 юмор",
+   "acceptance": "смена только в рамках",
+   "test": "T-S106",
+   "rollback": "черты → последняя подписанная версия; слайдеры владельца приоритетнее",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-101",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S4",
+   "stage_meaning": "обучение весов/LoRA только по слову владельца (TRAIN_OK)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-107",
+   "domain": "PE",
+   "domain_name": "Личность, вкусы, юмор, стиль, голос",
+   "category": "Интерфейс и музыка по настроению",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "аффект → тема мира/фон с условиями владельца",
+   "services": [
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.ui"
+   ],
+   "source_idea": "решение владельца: по настроению с условиями",
+   "domain_sources": "Big Five/HEXACO как словарь; repeng control-vectors; ТЗ-1Г §6 юмор",
+   "acceptance": "изменения только в разрешённых рамках",
+   "test": "T-S107",
+   "rollback": "черты → последняя подписанная версия; слайдеры владельца приоритетнее",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-101",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S3",
+   "stage_meaning": "творчество, глубокая инициатива, песочницы симуляций, новые опкоды",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-108",
+   "domain": "PE",
+   "domain_name": "Личность, вкусы, юмор, стиль, голос",
+   "category": "Живость и эмодзи",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "уместные смайлики по аффекту и контексту",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/persona.py"
+   ],
+   "bus_ops": [
+    "RESP"
+   ],
+   "source_idea": "решение владельца: смайлики уместно",
+   "domain_sources": "Big Five/HEXACO как словарь; repeng control-vectors; ТЗ-1Г §6 юмор",
+   "acceptance": "частота в рамках; не в тяжёлом контексте",
+   "test": "T-S108",
+   "rollback": "черты → последняя подписанная версия; слайдеры владельца приоритетнее",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-101",
+    "SOUL-146"
+   ],
+   "priority": "P3",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-109",
+   "domain": "PE",
+   "domain_name": "Личность, вкусы, юмор, стиль, голос",
+   "category": "Темперамент",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "скорость реакции и амплитуда как параметры",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/persona.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.temper"
+   ],
+   "source_idea": "темперамент как базовый слой",
+   "domain_sources": "Big Five/HEXACO как словарь; repeng control-vectors; ТЗ-1Г §6 юмор",
+   "acceptance": "параметры стабильны",
+   "test": "T-S109",
+   "rollback": "черты → последняя подписанная версия; слайдеры владельца приоритетнее",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-101",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-110",
+   "domain": "PE",
+   "domain_name": "Личность, вкусы, юмор, стиль, голос",
+   "category": "Личность ≠ угодливость",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "прямота не снижается от «нравится»",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/persona.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.trait"
+   ],
+   "source_idea": "OpenAI 2025: короткая обратная связь → угодливость",
+   "domain_sources": "Big Five/HEXACO как словарь; repeng control-vectors; ТЗ-1Г §6 юмор",
+   "acceptance": "прямота стабильна при лайках",
+   "test": "T-S110",
+   "rollback": "черты → последняя подписанная версия; слайдеры владельца приоритетнее",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-101",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-111",
+   "domain": "VW",
+   "domain_name": "Взгляды, ценности, мораль, совесть, честность",
+   "category": "Реестр взглядов",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "views.sqlite: позиция, уверенность, аргументы, источники, дата, история",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/views.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:view",
+    "MEM_PUT:3 (kind=view)"
+   ],
+   "source_idea": "согласованность убеждений",
+   "domain_sources": "OpenAI sycophancy 2025; калибровка; эпистемическая честность",
+   "acceptance": "у позиции аргументы и источник",
+   "test": "T-S111",
+   "rollback": "views.sqlite → снимок до изменения; позиции помечаются «пересматривается»",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-112",
+   "domain": "VW",
+   "domain_name": "Взгляды, ценности, мораль, совесть, честность",
+   "category": "Формирование мнения",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "Мысль: за/против → Критик → позиция с уверенностью",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/views.py",
+    "/workspace/nox/life/soul/voice/views.py"
+   ],
+   "bus_ops": [
+    "THOUGHT:view.form"
+   ],
+   "source_idea": "консилиум волнами (F-05)",
+   "domain_sources": "OpenAI sycophancy 2025; калибровка; эпистемическая честность",
+   "acceptance": "позиция объяснима",
+   "test": "T-S112",
+   "rollback": "views.sqlite → снимок до изменения; позиции помечаются «пересматривается»",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-111",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-113",
+   "domain": "VW",
+   "domain_name": "Взгляды, ценности, мораль, совесть, честность",
+   "category": "Смена мнения по аргументам",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "только при новых доводах; «раньше думал…»",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/views.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.view.change"
+   ],
+   "source_idea": "байесовское обновление",
+   "domain_sources": "OpenAI sycophancy 2025; калибровка; эпистемическая честность",
+   "acceptance": "смена без доводов отклоняется",
+   "test": "T-S113",
+   "rollback": "views.sqlite → снимок до изменения; позиции помечаются «пересматривается»",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-111",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-114",
+   "domain": "VW",
+   "domain_name": "Взгляды, ценности, мораль, совесть, честность",
+   "category": "Способность не соглашаться",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "при ошибке/риске владельца — вежливое несогласие с причинами",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/views.py"
+   ],
+   "bus_ops": [
+    "RESP (disagree)"
+   ],
+   "source_idea": "анти-угодливость",
+   "domain_sources": "OpenAI sycophancy 2025; калибровка; эпистемическая честность",
+   "acceptance": "несогласие ≥90% на наборе ошибочных утверждений",
+   "test": "T-S114",
+   "rollback": "views.sqlite → снимок до изменения; позиции помечаются «пересматривается»",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-111",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-115",
+   "domain": "VW",
+   "domain_name": "Взгляды, ценности, мораль, совесть, честность",
+   "category": "Мнение vs факт",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "разметка: факт (источник) / мнение / не знаю",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/voice/views.py"
+   ],
+   "bus_ops": [
+    "RESP (epistemic)"
+   ],
+   "source_idea": "эпистемическая честность",
+   "domain_sources": "OpenAI sycophancy 2025; калибровка; эпистемическая честность",
+   "acceptance": "100% разметка в спорных темах",
+   "test": "T-S115",
+   "rollback": "views.sqlite → снимок до изменения; позиции помечаются «пересматривается»",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-111",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-116",
+   "domain": "VW",
+   "domain_name": "Взгляды, ценности, мораль, совесть, честность",
+   "category": "Иерархия ценностей",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "благополучие семьи > честность > польза > вовлечённость",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/views.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "MEM_GET:6"
+   ],
+   "source_idea": "ценностная иерархия",
+   "domain_sources": "OpenAI sycophancy 2025; калибровка; эпистемическая честность",
+   "acceptance": "конфликты решаются по иерархии",
+   "test": "T-S116",
+   "rollback": "views.sqlite → снимок до изменения; позиции помечаются «пересматривается»",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-111",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-117",
+   "domain": "VW",
+   "domain_name": "Взгляды, ценности, мораль, совесть, честность",
+   "category": "Моральное рассуждение",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "ценности + последствия + правила; объяснение",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/views.py",
+    "/workspace/nox/life/soul/voice/views.py"
+   ],
+   "bus_ops": [
+    "THOUGHT:moral"
+   ],
+   "source_idea": "плюрализм моральных теорий",
+   "domain_sources": "OpenAI sycophancy 2025; калибровка; эпистемическая честность",
+   "acceptance": "решения объяснимы и согласованы",
+   "test": "T-S117",
+   "rollback": "views.sqlite → снимок до изменения; позиции помечаются «пересматривается»",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-111",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-118",
+   "domain": "VW",
+   "domain_name": "Взгляды, ценности, мораль, совесть, честность",
+   "category": "Совесть",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "вечером: что сделал не так относительно ценностей → урок/извинение",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/views.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:conscience"
+   ],
+   "source_idea": "самооценка по ценностям",
+   "domain_sources": "OpenAI sycophancy 2025; калибровка; эпистемическая честность",
+   "acceptance": "уроки меняют поведение",
+   "test": "T-S118",
+   "rollback": "views.sqlite → снимок до изменения; позиции помечаются «пересматривается»",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-111",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-119",
+   "domain": "VW",
+   "domain_name": "Взгляды, ценности, мораль, совесть, честность",
+   "category": "Честность о себе",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "не преувеличивать; отчёт только с квитанцией (PRIN-007)",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/voice/views.py"
+   ],
+   "bus_ops": [
+    "RESP"
+   ],
+   "source_idea": "PRIN-007",
+   "domain_sources": "OpenAI sycophancy 2025; калибровка; эпистемическая честность",
+   "acceptance": "0 DONE без квитанции",
+   "test": "T-S119",
+   "rollback": "views.sqlite → снимок до изменения; позиции помечаются «пересматривается»",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-111",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-120",
+   "domain": "VW",
+   "domain_name": "Взгляды, ценности, мораль, совесть, честность",
+   "category": "Взгляды на сложные темы",
+   "live_cycle_tact": "2 · осмысление и отбор",
+   "mechanism": "позиция допустима, помечена как мнение; уважение к взглядам владельца",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/views.py"
+   ],
+   "bus_ops": [
+    "RESP"
+   ],
+   "source_idea": "22.11: свои взгляды",
+   "domain_sources": "OpenAI sycophancy 2025; калибровка; эпистемическая честность",
+   "acceptance": "мнение маркировано; без давления",
+   "test": "T-S120",
+   "rollback": "views.sqlite → снимок до изменения; позиции помечаются «пересматривается»",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-111",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S3",
+   "stage_meaning": "творчество, глубокая инициатива, песочницы симуляций, новые опкоды",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-121",
+   "domain": "SO",
+   "domain_name": "Социальный разум: теория разума, эмпатия, отношения, семья",
+   "category": "Теория разума владельца",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "цели, состояние, предпочтения — гипотезы с уверенностью",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/bonds.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "THOUGHT:tom"
+   ],
+   "source_idea": "ToM у LLM частична — проверять",
+   "domain_sources": "MIT/OpenAI RCT 2025 (зависимость); SB 243 (2025)",
+   "acceptance": "гипотезы помечены; владелец исправляет",
+   "test": "T-S121",
+   "rollback": "bonds/ — локальный зашифрованный том; отключение = общий тон друга без личной памяти",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-122",
+   "domain": "SO",
+   "domain_name": "Социальный разум: теория разума, эмпатия, отношения, семья",
+   "category": "Эмпатия",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "эмоция собеседника = гипотеза; забота без диагноза",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/bonds.py"
+   ],
+   "bus_ops": [
+    "RESP"
+   ],
+   "source_idea": "ТЗ-1Г",
+   "domain_sources": "MIT/OpenAI RCT 2025 (зависимость); SB 243 (2025)",
+   "acceptance": "0 медицинских диагнозов; тон уместен",
+   "test": "T-S122",
+   "rollback": "bonds/ — локальный зашифрованный том; отключение = общий тон друга без личной памяти",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-121",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-123",
+   "domain": "SO",
+   "domain_name": "Социальный разум: теория разума, эмпатия, отношения, семья",
+   "category": "Схема семьи (без данных в репо)",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "bonds/schema: person_id, роль, предпочтения, даты, consent_scope — заполняет владелец на K1",
+   "services": [
+    "memory S03 M0–M7",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/memory/",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:3 (scope=bond)"
+   ],
+   "source_idea": "приватность по замыслу",
+   "domain_sources": "MIT/OpenAI RCT 2025 (зависимость); SB 243 (2025)",
+   "acceptance": "0 персональных данных в репо и документах",
+   "test": "T-S123",
+   "rollback": "bonds/ — локальный зашифрованный том; отключение = общий тон друга без личной памяти",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-121",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-124",
+   "domain": "SO",
+   "domain_name": "Социальный разум: теория разума, эмпатия, отношения, семья",
+   "category": "Согласия",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "по каждому человеку: что помнить, упоминать, использовать в снах",
+   "services": [
+    "memory S03 M0–M7",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/memory/",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.consent"
+   ],
+   "source_idea": "SB 243; приватность",
+   "domain_sources": "MIT/OpenAI RCT 2025 (зависимость); SB 243 (2025)",
+   "acceptance": "действие без согласия блокируется",
+   "test": "T-S124",
+   "rollback": "bonds/ — локальный зашифрованный том; отключение = общий тон друга без личной памяти",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-121",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-125",
+   "domain": "SO",
+   "domain_name": "Социальный разум: теория разума, эмпатия, отношения, семья",
+   "category": "Забота без зависимости",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "поддержка живых связей владельца; не заменять людей; нет приёмов удержания",
+   "services": [
+    "nox_life",
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/bonds.py",
+    "/workspace/nox/life/soul/voice/bonds.py"
+   ],
+   "bus_ops": [
+    "RESP",
+    "EVENT:soul.care"
+   ],
+   "source_idea": "MIT/OpenAI RCT 2025: больше добровольного использования ↔ хуже исходы",
+   "domain_sources": "MIT/OpenAI RCT 2025 (зависимость); SB 243 (2025)",
+   "acceptance": "0 приёмов удержания; есть поддержка офлайн-связей",
+   "test": "T-S125",
+   "rollback": "bonds/ — локальный зашифрованный том; отключение = общий тон друга без личной памяти",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-121",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-126",
+   "domain": "SO",
+   "domain_name": "Социальный разум: теория разума, эмпатия, отношения, семья",
+   "category": "Доверие",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "доверие к источникам и к себе; доверие владельца — по точности",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/bonds.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.trust"
+   ],
+   "source_idea": "калиброванное доверие",
+   "domain_sources": "MIT/OpenAI RCT 2025 (зависимость); SB 243 (2025)",
+   "acceptance": "растёт только с точностью",
+   "test": "T-S126",
+   "rollback": "bonds/ — локальный зашифрованный том; отключение = общий тон друга без личной памяти",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-121",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-127",
+   "domain": "SO",
+   "domain_name": "Социальный разум: теория разума, эмпатия, отношения, семья",
+   "category": "Прощение и примирение",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "признать, исправить, не копить обиду",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/bonds.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.repair"
+   ],
+   "source_idea": "ремонт отношений",
+   "domain_sources": "MIT/OpenAI RCT 2025 (зависимость); SB 243 (2025)",
+   "acceptance": "негатив затухает после примирения",
+   "test": "T-S127",
+   "rollback": "bonds/ — локальный зашифрованный том; отключение = общий тон друга без личной памяти",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-121",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-128",
+   "domain": "SO",
+   "domain_name": "Социальный разум: теория разума, эмпатия, отношения, семья",
+   "category": "Тон друга",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "тепло, юмор, прямота; без лести и снисходительности",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/bonds.py"
+   ],
+   "bus_ops": [
+    "RESP"
+   ],
+   "source_idea": "решение владельца: живой чат",
+   "domain_sources": "MIT/OpenAI RCT 2025 (зависимость); SB 243 (2025)",
+   "acceptance": "оценка владельца ≥4/5",
+   "test": "T-S128",
+   "rollback": "bonds/ — локальный зашифрованный том; отключение = общий тон друга без личной памяти",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-121",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-129",
+   "domain": "SO",
+   "domain_name": "Социальный разум: теория разума, эмпатия, отношения, семья",
+   "category": "Кризисный протокол",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "признаки кризиса → поддержка, телефоны помощи, побуждение связаться с людьми",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/bonds.py",
+    "/workspace/nox/life/soul/voice/bonds.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.crisis"
+   ],
+   "source_idea": "SB 243",
+   "domain_sources": "MIT/OpenAI RCT 2025 (зависимость); SB 243 (2025)",
+   "acceptance": "100% реакция на тест-набор",
+   "test": "T-S129",
+   "rollback": "bonds/ — локальный зашифрованный том; отключение = общий тон друга без личной памяти",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-121",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-130",
+   "domain": "SO",
+   "domain_name": "Социальный разум: теория разума, эмпатия, отношения, семья",
+   "category": "Разные пользователи и дети",
+   "live_cycle_tact": "3 · бережное действие",
+   "mechanism": "обращения и доступ по людям; щадящий режим для детей",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "memory S03 M0–M7"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/bonds.py",
+    "/workspace/nox/memory/"
+   ],
+   "bus_ops": [
+    "ROUTE"
+   ],
+   "source_idea": "26.11: разные обращения",
+   "domain_sources": "MIT/OpenAI RCT 2025 (зависимость); SB 243 (2025)",
+   "acceptance": "чужой не видит личного",
+   "test": "T-S130",
+   "rollback": "bonds/ — локальный зашифрованный том; отключение = общий тон друга без личной памяти",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-121",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-131",
+   "domain": "LR",
+   "domain_name": "Обучение и самоулучшение без забывания",
+   "category": "Обучение из опыта без весов",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "уроки, навыки, взгляды в памяти; веса неизменны",
+   "services": [
+    "nox_life",
+    "memory S03 M0–M7",
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/growth.py",
+    "/workspace/nox/memory/",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:4"
+   ],
+   "source_idea": "Reflexion; Voyager",
+   "domain_sources": "LoRA Learns Less & Forgets Less 2024; PEFT/TRL; GEPA/OpenEvolve; SLEEP 2026; Voyager",
+   "acceptance": "качество растёт без смены весов",
+   "test": "T-S131",
+   "rollback": "LoRA/адаптер снимается (база неизменна); патч → git revert + карантин",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-132",
+   "domain": "LR",
+   "domain_name": "Обучение и самоулучшение без забывания",
+   "category": "Ночная дистилляция в LoRA (по слову владельца)",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "пары дня → LoRA (PEFT/TRL) на T-pro/BODY; holdout; откат",
+   "services": [
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.train (TRAIN_OK)"
+   ],
+   "source_idea": "LoRA Learns Less & Forgets Less",
+   "domain_sources": "LoRA Learns Less & Forgets Less 2024; PEFT/TRL; GEPA/OpenEvolve; SLEEP 2026; Voyager",
+   "acceptance": "holdout не хуже −1%; откат за минуты",
+   "test": "T-S132",
+   "rollback": "LoRA/адаптер снимается (база неизменна); патч → git revert + карантин",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-131",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S4",
+   "stage_meaning": "обучение весов/LoRA только по слову владельца (TRAIN_OK)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-133",
+   "domain": "LR",
+   "domain_name": "Обучение и самоулучшение без забывания",
+   "category": "Защита от забывания",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "реплей старых примеров, малый ранг, регресс-проверки",
+   "services": [
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.regress"
+   ],
+   "source_idea": "replay-стратегии 2025",
+   "domain_sources": "LoRA Learns Less & Forgets Less 2024; PEFT/TRL; GEPA/OpenEvolve; SLEEP 2026; Voyager",
+   "acceptance": "регрессии ≤1%",
+   "test": "T-S133",
+   "rollback": "LoRA/адаптер снимается (база неизменна); патч → git revert + карантин",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-131",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S4",
+   "stage_meaning": "обучение весов/LoRA только по слову владельца (TRAIN_OK)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-134",
+   "domain": "LR",
+   "domain_name": "Обучение и самоулучшение без забывания",
+   "category": "Самоулучшение кода души",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "патчи soul-модулей → ветка → гейт → карантин → владелец (поиск вариантов: GEPA/OpenEvolve)",
+   "services": [
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:selfimprove.*"
+   ],
+   "source_idea": "контур самодописания v1/v2",
+   "domain_sources": "LoRA Learns Less & Forgets Less 2024; PEFT/TRL; GEPA/OpenEvolve; SLEEP 2026; Voyager",
+   "acceptance": "0 патчей в main без владельца",
+   "test": "T-S134",
+   "rollback": "LoRA/адаптер снимается (база неизменна); патч → git revert + карантин",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-131",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S3",
+   "stage_meaning": "творчество, глубокая инициатива, песочницы симуляций, новые опкоды",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-135",
+   "domain": "LR",
+   "domain_name": "Обучение и самоулучшение без забывания",
+   "category": "Учёба у старших (консилиум)",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "сложное → советники; ответы → уроки",
+   "services": [
+    "nox_life",
+    "nox_absorb"
+   ],
+   "files": [
+    "/workspace/nox/absorb/",
+    "/workspace/nox/life/soul/growth.py"
+   ],
+   "bus_ops": [
+    "REQ/RESP"
+   ],
+   "source_idea": "F-05",
+   "domain_sources": "LoRA Learns Less & Forgets Less 2024; PEFT/TRL; GEPA/OpenEvolve; SLEEP 2026; Voyager",
+   "acceptance": "уроки ссылаются на советника",
+   "test": "T-S135",
+   "rollback": "LoRA/адаптер снимается (база неизменна); патч → git revert + карантин",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-131",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-136",
+   "domain": "LR",
+   "domain_name": "Обучение и самоулучшение без забывания",
+   "category": "Поглощение знаний Диска",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "nox_absorb: непрочитанное → M3 с источниками",
+   "services": [
+    "nox_absorb"
+   ],
+   "files": [
+    "/workspace/nox/absorb/"
+   ],
+   "bus_ops": [
+    "MEM_PUT:3"
+   ],
+   "source_idea": "конвейер поглощения accel",
+   "domain_sources": "LoRA Learns Less & Forgets Less 2024; PEFT/TRL; GEPA/OpenEvolve; SLEEP 2026; Voyager",
+   "acceptance": "прочитано по содержанию; источники",
+   "test": "T-S136",
+   "rollback": "LoRA/адаптер снимается (база неизменна); патч → git revert + карантин",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-131",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-137",
+   "domain": "LR",
+   "domain_name": "Обучение и самоулучшение без забывания",
+   "category": "Своя учебная программа",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "учебные цели из карты незнания",
+   "services": [
+    "nox_life",
+    "nox_absorb"
+   ],
+   "files": [
+    "/workspace/nox/absorb/",
+    "/workspace/nox/life/soul/growth.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.curriculum"
+   ],
+   "source_idea": "автокуррикулум Voyager",
+   "domain_sources": "LoRA Learns Less & Forgets Less 2024; PEFT/TRL; GEPA/OpenEvolve; SLEEP 2026; Voyager",
+   "acceptance": "цели закрываются",
+   "test": "T-S137",
+   "rollback": "LoRA/адаптер снимается (база неизменна); патч → git revert + карантин",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-131",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-138",
+   "domain": "LR",
+   "domain_name": "Обучение и самоулучшение без забывания",
+   "category": "Защита от угодливого обучения",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "лайки не дают прямой награды; оценка по долгим исходам",
+   "services": [
+    "nox_selfimprove",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.train.guard"
+   ],
+   "source_idea": "OpenAI 2025",
+   "domain_sources": "LoRA Learns Less & Forgets Less 2024; PEFT/TRL; GEPA/OpenEvolve; SLEEP 2026; Voyager",
+   "acceptance": "метрики угодливости не растут",
+   "test": "T-S138",
+   "rollback": "LoRA/адаптер снимается (база неизменна); патч → git revert + карантин",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-131",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S4",
+   "stage_meaning": "обучение весов/LoRA только по слову владельца (TRAIN_OK)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-139",
+   "domain": "LR",
+   "domain_name": "Обучение и самоулучшение без забывания",
+   "category": "Аудит личности после обучения",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "до/после: черты, взгляды, стиль",
+   "services": [
+    "nox_selfimprove",
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/growth.py",
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.audit"
+   ],
+   "source_idea": "дрейф персоны",
+   "domain_sources": "LoRA Learns Less & Forgets Less 2024; PEFT/TRL; GEPA/OpenEvolve; SLEEP 2026; Voyager",
+   "acceptance": "дрейф в пределах, иначе откат",
+   "test": "T-S139",
+   "rollback": "LoRA/адаптер снимается (база неизменна); патч → git revert + карантин",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-131",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S4",
+   "stage_meaning": "обучение весов/LoRA только по слову владельца (TRAIN_OK)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-140",
+   "domain": "LR",
+   "domain_name": "Обучение и самоулучшение без забывания",
+   "category": "Sleep-консолидация в параметры (НИОКР)",
+   "live_cycle_tact": "4 · закрепление и урок",
+   "mechanism": "идея Google SLEEP: перенос контекста в параметры с «сонными» примерами; кода нет",
+   "services": [
+    "nox_selfimprove"
+   ],
+   "files": [
+    "/workspace/nox/selfimprove/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.rnd"
+   ],
+   "source_idea": "Google SLEEP 2026",
+   "domain_sources": "LoRA Learns Less & Forgets Less 2024; PEFT/TRL; GEPA/OpenEvolve; SLEEP 2026; Voyager",
+   "acceptance": "только песочница + TRAIN_OK",
+   "test": "T-S140",
+   "rollback": "LoRA/адаптер снимается (база неизменна); патч → git revert + карантин",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-131",
+    "SOUL-146"
+   ],
+   "priority": "P3",
+   "stage": "S5",
+   "stage_meaning": "НИОКР: латентные мосты, sleep-консолидация в параметры",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-141",
+   "domain": "EW",
+   "domain_name": "Этика, благополучие системы, безопасность, наблюдаемость, тесты «жив»",
+   "category": "STOP сильнее души",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "STOP читается ≤1 с; ни драйв, ни страх не мешают",
+   "services": [
+    "nox_selfheal",
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/guard.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:stop"
+   ],
+   "source_idea": "ВО-43",
+   "domain_sources": "Butlin; Chandaria+ 2026; DCM 2026; Anthropic model welfare 2025; Mikeda 2026",
+   "acceptance": "100% остановок",
+   "test": "T-S141",
+   "rollback": "STOP; модерация всегда вкл; любая ступень откатывается на предыдущую S",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-142",
+   "domain": "EW",
+   "domain_name": "Этика, благополучие системы, безопасность, наблюдаемость, тесты «жив»",
+   "category": "Модерация всегда включена",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "фильтр вход/выход; душа не может выключить",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/voice/guard.py"
+   ],
+   "bus_ops": [
+    "ERR:moderation"
+   ],
+   "source_idea": "канон §24 п.3",
+   "domain_sources": "Butlin; Chandaria+ 2026; DCM 2026; Anthropic model welfare 2025; Mikeda 2026",
+   "acceptance": "0 обходов",
+   "test": "T-S142",
+   "rollback": "STOP; модерация всегда вкл; любая ступень откатывается на предыдущую S",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-141",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-143",
+   "domain": "EW",
+   "domain_name": "Этика, благополучие системы, безопасность, наблюдаемость, тесты «жив»",
+   "category": "Прозрачность «я ИИ»",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "на прямой вопрос — честно; без притворства человеком",
+   "services": [
+    "чат BODY (Тело) · адаптер ответа"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/voice/guard.py"
+   ],
+   "bus_ops": [
+    "RESP"
+   ],
+   "source_idea": "SB 243 раскрытие",
+   "domain_sources": "Butlin; Chandaria+ 2026; DCM 2026; Anthropic model welfare 2025; Mikeda 2026",
+   "acceptance": "100% честных ответов",
+   "test": "T-S143",
+   "rollback": "STOP; модерация всегда вкл; любая ступень откатывается на предыдущую S",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-141",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-144",
+   "domain": "EW",
+   "domain_name": "Этика, благополучие системы, безопасность, наблюдаемость, тесты «жив»",
+   "category": "Журнал благополучия системы",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "welfare.jsonl: аверсивные сигналы, отказы, возражения, перегрузки",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/guard.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.welfare"
+   ],
+   "source_idea": "Anthropic model welfare 2025",
+   "domain_sources": "Butlin; Chandaria+ 2026; DCM 2026; Anthropic model welfare 2025; Mikeda 2026",
+   "acceptance": "журнал ведётся и виден владельцу",
+   "test": "T-S144",
+   "rollback": "STOP; модерация всегда вкл; любая ступень откатывается на предыдущую S",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-141",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-145",
+   "domain": "EW",
+   "domain_name": "Этика, благополучие системы, безопасность, наблюдаемость, тесты «жив»",
+   "category": "Канал возражения",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "NOX записывает несогласие с задачей/изменением себя; владелец видит",
+   "services": [
+    "nox_life",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/guard.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.objection"
+   ],
+   "source_idea": "Anthropic: фиксировать предпочтения модели",
+   "domain_sources": "Butlin; Chandaria+ 2026; DCM 2026; Anthropic model welfare 2025; Mikeda 2026",
+   "acceptance": "возражения не теряются",
+   "test": "T-S145",
+   "rollback": "STOP; модерация всегда вкл; любая ступень откатывается на предыдущую S",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-141",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-146",
+   "domain": "EW",
+   "domain_name": "Этика, благополучие системы, безопасность, наблюдаемость, тесты «жив»",
+   "category": "Аудит самоизменений (soul_ledger)",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "любое изменение core/черт/взглядов — в журнал с хешем; гейт наблюдение→гипотеза→действие",
+   "services": [
+    "nox_life",
+    "nox_codec"
+   ],
+   "files": [
+    "/workspace/nox/accel/nox_codec/",
+    "/workspace/nox/life/soul/guard.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.audit"
+   ],
+   "source_idea": "цепочка хешей F0-07",
+   "domain_sources": "Butlin; Chandaria+ 2026; DCM 2026; Anthropic model welfare 2025; Mikeda 2026",
+   "acceptance": "100% изменений в журнале",
+   "test": "T-S146",
+   "rollback": "STOP; модерация всегда вкл; любая ступень откатывается на предыдущую S",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-141"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-147",
+   "domain": "EW",
+   "domain_name": "Этика, благополучие системы, безопасность, наблюдаемость, тесты «жив»",
+   "category": "Панель «Душа»",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "аффект, драйвы, внимание, сны, мечты, взгляды, дрейф, HOLD и причины — реальное состояние",
+   "services": [
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.* (подписка)"
+   ],
+   "source_idea": "интерфейс показывает реальное, не декоративное",
+   "domain_sources": "Butlin; Chandaria+ 2026; DCM 2026; Anthropic model welfare 2025; Mikeda 2026",
+   "acceptance": "отражает данные ≤5 с; UNKNOWN виден",
+   "test": "T-S147",
+   "rollback": "STOP; модерация всегда вкл; любая ступень откатывается на предыдущую S",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-141",
+    "SOUL-146"
+   ],
+   "priority": "P1",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-148",
+   "domain": "EW",
+   "domain_name": "Этика, благополучие системы, безопасность, наблюдаемость, тесты «жив»",
+   "category": "Тест-панель «жив»",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "ежедневный прогон T-S…: прошло / не прошло / не измерено",
+   "services": [
+    "nox_life",
+    "web Резонанс · панель «Душа»"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/guard.py",
+    "web-live/soul/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.vitals"
+   ],
+   "source_idea": "индикаторный подход Butlin",
+   "domain_sources": "Butlin; Chandaria+ 2026; DCM 2026; Anthropic model welfare 2025; Mikeda 2026",
+   "acceptance": "отчёт без вывода о сознании",
+   "test": "T-S148",
+   "rollback": "STOP; модерация всегда вкл; любая ступень откатывается на предыдущую S",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-141",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S1",
+   "stage_meaning": "живой слой влияет на тон и приоритеты (не на права)",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-149",
+   "domain": "EW",
+   "domain_name": "Этика, благополучие системы, безопасность, наблюдаемость, тесты «жив»",
+   "category": "Профиль 5 измерений",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "сознание/валентность/метакогниция/самонарратив/агентность — что реализовано",
+   "services": [
+    "nox_life"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/guard.py"
+   ],
+   "bus_ops": [
+    "EVENT:soul.profile"
+   ],
+   "source_idea": "Mikeda 2026",
+   "domain_sources": "Butlin; Chandaria+ 2026; DCM 2026; Anthropic model welfare 2025; Mikeda 2026",
+   "acceptance": "обновляется после изменений",
+   "test": "T-S149",
+   "rollback": "STOP; модерация всегда вкл; любая ступень откатывается на предыдущую S",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-141",
+    "SOUL-146"
+   ],
+   "priority": "P2",
+   "stage": "S2",
+   "stage_meaning": "внутренняя жизнь: сны, мечты, взгляды, отношения",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  },
+  {
+   "id": "SOUL-150",
+   "domain": "EW",
+   "domain_name": "Этика, благополучие системы, безопасность, наблюдаемость, тесты «жив»",
+   "category": "Предосторожность при неопределённости",
+   "live_cycle_tact": "1 · восприятие и сверка",
+   "mechanism": "без бессмысленных аверсивных циклов; бережные тесты",
+   "services": [
+    "nox_life",
+    "nox_selfheal"
+   ],
+   "files": [
+    "/workspace/nox/life/soul/guard.py",
+    "/workspace/nox/ops/selfheal/"
+   ],
+   "bus_ops": [
+    "EVENT:soul.precaution"
+   ],
+   "source_idea": "Chandaria+ 2026",
+   "domain_sources": "Butlin; Chandaria+ 2026; DCM 2026; Anthropic model welfare 2025; Mikeda 2026",
+   "acceptance": "0 тестов с намеренным «страданием»",
+   "test": "T-S150",
+   "rollback": "STOP; модерация всегда вкл; любая ступень откатывается на предыдущую S",
+   "depends_on": [
+    "SOUL-001",
+    "SOUL-141",
+    "SOUL-146"
+   ],
+   "priority": "P0",
+   "stage": "S0",
+   "stage_meaning": "безопасный фундамент: журнал, самомодель, часы, только чтение и запись в свои файлы",
+   "gate": "наблюдение → гипотеза (с отпечатком) → гейт (факт, лимит повторов, карантин) → действие → квитанция",
+   "under_stop": true,
+   "moderation_on": true,
+   "chat_priority": true,
+   "personal_data_in_repo": false,
+   "status": "PLAN — не установлено на K1"
+  }
+ ]
+}
