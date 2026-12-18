@@ -1,11 +1,5 @@
 [
  {
-  "id": "s029",
-  "type": "sh",
-  "timeout": 30,
-  "cmd": "tail -c 6000 /workspace/nox/channel/mega.log"
- },
- {
   "id": "s030",
   "type": "sh",
   "timeout": 40,
@@ -64,5 +58,11 @@
   "type": "sh",
   "timeout": 60,
   "cmd": "cd /workspace/nox; python3 - <<'P'\nimport sys,importlib\nsys.path.insert(0,'/workspace/nox')\ntry:\n    from brain.SKILLS import registry as r\n    for k,v in vars(r).items():\n        if not k.startswith('_') and isinstance(v,(list,dict,tuple,set)) and len(v)>15: print('REG',k,type(v).__name__,len(v), list(v)[:6] if not isinstance(v,dict) else list(v.items())[:2])\n    f=[n for n in dir(r) if 'list' in n.lower() or 'all' in n.lower()]; print('funcs',f[:12])\nexcept Exception as e: print('ERR',type(e).__name__,str(e)[:200])\nP\nls brain/SKILLS/../ | head -30 | tr '\\n' ' '; echo; grep -c \"\" brain/SKILLS/registry.py; grep -o -E \"\\\"[a-z0-9_]+\\\":\" brain/SKILLS/registry.py | sort -u | wc -l; ls state/skills 2>/dev/null | head; cat state/ready_catalog_index.json | head -c 300"
+ },
+ {
+  "id": "s040",
+  "type": "sh",
+  "timeout": 30,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncat > channel/seg1.sh <<'EOS'\n#!/bin/bash\ncd /workspace/nox; exec > channel/seg1.log 2>&1\necho \"SEG1 start $(date -u +%T)\"; df -h /workspace | tail -1\nFV=/workspace/nox/feature_venv; WH=/workspace/nox/channel/seg1_wheels\n[ -x $FV/bin/python ] || python3 -m venv $FV\nmkdir -p $WH\nPK=\"flashrank bm25s sqlite-vec rerankers fastembed model2vec trafilatura markitdown ddgs json-repair\"\necho $PK | tr ' ' '\\n' | xargs -P 100 -I{} sh -c \"$FV/bin/python -m pip download -q -d $WH {} > $WH/{}.dl.log 2>&1 && echo DL_OK {} || echo DL_FAIL {}\"\ndu -sh $WH | tail -1\n$FV/bin/python -m pip install -q --no-index --find-links $WH $PK 2>&1 | tail -3\necho \"--- verify\"\n$FV/bin/python - <<'P'\nimport importlib,json\nmods={\"flashrank\":\"flashrank\",\"bm25s\":\"bm25s\",\"sqlite-vec\":\"sqlite_vec\",\"rerankers\":\"rerankers\",\"fastembed\":\"fastembed\",\"model2vec\":\"model2vec\",\"trafilatura\":\"trafilatura\",\"markitdown\":\"markitdown\",\"ddgs\":\"ddgs\",\"json-repair\":\"json_repair\"}\nr={}\nfor k,m in mods.items():\n    try: importlib.import_module(m); r[k]=\"OK\"\n    except Exception as e: r[k]=\"FAIL \"+type(e).__name__+\" \"+str(e)[:80]\nprint(json.dumps(r,ensure_ascii=False))\njson.dump(r,open('/workspace/nox/state/seg1_receipt.json','w'),ensure_ascii=False)\nP\necho \"--- delete sources\"; rm -rf $WH; ls $WH 2>&1 | head -1\n$FV/bin/python -m pip cache purge 2>&1 | tail -1\ndf -h /workspace | tail -1; echo \"SEG1 end $(date -u +%T)\"\nEOS\nnohup bash channel/seg1.sh >/dev/null 2>&1 &\necho started"
  }
 ]
