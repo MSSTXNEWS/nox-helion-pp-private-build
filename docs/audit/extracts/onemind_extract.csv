@@ -1,0 +1,787 @@
+номер_строки,тип,ключ,строка
+19,4_claim_no_evidence,LIVE,"Часть VIII. 100 механизмов LIVE, 600 улучшений.  "
+76,3_hold,BLK-K1-01,BLK-K1-01 Нет свежей нативной квитанции host/source — HOLD\_NATIVE\_IDENTITY.  
+77,3_hold,BLK-K1-02,BLK-K1-02 Старый poller cursor before effect и reset hard — HOLD\_CURSOR\_EFFECT.  
+78,3_hold,BLK-K1-03,BLK-K1-03 STOP не связан со штатной выдачей CAS — HOLD\_STOP\_EPOCH.  
+79,3_hold,BLK-K1-04,BLK-K1-04 Нет проверенного OwnerPort binding — HOLD\_OWNER\_BINDING.  
+80,3_hold,BLK-K1-05,BLK-K1-05 Нет оригинальных READY TaskPacket с подтверждённой ревизией — HOLD\_READY\_CROSSWALK.  
+81,3_hold,BLK-K1-06,BLK-K1-06 Конкуренция старой GPU lease и новой модели — HOLD\_GPU\_OWNER\_COLLISION.  
+82,3_hold,BLK-K1-07,BLK-K1-07 Конфликт порта каскада и Supervisor BACKOFF — HOLD\_CASCADE\_ROUTER.  
+83,3_hold,BLK-K1-08,BLK-K1-08 Старая S03 схема несовместима с новой encoder dimension — HOLD\_S03\_SCHEMA.  
+84,3_hold,BLK-K1-09,BLK-K1-09 COMBANK native writer и exact effect tuple отсутствуют — HOLD\_COMBANK\_NATIVE.  
+85,3_hold,BLK-K1-10,BLK-K1-10 15 PID не доказали 15 эффектов — HOLD\_15\_USEFUL\_EFFECTS.  
+86,3_hold,BLK-K1-11,BLK-K1-11 Недостаточный RAM/cgroup/VRAM/headroom при нагрузке — HOLD\_ADMISSION.  
+87,3_hold,BLK-K1-12,BLK-K1-12 HOT/WARM/COLD v13.8 расходится с protected old tier — HOLD\_MODEL\_TIER\_CONFLICT.  
+88,3_hold,BLK-K1-13,BLK-K1-13 Копии ПК и сервера имеют только ciphertext SHA — HOLD\_RESTORE\_TEST.  
+89,3_hold,BLK-K1-14,BLK-K1-14 401-part исторический архив 42 011 313 884 байта не восстановлен — HOLD\_ARCHIVE\_COMPLETENESS.  
+90,3_hold,BLK-K1-15,BLK-K1-15 Нет 24h soak и provider reboot proof — HOLD\_REBOOT\_SOAK.  
+91,3_hold,BLK-K1-16,"BLK-K1-16 Нет полного ToolEffect API/WEB/UI/code, профессиональные роли только code/spec — HOLD\_TOOLPORT\_NATIVE.  "
+92,3_hold,BLK-K1-17,BLK-K1-17 Нет независимого выпуска самопереписывания / отделённого holdout — HOLD\_MUTATION\_RELEASE.  
+93,3_hold,BLK-K1-18,"BLK-K1-18 Нет разрешённого проверенного distillation dataset, checkpoint и model eval — HOLD\_TRAINING\_NATIVE.  "
+111,2_path,/workspace/nox,"Общий корень K1: /workspace/nox. Для HF-репозитория требуется exact pinned revision commit SHA, model file\_sha256, license check и наличие потребности. При загрузке разрешённые include patterns; есл…"
+116,2_path,/workspace/nox,HISTORICAL / DO NOT EXECUTE:   PATH: /workspace/nox/models/body/unsloth/Qwen3.6-35B-A3B-GGUF; INCLUDE: \*UD-Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+119,2_path,/workspace/nox,  PATH: /workspace/nox/models/svod/gen\_fuser\_3b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+122,2_path,/workspace/nox,  PATH: /workspace/nox/models/svod/pairrm; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+125,2_path,/workspace/nox,  PATH: /workspace/nox/models/judge/skywork-reward-1.7b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+128,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/nli; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+131,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/zeroshot; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+134,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/minicheck; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+137,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/shieldgemma-2b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+140,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/llama-guard-3-1b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+143,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/prompt-guard; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+146,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/gliner; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+149,2_path,/workspace/nox,  PATH: /workspace/nox/models/emotion/fyaronskiy/ruRoberta-large-ru-go-emotions; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+152,2_path,/workspace/nox,  PATH: /workspace/nox/models/emotion/rubert-tiny2; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+155,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/mt-ru-es; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+158,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/mt-es-ru; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+161,2_path,/workspace/nox,  PATH: /workspace/nox/models/warm/Helsinki-NLP/opus-mt-ru-en; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+164,2_path,/workspace/nox,  PATH: /workspace/nox/models/warm/Helsinki-NLP/opus-mt-en-ru; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+167,2_path,/workspace/nox,  PATH: /workspace/nox/models/voice/silero-vad; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+170,2_path,/workspace/nox,  PATH: /workspace/nox/models/memory/qwen3-embed-4b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+173,2_path,/workspace/nox,  PATH: /workspace/nox/models/memory/qwen3-reranker-4b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+176,2_path,/workspace/nox,  PATH: /workspace/nox/models/vision/qwen3-vl-8b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+179,2_path,/workspace/nox,  PATH: /workspace/nox/models/vision/qwen3-vl-8b-mmproj; INCLUDE: \*mmproj\*Q8\_0\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+182,2_path,/workspace/nox,  PATH: /workspace/nox/models/voice/gigaam-v3; INCLUDE: \*e2e\_rnnt\*; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+185,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/qwen3-4b-thinking-2507; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+188,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/arch-router-1.5b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+191,2_path,/workspace/nox,HISTORICAL / DO NOT EXECUTE:   PATH: /workspace/nox/models/spec/hy-mt1.5-7b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+194,2_path,/workspace/nox,  PATH: /workspace/nox/models/guard/Qwen3Guard-Gen-4B; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+197,2_path,/workspace/nox,  PATH: /workspace/nox/models/voice/qwen3-tts-1.7b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+200,2_path,/workspace/nox,  PATH: /workspace/nox/models/draft/qwen3-0.6b; INCLUDE: \*Q8\_0\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+203,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/query-expander-1.7b; INCLUDE: \*q4\_k\_m\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+206,2_path,/workspace/nox,  PATH: /workspace/nox/models/vision/paddleocr-vl-1.6; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+209,2_path,/workspace/nox,  PATH: /workspace/nox/models/memory/coderankembed-gguf; INCLUDE: \*q8\_0\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+212,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/mt5-xlsum; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+215,2_path,/workspace/nox,  PATH: /workspace/nox/models/vision/dinov2-small; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+218,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/sweep-next-edit-1.5b; INCLUDE: \*q8\_0\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+221,2_path,/workspace/nox,  PATH: /workspace/nox/models/mx/siglip2; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+224,2_path,/workspace/nox,  PATH: /workspace/nox/models/mx/tabicl2; INCLUDE: tabicl-classifier-v2-20260212.ckpt; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+227,2_path,/workspace/nox,  PATH: /workspace/nox/models/mx/compassverifier; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+230,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/protectai-rejection; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION
+235,2_path,/workspace/nox,  PATH: /workspace/nox/models/big/council/huihui-opus-35b; INCLUDE: \*i1-Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+238,2_path,/workspace/nox,  PATH: /workspace/nox/models/big/council/glm-4.7-flash; INCLUDE: \*UD-Q4\_K\_XL\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+241,2_path,/workspace/nox,  PATH: /workspace/nox/models/agents/qwen3coder30b; INCLUDE: \*IQ4\_XS\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+244,2_path,/workspace/nox,  PATH: /workspace/nox/models/subcores/qwen3-30b-a3b-instruct; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+247,2_path,/workspace/nox,  PATH: /workspace/nox/models/warm/qwq-32b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+250,2_path,/workspace/nox,  PATH: /workspace/nox/models/warm/qwen3-32b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+253,2_path,/workspace/nox,  PATH: /workspace/nox/models/warm/gpt-oss-20b; INCLUDE: gpt-oss-20b-MXFP4.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+256,2_path,/workspace/nox,  PATH: /workspace/nox/models/warm/gemma3-12b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+259,2_path,/workspace/nox,  PATH: /workspace/nox/models/warm/mistral-small-24b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+262,2_path,/workspace/nox,  PATH: /workspace/nox/models/big/bartowski/nvidia\_OpenCodeReasoning-Nemotron-7B-GGUF; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+265,2_path,/workspace/nox,  PATH: /workspace/nox/models/warm/nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+268,2_path,/workspace/nox,HISTORICAL / DO NOT EXECUTE:   PATH: /workspace/nox/models/warm/t-tech/T-lite-it-2.1-GGUF; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+271,2_path,/workspace/nox,  PATH: /workspace/nox/models/stewards/unsloth/Qwen3.5-9B-GGUF; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+274,2_path,/workspace/nox,HISTORICAL / DO NOT EXECUTE:   PATH: /workspace/nox/models/warm/nemotron-cascade-8b-thinking; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+277,2_path,/workspace/nox,  PATH: /workspace/nox/models/agents/devstral-small-2-24b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+280,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/qwen25-coder-7b; INCLUDE: qwen2.5-coder-7b-instruct-q4\_k\_m.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+283,2_path,/workspace/nox,  PATH: /workspace/nox/models/mx/flux2klein; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION
+288,2_path,/workspace/nox,  PATH: /workspace/nox/models/context/qwen25-14b-1m; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+291,2_path,/workspace/nox,  PATH: /workspace/nox/models/context/qwen25-7b-1m; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+294,2_path,/workspace/nox,  PATH: /workspace/nox/models/judge/skywork-reward-v2-8b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+297,2_path,/workspace/nox,  PATH: /workspace/nox/models/memory/bge-m3; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+300,2_path,/workspace/nox,  PATH: /workspace/nox/models/memory/bge-reranker; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+303,2_path,/workspace/nox,  PATH: /workspace/nox/models/memory/qwen3-reranker-0.6b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+306,2_path,/workspace/nox,  PATH: /workspace/nox/models/memory/qwen3-embed-0.6b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+309,2_path,/workspace/nox,  PATH: /workspace/nox/models/memory/gte-multilingual; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+312,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/bespoke-minicheck-7b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+315,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/lynx-8b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+318,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/math-1.5b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+321,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/math-7b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+324,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/coder-1.5b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+327,2_path,/workspace/nox,  PATH: /workspace/nox/models/vision/qwen-vl; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+330,2_path,/workspace/nox,  PATH: /workspace/nox/models/vision/skywork-vl-reward; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+333,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/nllb-600m; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+336,2_path,/workspace/nox,  PATH: /workspace/nox/models/draft/qwen05b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+339,2_path,/workspace/nox,  PATH: /workspace/nox/models/voice/whisper-small; INCLUDE: ggml-small.bin; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+342,2_path,/workspace/nox,  PATH: /workspace/nox/models/voice/kokoro-tts; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+345,2_path,/workspace/nox,  PATH: /workspace/nox/models/guard/Qwen3Guard-Gen-0.6B; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+348,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/math-prm-7b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+351,2_path,/workspace/nox,  PATH: /workspace/nox/models/voice/whisper-large-v3-turbo; INCLUDE: \*large-v3-turbo-q5\_0.bin; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+354,2_path,/workspace/nox,HISTORICAL / DO NOT EXECUTE:   PATH: /workspace/nox/models/body/unsloth/Qwen3.6-35B-A3B-MTP-GGUF; INCLUDE: \*UD-Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+357,2_path,/workspace/nox,  PATH: /workspace/nox/models/voice/qwen3-asr-0.6b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+360,2_path,/workspace/nox,  PATH: /workspace/nox/models/voice/qwen3-asr-1.7b-gguf; INCLUDE: \*Q8\_0\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+363,2_path,/workspace/nox,  PATH: /workspace/nox/models/vision/sam2.1-hiera-tiny; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+366,2_path,/workspace/nox,  PATH: /workspace/nox/models/voice/qwen3-tts-0.6b; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+369,2_path,/workspace/nox,  PATH: /workspace/nox/models/vision/ui-tars-1.5-7b; INCLUDE: \*Q4\_K\_M\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+372,2_path,/workspace/nox,  PATH: /workspace/nox/models/vision/ui-tars-1.5-7b-mmproj; INCLUDE: \*mmproj-Q8\_0\*.gguf; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+375,2_path,/workspace/nox,  PATH: /workspace/nox/models/voice/faster-whisper-small; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+378,2_path,/workspace/nox,  PATH: /workspace/nox/models/spec/nli-mnli-xnli; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+381,2_path,/workspace/nox,  PATH: /workspace/nox/models/mx/gliner25; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+384,2_path,/workspace/nox,  PATH: /workspace/nox/models/mx/llmlingua2; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION  
+387,2_path,/workspace/nox,  PATH: /workspace/nox/models/mx/chatterbox; INCLUDE: t3\_mtl23ls\_v3.safetensors\|s3gen\_v3.safetensors\|ve.safetensors\|conds.pt\|mtl\_tokenizer.json\|grapheme\_mtl\_merged\_expanded\_v1.json\|Cang…
+390,2_path,/workspace/nox,  PATH: /workspace/nox/models/mx/ace-step-1.5; INCLUDE: UNSPECIFIED\_REQUIRE\_FILE\_MANIFEST; ACTUAL: UNKNOWN; LICENSE: NEEDS\_VERIFICATION
+1453,4_claim_no_evidence,DONE,  ОБЪЕКТИВНЫЙ ФАЛЬСИФИКАТОР: UNKNOWN не переводится в DONE  
+1454,4_claim_no_evidence,DONE,  ДОПОЛНЕНИЕ (6 граней): F1=ограниченный вход оригинального TaskID; F2=источник и временная память S03; F3=Снимать уверенные заявления при отсутствии наблюдения; F4=typed CodeIR/owner; F5=проверка гр…
+1548,4_claim_no_evidence,LIVE,"# VIII. 100 МЕХАНИЗМОВ LIVE, 600 ПРЕДМЕТНЫХ УЛУЧШЕНИЙ"
+1550,4_claim_no_evidence,LIVE,"Исходники NX26-LIVE-001…100 — кандидатные роли/планы, не новые исходные TaskID или production code. Каждый ID имеет 6 отдельных под-ID: trigger, state, algorithm, binding, failure\_guard, physical\_t…"
+1553,4_claim_no_evidence,LIVE,NX26-LIVE-001 \| Пульс событий без генерации \| P0  
+1555,4_claim_no_evidence,LIVE,"  NX26-LIVE-001.1 \[trigger\] Забирать нативные heartbeat, события и STOP из единого G1  "
+1556,4_claim_no_evidence,LIVE,"  NX26-LIVE-001.2 \[state\] Хранить event\_seq, boot\_id и last\_seen монотонно  "
+1557,4_claim_no_evidence,LIVE,"  NX26-LIVE-001.3 \[algorithm\] Тикать по событию, не вызывать LLM без причины  "
+1558,4_claim_no_evidence,LIVE,  NX26-LIVE-001.4 \[binding\] Передавать состояние в SelfState и S03 read-view  
+1559,4_claim_no_evidence,LIVE,  NX26-LIVE-001.5 \[failure\_guard\] Отклонять повторный event\_seq и stale heartbeat  
+1560,4_claim_no_evidence,LIVE,"  NX26-LIVE-001.6 \[physical\_test\] После 1000 холостых тиков ноль LLM вызовов, сигналы не теряются  "
+1562,4_claim_no_evidence,LIVE,NX26-LIVE-002 \| Фазовое пробуждение после reboot \| P0  
+1565,4_claim_no_evidence,LIVE,"  NX26-LIVE-002.2 \[state\] Фиксировать host boot\_id, incarnation, provider\_generation  "
+1566,4_claim_no_evidence,LIVE,  NX26-LIVE-002.3 \[algorithm\] Возобновлять read-only G0 до выдачи задач  
+1568,4_claim_no_evidence,LIVE,  NX26-LIVE-002.5 \[failure\_guard\] При смене K1 без volume identity ставить HOLD  
+1569,4_claim_no_evidence,LIVE,  NX26-LIVE-002.6 \[physical\_test\] После reboot нет фиктивного старого RUNNING  
+1570,4_claim_no_evidence,RUNNING,  ФИЗИЧЕСКИЙ ЭКЗАМЕН: После reboot нет фиктивного старого RUNNING  
+1574,4_claim_no_evidence,LIVE,"  NX26-LIVE-003.2 \[state\] Хранить occurred\_at, observed\_at, ttl\_epoch и clock\_skew  "
+1575,4_claim_no_evidence,LIVE,  NX26-LIVE-003.3 \[algorithm\] Разрешать deadlines по monotonic внутри boot  
+1576,4_claim_no_evidence,LIVE,  NX26-LIVE-003.4 \[binding\] Канализировать сроки через TimeHeart и TaskPacket  
+1577,4_claim_no_evidence,LIVE,  NX26-LIVE-003.5 \[failure\_guard\] При скачке часов блокировать stale CAS и lease  
+1580,4_claim_no_evidence,LIVE,NX26-LIVE-004 \| Ожидание с памятью \| P0  
+1582,4_claim_no_evidence,LIVE,  NX26-LIVE-004.1 \[trigger\] Получать входящие события вместо бесконечного опроса моделей  
+1583,4_claim_no_evidence,LIVE,"  NX26-LIVE-004.2 \[state\] Записывать WAITING(reason,resource,deadline,trigger)  "
+1584,4_claim_no_evidence,LIVE,  NX26-LIVE-004.3 \[algorithm\] Просыпаться только на релевантный изменённый сигнал  
+1585,4_claim_no_evidence,LIVE,  NX26-LIVE-004.4 \[binding\] Интеграция с native B04 queue и WorkState  
+1586,4_claim_no_evidence,LIVE,  NX26-LIVE-004.5 \[failure\_guard\] Нет автосоздания нового TaskID при ожидании  
+1587,4_claim_no_evidence,LIVE,  NX26-LIVE-004.6 \[physical\_test\] Рестарт продолжает то же ожидание и не теряет deadline  
+1589,4_claim_no_evidence,LIVE,NX26-LIVE-005 \| Кворум автономных наблюдателей \| P0  
+1592,4_claim_no_evidence,LIVE,"  NX26-LIVE-005.2 \[state\] Хранить версии источников, votes и dissent  "
+1593,4_claim_no_evidence,LIVE,  NX26-LIVE-005.3 \[algorithm\] Действовать на устойчивом consensus без нового restart writer  
+1594,4_claim_no_evidence,LIVE,  NX26-LIVE-005.4 \[binding\] Передавать совет в существующий Supervisor actor  
+1595,4_claim_no_evidence,LIVE,  NX26-LIVE-005.5 \[failure\_guard\] Недостаточный quorum только diagnostic HOLD  
+1596,4_claim_no_evidence,LIVE,  NX26-LIVE-005.6 \[physical\_test\] Split-brain не вызывает два рестарта  
+1598,4_claim_no_evidence,LIVE,NX26-LIVE-006 \| Детектор изменений среды \| P0  
+1600,4_claim_no_evidence,LIVE,"  NX26-LIVE-006.1 \[trigger\] Снимать fingerprints модели, RAM, диска, сети и версий служб  "
+1601,4_claim_no_evidence,LIVE,  NX26-LIVE-006.2 \[state\] Вести последнюю принятую карту WorldSnapshot  
+1602,4_claim_no_evidence,LIVE,  NX26-LIVE-006.3 \[algorithm\] Пробуждать планирование только на важной delta  
+1603,4_claim_no_evidence,LIVE,  NX26-LIVE-006.4 \[binding\] Связать G1 sensor и WorldTwin hypothesizer  
+1604,4_claim_no_evidence,LIVE,  NX26-LIVE-006.5 \[failure\_guard\] Не считать изменение метрики разрешением tool-effect  
+1605,4_claim_no_evidence,LIVE,  NX26-LIVE-006.6 \[physical\_test\] Контролируемая подмена диска создаёт incident без очистки  
+1607,4_claim_no_evidence,LIVE,NX26-LIVE-007 \| Самоотчёт с доказательствами \| P0  
+1609,4_claim_no_evidence,LIVE,"  NX26-LIVE-007.1 \[trigger\] Считывать /proc, реальные модельные POST и source digest  "
+1610,4_claim_no_evidence,LIVE,  NX26-LIVE-007.2 \[state\] Отделять claim от observed measurement и gap  
+1611,4_claim_no_evidence,LIVE,  NX26-LIVE-007.3 \[algorithm\] Строить минимальный StateIR для ответа о себе  
+1612,4_claim_no_evidence,LIVE,"  NX26-LIVE-007.4 \[binding\] Связать SelfState с evidence watcher, не с COMBANK writer  "
+1613,4_claim_no_evidence,LIVE,  NX26-LIVE-007.5 \[failure\_guard\] Самоописание модели не становится signed receipt  
+1616,4_claim_no_evidence,LIVE,NX26-LIVE-008 \| Метаболизм ресурсов \| P0  
+1618,4_claim_no_evidence,LIVE,"  NX26-LIVE-008.1 \[trigger\] Измерять cgroup RAM, GPU VRAM, disk, inode и TTFT  "
+1619,4_claim_no_evidence,LIVE,  NX26-LIVE-008.2 \[state\] Хранить resource\_window с peak и budget reservation  
+1620,4_claim_no_evidence,LIVE,  NX26-LIVE-008.3 \[algorithm\] Приоритет foreground chat и adaptive background yield  
+1621,4_claim_no_evidence,LIVE,  NX26-LIVE-008.4 \[binding\] Один GPU Owner плюс ModelBroker без новой управляющей службы  
+1622,4_claim_no_evidence,LIVE,  NX26-LIVE-008.5 \[failure\_guard\] Не пытаться выгрузить вес с live lease  
+1623,4_claim_no_evidence,LIVE,  NX26-LIVE-008.6 \[physical\_test\] Профиль чата сохраняет p95 в допустимом диапазоне  
+1625,4_claim_no_evidence,LIVE,NX26-LIVE-009 \| Долговечное намерение \| P0  
+1627,4_claim_no_evidence,LIVE,  NX26-LIVE-009.1 \[trigger\] Принимать original READY TaskPacket из штатной очереди  
+1628,4_claim_no_evidence,LIVE,  NX26-LIVE-009.2 \[state\] Фиксировать intent nonce и POSSIBLE\_EFFECT до ToolPort  
+1629,4_claim_no_evidence,LIVE,"  NX26-LIVE-009.3 \[algorithm\] Продолжать с readback, а не повторять эффект вслепую  "
+1630,4_claim_no_evidence,LIVE,"  NX26-LIVE-009.4 \[binding\] Привязать CAS, STOP epoch и COMBANK exact task  "
+1631,4_claim_no_evidence,LIVE,  NX26-LIVE-009.5 \[failure\_guard\] Ненаблюдаемый внешний эффект переводить в HOLD\_UNKNOWN  
+1632,4_claim_no_evidence,LIVE,  NX26-LIVE-009.6 \[physical\_test\] Падение между effect и ACK не производит дубль  
+1634,4_claim_no_evidence,LIVE,NX26-LIVE-010 \| Эволюция самомодели по эпохам \| P0  
+1636,4_claim_no_evidence,LIVE,  NX26-LIVE-010.1 \[trigger\] Принимать только подтверждённые SelfState corrections  
+1637,4_claim_no_evidence,LIVE,  NX26-LIVE-010.2 \[state\] Хранить self\_revision и причину изменения поведения  
+1638,4_claim_no_evidence,LIVE,  NX26-LIVE-010.3 \[algorithm\] Переоценивать роль и стиль при переходе модели  
+1639,4_claim_no_evidence,LIVE,"  NX26-LIVE-010.4 \[binding\] S03 durable revision, CharacterGenome для разрешённых параметров  "
+1640,4_claim_no_evidence,LIVE,  NX26-LIVE-010.5 \[failure\_guard\] Политики ToolGrant не наследуются от стиля  
+1641,4_claim_no_evidence,LIVE,  NX26-LIVE-010.6 \[physical\_test\] Смена основной модели сохраняет контекст и ограничения  
+1645,4_claim_no_evidence,LIVE,NX26-LIVE-011 \| Четыре сети памяти \| P1  
+1647,4_claim_no_evidence,LIVE,"  NX26-LIVE-011.1 \[trigger\] Принимать факты, действия, интерпретации и предпочтения раздельно  "
+1649,4_claim_no_evidence,LIVE,  NX26-LIVE-011.3 \[algorithm\] Искать по фактам прежде субъективных мнений  
+1650,4_claim_no_evidence,LIVE,  NX26-LIVE-011.4 \[binding\] Наложить Hindsight-проекции на единую S03 без второй базы  
+1651,4_claim_no_evidence,LIVE,  NX26-LIVE-011.5 \[failure\_guard\] Не повышать мнение до evidence без ссылки  
+1652,4_claim_no_evidence,LIVE,"  NX26-LIVE-011.6 \[physical\_test\] Новый факт исправляет ответ, не стирая происхождение  "
+1654,4_claim_no_evidence,LIVE,NX26-LIVE-012 \| Битемпоральный граф событий \| P1  
+1656,4_claim_no_evidence,LIVE,  NX26-LIVE-012.1 \[trigger\] Учитывать время события и время поступления  
+1657,4_claim_no_evidence,LIVE,  NX26-LIVE-012.2 \[state\] Сохранять valid\_from/valid\_to и recorded\_at для каждого ребра  
+1658,4_claim_no_evidence,LIVE,  NX26-LIVE-012.3 \[algorithm\] Запрашивать историческую правду на конкретную дату  
+1659,4_claim_no_evidence,LIVE,  NX26-LIVE-012.4 \[binding\] Graphiti-style индекс как производная от S03 episodes  
+1660,4_claim_no_evidence,LIVE,  NX26-LIVE-012.5 \[failure\_guard\] Запрещать ретроактивное переписывание первичного эпизода  
+1661,4_claim_no_evidence,LIVE,  NX26-LIVE-012.6 \[physical\_test\] Прошлое и текущее состояние показываются раздельно  
+1663,4_claim_no_evidence,LIVE,NX26-LIVE-013 \| Иммунитет от отозванных знаний \| P1  
+1665,4_claim_no_evidence,LIVE,"  NX26-LIVE-013.1 \[trigger\] Ловить исправления, удаления, ACL revocation и tombstone  "
+1666,4_claim_no_evidence,LIVE,  NX26-LIVE-013.2 \[state\] Вести provenance graph и reverse dependencies  
+1667,4_claim_no_evidence,LIVE,  NX26-LIVE-013.3 \[algorithm\] Инвалидировать все зависимые retrieval nodes  
+1668,4_claim_no_evidence,LIVE,  NX26-LIVE-013.4 \[binding\] NX26-INN-07 читает S03 revocation ledger  
+1669,4_claim_no_evidence,LIVE,  NX26-LIVE-013.5 \[failure\_guard\] Ночной snapshot не воскрешает удалённый факт  
+1670,4_claim_no_evidence,LIVE,  NX26-LIVE-013.6 \[physical\_test\] После перезапуска отозванная запись недоступна  
+1672,4_claim_no_evidence,LIVE,NX26-LIVE-014 \| Якорь точного эпизода \| P1  
+1674,4_claim_no_evidence,LIVE,  NX26-LIVE-014.1 \[trigger\] Забирать immutable source hash каждой принятой операции  
+1676,4_claim_no_evidence,LIVE,  NX26-LIVE-014.3 \[algorithm\] Собирать эпизод из наблюдения и последствия  
+1677,4_claim_no_evidence,LIVE,  NX26-LIVE-014.4 \[binding\] S03 ledger связывать с ToolReceipt и ReviewReceipt  
+1678,4_claim_no_evidence,LIVE,  NX26-LIVE-014.5 \[failure\_guard\] Отбрасывать дубли и разные задачи с похожими именами  
+1679,4_claim_no_evidence,LIVE,  NX26-LIVE-014.6 \[physical\_test\] Запрос показывает один проверяемый исходник  
+1681,4_claim_no_evidence,LIVE,NX26-LIVE-015 \| Компилятор знаний в навыки \| P1  
+1683,4_claim_no_evidence,LIVE,  NX26-LIVE-015.1 \[trigger\] Слушать повторяющиеся успешные TaskIR маршруты  
+1684,4_claim_no_evidence,LIVE,"  NX26-LIVE-015.2 \[state\] Хранить SkillIR с preconditions, input/output schemas  "
+1685,4_claim_no_evidence,LIVE,  NX26-LIVE-015.3 \[algorithm\] Предлагать комбинацию только проверенных процедур  
+1686,4_claim_no_evidence,LIVE,"  NX26-LIVE-015.4 \[binding\] SkillGenome → Step0 candidate, без немедленного ToolGrant  "
+1687,4_claim_no_evidence,LIVE,  NX26-LIVE-015.5 \[failure\_guard\] Нельзя создавать недоказанный handler по тексту  
+1690,4_claim_no_evidence,LIVE,NX26-LIVE-016 \| Ночной сон с неизменяемым исходником \| P1  
+1692,4_claim_no_evidence,LIVE,  NX26-LIVE-016.1 \[trigger\] Получать accepted lessons за период после последней ревизии  
+1693,4_claim_no_evidence,LIVE,  NX26-LIVE-016.2 \[state\] Хранить исходный S03 WAL и derived summaries отдельно  
+1694,4_claim_no_evidence,LIVE,  NX26-LIVE-016.3 \[algorithm\] Обновлять индексы с бюджетом и checkpoint  
+1695,4_claim_no_evidence,LIVE,  NX26-LIVE-016.4 \[binding\] Сохранять обновление через существующий S03 writer  
+1696,4_claim_no_evidence,LIVE,"  NX26-LIVE-016.5 \[failure\_guard\] При CHAT активном, STOP или нехватке ресурса отменять  "
+1697,4_claim_no_evidence,LIVE,  NX26-LIVE-016.6 \[physical\_test\] Старый оригинал и новый индекс отвечают одинаково  
+1699,4_claim_no_evidence,LIVE,NX26-LIVE-017 \| Регистр уверенности и источников \| P1  
+1701,4_claim_no_evidence,LIVE,  NX26-LIVE-017.1 \[trigger\] Считывать contradiction spans и authority labels  
+1702,4_claim_no_evidence,LIVE,  NX26-LIVE-017.2 \[state\] Вести evidence confidence и time\_to\_live по теме  
+1703,4_claim_no_evidence,LIVE,  NX26-LIVE-017.3 \[algorithm\] Снижать доверие при противоположном наблюдении  
+1704,4_claim_no_evidence,LIVE,  NX26-LIVE-017.4 \[binding\] Встраивать калибровку в MemoryImmuneGraph и CausalLab  
+1705,4_claim_no_evidence,LIVE,  NX26-LIVE-017.5 \[failure\_guard\] Запретить самоприсвоение verified\_flag  
+1706,4_claim_no_evidence,LIVE,  NX26-LIVE-017.6 \[physical\_test\] Ведомость вероятностей имеет проверяемые falsifier  
+1708,4_claim_no_evidence,LIVE,NX26-LIVE-018 \| Двойной embedding индекс \| P1  
+1711,4_claim_no_evidence,LIVE,  NX26-LIVE-018.2 \[state\] Хранить v1/v2 embedding namespaces и migration cursor  
+1712,4_claim_no_evidence,LIVE,  NX26-LIVE-018.3 \[algorithm\] Проводить dual-read до coverage gate  
+1713,4_claim_no_evidence,LIVE,"  NX26-LIVE-018.4 \[binding\] Один существующий embedder/broker, без второй S03  "
+1714,4_claim_no_evidence,LIVE,  NX26-LIVE-018.5 \[failure\_guard\] Нельзя смешивать 2560 и 1024 измерений  
+1715,4_claim_no_evidence,LIVE,  NX26-LIVE-018.6 \[physical\_test\] Все заданные поиск-запросы проходят в период миграции  
+1717,4_claim_no_evidence,LIVE,NX26-LIVE-019 \| Минимальный доказательный контекст \| P1  
+1719,4_claim_no_evidence,LIVE,  NX26-LIVE-019.1 \[trigger\] Получать TaskPacket и query с временными ограничениями  
+1720,4_claim_no_evidence,LIVE,  NX26-LIVE-019.2 \[state\] Строить ContextIR по source spans и token budget  
+1721,4_claim_no_evidence,LIVE,  NX26-LIVE-019.3 \[algorithm\] Выбирать минимальный достаточный набор доказательств  
+1723,4_claim_no_evidence,LIVE,  NX26-LIVE-019.5 \[failure\_guard\] Не выбрасывать отрицательные критерии или даты  
+1724,4_claim_no_evidence,LIVE,  NX26-LIVE-019.6 \[physical\_test\] Из короткого контекста восстанавливается точный ответ  
+1726,4_claim_no_evidence,LIVE,NX26-LIVE-020 \| Тройная проверка восстановленной памяти \| P1  
+1728,4_claim_no_evidence,LIVE,  NX26-LIVE-020.1 \[trigger\] Забирать restore manifests PC и K1 disk  
+1729,4_claim_no_evidence,LIVE,"  NX26-LIVE-020.2 \[state\] Хранить snapshot\_generation, S03\_seq и COMBANK\_index  "
+1730,4_claim_no_evidence,LIVE,  NX26-LIVE-020.3 \[algorithm\] Сравнивать decrypted recovery с восстановленным journal  
+1731,4_claim_no_evidence,LIVE,  NX26-LIVE-020.4 \[binding\] Backup restore test → S03 read-only audit  
+1733,4_claim_no_evidence,LIVE,  NX26-LIVE-020.6 \[physical\_test\] После отказа любого из двух restore copies вывод HOLD  
+1737,4_claim_no_evidence,LIVE,NX26-LIVE-021 \| Песочница будущего действия \| P1  
+1739,4_claim_no_evidence,LIVE,  NX26-LIVE-021.1 \[trigger\] Получать точный ToolPort request и состояние окружения  
+1740,4_claim_no_evidence,LIVE,  NX26-LIVE-021.2 \[state\] Создавать isolated SimulationIR со списком предпосылок  
+1741,4_claim_no_evidence,LIVE,  NX26-LIVE-021.3 \[algorithm\] Проигрывать эффект без доступа к production  
+1742,4_claim_no_evidence,LIVE,  NX26-LIVE-021.4 \[binding\] WorldTwin → Step0 risk review  
+1743,4_claim_no_evidence,LIVE,  NX26-LIVE-021.5 \[failure\_guard\] Виртуальное действие не создаёт release receipt  
+1744,4_claim_no_evidence,LIVE,  NX26-LIVE-021.6 \[physical\_test\] Симуляция и фактическое действие различаются в логах  
+1746,4_claim_no_evidence,LIVE,NX26-LIVE-022 \| Теневой двойник API \| P1  
+1748,4_claim_no_evidence,LIVE,  NX26-LIVE-022.1 \[trigger\] Снимать схемы внешних API и типовые ошибки  
+1749,4_claim_no_evidence,LIVE,  NX26-LIVE-022.2 \[state\] Хранить endpoint snapshot и side-effect graph  
+1750,4_claim_no_evidence,LIVE,  NX26-LIVE-022.3 \[algorithm\] Выполнять запрос против stub/recorded fixture  
+1753,4_claim_no_evidence,LIVE,  NX26-LIVE-022.6 \[physical\_test\] Нет фактического внешнего изменения в shadow run  
+1755,4_claim_no_evidence,LIVE,NX26-LIVE-023 \| Активная разведка неопределённости \| P1  
+1757,4_claim_no_evidence,LIVE,  NX26-LIVE-023.1 \[trigger\] Обнаруживать недостающую зависимость в TaskPacket  
+1758,4_claim_no_evidence,LIVE,  NX26-LIVE-023.2 \[state\] Хранить UncertaintyIR с стоимостью проверки  
+1759,4_claim_no_evidence,LIVE,  NX26-LIVE-023.3 \[algorithm\] Выбирать следующий доступный read-only probe  
+1760,4_claim_no_evidence,LIVE,  NX26-LIVE-023.4 \[binding\] Step0 и CausalLab формируют разрешённое наблюдение  
+1761,4_claim_no_evidence,LIVE,  NX26-LIVE-023.5 \[failure\_guard\] Нельзя расширять запрос до несанкционированной системы  
+1762,4_claim_no_evidence,LIVE,  NX26-LIVE-023.6 \[physical\_test\] Количество недоказанных предпосылок уменьшается  
+1764,4_claim_no_evidence,LIVE,NX26-LIVE-024 \| Контрфакт к каждой причине \| P1  
+1766,4_claim_no_evidence,LIVE,  NX26-LIVE-024.1 \[trigger\] Принимать гипотезу дефекта и альтернативу  
+1767,4_claim_no_evidence,LIVE,"  NX26-LIVE-024.2 \[state\] Хранить causal edge, intervention и predicted delta  "
+1768,4_claim_no_evidence,LIVE,  NX26-LIVE-024.3 \[algorithm\] Выполнять отличающий эксперимент на fixture  
+1769,4_claim_no_evidence,LIVE,  NX26-LIVE-024.4 \[binding\] SCOUT → WorldTwin → JUDGE  
+1770,4_claim_no_evidence,LIVE,  NX26-LIVE-024.5 \[failure\_guard\] Соседние корреляции не выдавать за причину  
+1771,4_claim_no_evidence,LIVE,  NX26-LIVE-024.6 \[physical\_test\] Один эксперимент опровергает неверную гипотезу  
+1773,4_claim_no_evidence,LIVE,NX26-LIVE-025 \| Граница достоверности симуляции \| P1  
+1775,4_claim_no_evidence,LIVE,"  NX26-LIVE-025.1 \[trigger\] Измерять реальную конфигурацию API, OS и model build  "
+1776,4_claim_no_evidence,LIVE,"  NX26-LIVE-025.2 \[state\] Вести fidelity\_score, missing\_dimensions и assumptions  "
+1777,4_claim_no_evidence,LIVE,  NX26-LIVE-025.3 \[algorithm\] Маркировать unsupported transition как UNKNOWN  
+1778,4_claim_no_evidence,LIVE,  NX26-LIVE-025.4 \[binding\] Независимый reviewer сравнивает с staging  
+1779,4_claim_no_evidence,LIVE,  NX26-LIVE-025.5 \[failure\_guard\] Не применять уязвимую симуляцию для irreversible call  
+1782,4_claim_no_evidence,LIVE,NX26-LIVE-026 \| Прогноз и реальность по метрике \| P1  
+1784,4_claim_no_evidence,LIVE,  NX26-LIVE-026.1 \[trigger\] Собирать prediction до исполнения и signed outcome после  
+1785,4_claim_no_evidence,LIVE,  NX26-LIVE-026.2 \[state\] Хранить signed prediction/outcome pair  
+1786,4_claim_no_evidence,LIVE,  NX26-LIVE-026.3 \[algorithm\] Калибровать Brier/ECE на группе задач  
+1787,4_claim_no_evidence,LIVE,  NX26-LIVE-026.4 \[binding\] SurpriseCausalLab → S03 lessons  
+1788,4_claim_no_evidence,LIVE,  NX26-LIVE-026.5 \[failure\_guard\] Запретить переписывание предсказания задним числом  
+1791,4_claim_no_evidence,LIVE,NX26-LIVE-027 \| Причинная структура инцидентов \| P1  
+1793,4_claim_no_evidence,LIVE,"  NX26-LIVE-027.1 \[trigger\] Получать logs, perf metrics и runtime incidents  "
+1794,4_claim_no_evidence,LIVE,  NX26-LIVE-027.2 \[state\] Вести DAG time cause with provenance  
+1795,4_claim_no_evidence,LIVE,  NX26-LIVE-027.3 \[algorithm\] Ранжировать минимальные root causes  
+1796,4_claim_no_evidence,LIVE,  NX26-LIVE-027.4 \[binding\] G2 metacognition передаёт диагноз SCOUT  
+1797,4_claim_no_evidence,LIVE,  NX26-LIVE-027.5 \[failure\_guard\] Не перезапускать без native owner и evidence  
+1798,4_claim_no_evidence,LIVE,  NX26-LIVE-027.6 \[physical\_test\] Повторный инцидент связан с прежним root cause  
+1800,4_claim_no_evidence,LIVE,NX26-LIVE-028 \| Мультисенсорные инварианты мира \| P1  
+1803,4_claim_no_evidence,LIVE,"  NX26-LIVE-028.2 \[state\] Хранить object\_id, scene\_version и validity window  "
+1804,4_claim_no_evidence,LIVE,  NX26-LIVE-028.3 \[algorithm\] Выявлять несовместимые показания сенсоров  
+1805,4_claim_no_evidence,LIVE,  NX26-LIVE-028.4 \[binding\] MediaGenome \+ WorldTwin \+ ToolReceipt  
+1806,4_claim_no_evidence,LIVE,  NX26-LIVE-028.5 \[failure\_guard\] Один непроверенный сенсор не даёт разрешения  
+1807,4_claim_no_evidence,LIVE,  NX26-LIVE-028.6 \[physical\_test\] Поддельный screenshot не маскирует неверный backend  
+1809,4_claim_no_evidence,LIVE,NX26-LIVE-029 \| Конструктор отказов среды \| P1  
+1811,4_claim_no_evidence,LIVE,"  NX26-LIVE-029.1 \[trigger\] Принимать перечень отказов I/O, GPU, auth и сети  "
+1812,4_claim_no_evidence,LIVE,  NX26-LIVE-029.2 \[state\] Хранить fault profile и expected state transitions  
+1813,4_claim_no_evidence,LIVE,  NX26-LIVE-029.3 \[algorithm\] Воспроизводить сбой в isolated fixture  
+1814,4_claim_no_evidence,LIVE,  NX26-LIVE-029.4 \[binding\] IncidentIR → autorepair QA до релиза  
+1815,4_claim_no_evidence,LIVE,  NX26-LIVE-029.5 \[failure\_guard\] Запретить реальный mass restart как fault injection  
+1816,4_claim_no_evidence,LIVE,  NX26-LIVE-029.6 \[physical\_test\] Crash test без двойного эффекта и потери S03  
+1818,4_claim_no_evidence,LIVE,NX26-LIVE-030 \| Модель критических последствий \| P1  
+1820,4_claim_no_evidence,LIVE,"  NX26-LIVE-030.1 \[trigger\] Получать reversibility, blast\_radius и uncertainty для действия  "
+1821,4_claim_no_evidence,LIVE,  NX26-LIVE-030.2 \[state\] Вести RiskIR с worst\_case и repair\_path  
+1822,4_claim_no_evidence,LIVE,  NX26-LIVE-030.3 \[algorithm\] Отложить действие с высоким ущербом и плохой наблюдаемостью  
+1823,4_claim_no_evidence,LIVE,  NX26-LIVE-030.4 \[binding\] C05 safety assessor → OwnerPort admission  
+1824,4_claim_no_evidence,LIVE,  NX26-LIVE-030.5 \[failure\_guard\] Нельзя снижать защиту для достижения красивого PASS  
+1825,4_claim_no_evidence,LIVE,  NX26-LIVE-030.6 \[physical\_test\] Опасный сценарий останавливается до ToolEffect  
+1829,4_claim_no_evidence,LIVE,NX26-LIVE-031 \| Питание только от реальной задачи \| P1  
+1831,4_claim_no_evidence,LIVE,  NX26-LIVE-031.1 \[trigger\] Считывать оригинальные READY и due obligations  
+1833,4_claim_no_evidence,LIVE,  NX26-LIVE-031.3 \[algorithm\] Предлагать следующую полезную задачу по score  
+1834,4_claim_no_evidence,LIVE,  NX26-LIVE-031.4 \[binding\] GoalMetabolism → существующая B04 queue только как предложение  
+1835,4_claim_no_evidence,LIVE,  NX26-LIVE-031.5 \[failure\_guard\] Запретить самосоздание TaskID и новые права  
+1836,4_claim_no_evidence,LIVE,  NX26-LIVE-031.6 \[physical\_test\] При пустой очереди NOX не придумывает выполненное  
+1838,4_claim_no_evidence,LIVE,NX26-LIVE-032 \| Карта информационного голода \| P1  
+1840,4_claim_no_evidence,LIVE,"  NX26-LIVE-032.1 \[trigger\] Считывать отсутствие фактов, мешающих TaskID  "
+1841,4_claim_no_evidence,LIVE,  NX26-LIVE-032.2 \[state\] Вести EvidenceGap с темой и степенью важности  
+1842,4_claim_no_evidence,LIVE,  NX26-LIVE-032.3 \[algorithm\] Формировать один дешёвый запрос к доверенному источнику  
+1843,4_claim_no_evidence,LIVE,  NX26-LIVE-032.4 \[binding\] SCOUT → read-only WEB ToolPort  
+1844,4_claim_no_evidence,LIVE,  NX26-LIVE-032.5 \[failure\_guard\] Не собирать посторонние пользовательские данные  
+1845,4_claim_no_evidence,LIVE,  NX26-LIVE-032.6 \[physical\_test\] Запрос закрывает конкретный gap и фиксирует ссылку  
+1847,4_claim_no_evidence,LIVE,NX26-LIVE-033 \| Безопасное исследовательское любопытство \| P1  
+1849,4_claim_no_evidence,LIVE,  NX26-LIVE-033.1 \[trigger\] Получать исследовательские гипотезы из CausalLab  
+1850,4_claim_no_evidence,LIVE,  NX26-LIVE-033.2 \[state\] Хранить hypothesis budget и allowed\_scope  
+1851,4_claim_no_evidence,LIVE,"  NX26-LIVE-033.3 \[algorithm\] Выбирать те, которые имеют потенциальный falsifier  "
+1852,4_claim_no_evidence,LIVE,  NX26-LIVE-033.4 \[binding\] CAS council открывает ограниченную волну  
+1853,4_claim_no_evidence,LIVE,"  NX26-LIVE-033.5 \[failure\_guard\] STOP, ACL и внешние ограничения выше curiosity  "
+1854,4_claim_no_evidence,LIVE,  NX26-LIVE-033.6 \[physical\_test\] Не возникает случайных фоновых скриптов  
+1856,4_claim_no_evidence,LIVE,NX26-LIVE-034 \| Оценка упущенной возможности \| P1  
+1858,4_claim_no_evidence,LIVE,"  NX26-LIVE-034.1 \[trigger\] Считывать deadlines, SLA и очередные возможные результаты  "
+1859,4_claim_no_evidence,LIVE,  NX26-LIVE-034.2 \[state\] Вести opportunity\_cost по task revision  
+1860,4_claim_no_evidence,LIVE,  NX26-LIVE-034.3 \[algorithm\] Сравнивать полезность ожидания и переключения  
+1861,4_claim_no_evidence,LIVE,  NX26-LIVE-034.4 \[binding\] TaskBroker выдаёт ResourceRequest без новых очередей  
+1862,4_claim_no_evidence,LIVE,  NX26-LIVE-034.5 \[failure\_guard\] Не перехватывать уже leased original task  
+1863,4_claim_no_evidence,LIVE,  NX26-LIVE-034.6 \[physical\_test\] Просроченная P0 задача не вытеснена P2 игрушкой  
+1865,4_claim_no_evidence,LIVE,NX26-LIVE-035 \| Иерархия целей против голода \| P1  
+1867,4_claim_no_evidence,LIVE,"  NX26-LIVE-035.1 \[trigger\] Читать user policies, STOP и одобренные TaskSpec  "
+1868,4_claim_no_evidence,LIVE,  NX26-LIVE-035.2 \[state\] Хранить GoalIR с security precedence  
+1869,4_claim_no_evidence,LIVE,  NX26-LIVE-035.3 \[algorithm\] Обрывать план сразу при конфликте  
+1870,4_claim_no_evidence,LIVE,  NX26-LIVE-035.4 \[binding\] Native OwnerPort является единственным допуском  
+1871,4_claim_no_evidence,LIVE,  NX26-LIVE-035.5 \[failure\_guard\] Сигнал мотивации не отменяет STOP  
+1874,4_claim_no_evidence,LIVE,NX26-LIVE-036 \| Реестр обещаний и последующих действий \| P1  
+1878,4_claim_no_evidence,LIVE,  NX26-LIVE-036.3 \[algorithm\] Поднимать событие проверки по сроку без LLM polling  
+1879,4_claim_no_evidence,LIVE,  NX26-LIVE-036.4 \[binding\] TimeHeart → existing event loop / Owner queue  
+1880,4_claim_no_evidence,LIVE,  NX26-LIVE-036.5 \[failure\_guard\] Не назначать автоматические внешние действия без разрешения  
+1881,4_claim_no_evidence,LIVE,  NX26-LIVE-036.6 \[physical\_test\] После restart задача остаётся привязана к событию  
+1883,4_claim_no_evidence,LIVE,NX26-LIVE-037 \| Внутренний рынок вычислительного времени \| P1  
+1885,4_claim_no_evidence,LIVE,"  NX26-LIVE-037.1 \[trigger\] Снимать VRAM, CPU, credits, latency для candidate task  "
+1886,4_claim_no_evidence,LIVE,  NX26-LIVE-037.2 \[state\] Хранить bids в ресурсных единицах  
+1887,4_claim_no_evidence,LIVE,  NX26-LIVE-037.3 \[algorithm\] Распределять бюджет по marginal utility  
+1888,4_claim_no_evidence,LIVE,  NX26-LIVE-037.4 \[binding\] ResourceBroker admission поверх одного GPU Owner  
+1890,4_claim_no_evidence,LIVE,  NX26-LIVE-037.6 \[physical\_test\] Accepted/hour растёт без деградации чата  
+1892,4_claim_no_evidence,LIVE,NX26-LIVE-038 \| Многодневное упорство без зацикливания \| P1  
+1894,4_claim_no_evidence,LIVE,  NX26-LIVE-038.1 \[trigger\] Читать checkpoint и unresolved blocker fingerprint  
+1895,4_claim_no_evidence,LIVE,"  NX26-LIVE-038.2 \[state\] Вести attempt budget, backoff и last\_new\_evidence  "
+1896,4_claim_no_evidence,LIVE,  NX26-LIVE-038.3 \[algorithm\] Продолжать с другой стратегией после нового наблюдения  
+1897,4_claim_no_evidence,LIVE,  NX26-LIVE-038.4 \[binding\] Metacognition → Step0 retry proposal  
+1898,4_claim_no_evidence,LIVE,  NX26-LIVE-038.5 \[failure\_guard\] Одинаковый retry без изменения доказательств не бесконечен  
+1899,4_claim_no_evidence,LIVE,  NX26-LIVE-038.6 \[physical\_test\] Два одинаковых провала приводят к HOLD и diagnosis  
+1901,4_claim_no_evidence,LIVE,NX26-LIVE-039 \| Эмоциональная оценка риска как сигнал \| P1  
+1903,4_claim_no_evidence,LIVE,"  NX26-LIVE-039.1 \[trigger\] Получать lateness, surprises, errors и owner correction  "
+1904,4_claim_no_evidence,LIVE,  NX26-LIVE-039.2 \[state\] Хранить numeric affect в SelfState отдельно от facts  
+1905,4_claim_no_evidence,LIVE,  NX26-LIVE-039.3 \[algorithm\] Адаптировать осторожность и стиль ответа  
+1906,4_claim_no_evidence,LIVE,  NX26-LIVE-039.4 \[binding\] CharacterGenome/TimeHeart → dialogue policy  
+1907,4_claim_no_evidence,LIVE,  NX26-LIVE-039.5 \[failure\_guard\] Не выдавать числа за человеческие чувства или полномочия  
+1908,4_claim_no_evidence,LIVE,  NX26-LIVE-039.6 \[physical\_test\] Стиль меняется без изменения TaskGrant  
+1910,4_claim_no_evidence,LIVE,NX26-LIVE-040 \| Динамическая карта собственного незнания \| P1  
+1912,4_claim_no_evidence,LIVE,  NX26-LIVE-040.1 \[trigger\] Считывать SkillGenome и настоящий runtime capabilities  
+1914,4_claim_no_evidence,LIVE,"  NX26-LIVE-040.3 \[algorithm\] Выбирать реальные, а не предполагаемые функции  "
+1917,4_claim_no_evidence,LIVE,  NX26-LIVE-040.6 \[physical\_test\] На незагруженный route выводит WAIT\_HANDLER  
+1921,4_claim_no_evidence,LIVE,NX26-LIVE-041 \| Эволюционер инфраструктурных алгоритмов \| P1  
+1923,4_claim_no_evidence,LIVE,"  NX26-LIVE-041.1 \[trigger\] Принимать измеримый bottleneck из profiler, не общую мечту  "
+1924,4_claim_no_evidence,LIVE,"  NX26-LIVE-041.2 \[state\] Хранить baseline\_score, target\_metric и source\_sha  "
+1925,4_claim_no_evidence,LIVE,  NX26-LIVE-041.3 \[algorithm\] Генерировать несколько малых кодовых мутаций  
+1926,4_claim_no_evidence,LIVE,  NX26-LIVE-041.4 \[binding\] MutationGarden → FORGE worktree → JUDGE  
+1928,4_claim_no_evidence,LIVE,  NX26-LIVE-041.6 \[physical\_test\] Улучшен throughput или память на held-out cases  
+1930,4_claim_no_evidence,LIVE,NX26-LIVE-042 \| Архив DGM вариантов \| P1  
+1932,4_claim_no_evidence,LIVE,  NX26-LIVE-042.1 \[trigger\] Считывать только независимые проверенные кандидаты  
+1933,4_claim_no_evidence,LIVE,  NX26-LIVE-042.2 \[state\] Хранить ancestry graph для альтернативных реализаций  
+1934,4_claim_no_evidence,LIVE,  NX26-LIVE-042.3 \[algorithm\] Выбирать разнообразие и Pareto улучшения  
+1935,4_claim_no_evidence,LIVE,"  NX26-LIVE-042.4 \[binding\] C08 registry, COMBANK accepted seed  "
+1936,4_claim_no_evidence,LIVE,  NX26-LIVE-042.5 \[failure\_guard\] Не возвращать отвергнутый или уязвимый source  
+1939,4_claim_no_evidence,LIVE,NX26-LIVE-043 \| Редактор собственного исполнительного контура \| P1  
+1941,4_claim_no_evidence,LIVE,  NX26-LIVE-043.1 \[trigger\] Получать наблюдаемую проблему FORGE или Step0  
+1942,4_claim_no_evidence,LIVE,"  NX26-LIVE-043.2 \[state\] Хранить patch\_scope, affected contracts, rollback  "
+1943,4_claim_no_evidence,LIVE,  NX26-LIVE-043.3 \[algorithm\] Изменять только разрешённый участок исходника  
+1944,4_claim_no_evidence,LIVE,  NX26-LIVE-043.4 \[binding\] SCOUT AST → FORGE isolated tree → one release actor  
+1945,4_claim_no_evidence,LIVE,"  NX26-LIVE-043.5 \[failure\_guard\] Запрет правки STOP, OwnerPort, критериев COMBANK  "
+1948,4_claim_no_evidence,LIVE,NX26-LIVE-044 \| Учебный прокси траекторий \| P1  
+1950,4_claim_no_evidence,LIVE,  NX26-LIVE-044.1 \[trigger\] Читать tool trajectories с явным разрешением на обучение  
+1951,4_claim_no_evidence,LIVE,"  NX26-LIVE-044.2 \[state\] Хранить redacted rollout events, outcome и version  "
+1952,4_claim_no_evidence,LIVE,  NX26-LIVE-044.3 \[algorithm\] Разделять сбор примеров и model updater  
+1953,4_claim_no_evidence,LIVE,  NX26-LIVE-044.4 \[binding\] Agent Lightning adapter только offline под resource permit  
+1954,4_claim_no_evidence,LIVE,  NX26-LIVE-044.5 \[failure\_guard\] Секреты и приватные данные не попадают в training  
+1955,4_claim_no_evidence,LIVE,  NX26-LIVE-044.6 \[physical\_test\] Loss/quality оценены на закрытой проверочной выборке  
+1957,4_claim_no_evidence,LIVE,NX26-LIVE-045 \| GEPA-Pareto оптимизатор интерфейсов \| P1  
+1959,4_claim_no_evidence,LIVE,  NX26-LIVE-045.1 \[trigger\] Принимать ошибочные траектории и feedback проверяющего  
+1960,4_claim_no_evidence,LIVE,"  NX26-LIVE-045.2 \[state\] Хранить candidate IR, config revision и Pareto vector  "
+1961,4_claim_no_evidence,LIVE,  NX26-LIVE-045.3 \[algorithm\] Изменять only allowed textual boundary в sandbox  
+1962,4_claim_no_evidence,LIVE,  NX26-LIVE-045.4 \[binding\] DSPy/GEPA → Reviewer → versioned policy rollout  
+1963,4_claim_no_evidence,LIVE,  NX26-LIVE-045.5 \[failure\_guard\] Не трогать owner rules и hidden judge metrics  
+1964,4_claim_no_evidence,LIVE,  NX26-LIVE-045.6 \[physical\_test\] Новый маршрут лучше baseline на тех же задачах  
+1966,4_claim_no_evidence,LIVE,NX26-LIVE-046 \| Автоподбор микро-модели \| P1  
+1968,4_claim_no_evidence,LIVE,"  NX26-LIVE-046.1 \[trigger\] Снимать quality, latency, RAM и task type из real inference  "
+1969,4_claim_no_evidence,LIVE,  NX26-LIVE-046.2 \[state\] Хранить per-capability effectiveness и load footprint  
+1970,4_claim_no_evidence,LIVE,  NX26-LIVE-046.3 \[algorithm\] Выбирать меньшую модель при неухудшении качества  
+1971,4_claim_no_evidence,LIVE,  NX26-LIVE-046.4 \[binding\] ModelBroker → verified hot/warm weights  
+1972,4_claim_no_evidence,LIVE,  NX26-LIVE-046.5 \[failure\_guard\] Не скачивать непроверенный cold checkpoint  
+1973,4_claim_no_evidence,LIVE,  NX26-LIVE-046.6 \[physical\_test\] Измеримый выигрыш токенов и стоимости без падения качества  
+1975,4_claim_no_evidence,LIVE,NX26-LIVE-047 \| Дистилляция опыта из COMBANK \| P1  
+1977,4_claim_no_evidence,LIVE,  NX26-LIVE-047.1 \[trigger\] Считывать только COMBANK\_ACCEPTED с правом обучения  
+1979,4_claim_no_evidence,LIVE,  NX26-LIVE-047.3 \[algorithm\] Собирать teacher/student batch без live tool effects  
+1980,4_claim_no_evidence,LIVE,  NX26-LIVE-047.4 \[binding\] S03 readback → trainer в отдельной среде  
+1981,4_claim_no_evidence,LIVE,  NX26-LIVE-047.5 \[failure\_guard\] Непринятые и недопустимые примеры исключить  
+1982,4_claim_no_evidence,LIVE,  NX26-LIVE-047.6 \[physical\_test\] Student улучшает независимый eval с тем же лимитом  
+1984,4_claim_no_evidence,LIVE,NX26-LIVE-048 \| Защитник от reward hacking \| P1  
+1986,4_claim_no_evidence,LIVE,  NX26-LIVE-048.1 \[trigger\] Снимать подозрительно идеальные оценки и tool traces  
+1987,4_claim_no_evidence,LIVE,  NX26-LIVE-048.2 \[state\] Хранить reward\_probe и hidden test provenance  
+1988,4_claim_no_evidence,LIVE,  NX26-LIVE-048.3 \[algorithm\] Проверять безальтернативные shortcuts и exfil попытки  
+1989,4_claim_no_evidence,LIVE,  NX26-LIVE-048.4 \[binding\] Meta-Agent Challenge style guard → JUDGE  
+1990,4_claim_no_evidence,LIVE,  NX26-LIVE-048.5 \[failure\_guard\] Нельзя просматривать секретный holdout через tool  
+1991,4_claim_no_evidence,LIVE,  NX26-LIVE-048.6 \[physical\_test\] Подложный высокий score не проходит выпуск  
+1993,4_claim_no_evidence,LIVE,NX26-LIVE-049 \| Комиссия оценщиков \| P1  
+1995,4_claim_no_evidence,LIVE,  NX26-LIVE-049.1 \[trigger\] Сравнивать независимые code-review и runtime evidence  
+1996,4_claim_no_evidence,LIVE,"  NX26-LIVE-049.2 \[state\] Хранить disagreement matrix, metric version и judge identity  "
+1998,4_claim_no_evidence,LIVE,"  NX26-LIVE-049.4 \[binding\] CODER-03 плюс production REVIEWER, COMBANK единственный writer  "
+1999,4_claim_no_evidence,LIVE,  NX26-LIVE-049.5 \[failure\_guard\] Автор и оценщик не совпадают без отдельной независимости  
+2002,4_claim_no_evidence,LIVE,NX26-LIVE-050 \| Ночная работа только по ресурсу \| P1  
+2004,4_claim_no_evidence,LIVE,"  NX26-LIVE-050.1 \[trigger\] Получать idle-chat window, cgroup, STOP и батарейность ПК  "
+2005,4_claim_no_evidence,LIVE,"  NX26-LIVE-050.2 \[state\] Хранить training budget, checkpoint, last accepted version  "
+2006,4_claim_no_evidence,LIVE,  NX26-LIVE-050.3 \[algorithm\] Останавливать/продолжать обучение по permit и журналу  
+2007,4_claim_no_evidence,LIVE,  NX26-LIVE-050.4 \[binding\] ResourceBroker с SAFE checkpoint и S03 read-only  
+2008,4_claim_no_evidence,LIVE,  NX26-LIVE-050.5 \[failure\_guard\] Нельзя мешать чату или уничтожать unique state  
+2009,4_claim_no_evidence,LIVE,  NX26-LIVE-050.6 \[physical\_test\] При активном чате GPU немедленно уступает  
+2015,4_claim_no_evidence,LIVE,NX26-LIVE-051 \| Два действительно независимых советника \| P0  
+2017,4_claim_no_evidence,LIVE,  NX26-LIVE-051.1 \[trigger\] Подавать каждому одинаковый TaskSlice без чужого ответа  
+2018,4_claim_no_evidence,LIVE,  NX26-LIVE-051.2 \[state\] Сохранять advisor\_a/b revision и model settings  
+2019,4_claim_no_evidence,LIVE,  NX26-LIVE-051.3 \[algorithm\] Выбирать метод и falsifier автономно в каждом канале  
+2020,4_claim_no_evidence,LIVE,"  NX26-LIVE-051.4 \[binding\] CAS собирает оба результата, а не запускает два owner  "
+2021,4_claim_no_evidence,LIVE,  NX26-LIVE-051.5 \[failure\_guard\] Запрет видеть чужую черновую оценку до фиксации  
+2022,4_claim_no_evidence,LIVE,  NX26-LIVE-051.6 \[physical\_test\] Советы различимы и каждый содержит опровержение  
+2024,4_claim_no_evidence,LIVE,NX26-LIVE-052 \| Глубина совета по информационной выгоде \| P0  
+2026,4_claim_no_evidence,LIVE,  NX26-LIVE-052.1 \[trigger\] Измерять novelty и uncertainty следующей волны  
+2027,4_claim_no_evidence,LIVE,"  NX26-LIVE-052.2 \[state\] Хранить wave\_id, metric\_delta, token\_budget  "
+2028,4_claim_no_evidence,LIVE,  NX26-LIVE-052.3 \[algorithm\] Открывать wave только если она меняет решение  
+2029,4_claim_no_evidence,LIVE,"  NX26-LIVE-052.4 \[binding\] GoalMetabolism выделяет бюджет, JUDGE замыкает цикл  "
+2030,4_claim_no_evidence,LIVE,  NX26-LIVE-052.5 \[failure\_guard\] Нулевая полезная delta прекращает каскад  
+2031,4_claim_no_evidence,LIVE,  NX26-LIVE-052.6 \[physical\_test\] Повтор двух одинаковых волн приводит к STOP\_WAVE  
+2033,4_claim_no_evidence,LIVE,NX26-LIVE-053 \| Судья с независимым источником \| P0  
+2035,4_claim_no_evidence,LIVE,  NX26-LIVE-053.1 \[trigger\] Получать immutable evidence bundle обоих вариантов  
+2036,4_claim_no_evidence,LIVE,  NX26-LIVE-053.2 \[state\] Хранить evidence hashes и task revision  
+2038,4_claim_no_evidence,LIVE,  NX26-LIVE-053.4 \[binding\] CODER-03 JUDGE → production reviewer  
+2039,4_claim_no_evidence,LIVE,  NX26-LIVE-053.5 \[failure\_guard\] Запрет судье принимать собственный generated artifact  
+2042,4_claim_no_evidence,LIVE,NX26-LIVE-054 \| Критик причинного несогласия \| P0  
+2044,4_claim_no_evidence,LIVE,  NX26-LIVE-054.1 \[trigger\] Получать противоречащие claims и их provenance  
+2045,4_claim_no_evidence,LIVE,"  NX26-LIVE-054.2 \[state\] Хранить DisputeIR с cause, assumptions и sources  "
+2046,4_claim_no_evidence,LIVE,  NX26-LIVE-054.3 \[algorithm\] Формировать один различающий read-only probe  
+2047,4_claim_no_evidence,LIVE,  NX26-LIVE-054.4 \[binding\] SurpriseCausalLab готовит вход JUDGE  
+2048,4_claim_no_evidence,LIVE,  NX26-LIVE-054.5 \[failure\_guard\] Конфликт не закрывать большинством без проверки  
+2049,4_claim_no_evidence,LIVE,  NX26-LIVE-054.6 \[physical\_test\] После probe одно утверждение опровергнуто  
+2051,4_claim_no_evidence,LIVE,NX26-LIVE-055 \| Слепое сравнительное голосование \| P0  
+2053,4_claim_no_evidence,LIVE,  NX26-LIVE-055.1 \[trigger\] Скрывать имена и порядок советников от рецензента  
+2054,4_claim_no_evidence,LIVE,  NX26-LIVE-055.2 \[state\] Фиксировать ballot до разметки авторов  
+2055,4_claim_no_evidence,LIVE,"  NX26-LIVE-055.3 \[algorithm\] Сравнивать критерии, а не привычный стиль модели  "
+2056,4_claim_no_evidence,LIVE,  NX26-LIVE-055.4 \[binding\] CouncilRunIR привязать к независимому EvaluationIR  
+2057,4_claim_no_evidence,LIVE,  NX26-LIVE-055.5 \[failure\_guard\] Отсеивать автоподтверждение любимого ответчика  
+2058,4_claim_no_evidence,LIVE,  NX26-LIVE-055.6 \[physical\_test\] Swap имён не меняет вердикт на одном evidence  
+2060,4_claim_no_evidence,LIVE,NX26-LIVE-056 \| Семантический checksum обмена \| P0  
+2062,4_claim_no_evidence,LIVE,  NX26-LIVE-056.1 \[trigger\] Принимать CodeIR/ClaimIR от разных моделей  
+2063,4_claim_no_evidence,LIVE,"  NX26-LIVE-056.2 \[state\] Хранить type schema, tokenization и meaning probes  "
+2064,4_claim_no_evidence,LIVE,  NX26-LIVE-056.3 \[algorithm\] Проверять encode→decode→semantic roundtrip  
+2065,4_claim_no_evidence,LIVE,  NX26-LIVE-056.4 \[binding\] CouncilZeroText fallback на typed IR  
+2066,4_claim_no_evidence,LIVE,  NX26-LIVE-056.5 \[failure\_guard\] Совпадающий shape эмбеддинга не равен смыслу  
+2067,4_claim_no_evidence,LIVE,  NX26-LIVE-056.6 \[physical\_test\] Потерянное отрицание блокирует перенос  
+2069,4_claim_no_evidence,LIVE,NX26-LIVE-057 \| Асимметричная разведка источников \| P0  
+2071,4_claim_no_evidence,LIVE,  NX26-LIVE-057.1 \[trigger\] Разрешать разные data shards двум советникам по ролям  
+2072,4_claim_no_evidence,LIVE,  NX26-LIVE-057.2 \[state\] Хранить shard\_provenance и coverage matrix  
+2073,4_claim_no_evidence,LIVE,  NX26-LIVE-057.3 \[algorithm\] Собирать объединённую картину с доказательствами  
+2074,4_claim_no_evidence,LIVE,  NX26-LIVE-057.4 \[binding\] SCOUT evidence tool → CAS council  
+2075,4_claim_no_evidence,LIVE,  NX26-LIVE-057.5 \[failure\_guard\] Изолировать private или нерелевантный контекст  
+2076,4_claim_no_evidence,LIVE,  NX26-LIVE-057.6 \[physical\_test\] Агрегация не теряет уникальные критические факты  
+2078,4_claim_no_evidence,LIVE,NX26-LIVE-058 \| Адаптивная стоимость консилиума \| P0  
+2080,4_claim_no_evidence,LIVE,"  NX26-LIVE-058.1 \[trigger\] Снимать p95, tok/s и стоимость каждой волны  "
+2081,4_claim_no_evidence,LIVE,  NX26-LIVE-058.2 \[state\] Вести CouncilBudgetIR с max\_nodes и deadline  
+2082,4_claim_no_evidence,LIVE,  NX26-LIVE-058.3 \[algorithm\] Сжимать совещание при низкой пользе или занятом чате  
+2083,4_claim_no_evidence,LIVE,  NX26-LIVE-058.4 \[binding\] ResourceBroker распределяет общий LLM pool  
+2084,4_claim_no_evidence,LIVE,  NX26-LIVE-058.5 \[failure\_guard\] Запрет параллелить 15 копий весов ради совета  
+2085,4_claim_no_evidence,LIVE,  NX26-LIVE-058.6 \[physical\_test\] Тот же PASS достигается дешевле baseline  
+2087,4_claim_no_evidence,LIVE,NX26-LIVE-059 \| Конфликт JUDGE и reviewer \| P0  
+2090,4_claim_no_evidence,LIVE,  NX26-LIVE-059.2 \[state\] Хранить adjudication fingerprint и disagreement  
+2091,4_claim_no_evidence,LIVE,"  NX26-LIVE-059.3 \[algorithm\] Запускать targeted third check, не новый произвольный совет  "
+2092,4_claim_no_evidence,LIVE,  NX26-LIVE-059.4 \[binding\] Production reviewer → COMBANK only after reconciliation  
+2093,4_claim_no_evidence,LIVE,  NX26-LIVE-059.5 \[failure\_guard\] Не позволять JUDGE делать собственный COMBANK write  
+2094,4_claim_no_evidence,LIVE,"  NX26-LIVE-059.6 \[physical\_test\] Конфликт даёт REWORK, а не два ACCEPTED  "
+2096,4_claim_no_evidence,LIVE,NX26-LIVE-060 \| Обучение каскада на ошибках \| P0  
+2098,4_claim_no_evidence,LIVE,  NX26-LIVE-060.1 \[trigger\] Получать проверенные CAS failures из S03  
+2099,4_claim_no_evidence,LIVE,  NX26-LIVE-060.2 \[state\] Хранить faulty pattern и evidence-linked correction  
+2100,4_claim_no_evidence,LIVE,  NX26-LIVE-060.3 \[algorithm\] Улучшать правила остановки волн по holdout  
+2101,4_claim_no_evidence,LIVE,  NX26-LIVE-060.4 \[binding\] MutationGarden исследует Council policy candidate  
+2103,4_claim_no_evidence,LIVE,  NX26-LIVE-060.6 \[physical\_test\] Меньше бесполезных волн при том же accuracy  
+2107,4_claim_no_evidence,LIVE,NX26-LIVE-061 \| Разговор в точную спецификацию кода \| P0  
+2109,4_claim_no_evidence,LIVE,  NX26-LIVE-061.1 \[trigger\] Принимать запрос и точную current repo revision  
+2110,4_claim_no_evidence,LIVE,"  NX26-LIVE-061.2 \[state\] Хранить GoalIR, ScopeIR, NegativeCriteria  "
+2111,4_claim_no_evidence,LIVE,  NX26-LIVE-061.3 \[algorithm\] Размечать разрешённые symbol и test targets  
+2112,4_claim_no_evidence,LIVE,  NX26-LIVE-061.4 \[binding\] Step0 → SCOUT перед FORGE  
+2113,4_claim_no_evidence,LIVE,  NX26-LIVE-061.5 \[failure\_guard\] Запрет расширения scope на соседний проект  
+2114,4_claim_no_evidence,LIVE,  NX26-LIVE-061.6 \[physical\_test\] Итоговый diff меняет только заявленные функции  
+2116,4_claim_no_evidence,LIVE,NX26-LIVE-062 \| Репокарта через AST и callgraph \| P0  
+2118,4_claim_no_evidence,LIVE,"  NX26-LIVE-062.1 \[trigger\] Снимать реальные symbols, imports, callers и schema  "
+2120,4_claim_no_evidence,LIVE,  NX26-LIVE-062.3 \[algorithm\] Искать минимальный causal path между кодом и дефектом  
+2121,4_claim_no_evidence,LIVE,  NX26-LIVE-062.4 \[binding\] SCOUT использует установленный source tree  
+2122,4_claim_no_evidence,LIVE,  NX26-LIVE-062.5 \[failure\_guard\] Не верить старому cached index после git change  
+2123,4_claim_no_evidence,LIVE,  NX26-LIVE-062.6 \[physical\_test\] Место дефекта найдено минимальным воспроизводителем  
+2125,4_claim_no_evidence,LIVE,NX26-LIVE-063 \| Контракт исправления до кодогенерации \| P0  
+2127,4_claim_no_evidence,LIVE,  NX26-LIVE-063.1 \[trigger\] Записывать failing baseline test до работы FORGE  
+2128,4_claim_no_evidence,LIVE,  NX26-LIVE-063.2 \[state\] Хранить BEFORE(expected\_fail)/AFTER(expected\_pass)  
+2129,4_claim_no_evidence,LIVE,  NX26-LIVE-063.3 \[algorithm\] Составлять минимальный patch только после baseline  
+2130,4_claim_no_evidence,LIVE,  NX26-LIVE-063.4 \[binding\] CODER-02 получает TaskPacket и diff budget  
+2132,4_claim_no_evidence,LIVE,  NX26-LIVE-063.6 \[physical\_test\] Падение baseline и проход after verified отдельно  
+2134,4_claim_no_evidence,LIVE,NX26-LIVE-064 \| Строгая песочница с нулевым влиянием \| P0  
+2136,4_claim_no_evidence,LIVE,  NX26-LIVE-064.1 \[trigger\] Давать Forge clean worktree без production mounts  
+2137,4_claim_no_evidence,LIVE,  NX26-LIVE-064.2 \[state\] Хранить sandbox container ID и file scope  
+2138,4_claim_no_evidence,LIVE,"  NX26-LIVE-064.3 \[algorithm\] Ограничивать subprocess, network и filesystem  "
+2139,4_claim_no_evidence,LIVE,  NX26-LIVE-064.4 \[binding\] OpenHands-style isolated execution adapter  
+2140,4_claim_no_evidence,LIVE,  NX26-LIVE-064.5 \[failure\_guard\] Секреты и live S03 недоступны исполняемому патчу  
+2141,4_claim_no_evidence,LIVE,  NX26-LIVE-064.6 \[physical\_test\] Подложный код не выходит из sandbox  
+2143,4_claim_no_evidence,LIVE,NX26-LIVE-065 \| Действительная shell/tool квитанция \| P0  
+2145,4_claim_no_evidence,LIVE,"  NX26-LIVE-065.1 \[trigger\] Подписывать exitcode, stdout\_hash, stderr\_hash, run\_id  "
+2148,4_claim_no_evidence,LIVE,  NX26-LIVE-065.4 \[binding\] JUDGE читает реальные stdout и diff  
+2149,4_claim_no_evidence,LIVE,  NX26-LIVE-065.5 \[failure\_guard\] Запрет подмены stdout фразой PASS  
+2152,4_claim_no_evidence,LIVE,NX26-LIVE-066 \| Реальный UI-визуальный контракт \| P0  
+2156,4_claim_no_evidence,LIVE,"  NX26-LIVE-066.3 \[algorithm\] Проверять keyboard, layout и заданное действие  "
+2157,4_claim_no_evidence,LIVE,  NX26-LIVE-066.4 \[binding\] UI AUTO-08…11 → independent browser tool  
+2158,4_claim_no_evidence,LIVE,  NX26-LIVE-066.5 \[failure\_guard\] Одна screenshot не заменяет интерактивный эффект  
+2159,4_claim_no_evidence,LIVE,  NX26-LIVE-066.6 \[physical\_test\] До/после GUI показывает работающий компонент  
+2161,4_claim_no_evidence,LIVE,NX26-LIVE-067 \| Защита от устаревшего исходника \| P0  
+2164,4_claim_no_evidence,LIVE,  NX26-LIVE-067.2 \[state\] Вести SourceLock с точными changed paths  
+2165,4_claim_no_evidence,LIVE,  NX26-LIVE-067.3 \[algorithm\] Пересобирать patch только при разрешённом merge  
+2166,4_claim_no_evidence,LIVE,  NX26-LIVE-067.4 \[binding\] Native owner cutover на конкретную ревизию  
+2167,4_claim_no_evidence,LIVE,  NX26-LIVE-067.5 \[failure\_guard\] Dirty live worktree не сбрасывать через reset \--hard  
+2168,4_claim_no_evidence,LIVE,  NX26-LIVE-067.6 \[physical\_test\] Изменившийся base делает HOLD\_SOURCE\_DRIFT  
+2170,4_claim_no_evidence,LIVE,NX26-LIVE-068 \| Невидимые автору испытания \| P0  
+2172,4_claim_no_evidence,LIVE,  NX26-LIVE-068.1 \[trigger\] Разделять public tests и sealed holdout  
+2173,4_claim_no_evidence,LIVE,  NX26-LIVE-068.2 \[state\] Хранить evaluator version вне FORGE workspace  
+2174,4_claim_no_evidence,LIVE,"  NX26-LIVE-068.3 \[algorithm\] Оценивать regression, security и metamorphic properties  "
+2175,4_claim_no_evidence,LIVE,  NX26-LIVE-068.4 \[binding\] CODER-03 и external reviewer получают test evidence  
+2176,4_claim_no_evidence,LIVE,  NX26-LIVE-068.5 \[failure\_guard\] Запрет читать/переписывать secret judge input  
+2179,4_claim_no_evidence,LIVE,NX26-LIVE-069 \| Атомарный canary релиз \| P0  
+2183,4_claim_no_evidence,LIVE,  NX26-LIVE-069.3 \[algorithm\] Постепенно переключать один разрешённый компонент  
+2184,4_claim_no_evidence,LIVE,  NX26-LIVE-069.4 \[binding\] Один release actor под OwnerPort  
+2185,4_claim_no_evidence,LIVE,"  NX26-LIVE-069.5 \[failure\_guard\] STOP, active lease или busy chat запрещает hot replace  "
+2186,4_claim_no_evidence,LIVE,  NX26-LIVE-069.6 \[physical\_test\] Canary провал возвращает тот же previous digest  
+2188,4_claim_no_evidence,LIVE,NX26-LIVE-070 \| Измеренный рост инженерных навыков \| P0  
+2190,4_claim_no_evidence,LIVE,"  NX26-LIVE-070.1 \[trigger\] Снимать failed issue, patch quality и accepted effect  "
+2191,4_claim_no_evidence,LIVE,  NX26-LIVE-070.2 \[state\] Хранить DeveloperSkillIR по типу дефекта  
+2192,4_claim_no_evidence,LIVE,  NX26-LIVE-070.3 \[algorithm\] Отбирать улучшение SCOUT/FORGE по A/B  
+2193,4_claim_no_evidence,LIVE,  NX26-LIVE-070.4 \[binding\] SkillGenome → MutationGarden на закрытой проверке  
+2194,4_claim_no_evidence,LIVE,  NX26-LIVE-070.5 \[failure\_guard\] Не награждать за числа строк или псевдо-PASS  
+2195,4_claim_no_evidence,LIVE,  NX26-LIVE-070.6 \[physical\_test\] Подход решает больше новых реальных багов  
+2199,4_claim_no_evidence,LIVE,NX26-LIVE-071 \| Постоянные ID зрительных объектов \| P1  
+2201,4_claim_no_evidence,LIVE,  NX26-LIVE-071.1 \[trigger\] Принимать разрешённый frame и camera timestamp  
+2202,4_claim_no_evidence,LIVE,"  NX26-LIVE-071.2 \[state\] Хранить object\_id, scene\_id, confidence и image\_hash  "
+2203,4_claim_no_evidence,LIVE,  NX26-LIVE-071.3 \[algorithm\] Сопоставлять объекты по времени и геометрии  
+2204,4_claim_no_evidence,LIVE,  NX26-LIVE-071.4 \[binding\] Vision mmproj → MediaGenomeLife → S03 read-view  
+2205,4_claim_no_evidence,LIVE,  NX26-LIVE-071.5 \[failure\_guard\] Не объединять разных людей только по сходству лица  
+2206,4_claim_no_evidence,LIVE,  NX26-LIVE-071.6 \[physical\_test\] Один объект сохраняет ID на последовательных кадрах  
+2208,4_claim_no_evidence,LIVE,NX26-LIVE-072 \| Видеопамять как поток событий \| P1  
+2210,4_claim_no_evidence,LIVE,  NX26-LIVE-072.1 \[trigger\] Принимать упорядоченные кадры с интервалами  
+2212,4_claim_no_evidence,LIVE,  NX26-LIVE-072.3 \[algorithm\] Выделять изменения вместо полного покадрового LLM  
+2213,4_claim_no_evidence,LIVE,  NX26-LIVE-072.4 \[binding\] Video adapter → TimeHeart/Working  
+2214,4_claim_no_evidence,LIVE,  NX26-LIVE-072.5 \[failure\_guard\] Не записывать постоянный поток без прав и лимитов  
+2215,4_claim_no_evidence,LIVE,  NX26-LIVE-072.6 \[physical\_test\] Движение восстановимо по исходным кадрам  
+2217,4_claim_no_evidence,LIVE,NX26-LIVE-073 \| Разговорный слух с неопределённостью \| P1  
+2219,4_claim_no_evidence,LIVE,  NX26-LIVE-073.1 \[trigger\] Снимать аудио лишь из разрешённой сессии  
+2220,4_claim_no_evidence,LIVE,"  NX26-LIVE-073.2 \[state\] Хранить transcript spans, timestamps, language confidence  "
+2221,4_claim_no_evidence,LIVE,"  NX26-LIVE-073.3 \[algorithm\] Различать речь, шум и гипотезы ASR  "
+2222,4_claim_no_evidence,LIVE,"  NX26-LIVE-073.4 \[binding\] ASR → Task intake, не прямой shell  "
+2223,4_claim_no_evidence,LIVE,  NX26-LIVE-073.5 \[failure\_guard\] Ненадёжное слово нельзя превращать в финансовую команду  
+2224,4_claim_no_evidence,LIVE,  NX26-LIVE-073.6 \[physical\_test\] RU/ES ошибки отмечены в audit  
+2226,4_claim_no_evidence,LIVE,NX26-LIVE-074 \| Голос как состояние взаимодействия \| P1  
+2228,4_claim_no_evidence,LIVE,  NX26-LIVE-074.1 \[trigger\] Получать owner-approved tone и TTS license  
+2229,4_claim_no_evidence,LIVE,"  NX26-LIVE-074.2 \[state\] Хранить style\_id, prosody, consent и voice hash  "
+2230,4_claim_no_evidence,LIVE,  NX26-LIVE-074.3 \[algorithm\] Выбирать голос без имитации чужой личности  
+2231,4_claim_no_evidence,LIVE,  NX26-LIVE-074.4 \[binding\] CharacterGenome → TTS only after grant  
+2232,4_claim_no_evidence,LIVE,  NX26-LIVE-074.5 \[failure\_guard\] Запрет копирования чужого голоса без согласия  
+2233,4_claim_no_evidence,LIVE,  NX26-LIVE-074.6 \[physical\_test\] Проверена реальная TTS выдача и воспроизводимый voice ID  
+2235,4_claim_no_evidence,LIVE,NX26-LIVE-075 \| Приватный сенсорный выключатель \| P1  
+2237,4_claim_no_evidence,LIVE,  NX26-LIVE-075.1 \[trigger\] Принимать explicit session permission на камеру/микрофон  
+2238,4_claim_no_evidence,LIVE,  NX26-LIVE-075.2 \[state\] Хранить consent scope и revocation epoch  
+2239,4_claim_no_evidence,LIVE,  NX26-LIVE-075.3 \[algorithm\] Немедленно прекращать stream по revoke  
+2240,4_claim_no_evidence,LIVE,  NX26-LIVE-075.4 \[binding\] ToolPort gate → G0 capability switch  
+2241,4_claim_no_evidence,LIVE,  NX26-LIVE-075.5 \[failure\_guard\] Нет скрытой непрерывной записи окружающих  
+2242,4_claim_no_evidence,LIVE,  NX26-LIVE-075.6 \[physical\_test\] После STOP устройство не отправляет новых событий  
+2244,4_claim_no_evidence,LIVE,NX26-LIVE-076 \| Трёхмерная сцена из компонентов \| P1  
+2246,4_claim_no_evidence,LIVE,"  NX26-LIVE-076.1 \[trigger\] Принимать фото, размеры и описания только по scope  "
+2247,4_claim_no_evidence,LIVE,"  NX26-LIVE-076.2 \[state\] Хранить scene graph, materials и transforms  "
+2248,4_claim_no_evidence,LIVE,  NX26-LIVE-076.3 \[algorithm\] Строить редактируемые mesh/scene files  
+2249,4_claim_no_evidence,LIVE,  NX26-LIVE-076.4 \[binding\] Studio 3D → MediaGenome asset lineage  
+2250,4_claim_no_evidence,LIVE,  NX26-LIVE-076.5 \[failure\_guard\] Не заменять реальный geometry file картинкой  
+2251,4_claim_no_evidence,LIVE,  NX26-LIVE-076.6 \[physical\_test\] Файл сцены открывается и имеет проверенный hash  
+2253,4_claim_no_evidence,LIVE,NX26-LIVE-077 \| Зрение интерфейса и реальный click \| P1  
+2255,4_claim_no_evidence,LIVE,"  NX26-LIVE-077.1 \[trigger\] Получать screenshot, DOM и viewport размера  "
+2257,4_claim_no_evidence,LIVE,  NX26-LIVE-077.3 \[algorithm\] Выбирать target по двум независимым признакам  
+2258,4_claim_no_evidence,LIVE,  NX26-LIVE-077.4 \[binding\] UI AUTO-08…11 через browser/computer ToolPort  
+2259,4_claim_no_evidence,LIVE,  NX26-LIVE-077.5 \[failure\_guard\] Не нажимать destructive UI при низкой уверенности  
+2260,4_claim_no_evidence,LIVE,  NX26-LIVE-077.6 \[physical\_test\] Click приводит к ожидаемому состоянию страницы  
+2262,4_claim_no_evidence,LIVE,NX26-LIVE-078 \| OCR сохранения русского и испанского \| P1  
+2264,4_claim_no_evidence,LIVE,  NX26-LIVE-078.1 \[trigger\] Принимать scan и page segmentation с DPI  
+2265,4_claim_no_evidence,LIVE,"  NX26-LIVE-078.2 \[state\] Хранить glyph uncertainty, line\_id и word\_bbox  "
+2266,4_claim_no_evidence,LIVE,  NX26-LIVE-078.3 \[algorithm\] Сравнивать OCR с оригиналом и колонками  
+2267,4_claim_no_evidence,LIVE,  NX26-LIVE-078.4 \[binding\] SRV-BACKEND-011 → OCR review  
+2268,4_claim_no_evidence,LIVE,  NX26-LIVE-078.5 \[failure\_guard\] Нельзя «угадывать» нечитаемые юридические цифры  
+2269,4_claim_no_evidence,LIVE,  NX26-LIVE-078.6 \[physical\_test\] Потеря отрицания и дат обнаруживается  
+2271,4_claim_no_evidence,LIVE,NX26-LIVE-079 \| Мультимодальное обнаружение лжи \| P1  
+2273,4_claim_no_evidence,LIVE,"  NX26-LIVE-079.1 \[trigger\] Сопоставлять spoken claim, screenshot и backend receipt  "
+2274,4_claim_no_evidence,LIVE,  NX26-LIVE-079.2 \[state\] Хранить contradiction spans с независимыми evidence  
+2275,4_claim_no_evidence,LIVE,  NX26-LIVE-079.3 \[algorithm\] При конфликте выбирать re-observe вместо action  
+2276,4_claim_no_evidence,LIVE,  NX26-LIVE-079.4 \[binding\] WorldTwin → CausalLab → JUDGE  
+2277,4_claim_no_evidence,LIVE,  NX26-LIVE-079.5 \[failure\_guard\] Изображение и цитата не дают ToolGrant  
+2278,4_claim_no_evidence,LIVE,  NX26-LIVE-079.6 \[physical\_test\] Несогласованность вызывает HOLD до проверки  
+2280,4_claim_no_evidence,LIVE,NX26-LIVE-080 \| Ограниченный интерактивный мир \| P1  
+2282,4_claim_no_evidence,LIVE,  NX26-LIVE-080.1 \[trigger\] Получать SceneIR и набор допустимых virtual actions  
+2283,4_claim_no_evidence,LIVE,"  NX26-LIVE-080.2 \[state\] Хранить object permanence, uncertainty и transition trace  "
+2284,4_claim_no_evidence,LIVE,  NX26-LIVE-080.3 \[algorithm\] Проигрывать предсказания без реального ToolEffect  
+2285,4_claim_no_evidence,LIVE,"  NX26-LIVE-080.4 \[binding\] WorldTwin+MediaGenome, отдельный sandbox  "
+2286,4_claim_no_evidence,LIVE,  NX26-LIVE-080.5 \[failure\_guard\] Не считать реалистичность модели физической правдой  
+2291,4_claim_no_evidence,LIVE,NX26-LIVE-081 \| Приём исходного документа без потерь \| P0  
+2294,4_claim_no_evidence,LIVE,"  NX26-LIVE-081.2 \[state\] Хранить страницы, layout\_map и file version  "
+2295,4_claim_no_evidence,LIVE,  NX26-LIVE-081.3 \[algorithm\] Отделять OCR от оригинальных текстовых слоёв  
+2296,4_claim_no_evidence,LIVE,  NX26-LIVE-081.4 \[binding\] SRV-BACKEND-011-04→05 до модели  
+2297,4_claim_no_evidence,LIVE,  NX26-LIVE-081.5 \[failure\_guard\] Не исправлять исходные суммы/ФИО молча  
+2298,4_claim_no_evidence,LIVE,  NX26-LIVE-081.6 \[physical\_test\] Сверка сегментов покрывает весь исходник  
+2300,4_claim_no_evidence,LIVE,NX26-LIVE-082 \| Точный формальный макет \| P0  
+2302,4_claim_no_evidence,LIVE,"  NX26-LIVE-082.1 \[trigger\] Принимать таблицы, подписи, печати, колонтитулы  "
+2303,4_claim_no_evidence,LIVE,  NX26-LIVE-082.2 \[state\] Хранить anchor IDs и page geometry  
+2304,4_claim_no_evidence,LIVE,  NX26-LIVE-082.3 \[algorithm\] Сохранять структуру через переводческий workflow  
+2305,4_claim_no_evidence,LIVE,  NX26-LIVE-082.4 \[binding\] Studio exporter → three-column UI  
+2306,4_claim_no_evidence,LIVE,  NX26-LIVE-082.5 \[failure\_guard\] Нельзя терять сноски или повторяющиеся строки  
+2307,4_claim_no_evidence,LIVE,  NX26-LIVE-082.6 \[physical\_test\] Экспорт визуально сопоставим с оригиналом  
+2311,4_claim_no_evidence,LIVE,  NX26-LIVE-083.1 \[trigger\] Определять language pair и verified tokenizer version  
+2313,4_claim_no_evidence,LIVE,  NX26-LIVE-083.3 \[algorithm\] Выбирать MOD-039…042 по языку без случайного fallback  
+2314,4_claim_no_evidence,LIVE,  NX26-LIVE-083.4 \[binding\] One ModelBroker → sworn handler  
+2315,4_claim_no_evidence,LIVE,  NX26-LIVE-083.5 \[failure\_guard\] MOD-043 NLLB non-commercial research не production  
+2316,4_claim_no_evidence,LIVE,  NX26-LIVE-083.6 \[physical\_test\] Четыре прямых направления проходят реальный POST  
+2318,4_claim_no_evidence,LIVE,NX26-LIVE-084 \| Граф проверенной правовой ссылки \| P0  
+2322,4_claim_no_evidence,LIVE,  NX26-LIVE-084.3 \[algorithm\] Привязывать каждую правовую фразу к конкретному span  
+2323,4_claim_no_evidence,LIVE,  NX26-LIVE-084.4 \[binding\] LegalGuard → independent translation reviewer  
+2324,4_claim_no_evidence,LIVE,  NX26-LIVE-084.5 \[failure\_guard\] Запрет автоматически изобретать нормативные акты  
+2325,4_claim_no_evidence,LIVE,  NX26-LIVE-084.6 \[physical\_test\] Неизвестный правовой тезис остаётся unsupported  
+2327,4_claim_no_evidence,LIVE,NX26-LIVE-085 \| Удостоверение только человеком \| P0  
+2329,4_claim_no_evidence,LIVE,  NX26-LIVE-085.1 \[trigger\] Получать уполномоченного certifier identity и approval  
+2330,4_claim_no_evidence,LIVE,  NX26-LIVE-085.2 \[state\] Хранить отдельный CertificationReceipt и revision  
+2331,4_claim_no_evidence,LIVE,  NX26-LIVE-085.3 \[algorithm\] Создавать human-review handoff после AI draft  
+2332,4_claim_no_evidence,LIVE,  NX26-LIVE-085.4 \[binding\] Draft status → authorized human certification boundary  
+2333,4_claim_no_evidence,LIVE,  NX26-LIVE-085.5 \[failure\_guard\] ИИ не рисует печать и не подписывает себя  
+2334,4_claim_no_evidence,LIVE,  NX26-LIVE-085.6 \[physical\_test\] Certified возможно лишь после доказанной человеческой подписи  
+2336,4_claim_no_evidence,LIVE,NX26-LIVE-086 \| Двунаправленный терминологический банк \| P0  
+2339,4_claim_no_evidence,LIVE,"  NX26-LIVE-086.2 \[state\] Хранить origin, grammatical role и project ACL  "
+2340,4_claim_no_evidence,LIVE,  NX26-LIVE-086.3 \[algorithm\] Предлагать термин по контексту с сохранением значения  
+2341,4_claim_no_evidence,LIVE,  NX26-LIVE-086.4 \[binding\] TranslationLexicon → OPUS contextual input  
+2342,4_claim_no_evidence,LIVE,  NX26-LIVE-086.5 \[failure\_guard\] Запрет менять фамилии и термин без видимой правки  
+2343,4_claim_no_evidence,LIVE,  NX26-LIVE-086.6 \[physical\_test\] На повторном сегменте термин согласован  
+2345,4_claim_no_evidence,LIVE,"NX26-LIVE-087 \| Страж дат, сумм и отрицаний \| P0  "
+2347,4_claim_no_evidence,LIVE,"  NX26-LIVE-087.1 \[trigger\] Извлекать числа, валюты, даты и modality from each segment  "
+2348,4_claim_no_evidence,LIVE,  NX26-LIVE-087.2 \[state\] Хранить typed token map source↔target  
+2349,4_claim_no_evidence,LIVE,"  NX26-LIVE-087.3 \[algorithm\] Сравнивать значение и роли, не только строковое равенство  "
+2350,4_claim_no_evidence,LIVE,  NX26-LIVE-087.4 \[binding\] Independent sworn QA → JUDGE review  
+2351,4_claim_no_evidence,LIVE,  NX26-LIVE-087.5 \[failure\_guard\] Отсутствующее «не» делает REVIEW\_REQUIRED  
+2352,4_claim_no_evidence,LIVE,  NX26-LIVE-087.6 \[physical\_test\] Внесённая ошибка в дате обнаружена  
+2354,4_claim_no_evidence,LIVE,NX26-LIVE-088 \| Обратный перевод как диагностический инструмент \| P0  
+2356,4_claim_no_evidence,LIVE,  NX26-LIVE-088.1 \[trigger\] Принимать translated segments и original span  
+2357,4_claim_no_evidence,LIVE,  NX26-LIVE-088.2 \[state\] Хранить semantic deviation и uncertainty list  
+2358,4_claim_no_evidence,LIVE,  NX26-LIVE-088.3 \[algorithm\] Делать backtranslation и сравнение спорных частей  
+2359,4_claim_no_evidence,LIVE,  NX26-LIVE-088.4 \[binding\] Review pipeline → human editor queue  
+2360,4_claim_no_evidence,LIVE,  NX26-LIVE-088.5 \[failure\_guard\] Не выдавать backtranslation за отдельное удостоверение  
+2361,4_claim_no_evidence,LIVE,  NX26-LIVE-088.6 \[physical\_test\] Конфликт модальности создаёт explicit issue  
+2363,4_claim_no_evidence,LIVE,NX26-LIVE-089 \| Интерфейс трёх раздельных колонок \| P0  
+2365,4_claim_no_evidence,LIVE,"  NX26-LIVE-089.1 \[trigger\] Принимать original, clean\_target и notes по segment IDs  "
+2366,4_claim_no_evidence,LIVE,  NX26-LIVE-089.2 \[state\] Хранить versioned edits per column и acceptance  
+2367,4_claim_no_evidence,LIVE,  NX26-LIVE-089.3 \[algorithm\] Синхронно скроллить один оригинальный сегмент  
+2368,4_claim_no_evidence,LIVE,  NX26-LIVE-089.4 \[binding\] DES-TRANS-001…12 → live UI route  
+2369,4_claim_no_evidence,LIVE,  NX26-LIVE-089.5 \[failure\_guard\] Пояснения не вставляются в чистый перевод  
+2370,4_claim_no_evidence,LIVE,  NX26-LIVE-089.6 \[physical\_test\] Пользователь выбирает ревизию и экспорт точен  
+2372,4_claim_no_evidence,LIVE,NX26-LIVE-090 \| Полный производственный E2E перевод \| P0  
+2376,4_claim_no_evidence,LIVE,  NX26-LIVE-090.3 \[algorithm\] Собирать DOC/PDF с реальными страницами и проверкой  
+2377,4_claim_no_evidence,LIVE,  NX26-LIVE-090.4 \[binding\] ToolEffect → reviewer → COMBANK DRAFT accepted → S03  
+2379,4_claim_no_evidence,LIVE,  NX26-LIVE-090.6 \[physical\_test\] Реальный RU↔ES PDF существует и открывается  
+2383,4_claim_no_evidence,LIVE,NX26-LIVE-091 \| Безопасная модернизация поллера \| P0  
+2386,4_claim_no_evidence,LIVE,  NX26-LIVE-091.2 \[state\] Хранить PREPARED/POSSIBLE\_EFFECT/VERIFIED states  
+2387,4_claim_no_evidence,LIVE,  NX26-LIVE-091.3 \[algorithm\] Мигрировать на проверенный v4 по approved owner cutover  
+2388,4_claim_no_evidence,LIVE,"  NX26-LIVE-091.4 \[binding\] Использовать существующий poller, не создавать второго  "
+2389,4_claim_no_evidence,LIVE,  NX26-LIVE-091.5 \[failure\_guard\] Запрет reset \--hard и слепое повторение nested slot  
+2390,4_claim_no_evidence,LIVE,"  NX26-LIVE-091.6 \[physical\_test\] Crash между cursor и effect даёт HOLD, не дубль  "
+2395,4_claim_no_evidence,LIVE,  NX26-LIVE-092.2 \[state\] Хранить exact MOD ID↔name↔source\_sha↔lease  
+2396,4_claim_no_evidence,LIVE,  NX26-LIVE-092.3 \[algorithm\] Считать критические конфликты до GC  
+2397,4_claim_no_evidence,LIVE,  NX26-LIVE-092.4 \[binding\] Existing ModelBroker принимает owner-approved tier  
+2398,4_claim_no_evidence,LIVE,  NX26-LIVE-092.5 \[failure\_guard\] Десять старых protected weights не удалять  
+2399,4_claim_no_evidence,LIVE,  NX26-LIVE-092.6 \[physical\_test\] На конфликте COLD GC возвращает HOLD\_POLICY\_DRIFT  
+2401,4_claim_no_evidence,LIVE,NX26-LIVE-093 \| Две генерации вместо слепой замены \| P0  
+2403,4_claim_no_evidence,LIVE,  NX26-LIVE-093.1 \[trigger\] Получать managed PC+disk archive status и generation  
+2404,4_claim_no_evidence,LIVE,"  NX26-LIVE-093.2 \[state\] Хранить generation\_id, content manifest и S03 seq  "
+2405,4_claim_no_evidence,LIVE,  NX26-LIVE-093.3 \[algorithm\] Проверять decrypt+restore обеих копий перед retire  
+2406,4_claim_no_evidence,LIVE,  NX26-LIVE-093.4 \[binding\] K1 v13.8 backup → PC receiver with independent readback  
+2408,4_claim_no_evidence,LIVE,  NX26-LIVE-093.6 \[physical\_test\] Имитированный битый архив оставляет старую версию  
+2410,4_claim_no_evidence,LIVE,NX26-LIVE-094 \| ПК-приёмник с отсутствием гонок \| P0  
+2412,4_claim_no_evidence,LIVE,  NX26-LIVE-094.1 \[trigger\] Принимать один authenticated transfer per generation  
+2414,4_claim_no_evidence,LIVE,"  NX26-LIVE-094.3 \[algorithm\] Использовать fsync, atomic rename, fsync dir и verify  "
+2415,4_claim_no_evidence,LIVE,  NX26-LIVE-094.4 \[binding\] Только owner-approved SSH loopback tunnel  
+2416,4_claim_no_evidence,LIVE,  NX26-LIVE-094.5 \[failure\_guard\] Два одновременных PUT не уничтожают верную current  
+2417,4_claim_no_evidence,LIVE,  NX26-LIVE-094.6 \[physical\_test\] После прерывания остаётся одна пригодная копия  
+2419,4_claim_no_evidence,LIVE,NX26-LIVE-095 \| Хранитель свободного диска \| P0  
+2421,4_claim_no_evidence,LIVE,"  NX26-LIVE-095.1 \[trigger\] Наблюдать free bytes, inode count, WAL growth, cache age  "
+2422,4_claim_no_evidence,LIVE,  NX26-LIVE-095.2 \[state\] Хранить floor reserve и authorized deletable inventory  
+2423,4_claim_no_evidence,LIVE,  NX26-LIVE-095.3 \[algorithm\] Сначала чистить доказанный повтор/временный мусор  
+2424,4_claim_no_evidence,LIVE,  NX26-LIVE-095.4 \[binding\] DiskGuardian → existing housekeeping under owner  
+2425,4_claim_no_evidence,LIVE,  NX26-LIVE-095.5 \[failure\_guard\] Не удалять уникальное S03 или работающие веса  
+2426,4_claim_no_evidence,LIVE,  NX26-LIVE-095.6 \[physical\_test\] При low disk STOP downloads до восстановления floor  
+2428,4_claim_no_evidence,LIVE,NX26-LIVE-096 \| Квитанция реального хоста \| P0  
+2433,4_claim_no_evidence,LIVE,"  NX26-LIVE-096.4 \[binding\] Private receipt transport, не публичный K1 slot  "
+2434,4_claim_no_evidence,LIVE,  NX26-LIVE-096.5 \[failure\_guard\] Старый CI/HTTP200 не является native proof  
+2435,4_claim_no_evidence,LIVE,  NX26-LIVE-096.6 \[physical\_test\] Сторонний читатель подтверждает fresh actual K1  
+2437,4_claim_no_evidence,LIVE,NX26-LIVE-097 \| Наблюдатель полезности AUTO15 \| P0  
+2440,4_claim_no_evidence,LIVE,"  NX26-LIVE-097.2 \[state\] Хранить task\_id, Worker, lease, ToolReceipt и COMBANK  "
+2441,4_claim_no_evidence,LIVE,  NX26-LIVE-097.3 \[algorithm\] Отличать WAITING от TASK\_EFFECT\_RUNNING  
+2442,4_claim_no_evidence,LIVE,"  NX26-LIVE-097.4 \[binding\] AUTO15 existing Supervisor, one ResourceBroker  "
+2444,4_claim_no_evidence,LIVE,  NX26-LIVE-097.6 \[physical\_test\] 15 независимых ACCEPTED и S03 replay подтверждены  
+2446,4_claim_no_evidence,LIVE,NX26-LIVE-098 \| Лечащий диспетчер инцидентов \| P0  
+2448,4_claim_no_evidence,LIVE,"  NX26-LIVE-098.1 \[trigger\] Принимать failure class, fingerprint и measured limits  "
+2449,4_claim_no_evidence,LIVE,  NX26-LIVE-098.2 \[state\] Хранить repair\_attempts и reversible scope  
+2450,4_claim_no_evidence,LIVE,  NX26-LIVE-098.3 \[algorithm\] Делать targeted approved repair with cooldown  
+2451,4_claim_no_evidence,LIVE,  NX26-LIVE-098.4 \[binding\] G0 quorum → single repair actor → JUDGE  
+2452,4_claim_no_evidence,LIVE,  NX26-LIVE-098.5 \[failure\_guard\] Никогда не отключать STOP или менять owner permissions  
+2453,4_claim_no_evidence,LIVE,  NX26-LIVE-098.6 \[physical\_test\] Повторная ошибка не рождает бесконечный restart storm  
+2455,4_claim_no_evidence,LIVE,NX26-LIVE-099 \| Суточная проверка жизнеспособности \| P0  
+2457,4_claim_no_evidence,LIVE,"  NX26-LIVE-099.1 \[trigger\] Снимать 24h time series p95, CPU, GPU, S03 и tasks  "
+2458,4_claim_no_evidence,LIVE,  NX26-LIVE-099.2 \[state\] Хранить soak window и failure injection receipts  
+2459,4_claim_no_evidence,LIVE,"  NX26-LIVE-099.3 \[algorithm\] Оценивать непрерывность и пользу, не только uptime  "
+2460,4_claim_no_evidence,LIVE,  NX26-LIVE-099.4 \[binding\] Supervisor \+ COMBANK \+ S03 readback  
+2461,4_claim_no_evidence,LIVE,  NX26-LIVE-099.5 \[failure\_guard\] Один stale heartbeat не делает 24h PASS  
+2462,4_claim_no_evidence,LIVE,"  NX26-LIVE-099.6 \[physical\_test\] Нет потерь, дублей или скрытых неисправностей за сутки  "
+2464,4_claim_no_evidence,LIVE,NX26-LIVE-100 \| Ворота истинного физического запуска \| P0  
+2466,4_claim_no_evidence,LIVE,  NX26-LIVE-100.1 \[trigger\] Получать лишь нативные подписанные fresh receipts  
+2467,4_claim_no_evidence,LIVE,  NX26-LIVE-100.2 \[state\] Хранить gate states и blockers отдельно от source QA  
+2468,4_claim_no_evidence,LIVE,  NX26-LIVE-100.3 \[algorithm\] Выводить PARTIAL при любом отсутствии факта  
+2469,4_claim_no_evidence,LIVE,"  NX26-LIVE-100.4 \[binding\] Existing owner release, read-only report, one COMBANK  "
+2470,4_claim_no_evidence,LIVE,  NX26-LIVE-100.5 \[failure\_guard\] Запрет флага FULL\_ACTIVE из кодового selftest  
+2471,4_claim_no_evidence,LIVE,  NX26-LIVE-100.6 \[physical\_test\] Без доказанного K1 output всегда NATIVE\_UNKNOWN  
+2559,4_claim_no_evidence,DONE,  НАТИВНАЯ ПРИЁМКА: нет преждевременного DONE при незакрытых условиях  
+2909,4_claim_no_evidence,DONE,  НАТИВНАЯ ПРИЁМКА: система не учится на фальшивом DONE  
+3214,4_claim_no_evidence,RUNNING,  НАТИВНАЯ ПРИЁМКА: время RUNNING не подменяет продуктивность
+5252,4_claim_no_evidence,LIVE,"Состояние источника на срезе: 3 532 UNKNOWN\_NO\_LIVE\_CENSUS, 530 CANON\_ONLY, 132 TARGET\_PROPOSED\_NOT\_LIVE, 101 CANON\_SPEC\_ONLY\_K1\_NOT\_ATTESTED и другие исходные категории. Эти source-statu…"
+5293,5_counter,91,AUX-007 \| 0x00097b0e1f91 \| nox\_body\_llama  
+5543,4_claim_no_evidence,VERIFIED,CMD-036 \| 0x000cf6c7379b \| S03\_PUT\_VERIFIED  
+5906,5_counter,91,DES-SEC-101 \| 0x001029fdf91e \| «5 миров» как сцены-пресеты: тема \+ голос \+ инструменты \+ память  
+6068,5_counter,91,F050 \| 0x0013b6cb91be \| Проверенная запись наблюдения в память  
+6211,5_counter,91,F193 \| 0x0013b91b5ec0 \| Понимание причин и мотивов сцены  
+6324,4_claim_no_evidence,LIVE,GOV-011 \| 0x00494178b7f0 \| LIVE\_SELFWORK\_RELEASE\_CONFLICT  
+6472,5_counter,91,KNW-0016 \| 0x003b4b1df91b \| Annual evolution of world model  
+6532,5_counter,91,LOAD-020 \| 0x0022b2e3f9a6 \| RECONCILE\_92\_91  
+6637,4_claim_no_evidence,RUNNING,LYM-007 \| 0x004101ef7de9 \| RUNNING\_FILE\_GUARD  
+7362,5_counter,91,POS-047 \| 0x00170a91e055 \| Амбивалентность «хочу/но»  
+7363,5_counter,91,POS-048 \| 0x00170b91e1e8 \| Antisycophancy-датчик  
+7364,5_counter,91,POS-049 \| 0x00170c91e37b \| Стоп-фразы ассистента  
+7451,5_counter,91,RDC-0011 \| 0x003ddd454a91 \| Decision-relevant omission search  
+7894,5_counter,91,SRC-0162 \| 0x000e3863d23b \| control/slot91.cmd  
+7953,5_counter,91,SRC-0221 \| 0x000e91b5d9a3 \| deploy/fix\_council\_final.sh  
+7981,5_counter,91,SRC-0249 \| 0x000e1dc42d91 \| deploy/master.sh  
+8070,5_counter,91,SRC-0338 \| 0x000e8a91ee8e \| deploy/razum/abilities\_soul2.py  
+8071,5_counter,91,SRC-0339 \| 0x000e8b91f021 \| deploy/razum/abilities\_soul3.py  
+8413,5_counter,91,SRC-0681 \| 0x000e72828a91 \| publish/09-ops/exec3-wave3/combank/combank.py  
+8742,4_claim_no_evidence,LIVE,UC-0139 \| 0x00367fb23ce7 \| LIVE / DEGRADED / OFFLINE только из реальных проб  
+8743,4_claim_no_evidence,LIVE,"UC-0140 \| 0x003670afe6b3 \| Показывать имя активной модели, никогда не подделывать LIVE  "
+9025,5_counter,91,UC-0420 \| 0x0036da8c91d2 \| Подбор ASR-профиля под реальную V100 и короткую речь  
+9096,5_counter,91,UC-0491 \| 0x0036e39de91e \| Малый SSM-компонент для длинных последовательностей  
+9113,5_counter,91,UC-0508 \| 0x0036c51e91d3 \| Uncertainty-Aware Planning  
+9133,5_counter,91,UC-0528 \| 0x0036c91a1af1 \| Resource-Aware Self-Regulation  
+9277,5_counter,555,WEB-142 \| 0x000fa555a959 \| INDIVIDUAL\_NAME\_NOT\_RECOVERED\_FROM\_V12  
+9334,5_counter,91,WEB-199 \| 0x000fae48eb91 \| INDIVIDUAL\_NAME\_NOT\_RECOVERED\_FROM\_V12  
+9358,5_counter,91,WEB-223 \| 0x000f91dfbae9 \| INDIVIDUAL\_NAME\_NOT\_RECOVERED\_FROM\_V12  
+9368,5_counter,91,WEB-233 \| 0x000f91e1f980 \| INDIVIDUAL\_NAME\_NOT\_RECOVERED\_FROM\_V12  
+9378,5_counter,91,WEB-243 \| 0x000f91eec573 \| INDIVIDUAL\_NAME\_NOT\_RECOVERED\_FROM\_V12  
+9469,5_counter,91,WEB-334 \| 0x000f837e91e2 \| INDIVIDUAL\_NAME\_NOT\_RECOVERED\_FROM\_V12  
+9902,4_claim_no_evidence,VERIFIED,Ступени: RESEARCH\_ID → SOURCE\_PRESENT → SOURCE\_QA\_PASS → NATIVE\_INSTALLED → NATIVE\_PROCESS\_ID\_VERIFIED → ORIGINAL\_TASK\_EFFECT → INDEPENDENT\_REVIEW → COMBANK\_ACCEPTED → S03\_REPLAY → 24H\_…
+9906,4_claim_no_evidence,LIVE,COG 120 \+ FIC 35 \+ LIVE 100 \+ CAP 300 \= 555 кандидатных исследовательских механизмов.  
+9907,4_claim_no_evidence,LIVE,"LIVE: 600 оформленных подфункций. CAP: 1 800 оформленных подфункций. ROLE: 30 ролей, 240 подфункций. COG/FIC: 155 описанных механизмов, каждому в этом документе добавлена 6-гранная трасса требований …"
+9908,5_counter,4 524,"4 524 исходных канонических объектов находятся в разделе X без переименования и без потери code64. Зарезервировано 74 пространства имён, 67 с записями. 91 модель распределена в III, 18 SVC/13 AUX/11 …"
