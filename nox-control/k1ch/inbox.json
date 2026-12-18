@@ -1,11 +1,5 @@
 [
  {
-  "id": "sv-unhold-1",
-  "type": "sh",
-  "timeout": 110,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho \"== py/git\"; python3 --version; git --version | head -1; which supervisord supervisorctl\necho \"== sup conf\"; ls /etc/supervisor/conf.d 2>&1 | head -60; grep -n \"^\\[include\\]\\|files\" /etc/supervisor/supervisord.conf 2>/dev/null | head\necho \"== sup status\"; supervisorctl status 2>&1 | head -70\necho \"== state\"; ls state | head -80\necho \"== task_admin\"; ls -la state/task_admin 2>&1 | head; head -c 1500 state/task_admin/registry.json 2>&1\necho \"== rebuild/pilot\"; ls state/rebuild_20261218 state/pilot 2>&1 | head -40\necho \"== catalog/pkg\"; ls pkg 2>&1 | head -30; ls docs/catalog 2>&1 | head\necho \"== BLK/onemind\"; grep -rl \"BLK-K1-01\" --include=*.md --include=*.json --include=*.txt . -s 2>/dev/null | head -8\necho \"== 8200\"; curl -s -m 5 localhost:8200/health | head -c 300; echo; curl -s -m 5 localhost:8200/v1/models | head -c 600\necho \"== res\"; free -g | head -2; df -h /workspace | tail -1; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader\necho \"== misc\"; ls channel | head -30; ls model_truth* docs 2>&1 | head -20; ls /workspace/nox | head -60\n"
- },
- {
   "id": "sv-unhold-2",
   "type": "sh",
   "timeout": 110,
@@ -118,5 +112,11 @@
   "type": "sh",
   "timeout": 110,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nV=venv_pkg/bin\npython3 --version; $V/python --version; which gcc cc 2>&1 | head -2\necho --fail_outlines_core; $V/pip install --disable-pip-version-check -q pkg/006_outlines-core/*.whl 2>&1 | tail -3; ls pkg/006_outlines-core | head -3\necho --fail_psutil; ls pkg/010_psutil | head -3; $V/pip install --disable-pip-version-check -q pkg/010_psutil/*.whl 2>&1 | tail -3\necho --retry_cp310; $V/pip install --disable-pip-version-check -q --only-binary=:all: outlines-core psutil 2>&1 | tail -3; $V/python -c \"import psutil;print('psutil',psutil.__version__)\" 2>&1|tail -1; $V/python -c \"import outlines_core;print('outlines_core ok')\" 2>&1|tail -1\necho --bins; for n in 001_llama-swap 002_nats-server; do ls pkg/$n | head -4; done\necho --wave2; setsid nohup python3 launch/pkg_wave.py 13-100 > channel/pkgwave_13-100.log 2>&1 & sleep 1; echo started\necho --flags; bin/llama-server --help 2>&1 | grep -E -o -- '--(slot-save-path|cache-reuse|spec-type|ngram[a-z-]*|draft-max|cache-type-k|kv-unified|fit[a-z-]*|cpu-moe|n-cpu-moe)\\b' | sort -u | tr '\\n' ' '; echo; bin/llama-server --version 2>&1 | head -2; bin/ik_llama-server.static --version 2>&1 | head -2\necho --role_cmds; for p in nox_role_think nox_role_reflex nox_model_proxy; do echo \"## $p\"; grep -h -E '^(command|environment)' /etc/supervisor/conf.d/$p.conf 2>/dev/null | cut -c1-420; done\necho --proxy_cfg; ls ops/nox_manager/ 2>/dev/null | head; head -c 600 ops/nox_manager/role_aliases.json\necho --hourly; ls -la --time-style=full-iso channel/runlog_latest.json state/runlog | tail -4; supervisorctl status nox_svc_hourly | awk '{print $1,$2}'"
+ },
+ {
+  "id": "sv-launch-18",
+  "type": "sh",
+  "timeout": 100,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\npkill -f \"pkg_wav[e].py\"; sleep 1; curl -fsS --max-time 30 https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/nox-launch-20261218/launch/pkg_wave.py -o launch/pkg_wave.py && python3 -m py_compile launch/pkg_wave.py && (setsid nohup python3 launch/pkg_wave.py 1-100 > channel/pkgwave_all.log 2>&1 &) ; sleep 1; echo wave_all_started\necho --spec; bin/llama-server --help 2>&1 | grep -A3 -E -- '--spec-type' | head -8\necho --guard_files; ls models/spec/llama-guard-3-1b models/guard/Qwen3Guard-Gen-0.6B | head -14\necho --proxy; wc -l proxy/config.yaml; grep -n -E 'model_name|api_base|fallbacks' proxy/config.yaml | head -24\necho --candidates; find models -maxdepth 5 \\( -iname '*qwen3.8*' -o -iname '*gemma-3-27b*' -o -iname '*gemma3-27b*' -o -iname '*flint*' -o -iname '*qwen3-vl*' \\) 2>/dev/null | head -12 | while read p; do du -sh \"$p\" 2>/dev/null; done\necho --vram; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader"
  }
 ]
