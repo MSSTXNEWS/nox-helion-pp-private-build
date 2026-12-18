@@ -9,6 +9,7 @@ ROLES={ # prog: (port, ttl, model names)
  "nox_role_think":(8110,30,["tpro","think","nox-s0"]),
  "nox_cascade_draft_recovery":(8104,30,["nox","mind","body"]),
 }
+SP={"nox_role_reflex":5900,"nox_role_translate":5910,"nox_role_analyze":5930,"nox_role_think":6010,"nox_cascade_draft_recovery":6020}
 def sh(c,t=120):
     r=subprocess.run(c,shell=True,capture_output=True,text=True,timeout=t); return (r.stdout+r.stderr).strip()
 def chat(port,model,t=240):
@@ -29,7 +30,7 @@ def cut(p):
     c2=cmd.replace(f"--port {port}","--port ${PORT}")
     assert "${PORT}" in c2
     cfgp=f"{D}/{p}.yaml"
-    y=f"healthCheckTimeout: 300\nmodels:\n  {names[0]}:\n    aliases: {json.dumps(names[1:]+['default'])}\n    ttl: {ttl}\n    cmd: |\n      {c2}\n"
+    y=f"startPort: {SP[p]}\nhealthCheckTimeout: 300\nmodels:\n  {names[0]}:\n    aliases: {json.dumps(names[1:]+['default'])}\n    ttl: {ttl}\n    cmd: |\n      {c2}\n"
     open(cfgp,"w").write(y)
     new=f"{SW} -config {cfgp} -listen 127.0.0.1:{port}"
     open(conf(p),"w").write(txt.replace(m.group(0),"command="+new))
