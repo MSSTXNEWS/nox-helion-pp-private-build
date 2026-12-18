@@ -1,11 +1,5 @@
 [
  {
-  "id": "s021",
-  "type": "sh",
-  "timeout": 60,
-  "cmd": "cd /workspace/nox; echo ==AVAIL; grep -n \"def availability\" -A28 ops/nox_manager/nox_manager_loop.py | head -50\necho ==OPT; sed -n 90,108p ops/nox_runtime_optimizer.py\necho ==GWREG; ls -la --time-style=+%d.%m_%H:%M state/advisors_external.json 2>&1; python3 -c \"\nimport json;d=json.load(open('/workspace/nox/state/advisors_external.json'));print(type(d).__name__,len(d));print(json.dumps(d,ensure_ascii=False)[:700])\" 2>&1 | head -8\necho ==8793; ss -ltn | grep 8793 || echo no8793; ps aux | grep -E 'advisors/gateway' | grep -v grep | head -3\necho ==SCALER; grep -n -E \"810[0-9]|811[0-9]|ports|PORT|slots|ROLES|cascade\" agent/nox_ops/subagents/scaler.py | head -20; df -h /workspace | tail -1"
- },
- {
   "id": "s022",
   "type": "sh",
   "timeout": 120,
@@ -64,5 +58,11 @@
   "type": "sh",
   "timeout": 90,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncat > channel/safety_dl.py <<'PY'\nimport json,os,sys,shutil,traceback\nfrom huggingface_hub import snapshot_download\nR='/workspace/nox/'\nwant=\"qwen3guard-0.6b llama-guard-3-1b shieldgemma-2b gliner gliner25-multi silero-vad gigaam-v3 qwen3-asr-0.6b paddleocr-vl-1.6 kokoro-tts prompt-guard\".split()\nm={x['name']:x for x in json.load(open(R+'ops/nox_manager/model_map.json.bak_20261218'))}\nfor n in want:\n    x=m.get(n)\n    if not x: print('NOENTRY',n); continue\n    path=R+x['path']\n    if os.path.isdir(path) and any(os.scandir(path)): print('HAVE',n,path); continue\n    if shutil.disk_usage('/workspace').free<30*2**30: print('DISK_LOW stop'); break\n    inc=x.get('include'); pat=inc.split('|') if inc else None\n    try:\n        snapshot_download(repo_id=x['repo'],local_dir=path,allow_patterns=pat,max_workers=16)\n        print('OK',n,x['repo'],path,sum(f.stat().st_size for f in os.scandir(path) if f.is_file())>>20,'MiB')\n    except Exception as e: print('FAIL',n,x['repo'],type(e).__name__,str(e)[:120])\nprint('DL_END')\nPY\nnohup bash -c 'P=/workspace/nox/venv/bin/python; $P -c \"import huggingface_hub\" 2>/dev/null || P=python3; HF_HUB_ENABLE_HF_TRANSFER=0 $P /workspace/nox/channel/safety_dl.py > /workspace/nox/channel/safety_dl.log 2>&1' >/dev/null 2>&1 &\necho started\necho ==EXIST; for p in models/guard models/spec models/voice models/vision models/mx models/memory; do echo $p: $(ls $p 2>/dev/null | tr '\\n' ' '); done\necho ==WHERE; timeout 40 grep -rl \"safety_models\" --include=*.py web ops agent 2>/dev/null | head -5"
+ },
+ {
+  "id": "s032",
+  "type": "sh",
+  "timeout": 150,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho ==LOG1; tail -15 channel/safety_dl.log\nsed -i 's/want=.*/want=sys.argv[1:]/; s/max_workers=16/max_workers=100/' channel/safety_dl.py\nfor n in llama-guard-3-1b shieldgemma-2b gliner gliner25-multi chatterbox-mtl prompt-guard qwen3guard-4b; do\n  nohup env HF_HUB_ENABLE_HF_TRANSFER=0 python3 channel/safety_dl.py $n > channel/dl_$n.log 2>&1 &\ndone\necho launched; df -h /workspace | tail -1\necho ==WHERE; timeout 100 grep -rIl \"safety_models\" web ops agent --exclude-dir=node_modules --exclude=*.log 2>/dev/null | head -6"
  }
 ]
