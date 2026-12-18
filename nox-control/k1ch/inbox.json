@@ -1,11 +1,5 @@
 [
  {
-  "id": "g001",
-  "type": "sh",
-  "timeout": 100,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\npython3 - <<'Q'\nimport json,collections as C\nd=json.load(open('state/task_admin/registry.json'))\nitems=d.items() if isinstance(d,dict) else enumerate(d)\nc=C.Counter(); cand=[]\nfor k,v in items:\n    if not isinstance(v,dict): continue\n    st=v.get('status'); c[st]+=1\n    if st in ('open','OPEN') and v.get('contract') and not v.get('needs_advisor'):\n        cand.append((k,(v.get('source') or v.get('src') or '')[:40],(v.get('title') or v.get('name') or '')[:60]))\nprint('status',dict(c)); print('cand',len(cand))\nfor x in cand[:50]: print(x)\nprint('keys_sample',list(next(iter(d.values())).keys()) if isinstance(d,dict) else '')\nQ"
- },
- {
   "id": "h001",
   "type": "sh",
   "timeout": 100,
@@ -58,5 +52,11 @@
   "type": "sh",
   "timeout": 110,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ncd accel && ./venv/bin/python -m pytest -q tests 2>&1 | tail -5"
+ },
+ {
+  "id": "nx103",
+  "type": "sh",
+  "timeout": 105,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\nH(){ echo \"== $1\"; }\nH leases; ls -la state/nox_subagents/leases.json; head -c 700 state/nox_subagents/leases.json; echo\nH gpu files; find /workspace/nox -maxdepth 4 \\( -name 'gpu_lease*' -o -name 'gpu0.0.lock' -o -path '*admission*' \\) -not -path '*/models/*' -not -path '*/compat-1212/*' 2>/dev/null | head -10\nfor f in state/gpu_window.json state/early_stop.json state/gpu_phase state/owner_active state/owner_gate state/cascade_restart.owner state/core_restart.owner state/selfwork/holds.json; do echo \"-- $f\"; ls -la $f 2>&1 | head -3; [ -f $f ] && head -c 500 $f; echo; done\nH stop files; ls -la state/ideas_exec11.STOP; head -c 300 state/ideas_exec11.STOP; find /workspace/nox -maxdepth 3 -name '*STOP*' -not -path '*/models/*' -not -path '*/compat-1212/*' -not -path '*/node_modules/*' 2>/dev/null | head -10\nH ext_backoff code; grep -rn \"ext_backoff\" --include=*.py ops agent 2>/dev/null | head -4 | cut -c1-200\nH llama cmdlines; for p in 8104 8110 8111 8112 8115; do pid=$(ss -ltnp | grep \":$p \" | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2); echo \"$p pid=$pid\"; tr '\\0' ' ' < /proc/$pid/cmdline | cut -c1-420; echo; done\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader\nH models sizes; ls -laL models/trained_synergy/body_inkling2_prime_v1* 2>/dev/null | head -5; du -shL models/cascade17/* 2>/dev/null | head\nH swap; ps -eo pid,args | grep -i \"llama-swap\\|swap\" | grep -v grep | head -3; which llama-swap 2>&1 | head -1; grep -n \"swap\" proxy/config.yaml | head -5\nH combank/ownerport; grep -rIl \"COMBANK\\|OwnerPort\" ops agent svc deploy 2>/dev/null | head -10; ls agent/nox_ops 2>/dev/null | head -30\nH registry paths; ls -la state/task_admin/registry.json state/task_admin/status.json; head -c 900 state/task_admin/status.json\nH sup perms; supervisorctl version; id -un; ls -la /etc/supervisor/conf.d/nox_task_admin.conf; cat /etc/supervisor/conf.d/nox_task_admin.conf; ls logs | head -5; ls -S logs | head -5; du -sh logs\nH rclone remotes; rclone listremotes 2>&1 | head -3\nH selfwork; supervisorctl status | grep -c RUNNING; ls -la state/selfwork | head -12\n"
  }
 ]
