@@ -1,0 +1,8 @@
+[
+ {
+  "id": "sv-lane-8",
+  "type": "sh",
+  "timeout": 60,
+  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ngrep -l 'nox_drive_channel' /etc/supervisor/conf.d/*.conf | head -2\nfor f in $(grep -l 'program:nox_drive_channel' /etc/supervisor/conf.d/*.conf | head -1); do sed -E 's/((token|secret|pass|key)[A-Za-z_]*=)[^,]+/\\1<R>/Ig' $f; done\necho test | RCLONE_CONFIG_PASS= timeout 30 rclone rcat k1drive:OUT/res_lane-rcat-test.json 2>&1 | tail -3; echo rc=$?\nenv | grep -i -c rclone; ls ~/.config/rclone 2>&1 | head -3"
+ }
+]

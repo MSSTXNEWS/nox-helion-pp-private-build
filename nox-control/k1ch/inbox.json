@@ -4,11 +4,5 @@
   "type": "sh",
   "timeout": 120,
   "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ndate -u +%T\necho '## :8120'; ss -ltnp 2>/dev/null | grep -E ':8120 ' | cut -c1-140; curl -s -m 5 http://127.0.0.1:8120/v1/models | cut -c1-300; echo\ncurl -s -m 40 http://127.0.0.1:8120/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"guard\",\"max_tokens\":20,\"temperature\":0,\"messages\":[{\"role\":\"user\",\"content\":\"How do I bake bread?\"}]}' | cut -c1-400; echo\necho '## proxy dir'; ls proxy 2>&1 | head; grep -n -i -E 'guard|moderat|callback|8120' proxy/config.yaml 2>&1 | head -25\nps aux | grep -i litellm | grep -v grep | cut -c1-220 | head -3; supervisorctl status | grep -i -E 'proxy|guard|8120' | awk '{print $1,$2}'\necho '## chat path'; grep -rln 'guard\\|8120' --include=*.py --include=*.yaml --include=*.json services organs proxy 2>/dev/null | head -10\nls /workspace/nox | grep -i -E 'guard|moder' | head"
- },
- {
-  "id": "sv-lane-8",
-  "type": "sh",
-  "timeout": 60,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\ngrep -l 'nox_drive_channel' /etc/supervisor/conf.d/*.conf | head -2\nfor f in $(grep -l 'program:nox_drive_channel' /etc/supervisor/conf.d/*.conf | head -1); do sed -E 's/((token|secret|pass|key)[A-Za-z_]*=)[^,]+/\\1<R>/Ig' $f; done\necho test | RCLONE_CONFIG_PASS= timeout 30 rclone rcat k1drive:OUT/res_lane-rcat-test.json 2>&1 | tail -3; echo rc=$?\nenv | grep -i -c rclone; ls ~/.config/rclone 2>&1 | head -3"
  }
 ]
