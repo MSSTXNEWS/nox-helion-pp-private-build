@@ -1,11 +1,5 @@
 [
  {
-  "id": "s032",
-  "type": "sh",
-  "timeout": 150,
-  "cmd": "cd /workspace/nox; [ -e channel/STOP ] && { echo STOP; exit 0; }\necho ==LOG1; tail -15 channel/safety_dl.log\nsed -i 's/want=.*/want=sys.argv[1:]/; s/max_workers=16/max_workers=100/' channel/safety_dl.py\nfor n in llama-guard-3-1b shieldgemma-2b gliner gliner25-multi chatterbox-mtl prompt-guard qwen3guard-4b; do\n  nohup env HF_HUB_ENABLE_HF_TRANSFER=0 python3 channel/safety_dl.py $n > channel/dl_$n.log 2>&1 &\ndone\necho launched; df -h /workspace | tail -1\necho ==WHERE; timeout 100 grep -rIl \"safety_models\" web ops agent --exclude-dir=node_modules --exclude=*.log 2>/dev/null | head -6"
- },
- {
   "id": "s033",
   "type": "sh",
   "timeout": 150,
@@ -64,5 +58,11 @@
   "type": "sh",
   "timeout": 40,
   "cmd": "cd /workspace/nox/channel; for n in 2 3 4 5 6 7 8 9; do echo \"== seg$n\"; tail -c 450 seg$n.log 2>/dev/null; echo; done\npython3 - <<'P'\nimport json\nf=[x for x in __import__('glob').glob('/workspace/nox/state/*SKILLS_300*.json')][0]\nm=json.load(open(f)); print(f,type(m).__name__,len(m)); \nif isinstance(m,dict): print(list(m.keys())[:8]); \nfor k in ('skills','items'):\n    if isinstance(m,dict) and k in m: print(k,len(m[k]))\nP\nps aux | grep -E \"seg_all|cmake|pip download|npm pack\" | grep -v grep | wc -l; df -h /workspace | tail -1; uptime"
+ },
+ {
+  "id": "s043",
+  "type": "sh",
+  "timeout": 150,
+  "cmd": "cd /workspace/nox/channel; [ -e STOP ] && { echo STOP; exit 0; }\ncat > seg36.py <<'EOS'\nimport json,urllib.request,os,tarfile,io,concurrent.futures as cf\nV='/workspace/nox/features/web/vendor_candidates'; os.makedirs(V,exist_ok=True)\npk=['mermaid','echarts','katex','highlight.js','markmap-lib','@hpcc-js/wasm','cytoscape','svg-pan-zoom','marked','dompurify','@ricky0123/vad-web']\ndef g(u): return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'x'}),timeout=90).read()\ndef one(p):\n    try:\n        m=json.loads(g('https://registry.npmjs.org/'+p.replace('/','%2F')+'/latest'))\n        b=g(m['dist']['tarball']); d=V+'/'+p.replace('/','__')+'@'+m['version']; os.makedirs(d,exist_ok=True)\n        t=tarfile.open(fileobj=io.BytesIO(b))\n        for x in t.getmembers():\n            x.name=x.name.split('/',1)[-1] if '/' in x.name else x.name\n            if x.name and not x.name.startswith(('..','/')): t.extract(x,d)\n        return 'OK '+p+' '+m['version']\n    except Exception as e: return 'FAIL '+p+' '+str(e)[:80]\nwith cf.ThreadPoolExecutor(100) as ex:\n    for r in ex.map(one,pk): print(r)\ntry:\n    a=json.loads(g('https://api.github.com/repos/terrastruct/d2/releases/latest'))\n    u=[x['browser_download_url'] for x in a['assets'] if x['name'].endswith('linux-amd64.tar.gz')][0]; print('D2URL',u)\n    t=tarfile.open(fileobj=io.BytesIO(g(u))); \n    for x in t.getmembers():\n        if x.name.endswith('/bin/d2'):\n            f=t.extractfile(x); open('/workspace/nox/bin/d2','wb').write(f.read()); os.chmod('/workspace/nox/bin/d2',0o755); print('D2 INSTALLED')\nexcept Exception as e: print('D2 FAIL',str(e)[:120])\nEOS\npython3 seg36.py > seg36.log 2>&1; cat seg36.log; /workspace/nox/bin/d2 --version 2>&1|head -1; rm -f seg36.py\necho ---; for n in 5 7; do echo seg$n; tail -c 200 seg$n.log; echo; done; ls -la /workspace/nox/bin | tail -5; ls seg*_src 2>/dev/null | head -2; pgrep -fa \"cmake|make|cc1plus\" | wc -l"
  }
 ]
