@@ -2,6 +2,7 @@
    Ничего не выдумываем: нет данных → н/д. Рабочий стол можно скрыть (персонализация, nox.home.hide). */
 import { getWorld, WORLDS, getMood } from '../worlds.js';
 import { ROUTES, byId } from '../routes.js';
+import '../components/nox-status.js';
 import { recent, startTour, tourState, showMenu } from '../canon.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -16,6 +17,7 @@ export function mount(el) {
   el.innerHTML = `<div class="home"><div class="home-strip" aria-label="Состояние">
     <span class="chip">Мир <b>${w.name}</b></span>
     <span class="chip">Тело <nox-state id="hBody" src="/v7/health" every="20000" compact></nox-state></span>
+    <span class="chip">Связь <nox-status src="/v7/health" every="20000"></nox-status></span>
     <span class="chip">Настроение <b id="hMood">н/д</b></span>
     <span class="chip dim">Ctrl+K — поиск · «?» — клавиши · M — меню · солнце — главная</span>
     <button type="button" class="chip hm-tg" id="hmTg" aria-expanded="${!hide}" aria-controls="hmDesk">${hide ? 'Показать рабочий стол' : 'Скрыть рабочий стол'}</button></div>

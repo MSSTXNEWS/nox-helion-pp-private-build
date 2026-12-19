@@ -1,6 +1,6 @@
 /* NOX · Маркет приложений (кандидат, ТЗ v2). Только новые файлы; токены читаются через var(--nox-*) с запасными значениями.
    Каркас: тулбар СВЕРХУ · скролл-тело · своё меню СНИЗУ. Префикс mk-. */
-nox-market{--mk-bg:var(--nox-bg,#0f1117);--mk-s1:var(--nox-surface,#1a1d27);--mk-s2:var(--nox-surface-2,#232736);--mk-line:var(--nox-line,#ffffff22);
+nox-market{--mk-bg:var(--nox-bg,#0f1117);--mk-s1:var(--nox-surface,#1a1d27);--mk-s2:var(--nox-surface-2,#232736);--mk-line:color-mix(in srgb,var(--mk-tx) 55%,var(--mk-bg));
  --mk-tx:var(--nox-text,#eef0f6);--mk-dim:var(--nox-text-dim,#9aa1b5);--mk-ac:var(--nox-accent,#f0a64a);--mk-ac2:var(--nox-accent-2,#ffd08a);--mk-r:var(--nox-radius,14px);
  --mk-dock:132px;--mk-pad:clamp(12px,2vw,24px);--mk-tile:clamp(132px,38vw,176px);
  display:block;width:100%;min-height:100%;color:var(--mk-tx);font:15px/1.4 var(--nox-font-body,system-ui,sans-serif);position:relative}

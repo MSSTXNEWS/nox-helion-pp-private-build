@@ -10,7 +10,7 @@ const cid = () => { try { return localStorage.getItem('nox.wow.cur') || (localSt
 
 /** Монтирует ленту+ввод в host. opts.toTask(text) — кнопка «в задачу» у ответа (необязательно). Возвращает cleanup. */
 export function mountMini(host, opts = {}) {
-  host.innerHTML = `<div class="mn-log" aria-live="polite"></div><div class="mn-in"><wa-input class="mn-q" size="s" placeholder="Спросить НОКС…" style="flex:1" with-clear></wa-input><wa-button class="mn-send" size="s" variant="brand" aria-label="Отправить"><span slot="start">${icon('send', 16)}</span></wa-button><wa-button class="mn-stop" size="s" appearance="outlined" disabled aria-label="Стоп"><span slot="start">${icon('player-stop', 14)}</span></wa-button></div>`;
+  host.innerHTML = `<div class="mn-log" aria-live="polite"></div><div class="mn-in"><wa-input class="mn-q" size="s" placeholder="Спросить НОКС…" class="nx-il-flex-1" with-clear></wa-input><wa-button class="mn-send" size="s" variant="brand" aria-label="Отправить"><span slot="start">${icon('send', 16)}</span></wa-button><wa-button class="mn-stop" size="s" appearance="outlined" disabled aria-label="Стоп"><span slot="start">${icon('player-stop', 14)}</span></wa-button></div>`;
   const log = host.querySelector('.mn-log'), q = host.querySelector('.mn-q'), stopB = host.querySelector('.mn-stop'); let ac = null, turn = '';
   const msg = (c, h) => { const d = document.createElement('div'); d.className = 'mm ' + c; d.innerHTML = h; log.append(d); log.scrollTop = 1e9; return d; };
   async function send() {
@@ -32,7 +32,7 @@ export class NoxMini extends HTMLElement {
   connectedCallback() {
     this.setAttribute("role", "complementary"); this.setAttribute("aria-label", "Мини-чат");
     this.innerHTML = `<wa-button class="mn-fab" variant="brand" size="m" aria-label="Мини-чат НОКС" aria-expanded="false" title="Мини-чат НОКС"><span slot="start">${icon('message-chatbot', 20)}</span><span class="mn-fab-t">НОКС</span></wa-button>
-      <section class="mn-panel panel" hidden aria-label="Мини-чат НОКС"><header><b>Мини-чат НОКС</b><span class="dim mono">диалог как в «Резонансе»</span><span style="flex:1"></span><wa-button class="mn-x" appearance="plain" size="s" aria-label="Свернуть"><span slot="start">${icon('x', 16)}</span><span class="sr-only">Свернуть</span></wa-button></header><div class="mn-host"></div></section>`;
+      <section class="mn-panel panel" hidden aria-label="Мини-чат НОКС"><header><b>Мини-чат НОКС</b><span class="dim mono">диалог как в «Резонансе»</span><span class="nx-il-flex-1"></span><wa-button class="mn-x" appearance="plain" size="s" aria-label="Свернуть"><span slot="start">${icon('x', 16)}</span><span class="sr-only">Свернуть</span></wa-button></header><div class="mn-host"></div></section>`;
     const fab = this.querySelector('.mn-fab'), pan = this.querySelector('.mn-panel'); let clean = null;
     const set = (open) => { const was = !pan.hidden; pan.hidden = !open; if (was && !open) setTimeout(() => fab.focus(), 0); fab.setAttribute('aria-expanded', open); if (open && !clean) clean = mountMini(this.querySelector('.mn-host')); if (open) setTimeout(() => pan.querySelector('.mn-q')?.focus(), 80); };
     fab.addEventListener('click', () => set(pan.hidden)); this.querySelector('.mn-x').addEventListener('click', () => set(false));

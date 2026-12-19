@@ -36,8 +36,8 @@ wa-button[variant="danger"]:not(.nx-btn)::part(base){border-color:var(--nox-bad)
 :root[data-nox-atm="sun"] #atm{background:radial-gradient(ellipse at 80% 0,oklch(.9 .15 85 / .45),transparent 55%)}
 @keyframes atm-flash{0%,92%,100%{opacity:.7}93%{opacity:1;filter:brightness(2.2)}95%{opacity:.7}97%{opacity:1;filter:brightness(1.8)}}
 @keyframes atm-drift{to{background-position:100% 0}}@keyframes atm-rise{to{background-position:0 -240px,40px -340px}}@keyframes atm-fall{to{background-position:30px 260px,60px 360px}}
-:root[data-nox-reduce="1"] #atm{animation:none!important}
-@media (prefers-reduced-motion:reduce){#atm{animation:none!important}}
+:root[data-nox-reduce="1"] #atm[id]{animation:none}
+@media (prefers-reduced-motion:reduce){:root #atm[id]{animation:none}}
 
 /* образцы атмосфер в настройках: те же слои, статично */
 :root{--ap-haze:radial-gradient(ellipse at 50% 100%,oklch(.55 .04 var(--h) / .6),transparent 70%);--ap-dusk:linear-gradient(180deg,oklch(.3 .14 calc(var(--h) + 250) / .8),oklch(.5 .17 calc(var(--h) + 20) / .5));--ap-dawn:radial-gradient(ellipse at 50% 105%,oklch(.8 .14 70 / .8),transparent 70%);--ap-storm:linear-gradient(180deg,oklch(.3 .04 255),transparent);--ap-aurora:linear-gradient(100deg,transparent 10%,oklch(.7 .18 160 / .6) 35%,oklch(.65 .2 300 / .55) 60%,transparent 90%);--ap-embers:radial-gradient(circle,oklch(.8 .2 55) 0 1.2px,transparent 1.6px) 0 0/22px 18px;--ap-snow:radial-gradient(circle,#fff 0 1.4px,transparent 2px) 0 0/20px 16px;--ap-void:radial-gradient(ellipse,transparent 20%,#000 90%);--ap-dust:radial-gradient(circle,oklch(.8 .05 80 / .8) 0 .8px,transparent 1.2px) 0 0/12px 12px;--ap-neon:linear-gradient(90deg,oklch(.6 .26 330 / .6),transparent 40%,transparent 60%,oklch(.7 .2 200 / .6));--ap-deep:linear-gradient(180deg,oklch(.2 .08 235),oklch(.1 .06 250));--ap-sun:radial-gradient(ellipse at 80% 0,oklch(.9 .15 85 / .8),transparent 60%)}

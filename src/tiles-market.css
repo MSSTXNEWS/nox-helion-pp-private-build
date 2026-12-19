@@ -23,4 +23,4 @@ nox-market[data-variant] .mk-ico i{color:#000}
 nox-market[data-variant] .mk-slide p{color:#fff}
 nox-market[data-variant] .mk-dots button:not([aria-current=true]){background:var(--mk-dim)}
 /* Решение 19.12 (п.4): границы плиток/чипов/точек ≥3:1 (WCAG 1.4.11) к фону и к поверхности; применяется ко всем вариантам */
-nox-market[data-variant]{--mk-line:color-mix(in srgb,var(--mk-tx) 45%,var(--mk-bg))}
+nox-market[data-variant]{--mk-line:color-mix(in srgb,var(--mk-tx) 55%,var(--mk-bg))}

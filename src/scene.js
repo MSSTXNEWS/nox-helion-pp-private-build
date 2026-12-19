@@ -1,7 +1,7 @@
 /* NOX · ПОСТОЯННАЯ сцена (K7): один canvas, один WebGLRenderer на весь документ-оболочку; разделы меняются поверх,
    сцена не перезагружается. three r186. Чёрное солнце + корона + угольки + туманность; цвет читается из токенов мира.
    Качество: eco (½ разрешения, 30 к/с, без частиц/bloom) | on (DPR≤1.5) | high (DPR≤2 + bloom из pmndrs/postprocessing).
-   Reduce-motion: один кадр без цикла (перерисовка только по событию мира/размера/камеры). Адаптивный бюджет: FPS<38 три секунды → ступенью ниже. */
+   Reduce-motion: один кадр без цикла (перерисовка только по событию мира/размера/камеры). Адаптивный бюджет: FPS<45 три секунды → ступенью ниже. */
 import * as THREE from 'three';
 import { readScenePalette, onWorld, isReduce } from './worlds.js';
 
@@ -152,7 +152,7 @@ export async function startScene({ canvas, level = 'on', onStats } = {}) {
     if (!once && !reduce()) {
       st.frames++; const el = now - st.t0;
       if (el > 1000) { api.fps = Math.round(st.frames * 1000 / el); st.frames = 0; st.t0 = now; onStats && onStats(api.fps, st.level);
-        if (api.fps < 38 && !document.hidden) st.slow++; else st.slow = 0;
+        if (api.fps < 45 && !document.hidden) st.slow++; else st.slow = 0;
         if (st.slow >= 3 && st.autoAdapt !== false) { const i = LEVELS.indexOf(st.level); if (i > 0) { applyLevel(LEVELS[i - 1]); api.adapted = true; onStats && onStats(api.fps, st.level, true); } st.slow = 0; }
       }
     }
