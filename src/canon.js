@@ -116,16 +116,16 @@ export function commands() {
 
 /* ---------- панель в «Настройки» ---------- */
 export function settingsPanel(host) {
-  const sec = document.createElement('section'); sec.className = 'panel'; sec.style.marginTop = '14px'; sec.setAttribute('aria-labelledby', 'hWb');
-  sec.innerHTML = `<h2 id="hWb" style="font-size:18px">Рабочее место: плотность, режимы, обучение</h2><p class="dim">Профили плотности меняют отступы и кегль всего интерфейса. Режимы скрывают панели; Esc возвращает.</p>
-    <h3 style="font-size:15px;margin:4px 0 6px">Компоновка «Резонанса»</h3><div class="tiles" id="lays" role="group" aria-label="Компоновка">${LAYOUTS.map(([id, n, d]) => `<button type="button" class="tile" data-lay="${id}" aria-pressed="${id === getLayout()}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
-    <h3 style="font-size:15px;margin:14px 0 6px">Плотность</h3><div class="tiles" id="dens" role="group" aria-label="Плотность">${DENSITY.map(([id, n, d]) => `<button type="button" class="tile" data-den="${id}" aria-pressed="${id === getDensity()}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
-    <p style="margin-top:12px"><wa-button id="wbFocus" appearance="outlined" size="s">Режим концентрации</wa-button> <wa-button id="wbPres" appearance="outlined" size="s">Презентация</wa-button> <wa-button id="wbKeys" appearance="outlined" size="s">Сочетания клавиш</wa-button> <wa-button id="wbTour" appearance="outlined" size="s">Обучающий тур</wa-button></p>
+  const sec = document.createElement('section'); sec.className = 'panel'; sec.classList.add('nx-il-margin-top-14px'); sec.setAttribute('aria-labelledby', 'hWb');
+  sec.innerHTML = `<h2 id="hWb" class="nx-il-font-size-18px">Рабочее место: плотность, режимы, обучение</h2><p class="dim">Профили плотности меняют отступы и кегль всего интерфейса. Режимы скрывают панели; Esc возвращает.</p>
+    <h3 class="nx-il-font-size-15px nx-il-margin-4px-0-6px">Компоновка «Резонанса»</h3><div class="tiles" id="lays" role="group" aria-label="Компоновка">${LAYOUTS.map(([id, n, d]) => `<button type="button" class="tile" data-lay="${id}" aria-pressed="${id === getLayout()}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+    <h3 class="nx-il-font-size-15px nx-il-margin-14px-0-6px">Плотность</h3><div class="tiles" id="dens" role="group" aria-label="Плотность">${DENSITY.map(([id, n, d]) => `<button type="button" class="tile" data-den="${id}" aria-pressed="${id === getDensity()}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+    <p class="nx-il-margin-top-12px"><wa-button id="wbFocus" appearance="outlined" size="s">Режим концентрации</wa-button> <wa-button id="wbPres" appearance="outlined" size="s">Презентация</wa-button> <wa-button id="wbKeys" appearance="outlined" size="s">Сочетания клавиш</wa-button> <wa-button id="wbTour" appearance="outlined" size="s">Обучающий тур</wa-button></p>
     <p><wa-button id="wbSnap" appearance="outlined" size="s">Сохранить снимок контекста</wa-button> <wa-button id="wbSnapR" appearance="outlined" size="s">Вернуться к снимку</wa-button> <span class="mono dim" id="wbSnapI"></span></p>
-    <h3 style="font-size:15px;margin:14px 0 6px">Шрифт и масштаб</h3>
+    <h3 class="nx-il-font-size-15px nx-il-margin-14px-0-6px">Шрифт и масштаб</h3>
     <div class="tiles" id="fonts" role="group" aria-label="Шрифт">${FONTS.map(([id, n]) => `<button type="button" class="tile" data-font="${id}" aria-pressed="${id === getFont()}"><b>${n}</b></button>`).join('')}</div>
-    <p style="margin-top:10px"><label for="wbScale">Масштаб интерфейса: <b id="wbScaleV">${Math.round(getScale() * 100)}%</b></label><br><input type="range" id="wbScale" min="85" max="140" step="5" value="${Math.round(getScale() * 100)}" style="width:min(360px,100%)"></p>
-    <h3 style="font-size:15px;margin:14px 0 6px">Резервная копия и сброс</h3>
+    <p class="nx-il-margin-top-10px"><label for="wbScale">Масштаб интерфейса: <b id="wbScaleV">${Math.round(getScale() * 100)}%</b></label><br><input type="range" id="wbScale" min="85" max="140" step="5" value="${Math.round(getScale() * 100)}" class="nx-il-width-min-360px-100"></p>
+    <h3 class="nx-il-font-size-15px nx-il-margin-14px-0-6px">Резервная копия и сброс</h3>
     <p class="dim">Копия — JSON: настройки (nox.*) и таблицы документов, холстов, схем, доски, закладок. Книги и треки (бинарные файлы) в копию не входят. Импорт проверяется целиком; чужие ключи отклоняются.</p>
     <p><wa-button id="wbExp" appearance="outlined" size="s">Экспорт копии</wa-button> <wa-button id="wbImp" appearance="outlined" size="s">Импорт копии…</wa-button><input type="file" id="wbFile" accept="application/json" hidden> <wa-button id="wbReset" appearance="outlined" variant="danger" size="s">Сбросить оформление</wa-button></p>
     <p class="mono dim" id="wbMsg" role="status" aria-live="polite"></p>`;
@@ -174,7 +174,7 @@ export const getFont = () => { const f = LS.g('nox.font', ''); return FONTS.some
 export const getScale = () => { const s = parseFloat(LS.g('nox.scale', '1')); return s >= .85 && s <= 1.4 ? s : 1; };
 export function applyTypography() {
   const f = FONTS.find((x) => x[0] === getFont()); if (f && f[2]) { root.style.setProperty('--nox-font-body', f[2] + ',system-ui,sans-serif'); root.style.setProperty('--nox-font-head', f[2] + ',system-ui,sans-serif'); } else { root.style.removeProperty('--nox-font-body'); root.style.removeProperty('--nox-font-head'); }
-  const s = getScale(); root.style.setProperty('--nox-scale', String(s)); root.style.fontSize = s === 1 ? '' : (16 * s) + 'px';
+  const s = getScale(); root.style.setProperty('--nox-scale', String(s)); root.style.setProperty('font-size', s === 1 ? '' : (16 * s) + 'px');
 }
 export const setFont = (id) => { LS.s('nox.font', id); applyTypography(); };
 export const setScale = (s) => { LS.s('nox.scale', s === 1 ? '' : String(s)); applyTypography(); };

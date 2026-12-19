@@ -1,0 +1,110 @@
+/* H16 — inline-классы: перенос статических style="" из src/pages/*.js и src/canon.js.
+ * Генерируются по декларации: nx-il-<свойство>-<значение>. Правило — удвоенный класс
+ * (специфичность 0,2,0), чтобы не проигрывать обычным правилам так же, как раньше не проигрывал inline.
+ * Цвета — только через --nox-* из tokens.css; без новых цветовых литералов.
+ * Динамические значения (в шаблонах) и CSS-переменные меняются через style.setProperty, не через атрибут. */
+
+.nx-il-align-items-center.nx-il-align-items-center{align-items:center}
+.nx-il-aspect-ratio-16-9.nx-il-aspect-ratio-16-9{aspect-ratio:16/9}
+.nx-il-background-000.nx-il-background-000{background:#000}
+.nx-il-background-fff.nx-il-background-fff{background:#fff}
+.nx-il-border-1px-solid-var-nox-line.nx-il-border-1px-solid-var-nox-line{border:1px solid var(--nox-line)}
+.nx-il-border-collapse-collapse.nx-il-border-collapse-collapse{border-collapse:collapse}
+.nx-il-border-radius-6px.nx-il-border-radius-6px{border-radius:6px}
+.nx-il-border-style-dashed.nx-il-border-style-dashed{border-style:dashed}
+.nx-il-ch-0.nx-il-ch-0{--ch:0}
+.nx-il-display-flex.nx-il-display-flex{display:flex}
+.nx-il-display-grid.nx-il-display-grid{display:grid}
+.nx-il-display-none.nx-il-display-none{display:none}
+.nx-il-flex-1.nx-il-flex-1{flex:1}
+.nx-il-flex-wrap-wrap.nx-il-flex-wrap-wrap{flex-wrap:wrap}
+.nx-il-font-size-12px.nx-il-font-size-12px{font-size:12px}
+.nx-il-font-size-13px.nx-il-font-size-13px{font-size:13px}
+.nx-il-font-size-14px.nx-il-font-size-14px{font-size:14px}
+.nx-il-font-size-15px.nx-il-font-size-15px{font-size:15px}
+.nx-il-font-size-16px.nx-il-font-size-16px{font-size:16px}
+.nx-il-font-size-17px.nx-il-font-size-17px{font-size:17px}
+.nx-il-font-size-18px.nx-il-font-size-18px{font-size:18px}
+.nx-il-font-size-22px.nx-il-font-size-22px{font-size:22px}
+.nx-il-gap-10px.nx-il-gap-10px{gap:10px}
+.nx-il-gap-14px.nx-il-gap-14px{gap:14px}
+.nx-il-gap-16px.nx-il-gap-16px{gap:16px}
+.nx-il-gap-3px-14px.nx-il-gap-3px-14px{gap:3px 14px}
+.nx-il-gap-4px-16px.nx-il-gap-4px-16px{gap:4px 16px}
+.nx-il-gap-6px.nx-il-gap-6px{gap:6px}
+.nx-il-gap-6px-16px.nx-il-gap-6px-16px{gap:6px 16px}
+.nx-il-gap-6px-18px.nx-il-gap-6px-18px{gap:6px 18px}
+.nx-il-gap-8px.nx-il-gap-8px{gap:8px}
+.nx-il-grid-template-columns-max-content-1fr.nx-il-grid-template-columns-max-content-1fr{grid-template-columns:max-content 1fr}
+.nx-il-h-var-w-hue.nx-il-h-var-w-hue{--h:var(--w-hue)}
+.nx-il-h43f8e19f26.nx-il-h43f8e19f26{grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))}
+.nx-il-height-100.nx-il-height-100{height:100%}
+.nx-il-height-320px.nx-il-height-320px{height:320px}
+.nx-il-height-380px.nx-il-height-380px{height:380px}
+.nx-il-height-44vh.nx-il-height-44vh{height:44vh}
+.nx-il-list-style-none.nx-il-list-style-none{list-style:none}
+.nx-il-margin-0.nx-il-margin-0{margin:0}
+.nx-il-margin-0-0-14px.nx-il-margin-0-0-14px{margin:0 0 14px}
+.nx-il-margin-0-0-4px.nx-il-margin-0-0-4px{margin:0 0 4px}
+.nx-il-margin-0-0-6px.nx-il-margin-0-0-6px{margin:0 0 6px}
+.nx-il-margin-0-0-8px.nx-il-margin-0-0-8px{margin:0 0 8px}
+.nx-il-margin-10px-0-0.nx-il-margin-10px-0-0{margin:10px 0 0}
+.nx-il-margin-10px-0-4px.nx-il-margin-10px-0-4px{margin:10px 0 4px}
+.nx-il-margin-12px-0-0.nx-il-margin-12px-0-0{margin:12px 0 0}
+.nx-il-margin-12px-0-6px.nx-il-margin-12px-0-6px{margin:12px 0 6px}
+.nx-il-margin-14px-0-6px.nx-il-margin-14px-0-6px{margin:14px 0 6px}
+.nx-il-margin-16px-0-8px.nx-il-margin-16px-0-8px{margin:16px 0 8px}
+.nx-il-margin-2px-0.nx-il-margin-2px-0{margin:2px 0}
+.nx-il-margin-2px-0-0.nx-il-margin-2px-0-0{margin:2px 0 0}
+.nx-il-margin-4px-0.nx-il-margin-4px-0{margin:4px 0}
+.nx-il-margin-4px-0-6px.nx-il-margin-4px-0-6px{margin:4px 0 6px}
+.nx-il-margin-4px-0-8px.nx-il-margin-4px-0-8px{margin:4px 0 8px}
+.nx-il-margin-6px-0.nx-il-margin-6px-0{margin:6px 0}
+.nx-il-margin-6px-0-0.nx-il-margin-6px-0-0{margin:6px 0 0}
+.nx-il-margin-8px-0.nx-il-margin-8px-0{margin:8px 0}
+.nx-il-margin-8px-0-0.nx-il-margin-8px-0-0{margin:8px 0 0}
+.nx-il-margin-bottom-10px.nx-il-margin-bottom-10px{margin-bottom:10px}
+.nx-il-margin-bottom-12px.nx-il-margin-bottom-12px{margin-bottom:12px}
+.nx-il-margin-bottom-8px.nx-il-margin-bottom-8px{margin-bottom:8px}
+.nx-il-margin-inline-start-auto.nx-il-margin-inline-start-auto{margin-inline-start:auto}
+.nx-il-margin-top-10px.nx-il-margin-top-10px{margin-top:10px}
+.nx-il-margin-top-12px.nx-il-margin-top-12px{margin-top:12px}
+.nx-il-margin-top-14px.nx-il-margin-top-14px{margin-top:14px}
+.nx-il-margin-top-16px.nx-il-margin-top-16px{margin-top:16px}
+.nx-il-margin-top-6px.nx-il-margin-top-6px{margin-top:6px}
+.nx-il-margin-top-8px.nx-il-margin-top-8px{margin-top:8px}
+.nx-il-max-height-200px.nx-il-max-height-200px{max-height:200px}
+.nx-il-max-height-380px.nx-il-max-height-380px{max-height:380px}
+.nx-il-max-height-60vh.nx-il-max-height-60vh{max-height:60vh}
+.nx-il-max-width-100.nx-il-max-width-100{max-width:100%}
+.nx-il-max-width-320px.nx-il-max-width-320px{max-width:320px}
+.nx-il-min-height-240px.nx-il-min-height-240px{min-height:240px}
+.nx-il-min-width-140px.nx-il-min-width-140px{min-width:140px}
+.nx-il-min-width-160px.nx-il-min-width-160px{min-width:160px}
+.nx-il-min-width-180px.nx-il-min-width-180px{min-width:180px}
+.nx-il-min-width-200px.nx-il-min-width-200px{min-width:200px}
+.nx-il-min-width-220px.nx-il-min-width-220px{min-width:220px}
+.nx-il-min-width-240px.nx-il-min-width-240px{min-width:240px}
+.nx-il-min-width-92px.nx-il-min-width-92px{min-width:92px}
+.nx-il-overflow-auto.nx-il-overflow-auto{overflow:auto}
+.nx-il-overflow-wrap-anywhere.nx-il-overflow-wrap-anywhere{overflow-wrap:anywhere}
+.nx-il-padding-0.nx-il-padding-0{padding:0}
+.nx-il-padding-18px.nx-il-padding-18px{padding:18px}
+.nx-il-padding-2px-10px-2px-0.nx-il-padding-2px-10px-2px-0{padding:2px 10px 2px 0}
+.nx-il-padding-2px-8px.nx-il-padding-2px-8px{padding:2px 8px}
+.nx-il-padding-left-18px.nx-il-padding-left-18px{padding-left:18px}
+.nx-il-padding-left-20px.nx-il-padding-left-20px{padding-left:20px}
+.nx-il-padding-left-22px.nx-il-padding-left-22px{padding-left:22px}
+.nx-il-text-align-center.nx-il-text-align-center{text-align:center}
+.nx-il-text-align-left.nx-il-text-align-left{text-align:left}
+.nx-il-white-space-pre-wrap.nx-il-white-space-pre-wrap{white-space:pre-wrap}
+.nx-il-width-100.nx-il-width-100{width:100%}
+.nx-il-width-120px.nx-il-width-120px{width:120px}
+.nx-il-width-160px.nx-il-width-160px{width:160px}
+.nx-il-width-90px.nx-il-width-90px{width:90px}
+.nx-il-width-min-360px-100.nx-il-width-min-360px-100{width:min(360px,100%)}
+.nx-il-word-break-break-all.nx-il-word-break-break-all{word-break:break-all}
+
+/* ручные классы: присваивания .style.* из JS, перенесённые в классы */
+.nx-il-overflow-hidden.nx-il-overflow-hidden{overflow:hidden}
+.nx-il-toast-undo.nx-il-toast-undo{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:50}

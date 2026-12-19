@@ -19,7 +19,7 @@ const NA = 'Н/Д · журнал живого запуска недоступе
 const REDUCE = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.noxReduce === '1';
 let motionP; const motion = () => (motionP ||= new Promise((ok) => { if (window.Motion) return ok(window.Motion); const s = document.createElement('script'); s.src = './vendor/motion/motion.js'; s.onload = () => ok(window.Motion); s.onerror = () => ok(null); document.head.append(s); }));
 const pop = async (el) => { if (REDUCE() || !el) return; const m = await motion(); if (!m?.animate) return;
-  try { const a = m.animate(el, { opacity: [0, 1], y: [8, 0], scale: [.985, 1] }, { type: 'spring', stiffness: 260, damping: 26 }); const clear = () => { el.style.opacity = ''; el.style.transform = ''; }; (a.finished || a).then?.(clear, clear); setTimeout(clear, 1500); } catch { el.style.opacity = ''; } };
+  try { const a = m.animate(el, { opacity: [0, 1], y: [8, 0], scale: [.985, 1] }, { type: 'spring', stiffness: 260, damping: 26 }); const clear = () => { el.style.removeProperty('opacity'); el.style.removeProperty('transform'); }; (a.finished || a).then?.(clear, clear); setTimeout(clear, 1500); } catch { el.style.removeProperty('opacity'); } };
 const ST_RU = { thinking: 'думает', done: 'готов', failed: 'сбой', replaced: 'заменён' };
 
 const TPL = `
@@ -52,7 +52,7 @@ const TPL = `
   </section>
 
   <aside class="cs-reader panel" id="reader" aria-label="Читалка" hidden>
-    <div class="cs-rh"><b>Читалка</b><span class="dim" id="rCount"></span><span style="flex:1"></span><wa-button id="rClose" appearance="plain" size="s" aria-label="Закрыть читалку"><span slot="start">${icon('x', 18)}</span></wa-button></div>
+    <div class="cs-rh"><b>Читалка</b><span class="dim" id="rCount"></span><span class="nx-il-flex-1"></span><wa-button id="rClose" appearance="plain" size="s" aria-label="Закрыть читалку"><span slot="start">${icon('x', 18)}</span></wa-button></div>
     <wa-tab-group id="rTabs" placement="top"></wa-tab-group>
   </aside>
 </div>`;

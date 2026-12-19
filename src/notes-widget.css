@@ -1,0 +1,32 @@
+/* DSN-024/009 · виджет «Заметки» (<nox-notes>). Цели касания ≥44 px, фокус виден, текст ≥12 px, радиусы из набора {14px, 999px}. */
+nox-notes { display: block; }
+nox-notes .notes-card { width: 100%; }
+nox-notes .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+nox-notes .notes-ta {
+  display: block; box-sizing: border-box; width: 100%; min-height: 132px; resize: vertical;
+  font: 400 13px/1.5 var(--nox-font-body);
+  color: var(--nox-text); background: var(--nox-bg);
+  border: 1px solid var(--nox-line); border-radius: 14px; padding: 10px 12px;
+}
+nox-notes .notes-ta::placeholder { color: var(--nox-text-dim); opacity: 1; }
+nox-notes .notes-ta:focus-visible { outline: 2px solid var(--nox-accent); outline-offset: 2px; }
+nox-notes .notes-ta:disabled { opacity: .7; cursor: not-allowed; }
+nox-notes .notes-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; font: 400 12px/1.4 var(--nox-font-body); color: var(--nox-text-dim); }
+nox-notes .notes-cnt { white-space: nowrap; font-variant-numeric: tabular-nums; }
+nox-notes .notes-st { flex: 1 1 160px; min-width: 0; }
+nox-notes .notes-st[data-tone="bad"] { color: var(--nox-bad); }
+nox-notes .notes-clr {
+  min-height: var(--nox-tap); min-width: var(--nox-tap); padding: 0 14px;
+  border: 1px solid var(--nox-line-strong); border-radius: 999px; background: transparent;
+  color: var(--nox-text); font: 600 12px var(--nox-font-body); cursor: pointer;
+}
+nox-notes .notes-clr:hover { background: var(--nox-accent-soft); }
+nox-notes .notes-clr:focus-visible { outline: 2px solid var(--nox-accent); outline-offset: 2px; }
+nox-notes .notes-clr.arm { border-color: var(--nox-bad); color: var(--nox-bad); }
+
+/* DSN-073 · «Решения владельца» (<nox-owner-queue>) и DSN-076 · «Душа» (<nox-soul-hold>): только текст ≥12 px */
+nox-owner-queue, nox-soul-hold { display: block; }
+nox-owner-queue .oq-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+nox-owner-queue .oq-item { font: 400 13px/1.45 var(--nox-font-body); color: var(--nox-text); padding: 8px 10px; border: 1px solid var(--nox-line); border-radius: 14px; background: var(--nox-surface); }
+nox-owner-queue .oq-note, nox-soul-hold .soul-note { margin: 8px 0 0; font: 400 12px/1.45 var(--nox-font-body); color: var(--nox-text-dim); }
+nox-owner-queue .oq-src, nox-soul-hold nox-state { display: block; }

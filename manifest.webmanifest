@@ -1,1 +1,41 @@
-{"name":"NOX HELION","short_name":"NOX","description":"NOX HELION — интерфейс ИИ: чат, консилиум, книги, редактор, код, граф, доска, музыка.","lang":"ru","start_url":"./index.html#/home","scope":"./","display":"standalone","background_color":"#0a0506","theme_color":"#0a0506","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "id": "./",
+  "name": "NOX HELION",
+  "short_name": "NOX",
+  "description": "NOX HELION — интерфейс ИИ: чат, консилиум, книги, редактор, код, граф, доска, музыка.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./index.html#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0506",
+  "theme_color": "#0a0506",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/390_real_shell.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "NOX HELION — оболочка, телефон" },
+    { "src": "screenshots/1440_real_shell.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "NOX HELION — оболочка, компьютер" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Новый чат",
+      "short_name": "Чат",
+      "description": "Открыть Резонанс (чат)",
+      "url": "./index.html#/chat",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Настройки",
+      "short_name": "Настройки",
+      "description": "Открыть настройки",
+      "url": "./index.html#/settings",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

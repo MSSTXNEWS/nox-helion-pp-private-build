@@ -10,6 +10,9 @@ import { WORLDS, getWorld, setWorld } from '../worlds.js';
 import { NoxConsent } from './nox-consent.js';
 import { icon } from '../icons.js';
 import { enhanceMessage, actionBar, userHtml, installChatTools, liveIndicator, toast } from '../chat-extras.js';
+import './nox-notes.js';
+import './nox-owner-queue.js';
+import './nox-soul-hold.js';
 
 marked.setOptions({ gfm: true, breaks: true });
 DOMPurify.addHook('afterSanitizeAttributes', (n) => { if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); } });
@@ -83,6 +86,9 @@ export class NoxChat extends HTMLElement {
     this.cols.templates = mk('templates', 'Заготовки', `<div class="row"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка" style="flex:1;min-width:0"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}<span class="sr-only">Добавить заготовку</span></wa-button></div><div id="tplList" class="tpl-list"></div>
        <div class="note">Клик — вставить в ввод. Закрепить — вверх списка.</div>`);
     this.cols.widgets = mk('widgets', 'Виджеты', `
+       <nox-notes></nox-notes>
+       <nox-owner-queue></nox-owner-queue>
+       <nox-soul-hold></nox-soul-hold>
        <wa-card class="adv" appearance="outlined"><div slot="header" class="adv-h"><b>Советники</b><nox-state id="advState" status="HOLD" reason="сервер не передаёт данные о советниках в ходе (CR-043); показаны только реальные кадры хода" source="/api/turn (meta/level/done)" compact></nox-state></div>
          <div id="advHint" class="adv-hint">Подсказка: н/д</div><ol id="advLog" class="adv-log" aria-label="Журнал ходов"></ol></wa-card>
        <wa-card appearance="outlined"><div slot="header"><b>Тело NOX</b></div><nox-state id="wHealth" src="" label="/v7/health"></nox-state></wa-card>

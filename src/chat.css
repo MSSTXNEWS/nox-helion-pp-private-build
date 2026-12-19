@@ -100,7 +100,7 @@ nox-chat .md blockquote{margin:6px 0;padding:2px 10px;border-inline-start:3px so
 nox-chat .code-box{margin:8px 0;border:1px solid var(--nox-line);border-radius:14px;overflow:hidden;background:var(--nox-bg)}
 nox-chat .code-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid var(--nox-line);flex-wrap:wrap}
 nox-chat .code-l{font-size:11px;color:var(--nox-text-dim)}nox-chat .code-a{display:flex;gap:6px;flex-wrap:wrap}
-nox-chat .code-box pre{margin:0!important;border-radius:0!important;max-height:none;font:12.5px/1.55 var(--nox-font-mono)}
+nox-chat .code-box pre{margin:0;border-radius:0;max-height:none;font:12.5px/1.55 var(--nox-font-mono)}
 nox-chat .code-box.folded pre{max-height:360px;overflow:hidden}
 nox-chat .code-box.wrapped pre{white-space:pre-wrap;overflow-wrap:anywhere}
 nox-chat .math-d{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;text-align:center}nox-chat .math-err{color:var(--nox-warn);font-family:var(--nox-font-mono)}
@@ -143,6 +143,8 @@ nox-chat .fb wa-button.flash-ok{animation:noxFlash .7s ease-out 1}
 nox-chat .vc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}nox-chat .vc-p{flex-basis:100%;display:grid;gap:6px;padding:8px;border:1px solid var(--nox-line);border-radius:14px;background:var(--nox-bg)}nox-chat .vc-p[hidden]{display:none}
 nox-chat .vc-p canvas{width:100%;max-width:480px;height:56px}nox-chat .vc-p audio{width:100%;max-width:480px}nox-chat .vc-b{display:flex;gap:6px;flex-wrap:wrap}nox-chat .vc-i{color:var(--nox-text-dim)}
 nox-chat .cb-btn[disabled]{opacity:.55;cursor:not-allowed}
+/* H17 (г): цели касания ≥44 px на телефоне */
+@media (pointer:coarse){nox-chat .cb-btn{min-width:44px;min-height:44px}}
 nox-chat .in-foot{flex-wrap:wrap;gap:6px}
 /* длинные ленты: невидимые сообщения не рисуются (content-visibility), прокрутка и ввод остаются отзывчивыми */
 nox-chat .msg{content-visibility:auto;contain-intrinsic-size:auto 160px}

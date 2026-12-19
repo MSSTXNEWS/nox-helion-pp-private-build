@@ -67,4 +67,4 @@
 .cd-grid wa-button::part(base){min-height:var(--nox-tap)}.cd-grid wa-button[size=s]::part(base){min-height:36px}
 @media (prefers-reduced-motion:reduce){.cd *{animation:none!important;transition:none!important}}
 .cd-st{display:inline-flex;gap:6px;align-items:center;font-size:12px}
-.cd-cm .cm-chunkButtons button[name=accept],.cd-cm .cm-chunkButtons button[name=reject]{color:var(--nox-bg)!important;border:0;font:600 11px var(--nox-font-body);padding:0 10px;border-radius:6px}.cd-cm .cm-chunkButtons button[name=accept]{background:var(--nox-ok)!important}.cd-cm .cm-chunkButtons button[name=reject]{background:var(--nox-bad)!important}
+.cd-cm .cm-chunkButtons button[name=accept],.cd-cm .cm-chunkButtons button[name=reject]{border:0;font:600 11px var(--nox-font-body);padding:0 10px;border-radius:6px}.cd-cm.cd-cm .cm-deletedChunk .cm-chunkButtons button[name=accept]{color:var(--nox-bg);background:var(--nox-ok)}.cd-cm.cd-cm .cm-deletedChunk .cm-chunkButtons button[name=reject]{color:var(--nox-bg);background:var(--nox-bad)}

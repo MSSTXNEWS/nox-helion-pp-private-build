@@ -9,7 +9,7 @@ const CAT = {
   presence: { t: 'Присутствие', w: 3, h: 2, body: () => '<nox-state src="/presence/state" every="30000" label="presence"></nox-state>' },
   queue: { t: 'Очередь задач', w: 3, h: 2, body: () => '<nox-state src="/v7/state/act_queue" every="30000" label="act_queue"></nox-state>' },
   scene: { t: 'Сцена', w: 3, h: 2, body: (c) => `<div class="mono" data-live="scene">${c.scene?.ok ? '' : 'сцена недоступна'}</div>` },
-  clock: { t: 'Время (локально)', w: 3, h: 2, body: () => '<div class="mono" style="font-size:22px" data-live="clock"></div>' }
+  clock: { t: 'Время (локально)', w: 3, h: 2, body: () => '<div class="mono nx-il-font-size-22px" data-live="clock"></div>' }
 };
 let gsP;
 const loadGs = () => gsP ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = './vendor/gridstack/gridstack-all.js'; s.onload = () => ok(window.GridStack); s.onerror = () => no(new Error('GridStack не загрузился')); document.head.append(s); });
@@ -18,14 +18,14 @@ export async function mount(el, ctx) {
   el.innerHTML = `<div class="page"><div class="page-h"><h1>Виджеты</h1><nox-state id="ws" status="NA" label="GridStack"></nox-state></div>
     <p class="dim">Перетаскивайте и меняйте размер. Раскладка хранится только в этом браузере.</p>
     <p><span class="dim">Добавить:</span> ${Object.entries(CAT).map(([k, v]) => `<wa-button size="s" appearance="outlined" data-add="${k}">${esc(v.t)}</wa-button>`).join(' ')} <wa-button size="s" data-reset>Сбросить</wa-button></p>
-    <div class="grid-stack panel" id="gs" style="min-height:240px"></div></div>`;
+    <div class="grid-stack panel nx-il-min-height-240px" id="gs"></div></div>`;
   let GS; try { GS = await loadGs(); } catch (e) { el.querySelector('#ws').apply({ status: 'FAIL', reason: e.message, source: 'vendor/gridstack' }); return; }
   el.querySelector('#ws').apply({ status: 'LIVE', source: 'GridStack ' + (GS.version || '14'), ts: Date.now() });
   const grid = GS.init({ column: 12, cellHeight: 70, margin: 8, float: false, animate: !matchMedia('(prefers-reduced-motion: reduce)').matches }, el.querySelector('#gs'));
   const mk = (k, pos = {}) => {
     const it = document.createElement('div'); it.className = 'grid-stack-item'; it.setAttribute('gs-id', k + '-' + Math.random().toString(36).slice(2, 6));
     it.setAttribute('gs-w', pos.w ?? CAT[k].w); it.setAttribute('gs-h', pos.h ?? CAT[k].h); if (pos.x != null) it.setAttribute('gs-x', pos.x); if (pos.y != null) it.setAttribute('gs-y', pos.y);
-    it.innerHTML = `<div class="grid-stack-item-content"><div class="panel" style="height:100%;overflow:auto" data-k="${k}"><b>${esc(CAT[k].t)}</b><div style="margin-top:6px">${CAT[k].body(ctx)}</div></div></div>`;
+    it.innerHTML = `<div class="grid-stack-item-content"><div class="panel nx-il-height-100 nx-il-overflow-auto" data-k="${k}"><b>${esc(CAT[k].t)}</b><div class="nx-il-margin-top-6px">${CAT[k].body(ctx)}</div></div></div>`;
     grid.el.append(it); return grid.makeWidget(it);
   };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(grid.save(false).map((n) => ({ k: String(n.id).split('-')[0], x: n.x, y: n.y, w: n.w, h: n.h })))); } catch { /* нет хранилища */ } };

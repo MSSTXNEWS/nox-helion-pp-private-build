@@ -9,7 +9,10 @@ nox-market[data-variant="mobile"]{--mk-r:16px}
 nox-market[data-variant="mobile"] .mk-tile{min-height:44px}
 @media (prefers-reduced-motion:reduce){nox-market[data-variant] .mk-tile{transition:none;transform:none!important}}
 /* переключатель */
-.nz-switch{position:fixed;inset-inline-end:12px;inset-block-end:calc(72px + env(safe-area-inset-bottom));z-index:50;display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--nox-surface-2,#222);border:1px solid color-mix(in oklch,currentColor 18%,transparent)}
+/* H17 (б): плавающий переключатель ниже dock (z 39 < 40) и не над FAB «НОКС»; на телефоне прячется, в Настройках — #nzSwitchHost */
+@media (max-width:600px){body>.nz-switch{display:none}}
+#nzSwitchHost .nz-switch{position:static;inset:auto;z-index:auto}
+.nz-switch{position:fixed;inset-inline-end:12px;inset-block-end:calc(72px + env(safe-area-inset-bottom));z-index:calc(var(--nox-z-bar) - 1);display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--nox-surface-2,#222);border:1px solid color-mix(in oklch,currentColor 18%,transparent)}
 .nz-switch button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .nz-switch button[aria-pressed="true"]{background:var(--nox-accent,#6aa0ff);color:oklch(.16 .02 var(--h,260))}
 .nz-switch button:focus-visible{outline:2px solid var(--nox-accent,#6aa0ff);outline-offset:2px}

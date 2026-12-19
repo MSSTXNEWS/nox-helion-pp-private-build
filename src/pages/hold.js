@@ -5,9 +5,9 @@ export function mount(el, { route }) {
   el.innerHTML = `<div class="page"><div class="page-h"><h1>${esc(route.title)}</h1>
     <nox-state status="HOLD" reason="раздел ещё не перенесён в новую оболочку (очередь проверяющего/страничного исполнителя)" source="BUILD_LOG.md"></nox-state></div>
     <div class="panel"><p class="hold-note"><b>HOLD.</b> Раздел входит в переделку и ещё не собран. Здесь не показываются выдуманные данные.</p>
-      <dl style="display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:12px 0 0">
-        <dt class="dim">Шаблон</dt><dd style="margin:0">${route.tpl} — ${TEMPLATES[route.tpl] || ''}</dd>
-        <dt class="dim">Функции пакета</dt><dd style="margin:0" class="mono">${esc(route.pkg || '—')}</dd>
-        <dt class="dim">Что берём готовым</dt><dd style="margin:0">${esc(route.next || 'см. NOX_WEB_REBUILD_PACKAGE.md §3')}</dd>
-        <dt class="dim">Был в старой сборке</dt><dd style="margin:0" class="mono">web_unify/webroot/*.html (прямая ссылка остаётся)</dd></dl></div></div>`;
+      <dl class="nx-il-display-grid nx-il-grid-template-columns-max-content-1fr nx-il-gap-6px-18px nx-il-margin-12px-0-0">
+        <dt class="dim">Шаблон</dt><dd class="nx-il-margin-0">${route.tpl} — ${TEMPLATES[route.tpl] || ''}</dd>
+        <dt class="dim">Функции пакета</dt><dd class="mono nx-il-margin-0">${esc(route.pkg || '—')}</dd>
+        <dt class="dim">Что берём готовым</dt><dd class="nx-il-margin-0">${esc(route.next || 'см. NOX_WEB_REBUILD_PACKAGE.md §3')}</dd>
+        <dt class="dim">Был в старой сборке</dt><dd class="mono nx-il-margin-0">web_unify/webroot/*.html (прямая ссылка остаётся)</dd></dl></div></div>`;
 }

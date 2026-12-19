@@ -1,0 +1,27 @@
+/* DSN-032 · дневная схема (html[data-nox-scheme="day"]). Тема по умолчанию — ночная D02 (§24 п.5, ВО-19 снята).
+   Переопределяются производные --nox-* (tokens.css, блок :root,[data-nox-world]); миры задают --h, --w-l, --w-c.
+   Проверка контраста: tools/scheme_contrast.mjs (текст ≥4.5:1, акцент/ошибка ≥3:1, 5 миров). */
+:root[data-nox-scheme="day"] {
+  color-scheme: light;
+  --nox-bg:        oklch(.975 .008 var(--h));
+  --nox-surface:   oklch(.995 .004 var(--h) / .92);
+  --nox-surface-2: oklch(.955 .010 var(--h) / .96);
+  --nox-text:      oklch(.22 .020 var(--h));
+  --nox-text-dim:  oklch(.40 .020 var(--h));
+  --nox-line:      oklch(.30 .020 var(--h) / .16);
+  --nox-line-strong: oklch(.46 calc(var(--cc) * .75) var(--h) / .60);
+  --nox-accent:    oklch(.50 calc(var(--cc) * .75) var(--h));
+  --nox-accent-2:  oklch(.40 calc(var(--cc) * .70) calc(var(--h) + var(--w-shift)));
+  --nox-accent-soft: oklch(.50 calc(var(--cc) * .75) var(--h) / .12);
+  --nox-bad:       oklch(.50 .190 25);
+  --nox-shadow:    0 10px 30px -14px oklch(.20 .02 var(--h) / .35), 0 0 0 1px var(--nox-line);
+}
+
+/* переключатель схемы (создаётся в shell.js, класс nox-scheme-btn) */
+.nox-scheme-btn {
+  min-height: var(--nox-tap); min-width: var(--nox-tap); padding: 0 12px;
+  border: 1px solid var(--nox-line-strong); border-radius: 999px; background: var(--nox-surface);
+  color: var(--nox-text); font: 600 12px var(--nox-font-body); cursor: pointer;
+}
+.nox-scheme-btn:hover { background: var(--nox-accent-soft); }
+.nox-scheme-btn:focus-visible { outline: 2px solid var(--nox-accent); outline-offset: 2px; }

@@ -10,11 +10,13 @@ import './components/nox-palette.js';
 import './components/nox-mini.js';
 import './components/nox-presence.js';
 import { startRouter } from './router.js';
+import { applyScheme, getScheme, mountSchemeToggle } from './scheme.js';
 import { initCanon } from './canon.js';
 
 const $ = (s) => document.querySelector(s);
 const LS = { g: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } } };
-await Promise.race([customElements.whenDefined('wa-button'), new Promise((r) => setTimeout(r, 4000))]);
+/* DSN-020: ожидание wa-button не блокирует старт оболочки (раньше — await до 4 с). Флаг dataset.waReady ставится, когда компонент готов или истёк таймаут. */
+Promise.race([customElements.whenDefined('wa-button'), new Promise((r) => setTimeout(r, 4000))]).then(() => { document.documentElement.dataset.waReady = '1'; });
 initWorlds();
 
 /* ---- уровень сцены: пользователь > авто (GPU-эвристика); программный рендер → eco ---- */
@@ -25,7 +27,7 @@ function autoLevel() {
     g.getExtension('WEBGL_lose_context')?.loseContext();
     if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return { level: 'eco', why: 'программный рендер: ' + name };
     const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700, mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
-    return { level: mobile ? 'on' : mem >= 8 && cores >= 8 ? 'high' : 'on', why: name || 'GPU не раскрыт' };
+    return { level: mobile ? 'eco' : mem >= 8 && cores >= 8 ? 'high' : 'on', why: name || 'GPU не раскрыт' };
   } catch { return { level: 'on', why: 'авто-определение не удалось' }; }
 }
 const qpref = LS.g('nox.quality', 'auto'), auto = qpref === 'auto' ? autoLevel() : null, level = qpref === 'auto' ? auto.level : qpref;
@@ -59,6 +61,8 @@ moodTick(); setInterval(moodTick, 30000); document.addEventListener('nox:mood-fo
 
 /* ---- орб присутствия (в логотипе) и центр уведомлений ---- */
 document.querySelector('.tb-logo')?.append(document.createElement('nox-orb')); document.body.append(document.createElement('nox-notify'));
+/* DSN-032: схема по умолчанию — ночная (D02); переключатель рядом с логотипом */
+applyScheme(getScheme()); mountSchemeToggle(document.querySelector('.tb-logo')?.parentElement ?? document.body);
 document.addEventListener('nox:presence', (e) => scene.setDim?.(e.detail.state === 'think' ? .18 : 0));
 
 /* ---- PWA: service worker (workbox) только на https/localhost; счётчик ошибок для «Правды о сборке» ---- */

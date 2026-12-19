@@ -34,7 +34,8 @@
     set(bs[j].dataset.v,true);
   }
   function mount(){
-    if(!document.querySelector('.nz-grid,nox-market'))return;
+    var host=document.getElementById('nzSwitchHost');
+  if(!host&&!document.querySelector('.nz-grid,nox-market'))return;
     if(!document.querySelector('.nz-switch')){
       var w=document.createElement('div');w.className='nz-switch';w.setAttribute('role','radiogroup');w.setAttribute('aria-label','Вид плиток');
       V.forEach(function(v){
@@ -45,12 +46,14 @@
       });
       w.addEventListener('keydown',onKey);
       var l=document.createElement('div');l.className='nz-switch-live';l.setAttribute('role','status');l.setAttribute('aria-live','polite');l.setAttribute('aria-atomic','true');
-      document.body.appendChild(w);
+      (host||document.body).appendChild(w);
       document.body.appendChild(l);
     }
+    var sw=document.querySelector('.nz-switch');
+    if(host&&sw&&sw.parentNode!==host)host.appendChild(sw);
     live=document.querySelector('.nz-switch-live');
     apply(get());
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
-  new MutationObserver(function(){var g=document.querySelector('.nz-grid,nox-market');if(g&&!g.hasAttribute('data-variant'))mount()}).observe(document.documentElement,{childList:true,subtree:true});
+  new MutationObserver(function(){var g=document.querySelector('.nz-grid,nox-market');if((g&&!g.hasAttribute('data-variant'))||(document.getElementById('nzSwitchHost')&&!document.querySelector('.nz-switch')))mount()}).observe(document.documentElement,{childList:true,subtree:true});
 })();
