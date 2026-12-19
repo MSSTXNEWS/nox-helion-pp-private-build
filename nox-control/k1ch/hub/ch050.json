@@ -1,1 +1,1 @@
-[{"id": "r1c_050-1797705199", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-B06 pip traceloop-sdk; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py WEB-150 npm tabulator-tables", "timeout": 900, "ts": 1797705199}]
+[{"id": "ping050-1797708052", "type": "sh", "cmd": "echo PONG ch=50 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708052}]
