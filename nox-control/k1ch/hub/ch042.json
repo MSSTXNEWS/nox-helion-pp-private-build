@@ -1,0 +1,1 @@
+[{"id": "h042-1797687204", "type": "sh", "cmd": "sqlite3 /workspace/nox/state/bus/events.db \"select topic,count(*),min(ts),max(ts) from events group by topic order by 2 desc limit 60\" 2>&1 | head -80", "timeout": 60, "ts": 1797687204}]
