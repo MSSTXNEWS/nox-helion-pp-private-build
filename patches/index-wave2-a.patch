@@ -1,6 +1,6 @@
 --- a/index.html
 +++ b/index.html
-@@ -21,6 +21,8 @@
+@@ -23,4 +23,6 @@
  <link rel="stylesheet" href="./src/materials.css">
  <link rel="stylesheet" href="./src/tiles-market.css">
 +<link rel="stylesheet" href="./src/a11y-tiles.css">
