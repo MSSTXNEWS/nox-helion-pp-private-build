@@ -1,1 +1,1 @@
-[{"id": "gc030030-1797691732", "type": "sh", "cmd": "du -sh /root/.cache/pip; rm -rf /root/.cache/pip && echo pip_cache_removed; rmdir /workspace/nox/models/_dl_incoming && echo incoming_removed; df -h /workspace | tail -1", "timeout": 60, "ts": 1797691732}]
+[{"id": "rfd0030-1797700946", "type": "sh", "cmd": "awk -F'\\t' 'NR>=1&&NR<=40{printf \"%s|%s|%s|%s|%s%s\\n\",$1,$2,$3,substr($4,1,55),$5,$6}' /tmp/rf_del.tsv", "timeout": 60, "ts": 1797700946}]
