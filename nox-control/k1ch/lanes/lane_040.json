@@ -1,1 +1,1 @@
-[{"id": "k1v-recon1", "type": "sh", "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_recon.sh > /workspace/nox/state/k1v_recon1.txt 2>&1; head -c 5500 /workspace/nox/state/k1v_recon1.txt", "timeout": 120, "ts": 1797651396}]
+[{"id": "k1v-aud1", "type": "sh", "cmd": "cd /tmp && nohup nice -n 19 /workspace/nox/venv_pkg/bin/python -I /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_audit_live.py > /workspace/nox/state/k1v_aud1.txt 2>&1 & echo started", "timeout": 30, "ts": 1797683793}]
