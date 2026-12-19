@@ -26,3 +26,9 @@ test('контракт событий граф-нод/слоёв присутс�
   for (const n of ['nox:graph-zoom', 'nox:graph-resize']) assert.ok(f.includes(n), n);
   for (const n of ['nox:stage-scale', 'nox:stroke-cancel', 'getAbsoluteTransform']) assert.ok(l.includes(n), n);
 });
+test('ключи маски согласованы между Слоями, Фото и мобильным слоем', async () => {
+  const { readFileSync } = await import('node:fs'); const r = (n) => readFileSync(new URL('../src/' + n, import.meta.url), 'utf8');
+  for (const f of ['pages/layers.js', 'pages/photo.js', 'mobile-studios.js']) assert.ok(r(f).includes('nox.photo.mask'), f);
+  assert.ok(r('mobile-studios.js').includes('nox.photo.sheet'));
+  assert.ok(r('ai-mobile-sheet.js').includes('/v7/voice/status'));
+});

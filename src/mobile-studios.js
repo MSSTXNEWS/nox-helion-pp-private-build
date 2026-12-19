@@ -13,7 +13,7 @@ export function pinchPan(el, { min = 1, max = 4, onChange, onTap, onDoubleTap } 
   const clamp = () => { s = Math.min(max, Math.max(min, s)); const lim = (s - 1) * 150 * s; x = Math.min(lim, Math.max(-lim, x)); y = Math.min(lim, Math.max(-lim, y)); if (s === 1) { x = 0; y = 0; } };
   const emit = () => { clamp(); onChange?.({ scale: s, x, y }); };
   const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-  const down = (e) => { el.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; p0 = { x: e.clientX, y: e.clientY }; if (pts.size === 2) { d0 = dist(); s0 = s; } };
+  const down = (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; p0 = { x: e.clientX, y: e.clientY }; if (pts.size === 2) { d0 = dist(); s0 = s; for (const id of pts.keys()) el.setPointerCapture?.(id); } };
   const move = (e) => {
     const p = pts.get(e.pointerId); if (!p) return;
     if (pts.size === 2) { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); s = s0 * dist() / Math.max(1, d0); moved = true; emit(); return; }
@@ -47,6 +47,9 @@ function enhancePhoto(ph) {
   const note = document.createElement('p'); note.className = 'ph-dim';
   note.innerHTML = 'Steps / CFG / sampler / размер — необязательные, пустые не отправляются. LoRA: контракта нет (HOLD). Маска пальцем: <a href="#/layers">открыть «Слои»</a> (кисть работает на touch); передача маски в Ателье — HOLD, пока поля mask в submit нет (подключу, когда веб добавит).';
   form.querySelector('form')?.append(note);
+  const mst = document.createElement('p'); mst.className = 'ph-dim'; mst.id = 'ph-mask-st'; mst.setAttribute('role', 'status'); form.querySelector('form')?.append(mst);
+  const maskState = () => { let has = false; try { has = !!sessionStorage.getItem('nox.photo.mask'); } catch { /* нет хранилища */ } const edit = form.querySelector('input[name=mode]:checked')?.value === 'edit'; mst.textContent = has ? (edit ? 'Маска из «Слоёв» будет отправлена вместе с запросом.' : 'Маска из «Слоёв» сохранена; переключите режим на «Правка фото», чтобы отправить.') : 'Маска не задана (рисуется в «Слоях»).'; };
+  form.addEventListener('change', maskState, sig); maskState();
   ph.append(fab, scrim);
   let openSt = false, pushed = false, opener = null;
   const set = (v) => {
@@ -56,6 +59,8 @@ function enhancePhoto(ph) {
   };
   const apply = () => { if (mq.matches) { if (!form.dataset.sheet) form.dataset.sheet = 'closed'; fab.hidden = openSt; } else { delete form.dataset.sheet; fab.hidden = true; scrim.hidden = true; openSt = false; } };
   apply(); mq.addEventListener('change', apply, sig);
+  let want = null; try { want = sessionStorage.getItem('nox.photo.sheet'); sessionStorage.removeItem('nox.photo.sheet'); } catch { /* нет хранилища */ }
+  if (want === 'edit') { const r = form.querySelector('input[name=mode][value=edit]'); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } maskState(); if (mq.matches) setTimeout(() => set(true), 30); }
   fab.addEventListener('click', () => set(true), sig); scrim.addEventListener('click', () => set(false), sig);
   bar.querySelector('.ph-sheet-x').addEventListener('click', () => set(false), sig);
   addEventListener('popstate', () => { if (openSt && pushed) { pushed = false; set(false); } }, sig);
@@ -109,6 +114,16 @@ function enhanceWave(w) {
   const rm = (e) => pts.delete(e.pointerId); w.addEventListener('pointerup', rm); w.addEventListener('pointercancel', rm);
 }
 
+/* Видео-монтаж (vedit): скраб по дорожкам пальцем (перемотка по доле ширины), метки in/out остаются на range ≥44 px */
+function enhanceTimeline(tl) {
+  if (tl.dataset.mobEnh) return; tl.dataset.mobEnh = '1';
+  const v = () => document.getElementById('veV'); let on = false;
+  const seek = (lane, e) => { const vid = v(); if (!vid || !isFinite(vid.duration) || !vid.duration) return; const r = lane.getBoundingClientRect(); const f = Math.min(1, Math.max(0, (e.clientX - r.left) / Math.max(1, r.width))); vid.currentTime = f * vid.duration; say(Math.round(vid.currentTime) + ' с'); };
+  tl.addEventListener('pointerdown', (e) => { const l = e.target.closest('.ve-lane'); if (!l) return; on = true; l.setPointerCapture?.(e.pointerId); seek(l, e); });
+  tl.addEventListener('pointermove', (e) => { if (!on) return; const l = e.target.closest('.ve-lane'); if (l) seek(l, e); });
+  const off = () => { on = false; }; tl.addEventListener('pointerup', off); tl.addEventListener('pointercancel', off);
+}
+
 /* Граф-нод (litegraph): подгонка под ширину, pinch → масштаб */
 function enhanceFlow(cv) {
   if (cv.dataset.mobEnh) return; cv.dataset.mobEnh = '1';
@@ -125,6 +140,11 @@ function enhanceLayers(st) {
   if (st.dataset.mobEnh) return; st.dataset.mobEnh = '1'; let sc = 1;
   const apply = (v) => { sc = Math.min(3, Math.max(.3, v)); st.dispatchEvent(new CustomEvent('nox:stage-scale', { detail: sc })); };
   const fit = () => { if (mq.matches && st.parentElement) apply(Math.min(1, (st.parentElement.clientWidth - 4) / 960)); }; fit();
+  const m = document.getElementById('lyM');
+  if (m && !document.getElementById('lyMP')) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ly-t'; b.id = 'lyMP'; b.textContent = 'Маска → Фото'; m.after(b);
+    b.addEventListener('click', () => { m.click(); setTimeout(() => { let ok = false; try { ok = !!sessionStorage.getItem('nox.photo.mask'); } catch { /* нет хранилища */ } if (!ok) { say('Маска не сохранена: нарисуйте на слое и повторите'); return; } try { sessionStorage.setItem('nox.photo.sheet', 'edit'); } catch { /* нет хранилища */ } location.hash = '#/photo'; }, 60); });
+  }
   const pts = new Map(); let d0 = 0, s0 = 1;
   const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   st.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { d0 = dist(); s0 = sc; st.dispatchEvent(new CustomEvent('nox:stroke-cancel')); } }, true);
@@ -157,7 +177,9 @@ function mirrorEcharts(host) {
 function scan() {
   const view = document.getElementById('view'); if (!view) return;
   const ph = view.querySelector('.ph:has(.ph-form)'); if (ph) enhancePhoto(ph); else if (phCleanup) { phCleanup(); phCleanup = null; }
-  view.querySelectorAll('.cb video#v, video#v').forEach(enhanceVideo);
+  view.querySelectorAll('video#v, video#veV').forEach(enhanceVideo);
+  const tl = view.querySelector('#veTl'); if (tl) enhanceTimeline(tl);
+  const pc = view.querySelector('.ph-cards'); if (pc) pc.dataset.mobEnh = '1';
   const w = view.querySelector('#msW'); if (w) enhanceWave(w);
   const fx = view.querySelector('#fxCv'); if (fx) enhanceFlow(fx);
   const ly = view.querySelector('#lyStage'); if (ly) enhanceLayers(ly);
