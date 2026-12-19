@@ -1,1 +1,1 @@
-[{"id": "inv-recon3-1219a", "type": "sh", "cmd": "timeout 120 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/inv_recon3.sh 2>&1 | cut -c1-9000", "timeout": 130, "ts": 1797642227}]
+[{"id": "k1m-vlist-067", "type": "sh", "cmd": "cut -f1,3,4,5,6 /workspace/nox/state/k1m/vendor_list.tsv | cut -c1-260; echo ---; grep -c . /workspace/nox/state/k1m/vendor_list.tsv; sha256sum /workspace/nox/state/k1m/vendor_list.tsv | cut -c1-64", "timeout": 20, "ts": 1797652317}]
