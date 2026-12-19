@@ -1,1 +1,1 @@
-[{"id": "ping096-1797708157", "type": "sh", "cmd": "echo PONG ch=96 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708157}]
+[{"id": "r2g096-1797714688", "type": "sh", "cmd": "ps -eo pid,args | grep -E \"18092|18091|8384|nox_web|web_chat|k1g_web\" | grep -v grep | cut -c1-200; ss -ltn | grep -E \"18092|18091|8384|:80 |:8080|:8000|:8888\" ; cat /workspace/nox/state/web_chat_url* /workspace/nox/*/web_chat_url* 2>/dev/null | head -3", "timeout": 60, "ts": 1797714688}]
