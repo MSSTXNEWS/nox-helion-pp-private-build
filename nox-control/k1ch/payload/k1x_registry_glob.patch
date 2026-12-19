@@ -1,0 +1,11 @@
+--- a/features/build_registry.py
++++ b/features/build_registry.py
+@@ -36,7 +36,7 @@
+         'cytoscape': (['dist/cytoscape.min.js'], []), 'svg-pan-zoom': (['dist/svg-pan-zoom.min.js'], []), 'markmap-lib': (['dist/browser/index.iife.js'], []),
+         '@hpcc-js/wasm': (['dist/index.min.js'], []), '@ricky0123/vad-web': (['dist/bundle.min.js'], [])}
+ for name, (js, css) in cand.items():
+-    for d in sorted(set(glob.glob(V + '/' + name.replace('/', '_') + '@*') + glob.glob(V + '/' + name + '@*'))):
++    for d in sorted(set(glob.glob(V + '/' + name.replace('/', '__') + '@*') + glob.glob(V + '/' + name + '@*'))):
+         base = d if os.path.isdir(d + '/dist') or os.path.isdir(d + '/lib') else (d + '/package' if os.path.isdir(d + '/package') else d)
+         rel = os.path.relpath(base, V)
+         jj = [j for j in js if os.path.exists(base + '/' + j)]; cc = [c for c in css if os.path.exists(base + '/' + c)]
