@@ -1,0 +1,1 @@
+[{"id": "hping000-1797687239", "type": "sh", "cmd": "date -u +%T; uptime | cut -c1-60; nvidia-smi --query-gpu=memory.used --format=csv,noheader", "timeout": 30, "ts": 1797687239}]
