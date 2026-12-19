@@ -1,0 +1,1 @@
+[{"id": "p1h010-1797687260", "type": "sh", "cmd": "date -u; supervisorctl status nox_drive_channel nox_lane_runner nox_control_poll nox_k1_hub nox_rclone_bridge_30s tunnel_manager nox_web_chat_tunnel nox_web_chat_url nox_web_chat_auth nox_api_bridge caddy instance_portal syncthing tensorboard uptime-kuma 2>&1 | cut -c1-160", "timeout": 60, "ts": 1797687260}]
