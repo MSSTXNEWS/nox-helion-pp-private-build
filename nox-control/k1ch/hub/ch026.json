@@ -1,1 +1,1 @@
-[{"id": "ping026-1797707996", "type": "sh", "cmd": "echo PONG ch=26 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797707996}]
+[{"id": "s1026-1797709064", "type": "sh", "cmd": "cd /workspace/nox; sed -n 136,175p organs/swarm/gemini_swarm_coder.py; echo ====; sed -n 1,40p organs/swarm/vibe_selfwrite_loop.py | cut -c1-160; grep -n \"def \\|STANDBY\\|HOLD\" organs/swarm/vibe_selfwrite_loop.py | head -30", "timeout": 60, "ts": 1797709064}]
