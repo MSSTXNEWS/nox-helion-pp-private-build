@@ -1,1 +1,1 @@
-[{"id": "rfd2032-1797700951", "type": "sh", "cmd": "awk -F'\\t' 'NR>=81&&NR<=120{printf \"%s|%s|%s|%s|%s%s\\n\",$1,$2,$3,substr($4,1,55),$5,$6}' /tmp/rf_del.tsv", "timeout": 60, "ts": 1797700951}]
+[{"id": "r1c_032-1797705156", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-Y21 pip simsimd; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-061 npm @ffmpeg/ffmpeg", "timeout": 900, "ts": 1797705156}]
