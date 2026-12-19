@@ -1,1 +1,1 @@
-[{"id": "junk056053-1797699147", "type": "sh", "cmd": "echo  | base64 -d | bash", "timeout": 300, "ts": 1797699147}]
+[{"id": "r1c_053-1797705206", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-O09 pip pydantic-ai; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-129 ref https://arxiv.org/pdf/2611.11929; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py MEG-016 verify pip:feedparser", "timeout": 900, "ts": 1797705206}]
