@@ -1,1 +1,1 @@
-[{"id": "k1l-chk1", "type": "sh", "cmd": "timeout 50 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1l_chk.sh 2>&1 | head -c 6000", "timeout": 60, "ts": 1797652321}]
+[{"id": "k1l-clean1", "type": "sh", "cmd": "timeout 190 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1l_clean.sh 2>&1 | head -c 6000", "timeout": 200, "ts": 1797662143}]
