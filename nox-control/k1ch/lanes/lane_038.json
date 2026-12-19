@@ -1,1 +1,1 @@
-[{"id": "lane-dbg2", "type": "sh", "cmd": "timeout 40 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swap_dbg2.sh 2>&1", "timeout": 50, "ts": 1797635592}]
+[{"id": "k1g-aud", "type": "sh", "cmd": "nohup nice -n 19 python3 /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1g_audit.py >/workspace/nox/state/audit_live/G.log 2>&1 & mkdir -p /workspace/nox/state/audit_live; echo started", "timeout": 30, "ts": 1797683788}]
