@@ -1,1 +1,1 @@
-[{"id": "ping044-1797708038", "type": "sh", "cmd": "echo PONG ch=44 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708038}]
+[{"id": "s2e044-1797709511", "type": "sh", "cmd": "ls /workspace/nox/proxy; ls /workspace/nox/accel /workspace/nox/accel/nox_codec 2>&1|head -40; ls /workspace/nox/config | head -40; ss -ltnp 2>/dev/null | awk '{print $4,$6}' | head -40; which llama-swap; ls /workspace/nox/swap | head", "timeout": 100, "ts": 1797709511}]
