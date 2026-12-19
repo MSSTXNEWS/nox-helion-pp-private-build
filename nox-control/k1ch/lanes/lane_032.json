@@ -1,1 +1,1 @@
-[{"id": "lane-c1", "type": "sh", "cmd": "timeout 60 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/casc1.sh 2>&1", "timeout": 80, "ts": 1797633574}]
+[{"id": "k1g-med1", "type": "sh", "cmd": "timeout 280 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1g_media_up.sh 2>&1|cut -c1-250|tail -25", "timeout": 295, "ts": 1797683188}]
