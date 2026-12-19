@@ -1,4 +1,5 @@
 #!/bin/bash
+NODE=$(ls /opt/nvm/versions/node/*/bin/node 2>/dev/null | tail -1); [ -z "$NODE" ] && NODE=$(ls /opt/nvm/*/bin/node 2>/dev/null|tail -1); echo "NODE=$NODE"; [ -n "$NODE" ] && export PATH="$(dirname $NODE):$PATH"
 D=/workspace/nox/state/design_stage/B2; rm -rf $D; mkdir -p $D; cd $D
 nice -n 19 ionice -c3 tar xzf /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/dsB2.tgz || { echo TAR_FAIL; exit 1; }
 echo "sha256 tgz: $(sha256sum /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/dsB2.tgz|cut -c1-16)"
