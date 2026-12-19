@@ -1,2 +1,23 @@
-[{"id":"k1x-dlpip1","type":"sh","cmd":"timeout 30 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_dl_pip.sh 2>&1","timeout":40,"ts":1797644150},
-{"id":"k1x-dlnpm1","type":"sh","cmd":"timeout 30 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_dl_npm.sh 2>&1","timeout":40,"ts":1797644151}]
+[
+ {
+  "id": "k1x-dlpip1",
+  "type": "sh",
+  "cmd": "timeout 30 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_dl_pip.sh 2>&1",
+  "timeout": 40,
+  "ts": 1797644150
+ },
+ {
+  "id": "k1x-dlnpm1",
+  "type": "sh",
+  "cmd": "timeout 30 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_dl_npm.sh 2>&1",
+  "timeout": 40,
+  "ts": 1797644151
+ },
+ {
+  "id": "k1x-disk1",
+  "type": "sh",
+  "cmd": "timeout 110 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_disk.sh 2>&1 | head -c 6000",
+  "timeout": 120,
+  "ts": 1797646363
+ }
+]

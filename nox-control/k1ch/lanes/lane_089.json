@@ -1,1 +1,16 @@
-[{"id":"k1x-recon2","type":"sh","cmd":"timeout 100 nice -n 19 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_recon2.sh 2>&1 | cut -c1-7500","timeout":110,"ts":1797643900}]
+[
+ {
+  "id": "k1x-recon2",
+  "type": "sh",
+  "cmd": "timeout 100 nice -n 19 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_recon2.sh 2>&1 | cut -c1-7500",
+  "timeout": 110,
+  "ts": 1797643900
+ },
+ {
+  "id": "k1x-recon6",
+  "type": "sh",
+  "cmd": "timeout 60 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_recon6.sh 2>&1 | head -c 6500",
+  "timeout": 70,
+  "ts": 1797645000
+ }
+]

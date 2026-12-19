@@ -1,1 +1,16 @@
-[{"id":"k1x-cat1","type":"sh","cmd":"bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_cat.sh 2>&1 | head -c 9000","timeout":30,"ts":1797644300}]
+[
+ {
+  "id": "k1x-cat1",
+  "type": "sh",
+  "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_cat.sh 2>&1 | head -c 9000",
+  "timeout": 30,
+  "ts": 1797644300
+ },
+ {
+  "id": "k1x-r7",
+  "type": "sh",
+  "cmd": "timeout 60 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_recon7.sh 2>&1 | head -c 7000",
+  "timeout": 70,
+  "ts": 1797645607
+ }
+]
