@@ -1,8 +1,9 @@
 /* NOX · Видео-монтаж (CapCut/DaVinci-класс, локально): готовый <video> + Media Chrome (vendor), таймлайн с in/out, дорожки (видео-клип, субтитры, аудио-информация),
    редактирование реплик (.vtt/.srt), экспорт EDL/VTT (локально, реально). Серверный рендер — контракт docs/VIDEO_CONTRACT.md: нет ответа → HOLD.
    Источник — локальный файл (не покидает устройство до явной отправки). Ничего не выдумываем: длительность — из метаданных видео. */
-import { esc } from '../lib/db.js';
+import { esc, loadScript } from '../lib/db.js';
 import { call } from '../api.js';
+import { prepareWav, recognize } from '../stt-client.js';
 import { loadCss } from '../lib/css.js';
 import { applyCssVars } from '../lib/cssvars.js';
 loadCss('./src/studio-layers.css');
@@ -35,6 +36,8 @@ export async function mount(el) {
    <div class="ve-tr"><b>in/out</b><input id="veRIn" type="range" min="0" max="1" step=".01" value="0" aria-label="Начало (in)"><input id="veROut" type="range" min="0" max="1" step=".01" value="1" aria-label="Конец (out)"></div></div>
   <ol id="veCues" class="ve-cues" aria-label="Реплики"></ol></div>`;
   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal });
+  let plyr = null;
+  (async () => { try { loadCss('./vendor/plyr/plyr.css'); await loadScript('./vendor/plyr/plyr.min.js'); if (window.Plyr && !ac.signal.aborted) plyr = new window.Plyr($('#veV'), { iconUrl: './vendor/plyr/plyr.svg', blankVideo: '', controls: ['play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'fullscreen'], settings: ['speed'], keyboard: { focused: true, global: false } }); } catch { /* нативные controls остаются */ } })();
   const v = $('#veV'), msg = (t) => { $('#veMsg').textContent = t; };
   let name = '', dur = 0, i0 = 0, o0 = 0, cues = [], keys = [], url = '';
   const setRange = (a, b) => { i0 = Math.min(a, b); o0 = Math.max(a, b); $('#veRIn').value = dur ? i0 / dur : 0; $('#veROut').value = dur ? o0 / dur : 1; draw(); };
@@ -57,10 +60,18 @@ export async function mount(el) {
   on($('#veVtt'), 'click', () => cues.length ? dl('nox-subtitles.vtt', toVtt(cues), 'text/vtt') : msg('Нет реплик для экспорта'));
   on($('#veEdl'), 'click', () => dur ? dl('nox-edl.json', JSON.stringify(toEdl(name, dur, i0, o0, cues, keys), null, 2), 'application/json') : msg('Сначала загрузите видео'));
   on($('#veRen'), 'click', async () => { if (!dur) return msg('Сначала загрузите видео'); msg('Запрос рендера…'); const r = await call('/v7/video/render', { method: 'POST', body: { edl: toEdl(name, dur, i0, o0, cues, keys) }, timeout: 15000 }); msg(r.cls.status === 'LIVE' && r.data?.job_id ? 'Принято K1: job ' + r.data.job_id + ' (исходник отправляется отдельно по контракту)' : 'HOLD: рендер недоступен — ' + (r.cls.reason || r.cls.status)); });
-  on($('#veSpeech'), 'click', async () => { const r = await call('/v7/subtitles', { timeout: 6000 }); msg(r.cls.status === 'LIVE' ? 'Эндпоинт ответил; загрузка аудио для распознавания — по docs/VIDEO_CONTRACT.md' : 'HOLD: распознавание речи недоступно — ' + (r.cls.reason || r.cls.status)); });
+  on($('#veSpeech'), 'click', async () => {
+    const f = $('#veF').files[0]; if (!f) return msg('Сначала загрузите видео или аудио');
+    msg('Подготовка звука (первые ≤40 с)…');
+    let p; try { p = await prepareWav(f); } catch (e) { return msg('HOLD: ' + (e.message || 'не удалось прочитать звук')); }
+    msg('Распознавание на K1 (GigaAM-v3)…'); const r = await recognize(p.blob, { signal: ac.signal });
+    if (r.cls.status !== 'LIVE') return msg('HOLD: распознавание речи недоступно — ' + (r.cls.reason || r.cls.status));
+    cues = cues.concat(r.cues.map((c) => ({ s: Math.min(c.s, dur || c.s), e: Math.min(c.e, dur || c.e), t: c.t }))).sort((a, b) => a.s - b.s); draw();
+    msg('Добавлено реплик: ' + r.cues.length + (p.truncated ? ' (распознаны только первые 40 с: лимит K1)' : ''));
+  });
   const applyKey = () => { const x = valueAt(keys, v.currentTime); v.setAttribute('data-cv-ks', x.scale.toFixed(3)); v.setAttribute('data-cv-ko', x.opacity.toFixed(3)); applyCssVars(v); };
   on(v, 'timeupdate', applyKey); on(v, 'seeked', applyKey);
   on($('#veKey'), 'click', () => { if (!dur) return; const sc = Math.min(3, Math.max(1, +$('#veKS').value || 1)), op = Math.min(1, Math.max(0, +$('#veKO').value)); keys = keys.filter((k) => Math.abs(k.t - v.currentTime) > 0.05).concat([{ t: v.currentTime, scale: sc, opacity: Number.isFinite(op) ? op : 1 }]); msg('Ключей: ' + keys.length + ' (на ' + fmt(v.currentTime) + ')'); applyKey(); });
   draw();
-  return () => { ac.abort(); if (url) URL.revokeObjectURL(url); };
+  return () => { ac.abort(); try { plyr?.destroy(); } catch { /* ok */ } if (url) URL.revokeObjectURL(url); };
 }

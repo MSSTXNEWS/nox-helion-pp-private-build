@@ -8,6 +8,7 @@ import { REDUCE } from '../lib/db.js';
 import { inventory } from './atlas.js';
 import { validateCard, normalizeCard } from '../persona-card.js';
 import { loadCss } from '../lib/css.js';
+import { mountPersonaMemory } from '../persona-memory.js';
 loadCss('./src/studios-h20.css');
 loadCss('./src/studio-persona.css');
 loadCss('./src/studio-layers.css');
@@ -36,6 +37,7 @@ export async function mount(el) {
     const card = normalizeCard({ spec: 'chara_card_v3', data: { name: g('name'), description: g('description'), personality: g('personality'), first_mes: g('first_mes'), extensions: { nox: { style: g('style'), voice: g('voice'), memory: mem } } } });
     const L = ld(); L.push(card); try { localStorage.setItem(CK, JSON.stringify(L.slice(-50))); pm('Сохранено: ' + card.data.name + ' (память — локально, на сервер не уходит)'); f.reset(); } catch { pm('Хранилище недоступно'); } draw(); }, { signal: ac.signal });
   draw();
+  const unMem = mountPersonaMemory(sec.parentNode, { signal: ac.signal });
   on($('.ph-grid'), 'click', (e) => { const c = e.target.closest('.ph-card'); if (!c) return; cur = c.dataset.n; const hold = HOLD_ID[cur];
     $('#phD').label = cur; $('#phB').innerHTML = `<dl class="nx-il-display-grid nx-il-grid-template-columns-max-content-1fr nx-il-gap-6px-16px nx-il-margin-0">${[['Роль', 'н/д — паспорт не подключён'], ['Черты', 'н/д'], ['Голос', 'н/д'], ['Стиль и границы', 'н/д'], ['Лицо / портрет', 'только с Диска (PERSONAS_LOCKED); в сборке нет'], ['Статус идентичности', hold || 'нет отметок в Атласе']].map(([k, v]) => `<dt class="dim">${k}</dt><dd class="nx-il-margin-0">${esc(v)}</dd>`).join('')}</dl>`;
     $('#phSel').disabled = !!hold; $('#phD').open = true; });
@@ -43,5 +45,5 @@ export async function mount(el) {
   on($('#phSel'), 'click', () => { localStorage.setItem('nox.persona.active', cur); $('#phD').open = false; location.reload(); });
   on($('#phX'), 'click', () => { $('#phD').open = false; });
   if (!REDUCE()) el.querySelectorAll('.ph-card').forEach((c) => { on(c, 'pointermove', (e) => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.setProperty('--ry', (x * 12).toFixed(1) + 'deg'); c.style.setProperty('--rx', (-y * 12).toFixed(1) + 'deg'); }); on(c, 'pointerleave', () => { c.style.setProperty('--ry', '0deg'); c.style.setProperty('--rx', '0deg'); }); });
-  return () => ac.abort();
+  return () => { ac.abort(); unMem(); };
 }
