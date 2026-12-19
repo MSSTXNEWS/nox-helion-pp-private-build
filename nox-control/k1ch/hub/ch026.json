@@ -1,1 +1,1 @@
-[{"id": "s1026-1797709064", "type": "sh", "cmd": "cd /workspace/nox; sed -n 136,175p organs/swarm/gemini_swarm_coder.py; echo ====; sed -n 1,40p organs/swarm/vibe_selfwrite_loop.py | cut -c1-160; grep -n \"def \\|STANDBY\\|HOLD\" organs/swarm/vibe_selfwrite_loop.py | head -30", "timeout": 60, "ts": 1797709064}]
+[{"id": "st026-1797718926", "type": "sh", "cmd": "cat /workspace/nox/activate/state/6_roles.state /workspace/nox/activate/state/4_bus.state /workspace/nox/activate/state/7_swarm.state 2>&1", "timeout": 30, "ts": 1797718926}]
