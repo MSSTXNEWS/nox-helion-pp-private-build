@@ -1,0 +1,18 @@
+/* Студия «Слои» (Konva): панель инструментов, холст, список слоёв. Радиусы 14/999, цели ≥44px, forced-colors, без !important. */
+.ly-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ly-t{min-height:var(--nox-tap);padding:0 14px;border-radius:999px;border:1px solid var(--nox-line-strong);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.ly-t[aria-pressed="true"]{background:var(--nox-accent);color:oklch(.16 .02 var(--h,260))}
+.ly-t:focus-visible,.ly-i button:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+.ly-f{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.ly-main{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 280px}
+.ly-stage{max-width:100%;overflow:auto;border:1px solid var(--nox-line-strong);border-radius:14px;background:#101218;touch-action:none}
+.ly-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.ly-i{display:flex;gap:4px;align-items:center;padding:4px;border-radius:14px;border:1px solid var(--nox-line)}
+.ly-i[aria-current="true"]{border-color:var(--nox-accent);box-shadow:inset 3px 0 0 var(--nox-accent)}
+.ly-i button{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.ly-i .ly-n{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ly-i input[type=range]{width:64px}
+.ly-lh{display:flex;justify-content:space-between;align-items:center}
+@media (max-width:900px){.ly-main{grid-template-columns:minmax(0,1fr)}}
+@media (forced-colors:active){.ly-t,.ly-stage,.ly-i{border:1px solid CanvasText}.ly-t[aria-pressed="true"],.ly-i[aria-current="true"]{outline:2px solid Highlight}}
+.ly-stage{cursor:crosshair}.ly-stage[data-tool="select"]{cursor:default}
