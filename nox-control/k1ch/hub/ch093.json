@@ -1,0 +1,1 @@
+[{"id": "h093-1797687438", "type": "sh", "cmd": "supervisorctl status 2>&1 | awk \"{print \\$1,\\$2,\\$3,\\$4}\" | cut -c1-80; ls /etc/supervisor/conf.d | tr \"\\n\" \" \"; echo; crontab -l 2>/dev/null | grep -v \"^#\" | cut -c1-150 | head -15", "timeout": 40, "ts": 1797687438}]
