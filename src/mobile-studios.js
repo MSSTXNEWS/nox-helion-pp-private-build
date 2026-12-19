@@ -184,7 +184,8 @@ function scan() {
   const w = view.querySelector('#msW'); if (w) enhanceWave(w);
   const fx = view.querySelector('#fxCv'); if (fx) enhanceFlow(fx);
   const ly = view.querySelector('#lyStage'); if (ly) enhanceLayers(ly);
-  view.querySelectorAll('[_echarts_instance_]').forEach(mirrorEcharts);
+  /* зеркало ECharts строит веб-компонент <nox-chart-mirror> (brain/tools); запасное — только там, где его нет (иначе дубль таблиц) */
+  if (!view.querySelector('nox-chart-mirror')) view.querySelectorAll('[_echarts_instance_]').forEach(mirrorEcharts);
 }
 document.addEventListener('nox:chart-data', (e) => { const { host, title, head, rows } = e.detail || {}; if (host) mirror(host, title || '', head || [], rows || []); });
 let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 80); }).observe(document.documentElement, { childList: true, subtree: true });
