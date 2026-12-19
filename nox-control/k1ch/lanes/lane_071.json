@@ -1,1 +1,1 @@
-[{"id": "lane-elv1", "type": "sh", "cmd": "timeout 90 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/el_verify.sh 2>&1 | cut -c1-9000", "timeout": 100, "ts": 1797642484}]
+[{"id": "inv-do1-1219a", "type": "sh", "cmd": "timeout 400 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/inv_do1.sh 2>&1 | cut -c1-9000", "timeout": 410, "ts": 1797642542}]
