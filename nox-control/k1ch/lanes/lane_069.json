@@ -1,1 +1,1 @@
-[{"id": "inv-recon5-1219a", "type": "sh", "cmd": "timeout 30 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/inv_recon5.sh 2>&1 | cut -c1-8000", "timeout": 40, "ts": 1797642441}]
+[{"id": "k1m-audit-read-069", "type": "sh", "cmd": "tail -c 300 /workspace/nox/state/audit_live/M_run.log; echo ---; awk -F'\\t' '{print $1\"|\"$3\"|\"substr($4,1,120)\"|\"substr($6,1,90)\"|\"$7}' /workspace/nox/state/audit_live/M.tsv | cut -c1-260 | head -30", "timeout": 30, "ts": 1797683891}]
