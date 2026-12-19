@@ -11,7 +11,7 @@ DSN-027,FACT_r4,"tiles-glass-2026.css: contain:layout paint, blur только �
 DSN-059,FACT_r4,Ctrl/Cmd+Shift+. обрабатывает src/ai-stop.js,серверная часть STOP — вне веба
 DSN-041,PARTIAL,"startViewTransition в router.js, hubs.js",визуал — OD-16
 DSN-043,PARTIAL,"offline.html/js, sw runtime-кэш; кэш каталога M8 — не проверен",устройство
-DSN-001/002/003/082/083,FACT_r4,"Плитки <nox-market>: 4 варианта стекла 2026 (src/tiles-glass-2026.css, грузится из market.js); каталог = экосистема VK→органы NOX (src/market/ecosystem.js); адаптер tiles-source.js (NOX_TILES_SOURCE / ?tilessrc= → статус live/hold/no-data, иначе реестр ROUTES); цен/бейджей/фото нет по решению владельца 19.12",визуал — OD-16
+DSN-001/002/003/082/083,FACT_r4,"Плитки <nox-market>: 4 вида solid/warm/glass/touch (H-W1: src/tiles-variants.css по html[data-tiles], грузится из market.js; переключатель только в Настройках/?tiles=); каталог = экосистема VK→органы NOX (src/market/ecosystem.js); адаптер tiles-source.js (NOX_TILES_SOURCE / ?tilessrc= / GET /v7/organs_status → статус+events, иначе статус из page маршрута, иначе «Нет данных»); цен/бейджей/фото нет по решению владельца 19.12",визуал — OD-16
 DSN-063,FACT_r4,студийные CSS (video/hub/persona/canvas) раньше НЕ загружались нигде — теперь loadCss() в section.js/hubs.js/persona.js/draw.js,—
 DSN-047,PARTIAL,HOLD-страницы есть (hubs/persona/atelier); ghost-кнопки не сканировались,—
 DSN-054,FACT_r4,"!important 19 (все reduced-motion/print/cm/.fx-active), ≥10px вне {22,14,999,50%}: 0 литералов; inline style 1",—

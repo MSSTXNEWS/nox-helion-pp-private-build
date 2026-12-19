@@ -6,7 +6,7 @@ const GENRE = { media: 'Медиа', work: 'Работа', chat: 'Общение
 const hue = (id) => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 export function noxCatalog() {
   const items = ROUTES.filter((r) => r.page && r.id !== 'home' && r.id !== 'market' && !r.alias && r.area !== 'logo')
-    .map((r) => ({ id: r.id, name: r.title, genre: groupOf(r.id)?.title || GENRE[r.cue] || 'Модули NOX', status: 'module', hue: hue(r.id), icon: r.icon, desc: 'Раздел NOX «' + r.label + '». Откройте, чтобы перейти.', badges: [], href: '#/' + r.id }));
+    .map((r) => ({ id: r.id, name: r.title, genre: groupOf(r.id)?.title || GENRE[r.cue] || 'Модули NOX', status: 'module', page: r.page, hue: hue(r.id), icon: r.icon, desc: 'Раздел NOX «' + r.label + '». Откройте, чтобы перейти.', badges: [], href: '#/' + r.id }));
   const by = (id) => items.find((a) => a.id === id);
   const hero = ['chat', 'cinema', 'consilium'].map(by).filter(Boolean).map((a) => ({ id: 'h-' + a.id, title: a.name, text: a.desc, hue: a.hue, appId: a.id }));
   return {

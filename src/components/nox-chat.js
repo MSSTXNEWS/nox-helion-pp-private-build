@@ -3,6 +3,7 @@
    Образец разметки: prompt-kit / assistant-ui (React) → реализовано на web-components + Web Awesome. Markdown: marked 18 + DOMPurify 3.
    Протокол хода — из сборки web_unify: POST /api/turn (NDJSON meta/delta/level/error/done), STOP: POST /api/turn/stop, история GET /api/conv/<id>.
    ЧЕСТНО: нет сервера → OFFLINE в ленте, ничего не имитируется. «Совет» (ступень 4) шлёт mode:'council' на /api/turn (бэкенд-консилиум подключён); нет сервера → честный OFFLINE/HOLD. */
+import { isStopShortcut } from '../ai-stop.js';
 import { marked } from '../../vendor/marked.esm.js';
 import DOMPurify from '../../vendor/purify.es.mjs';
 import { streamTurn, stopTurn, call, poll, classify } from '../api.js';
@@ -68,7 +69,7 @@ export class NoxChat extends HTMLElement {
   pins() { return this.msgs.map((m, i) => ({ m, i })).filter((x) => x.m.pin); }
 
   #onLay; #mq; #onStop; #onMood; #stopPoll = [];
-  disconnectedCallback() { document.removeEventListener('nox:stop', this.#onStop); document.removeEventListener('nox:layout', this.#onLay); document.removeEventListener('nox:mood', this.#onMood); this.#stopPoll.forEach((s) => s()); this.ctl?.abort(); }
+  disconnectedCallback() { document.removeEventListener('keydown', this._stopKey); document.removeEventListener('nox:stop', this.#onStop); document.removeEventListener('nox:layout', this.#onLay); document.removeEventListener('nox:mood', this.#onMood); this.#stopPoll.forEach((s) => s()); this.ctl?.abort(); }
   $(sel) { return this.querySelector(sel); }
   #flash(name) { const c = this.cols[name]; c?.animate([{ outlineColor: 'transparent' }, { outlineColor: 'var(--nox-accent)' }, { outlineColor: 'transparent' }], { duration: 700 }); }
   setDraftProvider(fn) { this.draftProvider = fn; this.ghost = ''; this.#drawGhost(); }
@@ -145,6 +146,7 @@ export class NoxChat extends HTMLElement {
     depth.addEventListener('input', () => this.#depthUi(+depth.value)); depth.addEventListener('change', () => this.#depthUi(+depth.value));
     $('#depthL').addEventListener('click', (e) => { const b = e.target.closest('.dl'); if (b) { depth.value = b.dataset.i; this.#depthUi(+b.dataset.i); } });
     $('#send').addEventListener('click', () => this.send()); $('#chStop').addEventListener('click', () => this.stop());
+    this._stopKey = (e) => { if (this.busy && isStopShortcut(e)) { e.preventDefault(); this.stop(); } }; document.addEventListener('keydown', this._stopKey);
     inp.value = LS.g('nox.chat.draft', ''); this.#autosize();
     inp.addEventListener('input', () => { LS.s('nox.chat.draft', inp.value); this.#autosize(); this.ghost = ''; this.#drawGhost(); this.#scheduleGhost(); document.dispatchEvent(new CustomEvent('nox:typing')); });
     inp.addEventListener('scroll', () => { $('#ghost').scrollTop = inp.scrollTop; });

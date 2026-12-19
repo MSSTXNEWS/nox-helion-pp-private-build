@@ -7,6 +7,7 @@ import { NoxConsent } from '../components/nox-consent.js';
 import { icon } from '../icons.js';
 import { mirrorGraph } from '../studio-hub.js';
 import { loadCss } from '../lib/css.js';
+loadCss('./src/studios-h20.css');
 loadCss('./src/studio-hub.css');
 const LS = { j(k, d) { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? d; } catch { return d; } } };
 const hold = (why, src) => `<p class="hold-note"><nox-state status="HOLD" reason="${esc(why)}" source="${esc(src)}" compact></nox-state> ${esc(why)}</p>`;

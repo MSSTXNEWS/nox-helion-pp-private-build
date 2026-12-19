@@ -23,7 +23,18 @@ export function sourceProvider(getFallbackCatalog, url = tilesSourceUrl()) {
           }
         } catch (e) { if (e?.name === 'AbortError') throw e; }
       }
-      return { ...toTilesCatalog(await getFallbackCatalog()), source: 'routes' };
+      const base = await getFallbackCatalog();
+      /* Контракт K1: GET /v7/organs_status → [{id,page,status,events}] (или {organs:[…]}). Эндпоинта нет/ошибка → плитки без статуса («Нет данных»). */
+      let live = null;
+      try {
+        const r = await fetch('/v7/organs_status', { signal, credentials: 'same-origin', headers: { accept: 'application/json' } });
+        if (r.ok) { const j = await r.json(); const a = Array.isArray(j) ? j : j?.organs; if (Array.isArray(a)) live = new Map(a.filter((o) => o && typeof o.id === 'string').map((o) => [o.id, o])); }
+      } catch (e) { if (e?.name === 'AbortError') throw e; }
+      if (live) {
+        const norm = (s) => (s === 'real' || s === 'works' || s === 'live' || s === 'ok' ? 'live' : s === 'hold' ? 'hold' : 'no-data');
+        for (const sh of base.shelves || []) for (const it of sh.items || []) { const o = live.get(it.id); if (o) { it.state = norm(o.status); it.events = o.events; } }
+      }
+      return { ...toTilesCatalog(base), source: live ? 'organs_status' : 'routes' };
     }
   };
 }

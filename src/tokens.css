@@ -67,7 +67,7 @@
   --wa-color-text-normal: var(--nox-text);
   --wa-color-text-quiet: var(--nox-text-dim);
   --wa-border-radius-m: var(--nox-r1);
-  --wa-border-radius-l: calc(var(--nox-r1) * 1.4);
+  --wa-border-radius-l: var(--nox-r1);
   --wa-font-family-body: var(--nox-font-head);
   --wa-focus-ring: 2px solid var(--nox-accent);
   --wa-form-control-border-color: var(--nox-line-strong);
@@ -104,7 +104,7 @@
   --w-bg-l: .135; --w-bg-c: .03; --w-surface-a: .42;
   --nox-font-head: 'Comfortaa Variable', 'Comfortaa', var(--nox-font-body);
   --nox-heading-track: .02em; --nox-heading-weight: 500; --nox-heading-case: none;
-  --nox-radius: 26px; --nox-r1: 26px; --nox-edge: 1px solid oklch(.9 .06 calc(var(--h) + 40) / .28);
+  --nox-radius: 22px; --nox-r1: 22px; --nox-edge: 1px solid oklch(.9 .06 calc(var(--h) + 40) / .28);
   --nox-ease: cubic-bezier(.3, .7, .2, 1); --nox-dur: .9s;
   --nox-blur: 28px; --scene-pulse-hz: .12;
 }
@@ -124,7 +124,7 @@
   --w-bg-l: .12; --w-bg-c: .03; --w-surface-a: .55;
   --nox-font-head: 'Exo 2 Variable', 'Exo 2', var(--nox-font-body);
   --nox-heading-track: .02em; --nox-heading-weight: 600; --nox-heading-case: none;
-  --nox-radius: 18px 6px 18px 6px; --nox-r1: 18px; --nox-edge: 1px solid oklch(.8 .1 var(--h) / .3);
+  --nox-radius: 14px 6px 14px 6px; --nox-r1: 14px; --nox-edge: 1px solid oklch(.8 .1 var(--h) / .3);
   --nox-ease: cubic-bezier(.16, 1, .3, 1); --nox-dur: .5s;
   --nox-blur: 14px; --scene-pulse-hz: .8;
 }

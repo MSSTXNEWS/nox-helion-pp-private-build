@@ -9,6 +9,7 @@ import DOMPurify from '../../vendor/purify.es.mjs';
 import { ambilight } from '../lib/ambilight.js';
 import { bindVideoErrors } from '../studio-video.js';
 import { loadCss } from '../lib/css.js';
+loadCss('./src/studios-h20.css');
 loadCss('./src/studio-video.css');
 import { REDUCE, db } from '../lib/db.js';
 

@@ -1,0 +1,38 @@
+/* H20 · общие правила тонких студий (Видео · Фото · Холст · Persona · Хаб). Дельта, без правок их файлов.
+   Классы: .nx-studio (корень студии), .nx-studio-empty (пустое состояние, role=status в разметке),
+   .nx-mirror (текстовое зеркало графика: список ту же информацию, что на графике, с кнопками-точками).
+   Разметку студий подключает их страница: класс добавляется там, где студия сейчас пустая. */
+
+.nx-studio{min-width:0;max-width:100%;display:grid;gap:12px;box-sizing:border-box}
+.nx-studio *{min-width:0;box-sizing:border-box}
+.nx-studio img,.nx-studio video,.nx-studio canvas,.nx-studio media-controller{max-width:100%;height:auto}
+.nx-studio :where(table){display:block;max-width:100%;overflow-x:auto}
+
+/* пустое состояние: текст, а не пустой блок; действие — отдельная кнопка с целью ≥44 px */
+.nx-studio-empty{display:grid;justify-items:start;gap:8px;padding:16px;border:1px dashed var(--nox-line,currentColor);border-radius:var(--nox-radius,14px);color:var(--nox-text-dim,inherit);font-size:14px;line-height:1.45}
+.nx-studio-empty strong{color:var(--nox-text,inherit);font-weight:600}
+.nx-studio-empty button,.nx-studio-empty a{min-height:44px;min-width:44px;padding:0 16px;border-radius:var(--nox-radius,14px);border:1px solid currentColor;background:transparent;color:inherit;font:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.nx-studio-empty :focus-visible{outline:2px solid var(--nox-accent,#6aa0ff);outline-offset:2px}
+
+/* текстовое зеркало графика: видно всем, читается экранными читалками, управляется клавиатурой */
+.nx-mirror{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
+.nx-mirror li{margin:0}
+.nx-mirror button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px;padding:4px 8px;border-radius:var(--nox-radius);color:var(--nox-text,inherit);overflow-wrap:anywhere}
+.nx-mirror button:focus-visible{outline:2px solid var(--nox-accent,#6aa0ff);outline-offset:2px}
+.nx-mirror button[aria-pressed="true"]{box-shadow:inset 3px 0 0 var(--nox-accent,#6aa0ff)}
+.nx-mirror .nx-mirror-v{font-variant-numeric:tabular-nums;margin-inline-start:auto}
+
+@media (max-width:420px){
+  .nx-studio-empty{padding:12px}
+  .nx-mirror button{flex-direction:column;align-items:flex-start;gap:2px}
+  .nx-mirror .nx-mirror-v{margin-inline-start:0}
+}
+
+@media (forced-colors:active){
+  .nx-studio-empty{border:1px dashed CanvasText;color:CanvasText}
+  .nx-studio-empty button,.nx-studio-empty a{border:1px solid ButtonText;background:ButtonFace;color:ButtonText;forced-color-adjust:none}
+  .nx-mirror button{color:CanvasText}
+  .nx-mirror button[aria-pressed="true"]{outline:2px solid Highlight;box-shadow:none}
+  .nx-mirror button:focus-visible{outline-color:Highlight}
+}
+@media (prefers-reduced-motion:reduce){.nx-studio,.nx-studio *{transition:none;animation:none}}

@@ -2,10 +2,10 @@ import { applyCssVars } from '../lib/cssvars.js';
 /* <nox-market> — Маркет приложений NOX (ТЗ v2). Тулбар сверху · скролл-тело · нижнее меню.
    Без зависимостей. Данные через provider.load(); по умолчанию реальный каталог (noxCatalog из реестра ROUTES). Макет (mock-catalog) включается только флагом ?mock=1. Модерация: поле item.moderation==='blocked' не отображается (на сервере — основной фильтр). */
 import { noxCatalog } from './nox-catalog.js';
+import { STATUS_LABEL } from './tiles-data.js';
 import { sourceProvider } from './tiles-source.js';
-import { TILE_STATES } from './tiles-data.js';
 import { loadCss } from '../lib/css.js';
-loadCss('./src/tiles-glass-2026.css');
+loadCss('./src/tiles-variants.css');
 /* макет подгружается только при ?mock=1 (dynamic import, в обычной сборке не грузится) */
 const USE_MOCK = /[?&]mock=1(?!\d)/.test(location.href);
 import { icon } from '../icons.js';
@@ -18,7 +18,7 @@ const IC = {
 };
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const TABS = [['home', 'Главная'], ['apps', 'Приложения'], ['themes', 'Подборки'], ['feed', 'Лента'], ['lib', 'Библиотека']];
-const statusText = (a) => (a.tileState ? TILE_STATES[a.tileState] : a.status === 'installed' ? 'Установлено' : a.status === 'update' ? 'Обновить' : a.status === 'mock' ? 'Макет' : a.status === 'module' ? 'Раздел NOX' : 'Доступно'); /* цены не показываем (решение владельца) */
+const statusText = (a) => STATUS_LABEL[a.status] || STATUS_LABEL['no-data']; /* статус — только из реального поля маршрута; цен и скидок нет */
 const glyph = (a, n = 28) => (a.icon ? icon(a.icon, n) : `<i>${(String(a.name).match(/\d+/) || [esc(a.name).slice(0, 1)])[0]}</i>`);
 const REDUCED = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const BEH = () => (REDUCED() ? 'auto' : 'smooth');
@@ -27,6 +27,7 @@ class NoxMarket extends HTMLElement {
   sc() { for (let e = this.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if (o === 'auto' || o === 'scroll') return e; } return null; }
   provider = null; data = null; tab = 'home'; chip = 'Все'; q = '';
   connectedCallback() {
+    this.setAttribute('data-variant', document.documentElement.getAttribute('data-tiles') || 'vk'); /* совместимость с a11y-tiles.css / контраст-правилами */
     this.provider ||= USE_MOCK ? { load: async () => (await import('./mock-catalog.js')).mockCatalog() } : sourceProvider(() => noxCatalog());
     this.innerHTML = `<div class="mk-off" role="status" hidden>Нет сети — показана сохранённая версия</div>
       <div class="mk-top"><div class="mk-seg" role="group" aria-label="Разделы маркета">${TABS.map(([id, l]) => `<button data-tab="${id}" ${id === 'home' ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</div>
@@ -53,7 +54,7 @@ class NoxMarket extends HTMLElement {
   skeleton() { this.wrap.setAttribute('aria-busy', 'true'); this.wrap.innerHTML = `<div class="mk-sk hero"></div><div class="mk-skrow">${'<div class="mk-sk tile"></div>'.repeat(8)}</div>`; }
   ok(a) { return a.moderation !== 'blocked'; }
   all() { return (this.data?.shelves || []).flatMap((s) => s.items).filter((a) => this.ok(a)); }
-  tile(a) { return `<button class="mk-tile" data-app="${esc(a.id)}" data-cv-hu="${a.hue ?? 220}" aria-label="${esc(a.name)}, ${esc(a.genre)}, ${statusText(a)}">${(a.badges || []).slice(0, 1).map((b) => `<span class="mk-bdg">${esc(b)}</span>`).join('')}<span class="mk-ico">${glyph(a)}</span><span class="mk-tm"><b>${esc(a.name)}</b><small>${esc(a.genre)}</small><span class="mk-st"${a.tileState ? ` data-st="${a.tileState}"` : ''}>${statusText(a)}</span></span></button>`; }
+  tile(a) { const has = !!a.icon; const href = a.href || '#/' + a.id; return `<div class="mk-cell"><button class="mk-tile" data-app="${esc(a.id)}" data-cv-hu="${a.hue ?? 220}" data-state="${has ? 'ok' : 'no-data'}" data-status="${esc(a.status || 'no-data')}" aria-label="${esc(a.name)}, ${esc(a.genre)}, ${statusText(a)}"><span class="mk-ico">${has ? glyph(a) : '<span class="mk-nodata">Нет данных</span>'}</span>${a.events != null ? `<span class="mk-cnt" aria-label="событий: ${a.events}">${a.events}</span>` : ''}<span class="mk-tm"><b>${esc(a.name)}</b><small>${esc(a.genre)}</small><span class="mk-st">${statusText(a)}</span></span></button><a class="mk-qa" href="${esc(href)}" aria-label="Открыть: ${esc(a.name)}">Открыть</a></div>`; }
   shelf(s) { const items = s.items.filter((a) => this.ok(a)); if (!items.length) return ''; return `<section class="mk-shelf" aria-labelledby="sh-${s.id}"><div class="mk-shelf-h"><h3 id="sh-${s.id}">${esc(s.title)}</h3><button class="go" data-a="more" data-id="${s.id}" aria-label="Все: ${esc(s.title)}">›</button><span class="sp"></span><button class="mk-ib" data-scroll="-1" aria-label="Назад">${svg('l')}</button><button class="mk-ib" data-scroll="1" aria-label="Вперёд">${svg('r')}</button></div><div class="mk-track" tabindex="0" role="group" aria-label="${esc(s.title)}">${items.map((a) => `${this.tile(a)}`).join('')}</div></section>`; }
   hero() { const h = this.data.hero || []; if (!h.length) return ''; return `<section class="mk-hero" aria-roledescription="карусель" aria-label="Витрина"><button class="mk-arr l" data-hero="-1" aria-label="Предыдущий слайд">${svg('l')}</button><div class="mk-hero-track" tabindex="0">${h.map((s, i) => `<article class="mk-slide" data-i="${i}" data-cv-hu="${s.hue ?? 220}">${s.mock ? '<span class="mk-mock">макет</span>' : ''}<h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><button class="mk-btn" data-app="${esc(s.appId)}">Подробнее</button></article>`).join('')}</div><button class="mk-arr r" data-hero="1" aria-label="Следующий слайд">${svg('r')}</button><div class="mk-dots">${h.map((_, i) => `<button data-dot="${i}" aria-label="Слайд ${i + 1}" ${i ? '' : 'aria-current="true"'}></button>`).join('')}</div></section>`; }
   chips() { return `<div class="mk-chips" role="group" aria-label="Категории">${(this.data.chips || []).map((c) => `<button class="mk-chip" data-chip="${esc(c)}" aria-pressed="${c === this.chip}">${esc(c)}</button>`).join('')}</div>`; }

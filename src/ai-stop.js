@@ -78,7 +78,7 @@ export function mountStop(root, opts) {
 
   const onKey = (e) => { if (isStopShortcut(e)) { e.preventDefault(); stop(); } };
   btn.addEventListener('click', stop);
-  document.addEventListener('keydown', onKey);
+  if (opts.shortcut !== false) document.addEventListener('keydown', onKey);   /* shortcut:false — горячую клавишу держит nox-chat (одна обработка, без двойного POST) */
 
   return {
     /** Чат сообщает: поток хода закрыт (done/error/abort). Только тогда — «Остановлено» с временем. */

@@ -1,0 +1,92 @@
+/* H20 · четыре вида плиток <nox-market>: solid (vk) · warm (dodo) · glass (fluent) · touch (mobile).
+   Выбор: <html data-tiles="vk|dodo|fluent|mobile"> (см. src/tiles-switch.js). Без data-tiles действует solid.
+   Работает только через --mk-* переменные market.css и селекторы .mk-*; токены tokens.css не меняются.
+   Стекло: один слой backdrop-filter на плитку, выключается при reduced-transparency, без поддержки и в forced-colors. */
+
+/* ---------- solid (vk): плоская плитка, граница ≥3:1 (см. tiles-market.css), без теней ---------- */
+:root[data-tiles="vk"] nox-market .mk-tile,
+:root:not([data-tiles]) nox-market .mk-tile{background:var(--mk-s1);border-radius:var(--mk-r)}
+
+/* ---------- warm (dodo): тёплый градиент от акцента, подъём на hover ---------- */
+:root[data-tiles="dodo"] nox-market{--mk-r:22px}
+:root[data-tiles="dodo"] nox-market .mk-tile{
+  background:linear-gradient(180deg,color-mix(in oklch,var(--mk-ac) 14%,transparent),transparent 60%),var(--mk-s1);
+  border-radius:var(--mk-r)}
+:root[data-tiles="dodo"] nox-market .mk-ico{border-radius:calc(var(--mk-r) - 8px) calc(var(--mk-r) - 8px) 0 0}
+@media (hover:hover){
+  :root[data-tiles="dodo"] nox-market .mk-tile:hover{transform:translateY(-4px);box-shadow:0 14px 32px -14px color-mix(in oklch,var(--mk-ac) 60%,black)}
+}
+
+/* ---------- glass (fluent): полупрозрачная плитка, одно размытие, ободок-подсветка ---------- */
+:root[data-tiles="fluent"] nox-market{--mk-r:14px}
+:root[data-tiles="fluent"] nox-market .mk-tile{
+  background:color-mix(in oklch,var(--mk-s1) 72%,transparent);
+  border:1px solid color-mix(in oklch,var(--mk-tx) 22%,transparent);
+  border-radius:var(--mk-r);
+  box-shadow:inset 0 1px 0 color-mix(in oklch,var(--mk-tx) 14%,transparent),0 10px 30px -18px #000a}
+@supports (backdrop-filter:blur(1px)){
+  :root[data-tiles="fluent"] nox-market .mk-tile{backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+}
+@media (prefers-reduced-transparency:reduce){
+  :root[data-tiles="fluent"] nox-market .mk-tile{background:var(--mk-s1);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+/* полоса меню/тулбар не получает второго blur: лимит ≤2 слоёв на экране */
+:root[data-tiles="fluent"] nox-market .mk-top,:root[data-tiles="fluent"] nox-market .mk-seg{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* ---------- touch (mobile): цели ≥44 px, без hover-эффектов, плитки растягиваются в сетку ---------- */
+:root[data-tiles="mobile"] nox-market{--mk-r:14px}
+:root[data-tiles="mobile"] nox-market .mk-tile{min-height:44px;border-radius:var(--mk-r);background:var(--mk-s1)}
+:root[data-tiles="mobile"] nox-market .mk-tm b{font-size:16px}
+:root[data-tiles="mobile"] nox-market .mk-tm small{font-size:14px}
+@media (max-width:599px){
+  :root[data-tiles="mobile"] nox-market .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  :root[data-tiles="mobile"] nox-market .mk-grid .mk-cell,
+  :root[data-tiles="mobile"] nox-market .mk-track .mk-cell{flex:0 0 min(44vw,200px)}
+}
+@media (hover:none){:root[data-tiles="mobile"] nox-market .mk-tile:hover{transform:none}}
+
+/* ---------- состояние «нет данных»: честная подпись вместо выдуманного значения ---------- */
+nox-market .mk-tile[data-state="no-data"] .mk-ico{background:var(--mk-s2)}
+nox-market .mk-nodata{font-size:12px;color:var(--mk-dim);padding:0 10px;text-align:center}
+nox-market .mk-tile[data-state="no-data"] .mk-st{color:var(--mk-dim)}
+/* фото из данных: заполняет область иконки; без данных фото не показывается */
+nox-market .mk-ico img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---------- ярлык сервиса экосистемы NOX: обёртка, быстрое действие «Открыть», живой статус, счётчик событий ---------- */
+nox-market .mk-cell{flex:0 0 var(--mk-tile);min-width:0;display:flex;flex-direction:column;gap:8px;scroll-snap-align:start}
+nox-market .mk-grid .mk-cell{flex:none}
+nox-market .mk-cell .mk-tile{width:100%}
+nox-market .mk-qa{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:var(--mk-r);border:1px solid var(--mk-line);background:var(--mk-s2);color:var(--mk-tx);text-decoration:none;font-weight:600}
+nox-market .mk-qa:focus-visible{outline:2px solid var(--mk-ac2);outline-offset:2px}
+/* статус: HOLD — заметная подпись (не «работает»); работает — отдельный цвет; нет данных — приглушённо */
+nox-market .mk-tile[data-status="hold"] .mk-st{border-color:var(--mk-ac);color:var(--mk-tx)}
+nox-market .mk-tile[data-status="works"] .mk-st{border-color:var(--nox-ok,#7bd389)}
+nox-market .mk-tile[data-status="no-data"] .mk-st{color:var(--mk-dim)}
+/* счётчик событий: показывается только если число есть в данных */
+nox-market .mk-tile .mk-cnt{position:absolute;top:8px;right:8px}
+
+/* ---------- переключатель вариантов (DSN-002): кнопки ≥44 px, состояние по aria-checked ---------- */
+.nz-switch{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:999px;background:var(--nox-surface-2,#222);border:1px solid color-mix(in oklch,currentColor 18%,transparent)}
+.nz-switch button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.nz-switch button[aria-checked="true"]{background:var(--nox-accent,#6aa0ff);color:oklch(.16 .02 var(--h,260))}
+.nz-switch button:focus-visible{outline:2px solid var(--nox-accent,#6aa0ff);outline-offset:2px}
+.nz-switch-live:empty{display:none}
+.nz-switch-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- forced-colors: системные цвета, видимые границы и фокус ---------- */
+@media (forced-colors:active){
+  nox-market .mk-tile,nox-market .mk-pop,nox-market .mk-state,nox-market .mk-post,nox-market .mk-col{
+    background:Canvas;color:CanvasText;border:1px solid CanvasText;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+  nox-market .mk-btn{background:ButtonFace;color:ButtonText;border:1px solid ButtonText;forced-color-adjust:none}
+  nox-market .mk-chip[aria-pressed="true"],nox-market .mk-seg button[aria-current="page"]{border:2px solid Highlight;background:Canvas;color:CanvasText}
+  nox-market .mk-st,nox-market .mk-bdg{border:1px solid CanvasText;background:Canvas;color:CanvasText}
+  nox-market .mk-dots button[aria-current="true"]{background:Highlight}
+  nox-market :focus-visible,nox-market .mk-tile:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+  .nz-switch button[aria-checked="true"]{background:Highlight;color:HighlightText;border:1px solid HighlightText}
+  .nz-switch button{border:1px solid ButtonText}
+}
+
+@media (prefers-reduced-motion:reduce){
+  nox-market .mk-tile,nox-market .mk-seg button,:root[data-tiles] nox-market .mk-tile{transition:none}
+  nox-market .mk-tile:hover,:root[data-tiles] nox-market .mk-tile:hover{transform:none}
+}

@@ -7,6 +7,7 @@ import { esc } from '../lib/db.js';
 import { REDUCE } from '../lib/db.js';
 import { inventory } from './atlas.js';
 import { loadCss } from '../lib/css.js';
+loadCss('./src/studios-h20.css');
 loadCss('./src/studio-persona.css');
 const FALLBACK = ['Кайрен Восс', 'Адриан Мерроу', 'Леон Ардис', 'Элина Вейл', 'Кассиен Вейр'];
 const HOLD_ID = { 'Элина Вейл': 'IDENTITY_CONFLICT_HOLD' };
