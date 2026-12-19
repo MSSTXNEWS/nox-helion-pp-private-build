@@ -1,0 +1,1 @@
+[{"id": "h048-1797687547", "type": "sh", "cmd": "tail -12 /workspace/nox/state/selfheal/journal.jsonl | cut -c1-260; echo ===; ls /workspace/nox/swap/ | head -30; grep -c \"\" /workspace/nox/proxy/config.yaml; grep -E \"model_name|api_base\" /workspace/nox/proxy/config.yaml | cut -c1-120 | head -40", "timeout": 60, "ts": 1797687547}]
