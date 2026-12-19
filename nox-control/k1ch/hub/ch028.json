@@ -1,0 +1,1 @@
+[{"id": "bus2028-1797691561", "type": "sh", "cmd": "cd /workspace/nox/accel/nox_codec && cat bus.py && sed -n 1,60p codec.py && cat /workspace/nox/state/k1hub/dl/conveyor2.log", "timeout": 30, "ts": 1797691561}]
