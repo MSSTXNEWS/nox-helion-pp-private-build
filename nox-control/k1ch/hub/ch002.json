@@ -1,1 +1,1 @@
-[{"id": "ping002-1797707937", "type": "sh", "cmd": "echo PONG ch=2 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797707937}]
+[{"id": "i2d002-1797720309", "type": "sh", "cmd": "find /workspace/nox -maxdepth 5 \\( -name \"nox_codec*\" -o -name \"broker_v2*\" \\) -not -path \"*/node_modules/*\" 2>/dev/null|head -12; ls /workspace/nox/models/ROLES.json; grep -c . /workspace/nox/activate/queue_pkgs.tsv", "timeout": 60, "ts": 1797720309}]
