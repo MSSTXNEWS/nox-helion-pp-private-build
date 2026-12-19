@@ -1,1 +1,1 @@
-[{"id": "s1032-1797709215", "type": "sh", "cmd": "cut -f1,2,3,4,5,6 /workspace/nox/state/READY_WIRING_CHECK_20261219.tsv", "timeout": 40, "ts": 1797709215}]
+[{"id": "h032-1797720788", "type": "sh", "cmd": "cd /workspace/nox/activate; head -3 results/pkg_results.tsv|cut -c1-200; cut -f5 results/pkg_results.tsv|sort|uniq -c|head; sed -n 50,200p phase_2_download_pkgs.sh 2>/dev/null|head -0; ls; ls wheelhouse|head -3", "timeout": 30, "ts": 1797720788}]
