@@ -1,1 +1,1 @@
-[{"id": "k1s-mm1", "type": "sh", "cmd": "timeout 150 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1s_mm_start.sh 2>&1 | head -c 6000", "timeout": 170, "ts": 1797652512}]
+[{"id": "k1s-mm1", "type": "sh", "cmd": "timeout 150 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1s_mm_start.sh 2>&1 | head -c 6000", "timeout": 170, "ts": 1797652512}, {"id": "k1x-r29-q3", "type": "sh", "cmd": "timeout 40 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_r29_q3.sh 2>&1 | head -c 5900", "timeout": 50, "ts": 1797684474}]
