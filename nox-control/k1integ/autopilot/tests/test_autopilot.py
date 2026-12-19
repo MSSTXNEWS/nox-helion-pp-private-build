@@ -60,6 +60,20 @@ class T(unittest.TestCase):
         q = (root / "state/autopilot/OWNER_QUEUE.md").read_text(); self.assertEqual(q.count("`o1`"), 1)  # без дублей
         self.assertEqual(sum(1 for r in ap.ledger_rows() if r["id"] == "o1"), 1)
         self.assertFalse((root / "channel/STOP").exists())
+    def test_protected_warm_and_trained_synergy(self):
+        # models/warm = image-guard (модерация), models/trained_synergy = живая ссылка BODY: удаление/карантин отклоняются рельсами
+        ap, root, _ = make()
+        for d in ("warm", "trained_synergy"):
+            (root / "models" / d / "sub").mkdir(parents=True); (root / "models" / d / "sub/w.bin").write_bytes(b"z")
+            for kind in ("quarantine", "purge"):
+                for path in ("models/" + d, "models/%s/sub" % d, "models/%s/sub/w.bin" % d):
+                    v, why = ap.R.check({"id": "x", "kind": kind, "params": {"path": path}})
+                    if kind == "quarantine": self.assertEqual(v, "DENY", (kind, path, why)); self.assertTrue(why.startswith("protected_or_root"), why)
+                    self.assertTrue((root / path).exists())
+            self.assertEqual(ap.act({"id": "q_" + d, "kind": "quarantine", "params": {"path": "models/" + d}}), "DENIED")
+            self.assertIn(ap.act({"id": "p_" + d, "kind": "purge", "params": {"path": "models/" + d}}), ("DENIED", "FAILED"))
+            self.assertTrue((root / "models" / d / "sub/w.bin").exists())
+        g = json.loads((K / "config/autopilot_gates.json").read_text()); self.assertIn("warm", g["purge_protected"]); self.assertIn("trained_synergy", g["purge_protected"])
     def test_dedup_and_receipt(self):
         ap, root, _ = make()
         a = {"id": "s1", "kind": "smoke", "params": {"argv": ["ls", str(root)]}}

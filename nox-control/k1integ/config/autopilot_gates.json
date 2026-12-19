@@ -27,7 +27,7 @@
   "exec_allow": {"curl": "localhost_get_only", "supervisorctl": "status_only", "ls": "any", "cat": "paths_under_root", "stat": "paths_under_root", "sha256sum": "paths_under_root",
                  "df": "any", "nvidia-smi": "any", "python3": "venv_only", "ss": "any"},
   "purge_roots": ["models"],
-  "purge_protected": ["memory", "spec", "nox-warm-050", "cascade17", "judge", "svod", "vision", "flux", "mx", "_k1x_incoming"],
+  "purge_protected": ["memory", "spec", "nox-warm-050", "cascade17", "judge", "svod", "vision", "flux", "mx", "_k1x_incoming", "warm", "trained_synergy"],
   "purge_hold_hours": 6,
   "purge_live_probes": [{"name": "litellm_8200", "url": "http://127.0.0.1:8200/v1/models", "expect": 200}, {"name": "swap_8290", "url": "http://127.0.0.1:8290/v1/models", "expect": 200},
                         {"name": "guard_8121", "url": "http://127.0.0.1:8121/health", "expect": 200}, {"name": "guard_8120", "url": "http://127.0.0.1:8120/health", "expect": 200}],
