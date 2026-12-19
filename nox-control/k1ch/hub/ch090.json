@@ -1,0 +1,1 @@
+[{"id": "h090-1797687202", "type": "sh", "cmd": "mkdir -p /workspace/nox/state/k1z; cd /workspace/nox/models; for d in _k1x_incoming _k1x_incoming2; do echo \"== $d\"; find $d -type f -printf \"%s %p\\n\" | sort -rn | head -40; done; echo; ls cascade17 trained_synergy guard tts spec vision emotion 2>&1 | head -60", "timeout": 60, "ts": 1797687202}]

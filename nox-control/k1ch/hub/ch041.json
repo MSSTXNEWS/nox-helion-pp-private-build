@@ -1,0 +1,1 @@
+[{"id": "h041-1797687202", "type": "sh", "cmd": "sqlite3 /workspace/nox/state/bus/events.db \".tables\" \".schema\" 2>&1 | head -60; ls -la /workspace/nox/state/bus/ | head", "timeout": 60, "ts": 1797687202}]
