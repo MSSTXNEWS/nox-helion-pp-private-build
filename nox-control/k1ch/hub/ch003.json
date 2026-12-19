@@ -1,1 +1,1 @@
-[{"id": "v5_003-1797706031", "type": "sh", "cmd": "cd /workspace/nox/ready_dl_20261219; awk -F\"\\t\" \"{r[\\$1\\\"|\\\"\\$2\\\"|\\\"\\$3]=\\$0} END{for(k in r)print r[k]}\" manifest_job.tsv | cut -f1,3,4,5,7,8,9 | cut -c1-210 | sort > /tmp/compact.tsv; wc -l /tmp/compact.tsv; cp /tmp/compact.tsv /workspace/nox/ready_dl_20261219/compact_status.tsv; cat /tmp/compact.tsv", "timeout": 100, "ts": 1797706031}]
+[{"id": "ping003-1797707939", "type": "sh", "cmd": "echo PONG ch=3 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797707939}]
