@@ -1,1 +1,1 @@
-[{"id": "inv-recon4-1219a", "type": "sh", "cmd": "timeout 60 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/inv_recon4.sh 2>&1 | cut -c1-9000", "timeout": 70, "ts": 1797642338}]
+[{"id": "k1m-audit-068", "type": "sh", "cmd": "cd /workspace/nox/state/lanes_repo/nox-control/k1ch/payload && setsid nohup nice -n 19 python3 -I k1m_audit_live.py >> /workspace/nox/state/audit_live/M_run.log 2>&1 </dev/null & echo launched_audit_live", "timeout": 30, "ts": 1797683765}]
