@@ -1,3 +1,4 @@
+import { applyCssVars } from '../lib/cssvars.js';
 /* NOX · Панели мозга (пакет 3.5.2 / 3.5.4 / 3.8.2): радар черт, PAD (только чтение) + потолки, тепловая карта сенсориума, радар eval_top.
    ECharts 6 (Apache-2.0, vendor/echarts). ЗАКОН: рисуем ТОЛЬКО то, что пришло с сервера. Нет данных → «н/д» и причина, график не выдумывается.
    Источники (MAP.md): /api/traits (:8098), /brain/selfstate, /v7/state/eval_top, /v7/state/mood_ui. Формы ответов не зафиксированы → парсер терпимый, нераспознанное показывается как «формат не распознан». */
@@ -24,7 +25,7 @@ export async function mount(el) {
   await loadScript('./vendor/echarts/echarts.min.js'); const ec = window.echarts;
   const tx = css('--nox-text', '#eee'), dim = css('--nox-text-dim', '#aaa'), ac = css('--nox-accent', '#fa0'), line = 'rgba(255,255,255,.12)';
   const na = (id, st, why) => { const c = el.querySelector('#c-' + id); c.querySelector('nox-state').apply({ ...st, reason: why || st.reason }); c.querySelector('.br-b').innerHTML = `<p class="hold-note">н/д · ${esc(st.status)}: ${esc(why || st.reason)}</p>`; };
-  const mk = (id, opt, h = 300) => { const c = el.querySelector('#c-' + id), b = c.querySelector('.br-b'); b.innerHTML = `<div class="br-ch" style="height:${h}px"></div>`; const ch = ec.init(b.firstChild, null, { renderer: 'canvas' }); ch.setOption({ backgroundColor: 'transparent', textStyle: { color: tx, fontFamily: css('--nox-font-body', 'sans-serif') }, ...opt }); charts.push(ch); return ch; };
+  const mk = (id, opt, h = 300) => { const c = el.querySelector('#c-' + id), b = c.querySelector('.br-b'); b.innerHTML = `<div class="br-ch nx-il-chart-h" data-cv-ch-h="${h}px"></div>`; applyCssVars(b); const ch = ec.init(b.firstChild, null, { renderer: 'canvas' }); ch.setOption({ backgroundColor: 'transparent', textStyle: { color: tx, fontFamily: css('--nox-font-body', 'sans-serif') }, ...opt }); charts.push(ch); return ch; };
   const radar = (id, m, name) => { const mx = Math.max(1, ...m.map((x) => x[1])), top = m.length > 24 ? [...m].sort((a, b) => b[1] - a[1]).slice(0, 24) : m, max = mx <= 1 ? 1 : mx <= 100 ? Math.max(100, mx) : mx;
     mk(id, { tooltip: {}, radar: { indicator: top.map(([n]) => ({ name: String(n).slice(0, 18), max })), axisName: { color: dim }, splitLine: { lineStyle: { color: line } }, splitArea: { show: false }, axisLine: { lineStyle: { color: line } } }, series: [{ type: 'radar', name, data: [{ value: top.map((x) => x[1]), name }], symbolSize: 5, lineStyle: { color: ac, width: 2 }, itemStyle: { color: ac }, areaStyle: { color: ac, opacity: .22 } }] }, 320); };
   async function load() {

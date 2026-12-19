@@ -83,7 +83,7 @@ export class NoxChat extends HTMLElement {
     this.cols.commands = mk('commands', 'Быстрые команды', `<div id="cmdList" class="cmd-list"></div><div id="cmdOut" class="cmd-out" aria-live="polite">Результат команды — здесь, в чат не попадает.</div>
        <div class="note">Или в строке ввода: <code>/status /new /clear /world /stop /export /memory</code></div>`);
     this.cols.chat = this.#buildChat();
-    this.cols.templates = mk('templates', 'Заготовки', `<div class="row"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка" style="flex:1;min-width:0"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}<span class="sr-only">Добавить заготовку</span></wa-button></div><div id="tplList" class="tpl-list"></div>
+    this.cols.templates = mk('templates', 'Заготовки', `<div class="row"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка" class="nx-il-flex-1-min-w-0"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}<span class="sr-only">Добавить заготовку</span></wa-button></div><div id="tplList" class="tpl-list"></div>
        <div class="note">Клик — вставить в ввод. Закрепить — вверх списка.</div>`);
     this.cols.widgets = mk('widgets', 'Виджеты', `
        <nox-notes></nox-notes>
@@ -126,7 +126,7 @@ export class NoxChat extends HTMLElement {
     s.innerHTML = `
       <header class="chat-h"><div class="chat-t"><b id="chTitle">Новый диалог</b><span class="mono dim" id="chCid"></span></div>
         <div class="chat-st"><nox-state id="chSrv" status="NA" label="Ответчик" reason="ещё не было ходов"></nox-state>
-        <wa-button id="chStop" size="s" variant="danger" appearance="outlined" hidden aria-label="Остановить ответ">${icon('player-stop', 16)}<span style="margin-left:6px">STOP</span></wa-button></div></header>
+        <wa-button id="chStop" size="s" variant="danger" appearance="outlined" hidden aria-label="Остановить ответ">${icon('player-stop', 16)}<span class="nx-il-margin-left-6px">STOP</span></wa-button></div></header>
       <div id="feed" class="feed" role="log" aria-live="polite" aria-label="Лента сообщений"></div>
       <div class="composer">
         <div class="depth" role="group" aria-label="Глубина ответа">
@@ -160,12 +160,12 @@ export class NoxChat extends HTMLElement {
     this.querySelectorAll('#depthL .dl').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
     const n = this.querySelector('#depthNote'); if (n) n.innerHTML = d.hold ? `<nox-state status="HOLD" reason="${esc(d.hold)}" source="CR-021" compact></nox-state> ${esc(d.hold)}` : esc(d.hint);
   }
-  #autosize() { const t = this.querySelector('#inp'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(220, t.scrollHeight) + 'px'; this.#drawGhost(); }
+  #autosize() { const t = this.querySelector('#inp'); if (!t) return; t.classList.add('nx-il-ta-h'); t.style.setProperty('--ta-h', 'auto'); t.style.setProperty('--ta-h', Math.min(220, t.scrollHeight) + 'px'); this.#drawGhost(); }
 
   /* ---------- серый черновик + Tab (C04): механизм готов; источник — mini-nox (контракт предложен, без сервера = HOLD) ---------- */
   #drawGhost() {
     const g = this.querySelector('#ghost'), t = this.querySelector('#inp'); if (!g || !t) return;
-    g.style.height = t.style.height; g.innerHTML = `<span class="gh-hidden">${esc(t.value)}</span><span class="gh-text">${esc(this.ghost)}</span>`;
+    if (t.style.getPropertyValue('--ta-h')) { g.classList.add('nx-il-ta-h'); g.style.setProperty('--ta-h', t.style.getPropertyValue('--ta-h')); } g.innerHTML = `<span class="gh-hidden">${esc(t.value)}</span><span class="gh-text">${esc(this.ghost)}</span>`;
     this.querySelector('#inHint').textContent = this.ghost ? 'Tab — принять подсказку' : 'Enter — отправить · Shift+Enter — перенос · / — команда';
   }
   #scheduleGhost() {

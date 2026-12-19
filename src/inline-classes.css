@@ -108,3 +108,29 @@
 /* ручные классы: присваивания .style.* из JS, перенесённые в классы */
 .nx-il-overflow-hidden.nx-il-overflow-hidden{overflow:hidden}
 .nx-il-toast-undo.nx-il-toast-undo{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:50}
+
+/* H2 — перенос оставшихся inline-стилей: статические классы и классы под CSS-переменные (значения из данных ставит applyCssVars / setProperty) */
+.nx-il-flex-1-min-w-0.nx-il-flex-1-min-w-0{flex:1;min-width:0}
+.nx-il-margin-left-6px.nx-il-margin-left-6px{margin-left:6px}
+.nx-il-font-consent-title.nx-il-font-consent-title{font:600 16px var(--nox-font-head);margin:6px 0}
+.nx-il-grid-cards.nx-il-grid-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.nx-il-abs-fill.nx-il-abs-fill{position:absolute;inset:0}
+.nx-il-swatch-bg.nx-il-swatch-bg{background:var(--sw)}
+.nx-il-bar-fill.nx-il-bar-fill{width:var(--pr,0)}
+.nx-il-pad-left-var.nx-il-pad-left-var{padding-left:var(--pl,0)}
+.nx-il-ml-var.nx-il-ml-var{margin-left:var(--ml,0)}
+.nx-il-chart-h.nx-il-chart-h{height:var(--ch-h,300px)}
+.nx-il-ta-h.nx-il-ta-h{height:var(--ta-h,auto)}
+.nx-il-level-bar.nx-il-level-bar{transform:scaleX(var(--lvl,0))}
+.nx-il-invisible.nx-il-invisible{visibility:hidden}
+.nx-il-rel.nx-il-rel{position:relative}
+.nx-il-pop-pos.nx-il-pop-pos{left:var(--pop-x,auto);top:var(--pop-y,auto)}
+.nx-il-hint-pos.nx-il-hint-pos{left:var(--hint-x,auto);top:var(--hint-y,auto)}
+.nx-il-svg-fit.nx-il-svg-fit{max-width:100%;height:auto}
+.nx-il-svg-block.nx-il-svg-block{width:100%;height:auto;display:block}
+#noxPrint .nx-il-svg-w{width:100%;height:auto}
+.nx-il-probe.nx-il-probe{position:fixed;visibility:hidden;pointer-events:none}
+.nx-il-probe-color.nx-il-probe-color{color:var(--probe-c)}
+.nx-il-toast-db.nx-il-toast-db{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:150}
+.nx-il-cine-canvas.nx-il-cine-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:var(--nox-z-scene);pointer-events:none;opacity:calc(var(--scene-op,1)*.9)}
+.nx-il-scene-op.nx-il-scene-op{opacity:var(--scene-canvas-op,1)!important}

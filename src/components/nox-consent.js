@@ -31,7 +31,7 @@ export class NoxConsent extends HTMLElement {
       .warn{color:var(--nox-text-dim)} .err{color:var(--nox-bad);margin-top:8px} .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
       wa-input{margin-top:10px}</style>
       <wa-dialog id="d" label="Подтверждение" light-dismiss>
-        <div class="cat" id="cat"></div><div id="ttl" style="font:600 16px var(--nox-font-head);margin:6px 0"></div>
+        <div class="cat" id="cat"></div><div id="ttl" class="nx-il-font-consent-title"></div>
         <div class="warn" id="warn"></div><div class="pre" id="pre"></div>
         <wa-checkbox id="ack">Я понимаю, что произойдёт, и разрешаю</wa-checkbox>
         <wa-input id="word" size="s" autocomplete="off" spellcheck="false" hidden></wa-input>

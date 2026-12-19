@@ -61,7 +61,7 @@ function showHint(el, how) {
   const label = el.getAttribute('data-hint') || el.getAttribute('aria-label') || el.getAttribute('data-title') || el.title || ''; if (!label) return;
   const h = hintEl(), tag = el.tagName.toLowerCase(); const verb = how === 'key' ? (el.getAttribute('role') === 'checkbox' || el.getAttribute('aria-pressed') != null ? 'Enter или Пробел — переключить' : 'Enter — выполнить') : 'Клик — выполнить';
   h.innerHTML = `<b></b><span></span>`; h.firstChild.textContent = label; h.lastChild.textContent = verb; h.hidden = false;
-  const r = el.getBoundingClientRect(); h.style.left = Math.max(6, Math.min(innerWidth - 230, r.left)) + 'px'; h.style.top = Math.max(6, r.top - 44) + 'px'; el.setAttribute('aria-describedby', 'noxHint'); h._for = el;
+  const r = el.getBoundingClientRect(); h.classList.add('nx-il-hint-pos'); h.style.setProperty('--hint-x', Math.max(6, Math.min(innerWidth - 230, r.left)) + 'px'); h.style.setProperty('--hint-y', Math.max(6, r.top - 44) + 'px'); el.setAttribute('aria-describedby', 'noxHint'); h._for = el;
 }
 const hideHint = () => { clearTimeout(hT); if (hint && !hint.hidden) { hint._for?.removeAttribute('aria-describedby'); hint.hidden = true; } };
 const HSEL = '.act,[data-hint],.cb-btn';

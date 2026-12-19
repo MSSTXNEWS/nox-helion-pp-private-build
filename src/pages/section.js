@@ -40,7 +40,7 @@ async function fillSources(el, signal) {
   }));
 }
 const holdCard = (title, reason, extra = '') => `<section class="panel"><div class="nx-il-display-flex nx-il-gap-10px nx-il-align-items-center nx-il-flex-wrap-wrap"><h2 class="nx-il-font-size-16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note nx-il-margin-8px-0-0">${esc(reason)}</p>${extra ? `<p class="nx-il-margin-8px-0-0">${extra}</p>` : ''}</section>`;
-const grid = (cards, min = 320) => `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(${min}px,100%),1fr))">${cards.join('')}</div>`;
+const grid = (cards) => `<div class="nx-il-grid-cards">${cards.join('')}</div>`;
 
 /* ---- конфиг разделов ---- */
 const SECTIONS = {

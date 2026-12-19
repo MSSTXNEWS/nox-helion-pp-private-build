@@ -9,20 +9,20 @@ export const S2 = 'панель S2 выключена (старые /api/* → 5
 export function kv(d) {
   if (d == null) return '';
   const o = d.data && typeof d.data === 'object' ? d.data : d;
-  if (Array.isArray(o)) return `<p class="dim">записей: ${o.length}</p>` + (o.length ? `<ul class="mono" style="margin:6px 0 0;padding-left:18px">${o.slice(0, 8).map((x) => `<li>${esc(typeof x === 'object' ? JSON.stringify(x).slice(0, 140) : x)}</li>`).join('')}</ul>` : '');
+  if (Array.isArray(o)) return `<p class="dim">записей: ${o.length}</p>` + (o.length ? `<ul class="mono nx-il-margin-6px-0-0 nx-il-padding-left-18px">${o.slice(0, 8).map((x) => `<li>${esc(typeof x === 'object' ? JSON.stringify(x).slice(0, 140) : x)}</li>`).join('')}</ul>` : '');
   const rows = Object.entries(o).filter(([k]) => k !== 'status').slice(0, 14);
-  return rows.length ? `<dl style="display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:8px 0 0">${rows.map(([k, v]) => `<dt class="dim mono">${esc(k)}</dt><dd class="mono" style="margin:0;overflow-wrap:anywhere">${esc(typeof v === 'object' ? JSON.stringify(v).slice(0, 160) : v)}</dd>`).join('')}</dl>` : '';
+  return rows.length ? `<dl class="nx-il-display-grid nx-il-grid-template-columns-max-content-1fr nx-il-gap-3px-14px nx-il-margin-8px-0-0">${rows.map(([k, v]) => `<dt class="dim mono">${esc(k)}</dt><dd class="mono nx-il-margin-0 nx-il-overflow-wrap-anywhere">${esc(typeof v === 'object' ? JSON.stringify(v).slice(0, 160) : v)}</dd>`).join('')}</dl>` : '';
 }
 
 /* карточка источника: статус берётся из ответа сервера (nox-state), тело — только при LIVE */
 export function sourceCard(id, title, ep, { method = 'GET', body, note = '' } = {}) {
   return `<section class="panel" data-ep="${esc(id)}" data-url="${esc(ep)}" data-method="${method}" ${body ? `data-body='${esc(JSON.stringify(body))}'` : ''}>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state compact></nox-state><span class="mono dim">${esc(method)} ${esc(ep)}</span></div>
-    ${note ? `<p class="dim" style="margin:6px 0 0">${note}</p>` : ''}<div class="body"></div></section>`;
+    <div class="nx-il-display-flex nx-il-gap-10px nx-il-align-items-center nx-il-flex-wrap-wrap"><h2 class="nx-il-font-size-16px">${esc(title)}</h2><nox-state compact></nox-state><span class="mono dim">${esc(method)} ${esc(ep)}</span></div>
+    ${note ? `<p class="dim nx-il-margin-6px-0-0">${note}</p>` : ''}<div class="body"></div></section>`;
 }
 
 export function holdCard(title, reason, extra = '') {
-  return `<section class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note" style="margin:8px 0 0">${esc(reason)}</p>${extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''}</section>`;
+  return `<section class="panel"><div class="nx-il-display-flex nx-il-gap-10px nx-il-align-items-center nx-il-flex-wrap-wrap"><h2 class="nx-il-font-size-16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note nx-il-margin-8px-0-0">${esc(reason)}</p>${extra ? `<p class="nx-il-margin-8px-0-0">${extra}</p>` : ''}</section>`;
 }
 
 export async function fillSources(el, signal) {
@@ -31,14 +31,14 @@ export async function fillSources(el, signal) {
     const r = await call(c.dataset.url, { method: c.dataset.method, body, signal });
     if (signal.aborted) return;
     c.querySelector('nox-state').apply(r.cls);
-    c.querySelector('.body').innerHTML = r.cls.status === 'LIVE' ? kv(r.data) : `<p class="hold-note" style="margin:8px 0 0">${esc(r.cls.status)}: ${esc(r.cls.reason)}</p>`;
+    c.querySelector('.body').innerHTML = r.cls.status === 'LIVE' ? kv(r.data) : `<p class="hold-note nx-il-margin-8px-0-0">${esc(r.cls.status)}: ${esc(r.cls.reason)}</p>`;
   }));
 }
 
 /* каркас страницы: заголовок, сетка карточек; build(ctx) → массив HTML-карточек. Возвращает функцию очистки. */
 export function mountReal(el, ctx, build) {
   const { route } = ctx, ac = new AbortController();
-  el.innerHTML = `<div class="page"><div class="page-h"><h1>${esc(route.title)}</h1><span class="chip dim mono">${route.tpl} · ${esc(TEMPLATES[route.tpl] || '')}</span></div><div class="cb" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))">${build(ctx).join('')}</div></div>`;
+  el.innerHTML = `<div class="page"><div class="page-h"><h1>${esc(route.title)}</h1><span class="chip dim mono">${route.tpl} · ${esc(TEMPLATES[route.tpl] || '')}</span></div><div class="cb nx-il-grid-cards">${build(ctx).join('')}</div></div>`;
   fillSources(el, ac.signal);
   return () => ac.abort();
 }

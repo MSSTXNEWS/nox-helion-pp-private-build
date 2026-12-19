@@ -27,7 +27,7 @@ customElements.define('nox-orb', NoxOrb);
 export class NoxNotify extends HTMLElement {
   #items = []; #seen = new Set(LS.j('nox.notify.seen', []));
   connectedCallback() {
-    this.innerHTML = `<wa-drawer id="ntD" label="Центр уведомлений" placement="end" light-dismiss><div id="ntB"></div><div slot="footer" style="display:flex;gap:8px;flex-wrap:wrap"><wa-button id="ntAll" size="s" appearance="outlined">Прочитано</wa-button><wa-button size="s" href="#/events" appearance="plain" id="ntGo">Журнал событий</wa-button></div></wa-drawer>`;
+    this.innerHTML = `<wa-drawer id="ntD" label="Центр уведомлений" placement="end" light-dismiss><div id="ntB"></div><div slot="footer" class="nx-il-display-flex nx-il-gap-8px nx-il-flex-wrap-wrap"><wa-button id="ntAll" size="s" appearance="outlined">Прочитано</wa-button><wa-button size="s" href="#/events" appearance="plain" id="ntGo">Журнал событий</wa-button></div></wa-drawer>`;
     this.dr = this.querySelector('#ntD'); document.addEventListener('nox:notify', () => this.open());
     this.querySelector('#ntAll').addEventListener('click', () => { this.#items.forEach((i) => this.#seen.add(i.id)); LS.w('nox.notify.seen', [...this.#seen].slice(-300)); this.#draw(); });
     this.querySelector('#ntGo').addEventListener('click', () => { this.dr.open = false; });
@@ -42,9 +42,9 @@ export class NoxNotify extends HTMLElement {
   }
   #draw() {
     const unread = this.#items.filter((i) => !this.#seen.has(i.id)).length, host = document.querySelector('[data-route="events"]')?.parentElement;
-    if (host) { host.style.position = 'relative'; let b = host.querySelector('.nt-badge'); if (!b) { b = document.createElement('span'); b.className = 'nt-badge'; b.setAttribute('aria-live', 'polite'); host.append(b); } b.hidden = !unread; b.textContent = unread > 99 ? '99+' : unread; b.setAttribute('aria-label', unread + ' непрочитанных'); }
+    if (host) { host.classList.add('nx-il-rel'); let b = host.querySelector('.nt-badge'); if (!b) { b = document.createElement('span'); b.className = 'nt-badge'; b.setAttribute('aria-live', 'polite'); host.append(b); } b.hidden = !unread; b.textContent = unread > 99 ? '99+' : unread; b.setAttribute('aria-label', unread + ' непрочитанных'); }
     const st = this.srv?.cls;
-    this.querySelector('#ntB').innerHTML = `<p class="dim" style="font-size:12px"><nox-state status="${st?.status || 'NA'}" reason="${esc(st?.reason || 'ещё не опрошено')}" source="/v7/state/notify" compact></nox-state> сервер · локально журнал действий. Push: ${this.vapid ? 'доступен (VAPID)' : 'скрыт — сервер не отдаёт VAPID-ключ'}.</p>` +
+    this.querySelector('#ntB').innerHTML = `<p class="dim nx-il-font-size-12px"><nox-state status="${st?.status || 'NA'}" reason="${esc(st?.reason || 'ещё не опрошено')}" source="/v7/state/notify" compact></nox-state> сервер · локально журнал действий. Push: ${this.vapid ? 'доступен (VAPID)' : 'скрыт — сервер не отдаёт VAPID-ключ'}.</p>` +
       (this.#items.length ? `<ul class="nt-l">${this.#items.map((i) => `<li class="${this.#seen.has(i.id) ? '' : 'new'}"><b>${esc(i.title)}</b><span class="dim mono">${esc(i.src)}${i.ts ? ' · ' + new Date(i.ts).toLocaleString('ru') : ''}</span>${i.why ? `<span class="dim">причина: ${esc(String(i.why).slice(0, 160))}</span>` : ''}</li>`).join('')}</ul>` : '<p class="dim">Уведомлений нет.</p>');
   }
   open() { this.#merge(); this.dr.open = true; }

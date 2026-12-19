@@ -123,7 +123,7 @@ export async function startScene({ canvas, level = 'on', onStats } = {}) {
 
   // камера: раздел = место
   api.setCue = (name) => { const c = CUES[name] || CUES.home; api.cue = name in CUES ? name : 'home'; st.tgt = { ...c }; st.dimCue = c.dim; paintDim(); invalidate(); };
-  const paintDim = () => { const o = String(1 - Math.min(.85, Math.max(0, (st.dimCue || 0) + (st.dimExtra || 0)))); canvas.style.opacity = o; document.documentElement.style.setProperty('--scene-op', o); };
+  const paintDim = () => { const o = String(1 - Math.min(.85, Math.max(0, (st.dimCue || 0) + (st.dimExtra || 0)))); canvas.classList.add('nx-il-scene-op'); canvas.style.setProperty('--scene-canvas-op', o); document.documentElement.style.setProperty('--scene-op', o); };
   api.setDim = (extra) => { st.dimExtra = extra; paintDim(); };   // «сцена слушает ввод» (G01)
   api.setLevel = applyLevel;
   api.setPointer = (nx, ny) => { st.tilt.x = nx; st.tilt.y = ny; invalidate(); };
@@ -160,7 +160,7 @@ export async function startScene({ canvas, level = 'on', onStats } = {}) {
   function loop(now) { raf = requestAnimationFrame(loop); if (reduce()) return; // eco: 30 к/с
     if (st.level === 'eco' && now - st.last < 30) return; frame(now, false); }
   api.autoAdapt = (v) => { st.autoAdapt = v; };
-  api.setActive = (v) => { st.paused = !v; canvas.style.visibility = v ? '' : 'hidden'; if (v) api.start(); else cancelAnimationFrame(raf); };
+  api.setActive = (v) => { st.paused = !v; canvas.classList.toggle('nx-il-invisible', !v); if (v) api.start(); else cancelAnimationFrame(raf); };
   api.start = () => { cancelAnimationFrame(raf); if (st.paused) return; if (reduce()) { frame(performance.now(), true); } raf = requestAnimationFrame(loop); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); canvas.dataset.state = 'lost'; api.reason = 'контекст WebGL потерян'; onStats && onStats(0, st.level, false, 'lost'); });
   canvas.addEventListener('webglcontextrestored', () => { canvas.dataset.state = 'ok'; api.reason = ''; resize(); invalidate(); });
