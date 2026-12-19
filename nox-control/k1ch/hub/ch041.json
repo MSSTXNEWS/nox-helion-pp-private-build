@@ -1,1 +1,1 @@
-[{"id": "ping041-1797708030", "type": "sh", "cmd": "echo PONG ch=41 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708030}]
+[{"id": "s2b041-1797709486", "type": "sh", "cmd": "cd /workspace/nox; du -sh models/* 2>/dev/null|sort -h|tail -30; ls /workspace/nox/ready_dl_20261219 | head -30; python3 --version; pip --version; ls /workspace/nox/venv* -d; find / -name \"llama-quantize*\" -o -name \"convert_hf_to_gguf.py\" 2>/dev/null | head", "timeout": 100, "ts": 1797709486}]
