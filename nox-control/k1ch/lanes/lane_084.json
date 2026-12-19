@@ -1,0 +1,1 @@
+[{"id": "lane-coldq1", "type": "sh", "cmd": "nice -n 19 ionice -c3 /bin/bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/cold_stage.sh", "timeout": 120, "ts": 1797643553}]
