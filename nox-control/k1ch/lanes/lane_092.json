@@ -1,1 +1,1 @@
-[{"id":"lane-dsB-092a","type":"sh","cmd":"timeout 150 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/dsR_stage.sh 2>&1 | cut -c1-6000","timeout":160,"ts":1797644014}]
+[{"id":"k1x-recon3","type":"sh","cmd":"timeout 100 nice -n 19 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_recon3.sh 2>&1 | cut -c1-7500","timeout":110,"ts":1797644200}]
