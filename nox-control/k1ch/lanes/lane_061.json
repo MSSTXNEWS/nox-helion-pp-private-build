@@ -1,0 +1,1 @@
+[{"id": "lane-ta7", "type": "sh", "cmd": "timeout 60 python3 /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/ta_count.py 2>&1 | cut -c1-1800", "timeout": 70, "ts": 1797641334}]
