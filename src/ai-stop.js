@@ -69,6 +69,7 @@ export function mountStop(root, opts) {
     if (busy) return;
     const turnId = opts.getTurnId?.() ?? null;
     busy = true; state = STOP_STATE.SENDING; reason = ''; stoppedAt = null; paint();
+    document.dispatchEvent(new CustomEvent('nox:stop', { detail: { cid: opts.getCid?.() ?? null, turnId } }));
     opts.abortStream?.();                                   // локальный поток — сразу
     const res = await stopTurn(opts.getCid(), turnId);      // call() из api.js: { cls, … }
     const r = reduceStopResult(res.cls);
