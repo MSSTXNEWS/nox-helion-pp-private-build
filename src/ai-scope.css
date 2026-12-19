@@ -1,6 +1,6 @@
 /* DSN-215 · Метка LOCAL/ВНЕШНИЙ и индикатор AIRGAP. «неизвестно» — серым, не зелёным. */
 .ai-scope { display: inline-flex; align-items: center; margin-right: 8px; }
-.ai-scope__badge { font: 600 12px/1 system-ui, sans-serif; padding: 4px 8px; border-radius: 6px; background: #eaecf0; color: #181d27; }
+.ai-scope__badge { font: 600 12px/1 system-ui, sans-serif; padding: 4px 8px; border-radius: var(--nox-radius); background: #eaecf0; color: #181d27; }
 .ai-scope[data-scope="LOCAL_ONLY"] .ai-scope__badge { background: #eef4ff; color: #1d4ed8; }
 .ai-scope[data-scope="PUBLIC"] .ai-scope__badge { background: #fff4ed; color: #93370d; }
 .ai-airgap { font: 400 12px/1.4 system-ui, sans-serif; color: #414651; }
