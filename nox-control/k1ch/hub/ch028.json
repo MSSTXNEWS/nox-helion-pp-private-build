@@ -1,1 +1,1 @@
-[{"id": "bus2028-1797691561", "type": "sh", "cmd": "cd /workspace/nox/accel/nox_codec && cat bus.py && sed -n 1,60p codec.py && cat /workspace/nox/state/k1hub/dl/conveyor2.log", "timeout": 30, "ts": 1797691561}]
+[{"id": "r1c_028-1797705145", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-Y14 pip lmdb; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-X09c pip sae-lens", "timeout": 900, "ts": 1797705145}]
