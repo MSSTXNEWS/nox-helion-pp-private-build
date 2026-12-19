@@ -1,1 +1,1 @@
-[{"id": "lane-swa9", "type": "sh", "cmd": "timeout 40 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/selfwrite_audit.sh 2>&1", "timeout": 50, "ts": 1797640406}]
+[{"id": "k1v-parchk", "type": "sh", "cmd": "head -c 2500 /workspace/nox/state/voice_smoke/parakeet_smoke.json; tail -c 300 /workspace/nox/state/k1v_par1.txt; supervisorctl status nox_stt_v1 nox_web_server; df -h /workspace | tail -1", "timeout": 30, "ts": 1797654152}]
