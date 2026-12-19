@@ -1,0 +1,3 @@
+[{"id":"k1x-status2","type":"sh","cmd":"timeout 60 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_status.sh 2>&1 | head -c 6000","timeout":70,"ts":1797646000},
+{"id":"k1x-feed2","type":"sh","cmd":"timeout 60 python3 /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_feed.py 1000 2>&1 | tail -3","timeout":70,"ts":1797646000},
+{"id":"k1x-dsr2safe","type":"sh","cmd":"bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_dsr2_safe.sh 2>&1 | head -c 6000","timeout":115,"ts":1797646000}]
