@@ -1,1 +1,1 @@
-[{"id": "lane-swpeek1", "type": "sh", "cmd": "nice -n 19 ionice -c3 /bin/bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swarm_peek.sh", "timeout": 60, "ts": 1797643164}]
+[{"id": "lane-swpeek1", "type": "sh", "cmd": "nice -n 19 ionice -c3 /bin/bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swarm_peek.sh", "timeout": 60, "ts": 1797643164}, {"id": "k1x-r10-cmf", "type": "sh", "cmd": "timeout 40 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_r10_cmf.sh 2>&1 | head -c 5500", "timeout": 50, "ts": 1797650871}]
