@@ -1,1 +1,1 @@
-[{"id": "ping040-1797708028", "type": "sh", "cmd": "echo PONG ch=40 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708028}]
+[{"id": "s2a040-1797709483", "type": "sh", "cmd": "df -h /workspace|tail -1; nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv,noheader; supervisorctl status 2>&1|head -60; ls /workspace/nox; ls /workspace/nox/models | head -50; free -g|head -2; nproc; which llama-quantize llama-server llama-swap; ls /workspace/nox/bin | head -50", "timeout": 100, "ts": 1797709483}]
