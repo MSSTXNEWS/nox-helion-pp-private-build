@@ -90,3 +90,4 @@ nox-market .mk-tile .mk-cnt{position:absolute;top:8px;right:8px}
   nox-market .mk-tile,nox-market .mk-seg button,:root[data-tiles] nox-market .mk-tile{transition:none}
   nox-market .mk-tile:hover,:root[data-tiles] nox-market .mk-tile:hover{transform:none}
 }
+nox-market .mk-qrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nox-market .mk-qrow .mk-btn{min-height:44px;display:inline-flex;align-items:center}

@@ -6,3 +6,4 @@
 - Проверки: node --check src/*.js; design_check ok; refs 441/0; mk_line worst 3.14 (ночь+день); node --test 46/46. Браузерных замеров нет (OD-16).
 - Студии: «Слои» (Konva 10, лассо, маска→Фото, WebP, апскейл/segment), «Граф-нод» (litegraph → ComfyUI API-prompt, docs/FLOW_CONTRACT.md), «Видео-монтаж» (in/out, субтитры, EDL/VTT, docs/VIDEO_CONTRACT.md), Persona (Character Card v3), Холст (PNG), Музыка (стемы/подкаст HOLD), Голос (TTS/Smart Turn из /v7/voice/status), Фото (steps/cfg/sampler/size/LoRA/mask). Эндпоинты K1 отсутствуют → HOLD, «успех» не рисуется.
 - Тесты: node --test 50/50 (voice, ai-h11, flow, vedit, persona-card).
+- Круг 2 студий: Сервисы (страница сервиса: статус/события, закрепить, копировать, соседние), Холст (библиотеки .excalidrawlib), Код-студия (терминал через K1 lane с подтверждением, docs/CODE_CONTRACT.md), Persona (форма карточки: стиль/голос/память, локально), мультитрек, mermaid→Excalidraw, keyframes.

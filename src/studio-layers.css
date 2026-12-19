@@ -33,3 +33,4 @@
 .ve-v{transform:scale(var(--ks,1));opacity:var(--ko,1)}
 .ms-mt-box{overflow:auto;border:1px solid var(--nox-line);border-radius:14px}
 @media (prefers-reduced-motion:reduce){.ve-v{transition:none}}
+.pc-form{display:grid;gap:8px;margin:8px 0}.pc-form label{display:grid;gap:4px;font-size:13px}.pc-form input,.pc-form textarea{min-height:var(--nox-tap);padding:8px 10px;border-radius:14px;border:1px solid var(--nox-line);background:var(--nox-surface-2);color:inherit;font:inherit}.cd-term .cd-in{flex:1;min-width:200px}

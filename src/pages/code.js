@@ -12,6 +12,8 @@ import { esc, loadScript } from '../lib/db.js';
 import { NoxConsent } from '../components/nox-consent.js';
 import * as E from '../consilium/engine.js';
 import * as M from '../code/model.js';
+import { loadCss } from '../lib/css.js';
+loadCss('./src/studio-layers.css');
 
 const NA = 'Н/Д · журнал живого запуска недоступен';
 const KEY = 'nox.code.v1';
@@ -249,6 +251,17 @@ export async function mount(el) {
   /* ================= общий цикл ================= */
   function refreshAll() { if (destroyed) return; paintGates(); renderSquad(); renderTests(); renderCrit(); renderShip(); renderCasc(); renderFiles(); }
   const refreshSoon = () => { clearTimeout(refT); refT = setTimeout(() => { if (destroyed) return; paintGates(); renderSquad(); renderCrit(); renderShip(); renderCasc(); renderTests(); renderFiles(); }, 450); };
+  /* Терминал-панель (Cursor/Replit-класс): команда исполняется на K1 только через lane-путь и только после явного согласия (NoxConsent); эндпоинт POST /v7/code/exec — контракт docs/CODE_CONTRACT.md. Нет ответа → HOLD, вывод не выдумывается. */
+  const term = document.createElement('section'); term.className = 'panel cd-term'; term.setAttribute('aria-labelledby', 'hTerm');
+  term.innerHTML = '<h2 id="hTerm" class="cd-h">8 · Терминал <span class="dim">K1 lane, с подтверждением</span></h2><div class="ly-bar"><input id="tmCmd" class="cd-in" aria-label="Команда" placeholder="например: node --check app.js" maxlength="400" autocomplete="off"><button type="button" class="ly-t" id="tmRun">Выполнить на K1</button></div><pre id="tmOut" class="mono cd-note" role="log" aria-live="polite">Вывода нет.</pre>';
+  el.querySelector('.cd-ed')?.after(term);
+  on(term.querySelector('#tmRun'), 'click', async () => {
+    const cmd = term.querySelector('#tmCmd').value.trim(), out = term.querySelector('#tmOut'); if (!cmd) { out.textContent = 'Введите команду.'; return; }
+    let res = null;
+    const r = await NoxConsent.ask({ category: 'other', title: 'Выполнить команду на K1', preview: 'Команда: ' + cmd + '\nПуть: lane K1 (POST /v7/code/exec). Исполняется на сервере, не в браузере.', execute: async () => { res = await call('/v7/code/exec', { method: 'POST', body: { cmd, cwd: 'workspace' }, timeout: 60000 }); if (res.cls.status !== 'LIVE') throw new Error(res.cls.reason || res.cls.status); return { ok: true }; } });
+    if (!r?.executed) { out.textContent = res && res.cls.status !== 'LIVE' ? 'HOLD: исполнитель недоступен — ' + (res.cls.reason || res.cls.status) : 'Отменено.'; return; }
+    const d = res.data || {}; out.textContent = 'rc=' + (d.rc ?? 'н/д') + '\n' + String(d.stdout ?? '').slice(0, 8000) + (d.stderr ? '\n[stderr]\n' + String(d.stderr).slice(0, 4000) : '');
+  });
   renderSpec(); renderSquad(); renderTests(); renderCrit(); renderShip(); renderCasc(); renderFiles(); persist();
   try { CM = await import('../../vendor/codemirror/codemirror.js'); buildEditor(); } catch (er) { $('#cm').innerHTML = `<p class="hold-note"><nox-state status="FAIL" reason="${esc(er.message)}" compact></nox-state> Редактор не загрузился: ${esc(er.message)}</p>`; }
   probe();
