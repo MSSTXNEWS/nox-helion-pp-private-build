@@ -1,5 +1,5 @@
 .nx-mnav{position:fixed;inset:auto 0 0 0;z-index:50;display:flex;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--nox-surface,#14110c);border-top:1px solid var(--nox-line,#3a3326)}
-.nx-mnav a,.nx-mnav button{flex:1;min-height:48px;display:grid;place-items:center;font:600 12px/1 inherit;letter-spacing:.04em;color:var(--nox-text,#f3e9d2);background:none;border:0;border-radius:14px;text-decoration:none;cursor:pointer}
+.nx-mnav a,.nx-mnav button{flex:1;min-height:48px;display:grid;place-items:center;font:600 11px/1.1 inherit;letter-spacing:0;min-width:0;overflow:hidden;color:var(--nox-text,#f3e9d2);background:none;border:0;border-radius:14px;text-decoration:none;cursor:pointer}
 .nx-mnav a[aria-current="page"]{background:var(--nox-accent,#e8a33d);color:var(--nox-on-accent,#1a1203)}
 .nx-mnav a:focus-visible,.nx-mnav button:focus-visible,.nx-mnav__close:focus-visible,.nx-mnav__sheet a:focus-visible{outline:2px solid var(--nox-focus,#ffd27a);outline-offset:2px}
 .nx-mnav__sheet{width:100%;max-width:100%;margin:auto 0 0;max-height:80dvh;padding:12px 12px calc(12px + env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;background:var(--nox-surface,#14110c);color:var(--nox-text,#f3e9d2);overflow:auto}
@@ -11,3 +11,8 @@
 html[data-mnav] body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){.nx-mnav *{transition:none}}
 @media (forced-colors:active){.nx-mnav a[aria-current="page"]{outline:2px solid Highlight}}
+
+.nx-mnav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-mnav a.nx-mnav__orb{flex:0 0 56px;width:56px;min-height:56px;margin-top:-14px;border-radius:50%;background:var(--nox-accent,#e8a33d);box-shadow:0 0 0 4px var(--nox-surface,#14110c)}
+.nx-mnav__orb i{width:22px;height:22px;border-radius:50%;background:var(--nox-on-accent,#1a1203);box-shadow:inset 0 0 0 5px var(--nox-accent,#e8a33d),0 0 0 2px var(--nox-on-accent,#1a1203)}
+.nx-mnav a.nx-mnav__orb[aria-current="page"]{outline:3px solid var(--nox-focus,#ffd27a);outline-offset:1px}
