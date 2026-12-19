@@ -1,0 +1,196 @@
+/* NOX · mobile.css (MOB-102/103/107/111/112/118, 132–135): единый мобильный слой, эталон 390×844.
+   Шкала: телефон ≤600, планшет 601–1024, десктоп >1024; узкий телефон ≤389; альбом телефона — по высоте ≤500.
+   Подключать ПОСЛЕ mobile-extra.css и mobile-nav.css. Токены только читаются (--nox-*, --mk-*), tokens.css не тронут. */
+
+/* ---------- viewport / safe-area (MOB-103) ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
+#shell{min-height:100vh;min-height:100dvh}
+@supports (height:100svh){#scene,#atm{height:100svh}}
+@media (max-width:600px){
+  html,body{overflow-x:clip}
+  #view{padding-inline:max(var(--nox-pad,12px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  /* клавиатура: interactive-widget=resizes-content уже в meta; поля не прячутся под нижней панелью */
+  input,textarea,select{font-size:max(16px,1em);scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  /* нижняя панель C заменяет dock/нижний ряд кнопок на телефоне (MOB-106) */
+  html[data-mnav] nox-dock{display:none}
+  html[data-mnav] #view{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  html[data-mnav] .mk-toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  html[data-mnav] #sceneChip{inset-block-end:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ---------- цели касания ≥44 px на pointer:coarse (MOB-107) ---------- */
+@media (pointer:coarse){
+  :where(button,[role=button],a.btn,summary,select,input:not([type=hidden],[type=checkbox],[type=radio]),.nx-btn::part(base)){min-height:var(--nox-tap,44px)}
+  :where(input[type=checkbox],input[type=radio]){min-width:24px;min-height:24px}
+  :where(label:has(input[type=checkbox]),label:has(input[type=radio])){min-height:var(--nox-tap,44px);display:inline-flex;align-items:center;gap:8px}
+  nox-topbar :where(a,button){min-width:var(--nox-tap,44px);min-height:var(--nox-tap,44px)}
+  .nx-mnav a,.nx-mnav button{min-height:48px}
+}
+
+/* ---------- типографика (MOB-132): текст ≥12, подписи ≥11 ---------- */
+@media (max-width:600px){
+  .mk-tile small,.mk-tm small,.nx-mnav__sheet small{font-size:max(11px,.6875rem)}
+  nox-dock .dk-lbl,.dk-btn small{font-size:11px}
+  .ai-mic__phrases,.ai-cap,.ai-orb__cap,.nx-voice__status{font-size:max(12px,.75rem)}
+}
+@media (min-resolution:2dppx) and (max-width:600px){body{-webkit-font-smoothing:antialiased}}
+
+/* ---------- узкий телефон ≤389 (360×740) ---------- */
+@media (max-width:389px){
+  .nx-mnav{gap:2px;padding-inline:4px}
+  .nx-mnav a,.nx-mnav button{font-size:11px}
+  .nx-mnav__sheet ul{grid-template-columns:1fr}
+}
+
+/* ---------- плитки: вариант touch (data-variant=mobile) на телефоне/touch (MOB-111/113) ---------- */
+@media (max-width:600px),(pointer:coarse) and (max-width:1024px){
+  nox-market[data-variant="mobile"] .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  nox-market[data-variant="mobile"] .mk-tile{min-height:var(--nox-tap,44px);touch-action:manipulation;scroll-snap-align:start}
+  nox-market[data-variant="mobile"] .mk-shelf,nox-market[data-variant="mobile"] .mk-row{scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  nox-market[data-variant="mobile"] .mk-tile:active{transform:scale(.97)}
+  nox-market[data-variant="mobile"] .mk-tile:focus-visible{outline:3px solid var(--nox-focus,#ffd27a);outline-offset:2px}
+  /* переключатель плиток на телефоне живёт в Настройках (#nzSwitchHost), плавающий скрыт */
+  body>.nz-switch{display:none}
+}
+nox-market[data-variant="mobile"] .mk-wrap{padding-inline:max(var(--mk-pad,12px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+
+/* ---------- планшет 601–1024: вариант B, без нижней панели C (MOB-142 пересмотрен) ---------- */
+@media (min-width:601px) and (max-width:1024px){
+  #view{padding-inline:max(var(--nox-pad,16px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+  nox-market .mk-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+  .ai-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ---------- альбом телефона: высота ≤500 (MOB-102) ---------- */
+@media (max-height:500px) and (orientation:landscape){
+  #scene,#atm,#sceneChip{display:none}
+  .nx-mnav{padding-block:2px}
+  .nx-mnav a,.nx-mnav button{min-height:44px}
+  .nx-mnav__sheet{max-height:92dvh}
+  .nx-mnav__sheet ul{grid-template-columns:repeat(3,1fr)}
+  html{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
+}
+
+/* ---------- AI-панель на телефоне (DSN-201…216) ---------- */
+@media (max-width:600px){
+  .ai-grid{display:grid;grid-template-columns:1fr;gap:12px}
+  .ai-page .ai-panel{min-width:0;overflow-wrap:anywhere}
+  .ai-panel :where(button,.ai-btn,.ai-mic){min-height:var(--nox-tap,44px);min-width:var(--nox-tap,44px)}
+  .ai-panel :where(input,textarea,select){width:100%;max-width:100%}
+  .ai-panel :where(table){display:block;overflow-x:auto;max-width:100%}
+  .ai-stop{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5}
+  .ai-own__dlg,.ai-council__open{max-width:100vw}
+  .ai-own__dlg{margin:auto 0 0;width:100%;max-height:90dvh;border-radius:22px 22px 0 0}
+  .ai-mic{width:100%;justify-content:center}
+  .ai-orb{max-width:min(72vw,280px);margin-inline:auto}
+}
+
+/* ---------- голос: PTT и индикатор (MOB-119/123), ≥12 px ---------- */
+@media (max-width:600px){
+  .nx-voice__ptt{min-height:64px;font-size:16px}
+  .nx-voice__status{font-size:14px}
+  .nx-voice__row{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+.nx-voice__ptt{touch-action:none;-webkit-tap-highlight-color:transparent}
+.nx-voice__ptt[data-phase="listening"]{animation:nx-voice-pulse 1.2s ease-in-out infinite}
+@keyframes nx-voice-pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,currentColor 25%,transparent)}}
+
+/* ---------- a11y (MOB-133–135) ---------- */
+:focus-visible{outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms;animation-iteration-count:1;transition-duration:.01ms;scroll-behavior:auto}
+  .nx-voice__ptt[data-phase="listening"]{animation:none;outline:3px solid currentColor}
+}
+@media (forced-colors:active){
+  .nx-mnav,.nx-mnav__sheet{border:1px solid CanvasText;background:Canvas;color:CanvasText}
+  .nx-mnav a,.nx-mnav button,.nx-mnav__sheet li a{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}
+  .nx-mnav a[aria-current="page"]{background:Highlight;color:HighlightText;forced-color-adjust:none}
+  .nx-voice__ptt,.nx-voice__btn,.ai-mic{border:2px solid ButtonText;background:ButtonFace;color:ButtonText}
+  .nx-voice__ptt[data-phase="listening"],.ai-mic[aria-pressed="true"]{outline:3px solid Highlight}
+  .nx-voice__bar{background:Highlight}
+  :focus-visible{outline:3px solid Highlight}
+}
+@media (prefers-contrast:more){.nx-mnav,.nx-mnav__sheet li a{border-color:currentColor}}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- Save-Data / слабая сеть (MOB-131): без декоративной сцены и blur ---------- */
+html[data-save] #scene,html[data-save] #atm{display:none}
+html[data-save] nox-market .mk-tile,html[data-save] .nx-mnav,html[data-save] .aip{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* ---------- из H-M1 (h22): верх safe-area, touch-action, чат, планшет B, backdrop на плитках ---------- */
+nox-topbar{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-left:max(var(--nox-pad,12px),env(safe-area-inset-left,0px));padding-right:max(var(--nox-pad,12px),env(safe-area-inset-right,0px))}
+#sceneChip{left:max(var(--nox-pad,12px),env(safe-area-inset-left,0px))}
+button,[role=button],summary,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+nox-market .mk-track,nox-market .mk-hero-track{overscroll-behavior-x:contain}
+@media (pointer:coarse){
+  .dr-list wa-button::part(base),.hm-b,.hm-tg,.mn-i,.mn-m button,.nox-focus-exit,.nz-switch button,nox-chat .cb-btn,nox-chat .act,nox-chat #chStop::part(base),nox-market .mk-tile,nox-market .mk-chip,nox-market .mk-btn,nox-market .mk-ib{min-height:var(--nox-tap,44px)}
+  .dk-btn::part(base),nox-chat .cb-btn{min-width:var(--nox-tap,44px)}
+  nox-chat #inp{font-size:16px}
+}
+@media (min-width:601px) and (max-width:1024px){
+  nox-dock{padding-inline:max(var(--nox-pad,12px),env(safe-area-inset-left,0px)) max(var(--nox-pad,12px),env(safe-area-inset-right,0px))}
+  .dk-pill{width:100%;max-width:960px}
+  .dk-row{flex-wrap:wrap;overflow:visible;justify-content:center}
+}
+@media (max-width:600px){
+  nox-market .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  nox-market[data-variant] .mk-tile{backdrop-filter:none}
+}
+@media (max-width:360px){nox-market .mk-grid{grid-template-columns:minmax(0,1fr)}}
+html[data-mnav] .nx-ai-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- из H-M1 (h22 v2): орб-кнопка, состояния, CORE8, лист «ЕЩЁ» peek/half/full, клавиатура ---------- */
+@media (max-width:600px){
+  .nx-mnav .nx-mnav__orb {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    min-height: 64px;
+    border-radius: 50%;
+    border: 1px solid var(--nox-line-strong, #6b5a3a);
+    background: radial-gradient(circle at 50% 40%, var(--nox-accent, #e8a33d) 0, var(--nox-accent-soft, transparent) 58%, transparent 74%);
+    color: var(--nox-text, #f3e9d2);
+    font: 700 11px/1 var(--nox-font-body, system-ui);
+    letter-spacing: .06em;
+    cursor: pointer;
+  }
+  .nx-mnav .nx-mnav__orb:focus-visible { outline: 2px solid var(--nox-focus, #ffd27a); outline-offset: 2px; }
+}
+@media (max-width: 600px) {
+  .nx-mnav .nx-mnav__orb[data-state="listening"] {
+    border-color: var(--nox-accent, #e8a33d);
+    box-shadow: 0 0 0 3px var(--nox-accent-soft, transparent), 0 0 18px -4px var(--nox-accent, #e8a33d);
+  }
+  .nx-mnav .nx-mnav__orb[data-state="thinking"] { animation: h22Breath 1.6s ease-in-out infinite; }
+  @keyframes h22Breath { 50% { opacity: .6; } }
+  nox-chat .dl, nox-chat .via { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-mnav .nx-mnav__orb[data-state="thinking"] { animation: none; }
+}
+/* CORE8: радиал на весь экран (dialog сбрасывает поля браузера) */
+dialog.nx-core8 { margin: 0; padding: 0; border: 0; max-width: none; max-height: none; width: 100%; height: 100%; background: oklch(0 0 0 / .6); color: var(--nox-text, #f3e9d2); }
+dialog.nx-core8::backdrop { background: transparent; }
+.nx-core8 .mn-box { margin: auto; }
+.nx-core8__voice { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: var(--nox-tap); padding: 0 14px; border: 1px solid var(--nox-line-strong, #6b5a3a); border-radius: 999px; cursor: pointer; font: 600 13px var(--nox-font-body, system-ui); color: var(--nox-text, #f3e9d2); }
+.nx-core8__voice[aria-pressed="true"] { background: var(--nox-accent-soft, transparent); }
+.nx-core8__voice:disabled { opacity: .6; cursor: default; }
+.nx-core8__voice:focus-visible, .nx-mnav__core8:focus-visible, .nx-mnav__grip:focus-visible { outline: 2px solid var(--nox-focus, #ffd27a); outline-offset: 2px; }
+/* лист «ЕЩЁ»: ручка и три высоты */
+.nx-mnav__sheet[data-snap="peek"] { max-height: 35dvh; }
+.nx-mnav__sheet[data-snap="half"] { max-height: 60dvh; }
+.nx-mnav__sheet[data-snap="full"] { max-height: 92dvh; }
+.nx-mnav__sheet { transform: translateY(var(--h22-drag, 0px)); transition: transform .2s ease; }
+.nx-mnav__sheet[data-drag] { transition: none; }
+.nx-mnav__grip { position: relative; width: 100%; min-height: var(--nox-tap); touch-action: none; cursor: grab; }
+.nx-mnav__grip::before { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 4px; border-radius: 999px; background: var(--nox-line-strong, #6b5a3a); transform: translate(-50%, -50%); }
+.nx-mnav__core8 { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--nox-tap); margin: 0 0 8px; border: 1px solid var(--nox-line-strong, #6b5a3a); border-radius: 14px; cursor: pointer; font: 600 13px var(--nox-font-body, system-ui); color: var(--nox-text, #f3e9d2); }
+@media (prefers-reduced-motion: reduce) { .nx-mnav__sheet { transition: none; } }
+/* ключ клавиатуры открыт: нижняя панель уходит, лента и поле — в видимой зоне */
+html[data-kb="1"] .nx-mnav { display: none; }
+html[data-kb="1"] #view { padding-bottom: 12px; }
+html[data-kb="1"] #sceneChip { display: none; }
+/* экономия трафика: без фильтров размытия (MOB-131) */
+html[data-nox-save="1"] nox-market *{backdrop-filter:none;transition:none}
+nox-market .mk-tile:focus-visible,.mn-i:focus-visible{outline:2px solid var(--nox-accent,#e8a33d);outline-offset:2px}
