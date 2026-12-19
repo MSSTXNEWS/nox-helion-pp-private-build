@@ -1,1 +1,1 @@
-[{"id": "ping091-1797708146", "type": "sh", "cmd": "echo PONG ch=91 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708146}]
+[{"id": "r2b091-1797714599", "type": "sh", "cmd": "for p in 8081 8091 18091 8500; do echo \"== $p root:$(curl -s -m 4 -o /dev/null -w %{http_code} localhost:$p/)\"; done; for p in 8081 8091 18091; do echo \"== routes $p\"; curl -s -m 4 -w \"\\ncode:%{http_code}\\n\" localhost:$p/v7/health/routes | cut -c1-1200; done", "timeout": 60, "ts": 1797714599}]
