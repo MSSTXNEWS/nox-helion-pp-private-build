@@ -1,1 +1,1 @@
-[{"id": "r1c_092-1797705302", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-O05 pip temporalio; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-175 ref https://tessl.io/registry/tessl/npm-vkontakte--vk-bridge/2.15.0/files/docs/application-lifecycle.md", "timeout": 900, "ts": 1797705302}]
+[{"id": "ping092-1797708148", "type": "sh", "cmd": "echo PONG ch=92 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708148}]
