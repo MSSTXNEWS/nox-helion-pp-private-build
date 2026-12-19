@@ -10,7 +10,7 @@
 .nx-il-background-fff.nx-il-background-fff{background:#fff}
 .nx-il-border-1px-solid-var-nox-line.nx-il-border-1px-solid-var-nox-line{border:1px solid var(--nox-line)}
 .nx-il-border-collapse-collapse.nx-il-border-collapse-collapse{border-collapse:collapse}
-.nx-il-border-radius-6px.nx-il-border-radius-6px{border-radius:6px}
+.nx-il-border-radius-6px.nx-il-border-radius-6px{border-radius:var(--nox-radius)}
 .nx-il-border-style-dashed.nx-il-border-style-dashed{border-style:dashed}
 .nx-il-ch-0.nx-il-ch-0{--ch:0}
 .nx-il-display-flex.nx-il-display-flex{display:flex}
