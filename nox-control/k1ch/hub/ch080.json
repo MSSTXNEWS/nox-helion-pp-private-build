@@ -1,1 +1,1 @@
-[{"id": "ping080-1797708123", "type": "sh", "cmd": "echo PONG ch=80 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708123}]
+[{"id": "s5080-1797711211", "type": "sh", "cmd": "cd /workspace/nox; ls -la state/staging | head -25; du -sh state/staging/* 2>/dev/null | sort -h | tail -8; du -shc studii.bak.* | tail -1; ls studii.bak.1796316164 | head; ls state/int/logs; tail -n 3 state/int/done/INT_DONE_K1.tsv | cut -c1-200; wc -l state/int/done/INT_DONE_K1.tsv; df -BG /workspace|tail -1", "timeout": 90, "ts": 1797711211}]
