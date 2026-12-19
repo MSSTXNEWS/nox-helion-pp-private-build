@@ -1,0 +1,11 @@
+; ПРИМЕР (не установлен). Ставит только исполнитель, после слова владельца: cp в /etc/supervisor/conf.d/nox_ready_gen.conf; supervisorctl reread; update nox_ready_gen
+[program:nox_ready_gen]
+command=/usr/bin/nice -n 19 /usr/bin/ionice -c3 /workspace/nox/venv/bin/python -u /workspace/nox/organs/swarm/ready_task_gen.py loop --every 60 --n 300 --min-ready 50
+directory=/workspace/nox
+autostart=true
+autorestart=true
+startsecs=3
+stopasgroup=true
+killasgroup=true
+stdout_logfile=/workspace/nox/logs/pods/nox_ready_gen.log
+redirect_stderr=true
