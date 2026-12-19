@@ -13,7 +13,7 @@
 #subList:empty::before{content:'Субтитров нет: загрузите .vtt или .srt';display:block;padding:6px 8px;color:var(--nox-text-dim)}
 
 /* фокус у реплик: в wow.css .sub-c стоит all:unset, поэтому кольца фокуса нет */
-.sub-c:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px;border-radius:7px}
+.sub-c:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px;border-radius:var(--nox-radius)}
 
 /* состояние ошибки из JS (см. studio-video.js): data-state="error" на #m */
 #m[data-state="error"]{color:var(--nox-bad)}
