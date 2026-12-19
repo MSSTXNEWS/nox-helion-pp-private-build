@@ -1,1 +1,1 @@
-[{"id": "k1v-recon2", "type": "sh", "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_recon2.sh > /workspace/nox/state/k1v_recon2.txt 2>&1; head -c 5800 /workspace/nox/state/k1v_recon2.txt", "timeout": 120, "ts": 1797651515}]
+[{"id": "k1v-aud1a", "type": "sh", "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_readtsv.sh 0", "timeout": 290, "ts": 1797683915}]
