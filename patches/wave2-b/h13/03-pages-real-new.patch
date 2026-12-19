@@ -1,0 +1,182 @@
+--- a/src/pages/real-kit.js
++++ b/src/pages/real-kit.js
+@@ -0,0 +1,44 @@
++/* Общий набор для разделов на реальных данных (H13, DSN-089): карточки источника /v7/* и честные HOLD.
++   Данные — только из ответа эндпоинта (api.call → classify). Нет данных → «н/д» / HOLD с причиной, ничего не имитируется. */
++import { call } from '../api.js';
++import { TEMPLATES } from '../routes.js';
++
++export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
++export const S2 = 'панель S2 выключена (старые /api/* → 503 по MAP.md); бэкенда на S1 нет';
++
++export function kv(d) {
++  if (d == null) return '';
++  const o = d.data && typeof d.data === 'object' ? d.data : d;
++  if (Array.isArray(o)) return `<p class="dim">записей: ${o.length}</p>` + (o.length ? `<ul class="mono" style="margin:6px 0 0;padding-left:18px">${o.slice(0, 8).map((x) => `<li>${esc(typeof x === 'object' ? JSON.stringify(x).slice(0, 140) : x)}</li>`).join('')}</ul>` : '');
++  const rows = Object.entries(o).filter(([k]) => k !== 'status').slice(0, 14);
++  return rows.length ? `<dl style="display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:8px 0 0">${rows.map(([k, v]) => `<dt class="dim mono">${esc(k)}</dt><dd class="mono" style="margin:0;overflow-wrap:anywhere">${esc(typeof v === 'object' ? JSON.stringify(v).slice(0, 160) : v)}</dd>`).join('')}</dl>` : '';
++}
++
++/* карточка источника: статус берётся из ответа сервера (nox-state), тело — только при LIVE */
++export function sourceCard(id, title, ep, { method = 'GET', body, note = '' } = {}) {
++  return `<section class="panel" data-ep="${esc(id)}" data-url="${esc(ep)}" data-method="${method}" ${body ? `data-body='${esc(JSON.stringify(body))}'` : ''}>
++    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state compact></nox-state><span class="mono dim">${esc(method)} ${esc(ep)}</span></div>
++    ${note ? `<p class="dim" style="margin:6px 0 0">${note}</p>` : ''}<div class="body"></div></section>`;
++}
++
++export function holdCard(title, reason, extra = '') {
++  return `<section class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note" style="margin:8px 0 0">${esc(reason)}</p>${extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''}</section>`;
++}
++
++export async function fillSources(el, signal) {
++  await Promise.all([...el.querySelectorAll('[data-ep]')].map(async (c) => {
++    const body = c.dataset.body ? JSON.parse(c.dataset.body) : undefined;
++    const r = await call(c.dataset.url, { method: c.dataset.method, body, signal });
++    if (signal.aborted) return;
++    c.querySelector('nox-state').apply(r.cls);
++    c.querySelector('.body').innerHTML = r.cls.status === 'LIVE' ? kv(r.data) : `<p class="hold-note" style="margin:8px 0 0">${esc(r.cls.status)}: ${esc(r.cls.reason)}</p>`;
++  }));
++}
++
++/* каркас страницы: заголовок, сетка карточек; build(ctx) → массив HTML-карточек. Возвращает функцию очистки. */
++export function mountReal(el, ctx, build) {
++  const { route } = ctx, ac = new AbortController();
++  el.innerHTML = `<div class="page"><div class="page-h"><h1>${esc(route.title)}</h1><span class="chip dim mono">${route.tpl} · ${esc(TEMPLATES[route.tpl] || '')}</span></div><div class="cb" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))">${build(ctx).join('')}</div></div>`;
++  fillSources(el, ac.signal);
++  return () => ac.abort();
++}
+--- a/src/pages/real.js
++++ b/src/pages/real.js
+@@ -0,0 +1,21 @@
++/* Разделы на реальных данных /v7/* (H13, DSN-089): диспетчер по route.id к модулю раздела. Неизвестный id → HOLD. */
++import { mountReal, holdCard } from './real-kit.js';
++import * as atelier from './atelier.js';
++import * as dispatcher from './dispatcher.js';
++import * as downloads from './downloads.js';
++import * as training from './training.js';
++import * as memory from './memory.js';
++import * as hw from './hw.js';
++import * as status from './status.js';
++import * as me from './me.js';
++import * as system from './system.js';
++import * as projects from './projects.js';
++import * as install from './install.js';
++
++const MODS = { atelier, dispatcher, downloads, training, memory, hw, status, me, system, projects, install };
++
++export function mount(el, ctx) {
++  const mod = MODS[ctx.route.id];
++  if (!mod) { el.innerHTML = `<div class="page"><h1>${ctx.route.title}</h1>${holdCard(ctx.route.title, 'раздел не подключён к данным')}</div>`; return () => {}; }
++  return mountReal(el, ctx, mod.build);
++}
+--- a/src/pages/atelier.js
++++ b/src/pages/atelier.js
+@@ -0,0 +1,12 @@
++/* Ателье (графика): генератор на S2/ПК — отправка отключена честно; поля промпта работают локально. */
++import { sourceCard, holdCard } from './real-kit.js';
++export const build = () => [
++  sourceCard('g', 'Генератор графики', '/v7/graphics/status', { note: 'Мастер-промпт, позитив/негатив/общий. Отправка: POST /v7/graphics/submit → NOX_IMG; генератор на S2/ПК, на S1 его нет — кнопка отключена, пока сервер не ответит LIVE.' }),
++  `<section class="panel"><h2 style="font-size:16px">Промпт (3 поля, локально)</h2>
++    <wa-textarea label="Позитивный" rows="2" resize="auto" id="pos"></wa-textarea>
++    <wa-textarea label="Негативный" rows="2" resize="auto" id="neg"></wa-textarea>
++    <wa-textarea label="Общий (мастер)" rows="2" resize="auto" id="gen"></wa-textarea>
++    <p class="dim" style="margin:8px 0 0">Текст хранится только в этой вкладке, на сервер не уходит.</p>
++    <p style="margin-top:10px"><wa-button disabled>Отправить</wa-button> <span class="dim">HOLD: генератор недоступен на S1</span></p></section>`,
++  holdCard('Варианты 2–3 и история', 'вариантов и истории нет: отправка не работает (см. карточку генератора)'),
++];
+--- a/src/pages/dispatcher.js
++++ b/src/pages/dispatcher.js
+@@ -0,0 +1,6 @@
++/* Диспетчер: службы и апстримы — только с сервера. */
++import { sourceCard } from './real-kit.js';
++export const build = () => [
++  sourceCard('d', 'Службы (DSP)', '/v7/state/dsp_state', { note: 'Таблица служб по телеметрии сервера; граф Cytoscape строится только от этих данных.' }),
++  sourceCard('h', 'Апстримы', '/v7/health'),
++];
+--- a/src/pages/downloads.js
++++ b/src/pages/downloads.js
+@@ -0,0 +1,5 @@
++/* Загрузки: файлов и sha-квитанций на S1 нет — честный HOLD. */
++import { holdCard, S2 } from './real-kit.js';
++export const build = () => [
++  holdCard('Загрузки (карточки файлов + sha-квитанции)', S2, 'Старая страница: <a href="downloads.html" target="_blank" rel="noopener">downloads.html</a> (прямая ссылка остаётся)'),
++];
+--- a/src/pages/training.js
++++ b/src/pages/training.js
+@@ -0,0 +1,6 @@
++/* Обучение: итоги ночи — только если SLP отдаёт sleep_cycle; обучение на паузе. */
++import { sourceCard } from './real-kit.js';
++export const build = () => [
++  sourceCard('m', 'Итоги ночи (morning_report)', '/api/nox/morning', { note: 'Обучение на паузе — честно: данные покажутся, только если SLP sleep_cycle их отдаёт.' }),
++  sourceCard('e', 'Оценка (eval_top)', '/v7/state/eval_top'),
++];
+--- a/src/pages/memory.js
++++ b/src/pages/memory.js
+@@ -0,0 +1,6 @@
++/* Память: факты только из POST /memory/api (op: list); провенанс требует install_hook. */
++import { sourceCard, holdCard } from './real-kit.js';
++export const build = () => [
++  sourceCard('f', 'Факты памяти', '/memory/api', { method: 'POST', body: { op: 'list' }, note: 'Список фактов с сервера; ничего не кэшируется как «факт».' }),
++  holdCard('Провенанс «откуда я это знаю»', 'MEM provenance.install_hook не установлен — колонка provenance не заполняется'),
++];
+--- a/src/pages/hw.js
++++ b/src/pages/hw.js
+@@ -0,0 +1,10 @@
++/* CPU / GPU / VRAM: телеметрия сервера; отдельного эндпоинта нет → «н/д». Браузер — реальные поля navigator. */
++import { sourceCard } from './real-kit.js';
++const gpu = () => { try { const g = document.createElement('canvas').getContext('webgl'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'н/д'; } catch { return 'н/д'; } };
++export const build = () => [
++  sourceCard('h', 'Тело сервера (health)', '/v7/health', { note: 'Телеметрия CPU/GPU/VRAM сервера: отдельного эндпоинта нет → «н/д», графики не рисуются.' }),
++  `<section class="panel"><h2 style="font-size:16px">Это устройство (браузер)</h2><dl style="display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:8px 0 0">
++    <dt class="dim mono">ядра CPU</dt><dd class="mono" style="margin:0">${navigator.hardwareConcurrency ?? 'н/д'}</dd>
++    <dt class="dim mono">память, ГБ (≈)</dt><dd class="mono" style="margin:0">${navigator.deviceMemory ?? 'н/д'}</dd>
++    <dt class="dim mono">GPU (WebGL)</dt><dd class="mono" style="margin:0">${gpu()}</dd></dl></section>`,
++];
+--- a/src/pages/status.js
++++ b/src/pages/status.js
+@@ -0,0 +1,7 @@
++/* Статус NOX: здоровье, настроение, присутствие — каждая карточка со своим источником. */
++import { sourceCard } from './real-kit.js';
++export const build = () => [
++  sourceCard('h', 'Здоровье (/v7/health)', '/v7/health'),
++  sourceCard('m', 'Настроение', '/v7/state/mood_ui'),
++  sourceCard('p', 'Присутствие', '/presence/state'),
++];
+--- a/src/pages/me.js
++++ b/src/pages/me.js
+@@ -0,0 +1,8 @@
++/* Я / Устройство: атлас, фаза, настроение с сервера; TRAITS — HOLD до подключения папки. */
++import { sourceCard, holdCard } from './real-kit.js';
++export const build = () => [
++  sourceCard('a', 'Атлас (self_atlas)', '/v7/state/self_atlas'),
++  sourceCard('p', 'Фаза', '/v7/state/phase'),
++  sourceCard('m', 'Настроение', '/v7/state/mood_ui'),
++  sourceCard('t', 'TRAITS', '/api/traits', { note: 'Папки TRAITS нет → HOLD, точка подключения NoxTraitsPanel.mount (vendor/v7/traits).' }),
++];
+--- a/src/pages/system.js
++++ b/src/pages/system.js
+@@ -0,0 +1,7 @@
++/* Система: оценка, атлас и здоровье — только с сервера. */
++import { sourceCard } from './real-kit.js';
++export const build = () => [
++  sourceCard('e', 'Оценка (eval_top)', '/v7/state/eval_top'),
++  sourceCard('a', 'Атлас (self_atlas)', '/v7/state/self_atlas'),
++  sourceCard('h', 'Здоровье (health)', '/v7/health'),
++];
+--- a/src/pages/projects.js
++++ b/src/pages/projects.js
+@@ -0,0 +1,5 @@
++/* Проекты: список проектов на S1 не отдаётся — HOLD. */
++import { holdCard, S2 } from './real-kit.js';
++export const build = () => [
++  holdCard('Проекты', S2, 'Старая страница: <a href="projects.html" target="_blank" rel="noopener">projects.html</a> (прямая ссылка остаётся)'),
++];
+--- a/src/pages/install.js
++++ b/src/pages/install.js
+@@ -0,0 +1,6 @@
++/* Установка: версия из health; откат — только через nox-consent, сейчас HOLD. */
++import { sourceCard, holdCard, S2 } from './real-kit.js';
++export const build = () => [
++  sourceCard('v', 'Версия (health)', '/v7/health', { note: 'Версия и sha берутся из ответа сервера.' }),
++  holdCard('Установка / откат', S2 + '. Откат пойдёт через <nox-consent> (категория «ключи/удаление»)', 'Старая страница: <a href="install.html" target="_blank" rel="noopener">install.html</a>'),
++];

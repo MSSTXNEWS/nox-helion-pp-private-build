@@ -1,0 +1,116 @@
+--- a/src/market/market.js
++++ b/src/market/market.js
+@@ -1,6 +1,7 @@
+ /* <nox-market> — Маркет приложений NOX (ТЗ v2). Тулбар сверху · скролл-тело · нижнее меню.
+    Без зависимостей. Данные через provider.load(); по умолчанию реальный каталог (noxCatalog из реестра ROUTES). Макет (mock-catalog) включается только флагом ?mock=1. Модерация: поле item.moderation==='blocked' не отображается (на сервере — основной фильтр). */
+ import { noxCatalog } from './nox-catalog.js';
++import { tilesProvider } from './tiles-data.js';
+ /* макет подгружается только при ?mock=1 (dynamic import, в обычной сборке не грузится) */
+ const USE_MOCK = /[?&]mock=1(?!\d)/.test(location.href);
+ import { icon } from '../icons.js';
+@@ -22,7 +23,7 @@
+   sc() { for (let e = this.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if (o === 'auto' || o === 'scroll') return e; } return null; }
+   provider = null; data = null; tab = 'home'; chip = 'Все'; q = '';
+   connectedCallback() {
+-    this.provider ||= USE_MOCK ? { load: async () => (await import('./mock-catalog.js')).mockCatalog() } : { load: async () => noxCatalog() };
++    this.provider ||= USE_MOCK ? { load: async () => (await import('./mock-catalog.js')).mockCatalog() } : tilesProvider(() => noxCatalog());
+     this.innerHTML = `<div class="mk-off" role="status" hidden>Нет сети — показана сохранённая версия</div>
+       <div class="mk-top"><div class="mk-seg" role="group" aria-label="Разделы маркета">${TABS.map(([id, l]) => `<button data-tab="${id}" ${id === 'home' ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</div>
+       <form class="mk-search" role="search"><span aria-hidden="true">${svg('search').replace('<svg', '<svg width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.75"')}</span><input type="search" aria-label="Поиск по маркету" placeholder="Ищите приложения, подборки, ленту" autocomplete="off"></form></div>
+--- a/src/market/tiles-data.js
++++ b/src/market/tiles-data.js
+@@ -0,0 +1,94 @@
++/* H8 · адаптер данных плиток <nox-market>.
++   Источник: src/market/nox-catalog.js → noxCatalog() (реальный реестр src/routes.js, ROUTES).
++   Поставщик по умолчанию в market.js: this.provider ||= { load: async () => noxCatalog() }.
++   Модуль не импортирует проект (чтобы лежать вне дерева): каталог передаётся аргументом.
++   Нет данных ≠ 0: поля без источника = null и помечены state.
++   OWNER_DECISION: price / image / badge — данных в проекте нет (см. RESULT.md). */
++
++/* Схема плитки. Поля price/image/badge = null, пока владелец не даст источник. */
++export const TILE_SCHEMA = Object.freeze({
++  id: 'string',        // = item.id (маршрут раздела)
++  title: 'string',     // = item.name (r.title из ROUTES)
++  subtitle: 'string',  // = item.genre (категория из GENRE)
++  price: 'null',       // OWNER_DECISION: нет источника (в каталоге цен нет, решение владельца — не показывать)
++  image: 'null',       // OWNER_DECISION: нет источника; плитка показывает иконку item.icon (Tabler-имя из ROUTES)
++  icon: 'string|null', // = item.icon (реальный источник визуала сегодня)
++  badge: 'null',       // OWNER_DECISION: item.badges в реальном каталоге всегда []
++  href: 'string',      // = item.href ('#/' + id) — реальный маршрут раздела
++  hue: 'number',       // = item.hue (детерминированный от id)
++  state: 'string'      // 'ok' | 'no-data' — для скелетона/плейсхолдера
++});
++
++/* Текст состояния «нет данных» для UI (не выдуманное значение). */
++export const NO_DATA_LABEL = 'Нет данных';
++
++/* Одна запись каталога → плитка по схеме (поля схемы + поля, которые market.js читает сегодня:
++   name/genre/desc/status/badges/hue/icon/href). Мок-записи отбрасываются. */
++export function toTile(item) {
++  if (!item || item.mock === true || item.status === 'mock') return null;
++  const icon = typeof item.icon === 'string' && item.icon ? item.icon : null;
++  const href = typeof item.href === 'string' && item.href ? item.href : '#/' + item.id;
++  const hue = Number.isFinite(item.hue) ? item.hue : 220;
++  const title = String(item.name ?? '');
++  const subtitle = String(item.genre ?? '');
++  return {
++    id: String(item.id),
++    title,
++    subtitle,
++    price: null,
++    image: null,
++    icon,
++    badge: null,
++    href,
++    hue,
++    state: icon ? 'ok' : 'no-data',
++    // поля совместимости с market.js (его текущий контракт):
++    name: title,
++    genre: subtitle,
++    status: item.status ?? 'module',
++    desc: item.desc ?? null,
++    badges: [],
++    moderation: item.moderation
++  };
++}
++
++/* Каталог целиком (результат noxCatalog()) → { hero, chips, shelves, collections, feed }.
++   Полки/категории берутся из каталога как есть; shelves[].items — плитки по схеме. */
++export function toTilesCatalog(catalog) {
++  const shelves = (catalog?.shelves || []).map((s) => ({
++    id: s.id,
++    title: s.title,
++    items: (s.items || []).map(toTile).filter(Boolean)
++  }));
++  const hero = (catalog?.hero || []).map((h) => ({
++    id: h.id,
++    title: h.title,
++    text: h.text,
++    hue: Number.isFinite(h.hue) ? h.hue : 220,
++    appId: h.appId,
++    href: '#/' + h.appId,
++    image: null,           // OWNER_DECISION: нет источника обложки
++    state: 'ok'
++  }));
++  return {
++    hero,
++    chips: [...(catalog?.chips || [])],
++    shelves,
++    collections: [],       // в реальном каталоге пусто (нет источника)
++    feed: []               // в реальном каталоге пусто (нет источника)
++  };
++}
++
++/* Провайдер для <nox-market>: provider.load(signal) → данные в формате market.js.
++   Передайте функцию, которая возвращает noxCatalog() (сам проект импортирует её).
++   Пример в проекте: provider = { load: async () => toTilesCatalog(noxCatalog()) }.
++   market.js при этом читает только поля, которые он сегодня использует (name/genre/icon/href/hue). */
++export function tilesProvider(getCatalog) {
++  return {
++    async load(signal) {
++      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
++      const catalog = await getCatalog();
++      return toTilesCatalog(catalog);
++    }
++  };
++}
