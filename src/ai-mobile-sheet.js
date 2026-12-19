@@ -3,6 +3,7 @@
 // Добавлено здесь: ECO-гейт хаптики, STOP/barge-in тапом по орбу, события nox:voice-state и nox:voice-transcript.
 // Текст распознанной речи уходит событием; эндпоинта отправки в чат в каноне нет, поэтому здесь ничего не отправляется.
 import { mountAiPanel } from './ai-mobile-panel.js';
+import { call } from './api.js';
 import { createVoice } from './voice/index.js';
 import { ecoGatedNav, orbTapAction, attachListenButton } from './voice-extras.js';
 
@@ -64,7 +65,16 @@ function mount() {
   const detachListen = attachListenButton(listen, { getText: lastReply, voice });
   const repaint = () => document.dispatchEvent(new CustomEvent('nox:voice-state', { detail: voice.getState() }));
   document.addEventListener('nox:busy', repaint);
-  fab.addEventListener('click', () => panel.open('half'));
+  /* статус голоса сервера K1: GET /v7/voice/status (TTS-движки, Smart Turn); нет ответа → честное «нет данных» */
+  const vstat = document.createElement('p'); vstat.className = 'nx-vstat ph-dim'; vstat.setAttribute('role', 'status'); vstat.textContent = 'Статус голоса сервера: проверяем…';
+  body.append(vstat);
+  const loadVs = async () => {
+    const r = await call('/v7/voice/status', { timeout: 6000 });
+    if (r.cls?.status !== 'LIVE') { vstat.textContent = 'Голос сервера: нет данных (' + (r.cls?.reason || r.cls?.status || 'нет ответа') + ')'; return; }
+    const d = r.data || {}, t = d.tts ?? d.tts_engines, list = Array.isArray(t) ? t.map((x) => (typeof x === 'string' ? x : x?.name)).filter(Boolean) : [];
+    vstat.textContent = (list.length ? 'TTS: ' + list.join(', ') : 'TTS: нет данных') + ' · Smart Turn: ' + (d.smart_turn != null ? (d.smart_turn ? 'вкл' : 'выкл') : 'нет данных');
+  };
+  fab.addEventListener('click', () => { panel.open('half'); loadVs(); });
   document.body.append(fab);
   document.addEventListener('click', onOrbClick, true);
   document.addEventListener('nox:ai-sheet-toggle', onToggle);
