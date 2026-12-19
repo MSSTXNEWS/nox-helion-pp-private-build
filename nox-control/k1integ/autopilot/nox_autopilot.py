@@ -18,6 +18,10 @@ PROC = pathlib.Path(os.environ.get("NOX_PROC", "/proc"))
 SWAP = os.environ.get("NOX_SWAP_URL", "http://127.0.0.1:8290")
 
 
+class ActionSkip(Exception):
+    """Осознанный пропуск (off-флаг, diag-блокер): не провал, cons_fail не растёт."""
+
+
 class ActionFail(Exception):
     pass
 
@@ -159,6 +163,9 @@ class Autopilot:
             self.led(aid, kind, "DONE", rc); self.cons_fail = 0; return "DONE"
         except Halt as h:
             self.led(aid, kind, "ABORTED_" + h.why, None, "halt"); raise
+        except ActionSkip as e:
+            if not self._seen(aid, "SKIPPED"): self.led(aid, kind, "SKIPPED", None, str(e))
+            return "SKIPPED"
         except ActionFail as e:
             self.led(aid, kind, "FAILED", None, str(e)); self.cons_fail += 1; return "FAILED"
         except Exception as e:
@@ -194,11 +201,11 @@ class Autopilot:
         if st not in ("STOPPED", "EXITED", "FATAL", "BACKOFF"): raise ActionFail("state:" + st)
         self.R.guard_stop()
         if (self.root / "state" / (prog + ".off")).exists() or (prog == "nox_selfheal" and (self.root / "state/selfheal.off").exists()):
-            raise ActionFail("off_flag_present")  # намеренно отключено — флаг снимает только владелец
+            raise ActionSkip("off_flag_present")  # намеренно отключено — флаг снимает только владелец
         if prog in ("nox_selfheal", "nox_model_manager"):
             sys.path.insert(0, str(self.root / "ops/health")); import importlib, diag_stopped as D; importlib.reload(D)
             d = D.diag_one(prog)
-            if not d["safe_to_start"]: raise ActionFail("diag_blockers:%s" % ",".join(d["blockers"]))
+            if not d["safe_to_start"]: raise ActionSkip("diag_blockers:%s" % ",".join(d["blockers"]))
         ok_res, bad = self.reserves_ok(self.resources(), ("ram", "ssd"))
         if not ok_res: raise ActionFail("reserves:" + ",".join(bad))
         rc, out, err = run([SUPCTL, "start", prog], 60); self.sleep(8); st2, raw2 = self.sup_state(prog)

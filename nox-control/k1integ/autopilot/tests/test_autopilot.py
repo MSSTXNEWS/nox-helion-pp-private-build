@@ -1,6 +1,9 @@
 import hashlib, http.server, json, os, pathlib, shutil, stat, sys, tempfile, threading, time, unittest
 A = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(A)); K = A.parent
+_FAKE = pathlib.Path(tempfile.mkdtemp()) / "fake_supervisorctl.sh"
+_FAKE.write_text("#!/bin/bash\n# тесты не трогают боевой supervisor\n[ \"$1\" = status ] && echo \"${2:-x} RUNNING pid 1, uptime 0:00:10\"\nexit 0\n"); os.chmod(_FAKE, 0o755)
+os.environ["NOX_SUPERVISORCTL"] = str(_FAKE)  # до импорта nox_autopilot (SUPCTL читается на импорте)
 import rails, nox_autopilot as N
 
 class Clock:
@@ -27,6 +30,12 @@ def make(files=None, **over):
     clk = Clock(); ap = N.Autopilot(root, gp, pin, clock=clk, sleep=lambda x: None); ap.srv = sv; ap.clk = clk; return ap, root, port
 
 class T(unittest.TestCase):
+    def test_off_flag_is_skipped_not_failed(self):
+        ap, root, _ = make(); (root / "state").mkdir(exist_ok=True); (root / "state/selfheal.off").write_text("")
+        N.SUPCTL = str(_FAKE); orig = ap.sup_state; ap.sup_state = lambda prog: ("STOPPED", prog + " STOPPED")
+        st = ap.act({"id": "restart:nox_selfheal:t", "kind": "restart_service", "params": {"program": "nox_selfheal"}})
+        self.assertEqual(st, "SKIPPED"); self.assertEqual(ap.cons_fail, 0); ap.sup_state = orig
+
     def test_stop(self):
         ap, root, _ = make(); (root / "channel/STOP").touch(); before = sorted(os.listdir(root / "channel"))
         self.assertEqual(ap.step(), "HALTED_STOP")
@@ -138,7 +147,7 @@ class T(unittest.TestCase):
     def test_restart_guards(self):
         ap, root, _ = make(); fake = root / "sup.sh"; fake.write_text("#!/bin/sh\ncase \"$1\" in status) echo \"$2 STOPPED Dec 18\";; esac\n"); fake.chmod(0o755); N.SUPCTL = str(fake)
         (root / "state").mkdir(exist_ok=True); (root / "state/nox_fake.off").touch()
-        self.assertEqual(ap.act({"id": "r1", "kind": "restart_service", "params": {"program": "nox_fake"}}), "FAILED")
+        self.assertEqual(ap.act({"id": "r1", "kind": "restart_service", "params": {"program": "nox_fake"}}), "SKIPPED")
         self.assertIn("off_flag", ap.ledger_rows()[-1]["note"])
     def test_workers(self):
         ap, root, _ = make(); (root / "sw.conf").write_text('[program:nox_swarm_100ch]\ncommand=x\nenvironment=A="1"\n')
