@@ -1,0 +1,1 @@
+[{"id": "h045-1797687278", "type": "sh", "cmd": "cd /workspace/nox/services/nox_svc; for f in life selfheal selfimprove swap absorb advisor_scan autorules; do echo \"=== $f\"; head -60 $f.py | cut -c1-180; done | head -330", "timeout": 60, "ts": 1797687278}]
