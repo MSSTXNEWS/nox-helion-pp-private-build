@@ -1,0 +1,1 @@
+[{"id": "lane-gem1", "type": "sh", "cmd": "sed -n '84,100p;108,150p' /workspace/nox/organs/channels/gem_bridge.py | cut -c1-200; ls /workspace/nox/channel | head -20", "timeout": 20, "ts": 1797639680}]
