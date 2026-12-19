@@ -1,1 +1,1 @@
-[{"id": "hping000-1797687239", "type": "sh", "cmd": "date -u +%T; uptime | cut -c1-60; nvidia-smi --query-gpu=memory.used --format=csv,noheader", "timeout": 30, "ts": 1797687239}]
+[{"id": "t0_000-1797704637", "type": "sh", "cmd": "df -BG /workspace | tail -1; ls /workspace/nox/ready_dl_20261219 2>&1 | head; ls /workspace/nox/ready_site 2>&1 | head; ls /home/claude/wunified 2>&1|head -3", "timeout": 90, "ts": 1797704637}]
