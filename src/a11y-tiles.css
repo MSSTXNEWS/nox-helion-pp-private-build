@@ -1,0 +1,54 @@
+/* A11y-слой для плиток (H4). Подключать ПОСЛЕ src/tiles-market.css: правила того же веса выигрывают по порядку.
+   Не меняет --mk-* и data-variant. Новых !important нет.
+   Фокус: --nox-focus по умолчанию #6aa0ff (контраст 6.13:1 к фону #222). На светлой теме задать --nox-focus:#1d4ed8 (6.70:1 к #fff). */
+
+/* Фокус-кольцо: ≥3px по периметру, контраст ≥3:1 к соседнему фону (WCAG 2.2 2.4.13) */
+.nz-switch button:focus-visible,
+nox-market .mk-tile:focus-visible,
+nox-market :is(a,button,[tabindex]):focus-visible{
+  outline:3px solid var(--nox-focus,#6aa0ff);
+  outline-offset:3px;
+}
+
+/* Состояние выбора: aria-checked (radio) — тот же вид, что и у прежнего aria-pressed */
+.nz-switch button[aria-checked="true"]{
+  background:var(--nox-accent,#6aa0ff);
+  color:oklch(.16 .02 var(--h,260));
+}
+.nz-switch button{min-height:44px;min-width:44px}
+
+/* Экранный текст для aria-live (смена варианта объявляется, место не занимает) */
+.nz-switch-live{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;
+}
+
+/* Движение: убрать переходы и смещения у плиток и переключателя */
+@media (prefers-reduced-motion:reduce){
+  .nz-switch,
+  .nz-switch button,
+  nox-market[data-variant] .mk-tile{transition-duration:0s;animation:none;scroll-behavior:auto}
+  nox-market[data-variant] .mk-tile:hover,
+  nox-market[data-variant] .mk-tile:focus-visible{transform:none}
+}
+
+/* Больше контраста: толще границы, явные цвета текста/рамки */
+@media (prefers-contrast:more){
+  .nz-switch{border:2px solid currentColor;background:Canvas}
+  .nz-switch button{color:CanvasText;border:1px solid currentColor}
+  .nz-switch button[aria-checked="true"]{background:Highlight;color:HighlightText;border-color:Highlight}
+  nox-market[data-variant] .mk-tile{border:2px solid currentColor;background:Canvas;color:CanvasText;backdrop-filter:none}
+}
+
+/* Forced colors (Windows High Contrast): системные цвета, без фоновых градиентов и теней */
+@media (forced-colors:active){
+  .nz-switch{forced-color-adjust:none;background:Canvas;border:2px solid CanvasText}
+  .nz-switch button{forced-color-adjust:none;background:ButtonFace;color:ButtonText;border:1px solid ButtonText}
+  .nz-switch button[aria-checked="true"]{background:Highlight;color:HighlightText;border-color:Highlight}
+  .nz-switch button:focus-visible{outline:3px solid Highlight;outline-offset:3px}
+  nox-market[data-variant] .mk-tile{background:Canvas;color:CanvasText;border:2px solid CanvasText;box-shadow:none;backdrop-filter:none}
+  nox-market[data-variant] .mk-tile:hover{box-shadow:none;transform:none}
+  nox-market[data-variant] .mk-tile:focus-visible{outline:3px solid Highlight;outline-offset:3px}
+  nox-market[data-variant] .mk-tile a,
+  nox-market[data-variant] .mk-tile button{color:LinkText}
+}

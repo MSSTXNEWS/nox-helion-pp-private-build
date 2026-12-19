@@ -13,3 +13,9 @@ nox-market[data-variant="mobile"] .mk-tile{min-height:44px}
 .nz-switch button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .nz-switch button[aria-pressed="true"]{background:var(--nox-accent,#6aa0ff);color:oklch(.16 .02 var(--h,260))}
 .nz-switch button:focus-visible{outline:2px solid var(--nox-accent,#6aa0ff);outline-offset:2px}
+/* H1 · контраст (WCAG 1.4.3 текст 4.5:1, 1.4.11 UI 3:1). Только правки под nox-market[data-variant]; токены и market.css не тронуты. */
+nox-market[data-variant] .mk-col{position:relative;isolation:isolate}
+nox-market[data-variant] .mk-col::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#0006}
+nox-market[data-variant] .mk-ico i{color:#000}
+nox-market[data-variant] .mk-slide p{color:#fff}
+nox-market[data-variant] .mk-dots button:not([aria-current=true]){background:var(--mk-dim)}

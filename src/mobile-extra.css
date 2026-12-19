@@ -1,0 +1,81 @@
+/* H3 · mobile-extra.css — мобильные дополнения для <nox-market> и общих оболочек (nox-dock, nox-topbar, #view).
+   Подключать ПОСЛЕ market/market.css, tiles-market.css, shell.css. Файл только добавляет правила, ничего не переопределяет в токенах.
+   Токены: --nox-* из src/tokens.css (читаются, не меняются); --mk-* объявлены на nox-market в market/market.css (не в tokens.css).
+   Единственные «новые» значения — env(safe-area-inset-*) и dvh/vh-фолбэки: это CSS-функции/единицы, не дизайн-токены.
+   Брейкпоинты: ≤1180 (планшет, шапка/плитки), ≤768 (телефон: тапы, нижняя зона, сетка), ≤390 (узкий телефон: 2 колонки плиток). */
+
+/* ---------- ≤1180: планшет ---------- */
+@media (max-width:1180px){
+  nox-market .mk-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--mk-tile)),1fr))}
+  nox-market .mk-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nox-market .mk-hero{padding-inline:0}
+}
+
+/* ---------- ≤768: телефон ---------- */
+@media (max-width:768px){
+  /* safe-area по бокам: вырез / скругления экрана не перекрывают текст и кнопки */
+  nox-market .mk-wrap{
+    padding-left:max(var(--mk-pad),env(safe-area-inset-left,0px));
+    padding-right:max(var(--mk-pad),env(safe-area-inset-right,0px));
+    /* нижняя зона: последняя полка не уходит под нижнюю навигацию / тост */
+    padding-bottom:calc(var(--mk-dock) + env(safe-area-inset-bottom,0px));
+  }
+  nox-market .mk-top{margin-inline:calc(var(--mk-pad) * -1)}
+  nox-market .mk-search{height:var(--nox-tap)}
+  nox-market .mk-search input{min-height:var(--nox-tap)}
+  nox-market .mk-btn,
+  nox-market a.mk-btn{min-height:var(--nox-tap)}
+  nox-market .mk-chip{min-height:var(--nox-tap)}
+  nox-market .mk-seg button{min-height:var(--nox-tap)}
+  nox-market .mk-shelf-h .go{min-width:var(--nox-tap);min-height:var(--nox-tap)}
+  nox-market .mk-ib{width:var(--nox-tap);height:var(--nox-tap)}
+  /* точки карусели: видимый размер не меняем, зона нажатия — 44×44 */
+  nox-market .mk-dots button{position:relative}
+  nox-market .mk-dots button::after{content:"";position:absolute;left:50%;top:50%;width:var(--nox-tap);height:var(--nox-tap);transform:translate(-50%,-50%)}
+  nox-market .mk-slide{min-height:200px;padding-inline:18px}
+  nox-market .mk-cols{grid-template-columns:1fr}
+  /* всплывающая карточка и тост: учитывают safe-area и высоту видимой области */
+  /* --mk-dock объявлен на nox-market; вне него используем запасное значение, иначе объявление недействительно */
+  /* .mk-pop позиционируется JS через inline top/left, поэтому bottom не задаём (иначе растянет карточку) */
+  nox-market .mk-pop{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}
+  :root .mk-toast{bottom:calc(var(--mk-dock,132px) + 16px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 2 * var(--nox-pad))}
+
+  /* общие оболочки: нижняя навигация и тап-зоны */
+  nox-dock{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  nox-dock .dk-btn::part(base){min-height:var(--nox-tap);min-width:var(--nox-tap)}
+  nox-topbar button,
+  nox-topbar .tb-logo{min-height:var(--nox-tap)}
+  #view{
+    padding-left:max(var(--nox-pad),env(safe-area-inset-left,0px));
+    padding-right:max(var(--nox-pad),env(safe-area-inset-right,0px));
+    /* контент прокручивается выше нижней навигации, а не под ней */
+    padding-bottom:calc(var(--mk-dock,132px) + env(safe-area-inset-bottom,0px));
+  }
+}
+
+/* ---------- ≤390: узкий телефон, плитки в 2 колонки ---------- */
+@media (max-width:390px){
+  nox-market .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  nox-market .mk-grid .mk-tile{width:100%;min-width:0}
+  nox-market .mk-tile{width:100%;min-width:0;flex:0 0 auto}
+  nox-market .mk-tm{min-height:0;padding:8px 10px 10px}
+  nox-market .mk-tm b{font-size:14px}
+  nox-market .mk-h1{font-size:22px}
+  nox-market .mk-slide h2{font-size:22px}
+  nox-market .mk-wrap{gap:20px}
+}
+
+/* ---------- тач-устройства без hover ---------- */
+@media (hover:none){
+  nox-market .mk-tile:hover{transform:none;border-color:var(--mk-line)}
+  nox-market .mk-tile:active{transform:scale(.98)}
+  nox-market .mk-ib:hover{background:none;color:var(--mk-dim)}
+  nox-market .mk-chip:active,
+  nox-market .mk-seg button:active{background:var(--mk-s2)}
+  nox-market .mk-tile,nox-market .mk-chip{-webkit-tap-highlight-color:transparent}
+}
+
+/* ---------- reduced motion: без рывков на тач-жестах ---------- */
+@media (prefers-reduced-motion:reduce){
+  nox-market .mk-tile:active{transform:none}
+}
