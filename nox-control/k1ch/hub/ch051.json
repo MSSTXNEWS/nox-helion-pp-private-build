@@ -1,1 +1,1 @@
-[{"id": "ia51a051-1797715489", "type": "sh", "cmd": "cd /workspace/nox && for d in organs services/nox_svc bin ops advisors; do echo \"== $d\"; find $d -maxdepth 2 -type f -printf \"%s %p\\n\" 2>/dev/null | sort -k2 | head -80; done", "timeout": 120, "ts": 1797715489}]
+[{"id": "ia051-1797716772", "type": "sh", "cmd": "du -sh /root/.cache /root/.npm 2>/dev/null; ls /root/.cache 2>/dev/null | head -30; echo; ls /root/.npm 2>/dev/null | head -30", "timeout": 120, "ts": 1797716772}]
