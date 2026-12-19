@@ -1,1 +1,1 @@
-[{"id": "lane-sw2", "type": "sh", "cmd": "timeout 200 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swap2.sh 2>&1", "timeout": 220, "ts": 1797635246}]
+[{"id": "k1g-sm1r", "type": "sh", "cmd": "sleep 100; cat /workspace/nox/state/k1g/smoke1.json 2>&1 | head -c 4500; echo; tail -5 /workspace/nox/state/k1g/smoke1.log | cut -c1-300; tail -5 /workspace/nox/logs/nox_gmedia.err.log | cut -c1-300", "timeout": 120, "ts": 1797683272}]
