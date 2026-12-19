@@ -1,1 +1,1 @@
-[{"id": "r1c_060-1797705223", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-V15 pip whisperx; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-136 ref https://arxiv.org/pdf/2607.03726; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py MEG-044 verify pip:yt-dlp", "timeout": 900, "ts": 1797705223}]
+[{"id": "ping060-1797708081", "type": "sh", "cmd": "echo PONG ch=60 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708081}]
