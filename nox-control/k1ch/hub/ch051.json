@@ -1,1 +1,1 @@
-[{"id": "ping051-1797708054", "type": "sh", "cmd": "echo PONG ch=51 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708054}]
+[{"id": "s2k051-1797709742", "type": "sh", "cmd": "cd /workspace/nox/web/pkg/server; sed -n 380,415p service_routes_v7.py; sed -n 466,476p service_routes_v7.py; sed -n 608,620p service_routes_v7.py; sed -n 690,706p service_routes_v7.py; grep -n 'state_root\\s*=' service_routes_v7.py | head -3", "timeout": 100, "ts": 1797709742}]
