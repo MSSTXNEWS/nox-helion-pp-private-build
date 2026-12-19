@@ -1,0 +1,1 @@
+[{"id": "codec1027-1797691468", "type": "sh", "cmd": "cd /workspace/nox/accel/nox_codec && ls -la && wc -l *.py 2>/dev/null | tail -5; grep -n 'ACK\\|ERR\\|OP_' *.py | head -50", "timeout": 30, "ts": 1797691468}]
