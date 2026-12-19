@@ -1,0 +1,2 @@
+[{"id":"k1x-st1","type":"sh","cmd":"timeout 30 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_smartturn.sh 2>&1","timeout":40,"ts":1797644800},
+{"id":"k1x-garak1","type":"sh","cmd":"timeout 30 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_garak.sh 2>&1","timeout":40,"ts":1797644801}]
