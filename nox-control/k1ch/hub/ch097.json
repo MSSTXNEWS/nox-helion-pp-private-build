@@ -1,1 +1,1 @@
-[{"id": "ping097-1797708158", "type": "sh", "cmd": "echo PONG ch=97 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708158}]
+[{"id": "r2h097-1797714744", "type": "sh", "cmd": "sed -n \"60,200p\" /workspace/nox/ops/web_chat_auth/Caddyfile | sed -E \"s/(Token|token|Bearer)[ =:]+[A-Za-z0-9._-]{12,}/\\1 <r>/g\" | cut -c1-200", "timeout": 60, "ts": 1797714744}]
