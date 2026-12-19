@@ -1,1 +1,1 @@
-[{"id": "lane-ping2", "type": "safe", "cmd": "date", "timeout": 20, "ts": 1797636118}]
+[{"id": "k1v-recon3", "type": "sh", "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_recon3.sh > /workspace/nox/state/k1v_recon3.txt 2>&1; head -c 5900 /workspace/nox/state/k1v_recon3.txt", "timeout": 120, "ts": 1797651645}]
