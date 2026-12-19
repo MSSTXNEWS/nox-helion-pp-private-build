@@ -18,9 +18,6 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
   html[data-mnav] .mk-toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   html[data-mnav] #sceneChip{inset-block-end:calc(76px + env(safe-area-inset-bottom,0px))}
 }
-/* клавиатура открыта (visualViewport ставит data-kbd): панель не едет вверх */
-html[data-kbd] .nx-mnav{display:none}
-html[data-kbd][data-mnav] #view{padding-bottom:12px}
 
 /* ---------- цели касания ≥44 px на pointer:coarse (MOB-107) ---------- */
 @media (pointer:coarse){
@@ -70,7 +67,6 @@ nox-market[data-variant="mobile"] .mk-wrap{padding-inline:max(var(--mk-pad,12px)
   #scene,#atm,#sceneChip{display:none}
   .nx-mnav{padding-block:2px}
   .nx-mnav a,.nx-mnav button{min-height:44px}
-  .nx-mnav a.nx-mnav__orb{margin-top:0;flex-basis:48px;width:48px;min-height:48px}
   .nx-mnav__sheet{max-height:92dvh}
   .nx-mnav__sheet ul{grid-template-columns:repeat(3,1fr)}
   html{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
@@ -100,11 +96,6 @@ nox-market[data-variant="mobile"] .mk-wrap{padding-inline:max(var(--mk-pad,12px)
 .nx-voice__ptt[data-phase="listening"]{animation:nx-voice-pulse 1.2s ease-in-out infinite}
 @keyframes nx-voice-pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,currentColor 25%,transparent)}}
 
-/* ---------- жесты: визуальная обратная связь листа (MOB-109) ---------- */
-.nx-mnav__sheet{touch-action:pan-y;overscroll-behavior:contain;transition:transform .2s ease}
-.nx-mnav__sheet[data-drag]{transition:none}
-.nx-mnav__sheet::before{content:"";display:block;width:40px;height:4px;margin:0 auto 8px;border-radius:2px;background:var(--nox-line,#3a3326)}
-
 /* ---------- a11y (MOB-133–135) ---------- */
 :focus-visible{outline-offset:2px}
 @media (prefers-reduced-motion:reduce){
@@ -115,8 +106,6 @@ nox-market[data-variant="mobile"] .mk-wrap{padding-inline:max(var(--mk-pad,12px)
   .nx-mnav,.nx-mnav__sheet{border:1px solid CanvasText;background:Canvas;color:CanvasText}
   .nx-mnav a,.nx-mnav button,.nx-mnav__sheet li a{border:1px solid ButtonText;color:ButtonText;background:ButtonFace}
   .nx-mnav a[aria-current="page"]{background:Highlight;color:HighlightText;forced-color-adjust:none}
-  .nx-mnav a.nx-mnav__orb{border:2px solid Highlight;background:Canvas;box-shadow:none}
-  .nx-mnav__orb i{background:Highlight;box-shadow:none}
   .nx-voice__ptt,.nx-voice__btn,.ai-mic{border:2px solid ButtonText;background:ButtonFace;color:ButtonText}
   .nx-voice__ptt[data-phase="listening"],.ai-mic[aria-pressed="true"]{outline:3px solid Highlight}
   .nx-voice__bar{background:Highlight}
@@ -150,3 +139,58 @@ nox-market .mk-track,nox-market .mk-hero-track{overscroll-behavior-x:contain}
 }
 @media (max-width:360px){nox-market .mk-grid{grid-template-columns:minmax(0,1fr)}}
 html[data-mnav] .nx-ai-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- из H-M1 (h22 v2): орб-кнопка, состояния, CORE8, лист «ЕЩЁ» peek/half/full, клавиатура ---------- */
+@media (max-width:600px){
+  .nx-mnav .nx-mnav__orb {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    min-height: 64px;
+    border-radius: 50%;
+    border: 1px solid var(--nox-line-strong, #6b5a3a);
+    background: radial-gradient(circle at 50% 40%, var(--nox-accent, #e8a33d) 0, var(--nox-accent-soft, transparent) 58%, transparent 74%);
+    color: var(--nox-text, #f3e9d2);
+    font: 700 11px/1 var(--nox-font-body, system-ui);
+    letter-spacing: .06em;
+    cursor: pointer;
+  }
+  .nx-mnav .nx-mnav__orb:focus-visible { outline: 2px solid var(--nox-focus, #ffd27a); outline-offset: 2px; }
+}
+@media (max-width: 600px) {
+  .nx-mnav .nx-mnav__orb[data-state="listening"] {
+    border-color: var(--nox-accent, #e8a33d);
+    box-shadow: 0 0 0 3px var(--nox-accent-soft, transparent), 0 0 18px -4px var(--nox-accent, #e8a33d);
+  }
+  .nx-mnav .nx-mnav__orb[data-state="thinking"] { animation: h22Breath 1.6s ease-in-out infinite; }
+  @keyframes h22Breath { 50% { opacity: .6; } }
+  nox-chat .dl, nox-chat .via { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-mnav .nx-mnav__orb[data-state="thinking"] { animation: none; }
+}
+/* CORE8: радиал на весь экран (dialog сбрасывает поля браузера) */
+dialog.nx-core8 { margin: 0; padding: 0; border: 0; max-width: none; max-height: none; width: 100%; height: 100%; background: oklch(0 0 0 / .6); color: var(--nox-text, #f3e9d2); }
+dialog.nx-core8::backdrop { background: transparent; }
+.nx-core8 .mn-box { margin: auto; }
+.nx-core8__voice { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: var(--nox-tap); padding: 0 14px; border: 1px solid var(--nox-line-strong, #6b5a3a); border-radius: 999px; cursor: pointer; font: 600 13px var(--nox-font-body, system-ui); color: var(--nox-text, #f3e9d2); }
+.nx-core8__voice[aria-pressed="true"] { background: var(--nox-accent-soft, transparent); }
+.nx-core8__voice:disabled { opacity: .6; cursor: default; }
+.nx-core8__voice:focus-visible, .nx-mnav__core8:focus-visible, .nx-mnav__grip:focus-visible { outline: 2px solid var(--nox-focus, #ffd27a); outline-offset: 2px; }
+/* лист «ЕЩЁ»: ручка и три высоты */
+.nx-mnav__sheet[data-snap="peek"] { max-height: 35dvh; }
+.nx-mnav__sheet[data-snap="half"] { max-height: 60dvh; }
+.nx-mnav__sheet[data-snap="full"] { max-height: 92dvh; }
+.nx-mnav__sheet { transform: translateY(var(--h22-drag, 0px)); transition: transform .2s ease; }
+.nx-mnav__sheet[data-drag] { transition: none; }
+.nx-mnav__grip { position: relative; width: 100%; min-height: var(--nox-tap); touch-action: none; cursor: grab; }
+.nx-mnav__grip::before { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 4px; border-radius: 999px; background: var(--nox-line-strong, #6b5a3a); transform: translate(-50%, -50%); }
+.nx-mnav__core8 { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--nox-tap); margin: 0 0 8px; border: 1px solid var(--nox-line-strong, #6b5a3a); border-radius: 14px; cursor: pointer; font: 600 13px var(--nox-font-body, system-ui); color: var(--nox-text, #f3e9d2); }
+@media (prefers-reduced-motion: reduce) { .nx-mnav__sheet { transition: none; } }
+/* ключ клавиатуры открыт: нижняя панель уходит, лента и поле — в видимой зоне */
+html[data-kb="1"] .nx-mnav { display: none; }
+html[data-kb="1"] #view { padding-bottom: 12px; }
+html[data-kb="1"] #sceneChip { display: none; }
+/* экономия трафика: без фильтров размытия (MOB-131) */
+html[data-nox-save="1"] nox-market *{backdrop-filter:none;transition:none}
+nox-market .mk-tile:focus-visible,.mn-i:focus-visible{outline:2px solid var(--nox-accent,#e8a33d);outline-offset:2px}

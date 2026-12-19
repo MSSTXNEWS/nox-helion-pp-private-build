@@ -100,3 +100,4 @@ class NoxMarket extends HTMLElement {
 }
 if (!customElements.get('nox-market')) customElements.define('nox-market', NoxMarket);
 export { NoxMarket };
+import('../tiles-status.js').then((m) => m.start()).catch(() => { /* без статусов плитки остаются «Нет данных» */ });
