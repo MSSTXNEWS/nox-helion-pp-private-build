@@ -1,0 +1,1 @@
+[{"id": "h047-1797687545", "type": "sh", "cmd": "cat /workspace/nox/accel/README.md | cut -c1-220 | head -60; ls /workspace/nox/accel/docs /workspace/nox/accel/nox_swap_policy /workspace/nox/accel/nox_prefix_cache /workspace/nox/accel/configs | head -40", "timeout": 60, "ts": 1797687545}]
