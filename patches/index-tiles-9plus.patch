@@ -1,0 +1,12 @@
+--- a/index.html
++++ b/index.html
+@@ -20,7 +20,9 @@
+ <link rel="stylesheet" href="./src/code/code.css">
+ <link rel="stylesheet" href="./src/wow.css">
+ <link rel="stylesheet" href="./src/materials.css">
++<link rel="stylesheet" href="./src/tiles-market.css">
+ <script src="./config.runtime.js"></script>
++<script src="./src/tiles-switch.js" defer></script>
+ <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","postprocessing":"./vendor/postprocessing/postprocessing.js"}}</script>
+ <script type="module" src="./vendor/webawesome/webawesome.loader.js" data-webawesome="./vendor/webawesome"></script>
+ </head>
