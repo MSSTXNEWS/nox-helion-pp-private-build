@@ -14,10 +14,10 @@
   "ts": 1797644151
  },
  {
-  "id": "k1x-disk1",
+  "id": "k1x-disk1-e2",
   "type": "sh",
   "cmd": "timeout 110 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_disk.sh 2>&1 | head -c 6000",
   "timeout": 120,
-  "ts": 1797646363
+  "ts": 1797647782
  }
 ]

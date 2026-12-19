@@ -7,10 +7,10 @@
   "ts": 1797643900
  },
  {
-  "id": "k1x-recon6",
+  "id": "k1x-recon6-e2",
   "type": "sh",
   "cmd": "timeout 60 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_recon6.sh 2>&1 | head -c 6500",
   "timeout": 70,
-  "ts": 1797645000
+  "ts": 1797647782
  }
 ]

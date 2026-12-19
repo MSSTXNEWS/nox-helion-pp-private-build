@@ -14,10 +14,10 @@
   "ts": 1797644801
  },
  {
-  "id": "k1x-dsr2safe",
+  "id": "k1x-dsr2safe-e2",
   "type": "sh",
   "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_dsr2_safe.sh 2>&1 | head -c 6000",
   "timeout": 115,
-  "ts": 1797646000
+  "ts": 1797647782
  }
 ]

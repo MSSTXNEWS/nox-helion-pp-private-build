@@ -7,17 +7,17 @@
   "ts": 1797644100
  },
  {
-  "id": "k1x-r6b",
+  "id": "k1x-r6b-e2",
   "type": "sh",
   "cmd": "timeout 80 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_recon6.sh 2>&1 | head -c 6500",
   "timeout": 90,
-  "ts": 1797645400
+  "ts": 1797647782
  },
  {
-  "id": "k1x-r6c",
+  "id": "k1x-r6c-e2",
   "type": "sh",
   "cmd": "timeout 80 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_recon6.sh 2>&1 | head -c 6500",
   "timeout": 90,
-  "ts": 1797645475
+  "ts": 1797647782
  }
 ]

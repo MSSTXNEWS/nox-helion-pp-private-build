@@ -7,17 +7,17 @@
   "ts": 1797644600
  },
  {
-  "id": "k1d-b2-run",
+  "id": "k1d-b2-run-e2",
   "type": "sh",
   "cmd": "git -C /workspace/nox/state/lanes_repo fetch -q origin claude/k1-integration-code && git -C /workspace/nox/state/lanes_repo show FETCH_HEAD:nox-control/k1ch/payload/k1d_b2.sh > /tmp/k1d_b2.sh && timeout 170 bash /tmp/k1d_b2.sh 2>&1 | head -c 6500",
   "timeout": 180,
-  "ts": 1797645732
+  "ts": 1797647782
  },
  {
-  "id": "k1d-b3-run",
+  "id": "k1d-b3-run-e2",
   "type": "sh",
   "cmd": "git -C /workspace/nox/state/lanes_repo fetch -q origin claude/k1-integration-code && git -C /workspace/nox/state/lanes_repo show FETCH_HEAD:nox-control/k1ch/payload/k1d_b3.sh > /tmp/k1d_b3.sh && timeout 120 bash /tmp/k1d_b3.sh 2>&1 | head -c 6500",
   "timeout": 130,
-  "ts": 1797645732
+  "ts": 1797647782
  }
 ]
