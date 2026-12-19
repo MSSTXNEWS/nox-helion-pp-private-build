@@ -1,1 +1,1 @@
-[{"id": "r2h097-1797714744", "type": "sh", "cmd": "sed -n \"60,200p\" /workspace/nox/ops/web_chat_auth/Caddyfile | sed -E \"s/(Token|token|Bearer)[ =:]+[A-Za-z0-9._-]{12,}/\\1 <r>/g\" | cut -c1-200", "timeout": 60, "ts": 1797714744}]
+[{"id": "z3097-1797717844", "type": "sh", "cmd": "for p in /root/.cache/pip /root/.cache/node-gyp /root/.npm/_cacache /root/.npm/_logs; do ls -d $p 2>&1; done; df -h / ; df -h /workspace", "timeout": 120, "ts": 1797717844}]
