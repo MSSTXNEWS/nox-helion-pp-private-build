@@ -1,1 +1,1 @@
-[{"id": "ping093-1797708150", "type": "sh", "cmd": "echo PONG ch=93 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708150}]
+[{"id": "r2d093-1797714603", "type": "sh", "cmd": "find / -xdev \\( -name Caddyfile -o -name \"caddy*.json\" -o -name \"*web_server*.py\" -o -name \"nox_web_frontend*\" -o -name \"web_chat_url*\" \\) -not -path \"*/node_modules/*\" 2>/dev/null | head -20", "timeout": 90, "ts": 1797714603}]
