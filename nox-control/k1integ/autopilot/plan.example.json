@@ -1,0 +1,8 @@
+[
+  {"id": "ex-smoke-llama-swap", "kind": "smoke", "gate": "AUTO", "params": {"argv": ["curl", "-sS", "-m", "5", "http://127.0.0.1:8290/v1/models"]}, "verify": {"type": "http", "url": "http://127.0.0.1:8290/v1/models", "expect": 200}},
+  {"id": "ex-pip-pinned", "kind": "pip_install", "gate": "AUTO", "params": {"packages": ["msgspec==0.23.0"], "imports": ["msgspec"]}},
+  {"id": "ex-download", "kind": "download", "gate": "AUTO", "params": {"url": "https://huggingface.co/ORG/REPO/resolve/main/FILE.gguf", "dest": "models/_k1x_incoming/FILE.gguf", "sha256": "<64 hex из манифеста репозитория>"}},
+  {"id": "ex-quarantine", "kind": "quarantine", "gate": "AUTO", "params": {"path": "models/<cold_dir>"}},
+  {"id": "ex-blocker", "kind": "fix_blocker", "gate": "AUTO", "params": {"check": {"type": "supervisor_running", "program": "nox_model_manager"}, "fix": {"kind": "restart_service", "params": {"program": "nox_model_manager"}}}},
+  {"id": "ex-owner", "kind": "garak", "gate": "OWNER", "params": {}}
+]
