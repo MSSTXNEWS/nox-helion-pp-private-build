@@ -1,0 +1,1 @@
+[{"id": "r1c_004-1797705090", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-016 hf lytang/MiniCheck-Flan-T5-Large 4", "timeout": 1700, "ts": 1797705090}]
