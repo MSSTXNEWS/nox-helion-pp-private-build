@@ -1,1 +1,1 @@
-[{"id": "z3097-1797717844", "type": "sh", "cmd": "for p in /root/.cache/pip /root/.cache/node-gyp /root/.npm/_cacache /root/.npm/_logs; do ls -d $p 2>&1; done; df -h / ; df -h /workspace", "timeout": 120, "ts": 1797717844}]
+[{"id": "wl097-1797719094", "type": "sh", "cmd": "ls -d /workspace/*/ /workspace/kin* /workspace/nox/kin* 2>&1|head; find / -maxdepth 4 -name webfinal -path \"*k1ch*\" 2>/dev/null|head -3; df -h /workspace|tail -1", "timeout": 30, "ts": 1797719094}]
