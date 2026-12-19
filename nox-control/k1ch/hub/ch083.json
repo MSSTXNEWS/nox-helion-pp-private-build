@@ -1,1 +1,1 @@
-[{"id": "ping083-1797708130", "type": "sh", "cmd": "echo PONG ch=83 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708130}]
+[{"id": "y4083-1797717689", "type": "sh", "cmd": "tail -2 /workspace/nox/venv311_install.log; pgrep -fc \"venv311/bin/pip install\" ; du -sh /workspace/nox/venv311 2>/dev/null; curl -s --max-time 40 https://registry.npmjs.org/web-push/4.0.0 | python3 -c \"import sys,json; d=json.load(sys.stdin); print(d.get(\\\"dist\\\",{}).get(\\\"shasum\\\"), d.get(\\\"license\\\"))\" 2>&1 | tail -2", "timeout": 120, "ts": 1797717689}]
