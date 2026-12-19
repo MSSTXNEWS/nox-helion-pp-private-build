@@ -1,5 +1,5 @@
 /* DSN-204 · Индикация модерации. Без переключателей и без кнопки обхода. Подпись текстом. */
-.ai-mod { font: 400 13px/1.45 system-ui, sans-serif; color: #181d27; padding: 6px 10px; border-radius: 8px; background: #f5f5f6; }
+.ai-mod { font: 400 13px/1.45 system-ui, sans-serif; color: #181d27; padding: 6px 10px; border-radius: var(--nox-radius); background: #f5f5f6; }
 .ai-mod[data-view="checked"] { background: #ecfdf3; color: #067647; font-weight: 600; }
 .ai-mod[data-view="refused"] { background: #fef3f2; color: #b42318; }
 .ai-mod[data-view="unavailable"], .ai-mod[data-view="no_endpoint"] { background: #fffaeb; color: #93370d; }
