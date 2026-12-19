@@ -1,0 +1,1 @@
+[{"id": "h043-1797687207", "type": "sh", "cmd": "cat /etc/supervisor/conf.d/*.conf | grep -E \"^\\[program|^command\" | cut -c1-200 | head -150", "timeout": 60, "ts": 1797687207}]
