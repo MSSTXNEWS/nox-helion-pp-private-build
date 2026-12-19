@@ -1,0 +1,1 @@
+[{"id": "inv-recon5-1219a", "type": "sh", "cmd": "timeout 30 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/inv_recon5.sh 2>&1 | cut -c1-8000", "timeout": 40, "ts": 1797642441}]

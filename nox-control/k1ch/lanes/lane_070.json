@@ -1,0 +1,1 @@
+[{"id": "inv-pkgs-1219a", "type": "sh", "cmd": "timeout 560 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/inv_pkgs.sh 2>&1 | cut -c1-9000", "timeout": 570, "ts": 1797642441}]
