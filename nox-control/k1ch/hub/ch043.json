@@ -1,1 +1,1 @@
-[{"id": "r1c_043-1797705181", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-F16 pip z3-solver; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py WEB-114 npm sonner", "timeout": 900, "ts": 1797705181}]
+[{"id": "ping043-1797708035", "type": "sh", "cmd": "echo PONG ch=43 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708035}]
