@@ -1,1 +1,1 @@
-[{"id": "r1c_022-1797705132", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-141 gh TsinghuaC3I/Awesome-Memory-for-Agents; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py RAG-011 verify pip:docling", "timeout": 1700, "ts": 1797705132}]
+[{"id": "ping022-1797707987", "type": "sh", "cmd": "echo PONG ch=22 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797707987}]
