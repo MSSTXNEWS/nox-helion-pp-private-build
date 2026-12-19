@@ -1,0 +1,1 @@
+[{"id": "lane-nodei1", "type": "sh", "cmd": "nice -n 19 ionice -c3 /bin/bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/node_install.sh", "timeout": 200, "ts": 1797643449}, {"id": "lane-swpeek2", "type": "sh", "cmd": "nice -n 19 ionice -c3 /bin/bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swarm_peek2.sh", "timeout": 60, "ts": 1797643449}]
