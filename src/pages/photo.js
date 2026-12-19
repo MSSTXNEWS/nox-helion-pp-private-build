@@ -2,7 +2,7 @@
    Реальные эндпоинты — те же, что уже объявлены в src/pages/section.js:47 и data/inventory.json («АТЕЛЬЕ / Image Studio»):
      GET  /v7/graphics/status  — готовность Ателье; статус LIVE/HOLD/OFFLINE/FAIL классифицирует api.js (classify).
      POST /v7/graphics/submit  — постановка генерации / правки. Ответ LIVE: { images: [{ url, seed?, model? }] }.
-   Контракт тела submit (mode, prompt, negative, seed, variants, source_image) и формат галереи на сервере — «уточнить»
+   Контракт тела submit (mode, prompt, negative, seed, variants, source_image, + опц. steps, cfg, sampler, width, height) и формат галереи на сервере — «уточнить»
    (канон: формат yield и эндпоинт очереди — не определены). Поэтому клиент шлёт ровно эти поля и принимает только images[].url.
    Ателье на K1 :8500 сейчас не отвечает → статус OFFLINE/HOLD, отправка заблокирована, галерея — только из кэша браузера.
    Никаких мок-изображений: показываем только URL, которые вернул сервер; без валидного URL — честное «ошибка», не картинка.
@@ -46,7 +46,7 @@ const persist = () => { jobs = jobs.slice(0, MAX_Q); store(LS_Q, jobs); };
 /* ---- очередь: один запрос за раз (один GPU) ---- */
 function enqueue(p, src) {
   const id = uid();
-  jobs.unshift({ id, mode: p.mode, prompt: p.prompt, negative: p.negative, seed: p.seed, variants: p.variants, hasSource: !!src, state: 'queued', reason: '', created: Date.now() });
+  jobs.unshift({ id, mode: p.mode, prompt: p.prompt, negative: p.negative, seed: p.seed, variants: p.variants, params: p.params || {}, hasSource: !!src, state: 'queued', reason: '', created: Date.now() });
   if (src) sources.set(id, src);
   persist(); render(); pump();
 }
@@ -58,6 +58,7 @@ async function pump() {
   busy = true; job.state = 'sending'; persist(); render();
   const body = { mode: job.mode, prompt: job.prompt, variants: job.variants };
   if (job.negative) body.negative = job.negative;
+  Object.assign(body, job.params || {});   /* steps/cfg/sampler/width/height — только заполненные */
   if (job.seed !== null) body.seed = job.seed;
   if (sources.has(job.id)) body.source_image = sources.get(job.id);
   const r = await call(EP_SUBMIT, { method: 'POST', body, timeout: SUBMIT_TIMEOUT });
@@ -188,6 +189,14 @@ const MARKUP = `
             </select>
           </div>
         </div>
+        <div class="ph-row" id="ph-params">
+          <div class="ph-field"><label for="ph-steps">Шагов (1–150)</label><input id="ph-steps" class="ph-in" name="steps" type="number" min="1" max="150" step="1" inputmode="numeric"></div>
+          <div class="ph-field"><label for="ph-cfg">CFG (1–30)</label><input id="ph-cfg" class="ph-in" name="cfg" type="number" min="1" max="30" step="0.5" inputmode="decimal"></div>
+          <div class="ph-field"><label for="ph-smp">Сэмплер</label><input id="ph-smp" class="ph-in" name="sampler" maxlength="40" autocomplete="off" placeholder="напр. euler"></div>
+          <div class="ph-field"><label for="ph-w">Ширина (256–2048)</label><input id="ph-w" class="ph-in" name="width" type="number" min="256" max="2048" step="64" inputmode="numeric"></div>
+          <div class="ph-field"><label for="ph-h">Высота (256–2048)</label><input id="ph-h" class="ph-in" name="height" type="number" min="256" max="2048" step="64" inputmode="numeric"></div>
+        </div>
+        <p class="ph-dim">Параметры необязательны: пустое поле не отправляется (решает сервер). LoRA и ControlNet — в разделе «Граф-нод».</p>
         <fieldset class="ph-fs" id="ph-src-fs">
           <legend>Исходное фото (для «Правки фото»)</legend>
           <input id="ph-file" class="ph-in" name="file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ph-file-h">
@@ -275,6 +284,10 @@ export async function mount(el) {
       if (!Number.isInteger(n) || n < 0 || n > 2147483647) errs.push('Seed — целое число от 0 до 2147483647.');
       else seed = n;
     }
+    const params = {};
+    const num = (name, lo, hi, int, label) => { const raw = form.elements[name].value.trim(); if (!raw) return; const n = Number(raw); if (!Number.isFinite(n) || n < lo || n > hi || (int && !Number.isInteger(n))) errs.push(label + ': число от ' + lo + ' до ' + hi + (int ? ' (целое)' : '') + '.'); else params[name] = n; };
+    num('steps', 1, 150, true, 'Шагов'); num('cfg', 1, 30, false, 'CFG'); num('width', 256, 2048, true, 'Ширина'); num('height', 256, 2048, true, 'Высота');
+    const smp = form.elements.sampler.value.trim(); if (smp) { if (!/^[\w .+-]{1,40}$/.test(smp)) errs.push('Сэмплер: латиница, цифры, пробел, . + - _'); else params.sampler = smp; }
     const f = file.files && file.files[0];
     if (mode === 'edit' && !f) errs.push('Для «Правки фото» загрузите исходное фото.');
     if (errs.length) { showErr(errs.join(' ')); return; }
@@ -287,7 +300,7 @@ export async function mount(el) {
       catch { showErr('Не удалось прочитать фото. Выберите файл снова.'); btn.disabled = false; return; }
       btn.disabled = false;
     }
-    enqueue({ mode, prompt, negative, seed, variants }, src);
+    enqueue({ mode, prompt, negative, seed, variants, params }, src);
     form.elements.prompt.value = ''; form.elements.seed.value = '';
     clearPreview();
   }, sig);
