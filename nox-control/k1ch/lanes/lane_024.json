@@ -1,1 +1,1 @@
-[{"id": "lane-hd1", "type": "sh", "cmd": "cd /workspace/nox/organs; cat fabric/service_handlers_100.py | head -40; echo ----; cat fabric/nox_pod_runner.py | head -60; echo ----; head -30 fabric/services_100.json | cut -c1-200; echo ---; cat swarm/safe_handlers.py | head -61", "timeout": 40, "ts": 1797630089}]
+[{"id": "k1g-scan", "type": "sh", "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1g_scan.sh 2>&1|cut -c1-300|head -90", "timeout": 60, "ts": 1797682533}]
