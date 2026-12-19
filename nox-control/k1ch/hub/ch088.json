@@ -1,0 +1,1 @@
+[{"id": "r1c_088-1797705292", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-F19 pip atheris; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-169 ref https://dev.to/lenajhoffmann/barge-in-vad-and-the-latency-budget-engineering-realtime-voice-3i1b", "timeout": 900, "ts": 1797705292}]
