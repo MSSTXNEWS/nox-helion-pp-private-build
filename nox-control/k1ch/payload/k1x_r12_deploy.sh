@@ -11,7 +11,7 @@ mkdir -p $S; git -C $R archive FETCH_HEAD | tar -x -C $S; echo "$TAG commit $(gi
 cd $S; bad=0; for f in $(ls src/*.js src/*/*.js sw.js 2>/dev/null); do node --check $f >/dev/null 2>&1 || { echo "CHECK_FAIL $f"; bad=1; }; done; echo node_check_bad=$bad
 [ -f tools/design_check.mjs ] && node tools/design_check.mjs src 2>&1 | tail -c 200
 [ -f tools/refs_check.mjs ] && node tools/refs_check.mjs 2>&1 | tail -c 200
-node --test > /tmp/nt_$T.log 2>&1; grep -E '^# (tests|pass|fail)' /tmp/nt_$T.log; grep -E '^not ok|^    not ok|^  not ok' /tmp/nt_$T.log | head -8; grep -m3 -B2 -A12 'not ok' /tmp/nt_$T.log | grep -E 'error|message|expected|actual' | head -8; TF=$(grep -E '^# fail' /tmp/nt_$T.log | awk '{print $3}'); [ "${TF:-1}" = 0 ] || { echo ABORT_TESTS_RED fail=$TF; bad=1; }
+node --test tests/*.test.mjs tests/voice/*.mjs > /tmp/nt_$T.log 2>&1; grep -E '^# (tests|pass|fail)' /tmp/nt_$T.log; grep -E '^not ok|^    not ok|^  not ok' /tmp/nt_$T.log | head -8; grep -m3 -B2 -A12 'not ok' /tmp/nt_$T.log | grep -E 'error|message|expected|actual' | head -8; TF=$(grep -E '^# fail' /tmp/nt_$T.log | awk '{print $3}'); [ "${TF:-1}" = 0 ] || { echo ABORT_TESTS_RED fail=$TF; bad=1; }
 for s in vendor/SHA256SUMS vendor/vad-web/SHA256SUMS.txt; do [ -f $s ] && (cd $(dirname $s) && sha256sum -c $(basename $s) 2>&1 | grep -vc ': OK' | sed "s|^|sums_bad($s)=|"); done
 [ $bad = 0 ] || { echo ABORT_GATE; exit 1; }
 tar czf $B -C $(dirname $W) $(basename $W) && echo "backup $B sha256=$(sha256sum $B|cut -c1-64)"
