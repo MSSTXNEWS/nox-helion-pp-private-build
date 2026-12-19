@@ -1,0 +1,10 @@
+--- a/index.html	2026-12-19 03:34:20.215655561 +0300
++++ b/index.html	2026-12-19 03:34:20.255352943 +0300
+@@ -27,6 +27,7 @@
+ <link rel="stylesheet" href="./src/life.css">
+ <link rel="stylesheet" href="./src/desk2026.css">
+ <script src="./config.runtime.js"></script>
++<script src="./src/tiles-switch.js" defer></script>
+ <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","postprocessing":"./vendor/postprocessing/postprocessing.js"}}</script>
+ <script type="module" src="./vendor/webawesome/webawesome.loader.js" data-webawesome="./vendor/webawesome"></script>
+ </head>
