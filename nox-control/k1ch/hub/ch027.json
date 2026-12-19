@@ -1,1 +1,1 @@
-[{"id": "ping027-1797707998", "type": "sh", "cmd": "echo PONG ch=27 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797707998}]
+[{"id": "s1027-1797709067", "type": "sh", "cmd": "cd /workspace/nox/ready_dl_20261219/add100; cut -f1,2,5,6 add100_results.tsv | cut -c1-110 | head -110", "timeout": 60, "ts": 1797709067}]
