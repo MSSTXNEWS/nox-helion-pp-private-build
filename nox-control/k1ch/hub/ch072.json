@@ -1,1 +1,1 @@
-[{"id": "ping072-1797708107", "type": "sh", "cmd": "echo PONG ch=72 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708107}]
+[{"id": "s5072-1797710837", "type": "sh", "cmd": "cd /workspace/nox; uv python list 2>&1 | head -8; ls /usr/bin/python3* ; /workspace/nox/venv/bin/python -V; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; supervisorctl status 2>&1 | head -30; df -BG /|tail -1", "timeout": 90, "ts": 1797710837}]
