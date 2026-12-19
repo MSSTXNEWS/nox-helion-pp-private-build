@@ -1,1 +1,1 @@
-[{"id": "lane-cut3", "type": "sh", "cmd": "timeout 280 python3 /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swap_cut.py nox_role_analyze nox_role_translate 2>&1 | tail -12", "timeout": 295, "ts": 1797635750}]
+[{"id": "k1v-recon1", "type": "sh", "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_recon.sh > /workspace/nox/state/k1v_recon1.txt 2>&1; head -c 5500 /workspace/nox/state/k1v_recon1.txt", "timeout": 120, "ts": 1797651396}]
