@@ -1,1 +1,1 @@
-[{"id": "r1c_053-1797705206", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-O09 pip pydantic-ai; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-129 ref https://arxiv.org/pdf/2611.11929; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py MEG-016 verify pip:feedparser", "timeout": 900, "ts": 1797705206}]
+[{"id": "ping053-1797708059", "type": "sh", "cmd": "echo PONG ch=53 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708059}]
