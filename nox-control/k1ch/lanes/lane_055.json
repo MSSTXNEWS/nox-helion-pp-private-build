@@ -1,1 +1,1 @@
-[{"id": "lane-prom1", "type": "sh", "cmd": "timeout 30 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/prom1.sh 2>&1", "timeout": 40, "ts": 1797640111}]
+[{"id": "k1v-stt1", "type": "sh", "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_stt_install.sh 2>&1 | head -c 5800", "timeout": 200, "ts": 1797653580}]
