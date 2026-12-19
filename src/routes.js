@@ -7,7 +7,7 @@ export const ROUTES = [
   /* --- нижняя пилюля, 2 ряда (B01–B11) --- */
   { id: 'constructor', label: 'КОНСТРУКТОР', title: 'Конструктор вселенной', area: 'dock', row: 1, icon: 'topology-star-ring-3', cue: 'work', tpl: 'T4', page: 'graph', pkg: 'B01,W04', next: 'litegraph (схема) + 3d-force-graph (3D-вид); исполнение графа — HOLD' },
   { id: 'cinema', label: 'КИНОТЕАТР', title: 'Кинотеатр', area: 'dock', row: 1, icon: 'movie', cue: 'media', tpl: 'T5', page: 'section', pkg: 'B02,K04', next: 'Shaka + Media Chrome, кино-режим (сцена гаснет)' },
-  { id: 'atelier', label: 'АТЕЛЬЕ', title: 'Ателье (графика)', area: 'dock', row: 1, icon: 'palette', cue: 'media', tpl: 'T6', page: 'real', pkg: 'B03,A01', next: 'ComfyUI API, 3 поля промпта, варианты 2–3' },
+  { id: 'atelier', alias: 'photo' /* алиас → #/photo (router ALIAS); отдельной страницы нет */, label: 'АТЕЛЬЕ', title: 'Ателье (графика)', area: 'dock', row: 1, icon: 'palette', cue: 'media', tpl: 'T6', page: 'real', pkg: 'B03,A01', next: 'ComfyUI API, 3 поля промпта, варианты 2–3' },
   { id: 'advisors', label: 'ПОМОЩНИК', title: 'Помощник (советники)', area: 'dock', row: 1, icon: 'message-chatbot', cue: 'work', tpl: 'T8', page: 'section', pkg: 'B04', next: 'карточки советников + волны + журнал' },
   { id: 'board', label: 'ДОСКА', title: 'Доска', area: 'dock', row: 1, icon: 'layout-kanban', cue: 'work', tpl: 'T3', page: 'board', pkg: 'B05,W01', next: 'pragmatic-drag-and-drop; серверный move — HOLD (квитанция)' },
   { id: 'chat', label: 'РЕЗОНАНС', title: 'Резонанс (чат)', area: 'dock', row: 1, icon: 'messages', cue: 'chat', tpl: 'T1', page: 'chat', pkg: 'B06,C01-C16' },

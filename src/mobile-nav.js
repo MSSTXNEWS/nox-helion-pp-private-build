@@ -10,10 +10,11 @@ function build() {
   if (bar) return;
   const by = (id) => ROUTES.find((r) => r.id === id);
   bar = document.createElement('nav'); bar.className = 'nx-mnav'; bar.setAttribute('aria-label', 'Основная навигация');
-  bar.innerHTML = MAIN.map(by).filter(Boolean).map((r) => `<a href="#/${esc(r.id)}" data-id="${esc(r.id)}"><span>${esc(r.label)}</span></a>`).join('') + '<button type="button" class="nx-mnav__more" aria-haspopup="dialog">ЕЩЁ</button>';
+  bar.innerHTML = MAIN.map(by).filter(Boolean).map((r) => `<a href="#/${esc(r.id)}" data-id="${esc(r.id)}"><span>${esc(r.label)}</span></a>`).join('') + '<button type="button" class="nx-mnav__more" aria-haspopup="dialog" aria-expanded="false">ЕЩЁ</button>';
   dlg = document.createElement('dialog'); dlg.className = 'nx-mnav__sheet'; dlg.setAttribute('aria-label', 'Все разделы');
-  dlg.innerHTML = '<form method="dialog"><button class="nx-mnav__close" aria-label="Закрыть">×</button></form><ul>' + ROUTES.map((r) => `<li><a href="#/${esc(r.id)}">${esc(r.label)}<small>${esc(r.title || '')}</small></a></li>`).join('') + '</ul>';
-  bar.querySelector('.nx-mnav__more').addEventListener('click', () => dlg.showModal());
+  dlg.innerHTML = '<form method="dialog"><button class="nx-mnav__close" aria-label="Закрыть">×</button></form><ul>' + ROUTES.filter((r) => !r.alias).map((r) => `<li><a href="#/${esc(r.id)}">${esc(r.label)}<small>${esc(r.title || '')}</small></a></li>`).join('') + '</ul>';
+  const more = bar.querySelector('.nx-mnav__more'); const exp = (v) => more.setAttribute('aria-expanded', v ? 'true' : 'false');
+  more.addEventListener('click', () => { dlg.showModal(); exp(true); }); dlg.addEventListener('close', () => exp(false)); dlg.addEventListener('cancel', () => exp(false));
   dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('a')) dlg.close(); });
   document.body.append(bar, dlg); document.documentElement.dataset.mnav = '1'; mark();
 }

@@ -36,7 +36,7 @@
   --nox-bg:       oklch(var(--w-bg-l) var(--w-bg-c) var(--h));
   --nox-surface:  oklch(calc(var(--w-bg-l) + .045) var(--w-bg-c) var(--h) / var(--w-surface-a));
   --nox-surface-2: oklch(calc(var(--w-bg-l) + .09) var(--w-bg-c) var(--h) / var(--w-surface-a));
-  --nox-line:     oklch(.86 .02 var(--h) / .13);
+  --nox-line:     oklch(.86 .02 var(--h) / .45); /* r2: ≥3:1 на bg и surface-2 (WCAG 1.4.11), tools/mk_line_check.py */
   --nox-line-strong: oklch(var(--w-l) var(--cc) var(--h) / .45);
   --nox-text:     oklch(.95 .012 var(--h));
   --nox-text-dim: oklch(.76 .02 var(--h));

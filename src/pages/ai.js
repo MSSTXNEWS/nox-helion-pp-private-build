@@ -8,7 +8,8 @@ export async function mount(el) {
     try {
       if (!document.querySelector('link[data-ai-css="' + m + '"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = './src/ai-' + m + '.css'; l.dataset.aiCss = m; document.head.append(l); }
       const mod = await import('../ai-' + m + '.js'); const h = mod.mount(box); if (h) live.push(h);
-    } catch (e) { box.textContent = 'Панель «' + m + '» не загрузилась: ' + (e.message || e); }
+      const hd = box.querySelector('h1,h2,h3,h4,[role=heading]'); box.setAttribute('role', 'region'); box.setAttribute('aria-label', (hd && hd.textContent.trim()) || ('ИИ-панель: ' + m));
+    } catch (e) { box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'ИИ-панель: ' + m + ' (не загрузилась)'); box.textContent = 'Панель «' + m + '» не загрузилась: ' + (e.message || e); }
   }
   return () => live.forEach((h) => { try { (h.destroy || h)?.call?.(h); } catch {} });
 }

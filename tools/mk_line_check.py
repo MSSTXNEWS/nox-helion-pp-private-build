@@ -36,4 +36,15 @@ for sch in ('night', 'day'):
             for name, base in (('bg', bg), ('s1', sf[0]), ('s2', sf[1])):
                 r = cr(line, base); worst = min(worst, r)
                 if r < 3: bad += 1; print('FAIL', sch, w, h, name, round(r, 2))
+# --nox-line (токен границы): альфа из tokens.css / scheme-day.css над bg и surface-2
+an = float(re.search(r'--nox-line:\s*oklch\(\.86 \.02 var\(--h\) / ([\d.]+)\)', tk).group(1))
+ad = float(re.search(r'--nox-line:\s*oklch\(\.30 \.020 var\(--h\) / ([\d.]+)\)', open('src/scheme-day.css', encoding='utf-8').read()).group(1))
+for sch, a in (('night', an), ('day', ad)):
+    for w, (bl, bc) in worlds.items():
+        for h in (40, 76, 185, 244, 303, 25):
+            if sch == 'night': bases = (srgb(bl, bc, h), srgb(bl+.09, bc, h)); ln = srgb(.86, .02, h)
+            else: bases = (srgb(.975, .008, h), srgb(.955, .010, h)); ln = srgb(.30, .020, h)
+            for nm, base in zip(('bg', 's2'), bases):
+                r = cr(tuple(a*l+(1-a)*b for l, b in zip(ln, base)), base); worst = min(worst, r)
+                if r < 3: bad += 1; print('FAIL nox-line', sch, w, h, nm, round(r, 2))
 print('worst %.2f:1; fails=%d' % (worst, bad)); sys.exit(1 if bad else 0)

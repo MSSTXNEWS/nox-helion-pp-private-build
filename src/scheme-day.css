@@ -8,7 +8,7 @@
   --nox-surface-2: oklch(.955 .010 var(--h) / .96);
   --nox-text:      oklch(.22 .020 var(--h));
   --nox-text-dim:  oklch(.40 .020 var(--h));
-  --nox-line:      oklch(.30 .020 var(--h) / .16);
+  --nox-line:      oklch(.30 .020 var(--h) / .54);
   --nox-line-strong: oklch(.46 calc(var(--cc) * .75) var(--h) / .60);
   --nox-accent:    oklch(.50 calc(var(--cc) * .75) var(--h));
   --nox-accent-2:  oklch(.40 calc(var(--cc) * .70) calc(var(--h) + var(--w-shift)));
