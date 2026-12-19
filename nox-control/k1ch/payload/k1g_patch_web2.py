@@ -67,7 +67,7 @@ if dry:
     class D:
         path='/v7/graphics/segment'
         def _j(self,c,o): self.out=(c,o); return c
-    ns={}; exec('class T:\n'+src,ns); T=ns['T']
+    ns={}; exec('class T:\n    '+src,ns); T=ns['T']
     class X(T,D): pass
     x=X(); img=base64.b64encode(open('/workspace/nox/ComfyUI/input/example.png','rb').read()).decode()
     x._g_extra('/v7/graphics/segment',json.dumps({'image_b64':img}).encode()); print('seg',x.out[0],{k:x.out[1].get(k) for k in('status','sha256','iou')})
