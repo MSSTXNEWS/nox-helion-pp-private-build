@@ -16,7 +16,7 @@
   function set(v,announce){
     try{localStorage.setItem(K,v)}catch(e){}
     apply(v);
-    if(announce&&live)live.textContent='Вид плиток: '+v;
+    if(announce&&live)live.textContent='Вид плиток: '+(({vk:'vk',dodo:'solid',fluent:'glass',mobile:'touch'})[v]||v);
   }
   function onKey(e){
     var t=e.target;
@@ -39,7 +39,7 @@
     if(!document.querySelector('.nz-switch')){
       var w=document.createElement('div');w.className='nz-switch';w.setAttribute('role','radiogroup');w.setAttribute('aria-label','Вид плиток');
       V.forEach(function(v){
-        var b=document.createElement('button');b.type='button';b.dataset.v=v;b.textContent=v;
+        var b=document.createElement('button');b.type='button';b.dataset.v=v;b.textContent=({vk:'vk',dodo:'solid',fluent:'glass',mobile:'touch'})[v]||v;b.setAttribute('data-label',b.textContent);
         b.setAttribute('role','radio');
         b.addEventListener('click',function(){set(v,true)});
         w.appendChild(b);
