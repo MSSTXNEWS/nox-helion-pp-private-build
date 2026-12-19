@@ -1,1 +1,1 @@
-[{"id": "lane-cut4", "type": "sh", "cmd": "timeout 280 python3 /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swap_cut.py nox_role_reflex nox_role_translate nox_role_think 2>&1 | tail -14", "timeout": 295, "ts": 1797636506}]
+[{"id": "k1v-vsmoke1", "type": "sh", "cmd": "cd /tmp && nohup nice -n 19 /workspace/nox/state/venv_pkg/bin/python -I /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_voice_smoke.py > /workspace/nox/state/k1v_vsmoke1.txt 2>&1 & echo started", "timeout": 30, "ts": 1797651772}]
