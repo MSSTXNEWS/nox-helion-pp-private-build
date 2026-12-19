@@ -3,6 +3,9 @@
 import { getWorld, WORLDS, getMood } from '../worlds.js';
 import { ROUTES, byId } from '../routes.js';
 import '../components/nox-status.js';
+import { mountEco } from './home-eco.js';
+import { loadCss } from '../lib/css.js';
+loadCss('./src/home-eco.css');
 import { recent, startTour, tourState, showMenu } from '../canon.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -31,10 +34,11 @@ export function mount(el) {
         <div class="hm-card" id="hmFav"><b>Избранное</b>${fav.length ? fav.map((id) => `<a href="#/${id}" class="hm-l">${esc(byId(id).title)}</a>`).join('') : '<span class="dim">нет — закрепите разделы в «Избранное»</span>'}</div>
         <div class="hm-card" id="hmAct"><b>Активность (этот браузер)</b><span class="mono">диалогов: ${threads} · заметок: ${notes}</span><span class="dim">активность сервера: н/д (нет связи — не имитируется)</span></div>
       </div></section></div>`;
+  const eco = document.createElement('div'); el.querySelector('#hmDesk').append(eco); const ecoOff = mountEco(eco);
   const on = (e) => { const d = e.detail?.data?.data; el.querySelector('#hMood').textContent = d && (d.label || d.mood) ? (d.label || d.mood) : 'н/д'; };
   document.addEventListener('nox:mood', on); if (window.__noxMood) on({ detail: window.__noxMood });
   el.querySelector('#hmTg').addEventListener('click', (e) => { const d = el.querySelector('#hmDesk'), h = !d.hidden; d.hidden = h; try { localStorage.setItem('nox.home.hide', h ? '1' : ''); } catch { /* */ } e.currentTarget.textContent = h ? 'Показать рабочий стол' : 'Скрыть рабочий стол'; e.currentTarget.setAttribute('aria-expanded', String(!h)); });
   el.querySelector('#hmMenu').addEventListener('click', () => showMenu());
   el.querySelector('#hmTour')?.addEventListener('click', () => startTour());
-  return () => document.removeEventListener('nox:mood', on);
+  return () => { ecoOff(); document.removeEventListener('nox:mood', on); };
 }

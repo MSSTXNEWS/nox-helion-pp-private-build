@@ -1,0 +1,14 @@
+/* Главная-экосистема: ID, поиск по сервисам, группы-плитки, лента. Радиусы 14/999, цели ≥44px, без !important. */
+.eco{display:grid;gap:10px}
+.eco-id{gap:4px}
+.eco-q input{width:100%;box-sizing:border-box;min-height:var(--nox-tap);padding:0 14px;border-radius:999px;border:1px solid var(--nox-line-strong);background:var(--nox-surface-2);color:var(--nox-text);font:inherit}
+.eco-q input:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+.eco-h{font-size:13px;letter-spacing:.05em;margin:6px 0 0;color:var(--nox-text-dim)}
+.eco-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.eco-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:var(--nox-tap);padding:10px 6px;border-radius:14px;border:1px solid var(--nox-line);background:hsl(var(--hu,220) 30% 14% / .55);color:var(--nox-text);text-decoration:none;text-align:center;font-size:13px}
+.eco-t:hover,.eco-t:focus-visible{border-color:var(--nox-accent)}
+.eco-t:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+.eco-n{overflow-wrap:anywhere}
+.eco-feed{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}
+.eco-feed li{padding:6px 10px;border-radius:14px;border:1px solid var(--nox-line)}
+@media (forced-colors:active){.eco-t,.eco-feed li{border:1px solid CanvasText;background:Canvas;color:CanvasText}.eco-t:focus-visible{outline-color:Highlight}}
