@@ -1,1 +1,1 @@
-[{"id": "r1c_093-1797705304", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-V13 pip livekit-agents; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-176 ref https://web.dev/mini-app-about", "timeout": 900, "ts": 1797705304}]
+[{"id": "ping093-1797708150", "type": "sh", "cmd": "echo PONG ch=93 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708150}]
