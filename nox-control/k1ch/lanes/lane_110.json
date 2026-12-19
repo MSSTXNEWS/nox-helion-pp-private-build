@@ -1,0 +1,1 @@
+[{"id":"k1x-webdisc","type":"sh","cmd":"timeout 50 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_webdisc.sh 2>&1 | head -c 5000","timeout":60,"ts":1797646799}]
