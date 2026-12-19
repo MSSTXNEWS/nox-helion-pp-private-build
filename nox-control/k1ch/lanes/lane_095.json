@@ -1,1 +1,1 @@
-[{"id": "k1l-clean1", "type": "sh", "cmd": "timeout 190 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1l_clean.sh 2>&1 | head -c 6000", "timeout": 200, "ts": 1797662143}]
+[{"id": "k1p4-pas-el-b", "type": "sh", "cmd": "f=$(find /workspace/nox -maxdepth 4 -iname '*matrix*' 2>/dev/null | head -1); echo F=$f; [ -n \"$f\" ] && grep -n 'EL-1[1-9]\\|EL-2[01]' \"$f\" | cut -c1-160 | head -c 3500", "timeout": 120, "ts": 1797684945}]
