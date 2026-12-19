@@ -1,1 +1,1 @@
-[{"id": "ping053-1797708059", "type": "sh", "cmd": "echo PONG ch=53 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708059}]
+[{"id": "ping053-1797708059", "type": "sh", "cmd": "echo PONG ch=53 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708059}, {"id": "ping053-1797708062", "type": "sh", "cmd": "echo PONG ch=53 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708062}]
