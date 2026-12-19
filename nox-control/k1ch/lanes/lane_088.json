@@ -1,0 +1,1 @@
+[{"id":"k1x-recon1","type":"sh","cmd":"timeout 100 nice -n 19 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_recon1.sh 2>&1 | cut -c1-7000","timeout":110,"ts":1797644000}]
