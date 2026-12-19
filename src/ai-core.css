@@ -1,0 +1,26 @@
+/* H11 · общие стили ИИ-UI (DSN-201…216). Цели ≥44×44 px, видимый фокус, подпись текстом (не только цвет), AA 4.5:1.
+   Радиусы — только токены 22px / 14px / 999px / 50%. важности-переопределений нет. */
+.ai-btn { min-width: 44px; min-height: 44px; padding: 0 16px; border: 2px solid #1d4ed8; border-radius: 22px;
+  background: #1d4ed8; color: #fff; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; }
+.ai-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.ai-btn:disabled { opacity: .6; cursor: not-allowed; }
+.ai-btn--quiet { background: #fff; color: #1d2939; border-color: #667085; }
+.ai-btn--chip { min-height: 44px; background: #fff; color: #1d2939; border-color: #667085; }
+.ai-btn--chip[aria-pressed="true"] { background: #1d2939; color: #fff; border-color: #1d2939; }
+.ai-btn:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.ai-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid #344054; font: 600 12px/1.4 system-ui, sans-serif; color: #101828; }
+.ai-cap { margin: 4px 0; font: 400 13px/1.45 system-ui, sans-serif; color: #101828; max-width: 60ch; }
+.ai-cap[data-st="hold"], .ai-cap[data-st="offline"], .ai-cap[data-st="offline"] { color: #414651; }
+.ai-cap[data-st="fail"], .ai-cap[data-st="error"] { color: #b42318; }
+.ai-cap[data-st="live"] { color: #067647; }
+[data-st="hold"], [data-st="offline"] { color: #414651; }
+[data-st="fail"], [data-st="error"] { color: #b42318; }
+.ai-net { margin: 0; font: 500 13px/1.4 system-ui, sans-serif; color: #101828; }
+.ai-net[data-tone="offline"] { color: #414651; font-weight: 700; }
+.ai-net[data-tone="reconnect"] { color: #101828; font-weight: 700; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #d0d5dd; vertical-align: top; font: 400 13px/1.45 system-ui, sans-serif; color: #101828; }
+.ai-cap, p, li, td, th { overflow-wrap: anywhere; }
+input, textarea { min-height: 44px; max-width: 100%; box-sizing: border-box; font: 400 14px/1.4 system-ui, sans-serif; }
+@media (max-width: 480px) { .ai-btn { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .ai-net, .ai-cap { transition: none; } }

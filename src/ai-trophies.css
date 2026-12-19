@@ -1,0 +1,9 @@
+/* DSN-210 · трофеи и брифинг. */
+.ai-tro { max-width: 640px; }
+.ai-tro__h { margin: 0 0 6px; font: 700 18px/1.3 system-ui, sans-serif; color: #101828; }
+.ai-tro__hunt { margin: 0 0 8px; font: 400 13px/1.45 system-ui, sans-serif; color: #414651; }
+.ai-tro__brief { border: 1px solid #d0d5dd; border-radius: 14px; padding: 10px; background: #fff; }
+.ai-tro__sub { margin: 6px 0 4px; font: 600 14px/1.3 system-ui, sans-serif; color: #101828; }
+.ai-tro__briefs, .ai-tro__board { margin: 0; padding-left: 18px; font: 400 13px/1.5 system-ui, sans-serif; color: #101828; }
+.ai-tro__tier { display: inline-block; min-width: 2.5em; padding: 0 6px; border-radius: 999px; border: 1px solid #344054; font-weight: 700; }
+.ai-tro__meta { display: block; color: #414651; font-size: 12px; }

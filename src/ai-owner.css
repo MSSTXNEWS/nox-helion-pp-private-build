@@ -1,0 +1,17 @@
+/* DSN-216 · очередь решений владельца. */
+.ai-own { max-width: 760px; }
+.ai-own__h { margin: 0 0 6px; font: 700 18px/1.3 system-ui, sans-serif; color: #101828; }
+.ai-own__count, .ai-own__state { margin: 0 0 6px; font: 400 13px/1.45 system-ui, sans-serif; color: #101828; }
+.ai-own__filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ai-own__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ai-own__item { border: 1px solid #d0d5dd; border-radius: 14px; padding: 12px; background: #fff; }
+.ai-own__cls { margin: 0 0 4px; font: 400 12px/1.4 system-ui, sans-serif; color: #414651; }
+.ai-own__title { margin: 0 0 4px; font: 600 15px/1.35 system-ui, sans-serif; color: #101828; }
+.ai-own__why, .ai-own__src, .ai-own__done { margin: 0 0 6px; font: 400 13px/1.45 system-ui, sans-serif; color: #101828; }
+.ai-own__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-own__dlg { border: 1px solid #667085; border-radius: 14px; padding: 16px; max-width: 420px; }
+.ai-own__dlg::backdrop { background: rgba(16, 24, 40, .5); }
+.ai-own__dlgform { display: grid; gap: 10px; }
+.ai-own__dlgtext { margin: 0; font: 400 14px/1.5 system-ui, sans-serif; color: #101828; }
+.ai-own__dlgform label { font: 400 14px/1.5 system-ui, sans-serif; color: #101828; min-height: 44px; display: flex; gap: 8px; align-items: center; }
+.ai-own__dlgacts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
