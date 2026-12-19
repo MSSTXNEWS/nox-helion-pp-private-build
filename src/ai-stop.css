@@ -1,0 +1,13 @@
+/* DSN-203 · STOP. Цели ≥44×44 px, видимый фокус, подпись текстом (не только цвет). */
+.ai-stop {
+  min-width: 44px; min-height: 44px; padding: 0 14px;
+  border: 2px solid #b42318; border-radius: 22px;
+  background: transparent; color: #b42318; font: 600 14px/1 system-ui, sans-serif; letter-spacing: .04em;
+  cursor: pointer;
+}
+.ai-stop:hover:not(:disabled) { background: rgba(180, 35, 24, .08); }
+.ai-stop:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.ai-stop:disabled { opacity: .6; cursor: progress; }
+.ai-stop[data-state="stopping"], .ai-stop[data-state="stopped"] { background: #fef3f2; }
+.ai-stop__cap { margin: 4px 0 0; font: 400 12px/1.4 system-ui, sans-serif; color: #414651; max-width: 42ch; }
+@media (prefers-reduced-motion: reduce) { .ai-stop * { transition: none !important; animation: none !important; } }
