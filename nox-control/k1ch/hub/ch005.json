@@ -1,1 +1,1 @@
-[{"id": "kl005-1797718386", "type": "sh", "cmd": "df -BG /workspace | tail -1; du -sh /workspace/* 2>/dev/null | sort -rh | head -12", "timeout": 30, "ts": 1797718386}]
+[{"id": "kl005-1797720091", "type": "sh", "cmd": "ls -l /workspace/nox/secrets/ 2>&1 | awk '{print $5,$9}' | head -15; head -c 900 /tmp/diag.txt; grep -n -i 'token' /workspace/nox/patches/v42b/v42b_gateway.py | head -6 | cut -c1-140; supervisorctl tail nox_v7_api | tail -c 300", "timeout": 20, "ts": 1797720091}]
