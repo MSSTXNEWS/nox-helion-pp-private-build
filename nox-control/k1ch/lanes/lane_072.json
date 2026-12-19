@@ -1,1 +1,1 @@
-[{"id": "inv-do2-1219a", "type": "sh", "cmd": "timeout 60 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/inv_do2.sh 2>&1 | cut -c1-9000", "timeout": 70, "ts": 1797642655}]
+[{"id": "inv-do2-1219a", "type": "sh", "cmd": "timeout 60 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/inv_do2.sh 2>&1 | cut -c1-9000", "timeout": 70, "ts": 1797642655}, {"id": "k1x-r12-bld", "type": "sh", "cmd": "timeout 40 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_r12_bld.sh 2>&1 | head -c 5800", "timeout": 50, "ts": 1797651219}]

@@ -1,0 +1,2 @@
+cd /workspace/nox/state/k1x_build; for f in *.status; do echo "$f: $(tail -c 250 $f | tr '\n' ' ')"; done; ls /workspace/nox/build_k1x 2>/dev/null | head; ls /workspace/nox/build_k1x/*/build/bin 2>/dev/null | head -20 | tr '\n' ' '; ls -la /workspace/nox/models/_k1x_incoming | head -30; ls /workspace/nox/ComfyUI | head -8 | tr '\n' ' '
+cat /workspace/nox/state/k1x_dl/smartturn_ru.json 2>/dev/null | head -c 400; ls /workspace/nox/state/garak 2>/dev/null | head -5
