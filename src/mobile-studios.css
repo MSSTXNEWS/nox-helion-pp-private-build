@@ -1,0 +1,61 @@
+/* NOX · mobile-studios.css (M1/M3): лист формы «Фото», просмотр галереи, жесты видео/волны/холста, зеркала графиков. */
+
+/* ---------- Фото ≤600: форма — лист снизу ---------- */
+.ph-fab,.ph-scrim,.ph-sheet-bar{display:none}
+@media (max-width:600px){
+  .ph .ph-grid{grid-template-columns:minmax(0,1fr)}
+  .ph .ph-form[data-sheet]{position:fixed;inset:auto 0 0 0;z-index:70;max-height:90dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;margin:0;padding:0 14px calc(16px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:var(--nox-surface,#14110c);border:1px solid var(--nox-line,#3a3326);transition:transform .22s ease,visibility .22s}
+  .ph .ph-form[data-sheet="closed"]{transform:translateY(105%);visibility:hidden}
+  .ph .ph-form[data-sheet="open"]{transform:none}
+  .ph-sheet-bar{display:flex;position:sticky;top:0;z-index:1;align-items:center;justify-content:center;min-height:48px;background:inherit}
+  .ph-grip{width:44px;height:5px;border-radius:999px;background:var(--nox-line-strong,#6b5a3a)}
+  .ph-sheet-x{position:absolute;right:0;top:0;min-width:48px;min-height:48px;border:0;background:none;color:inherit;font-size:26px;cursor:pointer}
+  .ph-scrim{display:block;position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.6)}
+  .ph-scrim[hidden]{display:none}
+  .ph-fab{display:inline-flex;align-items:center;justify-content:center;position:fixed;z-index:60;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));min-height:52px;padding:0 20px;border:0;border-radius:999px;background:var(--nox-accent,#e8a33d);color:var(--nox-on-accent,#1a1203);font:700 15px/1 inherit;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  .ph-fab[hidden]{display:none}
+  .ph-fab:focus-visible,.ph-sheet-x:focus-visible{outline:3px solid var(--nox-focus,#ffd27a);outline-offset:2px}
+  .ph .ph-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ph .ph-card img{cursor:zoom-in}
+  .ph-acts button,.ph-acts a{min-height:44px;display:inline-flex;align-items:center}
+}
+
+/* ---------- Просмотр галереи ---------- */
+dialog.ph-viewer{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:#000;color:#fff;display:flex;flex-direction:column}
+dialog.ph-viewer:not([open]){display:none}
+dialog.ph-viewer::backdrop{background:#000}
+.pv-top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}
+.pv-n{flex:1;font-size:13px}
+.pv-top button,.pv-nav{min-width:48px;min-height:48px;border:1px solid #fff;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.pv-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;touch-action:none}
+.pv-stage img{max-width:100%;max-height:100%;object-fit:contain;transform:translate(var(--pv-x,0),var(--pv-y,0)) scale(var(--pv-s,1));transition:transform .08s linear;user-select:none;-webkit-user-drag:none}
+.pv-nav{position:absolute;top:50%;translate:0 -50%;font-size:26px}
+.pv-p{left:8px}.pv-nx{right:8px}
+.pv-cap{margin:0;padding:8px 14px;font-size:13px;max-height:20dvh;overflow:auto}
+.pv-msg{margin:0;padding:0 14px calc(10px + env(safe-area-inset-bottom,0px));font-size:12px;min-height:1.2em}
+.pv-top button:focus-visible,.pv-nav:focus-visible{outline:3px solid var(--nox-focus,#ffd27a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ph .ph-form[data-sheet],.pv-stage img{transition:none}}
+@media (forced-colors:active){.ph .ph-form[data-sheet],dialog.ph-viewer{border:2px solid CanvasText;background:Canvas;color:CanvasText}.ph-fab,.pv-top button,.pv-nav{border:2px solid ButtonText;background:ButtonFace;color:ButtonText}}
+
+/* ---------- Видео: pinch/pan ---------- */
+video#v[data-mob-enh]{touch-action:pan-y;transform:translate(var(--vz-x,0),var(--vz-y,0)) scale(var(--vz-s,1));transform-origin:center}
+video#v[data-zoom="1"]{touch-action:none}
+
+/* ---------- Музыка / Холст / Persona на touch ---------- */
+#msW{touch-action:pan-x pan-y}
+@media (pointer:coarse){
+  .ms-tr button,.ms .wow-item{min-height:44px}
+  .dr-host{touch-action:none;min-height:60dvh}
+  .dr-list{max-height:30dvh;overflow:auto}
+  .ph-b{min-height:44px;min-width:44px}
+  .ly-stage{touch-action:none;max-width:100%;overflow:auto}
+  .ly-t,.ly-i button{min-height:44px;min-width:44px}
+}
+
+/* ---------- Текстовое зеркало графика ---------- */
+.nx-chart-mirror{margin:6px 0;font-size:13px}
+.nx-chart-mirror summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.nx-chart-mirror summary:focus-visible{outline:2px solid var(--nox-focus,#ffd27a);outline-offset:2px}
+.nx-chart-mirror table{border-collapse:collapse;width:100%;max-height:40dvh;display:block;overflow:auto}
+.nx-chart-mirror th,.nx-chart-mirror td{padding:4px 8px;border-bottom:1px solid var(--nox-line,#3a3326);text-align:left;font-weight:400}
+.nx-chart-mirror thead th{font-weight:600}

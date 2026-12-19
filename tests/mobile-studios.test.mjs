@@ -1,0 +1,22 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict';
+globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
+globalThis.document = { getElementById: () => null, addEventListener() {}, documentElement: {} };
+globalThis.MutationObserver = class { observe() {} };
+const { pinchPan } = await import('../src/mobile-studios.js');
+function el() { const h = {}; return { addEventListener: (t, f) => { h[t] = f; }, removeEventListener() {}, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, width: 300 }), h }; }
+test('pinch: масштаб растёт и ограничен max', () => {
+  const e = el(); let st; pinchPan(e, { max: 4, onChange: (v) => { st = v; } });
+  e.h.pointerdown({ pointerId: 1, clientX: 100, clientY: 0 }); e.h.pointerdown({ pointerId: 2, clientX: 200, clientY: 0 });
+  e.h.pointermove({ pointerId: 2, clientX: 300, clientY: 0 }); assert.equal(st.scale, 2);
+  e.h.pointermove({ pointerId: 2, clientX: 900, clientY: 0 }); assert.equal(st.scale, 4);
+});
+test('pinch: min 1 сбрасывает сдвиг', () => {
+  const e = el(); let st; pinchPan(e, { onChange: (v) => { st = v; } });
+  e.h.pointerdown({ pointerId: 1, clientX: 100, clientY: 0 }); e.h.pointerdown({ pointerId: 2, clientX: 200, clientY: 0 });
+  e.h.pointermove({ pointerId: 2, clientX: 120, clientY: 0 }); assert.equal(st.scale, 1); assert.equal(st.x, 0);
+});
+test('двойной тап: левая треть передаётся как fx<.33', () => {
+  const e = el(); let fx = null; pinchPan(e, { onDoubleTap: (v) => { fx = v; } });
+  for (let k = 0; k < 2; k++) { e.h.pointerdown({ pointerId: 1, clientX: 30, clientY: 0 }); e.h.pointerup({ pointerId: 1, clientX: 30, clientY: 0 }); }
+  assert.ok(fx !== null && fx < .33);
+});

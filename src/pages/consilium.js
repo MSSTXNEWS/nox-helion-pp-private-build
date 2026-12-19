@@ -149,6 +149,7 @@ export async function mount(el, ctx) {
         axes: [{ stroke: tx, grid: { stroke: 'rgba(255,255,255,.07)' }, label: 'с', size: 34 }, { stroke: tx, grid: { stroke: 'rgba(255,255,255,.07)' }, label: 'токены', size: 56 }],
         series: [{}, { stroke: ac, width: 2, fill: ac + '33', points: { show: true, size: 5 }, label: 'токены' }] }, [xs, ys], h); uInst.set(box, u); }
     else u.setData([xs, ys]);
+    document.dispatchEvent(new CustomEvent('nox:chart-data', { detail: { host: h, title: 'токены по времени', head: ['сек', 'токены'], rows: xs.map((x, k) => [x, ys[k]]) } }));
   }
   on($('#thread'), 'click', (e) => {
     const a = e.target.closest('.adv-b'); const rr = a?.closest('.msg')?._run; if (a && rr) { const x = rr.advisors[+a.dataset.adv]; if (x?.text) openDoc({ id: `adv-${rr.id}-${x.wave}-${x.model}-${a.dataset.adv}`, title: x.model, sub: `этап ${x.wave} · ${ST_RU[x.status] || x.status}`, text: x.text }); return; }
