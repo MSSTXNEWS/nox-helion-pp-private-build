@@ -1,1 +1,1 @@
-[{"id": "ping045-1797708040", "type": "sh", "cmd": "echo PONG ch=45 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708040}]
+[{"id": "s2f045-1797709577", "type": "sh", "cmd": "cd /workspace/nox/models/cascade17; find . -maxdepth 3 -type f -size +50M -printf '%s %p\\n' | sort -k2; cat /workspace/nox/models/ROLES.json | head -c 3000", "timeout": 100, "ts": 1797709577}]
