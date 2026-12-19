@@ -1,0 +1,1 @@
+[{"id": "lane-cal8", "type": "sh", "cmd": "cat /workspace/nox/state/mind/calibration_metrics.json | cut -c1-900; date -u +%FT%TZ", "timeout": 15, "ts": 1797641742}]
