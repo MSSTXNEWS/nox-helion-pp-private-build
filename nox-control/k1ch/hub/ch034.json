@@ -1,1 +1,1 @@
-[{"id": "abs2034-1797692065", "type": "sh", "cmd": "grep -E 'RM_HARDLINK|KEEP_nolink|UNIQUE|SAME_SIZE|ASR_' /workspace/nox/state/k1hub/dl/absorb.log | cut -c1-230 | head -50; echo; for f in voice/gigaam-v3 voice/kokoro-tts; do ls /workspace/nox/models/$f | head -12; done; ls -la /workspace/nox/models/voice/gigaam-v3/ | head -14", "timeout": 60, "ts": 1797692065}]
+[{"id": "rfd4034-1797700955", "type": "sh", "cmd": "awk -F'\\t' 'NR>=161&&NR<=200{printf \"%s|%s|%s|%s|%s%s\\n\",$1,$2,$3,substr($4,1,55),$5,$6}' /tmp/rf_del.tsv", "timeout": 60, "ts": 1797700955}]
