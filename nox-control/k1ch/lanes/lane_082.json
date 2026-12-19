@@ -1,1 +1,1 @@
-[{"id":"lane-dsA-301a","type":"sh","cmd":"timeout 40 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/dsA_probe.sh 2>&1 | cut -c1-3000","timeout":50,"ts":1797643900}]
+[{"id": "lane-dsA-301a", "type": "sh", "cmd": "timeout 40 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/dsA_probe.sh 2>&1 | cut -c1-3000", "timeout": 50, "ts": 1797643900}, {"id": "lane-auE-004", "type": "sh", "cmd": "timeout 60 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_r8_a4.sh 2>&1 | head -c 5500", "timeout": 70, "ts": 1797650620}]

@@ -1,0 +1,1 @@
+for p in 8200 8290 8121 8082 8096 8500 8104 8081 8790 8102 18992; do echo -n "$p:"; curl -s -m3 -o /dev/null -w '%{http_code}' http://127.0.0.1:$p/health; echo -n " /:"; curl -s -m3 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:$p/; done

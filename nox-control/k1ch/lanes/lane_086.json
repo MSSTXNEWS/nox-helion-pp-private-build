@@ -1,1 +1,1 @@
-[{"id": "lane-bpeek1", "type": "sh", "cmd": "/bin/bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/batch_peek.sh", "timeout": 30, "ts": 1797643667}]
+[{"id": "lane-bpeek1", "type": "sh", "cmd": "/bin/bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/batch_peek.sh", "timeout": 30, "ts": 1797643667}, {"id": "k1x-r8-ort", "type": "sh", "cmd": "timeout 150 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_r8_ort.sh 2>&1 | head -c 5500", "timeout": 160, "ts": 1797650620}]

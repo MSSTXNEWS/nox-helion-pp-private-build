@@ -1,0 +1,1 @@
+python3 -c "import json;[print(e['name'],e['status'],e.get('version','')) for e in json.load(open('/workspace/nox/features/REGISTRY.json'))['entries']]" ; ss -ltn | awk 'NR>1{print $4}' | sed 's/.*://' | sort -n | uniq | tr '\n' ' '
