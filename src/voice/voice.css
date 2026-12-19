@@ -8,10 +8,10 @@
 }
 .nx-voice__ptt[data-phase="listening"] { outline: 2px solid currentColor; outline-offset: 2px; }
 .nx-voice__ptt.is-buzz { transform: scale(0.98); }
-.nx-voice__btn { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 12px; font: inherit; cursor: pointer; }
+.nx-voice__btn { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: var(--nox-radius); font: inherit; cursor: pointer; }
 .nx-voice__btn[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
 .nx-voice__btn:focus-visible, .nx-voice__ptt:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
-.nx-voice__meter { height: 8px; border-radius: 4px; overflow: hidden; background: rgba(127, 127, 127, 0.25); }
+.nx-voice__meter { height: 8px; border-radius: var(--nox-radius); overflow: hidden; background: rgba(127, 127, 127, 0.25); }
 .nx-voice__bar { display: block; height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); background: currentColor; transition: transform 60ms linear; }
 .nx-voice__status { margin: 0; font-size: 14px; line-height: 1.4; min-height: 1.4em; }
 .nx-voice__status[data-kind="error"] { font-weight: 600; }
