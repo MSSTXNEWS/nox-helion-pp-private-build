@@ -1,0 +1,1 @@
+[{"id": "h044-1797687209", "type": "sh", "cmd": "grep -rIl -E \"nox_codec|nox_svc_bus|svc.bus|from nox_svc import bus\" /workspace/nox --include=*.py --include=*.md --include=*.yaml --include=*.conf 2>/dev/null | head -50", "timeout": 90, "ts": 1797687209}]
