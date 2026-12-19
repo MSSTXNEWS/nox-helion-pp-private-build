@@ -1,0 +1,1 @@
+[{"id": "r1c_003-1797705088", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-005 hf ai-forever/sbert_large_nlu_ru 4", "timeout": 1700, "ts": 1797705088}]
