@@ -1,1 +1,1 @@
-[{"id": "ping090-1797708144", "type": "sh", "cmd": "echo PONG ch=90 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708144}]
+[{"id": "r2a090-1797714589", "type": "sh", "cmd": "ss -ltn | grep -E \":(8081|8091|18091|8500|8290) \"; ps -eo pid,args | grep -Ei \"nox_web|web_server|caddy|cloudflared\" | grep -v grep | cut -c1-200", "timeout": 60, "ts": 1797714589}]
