@@ -1,6 +1,7 @@
 #!/bin/bash
+# Запуск: git -C /workspace/nox/state/lanes_repo fetch origin claude/k1-integration-code; git -C /workspace/nox/state/lanes_repo show FETCH_HEAD:nox-control/k1ch/payload/k1d_b1.sh > /tmp/k1d_b1.sh; bash /tmp/k1d_b1.sh
 # Пакет 1 (k1-integration-code): свод, health contract, диагностика selfheal/model_manager, патч REGISTRY. Только копирование новых файлов + read-only проверки. STOP/секреты/каналы не трогает.
-N=/workspace/nox; S=$N/state/lanes_repo/nox-control/k1integ; PY=$N/venv/bin/python; [ -x $PY ] || PY=python3
+N=/workspace/nox; R=$N/state/lanes_repo; D=$N/state/k1integ_src; mkdir -p $D; git -C $R fetch -q origin claude/k1-integration-code && git -C $R archive FETCH_HEAD nox-control/k1integ | tar -x -C $D || { echo FETCH_FAIL; exit 1; }; S=$D/nox-control/k1integ; PY=$N/venv/bin/python; [ -x $PY ] || PY=python3
 [ -e /run/nox/STOP ] || [ -e $N/STOP ] || [ -e $N/channel/STOP ] && { echo STOP; exit 0; }
 for f in organs/svod/svod_adapter.py ops/health/health_contract.py ops/health/diag_stopped.py ops/registry/build_registry_glob_fix.py; do
   mkdir -p $N/$(dirname $f); [ -e $N/$f ] && cp $N/$f $N/swap/conf_backup/$(basename $f).bak_$(date +%s); cp $S/$f $N/$f; sha256sum $N/$f; done
