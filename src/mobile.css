@@ -194,3 +194,27 @@ html[data-kb="1"] #sceneChip { display: none; }
 /* экономия трафика: без фильтров размытия (MOB-131) */
 html[data-nox-save="1"] nox-market *{backdrop-filter:none;transition:none}
 nox-market .mk-tile:focus-visible,.mn-i:focus-visible{outline:2px solid var(--nox-accent,#e8a33d);outline-offset:2px}
+
+/* ---------- r5: чат Резонанс и Настройки на телефоне (аудит 390×844, статический) ---------- */
+@media (max-width:600px){
+  nox-chat .feed{padding:12px 10px;overscroll-behavior:contain}
+  nox-chat .bub{overflow-wrap:anywhere;min-width:0}
+  nox-chat .bub pre,nox-chat .bub table{max-width:100%;overflow-x:auto;display:block}
+  nox-chat .bub img,nox-chat .bub video{max-width:100%;height:auto}
+  nox-chat .via{font-size:11px}
+  nox-chat .meta{flex-wrap:wrap;gap:6px}
+  nox-chat .in-foot{flex-wrap:wrap;gap:6px}
+  nox-chat .ch-drawer{--size:min(94vw,380px)}
+  .page{max-width:100%;overflow-x:clip}
+  .page .tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+  .page .tile{min-height:var(--nox-tap,44px)}
+  .page .mono{overflow-wrap:anywhere}
+  .page input:not([type=checkbox],[type=radio],[type=file],[type=range]){max-width:100%;min-width:0;min-height:var(--nox-tap,44px);font-size:16px}
+}
+@media (pointer:coarse){
+  nox-chat .sel-pop button,nox-chat .drafts summary,nox-chat .tbl-q,nox-chat .fnd-q{min-height:var(--nox-tap,44px)}
+  nox-chat .dl{min-height:var(--nox-tap,44px);min-width:var(--nox-tap,44px)}
+  wa-button::part(base),wa-switch{min-height:var(--nox-tap,44px)}
+  wa-switch{display:inline-flex;align-items:center}
+  nox-chat #stopBtn,nox-chat [data-stop]{min-height:var(--nox-tap,44px);min-width:var(--nox-tap,44px)}
+}
