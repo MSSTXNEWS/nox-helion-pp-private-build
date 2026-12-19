@@ -1,0 +1,1 @@
+cd /workspace/nox; for x in G V M S L; do f=EXECUTOR_${x}_STATUS_19-12.md; p=$(ls $f state/$f docs/$f 2>/dev/null | head -1); echo "== $x ${p:-none}"; [ -n "$p" ] && head -c 700 $p; done; ls /workspace/nox/*STATUS* /workspace/nox/state/*STATUS* 2>/dev/null | head
