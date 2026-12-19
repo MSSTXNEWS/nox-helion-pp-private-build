@@ -27,3 +27,11 @@
   .hb-mirror button[aria-pressed="true"]{outline:2px solid Highlight}
   .hb-t th,.hb-t td{border-bottom-color:CanvasText}
 }
+
+/* живая панель хаба (src/hub-live.js) */
+.hl-cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:8px 0}
+.hl-c{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px;border:1px solid var(--nox-line);background:var(--nox-surface-2)}
+.hl-c b{font-size:12px;letter-spacing:.05em;color:var(--nox-text-dim)}.hl-c span{font-size:16px;overflow-wrap:anywhere}
+.hl-sp{max-width:100%;overflow:hidden}
+.hl-tb table{width:100%;border-collapse:collapse;font-size:13px}.hl-tb th,.hl-tb td{padding:6px 8px;border-bottom:1px solid var(--nox-line);text-align:left}
+@media (forced-colors:active){.hl-c{border:1px solid CanvasText}}

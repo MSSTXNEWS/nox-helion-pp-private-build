@@ -117,4 +117,9 @@ async function liveChecks() {
   const d = document.documentElement.dataset; add(null, 'материал кнопок · атмосфера · мир', `${d.noxMatEff || '—'} · ${d.noxAtm || 'ясно'} · ${d.noxWorld}`);
   return R;
 }
-export async function mount(el, ctx) { const p = PAGES[ctx.route.hub]; return p.render(el); }
+export async function mount(el, ctx) {
+  const p = PAGES[ctx.route.hub], off = await p.render(el);
+  const live = document.createElement('div'); el.prepend(live);
+  const { mountHubLive } = await import('../hub-live.js'); const offLive = mountHubLive(live);
+  return () => { offLive(); if (typeof off === 'function') off(); };
+}

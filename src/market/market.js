@@ -20,12 +20,14 @@ const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const TABS = [['home', 'Главная'], ['apps', 'Сервисы'], ['themes', 'Подборки'], ['feed', 'Лента'], ['lib', 'Библиотека']];
 const statusText = (a) => STATUS_LABEL[a.status] || STATUS_LABEL['no-data']; /* статус — только из реального поля маршрута; цен и скидок нет */
 const glyph = (a, n = 28) => (a.icon ? icon(a.icon, n) : `<i>${(String(a.name).match(/\d+/) || [esc(a.name).slice(0, 1)])[0]}</i>`);
+/* Мини-приложения: разделы-страницы NOX с простым mount(el) монтируются прямо в странице сервиса (тот же origin, без iframe) */
+const EMBED = ['layers', 'flow', 'vedit', 'persona', 'draw', 'ai'];
 const REDUCED = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const BEH = () => (REDUCED() ? 'auto' : 'smooth');
 
 class NoxMarket extends HTMLElement {
   sc() { for (let e = this.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if (o === 'auto' || o === 'scroll') return e; } return null; }
-  provider = null; data = null; tab = 'home'; chip = 'Все'; q = '';
+  #unEmbed = null; provider = null; data = null; tab = 'home'; chip = 'Все'; q = '';
   connectedCallback() {
     this.setAttribute('data-variant', document.documentElement.getAttribute('data-tiles') || 'vk'); /* совместимость с a11y-tiles.css / контраст-правилами */
     this.provider ||= USE_MOCK ? { load: async () => (await import('./mock-catalog.js')).mockCatalog() } : sourceProvider(() => noxCatalog());
@@ -45,7 +47,7 @@ class NoxMarket extends HTMLElement {
     this._net = () => { this.off.hidden = navigator.onLine; }; addEventListener('online', this._net); addEventListener('offline', this._net); this._net();
     this.load();
   }
-  disconnectedCallback() { removeEventListener('online', this._net); removeEventListener('offline', this._net); }
+  disconnectedCallback() { this.#unEmbed?.(); removeEventListener('online', this._net); removeEventListener('offline', this._net); }
   async load() {
     this.skeleton(); this.ac?.abort(); this.ac = new AbortController();
     try { const d = await this.provider.load(this.ac.signal); this.data = d; this.render(); }
@@ -88,6 +90,10 @@ class NoxMarket extends HTMLElement {
     const app = t.closest('[data-app]'); if (app && !t.closest('.mk-pop [data-a]')) { this.openApp(app.dataset.app); return; }
     const a = t.closest('[data-a]')?.dataset.a;
     if (a === 'retry') this.load(); else if (a === 'more') { this.tab = 'apps'; this.syncNav(); this.render(); } else if (a === 'col') { e.preventDefault(); this.tab = 'apps'; this.syncNav(); this.render(); }
+    else if (a === 'embed') { const id = t.closest('[data-id]').dataset.id, box = this.querySelector('#mkEmbed'), btn = t.closest('[data-a]'); this.#unEmbed?.(); if (!box.hidden) { box.hidden = true; box.innerHTML = ''; btn.setAttribute('aria-expanded', 'false'); this.#unEmbed = null; return; }
+      box.hidden = false; box.innerHTML = '<p class="mk-dim" role="status">Загрузка…</p>'; btn.setAttribute('aria-expanded', 'true');
+      import('../pages/' + (id === 'status' || id === 'ai' ? id : id) + '.js').then(async (m) => { if (typeof m.mount !== 'function') { box.innerHTML = '<p class="mk-dim">Встроенный вид недоступен: откройте раздел.</p>'; return; } box.innerHTML = ''; const off = await m.mount(box, { route: { id } }); this.#unEmbed = typeof off === 'function' ? off : null; })
+        .catch((e) => { box.innerHTML = '<p class="mk-dim" role="alert">Не удалось загрузить: ' + esc(String(e.message || e).slice(0, 100)) + '</p>'; }); }
     else if (a === 'pin') { const id = t.closest('[data-id]').dataset.id; let f = []; try { f = JSON.parse(localStorage.getItem('nox.fav')) || []; } catch { /* */ } f = f.includes(id) ? f.filter((x) => x !== id) : [...f, id]; try { localStorage.setItem('nox.fav', JSON.stringify(f)); } catch { this.toast('Хранилище недоступно'); } this.render(); }
     else if (a === 'copy') { const u = new URL(t.closest('[data-href]').dataset.href, location.href).href; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => this.toast('Ссылка скопирована'), () => this.toast('Не удалось скопировать')); } else if (a === 'close') { this.app = null; this.render(); } else if (a === 'more-pop') { this.closePop(); this.openApp(t.closest('[data-id]').dataset.id); }
     if (!t.closest('.mk-pop,.mk-tile')) this.closePop();
@@ -104,8 +110,8 @@ class NoxMarket extends HTMLElement {
     const favs = (() => { try { return JSON.parse(localStorage.getItem('nox.fav')) || []; } catch { return []; } })(), pinned = favs.includes(a.id), href = a.href || '#/' + a.id;
     const rel = this.all().filter((x) => x.genre === a.genre && x.id !== a.id).slice(0, 6);
     return `<div class="mk-appv"><button class="mk-btn ghost" data-a="close">‹ Назад</button><div class="mk-apphead"><span class="mk-ico mk-bigico" data-cv-hu="${a.hue ?? 220}">${glyph(a, 56)}</span><div><h1 class="mk-h1">${esc(a.name)}</h1><small class="mk-dim">${esc(a.genre)} · <span class="mk-st" data-status="${esc(a.status || 'no-data')}">${statusText(a)}</span>${a.events != null ? ' · событий: ' + a.events : ''}</small></div></div>
-      <div class="mk-qrow" role="group" aria-label="Быстрые действия"><a class="mk-btn" href="${esc(href)}">Открыть</a><button class="mk-btn ghost" data-a="pin" data-id="${esc(a.id)}" aria-pressed="${pinned}">${pinned ? 'Убрать из закреплённых' : 'Закрепить на главной'}</button><a class="mk-btn ghost" href="${esc(href)}" target="_blank" rel="noopener">В новой вкладке</a><button class="mk-btn ghost" data-a="copy" data-href="${esc(href)}">Копировать ссылку</button></div>
-      <section><h3>Описание</h3><p>${esc(a.desc || 'Нет данных')}</p></section>
+      <div class="mk-qrow" role="group" aria-label="Быстрые действия"><a class="mk-btn" href="${esc(href)}">Открыть</a><button class="mk-btn ghost" data-a="pin" data-id="${esc(a.id)}" aria-pressed="${pinned}">${pinned ? 'Убрать из закреплённых' : 'Закрепить на главной'}</button><a class="mk-btn ghost" href="${esc(href)}" target="_blank" rel="noopener">В новой вкладке</a>${EMBED.includes(a.id) ? `<button class="mk-btn ghost" data-a="embed" data-id="${esc(a.id)}" aria-expanded="false">Встроенный вид</button>` : ''}<button class="mk-btn ghost" data-a="copy" data-href="${esc(href)}">Копировать ссылку</button></div>
+      <div class="mk-embed" id="mkEmbed" hidden></div><section><h3>Описание</h3><p>${esc(a.desc || 'Нет данных')}</p></section>
       <section><h3>Состояние</h3><p class="mk-dim">${a.status === 'works' ? 'Раздел отвечает (по данным /v7/health/routes).' : a.status === 'hold' ? 'HOLD: раздел ждёт эндпоинта или решения.' : 'Нет данных: источник состояния не подключён.'}</p></section>
       ${rel.length ? `<section><h3>Рядом в группе «${esc(a.genre)}»</h3><div class="mk-chips">${rel.map((x) => `<button class="mk-chip" data-app="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></section>` : ''}</div>`; }
   toast(m) { this.querySelector('.mk-toast')?.remove(); const t = document.createElement('div'); t.className = 'mk-toast'; t.setAttribute('role', 'status'); t.textContent = m; this.appendChild(t); setTimeout(() => t.remove(), 3200); }
