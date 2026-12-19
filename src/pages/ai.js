@@ -1,3 +1,4 @@
+import { mountEndpointPanel } from '../endpoint-panel.js';
 /* NOX · ИИ-функции (DSN-201…216): сводная страница. Каждая панель — отдельный модуль src/ai-*.js, сама показывает LIVE/HOLD/OFFLINE. */
 const MODS = ['orb','cascade','megactx','sleep','proactive','atelier','council','lexicon','trophies','tests','owner','offline','voice','moderation','scope'];
 /* Модули без mount(): тонкие адаптеры. Эндпоинты модерации и AIRGAP не назначены → модули честно показывают «не подключено» (url:null), не «ok». */
@@ -18,5 +19,7 @@ export async function mount(el) {
       const hd = box.querySelector('h1,h2,h3,h4,[role=heading]'); box.setAttribute('role', 'region'); box.setAttribute('aria-label', (hd && hd.textContent.trim()) || ('ИИ-панель: ' + m));
     } catch (e) { box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'ИИ-панель: ' + m + ' (не загрузилась)'); box.textContent = 'Панель «' + m + '» не загрузилась: ' + (e.message || e); }
   }
+  const vh = document.createElement('div'); el.querySelector('.ai-page').append(vh);
+  live.push(mountEndpointPanel(vh, { title: 'Голос: движки и Smart Turn (сервер K1)', items: [{ id: 'vs', label: 'Показать TTS и Smart Turn', url: '/v7/voice/status', render: (d) => { const t = d?.tts ?? d?.tts_engines; const list = Array.isArray(t) ? t.map((x) => typeof x === 'string' ? x : x?.name).filter(Boolean) : []; return (list.length ? 'TTS: ' + list.join(', ') : 'TTS: нет данных') + (d?.smart_turn != null ? ' · Smart Turn: ' + (d.smart_turn ? 'вкл' : 'выкл') : ' · Smart Turn: нет данных'); } }] }));
   return () => live.forEach((h) => { try { (h.destroy || h)?.call?.(h); } catch {} });
 }

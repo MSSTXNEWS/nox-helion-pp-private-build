@@ -3,14 +3,15 @@
    история undo/redo (снимки JSON), экспорт PNG. Нейро-часть (generative fill, ControlNet, LoRA) — только через Ателье (#/photo → /v7/graphics/submit); здесь HOLD без выдумок. */
 import { loadScript, esc } from '../lib/db.js';
 import { loadCss } from '../lib/css.js';
+import { call } from '../api.js';
 loadCss('./src/studio-layers.css');
 const W = 960, H = 600, MAX_HIST = 40;
 export async function mount(el) {
   el.innerHTML = `<div class="page ly"><div class="page-h"><h1>Слои</h1><nox-state status="LIVE" reason="локальный редактор в браузере (Konva)" source="Konva" compact></nox-state></div>
-  <div class="ly-bar" role="toolbar" aria-label="Инструменты">${[['select', 'Выбор'], ['brush', 'Кисть'], ['eraser', 'Ластик'], ['rect', 'Заливка'], ['text', 'Текст']].map(([t, l]) => `<button type="button" class="ly-t" data-t="${t}" aria-pressed="${t === 'brush'}">${l}</button>`).join('')}
+  <div class="ly-bar" role="toolbar" aria-label="Инструменты">${[['select', 'Выбор'], ['brush', 'Кисть'], ['eraser', 'Ластик'], ['rect', 'Заливка'], ['text', 'Текст'], ['lasso', 'Лассо']].map(([t, l]) => `<button type="button" class="ly-t" data-t="${t}" aria-pressed="${t === 'brush'}">${l}</button>`).join('')}
     <label class="ly-f">Цвет <input type="color" id="lyC" value="#e9b465"></label><label class="ly-f">Размер <input type="range" id="lyS" min="1" max="80" value="8"></label>
-    <button type="button" class="ly-t" id="lyU">Отменить</button><button type="button" class="ly-t" id="lyR">Вернуть</button><button type="button" class="ly-t" id="lyX">Экспорт PNG</button></div>
-  <div class="ly-main"><div id="lyStage" class="ly-stage" role="img" aria-label="Холст ${W}×${H}"><span class="dim">загрузка редактора…</span></div>
+    <button type="button" class="ly-t" id="lyU">Отменить</button><button type="button" class="ly-t" id="lyR">Вернуть</button><button type="button" class="ly-t" id="lyX">Экспорт PNG</button><button type="button" class="ly-t" id="lyW">Экспорт WebP</button><button type="button" class="ly-t" id="lyM">Маска → Фото</button><button type="button" class="ly-t" id="lyUp">Апскейл (K1)</button><button type="button" class="ly-t" id="lySeg">Маска по клику (K1)</button></div>
+  <p id="lyMsg" class="dim" role="status" aria-live="polite"></p><div class="ly-main"><div id="lyStage" class="ly-stage" role="img" aria-label="Холст ${W}×${H}"><span class="dim">загрузка редактора…</span></div>
   <aside class="ly-side"><div class="ly-lh"><b>Слои</b><button type="button" class="ly-t" id="lyAdd">+ Слой</button></div><ul id="lyList" class="ly-list"></ul>
   <p class="hold-note"><nox-state status="HOLD" reason="generative fill, ControlNet, LoRA: Ателье (#/photo), эндпоинт генератора вне веба" source="/v7/graphics/submit" compact></nox-state> Нейро-правки — в разделе «Фото».</p></aside></div></div>`;
   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal });
@@ -31,12 +32,21 @@ export async function mount(el) {
   const pos = () => stage.getPointerPosition();
   stage.on('mousedown touchstart', () => { if (!cur || tool === 'select') return; const p = pos(); if (!p) return; const col = $('#lyC').value, sz = +$('#lyS').value;
     if (tool === 'text') { const t = prompt('Текст'); if (t) { cur.add(new K.Text({ x: p.x, y: p.y, text: t, fontSize: Math.max(12, sz * 2), fill: col, draggable: true })); snap(); } return; }
+    if (tool === 'lasso') { line = new K.Line({ points: [p.x, p.y], stroke: col, strokeWidth: 1, closed: true, fill: col + '99', lineJoin: 'round' }); cur.add(line); return; }
     if (tool === 'rect') { cur.add(new K.Rect({ x: p.x - sz * 3, y: p.y - sz * 3, width: sz * 6, height: sz * 6, fill: col })); snap(); return; }
     line = new K.Line({ points: [p.x, p.y], stroke: col, strokeWidth: sz, lineCap: 'round', lineJoin: 'round', globalCompositeOperation: tool === 'eraser' ? 'destination-out' : 'source-over' }); cur.add(line); });
   stage.on('mousemove touchmove', () => { if (!line) return; const p = pos(); if (p) { line.points(line.points().concat([p.x, p.y])); cur.batchDraw(); } });
-  const end = () => { if (line) { line = null; snap(); } }; stage.on('mouseup touchend mouseleave', end);
+  const end = () => { if (line) { if (tool === 'lasso' && line.points().length < 6) line.destroy(); line = null; snap(); } }; stage.on('mouseup touchend mouseleave', end);
   on($('#lyU'), 'click', () => { if (hist.length > 1) { redo.push(hist.pop()); restore(hist[hist.length - 1]); } });
   on($('#lyR'), 'click', () => { const s = redo.pop(); if (s) { hist.push(s); restore(s); } });
+  const dl = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; a.click(); };
+  on($('#lyW'), 'click', () => dl(stage.toDataURL({ pixelRatio: 1, mimeType: 'image/webp', quality: 0.92 }), 'nox-layers.webp'));
+  /* Маска для inpaint/outpaint («генеративная заливка»): всё нарисованное на текущем слое = белое, остальное чёрное → PNG в sessionStorage → поле mask в submit Фото */
+  on($('#lyM'), 'click', () => { if (!cur) return; const src = cur.toCanvas({ pixelRatio: 1 }), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const t = document.createElement('canvas'); t.width = W; t.height = H; const tg = t.getContext('2d'); tg.drawImage(src, 0, 0, W, H); const d = tg.getImageData(0, 0, W, H); for (let i = 0; i < d.data.length; i += 4) { const a = d.data[i + 3] > 8 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = a; d.data[i + 3] = 255; } g.putImageData(d, 0, 0);
+    try { sessionStorage.setItem('nox.photo.mask', c.toDataURL('image/png')); $('#lyMsg').textContent = 'Маска сохранена: откройте «Фото» → режим «Правка» (поле mask уйдёт вместе с запросом)'; } catch { $('#lyMsg').textContent = 'Маска слишком велика для хранилища сессии'; } });
+  const ep = async (url, label) => { $('#lyMsg').textContent = 'Запрос…'; const r = await call(url, { method: 'POST', body: { image: stage.toDataURL({ pixelRatio: 1 }) }, timeout: 20000 }); $('#lyMsg').textContent = r.cls.status === 'LIVE' ? label + ': ответ получен' + (r.data?.url ? ' (' + r.data.url + ')' : '') : 'HOLD: ' + label + ' недоступен — ' + (r.cls.reason || r.cls.status); };
+  on($('#lyUp'), 'click', () => ep('/v7/graphics/upscale', 'Апскейл')); on($('#lySeg'), 'click', () => ep('/v7/graphics/segment', 'Маска по клику'));
   on($('#lyX'), 'click', () => { const a = document.createElement('a'); a.href = stage.toDataURL({ pixelRatio: 1 }); a.download = 'nox-layers.png'; a.click(); });
   on(el, 'keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('#lyR') : $('#lyU')).click(); } });
   addLayer(false); snap();

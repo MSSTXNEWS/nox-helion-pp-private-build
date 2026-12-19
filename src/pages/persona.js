@@ -6,6 +6,7 @@ import { applyCssVars } from '../lib/cssvars.js';
 import { esc } from '../lib/db.js';
 import { REDUCE } from '../lib/db.js';
 import { inventory } from './atlas.js';
+import { validateCard, normalizeCard } from '../persona-card.js';
 import { loadCss } from '../lib/css.js';
 loadCss('./src/studios-h20.css');
 loadCss('./src/studio-persona.css');
@@ -20,6 +21,16 @@ export async function mount(el) {
      <div class="ph-b"><h2>${esc(n)}</h2><div class="nx-il-display-flex nx-il-gap-6px nx-il-flex-wrap-wrap"><nox-state status="${hold ? 'FAIL' : 'HOLD'}" reason="${hold ? hold + ': конфликт идентичности (по Атласу)' : 'паспорт на Диске не подключён'}" label="${hold || 'паспорт: н/д'}" source="PERSONAS_LOCKED" compact></nox-state>${active === n ? '<nox-state status="LIVE" reason="выбрана локально" label="активна (локально)" source="localStorage" compact></nox-state>' : ''}</div></div></div>`; }).join('')}</div>
    <wa-dialog id="phD" label="Профиль" light-dismiss><div id="phB"></div><div slot="footer" class="nx-il-display-flex nx-il-gap-8px"><wa-button id="phSel" variant="brand">Выбрать локально</wa-button><wa-button id="phX" appearance="outlined">Закрыть</wa-button></div></wa-dialog></div>`; applyCssVars(el);
   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }); let cur = '';
+  /* Пользовательские карточки Character Card v3 (локально; паспорта PERSONAS_LOCKED не подключаются) */
+  const CK = 'nox.persona.cards'; const ld = () => { try { return JSON.parse(localStorage.getItem(CK)) || []; } catch { return []; } };
+  const sec = document.createElement('section'); sec.className = 'panel ph-cards'; sec.setAttribute('aria-label', 'Карточки персонажей v3');
+  sec.innerHTML = '<h2 class="nx-il-font-size-16px">Карточки персонажей (Character Card v3)</h2><p class="dim">Импорт и экспорт JSON формата chara_card_v3. Хранится только в этом браузере.</p><input type="file" id="pcF" accept=".json,application/json" aria-label="Импорт карточки"><p id="pcM" class="dim" role="status" aria-live="polite"></p><ul id="pcL" class="ve-cues"></ul>';
+  el.querySelector('.ph-grid').after(sec);
+  const draw = () => { const L = ld(); sec.querySelector('#pcL').innerHTML = L.length ? L.map((c, i) => `<li class="ve-c" data-i="${i}"><b>${esc(c.data.name)}</b><span class="dim">${esc((c.data.tags || []).join(', '))}</span><button type="button" data-a="ex">Экспорт</button><button type="button" data-a="rm" aria-label="Удалить">✕</button></li>`).join('') : '<li class="dim">Карточек нет</li>'; };
+  const pm = (t) => { sec.querySelector('#pcM').textContent = t; };
+  sec.querySelector('#pcF').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; let j; try { j = JSON.parse(await f.text()); } catch { pm('Не JSON'); return; } const v = validateCard(j); if (!v.ok) { pm('Карточка отклонена: ' + v.err.join('; ')); return; } const L = ld(); L.push(normalizeCard(j)); try { localStorage.setItem(CK, JSON.stringify(L.slice(-50))); pm('Импортировано: ' + j.data.name); } catch { pm('Хранилище недоступно'); } draw(); }, { signal: ac.signal });
+  sec.querySelector('#pcL').addEventListener('click', (e) => { const b = e.target.closest('[data-a]'), li = e.target.closest('[data-i]'); if (!b || !li) return; const L = ld(), i = +li.dataset.i; if (b.dataset.a === 'rm') { L.splice(i, 1); localStorage.setItem(CK, JSON.stringify(L)); draw(); } else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(L[i], null, 2)], { type: 'application/json' })); a.download = (L[i].data.name.replace(/[^\p{L}\p{N}_-]+/gu, '_') || 'card') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } }, { signal: ac.signal });
+  draw();
   on($('.ph-grid'), 'click', (e) => { const c = e.target.closest('.ph-card'); if (!c) return; cur = c.dataset.n; const hold = HOLD_ID[cur];
     $('#phD').label = cur; $('#phB').innerHTML = `<dl class="nx-il-display-grid nx-il-grid-template-columns-max-content-1fr nx-il-gap-6px-16px nx-il-margin-0">${[['Роль', 'н/д — паспорт не подключён'], ['Черты', 'н/д'], ['Голос', 'н/д'], ['Стиль и границы', 'н/д'], ['Лицо / портрет', 'только с Диска (PERSONAS_LOCKED); в сборке нет'], ['Статус идентичности', hold || 'нет отметок в Атласе']].map(([k, v]) => `<dt class="dim">${k}</dt><dd class="nx-il-margin-0">${esc(v)}</dd>`).join('')}</dl>`;
     $('#phSel').disabled = !!hold; $('#phD').open = true; });

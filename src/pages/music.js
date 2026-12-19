@@ -4,6 +4,7 @@
    Звук/файлы на сервер не уходят. HOLD: NOX_MUSIC :8102 (серверная библиотека) не подключён; привязка короны сцены к звуку — не сделана. */
 import { db, esc, fmtBytes, toastUndo, REDUCE } from '../lib/db.js';
 import { icon } from '../icons.js';
+import { mountEndpointPanel } from '../endpoint-panel.js';
 import { cssRgb, onWorld } from '../worlds.js';
 import { WaveSurfer, RegionsPlugin, TimelinePlugin, SpectrogramPlugin } from '../../vendor/wavesurfer/wavesurfer.bundle.js';
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -16,6 +17,10 @@ export async function mount(el) {
      <label class="dim nx-il-display-flex nx-il-gap-6px nx-il-align-items-center">громкость <input id="msVol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Громкость"></label></div>
     <div class="wow-bar"><wa-switch id="msLoop">Петля по региону</wa-switch><wa-switch id="msSpec">Спектрограмма</wa-switch><span class="dim nx-il-font-size-12px">Выделите участок на волне мышью — он станет петлёй. Пробел — пауза, ←/→ — ±5 с.</span></div><p id="msM" class="mono dim" role="status"></p></section></div></div>`;
   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f, o) => n.addEventListener(e, f, { signal: ac.signal, ...o });
+  const epHost = document.createElement('div'); el.querySelector('.page').append(epHost);
+  const epOff = mountEndpointPanel(epHost, { title: 'Сервер K1: стемы и подкаст', items: [
+    { id: 'stems', label: 'Разделить на стемы', url: '/v7/music/stems' },
+    { id: 'pod', label: 'Подкаст из документа', url: '/v7/music/podcast' }] });
   const regions = RegionsPlugin.create(), timeline = TimelinePlugin.create({ height: 16, style: { color: tok('var(--nox-text-dim)') } });
   const mkWs = () => WaveSurfer.create({ container: $('#msW'), height: 110, waveColor: tok('var(--nox-text-dim)', .7), progressColor: tok('var(--nox-accent)'), cursorColor: tok('var(--nox-accent-2)'), barWidth: 2, barGap: 1, barRadius: 2, normalize: true, dragToSeek: true, plugins: [regions, timeline] });
   let ws = mkWs(), cur = null, loopR = null, spec = null, actx = null, an = null, raf = 0, srcNode = null; const msg = (t) => ($('#msM').textContent = t);
@@ -39,5 +44,5 @@ export async function mount(el) {
     const g = cv.getContext('2d'), buf = new Uint8Array(an.frequencyBinCount); const loop = () => { raf = requestAnimationFrame(loop); const w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = cv.clientHeight * devicePixelRatio; an.getByteFrequencyData(buf); g.clearRect(0, 0, w, h); g.fillStyle = tok('var(--nox-accent)', .85); const bw = w / buf.length; buf.forEach((v, i) => { const bh = v / 255 * h; g.fillRect(i * bw + 1, h - bh, bw - 2, bh); }); if (!ws.isPlaying()) { cancelAnimationFrame(raf); } }; loop(); }
   let dead = false; const off = () => { if (dead) return; ws.setOptions({ waveColor: tok('var(--nox-text-dim)', .7), progressColor: tok('var(--nox-accent)'), cursorColor: tok('var(--nox-accent-2)') }); }; onWorld(off);
   const L = await list(); if (L.length) { cur = L[0]; $('#msT').textContent = L[0].title; try { await ws.loadBlob(L[0].blob); } catch (e) { msg('FAIL: ' + e.message); } list(); }
-  return () => { dead = true; ac.abort(); cancelAnimationFrame(raf); try { ws.destroy(); } catch { /* */ } actx?.close?.(); };
+  return () => { epOff(); dead = true; ac.abort(); cancelAnimationFrame(raf); try { ws.destroy(); } catch { /* */ } actx?.close?.(); };
 }

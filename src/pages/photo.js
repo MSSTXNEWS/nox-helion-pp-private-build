@@ -46,7 +46,7 @@ const persist = () => { jobs = jobs.slice(0, MAX_Q); store(LS_Q, jobs); };
 /* ---- очередь: один запрос за раз (один GPU) ---- */
 function enqueue(p, src) {
   const id = uid();
-  jobs.unshift({ id, mode: p.mode, prompt: p.prompt, negative: p.negative, seed: p.seed, variants: p.variants, params: p.params || {}, hasSource: !!src, state: 'queued', reason: '', created: Date.now() });
+  jobs.unshift({ id, mode: p.mode, prompt: p.prompt, negative: p.negative, seed: p.seed, variants: p.variants, params: p.params || {}, mask: p.mask || null, hasSource: !!src, state: 'queued', reason: '', created: Date.now() });
   if (src) sources.set(id, src);
   persist(); render(); pump();
 }
@@ -61,6 +61,7 @@ async function pump() {
   Object.assign(body, job.params || {});   /* steps/cfg/sampler/width/height — только заполненные */
   if (job.seed !== null) body.seed = job.seed;
   if (sources.has(job.id)) body.source_image = sources.get(job.id);
+  if (job.mode === 'edit' && job.mask) body.mask = job.mask;   /* PNG-маска из «Слоёв» (белое = область генерации) */
   const r = await call(EP_SUBMIT, { method: 'POST', body, timeout: SUBMIT_TIMEOUT });
   busy = false;
   settle(job, r);
@@ -103,6 +104,11 @@ function onStatus(r) {
   const gpu = r.data && typeof r.data.gpu === 'string' ? r.data.gpu.slice(0, 60) : 'н/д';
   root.querySelector('#ph-gpu').textContent = 'GPU: ' + gpu;
   root.querySelector('#ph-go').disabled = !ok;
+  const lf = root.querySelector('#ph-lora');
+  if (lf) { const L = ok && r.data && Array.isArray(r.data.loras) ? r.data.loras.filter((x) => typeof x === 'string' && x.length <= 80).slice(0, 30) : [];
+    lf.querySelectorAll('label').forEach((x) => x.remove());
+    const h = lf.querySelector('#ph-lora-h'); h.hidden = !!L.length;
+    for (const n of L) { const lb = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.name = 'lora'; i.value = n; lb.append(i, ' ' + n); lf.append(lb); } }
   root.querySelector('#ph-gate').textContent = ok ? '' : 'Отправка недоступна: ' + (c.reason || 'Ателье не отвечает') + '.';
   root.querySelector('#ph-gal-note').hidden = ok || !gallery.length;
   root.querySelector('#ph-gal-note').textContent = 'Ателье недоступно: показана сохранённая галерея, новая генерация не запущена.';
@@ -196,6 +202,7 @@ const MARKUP = `
           <div class="ph-field"><label for="ph-w">Ширина (256–2048)</label><input id="ph-w" class="ph-in" name="width" type="number" min="256" max="2048" step="64" inputmode="numeric"></div>
           <div class="ph-field"><label for="ph-h">Высота (256–2048)</label><input id="ph-h" class="ph-in" name="height" type="number" min="256" max="2048" step="64" inputmode="numeric"></div>
         </div>
+        <fieldset class="ph-fs" id="ph-lora"><legend>LoRA</legend><p class="ph-dim" id="ph-lora-h">Список из статуса Ателье: нет данных.</p></fieldset>
         <p class="ph-dim">Параметры необязательны: пустое поле не отправляется (решает сервер). LoRA и ControlNet — в разделе «Граф-нод».</p>
         <fieldset class="ph-fs" id="ph-src-fs">
           <legend>Исходное фото (для «Правки фото»)</legend>
@@ -300,7 +307,10 @@ export async function mount(el) {
       catch { showErr('Не удалось прочитать фото. Выберите файл снова.'); btn.disabled = false; return; }
       btn.disabled = false;
     }
-    enqueue({ mode, prompt, negative, seed, variants, params }, src);
+    let mask = null; try { mask = mode === 'edit' ? sessionStorage.getItem('nox.photo.mask') : null; } catch { /* нет хранилища */ }
+    if (mask && !/^data:image\/png;base64,/.test(mask)) mask = null;
+    const lora = [...root.querySelectorAll('input[name=lora]:checked')].map((x) => x.value).slice(0, 4); if (lora.length) params.lora = lora;
+    enqueue({ mode, prompt, negative, seed, variants, params, mask }, src);
     form.elements.prompt.value = ''; form.elements.seed.value = '';
     clearPreview();
   }, sig);
