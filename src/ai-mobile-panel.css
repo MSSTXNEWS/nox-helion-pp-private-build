@@ -1,0 +1,25 @@
+/* NOX · мобильная AI-панель (лист снизу). Радиус 12px — решение 19.12 для голосового слоя и листа. */
+.aip { position: fixed; inset: auto 0 0 0; z-index: 60; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: 100%; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); border: 1px solid var(--nox-line, #3a3326); border-radius: 12px 12px 0 0; background: var(--nox-surface, #14110c); color: var(--nox-text, #f3e9d2); transform: translateY(calc(var(--aip-drag, 0px))); transition: transform .24s ease, height .24s ease, visibility .24s; overflow: hidden; }
+.aip[data-state="closed"] { visibility: hidden; transform: translateY(100%); pointer-events: none; }
+.aip[data-state="peek"] { height: 96px; }
+.aip[data-state="half"] { height: 50dvh; }
+.aip[data-state="full"] { height: 92dvh; }
+.aip__handle { align-self: center; width: 48px; height: 6px; margin: 8px 0 4px; border-radius: 3px; background: var(--nox-line, #3a3326); cursor: grab; touch-action: none; }
+.aip__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; touch-action: none; }
+.aip__title { margin: 0; font-weight: 700; font-size: 16px; line-height: 1.2; font-family: inherit; }
+.aip__ctl { display: flex; gap: 4px; }
+.aip__size, .aip__close { min-width: 48px; min-height: 48px; padding: 0 10px; border: 1px solid var(--nox-line, #3a3326); border-radius: 12px; background: none; color: inherit; font-weight: 600; font-size: 13px; line-height: 1; font-family: inherit; cursor: pointer; }
+.aip__close { font-size: 24px; }
+.aip__body { flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 8px; }
+.aip[data-state="peek"] .aip__body { display: none; }
+.aip__size:focus-visible, .aip__close:focus-visible, .aip__handle:focus-visible { outline: 3px solid var(--nox-focus, #ffd27a); outline-offset: 2px; }
+.nx-ai-fab { position: fixed; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 55; min-width: 48px; min-height: 48px; padding: 0 14px; border: 1px solid var(--nox-line, #3a3326); border-radius: 12px; background: var(--nox-accent, #e8a33d); color: var(--nox-on-accent, #1a1203); font-weight: 700; font-size: 14px; line-height: 1; font-family: inherit; cursor: pointer; }
+.nx-ai-fab:focus-visible { outline: 3px solid var(--nox-focus, #ffd27a); outline-offset: 2px; }
+.nx-ai-fab[aria-expanded="true"] { visibility: hidden; }
+@media (min-height: 480px) and (max-height: 500px) { .aip[data-state="half"] { height: 80dvh; } }
+@media (prefers-reduced-motion: reduce) { .aip, .aip[data-state] { transition: none; } }
+@media (forced-colors: active) {
+  .aip { border: 2px solid CanvasText; background: Canvas; color: CanvasText; }
+  .aip__size, .aip__close, .nx-ai-fab { border: 2px solid ButtonText; background: ButtonFace; color: ButtonText; }
+  .aip__handle { background: CanvasText; }
+}

@@ -3,17 +3,14 @@
    Поставщик по умолчанию в market.js: this.provider ||= { load: async () => noxCatalog() }.
    Модуль не импортирует проект (чтобы лежать вне дерева): каталог передаётся аргументом.
    Нет данных ≠ 0: поля без источника = null и помечены state.
-   OWNER_DECISION: price / image / badge — данных в проекте нет (см. RESULT.md). */
+   Решение владельца 19.12: в NOX нет цен и магазина — плитка = сервис/орган (иконка, название, статус, быстрые действия); полей price/image/badge нет. */
 
-/* Схема плитки. Поля price/image/badge = null, пока владелец не даст источник. */
+/* Схема плитки. Торговых полей (цена/бейдж) нет. */
 export const TILE_SCHEMA = Object.freeze({
   id: 'string',        // = item.id (маршрут раздела)
   title: 'string',     // = item.name (r.title из ROUTES)
   subtitle: 'string',  // = item.genre (категория из GENRE)
-  price: 'null',       // OWNER_DECISION: нет источника (в каталоге цен нет, решение владельца — не показывать)
-  image: 'null',       // OWNER_DECISION: нет источника; плитка показывает иконку item.icon (Tabler-имя из ROUTES)
   icon: 'string|null', // = item.icon (реальный источник визуала сегодня)
-  badge: 'null',       // OWNER_DECISION: item.badges в реальном каталоге всегда []
   href: 'string',      // = item.href ('#/' + id) — реальный маршрут раздела
   hue: 'number',       // = item.hue (детерминированный от id)
   state: 'string'      // 'ok' | 'no-data' — для скелетона/плейсхолдера
@@ -35,10 +32,7 @@ export function toTile(item) {
     id: String(item.id),
     title,
     subtitle,
-    price: null,
-    image: null,
     icon,
-    badge: null,
     href,
     hue,
     state: icon ? 'ok' : 'no-data',
@@ -67,7 +61,6 @@ export function toTilesCatalog(catalog) {
     hue: Number.isFinite(h.hue) ? h.hue : 220,
     appId: h.appId,
     href: '#/' + h.appId,
-    image: null,           // OWNER_DECISION: нет источника обложки
     state: 'ok'
   }));
   return {

@@ -44,3 +44,11 @@ function tileDefault() {
   const mo = new MutationObserver(apply); apply(); mo.observe(document.body, { childList: true, subtree: true });
 }
 watchKeyboard(); tileDefault();
+
+/* MOB-131: Save-Data / слабая сеть / энергосбережение → data-save на <html>; mobile.css гасит тяжёлое (сцена, blur) */
+function watchSave() {
+  const c = navigator.connection;
+  const upd = () => { const slow = c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '') || c.effectiveType === '3g'); if (slow) root.dataset.save = '1'; else delete root.dataset.save; };
+  upd(); c?.addEventListener?.('change', upd);
+}
+watchSave();

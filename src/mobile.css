@@ -124,3 +124,29 @@ nox-market[data-variant="mobile"] .mk-wrap{padding-inline:max(var(--mk-pad,12px)
 }
 @media (prefers-contrast:more){.nx-mnav,.nx-mnav__sheet li a{border-color:currentColor}}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- Save-Data / слабая сеть (MOB-131): без декоративной сцены и blur ---------- */
+html[data-save] #scene,html[data-save] #atm{display:none}
+html[data-save] nox-market .mk-tile,html[data-save] .nx-mnav,html[data-save] .aip{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* ---------- из H-M1 (h22): верх safe-area, touch-action, чат, планшет B, backdrop на плитках ---------- */
+nox-topbar{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-left:max(var(--nox-pad,12px),env(safe-area-inset-left,0px));padding-right:max(var(--nox-pad,12px),env(safe-area-inset-right,0px))}
+#sceneChip{left:max(var(--nox-pad,12px),env(safe-area-inset-left,0px))}
+button,[role=button],summary,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+nox-market .mk-track,nox-market .mk-hero-track{overscroll-behavior-x:contain}
+@media (pointer:coarse){
+  .dr-list wa-button::part(base),.hm-b,.hm-tg,.mn-i,.mn-m button,.nox-focus-exit,.nz-switch button,nox-chat .cb-btn,nox-chat .act,nox-chat #chStop::part(base),nox-market .mk-tile,nox-market .mk-chip,nox-market .mk-btn,nox-market .mk-ib{min-height:var(--nox-tap,44px)}
+  .dk-btn::part(base),nox-chat .cb-btn{min-width:var(--nox-tap,44px)}
+  nox-chat #inp{font-size:16px}
+}
+@media (min-width:601px) and (max-width:1024px){
+  nox-dock{padding-inline:max(var(--nox-pad,12px),env(safe-area-inset-left,0px)) max(var(--nox-pad,12px),env(safe-area-inset-right,0px))}
+  .dk-pill{width:100%;max-width:960px}
+  .dk-row{flex-wrap:wrap;overflow:visible;justify-content:center}
+}
+@media (max-width:600px){
+  nox-market .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  nox-market[data-variant] .mk-tile{backdrop-filter:none}
+}
+@media (max-width:360px){nox-market .mk-grid{grid-template-columns:minmax(0,1fr)}}
+html[data-mnav] .nx-ai-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
