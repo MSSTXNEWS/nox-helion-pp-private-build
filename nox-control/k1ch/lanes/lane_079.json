@@ -1,1 +1,1 @@
-[{"id":"lane-dsB-079a","type":"sh","cmd":"timeout 100 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/dsB_findnode.sh 2>&1 | cut -c1-3000","timeout":110,"ts":1797643385}]
+[{"id": "lane-dsB-079a", "type": "sh", "cmd": "timeout 100 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/dsB_findnode.sh 2>&1 | cut -c1-3000", "timeout": 110, "ts": 1797643385}, {"id": "k1x-r9-srv", "type": "sh", "cmd": "timeout 60 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_r9_srv.sh 2>&1 | head -c 5500", "timeout": 70, "ts": 1797650741}]

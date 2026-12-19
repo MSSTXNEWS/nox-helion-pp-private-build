@@ -1,1 +1,1 @@
-[{"id": "lane-mancat1", "type": "sh", "cmd": "/bin/bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/manifest_cat.sh", "timeout": 30, "ts": 1797643465}]
+[{"id": "lane-mancat1", "type": "sh", "cmd": "/bin/bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/manifest_cat.sh", "timeout": 30, "ts": 1797643465}, {"id": "k1x-r9-mob", "type": "sh", "cmd": "timeout 170 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_r8_mob.sh claude/mobile-r4 2>&1 | head -c 5500", "timeout": 180, "ts": 1797650741}]
