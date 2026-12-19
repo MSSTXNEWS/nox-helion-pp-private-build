@@ -1,1 +1,1 @@
-[{"id": "k1v-vsmoke1", "type": "sh", "cmd": "cd /tmp && nohup nice -n 19 /workspace/nox/state/venv_pkg/bin/python -I /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_voice_smoke.py > /workspace/nox/state/k1v_vsmoke1.txt 2>&1 & echo started", "timeout": 30, "ts": 1797651772}]
+[{"id": "k1v-vsmoke2", "type": "sh", "cmd": "cd /tmp && nohup nice -n 19 /workspace/nox/venv_pkg/bin/python -I /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_voice_smoke.py > /workspace/nox/state/k1v_vsmoke2.txt 2>&1 & echo started", "timeout": 30, "ts": 1797651778}]
