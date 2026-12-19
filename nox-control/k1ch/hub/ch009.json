@@ -1,1 +1,1 @@
-[{"id": "rf9009-1797701413", "type": "sh", "cmd": "cat /workspace/nox/ready_dl_20261219/manifest.tsv; tail -3 /workspace/nox/ready_dl_20261219/run.log", "timeout": 30, "ts": 1797701413}]
+[{"id": "r1c_009-1797705102", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-V11h hf emotion2vec/emotion2vec_plus_large 4", "timeout": 1700, "ts": 1797705102}]
