@@ -1,1 +1,1 @@
-[{"id": "k1l-pip1", "type": "sh", "cmd": "timeout 50 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1l_pip.sh 2>&1 | head -c 6000", "timeout": 60, "ts": 1797651837}]
+[{"id": "k1l-hook1", "type": "sh", "cmd": "timeout 50 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1l_hook.sh 2>&1 | head -c 6000", "timeout": 60, "ts": 1797653076}, {"id": "k1l-kuma1", "type": "sh", "cmd": "timeout 50 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1l_kuma.sh 2>&1 | head -c 6000", "timeout": 60, "ts": 1797653076}]
