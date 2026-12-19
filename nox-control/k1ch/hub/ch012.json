@@ -1,1 +1,1 @@
-[{"id": "r1c_012-1797705109", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-O04 gh dagucloud/dagu 'linux_amd64.*tar.gz$'; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py SRV-007 verify pip:instructor", "timeout": 1700, "ts": 1797705109}]
+[{"id": "ping012-1797707960", "type": "sh", "cmd": "echo PONG ch=12 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797707960}]
