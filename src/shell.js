@@ -26,6 +26,7 @@ function autoLevel() {
     const ext = g.getExtension('WEBGL_debug_renderer_info'), name = ext ? String(g.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
     g.getExtension('WEBGL_lose_context')?.loseContext();
     if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return { level: 'eco', why: 'программный рендер: ' + name };
+    if (navigator.connection?.saveData) return { level: 'eco', why: 'Save-Data: экономия трафика' };
     const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700, mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
     return { level: mobile ? 'eco' : mem >= 8 && cores >= 8 ? 'high' : 'on', why: name || 'GPU не раскрыт' };
   } catch { return { level: 'on', why: 'авто-определение не удалось' }; }

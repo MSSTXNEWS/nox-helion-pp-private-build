@@ -8,6 +8,8 @@ import { marked } from '../../vendor/marked.esm.js';
 import DOMPurify from '../../vendor/purify.es.mjs';
 import { ambilight } from '../lib/ambilight.js';
 import { bindVideoErrors } from '../studio-video.js';
+import { loadCss } from '../lib/css.js';
+loadCss('./src/studio-video.css');
 import { REDUCE, db } from '../lib/db.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

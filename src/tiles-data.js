@@ -3,17 +3,14 @@
    Поставщик по умолчанию в market.js: this.provider ||= { load: async () => noxCatalog() }.
    Модуль не импортирует проект (чтобы лежать вне дерева): каталог передаётся аргументом.
    Нет данных ≠ 0: поля без источника = null и помечены state.
-   OWNER_DECISION: price / image / badge — данных в проекте нет (см. RESULT.md). */
+   Плитки NOX — функции/студии/органы системы, не товары: цен, скидок и торговых фото нет и не будет (решение владельца 19.12). */
 
-/* Схема плитки. Поля price/image/badge = null, пока владелец не даст источник. */
+/* Схема плитки функции NOX: id, title, subtitle, icon, href, hue, state (+ tileState из источника: live/hold/no-data). Цен/бейджей/фото нет — это не магазин. */
 export const TILE_SCHEMA = Object.freeze({
   id: 'string',        // = item.id (маршрут раздела)
   title: 'string',     // = item.name (r.title из ROUTES)
   subtitle: 'string',  // = item.genre (категория из GENRE)
-  price: 'null',       // OWNER_DECISION: нет источника (в каталоге цен нет, решение владельца — не показывать)
-  image: 'null',       // OWNER_DECISION: нет источника; плитка показывает иконку item.icon (Tabler-имя из ROUTES)
   icon: 'string|null', // = item.icon (реальный источник визуала сегодня)
-  badge: 'null',       // OWNER_DECISION: item.badges в реальном каталоге всегда []
   href: 'string',      // = item.href ('#/' + id) — реальный маршрут раздела
   hue: 'number',       // = item.hue (детерминированный от id)
   state: 'string'      // 'ok' | 'no-data' — для скелетона/плейсхолдера
@@ -21,6 +18,10 @@ export const TILE_SCHEMA = Object.freeze({
 
 /* Текст состояния «нет данных» для UI (не выдуманное значение). */
 export const NO_DATA_LABEL = 'Нет данных';
+
+/* Состояние функции из реального источника (health/реестр): только из белого списка, иначе null → UI пишет «Раздел NOX». Ничего не выдумывается. */
+export const TILE_STATES = Object.freeze({ live: 'Работает', hold: 'HOLD', 'no-data': 'Нет данных' });
+export function cleanState(v) { return typeof v === 'string' && Object.hasOwn(TILE_STATES, v) ? v : null; }
 
 /* Одна запись каталога → плитка по схеме (поля схемы + поля, которые market.js читает сегодня:
    name/genre/desc/status/badges/hue/icon/href). Мок-записи отбрасываются. */
@@ -35,10 +36,7 @@ export function toTile(item) {
     id: String(item.id),
     title,
     subtitle,
-    price: null,
-    image: null,
     icon,
-    badge: null,
     href,
     hue,
     state: icon ? 'ok' : 'no-data',
@@ -48,6 +46,7 @@ export function toTile(item) {
     status: item.status ?? 'module',
     desc: item.desc ?? null,
     badges: [],
+    tileState: cleanState(item.state),
     moderation: item.moderation
   };
 }
@@ -67,7 +66,6 @@ export function toTilesCatalog(catalog) {
     hue: Number.isFinite(h.hue) ? h.hue : 220,
     appId: h.appId,
     href: '#/' + h.appId,
-    image: null,           // OWNER_DECISION: нет источника обложки
     state: 'ok'
   }));
   return {

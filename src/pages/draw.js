@@ -3,6 +3,8 @@
 import { db, esc, loadScript } from '../lib/db.js';
 import { icon } from '../icons.js';
 import { NoxConsent } from '../components/nox-consent.js';
+import { loadCss } from '../lib/css.js';
+loadCss('./src/studio-canvas.css');
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'c' + Date.now().toString(36));
 let cssDone = false;
 export async function mount(el) {

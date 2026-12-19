@@ -1,0 +1,18 @@
+id,статус_r4,доказательство (по содержимому кода r4),остаток
+DSN-013,FACT_r4,"manifest: id, any+maskable 192/512 раздельно, 2 screenshots, 2 shortcuts; sw.js 990 записей, regen_sw_precache rc=0, config.runtime.js вне precache (r2-отчёт)",браузер/Lighthouse — OD-16
+DSN-014,FACT_r4,src/a11y.js в r4 отсутствует (нет getComputedStyle-обхода); исправления ARIA в mobile-nav/tiles-switch/ai.js,axe — OD-16
+DSN-015,FACT_r4,"outline:none снят у .sub-c, .cd-f; добавлен :focus-visible у .ed-title/.ed-prose/.cd-f и :focus-within у textarea чата; остаются #view:focus (программный), chat textarea (рамка на обёртке)",контраст кольца — расчёт ≥5.99 (h19)
+DSN-016,FACT_r4,grep min-height:34px = 0,Playwright 390×844 — OD-16
+DSN-017,FACT_r4,font-size 9–11px: 25 → 0 (все подняты до 12px),визуальная регрессия переполнения — OD-16
+DSN-018,FACT_r4,prefers-reduced-motion в 32 файлах; Save-Data → ECO в shell.js autoLevel; плитки: reduced-motion/transparency/forced-colors,FPS — OD-16
+DSN-019,NOT_VERIFIED,CSP не применён по решению 7 (iframe srcdoc раннера),владелец/вынос раннера
+DSN-025,FACT_r4,подписи solid/warm/glass/touch; data-variant не менялся,—
+DSN-027,FACT_r4,"tiles-glass-2026.css: contain:layout paint, blur только в @supports, без blur при reduced-transparency/forced-colors",замер — OD-16
+DSN-059,FACT_r4,Ctrl/Cmd+Shift+. обрабатывает src/ai-stop.js,серверная часть STOP — вне веба
+DSN-041,PARTIAL,"startViewTransition в router.js, hubs.js",визуал — OD-16
+DSN-043,PARTIAL,"offline.html/js, sw runtime-кэш; кэш каталога M8 — не проверен",устройство
+DSN-001/002/003/082/083,FACT_r4,"Плитки <nox-market>: 4 варианта стекла 2026 (src/tiles-glass-2026.css, грузится из market.js); каталог = экосистема VK→органы NOX (src/market/ecosystem.js); адаптер tiles-source.js (NOX_TILES_SOURCE / ?tilessrc= → статус live/hold/no-data, иначе реестр ROUTES); цен/бейджей/фото нет по решению владельца 19.12",визуал — OD-16
+DSN-063,FACT_r4,студийные CSS (video/hub/persona/canvas) раньше НЕ загружались нигде — теперь loadCss() в section.js/hubs.js/persona.js/draw.js,—
+DSN-047,PARTIAL,HOLD-страницы есть (hubs/persona/atelier); ghost-кнопки не сканировались,—
+DSN-054,FACT_r4,"!important 19 (все reduced-motion/print/cm/.fx-active), ≥10px вне {22,14,999,50%}: 0 литералов; inline style 1",—
+"DSN-020..024,026,028..040,042,044..046,048..053,055..058,060..090,201",NOT_VERIFIED,"не закрыто в r4: требуют сервер/эндпоинты, замеров OD-16 или решения владельца; построчной проверки по коду в этом проходе не было",см. REPORT_R4_WEB.md

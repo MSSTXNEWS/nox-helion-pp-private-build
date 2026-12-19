@@ -6,6 +6,8 @@ import { esc, loadScript } from '../lib/db.js';
 import { NoxConsent } from '../components/nox-consent.js';
 import { icon } from '../icons.js';
 import { mirrorGraph } from '../studio-hub.js';
+import { loadCss } from '../lib/css.js';
+loadCss('./src/studio-hub.css');
 const LS = { j(k, d) { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? d; } catch { return d; } } };
 const hold = (why, src) => `<p class="hold-note"><nox-state status="HOLD" reason="${esc(why)}" source="${esc(src)}" compact></nox-state> ${esc(why)}</p>`;
 const tabs = (arr, active) => `<wa-tab-group ${active ? `active="${active}"` : ''}>${arr.map((t) => `<wa-tab panel="${t.id}">${t.t}</wa-tab>`).join('')}${arr.map((t) => `<wa-tab-panel name="${t.id}"><div class="hb-p">${t.html}</div></wa-tab-panel>`).join('')}</wa-tab-group>`;

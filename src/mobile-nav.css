@@ -6,7 +6,7 @@
 .nx-mnav__sheet::backdrop{background:rgba(0,0,0,.6)}
 .nx-mnav__sheet ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .nx-mnav__sheet li a{display:grid;gap:2px;min-height:48px;padding:10px 12px;border:1px solid var(--nox-line,#3a3326);border-radius:14px;color:inherit;text-decoration:none;font-weight:600}
-.nx-mnav__sheet small{font-weight:400;opacity:.75;font-size:11px}
+.nx-mnav__sheet small{font-weight:400;opacity:.75;font-size:12px}
 .nx-mnav__close{float:right;min-width:48px;min-height:48px;border:0;background:none;color:inherit;font-size:24px;cursor:pointer}
 html[data-mnav] body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){.nx-mnav *{transition:none}}
