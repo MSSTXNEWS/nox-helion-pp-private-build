@@ -1,1 +1,1 @@
-[{"id": "s5072-1797710837", "type": "sh", "cmd": "cd /workspace/nox; uv python list 2>&1 | head -8; ls /usr/bin/python3* ; /workspace/nox/venv/bin/python -V; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; supervisorctl status 2>&1 | head -30; df -BG /|tail -1", "timeout": 90, "ts": 1797710837}]
+[{"id": "kb072-1797720006", "type": "sh", "cmd": "sed -n 50,73p /workspace/nox/activate/DISK_REGISTRY_K1.tsv | sed 's#/workspace/##;s#\\t# #g;s#UNKNOWN#UNK#;s#BUILD_UNINTEGRATED#BUN#;s#PROTECTED#PRT#' | cut -c1-72", "timeout": 20, "ts": 1797720006}]
