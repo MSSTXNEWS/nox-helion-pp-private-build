@@ -1,1 +1,1 @@
-[{"id": "lane-fix1", "type": "sh", "cmd": "timeout 120 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/swap_fix.sh 2>&1", "timeout": 130, "ts": 1797635884}]
+[{"id": "k1v-recon2", "type": "sh", "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_recon2.sh > /workspace/nox/state/k1v_recon2.txt 2>&1; head -c 5800 /workspace/nox/state/k1v_recon2.txt", "timeout": 120, "ts": 1797651515}]
