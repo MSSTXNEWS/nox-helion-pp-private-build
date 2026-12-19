@@ -1,0 +1,6 @@
+/* DSN-211 · панель T1–T10. */
+.ai-tests { max-width: 1040px; }
+.ai-tests__h { margin: 0 0 6px; font: 700 18px/1.3 system-ui, sans-serif; color: #101828; }
+.ai-tests__note, .ai-tests__hold { margin: 0 0 8px; font: 400 13px/1.45 system-ui, sans-serif; color: #414651; }
+.ai-tests__wrap { overflow-x: auto; }
+.ai-tests__cap { text-align: left; font: 600 14px/1.3 system-ui, sans-serif; color: #101828; padding: 4px 0; }

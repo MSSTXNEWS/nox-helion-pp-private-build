@@ -1,0 +1,11 @@
+/* DSN-207 · Ателье: сетка галереи, очередь, форма. */
+.ai-studio { padding: 8px 0; max-width: 960px; }
+.ai-studio__h { margin: 0 0 6px; font: 700 18px/1.3 system-ui, sans-serif; color: #101828; }
+.ai-studio__gpu, .ai-studio__policy, .ai-studio__send { margin: 0 0 8px; font: 400 13px/1.45 system-ui, sans-serif; color: #101828; }
+.ai-studio__form { display: grid; gap: 6px; max-width: 560px; margin-bottom: 12px; }
+.ai-studio__form textarea { padding: 8px; border: 1px solid #667085; border-radius: 14px; min-height: 88px; }
+.ai-studio__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.ai-studio__fig { margin: 0; }
+.ai-studio__fig img { width: 100%; height: auto; border-radius: 14px; display: block; }
+.ai-studio__sub { margin: 12px 0 4px; font: 600 14px/1.3 system-ui, sans-serif; color: #101828; }
+.ai-studio__queue li[data-st="error"] { color: #b42318; }

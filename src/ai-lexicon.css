@@ -1,0 +1,9 @@
+/* DSN-208 · лексикон: поиск, таблица, форма. */
+.ai-lex { max-width: 960px; }
+.ai-lex__h { margin: 0 0 6px; font: 700 18px/1.3 system-ui, sans-serif; color: #101828; }
+.ai-lex__src, .ai-lex__nums, .ai-lex__msg { margin: 6px 0; font: 400 13px/1.45 system-ui, sans-serif; color: #101828; }
+.ai-lex__q { width: 100%; max-width: 420px; padding: 8px 12px; border: 1px solid #667085; border-radius: 22px; }
+.ai-lex__tablewrap { overflow-x: auto; margin-top: 8px; }
+.ai-lex__cap { text-align: left; font: 600 14px/1.3 system-ui, sans-serif; color: #101828; padding: 4px 0; }
+.ai-lex__form { display: grid; gap: 6px; max-width: 480px; margin-top: 16px; }
+.ai-lex__form input { padding: 8px 12px; border: 1px solid #667085; border-radius: 14px; }

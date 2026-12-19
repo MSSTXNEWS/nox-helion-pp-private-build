@@ -1,0 +1,12 @@
+diff --git a/index.html b/index.html
+index a65beab..a9e98c2 100644
+--- a/index.html
++++ b/index.html
+@@ -2,6 +2,7 @@
+ <html lang="ru" class="wa-dark" data-nox-world="helion">
+ <head>
+ <meta charset="utf-8">
++<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XRDP8rySTIinKA4ANZEgb+SuUKeIG1w9bcZpkQq6VL4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+ <meta name="color-scheme" content="dark">
+ <meta name="theme-color" content="#0a0506">

@@ -1,0 +1,24 @@
+/* H6 · Persona Hub — дельта к src/pages/persona.js и src/wow.css (.ph-grid, .ph-card, .ph-ph, .ph-b).
+   Привязки: .ph-grid, .ph-card[data-n], .ph-ph b, .ph-b h2, #phD (wa-dialog), #phB dl, #phSel, #phX, .hold-note. */
+
+/* фокус карточки: сейчас только glow (.ph-card:focus-visible в wow.css:31) — не виден в forced-colors */
+.ph-card:focus-visible{outline:2px solid var(--nox-accent);outline-offset:3px}
+
+/* мобильный ряд: одна колонка на очень узком экране, портрет ниже */
+@media (max-width:380px){
+  .ph-grid{grid-template-columns:minmax(0,1fr)}
+  .ph-ph{height:150px}
+  .ph-ph b{font-size:48px}
+}
+
+/* словарь «н/д» в диалоге: переносы длинных значений, колонка подписей не раздувается */
+#phB dl{grid-template-columns:minmax(0,max-content) minmax(0,1fr)}
+#phB dd{overflow-wrap:anywhere}
+
+@media (prefers-reduced-motion:reduce){
+  .ph-card,.ph-ph b{transition:none}
+}
+@media (forced-colors:active){
+  .ph-card{border:1px solid CanvasText}
+  .ph-card:focus-visible{outline-color:Highlight}
+}

@@ -1,0 +1,8 @@
+/* DSN-201 · кнопка микрофона и подпись состояния текстом. */
+.ai-mic { min-width: 44px; min-height: 44px; padding: 0 14px; border: 2px solid #344054; border-radius: 22px; background: #fff; color: #101828; font: 600 14px/1 system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.ai-mic[aria-pressed="true"] { border-color: #067647; }
+.ai-mic__dot { width: 10px; height: 10px; border-radius: 50%; background: #98a2b3; }
+.ai-mic[aria-pressed="true"] .ai-mic__dot { background: #067647; }
+.ai-mic:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.ai-mic__cap { margin: 6px 0 0; font: 400 13px/1.4 system-ui, sans-serif; color: #101828; }
+.ai-mic__phrases { margin: 6px 0 0; padding-left: 18px; font: 400 12px/1.4 system-ui, sans-serif; color: #414651; }

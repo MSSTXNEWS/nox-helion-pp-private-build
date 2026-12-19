@@ -1,6 +1,9 @@
 /* <nox-market> — Маркет приложений NOX (ТЗ v2). Тулбар сверху · скролл-тело · нижнее меню.
-   Без зависимостей. Данные через provider.load(); по умолчанию макет (mock). Модерация: поле item.moderation==='blocked' не отображается (на сервере — основной фильтр). */
+   Без зависимостей. Данные через provider.load(); по умолчанию реальный каталог (noxCatalog из реестра ROUTES). Макет (mock-catalog) включается только флагом ?mock=1. Модерация: поле item.moderation==='blocked' не отображается (на сервере — основной фильтр). */
 import { noxCatalog } from './nox-catalog.js';
+import { tilesProvider } from './tiles-data.js';
+/* макет подгружается только при ?mock=1 (dynamic import, в обычной сборке не грузится) */
+const USE_MOCK = /[?&]mock=1(?!\d)/.test(location.href);
 import { icon } from '../icons.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const IC = {
@@ -20,7 +23,7 @@ class NoxMarket extends HTMLElement {
   sc() { for (let e = this.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if (o === 'auto' || o === 'scroll') return e; } return null; }
   provider = null; data = null; tab = 'home'; chip = 'Все'; q = '';
   connectedCallback() {
-    this.provider ||= { load: async () => noxCatalog() };
+    this.provider ||= USE_MOCK ? { load: async () => (await import('./mock-catalog.js')).mockCatalog() } : tilesProvider(() => noxCatalog());
     this.innerHTML = `<div class="mk-off" role="status" hidden>Нет сети — показана сохранённая версия</div>
       <div class="mk-top"><div class="mk-seg" role="group" aria-label="Разделы маркета">${TABS.map(([id, l]) => `<button data-tab="${id}" ${id === 'home' ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</div>
       <form class="mk-search" role="search"><span aria-hidden="true">${svg('search').replace('<svg', '<svg width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.75"')}</span><input type="search" aria-label="Поиск по маркету" placeholder="Ищите приложения, подборки, ленту" autocomplete="off"></form></div>

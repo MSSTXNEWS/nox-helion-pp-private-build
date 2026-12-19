@@ -1,0 +1,4 @@
+/* DSN-214 · индикатор сети и очередь команд. */
+.ai-net { padding: 6px 10px; border-radius: 14px; background: #f2f4f7; }
+.ai-net__list { margin: 6px 0 0; padding-left: 18px; font: 400 12px/1.45 system-ui, sans-serif; color: #101828; }
+.ai-net__list li[data-st="error"], .ai-net__list li[data-st="stale"] { color: #b42318; }

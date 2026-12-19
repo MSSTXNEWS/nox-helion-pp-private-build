@@ -5,6 +5,7 @@ import { call } from '../api.js';
 import { esc, loadScript } from '../lib/db.js';
 import { NoxConsent } from '../components/nox-consent.js';
 import { icon } from '../icons.js';
+import { mirrorGraph } from '../studio-hub.js';
 const LS = { j(k, d) { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? d; } catch { return d; } } };
 const hold = (why, src) => `<p class="hold-note"><nox-state status="HOLD" reason="${esc(why)}" source="${esc(src)}" compact></nox-state> ${esc(why)}</p>`;
 const tabs = (arr, active) => `<wa-tab-group ${active ? `active="${active}"` : ''}>${arr.map((t) => `<wa-tab panel="${t.id}">${t.t}</wa-tab>`).join('')}${arr.map((t) => `<wa-tab-panel name="${t.id}"><div class="hb-p">${t.html}</div></wa-tab-panel>`).join('')}</wa-tab-group>`;
@@ -16,6 +17,7 @@ async function localEvidence(el) {
   const { db, uid } = await import('../lib/db.js'), $ = (x) => el.querySelector(x), msg = (t) => ($('#evM').textContent = t);
   let D = (await db.evidence.get('main')) || { id: 'main', nodes: [], edges: [], updatedAt: 0 }, pick = [];
   const cy = window.cytoscape({ container: $('#evLoc'), elements: [], wheelSensitivity: .3, maxZoom: 1.2, minZoom: .2, style: [{ selector: 'node', style: { 'background-color': 'data(c)', label: 'data(label)', color: '#eee', 'font-size': 11, 'text-valign': 'bottom', 'text-margin-y': 4, 'text-wrap': 'ellipsis', 'text-max-width': 120, shape: 'data(shape)' } }, { selector: 'node:selected', style: { 'border-width': 3, 'border-color': '#fff' } }, { selector: 'edge', style: { width: 2, 'line-color': '#7bd88f', 'target-arrow-shape': 'triangle', 'target-arrow-color': '#7bd88f', 'curve-style': 'bezier' } }, { selector: 'edge[rel = "contradicts"]', style: { 'line-color': '#ff6b6b', 'target-arrow-color': '#ff6b6b', 'line-style': 'dashed' } }] });
+  mirrorGraph(cy, $('#evLoc'));
   const sync = () => { cy.elements().remove(); cy.add([...D.nodes.map((n) => ({ data: { id: n.id, label: n.label, c: LVC[n.level] || '#888', shape: n.kind === 'source' ? 'round-rectangle' : 'ellipse' } })), ...D.edges.map((e, i) => ({ data: { id: 'e' + i, source: e.source, target: e.target, rel: e.rel } }))]); cy.layout({ name: 'cose', animate: false, fit: true, padding: 24 }).run(); };
   const persist = async () => { D.updatedAt = Date.now(); await db.evidence.put(D); sync(); msg(`узлов ${D.nodes.length} · связей ${D.edges.length} · сохранено`); };
   cy.on('tap', 'node', (e) => { pick = [...pick.filter((x) => x !== e.target.id()), e.target.id()].slice(-2); });

@@ -1,0 +1,29 @@
+/* H6 · студия «Холст» (Excalidraw) — дельта к src/pages/draw.js и src/consilium/consilium.css (.dr-grid, .dr-host).
+   Привязки: .dr-grid, aside.dr-list, #drDocs .ed-doc[aria-current], .dr-main, .dr-bar (draw.js:13 — класса в CSS сейчас НЕТ), #drTitle, #drHost, #drSave. */
+
+/* панель действий: в проекте .dr-bar не объявлен → кнопки не переносились на 390 px */
+.dr-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.dr-bar #drTitle{min-width:0;flex:1 1 160px}
+@media (max-width:900px){ .dr-bar wa-button{flex:0 0 auto} }
+
+/* текущий холст: видно и без цвета (aria-current уже ставится в draw.js) */
+#drDocs .ed-doc[aria-current="true"]{box-shadow:inset 3px 0 0 var(--nox-accent)}
+#drDocs .ed-doc:focus-visible,.dr-bar wa-button:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+
+/* загрузка редактора: хук для #drHost[aria-busy="true"] (draw.js:14 ставит только текст; атрибут — патч-строка в RESULT.md) */
+#drHost[aria-busy="true"]{display:grid;place-items:center;color:var(--nox-text-dim)}
+
+/* ошибка загрузки Excalidraw: хук для data-state="error" на #drHost; сейчас draw.js его не ставит (патч-строка в RESULT.md) */
+#drHost[data-state="error"]{display:grid;place-items:center;padding:16px;text-align:center;color:var(--nox-bad)}
+
+/* mobile: список холстов сверху, редактор — на всю ширину (дополняет consilium.css ≤900px) */
+@media (max-width:480px){
+  .dr-grid{gap:8px}
+  .dr-host{height:62vh;min-height:320px}
+  .dr-bar #drTitle{flex-basis:100%}
+}
+
+@media (forced-colors:active){
+  #drDocs .ed-doc[aria-current="true"]{outline:2px solid Highlight}
+  #drHost{forced-color-adjust:auto}
+}

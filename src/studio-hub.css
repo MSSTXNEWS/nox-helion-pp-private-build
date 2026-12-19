@@ -1,0 +1,29 @@
+/* H6 · Хаб (PC CONTROL / Безопасность / Граф доказательств / Правда о сборке) — дельта к src/pages/hubs.js и src/consilium/consilium.css.
+   Привязки: .hb-p (панель вкладки), .hb-t (таблица журнала, hubs.js:58), .hb-pipe, .hb-c (матрица, hubs.js:94), .hb-graph (#evG, #evLoc), #evM. */
+
+/* таблица журнала: прокрутка внутри панели, а не вся страница (сейчас .hb-t без обёртки) */
+.hb-p{overflow-x:auto;max-width:100%}
+.hb-t{min-width:480px}
+
+/* конвейер Класса D: 6 шагов в одну строку переполняют 390 px */
+.hb-pipe{max-width:100%;overflow-x:auto;padding-bottom:4px}
+
+/* матрица 10+10+10: на узком экране «код | название | статус | маркер» → два столбца */
+@media (max-width:420px){
+  .hb-c{grid-template-columns:auto minmax(0,1fr)}
+  .hb-c nox-state,.hb-c .mono.dim{grid-column:2}
+}
+
+/* график: фокусируемый контейнер (прокрутка/масштаб с клавиатуры тоже через список-зеркало, см. studio-hub.js) */
+.hb-graph:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+
+/* текстовое зеркало графа (studio-hub.js) */
+.hb-mirror{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.hb-mirror button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:var(--nox-tap);padding:4px 8px;border-radius:7px;color:var(--nox-text)}
+.hb-mirror button:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+.hb-mirror button[aria-pressed="true"]{box-shadow:inset 3px 0 0 var(--nox-accent)}
+
+@media (forced-colors:active){
+  .hb-mirror button[aria-pressed="true"]{outline:2px solid Highlight}
+  .hb-t th,.hb-t td{border-bottom-color:CanvasText}
+}

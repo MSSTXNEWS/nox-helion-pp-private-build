@@ -1,0 +1,15 @@
+/* DSN-202 · орб. Ритм — классом data-rhythm; reduce-motion → still (статичный кадр). */
+.ai-orb { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: #d0d5dd; color: #101828; }
+.ai-orb[data-tone="normal"] { background: #7aa6ff; }
+.ai-orb[data-tone="load"] { background: #f79009; }
+.ai-orb[data-tone="sleep"] { background: #6e5ac9; }
+.ai-orb[data-tone="error"] { background: #b42318; }
+.ai-orb[data-tone="offline"], .ai-orb[data-tone="unknown"] { background: #98a2b3; }
+.ai-orb__core { width: 40%; height: 40%; border-radius: 50%; background: currentColor; opacity: .85; }
+.ai-orb[data-rhythm="norm"] .ai-orb__core { animation: ai-beat 1.6s ease-in-out infinite; }
+.ai-orb[data-rhythm="fast"] .ai-orb__core { animation: ai-beat .7s ease-in-out infinite; }
+.ai-orb[data-rhythm="slow"] .ai-orb__core { animation: ai-beat 3.2s ease-in-out infinite; }
+.ai-orb[data-rhythm="still"] .ai-orb__core { animation: none; }
+.ai-orb__cap { margin: 8px 0 0; font: 500 13px/1.4 system-ui, sans-serif; color: #101828; }
+@keyframes ai-beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .ai-orb__core { animation: none; } }

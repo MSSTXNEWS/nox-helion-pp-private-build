@@ -1,0 +1,25 @@
+/* H6 · студия «Видео» (кинотеатр) — дельта к src/pages/section.js: cinema(), секция data-custom="cinema".
+   Привязки: .cb (контейнер), #u, #f, #go, #ambH, #v, #amb, #cm, .sub-box, #sub, #subList, .sub-c, #m. Токены — из src/tokens.css. */
+
+/* плеер: держим 16:9 и не даём полосе управления вылезать на 360–390 px */
+#ambH media-controller{width:100%;max-width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--nox-radius);overflow:hidden}
+#ambH media-control-bar{flex-wrap:wrap;gap:4px;max-width:100%}
+
+/* ряд ввода адреса/файла: на узком экране — колонкой */
+.cb section.panel > div:has(> #u){display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+@media (max-width:420px){ .cb section.panel > div:has(> #u) > *{flex:1 1 100%;min-width:0} }
+
+/* пустое состояние субтитров (раньше — пустой блок без текста) */
+#subList:empty::before{content:'Субтитров нет: загрузите .vtt или .srt';display:block;padding:6px 8px;color:var(--nox-text-dim)}
+
+/* фокус у реплик: в wow.css .sub-c стоит all:unset, поэтому кольца фокуса нет */
+.sub-c:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px;border-radius:7px}
+
+/* состояние ошибки из JS (см. studio-video.js): data-state="error" на #m */
+#m[data-state="error"]{color:var(--nox-bad)}
+#m[data-state="ok"]{color:var(--nox-ok)}
+
+@media (forced-colors:active){
+  .sub-c.on{outline:2px solid Highlight}
+  #m[data-state="error"]{color:LinkText}
+}

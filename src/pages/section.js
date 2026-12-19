@@ -7,6 +7,7 @@ import { CUES } from '../scene.js';
 import { marked } from '../../vendor/marked.esm.js';
 import DOMPurify from '../../vendor/purify.es.mjs';
 import { ambilight } from '../lib/ambilight.js';
+import { bindVideoErrors } from '../studio-video.js';
 import { REDUCE, db } from '../lib/db.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -81,7 +82,9 @@ const CUSTOM = {
     const draw = () => { b.innerHTML = `<section class="panel"><div class="nx-il-display-flex nx-il-gap-10px nx-il-align-items-center"><h2 class="nx-il-font-size-16px">Устройства (локально)</h2><nox-state status="${err ? 'FAIL' : 'LIVE'}" reason="${esc(err)}" source="navigator.mediaDevices"></nox-state></div>
       <div class="tiles nx-il-margin-top-10px">${devs.map((d) => `<div class="panel"><b>${esc(d.kind)}</b><br><span class="dim">${esc(d.label || 'имя скрыто до разрешения микрофона')}</span></div>`).join('') || '<p class="dim">н/д</p>'}</div>
       <p class="nx-il-margin-top-10px"><wa-button id="perm">Разрешить микрофон (показать имена)</wa-button></p></section>
-      ${holdCard('Push-to-talk / барж-ин', 'POST /voice/barge → WOW voice_server :8098 не подключён к этой оболочке; передача звука не включается без согласия и сервера')}`; $(b, '#perm')?.addEventListener('click', async () => { try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach((t) => t.stop()); } catch (e) { err = String(e.message); } load(); }); };
+      <section class="panel" id="vcRoot" aria-label="Голос: push-to-talk, свободная речь"></section>`; $(b, '#perm')?.addEventListener('click', async () => { try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach((t) => t.stop()); } catch (e) { err = String(e.message); } load(); }); mountVoice(); };
+    let vc = null; sig.addEventListener('abort', () => vc?.destroy?.());
+    const mountVoice = async () => { const r = $(b, '#vcRoot'); try { if (!document.querySelector('link[data-voice-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = './src/voice/voice.css'; l.dataset.voiceCss = '1'; document.head.append(l); } const m = await import('../voice/index.js'); vc?.destroy?.(); vc = m.createVoice({ root: r }); } catch (e) { r.innerHTML = holdCard('Голос', 'модуль голоса не загрузился: ' + esc(e.message)); } };
     load();
   },
   cinema(el, sig, { scene }) {
@@ -93,6 +96,7 @@ const CUSTOM = {
       <div class="sub-box"><label class="dim" for="sub">Субтитры (.vtt / .srt, локально)</label> <input type="file" id="sub" accept=".vtt,.srt,text/vtt" aria-label="Файл субтитров"><div id="subList" class="sub-list" role="list" aria-label="Реплики субтитров"></div></div>
       <p id="m" class="mono dim"></p></section>`;
     const v = $(b, '#v'), msg = (t) => ($(b, '#m').textContent = t); let player = null; const amb = ambilight(v, $(b, '#ambH'));
+    bindVideoErrors(b, sig);
     $(b, '#amb').addEventListener('change', (e) => { if (e.target.checked && REDUCE()) { e.target.checked = false; return msg('ambilight выключен: включено «уменьшить движение»'); } amb.set(e.target.checked); }, { signal: sig });
     $(b, '#cm').addEventListener('change', (e) => scene?.setDim?.(e.target.checked ? .85 : 0), { signal: sig });
     /* субтитры с переходом к реплике (WEB 55): SRT/VTT → список; клик ставит currentTime на начало реплики; дорожка <track> строится из тех же реплик */

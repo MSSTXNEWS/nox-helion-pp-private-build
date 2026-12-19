@@ -1,0 +1,22 @@
+/* NOX · навигация C (мобильная): нижний tab-bar из 4 основных разделов + лист «Ещё» (все маршруты). Только ≤700px; на планшете/десктопе не создаётся. */
+import { ROUTES } from './routes.js';
+const MAIN = ['home', 'chat', 'photo', 'ai'];
+const mq = matchMedia('(max-width: 700px)');
+let bar = null, dlg = null;
+const cur = () => (location.hash.replace(/^#\/?/, '').split(/[?/]/)[0] || 'home').replace(/^atelier$/, 'photo');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function mark() { if (!bar) return; const c = cur(); bar.querySelectorAll('a[data-id]').forEach((a) => { if (a.dataset.id === c) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+function build() {
+  if (bar) return;
+  const by = (id) => ROUTES.find((r) => r.id === id);
+  bar = document.createElement('nav'); bar.className = 'nx-mnav'; bar.setAttribute('aria-label', 'Основная навигация');
+  bar.innerHTML = MAIN.map(by).filter(Boolean).map((r) => `<a href="#/${esc(r.id)}" data-id="${esc(r.id)}"><span>${esc(r.label)}</span></a>`).join('') + '<button type="button" class="nx-mnav__more" aria-haspopup="dialog">ЕЩЁ</button>';
+  dlg = document.createElement('dialog'); dlg.className = 'nx-mnav__sheet'; dlg.setAttribute('aria-label', 'Все разделы');
+  dlg.innerHTML = '<form method="dialog"><button class="nx-mnav__close" aria-label="Закрыть">×</button></form><ul>' + ROUTES.map((r) => `<li><a href="#/${esc(r.id)}">${esc(r.label)}<small>${esc(r.title || '')}</small></a></li>`).join('') + '</ul>';
+  bar.querySelector('.nx-mnav__more').addEventListener('click', () => dlg.showModal());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('a')) dlg.close(); });
+  document.body.append(bar, dlg); document.documentElement.dataset.mnav = '1'; mark();
+}
+function drop() { bar?.remove(); dlg?.remove(); bar = dlg = null; delete document.documentElement.dataset.mnav; }
+const sync = () => (mq.matches ? build() : drop());
+mq.addEventListener('change', sync); addEventListener('hashchange', mark); sync();
