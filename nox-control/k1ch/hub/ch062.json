@@ -1,1 +1,1 @@
-[{"id": "r1c_062-1797705228", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-Y17 pip faiss-cpu; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-138 ref https://arxiv.org/pdf/2512.16301; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py SRV-003 verify path:/workspace/nox/features/router", "timeout": 900, "ts": 1797705228}]
+[{"id": "ping062-1797708085", "type": "sh", "cmd": "echo PONG ch=62 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708085}]
