@@ -1,1 +1,1 @@
-[{"id": "wm096-1797719303", "type": "sh", "cmd": "cat /tmp/dep.log", "timeout": 30, "ts": 1797719303}]
+[{"id": "wm096-1797719303", "type": "sh", "cmd": "cat /tmp/dep.log", "timeout": 30, "ts": 1797719303}, {"id": "we096-1797719692", "type": "sh", "cmd": "cat /tmp/dep.log", "timeout": 30, "ts": 1797719692}]
