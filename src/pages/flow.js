@@ -64,7 +64,10 @@ export async function mount(el) {
   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal });
   await loadScript('./vendor/litegraph/litegraph.core.min.js');
   const LG = window.LiteGraph; register(LG);
-  const graph = new LG.LGraph(); new LG.LGraphCanvas($('#fxCv'), graph);
+  const graph = new LG.LGraph(); const gc = new LG.LGraphCanvas($('#fxCv'), graph);
+  /* мобильные жесты (src/mobile-studios.js): pinch → масштаб, подгонка холста под ширину экрана */
+  $('#fxCv').addEventListener('nox:graph-zoom', (e) => { const c = $('#fxCv'); gc.ds.changeScale(Math.min(4, Math.max(.2, gc.ds.scale * e.detail.factor)), [c.width / 2, c.height / 2]); gc.setDirty(true, true); });
+  $('#fxCv').addEventListener('nox:graph-resize', (e) => { gc.resize(e.detail.w, e.detail.h); gc.setDirty(true, true); });
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } })();
   if (saved) graph.configure(saved); else template(LG, graph);
   graph.start();

@@ -29,7 +29,10 @@ export async function mount(el) {
   on($('#lyList'), 'change', (e) => { const li = e.target.closest('[data-i]'); if (e.target.dataset.a === 'op' && li) { layers[+li.dataset.i].opacity(+e.target.value); snap(); } });
   on($('#lyAdd'), 'click', () => addLayer());
   el.querySelectorAll('.ly-t[data-t]').forEach((b) => on(b, 'click', () => { tool = b.dataset.t; el.querySelectorAll('.ly-t[data-t]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); $('#lyStage').dataset.tool = tool; layers.forEach((l) => l.listening(tool === 'select')); }));
-  const pos = () => stage.getPointerPosition();
+  const pos = () => { const p = stage.getPointerPosition(); return p ? stage.getAbsoluteTransform().copy().invert().point(p) : null; };
+  /* мобильные жесты (src/mobile-studios.js): масштаб сцены; начатый штрих отменяется при втором пальце */
+  on($('#lyStage'), 'nox:stage-scale', (e) => { const sc = Math.min(3, Math.max(.3, e.detail)); stage.scale({ x: sc, y: sc }); stage.size({ width: W * sc, height: H * sc }); stage.batchDraw(); });
+  on($('#lyStage'), 'nox:stroke-cancel', () => { if (line) { line.destroy(); line = null; cur?.batchDraw(); } });
   stage.on('mousedown touchstart', () => { if (!cur || tool === 'select') return; const p = pos(); if (!p) return; const col = $('#lyC').value, sz = +$('#lyS').value;
     if (tool === 'text') { const t = prompt('Текст'); if (t) { cur.add(new K.Text({ x: p.x, y: p.y, text: t, fontSize: Math.max(12, sz * 2), fill: col, draggable: true })); snap(); } return; }
     if (tool === 'lasso') { line = new K.Line({ points: [p.x, p.y], stroke: col, strokeWidth: 1, closed: true, fill: col + '99', lineJoin: 'round' }); cur.add(line); return; }

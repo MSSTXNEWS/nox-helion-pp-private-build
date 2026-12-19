@@ -59,3 +59,17 @@ video#v[data-zoom="1"]{touch-action:none}
 .nx-chart-mirror table{border-collapse:collapse;width:100%;max-height:40dvh;display:block;overflow:auto}
 .nx-chart-mirror th,.nx-chart-mirror td{padding:4px 8px;border-bottom:1px solid var(--nox-line,#3a3326);text-align:left;font-weight:400}
 .nx-chart-mirror thead th{font-weight:600}
+
+/* ---------- Граф-нод и Слои на телефоне: без горизонтального скролла страницы, цели ≥44 ---------- */
+@media (max-width:600px){
+  .ly,.ly-main,.fx-stage{max-width:100%;min-width:0}
+  .ly-main{display:grid;grid-template-columns:minmax(0,1fr)}
+  .ly-bar{gap:6px}
+  .ly-t,.ly-f,.ly-bar select,.ly-bar input{min-height:44px}
+  .ly-bar .ly-t{min-width:44px}
+  .ly-f input[type=range]{min-width:120px}
+  .ly-list .ly-i button,.ly-side button{min-height:44px;min-width:44px}
+  .fx-stage canvas{touch-action:none;display:block}
+  #lyStage,.fx-stage{overscroll-behavior:contain}
+  .ph-row{grid-template-columns:1fr 1fr}
+}

@@ -20,3 +20,9 @@ test('двойной тап: левая треть передаётся как f
   for (let k = 0; k < 2; k++) { e.h.pointerdown({ pointerId: 1, clientX: 30, clientY: 0 }); e.h.pointerup({ pointerId: 1, clientX: 30, clientY: 0 }); }
   assert.ok(fx !== null && fx < .33);
 });
+test('контракт событий граф-нод/слоёв присутствует в страницах', async () => {
+  const { readFileSync } = await import('node:fs');
+  const f = readFileSync(new URL('../src/pages/flow.js', import.meta.url), 'utf8'), l = readFileSync(new URL('../src/pages/layers.js', import.meta.url), 'utf8');
+  for (const n of ['nox:graph-zoom', 'nox:graph-resize']) assert.ok(f.includes(n), n);
+  for (const n of ['nox:stage-scale', 'nox:stroke-cancel', 'getAbsoluteTransform']) assert.ok(l.includes(n), n);
+});

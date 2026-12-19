@@ -45,7 +45,7 @@ function enhancePhoto(ph) {
   bar.innerHTML = '<span class="ph-grip" aria-hidden="true"></span><button type="button" class="ph-sheet-x" aria-label="Закрыть форму">×</button>';
   form.prepend(bar);
   const note = document.createElement('p'); note.className = 'ph-dim';
-  note.innerHTML = 'Steps / CFG / sampler / размер / LoRA: сервер Ателье не объявил такой контракт (HOLD) — поля не показываются, чтобы не слать несуществующее. Маска пальцем: <a href="#/layers">открыть «Слои»</a> (кисть работает на touch); передача маски в Ателье — HOLD, поля mask в submit нет.';
+  note.innerHTML = 'Steps / CFG / sampler / размер — необязательные, пустые не отправляются. LoRA: контракта нет (HOLD). Маска пальцем: <a href="#/layers">открыть «Слои»</a> (кисть работает на touch); передача маски в Ателье — HOLD, пока поля mask в submit нет (подключу, когда веб добавит).';
   form.querySelector('form')?.append(note);
   ph.append(fab, scrim);
   let openSt = false, pushed = false, opener = null;
@@ -109,6 +109,29 @@ function enhanceWave(w) {
   const rm = (e) => pts.delete(e.pointerId); w.addEventListener('pointerup', rm); w.addEventListener('pointercancel', rm);
 }
 
+/* Граф-нод (litegraph): подгонка под ширину, pinch → масштаб */
+function enhanceFlow(cv) {
+  if (cv.dataset.mobEnh) return; cv.dataset.mobEnh = '1';
+  const stage = cv.parentElement, fit = () => { const w = Math.max(280, Math.floor(stage.clientWidth)); if (w !== cv.width) cv.dispatchEvent(new CustomEvent('nox:graph-resize', { detail: { w, h: mq.matches ? Math.min(560, Math.round(innerHeight * .6)) : cv.height } })); };
+  if (mq.matches) fit(); addEventListener('resize', () => { if (mq.matches) fit(); });
+  const pts = new Map(); let d0 = 0;
+  const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  cv.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) d0 = dist(); });
+  cv.addEventListener('pointermove', (e) => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2 && d0 > 0) { const d = dist(); cv.dispatchEvent(new CustomEvent('nox:graph-zoom', { detail: { factor: d / d0 } })); d0 = d; } });
+  const rm = (e) => pts.delete(e.pointerId); cv.addEventListener('pointerup', rm); cv.addEventListener('pointercancel', rm);
+}
+/* Слои (Konva): вписать сцену в ширину, pinch → масштаб, второй палец отменяет штрих */
+function enhanceLayers(st) {
+  if (st.dataset.mobEnh) return; st.dataset.mobEnh = '1'; let sc = 1;
+  const apply = (v) => { sc = Math.min(3, Math.max(.3, v)); st.dispatchEvent(new CustomEvent('nox:stage-scale', { detail: sc })); };
+  const fit = () => { if (mq.matches && st.parentElement) apply(Math.min(1, (st.parentElement.clientWidth - 4) / 960)); }; fit();
+  const pts = new Map(); let d0 = 0, s0 = 1;
+  const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  st.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { d0 = dist(); s0 = sc; st.dispatchEvent(new CustomEvent('nox:stroke-cancel')); } }, true);
+  st.addEventListener('pointermove', (e) => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2 && d0 > 0) apply(s0 * dist() / d0); }, true);
+  const rm = (e) => pts.delete(e.pointerId); st.addEventListener('pointerup', rm, true); st.addEventListener('pointercancel', rm, true);
+}
+
 /* ---------- текстовые зеркала графиков ---------- */
 function tableHtml(head, rows) { return '<table><thead><tr>' + head.map((h) => `<th scope="col">${esc(h)}</th>`).join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c, k) => (k === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('') + '</tr>').join('') + '</tbody></table>'; }
 function mirror(host, title, head, rows) {
@@ -136,6 +159,8 @@ function scan() {
   const ph = view.querySelector('.ph:has(.ph-form)'); if (ph) enhancePhoto(ph); else if (phCleanup) { phCleanup(); phCleanup = null; }
   view.querySelectorAll('.cb video#v, video#v').forEach(enhanceVideo);
   const w = view.querySelector('#msW'); if (w) enhanceWave(w);
+  const fx = view.querySelector('#fxCv'); if (fx) enhanceFlow(fx);
+  const ly = view.querySelector('#lyStage'); if (ly) enhanceLayers(ly);
   view.querySelectorAll('[_echarts_instance_]').forEach(mirrorEcharts);
 }
 document.addEventListener('nox:chart-data', (e) => { const { host, title, head, rows } = e.detail || {}; if (host) mirror(host, title || '', head || [], rows || []); });
