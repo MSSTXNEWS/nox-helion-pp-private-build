@@ -1,1 +1,1 @@
-[{"id": "ib053-1797716836", "type": "sh", "cmd": "cd /workspace/nox && ls organs | wc -l; ls bin | wc -l; ls ops | wc -l; ls services | wc -l; ls -la organs | head -c 1500", "timeout": 120, "ts": 1797716836}]
+[{"id": "ib053-1797716836", "type": "sh", "cmd": "cd /workspace/nox && ls organs | wc -l; ls bin | wc -l; ls ops | wc -l; ls services | wc -l; ls -la organs | head -c 1500", "timeout": 120, "ts": 1797716836}, {"id": "ib053-1797716925", "type": "sh", "cmd": "cd /workspace/nox && ls -1 services | tr \"\\n\" \" \" | head -c 1800", "timeout": 120, "ts": 1797716925}]
