@@ -1,1 +1,1 @@
-[{"id": "lane-cal8", "type": "sh", "cmd": "cat /workspace/nox/state/mind/calibration_metrics.json | cut -c1-900; date -u +%FT%TZ", "timeout": 15, "ts": 1797641742}]
+[{"id": "k1m-dl2-run", "type": "sh", "cmd": "if pgrep -f k1m_dl2.py >/dev/null; then echo already_running; else cd /workspace/nox/state/lanes_repo/nox-control/k1ch/payload && setsid nohup nice -n 19 ionice -c3 python3 -I k1m_dl2.py >> /workspace/nox/state/k1m/dl2_run.log 2>&1 </dev/null & echo launched_dl2; fi", "timeout": 30, "ts": 1797651969}]
