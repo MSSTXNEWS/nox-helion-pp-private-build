@@ -24,17 +24,18 @@ export function sourceProvider(getFallbackCatalog, url = tilesSourceUrl()) {
         } catch (e) { if (e?.name === 'AbortError') throw e; }
       }
       const base = await getFallbackCatalog();
-      /* Контракт K1: GET /v7/organs_status → [{id,page,status,events}] (или {organs:[…]}). Эндпоинта нет/ошибка → плитки без статуса («Нет данных»). */
+      /* Контракт K1 (read-only): GET /v7/health/routes → {routes:{id:{state:'works'|'hold'|'no-data',reason,ts}}, events:{id:int}}; резерв — GET /v7/organs_status → [{id,status,events}].
+         Эндпоинта нет/ошибка → плитки без статуса («Нет данных»); «Работает» только если источник так сказал. */
       let live = null;
-      try {
-        const r = await fetch('/v7/organs_status', { signal, credentials: 'same-origin', headers: { accept: 'application/json' } });
-        if (r.ok) { const j = await r.json(); const a = Array.isArray(j) ? j : j?.organs; if (Array.isArray(a)) live = new Map(a.filter((o) => o && typeof o.id === 'string').map((o) => [o.id, o])); }
-      } catch (e) { if (e?.name === 'AbortError') throw e; }
+      const get = async (u) => { try { const r = await fetch(u, { signal, credentials: 'same-origin', headers: { accept: 'application/json' } }); return r.ok ? await r.json() : null; } catch (e) { if (e?.name === 'AbortError') throw e; return null; } };
+      const j = await get('/v7/health/routes');
+      if (j && typeof j.routes === 'object' && j.routes) live = new Map(Object.entries(j.routes).map(([id, o]) => [id, { status: o?.state, events: j.events?.[id] }]));
+      else { const k = await get('/v7/organs_status'); const a = Array.isArray(k) ? k : k?.organs; if (Array.isArray(a)) live = new Map(a.filter((o) => o && typeof o.id === 'string').map((o) => [o.id, o])); }
       if (live) {
-        const norm = (s) => (s === 'real' || s === 'works' || s === 'live' || s === 'ok' ? 'live' : s === 'hold' ? 'hold' : 'no-data');
+        const norm = (s) => (s === 'works' || s === 'live' || s === 'real' || s === 'ok' ? 'live' : s === 'hold' ? 'hold' : 'no-data');
         for (const sh of base.shelves || []) for (const it of sh.items || []) { const o = live.get(it.id); if (o) { it.state = norm(o.status); it.events = o.events; } }
       }
-      return { ...toTilesCatalog(base), source: live ? 'organs_status' : 'routes' };
+      return { ...toTilesCatalog(base), source: live ? 'health_routes' : 'routes' };
     }
   };
 }

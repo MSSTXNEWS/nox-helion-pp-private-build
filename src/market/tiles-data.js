@@ -2,7 +2,7 @@
    Источник: src/market/nox-catalog.js → noxCatalog() (реальный реестр src/routes.js, ROUTES).
    Магазина нет: цен, фото, бейджей и скидок в плитках НЕТ и не будет (решение владельца 19.12).
    Статус берётся только из реального поля маршрута page:
-     page === 'real' → 'works'   (реальная страница раздела)
+     page — тип страницы, не состояние: «Работает» из него НЕ выводится (только из источника tiles-source.js)
      page === 'hold' → 'hold'    (честная заглушка HOLD)
      иначе           → 'no-data' (поля статуса в каталоге нет → «Нет данных», а не выдуманное «работает»)
    Нет данных ≠ 0: поля без источника = null. */
@@ -15,7 +15,6 @@ export const STATUS_LABEL = Object.freeze({
 
 /* Статус из реального поля маршрута. Неизвестное значение → 'no-data'. */
 export function toStatus(page) {
-  if (page === 'real') return 'works';
   if (page === 'hold') return 'hold';
   return 'no-data';
 }

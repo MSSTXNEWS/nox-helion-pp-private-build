@@ -91,7 +91,7 @@ const CUSTOM = {
     load();
   },
   cinema(el, sig, { scene }) {
-    const b = el.querySelector('.cb'); scene?.setCue?.('media');
+    const b = el.querySelector('.cb'); b.classList.add('nx-studio'); scene?.setCue?.('media');
     b.innerHTML = `<section class="panel"><h2 class="nx-il-font-size-16px">Плеер</h2><p class="dim">Media Chrome + Shaka (HLS/DASH/mp4). Источник — URL или локальный файл; на сервер не уходит.</p>
       <div class="nx-il-display-flex nx-il-gap-8px nx-il-flex-wrap-wrap nx-il-margin-bottom-10px"><wa-input id="u" class="sr-label nx-il-flex-1 nx-il-min-width-220px" label="Адрес видео (URL)" placeholder="https://…/manifest.m3u8 или .mpd/.mp4"></wa-input><wa-button id="go">Открыть</wa-button><input type="file" id="f" accept="video/*" aria-label="Файл"></div>
       <div id="ambH"><media-controller class="nx-il-width-100 nx-il-aspect-ratio-16-9 nx-il-background-000"><video slot="media" id="v" crossorigin="anonymous" playsinline></video><media-control-bar><media-play-button></media-play-button><media-mute-button></media-mute-button><media-volume-range></media-volume-range><media-time-range></media-time-range><media-time-display show-duration></media-time-display><media-pip-button></media-pip-button><media-fullscreen-button></media-fullscreen-button></media-control-bar></media-controller></div>

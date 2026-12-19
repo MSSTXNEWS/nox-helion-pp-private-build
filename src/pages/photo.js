@@ -124,7 +124,7 @@ function render() {
         ${TERMINAL.includes(j.state) ? `<button type="button" data-act="rm-job" data-id="${esc(j.id)}">Убрать</button>` : ''}
       </div>
     </li>`).join('')
-    : '<li class="ph-empty">Очередь пуста. Отправленные генерации появятся здесь.</li>';
+    : '<li class="ph-empty nx-studio-empty">Очередь пуста. Отправленные генерации появятся здесь.</li>';
 
   const gEl = root.querySelector('#ph-g');
   gEl.innerHTML = gallery.length ? gallery.map((g) => `
@@ -138,7 +138,7 @@ function render() {
         <button type="button" data-act="rm-img" data-id="${esc(g.id)}">Убрать из галереи</button>
       </div>
     </figure>`).join('')
-    : '<p class="ph-empty">Галерея пуста. Результаты появятся здесь после первой успешной генерации.</p>';
+    : '<p class="nx-studio-empty ph-empty">Галерея пуста. Результаты появятся здесь после первой успешной генерации.</p>';
 }
 
 function showErr(text) { if (root) root.querySelector('#ph-err').textContent = text; }
@@ -149,7 +149,7 @@ const modeTiles = Object.entries(MODES).map(([v, m], i) => `
     <b>${esc(m.label)}</b><small>${esc(m.hint)}</small></label>`).join('');
 
 const MARKUP = `
-<div class="page ph">
+<div class="page ph nx-studio">
   <div class="page-h">
     <h1>Фото</h1>
     <nox-state id="ph-st" status="NA" reason="проверяем Ателье…" source="GET ${EP_STATUS}" compact></nox-state>
