@@ -1,5 +1,5 @@
 /* NOX · студия «Фото» (Ателье): стили для src/pages/photo.js (#/photo). Подключается из mount().
-   Токены — из src/tokens.css (--nox-*). Без inline-стилей, без !important, радиусы — только var(--nox-radius) и 999px.
+   Токены — из src/tokens.css (--nox-*). Без inline-стилей, без important-деклараций, радиусы — только var(--nox-radius) и 999px.
    390 px: одна колонка, все цели касания ≥ 44 px. */
 
 .ph .ph-grid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
