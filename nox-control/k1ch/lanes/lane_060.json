@@ -1,0 +1,1 @@
+[{"id": "lane-promon1", "type": "sh", "cmd": "timeout 50 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/prom_on.sh 2>&1", "timeout": 60, "ts": 1797640539}]
