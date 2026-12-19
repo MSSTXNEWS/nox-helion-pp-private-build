@@ -4,6 +4,7 @@ import { applyCssVars } from '../lib/cssvars.js';
 import { WORLDS, COLORS, getWorld, setWorld, getColor, setColor, isReduce, setReduce, getMood, MATS, ATMS, WORLD_MAT, getMat, setMat, getAtm, setAtm, getLayer, setLayer, checkNow, getStyle, getStyleLog, getPresets, savePreset, deletePreset, applyStyle } from '../worlds.js';
 import { LAYERS, check } from '../compat.js';
 import { esc } from '../lib/db.js';
+import { mountLicenses } from '../licenses/view.js';
 const LS = { g: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, s: (k, v) => { try { v === '' ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* нет хранилища */ } } };
 const HUES = { gold: 76, copper: 42, glacier: 244, ion: 185, amethyst: 303, platinum: 242 };
 const QUALITY = [['auto', 'АВТО', 'по GPU + адаптивный бюджет FPS'], ['eco', 'ECO', '½ разрешения, 30 к/с, без частиц'], ['on', 'BALANCED', 'DPR ≤ 1.5, частицы'], ['high', 'MAX', 'DPR ≤ 2, bloom (postprocessing)']];
@@ -90,5 +91,6 @@ export function mount(el, { scene }) {
   info(); const t = setInterval(info, 1500);
   const mood = () => { const m = getMood(); $('#sMood').apply({ status: m ? 'LIVE' : 'NA', reason: m ? '' : 'данных настроения нет — действует цвет мира', source: '/v7/state/mood_ui', ts: Date.now() }); };
   mood(); document.addEventListener('nox:mood', mood);
-  return () => { clearInterval(t); document.removeEventListener('nox:mood', mood); document.removeEventListener('nox:style', paintStyle); document.removeEventListener('nox:installable', pwa); };
+  const unLic = mountLicenses(el.querySelector('.page'));
+  return () => { unLic(); clearInterval(t); document.removeEventListener('nox:mood', mood); document.removeEventListener('nox:style', paintStyle); document.removeEventListener('nox:installable', pwa); };
 }

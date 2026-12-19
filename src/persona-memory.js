@@ -7,6 +7,10 @@ import { loadCss } from './lib/css.js';
 
 export const MEM_KEY = 'nox.persona.memory.v1', NOTES_KEY = 'nox.persona.notes', VOICE_KEY = 'nox.persona.voice';
 export const MAX_FACTS = 500, MAX_LEN = 500;
+/* голос по умолчанию — решение владельца 19.12: Piper ru_RU-dmitri-medium (позже NOX меняет сам); других голосов веб не придумывает */
+export const DEFAULT_VOICE = 'Piper ru_RU-dmitri-medium';
+/** выбор из списка K1: сохранённый (если есть в списке) → движок, похожий на dmitri → '' (без выдумок) */
+export function pickVoice(list, saved) { const L = Array.isArray(list) ? list : []; if (saved && L.includes(saved)) return saved; return L.find((x) => /dmitri/i.test(x)) || ''; }
 
 /** нормализация списка фактов: строки/объекты → [{id,t,src,ts}], без пустых и дублей (по тексту, без регистра), не более MAX_FACTS */
 export function normalizeFacts(list, src = 'импорт') {
@@ -63,8 +67,8 @@ export function mountPersonaMemory(host, { signal } = {}) {
     const r = await call('/v7/voice/status', { timeout: 6000 }), sel = $('#pmV');
     if (r.cls?.status !== 'LIVE') { $('#pmVs').textContent = 'нет данных (' + (r.cls?.reason || r.cls?.status) + ')'; return; }
     const L = voiceEngines(r.data); if (!L.length) { $('#pmVs').textContent = 'сервер не вернул список движков'; return; }
-    sel.innerHTML = '<option value="">не выбран</option>' + L.map((n) => `<option>${esc(n)}</option>`).join(''); sel.value = rd(VOICE_KEY, '') || ''; if (sel.value !== (rd(VOICE_KEY, '') || '')) sel.value = '';
-    $('#pmVs').textContent = 'движков: ' + L.length; on(sel, 'change', () => { wr(VOICE_KEY, sel.value); });
+    sel.innerHTML = '<option value="">не выбран</option>' + L.map((n) => `<option>${esc(n)}</option>`).join(''); const pick = pickVoice(L, rd(VOICE_KEY, '')); sel.value = pick;
+    $('#pmVs').textContent = 'движков: ' + L.length + (pick && !rd(VOICE_KEY, '') ? ' · по умолчанию (решение владельца): ' + pick : !pick ? ' · «' + DEFAULT_VOICE + '» (по умолчанию) в ответе K1 не найден' : ''); on(sel, 'change', () => { wr(VOICE_KEY, sel.value); });
   })();
   return () => { clearTimeout(mdTimer); try { md?.destroy(); } catch { /* ok */ } sec.remove(); };
 }

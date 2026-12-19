@@ -1,0 +1,415 @@
+{
+ "generated": "tools/gen_licenses.py",
+ "note": "лицензия — по тексту файла; без файла «не найдено», не выдумывается",
+ "items": [
+  {
+   "path": "vendor/codemirror",
+   "licenseFiles": [
+    "vendor/licenses/codemirror.LICENSE",
+    "vendor/licenses/codemirror-vim.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/cytoscape",
+   "licenseFiles": [
+    "vendor/licenses/cytoscape.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/dexie",
+   "licenseFiles": [
+    "vendor/licenses/dexie.LICENSE"
+   ],
+   "spdx": [
+    "Apache-2.0"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/driver",
+   "licenseFiles": [
+    "vendor/licenses/driverjs.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/echarts",
+   "licenseFiles": [
+    "vendor/licenses/echarts.LICENSE"
+   ],
+   "spdx": [
+    "Apache-2.0"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/epubjs",
+   "licenseFiles": [],
+   "spdx": [
+    "не найдено"
+   ],
+   "status": "файл лицензии не найден — сверить с источником"
+  },
+  {
+   "path": "vendor/excalidraw",
+   "licenseFiles": [
+    "vendor/licenses/mermaid-to-excalidraw.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/fonts",
+   "licenseFiles": [
+    "vendor/licenses/fontsource-OFL.LICENSE"
+   ],
+   "spdx": [
+    "OFL-1.1"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/forcegraph3d",
+   "licenseFiles": [
+    "vendor/licenses/3d-force-graph.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/fuse.mjs",
+   "licenseFiles": [
+    "vendor/licenses/fuse.LICENSE"
+   ],
+   "spdx": [
+    "Apache-2.0"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/gridstack",
+   "licenseFiles": [
+    "vendor/licenses/gridstack.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/hljs",
+   "licenseFiles": [
+    "vendor/licenses/highlightjs.LICENSE"
+   ],
+   "spdx": [
+    "BSD-3-Clause"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/jszip",
+   "licenseFiles": [
+    "vendor/licenses/jszip.LICENSE"
+   ],
+   "spdx": [
+    "GPL"
+   ],
+   "status": "есть файл лицензии",
+   "accepted": "принято владельцем 02.12/19.12 (GPL/AGPL/NC допустимы)"
+  },
+  {
+   "path": "vendor/katex",
+   "licenseFiles": [
+    "vendor/licenses/katex.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/konva",
+   "licenseFiles": [
+    "vendor/licenses/konva.LICENSE",
+    "vendor/konva/LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/litegraph",
+   "licenseFiles": [
+    "vendor/licenses/litegraph.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/marked.esm.js",
+   "licenseFiles": [
+    "vendor/licenses/marked.LICENSE"
+   ],
+   "spdx": [
+    "BSD-3-Clause"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/mathjs",
+   "licenseFiles": [
+    "vendor/licenses/mathjs.LICENSE"
+   ],
+   "spdx": [
+    "Apache-2.0"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/media-chrome",
+   "licenseFiles": [
+    "vendor/licenses/media-chrome.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/mermaid",
+   "licenseFiles": [
+    "vendor/licenses/mermaid.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/milkdown",
+   "licenseFiles": [
+    "vendor/licenses/milkdown.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/motion",
+   "licenseFiles": [
+    "vendor/licenses/motion.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/nox-worlds",
+   "licenseFiles": [
+    "vendor/nox-worlds/ATTRIBUTION-V3.txt"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/papaparse",
+   "licenseFiles": [
+    "vendor/licenses/papaparse.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/pdfjs",
+   "licenseFiles": [
+    "vendor/licenses/pdfjs.LICENSE"
+   ],
+   "spdx": [
+    "Apache-2.0"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/pdnd",
+   "licenseFiles": [
+    "vendor/licenses/pragmatic-dnd.LICENSE"
+   ],
+   "spdx": [
+    "Apache-2.0"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/plyr",
+   "licenseFiles": [
+    "vendor/licenses/plyr.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/postprocessing",
+   "licenseFiles": [
+    "vendor/postprocessing/LICENSE.md"
+   ],
+   "spdx": [
+    "не определена по тексту"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/pptxgenjs",
+   "licenseFiles": [
+    "vendor/pptxgenjs/LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/purify.es.mjs",
+   "licenseFiles": [
+    "vendor/licenses/dompurify.LICENSE"
+   ],
+   "spdx": [
+    "Apache-2.0"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/qrcode",
+   "licenseFiles": [],
+   "spdx": [
+    "не найдено"
+   ],
+   "status": "файл лицензии не найден — сверить с источником"
+  },
+  {
+   "path": "vendor/shaka",
+   "licenseFiles": [
+    "vendor/licenses/shaka.LICENSE"
+   ],
+   "spdx": [
+    "Apache-2.0"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/tesseract",
+   "licenseFiles": [
+    "vendor/tesseract/LICENSE-tesseract.js-core",
+    "vendor/tesseract/LICENSE-tesseract.js.md"
+   ],
+   "spdx": [
+    "Apache-2.0"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/three",
+   "licenseFiles": [
+    "vendor/three/LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/tiptap",
+   "licenseFiles": [
+    "vendor/licenses/tiptap.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/turndown",
+   "licenseFiles": [
+    "vendor/licenses/turndown.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/uplot",
+   "licenseFiles": [
+    "vendor/licenses/uplot.LICENSE"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/vad-web",
+   "licenseFiles": [],
+   "spdx": [
+    "не найдено"
+   ],
+   "status": "файл лицензии не найден — сверить с источником"
+  },
+  {
+   "path": "vendor/wavesurfer",
+   "licenseFiles": [
+    "vendor/licenses/wavesurfer.LICENSE",
+    "vendor/licenses/wavesurfer-multitrack.LICENSE"
+   ],
+   "spdx": [
+    "BSD-3-Clause"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/webawesome",
+   "licenseFiles": [
+    "vendor/webawesome/LICENSE.md"
+   ],
+   "spdx": [
+    "MIT"
+   ],
+   "status": "есть файл лицензии"
+  },
+  {
+   "path": "vendor/world",
+   "licenseFiles": [
+    "vendor/world/LICENSE-world-atlas"
+   ],
+   "spdx": [
+    "не определена по тексту"
+   ],
+   "status": "есть файл лицензии"
+  }
+ ]
+}

@@ -298,7 +298,7 @@ export function installVoice(chat) {
   const foot = chat.querySelector('.in-foot'); if (!foot || foot.querySelector('#vcBtn')) return;
   const box = document.createElement('div'); box.className = 'vc'; box.innerHTML = `<button type="button" class="cb-btn" id="vcBtn" aria-pressed="false">${icon('microphone', 16)}<span>Записать</span></button><span class="vc-t mono" id="vcT" role="timer" aria-live="off"></span>
     <div class="vc-p" id="vcP" hidden><canvas id="vcW" width="480" height="56" role="img" aria-label="Волна записи"></canvas><audio id="vcA" controls></audio><div class="vc-i mono" id="vcI"></div>
-      <div class="vc-b"><button type="button" class="cb-btn" id="vcSave">Сохранить</button><button type="button" class="cb-btn" id="vcDrop">Отменить</button><button type="button" class="cb-btn" id="vcSend" disabled title="Распознавание речи (STT) на сервере недоступно">Отправить (HOLD)</button></div></div>`;
+      <div class="vc-b"><button type="button" class="cb-btn" id="vcSave">Сохранить</button><button type="button" class="cb-btn" id="vcDrop">Отменить</button><button type="button" class="cb-btn" id="vcSend" disabled title="Распознать речь на K1 (GigaAM-v3, до 40 с) и вставить текст в поле ввода">Распознать (K1)</button></div></div>`;
   foot.append(box); const $ = (s) => box.querySelector(s); let rec = null, chunks = [], t0 = 0, tick = 0, cur = null, stream = null;
   const stopTracks = () => stream?.getTracks().forEach((t) => t.stop());
   $('#vcBtn').addEventListener('click', async () => {
@@ -307,9 +307,20 @@ export function installVoice(chat) {
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('Микрофон недоступен: ' + (e.name || e.message), 'warning'); return; }
     chunks = []; rec = new MediaRecorder(stream); rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onstop = async () => { clearInterval(tick); stopTracks(); $('#vcBtn').setAttribute('aria-pressed', 'false'); $('#vcBtn span').textContent = 'Записать'; const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); $('#vcT').textContent = '';
-      try { const a = await analyzeAudio(blob); cur = { blob, ...a }; drawWave($('#vcW'), a); $('#vcA').src = URL.createObjectURL(blob); $('#vcI').textContent = `длительность ${a.duration.toFixed(1)} с · пауз ≥0,3 с: ${a.pauses.length}${a.pauses.length ? ' (' + a.pauses.map(([s, e]) => s.toFixed(1) + '–' + e.toFixed(1)).join(', ') + ' с)' : ''}`; $('#vcP').hidden = false; }
+      try { const a = await analyzeAudio(blob); cur = { blob, ...a }; $('#vcSend').disabled = false; drawWave($('#vcW'), a); $('#vcA').src = URL.createObjectURL(blob); $('#vcI').textContent = `длительность ${a.duration.toFixed(1)} с · пауз ≥0,3 с: ${a.pauses.length}${a.pauses.length ? ' (' + a.pauses.map(([s, e]) => s.toFixed(1) + '–' + e.toFixed(1)).join(', ') + ' с)' : ''}`; $('#vcP').hidden = false; }
       catch (e) { toast('Запись не прочитана: ' + (e.message || e), 'warning'); } };
     rec.start(); t0 = Date.now(); $('#vcBtn').setAttribute('aria-pressed', 'true'); $('#vcBtn span').textContent = 'Стоп'; tick = setInterval(() => { $('#vcT').textContent = fmtT((Date.now() - t0) / 1000); }, 250);
+  });
+  $('#vcSend').addEventListener('click', async () => {
+    if (!cur) return; const b = $('#vcSend'), info = $('#vcI'); b.disabled = true; const old = info.textContent; info.textContent = 'Распознавание на K1…';
+    try {
+      const { prepareWav, recognize } = await import('./stt-client.js'); const p = await prepareWav(new File([cur.blob], 'rec.webm', { type: cur.blob.type }));
+      const r = await recognize(p.blob); if (r.cls.status !== 'LIVE') { info.textContent = 'HOLD: распознавание недоступно — ' + (r.cls.reason || r.cls.status); return; }
+      const ta = (chat.renderRoot || chat).querySelector('textarea'); const text = r.cues.map((c) => c.t).join(' ').trim();
+      if (!ta || !text) { info.textContent = 'Распознано, но поле ввода не найдено или текст пуст'; return; }
+      ta.value = (ta.value ? ta.value + ' ' : '') + text; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus();
+      info.textContent = 'Текст вставлен в поле ввода' + (p.truncated ? ' (распознаны первые 40 с)' : '');
+    } catch (e) { info.textContent = 'Не удалось распознать: ' + (e.message || e); } finally { b.disabled = false; if (!info.textContent) info.textContent = old; }
   });
   $('#vcDrop').addEventListener('click', () => { cur = null; $('#vcP').hidden = true; $('#vcA').removeAttribute('src'); toast('Запись отменена, ничего не сохранено'); journal(chat, 'Голосовая запись отменена', true, 'не сохранена'); });
   $('#vcSave').addEventListener('click', async () => { if (!cur) return; const { db, uid } = await import('./lib/db.js'); const id = uid(); await db.voice.put({ id, ts: Date.now(), cid: chat.cid, blob: cur.blob, duration: cur.duration, pauses: cur.pauses, mime: cur.blob.type }); toast('Голосовое сообщение сохранено локально (' + cur.duration.toFixed(1) + ' с)'); journal(chat, 'Голосовое сообщение сохранено', true, 'voice:' + id.slice(0, 8)); document.dispatchEvent(new CustomEvent('nox:voice-saved', { detail: id })); cur = null; $('#vcP').hidden = true; });
