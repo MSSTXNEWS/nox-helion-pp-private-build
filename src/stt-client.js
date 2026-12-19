@@ -1,6 +1,6 @@
 /* NOX · клиент распознавания речи K1: POST /v7/subtitles (GigaAM-v3 на :8093, лимит 25 МБ / 40 с, ответ — одна реплика).
-   Веб режет первые ≤40 с звука, приводит к WAV 16 кГц моно (≈1,3 МБ) и отправляет multipart. Имя поля в контракте K1 не названо:
-   шлём `file` и `audio` (K1 уточнит). Ответ разбирается терпимо (cues[] | segments[] | text). Не LIVE → HOLD с причиной, без подделки. */
+   Веб режет первые ≤40 с звука, приводит к WAV 16 кГц моно (≈1,3 МБ) и отправляет СЫРЫМ телом (не multipart): K1 проксирует тело на
+   nox_stt_v1 :8093 /transcribe и пробрасывает Content-Type. 503 stt_backend_down → HOLD (классификатор api.js). Ответ разбирается терпимо (cues[] | segments[] | text). Не LIVE → HOLD с причиной, без подделки. */
 import { url as cfgUrl } from './config.js';
 import { classify } from './api.js';
 
@@ -45,12 +45,11 @@ export async function prepareWav(file, maxSec = STT_MAX_SEC) {
 /** POST /v7/subtitles; результат { cls, cues } — cls.status LIVE только при реальных репликах */
 export async function recognize(wav, { signal, timeout = 45000 } = {}) {
   if (wav.size > STT_MAX_BYTES) return { cls: { status: 'HOLD', reason: 'звук больше 25 МБ' }, cues: [] };
-  const fd = new FormData(); fd.append('file', wav, 'speech.wav'); fd.append('audio', wav, 'speech.wav');
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), timeout), t0 = performance.now();
   signal?.addEventListener('abort', () => ctl.abort());
   const r = { url: '/v7/subtitles', ms: 0, http: 0, ok: false, data: null, text: '', net: false, error: '' };
   try {
-    const res = await fetch(cfgUrl('/v7/subtitles'), { method: 'POST', body: fd, signal: ctl.signal, cache: 'no-store' });
+    const res = await fetch(cfgUrl('/v7/subtitles'), { method: 'POST', body: wav, headers: { 'Content-Type': wav.type || 'audio/wav' }, signal: ctl.signal, cache: 'no-store' });
     r.http = res.status; r.ok = res.ok; r.text = await res.text();
     try { r.data = JSON.parse(r.text); } catch { /* не JSON */ }
     if (!r.data && res.ok) { r.net = true; r.error = 'ответ не JSON (не NOX?)'; }
