@@ -1,1 +1,1 @@
-[{"id": "ping000-1797707933", "type": "sh", "cmd": "echo PONG ch=0 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797707933}]
+[{"id": "k1probe000-1797718398", "type": "sh", "cmd": "df -h /workspace | tail -1; cd /workspace/nox && python3 -c \"import json;d=json.load(open(\\\"features/REGISTRY.json\\\"));print(type(d).__name__, list(d.keys())[:8] if isinstance(d,dict) else len(d))\"", "timeout": 60, "ts": 1797718398}]
