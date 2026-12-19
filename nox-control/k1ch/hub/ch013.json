@@ -1,1 +1,1 @@
-[{"id": "ping013-1797707962", "type": "sh", "cmd": "echo PONG ch=13 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797707962}]
+[{"id": "ping013-1797707962", "type": "sh", "cmd": "echo PONG ch=13 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797707962}, {"id": "s1013-1797708262", "type": "sh", "cmd": "ls /workspace/nox/state/ops/nox-v12-ace.14519dpi 2>&1|head -3", "timeout": 30, "ts": 1797708262}]
