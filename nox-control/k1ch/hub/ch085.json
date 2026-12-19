@@ -1,0 +1,1 @@
+[{"id": "v30f085-1797689376", "type": "sh", "cmd": "echo Y2QgL3dvcmtzcGFjZS9ub3gvb3BzL3dlYl9jaGF0X2F1dGgKc2VkIC1uIDIwMCwyNDBwIENhZGR5ZmlsZSB8IHNlZCAncy9cKGhhc2hcfEhBU0hcfFRPS0VOXClbXiBdKi9cMTxtYXNrZWQ+L2cnIHwgY3V0IC1jMS0xNjAK | base64 -d | bash 2>&1 | head -60", "timeout": 60, "ts": 1797689376}]
