@@ -1,1 +1,1 @@
-[{"id": "rfd1031-1797700948", "type": "sh", "cmd": "awk -F'\\t' 'NR>=41&&NR<=80{printf \"%s|%s|%s|%s|%s%s\\n\",$1,$2,$3,substr($4,1,55),$5,$6}' /tmp/rf_del.tsv", "timeout": 60, "ts": 1797700948}]
+[{"id": "r1c_031-1797705153", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-W02 pip sse-starlette; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-060 npm litegraph.js", "timeout": 900, "ts": 1797705153}]
