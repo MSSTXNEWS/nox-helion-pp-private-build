@@ -2,6 +2,7 @@
    V1: плейлист в IndexedDB (Dexie, файл хранится как Blob локально), волна, play/pause, ±10 с, громкость, следующий трек по окончании, удаление с UNDO.
    V2: петли по регионам (выделение мышью → цикл), спектрограмма, визуализатор AnalyserNode (только от реального звука: нет звука → пусто), горячие клавиши.
    Звук/файлы на сервер не уходят. HOLD: NOX_MUSIC :8102 (серверная библиотека) не подключён; привязка короны сцены к звуку — не сделана. */
+import { k1Post, explain, mediaFromResponse, showResult } from '../k1-media.js';
 import { db, esc, fmtBytes, toastUndo, REDUCE } from '../lib/db.js';
 import { icon } from '../icons.js';
 import { mountEndpointPanel } from '../endpoint-panel.js';
@@ -34,9 +35,18 @@ export async function mount(el) {
     } catch (err) { mtHost.querySelector('#mtM').textContent = 'Мультитрек не загрузился: ' + String(err && err.message || err).slice(0, 100); } }, { signal: ac.signal });
   mtHost.querySelector('#mtP').addEventListener('click', () => { if (!mt) return; if (mt.isPlaying()) mt.pause(); else mt.play(); }, { signal: ac.signal });
   const epHost = document.createElement('div'); el.querySelector('.page').append(epHost);
-  const epOff = mountEndpointPanel(epHost, { title: 'Сервер K1: стемы и подкаст', items: [
-    { id: 'stems', label: 'Разделить на стемы', url: '/v7/music/stems' },
+  const epOff = mountEndpointPanel(epHost, { title: 'Сервер K1: подкаст', items: [
     { id: 'pod', label: 'Подкаст из документа', url: '/v7/music/podcast' }] });
+  /* Стемы (Demucs на K1, 4 wav): сырое аудио в теле POST /v7/music/stems; нужен вход (401 без него) */
+  const stSec = document.createElement('section'); stSec.className = 'panel ep'; stSec.setAttribute('aria-label', 'Стемы (Demucs, K1)');
+  stSec.innerHTML = '<h2 class="nx-il-font-size-16px">Стемы (Demucs, K1)</h2><div class="ly-bar"><label class="ly-f">Аудио <input type="file" id="stF" accept="audio/*"></label><button type="button" class="ly-t" id="stGo" disabled>Разделить на 4 стема</button></div><p class="dim">Файл отправляется на ваш сервер K1 только после нажатия кнопки. Нужен вход.</p><p role="status" class="ep-m" id="stM"></p>';
+  epHost.after(stSec);
+  const stF = stSec.querySelector('#stF'), stGo = stSec.querySelector('#stGo'), stM = stSec.querySelector('#stM');
+  stF.addEventListener('change', () => { stGo.disabled = !stF.files[0]; stM.textContent = stF.files[0] ? stF.files[0].name + ' · ' + (stF.files[0].size / 1048576).toFixed(1) + ' МБ' : ''; }, { signal: ac.signal });
+  stGo.addEventListener('click', async () => { const f = stF.files[0]; if (!f) return; stGo.disabled = true; stM.textContent = 'Отправка и разделение на K1 (может занять минуты)…';
+    const r = await k1Post('/v7/music/stems', f, { timeout: 600000, signal: ac.signal }); stGo.disabled = false;
+    if (r.cls.status !== 'LIVE') { stM.textContent = 'Стемы: ' + explain(r); return; }
+    const L = mediaFromResponse(r.data); showResult(stM, L.length ? 'Готово: ' + L.length + ' файл(ов)' : 'Ответ получен, но файлы не распознаны (поля ответа не сверены с K1)', L, { audio: true }); }, { signal: ac.signal });
   const regions = RegionsPlugin.create(), timeline = TimelinePlugin.create({ height: 16, style: { color: tok('var(--nox-text-dim)') } });
   const mkWs = () => WaveSurfer.create({ container: $('#msW'), height: 110, waveColor: tok('var(--nox-text-dim)', .7), progressColor: tok('var(--nox-accent)'), cursorColor: tok('var(--nox-accent-2)'), barWidth: 2, barGap: 1, barRadius: 2, normalize: true, dragToSeek: true, plugins: [regions, timeline] });
   let ws = mkWs(), cur = null, loopR = null, spec = null, actx = null, an = null, raf = 0, srcNode = null; const msg = (t) => ($('#msM').textContent = t);

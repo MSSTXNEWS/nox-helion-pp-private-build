@@ -3,14 +3,14 @@
    история undo/redo (снимки JSON), экспорт PNG. Нейро-часть (generative fill, ControlNet, LoRA) — только через Ателье (#/photo → /v7/graphics/submit); здесь HOLD без выдумок. */
 import { loadScript, esc } from '../lib/db.js';
 import { loadCss } from '../lib/css.js';
-import { call } from '../api.js';
+import { k1Post, explain, mediaFromResponse, showResult } from '../k1-media.js';
 loadCss('./src/studio-layers.css');
 const W = 960, H = 600, MAX_HIST = 40;
 export async function mount(el) {
   el.innerHTML = `<div class="page ly"><div class="page-h"><h1>Слои</h1><nox-state status="LIVE" reason="локальный редактор в браузере (Konva)" source="Konva" compact></nox-state></div>
   <div class="ly-bar" role="toolbar" aria-label="Инструменты">${[['select', 'Выбор'], ['brush', 'Кисть'], ['eraser', 'Ластик'], ['rect', 'Заливка'], ['text', 'Текст'], ['lasso', 'Лассо']].map(([t, l]) => `<button type="button" class="ly-t" data-t="${t}" aria-pressed="${t === 'brush'}">${l}</button>`).join('')}
     <label class="ly-f">Цвет <input type="color" id="lyC" value="#e9b465"></label><label class="ly-f">Размер <input type="range" id="lyS" min="1" max="80" value="8"></label>
-    <button type="button" class="ly-t" id="lyU">Отменить</button><button type="button" class="ly-t" id="lyR">Вернуть</button><button type="button" class="ly-t" id="lyX">Экспорт PNG</button><button type="button" class="ly-t" id="lyW">Экспорт WebP</button><button type="button" class="ly-t" id="lyM">Маска → Фото</button><button type="button" class="ly-t" id="lyUp">Апскейл (K1)</button><button type="button" class="ly-t" id="lySeg">Маска по клику (K1)</button></div>
+    <button type="button" class="ly-t" id="lyU">Отменить</button><button type="button" class="ly-t" id="lyR">Вернуть</button><button type="button" class="ly-t" id="lyX">Экспорт PNG</button><button type="button" class="ly-t" id="lyW">Экспорт WebP</button><button type="button" class="ly-t" id="lyM">Маска → Фото</button><button type="button" class="ly-t" id="lyUp">Апскейл ×4 (K1)</button><button type="button" class="ly-t" id="lySeg">Маска (SAM 2.1, центр)</button></div>
   <p id="lyMsg" class="dim" role="status" aria-live="polite"></p><div class="ly-main"><div id="lyStage" class="ly-stage" role="img" aria-label="Холст ${W}×${H}"><span class="dim">загрузка редактора…</span></div>
   <aside class="ly-side"><div class="ly-lh"><b>Слои</b><button type="button" class="ly-t" id="lyAdd">+ Слой</button></div><ul id="lyList" class="ly-list"></ul>
   <p class="hold-note"><nox-state status="HOLD" reason="generative fill, ControlNet, LoRA: Ателье (#/photo), эндпоинт генератора вне веба" source="/v7/graphics/submit" compact></nox-state> Нейро-правки — в разделе «Фото».</p></aside></div></div>`;
@@ -48,8 +48,8 @@ export async function mount(el) {
   on($('#lyM'), 'click', () => { if (!cur) return; const src = cur.toCanvas({ pixelRatio: 1 }), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     const t = document.createElement('canvas'); t.width = W; t.height = H; const tg = t.getContext('2d'); tg.drawImage(src, 0, 0, W, H); const d = tg.getImageData(0, 0, W, H); for (let i = 0; i < d.data.length; i += 4) { const a = d.data[i + 3] > 8 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = a; d.data[i + 3] = 255; } g.putImageData(d, 0, 0);
     try { sessionStorage.setItem('nox.photo.mask', c.toDataURL('image/png')); $('#lyMsg').textContent = 'Маска сохранена: откройте «Фото» → режим «Правка» (поле mask уйдёт вместе с запросом)'; } catch { $('#lyMsg').textContent = 'Маска слишком велика для хранилища сессии'; } });
-  const ep = async (url, label) => { $('#lyMsg').textContent = 'Запрос…'; const r = await call(url, { method: 'POST', body: { image: stage.toDataURL({ pixelRatio: 1 }) }, timeout: 20000 }); $('#lyMsg').textContent = r.cls.status === 'LIVE' ? label + ': ответ получен' + (r.data?.url ? ' (' + r.data.url + ')' : '') : 'HOLD: ' + label + ' недоступен — ' + (r.cls.reason || r.cls.status); };
-  on($('#lyUp'), 'click', () => ep('/v7/graphics/upscale', 'Апскейл')); on($('#lySeg'), 'click', () => ep('/v7/graphics/segment', 'Маска по клику'));
+  const ep = async (url, label) => { const m = $('#lyMsg'); m.textContent = 'Запрос…'; const r = await k1Post(url, { image: stage.toDataURL({ pixelRatio: 1 }) }, { timeout: 90000, signal: ac.signal }); if (r.cls.status !== 'LIVE') { m.textContent = label + ': ' + explain(r); return; } const L = mediaFromResponse(r.data); showResult(m, label + (L.length ? ': готово —' : ': ответ получен, но ссылка на результат не распознана (поля ответа не сверены с K1)'), L); };
+  on($('#lyUp'), 'click', () => ep('/v7/graphics/upscale', 'Апскейл ×4 (Real-ESRGAN)')); on($('#lySeg'), 'click', () => ep('/v7/graphics/segment', 'Маска по центру (SAM 2.1)'));
   on($('#lyX'), 'click', () => { const a = document.createElement('a'); a.href = stage.toDataURL({ pixelRatio: 1 }); a.download = 'nox-layers.png'; a.click(); });
   on(el, 'keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('#lyR') : $('#lyU')).click(); } });
   addLayer(false); snap();

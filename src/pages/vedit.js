@@ -2,8 +2,8 @@
    редактирование реплик (.vtt/.srt), экспорт EDL/VTT (локально, реально). Серверный рендер — контракт docs/VIDEO_CONTRACT.md: нет ответа → HOLD.
    Источник — локальный файл (не покидает устройство до явной отправки). Ничего не выдумываем: длительность — из метаданных видео. */
 import { esc, loadScript } from '../lib/db.js';
-import { call } from '../api.js';
 import { prepareWav, recognize } from '../stt-client.js';
+import { k1Post, explain, mediaFromResponse, warningsOf, checkEdl, showResult } from '../k1-media.js';
 import { loadCss } from '../lib/css.js';
 import { applyCssVars } from '../lib/cssvars.js';
 loadCss('./src/studio-layers.css');
@@ -59,7 +59,20 @@ export async function mount(el) {
   const dl = (n, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   on($('#veVtt'), 'click', () => cues.length ? dl('nox-subtitles.vtt', toVtt(cues), 'text/vtt') : msg('Нет реплик для экспорта'));
   on($('#veEdl'), 'click', () => dur ? dl('nox-edl.json', JSON.stringify(toEdl(name, dur, i0, o0, cues, keys), null, 2), 'application/json') : msg('Сначала загрузите видео'));
-  on($('#veRen'), 'click', async () => { if (!dur) return msg('Сначала загрузите видео'); msg('Запрос рендера…'); const r = await call('/v7/video/render', { method: 'POST', body: { edl: toEdl(name, dur, i0, o0, cues, keys) }, timeout: 15000 }); msg(r.cls.status === 'LIVE' && r.data?.job_id ? 'Принято K1: job ' + r.data.job_id + ' (исходник отправляется отдельно по контракту)' : 'HOLD: рендер недоступен — ' + (r.cls.reason || r.cls.status)); });
+  on($('#veRen'), 'click', async () => {
+    const f = $('#veF').files[0]; if (!dur || !f) return msg('Сначала загрузите видео');
+    const edl = toEdl(name, dur, i0, o0, cues, keys), chk = checkEdl(edl, f.size);
+    if (!chk.ok) return msg('Рендер не отправлен: ' + chk.errors.join('; '));
+    msg('Загрузка исходника на K1 (' + (f.size / 1048576).toFixed(1) + ' МБ)…');
+    const up = await k1Post('/v7/video/upload', f, { timeout: 300000, signal: ac.signal });
+    if (up.cls.status !== 'LIVE') return msg('Загрузка: ' + explain(up));
+    const src = mediaFromResponse(up.data)[0]?.name || up.data?.name || up.data?.file || up.data?.id;
+    if (!src) return msg('Загрузка прошла, но имя файла в ответе не найдено (поля ответа не сверены с K1)');
+    msg('Рендер на K1 (ffmpeg)…'); const r = await k1Post('/v7/video/render', { edl: { ...edl, source: src } }, { timeout: 600000, signal: ac.signal });
+    if (r.cls.status !== 'LIVE') return msg('Рендер: ' + explain(r));
+    const L = mediaFromResponse(r.data), w = warningsOf(r.data).concat(chk.notes);
+    showResult($('#veMsg'), (L.length ? 'Готово —' : 'Ответ получен, но файл не распознан (поля не сверены с K1)') + (w.length ? ' · предупреждения: ' + w.join('; ') : ''), L);
+  });
   on($('#veSpeech'), 'click', async () => {
     const f = $('#veF').files[0]; if (!f) return msg('Сначала загрузите видео или аудио');
     msg('Подготовка звука (первые ≤40 с)…');
@@ -71,7 +84,7 @@ export async function mount(el) {
   });
   const applyKey = () => { const x = valueAt(keys, v.currentTime); v.setAttribute('data-cv-ks', x.scale.toFixed(3)); v.setAttribute('data-cv-ko', x.opacity.toFixed(3)); applyCssVars(v); };
   on(v, 'timeupdate', applyKey); on(v, 'seeked', applyKey);
-  on($('#veKey'), 'click', () => { if (!dur) return; const sc = Math.min(3, Math.max(1, +$('#veKS').value || 1)), op = Math.min(1, Math.max(0, +$('#veKO').value)); keys = keys.filter((k) => Math.abs(k.t - v.currentTime) > 0.05).concat([{ t: v.currentTime, scale: sc, opacity: Number.isFinite(op) ? op : 1 }]); msg('Ключей: ' + keys.length + ' (на ' + fmt(v.currentTime) + ')'); applyKey(); });
+  on($('#veKey'), 'click', () => { if (!dur) return; const sc = Math.min(3, Math.max(1, +$('#veKS').value || 1)), op = Math.min(1, Math.max(0, +$('#veKO').value)); keys = keys.filter((k) => Math.abs(k.t - v.currentTime) > 0.05).concat([{ t: v.currentTime, scale: sc, opacity: Number.isFinite(op) ? op : 1 }]); msg('Ключей: ' + keys.length + ' (на ' + fmt(v.currentTime) + ') — только превью в браузере: K1 при рендере ключевые кадры пока не применяет'); applyKey(); });
   draw();
   return () => { ac.abort(); try { plyr?.destroy(); } catch { /* ok */ } if (url) URL.revokeObjectURL(url); };
 }
