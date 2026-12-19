@@ -1,0 +1,1 @@
+[{"id":"k1x-hfdl1","type":"sh","cmd":"timeout 30 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_hfdl.sh 2>&1","timeout":40,"ts":1797644600}]
