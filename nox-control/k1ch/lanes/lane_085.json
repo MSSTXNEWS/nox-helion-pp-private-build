@@ -1,1 +1,1 @@
-[{"id": "lane-dsA-302a", "type": "sh", "cmd": "timeout 150 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/dsA_stage2.sh 2>&1 | cut -c1-6000", "timeout": 160, "ts": 1797644300}, {"id": "k1x-r8-node", "type": "sh", "cmd": "timeout 170 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_r8_node.sh 2>&1 | head -c 5500", "timeout": 180, "ts": 1797650620}]
+[{"id": "k1s-fab1", "type": "sh", "cmd": "timeout 120 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1s_fabric_apply.sh 2>&1 | head -c 6000", "timeout": 150, "ts": 1797652023}]
