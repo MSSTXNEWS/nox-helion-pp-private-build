@@ -1,1 +1,1 @@
-[{"id": "inv-pkgs-1219a", "type": "sh", "cmd": "timeout 560 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/inv_pkgs.sh 2>&1 | cut -c1-9000", "timeout": 570, "ts": 1797642441}]
+[{"id": "inv-pkgs-1219a", "type": "sh", "cmd": "timeout 560 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/inv_pkgs.sh 2>&1 | cut -c1-9000", "timeout": 570, "ts": 1797642441}, {"id": "k1x-r13-log", "type": "sh", "cmd": "timeout 40 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1x_r13_log.sh 2>&1 | head -c 5800", "timeout": 50, "ts": 1797651344}]
