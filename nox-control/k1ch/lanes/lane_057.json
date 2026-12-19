@@ -1,1 +1,1 @@
-[{"id": "lane-meas1", "type": "sh", "cmd": "timeout 150 python3 /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/honest_measure.py 2>&1", "timeout": 160, "ts": 1797640261}]
+[{"id": "k1v-wsapp2", "type": "sh", "cmd": "bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/k1v_ws_apply2.sh 2>&1 | head -c 5900", "timeout": 150, "ts": 1797653888}]
