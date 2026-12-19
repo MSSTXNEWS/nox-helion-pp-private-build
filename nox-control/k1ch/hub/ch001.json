@@ -1,1 +1,1 @@
-[{"id": "k1s2001-1797718484", "type": "sh", "cmd": "head -3 /workspace/nox/docs/canon/ID_CROSSWALK.csv | cut -c1-400; wc -l /workspace/nox/docs/canon/ID_CROSSWALK.csv", "timeout": 60, "ts": 1797718484}]
+[{"id": "i2c001-1797720341", "type": "sh", "cmd": "cd /workspace/nox/activate; ls; wc -l queue_pkgs.tsv; df -BG /workspace|tail -1; /workspace/nox/venv311/bin/pip --version; ls results 2>&1|head", "timeout": 60, "ts": 1797720341}]
