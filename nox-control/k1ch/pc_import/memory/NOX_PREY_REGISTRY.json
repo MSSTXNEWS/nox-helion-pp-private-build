@@ -1,0 +1,8 @@
+{
+  "schema": "NOX_PREY_REGISTRY_v1",
+  "note": "Только подтверждённые поглощения из финального пакета или Genesis Ledger. Пустой список означает, что подтверждённых жертв ещё нет. Имена, SHA256, даты, строки и прирост не выдумывать.",
+  "how_absorbed_canon": "adapter merged into full weights",
+  "updated_at": null,
+  "count": 0,
+  "prey": []
+}
