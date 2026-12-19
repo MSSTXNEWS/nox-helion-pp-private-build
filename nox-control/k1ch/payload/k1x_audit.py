@@ -42,8 +42,9 @@ for r in rows:
             st='ВЕРСИЯ_НИЖЕ_КАНОНА' if want and vt(have)<vt(want) else 'СКАЧАНО_ЕСТЬ'; ev='pip %s'%v
             if 'live' in v: integ='ИНТЕГРИРОВАНО(live venv)'
             break
-        if k in npmv:
-            v=npmv[k]; hit=True; st='СКАЧАНО_ЕСТЬ' if (not want or want in v) else 'ВЕРСИЯ_НИЖЕ_КАНОНА'; ev='npm tgz %s'%sorted(v)
+        kk=k if k in npmv else next((x for x in npmv if len(k)>=5 and x.endswith(k)),None)
+        if kk:
+            k=kk; v=npmv[k]; hit=True; st='СКАЧАНО_ЕСТЬ' if (not want or want in v) else 'ВЕРСИЯ_НИЖЕ_КАНОНА'; ev='npm tgz %s'%sorted(v)
             if k in vend: integ='ИНТЕГРИРОВАНО(vendor)'
             break
         if k in vend: hit=True; st='СКАЧАНО_ЕСТЬ'; ev='vendor dir'; integ='ИНТЕГРИРОВАНО(vendor)'; break
