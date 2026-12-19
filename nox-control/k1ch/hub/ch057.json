@@ -1,1 +1,1 @@
-[{"id": "ping057-1797708074", "type": "sh", "cmd": "echo PONG ch=57 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708074}]
+[{"id": "s2q057-1797710110", "type": "sh", "cmd": "cd /workspace/nox/web/pkg/server; sed -n 416,466p service_routes_v7.py; find /workspace/nox/models -name 'ae.safetensors' -printf '%s %p\\n' | head; grep -rIl -E 'Prompt-Guard|deberta-v3-small|ae\\.safetensors' /workspace/nox/config /workspace/nox/models/ROLES*.json /etc/supervisor/conf.d /workspace/nox/accel/nox_codec 2>/dev/null | head", "timeout": 100, "ts": 1797710110}]
