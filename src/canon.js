@@ -1,3 +1,4 @@
+import { applyCssVars } from './lib/cssvars.js';
 /* NOX · рабочее место (канон WEB V29.3 №20, 21, 25–28, 36, 38–40, 71, 76, 77, 79, 17, 80): режим концентрации, презентация, плотность,
    сочетания клавиш, обучающий тур (driver.js 1.x, MIT, vendor/), недавние страницы, снимок рабочего контекста. Всё локально. */
 import { ROUTES, byId } from './routes.js';
@@ -158,10 +159,10 @@ export function showMenu(mode) {
   document.getElementById('noxMenu')?.remove(); mode ||= LS.g('nox.menu.mode', 'radial');
   const fav = J('nox.fav', []).filter((id) => byId(id) && !CORE8.includes(id)).slice(0, 4), rc = recent().map((r) => r.id).filter((id) => !CORE8.includes(id) && !fav.includes(id)).slice(0, 4 - Math.min(fav.length, 4)), extra = [...fav, ...rc].slice(0, 4);
   const ids = [...CORE8, ...extra], o = document.createElement('div'); o.id = 'noxMenu'; o.className = 'nox-menu ' + mode; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Меню разделов');
-  const R = 150, item = (id, i) => { const r = byId(id), ang = (-90 + i * (360 / CORE8.length)) * Math.PI / 180, st = mode === 'radial' && i < CORE8.length ? `style="--x:${Math.round(Math.cos(ang) * R)}px;--y:${Math.round(Math.sin(ang) * R)}px"` : ''; return `<a class="mn-i${CORE8.includes(id) ? '' : ' mn-x'}" href="#/${id}" data-id="${id}" ${st}><b>${r.label}</b><small>${CORE8.includes(id) ? 'основной' : fav.includes(id) ? 'избранное' : 'недавнее'}</small></a>`; };
+  const R = 150, item = (id, i) => { const r = byId(id), ang = (-90 + i * (360 / CORE8.length)) * Math.PI / 180, st = mode === 'radial' && i < CORE8.length ? `data-cv-x="${Math.round(Math.cos(ang) * R)}px" data-cv-y="${Math.round(Math.sin(ang) * R)}px"` : ''; return `<a class="mn-i${CORE8.includes(id) ? '' : ' mn-x'}" href="#/${id}" data-id="${id}" ${st}><b>${r.label}</b><small>${CORE8.includes(id) ? 'основной' : fav.includes(id) ? 'избранное' : 'недавнее'}</small></a>`; };
   o.innerHTML = `<div class="mn-box"><div class="mn-h"><b>Разделы</b><span class="mn-m"><button type="button" data-m="radial" aria-pressed="${mode === 'radial'}">Радиально</button><button type="button" data-m="tiles" aria-pressed="${mode === 'tiles'}">Плитки</button><button type="button" data-x="1" aria-label="Закрыть меню">×</button></span></div>
     <div class="mn-ring">${ids.map(item).join('')}<span class="mn-core" aria-hidden="true"></span></div><p class="dim mn-n">8 основных разделов + избранное/недавние. Номера CoreID С01–С08 из канона не подключены (источника нет) — подписи по разделам. Esc — закрыть.</p></div>`;
-  document.body.append(o); const first = o.querySelector('.mn-i'); first?.focus();
+  applyCssVars(o); document.body.append(o); const first = o.querySelector('.mn-i'); first?.focus();
   const close = () => { o.remove(); document.removeEventListener('keydown', key, true); };
   const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) { const l = [...o.querySelectorAll('.mn-i')], i = l.indexOf(document.activeElement), d = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1; l[(i + d + l.length) % l.length].focus(); e.preventDefault(); } };
   document.addEventListener('keydown', key, true);

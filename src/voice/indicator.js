@@ -61,7 +61,7 @@ export function createIndicator(root) {
       status.dataset.kind = s.phase === PHASE.ERROR ? 'error' : (s.phase === PHASE.HOLD ? 'hold' : 'info');
     },
     setLevel(level) {
-      bar.style.transform = `scaleX(${Math.max(0, Math.min(1, level)).toFixed(3)})`;
+      bar.classList.add('nx-il-level-bar'); bar.style.setProperty('--lvl', Math.max(0, Math.min(1, level)).toFixed(3));
     },
     /* визуальный фолбэк хаптики (iOS без navigator.vibrate) */
     flash(kind) {

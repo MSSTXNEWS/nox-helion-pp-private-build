@@ -16,7 +16,7 @@ export function startRouter({ view, scene, live }) {
     const my = ++seq; const skT = setTimeout(() => { if (my === seq && !view.querySelector('.skel')) { const s = document.createElement('div'); s.className = 'skel'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i><i></i><i></i><i></i>'; view.append(s); } }, 140); let mod; try { mod = await PAGES[r.page || 'hold'](); } finally { clearTimeout(skT); }
     const swap = async () => {
       if (my !== seq) return; cleanup?.(); cleanup = null; view.replaceChildren(); /* скелетон снимается вместе с содержимым */ view.scrollTop = 0; cur = r.id; curKey = key;
-      const host = document.createElement('div'); host.style.cssText = 'height:100%'; view.append(host);
+      const host = document.createElement('div'); host.classList.add('nx-il-height-100'); view.append(host);
       cleanup = (await mod.mount(host, { route: r, scene })) || null;
       markActive(r.id); scene?.setCue?.(r.cue); document.title = `${r.title} · NOX HELION`;
       view.setAttribute('aria-label', r.title); live && (live.textContent = 'Раздел: ' + r.title);

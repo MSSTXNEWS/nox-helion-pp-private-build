@@ -1,3 +1,4 @@
+import { applyCssVars } from '../lib/cssvars.js';
 /* NOX · Книги: полка (Dexie) + читалка EPUB (epub.js 0.3.93, BSD-2) + PDF (PDF.js 6, Apache-2.0). Файлы читаются только в браузере.
    V1: полка, drag-drop/выбор файла, sha-квитанция, прогресс/закладки в Dexie, оглавление, размер шрифта, клавиатура ←/→, тема мира.
    V2 (лёгкая): полка с CSS-3D корешками (наклон при наведении, Motion-появление); «в задачу консилиума» = держатель контекста для чтения. */
@@ -23,9 +24,10 @@ export async function mount(el) {
     const q = ($('#bkQ').value || '').toLowerCase(); const L = (await db.books.orderBy('addedAt').reverse().toArray()).filter((b) => !q || b.title.toLowerCase().includes(q));
     urls.forEach(URL.revokeObjectURL); urls = [];
     $('#shelf').innerHTML = L.length ? L.map((b) => { const cv = b.cover ? URL.createObjectURL(b.cover) : ''; if (cv) urls.push(cv); const pr = Math.round((b.progress || 0) * 100);
-      return `<article class="bk-card" style="--bh:${hueOf(b.title)}"><button class="bk-open" data-id="${b.id}" aria-label="Читать: ${esc(b.title)}"><span class="bk-cover">${cv ? `<img src="${cv}" alt="">` : `<span class="bk-ph"><b>${esc(b.title.slice(0, 60))}</b><i>${b.kind.toUpperCase()}</i></span>`}</span></button>
-      <div class="bk-meta"><b title="${esc(b.title)}">${esc(b.title)}</b><span class="dim mono">${b.kind.toUpperCase()} · ${fmtBytes(b.size)} · sha ${b.sha.slice(0, 8)}</span><div class="bk-pr"><i style="width:${pr}%"></i></div><span class="dim mono">${pr ? pr + '% прочитано' : 'не открывалась'}${b.marks?.length ? ' · закладок ' + b.marks.length : ''}</span>
+      return `<article class="bk-card" data-cv-bh="${hueOf(b.title)}"><button class="bk-open" data-id="${b.id}" aria-label="Читать: ${esc(b.title)}"><span class="bk-cover">${cv ? `<img src="${cv}" alt="">` : `<span class="bk-ph"><b>${esc(b.title.slice(0, 60))}</b><i>${b.kind.toUpperCase()}</i></span>`}</span></button>
+      <div class="bk-meta"><b title="${esc(b.title)}">${esc(b.title)}</b><span class="dim mono">${b.kind.toUpperCase()} · ${fmtBytes(b.size)} · sha ${b.sha.slice(0, 8)}</span><div class="bk-pr"><i class="nx-il-bar-fill" data-cv-pr="${pr}%"></i></div><span class="dim mono">${pr ? pr + '% прочитано' : 'не открывалась'}${b.marks?.length ? ' · закладок ' + b.marks.length : ''}</span>
       <wa-button size="s" appearance="plain" data-del="${b.id}" aria-label="Удалить ${esc(b.title)}"><span slot="start">${icon('x', 14)}</span>Удалить</wa-button></div></article>`; }).join('') : `<p class="dim bk-empty">Полка пуста. Добавьте книгу — она останется только в этом браузере.</p>`;
+    applyCssVars($('#shelf'));
     const m = window.Motion; if (m?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) m.animate($('#shelf').children, { opacity: [0, 1], y: [14, 0] }, { delay: m.stagger?.(.04) ?? 0, duration: .4 });
   }
   async function addFiles(files) {
@@ -89,8 +91,8 @@ export async function mount(el) {
     rend.on('relocated', (loc) => { if (dead) return; here = loc; const p = book.locations.length() ? book.locations.percentageFromCfi(loc.start.cfi) : 0; Q('#rBar').style.setProperty('width', Math.round(p * 100) + '%'); Q('#rPos').textContent = `${Math.round(p * 100)}% · ${loc.start.displayed?.page ?? ''}${loc.start.displayed?.total ? '/' + loc.start.displayed.total : ''} гл.`; save({ cfi: loc.start.cfi, progress: p }); });
     rend.on('selected', (cfi, c) => { sel = c.window.getSelection().toString(); });
     rend.on('keydown', (e) => { if (e.key === 'ArrowRight') rend.next(); if (e.key === 'ArrowLeft') rend.prev(); });
-    const toc = (items, d = 0) => items.map((i) => `<div style="padding-left:${d * 14}px"><wa-button size="s" appearance="plain" data-href="${esc(i.href)}">${esc((i.label || '').trim())}</wa-button></div>${i.subitems?.length ? toc(i.subitems, d + 1) : ''}`).join('');
-    const drawToc = () => { let t = Q('#rTocL').querySelector('.tc'); if (!t) { t = document.createElement('div'); t.className = 'tc'; Q('#rTocL').prepend(t); } t.innerHTML = '<h3 class="nx-il-font-size-13px nx-il-margin-0-0-6px">Оглавление</h3>' + (nav.toc.length ? toc(nav.toc) : '<p class="dim">в книге нет оглавления</p>'); t.onclick = (e) => { const h = e.target.closest('[data-href]'); if (h) { rend.display(h.dataset.href); Q('#rDr').open = false; } }; };
+    const toc = (items, d = 0) => items.map((i) => `<div class="nx-il-pad-left-var" data-cv-pl="${d * 14}px"><wa-button size="s" appearance="plain" data-href="${esc(i.href)}">${esc((i.label || '').trim())}</wa-button></div>${i.subitems?.length ? toc(i.subitems, d + 1) : ''}`).join('');
+    const drawToc = () => { let t = Q('#rTocL').querySelector('.tc'); if (!t) { t = document.createElement('div'); t.className = 'tc'; Q('#rTocL').prepend(t); } t.innerHTML = '<h3 class="nx-il-font-size-13px nx-il-margin-0-0-6px">Оглавление</h3>' + (nav.toc.length ? toc(nav.toc) : '<p class="dim">в книге нет оглавления</p>'); applyCssVars(t); t.onclick = (e) => { const h = e.target.closest('[data-href]'); if (h) { rend.display(h.dataset.href); Q('#rDr').open = false; } }; };
     return { prev: () => rend.prev(), next: () => rend.next(), zoom: (v) => { FS = v; try { rend.getContents().forEach((c) => c.css('font-size', v + '%')); } catch { /* закрыто */ } }, selection: () => sel, here: () => ({ cfi: here?.start.cfi, label: nav.toc.find((t) => here && t.href && here.start.href.endsWith(t.href.split('#')[0]))?.label?.trim() || `поз. ${Q('#rPos').textContent}` }), goto: (m) => rend.display(m.cfi), onToc: (cb) => { drawToc(); const o = cb; api2.cb = o; }, cleanup: () => { dead = true; try { book.ready.then(() => setTimeout(() => { try { book.destroy(); } catch { /* */ } }, 300), () => {}); } catch { /* уже закрыта */ } } };
   }
   const api2 = {};

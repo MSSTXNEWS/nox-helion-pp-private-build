@@ -85,7 +85,7 @@ async function renderMermaid(root) {
     const src = code.textContent, pre = code.parentElement, host = document.createElement('figure'); host.className = 'mermaid-host';
     host.innerHTML = '<div class="mm-svg" role="img" aria-label="Диаграмма Mermaid"></div><figcaption class="mm-cap"><button type="button" class="cb-btn" data-a="src" aria-pressed="false">Исходник</button><button type="button" class="cb-btn" data-a="svg">Скачать SVG</button><span class="mm-st dim"></span></figcaption><pre class="mm-src" hidden><code></code></pre>';
     host.querySelector('.mm-src code').textContent = src; const out = host.querySelector('.mm-svg'), st = host.querySelector('.mm-st');
-    try { if (!mm) throw new Error(err || 'Mermaid недоступен'); const id = 'mm' + (++mmSeq) + Date.now().toString(36); const { svg } = await mm.render(id, src); out.innerHTML = svg; const s = out.querySelector('svg'); if (s) { s.removeAttribute('height'); s.style.maxWidth = '100%'; s.style.height = 'auto'; } st.textContent = 'диаграмма построена локально'; document.getElementById('d' + id)?.remove(); }
+    try { if (!mm) throw new Error(err || 'Mermaid недоступен'); const id = 'mm' + (++mmSeq) + Date.now().toString(36); const { svg } = await mm.render(id, src); out.innerHTML = svg; const s = out.querySelector('svg'); if (s) { s.removeAttribute('height'); s.classList.add('nx-il-svg-fit'); } st.textContent = 'диаграмма построена локально'; document.getElementById('d' + id)?.remove(); }
     catch (e) { host.classList.add('mm-fail'); host.querySelector('.mm-src').hidden = false; out.hidden = true; st.textContent = 'диаграмма не построена: ' + String(e.message || e).split('\n')[0].slice(0, 140) + ' — показан исходник'; }
     host.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
@@ -247,7 +247,7 @@ export function installChatTools(chat) {
   let selText = '';
   const hide = () => { pop.hidden = true; };
   const check = () => { const s = getSelection(); const t = s && !s.isCollapsed ? s.toString().trim() : ''; if (!t || t.length < 3 || !feed.contains(s.anchorNode) || !feed.contains(s.focusNode)) return hide(); selText = t;
-    const r = s.getRangeAt(0).getBoundingClientRect(), host = chat.getBoundingClientRect(); pop.hidden = false; pop.style.left = Math.max(8, Math.min(host.width - 190, r.left - host.left + r.width / 2 - 90)) + 'px'; pop.style.top = Math.max(4, r.top - host.top - 40) + 'px'; };
+    const r = s.getRangeAt(0).getBoundingClientRect(), host = chat.getBoundingClientRect(); pop.hidden = false; pop.classList.add('nx-il-pop-pos'); pop.style.setProperty('--pop-x', Math.max(8, Math.min(host.width - 190, r.left - host.left + r.width / 2 - 90)) + 'px'); pop.style.setProperty('--pop-y', Math.max(4, r.top - host.top - 40) + 'px'); };
   feed.addEventListener('mouseup', () => setTimeout(check, 0)); feed.addEventListener('keyup', (e) => { if (e.shiftKey) check(); }); feed.addEventListener('scroll', hide, { passive: true });
   document.addEventListener('selectionchange', () => { const s = getSelection(); if (!s || s.isCollapsed) hide(); });
   pop.addEventListener('mousedown', (e) => e.preventDefault());

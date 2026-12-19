@@ -41,9 +41,9 @@ export function cssRgb(css) {
 export function readScenePalette() {
   const cs = getComputedStyle(root), g = (n) => cs.getPropertyValue(n).trim();
   // --h анимируется (transition), поэтому берём вычисленные цвета: они уже подставлены браузером
-  const probe = document.createElement('i'); probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none';
+  const probe = document.createElement('i'); probe.className = 'nx-il-probe nx-il-probe-color';
   document.body.appendChild(probe);
-  const get = (n) => { probe.style.color = `var(${n})`; return cssRgb(getComputedStyle(probe).color); };
+  const get = (n) => { probe.style.setProperty('--probe-c', `var(${n})`); return cssRgb(getComputedStyle(probe).color); };
   const p = { cor: get('--scene-cor'), hot: get('--scene-hot'), lava: get('--scene-lava'), nebA: get('--scene-neb-a'), nebB: get('--scene-neb-b'), pulseHz: parseFloat(g('--scene-pulse-hz')) || .5 };
   probe.remove(); return p;
 }

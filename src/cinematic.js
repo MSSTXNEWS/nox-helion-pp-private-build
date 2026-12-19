@@ -11,7 +11,7 @@ const QN = { eco: 'ECO', on: 'BALANCED', high: 'MAX' }, FPS = { ECO: 14, BALANCE
 
 export function initCinematic({ scene, onStats } = {}) {
   const cv = document.createElement('canvas'); cv.id = 'worldCv'; cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:var(--nox-z-scene);pointer-events:none;opacity:calc(var(--scene-op,1)*.9);display:none';
+  cv.className = 'nx-il-cine-canvas'; cv.hidden = true;
   (document.getElementById('scene') || document.body).after(cv);
   const ctx = cv.getContext('2d', { alpha: true });
   const st = { world: 'helion', raf: 0, last: 0, frames: 0, t0: performance.now(), fps: 0, col: [233, 180, 101], colUntil: 0, w: 1, h: 1 };
@@ -37,8 +37,8 @@ export function initCinematic({ scene, onStats } = {}) {
   }
   function refresh() {
     cancelAnimationFrame(st.raf); st.raf = 0; const w = getWorld(); st.world = w;
-    if (w === 'helion') { cv.style.display = 'none'; scene?.setActive?.(true); onStats?.(0, 'helion'); return; }
-    scene?.setActive?.(false); cv.style.display = 'block'; resize(); palette(); st.colUntil = performance.now() + 1800;
+    if (w === 'helion') { cv.hidden = true; scene?.setActive?.(true); onStats?.(0, 'helion'); return; }
+    scene?.setActive?.(false); cv.hidden = false; resize(); palette(); st.colUntil = performance.now() + 1800;
     if (isReduce()) { paint(12); onStats?.(0, w, 'reduce'); } else st.raf = requestAnimationFrame(loop);
   }
   onWorld(refresh); new ResizeObserver(() => { if (st.world !== 'helion') { resize(); if (isReduce()) paint(12); } }).observe(document.documentElement);
