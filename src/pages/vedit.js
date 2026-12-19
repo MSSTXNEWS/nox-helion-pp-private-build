@@ -14,11 +14,20 @@ export function parseCues(text) {
   return out;
 }
 export const toVtt = (cues) => 'WEBVTT\n\n' + cues.map((c) => `${fmt(c.s).padStart(c.s >= 3600 ? 12 : 9, '0')} --> ${fmt(c.e).padStart(c.e >= 3600 ? 12 : 9, '0')}\n${c.t}\n`).join('\n');
-export const toEdl = (name, dur, i, o, cues) => ({ source: name, duration: dur, clips: [{ track: 'V1', in: i, out: o }], subtitles: cues.filter((c) => c.e > i && c.s < o).map((c) => ({ s: Math.max(c.s, i) - i, e: Math.min(c.e, o) - i, t: c.t })) });
+/* Ключи (keyframes): [{t, scale, opacity}], линейная интерполяция; до первого и после последнего — значение крайнего ключа; нет ключей — 1/1 */
+export function valueAt(keys, t) {
+  if (!keys.length) return { scale: 1, opacity: 1 };
+  const k = [...keys].sort((a, b) => a.t - b.t);
+  if (t <= k[0].t) return { scale: k[0].scale, opacity: k[0].opacity };
+  const L = k[k.length - 1]; if (t >= L.t) return { scale: L.scale, opacity: L.opacity };
+  const i = k.findIndex((x) => x.t > t), a = k[i - 1], b = k[i], f = (t - a.t) / (b.t - a.t);
+  return { scale: a.scale + (b.scale - a.scale) * f, opacity: a.opacity + (b.opacity - a.opacity) * f };
+}
+export const toEdl = (name, dur, i, o, cues, keys = []) => ({ source: name, duration: dur, clips: [{ track: 'V1', in: i, out: o, keyframes: keys.filter((x) => x.t >= i && x.t <= o).map((x) => ({ t: x.t - i, scale: x.scale, opacity: x.opacity })) }], subtitles: cues.filter((c) => c.e > i && c.s < o).map((c) => ({ s: Math.max(c.s, i) - i, e: Math.min(c.e, o) - i, t: c.t })) });
 export async function mount(el) {
   el.innerHTML = `<div class="page ly"><div class="page-h"><h1>Видео-монтаж</h1><nox-state status="LIVE" reason="локальный монтаж в браузере; рендер на K1 — HOLD до эндпоинта" source="docs/VIDEO_CONTRACT.md" compact></nox-state></div>
   <div class="ly-bar"><label class="ly-f">Видео <input type="file" id="veF" accept="video/*"></label><label class="ly-f">Субтитры <input type="file" id="veS" accept=".vtt,.srt,text/vtt"></label>
-   <button type="button" class="ly-t" id="veIn">Метка in</button><button type="button" class="ly-t" id="veOut">Метка out</button><button type="button" class="ly-t" id="veAdd">+ Реплика</button>
+   <button type="button" class="ly-t" id="veIn">Метка in</button><button type="button" class="ly-t" id="veOut">Метка out</button><button type="button" class="ly-t" id="veAdd">+ Реплика</button><label class="ly-f">Масштаб <input id="veKS" type="number" min="1" max="3" step=".1" value="1"></label><label class="ly-f">Прозрачн. <input id="veKO" type="number" min="0" max="1" step=".1" value="1"></label><button type="button" class="ly-t" id="veKey">+ Ключ</button>
    <button type="button" class="ly-t" id="veVtt">Скачать .vtt</button><button type="button" class="ly-t" id="veEdl">Скачать EDL</button><button type="button" class="ly-t" id="veRen">Рендер на K1</button><button type="button" class="ly-t" id="veSpeech">Субтитры из речи</button></div>
   <div id="veMsg" class="dim" role="status" aria-live="polite">Загрузите видео.</div>
   <video id="veV" class="ve-v" controls playsinline preload="metadata"></video>
@@ -27,7 +36,7 @@ export async function mount(el) {
   <ol id="veCues" class="ve-cues" aria-label="Реплики"></ol></div>`;
   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal });
   const v = $('#veV'), msg = (t) => { $('#veMsg').textContent = t; };
-  let name = '', dur = 0, i0 = 0, o0 = 0, cues = [], url = '';
+  let name = '', dur = 0, i0 = 0, o0 = 0, cues = [], keys = [], url = '';
   const setRange = (a, b) => { i0 = Math.min(a, b); o0 = Math.max(a, b); $('#veRIn').value = dur ? i0 / dur : 0; $('#veROut').value = dur ? o0 / dur : 1; draw(); };
   function draw() {
     const cl = $('#veClip'); cl.setAttribute('data-cv-l', (dur ? i0 / dur * 100 : 0).toFixed(2) + '%'); cl.setAttribute('data-cv-w', (dur ? (o0 - i0) / dur * 100 : 0).toFixed(2) + '%'); applyCssVars(cl);
@@ -46,9 +55,12 @@ export async function mount(el) {
   on($('#veCues'), 'click', (e) => { const b = e.target.closest('[data-a="del"]'); if (b) { cues.splice(+b.closest('[data-k]').dataset.k, 1); draw(); } });
   const dl = (n, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   on($('#veVtt'), 'click', () => cues.length ? dl('nox-subtitles.vtt', toVtt(cues), 'text/vtt') : msg('Нет реплик для экспорта'));
-  on($('#veEdl'), 'click', () => dur ? dl('nox-edl.json', JSON.stringify(toEdl(name, dur, i0, o0, cues), null, 2), 'application/json') : msg('Сначала загрузите видео'));
-  on($('#veRen'), 'click', async () => { if (!dur) return msg('Сначала загрузите видео'); msg('Запрос рендера…'); const r = await call('/v7/video/render', { method: 'POST', body: { edl: toEdl(name, dur, i0, o0, cues) }, timeout: 15000 }); msg(r.cls.status === 'LIVE' && r.data?.job_id ? 'Принято K1: job ' + r.data.job_id + ' (исходник отправляется отдельно по контракту)' : 'HOLD: рендер недоступен — ' + (r.cls.reason || r.cls.status)); });
+  on($('#veEdl'), 'click', () => dur ? dl('nox-edl.json', JSON.stringify(toEdl(name, dur, i0, o0, cues, keys), null, 2), 'application/json') : msg('Сначала загрузите видео'));
+  on($('#veRen'), 'click', async () => { if (!dur) return msg('Сначала загрузите видео'); msg('Запрос рендера…'); const r = await call('/v7/video/render', { method: 'POST', body: { edl: toEdl(name, dur, i0, o0, cues, keys) }, timeout: 15000 }); msg(r.cls.status === 'LIVE' && r.data?.job_id ? 'Принято K1: job ' + r.data.job_id + ' (исходник отправляется отдельно по контракту)' : 'HOLD: рендер недоступен — ' + (r.cls.reason || r.cls.status)); });
   on($('#veSpeech'), 'click', async () => { const r = await call('/v7/subtitles', { timeout: 6000 }); msg(r.cls.status === 'LIVE' ? 'Эндпоинт ответил; загрузка аудио для распознавания — по docs/VIDEO_CONTRACT.md' : 'HOLD: распознавание речи недоступно — ' + (r.cls.reason || r.cls.status)); });
+  const applyKey = () => { const x = valueAt(keys, v.currentTime); v.setAttribute('data-cv-ks', x.scale.toFixed(3)); v.setAttribute('data-cv-ko', x.opacity.toFixed(3)); applyCssVars(v); };
+  on(v, 'timeupdate', applyKey); on(v, 'seeked', applyKey);
+  on($('#veKey'), 'click', () => { if (!dur) return; const sc = Math.min(3, Math.max(1, +$('#veKS').value || 1)), op = Math.min(1, Math.max(0, +$('#veKO').value)); keys = keys.filter((k) => Math.abs(k.t - v.currentTime) > 0.05).concat([{ t: v.currentTime, scale: sc, opacity: Number.isFinite(op) ? op : 1 }]); msg('Ключей: ' + keys.length + ' (на ' + fmt(v.currentTime) + ')'); applyKey(); });
   draw();
   return () => { ac.abort(); if (url) URL.revokeObjectURL(url); };
 }

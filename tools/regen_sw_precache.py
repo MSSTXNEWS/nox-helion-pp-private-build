@@ -10,7 +10,7 @@ def walk(d):
     for r, _, fs in os.walk(d):
         for f in fs:
             yield os.path.join(r, f).replace(os.sep, '/')
-LAZY = ('.wasm', '.onnx')  # тяжёлое: не в precache, грузится лениво (runtime-cache nox-static, stale-while-revalidate)
+LAZY = ('.wasm', '.onnx', '.lazy.js')  # тяжёлое: не в precache, грузится лениво (runtime-cache nox-static, stale-while-revalidate)
 for d in ('src', 'icons', 'vendor/vad-web'):
     for u in walk(d):
         if u not in urls and not u.endswith(('.patch', '.md', '.map') + LAZY) and not u.endswith('SHA256SUMS.txt'): urls.append(u)

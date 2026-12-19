@@ -5,6 +5,8 @@
 import { db, esc, fmtBytes, toastUndo, REDUCE } from '../lib/db.js';
 import { icon } from '../icons.js';
 import { mountEndpointPanel } from '../endpoint-panel.js';
+import { loadCss } from '../lib/css.js';
+loadCss('./src/studio-layers.css');
 import { cssRgb, onWorld } from '../worlds.js';
 import { WaveSurfer, RegionsPlugin, TimelinePlugin, SpectrogramPlugin } from '../../vendor/wavesurfer/wavesurfer.bundle.js';
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -17,6 +19,20 @@ export async function mount(el) {
      <label class="dim nx-il-display-flex nx-il-gap-6px nx-il-align-items-center">громкость <input id="msVol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Громкость"></label></div>
     <div class="wow-bar"><wa-switch id="msLoop">Петля по региону</wa-switch><wa-switch id="msSpec">Спектрограмма</wa-switch><span class="dim nx-il-font-size-12px">Выделите участок на волне мышью — он станет петлёй. Пробел — пауза, ←/→ — ±5 с.</span></div><p id="msM" class="mono dim" role="status"></p></section></div></div>`;
   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f, o) => n.addEventListener(e, f, { signal: ac.signal, ...o });
+  /* Мультитрек (wavesurfer-multitrack 0.4, BSD-3, vendor): несколько файлов-дорожек, перетаскивание по времени, общий play; файлы остаются в браузере */
+  const mtHost = document.createElement('section'); mtHost.className = 'panel ms-mt'; mtHost.setAttribute('aria-label', 'Мультитрек');
+  mtHost.innerHTML = '<h2 class="nx-il-font-size-16px">Мультитрек</h2><div class="ly-bar"><label class="ly-f">Дорожки <input type="file" id="mtF" accept="audio/*" multiple></label><button type="button" class="ly-t" id="mtP" disabled>Играть / пауза</button></div><div id="mtBox" class="ms-mt-box" aria-label="Дорожки"></div><p id="mtM" class="dim" role="status" aria-live="polite">Загрузите 2+ аудиофайла.</p>';
+  el.querySelector('.page').append(mtHost);
+  let mt = null, mtUrls = [];
+  const mtClear = () => { try { mt?.destroy(); } catch { /* */ } mt = null; mtUrls.forEach((u) => URL.revokeObjectURL(u)); mtUrls = []; };
+  mtHost.querySelector('#mtF').addEventListener('change', async (e) => {
+    const files = [...e.target.files].slice(0, 8); mtClear(); const box = mtHost.querySelector('#mtBox'); box.innerHTML = ''; if (!files.length) return;
+    try { const { Multitrack } = await import('../../vendor/wavesurfer/multitrack.bundle.js');
+      mtUrls = files.map((f) => URL.createObjectURL(f));
+      mt = Multitrack.create(files.map((f, i) => ({ id: i, url: mtUrls[i], draggable: true, startPosition: 0, volume: 1, options: { waveColor: '#e9b465', progressColor: '#f17c4d', height: 56 } })), { container: box, minPxPerSec: 40, rightButtonDrag: false, cursorWidth: 2, trackBackground: '#1a1d26', trackBorderColor: '#454b5a' });
+      mtHost.querySelector('#mtP').disabled = false; mtHost.querySelector('#mtM').textContent = 'Дорожек: ' + files.length + ' (перетаскивайте по времени)';
+    } catch (err) { mtHost.querySelector('#mtM').textContent = 'Мультитрек не загрузился: ' + String(err && err.message || err).slice(0, 100); } }, { signal: ac.signal });
+  mtHost.querySelector('#mtP').addEventListener('click', () => { if (!mt) return; if (mt.isPlaying()) mt.pause(); else mt.play(); }, { signal: ac.signal });
   const epHost = document.createElement('div'); el.querySelector('.page').append(epHost);
   const epOff = mountEndpointPanel(epHost, { title: 'Сервер K1: стемы и подкаст', items: [
     { id: 'stems', label: 'Разделить на стемы', url: '/v7/music/stems' },
@@ -44,5 +60,5 @@ export async function mount(el) {
     const g = cv.getContext('2d'), buf = new Uint8Array(an.frequencyBinCount); const loop = () => { raf = requestAnimationFrame(loop); const w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = cv.clientHeight * devicePixelRatio; an.getByteFrequencyData(buf); g.clearRect(0, 0, w, h); g.fillStyle = tok('var(--nox-accent)', .85); const bw = w / buf.length; buf.forEach((v, i) => { const bh = v / 255 * h; g.fillRect(i * bw + 1, h - bh, bw - 2, bh); }); if (!ws.isPlaying()) { cancelAnimationFrame(raf); } }; loop(); }
   let dead = false; const off = () => { if (dead) return; ws.setOptions({ waveColor: tok('var(--nox-text-dim)', .7), progressColor: tok('var(--nox-accent)'), cursorColor: tok('var(--nox-accent-2)') }); }; onWorld(off);
   const L = await list(); if (L.length) { cur = L[0]; $('#msT').textContent = L[0].title; try { await ws.loadBlob(L[0].blob); } catch (e) { msg('FAIL: ' + e.message); } list(); }
-  return () => { epOff(); dead = true; ac.abort(); cancelAnimationFrame(raf); try { ws.destroy(); } catch { /* */ } actx?.close?.(); };
+  return () => { epOff(); mtClear(); dead = true; ac.abort(); cancelAnimationFrame(raf); try { ws.destroy(); } catch { /* */ } actx?.close?.(); };
 }

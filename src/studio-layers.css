@@ -30,3 +30,6 @@
 .ve-c button{min-height:var(--nox-tap);border:0;background:transparent;color:inherit;cursor:pointer}
 @media (max-width:600px){.ve-c{grid-template-columns:1fr 1fr}.ve-c input[data-f=t]{grid-column:1/3}}
 @media (forced-colors:active){.ve-lane,.ve-c input{border:1px solid CanvasText}.ve-clip,.ve-cue{background:Highlight}}
+.ve-v{transform:scale(var(--ks,1));opacity:var(--ko,1)}
+.ms-mt-box{overflow:auto;border:1px solid var(--nox-line);border-radius:14px}
+@media (prefers-reduced-motion:reduce){.ve-v{transition:none}}
