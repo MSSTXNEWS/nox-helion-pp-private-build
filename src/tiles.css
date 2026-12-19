@@ -105,5 +105,5 @@
 /* ===== переключатель вариантов (src/tiles-switch.js) ===== */
 .nz-switch{position:fixed;inset-inline-end:12px;inset-block-end:calc(12px + env(safe-area-inset-bottom));z-index:50;display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--nox-surface-2,#222);border:1px solid color-mix(in oklch,currentColor 18%,transparent)}
 .nz-switch button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
-.nz-switch button[aria-pressed="true"]{background:var(--nox-accent,#6aa0ff);color:#fff}
+.nz-switch button[aria-pressed="true"]{background:var(--nox-accent,#6aa0ff);color:oklch(.16 .02 var(--h,260))}
 .nz-switch button:focus-visible{outline:2px solid var(--nox-accent,#6aa0ff);outline-offset:2px}
