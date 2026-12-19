@@ -1,1 +1,1 @@
-[{"id": "r1c_039-1797705172", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-A09 pip onnxruntime-gpu; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py E-083 npm @atlaskit/pragmatic-drag-and-drop", "timeout": 900, "ts": 1797705172}]
+[{"id": "ping039-1797708025", "type": "sh", "cmd": "echo PONG ch=39 ts=$(date +%s) up=$(cut -d\" \" -f1 /proc/uptime)", "timeout": 30, "ts": 1797708025}]
