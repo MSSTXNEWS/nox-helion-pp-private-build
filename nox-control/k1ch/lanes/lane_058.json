@@ -1,0 +1,1 @@
+[{"id": "lane-sw1", "type": "sh", "cmd": "timeout 40 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/selfwrite_audit.sh 2>&1", "timeout": 50, "ts": 1797640370}]
