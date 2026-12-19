@@ -1,0 +1,1 @@
+[{"id":"lane-dsR2-101a","type":"sh","cmd":"timeout 110 bash /workspace/nox/state/lanes_repo/nox-control/k1ch/payload/dsR2_stage.sh 2>&1 | head -c 6000","timeout":120,"ts":1797644795}]
