@@ -108,3 +108,9 @@
 /* ручные классы: присваивания .style.* из JS, перенесённые в классы */
 .nx-il-overflow-hidden.nx-il-overflow-hidden{overflow:hidden}
 .nx-il-toast-undo.nx-il-toast-undo{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:50}
+.nx-il-flex1-minw0.nx-il-flex1-minw0{flex:1;min-width:0}
+.nx-il-margin-left-6px.nx-il-margin-left-6px{margin-left:6px}
+.nx-il-consent-title.nx-il-consent-title{font:600 16px var(--nox-font-head);margin:6px 0}
+.nx-il-flex-gap8-wrap.nx-il-flex-gap8-wrap{display:flex;gap:8px;flex-wrap:wrap}
+.nx-il-img-block.nx-il-img-block{width:100%;height:auto;display:block}
+.nx-il-img-fluid.nx-il-img-fluid{width:100%;height:auto}

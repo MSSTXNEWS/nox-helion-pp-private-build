@@ -4,6 +4,7 @@
    Пресеты: столбцы/стопка/горизонтально/линия/область/круг/кольцо/радар/точки, несколько рядов, 3 палитры (мир, Okabe–Ito, моно), CSV (Papaparse). HOLD (честно): генерация PPTX/PDF-шаблонов, бренд-ассеты — нет источника/решения. */
 import { esc, loadScript } from '../lib/db.js';
 import { cssRgb } from '../worlds.js';
+import '../components/chart-mirror.js';
 let mathP; const getMath = () => (mathP ||= import('../../vendor/mathjs/mathjs.bundle.js').then(({ create, all }) => {
   const m = create(all), ev = m.evaluate.bind(m);
   m.import({ import: () => { throw new Error('import отключён'); }, createUnit: () => { throw new Error('createUnit отключён'); }, evaluate: () => { throw new Error('evaluate отключён'); }, parse: () => { throw new Error('parse отключён'); }, simplify: () => { throw new Error('simplify отключён'); }, derivative: () => { throw new Error('derivative отключён'); } }, { override: true });
@@ -59,7 +60,7 @@ export async function mount(el) {
     else if (t === 'scatter') o = { ...base, xAxis: { ...vx, type: rows.every((r) => isNum(r[0])) ? 'value' : 'category', data: undefined }, yAxis: vx, series: names.map((name, i) => ({ name, type: 'scatter', symbolSize: 10, data: rows.map((r, j) => [isNum(r[0]) ? num(r[0]) : r[0], ser[i][j]]) })) };
     else if (t === 'hbar') o = { ...base, xAxis: vx, yAxis: { ...ax, inverse: true }, series: names.map((name, i) => ({ name, type: 'bar', data: ser[i] })) };
     else o = { ...base, xAxis: ax, yAxis: vx, series: names.map((name, i) => ({ name, type: t === 'bar' || t === 'stack' ? 'bar' : 'line', smooth: t === 'line' || t === 'area', stack: t === 'stack' ? 'a' : undefined, areaStyle: t === 'area' ? { opacity: .25 } : undefined, data: ser[i] })) };
-    chart.setOption(o); $('#tgC').setAttribute('aria-label', `График «${$('#tgTt').value || t}»: ${cats.length} точек, рядов ${ns}`); $('#tgPng').disabled = false; msg(`точек: ${cats.length}, рядов: ${ns}${head ? ' (заголовок распознан)' : ''}`); });
+    chart.setOption(o); { let mr = $('#tgMir'); if (!mr) { mr = document.createElement('nox-chart-mirror'); mr.id = 'tgMir'; $('#tgM').after(mr); } mr.data = { title: $('#tgTt').value || t, source: 'введённая таблица', categories: cats.map(String), series: names.map((name, i) => ({ name, values: ser[i] })) }; } $('#tgC').setAttribute('aria-label', `График «${$('#tgTt').value || t}»: ${cats.length} точек, рядов ${ns}`); $('#tgPng').disabled = false; msg(`точек: ${cats.length}, рядов: ${ns}${head ? ' (заголовок распознан)' : ''}`); });
   on($('#tgPng'), 'click', () => { if (!chart) return; const a = document.createElement('a'); a.href = chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#0b0b0f' }); a.download = 'nox-chart.png'; a.click(); });
   new ResizeObserver(() => chart?.resize()).observe($('#tgC'));
   return () => { ac.abort(); chart?.dispose(); };
