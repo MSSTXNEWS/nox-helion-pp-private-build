@@ -1,0 +1,1 @@
+[{"id": "r1c_099-1797705319", "type": "sh", "cmd": "cd /tmp; df -BG --output=avail /workspace|tail -1; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py M-F24b pip icontract; python3 -I /workspace/nox/ready_dl_20261219/tools/job.py SRV-006 verify pip:outlines", "timeout": 900, "ts": 1797705319}]
