@@ -16,3 +16,4 @@
 @media (max-width:900px){.ly-main{grid-template-columns:minmax(0,1fr)}}
 @media (forced-colors:active){.ly-t,.ly-stage,.ly-i{border:1px solid CanvasText}.ly-t[aria-pressed="true"],.ly-i[aria-current="true"]{outline:2px solid Highlight}}
 .ly-stage{cursor:crosshair}.ly-stage[data-tool="select"]{cursor:default}
+.fx-stage{overflow:auto}.fx-stage canvas{max-width:none;background:#0d0f14}

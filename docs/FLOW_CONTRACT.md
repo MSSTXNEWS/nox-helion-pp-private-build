@@ -1,0 +1,4 @@
+# Контракт графа-нод (веб → K1), для исполнителя K1
+`POST /v7/graphics/flow`, тело `{ "prompt": <ComfyUI API-prompt> }` (формат: `{ "<id>": { "class_type": "KSampler", "inputs": { "seed": 0, "model": ["<srcId>", 0] } } }`; генерируется `toApiPrompt()` в `src/pages/flow.js`).
+Ответ 200 JSON: `{ "prompt_id": "<строка>" }` — только если задача реально принята ComfyUI/sd.cpp-обёрткой. Любой иной ответ (404/501/нет `prompt_id`) веб показывает как HOLD, «успех» не рисуется.
+Узлы: CheckpointLoaderSimple, LoraLoader, CLIPTextEncode, ControlNetLoader, LoadImage, ControlNetApply, EmptyLatentImage, KSampler, VAEDecode, SaveImage (имена и входы = ComfyUI). Модерация на сервере включена всегда (обход запрещён). Результат (картинки) — через существующую галерею `/v7/graphics/*` (контракт Ателье); веб его не выдумывает.
