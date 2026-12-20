@@ -1,0 +1,1007 @@
+{
+ "owner": "gemini",
+ "hub": "NOX_K1_HUB_V1",
+ "note": "Реестр 100 каналов Gemini: период 30 с, фазы смещены (i*7 mod 30), чтобы опросы не совпадали. 099 зарезервирован. Реестр описывает протокол; хаб K1 исполняет команды из inbox.json по id-префиксу, отдельных потоков на канал нет.",
+ "channels": [
+  {
+   "ch": "000",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 0,
+   "id_prefix": "gem000-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem000-<epoch>.json"
+  },
+  {
+   "ch": "001",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 7,
+   "id_prefix": "gem001-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem001-<epoch>.json"
+  },
+  {
+   "ch": "002",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 14,
+   "id_prefix": "gem002-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem002-<epoch>.json"
+  },
+  {
+   "ch": "003",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 21,
+   "id_prefix": "gem003-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem003-<epoch>.json"
+  },
+  {
+   "ch": "004",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 28,
+   "id_prefix": "gem004-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem004-<epoch>.json"
+  },
+  {
+   "ch": "005",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 5,
+   "id_prefix": "gem005-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem005-<epoch>.json"
+  },
+  {
+   "ch": "006",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 12,
+   "id_prefix": "gem006-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem006-<epoch>.json"
+  },
+  {
+   "ch": "007",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 19,
+   "id_prefix": "gem007-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem007-<epoch>.json"
+  },
+  {
+   "ch": "008",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 26,
+   "id_prefix": "gem008-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem008-<epoch>.json"
+  },
+  {
+   "ch": "009",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 3,
+   "id_prefix": "gem009-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem009-<epoch>.json"
+  },
+  {
+   "ch": "010",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 10,
+   "id_prefix": "gem010-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem010-<epoch>.json"
+  },
+  {
+   "ch": "011",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 17,
+   "id_prefix": "gem011-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem011-<epoch>.json"
+  },
+  {
+   "ch": "012",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 24,
+   "id_prefix": "gem012-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem012-<epoch>.json"
+  },
+  {
+   "ch": "013",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 1,
+   "id_prefix": "gem013-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem013-<epoch>.json"
+  },
+  {
+   "ch": "014",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 8,
+   "id_prefix": "gem014-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem014-<epoch>.json"
+  },
+  {
+   "ch": "015",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 15,
+   "id_prefix": "gem015-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem015-<epoch>.json"
+  },
+  {
+   "ch": "016",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 22,
+   "id_prefix": "gem016-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem016-<epoch>.json"
+  },
+  {
+   "ch": "017",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 29,
+   "id_prefix": "gem017-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem017-<epoch>.json"
+  },
+  {
+   "ch": "018",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 6,
+   "id_prefix": "gem018-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem018-<epoch>.json"
+  },
+  {
+   "ch": "019",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 13,
+   "id_prefix": "gem019-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem019-<epoch>.json"
+  },
+  {
+   "ch": "020",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 20,
+   "id_prefix": "gem020-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem020-<epoch>.json"
+  },
+  {
+   "ch": "021",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 27,
+   "id_prefix": "gem021-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem021-<epoch>.json"
+  },
+  {
+   "ch": "022",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 4,
+   "id_prefix": "gem022-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem022-<epoch>.json"
+  },
+  {
+   "ch": "023",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 11,
+   "id_prefix": "gem023-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem023-<epoch>.json"
+  },
+  {
+   "ch": "024",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 18,
+   "id_prefix": "gem024-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem024-<epoch>.json"
+  },
+  {
+   "ch": "025",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 25,
+   "id_prefix": "gem025-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem025-<epoch>.json"
+  },
+  {
+   "ch": "026",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 2,
+   "id_prefix": "gem026-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem026-<epoch>.json"
+  },
+  {
+   "ch": "027",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 9,
+   "id_prefix": "gem027-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem027-<epoch>.json"
+  },
+  {
+   "ch": "028",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 16,
+   "id_prefix": "gem028-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem028-<epoch>.json"
+  },
+  {
+   "ch": "029",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 23,
+   "id_prefix": "gem029-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem029-<epoch>.json"
+  },
+  {
+   "ch": "030",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 0,
+   "id_prefix": "gem030-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem030-<epoch>.json"
+  },
+  {
+   "ch": "031",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 7,
+   "id_prefix": "gem031-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem031-<epoch>.json"
+  },
+  {
+   "ch": "032",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 14,
+   "id_prefix": "gem032-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem032-<epoch>.json"
+  },
+  {
+   "ch": "033",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 21,
+   "id_prefix": "gem033-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem033-<epoch>.json"
+  },
+  {
+   "ch": "034",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 28,
+   "id_prefix": "gem034-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem034-<epoch>.json"
+  },
+  {
+   "ch": "035",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 5,
+   "id_prefix": "gem035-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem035-<epoch>.json"
+  },
+  {
+   "ch": "036",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 12,
+   "id_prefix": "gem036-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem036-<epoch>.json"
+  },
+  {
+   "ch": "037",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 19,
+   "id_prefix": "gem037-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem037-<epoch>.json"
+  },
+  {
+   "ch": "038",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 26,
+   "id_prefix": "gem038-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem038-<epoch>.json"
+  },
+  {
+   "ch": "039",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 3,
+   "id_prefix": "gem039-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem039-<epoch>.json"
+  },
+  {
+   "ch": "040",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 10,
+   "id_prefix": "gem040-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem040-<epoch>.json"
+  },
+  {
+   "ch": "041",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 17,
+   "id_prefix": "gem041-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem041-<epoch>.json"
+  },
+  {
+   "ch": "042",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 24,
+   "id_prefix": "gem042-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem042-<epoch>.json"
+  },
+  {
+   "ch": "043",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 1,
+   "id_prefix": "gem043-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem043-<epoch>.json"
+  },
+  {
+   "ch": "044",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 8,
+   "id_prefix": "gem044-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem044-<epoch>.json"
+  },
+  {
+   "ch": "045",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 15,
+   "id_prefix": "gem045-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem045-<epoch>.json"
+  },
+  {
+   "ch": "046",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 22,
+   "id_prefix": "gem046-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem046-<epoch>.json"
+  },
+  {
+   "ch": "047",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 29,
+   "id_prefix": "gem047-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem047-<epoch>.json"
+  },
+  {
+   "ch": "048",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 6,
+   "id_prefix": "gem048-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem048-<epoch>.json"
+  },
+  {
+   "ch": "049",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 13,
+   "id_prefix": "gem049-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem049-<epoch>.json"
+  },
+  {
+   "ch": "050",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 20,
+   "id_prefix": "gem050-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem050-<epoch>.json"
+  },
+  {
+   "ch": "051",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 27,
+   "id_prefix": "gem051-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem051-<epoch>.json"
+  },
+  {
+   "ch": "052",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 4,
+   "id_prefix": "gem052-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem052-<epoch>.json"
+  },
+  {
+   "ch": "053",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 11,
+   "id_prefix": "gem053-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem053-<epoch>.json"
+  },
+  {
+   "ch": "054",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 18,
+   "id_prefix": "gem054-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem054-<epoch>.json"
+  },
+  {
+   "ch": "055",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 25,
+   "id_prefix": "gem055-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem055-<epoch>.json"
+  },
+  {
+   "ch": "056",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 2,
+   "id_prefix": "gem056-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem056-<epoch>.json"
+  },
+  {
+   "ch": "057",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 9,
+   "id_prefix": "gem057-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem057-<epoch>.json"
+  },
+  {
+   "ch": "058",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 16,
+   "id_prefix": "gem058-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem058-<epoch>.json"
+  },
+  {
+   "ch": "059",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 23,
+   "id_prefix": "gem059-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem059-<epoch>.json"
+  },
+  {
+   "ch": "060",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 0,
+   "id_prefix": "gem060-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem060-<epoch>.json"
+  },
+  {
+   "ch": "061",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 7,
+   "id_prefix": "gem061-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem061-<epoch>.json"
+  },
+  {
+   "ch": "062",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 14,
+   "id_prefix": "gem062-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem062-<epoch>.json"
+  },
+  {
+   "ch": "063",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 21,
+   "id_prefix": "gem063-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem063-<epoch>.json"
+  },
+  {
+   "ch": "064",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 28,
+   "id_prefix": "gem064-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem064-<epoch>.json"
+  },
+  {
+   "ch": "065",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 5,
+   "id_prefix": "gem065-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem065-<epoch>.json"
+  },
+  {
+   "ch": "066",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 12,
+   "id_prefix": "gem066-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem066-<epoch>.json"
+  },
+  {
+   "ch": "067",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 19,
+   "id_prefix": "gem067-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem067-<epoch>.json"
+  },
+  {
+   "ch": "068",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 26,
+   "id_prefix": "gem068-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem068-<epoch>.json"
+  },
+  {
+   "ch": "069",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 3,
+   "id_prefix": "gem069-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem069-<epoch>.json"
+  },
+  {
+   "ch": "070",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 10,
+   "id_prefix": "gem070-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem070-<epoch>.json"
+  },
+  {
+   "ch": "071",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 17,
+   "id_prefix": "gem071-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem071-<epoch>.json"
+  },
+  {
+   "ch": "072",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 24,
+   "id_prefix": "gem072-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem072-<epoch>.json"
+  },
+  {
+   "ch": "073",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 1,
+   "id_prefix": "gem073-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem073-<epoch>.json"
+  },
+  {
+   "ch": "074",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 8,
+   "id_prefix": "gem074-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem074-<epoch>.json"
+  },
+  {
+   "ch": "075",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 15,
+   "id_prefix": "gem075-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem075-<epoch>.json"
+  },
+  {
+   "ch": "076",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 22,
+   "id_prefix": "gem076-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem076-<epoch>.json"
+  },
+  {
+   "ch": "077",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 29,
+   "id_prefix": "gem077-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem077-<epoch>.json"
+  },
+  {
+   "ch": "078",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 6,
+   "id_prefix": "gem078-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem078-<epoch>.json"
+  },
+  {
+   "ch": "079",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 13,
+   "id_prefix": "gem079-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem079-<epoch>.json"
+  },
+  {
+   "ch": "080",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 20,
+   "id_prefix": "gem080-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem080-<epoch>.json"
+  },
+  {
+   "ch": "081",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 27,
+   "id_prefix": "gem081-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem081-<epoch>.json"
+  },
+  {
+   "ch": "082",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 4,
+   "id_prefix": "gem082-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem082-<epoch>.json"
+  },
+  {
+   "ch": "083",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 11,
+   "id_prefix": "gem083-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem083-<epoch>.json"
+  },
+  {
+   "ch": "084",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 18,
+   "id_prefix": "gem084-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem084-<epoch>.json"
+  },
+  {
+   "ch": "085",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 25,
+   "id_prefix": "gem085-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem085-<epoch>.json"
+  },
+  {
+   "ch": "086",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 2,
+   "id_prefix": "gem086-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem086-<epoch>.json"
+  },
+  {
+   "ch": "087",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 9,
+   "id_prefix": "gem087-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem087-<epoch>.json"
+  },
+  {
+   "ch": "088",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 16,
+   "id_prefix": "gem088-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem088-<epoch>.json"
+  },
+  {
+   "ch": "089",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 23,
+   "id_prefix": "gem089-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem089-<epoch>.json"
+  },
+  {
+   "ch": "090",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 0,
+   "id_prefix": "gem090-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem090-<epoch>.json"
+  },
+  {
+   "ch": "091",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 7,
+   "id_prefix": "gem091-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem091-<epoch>.json"
+  },
+  {
+   "ch": "092",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 14,
+   "id_prefix": "gem092-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem092-<epoch>.json"
+  },
+  {
+   "ch": "093",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 21,
+   "id_prefix": "gem093-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem093-<epoch>.json"
+  },
+  {
+   "ch": "094",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 28,
+   "id_prefix": "gem094-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem094-<epoch>.json"
+  },
+  {
+   "ch": "095",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 5,
+   "id_prefix": "gem095-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem095-<epoch>.json"
+  },
+  {
+   "ch": "096",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 12,
+   "id_prefix": "gem096-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem096-<epoch>.json"
+  },
+  {
+   "ch": "097",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 19,
+   "id_prefix": "gem097-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem097-<epoch>.json"
+  },
+  {
+   "ch": "098",
+   "reserved": false,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 26,
+   "id_prefix": "gem098-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem098-<epoch>.json"
+  },
+  {
+   "ch": "099",
+   "reserved": true,
+   "dir": "gemini<->k1",
+   "period_s": 30,
+   "phase_offset_s": 3,
+   "id_prefix": "gem099-",
+   "cmd_path": "nox-control/k1ch/inbox.json",
+   "res_path": "Drive 1uocEL27.../res_gem099-<epoch>.json"
+  }
+ ]
+}
