@@ -53,5 +53,12 @@
   "timeout": 380,
   "ts": 1797732995,
   "cmd": "for m in nox tpro cascade; do echo \"== $m\"; s=$(date +%s); curl -s -m 110 http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -H 'Authorization: Bearer none' -d \"{\\\"model\\\":\\\"$m\\\",\\\"max_tokens\\\":24,\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"Ответь одним предложением по-русски: кто ты?\\\"}]}\" | python3 -c \"import sys,json; t=sys.stdin.read(); \ntry:\n  d=json.loads(t); print('OK',repr(d['choices'][0]['message']['content'])[:200])\nexcept Exception: print('FAIL',t[:200])\"; echo \"sec=$(( $(date +%s)-s ))\"; nvidia-smi --query-gpu=memory.used --format=csv,noheader; done; free -g | head -2; curl -s -m 5 http://127.0.0.1:8200/running 2>/dev/null | head -c 400"
+ },
+ {
+  "id": "k1w-i1797733137",
+  "type": "sh",
+  "timeout": 60,
+  "ts": 1797733137,
+  "cmd": "date -u; uptime; nvidia-smi --query-gpu=memory.used --format=csv,noheader; df -h /workspace | tail -1"
  }
 ]
