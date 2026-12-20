@@ -1,9 +1,16 @@
 [
   {
-    "id": "v6obs1797791371x96a0",
-    "ts": 1797791371,
+    "id": "v6obs1797791407x96a0",
+    "ts": 1797791407,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\nls -ld venv_accel/bin/python\ngrep -E '^(directory|command|startsecs|stopwaitsecs)' /etc/supervisor/conf.d/nox_{svc_bus,247_watchdog,living_mind,swarm_247}.conf | cut -c1-160\nls -lh models/cascade17/BODY/\nls -1 services/nox_core | head -40\nls -1 state |grep -E '^k1w|^k1z|relaunch|restart_order' |head -40\nls -1 accel/nox_codec/\nls -l /workspace/nox/state/mind/bus.off\ndf -B1 /workspace/nox\nwhich lsof\nfind /workspace/nox -maxdepth 3 -name '*bus*.sock' -o -name '*bus*.json' | head -15",
+    "cmd": "cd /workspace/nox || exit 1\nsed -n '1511,1579p' services/nox_core/nox_unified_mind_core.py\nsha256sum services/nox_core/nox_unified_mind_core.py\nsed -n '43,68p;85,95p' accel/nox_codec/codec.py\nls -l accel/run/bus/ |head\ncat state/health/nox_svc_bus.json |head -c 350",
+    "timeout": 290
+  },
+  {
+    "id": "v6obs1797791407x96a1",
+    "ts": 1797791407,
+    "type": "sh",
+    "cmd": "cd /workspace/nox || exit 1\nfind models -iname '*mmproj*' | head -25\nls -lh /workspace/nox/state/k1z/*dedup*\ngrep -h -E '^(directory|command)' /etc/supervisor/conf.d/nox_{svc_bus,unhold,conscious_247}.conf | cut -c1-120\nfind . -maxdepth 3 -iname '*canon*v6*' | head\nls -lh /workspace/nox/venv_accel/bin | head -6\ngrep -nE 'import |def ' accel/nox_codec/codec.py|head -18\nls -1 /workspace/nox/ops | grep -E 'canon|bus|restart'|head -35",
     "timeout": 290
   }
 ]
