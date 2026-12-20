@@ -25,5 +25,12 @@
   "timeout": 280,
   "ts": 1797731875,
   "cmd": "cd /workspace/nox || exit 1; echo '== PRINT_START'; timeout 200 python3 bin/nox_print_start.py 2>&1 | tail -45 | cut -c1-230; echo '== sup'; supervisorctl status 2>&1 | grep -E 'nox_' | cut -c1-110 | head -30; nvidia-smi --query-gpu=memory.used --format=csv,noheader; df -h /workspace | tail -1; echo '== web'; ls ops/web_chat_auth 2>/dev/null | head; for f in ops/web_chat_auth/*url* state/web_chat_url* ; do [ -f \"$f\" ] && { echo \"[$f]\"; head -c 300 \"$f\"; echo; }; done 2>/dev/null; ls webserve | head -12; curl -s -o /dev/null -w 'web8080=%{http_code}\\n' http://127.0.0.1:8081/ 2>&1"
+ },
+ {
+  "id": "k1w-chk1797732252",
+  "type": "sh",
+  "timeout": 150,
+  "ts": 1797732252,
+  "cmd": "cd /workspace/nox || exit 1; echo '== url'; for f in $(find . -maxdepth 4 -name 'WEB_CHAT_URL*.txt' 2>/dev/null | head -3); do echo \"[$f]\"; head -c 200 $f; echo; done; echo '== check'; timeout 60 python3 bin/nox_print_start.py 2>&1 | python3 -c \"import sys,json; t=sys.stdin.read(); i=t.find('{'); d=json.loads(t[i:]) if i>=0 else {}; d.pop('started_now',None); print(json.dumps(d,ensure_ascii=False)[:1500])\" 2>&1 | head -20; echo '== llm'; curl -s -m 5 http://127.0.0.1:8200/v1/models | head -c 400; echo; nvidia-smi --query-gpu=memory.used --format=csv,noheader; supervisorctl status 2>&1 | grep -cE 'RUNNING'; supervisorctl status 2>&1 | grep -E 'FATAL|BACKOFF' | head -8"
  }
 ]
