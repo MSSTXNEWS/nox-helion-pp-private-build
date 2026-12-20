@@ -1,1 +1,1 @@
-[{"id": "i1a060-1797720262", "type": "sh", "cmd": "cd /workspace/nox 2>&1; pwd; df -h /workspace | tail -1; ls /etc/supervisor/conf.d | head -60 | tr \"\\n\" \" \"; python3 -V; ls patches 2>&1 | head", "timeout": 60, "ts": 1797720262}]
+[{"id": "diskchk060-1797728003", "type": "sh", "cmd": "df -h /workspace | tail -1", "timeout": 15, "ts": 1797728003}]
