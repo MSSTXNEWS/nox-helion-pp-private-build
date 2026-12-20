@@ -1,16 +1,16 @@
 [
   {
-    "id": "v6obs1797791350x94a0",
-    "ts": 1797791350,
+    "id": "v6obs1797791417x94a0",
+    "ts": 1797791417,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\ncat accel/nox_codec/bus.py | head -120\ngrep -nE 'def |EVENT|ACK' accel/nox_codec/codec.py |head -35\ngrep -nE 'NOX_01_MASTER_CANON_v3|NOX_02_EXECUTION_SPEC_v3|canon.*\\.md|def .*canon' services/nox_core/*.py organs/life/nox_living_brain_tick.py | head -30\nls -lh models/cascade17/BODY/",
+    "cmd": "cd /workspace/nox || exit 1\nset -eu\nD=state/nox_v6_20261220\nmkdir -p -m 700 \"$D\"\nF=NOX_HELION_UNIFIED_CANON_v6.md\nrclone copyto gdrive:$F \"$D/$F\" --drive-root-folder-id root --retries 1 --low-level-retries 1\necho \"15bce05134a54f2ba5accb396d0d9121b41ecd25e0ebc114d5055d8988825386  $D/$F\" | sha256sum -c -\nsha256sum canon/NOX_*v3.md",
     "timeout": 290
   },
   {
-    "id": "v6obs1797791350x94a1",
-    "ts": 1797791350,
+    "id": "v6obs1797791417x94a1",
+    "ts": 1797791417,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\npython3 - <<'PY'\nimport os,subprocess\npid=subprocess.check_output(['supervisorctl','pid','nox_lane_runner'],text=True).strip()\nenv=dict(p.split('=',1) for p in open('/proc/'+pid+'/environ').read().split('\\0') if '=' in p)\nfor k in ('NOXCH_RCLONE','NOXCH_REMOTE','RCLONE_CONFIG'):\n v=env.get(k,'')\n print(k,v if len(v)<90 and ' ' not in v and '@' not in v else 'custom')\nPY\nls -la /workspace/nox/channel | awk '{print $NF}' | grep -E 'rclone|\\.py$'\ngrep -E '^(def |class )' services/nox_core/nox_unified_mind_core.py |head -40\nsha256sum canon/NOX_*v3.md services/nox_svc/bus.py accel/nox_codec/bus.py\nls -lh state/k1z |head -20",
+    "cmd": "cd /workspace/nox || exit 1\nfind models voice_models -type f -size +100M -links 1 -printf '%s %p\\n' | sort -rn | awk 'old==$1{print prev;print $0} {old=$1;prev=$0}'|head -42\ngrep -n 'mmproj' config/llama-swap-canon-v7.yaml|cut -c1-220\nls -ld state/nox_v6*",
     "timeout": 290
   }
 ]
