@@ -1,4 +1,4 @@
-name: NOX c300 K1 finite native feed completion observation 2026-12-15
+name: NOX c300 K1 GENESIS IX bounded state observation
 
 "on":
   push:
@@ -7,16 +7,16 @@ name: NOX c300 K1 finite native feed completion observation 2026-12-15
     paths:
       - .github/workflows/nox-c300.yml
       - nox-control/c300/run_c300.py
-      - nox-control/c300/k1_feed_completion06_20261215.sh
+      - nox-control/c300/k1_genesis_status.sh
   workflow_dispatch:
     inputs:
       script:
-        description: Observe current feed completion and natural restoration without interventions
+        description: Read current GENESIS IX integration paths
         required: true
-        default: k1_feed_completion06_20261215.sh
+        default: k1_genesis_status.sh
         type: choice
         options:
-          - k1_feed_completion06_20261215.sh
+          - k1_genesis_status.sh
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       github.ref == 'refs/heads/codex/k1-c300-recovery-20261214' &&
       github.ref_type == 'branch' &&
       ((github.event_name == 'push' && github.event.deleted == false) ||
-       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_feed_completion06_20261215.sh'))
+       (github.event_name == 'workflow_dispatch' && inputs.script == 'k1_genesis_status.sh'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '1d2dd07b7fea3e82bced8c4571e0fa2175f8f8dcabc06dd1db38bcbdc3f01218',
-              'nox-control/c300/k1_feed_completion06_20261215.sh': 'a9888cac5684a3651b369c5fde04b4fc72384ec59485e499b125381e83a98726',
+              'nox-control/c300/run_c300.py': 'bcb653e3cbfa86ebaacddfab186effa759e06550c4f2300f248ec91133b7d858',
+              'nox-control/c300/k1_genesis_status.sh': 'b76558ea957a1b504c1a6a9c7d46996acbceaf3798446b540a4bd914db406b1a',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime(2026, 12, 15, 4, 15, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime.fromisoformat('2026-12-20T23:45:49+00:00')
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -105,7 +105,7 @@ jobs:
               require(event.get('ref') == REF and event.get('after') == source_sha
                       and event.get('deleted') is False, 'PUSH_BINDING')
           elif event_name == 'workflow_dispatch':
-              require(event.get('inputs') == {'script': 'k1_feed_completion06_20261215.sh'}, 'DISPATCH_INPUT')
+              require(event.get('inputs') == {'script': 'k1_genesis_status.sh'}, 'DISPATCH_INPUT')
           else:
               raise SystemExit('HOLD_EVENT_TYPE')
 
@@ -132,14 +132,14 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-15T04:15:00Z',
+              'not_after_utc': '2026-12-20T23:45:49Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Observe current Owner and services with native housekeeping
+      - name: Observe existing K1 services and source identity
         env:
           NOX2: ${{ secrets.NOX2 }}
-          C300: k1_feed_completion06_20261215.sh
+          C300: k1_genesis_status.sh
         shell: bash
         run: python3 -I -B nox-control/c300/run_c300.py < /dev/null

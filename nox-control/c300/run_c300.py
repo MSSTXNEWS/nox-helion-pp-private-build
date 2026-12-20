@@ -7,10 +7,10 @@ from pathlib import Path
 INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
-SCRIPT = 'k1_feed_completion06_20261215.sh'
-SCRIPT_SHA = 'a9888cac5684a3651b369c5fde04b4fc72384ec59485e499b125381e83a98726'
+SCRIPT = 'k1_genesis_status.sh'
+SCRIPT_SHA = 'b76558ea957a1b504c1a6a9c7d46996acbceaf3798446b540a4bd914db406b1a'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
-DEADLINE = datetime.datetime.fromisoformat('2026-12-15T04:15:00+00:00').timestamp()
+DEADLINE = datetime.datetime.fromisoformat('2026-12-20T23:45:49+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
 REPORT = dict(schema='nox.c300.status-k1.v1', instance=INSTANCE, status='HOLD',
               ssh_attempted=False, attach_attempted=False, cleanup_absence_verified=False,
@@ -232,7 +232,7 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 62157 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
+    require(len(payload) == 2564 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
@@ -252,7 +252,7 @@ def main():
         key = Path(directory) / 'identity'; known = Path(directory) / 'known_hosts'
         known.write_text(KNOWN_HOST + '\n', encoding='ascii'); known.chmod(0o600)
         host_key(known)
-        comment = 'nox-c300-k1-feed-completion-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
+        comment = 'nox-c300-k1-genesis-status-%s-%s-%s' % (run_id, attempt, secrets.token_hex(8))
         REPORT['temporary_key_comment'] = comment
         subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', comment, '-f', str(key)],
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=True)
@@ -290,37 +290,13 @@ def main():
             REPORT['stderr_reason'] = next((reason for marker, reason in stderr_patterns if marker in result.stderr), 'UNKNOWN')
             require(len(result.stdout) <= 4 * 1024 * 1024 and len(result.stderr) <= 65536, 'SSH_OUTPUT_LIMIT')
             lines = result.stdout.decode('utf-8', 'strict').splitlines()
-            marker = 'NOX_K1_FEED_COMPLETION '
-            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'FEED_COMPLETION_FRAME')
+            marker = 'NOX_K1_GENESIS_STATUS '
+            require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'GENESIS_STATUS_FRAME')
             readback = json.loads(lines[0][len(marker):])
-            keys = {'schema','status','request_id','expires_utc','identity','direct_file_mutations','deletions',
-                'owner_rpc_count','rpc_send_attempted','native_housekeeping_may_run','effects_unknown',
-                'model_requests_sent','service_actions_requested','full_nox_acceptance_verified',
-                'recipient_public_sha256','envelope','envelope_sha256'}
-            require(type(readback) is dict and set(readback) == keys and
-                    readback.get('schema') == 'nox.k1.feed_completion_envelope.v1' and
-                    readback.get('status') == 'ENCRYPTED_FEED_COMPLETION_READY', 'FEED_COMPLETION_SCHEMA')
-            require(readback['request_id'] == '735179bb-cd6e-44b0-b7f0-17b19161892f' and readback['expires_utc'] == '2026-12-15T04:15:00Z', 'FEED_COMPLETION_REQUEST')
-            live = readback['identity']
-            require(type(live) is dict and live.get('hostname') == HOST and type(live.get('uid')) is int and live['uid'] == 0 and
-                    type(live.get('euid')) is int and live['euid'] == 0 and type(live.get('boot_id')) is str and
-                    re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',live['boot_id']) is not None,
-                    'FEED_COMPLETION_TARGET')
-            require(all(readback[k] is False for k in ('direct_file_mutations','service_actions_requested','full_nox_acceptance_verified')) and
-                    all(type(readback[k]) is int and readback[k] == 0 for k in ('deletions','model_requests_sent')),
-                    'FEED_COMPLETION_READ_ONLY_SCOPE')
-            require(type(readback['owner_rpc_count']) is int and 0 <= readback['owner_rpc_count'] <= 1 and
-                    type(readback['rpc_send_attempted']) is bool and type(readback['effects_unknown']) is bool and
-                    readback['owner_rpc_count'] == int(readback['rpc_send_attempted']) and
-                    readback['native_housekeeping_may_run'] is True,'ONE_NATIVE_OWNER_STATUS_SCOPE')
+            require(type(readback) is dict and set(readback)=={'request_id','envelope'} and readback['request_id']=='genesis-ix-status-1797807949', 'GENESIS_STATUS_REQUEST')
             envelope = readback['envelope']
-            require(type(envelope) is dict and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and
-                    envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:' + readback['request_id'] and
-                    envelope.get('recipient_public_sha256') == readback['recipient_public_sha256'] == '21243b35f76634f6a242bcae12cab052e372e954b8de2b8cbf503091e409291c',
-                    'FEED_COMPLETION_RECIPIENT')
-            require(hashlib.sha256(json.dumps(envelope,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
-                    == readback['envelope_sha256'], 'FEED_COMPLETION_ENVELOPE_HASH')
-            REPORT.update(status='K1_FEED_COMPLETION_DELIVERED',observed_hostname=HOST,readback=readback)
+            require(type(envelope) is dict and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:genesis-ix-status-1797807949' and envelope.get('recipient_public_sha256')=='a6747fd5bfeaad4a8b0af56441141fc68e043a891951e2e284ce233df1ef70cb', 'GENESIS_STATUS_RECIPIENT')
+            REPORT.update(status='K1_GENESIS_STATUS_DELIVERED', observed_hostname=HOST, readback=readback)
 
         finally:
             try: host_key(known)
@@ -336,4 +312,4 @@ if __name__ == '__main__':
         REPORT['status'] = 'CLEANUP_UNCONFIRMED'
     REPORT['observed_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     print('NOX_C300_RECEIPT ' + json.dumps(REPORT, sort_keys=True, ensure_ascii=True), flush=True)
-    raise SystemExit(0 if REPORT['status'] == 'K1_FEED_COMPLETION_DELIVERED' else 75)
+    raise SystemExit(0 if REPORT['status'] == 'K1_GENESIS_STATUS_DELIVERED' else 75)
