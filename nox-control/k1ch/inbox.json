@@ -46,5 +46,12 @@
   "timeout": 240,
   "ts": 1797732643,
   "cmd": "cd /workspace/nox || exit 1; echo '== before'; df -h /workspace | tail -1; du -sh _to_delete _to_delete_20261219 2>/dev/null; rm -rf _to_delete/* _to_delete_20261219/* 2>&1 | tail -2; pip cache purge 2>&1 | tail -1; rm -rf /root/.cache/pip /tmp/pip-* 2>/dev/null; find /workspace/nox -maxdepth 3 -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null; find /workspace/nox -maxdepth 2 -name '*.log' -size +200M -exec truncate -s 0 {} + 2>/dev/null; echo '== after'; df -h /workspace | tail -1"
+ },
+ {
+  "id": "k1w-warm1797732995",
+  "type": "sh",
+  "timeout": 380,
+  "ts": 1797732995,
+  "cmd": "for m in nox tpro cascade; do echo \"== $m\"; s=$(date +%s); curl -s -m 110 http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -H 'Authorization: Bearer none' -d \"{\\\"model\\\":\\\"$m\\\",\\\"max_tokens\\\":24,\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"Ответь одним предложением по-русски: кто ты?\\\"}]}\" | python3 -c \"import sys,json; t=sys.stdin.read(); \ntry:\n  d=json.loads(t); print('OK',repr(d['choices'][0]['message']['content'])[:200])\nexcept Exception: print('FAIL',t[:200])\"; echo \"sec=$(( $(date +%s)-s ))\"; nvidia-smi --query-gpu=memory.used --format=csv,noheader; done; free -g | head -2; curl -s -m 5 http://127.0.0.1:8200/running 2>/dev/null | head -c 400"
  }
 ]
