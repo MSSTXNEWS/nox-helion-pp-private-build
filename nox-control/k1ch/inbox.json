@@ -95,5 +95,12 @@
   "timeout": 240,
   "ts": 1797729907,
   "cmd": "V=/workspace/nox/venv_pkg; SP=$V/lib/python3.10/site-packages; if [ -x $V/bin/python ]; then $V/bin/python -m pip install -q 'tokenizers>=0.21,<0.22' 2>&1 | tail -3; else python3 -m pip install -q --target $SP 'tokenizers>=0.21,<0.22' 2>&1 | tail -3; fi; PYTHONPATH=$SP python3 -c \"import tokenizers,transformers,sentence_transformers;print('IMPORT_OK',tokenizers.__version__,transformers.__version__)\" 2>&1 | tail -3; df -h /workspace | tail -1"
+ },
+ {
+  "id": "k1w-inv1797730444",
+  "type": "sh",
+  "timeout": 90,
+  "ts": 1797730444,
+  "cmd": "cd /workspace/nox 2>/dev/null && { echo '== top'; ls -1 | head -60; echo '== scripts'; ls scripts bin 2>/dev/null | head -60; echo '== up/start'; ls | grep -iE 'up|start|run|supervis|cascad|swarm|roy|dispatch' | head; echo '== models'; du -sh models/* 2>/dev/null | sort -rh | head -15; echo '== patches'; ls patches state 2>/dev/null | head -20; }; echo '== ports'; (ss -ltnp 2>/dev/null || netstat -ltnp 2>/dev/null) | awk 'NR==1||/LISTEN/' | cut -c1-110 | head -25; echo '== ps'; ps -eo pid,etime,cmd --sort=-etime | grep -iE 'llama|python|nox|supervis' | grep -v grep | cut -c1-140 | head -20; echo '== gpu'; nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv,noheader; free -g | head -2; df -h /workspace | tail -1"
  }
 ]
