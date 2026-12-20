@@ -1,12 +1,5 @@
 [
  {
-  "id": "k1w-chk1797732252",
-  "type": "sh",
-  "timeout": 150,
-  "ts": 1797732252,
-  "cmd": "cd /workspace/nox || exit 1; echo '== url'; for f in $(find . -maxdepth 4 -name 'WEB_CHAT_URL*.txt' 2>/dev/null | head -3); do echo \"[$f]\"; head -c 200 $f; echo; done; echo '== check'; timeout 60 python3 bin/nox_print_start.py 2>&1 | python3 -c \"import sys,json; t=sys.stdin.read(); i=t.find('{'); d=json.loads(t[i:]) if i>=0 else {}; d.pop('started_now',None); print(json.dumps(d,ensure_ascii=False)[:1500])\" 2>&1 | head -20; echo '== llm'; curl -s -m 5 http://127.0.0.1:8200/v1/models | head -c 400; echo; nvidia-smi --query-gpu=memory.used --format=csv,noheader; supervisorctl status 2>&1 | grep -cE 'RUNNING'; supervisorctl status 2>&1 | grep -E 'FATAL|BACKOFF' | head -8"
- },
- {
   "id": "k1w-du1797732584",
   "type": "sh",
   "timeout": 200,
@@ -61,5 +54,12 @@
   "timeout": 200,
   "ts": 1797734161,
   "cmd": "cd /workspace/nox || exit 1\necho '== swap conf in use'; ps -eo cmd | grep -E 'llama-swap' | grep -v grep | cut -c1-220\necho '== port 8104'; ss -ltnp 2>/dev/null | grep -E ':8104|:8290|:8200' | cut -c1-160\necho '== body direct 25s'; (timeout 25 /workspace/nox/bin/llama-server -m /workspace/nox/models/cascade17/BODY/Inkling-2-Mini-Prime-v1.1-Q4_K_M.gguf --port 18104 -np 6 -ngl 99 -c 8192 2>&1 | grep -iE 'error|fail|unknown|invalid|unsupported|listening|loaded|arch|abort|terminate' | head -14 | cut -c1-220); echo \"rc=$?\"\necho '== llama-server ver'; /workspace/nox/bin/llama-server --version 2>&1 | head -3 | cut -c1-160\necho '== yaml nox block'; grep -n -A6 -E '^  (nox|cascade|bolt|mind):' swap/llama-swap-canon-v7.yaml | cut -c1-260 | head -40\necho '== not running'; supervisorctl status 2>&1 | grep -vE 'RUNNING' | cut -c1-100 | head -30\necho '== env'; for v in venv_pkg venv venv311; do echo \"[$v]\"; $v/bin/python -c \"\nimport importlib\nfor m in ['transformers','tokenizers','huggingface_hub','datasets','sentence_transformers']:\n    try:\n        x=importlib.import_module(m); print(m,x.__version__)\n    except Exception as e: print(m,'ERR',str(e)[:110])\" 2>&1 | head -8; done\necho '== pods'; ls state | grep -iE 'pod|swarm' | head -8; tail -c 500 state/print_start_last.json 2>/dev/null\ndf -h /workspace | tail -1; nvidia-smi --query-gpu=memory.used --format=csv,noheader\n"
+ },
+ {
+  "id": "k1w-sw1797734193",
+  "type": "sh",
+  "timeout": 200,
+  "ts": 1797734193,
+  "cmd": "cd /workspace/nox || exit 1\necho '== selfwrite'; ls -la ops/selfwrite 2>&1 | head -20; cat state/swarm/phase.json 2>&1 | head -c 400; echo; ls state/swarm 2>&1 | head -20\necho '== mandate'; find state ops channel -maxdepth 3 -iname '*mandate*' 2>/dev/null | head -8; for f in $(find state ops -maxdepth 3 -iname '*mandate*.json' 2>/dev/null | head -2); do echo \"[$f]\"; head -c 500 $f; echo; done\necho '== units'; supervisorctl status 2>&1 | grep -iE 'swarm|phase|selfw|evol|pod_|promot|inspect|reserve' | cut -c1-90 | head -20; ls /etc/supervisor/conf.d | grep -iE 'swarm|phase|selfw|evol' | head\necho '== bin'; ls bin | grep -iE 'selfw|evol|swarm|phase|mandate|proposal' | head -20\necho '== print_start json'; timeout 60 python3 bin/nox_print_start.py 2>&1 | python3 -c \"import sys,json; t=sys.stdin.read(); i=t.find('{'); d=json.loads(t[i:]) if i>=0 else {}; d.pop('started_now',None); print(json.dumps(d,ensure_ascii=False)[:1800])\" 2>&1\necho '== pods'; for f in $(ls -t state/pods/*.json state/swarm/pod*.json 2>/dev/null | head -2); do echo \"[$f]\"; head -c 400 $f; echo; done; tail -n 4 logs/nox_pod_0*.log 2>/dev/null | cut -c1-220\necho '== proposals'; ls state/proposals 2>/dev/null | wc -l; ls -t state/proposals 2>/dev/null | head -4\necho '== taskadmin'; python3 - <<'P' 2>&1 | head -8\nimport json,glob,collections\nfor p in glob.glob('/workspace/nox/**/taskadmin*/registry.json',recursive=True)[:1]+glob.glob('/workspace/nox/state/taskadmin/registry.json'):\n    d=json.load(open(p)); it=d if isinstance(d,list) else d.get('tasks',d.get('items',list(d.values())))\n    c=collections.Counter(str(x.get('status')) for x in it if isinstance(x,dict)); print(p,len(it),dict(c.most_common(8))); break\nP\n"
  }
 ]
