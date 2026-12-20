@@ -1,16 +1,16 @@
 [
   {
-    "id": "v6obs1797791407x96a0",
-    "ts": 1797791407,
+    "id": "v6obs1797791472x96a0",
+    "ts": 1797791472,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\nsed -n '1511,1579p' services/nox_core/nox_unified_mind_core.py\nsha256sum services/nox_core/nox_unified_mind_core.py\nsed -n '43,68p;85,95p' accel/nox_codec/codec.py\nls -l accel/run/bus/ |head\ncat state/health/nox_svc_bus.json |head -c 350",
+    "cmd": "cd /workspace/nox || exit 1\nsed -n '1511,1570p' services/nox_core/nox_unified_mind_core.py\nsha256sum services/nox_core/nox_unified_mind_core.py\nsed -n '50,67p;85,95p' accel/nox_codec/codec.py\nls -l accel/run/bus/ |head\ncat state/health/nox_svc_bus.json |head -c 350",
     "timeout": 290
   },
   {
-    "id": "v6obs1797791407x96a1",
-    "ts": 1797791407,
+    "id": "v6obs1797791472x96a1",
+    "ts": 1797791472,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\nfind models -iname '*mmproj*' | head -25\nls -lh /workspace/nox/state/k1z/*dedup*\ngrep -h -E '^(directory|command)' /etc/supervisor/conf.d/nox_{svc_bus,unhold,conscious_247}.conf | cut -c1-120\nfind . -maxdepth 3 -iname '*canon*v6*' | head\nls -lh /workspace/nox/venv_accel/bin | head -6\ngrep -nE 'import |def ' accel/nox_codec/codec.py|head -18\nls -1 /workspace/nox/ops | grep -E 'canon|bus|restart'|head -35",
+    "cmd": "cd /workspace/nox || exit 1\nls -la state/nox_v6_20261220/\ngrep -nE 'self_patch|self_completion|self_write|work_order|canon_awareness|v3.md' services/nox_core/nox_unified_mind_core.py |cut -c1-155|tail -26\nls -l services/nox_svc/*self*\nhead -45 services/nox_svc/selfimprove.py\nls -lh /workspace/nox/accel/run/bus/ |head\nls -l /workspace/nox/venv_accel/bin/python* |head\nls -l models/cascade17/BODY/",
     "timeout": 290
   }
 ]
