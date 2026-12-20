@@ -74,5 +74,12 @@
   "timeout": 240,
   "ts": 1797733513,
   "cmd": "cd /workspace/nox || exit 1; echo '== before'; df -h /workspace | tail -1; echo '== what is deleted'; ls backups | head -8; ls backup | head -8; du -sh backups backup build_k1x; rm -rf backups backup build_k1x 2>&1 | tail -2; echo '== after'; df -h /workspace | tail -1; echo '== nox fail diag'; L=$(ls -t agent/out/*swap*.log logs/*swap*.log /var/log/portal/*swap*.log 2>/dev/null | head -1); echo \"log=$L\"; [ -n \"$L\" ] && grep -iE 'nox|body|error|fail|exit|cuda|memory' \"$L\" | tail -12 | cut -c1-220; echo '== models list'; curl -s -m 5 http://127.0.0.1:8200/v1/models | python3 -c \"import sys,json;print([m['id'] for m in json.load(sys.stdin)['data']])\" 2>&1 | cut -c1-500; supervisorctl status 2>&1 | grep -iE 'svod|swap|council|cascade' | cut -c1-100"
+ },
+ {
+  "id": "k1w-diag1797734003",
+  "type": "sh",
+  "timeout": 420,
+  "ts": 1797734003,
+  "cmd": "cd /workspace/nox; echo '== config nox/body'; F=$(ls -t config/llama-swap-canon-v7.yaml */llama-swap-canon-v7.yaml 2>/dev/null|head -1); echo $F; grep -n -B2 -A14 -iE '^ *(body|nox):' \"$F\" | head -50 | cut -c1-200; echo '== body file'; ls -la models/cascade17/BODY/ | head; echo '== swap log tail'; tail -25 logs/nox_llama_swap.log | cut -c1-220; echo '== nvidia'; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; echo '== test body direct'; curl -s -m 150 http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"body\",\"messages\":[{\"role\":\"user\",\"content\":\"Скажи 2+2 одним словом\"}],\"max_tokens\":30}' | cut -c1-400; echo; echo '== test cascade'; curl -s -m 200 http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"cascade\",\"messages\":[{\"role\":\"user\",\"content\":\"Объясни в двух предложениях, что такое энтропия\"}],\"max_tokens\":200}' | cut -c1-900"
  }
 ]
