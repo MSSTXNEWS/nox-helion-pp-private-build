@@ -1,12 +1,5 @@
 [
  {
-  "id": "k1w-warm1797732995",
-  "type": "sh",
-  "timeout": 380,
-  "ts": 1797732995,
-  "cmd": "for m in nox tpro cascade; do echo \"== $m\"; s=$(date +%s); curl -s -m 110 http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -H 'Authorization: Bearer none' -d \"{\\\"model\\\":\\\"$m\\\",\\\"max_tokens\\\":24,\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"Ответь одним предложением по-русски: кто ты?\\\"}]}\" | python3 -c \"import sys,json; t=sys.stdin.read(); \ntry:\n  d=json.loads(t); print('OK',repr(d['choices'][0]['message']['content'])[:200])\nexcept Exception: print('FAIL',t[:200])\"; echo \"sec=$(( $(date +%s)-s ))\"; nvidia-smi --query-gpu=memory.used --format=csv,noheader; done; free -g | head -2; curl -s -m 5 http://127.0.0.1:8200/running 2>/dev/null | head -c 400"
- },
- {
   "id": "k1w-i1797733137",
   "type": "sh",
   "timeout": 60,
@@ -61,5 +54,12 @@
   "timeout": 200,
   "ts": 1797734844,
   "cmd": "cd /workspace/nox || exit 1\necho '== life/mind units'; supervisorctl status 2>&1 | grep -iE 'living|conscious|mind|mem|soul|dream|sleep|heal|autopilot|emotion|drive|will|guard_adapter|model_manager|bus|codec|router|chat|web' | cut -c1-95 | head -40\necho '== why stopped'; for u in nox_living_mind nox_mem nox_selfheal nox_guard_adapter nox_model_manager; do echo \"[$u]\"; grep -E '^(command|autostart)=' /etc/supervisor/conf.d/$u.conf 2>/dev/null | cut -c1-200; supervisorctl tail $u stderr 2>&1 | tail -3 | cut -c1-200; done\necho '== conscious state'; ls -t state | head -30 | tr '\\n' ' '; echo; for f in state/conscious_247_status.json state/core_247_status.json state/living/status.json state/selfmodel.json; do [ -f $f ] && { echo \"[$f]\"; head -c 500 $f; echo; }; done; ls organs | tr '\\n' ' '\necho '== chat route'; grep -rn -E '8200|8290|8104|cascade|role_call|bus' --include=*.py -l ops/api svc/chat* organs/chat* 2>/dev/null | head -10; ps -eo cmd | grep -iE 'chat|web_server|api_bridge|caddy|cloudflared' | grep -v grep | cut -c1-170 | head -10\necho '== chat endpoints'; for p in 8080 8081 8091 8104 8747 18092; do echo -n \"$p \"; curl -s -m 3 -o /dev/null -w '%{http_code} ' http://127.0.0.1:$p/; done; echo\necho '== bus'; ls svc 2>/dev/null | head -30 | tr '\\n' ' '; echo; ps -eo cmd | grep -iE 'bus|codec' | grep -v grep | cut -c1-140 | head -6; ls state/bus 2>/dev/null | head -8\necho '== channel poll'; grep -n -E 'poll|sleep|interval|timeout' channel/nox_drive_channel.py | cut -c1-140 | head -20; grep -E '^command=' /etc/supervisor/conf.d/nox_drive_channel.conf /etc/supervisor/conf.d/nox_k1_hub.conf /etc/supervisor/conf.d/nox_control_poll.conf 2>/dev/null | cut -c1-220; grep -n -E 'fetch_s|hb_s|upload|rcat|timeout|def ' ops/k1hub/*.py channel/hub/*.py 2>/dev/null | cut -c1-150 | head -40\necho '== pods why degraded'; grep -rn -E 'DEGRADED' --include=*.py bin organs/swarm ops 2>/dev/null | cut -c1-200 | head -6\n"
+ },
+ {
+  "id": "k1w-fixbody21797734923",
+  "type": "sh",
+  "timeout": 300,
+  "ts": 1797734923,
+  "cmd": "cd /workspace/nox || exit 1; [ -e channel/STOP ] && { echo STOP; exit 0; }\nY=config/llama-swap-canon-v7.yaml\necho '== body block'; grep -n -B1 -A2 'body_inkling2_prime' $Y | cut -c1-420\nOLD=$(grep -oE '/workspace/nox/models/trained_synergy/body_inkling2_prime_v11/[^ \"]+\\.gguf' $Y | head -1); echo \"old=$OLD\"; ls -la \"$OLD\" 2>&1 | cut -c1-160\nNEW=/workspace/nox/models/cascade17/BODY/Inkling-2-Mini-Prime-v1.1-Q4_K_M.gguf\nif [ -n \"$OLD\" ] && [ ! -s \"$OLD\" ] && [ -s \"$NEW\" ]; then cp -p $Y $Y.bak_k1w_$(date +%s); sed -i \"s#$OLD#$NEW#g\" $Y; echo FIXED_PATH; supervisorctl restart nox_llama_swap | tail -1; sleep 6; else echo NO_PATH_FIX; fi\necho '== direct 8290'; curl -s -m 100 http://127.0.0.1:8290/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"body\",\"max_tokens\":300,\"messages\":[{\"role\":\"user\",\"content\":\"Кто ты? Ответь двумя предложениями по-русски.\"}]}' | head -c 500; echo\necho '== via 8200 nox'; curl -s -m 100 http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -H 'Authorization: Bearer none' -d '{\"model\":\"nox\",\"max_tokens\":300,\"messages\":[{\"role\":\"user\",\"content\":\"Кто ты? Ответь двумя предложениями по-русски.\"}]}' | head -c 500; echo\necho '== swap log'; grep -iE 'body|error|exit|fail' logs/nox_llama_swap.log | tail -8 | cut -c1-260\nnvidia-smi --query-gpu=memory.used --format=csv,noheader\n"
  }
 ]
