@@ -1,23 +1,23 @@
 [
   {
-    "id": "v6obs1797791252x96a0",
-    "ts": 1797791252,
+    "id": "v6obs1797791290x96a0",
+    "ts": 1797791290,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\ndu -xhd1 /workspace/nox /workspace/nox/models 2>/dev/null | sort -hr | head -55\nls -1 services | grep -Ei 'bus|canon|model|life|mind'\nls -1 state | grep -Ei 'canon|cleanup|install|package|v6|k1z'",
+    "cmd": "cd /workspace/nox || exit 1\nhead -100 services/nox_svc/bus.py\nhead -60 ops/mind_bus.py\nls -l canon | head -15\nls -l state/*canon* | head -16",
     "timeout": 290
   },
   {
-    "id": "v6obs1797791252x96a1",
-    "ts": 1797791252,
+    "id": "v6obs1797791290x96a1",
+    "ts": 1797791290,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\nfind models -type f -size +350M -printf '%s %p\\n' | sort -rn | head -100\nls -l config/*swap* | tail -10\nls -1 /workspace | head -35",
+    "cmd": "cd /workspace/nox || exit 1\ndu -sh /root/.cache/{pip,huggingface} /root/.npm models/*/.cache 2>/dev/null\nfind . -xdev -type f -size +100M -links 1 -printf '%s %p\\n' | sort -rn | awk 'old==$1{print prev;print $0} {old=$1;prev=$0}' | head -40\nfind . -xdev -type f \\( -name '*.incomplete' -o -name '*.part' \\) -mtime +1 -size +1M | head\nls -lah /workspace/nox/state/k1z | head\ncat /etc/supervisor/conf.d/nox_svc_bus.conf | grep -E '^command|^directory|^stdout'",
     "timeout": 290
   },
   {
-    "id": "v6obs1797791252x96a2",
-    "ts": 1797791252,
+    "id": "v6obs1797791290x96a2",
+    "ts": 1797791290,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\nls -la /workspace/nox/services/*bus* \nls -1 /etc/supervisor/conf.d/ | grep -E 'bus|pod|watch|living|247'\ngrep -h '^command=' /etc/supervisor/conf.d/nox_{svc_bus,247_watchdog,living_mind,model_proxy,llama_swap}.conf | cut -d' ' -f1-3\nls -1 /workspace/nox | grep -E 'bus|venv|pkg|canon|model'\nfind . -maxdepth 3 -iname '*bus*.py' | head -50",
+    "cmd": "cd /workspace/nox || exit 1\nls -la services/nox_svc | head -45\ngrep -nE 'model_name:|api_base: http://127' proxy/config.yaml | cut -c1-75 |head -60\ngrep -E '^  [a-zA-Z0-9_-]+:|\\.gguf' config/llama-swap-canon-v7.yaml | cut -c1-160 | head -55\nrclone lsf k1drive: --max-depth 1 --include 'NOX_HELION_UNIFIED_CANON_v6.md' | head",
     "timeout": 290
   }
 ]
