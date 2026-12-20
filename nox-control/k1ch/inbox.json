@@ -88,5 +88,12 @@
   "timeout": 60,
   "ts": 1797729543,
   "cmd": "date -u; uptime; nvidia-smi --query-gpu=memory.used --format=csv,noheader; df -h /workspace | tail -1"
+ },
+ {
+  "id": "k1w-fixtok1797729907",
+  "type": "sh",
+  "timeout": 240,
+  "ts": 1797729907,
+  "cmd": "V=/workspace/nox/venv_pkg; SP=$V/lib/python3.10/site-packages; if [ -x $V/bin/python ]; then $V/bin/python -m pip install -q 'tokenizers>=0.21,<0.22' 2>&1 | tail -3; else python3 -m pip install -q --target $SP 'tokenizers>=0.21,<0.22' 2>&1 | tail -3; fi; PYTHONPATH=$SP python3 -c \"import tokenizers,transformers,sentence_transformers;print('IMPORT_OK',tokenizers.__version__,transformers.__version__)\" 2>&1 | tail -3; df -h /workspace | tail -1"
  }
 ]
