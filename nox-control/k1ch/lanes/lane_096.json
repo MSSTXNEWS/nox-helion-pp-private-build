@@ -1,30 +1,23 @@
 [
   {
-    "id": "v6obs1797791184x0",
-    "ts": 1797791184,
-    "type": "safe",
-    "cmd": "supervisorctl status",
-    "timeout": 25
+    "id": "v6obs1797791252x96a0",
+    "ts": 1797791252,
+    "type": "sh",
+    "cmd": "cd /workspace/nox || exit 1\ndu -xhd1 /workspace/nox /workspace/nox/models 2>/dev/null | sort -hr | head -55\nls -1 services | grep -Ei 'bus|canon|model|life|mind'\nls -1 state | grep -Ei 'canon|cleanup|install|package|v6|k1z'",
+    "timeout": 290
   },
   {
-    "id": "v6obs1797791184x1",
-    "ts": 1797791184,
-    "type": "safe",
-    "cmd": "df -h /workspace/nox",
-    "timeout": 25
+    "id": "v6obs1797791252x96a1",
+    "ts": 1797791252,
+    "type": "sh",
+    "cmd": "cd /workspace/nox || exit 1\nfind models -type f -size +350M -printf '%s %p\\n' | sort -rn | head -100\nls -l config/*swap* | tail -10\nls -1 /workspace | head -35",
+    "timeout": 290
   },
   {
-    "id": "v6obs1797791184x2",
-    "ts": 1797791184,
-    "type": "safe",
-    "cmd": "nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv",
-    "timeout": 25
-  },
-  {
-    "id": "v6obs1797791184x3",
-    "ts": 1797791184,
-    "type": "safe",
-    "cmd": "cat /workspace/nox/channel/lane_hb.json",
-    "timeout": 25
+    "id": "v6obs1797791252x96a2",
+    "ts": 1797791252,
+    "type": "sh",
+    "cmd": "cd /workspace/nox || exit 1\nls -la /workspace/nox/services/*bus* \nls -1 /etc/supervisor/conf.d/ | grep -E 'bus|pod|watch|living|247'\ngrep -h '^command=' /etc/supervisor/conf.d/nox_{svc_bus,247_watchdog,living_mind,model_proxy,llama_swap}.conf | cut -d' ' -f1-3\nls -1 /workspace/nox | grep -E 'bus|venv|pkg|canon|model'\nfind . -maxdepth 3 -iname '*bus*.py' | head -50",
+    "timeout": 290
   }
 ]
