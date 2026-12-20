@@ -11,5 +11,12 @@
   "timeout": 150,
   "ts": 1797730932,
   "cmd": "cd /workspace/nox || exit 1; echo '== activate-core'; timeout 100 python3 bin/nox_v44_launch_orchestrator.py --activate-core --owner-confirm 2>&1 | tail -40 | cut -c1-240; echo '== after'; ls -la channel/ACTIVATE_NOX 2>&1; ps -eo pid,etime,cmd | grep -iE 'conscious|nox_|llama|supervisor' | grep -v grep | cut -c1-150 | head -15; nvidia-smi --query-gpu=memory.used --format=csv,noheader; df -h /workspace | tail -1"
+ },
+ {
+  "id": "k1w-ps1797731676",
+  "type": "sh",
+  "timeout": 90,
+  "ts": 1797731676,
+  "cmd": "cd /workspace/nox || exit 1; echo '== print_start.py'; wc -l bin/nox_print_start.py; sed -n 1,45p bin/nox_print_start.py | cut -c1-170; echo '== help'; timeout 30 python3 bin/nox_print_start.py --help 2>&1 | head -25 | cut -c1-170; echo '== cascade'; ls cascade | head -25; ls bin | grep -iE 'cascade|swarm|roy|start|up|svod|swap' | head -25; echo '== supervisor conf'; ls deploy/supervisor 2>/dev/null | head -20"
  }
 ]
