@@ -1,9 +1,16 @@
 [
   {
-    "id": "v6obs1797791316x94a0",
-    "ts": 1797791316,
+    "id": "v6obs1797791350x94a0",
+    "ts": 1797791350,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\ncat state/k1z_stop.sh | head -80\nls -lh state/k1z/ | head -25\nls -1 models/cascade17/BODY/\nls -la canon/ | head -15\nls -1 services | grep -Ei 'canon|bus|mind|life'\nrclone lsf k1drive: --drive-root-folder-id root --files-only --max-depth 1 --include 'NOX_HELION_UNIFIED_CANON_v6.md' | head",
+    "cmd": "cd /workspace/nox || exit 1\ncat accel/nox_codec/bus.py | head -120\ngrep -nE 'def |EVENT|ACK' accel/nox_codec/codec.py |head -35\ngrep -nE 'NOX_01_MASTER_CANON_v3|NOX_02_EXECUTION_SPEC_v3|canon.*\\.md|def .*canon' services/nox_core/*.py organs/life/nox_living_brain_tick.py | head -30\nls -lh models/cascade17/BODY/",
+    "timeout": 290
+  },
+  {
+    "id": "v6obs1797791350x94a1",
+    "ts": 1797791350,
+    "type": "sh",
+    "cmd": "cd /workspace/nox || exit 1\npython3 - <<'PY'\nimport os,subprocess\npid=subprocess.check_output(['supervisorctl','pid','nox_lane_runner'],text=True).strip()\nenv=dict(p.split('=',1) for p in open('/proc/'+pid+'/environ').read().split('\\0') if '=' in p)\nfor k in ('NOXCH_RCLONE','NOXCH_REMOTE','RCLONE_CONFIG'):\n v=env.get(k,'')\n print(k,v if len(v)<90 and ' ' not in v and '@' not in v else 'custom')\nPY\nls -la /workspace/nox/channel | awk '{print $NF}' | grep -E 'rclone|\\.py$'\ngrep -E '^(def |class )' services/nox_core/nox_unified_mind_core.py |head -40\nsha256sum canon/NOX_*v3.md services/nox_svc/bus.py accel/nox_codec/bus.py\nls -lh state/k1z |head -20",
     "timeout": 290
   }
 ]
