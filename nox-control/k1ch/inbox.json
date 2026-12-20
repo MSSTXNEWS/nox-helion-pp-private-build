@@ -1,12 +1,5 @@
 [
  {
-  "id": "k1w-du1797732584",
-  "type": "sh",
-  "timeout": 200,
-  "ts": 1797732584,
-  "cmd": "cd /workspace/nox || exit 1; df -h /workspace | tail -1; du -sh _to_delete _to_delete_20261219 backups backup archive build_a build_k1x dl_files distill_v2 hf_home models/ready_20261219 models/cascade17 /root/.cache /tmp 2>/dev/null | sort -rh | head -14; echo '== big files'; find /workspace/nox -maxdepth 3 -type f -size +2G -printf '%s %p\\n' 2>/dev/null | sort -rn | head -10 | awk '{printf \"%.1fG %s\\n\",$1/1073741824,$2}'"
- },
- {
   "id": "k1w-junk1797732643",
   "type": "sh",
   "timeout": 240,
@@ -61,5 +54,12 @@
   "timeout": 200,
   "ts": 1797734193,
   "cmd": "cd /workspace/nox || exit 1\necho '== selfwrite'; ls -la ops/selfwrite 2>&1 | head -20; cat state/swarm/phase.json 2>&1 | head -c 400; echo; ls state/swarm 2>&1 | head -20\necho '== mandate'; find state ops channel -maxdepth 3 -iname '*mandate*' 2>/dev/null | head -8; for f in $(find state ops -maxdepth 3 -iname '*mandate*.json' 2>/dev/null | head -2); do echo \"[$f]\"; head -c 500 $f; echo; done\necho '== units'; supervisorctl status 2>&1 | grep -iE 'swarm|phase|selfw|evol|pod_|promot|inspect|reserve' | cut -c1-90 | head -20; ls /etc/supervisor/conf.d | grep -iE 'swarm|phase|selfw|evol' | head\necho '== bin'; ls bin | grep -iE 'selfw|evol|swarm|phase|mandate|proposal' | head -20\necho '== print_start json'; timeout 60 python3 bin/nox_print_start.py 2>&1 | python3 -c \"import sys,json; t=sys.stdin.read(); i=t.find('{'); d=json.loads(t[i:]) if i>=0 else {}; d.pop('started_now',None); print(json.dumps(d,ensure_ascii=False)[:1800])\" 2>&1\necho '== pods'; for f in $(ls -t state/pods/*.json state/swarm/pod*.json 2>/dev/null | head -2); do echo \"[$f]\"; head -c 400 $f; echo; done; tail -n 4 logs/nox_pod_0*.log 2>/dev/null | cut -c1-220\necho '== proposals'; ls state/proposals 2>/dev/null | wc -l; ls -t state/proposals 2>/dev/null | head -4\necho '== taskadmin'; python3 - <<'P' 2>&1 | head -8\nimport json,glob,collections\nfor p in glob.glob('/workspace/nox/**/taskadmin*/registry.json',recursive=True)[:1]+glob.glob('/workspace/nox/state/taskadmin/registry.json'):\n    d=json.load(open(p)); it=d if isinstance(d,list) else d.get('tasks',d.get('items',list(d.values())))\n    c=collections.Counter(str(x.get('status')) for x in it if isinstance(x,dict)); print(p,len(it),dict(c.most_common(8))); break\nP\n"
+ },
+ {
+  "id": "k1w-fixbody1797734599",
+  "type": "sh",
+  "timeout": 420,
+  "ts": 1797734599,
+  "cmd": "cd /workspace/nox || exit 1; [ -e channel/STOP ] && { echo STOP; exit 0; }\nY=config/llama-swap-canon-v7.yaml\necho '== litellm nox route'; LC=$(ps -eo cmd | grep -E 'litellm' | grep -v grep | grep -oE '\\-\\-config +[^ ]+' | awk '{print $2}' | head -1); echo \"cfg=$LC\"; grep -n -B2 -A6 -E 'model_name: *\"?nox\"?$' \"$LC\" 2>/dev/null | cut -c1-160 | head -14\necho '== yaml ports'; grep -n -E 'startPort|proxy:|--port' $Y | cut -c1-60,150-240 | head -30\necho '== FIX body port'; cp -p $Y $Y.bak_k1w_$(date +%s)\npython3 - <<'P'\nimport re,io\np='/workspace/nox/config/llama-swap-canon-v7.yaml'; s=open(p).read().split('\\n'); out=[]; inn=False; ch=0\nfor l in s:\n    if re.match(r'^  nox:\\s*$',l): inn=True\n    elif re.match(r'^  \\S',l): inn=False\n    if inn and 'llama-server' in l and '--port 8104' in l:\n        l=l.replace('--port 8104','--port ${PORT}')\n        if '-ngl' not in l: l=l.replace(' -np 6',' -ngl 99 -np 6')\n        ch+=1\n    out.append(l)\nopen(p,'w').write('\\n'.join(out)); print('changed',ch)\nP\ngrep -n -A4 -E '^  nox:' $Y | cut -c1-250\nsupervisorctl restart nox_llama_swap 2>&1 | tail -1; sleep 6\nask(){ curl -s -m ${3:-100} http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -H 'Authorization: Bearer none' -d \"{\\\"model\\\":\\\"$1\\\",\\\"max_tokens\\\":$2,\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"Ответь одним предложением по-русски: кто ты и что умеешь?\\\"}]}\" | python3 -c \"import sys,json; t=sys.stdin.read()\ntry:\n  d=json.loads(t); m=d['choices'][0]['message']; print('OK',repr(m.get('content'))[:220],'| tok',d.get('usage',{}).get('completion_tokens'))\nexcept Exception: print('FAIL',t[:260])\"; }\nfor m in nox cascade bolt mind; do echo \"== $m\"; s=$(date +%s); ask $m 400 110; echo \"sec=$(( $(date +%s)-s )) vram=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader)\"; done\necho '== swap log'; tail -n 6 logs/nox_llama_swap.log | cut -c1-200\necho '== models du'; du -sh models/* 2>/dev/null | sort -rh | head -16; du -sh models/cascade17/* | sort -rh | head -10; du -sh ready_dl_20261219 state/* 2>/dev/null | sort -rh | head -8\necho '== venv_pkg users'; grep -l 'venv_pkg' /etc/supervisor/conf.d/*.conf 2>/dev/null | xargs -n1 basename 2>/dev/null | head -12\necho '== research pkg'; ls /workspace/nox_research/published/NOX_RESEARCH_PUBLISH_PACKAGE 2>&1 | head -40\ndf -h /workspace | tail -1\n"
  }
 ]
