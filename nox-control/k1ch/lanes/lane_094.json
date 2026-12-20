@@ -1,16 +1,16 @@
 [
   {
-    "id": "v6obs1797791417x94a0",
-    "ts": 1797791417,
+    "id": "v6obs1797791462x94a0",
+    "ts": 1797791462,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\nset -eu\nD=state/nox_v6_20261220\nmkdir -p -m 700 \"$D\"\nF=NOX_HELION_UNIFIED_CANON_v6.md\nrclone copyto gdrive:$F \"$D/$F\" --drive-root-folder-id root --retries 1 --low-level-retries 1\necho \"15bce05134a54f2ba5accb396d0d9121b41ecd25e0ebc114d5055d8988825386  $D/$F\" | sha256sum -c -\nsha256sum canon/NOX_*v3.md",
+    "cmd": "cd /workspace/nox || exit 1\nset -eu\nD=state/nox_v6_20261220\nmkdir -p -m 700 \"$D\"\nF=NOX_HELION_UNIFIED_CANON_v6.md\nrclone copyto gdrive:$F \"$D/$F\" --drive-root-folder-id root --retries 3 --low-level-retries 5 --retries-sleep 6s --log-level ERROR 2> \"$D/transfer.log\" || { tail -2 \"$D/transfer.log\"; exit 1; }\necho \"15bce05134a54f2ba5accb396d0d9121b41ecd25e0ebc114d5055d8988825386  $D/$F\" | sha256sum -c -\nsha256sum canon/NOX_*v3.md",
     "timeout": 290
   },
   {
-    "id": "v6obs1797791417x94a1",
-    "ts": 1797791417,
+    "id": "v6obs1797791462x94a1",
+    "ts": 1797791462,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\nfind models voice_models -type f -size +100M -links 1 -printf '%s %p\\n' | sort -rn | awk 'old==$1{print prev;print $0} {old=$1;prev=$0}'|head -42\ngrep -n 'mmproj' config/llama-swap-canon-v7.yaml|cut -c1-220\nls -ld state/nox_v6*",
+    "cmd": "cd /workspace/nox || exit 1\nset -eu\nmkdir -p -m 700 state/nox_v6_20261220\npython3 - <<'PY'\nimport os,hashlib,stat,subprocess,pathlib as p,json,time\nD=p.Path('state/nox_v6_20261220')\ndef digest(f):\n h=hashlib.sha256()\n with f.open('rb') as r:\n  for block in iter(lambda:r.read(8388608),b''): h.update(block)\n return h.hexdigest()\ndef sig(x):\n s=x.lstat()\n return s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns,s.st_uid,s.st_gid,s.st_mode,s.st_nlink\nfor a,b in [\n('models/memory/bge-reranker/model.safetensors','models/extra/bge-reranker-v2-m3/model.safetensors'),\n('models/mx/faster-whisper-large-v3-turbo/model.bin','voice_models/whisper-large-v3-turbo/model.bin'),\n('models/memory/qwen3-embed-0.6b/model.safetensors','models/audio/ace-step-1.5/Qwen3-Embedding-0.6B/model.safetensors'),\n('models/extra/multilingual-e5-large-instruct/model.safetensors','models/ready_20261219/intfloat__multilingual-e5-large-instruct/model.safetensors'),\n('models/voice/qwen3-tts-1.7b/speech_tokenizer/model.safetensors','models/voice/qwen3-tts-0.6b/speech_tokenizer/model.safetensors')]:\n x,y=map(p.Path,(a,b))\n if not all(z.is_file() and z.resolve()==z.absolute() for z in (x,y)): continue\n s,t=sig(x),sig(y)\n if s[2]!=t[2] or s[5:]!=t[5:] or s[-1]!=1 or s[0]!=t[0]:continue\n h=digest(x)\n if h!=digest(y):print('different',b);continue\n busy=subprocess.run(['lsof','--',a,b],capture_output=True)\n if busy.returncode!=1 or busy.stdout or busy.stderr or (s,t)!=(sig(x),sig(y)):print('in use',b);continue\n with (D/'dedup.jsonl').open('a') as log:\n  print(json.dumps([time.time(),a,b,h,s[2]]),file=log,flush=True);os.fsync(log.fileno())\n tmp=y.with_name(y.name+'.link-v6')\n os.link(x,tmp)\n os.replace(tmp,y)\n print('linked',b,s[2],x.samefile(y))\nPY\ndf -B1 /workspace",
     "timeout": 290
   }
 ]
