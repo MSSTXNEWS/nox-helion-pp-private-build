@@ -32,5 +32,12 @@
   "timeout": 150,
   "ts": 1797732252,
   "cmd": "cd /workspace/nox || exit 1; echo '== url'; for f in $(find . -maxdepth 4 -name 'WEB_CHAT_URL*.txt' 2>/dev/null | head -3); do echo \"[$f]\"; head -c 200 $f; echo; done; echo '== check'; timeout 60 python3 bin/nox_print_start.py 2>&1 | python3 -c \"import sys,json; t=sys.stdin.read(); i=t.find('{'); d=json.loads(t[i:]) if i>=0 else {}; d.pop('started_now',None); print(json.dumps(d,ensure_ascii=False)[:1500])\" 2>&1 | head -20; echo '== llm'; curl -s -m 5 http://127.0.0.1:8200/v1/models | head -c 400; echo; nvidia-smi --query-gpu=memory.used --format=csv,noheader; supervisorctl status 2>&1 | grep -cE 'RUNNING'; supervisorctl status 2>&1 | grep -E 'FATAL|BACKOFF' | head -8"
+ },
+ {
+  "id": "k1w-du1797732584",
+  "type": "sh",
+  "timeout": 200,
+  "ts": 1797732584,
+  "cmd": "cd /workspace/nox || exit 1; df -h /workspace | tail -1; du -sh _to_delete _to_delete_20261219 backups backup archive build_a build_k1x dl_files distill_v2 hf_home models/ready_20261219 models/cascade17 /root/.cache /tmp 2>/dev/null | sort -rh | head -14; echo '== big files'; find /workspace/nox -maxdepth 3 -type f -size +2G -printf '%s %p\\n' 2>/dev/null | sort -rn | head -10 | awk '{printf \"%.1fG %s\\n\",$1/1073741824,$2}'"
  }
 ]
