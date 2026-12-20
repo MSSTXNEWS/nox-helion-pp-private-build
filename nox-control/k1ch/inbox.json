@@ -102,5 +102,12 @@
   "timeout": 90,
   "ts": 1797730444,
   "cmd": "cd /workspace/nox 2>/dev/null && { echo '== top'; ls -1 | head -60; echo '== scripts'; ls scripts bin 2>/dev/null | head -60; echo '== up/start'; ls | grep -iE 'up|start|run|supervis|cascad|swarm|roy|dispatch' | head; echo '== models'; du -sh models/* 2>/dev/null | sort -rh | head -15; echo '== patches'; ls patches state 2>/dev/null | head -20; }; echo '== ports'; (ss -ltnp 2>/dev/null || netstat -ltnp 2>/dev/null) | awk 'NR==1||/LISTEN/' | cut -c1-110 | head -25; echo '== ps'; ps -eo pid,etime,cmd --sort=-etime | grep -iE 'llama|python|nox|supervis' | grep -v grep | cut -c1-140 | head -20; echo '== gpu'; nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv,noheader; free -g | head -2; df -h /workspace | tail -1"
+ },
+ {
+  "id": "k1w-pre1797730738",
+  "type": "sh",
+  "timeout": 120,
+  "ts": 1797730738,
+  "cmd": "cd /workspace/nox || exit 1; ls -la bin/nox_activate_247.sh bin/nox_v44_launch_orchestrator.py channel/ACTIVATE_NOX channel/ 2>&1 | head -14; echo '== print_start'; head -40 print_start.sh 2>&1 | cut -c1-160; echo '== preflight'; timeout 60 python3 bin/nox_v44_launch_orchestrator.py --preflight 2>&1 | tail -40 | cut -c1-220"
  }
 ]
