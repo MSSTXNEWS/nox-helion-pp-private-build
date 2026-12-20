@@ -1,1 +1,1 @@
-[{"id": "wr096-1797726616", "type": "sh", "cmd": "cat /tmp/dep.log", "timeout": 30, "ts": 1797726616}, {"id": "ws096-1797726885", "type": "sh", "cmd": "cat /tmp/dep.log", "timeout": 30, "ts": 1797726885}]
+[{"id": "wv096-1797728121", "type": "sh", "cmd": "cat /tmp/dep.log; curl -s -m8 -o /dev/null -w \"ext %{http_code}\\n\" https://partition-casual-prohibited-marilyn.trycloudflare.com/app/", "timeout": 30, "ts": 1797728121}]
