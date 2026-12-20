@@ -4,8 +4,8 @@ echo REPO=$R
 D=/workspace/nox/state/wf2; rm -rf $D; mkdir -p $D
 for i in 00 01 02 03 04 05 06 07 08 09 ; do git -C $R show origin/claude/k1-inbox:nox-control/k1ch/webfinal2/wf2.part.$i >> $D/wf2.tgz; done
 echo SHA=$(sha256sum $D/wf2.tgz|cut -c1-64)
-test "$(sha256sum $D/wf2.tgz|cut -c1-64)" = 69d2f7286463e404ab3b1d8a032400d927d9723af24e471a453198cc80a0f7c6
-B=/workspace/nox/backups/web_pre_1797726812; mkdir -p $B
+test "$(sha256sum $D/wf2.tgz|cut -c1-64)" = c5ad568010fc9984e849b4c26ad2fa1d480c1318a873a199f9c4e291b3ec1a25
+B=/workspace/nox/backups/web_pre_1797727084; mkdir -p $B
 tar czf $B/web_pre.tgz -C /workspace/nox/webserve . && sha256sum $B/web_pre.tgz|cut -c1-16
 tar xzf $D/wf2.tgz -C /workspace/nox/webserve
 echo IDX=$(sha256sum /workspace/nox/webserve/index.html|cut -c1-12) SW=$(sha256sum /workspace/nox/webserve/sw.js|cut -c1-12)
