@@ -1,1 +1,1 @@
-[{"id": "diskchk060-1797728003", "type": "sh", "cmd": "df -h /workspace | tail -1", "timeout": 15, "ts": 1797728003}]
+[{"id": "diskchk060-1797728003", "type": "sh", "cmd": "df -h /workspace | tail -1", "timeout": 15, "ts": 1797728003}, {"id": "fixpre060-1797728070", "type": "sh", "cmd": "bash -s", "timeout": 60, "ts": 1797728070}]
