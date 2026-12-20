@@ -39,5 +39,12 @@
   "timeout": 200,
   "ts": 1797732584,
   "cmd": "cd /workspace/nox || exit 1; df -h /workspace | tail -1; du -sh _to_delete _to_delete_20261219 backups backup archive build_a build_k1x dl_files distill_v2 hf_home models/ready_20261219 models/cascade17 /root/.cache /tmp 2>/dev/null | sort -rh | head -14; echo '== big files'; find /workspace/nox -maxdepth 3 -type f -size +2G -printf '%s %p\\n' 2>/dev/null | sort -rn | head -10 | awk '{printf \"%.1fG %s\\n\",$1/1073741824,$2}'"
+ },
+ {
+  "id": "k1w-junk1797732643",
+  "type": "sh",
+  "timeout": 240,
+  "ts": 1797732643,
+  "cmd": "cd /workspace/nox || exit 1; echo '== before'; df -h /workspace | tail -1; du -sh _to_delete _to_delete_20261219 2>/dev/null; rm -rf _to_delete/* _to_delete_20261219/* 2>&1 | tail -2; pip cache purge 2>&1 | tail -1; rm -rf /root/.cache/pip /tmp/pip-* 2>/dev/null; find /workspace/nox -maxdepth 3 -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null; find /workspace/nox -maxdepth 2 -name '*.log' -size +200M -exec truncate -s 0 {} + 2>/dev/null; echo '== after'; df -h /workspace | tail -1"
  }
 ]
