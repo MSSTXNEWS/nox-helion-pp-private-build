@@ -1,4 +1,4 @@
-name: NOX c300 K1 GENESIS IX bounded state observation
+name: NOX c300 K1 GENESIS IX encrypted GENESIS IX stage
 
 "on":
   push:
@@ -11,7 +11,7 @@ name: NOX c300 K1 GENESIS IX bounded state observation
   workflow_dispatch:
     inputs:
       script:
-        description: Read current GENESIS IX integration paths
+        description: Install pinned code and reuse existing WEB projection
         required: true
         default: k1_genesis_status.sh
         type: choice
@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '41c5df1eb29750eeecd9ab8186134ece45fbdea46011394452bb979c2aa5d3c0',
-              'nox-control/c300/k1_genesis_status.sh': '8d755e8d2637df389dbd03992bdf9ee91445a6a37bb5fca1ab0c60b21ff45f19',
+              'nox-control/c300/run_c300.py': 'c5ce5e7ab28c3438d2e19bb8f3234b6416e1118db671809048307ced8c2b5f2c',
+              'nox-control/c300/k1_genesis_status.sh': '7f63ebc9209defa9afd75c559a16bcb78b5df169201eb80f8063af6eeaa75271',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime.fromisoformat('2026-12-20T23:48:38+00:00')
+          not_after = datetime.datetime.fromisoformat('2026-12-20T23:58:20+00:00')
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -132,12 +132,12 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-20T23:48:38Z',
+              'not_after_utc': '2026-12-20T23:58:20Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Observe existing K1 services and source identity
+      - name: Install exact encrypted GENESIS IX sources and read back
         env:
           NOX2: ${{ secrets.NOX2 }}
           C300: k1_genesis_status.sh
