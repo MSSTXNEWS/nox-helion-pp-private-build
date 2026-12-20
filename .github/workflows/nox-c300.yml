@@ -1,4 +1,4 @@
-name: NOX c300 K1 GENESIS IX GENESIS IX existing WEB hookup and service observation
+name: NOX c300 K1 GENESIS IX GENESIS IX existing bus projection and 100-channel staging
 
 "on":
   push:
@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '132363f401df172cf3898f9539985e3fa8110c0b9237d54185af120e521b4be4',
-              'nox-control/c300/k1_genesis_status.sh': 'a4f0559ecd510fed4287e820d7b22d1b5497e497f014693a2e55d169d6fb2b41',
+              'nox-control/c300/run_c300.py': '7fb024285212837faed9d2da1d0bff18abc190c5bba9ac37ac51cc4b9359882f',
+              'nox-control/c300/k1_genesis_status.sh': '8b011875ad850048895b842f62264045c67e6f978c9c9e4bc9992632d8beabec',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime.fromisoformat('2026-12-21T00:01:17+00:00')
+          not_after = datetime.datetime.fromisoformat('2026-12-21T00:05:55+00:00')
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -132,12 +132,12 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-21T00:01:17Z',
+              'not_after_utc': '2026-12-21T00:05:55Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Bind existing static WEB view and read relevant service sources
+      - name: Install parallel stage and restart existing bus once; inspect actual work
         env:
           NOX2: ${{ secrets.NOX2 }}
           C300: k1_genesis_status.sh
