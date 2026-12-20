@@ -60,5 +60,12 @@
   "timeout": 60,
   "ts": 1797733137,
   "cmd": "date -u; uptime; nvidia-smi --query-gpu=memory.used --format=csv,noheader; df -h /workspace | tail -1"
+ },
+ {
+  "id": "k1w-find1797733190",
+  "type": "sh",
+  "timeout": 280,
+  "ts": 1797733190,
+  "cmd": "df -h /workspace | tail -1; echo '== /workspace lvl1'; du -xsh /workspace/* /workspace/.[a-zA-Z]* 2>/dev/null | sort -rh | head -14; echo '== nox lvl1 (всё)'; du -xsh /workspace/nox/* /workspace/nox/.[a-zA-Z]* 2>/dev/null | sort -rh | head -22; echo '== big files >5G'; find /workspace -xdev -type f -size +5G -printf '%s %p\\n' 2>/dev/null | sort -rn | head -15 | awk '{printf \"%.1fG %s\\n\",$1/1073741824,$2}'; echo '== other mounts'; df -h 2>/dev/null | grep -vE 'tmpfs|overlay|shm' | head -6"
  }
 ]
