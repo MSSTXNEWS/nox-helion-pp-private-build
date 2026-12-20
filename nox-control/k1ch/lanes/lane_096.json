@@ -1,23 +1,9 @@
 [
   {
-    "id": "v6obs1797791290x96a0",
-    "ts": 1797791290,
+    "id": "v6obs1797791371x96a0",
+    "ts": 1797791371,
     "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\nhead -100 services/nox_svc/bus.py\nhead -60 ops/mind_bus.py\nls -l canon | head -15\nls -l state/*canon* | head -16",
-    "timeout": 290
-  },
-  {
-    "id": "v6obs1797791290x96a1",
-    "ts": 1797791290,
-    "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\ndu -sh /root/.cache/{pip,huggingface} /root/.npm models/*/.cache 2>/dev/null\nfind . -xdev -type f -size +100M -links 1 -printf '%s %p\\n' | sort -rn | awk 'old==$1{print prev;print $0} {old=$1;prev=$0}' | head -40\nfind . -xdev -type f \\( -name '*.incomplete' -o -name '*.part' \\) -mtime +1 -size +1M | head\nls -lah /workspace/nox/state/k1z | head\ncat /etc/supervisor/conf.d/nox_svc_bus.conf | grep -E '^command|^directory|^stdout'",
-    "timeout": 290
-  },
-  {
-    "id": "v6obs1797791290x96a2",
-    "ts": 1797791290,
-    "type": "sh",
-    "cmd": "cd /workspace/nox || exit 1\nls -la services/nox_svc | head -45\ngrep -nE 'model_name:|api_base: http://127' proxy/config.yaml | cut -c1-75 |head -60\ngrep -E '^  [a-zA-Z0-9_-]+:|\\.gguf' config/llama-swap-canon-v7.yaml | cut -c1-160 | head -55\nrclone lsf k1drive: --max-depth 1 --include 'NOX_HELION_UNIFIED_CANON_v6.md' | head",
+    "cmd": "cd /workspace/nox || exit 1\nls -ld venv_accel/bin/python\ngrep -E '^(directory|command|startsecs|stopwaitsecs)' /etc/supervisor/conf.d/nox_{svc_bus,247_watchdog,living_mind,swarm_247}.conf | cut -c1-160\nls -lh models/cascade17/BODY/\nls -1 services/nox_core | head -40\nls -1 state |grep -E '^k1w|^k1z|relaunch|restart_order' |head -40\nls -1 accel/nox_codec/\nls -l /workspace/nox/state/mind/bus.off\ndf -B1 /workspace/nox\nwhich lsof\nfind /workspace/nox -maxdepth 3 -name '*bus*.sock' -o -name '*bus*.json' | head -15",
     "timeout": 290
   }
 ]
