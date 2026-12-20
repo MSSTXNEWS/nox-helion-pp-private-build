@@ -18,5 +18,12 @@
   "timeout": 90,
   "ts": 1797731676,
   "cmd": "cd /workspace/nox || exit 1; echo '== print_start.py'; wc -l bin/nox_print_start.py; sed -n 1,45p bin/nox_print_start.py | cut -c1-170; echo '== help'; timeout 30 python3 bin/nox_print_start.py --help 2>&1 | head -25 | cut -c1-170; echo '== cascade'; ls cascade | head -25; ls bin | grep -iE 'cascade|swarm|roy|start|up|svod|swap' | head -25; echo '== supervisor conf'; ls deploy/supervisor 2>/dev/null | head -20"
+ },
+ {
+  "id": "k1w-go1797731875",
+  "type": "sh",
+  "timeout": 280,
+  "ts": 1797731875,
+  "cmd": "cd /workspace/nox || exit 1; echo '== PRINT_START'; timeout 200 python3 bin/nox_print_start.py 2>&1 | tail -45 | cut -c1-230; echo '== sup'; supervisorctl status 2>&1 | grep -E 'nox_' | cut -c1-110 | head -30; nvidia-smi --query-gpu=memory.used --format=csv,noheader; df -h /workspace | tail -1; echo '== web'; ls ops/web_chat_auth 2>/dev/null | head; for f in ops/web_chat_auth/*url* state/web_chat_url* ; do [ -f \"$f\" ] && { echo \"[$f]\"; head -c 300 \"$f\"; echo; }; done 2>/dev/null; ls webserve | head -12; curl -s -o /dev/null -w 'web8080=%{http_code}\\n' http://127.0.0.1:8081/ 2>&1"
  }
 ]
