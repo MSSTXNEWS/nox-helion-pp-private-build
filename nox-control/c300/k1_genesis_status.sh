@@ -15,7 +15,7 @@ def encrypt(raw):
   f.write(public);f.flush()
   wrapped=openssl(['pkeyutl','-encrypt','-pubin','-inkey',f.name,'-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256','-pkeyopt','rsa_mgf1_md:sha256'],key+iv+mac)
  cipher=openssl(['enc','-aes-256-cbc','-e','-nosalt','-K',key.hex(),'-iv',iv.hex()],raw)
- env={'schema':'nox.aci.confidential-transport.v1','context':'NOX_CHANNEL_REPLY_V1:v78-k1-bindings-1797810733','recipient_public_sha256':sha(public),'plaintext_sha256':sha(raw),'plaintext_bytes':len(raw),'encrypted_key_b64':base64.b64encode(wrapped).decode(),'ciphertext_b64':base64.b64encode(cipher).decode()}
+ env={'schema':'nox.aci.confidential-transport.v1','context':'NOX_CHANNEL_REPLY_V1:v78-k1-pareto-1797811591','recipient_public_sha256':sha(public),'plaintext_sha256':sha(raw),'plaintext_bytes':len(raw),'encrypted_key_b64':base64.b64encode(wrapped).decode(),'ciphertext_b64':base64.b64encode(cipher).decode()}
  env['hmac_sha256']=hmac.new(mac,canonical(env),hashlib.sha256).hexdigest()
  return env
 # encrypted package + existing K1 native key, no secret export
@@ -63,43 +63,36 @@ def synced_replace(f,raw,old,backup):
   if os.path.exists(tmp):os.unlink(tmp)
  if read_target(f)!=raw:raise RuntimeError('WEB_READBACK')
 
-ENVELOPE={'schema': 'nox.aci.confidential-transport.v1', 'context': 'NOX_V78_READONLY_BINDING_AUDIT_20261221', 'recipient_public_sha256': '9439b444f21e310b8659c0b34a3a17de9f7efd6e2783a283bbdc68a97ffdfa7c', 'plaintext_sha256': 'b81f01d31bb8fb6897dd4745b6add5524cf186584e7b42c8d1fd8f99ebf49295', 'plaintext_bytes': 56, 'encrypted_key_b64': 'mNh+YEGmVt0nheb4gqa6KqnZX78aOi2xhp/iz0hvMBpYfgo5XoSHpcNJZEsT7Fto7TRf3fecNVfENaMkx6KxvkNV99cKOquZwcX1kUNnqkFV1hxAsgkRcdlpYNflrguVRYH8Iv3TnPvY8NZgSKmGd5zdGUIh27wRfaH1wVZxzCRhpIP6FpLrSBDXkDUQwljz8i2A/NigGboEfJuIr01WYNWYhVoBOEj/MrQFYHziFUeuhmO+8HA8qISsi6Ccoojf84S/vDiEwL1ONTrdmYkunzxqV5UhK6Z7DjIjk3OkvCoStX/5suh47p/PkEv6q+46Ta7xEp8KgBUmptdlTmbnj9oXzB2KLnPNueTtth2O8Cz3Q0QeOwoksRdu3wOwq+JwNsq13gY/WHONhD2ajVLEZJAoPllazie1DXym7lA727xe5oEgRx8HFFvyH7fJnV+5Ibx14fOnYyX3+giKrmGMorWQK32xnPXizTIaVRC6yVVNTUcdNpKKrAkvHUdgru3p', 'ciphertext_b64': '3IJnKOWpla+uOmYoM+2Elk2cmgR0zYvXSNKhLr2MCtg1Ig33qF39uqaINLnq2NqyOBojeanGZEhT8XpYKAoiNw==', 'hmac_sha256': '29209b9332fa8029502c0c8c4d151f751011d0dde687a341bd382b2eb5d338de'}
-DEADLINE=1797813660
-
-import sqlite3,collections
-if os.geteuid()!=0 or socket.gethostname()!='196be165daab' or time.time()>=DEADLINE or sha(pathlib.Path('/proc/sys/kernel/random/boot_id').read_bytes().strip())!='532f99aa8d7c7e19f024e2ed64c4758bf41d8dee4b90321eeef544adb6466dc6': raise RuntimeError('IDENTITY')
-if pathlib.Path('/workspace/nox/channel/STOP').exists(): raise RuntimeError('STOP_ACTIVE')
-root=pathlib.Path('/workspace/nox');out={'db':{},'files':{},'services':{},'taskadmin':{}}
+DEADLINE=1797813991
+REQUEST_ID='v78-k1-pareto-1797811591'
+import sqlite3,ast,collections
+root=pathlib.Path('/workspace/nox')
+if os.geteuid()!=0 or socket.gethostname()!='196be165daab' or time.time()>=DEADLINE or sha(pathlib.Path('/proc/sys/kernel/random/boot_id').read_bytes().strip())!='532f99aa8d7c7e19f024e2ed64c4758bf41d8dee4b90321eeef544adb6466dc6':raise RuntimeError('IDENTITY')
+out={'state':'OBSERVED','repair':'NONE','edge_candidates':{},'swarm':{},'owner':{}}
 try:
- db=root/'state/memory/s03_unified_mind.sqlite'; con=sqlite3.connect(db.as_uri()+'?mode=ro',uri=True,timeout=3)
- for name,sql in con.execute("select name,sql from sqlite_master where type='table' order by name"):
-  low=name.lower()
-  if any(k in low for k in ('super','edge','genesis','canon','require','combank','receipt','task')):
-   q='"'+name.replace('"','""')+'"'; n=con.execute('select count(*) from '+q).fetchone()[0]
-   cols=[r[1] for r in con.execute('pragma table_info('+q+')')]
-   out['db'][name]={'n':n,'cols':cols[:40]}
+ if (root/'channel/STOP').exists():raise RuntimeError('STOP_ACTIVE')
+ con=sqlite3.connect((root/'state/memory/s03_unified_mind.sqlite').as_uri()+'?mode=ro',uri=True,timeout=3)
+ n=con.execute('SELECT COUNT(*) FROM v132_supercode_tasks').fetchone()[0];out['supercode_rows']=n
+ for name, in con.execute("SELECT name FROM sqlite_master WHERE type='table'"):
+  q='"'+name.replace('"','""')+'"';cols=[r[1] for r in con.execute('PRAGMA table_info('+q+')')]
+  if ('source_id' in cols and 'target_id' in cols) or ('src' in cols and 'dst' in cols) or 'graph' in name.lower() or 'edge' in name.lower():
+   out['edge_candidates'][name]={'n':con.execute('SELECT COUNT(*) FROM '+q).fetchone()[0],'cols':cols}
  con.close()
-except Exception as e:out['db_error']=type(e).__name__
-for base in ('state','services','agent','organs','config'):
- b=root/base
- if not b.exists():continue
- for pat in ('*supercode*','*edgeir*','*genesis*contract*','*world_contracts*','*v78*'):
+ f=root/'services/nox_core/nox_v78_grand_registry_and_live_activator.py';old=read_target(f)
+ oldname=b'_tbl_count(con, "v132_supercode_4524")';newname=b'_tbl_count(con, "v132_supercode_tasks")'
+ if old is not None and sha(old)=='2317da61ee0d899f9d3048acd79718f30967629f86a5636aa012ceb6cca83355' and n==4524 and old.count(oldname)==1:
+  new=old.replace(oldname,newname,1);ast.parse(new)
+  if (root/'channel/STOP').exists():raise RuntimeError('STOP_ACTIVE')
+  synced_replace(f,new,old,root/'state/ops/v78_supercode_2317da61.previous.py');out['repair']='V78_SUPERCODE_TABLE_BOUND';out['sha256']=sha(read_target(f))
+ elif old is not None and newname in old:out['repair']='ALREADY_BOUND'
+ else:out['repair']='PREIMAGE_OR_ANCHOR_CHANGED';out['sha256']=sha(old) if old else None
+ for name,keys in [('state/task_admin/status.json',['counts','native_accepted_count','recovery_observations','owner_epoch']),('state/swarm/channels_100_status.json',['worker_cap','workers_cap','rate_tasks_per_min','real_done_ok','done_total']),('state/task_admin/genesis.status.json',['availability','counts','reason'])]:
   try:
-   for f in b.rglob(pat):
-    if f.is_file() and not f.is_symlink() and f.stat().st_size<5_000_000:
-     rel=str(f.relative_to(root));out['files'][rel]={'bytes':f.stat().st_size,'sha256':sha(f.read_bytes())}
-     if len(out['files'])>120:break
-  except Exception:pass
-for svc in ('nox_task_admin','nox_self_integrate','nox_v7_api','nox_web_server','nox_swarm_100ch'):
- r=subprocess.run(['supervisorctl','status',svc],capture_output=True,text=True,timeout=5);out['services'][svc]=r.stdout.strip()[:400]
- if svc in ('nox_task_admin','nox_self_integrate'):
-  pid=subprocess.run(['supervisorctl','pid',svc],capture_output=True,text=True).stdout.strip()
-  if pid.isdigit():
-   try:out['services'][svc+'_argv']=[os.fsdecode(x)[:250] for x in pathlib.Path('/proc/'+pid+'/cmdline').read_bytes().split(b'\\0') if x][:20]
-   except Exception:pass
-for n in ('state/task_admin/genesis.status.json','state/task_admin/status.json','state/task_admin/component_routes.v5.json','state/task_admin/admission_pause.v6.json'):
- try:out['taskadmin'][n]=json.loads((root/n).read_text())
- except Exception as e:out['taskadmin'][n]={'error':type(e).__name__}
-print('NOX_K1_GENESIS_STATUS '+json.dumps({'request_id':'v78-k1-bindings-1797810733','envelope':encrypt(zlib.compress(canonical(out)))},sort_keys=True,separators=(',',':')))
-
+   data=json.loads((root/name).read_text()); out['owner'][name]={k:data.get(k) for k in keys if k!='recovery_observations'}
+  except Exception as e:out['owner'][name]={'error':type(e).__name__}
+ for svc in ('nox_task_admin','nox_self_integrate','nox_swarm_100ch','nox_svc_bus','nox_svc_selfimprove'):
+  r=subprocess.run(['supervisorctl','status',svc],capture_output=True,text=True,timeout=5);out['swarm'][svc]=r.stdout.strip()[:250]
+ out['state']='NATIVE_COMPLETE'
+except Exception as e:out['state']='NATIVE_INCOMPLETE';out['error']=type(e).__name__;out['reason']=str(e)[:120] if isinstance(e,RuntimeError) else None
+print('NOX_K1_GENESIS_STATUS '+json.dumps({'request_id':REQUEST_ID,'envelope':encrypt(zlib.compress(canonical(out)))},sort_keys=True,separators=(',',':')))
 PYTHON
