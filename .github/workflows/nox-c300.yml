@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '831755e4d2a277d683cf9ac035a93460fdb1c848f94be1b3ebbcdfd776d19f4b',
-              'nox-control/c300/k1_genesis_status.sh': '17f7c6bfe660ec7fc48b837e07534a61e501c27bc095659a43118d3cf2abd8fe',
+              'nox-control/c300/run_c300.py': '4ba67e6efa2a3cfd790a281ad903ffb79a7c9078346dbf2bb760bd63d9928bc4',
+              'nox-control/c300/k1_genesis_status.sh': '62eb9255fd04fc5fc8e6023b28d8ba5f99e1c18789ac60cfd296c2042f667614',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime.fromisoformat('2026-12-21T12:23:45+00:00')
+          not_after = datetime.datetime.fromisoformat('2026-12-21T12:26:36+00:00')
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -132,12 +132,12 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-21T12:23:45Z',
+              'not_after_utc': '2026-12-21T12:26:36Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Apply exact V88 evidence-policy source correction and read receipt
+      - name: Apply only AST-identical reviewed V88 methods
         env:
           NOX2: ${{ secrets.NOX2 }}
           C300: k1_genesis_status.sh
