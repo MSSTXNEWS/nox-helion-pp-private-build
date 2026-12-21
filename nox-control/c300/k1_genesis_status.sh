@@ -15,7 +15,7 @@ def encrypt(raw):
   f.write(public);f.flush()
   wrapped=openssl(['pkeyutl','-encrypt','-pubin','-inkey',f.name,'-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256','-pkeyopt','rsa_mgf1_md:sha256'],key+iv+mac)
  cipher=openssl(['enc','-aes-256-cbc','-e','-nosalt','-K',key.hex(),'-iv',iv.hex()],raw)
- env={'schema':'nox.aci.confidential-transport.v1','context':'NOX_CHANNEL_REPLY_V1:v78-k1-pareto-1797811591','recipient_public_sha256':sha(public),'plaintext_sha256':sha(raw),'plaintext_bytes':len(raw),'encrypted_key_b64':base64.b64encode(wrapped).decode(),'ciphertext_b64':base64.b64encode(cipher).decode()}
+ env={'schema':'nox.aci.confidential-transport.v1','context':'NOX_CHANNEL_REPLY_V1:v78-k1-edge-1797852609','recipient_public_sha256':sha(public),'plaintext_sha256':sha(raw),'plaintext_bytes':len(raw),'encrypted_key_b64':base64.b64encode(wrapped).decode(),'ciphertext_b64':base64.b64encode(cipher).decode()}
  env['hmac_sha256']=hmac.new(mac,canonical(env),hashlib.sha256).hexdigest()
  return env
 # encrypted package + existing K1 native key, no secret export
@@ -63,8 +63,8 @@ def synced_replace(f,raw,old,backup):
   if os.path.exists(tmp):os.unlink(tmp)
  if read_target(f)!=raw:raise RuntimeError('WEB_READBACK')
 
-DEADLINE=1797813991
-REQUEST_ID='v78-k1-pareto-1797811591'
+DEADLINE=1797855009
+REQUEST_ID='v78-k1-edge-1797852609'
 import sqlite3,ast,collections
 root=pathlib.Path('/workspace/nox')
 if os.geteuid()!=0 or socket.gethostname()!='196be165daab' or time.time()>=DEADLINE or sha(pathlib.Path('/proc/sys/kernel/random/boot_id').read_bytes().strip())!='532f99aa8d7c7e19f024e2ed64c4758bf41d8dee4b90321eeef544adb6466dc6':raise RuntimeError('IDENTITY')
@@ -72,18 +72,18 @@ out={'state':'OBSERVED','repair':'NONE','edge_candidates':{},'swarm':{},'owner':
 try:
  if (root/'channel/STOP').exists():raise RuntimeError('STOP_ACTIVE')
  con=sqlite3.connect((root/'state/memory/s03_unified_mind.sqlite').as_uri()+'?mode=ro',uri=True,timeout=3)
- n=con.execute('SELECT COUNT(*) FROM v132_supercode_tasks').fetchone()[0];out['supercode_rows']=n
+ n=con.execute('SELECT COUNT(*) FROM v132_typed_links').fetchone()[0];out['edge_rows']=n;out['supercode_rows']=con.execute('SELECT COUNT(*) FROM v132_supercode_tasks').fetchone()[0];out['edge_states']=dict(con.execute('SELECT link_status,COUNT(*) FROM v132_typed_links GROUP BY link_status'))
  for name, in con.execute("SELECT name FROM sqlite_master WHERE type='table'"):
   q='"'+name.replace('"','""')+'"';cols=[r[1] for r in con.execute('PRAGMA table_info('+q+')')]
   if ('source_id' in cols and 'target_id' in cols) or ('src' in cols and 'dst' in cols) or 'graph' in name.lower() or 'edge' in name.lower():
    out['edge_candidates'][name]={'n':con.execute('SELECT COUNT(*) FROM '+q).fetchone()[0],'cols':cols}
  con.close()
  f=root/'services/nox_core/nox_v78_grand_registry_and_live_activator.py';old=read_target(f)
- oldname=b'_tbl_count(con, "v132_supercode_4524")';newname=b'_tbl_count(con, "v132_supercode_tasks")'
- if old is not None and sha(old)=='2317da61ee0d899f9d3048acd79718f30967629f86a5636aa012ceb6cca83355' and n==4524 and old.count(oldname)==1:
+ oldname=b'_tbl_count(con, "v132_edges_22620")';newname=b'_tbl_count(con, "v132_typed_links")'
+ if old is not None and sha(old)=='813a007fa0eab10f51add5070fb9cddab860494411ffb6bfb38110ca0661250e' and n==22620 and old.count(oldname)==1:
   new=old.replace(oldname,newname,1);ast.parse(new)
   if (root/'channel/STOP').exists():raise RuntimeError('STOP_ACTIVE')
-  synced_replace(f,new,old,root/'state/ops/v78_supercode_2317da61.previous.py');out['repair']='V78_SUPERCODE_TABLE_BOUND';out['sha256']=sha(read_target(f))
+  synced_replace(f,new,old,root/'state/ops/v78_edge_813a007f.previous.py');out['repair']='V78_EDGE_TABLE_BOUND';out['sha256']=sha(read_target(f))
  elif old is not None and newname in old:out['repair']='ALREADY_BOUND'
  else:out['repair']='PREIMAGE_OR_ANCHOR_CHANGED';out['sha256']=sha(old) if old else None
  for name,keys in [('state/task_admin/status.json',['counts','native_accepted_count','recovery_observations','owner_epoch']),('state/swarm/channels_100_status.json',['worker_cap','workers_cap','rate_tasks_per_min','real_done_ok','done_total']),('state/task_admin/genesis.status.json',['availability','counts','reason'])]:
