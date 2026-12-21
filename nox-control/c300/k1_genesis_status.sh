@@ -15,7 +15,7 @@ def encrypt(raw):
   f.write(public);f.flush()
   wrapped=openssl(['pkeyutl','-encrypt','-pubin','-inkey',f.name,'-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256','-pkeyopt','rsa_mgf1_md:sha256'],key+iv+mac)
  cipher=openssl(['enc','-aes-256-cbc','-e','-nosalt','-K',key.hex(),'-iv',iv.hex()],raw)
- env={'schema':'nox.aci.confidential-transport.v1','context':'NOX_CHANNEL_REPLY_V1:k1-g32-audit-1797888281','recipient_public_sha256':sha(public),'plaintext_sha256':sha(raw),'plaintext_bytes':len(raw),'encrypted_key_b64':base64.b64encode(wrapped).decode(),'ciphertext_b64':base64.b64encode(cipher).decode()}
+ env={'schema':'nox.aci.confidential-transport.v1','context':'NOX_CHANNEL_REPLY_V1:k1-swarm-capacity-audit-1797890370','recipient_public_sha256':sha(public),'plaintext_sha256':sha(raw),'plaintext_bytes':len(raw),'encrypted_key_b64':base64.b64encode(wrapped).decode(),'ciphertext_b64':base64.b64encode(cipher).decode()}
  env['hmac_sha256']=hmac.new(mac,canonical(env),hashlib.sha256).hexdigest()
  return env
 
@@ -68,8 +68,8 @@ def synced_replace(f,raw,old,backup):
 
 ENVELOPE={'schema': 'nox.aci.confidential-transport.v1', 'context': 'NOX_STEP0_CARD_PREFLIGHT_20261221', 'recipient_public_sha256': '9439b444f21e310b8659c0b34a3a17de9f7efd6e2783a283bbdc68a97ffdfa7c', 'plaintext_sha256': '7ea9b31bbc02fcfc78d2f1864ddc618fef4a4c5426f66e242e142b403a58decb', 'plaintext_bytes': 2234, 'encrypted_key_b64': 'EJ0JRowLlOfWOr8Uqo7ejBsMJkhH1Z9LFR7tgQUns7n5xAzb768FQZIN3r2llcLlVRtWm1sh4XKir3i+5//St9bybF/4zrP06yYf2/YcdOFDtVYzYNJhlCrUdGiCeCl+MDjv7/sOw9yQGcw5NY9fq+/6EaD7vxmYvzIxoDYUWgjiQrhqeCj6vKYHfAkEa718uQfrKuunG5lIcVU4uaZwd2WLmhqsweHrcbtxJ2ZgjOCKvjsrHzaR/SXh830NbwnEozOZpPKfVvuR27agsU8mqqY9752DfWXtCLad0Y42GpbcMfsT/h/H6XgcRO8Ylc7zv1fsORbAYNw4/BiZUu9D/1P3+cF1otvdC2vRihJDOgkXbMygYFKQz+0ckmeVnrVbBv3MMEjE+dfgS8DkYE6FdMmBTeibgcSulCL6pPU/vf9/C7c0bePFJHpnFMeVHK0xp7BvmxdbCyec/r5rR7pS00MRDVYMbCVE4iUUctKncHf7OrBy1MCArGEqWYBdI3ur', 'ciphertext_b64': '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', 'hmac_sha256': '1c388087850d375db99cdd3b0b1889b2a96a0d39e9db0e0d5c4a8ed89fc4933f'}
 
-DEADLINE=1797890081
-REQUEST_ID='k1-g32-audit-1797888281'
+DEADLINE=1797891570
+REQUEST_ID='k1-swarm-capacity-audit-1797890370'
 
 import ast,collections,sqlite3,shutil
 root=pathlib.Path('/workspace/nox')
@@ -117,6 +117,32 @@ try:
  out['edge']={'supercode':con.execute('SELECT COUNT(*) FROM v132_supercode_tasks').fetchone()[0],'typed_links':con.execute('SELECT COUNT(*) FROM v132_typed_links').fetchone()[0],'status_counts':dict(con.execute('SELECT link_status,COUNT(*) FROM v132_typed_links GROUP BY link_status'))}
  con.close()
 except Exception as e:out['edge']={'error':type(e).__name__}
+
+# Read-only verification of the currently deployed files; never import their code.
+out['v109_files']={}
+for rel in ('services/nox_core/nox_v109_genesis_xxxii_sovereign_ecosystem.py','services/nox_core/nox_v72_unified_mind_orchestrator.py','config/policies/genesis_xxxii_runtime.yaml'):
+ f=root/rel
+ try:
+  if f.is_symlink() or f.stat().st_size>2*2**20:raise ValueError('FILE')
+  raw=f.read_bytes()
+  out['v109_files'][rel]={'present':True,'sha256':sha(raw),'v109_ref':b'nox_v109_genesis_xxxii_sovereign_ecosystem' in raw}
+ except Exception as e:out['v109_files'][rel]={'present':False,'error':type(e).__name__}
+out['governor']={}
+try:
+ f=root/'state/omni/governor_live.json'
+ g=json.loads(f.read_text())
+ out['governor']={k:g.get(k) for k in ('cpu_pct','stop_file','chat_busy','draw_busy','reserves_ok')}
+ out['governor']['age_sec']=round(time.time()-f.stat().st_mtime,2)
+except Exception as e:out['governor']={'error':type(e).__name__}
+out['package_metadata']={}
+import importlib.metadata
+for name in ('docling','pymc','river','jsonschema'):
+ try:out['package_metadata'][name]=importlib.metadata.version(name)
+ except importlib.metadata.PackageNotFoundError:out['package_metadata'][name]=None
+out['affinity_cpu_count']=len(os.sched_getaffinity(0))
+try:out['cpu_max']=pathlib.Path('/sys/fs/cgroup/cpu.max').read_text().strip()
+except OSError:pass
+
 # No productive load is admitted by this audit. Actual Owner lease/permit must be established separately.
 print('NOX_K1_GENESIS_STATUS '+json.dumps({'request_id':REQUEST_ID,'envelope':encrypt(zlib.compress(canonical(out)))},sort_keys=True,separators=(',',':')))
 PYTHON
