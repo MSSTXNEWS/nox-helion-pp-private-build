@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '3219ee872235676e2ff7d1a62f67f5e65f715845de9a2d367163aaefbf1449b6',
-              'nox-control/c300/k1_genesis_status.sh': '15582b2e7b132e6e5b237f44987bbc973640e0a171df78a55cd298673b0ac9c6',
+              'nox-control/c300/run_c300.py': '980f9584c7e7fa4ee40f274e0df71f2492ca9bcff103a9928ebddfbfd4b9b4c1',
+              'nox-control/c300/k1_genesis_status.sh': '61a75d0ad7c10ccd98ac7e41650606980d095fb1954e60b31e105b915cdb6124',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime.fromisoformat('2026-12-21T22:32:51+00:00')
+          not_after = datetime.datetime.fromisoformat('2026-12-21T23:00:53+00:00')
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -137,7 +137,7 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Apply bounded guard only (no task admission)
+      - name: Install one-shot canonical reconciliation (no task admission)
         env:
           NOX2: ${{ secrets.NOX2 }}
           C300: k1_genesis_status.sh
