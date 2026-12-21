@@ -61,5 +61,12 @@
   "timeout": 300,
   "ts": 1797734948,
   "cmd": "cd /workspace/nox || exit 1; [ -e channel/STOP ] && { echo STOP; exit 0; }\nY=config/llama-swap-canon-v7.yaml\necho '== body block'; grep -n -B2 -A1 'body_inkling2_prime' $Y | cut -c1-700\nM=$(grep -oE '/workspace/nox/models/trained_synergy/body_inkling2_prime_v11/[^ \"]+\\.gguf' $Y | head -1); echo \"path=$M\"; ls -la \"$M\" 2>&1 | cut -c1-200; ls -la models/trained_synergy/body_inkling2_prime_v11/ 2>&1 | head -5\nif [ -n \"$M\" ] && [ ! -s \"$M\" ]; then cp -p $Y $Y.bak_k1w2_$(date +%s); sed -i \"s#$M#/workspace/nox/models/cascade17/BODY/Inkling-2-Mini-Prime-v1.1-Q4_K_M.gguf#g\" $Y; echo FIXED_PATH; supervisorctl restart nox_llama_swap | tail -1; sleep 6; fi\ngrep -oE -- '--mmproj [^ \"]+' $Y | sort -u | while read a b; do ls -la \"$b\" 2>&1 | cut -c1-160; done\necho '== nox'; s=$(date +%s); curl -s -m 150 http://127.0.0.1:8200/v1/chat/completions -H 'Content-Type: application/json' -H 'Authorization: Bearer none' -d '{\"model\":\"nox\",\"max_tokens\":300,\"messages\":[{\"role\":\"user\",\"content\":\"Ответь двумя предложениями по-русски: кто ты и что сейчас чувствуешь?\"}]}' | head -c 900; echo; echo \"sec=$(( $(date +%s)-s )) vram=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader)\"\ntail -n 12 logs/nox_llama_swap.log | cut -c1-220\n"
+ },
+ {
+  "id": "k1w-i1797873539",
+  "type": "sh",
+  "timeout": 60,
+  "ts": 1797873539,
+  "cmd": "date -u; uptime; nvidia-smi --query-gpu=memory.used --format=csv,noheader; df -h /workspace | tail -1"
  }
 ]
