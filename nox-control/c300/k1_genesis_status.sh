@@ -15,7 +15,7 @@ def encrypt(raw):
   f.write(public);f.flush()
   wrapped=openssl(['pkeyutl','-encrypt','-pubin','-inkey',f.name,'-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256','-pkeyopt','rsa_mgf1_md:sha256'],key+iv+mac)
  cipher=openssl(['enc','-aes-256-cbc','-e','-nosalt','-K',key.hex(),'-iv',iv.hex()],raw)
- env={'schema':'nox.aci.confidential-transport.v1','context':'NOX_CHANNEL_REPLY_V1:v78-k1-ops-1797853020','recipient_public_sha256':sha(public),'plaintext_sha256':sha(raw),'plaintext_bytes':len(raw),'encrypted_key_b64':base64.b64encode(wrapped).decode(),'ciphertext_b64':base64.b64encode(cipher).decode()}
+ env={'schema':'nox.aci.confidential-transport.v1','context':'NOX_CHANNEL_REPLY_V1:v78-k1-models-1797853159','recipient_public_sha256':sha(public),'plaintext_sha256':sha(raw),'plaintext_bytes':len(raw),'encrypted_key_b64':base64.b64encode(wrapped).decode(),'ciphertext_b64':base64.b64encode(cipher).decode()}
  env['hmac_sha256']=hmac.new(mac,canonical(env),hashlib.sha256).hexdigest()
  return env
 # encrypted package + existing K1 native key, no secret export
@@ -63,58 +63,48 @@ def synced_replace(f,raw,old,backup):
   if os.path.exists(tmp):os.unlink(tmp)
  if read_target(f)!=raw:raise RuntimeError('WEB_READBACK')
 
-DEADLINE=1797855420
-REQUEST_ID='v78-k1-ops-1797853020'
-import sqlite3,collections,shutil,re,sys
+DEADLINE=1797855559
+REQUEST_ID='v78-k1-models-1797853159'
+import collections,sqlite3,re
 root=pathlib.Path('/workspace/nox')
 if os.geteuid()!=0 or socket.gethostname()!='196be165daab' or time.time()>=DEADLINE or sha(pathlib.Path('/proc/sys/kernel/random/boot_id').read_bytes().strip())!='532f99aa8d7c7e19f024e2ed64c4758bf41d8dee4b90321eeef544adb6466dc6':raise RuntimeError('IDENTITY')
-out={'state':'OBSERVED','source':{},'files':{},'status':{},'cleanup':{'removed':0,'bytes':0}}
-def statj(rel,keys):
+out={'files':{},'state':'NATIVE_COMPLETE','db':{}}
+for rel in ['config/canon_models_live_status.json','config/download_catalog.v5.json','config/model_assets.v5.json','config/model_assets.delta_20261219.json','config/trained_download_wave38.json','config/trained_download_wave39.json','config/foreground_cascade.v1.json','state/mind/genesis_v71_cascade_state.json','state/mind/genesis_v81_cascade_state.json','state/mind/genesis_v83_selfwrite_state.json','state/mind/genesis_v87_closure_state.json']:
  try:
-  p=root/rel;d=json.loads(p.read_bytes());return {'age_s':round(time.time()-p.stat().st_mtime,1),'data':{k:d.get(k) for k in keys}}
- except Exception as e:return {'error':type(e).__name__}
-def cmd(a,t=10):return subprocess.run(a,capture_output=True,text=True,timeout=t)
+  p=root/rel;d=json.loads(p.read_bytes());r={'age':round(time.time()-p.stat().st_mtime,1),'keys':list(d)[:45] if isinstance(d,dict) else None};out['files'][rel]=r
+  if isinstance(d,dict):
+   r['scalars']={k:v for k,v in d.items() if isinstance(v,(int,float,bool,type(None))) or isinstance(v,str) and len(v)<120 and re.search(r'^(version|status|schema|state|mode)$',k)}
+  allrows=[]
+  def walk(v):
+   if isinstance(v,dict):
+    if any(k in v for k in ('status','state','download_status','availability','runtime_status','role','model_id')):
+     allrows.append({k:x for k,x in v.items() if k in ('id','model_id','name','role','status','state','download_status','runtime_status','availability','size_bytes','bytes','present','exists','required') and isinstance(x,(str,int,float,bool,type(None))) and (not isinstance(x,str) or len(x)<180)})
+    for x in v.values():
+     if isinstance(x,(dict,list)):walk(x)
+   elif isinstance(v,list):
+    for x in v:walk(x)
+  walk(d);r['rows']=allrows[:150];r['rows_total']=len(allrows);r['status_counts']=dict(collections.Counter(str(x.get('status',x.get('download_status',x.get('state',x.get('availability','NA'))))) for x in allrows))
+  if rel.startswith('state/mind/') or rel.endswith('foreground_cascade.v1.json'):
+   # small runtime status reports with no contents from prompts or user data
+   r['counts']={k:v for k,v in d.items() if isinstance(v,dict) and len(v)<60 and all(isinstance(z,(int,float,bool,type(None))) for z in v.values())}
+ except Exception as e:out['files'][rel]={'error':type(e).__name__}
 try:
- out['stop']=(root/'channel/STOP').exists() or any(pathlib.Path(p).exists() for p in ['/run/nox/STOP','/workspace/nox/STOP','/workspace/nox/STOP_ALL'])
- out['fs']={'free_gib':round(shutil.disk_usage(root).free/2**30,2),'total_gib':round(shutil.disk_usage(root).total/2**30,2)}
- out['gpu']=cmd(['nvidia-smi','--query-gpu=memory.free,memory.total,utilization.gpu,temperature.gpu','--format=csv,noheader,nounits']).stdout.strip()
- out['memory']={l.split(':')[0]:l.split(':')[1].strip() for l in pathlib.Path('/proc/meminfo').read_text().splitlines() if l.startswith(('MemAvailable:','MemTotal:'))}
- st=cmd(['supervisorctl','status']);out['services']={l.split()[0]:l.split()[1] for l in st.stdout.splitlines() if len(l.split())>=2}
- for rel,keys in [('state/swarm/channels_100_status.json',['workers_cap','active_channels','rate_tasks_per_min','real_done_ok','done_total','queue_total','reserves']),('state/swarm/swarm_247_status.json',['state','wave','reserves']),('state/task_admin/status.json',['counts','native_accepted_count','accepted_registry_rows','logical_count']),('state/task_admin/genesis.status.json',['availability','counts','reason']),('state/omni/governor_live.json',['chat_busy','cpu_pct','reserves_ok','stop_file','vram_free_gib']),('state/mind/v78_master_canon_registry.json',['version','ts','s03_summary']),('state/mind/living_mind_hb.json',['cycle','status','organs_ok','organs_total'])]:out['status'][rel]=statj(rel,keys)
- for rel in ['organs/swarm/swarm_100ch_fabric.py','services/nox_core/nox_v71_genesis_ix_cascade.py','agent/nox_ops/task_admin.py','bin/nox_self_integrate.py','services/nox_svc/selfimprove.py']:
-  p=root/rel
-  if p.is_file() and not p.is_symlink() and p.stat().st_size<1000000:
-   raw=p.read_bytes();s=raw.decode(errors='replace');out['source'][rel]={'sha':sha(raw),'relevant':[l[:220] for l in s.splitlines() if re.search(r'def adaptive_workers|workers_cap|NOX_SWARM_100CH_WORKERS|min\(24|cpu_pct|chat_busy|def.*(?:admit|selfbuild|dispatch)|allow_deploy|def.*(?:cascade|route)',l,re.I)][:45]}
- for base in ('config','state/models','state/mind','services/nox_core','models','donors_ref'):
-  b=root/base
-  if b.is_dir():
-   for p in sorted(b.iterdir()):
-    if len(out['files'])>200:break
-    if re.search(r'model|cascade|donor|v8[0-9]|registry|download|cleanup|governor',p.name,re.I) and not p.is_symlink():out['files'][str(p.relative_to(root))]={'bytes':p.stat().st_size,'dir':p.is_dir()}
- con=sqlite3.connect((root/'state/memory/s03_unified_mind.sqlite').as_uri()+'?mode=ro',uri=True,timeout=3);out['s03']={}
- for n in ('v132_task_packets','v132_action_ledger','v132_combank_receipts','v81_edge_attestations','v84_swarm_bridge_ledger','v80_cleanup_ledger'):
-  try:out['s03'][n]=con.execute('SELECT COUNT(*) FROM '+n).fetchone()[0]
-  except sqlite3.Error:out['s03'][n]=None
+ con=sqlite3.connect((root/'state/memory/s03_unified_mind.sqlite').as_uri()+'?mode=ro',uri=True,timeout=3)
+ for n, in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND (name LIKE 'v87_%' OR name LIKE 'v83_%' OR name LIKE 'v84_%')"):
+  q='"'+n.replace('"','""')+'"';out['db'][n]=con.execute('SELECT COUNT(*) FROM '+q).fetchone()[0]
  con.close()
- # Only abandoned tempfiles created by our earlier atomic staging helper, not weights or live source.
- # No deletion of backups, cache trees or arbitrary files; skip if any active open descriptor.
- if not out['stop']:
-  ops=root/'state/ops'; opened=set()
-  for proc in pathlib.Path('/proc').glob('[0-9]*'):
-   try:
-    for fd in (proc/'fd').iterdir():
-     try:opened.add(os.readlink(fd))
-     except OSError:pass
-   except OSError:pass
-  for d in (root/'services/nox_core',root/'services/nox_svc',ops):
-   if d.resolve()!=d or not d.is_dir():continue
-   for p in d.glob('.genesis_ix_*'):
-    try:
-     st=p.lstat()
-     if p.is_file() and not p.is_symlink() and st.st_nlink==1 and st.st_mtime<time.time()-172800 and str(p) not in opened and not (root/'channel/STOP').exists():
-      p.unlink();out['cleanup']['removed']+=1;out['cleanup']['bytes']+=st.st_size
-    except OSError:pass
- out['state']='NATIVE_COMPLETE'
-except Exception as e:out['state']='NATIVE_INCOMPLETE';out['error']=type(e).__name__
+except Exception as e:out['db_error']=type(e).__name__
+# Read bounded source excerpts from existing controller.
+out['controller']={}
+for rel in ('organs/swarm/swarm_100ch_fabric.py','agent/nox_ops/task_admin.py','bin/nox_self_integrate.py','services/nox_svc/selfimprove.py'):
+ try:
+  f=root/rel;raw=f.read_bytes()
+  if f.is_symlink() or len(raw)>1000000:continue
+  t=raw.decode()
+  if rel.endswith('swarm_100ch_fabric.py'):
+   out['controller'][rel]={'sha':sha(raw),'source':t}
+  else:
+   out['controller'][rel]={'sha':sha(raw),'functions':[l.strip()[:200] for l in t.splitlines() if re.match(r'^\s*(async )?def ',l)][:100]}
+ except Exception as e:out['controller'][rel]={'error':type(e).__name__}
 print('NOX_K1_GENESIS_STATUS '+json.dumps({'request_id':REQUEST_ID,'envelope':encrypt(zlib.compress(canonical(out)))},sort_keys=True,separators=(',',':')))
 PYTHON
