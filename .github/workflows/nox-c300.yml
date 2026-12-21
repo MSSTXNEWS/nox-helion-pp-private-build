@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '8b1f6d1d687c19f58e883dd2979c5e9f55ae82b5faf64162644da6539095b351',
-              'nox-control/c300/k1_genesis_status.sh': 'e0aad6f19c1966c3054c0ab1648d355ce4ed7031814b7d630f4058ba45ced176',
+              'nox-control/c300/run_c300.py': '3219ee872235676e2ff7d1a62f67f5e65f715845de9a2d367163aaefbf1449b6',
+              'nox-control/c300/k1_genesis_status.sh': '15582b2e7b132e6e5b237f44987bbc973640e0a171df78a55cd298673b0ac9c6',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime.fromisoformat('2026-12-21T22:19:30+00:00')
+          not_after = datetime.datetime.fromisoformat('2026-12-21T22:32:51+00:00')
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -137,7 +137,7 @@ jobs:
           }, sort_keys=True))
           PY
 
-      - name: Read-only canon audit (no task admission)
+      - name: Apply bounded guard only (no task admission)
         env:
           NOX2: ${{ secrets.NOX2 }}
           C300: k1_genesis_status.sh
