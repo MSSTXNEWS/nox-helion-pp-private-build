@@ -8,9 +8,9 @@ INSTANCE, IP, PORT = 62038702, '211.245.212.130', 40257
 HOST = '196be165daab'
 REPO = 'MSSTXNEWS/nox-helion-pp-private-build'
 SCRIPT = 'k1_genesis_status.sh'
-SCRIPT_SHA = '62eb9255fd04fc5fc8e6023b28d8ba5f99e1c18789ac60cfd296c2042f667614'
+SCRIPT_SHA = '02f334813b40bcf785d69ea83c8a998c57acfbf7dd913f0a7df98a0e5011e94b'
 KNOWN_HOST = '[211.245.212.130]:40257 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtw6fgnqEl5q4qxW0S4MOG5zvIfctUuCxxxmUsB+c0m'
-DEADLINE = datetime.datetime.fromisoformat('2026-12-21T12:26:36+00:00').timestamp()
+DEADLINE = datetime.datetime.fromisoformat('2026-12-21T12:29:17+00:00').timestamp()
 BASE = '/instances/%d/ssh/' % INSTANCE
 REPORT = dict(schema='nox.c300.status-k1.v1', instance=INSTANCE, status='HOLD',
               ssh_attempted=False, attach_attempted=False, cleanup_absence_verified=False,
@@ -232,7 +232,7 @@ def main():
     payload_path = Path(__file__).resolve().with_name(SCRIPT)
     require(not payload_path.is_symlink(), 'READBACK_SOURCE_SYMLINK')
     payload = payload_path.read_bytes()
-    require(len(payload) == 15584 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
+    require(len(payload) == 15538 and hashlib.sha256(payload).hexdigest() == SCRIPT_SHA, 'READBACK_SOURCE_PIN')
     body = payload.decode('utf-8', 'strict')
     REPORT.update(source_commit=ref, run_id=run_id, run_attempt=attempt, expected_hostname=HOST)
     instance = api('GET', '/instances/%d/' % INSTANCE)
@@ -293,9 +293,9 @@ def main():
             marker = 'NOX_K1_GENESIS_STATUS '
             require(result.returncode == 0 and len(lines) == 1 and lines[0].startswith(marker), 'GENESIS_STATUS_FRAME')
             readback = json.loads(lines[0][len(marker):])
-            require(type(readback) is dict and set(readback)=={'request_id','envelope'} and readback['request_id']=='v88-k1-method-correction-1797854196', 'GENESIS_STATUS_REQUEST')
+            require(type(readback) is dict and set(readback)=={'request_id','envelope'} and readback['request_id']=='v88-k1-exact-method-correction-1797854357', 'GENESIS_STATUS_REQUEST')
             envelope = readback['envelope']
-            require(type(envelope) is dict and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:v88-k1-method-correction-1797854196' and envelope.get('recipient_public_sha256')=='a6747fd5bfeaad4a8b0af56441141fc68e043a891951e2e284ce233df1ef70cb', 'GENESIS_STATUS_RECIPIENT')
+            require(type(envelope) is dict and envelope.get('schema') == 'nox.aci.confidential-transport.v1' and envelope.get('context') == 'NOX_CHANNEL_REPLY_V1:v88-k1-exact-method-correction-1797854357' and envelope.get('recipient_public_sha256')=='a6747fd5bfeaad4a8b0af56441141fc68e043a891951e2e284ce233df1ef70cb', 'GENESIS_STATUS_RECIPIENT')
             REPORT.update(status='K1_GENESIS_STATUS_DELIVERED', observed_hostname=HOST, readback=readback)
 
         finally:
