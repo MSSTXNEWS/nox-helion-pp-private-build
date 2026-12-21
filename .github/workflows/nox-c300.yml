@@ -58,15 +58,15 @@ jobs:
           REPOSITORY = 'MSSTXNEWS/nox-helion-pp-private-build'
           REF = 'refs/heads/codex/k1-c300-recovery-20261214'
           PINS = {
-              'nox-control/c300/run_c300.py': '2171f7b0eb467bf8fba62b434c6be9e0c06f19adfc98afc5c077f0da1dc54911',
-              'nox-control/c300/k1_genesis_status.sh': '24f7a792da768d041e51828478742a24565fb202dc0960525d64d0b67d822b2c',
+              'nox-control/c300/run_c300.py': '8bed4ae381dcb26c306aad17a8e3cc3955621121823ab5d28afb42eac94d9628',
+              'nox-control/c300/k1_genesis_status.sh': '91c9933ee6ab56bbba43d5e9fce6427d48179300f714c17ac79d75edd4a2cade',
           }
 
           def require(condition, code):
               if not condition:
                   raise SystemExit('HOLD_' + code)
 
-          not_after = datetime.datetime.fromisoformat('2026-12-21T12:15:25+00:00')
+          not_after = datetime.datetime.fromisoformat('2026-12-21T12:20:29+00:00')
           require(datetime.datetime.now(datetime.timezone.utc) < not_after,
                   'PROBE_EXPIRED')
           require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY, 'REPOSITORY')
@@ -132,12 +132,12 @@ jobs:
           print('NOX_C300_SOURCE_GATE ' + json.dumps({
               'state': 'SOURCE_VERIFIED', 'commit': source_sha,
               'ref': REF, 'source_pins': PINS,
-              'not_after_utc': '2026-12-21T12:15:25Z',
+              'not_after_utc': '2026-12-21T12:20:29Z',
               'native_execution_performed': False,
           }, sort_keys=True))
           PY
 
-      - name: Apply resource-bounded existing K1 worker controller during idle drain
+      - name: Read current TaskAdmin admission and bounded selfwork state
         env:
           NOX2: ${{ secrets.NOX2 }}
           C300: k1_genesis_status.sh
