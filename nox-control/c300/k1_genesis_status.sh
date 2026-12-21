@@ -15,7 +15,7 @@ def encrypt(raw):
   f.write(public);f.flush()
   wrapped=openssl(['pkeyutl','-encrypt','-pubin','-inkey',f.name,'-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256','-pkeyopt','rsa_mgf1_md:sha256'],key+iv+mac)
  cipher=openssl(['enc','-aes-256-cbc','-e','-nosalt','-K',key.hex(),'-iv',iv.hex()],raw)
- env={'schema':'nox.aci.confidential-transport.v1','context':'NOX_CHANNEL_REPLY_V1:v88-k1-text-pinned-method-correction-1797854475','recipient_public_sha256':sha(public),'plaintext_sha256':sha(raw),'plaintext_bytes':len(raw),'encrypted_key_b64':base64.b64encode(wrapped).decode(),'ciphertext_b64':base64.b64encode(cipher).decode()}
+ env={'schema':'nox.aci.confidential-transport.v1','context':'NOX_CHANNEL_REPLY_V1:v88-k1-bounded-maintenance-1797854843','recipient_public_sha256':sha(public),'plaintext_sha256':sha(raw),'plaintext_bytes':len(raw),'encrypted_key_b64':base64.b64encode(wrapped).decode(),'ciphertext_b64':base64.b64encode(cipher).decode()}
  env['hmac_sha256']=hmac.new(mac,canonical(env),hashlib.sha256).hexdigest()
  return env
 
@@ -27,13 +27,13 @@ def unpack(env):
  if stat.S_IMODE(p.stat().st_mode)&0o077: raise RuntimeError('KEY_MODE')
  pub=openssl(['pkey','-in',str(p),'-pubout'],None)
  if sha(pub)!='9439b444f21e310b8659c0b34a3a17de9f7efd6e2783a283bbdc68a97ffdfa7c': raise RuntimeError('KEY_PIN')
- if env.get('context')!='NOX_V88_METHOD_EVIDENCE_FIX_20261221' or env.get('recipient_public_sha256')!=sha(pub): raise RuntimeError('ENVELOPE_SCOPE')
+ if env.get('context')!='NOX_V88_BOUNDED_MAINTENANCE_20261221' or env.get('recipient_public_sha256')!=sha(pub): raise RuntimeError('ENVELOPE_SCOPE')
  keys=openssl(['pkeyutl','-decrypt','-inkey',str(p),'-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256','-pkeyopt','rsa_mgf1_md:sha256'],base64.b64decode(env['encrypted_key_b64'],validate=True))
  if len(keys)!=80: raise RuntimeError('KEY_LENGTH')
  tag=hmac.new(keys[48:],canonical({k:v for k,v in env.items() if k!='hmac_sha256'}),hashlib.sha256).hexdigest()
  if not hmac.compare_digest(tag,env['hmac_sha256']): raise RuntimeError('HMAC')
  wire=openssl(['enc','-aes-256-cbc','-d','-nosalt','-K',keys[:32].hex(),'-iv',keys[32:48].hex()],base64.b64decode(env['ciphertext_b64'],validate=True))
- if len(wire)!=env['plaintext_bytes'] or sha(wire)!=env['plaintext_sha256'] or sha(wire)!='224443963801d2a670ca885479b62f1133c86d24bf289401c5867e9b84135ec6':raise RuntimeError('PACKAGE_PIN')
+ if len(wire)!=env['plaintext_bytes'] or sha(wire)!=env['plaintext_sha256'] or sha(wire)!='3684cc64b4da53a1e5b15d3d549436613cd6cf4928cc4981eda4722950220712':raise RuntimeError('PACKAGE_PIN')
  return json.loads(zlib.decompress(wire))
 def read_target(f):
  if f.resolve(strict=False)!=f or f.is_symlink() or not f.parent.is_dir():raise RuntimeError('TARGET_PATH')
@@ -64,51 +64,91 @@ def synced_replace(f,raw,old,backup):
   if os.path.exists(tmp):os.unlink(tmp)
  if read_target(f)!=raw:raise RuntimeError('WEB_READBACK')
 
-ENVELOPE={'schema': 'nox.aci.confidential-transport.v1', 'context': 'NOX_V88_METHOD_EVIDENCE_FIX_20261221', 'recipient_public_sha256': '9439b444f21e310b8659c0b34a3a17de9f7efd6e2783a283bbdc68a97ffdfa7c', 'plaintext_sha256': '224443963801d2a670ca885479b62f1133c86d24bf289401c5867e9b84135ec6', 'plaintext_bytes': 5463, 'encrypted_key_b64': 'puu+nhUWBJw5/n32HCfH0ltDez5rHODXmjr+Xy/tU7pbA8pjXBPxoC5YBOldzjiSUfXkxQftB6DQY2pwryXmUiCizT758HT0Xh/7uWppn/F5TXDZb/OfZ28EhGEQF7SJvAOSR2CoN97rE/5Le0VnWwlMdftX0GZ+5RuzljlFHsUu6eSHYM29mW7qVqgvALa/8EDj7POL8pTMY6IhyS0UzXpdhmRpCILfBWkFIVKaXSI+6dZp3/HXb90GQMkfY31BpH9lTXZRA8IvS0Vk4uXRgb8493UfI7MuK1pGRdQG0ONK6uTxRFsxrPOos4eRQYGAKyiH5dbiWfrhGwLBPwdVSHcxGSKmw4hA1YkRjgk2vVSUYUbe1EdQkQgLEtKGUGrxgvPClzAJkVMqymDcrFHreq4H3g7EoJBGZ/Pmxd/cQnni2NSFlDZmB/aSZK2BudYf66snMd22uaDDGxXF65e8gGt03wg228/3YUlfHYW1Gw9jMANE3D70eZwx8Y3ESSGV', 'ciphertext_b64': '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', 'hmac_sha256': '32f66061fb68eb49fb59d270ac0c4c3ffa97d4f5b9637a879617b0d4a44c6467'}
-DEADLINE=1797856275
-REQUEST_ID='v88-k1-text-pinned-method-correction-1797854475'
+ENVELOPE={'schema': 'nox.aci.confidential-transport.v1', 'context': 'NOX_V88_BOUNDED_MAINTENANCE_20261221', 'recipient_public_sha256': '9439b444f21e310b8659c0b34a3a17de9f7efd6e2783a283bbdc68a97ffdfa7c', 'plaintext_sha256': '3684cc64b4da53a1e5b15d3d549436613cd6cf4928cc4981eda4722950220712', 'plaintext_bytes': 4617, 'encrypted_key_b64': 'ZSk5YDi45Y9U9UnNiwTP1RPINOGzOfpIIdZ6KmdDta97rnt/3bUQo6wiiy453kM+X0KD+Wsk6zh62Zy4/8X6PGR0tIAbWxA9Q+COP/Qg05oT5Tez3tqk+KwTJbmfwLCVZI0r2Xj01MwIPE8lU530RqtMU12V4PRZtA/q2pkmN/zReIHVypDIRNE6zjr7WPNb1jGSq3Hdh6yjfenqOO6LjAObDN9OQjlFDCGwvM7Koft8t9cK1lBwD/8l7/oodwbBc8ip/BiDFa8eVnezYhygtuEY4d0TRPWSmc1p+q0bJU1HSbcanuqKYdyyZNaAQG5+GbaquOYEm/p6QNdB3F1Vrf2cztF01NdmAMOagC04MyDMLWxOjIsrov5FYGEmUx7CPCtXTri8YrpD+dwXWwcKLolYCW0bto8eAckPaDWbmj+DueRB9jEPhsy5ZqoeEj/m5UPS5ik0AmbdevlQFT2QwK6jlAz/xagF2fTh8KqjVgZMoM9Gy9nmdiAObS9H3s1+', 'ciphertext_b64': 'fTgzbBIU2rR3KjIFzuF2zTOlB4S9Z1ICDU5UBcrPBviFC7SEHWoxZaAAWqSkcWWvRuZqLTegjiyWGOGnI+lKhJk5yvHwrVBSe5FucWt3wyKU8u0DRL+xbI6tqN44YOJ5NaVNXj0PrDCfOcaoqJWizqucX0x3xiGMC9uDF0PynOqvJi/+9FirRK4Dqd5BWvtEqzkQiYsrDiJyXR/aUt6Vur5asxCPRYDRm1sguttZ01xGTakm0cRg+uom7UgHeA53AYyq6Tmro+0ET7G5wwlYMq7V3KElktRzoK9kN+flzz7XOOqIRld6Hh4WHKsNCuVU88x001Xrg0qFvcIIfwj+QItJZ4t8flTRAJ4e0LTvTSRkUbnT8BfK7ZS5bp0lfYsSgnD0h74WmrACpjDhVy29B4bd+FK+P9IuHRI6eC7YHEnbKXq5ErNy1YzpYss6Wj7A2DopmXYuLbna6zU05sNn0vuOCXnpW3KSYivegv8lm7zC2cLDHIa12rKpgpNGFXKljPwlZUv0wgaKkLdS64Jv1jG/6eHrDMcZZSXOsaW8WvQHAvYAuVGV5y4VYKsFcYUxEfy4/pX42PwUyT5xtn+DtPM0OYQw7m1T93Bf7yOBeoWzHvhm/EUS/WQ4J2RZ1Lrqd5jyfH22cOmYtws4iog5oVnJ5kCc34KdpmF5JIyLJG07ACg7svMcB/JU1jtQ231bpdHso5Ac7U12NtmWihXtdouFFkLN9HLUh4uCYku+VdIcOBnugUrG4kCctbmzFQu9AxD7NvCc1a6y3Q22OakSWCivUBmE2Asmypx4MrBBKTrbwfCOx7lXvWnklQKVaEfv0zSBEJda0GNemG8kMpdIOU5sjJ3ZVfmugZCDz05DTYn6/zLrFh9MszycobjoM6nKG2l+tvoJMcni3Lg/0C9gkoilekXUkOI0JFQ2VQV3j4FAMEkwGQCtkAvpo0t2N//j5yKBilEESwDIeWuBqTTz0NmQbgYELZJnvhYZHJ2ic1M67laldp7fjq4dE451qPsq5N6lkNJdukpAPvEHQovPPLxAEfCXqgLakZ7XeYG85sQNveMlE3b5gqsh2bvW/PdrlLqZPeAWeo/xInAGvOD+0BWVJTYSCtj0lr+DKPaYF/r1vO5Lw2FWy1MzLLsPlgasB2GyMPG/21Oy99hGYCMhM2cBLdAIfdXMru+Ozmw4x0i7bkU1VTGU51tvJyoTbuJhuRejrbJqFgDgOZJPuTw+qY09/zAjDIX6CLDowLYF0jjOPSTtnAdWlaSO66MnFIPdHra09pv8YaC8IDhqmbuuS1iMV/X4gXL2JHHc1uN/yvbfM6Pb1/ZCkaRKy+Rs+VMKXyeH3Nrk8VOafujfQW8kIkurpt/27V2UYQ4Y8rQqAaUm7XvqFNjBo+afGJ6lIioa7gKbnfTksI49M/UFIDO4Ng96/KfiOJQPsVCt3rxP6FTxDaq9KgvkOiw4FED46ziLdc5FeN1VRmnOj32XNkeI8+1qNVOJ720XrWp2RfaDzx7ILfwc3Tr2takz956EZrcOIEHAdNFvjAJpI+HFdtCUcPfYZvZotpgL8V/21+74T7zgrLQAFWDvffT5TBCggy6omFdoWRJcI2YWNeGpkWrkzuK7rIFAJXhysJJK9od18nU2TWVs9xy4R17jd0pW5wo9NlrJvx3HnqV7kYj0kWuZFyYmKzNvwpuXfHiIYb412uVzZECG8kGlTeOTxWZ0sAt4juZizKeONaEc+Wqrht8KWOCCIafQ8SMbFtXb/ceQyzfvgCxEovobgq4vUesPvzTjVIf69w5epGpYkmTAWSuuaczdMpKYdWsDYt1WJSeYq6spMBNISAwEPr9F/Tsiq3DYto0ejqycGuFc0r6WEcIexVXvQ/Vo/9dMvTIAkRLZ61yWAB2bvgvYJPLsr1rskLXsSaUWCLtIY/c9rBkrD9p4Manc/CENAKwUAWSNiT5Ap57L64alfiN4G1MPtwGJWJuN0YpQWg1gS6qnUfYwxdqEAvgg5aKIc3w0XcDY9XeR9edOOFzbgqpnqCMRcvABKtOG9UJ1OrY0k9iF1UOz0k4GPLByHXF8I3GfnOfAjz/At2BL7WEsX/HWNPK7xekJAcTcNmAQOIQ5XfvEX9XCjQlOCjnZLaCnzb2mMbK/H2wyZhjXMpLAH5F+l4MPyKcoNjTVFbfGwmQatLom06zNAHmooVQq0gd5Bjb5NaGZHmrCWs20IF5UW+ghGybW1LiqOvU6y5BYreSynpME7Cg/kOX+yMZiYWOVyJdwdsC8Bz/S4nfdArjmLNGzZVoBuJiUFgZyvJkjD9GMlmfFFU4A0GSD5Xgkcke0v1X/MY50bGHQl+OxUgKVCfy065wDIdJHif7OFkiGuGsXHP4cXwdXUe2+AEXxYPYG2F+fJW6a5sMLSztXL0DY6k72vjtMUeDgQtpIF04IndTWJiD2VcCQY/QA/oCiCRm1xHhpkZnBbMHfgAQjpACtSwiJOJP+KDu4y1Rh5fuinP+GaBONgUjAEKpVI6GPUAxpwZ0ebox/bO2JUyMY/sF+8vxEP5Okgo9ulY1F9zsGObr1GAEzP1Nek7gYT6PT2VdC0jsP+t7/gaaHJJQG6hCsErRe0uRJzdN6LrpfKC7y+5bmHNc7woobz+Zuq2ABZKqoAD/uYcYZNQvOlErkI+AsM7Q6zt2Fy0K98RbcpCnhgUlWTm4GTi5OZrQpct+UU/6PSe2IEXMPVGYa70UqXDwgE3HZciTTQmea8cVctyRls6TqXiVZkQvfKD59XMA1TvxF42dycss+G5V8SCcCm/27ca3WgysZkFvLDEdZjxzMpvKv3ydLlWN7gPE+MfefVzcI/LciMKY48BUn1iebvSLeMiP6caGDZvBTx67biFQ7CuLw7P3ffhKgUjSQOt7cbVtuZHEQ8dfkH6SiCRMhvIOlFO4I8h5Q8DjPNzMZLwRN4imNO8Hh0S1yGCYU/FybD5zj0IyTJ7Fg71QZOj1TnEwEPU3RJcc0jth69S9VGYTfgA8Tv673CRTHax6g38rzKhDrvsLaHx0WNitR/3snuWEE+gjT103EVkNu14xWQd4Oehgf3lg/GouBsQZIkh9+AQ3HUgH0PvAzhFZLF2Rpkxlfzvnrutqows88yYOyXBmMTRiTRnI4+YdvCdfgRT7EZ56D2MtWQsS+gC2wOjETpA7e0ql/QN+aQWbEfguts/M9T/g8DqtcBlQ7Y/rlzy/G5L62lTW0N2EdpSOiMQfJyzmh+AWmCQ5kPWhi+kZcFoBZPuSMn5srOAgOq4/tK09NCBlLUzKrNAoviBFwtKvUkBjaVEA2nZP82HRq4FJ7ZPpv8AZ+s01xFImj/917a2PAg1cF4cjapMELMvc0ckILP24st8w+kZxIV8PNbXOn1Qe1wbvH01xIh3bEL28N4I5jYswEZto7LPaemKYLlbf7XKshHV8h3RI7DOCRhRzl7m1HKtdi6A4ECttoNXNW7jqEB8LqRKHPlU2vm5rKthDx83rz9fc2NAEmUQqSAMDDjERiVt4LFjE1Ggo2X/DvE+1CS7nHBGW+qMowvi/HwBSiwCSg+LuEJS0hyYXZgDmOs46qU/aVCeOKNkAAGaCT784NemkcJKmdYwLmjzUUR0P2Rz+9JMv7dx529Osutc8NcR0Xwkzua8xl1J69+utFYXbz/SRzBD2M9GOpQqlmzPj8yhp13YLNQTRguPyDu3spLaJF0qpsT7H+Km0K8U+goUJ75IqyedHlae+XWSonTa7XicNplkyMly8VEyY4uBcf21yQcAfA3rYzQSNl9gjam6ZcllQTGDe2vTpSmVEd4Xq3xFUvKcKdr/RoQB7oMrOrv2an0Bn5VJrCvbluutdbtDY4BAi2X7YA2ChygaUk4hxrusq3hgmf7O/jIIHjy4TQarpRuBZj/FXe3LKHBckmbmnPwA9ZWYuF4M84Ac2ZB7mwemlCkThVUCimO6QgA36ZkB45QRb2mAL4Ltze0w8WC1bypSa1EFTZMzzXXhSx4XNj+LqUFvhekiWk/UPQ1hxA3iN+F8kAYda7zR8l0pvAh6d6IX8jUc77W3JSMSw7aunErawYZX794LRvwxV3mDEAbDW0kT6NEF0xkT/K6pxI5UfgwnyEA94HtMm3SRojBiYKAYmzSni3hcZUwrx9AYAqPmggALliPC9aro77DbS/En0UDvDaeIKWLv1aKWcx+IA1IGTjFFgVw+x9BH8srcS9lXuNjqi5cdU01lehdnVQbq+EZgKSHNPxG4rDmSbnZSnwVWlpXmoTjl+mtMtWpqLYBrIkxJE8fMNAZwSQxBpnmwKRKJ3TVig2Ge4aVx4Y/Nao7bMc9WluJ/NLm/QDd+cXu9bvp7ckDJmy5zsCGksiqgYX6ADaBBETkeNJog1Y8CUlBECp+FlCbHxO94NbC46tIu2RBrRNkZ+s33poxAB1BQ61/eSGlwfJfWNdYpFNI2VipnKxNdDAy7Q3QIWM0hfQorYCQDkzghtRy2CdfDO4aoIBLWeSxJbbfG3MqdHJMv9vFAfH7RWaogiDz3TduRtYU8Iw7Q2LpA9RnaWEDMRQGBdmk97D6tqwpVvQVcurO6X9c1oDK5Gna9KwGvyFD0E6Exw7dwuAJu7539vu0c2rMJZ9BqO+x2x7z6HEGLTmeBEFdA767vHN8zbyv1zq33V0YB+jIkqsu9LYqqIV3cY4mMAce14pKgfMz4hgjAkLZxJ2F0gkEI6KVgr4szYJv040rMJI+g1gtW/079gNcFPsDoiNWrC1C3LGfsew9oSYcnqsdON2jVSbUudGMCRHu+4xMLFRcisfyPSOuZGzC5aY2AUiRCLQP+BPpeYObh0+QLDUGwOm3/iBj4ZISuSUgh7cEIyt4P2WZ7gUMp9B5k+sm8CYw3k/YNRirJPmdlHWVYY8nAmAX+6PM7/VZ5wcQdoxujx2Gc1y67dOKHutjr4Zu8G5cJq3D7kO1QRINbjJwNIPYpxhKt3FH5SQbB9pJ5knye8QvQ3BlU7/I/pfS5NJIA9jAGmzos9gRjG22ieUZxzoobc0TY3tS41oTC8B4wvxdAwl8EMnbP6J7efCTkpa2SDheZoINbOiwNEW7GTI/sWy88UUu5buO/wK8iKxJKkLFNMchKeDkH5aorpuk4F4LvU23lfbbNjOIty6No6PLPlmo8wQN2pHTJkWI/6eusctyB3K4dFwr74t8D8mObWlsLWZIl1lugu3ve1l97pIuPc8Wkr1pLWRu61JRHW3zbMZAqhgRz4yaO0ejiXJJ2rXrCg0vfXjEAjayWuUVComI8+wtcfHoEfVNzB6s6/IMZymj4CPZqZ6goykXnr0EuILj3rorShFRLajNHzXZuNf6FmTvlF2DsO8zMnPRbdPTURz72HWxK1aR9GiK4EMxEvHsgzUxu5F/3s/rBnJfYxAq4KW1UdNvmLCgWJ8exAjQk/YIL9k0NiAvNuIO2W/u66hA74Ob2rgrMoZEBV/ntHbrOBgQhfNmGdEWl01ZwdumlKQF3muBNETyIanvCLnqBq2nyEi+QhDtVUFacHXmGPINBmeIDJ4h/PUzB7+RETxpUaZQ/iEwaGVxuDg7RfU2hmUbiSwIoVWt0ubrprnUVPX5JGfZ2WmPyAGSHOXyOItmtVLZhef5C100FEMjRjfWRem+6sIRibaiY1TjJhlGlV8QIsN2YcHT9jKltg3uaUAiHje32d4hz1OwqercXaeABhFuXKk2XwOFLtsfx20pCYNl0WOuwyOTKLW1dC5puRxawiORrdjem09HNG+y23kJWvVyGojTpy/Rrf+xR4+c8LoXNuGbTLyL5W3BhiPt7Kihy19HXaAeGstNRmt4BHwpzebzXbujvObMv2o1XpK4uNMT8AZPbycmMHaNRxGbv6FeYR25L516SxZAVBLtdd4RYisXgU7qk2264NJvIZePPcXyuCvewjahDHVOebEKb2xBQpTl02/sunsddmreTmvZBK9yuGvuqCeCd+DyyGzzOeT5qWrbL3HzlcqVSmBRMLxAS2zvyjocN66h9lzZoVJQr3uesAFMwRTRfc0pGpq8m50G10FQjiOjTZU6+K/n2WZksq0yiE+niv24zyzjRMQUmGLWjnmBvxa15BHvvOmvJHn3eVSEpiIR2pnoDL10m7ErqLQ+0N4RqJu8jJM2ov2abpc2w==', 'hmac_sha256': '689f16ff39ec0c0f749020729dd9933760839ad830debc0ca1d0de4aea2f7b48'}
+DEADLINE=1797856643
+REQUEST_ID='v88-k1-bounded-maintenance-1797854843'
 
-import textwrap
-root=pathlib.Path('/workspace/nox')
-file=root/'services/nox_core/nox_v88_deep_closer_e2e_dr_od16.py'
+import shutil, collections, re
+root=pathlib.Path('/workspace/nox');f=root/'services/nox_core/nox_v88_deep_closer_e2e_dr_od16.py'
 def stop():return any(pathlib.Path(x).exists() for x in ('/run/nox/STOP','/workspace/nox/STOP','/workspace/nox/STOP_ALL','/workspace/nox/channel/STOP'))
-out={'state':'NO_CHANGE','matched':[],'different':[]}
-def digest(n):return sha(ast.dump(n,include_attributes=False).encode())
-try:
- if os.geteuid()!=0 or socket.gethostname()!='196be165daab' or time.time()>=DEADLINE or sha(pathlib.Path('/proc/sys/kernel/random/boot_id').read_bytes().strip())!='532f99aa8d7c7e19f024e2ed64c4758bf41d8dee4b90321eeef544adb6466dc6':raise RuntimeError('IDENTITY')
- old=read_target(file)
- if not old or sha(old)!='72c15b65691cc8911a26829a40ae1d9232d24126f7fa36a90cdc72fa7fec0a86':raise RuntimeError('SOURCE_CHANGED_SINCE_READBACK')
- out['source_before']=sha(old);data=unpack(ENVELOPE)
- source=old.decode();lines=source.splitlines(keepends=True);tree=ast.parse(source)
- cls=[n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='DeepRemainderCloserV88']
+def cmd(a,t=15):return subprocess.run(a,capture_output=True,text=True,timeout=t)
+def status(rel,keys):
+ try:
+  p=root/rel;d=json.loads(p.read_bytes())
+  return {'age':round(time.time()-p.stat().st_mtime,1),'data':{k:d.get(k) for k in keys}}
+ except Exception as e:return {'error':type(e).__name__}
+def select(tree):
+ cls=[x for x in tree.body if isinstance(x,ast.ClassDef) and x.name=='DeepRemainderCloserV88']
  if len(cls)!=1:raise RuntimeError('CLASS_MISMATCH')
- byname={n.name:n for n in cls[0].body if isinstance(n,ast.FunctionDef)}
- byname.update({n.name:n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='run_v88_isolated_selftest'})
- changes=[]
- for name,d in data.items():
-  n=byname.get(name)
-  if n is None or sha(ast.get_source_segment(source,n).encode())!=d['old_text_sha']:
-   out['different'].append(name)
-   if n is not None:out.setdefault('unmatched_source',{})[name]=ast.get_source_segment(source,n)
-   continue
-  if name=='run_v88_isolated_selftest' and not all(x in out['matched'] for x in data if x!=name):
-   out['different'].append(name);continue
-  # The old AST is identical to the reviewed attachment function, even though
-  # other parts of the module differ. Preserve all unrelated live source.
-  changes.append((n.lineno-1,n.end_lineno,textwrap.indent(d['new_lines'],' '*n.col_offset),name));out['matched'].append(name)
- if not changes:out['state']='NO_MATCHING_METHODS'
- elif stop():out['state']='STOP_ACTIVE'
- else:
-  for a,b,raw,name in sorted(changes,reverse=True):lines[a:b]=[raw if raw.endswith('\n') else raw+'\n']
-  replacement=''.join(lines).encode();check=ast.parse(replacement)
-  for n in ast.walk(check):
-   if isinstance(n,ast.FunctionDef) and n.name in out['matched']:
-    expected=ast.parse(data[n.name]['new_lines']).body[0]
-    if digest(n)!=digest(expected):raise RuntimeError('PATCH_AST_MISMATCH')
-  synced_replace(file,replacement,old,root/'state/ops/v88_72c15b65.previous.py')
-  out['source_after']=sha(read_target(file));out['state']='SOURCE_REPLACED_READBACK'
-  # No restart or unrestricted code execution; existing jobs import updated
-  # files on their next fresh run, not necessarily in a cached API process.
-except Exception as e:out['error']=type(e).__name__;out['reason']=str(e)[:120] if isinstance(e,RuntimeError) else None
+ d={x.name:x for x in cls[0].body if isinstance(x,ast.FunctionDef)}
+ d.update({x.name:x for x in tree.body if isinstance(x,ast.FunctionDef) and x.name=='run_v88_isolated_selftest'})
+ return d
+out={'patch':'NO_CHANGE','cleanup':{'removed':0,'bytes':0},'downloads':0,'service_restarts':0,'status':{}}
+if os.geteuid()!=0 or socket.gethostname()!='196be165daab' or time.time()>=DEADLINE or sha(pathlib.Path('/proc/sys/kernel/random/boot_id').read_bytes().strip())!='532f99aa8d7c7e19f024e2ed64c4758bf41d8dee4b90321eeef544adb6466dc6':raise RuntimeError('IDENTITY')
+if not stop():
+ try:
+  old=read_target(f)
+  if not old or sha(old)!='72c15b65691cc8911a26829a40ae1d9232d24126f7fa36a90cdc72fa7fec0a86':raise RuntimeError('LIVE_REVISION_CHANGED')
+  out['before_sha']=sha(old);data=unpack(ENVELOPE);source=old.decode();tree=ast.parse(source);nodes=select(tree)
+  lines=source.splitlines(keepends=True)
+  edits=[]
+  for name,v in data.items():
+   n=nodes[name];segment=ast.get_source_segment(source,n)
+   if sha(segment.encode())!=v['old_sha']:raise RuntimeError('METHOD_CHANGED:'+name)
+   new=v['new']
+   # The live segment's subsequent lines already contain their absolute
+   # indentation; only prefix the first line with the class indentation.
+   edits.append((n.lineno-1,n.end_lineno,' '*n.col_offset+new.rstrip('\n')+'\n',name))
+  for a,b,raw,name in sorted(edits,reverse=True):lines[a:b]=[raw]
+  replacement=''.join(lines)
+  # Compile without importing, executing, evaluating tests or starting jobs.
+  compile(replacement,str(f),'exec');after=select(ast.parse(replacement))
+  for name,v in data.items():
+   if ast.get_source_segment(replacement,after[name]).strip()!=v['new'].strip():raise RuntimeError('TEXT_VERIFY:'+name)
+  if stop():raise RuntimeError('STOP_ACTIVE')
+  synced_replace(f,replacement.encode(),old,root/'state/ops/v88_72c15b65_maintenance.previous.py')
+  out['patch']='SOURCE_REPLACED_READBACK';out['after_sha']=sha(read_target(f));out['methods']=list(data)
+ except Exception as e:out['patch_error']=type(e).__name__;out['patch_reason']=str(e)[:150] if isinstance(e,RuntimeError) else None
+else:out['patch']='STOP_ACTIVE'
+# Inventory existing models; never infer absent weights from a registry-only entry.
+out['disk']={'free_gib':round(shutil.disk_usage(root).free/2**30,2),'total_gib':round(shutil.disk_usage(root).total/2**30,2)}
+out['models']={}
+for rel in ('config/canon_models_live_status.json','config/model_assets.delta_20261219.json','config/model_assets.v5.json'):
+ try:
+  d=json.loads((root/rel).read_bytes()); rows=d.get('items',d.get('models',[]));rows=list(rows.values()) if isinstance(rows,dict) else rows
+  considered=set();present=set();missing=set()
+  for row in rows:
+   if not isinstance(row,dict):continue
+   for k in ('path','local_path','file_path','target_path','dest','target'):
+    v=row.get(k)
+    if not isinstance(v,str) or not v or '://' in v:continue
+    q=pathlib.Path(v);q=(q if q.is_absolute() else root/q).resolve(strict=False)
+    if q!=root/'models' and (root/'models') not in q.parents:continue
+    considered.add(str(q));(present if q.exists() else missing).add(str(q))
+  out['models'][rel]={'registry_count':len(rows),'explicit_model_paths':len(considered),'present':len(present),'missing':len(missing),'ready_reported':d.get('open_models_ready')}
+ except Exception as e:out['models'][rel]={'error':type(e).__name__}
+# Only stale temp files created by our own atomic staging helper.
+if not stop():
+ opened=set()
+ for proc in pathlib.Path('/proc').glob('[0-9]*'):
+  try:
+   for fd in (proc/'fd').iterdir():
+    try:opened.add(os.readlink(fd))
+    except OSError:continue
+  except OSError:continue
+ for d in (root/'services/nox_core',root/'services/nox_svc',root/'state/ops'):
+  if d.resolve()!=d or not d.is_dir():continue
+  for q in d.glob('.genesis_ix_*'):
+   try:
+    st=q.lstat()
+    if stat.S_ISREG(st.st_mode) and st.st_nlink==1 and st.st_mtime<time.time()-172800 and str(q) not in opened and not stop():
+     q.unlink();out['cleanup']['removed']+=1;out['cleanup']['bytes']+=st.st_size
+   except OSError:continue
+out['disk']['after_free_gib']=round(shutil.disk_usage(root).free/2**30,2)
+for rel,keys in [('state/swarm/channels_100_status.json',['version','workers_cap','queue_total','done_total','pending_total','real_done_ok']),('state/task_admin/status.json',['counts','native_accepted_count','logical_count','resources']),('state/mind/genesis_v83_selfwrite_state.json',['allow_deploy','selfwrite_staged']),('state/omni/governor_live.json',['chat_busy','cpu_pct','reserves_ok','stop_file','vram_free_gib'])]:
+ out['status'][rel]=status(rel,keys)
+r=cmd(['supervisorctl','status']);sv={l.split()[0]:l.split()[1] for l in r.stdout.splitlines() if len(l.split())>=2}
+out['services']={'counts':dict(collections.Counter(sv.values())),'key':{k:sv.get(k) for k in ('nox_swarm_100ch','nox_swarm_247','nox_task_admin','nox_svc_bus','nox_svc_selfheal','nox_svc_selfimprove','nox_self_integrate','nox_v7_api')}}
+out['stop']=stop()
 print('NOX_K1_GENESIS_STATUS '+json.dumps({'request_id':REQUEST_ID,'envelope':encrypt(zlib.compress(canonical(out)))},sort_keys=True,separators=(',',':')))
 PYTHON
