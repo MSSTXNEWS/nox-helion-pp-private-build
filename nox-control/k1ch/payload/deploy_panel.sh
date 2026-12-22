@@ -72,8 +72,8 @@ do_deploy(){
   # сборка во временную папку panel.new
   local N=$WEB/panel.new f
   mkdir "$N" || fail "mkdir_panel.new"
-  for f in panel.html panel.css landscape.css panel.js globe.js maphero.js sun.js; do
-    [ -f "$SRC/$f" ] && { cp "$SRC/$f" "$N/" || bail "copy:$f"; }
+  for f in "$SRC"/*; do
+    [ -f "$f" ] && case "$(basename "$f")" in SHA256SUMS|*.sh|*.py|*.md|*.log) ;; *) cp "$f" "$N/" || bail "copy:$f";; esac
   done
   cp -r "$SRC/vendor" "$N/" || bail "copy:vendor"
 
