@@ -48,6 +48,10 @@ MANIFEST = [
  ("openhands", "All-Hands-AI/OpenHands", "agent", "кодовый агент (enterprise-каталог исключить)"),
  ("goose", "block/goose", "agent", "локальный агент, MCP"),
  # --- защита, качество, наблюдаемость ---
+ ("claude-plugins-official", "anthropics/claude-plugins-official", "reference", "официальный каталог плагинов; без LICENSE у плагина -> HOLD по папке"),
+ ("anthropic-sdk-python", "anthropics/anthropic-sdk-python", "agent", "официальный SDK (клиент API), MIT"),
+ ("anthropic-sdk-typescript", "anthropics/anthropic-sdk-typescript", "agent", "официальный SDK (TypeScript), MIT"),
+ ("claude-code-action", "anthropics/claude-code-action", "gate", "паттерн GitHub Action: ревью/патч; только паттерны"),
  ("knowledge-work-plugins", "anthropics/knowledge-work-plugins", "reference", "наборы навыков по доменам; лицензии по каталогам проверять"),
  ("gitleaks", "gitleaks/gitleaks", "gate", "поиск секретов (бинарь уже на K1)"),
  ("langfuse", "langfuse/langfuse", "obs", "трассировка вызовов моделей"),
