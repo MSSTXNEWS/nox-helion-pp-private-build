@@ -48,6 +48,7 @@ MANIFEST = [
  ("openhands", "All-Hands-AI/OpenHands", "agent", "кодовый агент (enterprise-каталог исключить)"),
  ("goose", "block/goose", "agent", "локальный агент, MCP"),
  # --- защита, качество, наблюдаемость ---
+ ("knowledge-work-plugins", "anthropics/knowledge-work-plugins", "reference", "наборы навыков по доменам; лицензии по каталогам проверять"),
  ("gitleaks", "gitleaks/gitleaks", "gate", "поиск секретов (бинарь уже на K1)"),
  ("langfuse", "langfuse/langfuse", "obs", "трассировка вызовов моделей"),
  # --- вывод и данные ---
