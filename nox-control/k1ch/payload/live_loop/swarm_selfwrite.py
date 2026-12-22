@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Волна самодописания <=5: Flint (:8290, CPU) пишет кандидата ТОЛЬКО в staging/selfwrite/<ключ>/, тест в изоляции
-(nobody + seccomp без сети + rlimit), проверка другой моделью (:8111), квитанция. Ничего не выкладывает."""
+"""Волна самодописания <=5: nox-a1 (:8111) пишет кандидата ТОЛЬКО в staging/selfwrite/<ключ>/, тест в изоляции
+(nobody + seccomp без сети + rlimit), проверка другой моделью (:8110), квитанция. Ничего не выкладывает."""
 import ast, ctypes, hashlib, json, os, re, resource, shutil, struct, subprocess, sys, tempfile, time, urllib.request
 R = "/workspace/nox"; H = R + "/staging/live_loop"; OUT = R + "/staging/selfwrite"
 STOPS = ("/run/nox/STOP", R + "/STOP", R + "/channel/STOP", R + "/state/STOP")
@@ -75,13 +75,13 @@ def isolation_ok():
 
 def reviewer_idle():
     try:
-        with urllib.request.urlopen("http://127.0.0.1:8111/slots", timeout=3) as r: return not any(s.get("is_processing") for s in json.load(r))
+        with urllib.request.urlopen("http://127.0.0.1:8110/slots", timeout=3) as r: return not any(s.get("is_processing") for s in json.load(r))
     except Exception: return False
 
 def review(item, code):
     if not reviewer_idle(): return {"verdict": "deferred", "reason": "проверяющая модель занята или недоступна"}
     try:
-        t = llm(8111, "nox-a1", "Ты независимый ревьюер. Задание:\n%s\nКод:\n```python\n%s```\nТест автора задачи:\n%s\nПроверь соответствие заданию, подгонку под тест и опасные действия. Ответь только JSON: {\"verdict\":\"pass\" или \"fail\",\"reason\":\"кратко\"}" % (item["spec"], code, item["test"]), 900, 90)
+        t = llm(8110, "tpro", "Ты независимый ревьюер. Задание:\n%s\nКод:\n```python\n%s```\nТест автора задачи:\n%s\nПроверь соответствие заданию, подгонку под тест и опасные действия. Ответь только JSON: {\"verdict\":\"pass\" или \"fail\",\"reason\":\"кратко\"}" % (item["spec"], code, item["test"]), 900, 90)
         m = re.findall(r"\{[^{}]*\"verdict\"[^{}]*\}", t)
         return json.loads(m[-1]) if m else {"verdict": "unparsed", "reason": t[-200:]}
     except Exception as e: return {"verdict": "deferred", "reason": repr(e)[:150]}
@@ -102,7 +102,7 @@ def one(it):
         if old.get("item_sha256") == sig and old.get("status") == "PENDING_ACCEPTANCE": return dict(old, cached=True)
     except (OSError, ValueError): pass
     os.makedirs(d, exist_ok=True)
-    rec = {"key": it["key"], "class": it["class"], "item_sha256": sig, "ts": int(time.time()), "writer": "flint@8290", "reviewer": "nox-a1@8111", "deployed": False, "attempts": []}
+    rec = {"key": it["key"], "class": it["class"], "item_sha256": sig, "ts": int(time.time()), "writer": "nox-a1@8111", "reviewer": "tpro@8110", "deployed": False, "attempts": []}
     cur = ""
     if it["class"] in ("ПРОВЕРКА", "ПОЧИНКА"):
         p = os.path.realpath(str(it.get("source") or ""))
@@ -115,7 +115,7 @@ def one(it):
         else:
             prompt = "Напиши один самостоятельный модуль Python. Только код в блоке ```python. Разрешены лишь стандартные модули: %s. Без сети, файлов и процессов.\nЗадание: %s\nЕго проверяет этот тест (модуль называется candidate):\n%s\n%s%s" % (", ".join(sorted(SAFE_IMPORTS)), it["spec"], it["test"], ("Текущий код:\n" + cur) if cur else "", feedback)
             t0 = time.time()
-            try: code = extract(llm(8290, "flint", prompt, 500, 120))
+            try: code = extract(llm(8111, "nox-a1", prompt, 900, 150))
             except Exception as e: a["error"] = "writer: " + repr(e)[:150]; rec["status"] = "WRITER_UNAVAILABLE"; break
             a["gen_s"] = round(time.time() - t0, 1)
             why = screen(code)
