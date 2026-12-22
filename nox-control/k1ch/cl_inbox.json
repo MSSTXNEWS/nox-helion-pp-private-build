@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lmd-1797966572",
-  "type": "sh",
-  "cmd": "bash $CL_REPO/nox-control/k1ch/payload/ll_install2.sh",
-  "timeout": 200,
-  "ts": 1797966572
- },
- {
   "id": "cl-lme-1797966636",
   "type": "sh",
   "cmd": "bash $CL_REPO/nox-control/k1ch/payload/ll_harness.sh",
@@ -82,5 +75,12 @@
   "cmd": "H=/workspace/nox/staging/live_loop; S=$CL_REPO/nox-control/k1ch/payload/live_loop; cp $S/swarm_selfwrite.py $S/leader_activate.sh $S/canon_queue.tsv $H/; cd $H && wc -l canon_queue.tsv && timeout 1100 nice -n 19 python3 -I -B swarm_selfwrite.py --staging-test 2>&1 | tail -c 4500",
   "timeout": 1200,
   "ts": 1797979871
+ },
+ {
+  "id": "cl-pt7-1797980318",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/staging/live_loop && (timeout 1100 nice -n 19 python3 -I -B swarm_selfwrite.py --staging-test > wave_test.log 2>&1 < /dev/null &) ; sleep 230; tail -c 4000 wave_test.log",
+  "timeout": 250,
+  "ts": 1797980318
  }
 ]
