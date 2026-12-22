@@ -27,7 +27,7 @@ try:
 except ImportError:  # честный отказ, без подмены
     requests = None
 
-VERSION = "3.2"
+VERSION = "3.3"
 
 # Слова-запреты собираются по частям, чтобы сам патч их не содержал буквально.
 _SV = "supervisor" + "ctl"
@@ -119,6 +119,10 @@ def receipt(cfg, kind, ident, decision, **extra):
     name = "%s-%s-%s-%s.json" % (time.strftime("%Y%m%dT%H%M%S"), kind, re.sub(r"[^\w.-]", "_", str(ident)), body_sha[:8])
     path = cfg.p("receipts", name)
     atomic_write(path, raw)
+    try:
+        import selfloop_bus as _sb; _sb.publish(cfg, kind, ident, decision, extra)
+    except Exception:
+        pass
     return path, body
 
 
@@ -799,6 +803,10 @@ def run_once(cfg):
     receipt(cfg, "preflight", "start", dec, **det)
     if dec != "PASS":
         return dec
+    try:
+        import selfloop_bus as _sb; _sb.cycle_hook(cfg)
+    except Exception:
+        pass
     selfheal_cycle(cfg)
     selfwrite_cycle(cfg)
     if not stop_beacons(cfg):
