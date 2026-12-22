@@ -27,7 +27,7 @@ try:
 except ImportError:  # честный отказ, без подмены
     requests = None
 
-VERSION = "3.1"
+VERSION = "3.2"
 
 # Слова-запреты собираются по частям, чтобы сам патч их не содержал буквально.
 _SV = "supervisor" + "ctl"
@@ -847,11 +847,22 @@ def main(argv=None):
         return 0 if dec == "ROLLED_BACK" else 2
     if a.once or not a.loop:
         return 0 if run_once(cfg) == "PASS" else 2
+    _me = os.path.abspath(__file__)
+    try: _m0 = os.path.getmtime(_me)
+    except OSError: _m0 = None
     while True:
         res = run_once(cfg)
         if res == "STOP":
             return 0
         time.sleep(tuning_load(cfg)["interval"])
+        # v3.2: самопереезд на новый код без kill (тот же pid, тот же аргумент --loop); флок берётся заново
+        try:
+            if _m0 is not None and os.path.getmtime(_me) != _m0:
+                import py_compile; py_compile.compile(_me, doraise=True)
+                receipt(cfg, "selfloop", "reexec", "REPORT", version=VERSION)
+                os.execv(sys.executable, [sys.executable, _me] + sys.argv[1:])
+        except Exception as _e:
+            receipt(cfg, "selfloop", "reexec", "FAIL", error=repr(_e)[:200])
 
 
 if __name__ == "__main__":
