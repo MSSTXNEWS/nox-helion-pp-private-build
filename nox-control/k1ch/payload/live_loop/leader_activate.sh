@@ -20,7 +20,7 @@ cf850c15024149b42a3fe525a1ab2cf3468a3501f7c5b250efe0b56e69e89449  body_state.py
 953807de7bbed9fdc4fecd7ceaeb1eee055cfc7095f744b3b4d139a78eb03ccf  body_writer.py
 270a916ef69e47d1ef171dadcdcd7ef1d7b1726b5be55af2c7f85662ddd755d3  e2e_live.py
 bde83e3435fc736d1c2aeb01d1e255efe99e20999b4e33efaaa90fe94715febf  skills_catalog.py
-17b1ca843ace92e1dc491d2fa179a21a813f50bdefeb87ec3bf8e8238a975516  swarm_selfwrite.py
+353861a41b90428a6f6fc90da6249be0166f1c1e1724e3674a7356b07236f74c  swarm_selfwrite.py
 PINS
   ) || { echo "ОТКАЗ: файлы в staging не совпадают с проверенными"; exit 5; }
 fi
@@ -97,10 +97,10 @@ do_skills(){
 undo_skills(){ [ -e $ST/skills.flag ] || return 0; back $F/chat_skills.on skills.flag; back $SRV/ll_data/skills_catalog.json skills.cat; rm -f $ST/skills.*; }
 
 do_selfwrite(){
-  [ $MODE = dry ] && { echo "selfwrite: cron раз в 30 мин под флагом state/selfwrite.on; кандидаты только в staging/selfwrite"; return 0; }
+  [ $MODE = dry ] && { echo "selfwrite: cron раз в 5 мин под флагом state/selfwrite.on; кандидаты только в staging/selfwrite"; return 0; }
   own swarm_selfwrite.py
   keep /etc/cron.d/nox_live_selfwrite sw.cron; keep $F/selfwrite.on sw.flag
-  printf '*/30 * * * * root /usr/bin/flock -n /run/nox_selfwrite.lock /usr/bin/python3 -I -B %s/swarm_selfwrite.py >>%s/selfwrite.log 2>&1\n' $OPS $H > /etc/cron.d/nox_live_selfwrite
+  printf '*/5 * * * * root /usr/bin/flock -n /run/nox_selfwrite.lock /usr/bin/python3 -I -B %s/swarm_selfwrite.py >>%s/selfwrite.log 2>&1\n' $OPS $H > /etc/cron.d/nox_live_selfwrite
   chmod 644 /etc/cron.d/nox_live_selfwrite; : > $F/selfwrite.on; echo "selfwrite: включено"
 }
 undo_selfwrite(){ [ -e $ST/sw.cron ] || return 0; back $F/selfwrite.on sw.flag; back /etc/cron.d/nox_live_selfwrite sw.cron; rm -f $ST/sw.*; }
