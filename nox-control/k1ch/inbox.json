@@ -75,5 +75,12 @@
   "timeout": 120,
   "ts": 1797895779,
   "cmd": "set -u; cd /workspace/nox; mkdir -p secrets; curl -sf -m 30 https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/claude/k1-inbox/nox-control/k1ch/nox_gateway.py -o nox_gateway_cascade.py && python3 -c \"import ast;ast.parse(open('nox_gateway_cascade.py').read());print('gw ok')\" || { echo FETCH_FAIL; exit 1; }\n[ -s secrets/gw_key ] || { python3 -c \"import secrets;print(secrets.token_urlsafe(24))\" > secrets/gw_key; chmod 600 secrets/gw_key; }\necho '== web proc'; ps aux | grep -E 'nox_web8080|cloudflared' | grep -v grep | cut -c1-200; supervisorctl status 2>&1 | grep -iE 'web|tunnel|cloudflare' | cut -c1-120\necho '== 8080 owner'; ss -ltnp 2>/dev/null | grep ':8080' | cut -c1-200"
+ },
+ {
+  "id": "k1w-i1797898745",
+  "type": "sh",
+  "timeout": 60,
+  "ts": 1797898745,
+  "cmd": "date -u; uptime; nvidia-smi --query-gpu=memory.used --format=csv,noheader; df -h /workspace | tail -1"
  }
 ]
