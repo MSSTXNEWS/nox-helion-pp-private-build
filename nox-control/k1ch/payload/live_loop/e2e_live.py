@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Ежедневный E2E живости: один incognito-ход /api/turn + чтение статусов. STOP не ставит и не снимает."""
+"""Ежедневный E2E живости: один служебный qa-ход /api/turn (обычный путь чата, не incognito) + чтение статусов. STOP не ставит и не снимает."""
 import json, os, time, urllib.request
 R = "/workspace/nox"; H = R + "/staging/live_loop"; WEB = "http://127.0.0.1:8091"
 STOPS = ["/run/nox/STOP", R + "/STOP", R + "/channel/STOP", R + "/state/STOP"]
 
 def turn():
-    body = {"conversation_id": "e2e-live-%d" % int(time.time()), "message": "Сколько будет 17*23? Ответь числом.",
-            "incognito": True, "user_id": "e2e-probe"}
+    # префикс qa-: отдельный служебный пользователь, память владельца не трогается; incognito уводит ход в другой backend (private)
+    body = {"conversation_id": "qa-e2e-%d" % int(time.time()), "message": "Ответь одним словом: столица Франции?"}
     r = {"backend": None, "ttft_s": None, "done_status": None, "answer_ok": False}
     text = ""; t0 = time.time()
     try:
@@ -24,12 +24,12 @@ def turn():
                 elif j.get("t") == "done": r["done_status"] = j.get("status"); break
     except Exception as e:
         r["error"] = repr(e)[:160]
-    r["total_s"] = round(time.time() - t0, 2); r["answer_ok"] = "391" in text; r["answer_head"] = text[:80]
+    r["total_s"] = round(time.time() - t0, 2); r["answer_ok"] = "париж" in text.lower(); r["answer_head"] = text[:80]
     return r
 
 def core():
     try:
-        with urllib.request.urlopen(WEB + "/glm/health", timeout=5) as s:
+        with urllib.request.urlopen(WEB + "/api/nox/status", timeout=5) as s:
             j = json.load(s)
         return {"ok": (j.get("core") or {}).get("ok"), "error": str(j.get("error") or "")[:120]}
     except Exception as e:
