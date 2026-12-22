@@ -2,9 +2,10 @@
 """Кандидат веб-сервера в этом процессе на свободном порту, 3 хода. Запись вне staging/live_loop и /tmp запрещена аудит-хуком."""
 import http.client, json, os, sys, threading, time, types
 R = "/workspace/nox"; H = R + "/staging/live_loop"; SRV = R + "/web/pkg/server"; C = H + "/candidate"
-FLAGS = H + "/testflags"
+NOHOOK = "--nohook" in sys.argv
+FLAGS = H + ("/testflags_off" if NOHOOK else "/testflags")
 os.makedirs(FLAGS, exist_ok=True)
-for f in ("chat_wcp.on", "chat_skills.on"): open(FLAGS + "/" + f, "a").close()
+for f in (() if NOHOOK else ("chat_wcp.on", "chat_skills.on")): open(FLAGS + "/" + f, "a").close()
 os.environ["NOX_LL_FLAGS"] = FLAGS; sys.dont_write_bytecode = True
 BLOCKED = {}; PORT = [0]
 
@@ -86,7 +87,7 @@ def main():
         res["turns"].append(t); print(json.dumps(t, ensure_ascii=False), flush=True)
     res["blocked_writes"] = dict(sorted(BLOCKED.items(), key=lambda x: -x[1])[:25])
     print(json.dumps({k: v for k, v in res.items() if k != "turns"}, ensure_ascii=False), flush=True)
-    with open(H + "/harness_last.json", "w") as f: json.dump(res, f, ensure_ascii=False, indent=1)
+    with open(H + ("/harness_nohook.json" if NOHOOK else "/harness_last.json"), "w") as f: json.dump(res, f, ensure_ascii=False, indent=1)
 
 main()
 sys.stdout.flush(); os._exit(0)
