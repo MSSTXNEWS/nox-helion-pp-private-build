@@ -27,7 +27,7 @@ try:
 except ImportError:  # честный отказ, без подмены
     requests = None
 
-VERSION = "3.0"
+VERSION = "3.1"
 
 # Слова-запреты собираются по частям, чтобы сам патч их не содержал буквально.
 _SV = "supervisor" + "ctl"
@@ -248,9 +248,47 @@ def model_chain(cfg):
     return out or [None]
 
 
-def call_model(cfg, system, user, max_tokens=6000, temperature=0.2, model=None):
-    """Единственный путь к «интеллекту» — реальный HTTP-вызов каскада. Сбой модели -> следующая из цепочки (самолечение)."""
+def _cache_path(cfg, system, user, max_tokens):
+    h = sha256_bytes((system + "\x00" + user + "\x00" + str(max_tokens)).encode())[:32]
+    return cfg.p("cache", h + ".txt")
+
+
+def _cache_get(cfg, key):
+    try:
+        if time.time() - os.path.getmtime(key) < 7 * 86400:
+            return open(key, encoding="utf-8").read()
+    except OSError:
+        pass
+    return None
+
+
+def _cache_put(cfg, key, txt):
+    try:
+        os.makedirs(os.path.dirname(key), exist_ok=True)
+        open(key, "w", encoding="utf-8").write(txt)
+        fs = sorted((os.path.getmtime(os.path.join(os.path.dirname(key), f)), f) for f in os.listdir(os.path.dirname(key)))
+        for _, f in fs[:-4000]:  # потолок числа файлов кэша, удаляются только свои старые записи
+            os.remove(os.path.join(os.path.dirname(key), f))
+    except OSError:
+        pass
+
+
+def call_model(cfg, system, user, max_tokens=6000, temperature=0.2, model=None, prefer=None, use_cache=False):
+    """Единственный путь к «интеллекту» — реальный HTTP-вызов каскада. Сбой модели -> следующая из цепочки (самолечение).
+    prefer — модель по замеру тюнера (ставится первой, остальные остаются запасными). use_cache — повтор идентичного запроса без GPU."""
+    if use_cache:
+        ck = _cache_path(cfg, system, user, max_tokens)
+        hit = _cache_get(cfg, ck)
+        if hit:
+            try:
+                sp = cfg.p("state", "cache_stats.json"); cs = json.load(open(sp)) if os.path.exists(sp) else {}
+                cs["hits"] = cs.get("hits", 0) + 1; open(sp, "w").write(json.dumps(cs))
+            except Exception:  # noqa
+                pass
+            return hit, {"model": "cache", "latency_s": 0.0, "cached": True, "resp_sha256": sha256_bytes(hit.encode())}
     chain = [model] if model else model_chain(cfg)
+    if prefer and not model:
+        chain = [prefer] + [c for c in chain if c != prefer]
     last = {"error": "нет модели"}
     for name in chain:
         if name is None:
@@ -268,6 +306,8 @@ def call_model(cfg, system, user, max_tokens=6000, temperature=0.2, model=None):
             if not isinstance(txt, str) or not txt.strip():
                 last = {"error": "пустой ответ модели", "model": name}
                 continue
+            if use_cache:
+                _cache_put(cfg, ck, txt)
             return txt, {"model": name, "latency_s": round(time.time() - t0, 3), "resp_sha256": sha256_bytes(txt.encode())}
         except Exception as ex:  # noqa
             last = {"error": "%s: %s" % (type(ex).__name__, ex), "model": name}
@@ -349,7 +389,9 @@ def propose_from_need(cfg, need_path):
               "Ответ строго в блоках:\n===TITLE===\nкороткий заголовок\n===TARGET===\nотносительный путь файла (поле target из задачи)\n"
               "===CODE===\nполное содержимое файла\n===TEST===\nнеобязательный тест\n"
               "Запрещено: секреты, удаление файлов, правка ядра, выдуманные данные (нет данных -> писать «Нет данных»).")
-    txt, meta = call_model(cfg, system, json.dumps(need, ensure_ascii=False))
+    bk = (_route(cfg).get("by_kind") or {}).get(need.get("kind", "plan")) or {}
+    txt, meta = call_model(cfg, system, json.dumps(need, ensure_ascii=False), max_tokens=int(bk.get("max_tokens") or 6000),
+                           prefer=bk.get("model"), use_cache=True)
     if txt is None:
         return pid, "HOLD", {"reason": "model_call_failed", "model_meta": meta}
     save_raw(cfg, pid, txt)
