@@ -8,7 +8,7 @@
 """
 import json, os, re, shutil, subprocess, sys, time, hashlib, urllib.request
 
-VERSION = "1.1"
+VERSION = "1.2"
 ROOT = os.environ.get("NOX_ROOT", "/workspace/nox")
 ST = os.path.join(ROOT, "staging")
 VENDOR = os.path.join(ST, "vendor")
@@ -320,7 +320,11 @@ def once(only=None, disc=False):
         pass
     sh("ionice -c3 -p %d" % os.getpid(), 5)
     res = []
+    try: _skip = set(json.load(open(os.path.join(ST, "state", "fi_skip.json"))))  # владелец 22.12: убранное не скачивать повторно
+    except Exception: _skip = set()
     for name, repo, role, note in MANIFEST:
+        if name in _skip and not (only and name in only):
+            continue
         if only and name not in only:
             continue
         if os.path.isfile(os.path.join(VENDOR, name, "MANIFEST.json")):
