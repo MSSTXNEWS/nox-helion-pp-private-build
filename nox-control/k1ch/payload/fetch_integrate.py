@@ -8,7 +8,7 @@
 """
 import json, os, re, shutil, subprocess, sys, time, hashlib, urllib.request
 
-VERSION = "1.0"
+VERSION = "1.1"
 ROOT = os.environ.get("NOX_ROOT", "/workspace/nox")
 ST = os.path.join(ROOT, "staging")
 VENDOR = os.path.join(ST, "vendor")
@@ -23,7 +23,7 @@ MAX_REPO_MB = int(os.environ.get("FI_MAX_REPO_MB", "400"))
 CLONE_TIMEOUT = int(os.environ.get("FI_CLONE_TIMEOUT", "240"))
 PAUSE_S = float(os.environ.get("FI_PAUSE_S", "5"))
 
-ALLOW = re.compile(r"\b(MIT License|Apache License|Apache-2\.0|BSD|ISC License|Mozilla Public License|MPL-2\.0|The Unlicense)\b", re.I)
+ALLOW = re.compile(r"(\bMIT License\b|Permission is hereby granted, free of charge|Apache License|Apache-2\.0|Redistribution and use in source and binary forms|\bISC License\b|Mozilla Public License|MPL-2\.0|The Unlicense)", re.I)
 DENY = re.compile(r"(GNU AFFERO|AGPL|SSPL|Server Side Public|Business Source|BUSL|Elastic License|Commons Clause|"
                   r"non-?commercial|source-available|Polyform|GNU GENERAL PUBLIC LICENSE\s+Version 3)", re.I)
 # каждый элемент: name, repo, role, note. Лицензия НЕ принимается на веру: проверяется по файлу LICENSE при скачивании.
@@ -115,18 +115,37 @@ def dir_mb(path):
     return t / 2**20
 
 
+def _lic_file(fp):
+    head = open(fp, errors="ignore").read(6000)
+    if DENY.search(head):
+        return "DENY", head[:100]
+    m = ALLOW.search(head)
+    return ("ALLOW", m.group(0)) if m else ("UNKNOWN", head[:100])
+
+
 def license_of(path):
-    """Возвращает (verdict, spdx_guess, head). verdict: ALLOW | DENY | UNKNOWN."""
+    """(verdict, spdx_guess, head). Верхний LICENSE; если нет — все LICENSE в подкаталогах (глубина<=3) должны быть ALLOW."""
     for n in ("LICENSE", "LICENSE.md", "LICENSE.txt", "COPYING", "LICENCE"):
         fp = os.path.join(path, n)
         if os.path.isfile(fp):
-            head = open(fp, errors="ignore").read(6000)
-            if DENY.search(head):
-                return "DENY", n, head[:120]
-            if ALLOW.search(head):
-                return "ALLOW", ALLOW.search(head).group(0), head[:120]
-            return "UNKNOWN", n, head[:120]
-    return "UNKNOWN", "no-license-file", ""
+            v, g = _lic_file(fp)
+            return v, g if v == "ALLOW" else n, g
+    found = []
+    base = path.rstrip(os.sep).count(os.sep)
+    for dp, dn, fs in os.walk(path):
+        if dp.count(os.sep) - base >= 3:
+            dn[:] = []
+        for f in fs:
+            if f.upper().startswith(("LICENSE", "COPYING")) and "THIRD" not in f.upper():
+                found.append(os.path.join(dp, f))
+    if not found:
+        return "UNKNOWN", "no-license-file", ""
+    vs = [_lic_file(f) for f in found[:60]]
+    if any(v == "DENY" for v, _ in vs):
+        return "DENY", "per-folder", ""
+    if all(v == "ALLOW" for v, _ in vs):
+        return "ALLOW", "per-folder(%d files)" % len(vs), ""
+    return "UNKNOWN", "per-folder mixed", ""
 
 
 def entry_points(path):
@@ -146,16 +165,33 @@ def entry_points(path):
 
 
 def static_gates(path):
+    """Находки не блокируют скачивание (код не исполняется), а отправляют компонент в карантин с цифрами."""
     res = {}
     if shutil.which("gitleaks"):
-        rc, out = sh(["gitleaks", "detect", "--no-git", "--source", path, "--redact", "--exit-code", "7"], 180)
-        res["gitleaks"] = "PASS" if rc == 0 else ("FINDINGS" if rc == 7 else "ERROR:" + out[-120:])
+        rp = os.path.join(STATE, "gl_%d.json" % os.getpid())
+        rc, out = sh(["gitleaks", "detect", "--no-git", "--source", path, "--redact", "--exit-code", "7",
+                      "--report-format", "json", "--report-path", rp], 180)
+        n = 0
+        try:
+            n = len(json.load(open(rp)) or [])
+            os.remove(rp)
+        except Exception:
+            pass
+        res["gitleaks"] = "PASS" if rc == 0 else ("FINDINGS:%d" % n if rc == 7 else "ERROR:" + out[-100:])
     else:
         res["gitleaks"] = "UNAVAILABLE"
     if shutil.which("semgrep"):
-        rc, out = sh(["semgrep", "--config", "auto", "--quiet", "--timeout", "10", "--max-target-bytes", "1000000",
-                      "--error", path], 300)
-        res["semgrep"] = "PASS" if rc == 0 else ("FINDINGS" if rc == 1 else "UNAVAILABLE_OR_ERROR")
+        rc, out = sh(["semgrep", "--config", "auto", "--json", "--quiet", "--timeout", "10", "--max-target-bytes", "1000000", path], 300)
+        try:
+            j = json.loads(out[out.index("{"):]) if "{" in out else {}
+        except Exception:
+            j = {}
+        rs = j.get("results")
+        if rs is None:
+            res["semgrep"] = "UNAVAILABLE_OR_ERROR"
+        else:
+            err = sum(1 for r in rs if (r.get("extra", {}).get("severity") == "ERROR"))
+            res["semgrep"] = "PASS" if not rs else "FINDINGS:%d(error:%d)" % (len(rs), err)
     else:
         res["semgrep"] = "UNAVAILABLE"
     bad = 0
@@ -177,7 +213,7 @@ def write_need(name, role, note, entry, sha):
                           "компонент, как откатить; без выдумок, только по реальным точкам входа" % name,
             "steps": ["прочитать staging/vendor/%s/MANIFEST.json" % name, "описать тонкий адаптер (вызов из шины nox_codec)",
                       "указать ресурсные ограничения: nice 19, уступка чату, STOP"],
-            "mechanism": "%s; commit %s; точки входа: %s" % (note, sha, ", ".join(sorted(entry)) or "нет"),
+            "mechanism": "%s; commit %s; точки входа: %s; гейты/карантин: см. MANIFEST.json (находки разобрать до подключения)" % (note, sha, ", ".join(sorted(entry)) or "нет"),
             "target": "ops/generated/integrations/%s.md" % name,
             "style": "краткий проверяемый план: файлы, шаги, критерий приёмки; без выдумок"}
     fp = os.path.join(NEEDS, "INT-%s.json" % re.sub(r"\W", "_", name))
@@ -195,7 +231,7 @@ def process(name, repo, role, note, url=None, trusted=True):
     if free < MIN_SSD_GIB + 1:
         return receipt(name, "HOLD", "ssd_reserve free=%.1f GiB < %.0f+1" % (free, MIN_SSD_GIB))
     dst = os.path.join(VENDOR, name)
-    tmp = dst + ".tmp"
+    tmp = dst + ".tmp%d" % os.getpid()
     shutil.rmtree(tmp, ignore_errors=True)
     src = url or "https://github.com/%s.git" % repo
     rc, out = sh(["git", "clone", "--depth", "1", "--single-branch", "--no-tags", src, tmp], CLONE_TIMEOUT)
@@ -216,18 +252,16 @@ def process(name, repo, role, note, url=None, trusted=True):
         shutil.rmtree(tmp, ignore_errors=True)
         return receipt(name, "HOLD", "license_%s (%s) — решение владельца" % (verdict, spdx), {"commit": sha})
     gates = static_gates(tmp)
-    if gates["gitleaks"] == "FINDINGS" or gates["semgrep"] == "FINDINGS":
-        shutil.rmtree(tmp, ignore_errors=True)
-        return receipt(name, "HOLD", "static_findings", {"gates": gates, "commit": sha})
+    quarantine = any(str(v).startswith("FINDINGS") for v in gates.values())
     ep = entry_points(tmp)
     man = {"name": name, "repo": repo, "role": role, "note": note, "commit": sha, "license": spdx, "size_mb": round(mb, 1),
            "entry": ep, "gates": gates, "trusted_manifest": trusted, "fetched": now(),
-           "state": "VENDORED_NOT_INSTALLED", "install": "нет: ставит только лидер после адаптера и гейтов"}
+           "state": "VENDORED_QUARANTINE" if quarantine else "VENDORED_NOT_INSTALLED", "install": "нет: ставит только лидер после адаптера и гейтов"}
     json.dump(man, open(os.path.join(tmp, "MANIFEST.json"), "w"), ensure_ascii=False, indent=1)
     shutil.rmtree(dst, ignore_errors=True)
     os.rename(tmp, dst)
     nf = write_need(name, role, note, ep, sha)
-    return receipt(name, "PASS", "vendored+need", {"commit": sha, "license": spdx, "size_mb": round(mb, 1), "gates": gates,
+    return receipt(name, "PASS", "vendored+need" + ("+QUARANTINE" if quarantine else ""), {"quarantine": quarantine, "commit": sha, "license": spdx, "size_mb": round(mb, 1), "gates": gates,
                                                     "need": os.path.basename(nf), "dir": dst})
 
 
@@ -308,9 +342,15 @@ if __name__ == "__main__":
     if "--discover" in a:
         print(discover()); sys.exit(0)
     if "--loop" in a:
+        m0 = os.path.getmtime(__file__)
         while not stopped():
             print(json.dumps(once(only, disc=True), ensure_ascii=False), flush=True)
-            time.sleep(6 * 3600)
+            for _ in range(6 * 3600 // 60):
+                time.sleep(60)
+                if os.path.getmtime(__file__) != m0 or stopped():
+                    break
+            if os.path.getmtime(__file__) != m0:
+                os.execv(sys.executable, [sys.executable] + sys.argv)
         sys.exit(0)
     for row in once(only, disc="--with-discover" in a):
         print("%-26s %-8s %s" % row)
