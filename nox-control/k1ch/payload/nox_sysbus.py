@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""nox_sysbus v1 — замер системы и шины NOX. Только чтение, nice 19. Пишет live/sysbus.json для панели.
+"""nox_sysbus v1.1 — замер системы и шины NOX. Только чтение, nice 19. Пишет live/sysbus.json для панели.
 Нет данных -> поле null (панель покажет «Нет данных»). Ничего не выдумывает."""
 import os, sys, json, time, socket, subprocess, shutil, glob, urllib.request
 os.nice(19)
-ROOT = os.environ.get("NOX_ROOT", "/workspace/nox")
+ROOT = os.environ.get("NOX_ROOT", "/workspace/nox"); R_ = ROOT
 OUT = os.environ.get("SB_OUT", ROOT + "/web/site/panel/live")
 EVERY = int(os.environ.get("SB_EVERY", "10"))
 PORTS = {"web_server":8091,"web_frontend":8081,"litellm":8200,"llama_swap":8290,"casc_8104":8104,"casc_8111":8111,"casc_8112":8112}
@@ -84,7 +84,7 @@ def scan_dir(d, win=60):
 def bus():
     """шина: каталоги обмена между моделями/ролями. Ищем по именам, глубина ≤3. Что не нашли — null."""
     found = {}
-    cands = ["state/bus","state/codec","state/nox_codec","staging/bus","staging/needs","staging/receipts","staging/proposals","state/orch","state/swarm"]
+    cands = ["state/bus","state/busfix","state/codec","state/nox_codec","staging/needs","staging/receipts","staging/proposals","state/orch","state/swarm","state/bus/lib"]
     for c in cands:
         r = scan_dir(os.path.join(ROOT, c))
         if r is not None: found[c] = r
@@ -108,6 +108,20 @@ def swarm():
         return [l for l in r.stdout.splitlines() if l.strip()][:12]
     except Exception: return None
 
+def swarm_status():
+    """сводка роя из status-файлов лидера (только чтение); отсутствует -> null"""
+    o = {}
+    for k, p in (("s247", R_ + "/state/swarm/swarm_247_status.json"), ("ch100", R_ + "/state/swarm/channels_100_status.json")):
+        try: j = json.load(open(p))
+        except Exception: continue
+        if k == "s247":
+            o[k] = {"state": j.get("state"), "wave": j.get("wave"), "reserves_ok": (j.get("reserves") or {}).get("ok"), "age_s": round(time.time()-j.get("ts", 0)) if j.get("ts") else None}
+        else:
+            o[k] = {x: j.get(x) for x in ("channels_total","active_channels","workers_cap","queue_total","done_total","rate_tasks_per_min","real_done_ok","stop")}
+            o[k]["age_s"] = round(time.time()-j.get("ts", 0)) if j.get("ts") else None
+    o["bus_off_flag"] = os.path.exists(R_ + "/state/bus/OFF")
+    return o or None
+
 def governor():
     s = rd(ROOT+"/state/body_state.json") or rd(ROOT+"/staging/state/body_state.json")
     if not s: return None
@@ -121,7 +135,7 @@ def tick():
          "system":{"cpu_pct":cpu_pct(),"load":load(),"mem":mem(),"psi_avg10":psi(),"gpu":gpu(),"disk":disk()},
          "services":{n:port(n,p) for n,p in PORTS.items()},
          "http":{"health":http_ms("http://127.0.0.1:8091/api/health")},
-         "bus":bus(),"processes":swarm(),"governor":governor()}
+         "bus":bus(),"swarm":swarm_status(),"processes":swarm(),"governor":governor()}
     os.makedirs(OUT, exist_ok=True)
     tmp = OUT+"/.sysbus.tmp"; open(tmp,"w").write(json.dumps(d,ensure_ascii=False)); os.replace(tmp, OUT+"/sysbus.json")
     return d
