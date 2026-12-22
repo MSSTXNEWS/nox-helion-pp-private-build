@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-llz-1797965555",
-  "type": "sh",
-  "cmd": "bash $CL_REPO/nox-control/k1ch/payload/ll_probe9.sh",
-  "timeout": 200,
-  "ts": 1797965555
- },
- {
   "id": "cl-lma-1797965765",
   "type": "sh",
   "cmd": "bash $CL_REPO/nox-control/k1ch/payload/ll_probe10.sh",
@@ -82,5 +75,12 @@
   "cmd": "timeout 500 python3 -I $CL_REPO/nox-control/k1ch/payload/ll_probe12.py",
   "timeout": 560,
   "ts": 1797967409
+ },
+ {
+  "id": "cl-pt4-1797967711",
+  "type": "sh",
+  "cmd": "H=/workspace/nox/staging/live_loop; S=$CL_REPO/nox-control/k1ch/payload/live_loop; cp $S/swarm_selfwrite.py $S/leader_activate.sh $H/; cd $H && timeout 800 nice -n 19 python3 -I -B swarm_selfwrite.py --staging-test 2>&1 | tail -c 4000; for f in /workspace/nox/staging/selfwrite/PKG-*/candidate.py; do echo \"== $f\"; head -c 600 $f; done",
+  "timeout": 900,
+  "ts": 1797967711
  }
 ]
