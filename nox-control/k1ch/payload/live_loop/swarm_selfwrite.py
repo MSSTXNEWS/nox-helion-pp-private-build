@@ -76,6 +76,7 @@ def isolation_ok():
 def reviewer_idle():
     try:
         with urllib.request.urlopen("http://127.0.0.1:8110/slots", timeout=3) as r: return not any(s.get("is_processing") for s in json.load(r))
+    except urllib.error.HTTPError: return True  # /slots выключен; занятость чата проверяет chat_busy()
     except Exception: return False
 
 def review(item, code):

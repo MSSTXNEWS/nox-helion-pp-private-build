@@ -20,7 +20,7 @@ cf850c15024149b42a3fe525a1ab2cf3468a3501f7c5b250efe0b56e69e89449  body_state.py
 953807de7bbed9fdc4fecd7ceaeb1eee055cfc7095f744b3b4d139a78eb03ccf  body_writer.py
 270a916ef69e47d1ef171dadcdcd7ef1d7b1726b5be55af2c7f85662ddd755d3  e2e_live.py
 bde83e3435fc736d1c2aeb01d1e255efe99e20999b4e33efaaa90fe94715febf  skills_catalog.py
-7f357330dc7a4689fdb9337022bdd8daf3169c91823fb1d94af3300878e930dd  swarm_selfwrite.py
+17b1ca843ace92e1dc491d2fa179a21a813f50bdefeb87ec3bf8e8238a975516  swarm_selfwrite.py
 PINS
   ) || { echo "ОТКАЗ: файлы в staging не совпадают с проверенными"; exit 5; }
 fi
