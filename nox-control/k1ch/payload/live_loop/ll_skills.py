@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CAT = next((p for p in (HERE + "/ll_data/skills_catalog.json", HERE + "/skills_catalog.json") if os.path.exists(p)), "")
 RU = {"докум": "docum", "презе": "prese", "табли": "sprea", "диза": "desig", "дизай": "desig", "марке": "marke", "прода": "sales", "юрид": "legal",
       "догов": "contr", "финан": "finan", "отчёт": "repor", "отчет": "repor", "данны": "data", "иссле": "resea", "письм": "email", "плани": "plann",
-      "бренд": "brand", "поддер": "suppo", "ревью": "revie", "тесто": "testi", "навык": "skill", "проду": "produ"}
+      "план": "plan", "кампа": "campa", "прове": "revie", "бренд": "brand", "поддер": "suppo", "ревью": "revie", "тесто": "testi", "навык": "skill", "проду": "produ"}
 _C = [None]
 
 def stems(s):

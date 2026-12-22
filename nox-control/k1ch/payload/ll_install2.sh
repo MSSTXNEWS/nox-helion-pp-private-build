@@ -16,7 +16,7 @@ for q in ("Как составить план маркетинговой кам�
 echo "== venv"; V=$ST/venv_anthropic
 [ -x "$V/bin/python" ] || timeout 60 /workspace/nox/venv/bin/python -m venv --without-pip "$V"
 SP=$("$V/bin/python" -I -c 'import sysconfig;print(sysconfig.get_paths()["purelib"])')
-printf '%s\n%s\n' $ST/vendor/anthropic-sdk-python/src $(/workspace/nox/venv/bin/python -I -c 'import sysconfig;print(sysconfig.get_paths()["purelib"])') > "$SP/nox_offline.pth"
+{ echo $ST/vendor/anthropic-sdk-python/src; /workspace/nox/venv/bin/python -I -c 'import sys;print("\n".join(p for p in sys.path if p.endswith(("site-packages","dist-packages"))))'; } > "$SP/nox_offline.pth"
 env -i timeout 30 "$V/bin/python" -I -B -c 'import anthropic;print("SDK import OK",anthropic.__version__)' 2>&1 | tail -2
 echo "== candidates"; timeout 60 python3 -I -B "$H/candidates.py"
 (cd "$H" && sha256sum leader_activate.sh)
