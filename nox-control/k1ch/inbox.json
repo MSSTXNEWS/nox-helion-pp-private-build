@@ -82,5 +82,12 @@
   "timeout": 60,
   "ts": 1797898745,
   "cmd": "date -u; uptime; nvidia-smi --query-gpu=memory.used --format=csv,noheader; df -h /workspace | tail -1"
+ },
+ {
+  "id": "k1w-cl1797900640",
+  "type": "sh",
+  "timeout": 240,
+  "ts": 1797900640,
+  "cmd": "cd /workspace/nox || exit 1\nls -la channel/STOP 2>&1 | head -2\ndf -h /workspace | tail -1\ndu -xsh /workspace/nox/* 2>/dev/null | sort -rh | head -25\n"
  }
 ]
