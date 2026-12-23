@@ -2,7 +2,7 @@
 # live_loop 2: раскладка в staging + каталог навыков + venv SDK + кандидаты. Живое не меняет.
 set -u; export PYTHONDONTWRITEBYTECODE=1
 S="$(cd "$(dirname "$0")" && pwd)/live_loop"; ST=/workspace/nox/staging; H=$ST/live_loop; mkdir -p "$H"
-for f in ll_wcp.py ll_skills.py ll_hook.py skills_catalog.py candidates.py harness.py body_state.py body_writer.py e2e_live.py swarm_selfwrite.py swarm_queue.example.json leader_activate.sh; do
+for f in ll_wcp.py ll_skills.py ll_hook.py skills_catalog.py candidates.py harness.py body_state.py body_writer.py e2e_live.py swarm_selfwrite.py swarm_queue.example.json canon_config.py canon_config.jsonl leader_activate.sh; do
   cmp -s "$S/$f" "$H/$f" && echo "same $f" || { cp "$S/$f" "$H/$f" && echo "wrote $f"; }
 done
 rm -f "$H/wcp.py"
