@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-ps-1798030124",
-  "type": "sh",
-  "cmd": "ps -eo pid,args | grep \"[l]lama-server\\|[i]k_llama\\|[l]lama-swap\"; echo ---; grep -l -r \"6020\" /etc/supervisor/conf.d/ /workspace/nox/config/*.yaml /workspace/nox/swap/*.yaml 2>/dev/null; echo ---; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=pid,used_memory --format=csv; cat /workspace/nox/staging/selfwrite/status.json",
-  "timeout": 250,
-  "ts": 1798030124
- },
- {
   "id": "cl-cf-1798030254",
   "type": "sh",
   "cmd": "cat /etc/supervisor/conf.d/nox_role_analyze.conf; echo ---; cat /workspace/nox/swap/nox_cascade_draft_recovery.yaml; echo ---; cat /workspace/nox/swap/nox_role_think.yaml; echo ---; grep -l -E \"draft_recovery|nox_role_think\" /etc/supervisor/conf.d/*.conf; grep -h \"^\\[program\" $(grep -l -E \"draft_recovery|nox_role_think\" /etc/supervisor/conf.d/*.conf); echo ---; grep -h -E \"eval time|tokens per second|CUDA|offload|load_tensors\" /var/log/supervisor/*analyze* 2>/dev/null | tail -15",
@@ -82,5 +75,12 @@
   "cmd": "W=/workspace/nox/web/site; S=/workspace/nox/staging\nNEW=$(ls -1d $W/panel.prev.* 2>/dev/null | sort | tail -1)\ndf -h --output=avail /workspace | tail -1\nfor d in $W/panel.prev.* $S/panel_failed $S/panel_src*; do [ -e \"$d\" ] && [ \"$d\" != \"$NEW\" ] && { du -sh \"$d\"; rm -rf \"$d\"; }; done\necho kept $NEW; df -h --output=avail /workspace | tail -1\nR=/workspace/nox; T=$R/staging/panel_src15_$(date -u +%H%M%S); P=nox-control/k1ch/payload; mkdir -p $T && cp -r $R/web/site/panel $T/panel && git -C $CL_REPO fetch -q origin claude/k1-inbox && git -C $CL_REPO show origin/claude/k1-inbox:$P/panel_delta15.tgz > $T/d.tgz && tar xzf $T/d.tgz -C $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:$P/deploy_panel.sh > $T/deploy_panel.sh && PANEL_SRC=$T/panel NOX_ROOT=$R bash $T/deploy_panel.sh 2>&1 | tail -3\nB=http://127.0.0.1:8091; n=0; bad=\"\"; for u in $(grep -oE \"'\\./[^']+'\" $R/web/site/panel/sw.js | tr -d \"'\" | sed 's#^\\./##'); do n=$((n+1)); c=$(curl -s -o /dev/null -w %{http_code} -m 5 $B/web/panel/$u); [ $c = 200 ] || bad=\"$bad $u:$c\"; done; echo \"files $n bad:$bad\"\nfor u in /api/health /api/nox/status /api/nox/agents /api/nox/self_now /v7/health/routes /api/nox/memory/health /api/nox/training/status; do echo \"$u $(curl -s -o /dev/null -w %{http_code} -m 10 $B$u)\"; done\ncurl -s -m 150 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"check_panel15\",\"message\":\"Сколько будет 17*3? Ответь одним предложением.\"}' $B/api/turn | tail -c 600\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/k1_turbo.sh > /workspace/nox/staging/live_loop_par/k1_turbo.sh; curl -s -o /dev/null -w ' hud %{http_code}' http://127.0.0.1:8091/web/panel/studios2/hud.html; cat /workspace/nox/staging/selfwrite/status.json",
   "timeout": 250,
   "ts": 1798042288
+ },
+ {
+  "id": "cl-st-1798042509",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; date +%s; cat $O/status.json; echo; tail -n 4 $O/parallel_body.log | cut -c1-300; pgrep -fc swarm_parallel.py; supervisorctl status nox_role_analyze; curl -s -m 150 -o /dev/null -w \"chat t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d \"{\\\"conversation_id\\\":\\\"chk_t2\\\",\\\"message\\\":\\\"Сколько будет 12*12? Коротко.\\\"}\" http://127.0.0.1:8091/api/turn; echo; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader",
+  "timeout": 250,
+  "ts": 1798042509
  }
 ]
