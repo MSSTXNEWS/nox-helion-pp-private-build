@@ -131,7 +131,10 @@ def balance():
     Таймаут 600 с, чтобы очередь не превращалась в WRITER_UNAVAILABLE."""
     orig, n = s.llm, [os.getpid()]
     # очередь к моделям держим у себя: 100+ задач в работе, а сервер получает столько, сколько тянет (llama-swap отвечает 429 на лишнее)
-    gates = {p: mp.get_context("fork").Semaphore(k) for p, k in ((8110, 4), (8111, 3), (6020, 4), (5900, 2))}
+    size = {8110: 4, 8111: 3, 6020: 4, 5900: 2}
+    try: size.update({int(k): max(1, int(v)) + 2 for k, v in json.load(open(s.OUT + "/gates.json")).items()})  # пишет scale_slots.sh
+    except (OSError, ValueError): pass
+    gates = {p: mp.get_context("fork").Semaphore(k) for p, k in size.items()}
     raw = orig
     def orig(port, *a):
         g = gates.get(port)
