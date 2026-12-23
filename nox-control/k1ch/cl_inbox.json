@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-junkF-1798023871",
-  "type": "sh",
-  "cmd": "N=/workspace/nox; echo panelprev; du -scB1 $N/web/site/panel.prev.* | cat; echo tmp; du -xsB1 /tmp/* 2>/dev/null | sort -rn | head -12; echo \"tmpN $(ls /tmp | wc -l)\"; echo pyc_outside; timeout 100 find /workspace /root -xdev \\( -path /workspace/nox/state -o -name models -o -name warm -o -name \"cascade*\" \\) -prune -o -type d -name __pycache__ -prune -exec du -sB1 {} + | awk \"{s+=\\$1;n++}END{print n,s}\"; echo oldlogs; timeout 60 find $N /var/log -xdev \\( -path $N/state -o -name models -o -name warm -o -name \"cascade*\" \\) -prune -o -type f \\( -name \"*.log.[0-9]*\" -o -name \"*.log.gz\" \\) -printf \"%s\\n\" | awk \"{s+=\\$1;n++}END{print n,s}\"; du -xsB1 /var/log /root/.cache /workspace/.hf_home /workspace/pc_jail /workspace/llama.cpp $N/webserve/new.old $N/webserve/new $N/hf_home $N/corpus $N/ops $N/data 2>/dev/null; echo lanes; du -cB1 $N/state/lanes_repo/*.part | tail -1",
-  "timeout": 250,
-  "ts": 1798023871
- },
- {
   "id": "cl-mem-1798023973",
   "type": "sh",
   "cmd": "echo VRAM; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p m; do echo \"$m | $(ps -o args= -p $p | tr ' ' '\\n' | grep -E -A1 -- '^(-m|--model|--port|-c|--parallel)$' | grep -vE '^-' | sed 's|.*/||' | tr '\\n' ' ')\"; done; echo RAM; free -g | head -2; echo DISK; df -BG /workspace | tail -1; du -xsBG /workspace/* /workspace/nox/* 2>/dev/null | sort -rn | head -14; echo BIG; find /workspace -xdev -type f -size +1G -printf '%s %p\\n' 2>/dev/null | sort -rn | head -25 | awk '{n=split($2,a,\"/\"); printf \"%.1fG %s/%s\\n\",$1/1073741824,a[n-1],a[n]}'",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; L=$O/parallel_body.log; date -u; echo procs $(pgrep -fc swarm_parallel.py); echo lines $(wc -l < $L); grep -oE '\"status\": \"[A-Z_]+\"' $L | sort | uniq -c; grep -oE '\"integrated\": \\{[^}]*\\}' $L | tail -1; python3 - <<'P'\nimport glob,json,collections\nc=collections.Counter()\nfor f in glob.glob('/workspace/nox/staging/selfwrite/*/receipt.json'):\n    try: c[json.load(open(f)).get('status')]+=1\n    except Exception: pass\nprint(dict(c))\nP\nls /workspace/nox/state/*queue* /workspace/nox/state/*task* 2>/dev/null | head -8; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
   "timeout": 250,
   "ts": 1798024886
+ },
+ {
+  "id": "cl-q30-1798025001",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/state; for f in nox_tasks.jsonl train_queue.jsonl ui_evolution_queue.jsonl; do echo \"$f lines=$(wc -l < $f) $(du -h $f | cut -f1)\"; head -c 250 $f; echo; done; ls -S *.jsonl *.db *.sqlite 2>/dev/null | head -12 | while read f; do echo \"$(du -h \"$f\" | cut -f1) $f\"; done; python3 - <<'P'\nimport json,collections\nc=collections.Counter(); n=0; ids=set()\nfor l in open('nox_tasks.jsonl',errors='replace'):\n    try: j=json.loads(l)\n    except Exception: continue\n    n+=1; ids.add(j.get('id') or j.get('task_id')); c[str(j.get('status') or j.get('state'))]+=1\nprint(n,len(ids),c.most_common(8))\nP",
+  "timeout": 250,
+  "ts": 1798025001
  }
 ]
