@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-art-1798047180",
-  "type": "sh",
-  "cmd": "S=/workspace/nox/staging/selfwrite\ngit -C $CL_REPO fetch -q origin claude/k1-inbox\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_art.py > $S/nox_art.py\ntouch $S/parallel.stop\nPY=python3; python3 -c \"import PIL\" 2>/dev/null || PY=/workspace/nox/venv/bin/python\ncd $S && setsid nohup sh -c \"$PY nox_art.py > art.log 2>&1; rm -f parallel.stop; cd /workspace/nox/staging/live_loop_par && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $S/parallel_body.log 2>&1 < /dev/null &\" > /dev/null 2>&1 < /dev/null &\nsleep 75; cat $S/art.log; command -v rclone",
-  "timeout": 250,
-  "ts": 1798047180
- },
- {
   "id": "cl-cg-1798047307",
   "type": "sh",
   "cmd": "curl -s -m 10 \"http://127.0.0.1:8188/history?max_items=2\" | python3 -c \"import sys,json\nfor k,v in json.load(sys.stdin).items():\n    for m in v.get('status',{}).get('messages',[]):\n        if m[0]=='execution_error': d=m[1]; print(d.get('node_type'),d.get('node_id'),str(d.get('exception_message'))[:600])\n\"\nnvidia-smi --query-gpu=memory.free --format=csv,noheader",
@@ -82,5 +75,12 @@
   "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; grep -c \"slots \\* 4096\" $W/nox_load_and_test.py",
   "timeout": 250,
   "ts": 1798051879
+ },
+ {
+  "id": "cl-b3-1798052607",
+  "type": "sh",
+  "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; grep -c Cascade-3 $W/nox_load_and_test.py; timeout 200 python3 $W/nox_load_and_test.py",
+  "timeout": 250,
+  "ts": 1798052607
  }
 ]
