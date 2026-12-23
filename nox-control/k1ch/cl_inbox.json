@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-rv10-1797992642",
-  "type": "sh",
-  "cmd": "bash $CL_REPO/nox-control/k1ch/payload/nox_panel_install.sh",
-  "timeout": 250,
-  "ts": 1797992642
- },
- {
   "id": "cl-chk100-1797992768",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; head -c 300 $O/parallel_100.log; echo; echo acc $(grep -c PENDING_ACC $O/parallel_100.log) all $(grep -c \"\\\"key\\\"\" $O/parallel_100.log); echo proc $(ps -eo args | grep -c \"^python3 swarm_parallel\"); ls $O/parallel.stop 2>&1; ls $O/*/brief.txt | wc -l; nvidia-smi --query-gpu=utilization.gpu,memory.free --format=csv,noheader; free -g | sed -n 2p; cat /proc/loadavg",
@@ -82,5 +75,12 @@
   "cmd": "R=/workspace/nox; T=$R/staging/selfwrite/chatprobe.mark; touch $T; curl -s -m200 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"yield_test\",\"message\":\"Скажи: готов\"}' http://127.0.0.1:8091/api/turn | tail -c 500; echo; find $R/state $R/logs $R/data $R/web -maxdepth 3 -type f -newer $T 2>/dev/null | grep -v selfwrite | head -30; ss -tlnp 2>/dev/null | grep -E \":(8091|18091) \" | cut -c1-160; tail -5 $R/staging/selfwrite/parallel_yield.log | cut -c1-160",
   "timeout": 250,
   "ts": 1798021806
+ },
+ {
+  "id": "cl-rst2-1798021955",
+  "type": "sh",
+  "cmd": "R=/workspace/nox; D=$R/staging/live_loop_par; O=$R/staging/selfwrite; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/swarm_parallel.py > $D/swarm_parallel.py.new && mv $D/swarm_parallel.py.new $D/swarm_parallel.py && python3 -m py_compile $D/swarm_parallel.py && echo compiled; touch $O/parallel.stop\ncd $D\nsetsid nohup bash -c \"flock -w 1500 $O/parallel.lock true && mv $O/parallel.stop $O/parallel.stop.used && exec nice -n 19 python3 $D/swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_yield2.log 2>&1 < /dev/null &\ndate -u; for f in chat_stages.log chat_fast.log chat_gate.log; do stat -c \"%n %y\" $R/state/$f; done; sleep 90; date -u; for f in chat_stages.log chat_fast.log chat_gate.log; do stat -c \"%n %y\" $R/state/$f; done; head -3 $O/parallel_yield2.log | cut -c1-200; wc -l $O/parallel_yield2.log",
+  "timeout": 250,
+  "ts": 1798021955
  }
 ]
