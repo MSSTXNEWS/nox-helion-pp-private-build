@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-sw100-1797992173",
-  "type": "sh",
-  "cmd": "D=/workspace/nox/staging/live_loop_par; O=/workspace/nox/staging/selfwrite; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/swarm_parallel.py > $D/swarm_parallel.py || exit 1; touch $O/parallel.stop; cd $D; setsid nohup bash -c \"sleep 30; flock $O/parallel.lock true; sleep 15; flock $O/parallel.lock true; rm -f $O/parallel.stop; exec nice -n 19 python3 swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_100.log 2>&1 < /dev/null &\necho started",
-  "timeout": 250,
-  "ts": 1797992173
- },
- {
   "id": "cl-peek-1797992245",
   "type": "sh",
   "cmd": "cd /workspace/nox/state; python3 - <<\"P\"\nimport json,collections\nfor p in (\"vibe/live_queue.jsonl\",\"selfwork/queue.jsonl\",\"progress/advice_distill_queue.jsonl\"):\n    n=0; keys=collections.Counter(); st=collections.Counter(); ids=set(); first=None\n    for l in open(p,errors=\"replace\"):\n        try: j=json.loads(l)\n        except ValueError: continue\n        n+=1; keys.update(j.keys()); st[str(j.get(\"status\") or j.get(\"state\"))]+=1; ids.add(j.get(\"id\") or j.get(\"key\") or n); first=first or l[:500]\n    print(p,n,len(ids),list(keys)[:12],st.most_common(6)); print(first)\nP\ntail -c 1500 /workspace/nox/staging/selfwrite/parallel_100.log; grep -c PENDING /workspace/nox/staging/selfwrite/parallel_100.log; ps -eo args | grep -c \"^python3 swarm_parallel\"",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; date -u; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv,noheader; nvidia-smi --query-compute-apps=pid,used_memory,process_name --format=csv,noheader; echo swarm=$(pgrep -fc swarm_parallel.py); stat -c %y $O/parallel_100.log; tail -c 500 $O/parallel_100.log; echo; for k in PENDING_ACCEPTANCE REJECTED WRITER_UNAVAILABLE; do echo \"$k $(grep -c \"\\\"status\\\": \\\"$k\" $O/parallel_100.log)\"; done; for p in 8110 8111 6020 5900 8091; do echo \"$p $(curl -s -o /dev/null -w %{http_code} -m5 127.0.0.1:$p/health)\"; done; curl -s -m60 -w \" t=%{time_total}\" http://127.0.0.1:8111/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"messages\":[{\"role\":\"user\",\"content\":\"Ответь одним словом: работаешь?\"}],\"max_tokens\":40}' | tail -c 300; echo; df -BG /workspace | tail -1",
   "timeout": 250,
   "ts": 1798021343
+ },
+ {
+  "id": "cl-flags-1798021479",
+  "type": "sh",
+  "cmd": "R=/workspace/nox; ls -l $R/state/STOP $R/staging/STOP $R/staging/selfwrite/parallel.stop 2>&1; for f in chat_last_turn.txt chat_active.json chat_slot_wanted; do stat -c \"%n %y\" $R/state/$f 2>&1; done; grep -rlE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -8; grep -rnE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $(grep -rlE \"api/turn\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -4) 2>/dev/null | head -12 | cut -c1-220; head -c 900 $R/web/site/panel/live/sysbus.json; echo; curl -s -m90 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"yield_test\",\"text\":\"Скажи: готов\"}' http://127.0.0.1:8091/api/turn | tail -c 400; echo; stat -c \"%n %y\" $R/state/chat_last_turn.txt 2>&1",
+  "timeout": 250,
+  "ts": 1798021479
  }
 ]
