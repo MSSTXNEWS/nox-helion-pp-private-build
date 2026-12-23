@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-plan-1798051307",
-  "type": "sh",
-  "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; timeout 200 python3 $W/nox_load_and_test.py",
-  "timeout": 250,
-  "ts": 1798051307
- },
- {
   "id": "cl-fix-1798051879",
   "type": "sh",
   "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; grep -c \"slots \\* 4096\" $W/nox_load_and_test.py",
@@ -82,5 +75,12 @@
   "cmd": "df -h /workspace; echo BACKUPS; ls -lh /workspace/nox/backups; echo PORTS; for p in 8104 8110 8111 8112 8115 8120; do echo \"$p $(curl -s -m 5 -o /dev/null -w %{http_code} http://127.0.0.1:$p/v1/models)\"; done",
   "timeout": 250,
   "ts": 1798060324
+ },
+ {
+  "id": "cl-v105chk-1798063117",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; df -h /workspace | tail -1; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; echo SUP; supervisorctl status | grep -E \"FATAL|BACKOFF|canon|web_server|broker|s03|llama|embed|rerank|cascade|role\"; echo PORTS; for p in 8082 8083 8104 8110 8112 8121 8122 8190 8199; do echo -n \"$p=$(curl -s -m 3 -o /dev/null -w %{http_code} http://127.0.0.1:$p/v1/models) \"; done; echo; echo C247; grep -nE \"^(GPU_LANES|CRITIC)|127.0.0.1:81\" services/nox_core/nox_canon_247_engine.py | head -12; echo CHAT; grep -nE \"def _call\\(|reasoning_effort|cache_prompt|def _turn_payload\" web/pkg/server/chat_core.py | head -20; echo EMB; grep -rnE \"127.0.0.1:808[23]\" --include=*.py web/pkg/server services ops/live_loop | head -12; ls -l services/nox_core/nox_micro_advisors_prefusion.py bin/nox_v105_bus_model_deployer.py swap/nox_v10_heavy.yaml swap/nox_v10_decision.yaml 2>&1; proxy/venv/bin/python3 -c \"import huggingface_hub; print(\\\"hub ok\\\")\" 2>&1 | tail -1; python3 -c \"import huggingface_hub,sys; print(\\\"sys hub ok\\\")\" 2>&1 | tail -1; python3 -c \"import hf_transfer; print(\\\"hf_transfer ok\\\")\" 2>&1 | tail -1",
+  "timeout": 250,
+  "ts": 1798063117
  }
 ]
