@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-vb-1798047500",
-  "type": "sh",
-  "cmd": "find /workspace /root /opt -xdev -type f \\( -name \"ae.safetensors\" -o -name \"ae.sft\" -o -iname \"taef1*\" \\) -printf \"%s %p\\n\" 2>/dev/null | head; find /workspace /root -xdev -path \"*FLUX*\" -path \"*vae*\" -name \"diffusion_pytorch_model*\" -printf \"%s %p\\n\" 2>/dev/null | head -5; echo end",
-  "timeout": 250,
-  "ts": 1798047500
- },
- {
   "id": "cl-st-1798047623",
   "type": "sh",
   "cmd": "echo \"swarm=$(ps -eo args | grep -c '^python3 swarm_para') stop_flag=$(ls /workspace/nox/staging/selfwrite/parallel.stop 2>/dev/null | wc -l)\"",
@@ -82,5 +75,12 @@
   "cmd": "cd /workspace/nox; P=$(ps -eo args | grep \"[l]lama-swap\" | head -1); echo \"$P\" | cut -c1-200; C=$(echo \"$P\" | grep -oE \"\\-\\-?config[= ][^ ]+\" | awk -F\"[= ]\" \"{print \\$2}\"); echo \"CFG=$C\"; head -c 3500 \"$C\"; echo; echo ---; for s in nox_llama_swap nox_live_body nox_model_proxy nox_svc_bus; do grep -rh -A3 \"program:$s\\]\" /etc/supervisor* 2>/dev/null | head -4; done; echo ---; df -BG /workspace | tail -1",
   "timeout": 250,
   "ts": 1798054827
+ },
+ {
+  "id": "cl-cfg2-1798055074",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; ps -eo args | grep -E \"llama-swap\" | grep -v grep | while read -r L; do echo \"$L\"; C=$(echo \"$L\" | sed -nE \"s/.*-config[= ]([^ ]+).*/\\1/p\"); grep -E \"^startPort|^  [a-zA-Z0-9_.-]+:\\s*$|aliases|--port|--alias|ttl|group|swap|persist|members\" \"$C\" | cut -c1-90; echo; done | head -c 6000; ps -eo args | grep -E \"server.py|gateway|proxy\" | grep -v grep | cut -c1-120 | sort -u | head -20; grep -rn -E \"8104|8112\" ops/live_loop/*.py config/*.json 2>/dev/null | cut -c1-110 | head -15",
+  "timeout": 250,
+  "ts": 1798055074
  }
 ]
