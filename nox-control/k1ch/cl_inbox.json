@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-vb-1798026927",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py || exit 1\ntouch $O/parallel.stop; flock -w 200 $O/parallel.lock true || { echo \"swarm still running\"; exit 1; }\ncp $O/parallel_body.log $O/parallel_body.$(date +%H%M).log; rm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &\nsleep 3; echo restarted $(pgrep -fc swarm_parallel.py); sleep 100; cat $O/parallel_body.log | cut -c1-200 | head -8; grep vibe $O/parallel_body.log | tail -2; grep -c PENDING_ACCEPTANCE $O/parallel_body.log",
-  "timeout": 250,
-  "ts": 1798026927
- },
- {
   "id": "cl-ck-1798027316",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; echo procs $(pgrep -fc swarm_parallel.py); ls $O/parallel.stop 2>/dev/null; grep -c def\\ expand_pack /workspace/nox/staging/live_loop_par/swarm_parallel.py; cut -c1-220 $O/parallel_body.log | head -6; echo ..; tail -4 $O/parallel_body.log | cut -c1-220; grep -c PENDING_ACCEPTANCE $O/parallel_body.log; wc -l $O/expanded.jsonl",
@@ -82,5 +75,12 @@
   "cmd": "for p in 8111 6020; do echo \"== $p\"; curl -s -m 110 127.0.0.1:$p/completion -H 'Content-Type: application/json' -d '{\"prompt\":\"def fib(n):\",\"n_predict\":64,\"cache_prompt\":false}' | python3 -c 'import json,sys\ntry: t=json.load(sys.stdin)[\"timings\"]; print(round(t[\"predicted_per_second\"],1),\"tok/s gen;\",round(t[\"prompt_per_second\"],1),\"tok/s prompt\")\nexcept Exception as e: print(\"no answer:\",type(e).__name__)'; done\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader",
   "timeout": 250,
   "ts": 1798030385
+ },
+ {
+  "id": "cl-tb-1798030572",
+  "type": "sh",
+  "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/k1_turbo.sh > /workspace/nox/staging/live_loop_par/k1_turbo.sh; wc -l /workspace/nox/staging/live_loop_par/k1_turbo.sh",
+  "timeout": 250,
+  "ts": 1798030572
  }
 ]
