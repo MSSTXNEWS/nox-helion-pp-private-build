@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc9-1797988632",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/staging/librechat/app; sed -n 225,262p librechat.example.yaml; sed -n 1165,1195p librechat.example.yaml; grep -rln \"resolveDeploymentTheme\" packages/*/src client/src 2>/dev/null | head -6; grep -nE \"themeSchema|theme:\" packages/data-provider/src/config.ts | head; grep -nE \"^#? ?(ALLOW_|ENDPOINTS|SEARCH|HOST|PORT=|APP_TITLE|CREDS|JWT|DOMAIN|NO_INDEX|HELP_AND)\" .env.example",
-  "timeout": 250,
-  "ts": 1797988632
- },
- {
   "id": "cl-lc10-1797988808",
   "type": "sh",
   "cmd": "D=/workspace/nox/staging/librechat; setsid nohup timeout 1800 bash $CL_REPO/nox-control/k1ch/payload/librechat/build.sh > $D/logs/build.log 2>&1 < /dev/null & cd /workspace/nox/staging/librechat/app; ls packages/client/src/theme packages/client/src/theme/*; grep -rhoE \"rgb-[a-z0-9-]+\" packages/client/src/theme/themes 2>/dev/null | sort -u | tr \"\\n\" \" \"; echo; grep -n -B3 -A40 \"deploymentThemeSchema =\" packages/data-provider/src/config.ts | head -60",
@@ -82,5 +75,12 @@
   "cmd": "D=/workspace/nox/staging/librechat; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/librechat/start.sh > $D/start.sh; for u in / /health /api/config /api/endpoints /api/models; do echo \"$u $(curl -s -m5 -o /dev/null -w \"%{http_code}\" http://127.0.0.1:3080$u)\"; done; curl -s -m5 http://127.0.0.1:3080/api/config | python3 -I -c \"import json,sys;d=json.load(sys.stdin);i=d.get(\\\"interface\\\") or {};print(d.get(\\\"appTitle\\\"),d.get(\\\"registrationEnabled\\\"),(i.get(\\\"theme\\\") or {}).get(\\\"name\\\"),i.get(\\\"customWelcome\\\"))\"; ss -ltnp | grep -E \"3080|27117|mongod\" | cut -c1-200; grep -iE \"error|warn\" $D/logs/app.log | head -12 | cut -c1-200; tail -n 6 $D/logs/app.log | cut -c1-200; ps -eo pid,rss,ni,args | grep -E \"staging/librechat|api/server/index\" | grep -v grep | cut -c1-160; du -sh $D; df -BG --output=avail /workspace | tail -1; free -g | grep Mem",
   "timeout": 250,
   "ts": 1797990513
+ },
+ {
+  "id": "cl-lc17-1797990591",
+  "type": "sh",
+  "cmd": "D=/workspace/nox/staging/librechat; P=$(pgrep -f \"^$D/node/bin/node .*api/server/index.js\" | head -1); [ -n \"$P\" ] && echo $P > $D/run/app.pid; echo pid=$(cat $D/run/app.pid); grep -iE \"custom config|librechat.yaml|Invalid custom|config file\" $D/logs/app.log | head -5 | cut -c1-160; grep -A8 \"^endpoints:\" $D/librechat.yaml; grep -m1 -E \"^ENDPOINTS\" $D/app/.env; stat -c \"%a %n\" $D $D/app/.env $D/run/mongo.sock; ss -ltn | grep -c 27117; curl -s -m40 http://127.0.0.1:8111/v1/chat/completions -H \"Content-Type: application/json\" -d \"{\\\"model\\\":\\\"nox-a1\\\",\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"hi\\\"}],\\\"max_tokens\\\":8}\" -o /dev/null -w \"model_http=%{http_code}\\n\"; du -sh $D $D/app $D/mongo $D/node $D/data; df -BG --output=avail /workspace | tail -1",
+  "timeout": 250,
+  "ts": 1797990591
  }
 ]
