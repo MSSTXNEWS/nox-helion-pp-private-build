@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-v-1798026656",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; echo procs $(pgrep -fc swarm_parallel.py); cat $O/parallel_body.log | cut -c1-200 | tail -15; grep -c PENDING_ACCEPTANCE $O/parallel_body.log",
-  "timeout": 250,
-  "ts": 1798026656
- },
- {
   "id": "cl-tk-1798026795",
   "type": "sh",
   "cmd": "F=/workspace/nox/state/nox_tasks.jsonl; wc -l $F; grep -m3 needs_worker $F | cut -c1-900",
@@ -82,5 +75,12 @@
   "cmd": "ps -eo pid,args | grep \"[l]lama-server\\|[i]k_llama\\|[l]lama-swap\"; echo ---; grep -l -r \"6020\" /etc/supervisor/conf.d/ /workspace/nox/config/*.yaml /workspace/nox/swap/*.yaml 2>/dev/null; echo ---; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=pid,used_memory --format=csv; cat /workspace/nox/staging/selfwrite/status.json",
   "timeout": 250,
   "ts": 1798030124
+ },
+ {
+  "id": "cl-cf-1798030254",
+  "type": "sh",
+  "cmd": "cat /etc/supervisor/conf.d/nox_role_analyze.conf; echo ---; cat /workspace/nox/swap/nox_cascade_draft_recovery.yaml; echo ---; cat /workspace/nox/swap/nox_role_think.yaml; echo ---; grep -l -E \"draft_recovery|nox_role_think\" /etc/supervisor/conf.d/*.conf; grep -h \"^\\[program\" $(grep -l -E \"draft_recovery|nox_role_think\" /etc/supervisor/conf.d/*.conf); echo ---; grep -h -E \"eval time|tokens per second|CUDA|offload|load_tensors\" /var/log/supervisor/*analyze* 2>/dev/null | tail -15",
+  "timeout": 250,
+  "ts": 1798030254
  }
 ]
