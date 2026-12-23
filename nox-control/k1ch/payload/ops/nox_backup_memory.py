@@ -35,7 +35,7 @@ with open(arc, "rb") as f:
 size = os.path.getsize(arc)
 print("ARCHIVE %s %.1fMB sha256=%s" % (arc, size / 1048576, h.hexdigest()))
 print("DB", len(got), "bad:", [r for r, ok in got if ok != "ok"], "files", len(seen), "miss", miss[:8])
-for port in (8765,):  # готовый канал PCLINK: PUT в NOX\BACKUPS на ПК владельца
+for port in (18765,):  # готовый канал PCLINK: PUT в NOX\BACKUPS на ПК владельца
     url = "http://127.0.0.1:%d/backups/" % port
     try:
         urllib.request.urlopen(url, timeout=8).read()
