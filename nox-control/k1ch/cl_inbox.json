@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-va-1798047398",
-  "type": "sh",
-  "cmd": "find /workspace/nox /workspace/ComfyUI /root -xdev \\( -iname \"ae*.safetensors\" -o -iname \"*vae*.safetensors\" -o -iname \"*vae*.gguf\" -o -iname \"*vae*.sft\" \\) -not -path \"*/venv*\" -printf \"%y %s %p -> %l\\n\" 2>/dev/null | head -20\nps -eo args | grep -i \"[c]omfy\" | head -2 | cut -c1-300",
-  "timeout": 250,
-  "ts": 1798047398
- },
- {
   "id": "cl-vb-1798047500",
   "type": "sh",
   "cmd": "find /workspace /root /opt -xdev -type f \\( -name \"ae.safetensors\" -o -name \"ae.sft\" -o -iname \"taef1*\" \\) -printf \"%s %p\\n\" 2>/dev/null | head; find /workspace /root -xdev -path \"*FLUX*\" -path \"*vae*\" -name \"diffusion_pytorch_model*\" -printf \"%s %p\\n\" 2>/dev/null | head -5; echo end",
@@ -82,5 +75,12 @@
   "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; grep -c \"range(slots, 0, -10)\" $W/nox_load_and_test.py; python3 -m py_compile $W/nox_load_and_test.py && echo ok",
   "timeout": 250,
   "ts": 1798053729
+ },
+ {
+  "id": "cl-cfg-1798054827",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; P=$(ps -eo args | grep \"[l]lama-swap\" | head -1); echo \"$P\" | cut -c1-200; C=$(echo \"$P\" | grep -oE \"\\-\\-?config[= ][^ ]+\" | awk -F\"[= ]\" \"{print \\$2}\"); echo \"CFG=$C\"; head -c 3500 \"$C\"; echo; echo ---; for s in nox_llama_swap nox_live_body nox_model_proxy nox_svc_bus; do grep -rh -A3 \"program:$s\\]\" /etc/supervisor* 2>/dev/null | head -4; done; echo ---; df -BG /workspace | tail -1",
+  "timeout": 250,
+  "ts": 1798054827
  }
 ]
