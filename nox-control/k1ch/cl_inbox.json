@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-ls-1798045426",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\nfind /workspace/nox /workspace/weights -type f -name \"*.gguf\" -size +50M -printf \"%s %AY-%Am-%Ad %f\\n\" 2>/dev/null | sort -rn | awk '{printf \"%.1fG a=%s %s\\n\",$1/1073741824,$2,$3}' | head -30\ndf -BG /workspace | tail -1\nrm -f $O/parallel.stop; cd $D && ! ps -eo args | grep -q \"^python3 swarm_para\" && { setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & }; sleep 3; ps -eo args | grep \"^python3 swarm_para\"",
-  "timeout": 250,
-  "ts": 1798045426
- },
- {
   "id": "cl-hw-1798045577",
   "type": "sh",
   "cmd": "B=$(ps -eo pid,args | awk '/llama-server/ && /6020/ && !/awk/ {print $1; exit}')\necho \"BODYPID=$B\"; tr '\\0' ' ' < /proc/$B/cmdline | sed 's#--api-key [^ ]*#--api-key ***#'; echo\nX=$(readlink /proc/$B/exe); echo \"BIN=$X\"; $X --version 2>&1 | head -3\nnvidia-smi --query-gpu=name,driver_version,memory.used,memory.free,utilization.gpu,clocks.sm,clocks.max.sm,power.draw,power.limit --format=csv,noheader\ncurl -s -m 8 127.0.0.1:6020/props | python3 -c 'import sys,json,re; t=json.load(sys.stdin).get(\"chat_template\",\"\"); print(len(t)); print([t[max(0,m.start()-80):m.end()+120] for m in re.finditer(r\"thinking|reasoning_effort|enable_thinking\",t)][:6])'\ndf -BG /workspace | tail -1",
@@ -82,5 +75,12 @@
   "cmd": "M=/workspace/nox/models\necho \"== TOTAL\"; du -sh $M; du -h -d1 $M | sort -rh\necho \"== OWN?\"; find $M -iname \"*lora*\" -o -iname \"*adapter*\" -o -iname \"*nox*\" | head -20\necho \"== SRV\"; supervisorctl status 2>/dev/null | awk '{print $1, $2}' | head -60\necho \"== HOLDERS\"; for p in /proc/[0-9]*; do if grep -q \"$M\" $p/maps 2>/dev/null; then echo \"$(basename $p) $(tr '\\0' ' ' < $p/cmdline | cut -c1-90)\"; fi; done | head -15\ndf -BG /workspace | tail -1",
   "timeout": 250,
   "ts": 1798046834
+ },
+ {
+  "id": "cl-dl-1798047006",
+  "type": "sh",
+  "cmd": "S=/workspace/nox/staging/selfwrite\ngit -C $CL_REPO fetch -q origin claude/k1-inbox\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_delete_models.sh > $S/nox_delete_models.sh\nbash $S/nox_delete_models.sh | tail -4",
+  "timeout": 250,
+  "ts": 1798047006
  }
 ]
