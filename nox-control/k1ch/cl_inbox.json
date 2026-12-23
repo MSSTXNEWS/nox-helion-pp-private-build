@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-cap-1797991535",
-  "type": "sh",
-  "cmd": "nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; free -g | head -2; nproc; for p in 8110 8111 8112 8113 8114 8115 8288 8289 8290 8291; do r=$(curl -s -m3 127.0.0.1:$p/props | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"total_slots\\\"),d.get(\\\"model_alias\\\"),d.get(\\\"default_generation_settings\\\",{}).get(\\\"n_ctx\\\"))\" 2>/dev/null); [ -n \"$r\" ] && echo \"$p $r\"; done; ps -eo etimes,rss,args | grep -E \"llama|vllm\" | grep -v grep | cut -c1-400; tail -c 700 /workspace/nox/staging/selfwrite/parallel.log",
-  "timeout": 250,
-  "ts": 1797991535
- },
- {
   "id": "cl-swmax-1797991671",
   "type": "sh",
   "cmd": "D=/workspace/nox/staging/live_loop_par; O=/workspace/nox/staging/selfwrite; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/swarm_parallel.py > $D/swarm_parallel.py || exit 1; cd $D; setsid nohup bash -c \"flock $O/parallel.lock true; exec nice -n 19 python3 swarm_parallel.py --par 5 --max 6000 --budget 28800\" > $O/parallel_long.log 2>&1 < /dev/null &\nsleep 5; curl -s -m5 127.0.0.1:5900/props | head -c 120; echo; curl -s -m5 127.0.0.1:6020/props | head -c 120; echo; head -c 400 $O/parallel_long.log",
@@ -82,5 +75,12 @@
   "cmd": "R=/workspace/nox; T=$R/staging/panel_src13_$(date -u +%H%M%S); mkdir -p $T; cp -r $R/web/site/panel $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/panel_delta13.tgz > $T/d.tgz && tar xzf $T/d.tgz -C $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/deploy_panel.sh > $T/deploy_panel.sh && PANEL_SRC=$T/panel NOX_ROOT=$R bash $T/deploy_panel.sh 2>&1 | tail -5; for u in panel.html studios2/recipe.js studios2/preview.html; do curl -s -o /dev/null -w \"$u %{http_code}\\n\" http://127.0.0.1:8091/web/panel/$u; done; df -BG $R | tail -1; tail -c 900 $R/staging/selfwrite/parallel_100.log; ls $R/staging/selfwrite | wc -l; ls $R/staging/selfwrite/parallel_scaled.log 2>/dev/null",
   "timeout": 250,
   "ts": 1797994480
+ },
+ {
+  "id": "cl-cnt-1797994604",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; L=$O/parallel_100.log; for k in PENDING_ACCEPTANCE REJECTED_REVIEW WRITER_UNAVAILABLE REJECTED; do echo \"$k $(grep -c \"\\\"status\\\": \\\"$k\" $L)\"; done; echo lines=$(wc -l < $L); date -u; stat -c %y $L; echo; pgrep -fc swarm_parallel.py; echo",
+  "timeout": 250,
+  "ts": 1797994604
  }
 ]
