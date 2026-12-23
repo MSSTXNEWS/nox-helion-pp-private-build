@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-mb-1798046214",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite\ntouch $O/parallel.stop; sleep 25; echo \"swarm=$(ps -eo args | grep -c '^python3 swarm_para')\"\nsed -i 's/n=600,lim=50)/n=350,lim=30)/' /tmp/nox_eff.py; timeout 200 python3 /tmp/nox_eff.py\necho \"== REFS\"; for k in skywork-reward-v2 F5TTS F5-TTS XTTS qwen3-tts-0.6b parakeet whisper-large-v3-turbo bge-reranker-v2-m3 sbert_large jina-embeddings chatterbox Qwen3-VL-Embedding; do printf \"%s: \" \"$k\"; grep -rlI --include=*.py --include=*.yaml --include=*.yml --include=*.sh --include=*.conf --include=*.json -e \"$k\" /workspace/nox/services /workspace/nox/swap /workspace/nox/config /workspace/nox/bin /etc/supervisor 2>/dev/null | head -4 | tr '\\n' ' '; echo; done",
-  "timeout": 250,
-  "ts": 1798046214
- },
- {
   "id": "cl-mm-1798046367",
   "type": "sh",
   "cmd": "cd /workspace/nox\necho \"== TOP\"; du -sh --exclude=models * 2>/dev/null | sort -rh | head -25\necho \"== DB\"; find . -xdev -type f \\( -name \"*.db\" -o -name \"*.sqlite\" -o -name \"*.sqlite3\" \\) -size +20k -not -path \"*/node_modules/*\" -not -path \"*/venv*\" -printf \"%s %TY-%Tm-%Td %p\\n\" 2>/dev/null | sort -rn | head -40 | awk '{printf \"%.1fM %s %s\\n\",$1/1048576,$2,$3}'\necho \"== MEMDIRS\"; find . -maxdepth 3 -type d \\( -iname \"*memory*\" -o -iname \"*soul*\" -o -iname \"*persona*\" -o -iname \"*anima*\" -o -iname \"*megactx*\" -o -iname \"*chat*\" -o -iname \"*journal*\" \\) -not -path \"./models*\" -not -path \"*/node_modules/*\" 2>/dev/null | head -30 | xargs -r du -sh 2>/dev/null",
@@ -82,5 +75,12 @@
   "cmd": "find /workspace/nox /workspace/ComfyUI /root -xdev \\( -iname \"ae*.safetensors\" -o -iname \"*vae*.safetensors\" -o -iname \"*vae*.gguf\" -o -iname \"*vae*.sft\" \\) -not -path \"*/venv*\" -printf \"%y %s %p -> %l\\n\" 2>/dev/null | head -20\nps -eo args | grep -i \"[c]omfy\" | head -2 | cut -c1-300",
   "timeout": 250,
   "ts": 1798047398
+ },
+ {
+  "id": "cl-vb-1798047500",
+  "type": "sh",
+  "cmd": "find /workspace /root /opt -xdev -type f \\( -name \"ae.safetensors\" -o -name \"ae.sft\" -o -iname \"taef1*\" \\) -printf \"%s %p\\n\" 2>/dev/null | head; find /workspace /root -xdev -path \"*FLUX*\" -path \"*vae*\" -name \"diffusion_pytorch_model*\" -printf \"%s %p\\n\" 2>/dev/null | head -5; echo end",
+  "timeout": 250,
+  "ts": 1798047500
  }
 ]
