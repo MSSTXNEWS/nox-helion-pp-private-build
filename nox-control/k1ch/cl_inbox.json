@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-rv6-1797984447",
-  "type": "sh",
-  "cmd": "cat /workspace/nox/agent/out/WEB_CHAT_TUNNEL_ORIGIN.txt; ls -l --time-style=+%F_%R /workspace/nox/agent/out/WEB_CHAT_TUNNEL_ORIGIN.txt\nC=/workspace/nox/ops/web_chat_auth/Caddyfile\nawk '/^http:\\/\\/:18092/{f=1} f' $C | grep -vEi '\\$2[aby]|\\$argon|token|secret|password|^\\s+[A-Za-z0-9_-]+ +\\$' | head -40 | cut -c1-120\necho ----18091 routes; awk '/^http:\\/\\/:18091/{f=1} /^http:\\/\\/:18092/{f=0} f' $C | grep -E 'path |handle|reverse_proxy' | grep -vEi 'token|secret|header' | head -60 | cut -c1-400\nfor u in /api/health /api/nox/status /api/turn /web/panel/panel.html /v7/health /api/conv/x /api/notes /v7/health/routes /v7/voice/status /api/pc-metrics /api/nox/agents /web/panel/live/sysbus.json; do echo \"18091 $u $(curl -s -m5 -o /dev/null -w '%{http_code}' http://127.0.0.1:18091$u)\"; done\ncurl -s -m 60 -N -X POST -H 'Content-Type: application/json' http://127.0.0.1:18091/api/turn -d '{\"conversation_id\":\"nox_revizor02\",\"message\":\"Скажи: да\"}' -w '\\nHTTP %{http_code}\\n' | grep -oE '\"t\": \"(delta|done|error)\"[^}]{0,80}|^HTTP .*' | head -6",
-  "timeout": 250,
-  "ts": 1797984447
- },
- {
   "id": "cl-cfg1-1797984474",
   "type": "sh",
   "cmd": "H=/workspace/nox/staging/live_loop; S=$CL_REPO/nox-control/k1ch/payload/live_loop; cp $S/swarm_selfwrite.py $S/leader_activate.sh $S/canon_config.py $S/canon_config.jsonl $H/; cd $H || exit 1; printf '%s  swarm_selfwrite.py\\n%s  canon_config.jsonl\\n' ba159b7595382c2b55709bd9f8f61ea6f5cf98fc99fe4fcac8206c62bf2e1825 a65b4733a8dfb6f52b7070539fc2518ea87c11660ee3443a5734d4efc58722b5 | sha256sum -c || exit 5; ls -la /workspace/nox/state/bus/OFF /workspace/nox/state/selfwrite.on swarm_queue.json 2>&1; (timeout 600 nice -n 19 python3 -I -B swarm_selfwrite.py --staging-test --budget 170 > wave_cfg.log 2>&1 < /dev/null &); sleep 215; tail -c 6000 wave_cfg.log; echo; echo '== events'; tail -n 8 ../selfwrite/events.jsonl | cut -c1-260",
@@ -82,5 +75,12 @@
   "cmd": "D=/workspace/nox/staging/librechat; mkdir -p $D/logs && timeout 240 nice -n 19 bash $CL_REPO/nox-control/k1ch/payload/librechat/fetch.sh > $D/logs/fetch.log 2>&1; echo rc=$?; tail -c 6000 $D/logs/fetch.log",
   "timeout": 250,
   "ts": 1797988114
+ },
+ {
+  "id": "cl-lc7-1797988222",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/staging/librechat/app; sed -n 180,300p client/src/Providers/DeploymentTheme.tsx | cut -c1-150; grep -rn -i \"theme\" librechat.example.yaml | head -30; cat client/src/utils/getThemeFromEnv.js | head -40",
+  "timeout": 250,
+  "ts": 1797988222
  }
 ]
