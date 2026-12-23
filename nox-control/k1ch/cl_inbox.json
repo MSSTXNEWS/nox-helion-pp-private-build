@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-rs2-1798024481",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ntouch $O/parallel.stop; flock -w 200 $O/parallel.lock true && echo \"swarm stopped\" || { echo \"swarm still running\"; exit 1; }\ngrep -m3 -E \"full_text|reopened|config\" $O/parallel_scaled.log | cut -c1-200\ncurl -s -o /dev/null -w \"unload %{http_code}\\n\" -m20 127.0.0.1:8110/unload; sleep 6\nsupervisorctl start nox_role_analyze 2>&1 | tail -1; for i in $(seq 1 12); do c=$(curl -s -o /dev/null -w %{http_code} -m4 127.0.0.1:8111/health); [ $c = 200 ] && break; sleep 5; done; echo \"writer $c\"; supervisorctl status nox_role_analyze | cut -c1-90; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader\nrm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &",
-  "timeout": 250,
-  "ts": 1798024481
- },
- {
   "id": "cl-junkG-1798024509",
   "type": "sh",
   "cmd": "timeout 200 du -xsB1 /workspace/nox/* 2>/dev/null > /dev/shm/.cl_du; echo rc=$?; sort -rn /dev/shm/.cl_du | head -30; rm -f /dev/shm/.cl_du",
@@ -82,5 +75,12 @@
   "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/models_keep_hot.py > /workspace/nox/ops/models_keep_hot.py && python3 /workspace/nox/ops/models_keep_hot.py",
   "timeout": 250,
   "ts": 1798025645
+ },
+ {
+  "id": "cl-dd-1798025797",
+  "type": "sh",
+  "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; for f in models_keep_hot.py models_dedupe.py; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/$f > /workspace/nox/ops/$f; done; nice -n19 timeout 230 python3 /workspace/nox/ops/models_dedupe.py",
+  "timeout": 250,
+  "ts": 1798025797
  }
 ]
