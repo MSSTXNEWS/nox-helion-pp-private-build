@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-peek-1797992245",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/state; python3 - <<\"P\"\nimport json,collections\nfor p in (\"vibe/live_queue.jsonl\",\"selfwork/queue.jsonl\",\"progress/advice_distill_queue.jsonl\"):\n    n=0; keys=collections.Counter(); st=collections.Counter(); ids=set(); first=None\n    for l in open(p,errors=\"replace\"):\n        try: j=json.loads(l)\n        except ValueError: continue\n        n+=1; keys.update(j.keys()); st[str(j.get(\"status\") or j.get(\"state\"))]+=1; ids.add(j.get(\"id\") or j.get(\"key\") or n); first=first or l[:500]\n    print(p,n,len(ids),list(keys)[:12],st.most_common(6)); print(first)\nP\ntail -c 1500 /workspace/nox/staging/selfwrite/parallel_100.log; grep -c PENDING /workspace/nox/staging/selfwrite/parallel_100.log; ps -eo args | grep -c \"^python3 swarm_parallel\"",
-  "timeout": 250,
-  "ts": 1797992245
- },
- {
   "id": "cl-rv9-1797992386",
   "type": "sh",
   "cmd": "df -BG --output=avail /workspace | tail -1; du -sh /workspace/nox/web/site/panel /workspace/nox/web/site/panel.prev.* 2>/dev/null | cut -c1-90\nL=$(readlink -f /proc/982923/fd/2 2>/dev/null); echo \"log18091=$L\"; U=$( [ -f \"$L\" ] && grep -ohE 'https://[a-z0-9-]+\\.trycloudflare\\.com' \"$L\" | tail -1 ); echo \"url18091=$U\"; [ -f \"$L\" ] && grep -E 'ERR|Registered tunnel' \"$L\" | tail -2 | cut -c1-160\n[ -n \"$U\" ] && echo \"public18091 panel=$(curl -s -m 15 -o /dev/null -w '%{http_code}' $U/web/panel/panel.html) health=$(curl -s -m 15 -o /dev/null -w '%{http_code}' $U/api/health)\"",
@@ -82,5 +75,12 @@
   "cmd": "R=/workspace/nox; ls -l $R/state/STOP $R/staging/STOP $R/staging/selfwrite/parallel.stop 2>&1; for f in chat_last_turn.txt chat_active.json chat_slot_wanted; do stat -c \"%n %y\" $R/state/$f 2>&1; done; grep -rlE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -8; grep -rnE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $(grep -rlE \"api/turn\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -4) 2>/dev/null | head -12 | cut -c1-220; head -c 900 $R/web/site/panel/live/sysbus.json; echo; curl -s -m90 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"yield_test\",\"text\":\"Скажи: готов\"}' http://127.0.0.1:8091/api/turn | tail -c 400; echo; stat -c \"%n %y\" $R/state/chat_last_turn.txt 2>&1",
   "timeout": 250,
   "ts": 1798021479
+ },
+ {
+  "id": "cl-rst-1798021666",
+  "type": "sh",
+  "cmd": "R=/workspace/nox; D=$R/staging/live_loop_par; O=$R/staging/selfwrite; for f in swarm_parallel.py integrate.py; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/$f > $D/$f.new && mv $D/$f.new $D/$f; done; python3 -m py_compile $D/swarm_parallel.py $D/integrate.py && echo compiled; touch $O/parallel.stop\ncd $D\nsetsid nohup bash -c \"flock -w 1500 $O/parallel.lock true && mv $O/parallel.stop $O/parallel.stop.used && exec nice -n 19 python3 $D/swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_yield.log 2>&1 < /dev/null &\nfor f in chat_last_turn.txt chat_active.json chat_slot_wanted; do stat -c \"%n %y\" $R/state/$f 2>&1; done; grep -rlE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -8; head -c 900 $R/web/site/panel/live/sysbus.json; echo\ncurl -s -m90 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"yield_test\",\"text\":\"Скажи: готов\"}' http://127.0.0.1:8091/api/turn | tail -c 400; echo; stat -c \"%n %y\" $R/state/chat_last_turn.txt 2>&1; date -u",
+  "timeout": 250,
+  "ts": 1798021666
  }
 ]
