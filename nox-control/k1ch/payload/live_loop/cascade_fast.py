@@ -35,19 +35,18 @@ def ask(port, prompt, n, stage, limit, t0):
     return "".join(out).split("</think>")[-1].strip()
 
 def run(q):
+    """Всё стартует в t=0: черновик BODY и советник на CPU параллельно, свод сразу по их выходу."""
     del STAT[:]; t0 = time.time()
-    plan = ask(DEEP, "Вопрос: %s\nНе отвечай. Одной строкой назови цель человека, затем 3 коротких пункта, без которых ответ будет поверхностным." % q, 90, "шаг0 T-pro", 2.0, t0)
-    base = "Вопрос: %s\nЧто обязательно раскрыть:\n%s\n" % (q, plan)
-    with ThreadPoolExecutor(3) as ex:
-        a = ex.submit(ask, BODY, base + "Ответь по-русски, конкретно и по сути.", 260, "ответ BODY", 4.5, t0)
-        b = ex.submit(ask, DEEP, base + "Ответь по-русски: причины, расчёт или порядок действий, оговорки.", 260, "ответ T-pro", 4.5, t0)
-        c = ex.submit(ask, CPU_A, base + "Ты советник. До 4 коротких строк: что чаще всего упускают и где риск ошибиться.", 90, "советник CPU", 4.5, t0)
-        a, b, c = a.result(), b.result(), c.result()
-    final = ask(DEEP, "Вопрос: %s\n\nОтвет А:\n%s\n\nОтвет Б:\n%s\n\nСоветник:\n%s\n\nДай один лучший ответ по-русски: сначала суть, потом шаги. Ошибки не переноси." % (q, a, b, c), 450, "свод T-pro", 12, t0)
-    return {"q": q, "plan": plan, "answer": final, "total": round(time.time() - t0, 1), "stages": STAT}
+    base = "Вопрос: %s\n" % q
+    with ThreadPoolExecutor(2) as ex:
+        a = ex.submit(ask, BODY, base + "Сразу ответь по-русски, конкретно: суть, причины, шаги, цифры.", 330, "черновик BODY", 9, t0)
+        c = ex.submit(ask, CPU_A, base + "Ты советник. Шаг 0: цель человека одной строкой. Затем до 4 строк: что упускают, где риск, какая альтернатива лучше.", 110, "советник CPU", 9, t0)
+        a, c = a.result(), c.result()
+    final = ask(BODY, "Вопрос: %s\n\nЧерновик:\n%s\n\nЗамечания советника:\n%s\n\nСобери один лучший ответ по-русски: сначала суть, затем шаги и то, что добавил советник, если это верно." % (q, a, c), 600, "свод BODY", 30, t0)
+    return {"q": q, "draft": a[:700], "advisor": c[:500], "answer": final, "total": round(time.time() - t0, 1), "stages": STAT}
 
 if __name__ == "__main__":
-    for p in (BODY, DEEP):  # прогрев: загрузка весов не входит в замер, если модель выгружалась
+    for p in (BODY, CPU_A):  # прогрев: загрузка весов не входит в замер, если модель выгружалась
         ask(p, "ок", 1, "прогрев", 120, time.time())
     warm = list(STAT)
     res = run(sys.argv[1]); res["warmup"] = warm
