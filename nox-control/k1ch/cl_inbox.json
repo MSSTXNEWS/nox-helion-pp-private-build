@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-pr-1798044685",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; touch $O/parallel.stop; nproc; free -g | head -2\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p m; do echo \"$m | $(tr '\\0' ' ' < /proc/$p/cmdline | grep -oE '(-m|--model|--port|-c|--parallel|-ngl)[= ][^ ]+|^[^ ]*server' | sed 's#.*/##' | tr '\\n' ' ')\"; done\nps -eo pid,args | grep \"[l]lama-server\\|[i]k.*server\" | grep -oE -- '--port [0-9]+|-m [^ ]+|-ngl [0-9]+|--parallel [0-9]+|-c [0-9]+|^ *[0-9]+' | sed 's#-m .*/#-m #' | tr '\\n' ' ' | sed 's/  *\\([0-9]\\{2,\\}\\) /\\n\\1 /g'\nsed -n 1,80p /workspace/nox/swap/nox_cascade_draft_recovery.yaml | grep -v \"^ *#\" | grep -oE '^.{0,160}' | head -50",
-  "timeout": 250,
-  "ts": 1798044685
- },
- {
   "id": "cl-fa-1798044828",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/cascade_fast.py > $D/cascade_fast.py\nps -eo etime,args | grep -E \"^ *[0-9:-]+ python3 .*(swarm_parallel|cascade_wow)\" | cut -c1-70\nsetsid nohup python3 $D/cascade_fast.py \"У меня медленный Python-скрипт: читает большой CSV и считает суммы по группам. Как ускорить?\" > $O/cascade_fast.json 2>$O/cascade_fast.err < /dev/null & sleep 100; head -c 5000 $O/cascade_fast.json; tail -c 400 $O/cascade_fast.err",
@@ -82,5 +75,12 @@
   "cmd": "S=/workspace/nox/staging/selfwrite\ngit -C $CL_REPO fetch -q origin claude/k1-inbox\nfor f in nox_backup_memory.py nox_clean_models.sh; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/$f > $S/$f; done\ntimeout 1700 nice -n 10 python3 $S/nox_backup_memory.py\necho \"== CLEAN DRY\"; bash $S/nox_clean_models.sh",
   "timeout": 250,
   "ts": 1798046561
+ },
+ {
+  "id": "cl-tb-1798046581",
+  "type": "sh",
+  "cmd": "echo \"swarm=$(ps -eo args | grep -c '^python3 swarm_para')\"\ncat > /tmp/nox_tb.py <<'P'\nimport json,time,urllib.request\nQ=\"Мой сервер с одной видеокартой отвечает медленно. Дай пять самых сильных способов ускорить ответы локальной языковой модели, по одной-две фразы на каждый.\"\nfor name,ex in [(\"как есть\",{}),(\"бюджет мысли 0\",{\"thinking_budget_tokens\":0}),(\"бюджет мысли 64\",{\"thinking_budget_tokens\":64})]:\n    body={\"model\":\"nox\",\"messages\":[{\"role\":\"user\",\"content\":Q}],\"max_tokens\":400,\"stream\":True,\"temperature\":0.4}; body.update(ex)\n    t0=time.time(); first=None; r=0; c=[]; tm=None\n    try:\n        rq=urllib.request.Request(\"http://127.0.0.1:8104/v1/chat/completions\",json.dumps(body).encode(),{\"Content-Type\":\"application/json\"})\n        with urllib.request.urlopen(rq,timeout=45) as s:\n            for line in s:\n                if not line.startswith(b\"data: {\"): continue\n                d=json.loads(line[6:]); dl=(d.get(\"choices\") or [{}])[0].get(\"delta\",{})\n                r+=len(dl.get(\"reasoning_content\") or \"\")\n                if dl.get(\"content\"): first=first or time.time()-t0; c.append(dl[\"content\"])\n                tm=d.get(\"timings\") or tm\n    except Exception as e: print(name,\"ERR\",str(e)[:100]); continue\n    print(name,\"| first\",round(first or -1,2),\"с | total\",round(time.time()-t0,2),\"| think_chars\",r,\"| tok/s\",tm and round(tm.get(\"predicted_per_second\",0),1),\"|\",\"\".join(c)[:220].replace(\"\\n\",\" \"))\nP\ntimeout 160 python3 /tmp/nox_tb.py\nO=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\nrm -f $O/parallel.stop; cd $D && ! ps -eo args | grep -q \"^python3 swarm_para\" && { setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & }; sleep 4; echo \"swarm_after=$(ps -eo args | grep -c '^python3 swarm_para')\"",
+  "timeout": 250,
+  "ts": 1798046581
  }
 ]
