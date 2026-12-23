@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-junkJ-1798024801",
-  "type": "sh",
-  "cmd": "N=/workspace/nox; echo dirs; find $N/web/site/panel.prev.* -mindepth 1 -type d -printf \"%f\\n\" | sort | uniq -c; echo old; find $N/webserve/new.old \\( -type d \\( -name data -o -name memory -o -name tmp -o -name state -o -name corpus -o -name brain \\) -o -name \"*.onnx\" -o -name \"*.bin\" -o -name \"*.pt\" \\) -printf \"%y %P\\n\" | head",
-  "timeout": 250,
-  "ts": 1798024801
- },
- {
   "id": "cl-n30-1798024886",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; L=$O/parallel_body.log; date -u; echo procs $(pgrep -fc swarm_parallel.py); echo lines $(wc -l < $L); grep -oE '\"status\": \"[A-Z_]+\"' $L | sort | uniq -c; grep -oE '\"integrated\": \\{[^}]*\\}' $L | tail -1; python3 - <<'P'\nimport glob,json,collections\nc=collections.Counter()\nfor f in glob.glob('/workspace/nox/staging/selfwrite/*/receipt.json'):\n    try: c[json.load(open(f)).get('status')]+=1\n    except Exception: pass\nprint(dict(c))\nP\nls /workspace/nox/state/*queue* /workspace/nox/state/*task* 2>/dev/null | head -8; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
@@ -82,5 +75,12 @@
   "cmd": "F=/workspace/nox/state/nox_tasks.jsonl; wc -l $F; grep -m3 needs_worker $F | cut -c1-900",
   "timeout": 250,
   "ts": 1798026795
+ },
+ {
+  "id": "cl-vb-1798026927",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py || exit 1\ntouch $O/parallel.stop; flock -w 200 $O/parallel.lock true || { echo \"swarm still running\"; exit 1; }\ncp $O/parallel_body.log $O/parallel_body.$(date +%H%M).log; rm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &\nsleep 3; echo restarted $(pgrep -fc swarm_parallel.py); sleep 100; cat $O/parallel_body.log | cut -c1-200 | head -8; grep vibe $O/parallel_body.log | tail -2; grep -c PENDING_ACCEPTANCE $O/parallel_body.log",
+  "timeout": 250,
+  "ts": 1798026927
  }
 ]
