@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""NOX v10: stop -> delete old -> download new -> connect on the same ports -> start -> check.
+"""NOX v10: download new (NOX keeps working) -> stop -> connect -> start -> check -> delete old only if the body answers.
   --sources  only check that every file exists on Hugging Face
   (no args)  plan: what will be downloaded and deleted
-  --apply    do it (asks for confirmation before deleting)
+  --apply    do it (asks once for confirmation)
+  --apply --delete-first   only if the disk cannot hold old and new at the same time
 Run with /workspace/nox/proxy/venv/bin/python3 (needs PyYAML)."""
 import glob, hashlib, json, os, re, shutil, signal, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -182,8 +183,10 @@ def check(port, model="default"):
         r = api(f"http://127.0.0.1:{port}/v1/chat/completions", body, 900)
         n = r.get("usage", {}).get("completion_tokens", 0)
         print(f"  порт {port} {model:9} РАБОТАЕТ: {n} ток за {time.time()-t:.1f} с (с загрузкой)")
+        return True
     except Exception as e:
         print(f"  порт {port} {model:9} НЕ РАБОТАЕТ: {type(e).__name__} {e}")
+        return False
 
 def apply(plan, miss):
     if any("обязательная" in m for m in miss): sys.exit("Нет обязательной модели. Ничего не менял.")
@@ -192,23 +195,32 @@ def apply(plan, miss):
     files = [f for v in plan.values() for f in v]
     old = old_files(plan)
     need = sum(f[1] for f in files if not have(f))
-    st = os.statvfs(R); free = st.f_bavail * st.f_frsize + sum(os.path.getsize(p) for p in old)
-    print("\nБудут УДАЛЕНЫ навсегда:")
+    first = "--delete-first" in sys.argv
+    st = os.statvfs(R); free = st.f_bavail * st.f_frsize + (sum(os.path.getsize(p) for p in old) if first else 0)
+    print("\nБудут УДАЛЕНЫ навсегда" + (" СРАЗУ:" if first else " (только если новое тело ответит):"))
     for p in old: print(f"  {os.path.getsize(p)/1e9:6.2f} ГБ  {p}")
-    print(f"Скачать {need/1e9:.0f} ГБ, будет свободно {free/1e9:.0f} ГБ")
-    if free < need + 23e9: sys.exit("Мало места. Ничего не менял.")
+    print(f"Скачать {need/1e9:.0f} ГБ, доступно {free/1e9:.0f} ГБ, запас на диске 23 ГБ")
+    if free < need + 23e9:
+        sys.exit("Мало места. Ничего не менял." + ("" if first else " Можно: --apply --delete-first (старое удалится до скачивания)."))
     if input("Напиши УДАЛИТЬ, чтобы продолжить: ").strip() != "УДАЛИТЬ": sys.exit("Отмена. Ничего не менял.")
-    print("1/5 останавливаю модельные службы (связь не трогаю)", flush=True)
-    open(W + "/parallel.stop", "w").close()
-    ctl("stop"); stop("llama-swap"); stop("llama-server")
-    for p, a in list(procs("nox_v10.py")):
-        if "--serve" in a: os.kill(p, signal.SIGTERM)
-    print("2/5 удаляю старое", flush=True)
-    for p in old: os.remove(p)
-    print("3/5 скачиваю и проверяю", flush=True)
+
+    def halt():
+        print("останавливаю модельные службы (связь не трогаю)", flush=True)
+        open(W + "/parallel.stop", "w").close()
+        ctl("stop"); stop("llama-swap"); stop("llama-server")
+        for p, a in list(procs("nox_v10.py")):
+            if "--serve" in a: os.kill(p, signal.SIGTERM)
+
+    def remove_old():
+        print("удаляю старое", flush=True)
+        for p in old: os.remove(p)
+
+    if first: halt(); remove_old()
+    print("скачиваю и проверяю" + ("" if first else " (NOX пока работает)"), flush=True)
     for f in files: os.makedirs(os.path.dirname(f[0]), exist_ok=True)
     bad = download(files)
     if bad: sys.exit(f"Брак: {bad}. Запусти ту же команду ещё раз, докачает.")
+    if not first: halt()
     print("4/5 подключаю и запускаю", flush=True)
     swap = configs(plan)
     ctl("start"); time.sleep(30)
@@ -221,7 +233,7 @@ def apply(plan, miss):
     spawn([sys.executable, os.path.abspath(__file__), "--serve"], "v10_ports.log")
     time.sleep(15)
     print("5/5 проверяю каждую модель", flush=True)
-    check(8104)
+    body_ok = check(8104)
     for port, name in PORTS.items():
         if name in plan or name == "think": check(port, name)
     for name in ("code", "flint", "critic"):
@@ -230,6 +242,9 @@ def apply(plan, miss):
         if name in plan: check(port)
     if "caveling" not in open(f"{R}/swap/nox_cascade_draft_recovery.yaml").read().lower():
         print("ВНИМАНИЕ: служба переписала конфиг тела обратно")
+    if not first:
+        if body_ok: remove_old()
+        else: print("Новое тело не ответило: старые веса НЕ удалены, старые конфиги лежат в swap/*.before_v10_*")
     os.remove(W + "/parallel.stop")
     subprocess.Popen(["nice", "-n", "19", "python3", "swarm_parallel.py", "--par", "100", "--max", "100000", "--budget", "259200"],
                      cwd=R + "/staging/live_loop_par", stdout=open(W + "/parallel_body.log", "a"), stderr=subprocess.STDOUT, start_new_session=True)
