@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-sp-1798030385",
-  "type": "sh",
-  "cmd": "for p in 8111 6020; do echo \"== $p\"; curl -s -m 110 127.0.0.1:$p/completion -H 'Content-Type: application/json' -d '{\"prompt\":\"def fib(n):\",\"n_predict\":64,\"cache_prompt\":false}' | python3 -c 'import json,sys\ntry: t=json.load(sys.stdin)[\"timings\"]; print(round(t[\"predicted_per_second\"],1),\"tok/s gen;\",round(t[\"prompt_per_second\"],1),\"tok/s prompt\")\nexcept Exception as e: print(\"no answer:\",type(e).__name__)'; done\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader",
-  "timeout": 250,
-  "ts": 1798030385
- },
- {
   "id": "cl-tb-1798030572",
   "type": "sh",
   "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/k1_turbo.sh > /workspace/nox/staging/live_loop_par/k1_turbo.sh; wc -l /workspace/nox/staging/live_loop_par/k1_turbo.sh",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; date +%s; ps -eo pid,etimes,args | grep \"[s]warm_parallel.py --par\"; ps -eo etimes,args | grep \"[k]1_turbo\" | head -3; ls -l --time-style=+%s $O/parallel.stop $O/parallel_body.log 2>&1; tail -n 1 $O/parallel_body.log | grep -o \"\\\"stop\\\": [a-z]*\"",
   "timeout": 250,
   "ts": 1798042694
+ },
+ {
+  "id": "cl-go-1798042855",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; df --output=avail -B1G $O | tail -1; if ! ps -eo args | grep -q \"[s]warm_parallel.py --par\"; then cp $O/parallel_body.log $O/parallel_body.prev.log; cd $D && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & fi; sleep 150; ps -eo pid,etimes,args | grep \"[s]warm_parallel.py --par\" | head -2; cat $O/status.json; echo; tail -n 5 $O/parallel_body.log | cut -c1-200",
+  "timeout": 250,
+  "ts": 1798042855
  }
 ]
