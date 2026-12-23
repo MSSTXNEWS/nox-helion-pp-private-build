@@ -7,7 +7,9 @@ A=/etc/supervisor/conf.d/nox_role_analyze.conf; Y=/workspace/nox/swap/nox_cascad
 O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; CPU_BIN=/workspace/nox/bin/ik_llama-server.static
 free_mib() { nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits | head -1; }
 ask() { curl -s -m 200 "127.0.0.1:$1/v1/chat/completions" -H 'Content-Type: application/json' -d "{\"model\":\"$2\",\"max_tokens\":8,\"messages\":[{\"role\":\"user\",\"content\":\"1+1\"}]}" | grep -q '"choices"'; }
-wait_ok() { for i in $(seq 1 50); do ask "$1" "$2" && return 0; sleep 6; done; return 1; }
+wait_ok() { for i in $(seq 1 30); do
+  [ "$1" = 8111 ] && supervisorctl status nox_role_analyze | grep -qE "FATAL|BACKOFF|EXITED" && return 1
+  curl -sf -m 5 "127.0.0.1:$1/health" >/dev/null && ask "$1" "$2" && return 0; sleep 6; done; return 1; }
 apply_writer() { supervisorctl reread >/dev/null; supervisorctl update nox_role_analyze >/dev/null; supervisorctl restart nox_role_analyze >/dev/null; }
 apply_body() { supervisorctl restart nox_cascade_draft_recovery >/dev/null; }
 start_swarm() { rm -f "$O/parallel.stop"; cd "$D" && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > "$O/parallel_body.log" 2>&1 < /dev/null & }
@@ -26,10 +28,12 @@ print()' >> "$1"
 }
 if [ "${1:-}" = back ]; then touch "$O/parallel.stop"; flock -w 1800 "$O/parallel.lock" true; restore "$2"; start_swarm; echo "вернул из $2"; exit 0; fi
 
+grep -q "^command=$CPU_BIN " "$A" || { echo "настройки писателя уже изменены: сначала верните их (back <папка первой копии>)"; exit 1; }
 B=$O/turbo_backup_$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$B" && cp "$A" "$B/a.conf" && cp "$Y" "$B/y.yaml" || exit 1
 cp "$O/gates.json" "$B/gates.json" 2>/dev/null
 echo "замер чата ДО"; chat_probe "$B/chat_before.txt"
 echo "останавливаю рой (доделает начатое, до 30 мин)"; touch "$O/parallel.stop"; flock -w 1800 "$O/parallel.lock" true || { echo "рой не остановился, ничего не менял"; rm -f "$O/parallel.stop"; exit 1; }
+trap 'echo "прервано: возвращаю как было"; restore "$B"; start_swarm; exit 1' INT TERM HUP
 supervisorctl stop nox_role_think
 WN=0
 for N in 16 12 8 4 2 1; do

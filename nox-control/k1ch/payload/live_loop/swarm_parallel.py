@@ -257,6 +257,16 @@ def schema_of(prompt):
     else: return None
     return {"type": "json_object", "schema": {"type": "object", "properties": props, "required": list(props)}}
 
+VIA = {6020: 8104}  # BODY только через переключатель: напрямую порт пуст, когда модель выгружена
+
+def models_down():
+    """Какая из нужных моделей не отвечает; пусто — можно работать. Без этого рой сжигал тысячи задач в ошибки."""
+    if not os.environ.get("NOX_HEALTH", "1") == "1": return ""
+    for name, port in (("BODY", 8104), ("писатель", 8111)):
+        try: urllib.request.urlopen("http://127.0.0.1:%d/health" % port, timeout=8).close()
+        except Exception: return name
+    return ""
+
 def llm_yield(port, model, prompt, max_tokens, timeout, temperature=0.2):
     """Запрос роя, который уступает чату: при активности чата соединение рвётся, сервер модели снимает задачу, потом повтор."""
     body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens, "temperature": temperature, "chat_template_kwargs": {"enable_thinking": False}, "cache_prompt": True,
@@ -264,7 +274,7 @@ def llm_yield(port, model, prompt, max_tokens, timeout, temperature=0.2):
     while True:
         wait_chat()
         if s.stopped(): raise OSError("stop")
-        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout); done = threading.Event(); cut = []
+        conn = http.client.HTTPConnection("127.0.0.1", VIA.get(port, port), timeout=timeout); done = threading.Event(); cut = []
         try:
             conn.connect(); sock = conn.sock
             def watch():
@@ -453,7 +463,11 @@ def main():
                 with open(s.OUT + "/status.json", "w") as f: json.dump(st, f, ensure_ascii=False)
             if time.time() - built > 600:
                 built = time.time(); print(json.dumps({"integrated": integrate.run()}), flush=True)
-            paused = s.stopped() or s.chat_busy() or time.time() - t0 >= budget or shutil.disk_usage(s.OUT).free < 23 * 2**30
+            down = models_down()
+            if down and not live and not packs and not grow and not s.stopped() and time.time() - t0 < budget:
+                with open(s.OUT + "/status.json", "w") as f: json.dump({"ts": int(time.time()), "hold": "не отвечает: " + down, "queue": len(backlog)}, f, ensure_ascii=False)
+                time.sleep(30); continue
+            paused = bool(down) or s.stopped() or s.chat_busy() or time.time() - t0 >= budget or shutil.disk_usage(s.OUT).free < 23 * 2**30
             if not paused:
                 while ideas and len(grow) < 1:
                     group, ideas = ideas[:4], ideas[4:]
