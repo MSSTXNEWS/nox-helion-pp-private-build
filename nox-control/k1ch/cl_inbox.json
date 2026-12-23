@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-dp-1798026322",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py || exit 1\ntouch $O/parallel.stop; flock -w 200 $O/parallel.lock true || { echo \"swarm still running\"; exit 1; }\ncp $O/parallel_body.log $O/parallel_body.$(date +%H%M).log; rm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &\nsleep 3; echo restarted $(pgrep -fc swarm_parallel.py)",
-  "timeout": 250,
-  "ts": 1798026322
- },
- {
   "id": "cl-v-1798026656",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; echo procs $(pgrep -fc swarm_parallel.py); cat $O/parallel_body.log | cut -c1-200 | tail -15; grep -c PENDING_ACCEPTANCE $O/parallel_body.log",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ncat > $O/restart_guard.sh <<R\nsleep 620\npgrep -f \"swarm_parallel.py --par\" >/dev/null && [ ! -e $O/parallel.stop ] && exit 0\nflock -w 3600 $O/parallel.lock true || exit 1\ncp $O/parallel_body.log $O/parallel_body.prev.log; rm -f $O/parallel.stop; cd $D; exec nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1\nR\nsetsid nohup bash $O/restart_guard.sh > $O/restart_guard.log 2>&1 < /dev/null &\necho guard",
   "timeout": 250,
   "ts": 1798029741
+ },
+ {
+  "id": "cl-ps-1798030124",
+  "type": "sh",
+  "cmd": "ps -eo pid,args | grep \"[l]lama-server\\|[i]k_llama\\|[l]lama-swap\"; echo ---; grep -l -r \"6020\" /etc/supervisor/conf.d/ /workspace/nox/config/*.yaml /workspace/nox/swap/*.yaml 2>/dev/null; echo ---; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=pid,used_memory --format=csv; cat /workspace/nox/staging/selfwrite/status.json",
+  "timeout": 250,
+  "ts": 1798030124
  }
 ]
