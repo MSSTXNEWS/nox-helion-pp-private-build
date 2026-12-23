@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-md-1798046834",
-  "type": "sh",
-  "cmd": "M=/workspace/nox/models\necho \"== TOTAL\"; du -sh $M; du -h -d1 $M | sort -rh\necho \"== OWN?\"; find $M -iname \"*lora*\" -o -iname \"*adapter*\" -o -iname \"*nox*\" | head -20\necho \"== SRV\"; supervisorctl status 2>/dev/null | awk '{print $1, $2}' | head -60\necho \"== HOLDERS\"; for p in /proc/[0-9]*; do if grep -q \"$M\" $p/maps 2>/dev/null; then echo \"$(basename $p) $(tr '\\0' ' ' < $p/cmdline | cut -c1-90)\"; fi; done | head -15\ndf -BG /workspace | tail -1",
-  "timeout": 250,
-  "ts": 1798046834
- },
- {
   "id": "cl-dl-1798047006",
   "type": "sh",
   "cmd": "S=/workspace/nox/staging/selfwrite\ngit -C $CL_REPO fetch -q origin claude/k1-inbox\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_delete_models.sh > $S/nox_delete_models.sh\nbash $S/nox_delete_models.sh | tail -4",
@@ -82,5 +75,12 @@
   "cmd": "supervisorctl status 2>/dev/null | awk \"{print \\$2\\\" \\\"\\$1}\" | sort; echo ---; echo \"swarm=$(ps -eo args | grep -c \"^python3 swarm_para\") flag=$(ls /workspace/nox/staging/selfwrite/parallel.stop 2>/dev/null | wc -l)\"; tail -3 /workspace/nox/staging/selfwrite/parallel_body.log | cut -c1-200; echo ---; ps -eo pid,etime,args | grep -E \"llama-server|ComfyUI|main.py --|autopilot|selfloop|fetch_integrate|canon_247|cl_lanes|proxy|watchdog\" | grep -v grep | cut -c1-120; echo ---; curl -s -o /dev/null -w \"web %{http_code}\\n\" -m5 http://127.0.0.1:8080/; curl -s -m5 -o /dev/null -w \"chat8104 %{http_code}\\n\" 127.0.0.1:8104/v1/models; crontab -l 2>/dev/null | grep -v \"^#\" | head",
   "timeout": 250,
   "ts": 1798049274
+ },
+ {
+  "id": "cl-src-1798051060",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; M=$(ls -t backups/models-manifest-*.txt | head -1); grep -E \"\\.gguf$\" $M | head -45; echo ---; grep -rhoIE \"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]*(Inkling|T-pro|Cascade-2|Bolt|T-Search|Flint|Hy-MT|bge-m3)[A-Za-z0-9_.-]*GGUF[^ \\\"<>)]{0,120}\" staging ops config services channel state/core/*.json docs 2>/dev/null | sort -u | head -40; echo ---; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; which aria2c curl; ps -eo args | grep -c \"[l]lama-server\"; ps -eo args | grep \"[p]ort 5900\"",
+  "timeout": 250,
+  "ts": 1798051060
  }
 ]
