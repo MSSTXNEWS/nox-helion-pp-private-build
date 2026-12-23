@@ -247,9 +247,20 @@ def work(c):
 def wait_chat():
     while s.chat_busy() and not s.stopped(): time.sleep(3)
 
+def schema_of(prompt):
+    """Строгий JSON по грамматике: сервер не даёт модели выйти за формат плана и рецензии."""
+    if "Задач несколько" in prompt: return None
+    if prompt.startswith("Ты независимый ревьюер"):
+        props = {"verdict": {"type": "string", "enum": ["pass", "fail"]}, "reason": {"type": "string"}}
+    elif prompt.startswith("Требование проекта"):
+        props = {"spec": {"type": "string"}, "test": {"type": "string"}}
+    else: return None
+    return {"type": "json_object", "schema": {"type": "object", "properties": props, "required": list(props)}}
+
 def llm_yield(port, model, prompt, max_tokens, timeout, temperature=0.2):
     """Запрос роя, который уступает чату: при активности чата соединение рвётся, сервер модели снимает задачу, потом повтор."""
-    body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens, "temperature": temperature, "chat_template_kwargs": {"enable_thinking": False}})
+    body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens, "temperature": temperature, "chat_template_kwargs": {"enable_thinking": False}, "cache_prompt": True,
+                       **({"response_format": schema_of(prompt)} if schema_of(prompt) else {})})
     while True:
         wait_chat()
         if s.stopped(): raise OSError("stop")
@@ -409,6 +420,7 @@ def main():
     except OSError: print(json.dumps({"skipped": "волна уже идёт"})); return
     os.nice(19)
     par = int(s.arg("--par", 0)) or 100
+    par = min(par, int(os.environ.get("NOX_INFLIGHT", "32")))  # процессов по числу слотов моделей: сначала доделать, потом брать новое
     limit = int(s.arg("--max", 100000)); budget = s.arg("--budget", 1800.0)
     # параллельные запросы встают в очередь сервера моделей; приоритет чата проверяется отдельно
     s.reviewer_idle = lambda: True  # ожидание чата делает llm_yield
@@ -431,8 +443,14 @@ def main():
         live, ready_q, backlog, packs, grow = {}, [], list(todo), {}, {}
         rounds = 1
         ahead = 6  # пачек каскада в работе
-        built = time.time()
+        built = time.time(); told = time.time(); seen_status = {}
         while True:
+            if time.time() - told > 60:
+                told = time.time()
+                st = {"ts": int(told), "done": wave["done"], "pass": wave["pass"], "queue": len(backlog), "in_work": len(live), "ideas": len(ideas),
+                      "per_hour": round(wave["done"] * 3600 / max(1, told - t0)), "by_status": seen_status}
+                if wave["done"] >= 30 and not wave["pass"]: st["alarm"] = "0 принятых"
+                with open(s.OUT + "/status.json", "w") as f: json.dump(st, f, ensure_ascii=False)
             if time.time() - built > 600:
                 built = time.time(); print(json.dumps({"integrated": integrate.run()}), flush=True)
             paused = s.stopped() or s.chat_busy() or time.time() - t0 >= budget or shutil.disk_usage(s.OUT).free < 23 * 2**30
@@ -460,7 +478,7 @@ def main():
                 grow.pop(f)
                 try: new = [c for c in f.result() if s.runnable(c)]
                 except Exception: new = []
-                rows += new; backlog[:0] = new
+                rows += new; backlog[:0] = new; backlog.sort(key=lambda c: c.get("prio", 9))  # порядок владельца важнее новизны
                 if new: print(json.dumps({"vibe_new_tasks": len(new), "queue": len(backlog)}), flush=True)
             for f in [f for f in done_f if f in packs]:
                 ready_q += packs.pop(f)  # без советов cascade() в work() доделает сам
@@ -469,6 +487,7 @@ def main():
                 try: r = f.result()
                 except Exception as e: r = {"key": key, "status": "ERROR", "why": repr(e)[:200]}
                 wave["done"] += 1; wave["pass" if r.get("status") == s.PASS else "fail"] += 1
+                seen_status[r.get("status")] = seen_status.get(r.get("status"), 0) + 1
                 print(json.dumps({k: r.get(k) for k in ("key", "status", "sec", "skeleton", "why", "last_error")}, ensure_ascii=False), flush=True)
     print(json.dumps({"integrated": integrate.run()}), flush=True)
     wave["sec"] = round(time.time() - t0, 1)
