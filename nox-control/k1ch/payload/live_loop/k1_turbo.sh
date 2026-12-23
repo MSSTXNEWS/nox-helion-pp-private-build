@@ -12,10 +12,23 @@ apply_writer() { supervisorctl reread >/dev/null; supervisorctl update nox_role_
 apply_body() { supervisorctl restart nox_cascade_draft_recovery >/dev/null; }
 start_swarm() { rm -f "$O/parallel.stop"; cd "$D" && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > "$O/parallel_body.log" 2>&1 < /dev/null & }
 restore() { cp "$1/a.conf" "$A"; cp "$1/y.yaml" "$Y"; cp "$1/gates.json" "$O/gates.json" 2>/dev/null; apply_writer; apply_body; supervisorctl start nox_role_think >/dev/null; }
+chat_probe() { # $1 = файл: три вопроса в настоящий чат, ответы и время
+  : > "$1"; i=0
+  for q in "Объясни, почему небо голубое, подробно и по шагам." "У меня 3 ящика, в каждом по 4 коробки, в коробке 5 деталей, 7 деталей бракованы. Сколько годных? Покажи ход." "Составь план из 5 шагов, как ускорить медленный Python-скрипт."; do
+    i=$((i+1)); echo "=== $i. $q" >> "$1"
+    curl -s -m 240 -w "\n[время %{time_total} с, код %{http_code}]\n" -H 'Content-Type: application/json' -d "{\"conversation_id\":\"turbo_$(date +%s)_$i\",\"message\":\"$q\"}" http://127.0.0.1:8091/api/turn | python3 -c 'import sys,json
+for l in sys.stdin:
+    try: e=json.loads(l)
+    except Exception: print(l.strip()); continue
+    if e.get("t")=="delta": print(e.get("text",""),end="")
+print()' >> "$1"
+  done
+}
 if [ "${1:-}" = back ]; then touch "$O/parallel.stop"; flock -w 1800 "$O/parallel.lock" true; restore "$2"; start_swarm; echo "вернул из $2"; exit 0; fi
 
 B=$O/turbo_backup_$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$B" && cp "$A" "$B/a.conf" && cp "$Y" "$B/y.yaml" || exit 1
 cp "$O/gates.json" "$B/gates.json" 2>/dev/null
+echo "замер чата ДО"; chat_probe "$B/chat_before.txt"
 echo "останавливаю рой (доделает начатое, до 30 мин)"; touch "$O/parallel.stop"; flock -w 1800 "$O/parallel.lock" true || { echo "рой не остановился, ничего не менял"; rm -f "$O/parallel.stop"; exit 1; }
 supervisorctl stop nox_role_think
 WN=0
@@ -35,6 +48,9 @@ for N in 8 6 4; do
   cp "$B/y.yaml" "$Y"; apply_body; wait_ok 8104 nox
 done
 printf '{"8110": 4, "8111": %s, "6020": %s}\n' "$WN" "$BN" > "$O/gates.json"
+echo "замер чата ПОСЛЕ"; chat_probe "$B/chat_after.txt"
 start_swarm
+echo "--- ДО ---"; cat "$B/chat_before.txt"; echo "--- ПОСЛЕ ---"; cat "$B/chat_after.txt"
+echo "Если ответы стали хуже или медленнее — выполните команду отката ниже."
 echo "ГОТОВО: писатель $WN слотов на видеокарте, BODY $BN. T-pro остановлен."
 echo "Вернуть как было: bash $O/../live_loop_par/k1_turbo.sh back $B"
