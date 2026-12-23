@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-junk2-1798023475",
-  "type": "sh",
-  "cmd": "echo \"[cache dirs]\"; du -xsB1 /root/.cache/* /root/.npm /workspace/.cache/* /workspace/nox/.cache/* /workspace/nox/cache/* /var/cache/apt 2>/dev/null | sort -rn | head -30\necho \"[pycache n bytes]\"; find /workspace /root -xdev -type d -name __pycache__ -prune -exec du -sB1 {} + 2>/dev/null | awk '{s+=$1;n++}END{print n,s}'\necho \"[partial]\"; find /workspace /root /tmp -xdev -type f \\( -name '*.incomplete' -o -name '*.part' -o -name '*.partial' -o -name '*.aria2' -o -name '*.crdownload' -o -name '*.tmp' \\) -printf '%s %TY-%Tm-%Td %p\\n' 2>/dev/null | sort -rn | awk '{s+=$1;n++; if(n<=25)print}END{print \"TOTAL\",n,s}'",
-  "timeout": 250,
-  "ts": 1798023475
- },
- {
   "id": "cl-junk3-1798023475",
   "type": "sh",
   "cmd": "echo \"[logs>20M]\"; find /workspace /var/log /tmp /root -xdev -type f \\( -name '*.log' -o -name '*.log.*' -o -name '*.out' -o -name '*.jsonl' \\) -size +20M -printf '%s %TY-%Tm-%Td %p\\n' 2>/dev/null | sort -rn | head -25\necho \"[log total]\"; find /workspace /var/log -xdev -type f \\( -name '*.log' -o -name '*.log.*' \\) -printf '%s\\n' 2>/dev/null | awk '{s+=$1;n++}END{print n,s}'\necho \"[prev/bak/staging]\"; find /workspace -xdev -maxdepth 6 \\( -name '*.prev*' -o -name '*.bak*' -o -name '*.old' -o -name '*backup*' -o -name '*staging*' \\) -prune -exec du -sB1 {} + 2>/dev/null | sort -rn | head -35",
@@ -82,5 +75,12 @@
   "cmd": "D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py && echo DEPLOYED; grep -c \"BODY\" $D/swarm_parallel.py; ps -eo etimes,args | grep -E \"[s]cale_slots|[s]warm_parallel.py\" | head -3 | cut -c1-110; tail -4 /workspace/nox/staging/selfwrite/scale*.log 2>/dev/null",
   "timeout": 250,
   "ts": 1798024130
+ },
+ {
+  "id": "cl-rs-1798024262",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ntouch $O/parallel.stop; flock -w 90 $O/parallel.lock true && echo \"swarm stopped\" || { echo \"swarm still running\"; exit 1; }\ngrep -m3 -E \"full_text|reopened|config\" $O/parallel_scaled.log | cut -c1-200\ncurl -s -o /dev/null -w \"unload %{http_code}\\n\" -m20 127.0.0.1:8110/unload; sleep 6\nsupervisorctl start nox_role_analyze 2>&1 | tail -1; for i in $(seq 1 12); do c=$(curl -s -o /dev/null -w %{http_code} -m4 127.0.0.1:8111/health); [ $c = 200 ] && break; sleep 5; done; echo \"writer $c\"; supervisorctl status nox_role_analyze | cut -c1-90; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader\nrm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &",
+  "timeout": 250,
+  "ts": 1798024262
  }
 ]
