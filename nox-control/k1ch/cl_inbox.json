@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-tb-1798030572",
-  "type": "sh",
-  "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/k1_turbo.sh > /workspace/nox/staging/live_loop_par/k1_turbo.sh; wc -l /workspace/nox/staging/live_loop_par/k1_turbo.sh",
-  "timeout": 250,
-  "ts": 1798030572
- },
- {
   "id": "cl-ch-1798031611",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; date -u +%s; cat $O/status.json; echo; ls $O/parallel.stop 2>/dev/null; pgrep -fc \"swarm_parallel.py --par\"; ls -d $O/turbo_backup_* 2>/dev/null",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; df --output=avail -B1G $O | tail -1; if ! ps -eo args | grep -q \"[s]warm_parallel.py --par\"; then cp $O/parallel_body.log $O/parallel_body.prev.log; cd $D && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & fi; sleep 150; ps -eo pid,etimes,args | grep \"[s]warm_parallel.py --par\" | head -2; cat $O/status.json; echo; tail -n 5 $O/parallel_body.log | cut -c1-200",
   "timeout": 250,
   "ts": 1798042855
+ },
+ {
+  "id": "cl-g2-1798043124",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; if ! ps -eo args | grep -q \"^python3 swarm_para\"; then cp $O/parallel_body.log $O/parallel_body.prev.log; cd $D && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & fi; sleep 190; ps -eo etimes,args | grep \"^ *[0-9]* python3 swarm_para\" | head -1; cat $O/status.json | cut -c1-500; echo; tail -n 6 $O/parallel_body.log | cut -c1-200",
+  "timeout": 250,
+  "ts": 1798043124
  }
 ]
