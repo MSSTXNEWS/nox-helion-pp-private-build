@@ -442,7 +442,7 @@ def main():
     with ProcessPoolExecutor(max_workers=par + 6, mp_context=mp.get_context("fork")) as ex:
         live, ready_q, backlog, packs, grow = {}, [], list(todo), {}, {}
         rounds = 1
-        ahead = 6  # пачек каскада в работе
+        ahead = 3  # пачек каскада в работе: у BODY 2 слота, план и проверка не должны ждать каскад
         built = time.time(); told = time.time(); seen_status = {}
         while True:
             if time.time() - told > 60:
@@ -455,7 +455,7 @@ def main():
                 built = time.time(); print(json.dumps({"integrated": integrate.run()}), flush=True)
             paused = s.stopped() or s.chat_busy() or time.time() - t0 >= budget or shutil.disk_usage(s.OUT).free < 23 * 2**30
             if not paused:
-                while ideas and len(grow) < 2:
+                while ideas and len(grow) < 1:
                     group, ideas = ideas[:4], ideas[4:]
                     grow[ex.submit(expand_pack, group)] = group
                 while backlog and len(packs) < ahead and len(ready_q) + len(live) < 2 * par:
