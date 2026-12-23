@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-go-1798042855",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; df --output=avail -B1G $O | tail -1; if ! ps -eo args | grep -q \"[s]warm_parallel.py --par\"; then cp $O/parallel_body.log $O/parallel_body.prev.log; cd $D && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & fi; sleep 150; ps -eo pid,etimes,args | grep \"[s]warm_parallel.py --par\" | head -2; cat $O/status.json; echo; tail -n 5 $O/parallel_body.log | cut -c1-200",
-  "timeout": 250,
-  "ts": 1798042855
- },
- {
   "id": "cl-g2-1798043124",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; if ! ps -eo args | grep -q \"^python3 swarm_para\"; then cp $O/parallel_body.log $O/parallel_body.prev.log; cd $D && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & fi; sleep 190; ps -eo etimes,args | grep \"^ *[0-9]* python3 swarm_para\" | head -1; cat $O/status.json | cut -c1-500; echo; tail -n 6 $O/parallel_body.log | cut -c1-200",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/cascade_fast.py > $D/cascade_fast.py\nsetsid nohup python3 $D/cascade_fast.py \"У меня медленный Python-скрипт: читает большой CSV и считает суммы по группам. Как ускорить?\" > $O/cascade_fast.json 2>$O/cascade_fast.err < /dev/null & sleep 75; python3 -c 'import json\nr=json.load(open(\"'$O'/cascade_fast.json\")); print(r[\"total\"]); [print(s) for s in r[\"stages\"]]; print(r[\"answer\"][:900]); print(\"---\",r[\"advisor\"][:300])'; tail -c 300 $O/cascade_fast.err",
   "timeout": 250,
   "ts": 1798045243
+ },
+ {
+  "id": "cl-ls-1798045426",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\nfind /workspace/nox /workspace/weights -type f -name \"*.gguf\" -size +50M -printf \"%s %AY-%Am-%Ad %f\\n\" 2>/dev/null | sort -rn | awk '{printf \"%.1fG a=%s %s\\n\",$1/1073741824,$2,$3}' | head -30\ndf -BG /workspace | tail -1\nrm -f $O/parallel.stop; cd $D && ! ps -eo args | grep -q \"^python3 swarm_para\" && { setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & }; sleep 3; ps -eo args | grep \"^python3 swarm_para\"",
+  "timeout": 250,
+  "ts": 1798045426
  }
 ]
