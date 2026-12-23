@@ -98,7 +98,7 @@ def swarm_test():
     for slots in (128, 100, 64, 32):
         log = open(W + "/swarm_server.log", "w")
         srv = subprocess.Popen([R + "/bin/llama-server", "-m", f"{M}/{SWARM}", "--host", "127.0.0.1", "--port", "5901",
-              "-ngl", "99", "-fa", "on", "--jinja", "--parallel", str(slots), "-c", str(slots * 1024),
+              "-ngl", "99", "-fa", "on", "--jinja", "--parallel", str(slots), "-c", str(slots * 4096),
               "-ctk", "q8_0", "-ctv", "q8_0"], stdout=log, stderr=log)
         up = False
         for _ in range(180):
