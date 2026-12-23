@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-swlog-1797990780",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; ls -la $O/parallel.log $O/swarm_bus.db 2>&1; head -c 1500 $O/parallel.log; echo ...; tail -c 2500 $O/parallel.log; echo; grep -c PENDING_ACCEPTANCE $O/parallel.log; ps -eo pid,etimes,args | grep [s]warm_parallel | head -3",
-  "timeout": 250,
-  "ts": 1797990780
- },
- {
   "id": "cl-swlog2-1797991236",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; tail -c 3000 $O/parallel.log; echo; echo ACC $(grep -c \"\\\"status\\\": \\\"PENDING_ACCEPTANCE\\\"\" $O/parallel.log); echo ALL $(grep -c \"\\\"key\\\"\" $O/parallel.log)",
@@ -82,5 +75,12 @@
   "cmd": "grep -lE \"8111|nox_role_think\" /etc/supervisor/conf.d/*.conf 2>/dev/null; for f in $(grep -lE \"8111|nox_role_think\" /etc/supervisor/conf.d/*.conf); do echo \"== $f\"; grep -vE \"^\\s*;\" $f | head -20; done; echo == think; cat /workspace/nox/swap/nox_role_think.yaml | head -30; echo; ls -la $(grep -ohE \"/workspace/nox/[^ ]+\\.sh\" /etc/supervisor/conf.d/*.conf | grep -iE \"a1|cascade|8111\" | head -3); nvidia-smi --query-compute-apps=pid,used_memory,name --format=csv,noheader; tail -c 600 /workspace/nox/staging/selfwrite/parallel_100.log",
   "timeout": 250,
   "ts": 1797992900
+ },
+ {
+  "id": "cl-put-1797993029",
+  "type": "sh",
+  "cmd": "D=/workspace/nox/staging/live_loop_par; O=/workspace/nox/staging/selfwrite; for f in swarm_parallel.py scale_slots.sh; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/$f > $D/$f || exit 1; done; ls -l $D/scale_slots.sh; echo acc $(grep -c PENDING_ACC $O/parallel_100.log) all $(grep -c \"\\\"key\\\"\" $O/parallel_100.log); grep -oE \"\\\"status\\\": \\\"[A-Z_]+\\\"\" $O/parallel_100.log | sort | uniq -c; ls $O/*/brief.txt | wc -l; nvidia-smi --query-gpu=utilization.gpu,memory.free --format=csv,noheader",
+  "timeout": 250,
+  "ts": 1797993029
  }
 ]
