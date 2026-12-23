@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc12-1797989096",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/staging/librechat/app/packages/client/src/theme; sed -n 15,60p defaults.css; sed -n 397,440p defaults.css; grep -n -B2 -A14 \"themeModeSchema =\\|themeColorsSchema =\\|themeAppearanceSchema =\" ../../../data-provider/src/config.ts | head -50; ls ../../../../client/dist | head; grep -nE \"ALLOWED|theme\" ../../../../api/server/routes/config.js | head",
-  "timeout": 250,
-  "ts": 1797989096
- },
- {
   "id": "swpre-1797989166",
   "type": "sh",
   "cmd": "for p in 8110 8111; do echo \"== $p\"; curl -s -m4 127.0.0.1:$p/props | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"total_slots\\\"),d.get(\\\"default_generation_settings\\\",{}).get(\\\"n_ctx\\\"))\"; curl -s -m4 127.0.0.1:$p/v1/models | head -c 200; echo; done; nproc; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; free -g | head -2; ls /workspace/nox/staging/live_loop | head -30; cat /workspace/nox/staging/selfwrite/state.json; ls /workspace/nox/state/selfwrite.on /workspace/nox/state/bus/OFF 2>&1; id -u; echo $CL_REPO",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; tail -c 3000 $O/parallel.log; echo; echo ACC $(grep -c \"\\\"status\\\": \\\"PENDING_ACCEPTANCE\\\"\" $O/parallel.log); echo ALL $(grep -c \"\\\"key\\\"\" $O/parallel.log)",
   "timeout": 250,
   "ts": 1797991236
+ },
+ {
+  "id": "cl-cap-1797991535",
+  "type": "sh",
+  "cmd": "nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; free -g | head -2; nproc; for p in 8110 8111 8112 8113 8114 8115 8288 8289 8290 8291; do r=$(curl -s -m3 127.0.0.1:$p/props | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"total_slots\\\"),d.get(\\\"model_alias\\\"),d.get(\\\"default_generation_settings\\\",{}).get(\\\"n_ctx\\\"))\" 2>/dev/null); [ -n \"$r\" ] && echo \"$p $r\"; done; ps -eo etimes,rss,args | grep -E \"llama|vllm\" | grep -v grep | cut -c1-400; tail -c 700 /workspace/nox/staging/selfwrite/parallel.log",
+  "timeout": 250,
+  "ts": 1797991535
  }
 ]
