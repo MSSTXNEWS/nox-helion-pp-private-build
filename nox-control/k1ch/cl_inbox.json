@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-dg-1798041524",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; R=/workspace/nox\ntouch $O/parallel.stop; echo stopped-flag\nps -eo pid,etimes,args | grep \"[l]lama-server\\|[i]k_llama\" | sed -E 's/^ *([0-9]+) +([0-9]+).*--port ([0-9]+).*/\\1 age=\\2 port=\\3/'\nfor p in 6020 8111 8110 8104; do echo \"$p $(curl -s -o /dev/null -w %{http_code} -m 8 127.0.0.1:$p/health)\"; done\nnvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv,noheader\nls -d $O/turbo_backup_* 2>/dev/null; grep -c . $O/parallel_body.log; tail -c 400 $O/parallel_body.log; echo\ndf -BG --output=avail $R | tail -1; du -shc $R/staging/panel_src* $R/web/site/panel.prev.* $R/staging/panel_failed 2>/dev/null | tail -12",
-  "timeout": 250,
-  "ts": 1798041524
- },
- {
   "id": "cl-wr-1798041656",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; B=$O/turbo_backup_20261223T150919Z\nsupervisorctl status nox_role_analyze nox_role_think nox_cascade_draft_recovery\ndiff $B/a.conf /etc/supervisor/conf.d/nox_role_analyze.conf; diff $B/y.yaml /workspace/nox/swap/nox_cascade_draft_recovery.yaml\ngrep -iE \"error|unknown|invalid|out of memory|failed\" /workspace/nox/logs/nox_role_analyze.log | tail -5 | cut -c1-200",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; ls -l $O/cascade_wow_test.*; python3 -c \"import json;r=json.load(open(\\\"$O/cascade_wow_test.json\\\"));print(r[\\\"level\\\"],r[\\\"sec\\\"]);[print(s) for s in r[\\\"stages\\\"]];print(r[\\\"answer\\\"][:2500])\"; tail -c 500 $O/cascade_wow_test.err",
   "timeout": 250,
   "ts": 1798044145
+ },
+ {
+  "id": "cl-cr3-1798044345",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; date -u +%T; ls -l $O/cascade_wow_test.*; ps -eo etime,args | grep \"[c]ascade_wow.py\" | cut -c1-120; head -c 6000 $O/cascade_wow_test.json; tail -c 600 $O/cascade_wow_test.err",
+  "timeout": 250,
+  "ts": 1798044345
  }
 ]
