@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-cr-1798044368",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; cat $O/cascade_wow_test.json | head -c 7000; tail -c 800 $O/cascade_wow_test.err; nvidia-smi --query-gpu=memory.used --format=csv,noheader",
-  "timeout": 250,
-  "ts": 1798044368
- },
- {
   "id": "cl-cr4-1798044530",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; date -u +%T; ps -eo etime,args | grep \"[c]ascade_wow.py\" | cut -c1-80; python3 -c \"import json;r=json.load(open(\\\"$O/cascade_wow_test.json\\\"));print(r[\\\"level\\\"],r[\\\"sec\\\"]);[print(s) for s in r[\\\"stages\\\"]];print(r[\\\"answer\\\"][:1500])\" 2>&1 | head -c 4000; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader; ls $O | grep -i -E \"ledger|bus\"; python3 -c \"import json;print(open(\\\"$O/status.json\\\").read()[:600])\"; ls /workspace/nox/state/proposals/contracts 2>/dev/null | head; ls /workspace/nox/services /workspace/nox/bin 2>/dev/null | grep -i -E \"swarm|100ch\" | head",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite\ntouch $O/parallel.stop; sleep 25; echo \"swarm=$(ps -eo args | grep -c '^python3 swarm_para')\"\nsed -i 's/n=600,lim=50)/n=350,lim=30)/' /tmp/nox_eff.py; timeout 200 python3 /tmp/nox_eff.py\necho \"== REFS\"; for k in skywork-reward-v2 F5TTS F5-TTS XTTS qwen3-tts-0.6b parakeet whisper-large-v3-turbo bge-reranker-v2-m3 sbert_large jina-embeddings chatterbox Qwen3-VL-Embedding; do printf \"%s: \" \"$k\"; grep -rlI --include=*.py --include=*.yaml --include=*.yml --include=*.sh --include=*.conf --include=*.json -e \"$k\" /workspace/nox/services /workspace/nox/swap /workspace/nox/config /workspace/nox/bin /etc/supervisor 2>/dev/null | head -4 | tr '\\n' ' '; echo; done",
   "timeout": 250,
   "ts": 1798046214
+ },
+ {
+  "id": "cl-mm-1798046367",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\necho \"== TOP\"; du -sh --exclude=models * 2>/dev/null | sort -rh | head -25\necho \"== DB\"; find . -xdev -type f \\( -name \"*.db\" -o -name \"*.sqlite\" -o -name \"*.sqlite3\" \\) -size +20k -not -path \"*/node_modules/*\" -not -path \"*/venv*\" -printf \"%s %TY-%Tm-%Td %p\\n\" 2>/dev/null | sort -rn | head -40 | awk '{printf \"%.1fM %s %s\\n\",$1/1048576,$2,$3}'\necho \"== MEMDIRS\"; find . -maxdepth 3 -type d \\( -iname \"*memory*\" -o -iname \"*soul*\" -o -iname \"*persona*\" -o -iname \"*anima*\" -o -iname \"*megactx*\" -o -iname \"*chat*\" -o -iname \"*journal*\" \\) -not -path \"./models*\" -not -path \"*/node_modules/*\" 2>/dev/null | head -30 | xargs -r du -sh 2>/dev/null",
+  "timeout": 250,
+  "ts": 1798046367
  }
 ]
