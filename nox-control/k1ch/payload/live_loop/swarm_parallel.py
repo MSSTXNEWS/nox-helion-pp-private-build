@@ -288,7 +288,7 @@ def balance():
         with g: return raw(port, *a)
     def llm(port, model, prompt, max_tokens, timeout, temperature=0.2):
         timeout = max(timeout, 600)
-        if port == 8110:  # T-pro и писатель вместе в 48 ГБ не помещаются: план, тест и рецензии роя делает тело (BODY)
+        if port in (8110, 5900):  # Bolt на CPU (6 ток/с) держал каждую пачку минутами; T-pro и писатель вместе в 48 ГБ не помещаются: план, тест и рецензии роя делает тело (BODY)
             return orig(6020, "nox", prompt, max_tokens, timeout, temperature)
         if port == 8111 and prompt.startswith("Напиши"):
             n[0] += 1
