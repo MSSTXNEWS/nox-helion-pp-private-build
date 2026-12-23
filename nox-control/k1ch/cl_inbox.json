@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-dp-1798039613",
-  "type": "sh",
-  "cmd": "R=/workspace/nox; T=$R/staging/panel_src14_$(date -u +%H%M%S); P=nox-control/k1ch/payload; mkdir -p $T && cp -r $R/web/site/panel $T/panel && git -C $CL_REPO fetch -q origin claude/k1-inbox && git -C $CL_REPO show origin/claude/k1-inbox:$P/panel_delta14.tgz > $T/d.tgz && tar xzf $T/d.tgz -C $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:$P/deploy_panel.sh > $T/deploy_panel.sh && PANEL_SRC=$T/panel NOX_ROOT=$R bash $T/deploy_panel.sh 2>&1 | tail -3\nB=http://127.0.0.1:8091; n=0; bad=\"\"; for u in $(grep -oE \"'\\./[^']+'\" $R/web/site/panel/sw.js | tr -d \"'\" | sed 's#^\\./##'); do n=$((n+1)); c=$(curl -s -o /dev/null -w %{http_code} -m 5 $B/web/panel/$u); [ $c = 200 ] || bad=\"$bad $u:$c\"; done; echo \"files $n bad:$bad\"\nfor u in /api/health /api/nox/status /api/nox/agents /api/nox/self_now /v7/health/routes /api/nox/memory/health /api/nox/training/status; do echo \"$u $(curl -s -o /dev/null -w %{http_code} -m 10 $B$u)\"; done\ncurl -s -m 150 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"check_panel14\",\"message\":\"Сколько будет 17*3? Ответь одним предложением.\"}' $B/api/turn | tail -c 600",
-  "timeout": 250,
-  "ts": 1798039613
- },
- {
   "id": "cl-dq-1798041390",
   "type": "sh",
   "cmd": "R=/workspace/nox; T=$R/staging/panel_src15_$(date -u +%H%M%S); P=nox-control/k1ch/payload; mkdir -p $T && cp -r $R/web/site/panel $T/panel && git -C $CL_REPO fetch -q origin claude/k1-inbox && git -C $CL_REPO show origin/claude/k1-inbox:$P/panel_delta15.tgz > $T/d.tgz && tar xzf $T/d.tgz -C $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:$P/deploy_panel.sh > $T/deploy_panel.sh && PANEL_SRC=$T/panel NOX_ROOT=$R bash $T/deploy_panel.sh 2>&1 | tail -3\nB=http://127.0.0.1:8091; n=0; bad=\"\"; for u in $(grep -oE \"'\\./[^']+'\" $R/web/site/panel/sw.js | tr -d \"'\" | sed 's#^\\./##'); do n=$((n+1)); c=$(curl -s -o /dev/null -w %{http_code} -m 5 $B/web/panel/$u); [ $c = 200 ] || bad=\"$bad $u:$c\"; done; echo \"files $n bad:$bad\"\nfor u in /api/health /api/nox/status /api/nox/agents /api/nox/self_now /v7/health/routes /api/nox/memory/health /api/nox/training/status; do echo \"$u $(curl -s -o /dev/null -w %{http_code} -m 10 $B$u)\"; done\ncurl -s -m 150 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"check_panel15\",\"message\":\"Сколько будет 17*3? Ответь одним предложением.\"}' $B/api/turn | tail -c 600\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/k1_turbo.sh > /workspace/nox/staging/live_loop_par/k1_turbo.sh; curl -s -o /dev/null -w ' hud %{http_code}' http://127.0.0.1:8091/web/panel/studios2/hud.html; cat /workspace/nox/staging/selfwrite/status.json",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; date +%s; ps -eo pid,etimes,args | grep \"python3 swarm_para\" | grep -v -e grep -e \"bash -c\" | head -2; cat $O/status.json | cut -c1-600; echo; tail -n 6 $O/parallel_body.log | cut -c1-220; df --output=avail -B1G $O | tail -1",
   "timeout": 250,
   "ts": 1798043424
+ },
+ {
+  "id": "cl-cw-1798044094",
+  "type": "sh",
+  "cmd": "D=/workspace/nox/staging/live_loop_par; O=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/cascade_wow.py > $D/cascade_wow.py; setsid nohup python3 $D/cascade_wow.py \"У меня медленный Python-скрипт, который обрабатывает 2 миллиона строк CSV. Как ускорить его в 10 раз?\" > $O/cascade_wow_test.json 2>$O/cascade_wow_test.err < /dev/null & sleep 1; echo started",
+  "timeout": 250,
+  "ts": 1798044094
  }
 ]
