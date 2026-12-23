@@ -1,26 +1,5 @@
 [
  {
-  "id": "cl-flags-1798021479",
-  "type": "sh",
-  "cmd": "R=/workspace/nox; ls -l $R/state/STOP $R/staging/STOP $R/staging/selfwrite/parallel.stop 2>&1; for f in chat_last_turn.txt chat_active.json chat_slot_wanted; do stat -c \"%n %y\" $R/state/$f 2>&1; done; grep -rlE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -8; grep -rnE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $(grep -rlE \"api/turn\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -4) 2>/dev/null | head -12 | cut -c1-220; head -c 900 $R/web/site/panel/live/sysbus.json; echo; curl -s -m90 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"yield_test\",\"text\":\"Скажи: готов\"}' http://127.0.0.1:8091/api/turn | tail -c 400; echo; stat -c \"%n %y\" $R/state/chat_last_turn.txt 2>&1",
-  "timeout": 250,
-  "ts": 1798021479
- },
- {
-  "id": "cl-rst-1798021666",
-  "type": "sh",
-  "cmd": "R=/workspace/nox; D=$R/staging/live_loop_par; O=$R/staging/selfwrite; for f in swarm_parallel.py integrate.py; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/$f > $D/$f.new && mv $D/$f.new $D/$f; done; python3 -m py_compile $D/swarm_parallel.py $D/integrate.py && echo compiled; touch $O/parallel.stop\ncd $D\nsetsid nohup bash -c \"flock -w 1500 $O/parallel.lock true && mv $O/parallel.stop $O/parallel.stop.used && exec nice -n 19 python3 $D/swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_yield.log 2>&1 < /dev/null &\nfor f in chat_last_turn.txt chat_active.json chat_slot_wanted; do stat -c \"%n %y\" $R/state/$f 2>&1; done; grep -rlE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -8; head -c 900 $R/web/site/panel/live/sysbus.json; echo\ncurl -s -m90 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"yield_test\",\"text\":\"Скажи: готов\"}' http://127.0.0.1:8091/api/turn | tail -c 400; echo; stat -c \"%n %y\" $R/state/chat_last_turn.txt 2>&1; date -u",
-  "timeout": 250,
-  "ts": 1798021666
- },
- {
-  "id": "cl-chat-1798021806",
-  "type": "sh",
-  "cmd": "R=/workspace/nox; T=$R/staging/selfwrite/chatprobe.mark; touch $T; curl -s -m200 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"yield_test\",\"message\":\"Скажи: готов\"}' http://127.0.0.1:8091/api/turn | tail -c 500; echo; find $R/state $R/logs $R/data $R/web -maxdepth 3 -type f -newer $T 2>/dev/null | grep -v selfwrite | head -30; ss -tlnp 2>/dev/null | grep -E \":(8091|18091) \" | cut -c1-160; tail -5 $R/staging/selfwrite/parallel_yield.log | cut -c1-160",
-  "timeout": 250,
-  "ts": 1798021806
- },
- {
   "id": "cl-rst2-1798021955",
   "type": "sh",
   "cmd": "R=/workspace/nox; D=$R/staging/live_loop_par; O=$R/staging/selfwrite; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/swarm_parallel.py > $D/swarm_parallel.py.new && mv $D/swarm_parallel.py.new $D/swarm_parallel.py && python3 -m py_compile $D/swarm_parallel.py && echo compiled; touch $O/parallel.stop\ncd $D\nsetsid nohup bash -c \"flock -w 1500 $O/parallel.lock true && mv $O/parallel.stop $O/parallel.stop.used && exec nice -n 19 python3 $D/swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_yield2.log 2>&1 < /dev/null &\ndate -u; for f in chat_stages.log chat_fast.log chat_gate.log; do stat -c \"%n %y\" $R/state/$f; done; sleep 90; date -u; for f in chat_stages.log chat_fast.log chat_gate.log; do stat -c \"%n %y\" $R/state/$f; done; head -3 $O/parallel_yield2.log | cut -c1-200; wc -l $O/parallel_yield2.log",
@@ -82,5 +61,26 @@
   "cmd": "date -u; supervisorctl tail -2500 nox_role_analyze stderr 2>/dev/null | grep -iE \"error|fail|abort|unable|out of memory|cannot\" | tail -6 | cut -c1-220; supervisorctl status nox_role_analyze; nvidia-smi --query-gpu=memory.free --format=csv,noheader; curl -s -m120 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"check_1152\",\"message\":\"Сколько будет 17*3? Ответь одним предложением.\"}' http://127.0.0.1:8091/api/turn | grep -E \"delta|done|error|t=\" | tail -c 700",
   "timeout": 250,
   "ts": 1798023214
+ },
+ {
+  "id": "cl-junk-1798023465",
+  "type": "sh",
+  "cmd": "cd /workspace; df -h / /workspace 2>/dev/null; df -i /workspace|tail -1; echo \"[top]\"; du -xsB1 /workspace/* /workspace/nox/* /workspace/.[a-z]* /root /root/.cache/* /tmp /var/log /var/cache 2>/dev/null | sort -rn | head -45",
+  "timeout": 250,
+  "ts": 1798023465
+ },
+ {
+  "id": "cl-junk-1798023465",
+  "type": "sh",
+  "cmd": "echo \"[cache dirs]\"; du -xsB1 /root/.cache/* /root/.npm /workspace/.cache/* /workspace/nox/.cache/* /workspace/nox/cache/* /var/cache/apt 2>/dev/null | sort -rn | head -30\necho \"[pycache n bytes]\"; find /workspace /root -xdev -type d -name __pycache__ -prune -exec du -sB1 {} + 2>/dev/null | awk '{s+=$1;n++}END{print n,s}'\necho \"[partial]\"; find /workspace /root /tmp -xdev -type f \\( -name '*.incomplete' -o -name '*.part' -o -name '*.partial' -o -name '*.aria2' -o -name '*.crdownload' -o -name '*.tmp' \\) -printf '%s %TY-%Tm-%Td %p\\n' 2>/dev/null | sort -rn | awk '{s+=$1;n++; if(n<=25)print}END{print \"TOTAL\",n,s}'",
+  "timeout": 250,
+  "ts": 1798023465
+ },
+ {
+  "id": "cl-junk-1798023465",
+  "type": "sh",
+  "cmd": "echo \"[logs>20M]\"; find /workspace /var/log /tmp /root -xdev -type f \\( -name '*.log' -o -name '*.log.*' -o -name '*.out' -o -name '*.jsonl' \\) -size +20M -printf '%s %TY-%Tm-%Td %p\\n' 2>/dev/null | sort -rn | head -25\necho \"[log total]\"; find /workspace /var/log -xdev -type f \\( -name '*.log' -o -name '*.log.*' \\) -printf '%s\\n' 2>/dev/null | awk '{s+=$1;n++}END{print n,s}'\necho \"[prev/bak/staging]\"; find /workspace -xdev -maxdepth 6 \\( -name '*.prev*' -o -name '*.bak*' -o -name '*.old' -o -name '*backup*' -o -name '*staging*' \\) -prune -exec du -sB1 {} + 2>/dev/null | sort -rn | head -35",
+  "timeout": 250,
+  "ts": 1798023465
  }
 ]
