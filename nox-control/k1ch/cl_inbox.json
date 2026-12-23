@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc11-1797988975",
-  "type": "sh",
-  "cmd": "D=/workspace/nox/staging/librechat; cat $D/logs/build.log | tail -c 1500; cd $D/app/packages/client/src/theme; wc -l defaults.css tokens.css; grep -nE \"^[^ ].*\\{\" defaults.css tokens.css | head; grep -m6 -nE \"rgb-surface-primary|rgb-text-primary\" defaults.css; grep -n \"modes\\|version\\|name\" themes/clickhouse.ts | head; grep -n -A45 \"themeDefinitionSchema =\" ../../../data-provider/src/config.ts | head -60",
-  "timeout": 250,
-  "ts": 1797988975
- },
- {
   "id": "cl-lc12-1797989096",
   "type": "sh",
   "cmd": "cd /workspace/nox/staging/librechat/app/packages/client/src/theme; sed -n 15,60p defaults.css; sed -n 397,440p defaults.css; grep -n -B2 -A14 \"themeModeSchema =\\|themeColorsSchema =\\|themeAppearanceSchema =\" ../../../data-provider/src/config.ts | head -50; ls ../../../../client/dist | head; grep -nE \"ALLOWED|theme\" ../../../../api/server/routes/config.js | head",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; ls -la $O/parallel.log $O/swarm_bus.db 2>&1; head -c 1500 $O/parallel.log; echo ...; tail -c 2500 $O/parallel.log; echo; grep -c PENDING_ACCEPTANCE $O/parallel.log; ps -eo pid,etimes,args | grep [s]warm_parallel | head -3",
   "timeout": 250,
   "ts": 1797990780
+ },
+ {
+  "id": "cl-swlog2-1797991236",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; tail -c 3000 $O/parallel.log; echo; echo ACC $(grep -c \"\\\"status\\\": \\\"PENDING_ACCEPTANCE\\\"\" $O/parallel.log); echo ALL $(grep -c \"\\\"key\\\"\" $O/parallel.log)",
+  "timeout": 250,
+  "ts": 1797991236
  }
 ]
