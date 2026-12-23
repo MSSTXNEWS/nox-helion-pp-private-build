@@ -197,6 +197,19 @@ def slots(port):
         with urllib.request.urlopen("http://127.0.0.1:%d/props" % port, timeout=5) as r: return int(json.load(r).get("total_slots") or 1)
     except Exception: return 1
 
+CHAT_LOGS = ("chat_stages.log", "chat_fast.log", "chat_gate.log")  # эти файлы пишет живой ход чата; старые флаги не обновляются
+_flags = s.chat_busy
+
+def chat_busy():
+    if _flags(): return True
+    for f in CHAT_LOGS:
+        try:
+            if time.time() - os.path.getmtime(s.R + "/state/" + f) < 60: return True
+        except OSError: pass
+    return False
+
+s.chat_busy = chat_busy
+
 def main():
     if s.stopped(): print(json.dumps({"skipped": "STOP"})); return
     if not s.isolation_ok(): print(json.dumps({"skipped": "изоляция не работает, код моделей не запускается"})); return
