@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc5-1797987993",
-  "type": "sh",
-  "cmd": "B=https://raw.githubusercontent.com/LibreChat-AI/LibreChat/v0.8.9; curl -sL -m30 $B/package.json | python3 -I -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"version\\\"),d.get(\\\"engines\\\"),d.get(\\\"packageManager\\\"),d.get(\\\"license\\\"),d.get(\\\"workspaces\\\"));[print(k,\\\"=\\\",v) for k,v in d[\\\"scripts\\\"].items() if k in (\\\"frontend\\\",\\\"backend\\\",\\\"build\\\",\\\"prepare\\\",\\\"postinstall\\\")]\"; curl -sL -m30 $B/LICENSE | head -4; curl -sL -m30 $B/Dockerfile | head -90; curl -sIL -m30 https://github.com/LibreChat-AI/LibreChat/archive/refs/tags/v0.8.9.tar.gz | grep -i \"^HTTP\\|content-length\"",
-  "timeout": 250,
-  "ts": 1797987993
- },
- {
   "id": "hudprobe-1797988045",
   "type": "sh",
   "cmd": "cd /tmp; for r in /api/health /api/nox/status /api/nox-live /api/nox/agents /api/nox/activity /api/nox/self_now /api/nox/memory/health /api/nox/training/status /v7/health/routes /v7/state/notify /v7/state/act_queue /v7/voice/status /api/notes; do printf \"%s %s \" \"$r\" \"$(curl -s -m 8 -o /tmp/hp.json -w \"%{http_code}\" http://127.0.0.1:8091$r)\"; head -c 500 /tmp/hp.json; echo; done; nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw --format=csv; free -m|head -2; df -h /workspace|tail -1; uptime; ls /workspace/nox/state /workspace/nox/staging/selfwrite | head -60",
@@ -82,5 +75,12 @@
   "cmd": "D=/workspace/nox/staging/librechat; for f in gen_config.js start.sh stop.sh; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/librechat/$f > $D/$f || exit 1; done; chmod 700 $D/*.sh; cd $D && env -i HOME=$D/home PATH=$D/node/bin:/usr/bin:/bin timeout 100 nice -n 19 node gen_config.js 2>&1 | tail -c 2000",
   "timeout": 250,
   "ts": 1797989386
+ },
+ {
+  "id": "swpre2-1797989490",
+  "type": "sh",
+  "cmd": "for p in 8110 8111 8112; do echo \"== $p\"; curl -s -m4 127.0.0.1:$p/props | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"total_slots\\\"),d.get(\\\"model_alias\\\"))\" 2>&1 | tail -1; done; nproc; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; ls /workspace/nox/staging/live_loop | head -30; head -c 700 /workspace/nox/staging/selfwrite/state.json; echo; ls /workspace/nox/state/selfwrite.on /workspace/nox/state/bus/OFF 2>&1",
+  "timeout": 250,
+  "ts": 1797989490
  }
 ]
