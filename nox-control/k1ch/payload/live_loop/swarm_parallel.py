@@ -2,7 +2,7 @@
 """Параллельная волна поверх swarm_selfwrite: каскад роя S0 -> A1 -> S1 -> A2 -> тест -> код по заготовке -> песочница -> критик, передачи по шине.
 Только staging: ничего не выкладывает, STOP и занятость чата уважаются, изоляция та же.
 Запуск: nice python3 swarm_parallel.py [--par N] [--max N] [--budget СЕК]"""
-import fcntl, json, os, sqlite3, sys, time, urllib.request, multiprocessing as mp
+import fcntl, json, os, shutil, sqlite3, sys, time, urllib.request, multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import swarm_selfwrite as s, skeletons
@@ -32,7 +32,7 @@ ROLES = (
     ("S0", "A1", 8110, "tpro", "Шаг 0. Раскрой и улучши задачу одной чистой функции: вход, выход, критерии приёмки."),
     ("A1", "S1", 8111, "nox-a1", "Ты советник 1 (глубина): предложи алгоритм, крайние случаи и как сделать быстрее."),
     ("S1", "A2", 8110, "tpro", "Ты рецензент плана: назови ошибки и лишнее в предложении советника 1."),
-    ("A2", "writer", 8112, "reflex", "Ты советник 2 (факты и пробелы): что упущено, какие оговорки нужны писателю кода."),
+    ("A2", "writer", 5900, "nox-a2", "Ты советник 2 (факты и пробелы): что упущено, какие оговорки нужны писателю кода."),
 )
 
 def cascade(key, c):
@@ -88,9 +88,30 @@ def work(c):
     send(key, "dispatcher", "writer", it["spec"][:1500])
     r = s.one(dict(it, spec=it["spec"] + hint))
     send(key, "critic", "dispatcher", json.dumps({"status": r.get("status"), "review": r.get("review")}, ensure_ascii=False)[:600], "tpro@8110")
+    if not r.get("cached"):
+        r = dict(r, writer=USED["writer"]); s.write_receipt(key, r)  # кто писал на самом деле
     r = dict(r, sec=round(time.time() - t0, 1), skeleton=name)
     s.emit("pass" if r.get("status") == s.PASS else "fail", key, status=r.get("status"), sec=r["sec"])
     return r
+
+USED = {"writer": "nox-a1@8111"}
+def balance():
+    """Разгрузка единственного слота писателя: половина вызовов уходит на тело (:6020, 2 слота, только без чата).
+    Таймаут 600 с, чтобы очередь не превращалась в WRITER_UNAVAILABLE."""
+    orig, n = s.llm, [os.getpid()]
+    def llm(port, model, prompt, max_tokens, timeout, temperature=0.2):
+        timeout = max(timeout, 600)
+        if port == 8111 and prompt.startswith("Напиши"):
+            n[0] += 1
+            USED["writer"] = "nox-a1@8111"
+            if n[0] % 2 and not s.chat_busy():
+                try:
+                    out = orig(6020, "nox", prompt, max_tokens, timeout, temperature)
+                    USED["writer"] = "nox@6020"
+                    return out
+                except Exception: pass
+        return orig(port, model, prompt, max_tokens, timeout, temperature)
+    s.llm = llm
 
 def slots(port):
     try:
@@ -105,10 +126,13 @@ def main():
     try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError: print(json.dumps({"skipped": "волна уже идёт"})); return
     os.nice(19)
-    par = int(s.arg("--par", 0)) or max(3, min(16, slots(8111)))
+    par = int(s.arg("--par", 0)) or max(5, min(16, slots(8111)))
     limit = int(s.arg("--max", 100)); budget = s.arg("--budget", 1800.0)
     # параллельные запросы встают в очередь сервера моделей; приоритет чата проверяется отдельно
     s.reviewer_idle = lambda: not s.chat_busy()
+    stop0 = s.stopped
+    s.stopped = lambda: stop0() or os.path.exists(s.OUT + "/parallel.stop")  # свой выключатель прогона
+    balance()
     rows = s.load_config()
     recs = {c["id"]: r for c in rows for r in [s.read_receipt(c["id"])] if r}
     todo = iter(s.schedule(rows, recs)[:limit])
@@ -118,10 +142,14 @@ def main():
         live = {}
         while True:
             while len(live) < par and time.time() - t0 < budget and not s.stopped() and not s.chat_busy():
+                if shutil.disk_usage(s.OUT).free < 23 * 2**30: break  # резерв SSD
                 c = next(todo, None)
                 if c is None: break
                 live[ex.submit(work, c)] = c["id"]
-            if not live: break
+            if not live:
+                if s.chat_busy() and time.time() - t0 < budget and not s.stopped():
+                    time.sleep(30); continue  # чат важнее: пауза, не конец прогона
+                break
             ready, _ = wait(live, return_when=FIRST_COMPLETED)
             for f in ready:
                 key = live.pop(f)
