@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-dl-1798047006",
-  "type": "sh",
-  "cmd": "S=/workspace/nox/staging/selfwrite\ngit -C $CL_REPO fetch -q origin claude/k1-inbox\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_delete_models.sh > $S/nox_delete_models.sh\nbash $S/nox_delete_models.sh | tail -4",
-  "timeout": 250,
-  "ts": 1798047006
- },
- {
   "id": "cl-cf-1798047065",
   "type": "sh",
   "cmd": "curl -s -m 8 http://127.0.0.1:8188/system_stats | head -c 400; echo\nfor n in UNETLoader CheckpointLoaderSimple DualCLIPLoader CLIPLoader VAELoader UnetLoaderGGUF DualCLIPLoaderGGUF; do echo \"== $n\"; curl -s -m 8 http://127.0.0.1:8188/object_info/$n | python3 -c \"import sys,json\nd=json.load(sys.stdin)\nfor k,v in d.items():\n    for a,b in v['input']['required'].items():\n        if isinstance(b[0],list): print(a,b[0][:8])\n        elif b[0]=='COMBO': print(a,b[1].get('options',[])[:8])\n\" 2>/dev/null; done",
@@ -82,5 +75,12 @@
   "cmd": "cd /workspace/nox; M=$(ls -t backups/models-manifest-*.txt | head -1); grep -E \"\\.gguf$\" $M | head -45; echo ---; grep -rhoIE \"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]*(Inkling|T-pro|Cascade-2|Bolt|T-Search|Flint|Hy-MT|bge-m3)[A-Za-z0-9_.-]*GGUF[^ \\\"<>)]{0,120}\" staging ops config services channel state/core/*.json docs 2>/dev/null | sort -u | head -40; echo ---; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; which aria2c curl; ps -eo args | grep -c \"[l]lama-server\"; ps -eo args | grep \"[p]ort 5900\"",
   "timeout": 250,
   "ts": 1798051060
+ },
+ {
+  "id": "cl-plan-1798051307",
+  "type": "sh",
+  "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; timeout 200 python3 $W/nox_load_and_test.py",
+  "timeout": 250,
+  "ts": 1798051307
  }
 ]
