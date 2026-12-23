@@ -98,6 +98,29 @@ def reopen_truncated(rows):
             n += 1
     return n
 
+class PrioGate:
+    """Очередь к модели с приоритетом: сначала то, что ближе к готовому результату (0 рецензия, 1 план, 2 каскад пачки)."""
+    def __init__(self, ctx, size):
+        self.size, self.cond = size, ctx.Condition()
+        self.busy, self.waiting = ctx.RawValue("i", 0), ctx.RawArray("i", 3)
+    def acquire(self, prio):
+        with self.cond:
+            self.waiting[prio] += 1
+            try:
+                while self.busy.value >= self.size or any(self.waiting[:prio]): self.cond.wait(5)
+                self.busy.value += 1
+            finally:
+                self.waiting[prio] -= 1; self.cond.notify_all()
+    def release(self):
+        with self.cond:
+            self.busy.value -= 1; self.cond.notify_all()
+
+def prio_of(prompt):
+    if prompt.startswith("Ты независимый ревьюер"): return 0
+    return 2 if "Задач несколько" in prompt else 1
+
+NO_PURE = set()  # планировщик явно ответил: чистой функции в требовании нет
+
 class _Mutate(ast.NodeTransformer):
     """Одна точечная порча кода: номер at среди сравнений, арифметики и констант."""
     SWAP = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq,
@@ -218,10 +241,13 @@ def work_once(c):
         try: it = json.load(open(s.OUT + "/" + key + "/item.json"))
         except (OSError, ValueError): it = None
         if not it or cut_plan(c, it) or old.get("tries", 0) >= s.MAX_TRIES - 1:
+            NO_PURE.clear()
             it = s.plan(key, "%s\n%s" % (c.get("req", ""), brief), c.get("check", ""), c.get("fn", ""), old.get("last_error", ""))
             if it == "UNAVAILABLE": return {"key": key, "status": "PLANNER_UNAVAILABLE"}
             if it is None:
-                r = {"key": key, "status": "PLAN_FAILED", "tries": old.get("tries", 0) + 1, "deployed": False, "ts": int(time.time())}
+                # «функции тут нет» - ответ, а не сбой: не тратим на эту задачу ещё две попытки
+                r = {"key": key, "status": "PLAN_FAILED", "tries": s.MAX_TRIES if NO_PURE else old.get("tries", 0) + 1,
+                     "why": "нет чистой функции" if NO_PURE else "план не разобран", "deployed": False, "ts": int(time.time())}
                 s.write_receipt(key, r); return r
             os.makedirs(s.OUT + "/" + key, exist_ok=True)
             with open(s.OUT + "/" + key + "/item.json", "w") as f: json.dump(it, f, ensure_ascii=False)
@@ -280,16 +306,20 @@ def balance():
     size = {8110: 4, 8111: 3, 6020: 4, 5900: 2}
     try: size.update({int(k): max(1, int(v)) + 2 for k, v in json.load(open(s.OUT + "/gates.json")).items()})  # пишет scale_slots.sh
     except (OSError, ValueError): pass
-    gates = {p: mp.get_context("fork").Semaphore(k) for p, k in size.items()}
+    gates = {p: PrioGate(mp.get_context("fork"), k) for p, k in size.items()}
     raw = orig
     def orig(port, *a):
         g = gates.get(port)
         if not g: return raw(port, *a)
-        with g: return raw(port, *a)
+        g.acquire(prio_of(a[1]))
+        try: return raw(port, *a)
+        finally: g.release()
     def llm(port, model, prompt, max_tokens, timeout, temperature=0.2):
         timeout = max(timeout, 600)
         if port in (8110, 5900):  # Bolt на CPU (6 ток/с) держал каждую пачку минутами; T-pro и писатель вместе в 48 ГБ не помещаются: план, тест и рецензии роя делает тело (BODY)
-            return orig(6020, "nox", prompt, max_tokens, timeout, temperature)
+            out = orig(6020, "nox", prompt, max_tokens, timeout, temperature)
+            if port == 8110 and re.search(r'"spec"\s*:\s*""', out): NO_PURE.add(prompt.split("\n")[0])
+            return out
         if port == 8111 and prompt.startswith("Напиши"):
             n[0] += 1
             USED["writer"] = "nox-a1@8111"
