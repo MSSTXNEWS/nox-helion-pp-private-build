@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-rv5-1797984328",
-  "type": "sh",
-  "cmd": "D=/workspace/nox/ops/web_chat_auth\nS(){ grep -vEi 'hash|\\$2[aby]\\$|\\$argon|token|secret|password|passwd|cred' \"$1\" | grep -vE '^\\s*#' ; }\nls $D; for f in $D/run_caddy.sh $D/run_tunnel.sh $D/watch_web_chat_url.sh; do echo \"== $f\"; S $f | head -30 | cut -c1-160; done\nfor f in $D/Caddyfile*; do [ -f $f ] && { echo \"== $f\"; S $f | head -60 | cut -c1-140; grep -cE 'basic_?auth|forward_auth' $f; grep -oE 'basic_?auth|forward_auth[^{]*' $f | sort | uniq -c; }; done\necho \"== url file\"; sed -E 's#://[^/@ ]+@#://***@#; s/(token|key|pass|password)=[^& ]+/\\1=***/Ig' /workspace/nox/state/WEB_CHAT_URL.txt | grep -oE 'https?://[A-Za-z0-9._:/?=&*-]+' | head -3; ls -l --time-style=+%F_%R /workspace/nox/state/WEB_CHAT_URL.txt\nU=$(grep -oE 'https://[a-z0-9-]+\\.trycloudflare\\.com' /workspace/nox/state/WEB_CHAT_URL.txt | tail -1); echo \"public_panel=$(curl -s -m 10 -o /dev/null -w '%{http_code}' $U/web/panel/panel.html) public_root=$(curl -s -m 10 -o /dev/null -w '%{http_code} %{redirect_url}' $U/)\"\nfor p in 18092 18091; do echo \"$p panel=$(curl -s -m5 -o /dev/null -w '%{http_code}' http://127.0.0.1:$p/web/panel/panel.html) health=$(curl -s -m5 -o /dev/null -w '%{http_code}' http://127.0.0.1:$p/api/health) root=$(curl -s -m5 -o /dev/null -w '%{http_code}' http://127.0.0.1:$p/)\"; done",
-  "timeout": 250,
-  "ts": 1797984328
- },
- {
   "id": "cl-rv6-1797984447",
   "type": "sh",
   "cmd": "cat /workspace/nox/agent/out/WEB_CHAT_TUNNEL_ORIGIN.txt; ls -l --time-style=+%F_%R /workspace/nox/agent/out/WEB_CHAT_TUNNEL_ORIGIN.txt\nC=/workspace/nox/ops/web_chat_auth/Caddyfile\nawk '/^http:\\/\\/:18092/{f=1} f' $C | grep -vEi '\\$2[aby]|\\$argon|token|secret|password|^\\s+[A-Za-z0-9_-]+ +\\$' | head -40 | cut -c1-120\necho ----18091 routes; awk '/^http:\\/\\/:18091/{f=1} /^http:\\/\\/:18092/{f=0} f' $C | grep -E 'path |handle|reverse_proxy' | grep -vEi 'token|secret|header' | head -60 | cut -c1-400\nfor u in /api/health /api/nox/status /api/turn /web/panel/panel.html /v7/health /api/conv/x /api/notes /v7/health/routes /v7/voice/status /api/pc-metrics /api/nox/agents /web/panel/live/sysbus.json; do echo \"18091 $u $(curl -s -m5 -o /dev/null -w '%{http_code}' http://127.0.0.1:18091$u)\"; done\ncurl -s -m 60 -N -X POST -H 'Content-Type: application/json' http://127.0.0.1:18091/api/turn -d '{\"conversation_id\":\"nox_revizor02\",\"message\":\"Скажи: да\"}' -w '\\nHTTP %{http_code}\\n' | grep -oE '\"t\": \"(delta|done|error)\"[^}]{0,80}|^HTTP .*' | head -6",
@@ -82,5 +75,12 @@
   "cmd": "cd /tmp; for r in /api/health /api/nox/status /api/nox-live /api/nox/agents /api/nox/activity /api/nox/self_now /api/nox/memory/health /api/nox/training/status /v7/health/routes /v7/state/notify /v7/state/act_queue /v7/voice/status /api/notes; do printf \"%s %s \" \"$r\" \"$(curl -s -m 8 -o /tmp/hp.json -w \"%{http_code}\" http://127.0.0.1:8091$r)\"; head -c 500 /tmp/hp.json; echo; done; nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw --format=csv; free -m|head -2; df -h /workspace|tail -1; uptime; ls /workspace/nox/state /workspace/nox/staging/selfwrite | head -60",
   "timeout": 250,
   "ts": 1797988045
+ },
+ {
+  "id": "cl-lc6-1797988114",
+  "type": "sh",
+  "cmd": "D=/workspace/nox/staging/librechat; mkdir -p $D/logs && timeout 240 nice -n 19 bash $CL_REPO/nox-control/k1ch/payload/librechat/fetch.sh > $D/logs/fetch.log 2>&1; echo rc=$?; tail -c 6000 $D/logs/fetch.log",
+  "timeout": 250,
+  "ts": 1797988114
  }
 ]
