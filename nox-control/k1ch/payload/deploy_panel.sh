@@ -52,6 +52,12 @@ verify(){
   hit=$(find "$N" -maxdepth 1 -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' \) -print0 \
         | xargs -0 -r grep -liE 'цена|магазин|₽' 2>/dev/null)
   [ -n "$hit" ] && { REASON="forbidden_word:$(basename "$(echo "$hit" | head -1)")"; return 1; }
+  # studios2: только подгружаемые ресурсы (src, @import, url); ссылки <a href> на авторов карт разрешены
+  if [ -d "$N/studios2" ]; then
+    hit=$(find "$N/studios2" -maxdepth 1 -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' \) -print0 \
+          | xargs -0 -r grep -lE '(<[^>]*[[:space:]]src[[:space:]]*=[[:space:]]*["'"'"']?https?://|<link[^>]*href[[:space:]]*=[[:space:]]*["'"'"']?https?://|(@import|url\()[[:space:]]*["'"'"']?https?://)' 2>/dev/null)
+    [ -n "$hit" ] && { REASON="external_http_ref:studios2/$(basename "$(echo "$hit" | head -1)")"; return 1; }
+  fi
   return 0
 }
 
@@ -76,6 +82,17 @@ do_deploy(){
     [ -f "$f" ] && case "$(basename "$f")" in SHA256SUMS|*.sh|*.py|*.md|*.log) ;; *) cp "$f" "$N/" || bail "copy:$f";; esac
   done
   cp -r "$SRC/vendor" "$N/" || bail "copy:vendor"
+
+  # studios2 (библиотека, HUD, пульт, студии): страницы и данные верхнего уровня + media, vendor, tpl
+  if [ -d "$SRC/studios2" ]; then
+    mkdir "$N/studios2" || bail "mkdir_studios2"
+    for f in "$SRC"/studios2/*; do
+      [ -f "$f" ] && case "$(basename "$f")" in SHA256SUMS|*.sh|*.py|*.md|*.log) ;; *) cp "$f" "$N/studios2/" || bail "copy:$f";; esac
+    done
+    for f in media vendor tpl; do
+      [ -d "$SRC/studios2/$f" ] && { cp -r "$SRC/studios2/$f" "$N/studios2/" || bail "copy:studios2/$f"; }
+    done
+  fi
 
   # свободное место после копирования
   local payload avail
