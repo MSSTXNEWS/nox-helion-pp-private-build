@@ -16,13 +16,15 @@ FILES = [
  (C+"BODY/mmproj-Inkling-2-Mini-Q8_0.gguf", None, ["nokeepai/Inkling-2-Mini-Prime-GGUF"]),
  (C+"S0_S1_S2/T-pro-it-2.1-Q5_K_M.gguf", 23214290208, ["t-tech/T-pro-it-2.1-GGUF"]),
  (C+"A1/nvidia_Nemotron-Cascade-2-30B-A3B-Q4_K_M.gguf", 24725740992, ["bartowski/nvidia_Nemotron-Cascade-2-30B-A3B-GGUF"]),
+ (C+"A1/Nemotron-Labs-Cascade-3-30B-A3B-Q4_1.gguf", None, ["Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-GGUF"]),
  (C+"A2/NVIDIA-Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf", 5162292576, ["bartowski/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF"]),
  (C+"SEARCH/T-Search-Q5_K_M.gguf", 25346484064, ["t-tech/T-Search-GGUF", "bartowski/t-tech_T-Search-GGUF"]),
  (C+"EXTRA/Flint-v1.1-Q4_K_M.gguf", 23387911136, ["ggml-org/Flint-v1.1-GGUF", "AtomicChat/Flint-v1.1-GGUF"]),
  (C+"TRANSLATOR/Hy-MT3-7B-Q8_0.gguf", 8725748608, ["mradermacher/Hy-MT3-7B-GGUF", "Xylolabs/Hy-MT3-7B-GGUF", "paincupid/Hy-MT3-7B-GGUF"]),
  ("spec/llama-guard-3-1b/Llama-Guard-3-1B.Q4_K_M.gguf", 955443712, ["QuantFactory/Llama-Guard-3-1B-GGUF", "mradermacher/Llama-Guard-3-1B-GGUF"]),
 ]
-SWARM = C+"A2/NVIDIA-Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf"
+SWARM = C+"A1/Nemotron-Labs-Cascade-3-30B-A3B-Q4_1.gguf"
+BODY = C+"BODY/Inkling-2-Mini-Prime-v1.1-Q4_K_M.gguf"
 
 def api(url):
     return json.load(urllib.request.urlopen(url, timeout=30))
@@ -94,19 +96,28 @@ def one(_):
     except Exception:
         return time.time() - t, 0
 
+def serve(model, port, slots, ctx, log):
+    srv = subprocess.Popen([R + "/bin/llama-server", "-m", f"{M}/{model}", "--host", "127.0.0.1", "--port", str(port),
+          "-ngl", "99", "-fa", "on", "--jinja", "--parallel", str(slots), "-c", str(ctx),
+          "-ctk", "q8_0", "-ctv", "q8_0"], stdout=log, stderr=log)
+    for _ in range(300):
+        if srv.poll() is not None: return None
+        try: api(f"http://127.0.0.1:{port}/health"); return srv
+        except Exception: time.sleep(2)
+    srv.kill(); return None
+
 def swarm_test():
+    body = serve(BODY, 5902, 2, 32768, open(W + "/body_test.log", "w"))
+    print("Тело в карте: " + ("да" if body else "НЕТ, смотри body_test.log") + f" ({gpu()})")
+    try: sweep()
+    finally:
+        if body: body.terminate(); body.wait(60)
+
+def sweep():
     for slots in (128, 100, 64, 32):
-        log = open(W + "/swarm_server.log", "w")
-        srv = subprocess.Popen([R + "/bin/llama-server", "-m", f"{M}/{SWARM}", "--host", "127.0.0.1", "--port", "5901",
-              "-ngl", "99", "-fa", "on", "--jinja", "--parallel", str(slots), "-c", str(slots * 4096),
-              "-ctk", "q8_0", "-ctv", "q8_0"], stdout=log, stderr=log)
-        up = False
-        for _ in range(180):
-            if srv.poll() is not None: break
-            try: api("http://127.0.0.1:5901/health"); up = True; break
-            except Exception: time.sleep(2)
-        if up: break
-        srv.kill(); print(f"  {slots} слотов не поднялись, пробую меньше")
+        srv = serve(SWARM, 5901, slots, slots * 4096, open(W + "/swarm_server.log", "w"))
+        if srv: break
+        print(f"  {slots} слотов не поднялись, пробую меньше")
     else:
         print("Тестовый сервер не запустился, смотри swarm_server.log"); return
     rows = []
