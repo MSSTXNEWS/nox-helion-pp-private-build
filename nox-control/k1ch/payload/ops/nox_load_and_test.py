@@ -4,7 +4,7 @@ Default: show the plan only. --apply: download, stop model services, test, start
 import concurrent.futures as cf, hashlib, json, os, signal, subprocess, sys, time, urllib.request
 
 R = "/workspace/nox"
-M = R + "/" + "models"
+M = R + "/models"
 W = R + "/staging/selfwrite"
 SVC = ("nox_247_watchdog nox_autopilot nox_cascade_draft_recovery nox_runtime_optimizer "
        "nox_gpu_yield_arbiter nox_immune_guardian nox_llama_swap nox_bge_m3_embed nox_rerank "
@@ -114,7 +114,7 @@ def swarm_test():
         if body: body.terminate(); body.wait(60)
 
 def sweep():
-    for slots in (128, 100, 64, 32):
+    for slots in range(100, 0, -10):
         srv = serve(SWARM, 5901, slots, slots * 4096, open(W + "/swarm_server.log", "w"))
         if srv: break
         print(f"  {slots} слотов не поднялись, пробую меньше")
@@ -124,7 +124,7 @@ def sweep():
     try:
         one(0)
         print(f"Слотов {slots}. Карта: {gpu()}")
-        for n in [x for x in (1, 8, 16, 32, 64, 100, 128) if x <= slots]:
+        for n in range(slots, 0, -10):
             t = time.time()
             with cf.ThreadPoolExecutor(n) as ex: res = list(ex.map(one, range(n)))
             wall = time.time() - t
@@ -138,22 +138,10 @@ def sweep():
     good = [r for r in rows if not r[3]]
     if good:
         top = max(r[1] for r in good)
-        best = next(r for r in good if r[1] >= 0.9 * top)
+        best = min((r for r in good if r[1] >= 0.9 * top), key=lambda r: r[0])
         print(f"ВЫГОДНО: {best[0]} одновременно ({best[1]:.0f} ток/с из максимума {top:.0f})")
 
-def main():
-    plan, missing = resolve()
-    for path, size, _, oid, repo in plan:
-        print(f"{size/1e9:6.2f} ГБ  {path}  <- {repo}{'' if oid else '  (без sha)'}")
-    total = sum(p[1] for p in plan)
-    st = os.statvfs(R); free = st.f_bavail * st.f_frsize
-    print(f"Всего {total/1e9:.1f} ГБ, свободно {free/1e9:.0f} ГБ. Не найдено: {missing or 'нет'}")
-    if "--apply" not in sys.argv:
-        print("Это план. Загрузить и замерить: добавь --apply"); return
-    if missing: sys.exit("Не все источники найдены, ничего не меняю.")
-    if free < total + 25e9: sys.exit("Мало места, ничего не меняю.")
-    bad = download(plan)
-    if bad: sys.exit(f"Брак: {bad}. Службы не останавливал.")
+def test_stage():
     open(W + "/parallel.stop", "w").close()
     try:
         ctl("stop", SVC); stop_old_servers(); time.sleep(20)
@@ -167,5 +155,21 @@ def main():
     for port in (6020, 6010, 8111, 5900, 8120):
         try: api(f"http://127.0.0.1:{port}/health"); print(f"порт {port}: отвечает")
         except Exception: print(f"порт {port}: молчит")
+
+def main():
+    if "--test" in sys.argv: return test_stage()
+    plan, missing = resolve()
+    for path, size, _, oid, repo in plan:
+        print(f"{size/1e9:6.2f} ГБ  {path}  <- {repo}{'' if oid else '  (без sha)'}")
+    total = sum(p[1] for p in plan)
+    st = os.statvfs(R); free = st.f_bavail * st.f_frsize
+    print(f"Всего {total/1e9:.1f} ГБ, свободно {free/1e9:.0f} ГБ. Не найдено: {missing or 'нет'}")
+    if "--apply" not in sys.argv:
+        print("Это план. Загрузить и замерить: добавь --apply"); return
+    if missing: sys.exit("Не все источники найдены, ничего не меняю.")
+    if free < total + 25e9: sys.exit("Мало места, ничего не меняю.")
+    bad = download(plan)
+    if bad: sys.exit(f"Брак: {bad}. Службы не останавливал.")
+    test_stage()
 
 main()
