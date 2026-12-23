@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-q30-1798025001",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/state; for f in nox_tasks.jsonl train_queue.jsonl ui_evolution_queue.jsonl; do echo \"$f lines=$(wc -l < $f) $(du -h $f | cut -f1)\"; head -c 250 $f; echo; done; ls -S *.jsonl *.db *.sqlite 2>/dev/null | head -12 | while read f; do echo \"$(du -h \"$f\" | cut -f1) $f\"; done; python3 - <<'P'\nimport json,collections\nc=collections.Counter(); n=0; ids=set()\nfor l in open('nox_tasks.jsonl',errors='replace'):\n    try: j=json.loads(l)\n    except Exception: continue\n    n+=1; ids.add(j.get('id') or j.get('task_id')); c[str(j.get('status') or j.get('state'))]+=1\nprint(n,len(ids),c.most_common(8))\nP",
-  "timeout": 250,
-  "ts": 1798025001
- },
- {
   "id": "cl-rs3-1798025130",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py || exit 1\ntouch $O/parallel.stop; flock -w 200 $O/parallel.lock true || { echo \"swarm still running\"; exit 1; }\nrm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &\nsleep 3; echo restarted $(pgrep -fc swarm_parallel.py)",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; echo procs $(pgrep -fc swarm_parallel.py); ls $O/parallel.stop 2>/dev/null; grep -c def\\ expand_pack /workspace/nox/staging/live_loop_par/swarm_parallel.py; cut -c1-220 $O/parallel_body.log | head -6; echo ..; tail -4 $O/parallel_body.log | cut -c1-220; grep -c PENDING_ACCEPTANCE $O/parallel_body.log; wc -l $O/expanded.jsonl",
   "timeout": 250,
   "ts": 1798027316
+ },
+ {
+  "id": "cl-dq-1798027622",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py || exit 1\ncat > $O/restart.sh <<R\ntouch $O/parallel.stop; flock -w 600 $O/parallel.lock true || exit 1\ncp $O/parallel_body.log $O/parallel_body.prev.log; rm -f $O/parallel.stop; cd $D; exec nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1\nR\nsetsid nohup bash $O/restart.sh > $O/restart.log 2>&1 < /dev/null &\necho scheduled",
+  "timeout": 250,
+  "ts": 1798027622
  }
 ]
