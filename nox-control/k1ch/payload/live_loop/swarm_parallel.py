@@ -288,10 +288,12 @@ def balance():
         with g: return raw(port, *a)
     def llm(port, model, prompt, max_tokens, timeout, temperature=0.2):
         timeout = max(timeout, 600)
+        if port == 8110:  # T-pro и писатель вместе в 48 ГБ не помещаются: план, тест и рецензии роя делает тело (BODY)
+            return orig(6020, "nox", prompt, max_tokens, timeout, temperature)
         if port == 8111 and prompt.startswith("Напиши"):
             n[0] += 1
             USED["writer"] = "nox-a1@8111"
-            if n[0] % 2 and not s.chat_busy():
+            if False:  # код пишет только писатель: автор теста (BODY) и автор кода разные
                 try:
                     out = orig(6020, "nox", prompt, max_tokens, timeout, temperature)
                     USED["writer"] = "nox@6020"
