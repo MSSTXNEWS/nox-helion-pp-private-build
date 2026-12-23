@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-cfg1-1797984474",
-  "type": "sh",
-  "cmd": "H=/workspace/nox/staging/live_loop; S=$CL_REPO/nox-control/k1ch/payload/live_loop; cp $S/swarm_selfwrite.py $S/leader_activate.sh $S/canon_config.py $S/canon_config.jsonl $H/; cd $H || exit 1; printf '%s  swarm_selfwrite.py\\n%s  canon_config.jsonl\\n' ba159b7595382c2b55709bd9f8f61ea6f5cf98fc99fe4fcac8206c62bf2e1825 a65b4733a8dfb6f52b7070539fc2518ea87c11660ee3443a5734d4efc58722b5 | sha256sum -c || exit 5; ls -la /workspace/nox/state/bus/OFF /workspace/nox/state/selfwrite.on swarm_queue.json 2>&1; (timeout 600 nice -n 19 python3 -I -B swarm_selfwrite.py --staging-test --budget 170 > wave_cfg.log 2>&1 < /dev/null &); sleep 215; tail -c 6000 wave_cfg.log; echo; echo '== events'; tail -n 8 ../selfwrite/events.jsonl | cut -c1-260",
-  "timeout": 250,
-  "ts": 1797984474
- },
- {
   "id": "cl-rv7-1797984579",
   "type": "sh",
   "cmd": "python3 -I - <<'PY'\nimport json,urllib.request,urllib.error\ndef shape(j,d=0):\n    if isinstance(j,dict): return '{'+','.join(f'{k}:{shape(v,d+1)}' for k,v in list(j.items())[:14])+'}' if d<2 else '{..%d}'%len(j)\n    if isinstance(j,list): return '[%d %s]'%(len(j),shape(j[0],d+1) if j else '')\n    if isinstance(j,bool): return str(j)\n    return type(j).__name__[:3]\nfor u in \"/api/convs /api/roles /api/context /api/memory/graph /api/nox/proposals /api/nox/consent /api/nox/activity /api/nox/training/status /api/training/status /api/nox/self_now /api/nox/briefs /api/nox/agenda /api/nox/memory/health /api/nox/memory/list /api/asset /v7/mind/soznanie /v7/mind/awareness /v7/autostart/status /v7/stop/status /v7/scope/status /v7/moderation/status /v7/lexicon /v7/notes /v7/presets /v7/search /v7/memory /v7/soul /v7/autonomy /api/conv/nox_revizor01 /api/notes /api/nox/agents /v7/health/routes /v7/voice/status /v7/graphics/status /api/nox/status\".split():\n    try:\n        r=urllib.request.urlopen('http://127.0.0.1:18091'+u,timeout=7); c=r.status; b=r.read(400000)\n    except urllib.error.HTTPError as e: c=e.code; b=e.read(2000)\n    except Exception as e: print(u,'ERR',type(e).__name__); continue\n    try:\n        j=json.loads(b); s=shape(j)\n        if c!=200 or j.get('ok') is False: s+=' reason='+str(j.get('reason') or j.get('error') or j.get('status'))[:80]\n    except Exception: s='non-json %d'%len(b)\n    print(u,c,s[:330])\nPY",
@@ -82,5 +75,12 @@
   "cmd": "cd /workspace/nox/staging/librechat/app; sed -n 180,300p client/src/Providers/DeploymentTheme.tsx | cut -c1-150; grep -rn -i \"theme\" librechat.example.yaml | head -30; cat client/src/utils/getThemeFromEnv.js | head -40",
   "timeout": 250,
   "ts": 1797988222
+ },
+ {
+  "id": "cl-lc8-1797988301",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/staging/librechat/app; sed -n 203,372p librechat.example.yaml; sed -n 1165,1195p librechat.example.yaml; grep -rn \"resolveDeploymentTheme\" packages/client/src --include=*.ts -l | head; f=$(grep -rln \"export function resolveDeploymentTheme\" packages/client/src packages/data-provider/src | head -1); echo \"== $f\"; cat $f | head -90; grep -n -i \"themeSchema\\|theme:\" packages/data-provider/src/config.ts | head; grep -nE \"^#? ?(ALLOW_|ENDPOINTS|SEARCH|HOST|PORT|APP_TITLE|CREDS|JWT|DOMAIN|NO_INDEX|HELP_AND)\" .env.example",
+  "timeout": 250,
+  "ts": 1797988301
  }
 ]
