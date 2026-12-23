@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-cr4-1798044530",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; date -u +%T; ps -eo etime,args | grep \"[c]ascade_wow.py\" | cut -c1-80; python3 -c \"import json;r=json.load(open(\\\"$O/cascade_wow_test.json\\\"));print(r[\\\"level\\\"],r[\\\"sec\\\"]);[print(s) for s in r[\\\"stages\\\"]];print(r[\\\"answer\\\"][:1500])\" 2>&1 | head -c 4000; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader; ls $O | grep -i -E \"ledger|bus\"; python3 -c \"import json;print(open(\\\"$O/status.json\\\").read()[:600])\"; ls /workspace/nox/state/proposals/contracts 2>/dev/null | head; ls /workspace/nox/services /workspace/nox/bin 2>/dev/null | grep -i -E \"swarm|100ch\" | head",
-  "timeout": 250,
-  "ts": 1798044530
- },
- {
   "id": "cl-pr-1798044685",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; touch $O/parallel.stop; nproc; free -g | head -2\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p m; do echo \"$m | $(tr '\\0' ' ' < /proc/$p/cmdline | grep -oE '(-m|--model|--port|-c|--parallel|-ngl)[= ][^ ]+|^[^ ]*server' | sed 's#.*/##' | tr '\\n' ' ')\"; done\nps -eo pid,args | grep \"[l]lama-server\\|[i]k.*server\" | grep -oE -- '--port [0-9]+|-m [^ ]+|-ngl [0-9]+|--parallel [0-9]+|-c [0-9]+|^ *[0-9]+' | sed 's#-m .*/#-m #' | tr '\\n' ' ' | sed 's/  *\\([0-9]\\{2,\\}\\) /\\n\\1 /g'\nsed -n 1,80p /workspace/nox/swap/nox_cascade_draft_recovery.yaml | grep -v \"^ *#\" | grep -oE '^.{0,160}' | head -50",
@@ -82,5 +75,12 @@
   "cmd": "cd /workspace/nox\necho \"== TOP\"; du -sh --exclude=models * 2>/dev/null | sort -rh | head -25\necho \"== DB\"; find . -xdev -type f \\( -name \"*.db\" -o -name \"*.sqlite\" -o -name \"*.sqlite3\" \\) -size +20k -not -path \"*/node_modules/*\" -not -path \"*/venv*\" -printf \"%s %TY-%Tm-%Td %p\\n\" 2>/dev/null | sort -rn | head -40 | awk '{printf \"%.1fM %s %s\\n\",$1/1048576,$2,$3}'\necho \"== MEMDIRS\"; find . -maxdepth 3 -type d \\( -iname \"*memory*\" -o -iname \"*soul*\" -o -iname \"*persona*\" -o -iname \"*anima*\" -o -iname \"*megactx*\" -o -iname \"*chat*\" -o -iname \"*journal*\" \\) -not -path \"./models*\" -not -path \"*/node_modules/*\" 2>/dev/null | head -30 | xargs -r du -sh 2>/dev/null",
   "timeout": 250,
   "ts": 1798046367
+ },
+ {
+  "id": "cl-bk-1798046561",
+  "type": "sh",
+  "cmd": "S=/workspace/nox/staging/selfwrite\ngit -C $CL_REPO fetch -q origin claude/k1-inbox\nfor f in nox_backup_memory.py nox_clean_models.sh; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/$f > $S/$f; done\ntimeout 1700 nice -n 10 python3 $S/nox_backup_memory.py\necho \"== CLEAN DRY\"; bash $S/nox_clean_models.sh",
+  "timeout": 250,
+  "ts": 1798046561
  }
 ]
