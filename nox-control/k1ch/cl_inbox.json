@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-bk-1798046561",
-  "type": "sh",
-  "cmd": "S=/workspace/nox/staging/selfwrite\ngit -C $CL_REPO fetch -q origin claude/k1-inbox\nfor f in nox_backup_memory.py nox_clean_models.sh; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/$f > $S/$f; done\ntimeout 1700 nice -n 10 python3 $S/nox_backup_memory.py\necho \"== CLEAN DRY\"; bash $S/nox_clean_models.sh",
-  "timeout": 250,
-  "ts": 1798046561
- },
- {
   "id": "cl-tb-1798046581",
   "type": "sh",
   "cmd": "echo \"swarm=$(ps -eo args | grep -c '^python3 swarm_para')\"\ncat > /tmp/nox_tb.py <<'P'\nimport json,time,urllib.request\nQ=\"Мой сервер с одной видеокартой отвечает медленно. Дай пять самых сильных способов ускорить ответы локальной языковой модели, по одной-две фразы на каждый.\"\nfor name,ex in [(\"как есть\",{}),(\"бюджет мысли 0\",{\"thinking_budget_tokens\":0}),(\"бюджет мысли 64\",{\"thinking_budget_tokens\":64})]:\n    body={\"model\":\"nox\",\"messages\":[{\"role\":\"user\",\"content\":Q}],\"max_tokens\":400,\"stream\":True,\"temperature\":0.4}; body.update(ex)\n    t0=time.time(); first=None; r=0; c=[]; tm=None\n    try:\n        rq=urllib.request.Request(\"http://127.0.0.1:8104/v1/chat/completions\",json.dumps(body).encode(),{\"Content-Type\":\"application/json\"})\n        with urllib.request.urlopen(rq,timeout=45) as s:\n            for line in s:\n                if not line.startswith(b\"data: {\"): continue\n                d=json.loads(line[6:]); dl=(d.get(\"choices\") or [{}])[0].get(\"delta\",{})\n                r+=len(dl.get(\"reasoning_content\") or \"\")\n                if dl.get(\"content\"): first=first or time.time()-t0; c.append(dl[\"content\"])\n                tm=d.get(\"timings\") or tm\n    except Exception as e: print(name,\"ERR\",str(e)[:100]); continue\n    print(name,\"| first\",round(first or -1,2),\"с | total\",round(time.time()-t0,2),\"| think_chars\",r,\"| tok/s\",tm and round(tm.get(\"predicted_per_second\",0),1),\"|\",\"\".join(c)[:220].replace(\"\\n\",\" \"))\nP\ntimeout 160 python3 /tmp/nox_tb.py\nO=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\nrm -f $O/parallel.stop; cd $D && ! ps -eo args | grep -q \"^python3 swarm_para\" && { setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & }; sleep 4; echo \"swarm_after=$(ps -eo args | grep -c '^python3 swarm_para')\"",
@@ -82,5 +75,12 @@
   "cmd": "echo \"swarm=$(ps -eo args | grep -c '^python3 swarm_para') stop_flag=$(ls /workspace/nox/staging/selfwrite/parallel.stop 2>/dev/null | wc -l)\"",
   "timeout": 250,
   "ts": 1798047623
+ },
+ {
+  "id": "st2-1798048041",
+  "type": "sh",
+  "cmd": "df -h /workspace | tail -1; echo ---; du -h --max-depth=1 /workspace/nox 2>/dev/null | sort -h | tail -8; echo ---; ls -la /workspace/nox/backups | tail -8; echo ---; ps -eo pid,etime,rss,args | grep -E \"llama-server|embed_server|rerank\" | grep -v grep | cut -c1-200; echo ---; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; echo ---; for p in 6020 6010 8111 5900 8120; do echo \"$p $(curl -s -m4 127.0.0.1:$p/health)\"; done; echo ---; grep -rhoE \"https://huggingface\\.co/[^ \\\"')]+\\.(gguf|safetensors)\" /workspace/nox/staging /workspace/nox/ops /workspace/nox/config /workspace/nox/scripts 2>/dev/null | sort -u | head -60",
+  "timeout": 250,
+  "ts": 1798048041
  }
 ]
