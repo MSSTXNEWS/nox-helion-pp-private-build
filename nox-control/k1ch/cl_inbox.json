@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-dep13-1797994480",
-  "type": "sh",
-  "cmd": "R=/workspace/nox; T=$R/staging/panel_src13_$(date -u +%H%M%S); mkdir -p $T; cp -r $R/web/site/panel $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/panel_delta13.tgz > $T/d.tgz && tar xzf $T/d.tgz -C $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/deploy_panel.sh > $T/deploy_panel.sh && PANEL_SRC=$T/panel NOX_ROOT=$R bash $T/deploy_panel.sh 2>&1 | tail -5; for u in panel.html studios2/recipe.js studios2/preview.html; do curl -s -o /dev/null -w \"$u %{http_code}\\n\" http://127.0.0.1:8091/web/panel/$u; done; df -BG $R | tail -1; tail -c 900 $R/staging/selfwrite/parallel_100.log; ls $R/staging/selfwrite | wc -l; ls $R/staging/selfwrite/parallel_scaled.log 2>/dev/null",
-  "timeout": 250,
-  "ts": 1797994480
- },
- {
   "id": "cl-cnt-1797994604",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; L=$O/parallel_100.log; for k in PENDING_ACCEPTANCE REJECTED_REVIEW WRITER_UNAVAILABLE REJECTED; do echo \"$k $(grep -c \"\\\"status\\\": \\\"$k\" $L)\"; done; echo lines=$(wc -l < $L); date -u; stat -c %y $L; echo; pgrep -fc swarm_parallel.py; echo",
@@ -82,5 +75,12 @@
   "cmd": "R=/workspace/nox; O=$R/staging/selfwrite; date -u; ps -eo pid,etimes,args | grep -E \"[s]cale_slots|[s]warm_parallel|[l]lama-server\" | cut -c1-60,0 | head; ps -eo pid,etimes,args | grep -E \"[s]cale_slots|[s]warm_parallel\" | cut -c1-200; ps -eo etimes,args | grep \"[l]lama-server\" | grep -oE \"^ *[0-9]+|--port [0-9]+|--parallel [0-9]+| -c [0-9]+\" | tr '\\n' ' '; echo; supervisorctl status 2>/dev/null | grep -E \"nox_role|swap|analyze|think\" ; ls -t $O/*.log | head -4; ls -t $R/staging/live_loop_par | head -8; tail -n 8 $O/parallel_scaled.log 2>/dev/null | cut -c1-200; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; for p in 8110 8111 6020; do echo \"$p $(curl -s -o /dev/null -w %{http_code} -m5 127.0.0.1:$p/health)\"; done",
   "timeout": 250,
   "ts": 1798022874
+ },
+ {
+  "id": "cl-sc-1798022916",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; date -u; ls $O/parallel_scaled.log $O/gates.json /workspace/nox/staging/live_loop_par/*.bak* 2>&1 | head; tail -c 600 $O/parallel_scaled.log 2>/dev/null; echo; cat $O/gates.json 2>/dev/null; echo; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; for p in 8110 8111 6020; do echo \"$p $(curl -s -o /dev/null -w %{http_code} -m5 127.0.0.1:$p/health)\"; done; ps -eo etimes,args | grep -E \"[s]cale_slots|[s]warm_parallel\" | cut -c1-160",
+  "timeout": 250,
+  "ts": 1798022916
  }
 ]
