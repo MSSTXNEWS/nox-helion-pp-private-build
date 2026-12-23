@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-junkH-1798024509",
-  "type": "sh",
-  "cmd": "N=/workspace/nox; timeout 30 du -scB1 $N/web/site/panel.prev.* | cat; timeout 20 du -xsB1 /var/log /root/.cache/pip /root/.npm/_cacache /root/.npm/_logs /root/.npm/_npx /root/.cache/ms-playwright $N/webserve/new.old /workspace/.hf_home /workspace/pc_jail /workspace/llama.cpp 2>/dev/null; du -cB1 $N/state/lanes_repo/*.part | tail -1; du -cB1 $N/webserve/*.js.bak_* | tail -1",
-  "timeout": 250,
-  "ts": 1798024509
- },
- {
   "id": "cl-junkI-1798024509",
   "type": "sh",
   "cmd": "echo pyc; timeout 100 find /workspace /root -xdev \\( -name state -o -name models -o -name warm -o -name \"cascade*\" -o -name data -o -name corpus -o -name memory -o -name brain -o -name hf_home -o -name .hf_home -o -name tmp \\) -prune -o -type f -name \"*.pyc\" -path \"*__pycache__*\" -printf \"%b\\n\" | awk \"{s+=\\$1*512;n++}END{print n,s}\"; echo rot; timeout 100 find /workspace/nox /var/log -xdev \\( -name state -o -name models -o -name warm -o -name \"cascade*\" -o -name data -o -name corpus \\) -prune -o -type f \\( -name \"*.log.[0-9]*\" -o -name \"*.log.gz\" \\) -mtime +7 -printf \"%b\\n\" | awk \"{s+=\\$1*512;n++}END{print n+0,s+0}\"",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; L=$O/parallel_body.log; echo procs $(pgrep -fc swarm_parallel.py) lines $(wc -l < $L) age $(( $(date +%s)-$(stat -c %Y $L) ))s; grep -oE '\"status\": \"[A-Z_]+\"' $L | sort | uniq -c | tr '\\n' ' '; echo; tail -3 $L | cut -c1-300; echo PF; for f in $(ls -t $O/receipts/*.json 2>/dev/null | head -400); do grep -q PLAN_FAILED $f && { head -c 500 $f; echo; }; done | head -5; ls $O | head -20; curl -s -m5 -o /dev/null -w \"w %{http_code}\\n\" 127.0.0.1:8111/health; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
   "timeout": 250,
   "ts": 1798026146
+ },
+ {
+  "id": "cl-dp-1798026322",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py || exit 1\ntouch $O/parallel.stop; flock -w 200 $O/parallel.lock true || { echo \"swarm still running\"; exit 1; }\ncp $O/parallel_body.log $O/parallel_body.$(date +%H%M).log; rm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &\nsleep 3; echo restarted $(pgrep -fc swarm_parallel.py)",
+  "timeout": 250,
+  "ts": 1798026322
  }
 ]
