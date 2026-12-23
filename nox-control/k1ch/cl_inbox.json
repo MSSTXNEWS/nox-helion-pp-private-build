@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-gpu-1798021343",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; date -u; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv,noheader; nvidia-smi --query-compute-apps=pid,used_memory,process_name --format=csv,noheader; echo swarm=$(pgrep -fc swarm_parallel.py); stat -c %y $O/parallel_100.log; tail -c 500 $O/parallel_100.log; echo; for k in PENDING_ACCEPTANCE REJECTED WRITER_UNAVAILABLE; do echo \"$k $(grep -c \"\\\"status\\\": \\\"$k\" $O/parallel_100.log)\"; done; for p in 8110 8111 6020 5900 8091; do echo \"$p $(curl -s -o /dev/null -w %{http_code} -m5 127.0.0.1:$p/health)\"; done; curl -s -m60 -w \" t=%{time_total}\" http://127.0.0.1:8111/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"messages\":[{\"role\":\"user\",\"content\":\"Ответь одним словом: работаешь?\"}],\"max_tokens\":40}' | tail -c 300; echo; df -BG /workspace | tail -1",
-  "timeout": 250,
-  "ts": 1798021343
- },
- {
   "id": "cl-flags-1798021479",
   "type": "sh",
   "cmd": "R=/workspace/nox; ls -l $R/state/STOP $R/staging/STOP $R/staging/selfwrite/parallel.stop 2>&1; for f in chat_last_turn.txt chat_active.json chat_slot_wanted; do stat -c \"%n %y\" $R/state/$f 2>&1; done; grep -rlE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -8; grep -rnE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $(grep -rlE \"api/turn\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -4) 2>/dev/null | head -12 | cut -c1-220; head -c 900 $R/web/site/panel/live/sysbus.json; echo; curl -s -m90 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"yield_test\",\"text\":\"Скажи: готов\"}' http://127.0.0.1:8091/api/turn | tail -c 400; echo; stat -c \"%n %y\" $R/state/chat_last_turn.txt 2>&1",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; date -u; ps -eo args | grep -oE -- \"--port (8111|6010|6020) .*--parallel [0-9]+\" | grep -oE -- \"--port [0-9]+|-c [0-9]+|--parallel [0-9]+\" | tr \"\\n\" \" \"; echo; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; nvidia-smi --query-compute-apps=used_memory,pid --format=csv,noheader; for p in 8110 8111; do echo \"$p $(curl -s -o /dev/null -w %{http_code} -m5 127.0.0.1:$p/health)\"; done; cat $O/gates.json 2>/dev/null; ps -eo etimes,args | grep -c \"[s]warm_parallel\"; ps -eo etimes,args | grep \"[s]cale_slots\" | head -1; ls $O/parallel_scaled.log 2>/dev/null",
   "timeout": 250,
   "ts": 1798023097
+ },
+ {
+  "id": "cl-why-1798023214",
+  "type": "sh",
+  "cmd": "date -u; supervisorctl tail -2500 nox_role_analyze stderr 2>/dev/null | grep -iE \"error|fail|abort|unable|out of memory|cannot\" | tail -6 | cut -c1-220; supervisorctl status nox_role_analyze; nvidia-smi --query-gpu=memory.free --format=csv,noheader; curl -s -m120 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"check_1152\",\"message\":\"Сколько будет 17*3? Ответь одним предложением.\"}' http://127.0.0.1:8091/api/turn | grep -E \"delta|done|error|t=\" | tail -c 700",
+  "timeout": 250,
+  "ts": 1798023214
  }
 ]
