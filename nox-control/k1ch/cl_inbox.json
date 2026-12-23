@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-st-1798047623",
-  "type": "sh",
-  "cmd": "echo \"swarm=$(ps -eo args | grep -c '^python3 swarm_para') stop_flag=$(ls /workspace/nox/staging/selfwrite/parallel.stop 2>/dev/null | wc -l)\"",
-  "timeout": 250,
-  "ts": 1798047623
- },
- {
   "id": "st2-1798048041",
   "type": "sh",
   "cmd": "df -h /workspace | tail -1; echo ---; du -h --max-depth=1 /workspace/nox 2>/dev/null | sort -h | tail -8; echo ---; ls -la /workspace/nox/backups | tail -8; echo ---; ps -eo pid,etime,rss,args | grep -E \"llama-server|embed_server|rerank\" | grep -v grep | cut -c1-200; echo ---; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; echo ---; for p in 6020 6010 8111 5900 8120; do echo \"$p $(curl -s -m4 127.0.0.1:$p/health)\"; done; echo ---; grep -rhoE \"https://huggingface\\.co/[^ \\\"')]+\\.(gguf|safetensors)\" /workspace/nox/staging /workspace/nox/ops /workspace/nox/config /workspace/nox/scripts 2>/dev/null | sort -u | head -60",
@@ -82,5 +75,12 @@
   "cmd": "cd /workspace/nox; ps -eo args | grep -E \"llama-swap\" | grep -v grep | while read -r L; do echo \"$L\"; C=$(echo \"$L\" | sed -nE \"s/.*-config[= ]([^ ]+).*/\\1/p\"); grep -E \"^startPort|^  [a-zA-Z0-9_.-]+:\\s*$|aliases|--port|--alias|ttl|group|swap|persist|members\" \"$C\" | cut -c1-90; echo; done | head -c 6000; ps -eo args | grep -E \"server.py|gateway|proxy\" | grep -v grep | cut -c1-120 | sort -u | head -20; grep -rn -E \"8104|8112\" ops/live_loop/*.py config/*.json 2>/dev/null | cut -c1-110 | head -15",
   "timeout": 250,
   "ts": 1798055074
+ },
+ {
+  "id": "cl-v10src-1798055368",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_v10.py > staging/selfwrite/nox_v10.py; proxy/venv/bin/python3 -c \"import yaml; print(\\\"yaml ok\\\")\"; proxy/venv/bin/python3 staging/selfwrite/nox_v10.py --sources",
+  "timeout": 250,
+  "ts": 1798055368
  }
 ]
