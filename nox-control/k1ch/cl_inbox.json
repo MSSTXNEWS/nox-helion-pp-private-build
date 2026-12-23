@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc6-1797988114",
-  "type": "sh",
-  "cmd": "D=/workspace/nox/staging/librechat; mkdir -p $D/logs && timeout 240 nice -n 19 bash $CL_REPO/nox-control/k1ch/payload/librechat/fetch.sh > $D/logs/fetch.log 2>&1; echo rc=$?; tail -c 6000 $D/logs/fetch.log",
-  "timeout": 250,
-  "ts": 1797988114
- },
- {
   "id": "cl-lc7-1797988222",
   "type": "sh",
   "cmd": "cd /workspace/nox/staging/librechat/app; sed -n 180,300p client/src/Providers/DeploymentTheme.tsx | cut -c1-150; grep -rn -i \"theme\" librechat.example.yaml | head -30; cat client/src/utils/getThemeFromEnv.js | head -40",
@@ -82,5 +75,12 @@
   "cmd": "D=/workspace/nox/staging/librechat; timeout 60 bash $D/start.sh 2>&1; sleep 40; for u in / /health /api/config /api/endpoints /api/models; do echo \"$u $(curl -s -m10 -o /dev/null -w \"%{http_code}\" http://127.0.0.1:3080$u)\"; done; curl -s -m10 http://127.0.0.1:3080/api/config | python3 -I -c \"import json,sys;d=json.load(sys.stdin);i=d.get(\\\"interface\\\") or {};print(d.get(\\\"appTitle\\\"),d.get(\\\"registrationEnabled\\\"),(i.get(\\\"theme\\\") or {}).get(\\\"name\\\"),i.get(\\\"customWelcome\\\"))\"; ss -ltnp | grep -E \"3080|27117|mongod\"; ss -lxp 2>/dev/null | grep mongo.sock | head -2; grep -E \"error|warn\" -i $D/logs/app.log | head -15 | cut -c1-220; grep -i -E \"custom|listening|Server|config\" $D/logs/app.log | head -12 | cut -c1-220",
   "timeout": 250,
   "ts": 1797989536
+ },
+ {
+  "id": "swrun-1797989875",
+  "type": "sh",
+  "cmd": "set -e; D=/workspace/nox/staging/live_loop; mkdir -p $D; S=$CL_REPO/nox-control/k1ch/payload/live_loop; cp $S/swarm_selfwrite.py $S/swarm_parallel.py $S/skeletons.py $S/canon_config.jsonl $D/; for p in 8110 8111 8112; do echo \"$p $(curl -s -m4 127.0.0.1:$p/props | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"total_slots\\\"),d.get(\\\"model_alias\\\"))\" 2>&1 | tail -1)\"; done; nproc; nvidia-smi --query-gpu=memory.free --format=csv; ls /workspace/nox/state/bus/OFF 2>&1 || true; cd $D; mkdir -p /workspace/nox/staging/selfwrite; setsid nohup nice -n 19 python3 swarm_parallel.py --max 60 --budget 1800 > /workspace/nox/staging/selfwrite/parallel.log 2>&1 < /dev/null & sleep 45; head -c 2500 /workspace/nox/staging/selfwrite/parallel.log",
+  "timeout": 250,
+  "ts": 1797989875
  }
 ]
