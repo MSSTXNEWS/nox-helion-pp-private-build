@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc4-1797987909",
-  "type": "sh",
-  "cmd": "curl -sL -m30 https://api.github.com/repos/danny-avila/LibreChat/releases/latest | head -c 300; echo; curl -sI -m30 https://github.com/danny-avila/LibreChat/releases/latest | grep -i ^location; curl -sIL -m30 https://github.com/danny-avila/LibreChat/releases/latest | grep -i \"^location\\|^HTTP\"",
-  "timeout": 250,
-  "ts": 1797987909
- },
- {
   "id": "cl-lc5-1797987993",
   "type": "sh",
   "cmd": "B=https://raw.githubusercontent.com/LibreChat-AI/LibreChat/v0.8.9; curl -sL -m30 $B/package.json | python3 -I -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"version\\\"),d.get(\\\"engines\\\"),d.get(\\\"packageManager\\\"),d.get(\\\"license\\\"),d.get(\\\"workspaces\\\"));[print(k,\\\"=\\\",v) for k,v in d[\\\"scripts\\\"].items() if k in (\\\"frontend\\\",\\\"backend\\\",\\\"build\\\",\\\"prepare\\\",\\\"postinstall\\\")]\"; curl -sL -m30 $B/LICENSE | head -4; curl -sL -m30 $B/Dockerfile | head -90; curl -sIL -m30 https://github.com/LibreChat-AI/LibreChat/archive/refs/tags/v0.8.9.tar.gz | grep -i \"^HTTP\\|content-length\"",
@@ -82,5 +75,12 @@
   "cmd": "D=/workspace/nox/staging/librechat; S=$CL_REPO/nox-control/k1ch/payload/librechat; cp $S/gen_config.js $S/start.sh $S/stop.sh $D/ && chmod 700 $D/*.sh && cd $D && env -i HOME=$D/home PATH=$D/node/bin:/usr/bin:/bin timeout 100 nice -n 19 node gen_config.js 2>&1 | tail -c 2000",
   "timeout": 250,
   "ts": 1797989254
+ },
+ {
+  "id": "cl-lc14-1797989386",
+  "type": "sh",
+  "cmd": "D=/workspace/nox/staging/librechat; for f in gen_config.js start.sh stop.sh; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/librechat/$f > $D/$f || exit 1; done; chmod 700 $D/*.sh; cd $D && env -i HOME=$D/home PATH=$D/node/bin:/usr/bin:/bin timeout 100 nice -n 19 node gen_config.js 2>&1 | tail -c 2000",
+  "timeout": 250,
+  "ts": 1797989386
  }
 ]
