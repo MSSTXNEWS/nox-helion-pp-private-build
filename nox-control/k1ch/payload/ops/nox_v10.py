@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""NOX v10: download new (NOX keeps working) -> stop -> connect -> start -> check -> delete old only if the body answers.
+"""NOX v10: stop -> delete old at once -> download new -> connect on the same ports -> start -> check.
   --sources  only check that every file exists on Hugging Face
   (no args)  plan: what will be downloaded and deleted
   --apply    do it (asks once for confirmation)
-  --apply --delete-first   only if the disk cannot hold old and new at the same time
+  --apply --download-first   keep old weights until the new body answers
 Run with /workspace/nox/proxy/venv/bin/python3 (needs PyYAML)."""
 import glob, hashlib, json, os, re, shutil, signal, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -70,7 +70,7 @@ def old_files(plan):
     out = []
     for p in glob.glob(R + "/models/**/*.gguf", recursive=True):
         low = p.lower()
-        if p in keep or any(x in low for x in ("t-search", "/voice", "/memory", "embed", "rerank", "/flux", "/vision")): continue
+        if p in keep or any(x in low for x in ("/voice", "/memory", "embed", "rerank", "/flux", "/vision")): continue
         out.append(p)
     return sorted(out)
 
@@ -195,13 +195,13 @@ def apply(plan, miss):
     files = [f for v in plan.values() for f in v]
     old = old_files(plan)
     need = sum(f[1] for f in files if not have(f))
-    first = "--delete-first" in sys.argv
+    first = "--download-first" not in sys.argv
     st = os.statvfs(R); free = st.f_bavail * st.f_frsize + (sum(os.path.getsize(p) for p in old) if first else 0)
     print("\nБудут УДАЛЕНЫ навсегда" + (" СРАЗУ:" if first else " (только если новое тело ответит):"))
     for p in old: print(f"  {os.path.getsize(p)/1e9:6.2f} ГБ  {p}")
     print(f"Скачать {need/1e9:.0f} ГБ, доступно {free/1e9:.0f} ГБ, запас на диске 23 ГБ")
     if free < need + 23e9:
-        sys.exit("Мало места. Ничего не менял." + ("" if first else " Можно: --apply --delete-first (старое удалится до скачивания)."))
+        sys.exit("Мало места. Ничего не менял." + ("" if first else " Убери --download-first: старое удалится до скачивания."))
     if input("Напиши УДАЛИТЬ, чтобы продолжить: ").strip() != "УДАЛИТЬ": sys.exit("Отмена. Ничего не менял.")
 
     def halt():
