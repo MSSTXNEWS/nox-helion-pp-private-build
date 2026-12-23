@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-junkG-1798024509",
-  "type": "sh",
-  "cmd": "timeout 200 du -xsB1 /workspace/nox/* 2>/dev/null > /dev/shm/.cl_du; echo rc=$?; sort -rn /dev/shm/.cl_du | head -30; rm -f /dev/shm/.cl_du",
-  "timeout": 250,
-  "ts": 1798024509
- },
- {
   "id": "cl-junkH-1798024509",
   "type": "sh",
   "cmd": "N=/workspace/nox; timeout 30 du -scB1 $N/web/site/panel.prev.* | cat; timeout 20 du -xsB1 /var/log /root/.cache/pip /root/.npm/_cacache /root/.npm/_logs /root/.npm/_npx /root/.cache/ms-playwright $N/webserve/new.old /workspace/.hf_home /workspace/pc_jail /workspace/llama.cpp 2>/dev/null; du -cB1 $N/state/lanes_repo/*.part | tail -1; du -cB1 $N/webserve/*.js.bak_* | tail -1",
@@ -82,5 +75,12 @@
   "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; for f in models_keep_hot.py models_dedupe.py; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/$f > /workspace/nox/ops/$f; done; nice -n19 timeout 230 python3 /workspace/nox/ops/models_dedupe.py",
   "timeout": 250,
   "ts": 1798025797
+ },
+ {
+  "id": "cl-st-1798026146",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; L=$O/parallel_body.log; echo procs $(pgrep -fc swarm_parallel.py) lines $(wc -l < $L) age $(( $(date +%s)-$(stat -c %Y $L) ))s; grep -oE '\"status\": \"[A-Z_]+\"' $L | sort | uniq -c | tr '\\n' ' '; echo; tail -3 $L | cut -c1-300; echo PF; for f in $(ls -t $O/receipts/*.json 2>/dev/null | head -400); do grep -q PLAN_FAILED $f && { head -c 500 $f; echo; }; done | head -5; ls $O | head -20; curl -s -m5 -o /dev/null -w \"w %{http_code}\\n\" 127.0.0.1:8111/health; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
+  "timeout": 250,
+  "ts": 1798026146
  }
 ]
