@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-rv11-1797992784",
-  "type": "sh",
-  "cmd": "for u in /web/panel/panel.html /web/panel/revizor.js /web/panel/revizor.css /web/panel/vendor/bottom-sheet/bottom-sheet.min.js /web/panel/vendor/tinygesture/TinyGesture.js /web/panel/sw.js /web/panel/studios2/index.html /web/panel/studios2/entry.js /web/panel/studios2/resonance.html /web/panel/studios2/control.html; do echo \"$u $(curl -s -m8 -o /dev/null -w '%{http_code} %{content_type} %{size_download}' http://127.0.0.1:18091$u)\"; done\nfind /workspace/nox/web/site/panel -type f | wc -l; du -sh /workspace/nox/web/site/panel | cut -f1\nfor u in /api/health /api/nox/status /api/turn/stop /v7/health/routes /api/nox/agents /api/nox/memory/health /api/notes /api/nox/training/status /api/nox/self_now /api/nox/briefs /api/nox/activity /v7/voice/status /api/pc-metrics /v7/state/act_queue /v7/state/notify /api/nox/morning /api/nox-live /memory/api /api/conv/nox_revizor02 /web/panel/live/sysbus.json; do echo \"$u $(curl -s -m8 -o /dev/null -w '%{http_code}' http://127.0.0.1:18091$u)\"; done\ncurl -s -m 60 -N -X POST -H 'Content-Type: application/json' http://127.0.0.1:18091/api/turn -d '{\"conversation_id\":\"nox_revizor03\",\"message\":\"Ответь одним словом: да\",\"mode\":\"fast\"}' -w '\\nTURN %{http_code} %{time_total}s\\n' | grep -oE '\"t\": \"(delta|done|error)\"[^}]{0,60}|^TURN .*' | head -4\ncurl -s -m 8 -X POST -H 'Content-Type: application/json' http://127.0.0.1:18091/api/turn/stop -d '{\"conversation_id\":\"nox_revizor03\"}' -w ' STOP %{http_code}\\n' | head -c 200",
-  "timeout": 250,
-  "ts": 1797992784
- },
- {
   "id": "cl-sup-1797992900",
   "type": "sh",
   "cmd": "grep -lE \"8111|nox_role_think\" /etc/supervisor/conf.d/*.conf 2>/dev/null; for f in $(grep -lE \"8111|nox_role_think\" /etc/supervisor/conf.d/*.conf); do echo \"== $f\"; grep -vE \"^\\s*;\" $f | head -20; done; echo == think; cat /workspace/nox/swap/nox_role_think.yaml | head -30; echo; ls -la $(grep -ohE \"/workspace/nox/[^ ]+\\.sh\" /etc/supervisor/conf.d/*.conf | grep -iE \"a1|cascade|8111\" | head -3); nvidia-smi --query-compute-apps=pid,used_memory,name --format=csv,noheader; tail -c 600 /workspace/nox/staging/selfwrite/parallel_100.log",
@@ -82,5 +75,12 @@
   "cmd": "R=/workspace/nox; D=$R/staging/live_loop_par; O=$R/staging/selfwrite; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/swarm_parallel.py > $D/swarm_parallel.py.new && mv $D/swarm_parallel.py.new $D/swarm_parallel.py && python3 -m py_compile $D/swarm_parallel.py && echo compiled; touch $O/parallel.stop\ncd $D\nsetsid nohup bash -c \"flock -w 1500 $O/parallel.lock true && mv $O/parallel.stop $O/parallel.stop.used && exec nice -n 19 python3 $D/swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_v3.log 2>&1 < /dev/null &\ndate -u; for f in chat_stages.log chat_fast.log chat_gate.log; do stat -c \"%n %y\" $R/state/$f; done; sleep 90; date -u; for f in chat_stages.log chat_fast.log chat_gate.log; do stat -c \"%n %y\" $R/state/$f; done; head -3 $O/parallel_v3.log | cut -c1-200; wc -l $O/parallel_v3.log",
   "timeout": 250,
   "ts": 1798022154
+ },
+ {
+  "id": "cl-ps-1798022517",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; date -u; ps -eo pid,ppid,etimes,args | grep -E \"swarm_parallel|flock -w\" | grep -v grep | awk '$2==1 || $0 ~ /flock/' | cut -c1-200; ps -eo args | grep -c \"[s]warm_parallel.py\"; for f in parallel_100 parallel_yield parallel_yield2 parallel_v3; do echo \"$f $(wc -l < $O/$f.log) $(stat -c %y $O/$f.log | cut -c12-19)\"; done; tail -3 $O/parallel_yield.log | cut -c1-250; ls $O/parallel.stop 2>/dev/null; grep -o \"\\\"integrated\\\".*\" $O/parallel_100.log | tail -1",
+  "timeout": 250,
+  "ts": 1798022517
  }
 ]
