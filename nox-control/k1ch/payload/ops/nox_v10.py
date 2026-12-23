@@ -90,7 +90,7 @@ def download(files):
     with open(lst, "w") as fh:
         for d, size, _, url in files:
             if not have((d, size)): fh.write(f"{url}\n  dir={os.path.dirname(d)}\n  out={os.path.basename(d)}\n")
-    subprocess.run(["aria2c", "-i", lst, "-j4", "-x16", "-s16", "-c", "--file-allocation=none",
+    if os.path.getsize(lst): subprocess.run(["aria2c", "-i", lst, "-j4", "-x16", "-s16", "-c", "--file-allocation=none",
                     "--console-log-level=warn", "--summary-interval=30"], check=True)
     bad = []
     for d, size, oid, _ in files:
