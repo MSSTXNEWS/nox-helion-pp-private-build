@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc14-1797989386",
-  "type": "sh",
-  "cmd": "D=/workspace/nox/staging/librechat; for f in gen_config.js start.sh stop.sh; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/librechat/$f > $D/$f || exit 1; done; chmod 700 $D/*.sh; cd $D && env -i HOME=$D/home PATH=$D/node/bin:/usr/bin:/bin timeout 100 nice -n 19 node gen_config.js 2>&1 | tail -c 2000",
-  "timeout": 250,
-  "ts": 1797989386
- },
- {
   "id": "swpre2-1797989490",
   "type": "sh",
   "cmd": "for p in 8110 8111 8112; do echo \"== $p\"; curl -s -m4 127.0.0.1:$p/props | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"total_slots\\\"),d.get(\\\"model_alias\\\"))\" 2>&1 | tail -1; done; nproc; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; ls /workspace/nox/staging/live_loop | head -30; head -c 700 /workspace/nox/staging/selfwrite/state.json; echo; ls /workspace/nox/state/selfwrite.on /workspace/nox/state/bus/OFF 2>&1",
@@ -82,5 +75,12 @@
   "cmd": "cd /workspace/nox; find state staging swarm work data -maxdepth 3 -type f \\( -iname \"*queue*\" -o -iname \"*task*\" -o -iname \"*swarm*\" -o -iname \"*backlog*\" \\) -size +50k 2>/dev/null | head -25 | while read f; do echo \"$(wc -l < \"$f\") $(du -k \"$f\" | cut -f1)K $f\"; done; for db in $(find state staging -maxdepth 3 -name \"*.db\" -o -maxdepth 3 -name \"*.sqlite\" 2>/dev/null | grep -iE \"swarm|task|queue\" | head -6); do echo \"== $db\"; python3 - \"$db\" <<\"P\"\nimport sqlite3,sys\nc=sqlite3.connect(\"file:%s?mode=ro\"%sys.argv[1],uri=True)\nfor (t,) in c.execute(\"select name from sqlite_master where type=\\x27table\\x27\"):\n    n=c.execute(\"select count(*) from \\\"%s\\\"\"%t).fetchone()[0]\n    cols=[x[1] for x in c.execute(\"pragma table_info(\\\"%s\\\")\"%t)]\n    st=c.execute(\"select status,count(*) from \\\"%s\\\" group by 1\"%t).fetchall() if \"status\" in cols else \"\"\n    print(t,n,cols[:10],st)\nP\ndone",
   "timeout": 250,
   "ts": 1797992140
+ },
+ {
+  "id": "cl-sw100-1797992173",
+  "type": "sh",
+  "cmd": "D=/workspace/nox/staging/live_loop_par; O=/workspace/nox/staging/selfwrite; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/swarm_parallel.py > $D/swarm_parallel.py || exit 1; touch $O/parallel.stop; cd $D; setsid nohup bash -c \"sleep 30; flock $O/parallel.lock true; sleep 15; flock $O/parallel.lock true; rm -f $O/parallel.stop; exec nice -n 19 python3 swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_100.log 2>&1 < /dev/null &\necho started",
+  "timeout": 250,
+  "ts": 1797992173
  }
 ]
