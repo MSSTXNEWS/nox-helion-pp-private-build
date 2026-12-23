@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc1-1797987653",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; free -g; df -h /workspace; nproc; uname -m; cat /etc/os-release|head -3; id -un; which node npm mongod mongo docker podman python3 rsync git curl; node -v; ls /workspace/nox/staging; ls -d /workspace/nox/staging/librechat 2>/dev/null; ss -ltn|awk \"{print \\$4}\"|sort -u|head -50; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; curl -s -m5 http://127.0.0.1:8111/v1/models|head -c 600; echo; cat /sys/fs/cgroup/memory.max 2>/dev/null; ulimit -v",
-  "timeout": 250,
-  "ts": 1797987653
- },
- {
   "id": "cl-lc2-1797987732",
   "type": "sh",
   "cmd": "cd /tmp; for u in https://api.github.com/repos/danny-avila/LibreChat/releases/latest https://nodejs.org/dist/index.json https://downloads.mongodb.org/current.json https://registry.npmjs.org/express/latest; do echo \"== $u $(curl -s -m20 -o /dev/null -w \"%{http_code}\" $u)\"; done; curl -s -m20 https://api.github.com/repos/danny-avila/LibreChat/releases/latest | python3 -I -c \"import json,sys;d=json.load(sys.stdin);print(d[\\\"tag_name\\\"],d[\\\"published_at\\\"],d[\\\"prerelease\\\"])\"; curl -s -m20 https://nodejs.org/dist/index.json | python3 -I -c \"import json,sys;d=json.load(sys.stdin);print([x[\\\"version\\\"] for x in d if x[\\\"lts\\\"]][:4])\"; curl -s -m60 https://downloads.mongodb.org/current.json | python3 -I -c \"\nimport json,sys\nfor v in json.load(sys.stdin)[\\\"versions\\\"]:\n    if v.get(\\\"production_release\\\") and v[\\\"version\\\"].startswith(\\\"8.0.\\\"):\n        for x in v[\\\"downloads\\\"]:\n            if x.get(\\\"target\\\")==\\\"ubuntu2204\\\" and x.get(\\\"arch\\\")==\\\"x86_64\\\" and x.get(\\\"edition\\\")==\\\"targeted\\\": print(v[\\\"version\\\"],x[\\\"archive\\\"][\\\"url\\\"],x[\\\"archive\\\"][\\\"sha256\\\"])\n\"; grep -m1 -o avx /proc/cpuinfo",
@@ -82,5 +75,12 @@
   "cmd": "D=/workspace/nox/staging/librechat; cat $D/logs/build.log | tail -c 1500; cd $D/app/packages/client/src/theme; wc -l defaults.css tokens.css; grep -nE \"^[^ ].*\\{\" defaults.css tokens.css | head; grep -m6 -nE \"rgb-surface-primary|rgb-text-primary\" defaults.css; grep -n \"modes\\|version\\|name\" themes/clickhouse.ts | head; grep -n -A45 \"themeDefinitionSchema =\" ../../../data-provider/src/config.ts | head -60",
   "timeout": 250,
   "ts": 1797988975
+ },
+ {
+  "id": "cl-lc12-1797989096",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/staging/librechat/app/packages/client/src/theme; sed -n 15,60p defaults.css; sed -n 397,440p defaults.css; grep -n -B2 -A14 \"themeModeSchema =\\|themeColorsSchema =\\|themeAppearanceSchema =\" ../../../data-provider/src/config.ts | head -50; ls ../../../../client/dist | head; grep -nE \"ALLOWED|theme\" ../../../../api/server/routes/config.js | head",
+  "timeout": 250,
+  "ts": 1797989096
  }
 ]
