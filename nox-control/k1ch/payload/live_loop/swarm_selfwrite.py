@@ -117,7 +117,7 @@ def review(item, code):
     except Exception as e: return {"verdict": "deferred", "reason": repr(e)[:150]}
 
 def skip_reason(it):
-    if not re.fullmatch(r"[A-Za-z0-9_-]{1,60}", str(it.get("key", ""))): return "плохой ключ"
+    if not re.fullmatch(r"[\w-]{1,60}", str(it.get("key", ""))): return "плохой ключ"
     if it.get("class") in ("ВЛАДЕЛЕЦ", "ЗАПРЕТ"): return "класс " + it["class"]
     if it.get("class") not in ("КОД", "ПРОВЕРКА", "ПОЧИНКА"): return "неизвестный класс"
     if it.get("ring") == 0 or RING0.search("%s %s %s" % (it.get("module"), it.get("caller"), it.get("spec"))): return "нулевое кольцо"
@@ -205,7 +205,7 @@ def load_config():
             for line in f:
                 try: c = json.loads(line)
                 except ValueError: continue
-                if isinstance(c, dict) and re.fullmatch(r"[A-Za-z0-9_-]{1,60}", str(c.get("id", ""))): rows.append(c)
+                if isinstance(c, dict) and re.fullmatch(r"[\w-]{1,60}", str(c.get("id", ""))): rows.append(c)
     except OSError: pass
     return rows
 
@@ -267,7 +267,7 @@ def canon_items():
     except OSError: return
     for line in lines:
         key, req, integ = (line.split("\t") + ["", ""])[:3]
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,60}", key) or RING0.search(req + " " + integ): continue
+        if not re.fullmatch(r"[\w-]{1,60}", key) or RING0.search(req + " " + integ): continue
         if os.path.exists(OUT + "/" + key + "/receipt.json"): continue
         if stopped() or chat_busy(): return
         it = plan(key, req, integ)
