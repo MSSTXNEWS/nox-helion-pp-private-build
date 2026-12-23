@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-rs-1798042068",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; B=$O/turbo_backup_20261223T150919Z; A=/etc/supervisor/conf.d/nox_role_analyze.conf\nif supervisorctl status nox_role_analyze | grep -q RUNNING; then echo \"writer already running\"; else\ncp $B/a.conf $A && cp $B/y.yaml /workspace/nox/swap/nox_cascade_draft_recovery.yaml && { cp $B/gates.json $O/gates.json 2>/dev/null; supervisorctl reread; supervisorctl update nox_role_analyze; supervisorctl start nox_role_analyze; }; fi\nfor i in $(seq 1 20); do curl -sf -m 5 127.0.0.1:8111/health >/dev/null && break; sleep 6; done\nsupervisorctl status nox_role_analyze nox_role_think nox_cascade_draft_recovery\ncurl -s -m 90 -w ' t=%{time_total}' 127.0.0.1:8111/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"nox-a1\",\"max_tokens\":8,\"messages\":[{\"role\":\"user\",\"content\":\"1+1\"}]}' | tail -c 300; echo\nnvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; sleep 30; cat $O/status.json",
-  "timeout": 250,
-  "ts": 1798042068
- },
- {
   "id": "cl-dl-1798042288",
   "type": "sh",
   "cmd": "W=/workspace/nox/web/site; S=/workspace/nox/staging\nNEW=$(ls -1d $W/panel.prev.* 2>/dev/null | sort | tail -1)\ndf -h --output=avail /workspace | tail -1\nfor d in $W/panel.prev.* $S/panel_failed $S/panel_src*; do [ -e \"$d\" ] && [ \"$d\" != \"$NEW\" ] && { du -sh \"$d\"; rm -rf \"$d\"; }; done\necho kept $NEW; df -h --output=avail /workspace | tail -1\nR=/workspace/nox; T=$R/staging/panel_src15_$(date -u +%H%M%S); P=nox-control/k1ch/payload; mkdir -p $T && cp -r $R/web/site/panel $T/panel && git -C $CL_REPO fetch -q origin claude/k1-inbox && git -C $CL_REPO show origin/claude/k1-inbox:$P/panel_delta15.tgz > $T/d.tgz && tar xzf $T/d.tgz -C $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:$P/deploy_panel.sh > $T/deploy_panel.sh && PANEL_SRC=$T/panel NOX_ROOT=$R bash $T/deploy_panel.sh 2>&1 | tail -3\nB=http://127.0.0.1:8091; n=0; bad=\"\"; for u in $(grep -oE \"'\\./[^']+'\" $R/web/site/panel/sw.js | tr -d \"'\" | sed 's#^\\./##'); do n=$((n+1)); c=$(curl -s -o /dev/null -w %{http_code} -m 5 $B/web/panel/$u); [ $c = 200 ] || bad=\"$bad $u:$c\"; done; echo \"files $n bad:$bad\"\nfor u in /api/health /api/nox/status /api/nox/agents /api/nox/self_now /v7/health/routes /api/nox/memory/health /api/nox/training/status; do echo \"$u $(curl -s -o /dev/null -w %{http_code} -m 10 $B$u)\"; done\ncurl -s -m 150 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"check_panel15\",\"message\":\"Сколько будет 17*3? Ответь одним предложением.\"}' $B/api/turn | tail -c 600\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/k1_turbo.sh > /workspace/nox/staging/live_loop_par/k1_turbo.sh; curl -s -o /dev/null -w ' hud %{http_code}' http://127.0.0.1:8091/web/panel/studios2/hud.html; cat /workspace/nox/staging/selfwrite/status.json",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; date -u +%T; ps -eo etime,args | grep \"[c]ascade_wow.py\" | cut -c1-80; python3 -c \"import json;r=json.load(open(\\\"$O/cascade_wow_test.json\\\"));print(r[\\\"level\\\"],r[\\\"sec\\\"]);[print(s) for s in r[\\\"stages\\\"]];print(r[\\\"answer\\\"][:1500])\" 2>&1 | head -c 4000; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader; ls $O | grep -i -E \"ledger|bus\"; python3 -c \"import json;print(open(\\\"$O/status.json\\\").read()[:600])\"; ls /workspace/nox/state/proposals/contracts 2>/dev/null | head; ls /workspace/nox/services /workspace/nox/bin 2>/dev/null | grep -i -E \"swarm|100ch\" | head",
   "timeout": 250,
   "ts": 1798044530
+ },
+ {
+  "id": "cl-pr-1798044685",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; touch $O/parallel.stop; nproc; free -g | head -2\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p m; do echo \"$m | $(tr '\\0' ' ' < /proc/$p/cmdline | grep -oE '(-m|--model|--port|-c|--parallel|-ngl)[= ][^ ]+|^[^ ]*server' | sed 's#.*/##' | tr '\\n' ' ')\"; done\nps -eo pid,args | grep \"[l]lama-server\\|[i]k.*server\" | grep -oE -- '--port [0-9]+|-m [^ ]+|-ngl [0-9]+|--parallel [0-9]+|-c [0-9]+|^ *[0-9]+' | sed 's#-m .*/#-m #' | tr '\\n' ' ' | sed 's/  *\\([0-9]\\{2,\\}\\) /\\n\\1 /g'\nsed -n 1,80p /workspace/nox/swap/nox_cascade_draft_recovery.yaml | grep -v \"^ *#\" | grep -oE '^.{0,160}' | head -50",
+  "timeout": 250,
+  "ts": 1798044685
  }
 ]
