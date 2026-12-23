@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-f2-1798045243",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/cascade_fast.py > $D/cascade_fast.py\nsetsid nohup python3 $D/cascade_fast.py \"У меня медленный Python-скрипт: читает большой CSV и считает суммы по группам. Как ускорить?\" > $O/cascade_fast.json 2>$O/cascade_fast.err < /dev/null & sleep 75; python3 -c 'import json\nr=json.load(open(\"'$O'/cascade_fast.json\")); print(r[\"total\"]); [print(s) for s in r[\"stages\"]]; print(r[\"answer\"][:900]); print(\"---\",r[\"advisor\"][:300])'; tail -c 300 $O/cascade_fast.err",
-  "timeout": 250,
-  "ts": 1798045243
- },
- {
   "id": "cl-ls-1798045426",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\nfind /workspace/nox /workspace/weights -type f -name \"*.gguf\" -size +50M -printf \"%s %AY-%Am-%Ad %f\\n\" 2>/dev/null | sort -rn | awk '{printf \"%.1fG a=%s %s\\n\",$1/1073741824,$2,$3}' | head -30\ndf -BG /workspace | tail -1\nrm -f $O/parallel.stop; cd $D && ! ps -eo args | grep -q \"^python3 swarm_para\" && { setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & }; sleep 3; ps -eo args | grep \"^python3 swarm_para\"",
@@ -82,5 +75,12 @@
   "cmd": "python3 - <<'P'\nimport urllib.request,os,glob\na=sorted(glob.glob(\"/workspace/nox/backups/nox-memory-*.tar.gz\"))[-1]; n=os.path.basename(a); u=\"http://127.0.0.1:18765/backups/\"\ntry:\n    print(\"list\",urllib.request.urlopen(u,timeout=8).read()[:300])\n    with open(a,\"rb\") as f:\n        r=urllib.request.Request(u+n,data=f,method=\"PUT\",headers={\"Content-Length\":str(os.path.getsize(a))})\n        print(\"PUT\",urllib.request.urlopen(r,timeout=1500).status,n)\n    print(\"after\",urllib.request.urlopen(u,timeout=8).read()[:300])\nexcept Exception as e: print(\"PC not reachable:\",str(e)[:160])\nP",
   "timeout": 250,
   "ts": 1798046750
+ },
+ {
+  "id": "cl-md-1798046834",
+  "type": "sh",
+  "cmd": "M=/workspace/nox/models\necho \"== TOTAL\"; du -sh $M; du -h -d1 $M | sort -rh\necho \"== OWN?\"; find $M -iname \"*lora*\" -o -iname \"*adapter*\" -o -iname \"*nox*\" | head -20\necho \"== SRV\"; supervisorctl status 2>/dev/null | awk '{print $1, $2}' | head -60\necho \"== HOLDERS\"; for p in /proc/[0-9]*; do if grep -q \"$M\" $p/maps 2>/dev/null; then echo \"$(basename $p) $(tr '\\0' ' ' < $p/cmdline | cut -c1-90)\"; fi; done | head -15\ndf -BG /workspace | tail -1",
+  "timeout": 250,
+  "ts": 1798046834
  }
 ]
