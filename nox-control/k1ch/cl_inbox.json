@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-cg-1798047307",
-  "type": "sh",
-  "cmd": "curl -s -m 10 \"http://127.0.0.1:8188/history?max_items=2\" | python3 -c \"import sys,json\nfor k,v in json.load(sys.stdin).items():\n    for m in v.get('status',{}).get('messages',[]):\n        if m[0]=='execution_error': d=m[1]; print(d.get('node_type'),d.get('node_id'),str(d.get('exception_message'))[:600])\n\"\nnvidia-smi --query-gpu=memory.free --format=csv,noheader",
-  "timeout": 250,
-  "ts": 1798047307
- },
- {
   "id": "cl-va-1798047398",
   "type": "sh",
   "cmd": "find /workspace/nox /workspace/ComfyUI /root -xdev \\( -iname \"ae*.safetensors\" -o -iname \"*vae*.safetensors\" -o -iname \"*vae*.gguf\" -o -iname \"*vae*.sft\" \\) -not -path \"*/venv*\" -printf \"%y %s %p -> %l\\n\" 2>/dev/null | head -20\nps -eo args | grep -i \"[c]omfy\" | head -2 | cut -c1-300",
@@ -82,5 +75,12 @@
   "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; grep -c Cascade-3 $W/nox_load_and_test.py; timeout 200 python3 $W/nox_load_and_test.py",
   "timeout": 250,
   "ts": 1798052607
+ },
+ {
+  "id": "cl-s10-1798053729",
+  "type": "sh",
+  "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; grep -c \"range(slots, 0, -10)\" $W/nox_load_and_test.py; python3 -m py_compile $W/nox_load_and_test.py && echo ok",
+  "timeout": 250,
+  "ts": 1798053729
  }
 ]
