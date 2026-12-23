@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-cf-1798047065",
-  "type": "sh",
-  "cmd": "curl -s -m 8 http://127.0.0.1:8188/system_stats | head -c 400; echo\nfor n in UNETLoader CheckpointLoaderSimple DualCLIPLoader CLIPLoader VAELoader UnetLoaderGGUF DualCLIPLoaderGGUF; do echo \"== $n\"; curl -s -m 8 http://127.0.0.1:8188/object_info/$n | python3 -c \"import sys,json\nd=json.load(sys.stdin)\nfor k,v in d.items():\n    for a,b in v['input']['required'].items():\n        if isinstance(b[0],list): print(a,b[0][:8])\n        elif b[0]=='COMBO': print(a,b[1].get('options',[])[:8])\n\" 2>/dev/null; done",
-  "timeout": 250,
-  "ts": 1798047065
- },
- {
   "id": "cl-art-1798047180",
   "type": "sh",
   "cmd": "S=/workspace/nox/staging/selfwrite\ngit -C $CL_REPO fetch -q origin claude/k1-inbox\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_art.py > $S/nox_art.py\ntouch $S/parallel.stop\nPY=python3; python3 -c \"import PIL\" 2>/dev/null || PY=/workspace/nox/venv/bin/python\ncd $S && setsid nohup sh -c \"$PY nox_art.py > art.log 2>&1; rm -f parallel.stop; cd /workspace/nox/staging/live_loop_par && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $S/parallel_body.log 2>&1 < /dev/null &\" > /dev/null 2>&1 < /dev/null &\nsleep 75; cat $S/art.log; command -v rclone",
@@ -82,5 +75,12 @@
   "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; timeout 200 python3 $W/nox_load_and_test.py",
   "timeout": 250,
   "ts": 1798051307
+ },
+ {
+  "id": "cl-fix-1798051879",
+  "type": "sh",
+  "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; grep -c \"slots \\* 4096\" $W/nox_load_and_test.py",
+  "timeout": 250,
+  "ts": 1798051879
  }
 ]
