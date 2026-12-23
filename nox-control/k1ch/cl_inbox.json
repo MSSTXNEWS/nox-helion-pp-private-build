@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-g2-1798043124",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; if ! ps -eo args | grep -q \"^python3 swarm_para\"; then cp $O/parallel_body.log $O/parallel_body.prev.log; cd $D && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & fi; sleep 190; ps -eo etimes,args | grep \"^ *[0-9]* python3 swarm_para\" | head -1; cat $O/status.json | cut -c1-500; echo; tail -n 6 $O/parallel_body.log | cut -c1-200",
-  "timeout": 250,
-  "ts": 1798043124
- },
- {
   "id": "cl-g3-1798043424",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; date +%s; ps -eo pid,etimes,args | grep \"python3 swarm_para\" | grep -v -e grep -e \"bash -c\" | head -2; cat $O/status.json | cut -c1-600; echo; tail -n 6 $O/parallel_body.log | cut -c1-220; df --output=avail -B1G $O | tail -1",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\nfind /workspace/nox /workspace/weights -type f -name \"*.gguf\" -size +50M -printf \"%s %AY-%Am-%Ad %f\\n\" 2>/dev/null | sort -rn | awk '{printf \"%.1fG a=%s %s\\n\",$1/1073741824,$2,$3}' | head -30\ndf -BG /workspace | tail -1\nrm -f $O/parallel.stop; cd $D && ! ps -eo args | grep -q \"^python3 swarm_para\" && { setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & }; sleep 3; ps -eo args | grep \"^python3 swarm_para\"",
   "timeout": 250,
   "ts": 1798045426
+ },
+ {
+  "id": "cl-hw-1798045577",
+  "type": "sh",
+  "cmd": "B=$(ps -eo pid,args | awk '/llama-server/ && /6020/ && !/awk/ {print $1; exit}')\necho \"BODYPID=$B\"; tr '\\0' ' ' < /proc/$B/cmdline | sed 's#--api-key [^ ]*#--api-key ***#'; echo\nX=$(readlink /proc/$B/exe); echo \"BIN=$X\"; $X --version 2>&1 | head -3\nnvidia-smi --query-gpu=name,driver_version,memory.used,memory.free,utilization.gpu,clocks.sm,clocks.max.sm,power.draw,power.limit --format=csv,noheader\ncurl -s -m 8 127.0.0.1:6020/props | python3 -c 'import sys,json,re; t=json.load(sys.stdin).get(\"chat_template\",\"\"); print(len(t)); print([t[max(0,m.start()-80):m.end()+120] for m in re.finditer(r\"thinking|reasoning_effort|enable_thinking\",t)][:6])'\ndf -BG /workspace | tail -1",
+  "timeout": 250,
+  "ts": 1798045577
  }
 ]
