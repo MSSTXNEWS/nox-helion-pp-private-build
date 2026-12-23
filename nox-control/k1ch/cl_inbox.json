@@ -1,19 +1,5 @@
 [
  {
-  "id": "cl-rst2-1798021955",
-  "type": "sh",
-  "cmd": "R=/workspace/nox; D=$R/staging/live_loop_par; O=$R/staging/selfwrite; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/swarm_parallel.py > $D/swarm_parallel.py.new && mv $D/swarm_parallel.py.new $D/swarm_parallel.py && python3 -m py_compile $D/swarm_parallel.py && echo compiled; touch $O/parallel.stop\ncd $D\nsetsid nohup bash -c \"flock -w 1500 $O/parallel.lock true && mv $O/parallel.stop $O/parallel.stop.used && exec nice -n 19 python3 $D/swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_yield2.log 2>&1 < /dev/null &\ndate -u; for f in chat_stages.log chat_fast.log chat_gate.log; do stat -c \"%n %y\" $R/state/$f; done; sleep 90; date -u; for f in chat_stages.log chat_fast.log chat_gate.log; do stat -c \"%n %y\" $R/state/$f; done; head -3 $O/parallel_yield2.log | cut -c1-200; wc -l $O/parallel_yield2.log",
-  "timeout": 250,
-  "ts": 1798021955
- },
- {
-  "id": "cl-rst3-1798022154",
-  "type": "sh",
-  "cmd": "R=/workspace/nox; D=$R/staging/live_loop_par; O=$R/staging/selfwrite; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/swarm_parallel.py > $D/swarm_parallel.py.new && mv $D/swarm_parallel.py.new $D/swarm_parallel.py && python3 -m py_compile $D/swarm_parallel.py && echo compiled; touch $O/parallel.stop\ncd $D\nsetsid nohup bash -c \"flock -w 1500 $O/parallel.lock true && mv $O/parallel.stop $O/parallel.stop.used && exec nice -n 19 python3 $D/swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_v3.log 2>&1 < /dev/null &\ndate -u; for f in chat_stages.log chat_fast.log chat_gate.log; do stat -c \"%n %y\" $R/state/$f; done; sleep 90; date -u; for f in chat_stages.log chat_fast.log chat_gate.log; do stat -c \"%n %y\" $R/state/$f; done; head -3 $O/parallel_v3.log | cut -c1-200; wc -l $O/parallel_v3.log",
-  "timeout": 250,
-  "ts": 1798022154
- },
- {
   "id": "cl-ps-1798022517",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; date -u; ps -eo pid,ppid,etimes,args | grep -E \"swarm_parallel|flock -w\" | grep -v grep | awk '$2==1 || $0 ~ /flock/' | cut -c1-200; ps -eo args | grep -c \"[s]warm_parallel.py\"; for f in parallel_100 parallel_yield parallel_yield2 parallel_v3; do echo \"$f $(wc -l < $O/$f.log) $(stat -c %y $O/$f.log | cut -c12-19)\"; done; tail -3 $O/parallel_yield.log | cut -c1-250; ls $O/parallel.stop 2>/dev/null; grep -o \"\\\"integrated\\\".*\" $O/parallel_100.log | tail -1",
@@ -82,5 +68,19 @@
   "cmd": "echo \"[logs>20M]\"; find /workspace /var/log /tmp /root -xdev -type f \\( -name '*.log' -o -name '*.log.*' -o -name '*.out' -o -name '*.jsonl' \\) -size +20M -printf '%s %TY-%Tm-%Td %p\\n' 2>/dev/null | sort -rn | head -25\necho \"[log total]\"; find /workspace /var/log -xdev -type f \\( -name '*.log' -o -name '*.log.*' \\) -printf '%s\\n' 2>/dev/null | awk '{s+=$1;n++}END{print n,s}'\necho \"[prev/bak/staging]\"; find /workspace -xdev -maxdepth 6 \\( -name '*.prev*' -o -name '*.bak*' -o -name '*.old' -o -name '*backup*' -o -name '*staging*' \\) -prune -exec du -sB1 {} + 2>/dev/null | sort -rn | head -35",
   "timeout": 250,
   "ts": 1798023465
+ },
+ {
+  "id": "cl-junk2-1798023475",
+  "type": "sh",
+  "cmd": "echo \"[cache dirs]\"; du -xsB1 /root/.cache/* /root/.npm /workspace/.cache/* /workspace/nox/.cache/* /workspace/nox/cache/* /var/cache/apt 2>/dev/null | sort -rn | head -30\necho \"[pycache n bytes]\"; find /workspace /root -xdev -type d -name __pycache__ -prune -exec du -sB1 {} + 2>/dev/null | awk '{s+=$1;n++}END{print n,s}'\necho \"[partial]\"; find /workspace /root /tmp -xdev -type f \\( -name '*.incomplete' -o -name '*.part' -o -name '*.partial' -o -name '*.aria2' -o -name '*.crdownload' -o -name '*.tmp' \\) -printf '%s %TY-%Tm-%Td %p\\n' 2>/dev/null | sort -rn | awk '{s+=$1;n++; if(n<=25)print}END{print \"TOTAL\",n,s}'",
+  "timeout": 250,
+  "ts": 1798023475
+ },
+ {
+  "id": "cl-junk3-1798023475",
+  "type": "sh",
+  "cmd": "echo \"[logs>20M]\"; find /workspace /var/log /tmp /root -xdev -type f \\( -name '*.log' -o -name '*.log.*' -o -name '*.out' -o -name '*.jsonl' \\) -size +20M -printf '%s %TY-%Tm-%Td %p\\n' 2>/dev/null | sort -rn | head -25\necho \"[log total]\"; find /workspace /var/log -xdev -type f \\( -name '*.log' -o -name '*.log.*' \\) -printf '%s\\n' 2>/dev/null | awk '{s+=$1;n++}END{print n,s}'\necho \"[prev/bak/staging]\"; find /workspace -xdev -maxdepth 6 \\( -name '*.prev*' -o -name '*.bak*' -o -name '*.old' -o -name '*backup*' -o -name '*staging*' \\) -prune -exec du -sB1 {} + 2>/dev/null | sort -rn | head -35",
+  "timeout": 250,
+  "ts": 1798023475
  }
 ]
