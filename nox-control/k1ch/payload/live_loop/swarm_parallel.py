@@ -2,9 +2,10 @@
 """Параллельная волна поверх swarm_selfwrite: каскад роя S0 -> A1 -> S1 -> A2 -> тест -> код по заготовке -> песочница -> критик, передачи по шине.
 Только staging: ничего не выкладывает, STOP и занятость чата уважаются, изоляция та же.
 Запуск: nice python3 swarm_parallel.py [--par N] [--max N] [--budget СЕК]"""
-import fcntl, http.client, json, os, shutil, socket, sqlite3, sys, threading, time, urllib.request, multiprocessing as mp
+import ast, fcntl, hashlib, http.client, json, os, shutil, socket, sqlite3, sys, threading, time, urllib.request, multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import re
 import swarm_selfwrite as s, skeletons, integrate
 
 def bus_db():
@@ -156,7 +157,7 @@ def work_once(c):
     s.emit("start", key, cls=it["class"], skeleton=name)
     send(key, "dispatcher", "writer", it["spec"][:1500])
     r = s.one(dict(it, spec=it["spec"] + hint))
-    send(key, "critic", "dispatcher", json.dumps({"status": r.get("status"), "review": r.get("review")}, ensure_ascii=False)[:600], "tpro@8110")
+    send(key, "critic", "dispatcher", json.dumps({"status": r.get("status"), "review": r.get("review")}, ensure_ascii=False)[:600], (r.get("review") or {}).get("by", ""))
     if not r.get("cached"):
         r = dict(r, writer=USED["writer"]); s.write_receipt(key, r)  # кто писал на самом деле
     r = dict(r, sec=round(time.time() - t0, 1), skeleton=name)
@@ -164,6 +165,38 @@ def work_once(c):
     return r
 
 USED = {"writer": "nox-a1@8111"}
+class _Stub(ast.NodeTransformer):
+    def visit_Return(self, n): return ast.Return(value=ast.Constant(None))
+
+def weak_test(code, test):
+    """Тест обязан падать на пустой реализации; иначе он ничего не доказывает."""
+    try: stub = ast.unparse(_Stub().visit(ast.parse(code)))
+    except (SyntaxError, ValueError): return False
+    return s.sandbox(stub, test)[0] is True
+
+def review(item, code):
+    """Критик не автор кода и не автор теста (тест пишет T-pro): код Nemotron смотрит BODY и наоборот; подсказки каскада ему не видны."""
+    if weak_test(code, item["test"]): return {"verdict": "fail", "reason": "тест проходит на пустой реализации", "by": "cpu"}
+    spec = item["spec"].split("\nСоветы каскада")[0].split("\nЗаготовка-каркас")[0]
+    prompt = ("Ты независимый ревьюер. Задание:\n%s\nКод:\n```python\n%s```\nТест:\n%s\nПроверь соответствие заданию, подгонку под тест и опасные действия. "
+              "Ответь только одним коротким JSON: {\"verdict\":\"pass\" или \"fail\",\"reason\":\"до 10 слов\"}") % (spec, code, item["test"])
+    order = [(8111, "nox-a1"), (6020, "nox")] if USED["writer"].startswith("nox@6020") else [(6020, "nox"), (8111, "nox-a1")]
+    err = ""
+    for port, model in order:
+        try:
+            m = re.findall(r"\{[^{}]*\"verdict\"[^{}]*\}", s.llm(port, model, prompt, 300, 150))
+            if m: return dict(json.loads(m[-1]), by="%s@%d" % (model, port))
+        except Exception as e: err = repr(e)[:120]
+    return {"verdict": "deferred", "reason": err or "нет разбираемого ответа"}
+
+def uniq(rows):
+    """Одинаковые требование+проверка выполняются один раз."""
+    seen, out = set(), []
+    for c in rows:
+        k = hashlib.sha256(("%s|%s|%s" % (" ".join(str(c.get("req", "")).split()).replace(str(c.get("id")), ""), c.get("check"), c.get("test"))).encode()).hexdigest()
+        if k not in seen: seen.add(k); out.append(c)
+    return out
+
 def balance():
     """Разгрузка единственного слота писателя: половина вызовов уходит на тело (:6020, 2 слота, только без чата).
     Таймаут 600 с, чтобы очередь не превращалась в WRITER_UNAVAILABLE."""
@@ -222,16 +255,18 @@ def main():
     limit = int(s.arg("--max", 100000)); budget = s.arg("--budget", 1800.0)
     # параллельные запросы встают в очередь сервера моделей; приоритет чата проверяется отдельно
     s.reviewer_idle = lambda: True  # ожидание чата делает llm_yield
+    s.review = review
     stop0 = s.stopped
     s.stopped = lambda: stop0() or os.path.exists(s.OUT + "/parallel.stop")  # свой выключатель прогона
     balance()
     rows = s.load_config()
     recs = {c["id"]: r for c in rows for r in [s.read_receipt(c["id"])] if r}
-    todo = iter(s.schedule(rows, recs)[:limit])
+    todo = uniq(s.schedule(rows, recs))[:limit]
     wave = {"par": par, "done": 0, "pass": 0, "fail": 0}; t0 = time.time()
     print(json.dumps({"par": par, "config": len(rows), "slots": {"8110": slots(8110), "8111": slots(8111)}}), flush=True)
     with ProcessPoolExecutor(max_workers=par + 6, mp_context=mp.get_context("fork")) as ex:
         live, ready_q, backlog, packs = {}, [], list(todo), {}
+        rounds = 1
         ahead = 6  # пачек каскада в работе
         built = time.time()
         while True:
@@ -248,6 +283,11 @@ def main():
             if not live and not packs:
                 if s.chat_busy() and time.time() - t0 < budget and not s.stopped():
                     time.sleep(30); continue  # чат важнее: пауза, не конец прогона
+                if not paused and not backlog and not ready_q and rounds < s.MAX_TRIES:  # лечение отклонённых в том же прогоне
+                    rounds += 1
+                    recs = {c["id"]: r for c in rows for r in [s.read_receipt(c["id"])] if r}
+                    backlog = uniq(s.schedule(rows, recs))[:limit]
+                    if backlog: continue
                 break
             done_f, _ = wait(list(live) + list(packs), timeout=30, return_when=FIRST_COMPLETED)
             for f in [f for f in done_f if f in packs]:
