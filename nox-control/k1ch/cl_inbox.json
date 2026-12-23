@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc13-1797989254",
-  "type": "sh",
-  "cmd": "D=/workspace/nox/staging/librechat; S=$CL_REPO/nox-control/k1ch/payload/librechat; cp $S/gen_config.js $S/start.sh $S/stop.sh $D/ && chmod 700 $D/*.sh && cd $D && env -i HOME=$D/home PATH=$D/node/bin:/usr/bin:/bin timeout 100 nice -n 19 node gen_config.js 2>&1 | tail -c 2000",
-  "timeout": 250,
-  "ts": 1797989254
- },
- {
   "id": "cl-lc14-1797989386",
   "type": "sh",
   "cmd": "D=/workspace/nox/staging/librechat; for f in gen_config.js start.sh stop.sh; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/librechat/$f > $D/$f || exit 1; done; chmod 700 $D/*.sh; cd $D && env -i HOME=$D/home PATH=$D/node/bin:/usr/bin:/bin timeout 100 nice -n 19 node gen_config.js 2>&1 | tail -c 2000",
@@ -82,5 +75,12 @@
   "cmd": "D=/workspace/nox/staging/live_loop_par; O=/workspace/nox/staging/selfwrite; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/swarm_parallel.py > $D/swarm_parallel.py || exit 1; cd $D; setsid nohup bash -c \"flock $O/parallel.lock true; exec nice -n 19 python3 swarm_parallel.py --par 5 --max 6000 --budget 28800\" > $O/parallel_long.log 2>&1 < /dev/null &\nsleep 5; curl -s -m5 127.0.0.1:5900/props | head -c 120; echo; curl -s -m5 127.0.0.1:6020/props | head -c 120; echo; head -c 400 $O/parallel_long.log",
   "timeout": 250,
   "ts": 1797991671
+ },
+ {
+  "id": "cl-find30k-1797992140",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; find state staging swarm work data -maxdepth 3 -type f \\( -iname \"*queue*\" -o -iname \"*task*\" -o -iname \"*swarm*\" -o -iname \"*backlog*\" \\) -size +50k 2>/dev/null | head -25 | while read f; do echo \"$(wc -l < \"$f\") $(du -k \"$f\" | cut -f1)K $f\"; done; for db in $(find state staging -maxdepth 3 -name \"*.db\" -o -maxdepth 3 -name \"*.sqlite\" 2>/dev/null | grep -iE \"swarm|task|queue\" | head -6); do echo \"== $db\"; python3 - \"$db\" <<\"P\"\nimport sqlite3,sys\nc=sqlite3.connect(\"file:%s?mode=ro\"%sys.argv[1],uri=True)\nfor (t,) in c.execute(\"select name from sqlite_master where type=\\x27table\\x27\"):\n    n=c.execute(\"select count(*) from \\\"%s\\\"\"%t).fetchone()[0]\n    cols=[x[1] for x in c.execute(\"pragma table_info(\\\"%s\\\")\"%t)]\n    st=c.execute(\"select status,count(*) from \\\"%s\\\" group by 1\"%t).fetchall() if \"status\" in cols else \"\"\n    print(t,n,cols[:10],st)\nP\ndone",
+  "timeout": 250,
+  "ts": 1797992140
  }
 ]
