@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-iv-1798046071",
-  "type": "sh",
-  "cmd": "echo \"== MAPPED\"; cat /proc/[0-9]*/maps 2>/dev/null | grep -oE \"/workspace[^ ]+\\.(gguf|safetensors|bin|onnx)\" | sort -u\necho \"== CONF\"; grep -rhoE \"/workspace[^ \\\"',]+\\.(gguf|safetensors|onnx)\" /workspace/nox/swap /workspace/nox/config /workspace/nox/conf /workspace/nox/supervisor /etc/supervisor 2>/dev/null | sort -u\necho \"== FILES (GiB, mtime, path)\"; timeout 90 find /workspace -xdev -type f -size +200M -printf \"%s\\t%TY-%Tm-%Td\\t%i\\t%p\\n\" 2>/dev/null | sort -rn | head -70 | awk -F'\\t' '{printf \"%.1f\\t%s\\t%s\\t%s\\n\",$1/1073741824,$2,$3,$4}'\necho \"== SWARM\"; ps -eo pid,ppid,etimes,args | grep \"[s]warm_parallel.py\" | awk '{print $2}' | sort | uniq -c | head; ps -eo args | grep -c \"^python3 swarm_para\"\ndf -BG /workspace | tail -1; free -g | head -2",
-  "timeout": 250,
-  "ts": 1798046071
- },
- {
   "id": "cl-mb-1798046214",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite\ntouch $O/parallel.stop; sleep 25; echo \"swarm=$(ps -eo args | grep -c '^python3 swarm_para')\"\nsed -i 's/n=600,lim=50)/n=350,lim=30)/' /tmp/nox_eff.py; timeout 200 python3 /tmp/nox_eff.py\necho \"== REFS\"; for k in skywork-reward-v2 F5TTS F5-TTS XTTS qwen3-tts-0.6b parakeet whisper-large-v3-turbo bge-reranker-v2-m3 sbert_large jina-embeddings chatterbox Qwen3-VL-Embedding; do printf \"%s: \" \"$k\"; grep -rlI --include=*.py --include=*.yaml --include=*.yml --include=*.sh --include=*.conf --include=*.json -e \"$k\" /workspace/nox/services /workspace/nox/swap /workspace/nox/config /workspace/nox/bin /etc/supervisor 2>/dev/null | head -4 | tr '\\n' ' '; echo; done",
@@ -82,5 +75,12 @@
   "cmd": "curl -s -m 10 \"http://127.0.0.1:8188/history?max_items=2\" | python3 -c \"import sys,json\nfor k,v in json.load(sys.stdin).items():\n    for m in v.get('status',{}).get('messages',[]):\n        if m[0]=='execution_error': d=m[1]; print(d.get('node_type'),d.get('node_id'),str(d.get('exception_message'))[:600])\n\"\nnvidia-smi --query-gpu=memory.free --format=csv,noheader",
   "timeout": 250,
   "ts": 1798047307
+ },
+ {
+  "id": "cl-va-1798047398",
+  "type": "sh",
+  "cmd": "find /workspace/nox /workspace/ComfyUI /root -xdev \\( -iname \"ae*.safetensors\" -o -iname \"*vae*.safetensors\" -o -iname \"*vae*.gguf\" -o -iname \"*vae*.sft\" \\) -not -path \"*/venv*\" -printf \"%y %s %p -> %l\\n\" 2>/dev/null | head -20\nps -eo args | grep -i \"[c]omfy\" | head -2 | cut -c1-300",
+  "timeout": 250,
+  "ts": 1798047398
  }
 ]
