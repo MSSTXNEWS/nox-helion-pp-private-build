@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-st3-1798048707",
-  "type": "sh",
-  "cmd": "df -h /workspace | tail -1; echo ---; du -h --max-depth=1 /workspace/nox 2>/dev/null | sort -h | tail -8; echo ---; ls -la /workspace/nox/backups | tail -8; echo ---; ps -eo pid,etime,rss,args | grep -E \"llama-server|embed_server|rerank\" | grep -v grep | cut -c1-200; echo ---; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; echo ---; for p in 6020 6010 8111 5900 8120; do echo \"$p $(curl -s -m4 127.0.0.1:$p/health)\"; done; echo ---; grep -rhoE \"https://huggingface\\.co/[^ \\\"')]+\\.(gguf|safetensors)\" /workspace/nox/staging /workspace/nox/ops /workspace/nox/config /workspace/nox/scripts 2>/dev/null | sort -u | head -60",
-  "timeout": 250,
-  "ts": 1798048707
- },
- {
   "id": "cl-sw-1798048976",
   "type": "sh",
   "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_slots_sweep.py > $W/nox_slots_sweep.py; touch $W/parallel.stop; cd $W; setsid nohup bash -c \"sleep 30; timeout 600 python3 nox_slots_sweep.py > sweep.log 2>&1; rm -f $W/parallel.stop; cd /workspace/nox/staging/live_loop_par && nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 >> $W/parallel_body.log 2>&1\" >/dev/null 2>&1 < /dev/null & sleep 200; cat $W/sweep.log; echo ---; ls /workspace/nox/backups; grep -iE \"inkling|T-pro|cascade-2|Bolt|flint|guard|bge-m3\" /workspace/nox/backups/models-manifest-*.txt | head -40",
@@ -82,5 +75,12 @@
   "cmd": "cd /workspace/nox; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_v10.py > staging/selfwrite/nox_v10.py; proxy/venv/bin/python3 -m py_compile staging/selfwrite/nox_v10.py && echo compiled; proxy/venv/bin/python3 staging/selfwrite/nox_v10.py --sources; which aria2c; df -BG /workspace | tail -1",
   "timeout": 250,
   "ts": 1798055619
+ },
+ {
+  "id": "cl-v10dl-1798058080",
+  "type": "sh",
+  "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_v10.py > /workspace/nox/staging/selfwrite/nox_v10.py && /workspace/nox/proxy/venv/bin/python3 -m py_compile /workspace/nox/staging/selfwrite/nox_v10.py && sha256sum /workspace/nox/staging/selfwrite/nox_v10.py",
+  "timeout": 250,
+  "ts": 1798058080
  }
 ]
