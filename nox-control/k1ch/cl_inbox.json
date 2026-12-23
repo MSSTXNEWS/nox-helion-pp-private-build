@@ -1,19 +1,5 @@
 [
  {
-  "id": "cl-junk3-1798023475",
-  "type": "sh",
-  "cmd": "echo \"[logs>20M]\"; find /workspace /var/log /tmp /root -xdev -type f \\( -name '*.log' -o -name '*.log.*' -o -name '*.out' -o -name '*.jsonl' \\) -size +20M -printf '%s %TY-%Tm-%Td %p\\n' 2>/dev/null | sort -rn | head -25\necho \"[log total]\"; find /workspace /var/log -xdev -type f \\( -name '*.log' -o -name '*.log.*' \\) -printf '%s\\n' 2>/dev/null | awk '{s+=$1;n++}END{print n,s}'\necho \"[prev/bak/staging]\"; find /workspace -xdev -maxdepth 6 \\( -name '*.prev*' -o -name '*.bak*' -o -name '*.old' -o -name '*backup*' -o -name '*staging*' \\) -prune -exec du -sB1 {} + 2>/dev/null | sort -rn | head -35",
-  "timeout": 250,
-  "ts": 1798023475
- },
- {
-  "id": "cl-dep-1798023476",
-  "type": "sh",
-  "cmd": "D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop; git -C $CL_REPO fetch -q origin claude/k1-inbox; for f in swarm_parallel.py canon_full.jsonl scale_slots2.sh; do git -C $CL_REPO show origin/claude/k1-inbox:$P/$f > $D/$f.new && mv $D/$f.new $D/$f; done; python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py').read())\" && echo OK; wc -l $D/canon_full.jsonl; ps -eo etimes,args | grep -E \"[s]cale_slots|[s]warm_parallel\" | head -3 | cut -c1-120; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; curl -s -o /dev/null -w \"writer %{http_code}\" -m5 127.0.0.1:8111/health",
-  "timeout": 250,
-  "ts": 1798023476
- },
- {
   "id": "cl-junkA-1798023597",
   "type": "sh",
   "cmd": "df -B1 / /workspace; df -i /workspace | tail -1; timeout 200 du -xsB1 /workspace/* /workspace/.[a-z]* /root /tmp /var /usr 2>/dev/null | sort -rn | head -20",
@@ -82,5 +68,19 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ntouch $O/parallel.stop; flock -w 90 $O/parallel.lock true && echo \"swarm stopped\" || { echo \"swarm still running\"; exit 1; }\ngrep -m3 -E \"full_text|reopened|config\" $O/parallel_scaled.log | cut -c1-200\ncurl -s -o /dev/null -w \"unload %{http_code}\\n\" -m20 127.0.0.1:8110/unload; sleep 6\nsupervisorctl start nox_role_analyze 2>&1 | tail -1; for i in $(seq 1 12); do c=$(curl -s -o /dev/null -w %{http_code} -m4 127.0.0.1:8111/health); [ $c = 200 ] && break; sleep 5; done; echo \"writer $c\"; supervisorctl status nox_role_analyze | cut -c1-90; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader\nrm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &",
   "timeout": 250,
   "ts": 1798024262
+ },
+ {
+  "id": "cl-sv-1798024480",
+  "type": "sh",
+  "cmd": "echo CPU $(nproc) $(lscpu | grep \"Model name\" | cut -d: -f2 | xargs) load $(cut -d\" \" -f1-3 /proc/loadavg); ps -eo pcpu,rss,comm,args --sort=-pcpu | head -9 | awk '{print $1\"% \"int($2/1048576)\"G \"$3}'\necho DU; du -xh --max-depth=2 /workspace/nox 2>/dev/null | sort -rh | head -30 | sed 's|/workspace/nox||'\necho FILES; find /workspace/nox -xdev -type f \\( -name \"*.gguf\" -o -name \"*.safetensors\" -o -name \"pytorch_model.bin\" \\) -size +200M -printf '%s %h/%f\\n' 2>/dev/null | sort -rn | awk '{n=split($2,a,\"/\"); printf \"%.1f %s/%s\\n\",$1/1073741824,a[n-1],a[n]}' | head -60\necho SWAP; for f in /workspace/nox/swap/*.yaml; do echo \"== ${f##*/}\"; grep -E \"^  [a-zA-Z0-9_-]+:|ttl|^groups|members|swap:|exclusive\" $f | tr -d '\\n' | cut -c1-600; echo; done",
+  "timeout": 250,
+  "ts": 1798024480
+ },
+ {
+  "id": "cl-rs2-1798024481",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ntouch $O/parallel.stop; flock -w 200 $O/parallel.lock true && echo \"swarm stopped\" || { echo \"swarm still running\"; exit 1; }\ngrep -m3 -E \"full_text|reopened|config\" $O/parallel_scaled.log | cut -c1-200\ncurl -s -o /dev/null -w \"unload %{http_code}\\n\" -m20 127.0.0.1:8110/unload; sleep 6\nsupervisorctl start nox_role_analyze 2>&1 | tail -1; for i in $(seq 1 12); do c=$(curl -s -o /dev/null -w %{http_code} -m4 127.0.0.1:8111/health); [ $c = 200 ] && break; sleep 5; done; echo \"writer $c\"; supervisorctl status nox_role_analyze | cut -c1-90; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader\nrm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &",
+  "timeout": 250,
+  "ts": 1798024481
  }
 ]
