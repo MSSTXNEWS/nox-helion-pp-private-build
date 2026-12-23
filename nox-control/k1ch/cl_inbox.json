@@ -1,12 +1,5 @@
 [
  {
-  "id": "swpre2-1797989490",
-  "type": "sh",
-  "cmd": "for p in 8110 8111 8112; do echo \"== $p\"; curl -s -m4 127.0.0.1:$p/props | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"total_slots\\\"),d.get(\\\"model_alias\\\"))\" 2>&1 | tail -1; done; nproc; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; ls /workspace/nox/staging/live_loop | head -30; head -c 700 /workspace/nox/staging/selfwrite/state.json; echo; ls /workspace/nox/state/selfwrite.on /workspace/nox/state/bus/OFF 2>&1",
-  "timeout": 250,
-  "ts": 1797989490
- },
- {
   "id": "cl-lc15-1797989536",
   "type": "sh",
   "cmd": "D=/workspace/nox/staging/librechat; timeout 60 bash $D/start.sh 2>&1; sleep 40; for u in / /health /api/config /api/endpoints /api/models; do echo \"$u $(curl -s -m10 -o /dev/null -w \"%{http_code}\" http://127.0.0.1:3080$u)\"; done; curl -s -m10 http://127.0.0.1:3080/api/config | python3 -I -c \"import json,sys;d=json.load(sys.stdin);i=d.get(\\\"interface\\\") or {};print(d.get(\\\"appTitle\\\"),d.get(\\\"registrationEnabled\\\"),(i.get(\\\"theme\\\") or {}).get(\\\"name\\\"),i.get(\\\"customWelcome\\\"))\"; ss -ltnp | grep -E \"3080|27117|mongod\"; ss -lxp 2>/dev/null | grep mongo.sock | head -2; grep -E \"error|warn\" -i $D/logs/app.log | head -15 | cut -c1-220; grep -i -E \"custom|listening|Server|config\" $D/logs/app.log | head -12 | cut -c1-220",
@@ -82,5 +75,12 @@
   "cmd": "D=/workspace/nox/staging/live_loop_par; O=/workspace/nox/staging/selfwrite; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/swarm_parallel.py > $D/swarm_parallel.py || exit 1; touch $O/parallel.stop; cd $D; setsid nohup bash -c \"sleep 30; flock $O/parallel.lock true; sleep 15; flock $O/parallel.lock true; rm -f $O/parallel.stop; exec nice -n 19 python3 swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_100.log 2>&1 < /dev/null &\necho started",
   "timeout": 250,
   "ts": 1797992173
+ },
+ {
+  "id": "cl-peek-1797992245",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/state; python3 - <<\"P\"\nimport json,collections\nfor p in (\"vibe/live_queue.jsonl\",\"selfwork/queue.jsonl\",\"progress/advice_distill_queue.jsonl\"):\n    n=0; keys=collections.Counter(); st=collections.Counter(); ids=set(); first=None\n    for l in open(p,errors=\"replace\"):\n        try: j=json.loads(l)\n        except ValueError: continue\n        n+=1; keys.update(j.keys()); st[str(j.get(\"status\") or j.get(\"state\"))]+=1; ids.add(j.get(\"id\") or j.get(\"key\") or n); first=first or l[:500]\n    print(p,n,len(ids),list(keys)[:12],st.most_common(6)); print(first)\nP\ntail -c 1500 /workspace/nox/staging/selfwrite/parallel_100.log; grep -c PENDING /workspace/nox/staging/selfwrite/parallel_100.log; ps -eo args | grep -c \"^python3 swarm_parallel\"",
+  "timeout": 250,
+  "ts": 1797992245
  }
 ]
