@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-rv9-1797992386",
-  "type": "sh",
-  "cmd": "df -BG --output=avail /workspace | tail -1; du -sh /workspace/nox/web/site/panel /workspace/nox/web/site/panel.prev.* 2>/dev/null | cut -c1-90\nL=$(readlink -f /proc/982923/fd/2 2>/dev/null); echo \"log18091=$L\"; U=$( [ -f \"$L\" ] && grep -ohE 'https://[a-z0-9-]+\\.trycloudflare\\.com' \"$L\" | tail -1 ); echo \"url18091=$U\"; [ -f \"$L\" ] && grep -E 'ERR|Registered tunnel' \"$L\" | tail -2 | cut -c1-160\n[ -n \"$U\" ] && echo \"public18091 panel=$(curl -s -m 15 -o /dev/null -w '%{http_code}' $U/web/panel/panel.html) health=$(curl -s -m 15 -o /dev/null -w '%{http_code}' $U/api/health)\"",
-  "timeout": 250,
-  "ts": 1797992386
- },
- {
   "id": "cl-rv10-1797992642",
   "type": "sh",
   "cmd": "bash $CL_REPO/nox-control/k1ch/payload/nox_panel_install.sh",
@@ -82,5 +75,12 @@
   "cmd": "R=/workspace/nox; D=$R/staging/live_loop_par; O=$R/staging/selfwrite; for f in swarm_parallel.py integrate.py; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/$f > $D/$f.new && mv $D/$f.new $D/$f; done; python3 -m py_compile $D/swarm_parallel.py $D/integrate.py && echo compiled; touch $O/parallel.stop\ncd $D\nsetsid nohup bash -c \"flock -w 1500 $O/parallel.lock true && mv $O/parallel.stop $O/parallel.stop.used && exec nice -n 19 python3 $D/swarm_parallel.py --par 100 --max 100000 --budget 259200\" > $O/parallel_yield.log 2>&1 < /dev/null &\nfor f in chat_last_turn.txt chat_active.json chat_slot_wanted; do stat -c \"%n %y\" $R/state/$f 2>&1; done; grep -rlE \"chat_last_turn|chat_active\\.json|chat_slot_wanted\" $R/bin $R/web $R/scripts $R/app $R/src 2>/dev/null | grep -E \"\\.py$\" | head -8; head -c 900 $R/web/site/panel/live/sysbus.json; echo\ncurl -s -m90 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"yield_test\",\"text\":\"Скажи: готов\"}' http://127.0.0.1:8091/api/turn | tail -c 400; echo; stat -c \"%n %y\" $R/state/chat_last_turn.txt 2>&1; date -u",
   "timeout": 250,
   "ts": 1798021666
+ },
+ {
+  "id": "cl-chat-1798021806",
+  "type": "sh",
+  "cmd": "R=/workspace/nox; T=$R/staging/selfwrite/chatprobe.mark; touch $T; curl -s -m200 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"yield_test\",\"message\":\"Скажи: готов\"}' http://127.0.0.1:8091/api/turn | tail -c 500; echo; find $R/state $R/logs $R/data $R/web -maxdepth 3 -type f -newer $T 2>/dev/null | grep -v selfwrite | head -30; ss -tlnp 2>/dev/null | grep -E \":(8091|18091) \" | cut -c1-160; tail -5 $R/staging/selfwrite/parallel_yield.log | cut -c1-160",
+  "timeout": 250,
+  "ts": 1798021806
  }
 ]
