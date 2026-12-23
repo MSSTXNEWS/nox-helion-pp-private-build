@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-junkD-1798023871",
-  "type": "sh",
-  "cmd": "timeout 230 du -xsB1 /workspace/nox/* /workspace/nox/.[a-z]* 2>/dev/null | sort -rn | head -40",
-  "timeout": 250,
-  "ts": 1798023871
- },
- {
   "id": "cl-junkE-1798023871",
   "type": "sh",
   "cmd": "N=/workspace/nox; for v in venv venv_pkg venv311 voice_venv pylib_draw pylib_g5 runners staging/venv_ant; do p=$N/$v; [ -e $p ] || continue; echo \"$v $(stat -c \"%F %y\" $p | cut -c1-40) procs=$(ps -eo args | grep -F \"$p/\" | grep -vc grep) sup=$(grep -rlF \"$p/\" /etc/supervisor* 2>/dev/null | wc -l) refs=$(grep -rlF \"$p/\" $N/bin $N/scripts $N/ops/supervisor $N/conf /etc/supervisor* 2>/dev/null | wc -l)\"; timeout 60 du -xsB1 $p 2>/dev/null; done; echo \"[runner work]\"; timeout 60 du -xsB1 $N/runners/r*/_work $N/runners/r*/_diag $N/runners/r*/externals 2>/dev/null | sort -rn | head -15; echo \"[sup staging/prev]\"; grep -rhE \"staging/(librechat|venv_ant|vendor)\" /etc/supervisor* 2>/dev/null | head -5 | cut -c1-200; ps -eo args | grep -E \"staging/|webserve/new\\.old\" | grep -v grep | head -5 | cut -c1-150",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; date -u; echo procs $(pgrep -fc \"swarm_parallel.py\"); wc -l < $O/parallel_body.log; head -2 $O/parallel_body.log | cut -c1-160; grep -c PENDING $O/parallel_body.log; grep -c REJECTED $O/parallel_body.log; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; cut -d\" \" -f1 /proc/loadavg",
   "timeout": 250,
   "ts": 1798024691
+ },
+ {
+  "id": "cl-junkJ-1798024801",
+  "type": "sh",
+  "cmd": "N=/workspace/nox; echo dirs; find $N/web/site/panel.prev.* -mindepth 1 -type d -printf \"%f\\n\" | sort | uniq -c; echo old; find $N/webserve/new.old \\( -type d \\( -name data -o -name memory -o -name tmp -o -name state -o -name corpus -o -name brain \\) -o -name \"*.onnx\" -o -name \"*.bin\" -o -name \"*.pt\" \\) -printf \"%y %P\\n\" | head",
+  "timeout": 250,
+  "ts": 1798024801
  }
 ]
