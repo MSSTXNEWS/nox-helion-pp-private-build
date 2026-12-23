@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc3-1797987826",
-  "type": "sh",
-  "cmd": "R=$(curl -sL -m30 https://api.github.com/repos/danny-avila/LibreChat/releases/latest); echo \"$R\" | python3 -I -c \"import json,sys;d=json.load(sys.stdin);print(d[\\\"tag_name\\\"],d[\\\"published_at\\\"],d[\\\"prerelease\\\"],d[\\\"html_url\\\"],d[\\\"tarball_url\\\"],[(a[\\\"name\\\"],a[\\\"size\\\"]) for a in d[\\\"assets\\\"]])\"; T=$(echo \"$R\" | python3 -I -c \"import json,sys;print(json.load(sys.stdin)[\\\"tag_name\\\"])\"); U=$(echo \"$R\" | python3 -I -c \"import json,sys;print(json.load(sys.stdin)[\\\"html_url\\\"].split(\\\"/releases\\\")[0].replace(\\\"https://github.com/\\\",\\\"\\\"))\"); curl -sL -m30 https://raw.githubusercontent.com/$U/$T/package.json | python3 -I -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"engines\\\"),d.get(\\\"packageManager\\\"),d.get(\\\"license\\\"),d[\\\"scripts\\\"].get(\\\"frontend\\\"),d[\\\"scripts\\\"].get(\\\"backend\\\"),d.get(\\\"workspaces\\\"))\"; curl -sL -m30 https://raw.githubusercontent.com/$U/$T/LICENSE | head -5; curl -sL -m20 https://nodejs.org/dist/index.json | python3 -I -c \"import json,sys;d=json.load(sys.stdin);print([x[\\\"version\\\"] for x in d if x[\\\"version\\\"].startswith((\\\"v22.\\\",\\\"v24.\\\"))][:1], [x[\\\"version\\\"] for x in d if x[\\\"version\\\"].startswith(\\\"v24.\\\")][:1])\"",
-  "timeout": 250,
-  "ts": 1797987826
- },
- {
   "id": "cl-lc4-1797987909",
   "type": "sh",
   "cmd": "curl -sL -m30 https://api.github.com/repos/danny-avila/LibreChat/releases/latest | head -c 300; echo; curl -sI -m30 https://github.com/danny-avila/LibreChat/releases/latest | grep -i ^location; curl -sIL -m30 https://github.com/danny-avila/LibreChat/releases/latest | grep -i \"^location\\|^HTTP\"",
@@ -82,5 +75,12 @@
   "cmd": "for p in 8110 8111; do echo \"== $p\"; curl -s -m4 127.0.0.1:$p/props | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"total_slots\\\"),d.get(\\\"default_generation_settings\\\",{}).get(\\\"n_ctx\\\"))\"; curl -s -m4 127.0.0.1:$p/v1/models | head -c 200; echo; done; nproc; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; free -g | head -2; ls /workspace/nox/staging/live_loop | head -30; cat /workspace/nox/staging/selfwrite/state.json; ls /workspace/nox/state/selfwrite.on /workspace/nox/state/bus/OFF 2>&1; id -u; echo $CL_REPO",
   "timeout": 250,
   "ts": 1797989166
+ },
+ {
+  "id": "cl-lc13-1797989254",
+  "type": "sh",
+  "cmd": "D=/workspace/nox/staging/librechat; S=$CL_REPO/nox-control/k1ch/payload/librechat; cp $S/gen_config.js $S/start.sh $S/stop.sh $D/ && chmod 700 $D/*.sh && cd $D && env -i HOME=$D/home PATH=$D/node/bin:/usr/bin:/bin timeout 100 nice -n 19 node gen_config.js 2>&1 | tail -c 2000",
+  "timeout": 250,
+  "ts": 1797989254
  }
 ]
