@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-hw-1798045577",
-  "type": "sh",
-  "cmd": "B=$(ps -eo pid,args | awk '/llama-server/ && /6020/ && !/awk/ {print $1; exit}')\necho \"BODYPID=$B\"; tr '\\0' ' ' < /proc/$B/cmdline | sed 's#--api-key [^ ]*#--api-key ***#'; echo\nX=$(readlink /proc/$B/exe); echo \"BIN=$X\"; $X --version 2>&1 | head -3\nnvidia-smi --query-gpu=name,driver_version,memory.used,memory.free,utilization.gpu,clocks.sm,clocks.max.sm,power.draw,power.limit --format=csv,noheader\ncurl -s -m 8 127.0.0.1:6020/props | python3 -c 'import sys,json,re; t=json.load(sys.stdin).get(\"chat_template\",\"\"); print(len(t)); print([t[max(0,m.start()-80):m.end()+120] for m in re.finditer(r\"thinking|reasoning_effort|enable_thinking\",t)][:6])'\ndf -BG /workspace | tail -1",
-  "timeout": 250,
-  "ts": 1798045577
- },
- {
   "id": "cl-ef-1798045748",
   "type": "sh",
   "cmd": "cat > /tmp/nox_eff.py <<'P'\nimport json,time,urllib.request,threading\ndef run(port,extra,msgs,n=400,lim=60,out=None,key=None):\n    body={\"messages\":msgs,\"max_tokens\":n,\"stream\":True,\"temperature\":0.4,\"cache_prompt\":True}; body.update(extra)\n    t0=time.time(); first=None; c=[]; r=0; tm=None; err=None\n    try:\n        q=urllib.request.Request(\"http://127.0.0.1:%d/v1/chat/completions\"%port,json.dumps(body).encode(),{\"Content-Type\":\"application/json\"})\n        with urllib.request.urlopen(q,timeout=lim) as s:\n            for line in s:\n                if not line.startswith(b\"data: {\"): continue\n                d=json.loads(line[6:]); dl=(d.get(\"choices\") or [{}])[0].get(\"delta\",{})\n                if dl.get(\"reasoning_content\"): r+=len(dl[\"reasoning_content\"])\n                if dl.get(\"content\"): first=first or time.time()-t0; c.append(dl[\"content\"])\n                tm=d.get(\"timings\") or tm\n                if time.time()-t0>lim: break\n    except Exception as e: err=str(e)[:120]\n    res={\"first_s\":round(first,2) if first else None,\"total_s\":round(time.time()-t0,2),\"think_chars\":r,\"ans_chars\":len(\"\".join(c)),\"tps\":round(tm.get(\"predicted_per_second\",0),1) if tm else None,\"tok\":tm.get(\"predicted_n\") if tm else None,\"err\":err,\"text\":\"\".join(c)}\n    if out is not None: out[key]=res\n    return res\nQ=\"Мой сервер с одной видеокартой отвечает медленно. Дай пять самых сильных способов ускорить ответы локальной языковой модели, по одной-две фразы на каждый.\"\nM=[{\"role\":\"user\",\"content\":Q}]\nfor name,ex in [(\"eff0\",{\"chat_template_kwargs\":{\"reasoning_effort\":0.0}}),(\"eff0.2\",{\"chat_template_kwargs\":{\"reasoning_effort\":0.2}}),(\"default0.9\",{})]:\n    r=run(8104,ex,M,n=600,lim=50); t=r.pop(\"text\"); print(name,json.dumps(r,ensure_ascii=False),\"|\",t[:160].replace(\"\\n\",\" \"))\nfast={\"chat_template_kwargs\":{\"reasoning_effort\":0.0}}; nt={\"chat_template_kwargs\":{\"enable_thinking\":False}}\no={}; t0=time.time()\nth=[threading.Thread(target=run,args=(8104,fast,M,220,25,o,\"BODY_draft\")),\n    threading.Thread(target=run,args=(8110,nt,[{\"role\":\"system\",\"content\":\"Ты советник-критик. Назови, что в очевидном ответе на вопрос неверно или забыто. До 6 строк.\"}]+M,160,25,o,\"TPRO_advice\")),\n    threading.Thread(target=run,args=(8111,nt,[{\"role\":\"system\",\"content\":\"Ты советник. Предложи другой подход и скрытые предпосылки вопроса. До 5 строк.\"}]+M,90,12,o,\"CPU_advice\"))]\n[x.start() for x in th]; [x.join() for x in th]\nt1=round(time.time()-t0,2)\nnotes=\"\\n\\n\".join(\"[\"+k+\"]\\n\"+v[\"text\"] for k,v in o.items() if v[\"text\"])\nsyn=run(8104,fast,[{\"role\":\"system\",\"content\":\"Ты NOX. Собери один лучший ответ из своего черновика и замечаний советников: исправь ошибки, добавь забытое, не повторяйся, не упоминай советников.\"},{\"role\":\"user\",\"content\":Q+\"\\n\\n--- материалы ---\\n\"+notes}],n=600,lim=40)\nfor k,v in o.items():\n    t=v.pop(\"text\"); print(k,json.dumps(v,ensure_ascii=False))\ns=syn.pop(\"text\"); print(\"parallel_s\",t1,\"synth\",json.dumps(syn,ensure_ascii=False),\"TOTAL\",round(time.time()-t0,2)); print(\"ANSWER:\",s[:1800])\nP\npython3 /tmp/nox_eff.py\nps -eo args | grep -c \"^python3 swarm_para\"",
@@ -82,5 +75,12 @@
   "cmd": "S=/workspace/nox/staging/selfwrite\ngit -C $CL_REPO fetch -q origin claude/k1-inbox\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_delete_models.sh > $S/nox_delete_models.sh\nbash $S/nox_delete_models.sh | tail -4",
   "timeout": 250,
   "ts": 1798047006
+ },
+ {
+  "id": "cl-cf-1798047065",
+  "type": "sh",
+  "cmd": "curl -s -m 8 http://127.0.0.1:8188/system_stats | head -c 400; echo\nfor n in UNETLoader CheckpointLoaderSimple DualCLIPLoader CLIPLoader VAELoader UnetLoaderGGUF DualCLIPLoaderGGUF; do echo \"== $n\"; curl -s -m 8 http://127.0.0.1:8188/object_info/$n | python3 -c \"import sys,json\nd=json.load(sys.stdin)\nfor k,v in d.items():\n    for a,b in v['input']['required'].items():\n        if isinstance(b[0],list): print(a,b[0][:8])\n        elif b[0]=='COMBO': print(a,b[1].get('options',[])[:8])\n\" 2>/dev/null; done",
+  "timeout": 250,
+  "ts": 1798047065
  }
 ]
