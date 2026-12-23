@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-sup-1797992900",
-  "type": "sh",
-  "cmd": "grep -lE \"8111|nox_role_think\" /etc/supervisor/conf.d/*.conf 2>/dev/null; for f in $(grep -lE \"8111|nox_role_think\" /etc/supervisor/conf.d/*.conf); do echo \"== $f\"; grep -vE \"^\\s*;\" $f | head -20; done; echo == think; cat /workspace/nox/swap/nox_role_think.yaml | head -30; echo; ls -la $(grep -ohE \"/workspace/nox/[^ ]+\\.sh\" /etc/supervisor/conf.d/*.conf | grep -iE \"a1|cascade|8111\" | head -3); nvidia-smi --query-compute-apps=pid,used_memory,name --format=csv,noheader; tail -c 600 /workspace/nox/staging/selfwrite/parallel_100.log",
-  "timeout": 250,
-  "ts": 1797992900
- },
- {
   "id": "cl-put-1797993029",
   "type": "sh",
   "cmd": "D=/workspace/nox/staging/live_loop_par; O=/workspace/nox/staging/selfwrite; for f in swarm_parallel.py scale_slots.sh; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/$f > $D/$f || exit 1; done; ls -l $D/scale_slots.sh; echo acc $(grep -c PENDING_ACC $O/parallel_100.log) all $(grep -c \"\\\"key\\\"\" $O/parallel_100.log); grep -oE \"\\\"status\\\": \\\"[A-Z_]+\\\"\" $O/parallel_100.log | sort | uniq -c; ls $O/*/brief.txt | wc -l; nvidia-smi --query-gpu=utilization.gpu,memory.free --format=csv,noheader",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; date -u; ps -eo pid,ppid,etimes,args | grep -E \"swarm_parallel|flock -w\" | grep -v grep | awk '$2==1 || $0 ~ /flock/' | cut -c1-200; ps -eo args | grep -c \"[s]warm_parallel.py\"; for f in parallel_100 parallel_yield parallel_yield2 parallel_v3; do echo \"$f $(wc -l < $O/$f.log) $(stat -c %y $O/$f.log | cut -c12-19)\"; done; tail -3 $O/parallel_yield.log | cut -c1-250; ls $O/parallel.stop 2>/dev/null; grep -o \"\\\"integrated\\\".*\" $O/parallel_100.log | tail -1",
   "timeout": 250,
   "ts": 1798022517
+ },
+ {
+  "id": "cl-mdl-1798022637",
+  "type": "sh",
+  "cmd": "for p in 8104 8105 8108 8110 8111 8112 8115 8120 8200 8290 6010 6020 5900 11434; do r=$(curl -s -m6 http://127.0.0.1:$p/v1/models | python3 -c \"import json,sys;d=json.load(sys.stdin);print(','.join(x['id'] for x in d['data'])[:300])\" 2>/dev/null); [ -n \"$r\" ] && echo \"$p: $r\"; done; echo --running; for p in 8110 8290 8112; do echo \"$p $(curl -s -m5 http://127.0.0.1:$p/running | head -c 300)\"; done; echo --timing; for x in \"8110 tpro\" \"8111 nox-a1\" \"6020 nox\" \"5900 nox-a2\"; do set -- $x; curl -s -m150 http://127.0.0.1:$1/v1/chat/completions -H \"Content-Type: application/json\" -d \"{\\\"model\\\":\\\"$2\\\",\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"Напиши функцию Python gcd(a,b). Только код.\\\"}],\\\"max_tokens\\\":120,\\\"chat_template_kwargs\\\":{\\\"enable_thinking\\\":false}}\" -w \"\\n%{time_total}\" | python3 -c \"import sys,json;a=sys.stdin.read().rsplit('\\n',1);\ntry:\n d=json.loads(a[0]);t=d.get('timings',{});print('$1 $2 wall=%s tok/s=%s prompt/s=%s out=%s'%(a[1],t.get('predicted_per_second'),t.get('prompt_per_second'),d.get('usage',{}).get('completion_tokens')))\nexcept Exception as e: print('$1 $2 fail',a[-1])\"; done; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; tail -4 /workspace/nox/staging/selfwrite/parallel_yield.log | cut -c1-200",
+  "timeout": 250,
+  "ts": 1798022637
  }
 ]
