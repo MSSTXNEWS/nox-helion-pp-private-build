@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-ok-1798024691",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; date -u; echo procs $(pgrep -fc \"swarm_parallel.py\"); wc -l < $O/parallel_body.log; head -2 $O/parallel_body.log | cut -c1-160; grep -c PENDING $O/parallel_body.log; grep -c REJECTED $O/parallel_body.log; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; cut -d\" \" -f1 /proc/loadavg",
-  "timeout": 250,
-  "ts": 1798024691
- },
- {
   "id": "cl-junkJ-1798024801",
   "type": "sh",
   "cmd": "N=/workspace/nox; echo dirs; find $N/web/site/panel.prev.* -mindepth 1 -type d -printf \"%f\\n\" | sort | uniq -c; echo old; find $N/webserve/new.old \\( -type d \\( -name data -o -name memory -o -name tmp -o -name state -o -name corpus -o -name brain \\) -o -name \"*.onnx\" -o -name \"*.bin\" -o -name \"*.pt\" \\) -printf \"%y %P\\n\" | head",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; echo procs $(pgrep -fc swarm_parallel.py); cat $O/parallel_body.log | cut -c1-200 | tail -15; grep -c PENDING_ACCEPTANCE $O/parallel_body.log",
   "timeout": 250,
   "ts": 1798026656
+ },
+ {
+  "id": "cl-tk-1798026795",
+  "type": "sh",
+  "cmd": "F=/workspace/nox/state/nox_tasks.jsonl; wc -l $F; grep -m3 needs_worker $F | cut -c1-900",
+  "timeout": 250,
+  "ts": 1798026795
  }
 ]
