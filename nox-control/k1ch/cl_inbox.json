@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc7-1797988222",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/staging/librechat/app; sed -n 180,300p client/src/Providers/DeploymentTheme.tsx | cut -c1-150; grep -rn -i \"theme\" librechat.example.yaml | head -30; cat client/src/utils/getThemeFromEnv.js | head -40",
-  "timeout": 250,
-  "ts": 1797988222
- },
- {
   "id": "cl-lc8-1797988301",
   "type": "sh",
   "cmd": "cd /workspace/nox/staging/librechat/app; sed -n 203,372p librechat.example.yaml; sed -n 1165,1195p librechat.example.yaml; grep -rn \"resolveDeploymentTheme\" packages/client/src --include=*.ts -l | head; f=$(grep -rln \"export function resolveDeploymentTheme\" packages/client/src packages/data-provider/src | head -1); echo \"== $f\"; cat $f | head -90; grep -n -i \"themeSchema\\|theme:\" packages/data-provider/src/config.ts | head; grep -nE \"^#? ?(ALLOW_|ENDPOINTS|SEARCH|HOST|PORT|APP_TITLE|CREDS|JWT|DOMAIN|NO_INDEX|HELP_AND)\" .env.example",
@@ -82,5 +75,12 @@
   "cmd": "set -e; D=/workspace/nox/staging/live_loop; mkdir -p $D; S=$CL_REPO/nox-control/k1ch/payload/live_loop; cp $S/swarm_selfwrite.py $S/swarm_parallel.py $S/skeletons.py $S/canon_config.jsonl $D/; for p in 8110 8111 8112; do echo \"$p $(curl -s -m4 127.0.0.1:$p/props | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"total_slots\\\"),d.get(\\\"model_alias\\\"))\" 2>&1 | tail -1)\"; done; nproc; nvidia-smi --query-gpu=memory.free --format=csv; ls /workspace/nox/state/bus/OFF 2>&1 || true; cd $D; mkdir -p /workspace/nox/staging/selfwrite; setsid nohup nice -n 19 python3 swarm_parallel.py --max 60 --budget 1800 > /workspace/nox/staging/selfwrite/parallel.log 2>&1 < /dev/null & sleep 45; head -c 2500 /workspace/nox/staging/selfwrite/parallel.log",
   "timeout": 250,
   "ts": 1797989875
+ },
+ {
+  "id": "cl-swrun-1797990492",
+  "type": "sh",
+  "cmd": "D=/workspace/nox/staging/live_loop_par; L=/workspace/nox/staging/live_loop; O=/workspace/nox/staging/selfwrite; mkdir -p $D $L $O; for f in swarm_selfwrite.py swarm_parallel.py skeletons.py canon_config.jsonl; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/$f > $D/$f || exit 1; done; [ -s $L/canon_config.jsonl ] || cp $D/canon_config.jsonl $L/; for p in 8110 8111 8112; do echo \"$p $(curl -s -m4 127.0.0.1:$p/props | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"total_slots\\\"),d.get(\\\"model_alias\\\"))\" 2>&1 | tail -1)\"; done; nproc; nvidia-smi --query-gpu=memory.free --format=csv; ls /workspace/nox/state/bus/OFF; cd $D && setsid nohup nice -n 19 python3 swarm_parallel.py --max 60 --budget 1800 > $O/parallel.log 2>&1 < /dev/null & sleep 60; head -c 3000 /workspace/nox/staging/selfwrite/parallel.log",
+  "timeout": 250,
+  "ts": 1797990492
  }
 ]
