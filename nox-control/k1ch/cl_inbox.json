@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-src-1798051060",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; M=$(ls -t backups/models-manifest-*.txt | head -1); grep -E \"\\.gguf$\" $M | head -45; echo ---; grep -rhoIE \"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]*(Inkling|T-pro|Cascade-2|Bolt|T-Search|Flint|Hy-MT|bge-m3)[A-Za-z0-9_.-]*GGUF[^ \\\"<>)]{0,120}\" staging ops config services channel state/core/*.json docs 2>/dev/null | sort -u | head -40; echo ---; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; which aria2c curl; ps -eo args | grep -c \"[l]lama-server\"; ps -eo args | grep \"[p]ort 5900\"",
-  "timeout": 250,
-  "ts": 1798051060
- },
- {
   "id": "cl-plan-1798051307",
   "type": "sh",
   "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; timeout 200 python3 $W/nox_load_and_test.py",
@@ -82,5 +75,12 @@
   "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_v10.py > /workspace/nox/staging/selfwrite/nox_v10.py && /workspace/nox/proxy/venv/bin/python3 -m py_compile /workspace/nox/staging/selfwrite/nox_v10.py && sha256sum /workspace/nox/staging/selfwrite/nox_v10.py",
   "timeout": 250,
   "ts": 1798060317
+ },
+ {
+  "id": "cl-rep-1798060324",
+  "type": "sh",
+  "cmd": "df -h /workspace; echo BACKUPS; ls -lh /workspace/nox/backups; echo PORTS; for p in 8104 8110 8111 8112 8115 8120; do echo \"$p $(curl -s -m 5 -o /dev/null -w %{http_code} http://127.0.0.1:$p/v1/models)\"; done",
+  "timeout": 250,
+  "ts": 1798060324
  }
 ]
