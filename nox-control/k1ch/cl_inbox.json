@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-wr-1798041656",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; B=$O/turbo_backup_20261223T150919Z\nsupervisorctl status nox_role_analyze nox_role_think nox_cascade_draft_recovery\ndiff $B/a.conf /etc/supervisor/conf.d/nox_role_analyze.conf; diff $B/y.yaml /workspace/nox/swap/nox_cascade_draft_recovery.yaml\ngrep -iE \"error|unknown|invalid|out of memory|failed\" /workspace/nox/logs/nox_role_analyze.log | tail -5 | cut -c1-200",
-  "timeout": 250,
-  "ts": 1798041656
- },
- {
   "id": "cl-fx-1798041803",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py || exit 1\ncat > $O/restart.sh <<R\ntouch $O/parallel.stop; flock -w 600 $O/parallel.lock true || exit 1\ncp $O/parallel_body.log $O/parallel_body.prev.log; rm -f $O/parallel.stop; cd $D; exec nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1\nR\nsetsid nohup bash $O/restart.sh > $O/restart.log 2>&1 < /dev/null &\necho scheduled\ngit -C $CL_REPO show origin/claude/k1-inbox:$P/k1_turbo.sh > $D/k1_turbo.sh; sleep 45; cat $O/status.json",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; date -u +%T; ls -l $O/cascade_wow_test.*; ps -eo etime,args | grep \"[c]ascade_wow.py\" | cut -c1-120; head -c 6000 $O/cascade_wow_test.json; tail -c 600 $O/cascade_wow_test.err",
   "timeout": 250,
   "ts": 1798044345
+ },
+ {
+  "id": "cl-cr-1798044368",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; cat $O/cascade_wow_test.json | head -c 7000; tail -c 800 $O/cascade_wow_test.err; nvidia-smi --query-gpu=memory.used --format=csv,noheader",
+  "timeout": 250,
+  "ts": 1798044368
  }
 ]
