@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-du-1798025457",
-  "type": "sh",
-  "cmd": "df -h /workspace | tail -1; cd /workspace; echo TOP; du -x -d2 -BM . 2>/dev/null | sort -rn | awk '$1+0>=300' | head -60; echo FILES; find . -xdev -type f -size +200M -printf '%s %p\\n' 2>/dev/null | sort -rn | head -90 | awk '{printf \"%.1fG %s\\n\",$1/2^30,substr($0,index($0,$2))}'; echo COUNT $(find . -xdev -type f | wc -l)",
-  "timeout": 250,
-  "ts": 1798025457
- },
- {
   "id": "cl-mk-1798025645",
   "type": "sh",
   "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/models_keep_hot.py > /workspace/nox/ops/models_keep_hot.py && python3 /workspace/nox/ops/models_keep_hot.py",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; echo procs $(pgrep -fc swarm_parallel.py); cat $O/status.json; echo; grep -c PENDING_ACCEPTANCE $O/parallel_body.log; tail -4 $O/parallel_body.log | cut -c1-220; wc -l $O/expanded.jsonl",
   "timeout": 250,
   "ts": 1798029305
+ },
+ {
+  "id": "cl-bd-1798029441",
+  "type": "sh",
+  "cmd": "grep -l canon-v7 /etc/supervisor/conf.d/*.conf; grep -h -E '^\\[program|^command' $(grep -l canon-v7 /etc/supervisor/conf.d/*.conf); sed -n 8,24p /workspace/nox/swap/llama-swap-canon-v7.yaml; ls /workspace/nox/ops/scale_slots2.sh /workspace/nox/staging/*/scale_slots2.sh 2>/dev/null",
+  "timeout": 250,
+  "ts": 1798029441
  }
 ]
