@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-ps-1798042694",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; date +%s; ps -eo pid,etimes,args | grep \"[s]warm_parallel.py --par\"; ps -eo etimes,args | grep \"[k]1_turbo\" | head -3; ls -l --time-style=+%s $O/parallel.stop $O/parallel_body.log 2>&1; tail -n 1 $O/parallel_body.log | grep -o \"\\\"stop\\\": [a-z]*\"",
-  "timeout": 250,
-  "ts": 1798042694
- },
- {
   "id": "cl-go-1798042855",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; df --output=avail -B1G $O | tail -1; if ! ps -eo args | grep -q \"[s]warm_parallel.py --par\"; then cp $O/parallel_body.log $O/parallel_body.prev.log; cd $D && setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null & fi; sleep 150; ps -eo pid,etimes,args | grep \"[s]warm_parallel.py --par\" | head -2; cat $O/status.json; echo; tail -n 5 $O/parallel_body.log | cut -c1-200",
@@ -82,5 +75,12 @@
   "cmd": "for p in 6010 6020 8111 5900; do echo \"== $p: $(curl -s -m 3 127.0.0.1:$p/slots | python3 -c 'import sys,json\ntry: d=json.load(sys.stdin); print([(s.get(\"is_processing\"), s.get(\"n_ctx\")) for s in d])\nexcept Exception as e: print(\"slots нет\", e)')\"; done\nss -tnp 2>/dev/null | grep -E \"ESTAB\" | awk '$5 ~ /:(6010|6020|8111|5900|8104|8110|8112)$/ {print $5\" \"$6}' | sed -E 's/users:\\(\\(\"([^\"]+)\",pid=([0-9]+).*/\\1 \\2/' | head -12 | while read a n pid; do echo \"$a $n $(ps -o args= -p $pid | cut -c1-90)\"; done\npython3 - <<'P'\nimport json,time,urllib.request\ndef go(port,extra):\n    t=time.time()\n    b={\"model\":json.load(urllib.request.urlopen(\"http://127.0.0.1:%d/v1/models\"%port,timeout=60))[\"data\"][0][\"id\"],\"messages\":[{\"role\":\"user\",\"content\":\"Назови 3 столицы. Коротко.\"}],\"max_tokens\":120}\n    b.update(extra)\n    try:\n        r=json.load(urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:%d/v1/chat/completions\"%port,json.dumps(b).encode(),{\"Content-Type\":\"application/json\"}),timeout=60))\n        m=r[\"choices\"][0][\"message\"]; tm=r.get(\"timings\",{})\n        print(port,extra,\"sec=%.1f\"%(time.time()-t),\"think=%d\"%len(m.get(\"reasoning_content\") or \"\"),\"ans=%r\"%(m.get(\"content\") or \"\")[:60],\"pp=%s tg=%s\"%(round(tm.get(\"prompt_per_second\",0)),round(tm.get(\"predicted_per_second\",0),1)))\n    except Exception as e: print(port,extra,repr(e)[:80])\ngo(8104,{}); go(8104,{\"reasoning_effort\":\"none\"}); go(8104,{\"chat_template_kwargs\":{\"reasoning_effort\":\"none\"}}); go(8110,{\"chat_template_kwargs\":{\"enable_thinking\":False}}); go(8111,{\"chat_template_kwargs\":{\"enable_thinking\":False}}); go(8112,{})\nP",
   "timeout": 250,
   "ts": 1798045060
+ },
+ {
+  "id": "cl-f2-1798045243",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/cascade_fast.py > $D/cascade_fast.py\nsetsid nohup python3 $D/cascade_fast.py \"У меня медленный Python-скрипт: читает большой CSV и считает суммы по группам. Как ускорить?\" > $O/cascade_fast.json 2>$O/cascade_fast.err < /dev/null & sleep 75; python3 -c 'import json\nr=json.load(open(\"'$O'/cascade_fast.json\")); print(r[\"total\"]); [print(s) for s in r[\"stages\"]]; print(r[\"answer\"][:900]); print(\"---\",r[\"advisor\"][:300])'; tail -c 300 $O/cascade_fast.err",
+  "timeout": 250,
+  "ts": 1798045243
  }
 ]
