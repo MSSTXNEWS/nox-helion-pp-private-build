@@ -25,7 +25,7 @@ SET = {
  "tpro":   (1, r"Q4_K_M\.gguf$", ["t-tech/T-pro-it-2.1-GGUF"]),
  "code":   (0, r"Q4_1\.gguf$", ["Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-GGUF"]),
  "flint":  (0, r"Q4_K_M\.gguf$", ["unsloth/flint-v1.1-GGUF", "ggml-org/Flint-v1.1-GGUF"]),
- "critic": (0, r"Qwen3\.8-27B-Q4_K_M\.gguf$", ["unsloth/Qwen3.8-27B-GGUF"]),
+ "critic": (0, r"Qwen3\.8-27B-(UD-)?Q4_K_M\.gguf$", ["unsloth/Qwen3.8-27B-GGUF"]),
  "translate": (0, r"Q6_K\.gguf$", ["mradermacher/Hy-MT3-7B-GGUF", "paincupid/Hy-MT3-7B-GGUF", "Xylolabs/Hy-MT3-7B-GGUF"]),
  "reflex": (0, r"Q4_K_M\.gguf$", ["bartowski/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF"]),
  "decision": (0, r"Q4_K_M\.gguf$", ["t-tech/T-Decision-1-4B-GGUF", "bartowski/t-tech_T-Decision-1-4B-GGUF", "mradermacher/T-Decision-1-4B-GGUF"]),
@@ -215,6 +215,9 @@ def apply(plan, miss):
     stop("llama-swap")  # restart so that every router reads the new config
     for port, cfg in swap.items():
         if not listening(port): spawn([SWAP, "-config", cfg, "-listen", f"127.0.0.1:{port}"], f"swap_{port}.log")
+    for p, a in list(procs("llama-swap")):  # free the old ports for the forwarder
+        if any(x.endswith(f":{n}") for x in a for n in PORTS): os.kill(p, signal.SIGTERM)
+    time.sleep(5)
     spawn([sys.executable, os.path.abspath(__file__), "--serve"], "v10_ports.log")
     time.sleep(15)
     print("5/5 проверяю каждую модель", flush=True)
