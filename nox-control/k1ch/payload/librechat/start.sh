@@ -9,6 +9,7 @@ if ! curl -s -m2 -o /dev/null http://127.0.0.1:3080/; then
   nice -n 19 $D/mongo/mongod --dbpath $D/data/db --bind_ip $D/run/mongo.sock --port 27117 --wiredTigerCacheSizeGB 0.5 \
     --setParameter diagnosticDataCollectionEnabled=false --fork --logpath $D/logs/mongod.log --pidfilepath $D/run/mongod.pid >/dev/null \
     || echo "mongod not started (already running?)"
-  cd $D/app && setsid nohup nice -n 19 $D/node/bin/node --max-old-space-size=1024 api/server/index.js >> $D/logs/app.log 2>&1 < /dev/null &
+  cd $D/app || exit 1
+  setsid nohup nice -n 19 $D/node/bin/node --max-old-space-size=1024 api/server/index.js >> $D/logs/app.log 2>&1 < /dev/null &
   echo $! > $D/run/app.pid
 else echo "already running"; fi
