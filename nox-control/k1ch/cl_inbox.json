@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-junkI-1798024509",
-  "type": "sh",
-  "cmd": "echo pyc; timeout 100 find /workspace /root -xdev \\( -name state -o -name models -o -name warm -o -name \"cascade*\" -o -name data -o -name corpus -o -name memory -o -name brain -o -name hf_home -o -name .hf_home -o -name tmp \\) -prune -o -type f -name \"*.pyc\" -path \"*__pycache__*\" -printf \"%b\\n\" | awk \"{s+=\\$1*512;n++}END{print n,s}\"; echo rot; timeout 100 find /workspace/nox /var/log -xdev \\( -name state -o -name models -o -name warm -o -name \"cascade*\" -o -name data -o -name corpus \\) -prune -o -type f \\( -name \"*.log.[0-9]*\" -o -name \"*.log.gz\" \\) -mtime +7 -printf \"%b\\n\" | awk \"{s+=\\$1*512;n++}END{print n+0,s+0}\"",
-  "timeout": 250,
-  "ts": 1798024509
- },
- {
   "id": "cl-ok-1798024691",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; date -u; echo procs $(pgrep -fc \"swarm_parallel.py\"); wc -l < $O/parallel_body.log; head -2 $O/parallel_body.log | cut -c1-160; grep -c PENDING $O/parallel_body.log; grep -c REJECTED $O/parallel_body.log; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; cut -d\" \" -f1 /proc/loadavg",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py || exit 1\ntouch $O/parallel.stop; flock -w 200 $O/parallel.lock true || { echo \"swarm still running\"; exit 1; }\ncp $O/parallel_body.log $O/parallel_body.$(date +%H%M).log; rm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &\nsleep 3; echo restarted $(pgrep -fc swarm_parallel.py)",
   "timeout": 250,
   "ts": 1798026322
+ },
+ {
+  "id": "cl-v-1798026656",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; echo procs $(pgrep -fc swarm_parallel.py); cat $O/parallel_body.log | cut -c1-200 | tail -15; grep -c PENDING_ACCEPTANCE $O/parallel_body.log",
+  "timeout": 250,
+  "ts": 1798026656
  }
 ]
