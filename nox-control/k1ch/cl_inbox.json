@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-mm-1798046367",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\necho \"== TOP\"; du -sh --exclude=models * 2>/dev/null | sort -rh | head -25\necho \"== DB\"; find . -xdev -type f \\( -name \"*.db\" -o -name \"*.sqlite\" -o -name \"*.sqlite3\" \\) -size +20k -not -path \"*/node_modules/*\" -not -path \"*/venv*\" -printf \"%s %TY-%Tm-%Td %p\\n\" 2>/dev/null | sort -rn | head -40 | awk '{printf \"%.1fM %s %s\\n\",$1/1048576,$2,$3}'\necho \"== MEMDIRS\"; find . -maxdepth 3 -type d \\( -iname \"*memory*\" -o -iname \"*soul*\" -o -iname \"*persona*\" -o -iname \"*anima*\" -o -iname \"*megactx*\" -o -iname \"*chat*\" -o -iname \"*journal*\" \\) -not -path \"./models*\" -not -path \"*/node_modules/*\" 2>/dev/null | head -30 | xargs -r du -sh 2>/dev/null",
-  "timeout": 250,
-  "ts": 1798046367
- },
- {
   "id": "cl-bk-1798046561",
   "type": "sh",
   "cmd": "S=/workspace/nox/staging/selfwrite\ngit -C $CL_REPO fetch -q origin claude/k1-inbox\nfor f in nox_backup_memory.py nox_clean_models.sh; do git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/$f > $S/$f; done\ntimeout 1700 nice -n 10 python3 $S/nox_backup_memory.py\necho \"== CLEAN DRY\"; bash $S/nox_clean_models.sh",
@@ -82,5 +75,12 @@
   "cmd": "find /workspace /root /opt -xdev -type f \\( -name \"ae.safetensors\" -o -name \"ae.sft\" -o -iname \"taef1*\" \\) -printf \"%s %p\\n\" 2>/dev/null | head; find /workspace /root -xdev -path \"*FLUX*\" -path \"*vae*\" -name \"diffusion_pytorch_model*\" -printf \"%s %p\\n\" 2>/dev/null | head -5; echo end",
   "timeout": 250,
   "ts": 1798047500
+ },
+ {
+  "id": "cl-st-1798047623",
+  "type": "sh",
+  "cmd": "echo \"swarm=$(ps -eo args | grep -c '^python3 swarm_para') stop_flag=$(ls /workspace/nox/staging/selfwrite/parallel.stop 2>/dev/null | wc -l)\"",
+  "timeout": 250,
+  "ts": 1798047623
  }
 ]
