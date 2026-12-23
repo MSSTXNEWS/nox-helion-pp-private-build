@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-gd-1798029741",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ncat > $O/restart_guard.sh <<R\nsleep 620\npgrep -f \"swarm_parallel.py --par\" >/dev/null && [ ! -e $O/parallel.stop ] && exit 0\nflock -w 3600 $O/parallel.lock true || exit 1\ncp $O/parallel_body.log $O/parallel_body.prev.log; rm -f $O/parallel.stop; cd $D; exec nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1\nR\nsetsid nohup bash $O/restart_guard.sh > $O/restart_guard.log 2>&1 < /dev/null &\necho guard",
-  "timeout": 250,
-  "ts": 1798029741
- },
- {
   "id": "cl-ps-1798030124",
   "type": "sh",
   "cmd": "ps -eo pid,args | grep \"[l]lama-server\\|[i]k_llama\\|[l]lama-swap\"; echo ---; grep -l -r \"6020\" /etc/supervisor/conf.d/ /workspace/nox/config/*.yaml /workspace/nox/swap/*.yaml 2>/dev/null; echo ---; nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=pid,used_memory --format=csv; cat /workspace/nox/staging/selfwrite/status.json",
@@ -82,5 +75,12 @@
   "cmd": "O=/workspace/nox/staging/selfwrite; B=$O/turbo_backup_20261223T150919Z; A=/etc/supervisor/conf.d/nox_role_analyze.conf\nif supervisorctl status nox_role_analyze | grep -q RUNNING; then echo \"writer already running\"; else\ncp $B/a.conf $A && cp $B/y.yaml /workspace/nox/swap/nox_cascade_draft_recovery.yaml && { cp $B/gates.json $O/gates.json 2>/dev/null; supervisorctl reread; supervisorctl update nox_role_analyze; supervisorctl start nox_role_analyze; }; fi\nfor i in $(seq 1 20); do curl -sf -m 5 127.0.0.1:8111/health >/dev/null && break; sleep 6; done\nsupervisorctl status nox_role_analyze nox_role_think nox_cascade_draft_recovery\ncurl -s -m 90 -w ' t=%{time_total}' 127.0.0.1:8111/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"nox-a1\",\"max_tokens\":8,\"messages\":[{\"role\":\"user\",\"content\":\"1+1\"}]}' | tail -c 300; echo\nnvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; sleep 30; cat $O/status.json",
   "timeout": 250,
   "ts": 1798042068
+ },
+ {
+  "id": "cl-dl-1798042288",
+  "type": "sh",
+  "cmd": "W=/workspace/nox/web/site; S=/workspace/nox/staging\nNEW=$(ls -1d $W/panel.prev.* 2>/dev/null | sort | tail -1)\ndf -h --output=avail /workspace | tail -1\nfor d in $W/panel.prev.* $S/panel_failed $S/panel_src*; do [ -e \"$d\" ] && [ \"$d\" != \"$NEW\" ] && { du -sh \"$d\"; rm -rf \"$d\"; }; done\necho kept $NEW; df -h --output=avail /workspace | tail -1\nR=/workspace/nox; T=$R/staging/panel_src15_$(date -u +%H%M%S); P=nox-control/k1ch/payload; mkdir -p $T && cp -r $R/web/site/panel $T/panel && git -C $CL_REPO fetch -q origin claude/k1-inbox && git -C $CL_REPO show origin/claude/k1-inbox:$P/panel_delta15.tgz > $T/d.tgz && tar xzf $T/d.tgz -C $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:$P/deploy_panel.sh > $T/deploy_panel.sh && PANEL_SRC=$T/panel NOX_ROOT=$R bash $T/deploy_panel.sh 2>&1 | tail -3\nB=http://127.0.0.1:8091; n=0; bad=\"\"; for u in $(grep -oE \"'\\./[^']+'\" $R/web/site/panel/sw.js | tr -d \"'\" | sed 's#^\\./##'); do n=$((n+1)); c=$(curl -s -o /dev/null -w %{http_code} -m 5 $B/web/panel/$u); [ $c = 200 ] || bad=\"$bad $u:$c\"; done; echo \"files $n bad:$bad\"\nfor u in /api/health /api/nox/status /api/nox/agents /api/nox/self_now /v7/health/routes /api/nox/memory/health /api/nox/training/status; do echo \"$u $(curl -s -o /dev/null -w %{http_code} -m 10 $B$u)\"; done\ncurl -s -m 150 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"check_panel15\",\"message\":\"Сколько будет 17*3? Ответь одним предложением.\"}' $B/api/turn | tail -c 600\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/k1_turbo.sh > /workspace/nox/staging/live_loop_par/k1_turbo.sh; curl -s -o /dev/null -w ' hud %{http_code}' http://127.0.0.1:8091/web/panel/studios2/hud.html; cat /workspace/nox/staging/selfwrite/status.json",
+  "timeout": 250,
+  "ts": 1798042288
  }
 ]
