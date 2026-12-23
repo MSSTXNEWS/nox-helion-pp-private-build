@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-lc10-1797988808",
-  "type": "sh",
-  "cmd": "D=/workspace/nox/staging/librechat; setsid nohup timeout 1800 bash $CL_REPO/nox-control/k1ch/payload/librechat/build.sh > $D/logs/build.log 2>&1 < /dev/null & cd /workspace/nox/staging/librechat/app; ls packages/client/src/theme packages/client/src/theme/*; grep -rhoE \"rgb-[a-z0-9-]+\" packages/client/src/theme/themes 2>/dev/null | sort -u | tr \"\\n\" \" \"; echo; grep -n -B3 -A40 \"deploymentThemeSchema =\" packages/data-provider/src/config.ts | head -60",
-  "timeout": 250,
-  "ts": 1797988808
- },
- {
   "id": "cl-lc11-1797988975",
   "type": "sh",
   "cmd": "D=/workspace/nox/staging/librechat; cat $D/logs/build.log | tail -c 1500; cd $D/app/packages/client/src/theme; wc -l defaults.css tokens.css; grep -nE \"^[^ ].*\\{\" defaults.css tokens.css | head; grep -m6 -nE \"rgb-surface-primary|rgb-text-primary\" defaults.css; grep -n \"modes\\|version\\|name\" themes/clickhouse.ts | head; grep -n -A45 \"themeDefinitionSchema =\" ../../../data-provider/src/config.ts | head -60",
@@ -82,5 +75,12 @@
   "cmd": "D=/workspace/nox/staging/librechat; P=$(pgrep -f \"^$D/node/bin/node .*api/server/index.js\" | head -1); [ -n \"$P\" ] && echo $P > $D/run/app.pid; echo pid=$(cat $D/run/app.pid); grep -iE \"custom config|librechat.yaml|Invalid custom|config file\" $D/logs/app.log | head -5 | cut -c1-160; grep -A8 \"^endpoints:\" $D/librechat.yaml; grep -m1 -E \"^ENDPOINTS\" $D/app/.env; stat -c \"%a %n\" $D $D/app/.env $D/run/mongo.sock; ss -ltn | grep -c 27117; curl -s -m40 http://127.0.0.1:8111/v1/chat/completions -H \"Content-Type: application/json\" -d \"{\\\"model\\\":\\\"nox-a1\\\",\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"hi\\\"}],\\\"max_tokens\\\":8}\" -o /dev/null -w \"model_http=%{http_code}\\n\"; du -sh $D $D/app $D/mongo $D/node $D/data; df -BG --output=avail /workspace | tail -1",
   "timeout": 250,
   "ts": 1797990591
+ },
+ {
+  "id": "cl-swlog-1797990780",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; ls -la $O/parallel.log $O/swarm_bus.db 2>&1; head -c 1500 $O/parallel.log; echo ...; tail -c 2500 $O/parallel.log; echo; grep -c PENDING_ACCEPTANCE $O/parallel.log; ps -eo pid,etimes,args | grep [s]warm_parallel | head -3",
+  "timeout": 250,
+  "ts": 1797990780
  }
 ]
