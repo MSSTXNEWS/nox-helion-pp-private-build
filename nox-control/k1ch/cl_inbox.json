@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-junk-1798023465",
-  "type": "sh",
-  "cmd": "echo \"[logs>20M]\"; find /workspace /var/log /tmp /root -xdev -type f \\( -name '*.log' -o -name '*.log.*' -o -name '*.out' -o -name '*.jsonl' \\) -size +20M -printf '%s %TY-%Tm-%Td %p\\n' 2>/dev/null | sort -rn | head -25\necho \"[log total]\"; find /workspace /var/log -xdev -type f \\( -name '*.log' -o -name '*.log.*' \\) -printf '%s\\n' 2>/dev/null | awk '{s+=$1;n++}END{print n,s}'\necho \"[prev/bak/staging]\"; find /workspace -xdev -maxdepth 6 \\( -name '*.prev*' -o -name '*.bak*' -o -name '*.old' -o -name '*backup*' -o -name '*staging*' \\) -prune -exec du -sB1 {} + 2>/dev/null | sort -rn | head -35",
-  "timeout": 250,
-  "ts": 1798023465
- },
- {
   "id": "cl-junk2-1798023475",
   "type": "sh",
   "cmd": "echo \"[cache dirs]\"; du -xsB1 /root/.cache/* /root/.npm /workspace/.cache/* /workspace/nox/.cache/* /workspace/nox/cache/* /var/cache/apt 2>/dev/null | sort -rn | head -30\necho \"[pycache n bytes]\"; find /workspace /root -xdev -type d -name __pycache__ -prune -exec du -sB1 {} + 2>/dev/null | awk '{s+=$1;n++}END{print n,s}'\necho \"[partial]\"; find /workspace /root /tmp -xdev -type f \\( -name '*.incomplete' -o -name '*.part' -o -name '*.partial' -o -name '*.aria2' -o -name '*.crdownload' -o -name '*.tmp' \\) -printf '%s %TY-%Tm-%Td %p\\n' 2>/dev/null | sort -rn | awk '{s+=$1;n++; if(n<=25)print}END{print \"TOTAL\",n,s}'",
@@ -82,5 +75,12 @@
   "cmd": "echo VRAM; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p m; do echo \"$m | $(ps -o args= -p $p | tr ' ' '\\n' | grep -E -A1 -- '^(-m|--model|--port|-c|--parallel)$' | grep -vE '^-' | sed 's|.*/||' | tr '\\n' ' ')\"; done; echo RAM; free -g | head -2; echo DISK; df -BG /workspace | tail -1; du -xsBG /workspace/* /workspace/nox/* 2>/dev/null | sort -rn | head -14; echo BIG; find /workspace -xdev -type f -size +1G -printf '%s %p\\n' 2>/dev/null | sort -rn | head -25 | awk '{n=split($2,a,\"/\"); printf \"%.1fG %s/%s\\n\",$1/1073741824,a[n-1],a[n]}'",
   "timeout": 250,
   "ts": 1798023973
+ },
+ {
+  "id": "cl-dp2-1798024130",
+  "type": "sh",
+  "cmd": "D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py && echo DEPLOYED; grep -c \"BODY\" $D/swarm_parallel.py; ps -eo etimes,args | grep -E \"[s]cale_slots|[s]warm_parallel.py\" | head -3 | cut -c1-110; tail -4 /workspace/nox/staging/selfwrite/scale*.log 2>/dev/null",
+  "timeout": 250,
+  "ts": 1798024130
  }
 ]
