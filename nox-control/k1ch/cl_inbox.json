@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-st-1798026146",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; L=$O/parallel_body.log; echo procs $(pgrep -fc swarm_parallel.py) lines $(wc -l < $L) age $(( $(date +%s)-$(stat -c %Y $L) ))s; grep -oE '\"status\": \"[A-Z_]+\"' $L | sort | uniq -c | tr '\\n' ' '; echo; tail -3 $L | cut -c1-300; echo PF; for f in $(ls -t $O/receipts/*.json 2>/dev/null | head -400); do grep -q PLAN_FAILED $f && { head -c 500 $f; echo; }; done | head -5; ls $O | head -20; curl -s -m5 -o /dev/null -w \"w %{http_code}\\n\" 127.0.0.1:8111/health; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
-  "timeout": 250,
-  "ts": 1798026146
- },
- {
   "id": "cl-dp-1798026322",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py || exit 1\ntouch $O/parallel.stop; flock -w 200 $O/parallel.lock true || { echo \"swarm still running\"; exit 1; }\ncp $O/parallel_body.log $O/parallel_body.$(date +%H%M).log; rm -f $O/parallel.stop; cd $D; setsid nohup nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1 < /dev/null &\nsleep 3; echo restarted $(pgrep -fc swarm_parallel.py)",
@@ -82,5 +75,12 @@
   "cmd": "cat /workspace/nox/staging/selfwrite/status.json; echo\nO=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par; P=nox-control/k1ch/payload/live_loop\ngit -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:$P/swarm_parallel.py > $D/swarm_parallel.py.new && python3 -c \"import ast;ast.parse(open('$D/swarm_parallel.py.new').read())\" && mv $D/swarm_parallel.py.new $D/swarm_parallel.py || exit 1\ncat > $O/restart.sh <<R\ntouch $O/parallel.stop; flock -w 600 $O/parallel.lock true || exit 1\ncp $O/parallel_body.log $O/parallel_body.prev.log; rm -f $O/parallel.stop; cd $D; exec nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1\nR\nsetsid nohup bash $O/restart.sh > $O/restart.log 2>&1 < /dev/null &\necho scheduled",
   "timeout": 250,
   "ts": 1798029588
+ },
+ {
+  "id": "cl-gd-1798029741",
+  "type": "sh",
+  "cmd": "O=/workspace/nox/staging/selfwrite; D=/workspace/nox/staging/live_loop_par\ncat > $O/restart_guard.sh <<R\nsleep 620\npgrep -f \"swarm_parallel.py --par\" >/dev/null && [ ! -e $O/parallel.stop ] && exit 0\nflock -w 3600 $O/parallel.lock true || exit 1\ncp $O/parallel_body.log $O/parallel_body.prev.log; rm -f $O/parallel.stop; cd $D; exec nice -n 19 python3 swarm_parallel.py --par 200 --max 100000 --budget 259200 > $O/parallel_body.log 2>&1\nR\nsetsid nohup bash $O/restart_guard.sh > $O/restart_guard.log 2>&1 < /dev/null &\necho guard",
+  "timeout": 250,
+  "ts": 1798029741
  }
 ]
