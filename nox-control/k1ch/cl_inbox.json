@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-rv3-1797984197",
-  "type": "sh",
-  "cmd": "M(){ sed -E 's/((token|key|secret|pass|password)[=:] ?)[^ &\"<]+/\\1***/Ig'; }\nfor u in /api/health /api/nox/status /api/status /api/chat/health /api/conv/nox_revizor01 /api/notes /api/nox/agents /api/nox/outbox /api/traits /api/upload/status /api/manual/queue /api/pc-metrics /api/nox-live /v7/health /v7/health/routes /v7/voice/status /v7/graphics/status /v7/push/vapid /v7/state/act_queue /brain/status /presence/state /voice/health /music/health /music/status /img/health /stt/health /tts/health /drive/ /sun/ /web/app /web/chat.html /web/index.html /api/identity; do echo \"$u $(curl -s -m6 -o /tmp/pr.$$ -w '%{http_code}' http://127.0.0.1:8091$u) $(head -c 130 /tmp/pr.$$ | tr '\\n' ' ' | M)\"; done\necho \"== auth program\"; grep -A4 -E 'program:nox_web_chat_(auth|tunnel|url)\\]' /etc/supervisor/conf.d/*.conf | grep command | cut -c1-200 | M\nCF=$(grep -h -A4 'program:nox_web_chat_auth\\]' /etc/supervisor/conf.d/*.conf | grep -oE -- '--config [^ ]+' | head -1 | cut -d' ' -f2)\necho \"cfg=$CF\"; [ -f \"$CF\" ] && grep -vEi 'hash|\\$2[aby]\\$|\\$argon|token|secret|password' \"$CF\" | grep -vE '^\\s*#' | head -50 | cut -c1-140\necho \"== url\"; for f in /workspace/nox/logs/pods/nox_web_chat_url.log /workspace/nox/logs/pods/nox_web_chat_tunnel.log; do grep -ohE 'https://[a-z0-9-]+\\.trycloudflare\\.com' $f 2>/dev/null | tail -2; done; ls /workspace/nox/state | grep -iE 'url|tunnel' | head",
-  "timeout": 250,
-  "ts": 1797984197
- },
- {
   "id": "cl-rv4-1797984200",
   "type": "sh",
   "cmd": "F=/workspace/nox/web/pkg/server/web_server.py; sed -n 415,500p $F | cut -c1-200; echo ----; sed -n 583,670p $F | cut -c1-200; echo ----; D=$(dirname $F); grep -n -A16 'def owner_authenticated' $D/operational_status.py | cut -c1-160; grep -nE 'owner_token|X-NOX-Owner|webauthn|Set-Cookie' $F /workspace/nox/ops/nox_web8080.py | head -20 | cut -c1-160",
@@ -82,5 +75,12 @@
   "cmd": "curl -sL -m30 https://api.github.com/repos/danny-avila/LibreChat/releases/latest | head -c 300; echo; curl -sI -m30 https://github.com/danny-avila/LibreChat/releases/latest | grep -i ^location; curl -sIL -m30 https://github.com/danny-avila/LibreChat/releases/latest | grep -i \"^location\\|^HTTP\"",
   "timeout": 250,
   "ts": 1797987909
+ },
+ {
+  "id": "cl-lc5-1797987993",
+  "type": "sh",
+  "cmd": "B=https://raw.githubusercontent.com/LibreChat-AI/LibreChat/v0.8.9; curl -sL -m30 $B/package.json | python3 -I -c \"import json,sys;d=json.load(sys.stdin);print(d.get(\\\"version\\\"),d.get(\\\"engines\\\"),d.get(\\\"packageManager\\\"),d.get(\\\"license\\\"),d.get(\\\"workspaces\\\"));[print(k,\\\"=\\\",v) for k,v in d[\\\"scripts\\\"].items() if k in (\\\"frontend\\\",\\\"backend\\\",\\\"build\\\",\\\"prepare\\\",\\\"postinstall\\\")]\"; curl -sL -m30 $B/LICENSE | head -4; curl -sL -m30 $B/Dockerfile | head -90; curl -sIL -m30 https://github.com/LibreChat-AI/LibreChat/archive/refs/tags/v0.8.9.tar.gz | grep -i \"^HTTP\\|content-length\"",
+  "timeout": 250,
+  "ts": 1797987993
  }
 ]
