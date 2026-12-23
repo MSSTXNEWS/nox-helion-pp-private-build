@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-mt-1798028045",
-  "type": "sh",
-  "cmd": "O=/workspace/nox/staging/selfwrite; echo procs $(pgrep -fc swarm_parallel.py); cat $O/status.json; echo; grep -c PENDING_ACCEPTANCE $O/parallel_body.log; tail -5 $O/parallel_body.log | cut -c1-200; wc -l $O/expanded.jsonl",
-  "timeout": 250,
-  "ts": 1798028045
- },
- {
   "id": "cl-m2-1798029305",
   "type": "sh",
   "cmd": "O=/workspace/nox/staging/selfwrite; echo procs $(pgrep -fc swarm_parallel.py); cat $O/status.json; echo; grep -c PENDING_ACCEPTANCE $O/parallel_body.log; tail -4 $O/parallel_body.log | cut -c1-220; wc -l $O/expanded.jsonl",
@@ -82,5 +75,12 @@
   "cmd": "R=/workspace/nox; T=$R/staging/panel_src14_$(date -u +%H%M%S); P=nox-control/k1ch/payload; mkdir -p $T && cp -r $R/web/site/panel $T/panel && git -C $CL_REPO fetch -q origin claude/k1-inbox && git -C $CL_REPO show origin/claude/k1-inbox:$P/panel_delta14.tgz > $T/d.tgz && tar xzf $T/d.tgz -C $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:$P/deploy_panel.sh > $T/deploy_panel.sh && PANEL_SRC=$T/panel NOX_ROOT=$R bash $T/deploy_panel.sh 2>&1 | tail -3\nB=http://127.0.0.1:8091; n=0; bad=\"\"; for u in $(grep -oE \"'\\./[^']+'\" $R/web/site/panel/sw.js | tr -d \"'\" | sed 's#^\\./##'); do n=$((n+1)); c=$(curl -s -o /dev/null -w %{http_code} -m 5 $B/web/panel/$u); [ $c = 200 ] || bad=\"$bad $u:$c\"; done; echo \"files $n bad:$bad\"\nfor u in /api/health /api/nox/status /api/nox/agents /api/nox/self_now /v7/health/routes /api/nox/memory/health /api/nox/training/status; do echo \"$u $(curl -s -o /dev/null -w %{http_code} -m 10 $B$u)\"; done\ncurl -s -m 150 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"check_panel14\",\"message\":\"Сколько будет 17*3? Ответь одним предложением.\"}' $B/api/turn | tail -c 600",
   "timeout": 250,
   "ts": 1798039613
+ },
+ {
+  "id": "cl-dq-1798041390",
+  "type": "sh",
+  "cmd": "R=/workspace/nox; T=$R/staging/panel_src15_$(date -u +%H%M%S); P=nox-control/k1ch/payload; mkdir -p $T && cp -r $R/web/site/panel $T/panel && git -C $CL_REPO fetch -q origin claude/k1-inbox && git -C $CL_REPO show origin/claude/k1-inbox:$P/panel_delta15.tgz > $T/d.tgz && tar xzf $T/d.tgz -C $T/panel && git -C $CL_REPO show origin/claude/k1-inbox:$P/deploy_panel.sh > $T/deploy_panel.sh && PANEL_SRC=$T/panel NOX_ROOT=$R bash $T/deploy_panel.sh 2>&1 | tail -3\nB=http://127.0.0.1:8091; n=0; bad=\"\"; for u in $(grep -oE \"'\\./[^']+'\" $R/web/site/panel/sw.js | tr -d \"'\" | sed 's#^\\./##'); do n=$((n+1)); c=$(curl -s -o /dev/null -w %{http_code} -m 5 $B/web/panel/$u); [ $c = 200 ] || bad=\"$bad $u:$c\"; done; echo \"files $n bad:$bad\"\nfor u in /api/health /api/nox/status /api/nox/agents /api/nox/self_now /v7/health/routes /api/nox/memory/health /api/nox/training/status; do echo \"$u $(curl -s -o /dev/null -w %{http_code} -m 10 $B$u)\"; done\ncurl -s -m 150 -w \" t=%{time_total} %{http_code}\" -H \"Content-Type: application/json\" -d '{\"conversation_id\":\"check_panel15\",\"message\":\"Сколько будет 17*3? Ответь одним предложением.\"}' $B/api/turn | tail -c 600\ngit -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/live_loop/k1_turbo.sh > /workspace/nox/staging/live_loop_par/k1_turbo.sh; curl -s -o /dev/null -w ' hud %{http_code}' http://127.0.0.1:8091/web/panel/studios2/hud.html; cat /workspace/nox/staging/selfwrite/status.json",
+  "timeout": 250,
+  "ts": 1798041390
  }
 ]
