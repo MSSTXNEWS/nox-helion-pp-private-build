@@ -1,5 +1,5 @@
 #!/bin/bash
-# Глубокий каскад. Копия файла -> правка -> проверка синтаксиса -> перезапуск только nox_micro_cortex_8126 -> замер. При сбое откат.
+# Каскад до 5 с: модели общаются кодом, человеку развёрнутый ответ. Копия файла -> правка -> проверка синтаксиса -> перезапуск только nox_micro_cortex_8126 -> замер. При сбое откат.
 ROOT=${NOX_ROOT:-/workspace/nox}; cd "$ROOT" || exit 1
 for s in STOP channel/STOP state/STOP /run/nox/STOP; do [ -e "$s" ] && { echo "СТОП: $s"; exit 1; }; done
 F=services/nox_core/nox_v132_true_cascade_brain_synthesizer.py
@@ -7,7 +7,7 @@ B="$F.bak_$(date +%s)"; cp -p "$F" "$B" || exit 1
 python3 - "$F" <<'PY' || { cp -p "$B" "$F"; echo "ПРАВКА НЕ ПРИМЕНЕНА"; exit 1; }
 import re,sys,py_compile
 p=sys.argv[1]; s=open(p,encoding='utf-8').read()
-if '# DEEP1' in s: print('уже исправлено'); sys.exit(0)
+if '# FAST5' in s: print('уже исправлено'); sys.exit(0)
 def sub(old,new,must=True):
     global s
     if s.count(old)!=1:
@@ -22,14 +22,15 @@ def branch(port,prompt,tok,to):
     global s
     s,n=re.subn(r"(ex\.submit\(_chat_call, %d, \([^)]*\), )'[^'\n]*'(, [^\n]*?, )\d+, [\d.]+\)"%port, lambda m: m[1]+repr(prompt)+m[2]+'%d, %.1f)'%(tok,to), s)
     assert n==1, f'ветка {port}: мест {n}'
-branch(8122,'Ты инженерный критик (T-Decision). Разбери глубоко: главные риски с причинами, что проверить цифрами, точные шаги. Только по делу.',350,22.0)
-branch(8127,'Ты системный архитектор. Дай конкретные инженерные решения: как сделать, в каком порядке, чем измерить.',220,22.0)
-branch(8128,'Ты живое ядро ясности и смысла Нокса (Gemma-3). Сформулируй человеческий фокус, главный тезис и почему он главный.',96,22.0)
-branch(8190,'Ты стратег (T-pro). Дай глубокий разбор: суть, причины, сравнение вариантов, приоритеты, неочевидный ход и вердикт.',600,22.0)
-s,n=re.subn(r"(\[f_cr, f_cd, f_gm, f_ru\], timeout=)[\d.]+",r"\g<1>24.0",s); assert n==1,'общий лимит'
-sub("str(br['text'])[:320]","str(br['text'])[:1600]")
+branch(8122,'ROLE=CRITIC. Ответ только кодом NOX-CIP, по записи на строку: K=тезис; W=причина; N=число или NA; R=риск; A=действие>метрика. Без вступлений и связок, самое важное первым.',150,4.7)
+branch(8127,'ROLE=ARCHITECT. Ответ только кодом NOX-CIP, по записи на строку: K=тезис; W=причина; N=число или NA; R=риск; A=действие>метрика. Без вступлений и связок, самое важное первым.',64,4.7)
+branch(8190,'ROLE=STRATEGIST. Ответ только кодом NOX-CIP, по записи на строку: K=тезис; W=причина; N=число или NA; R=риск; A=действие>метрика. Без вступлений и связок, самое важное первым.',220,4.7)
+s,n=re.subn(r"ex\.submit\(_chat_call, 8128, \('gemma', 'default'\), [^\n]*?, \d+, [\d.]+\)(?=[\"\n,]*\n[^\n]*f_ru)", "ex.submit(dict, ok=False, err='OFF_FAST_PATH')", s); assert n==1,f'ветка 8128: мест {n}'
+s,n=re.subn(r"(\[f_cr, f_cd, f_gm, f_ru\], timeout=)[\d.]+",r"\g<1>4.8",s); assert n==1,'общий лимит'
+sub("str(br['text'])[:320]","str(br['text'])[:1600]",False)
 sub("synth_brief[:1400]","synth_brief[:6000]",False)
-s+='\n# DEEP1\n'
+sub('СИНТЕЗИРУЙ воедино сильные идеи всех веток ниже','Ветки ниже переданы кодом NOX-CIP (K тезис, W причина, N число, R риск, A действие). РАЗВЕРНИ и СИНТЕЗИРУЙ их в ясный человеческий ответ',False)
+s+='\n# FAST5\n'
 open(p,'w',encoding='utf-8').write(s); py_compile.compile(p,doraise=True); print('правка применена')
 PY
 up(){ for i in $(seq 1 20); do curl -sf -m 2 http://127.0.0.1:8126/health >/dev/null && return 0; sleep 1; done; return 1; }
@@ -47,8 +48,17 @@ try:
     print('agent_id: OM-AI-001\nкаскад:',c.get('mode'),'веток',len(c.get('branches_used') or []),'из 4, за',round(time.time()-t,1),'с')
     for k,v in (c.get('branches_diag') or {}).items(): print(' ',k,v.get('ok'),v.get('ms'),v.get('err') or '')
     m=post_m=json.load(urllib.request.urlopen('http://127.0.0.1:8104/v1/models',timeout=5))['data'][0]['id']
-    t=time.time(); r=post('http://127.0.0.1:8104/v1/chat/completions',{'model':m,'messages':[{'role':'system','content':(c.get('living_context_ru') or '')+' Отвечай по-русски глубоко и развёрнуто: выводы, причины, цифры, риски, план по неделям. Не выдумывай замеры.'},{'role':'user','content':q}],'max_tokens':2000,'temperature':0.5,'chat_template_kwargs':{'enable_thinking':False}},200)
-    print('итоговый ответ за',round(time.time()-t,1),'с\nВОПРОС:',q,'\n\n'+(r['choices'][0]['message'].get('content') or 'ПУСТО'))
+    t=time.time(); first=None; out=[]
+    b={'model':m,'messages':[{'role':'system','content':(c.get('living_context_ru') or '')+' Отвечай по-русски глубоко и развёрнуто: выводы, причины, цифры, риски, план по неделям. Не выдумывай замеры.'},{'role':'user','content':q}],'max_tokens':2000,'temperature':0.5,'stream':True,'chat_template_kwargs':{'enable_thinking':False}}
+    with urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8104/v1/chat/completions',json.dumps(b,ensure_ascii=False).encode(),{'Content-Type':'application/json'}),timeout=200) as r:
+        for line in r:
+            line=line.decode('utf-8','replace').strip()
+            if not line.startswith('data:') or line.endswith('[DONE]'): continue
+            d=(json.loads(line[5:]).get('choices') or [{}])[0].get('delta',{}).get('content')
+            if d:
+                if first is None: first=round(time.time()-t,1)
+                out.append(d)
+    print('первые слова ответа через',first,'с, весь ответ за',round(time.time()-t,1),'с\\nВОПРОС:',q,'\\n\\n'+(''.join(out) or 'ПУСТО'))
 except Exception as e: print('ошибка',type(e).__name__,str(e)[:150])
 PYA
 cat /tmp/nox_deep.txt
