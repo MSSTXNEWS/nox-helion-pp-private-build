@@ -7,9 +7,12 @@ INV="$ROOT/state/inventory_$TS.txt"; mkdir -p "$ROOT/state"
 { echo "== службы"; supervisorctl status 2>/dev/null | awk '{print $2}' | sort | uniq -c
   echo "== порты"; for p in 8084 8085 8091 8104 8121 8122 8126 8127 8128 8129 8190; do echo "$p=$(curl -s -m 2 -o /dev/null -w '%{http_code}' http://127.0.0.1:$p/health)"; done
   echo "== GPU"; nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader 2>/dev/null
-  echo "== модели: ГиБ | упоминается в настройках | файл"
+  echo "== модели: ГиБ | ссылка (процесс/настройки) | файл. Это НЕ список на удаление"
+  REFS=$( { cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n'
+    find "$ROOT" /etc/supervisor -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.conf' -o -name '*.py' -o -name '*.sh' -o -name '*.json' -o -name '*.env' \) -size -2M ! -path "$ROOT/models/*" ! -path '*/secrets/*' -exec cat {} + 2>/dev/null; } | grep -aoE '[A-Za-z0-9._/-]+' | sort -u )
   find "$ROOT/models" -type f \( -name '*.gguf' -o -name '*.safetensors' \) 2>/dev/null | while read -r f; do
-    u=нет; grep -rqsF --include='*.yaml' --include='*.yml' --include='*.conf' --include='*.py' --include='*.sh' --include='*.json' -- "$(basename "$f")" "$ROOT/config" "$ROOT/services" "$ROOT/ops" /etc/supervisor && u=да
+    d=$(basename "$(dirname "$f")"); b=$(basename "$f"); [ "$b" = model.safetensors ] && b=$d
+    u=не_найдена; grep -qF -- "$b" <<<"$REFS" && u=есть
     echo "$(du -b "$f" | awk '{printf "%.1f", $1/1073741824}') | $u | ${f#$ROOT/}"; done
 } > "$INV"; cat "$INV"
 echo "== патч v134"; git -C "$R" show $REF:server/v134_reviewed.py | python3 - ; V=$?
