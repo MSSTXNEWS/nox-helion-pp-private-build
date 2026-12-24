@@ -79,11 +79,12 @@ document.addEventListener('keydown',e=>{
 });
 /* инструменты чата (поиск, черновик, экспорт, вложения) грузятся после панели: index.html их не подключает */
 function loadTools(){
- const src='x/h05-tools.js?v=1';
- if(document.querySelector('script[data-h05-src="'+src+'"]'))return;
- const s=document.createElement('script');
- s.src=src;s.async=true;s.dataset.h05Src=src;
- document.head.appendChild(s);
+ for(const src of ['x/h05-tools.js?v=3','x/h05-more.js?v=6']){
+  if(document.querySelector('script[data-h05-src="'+src+'"]'))continue;
+  const s=document.createElement('script');
+  s.src=src;s.async=false;s.dataset.h05Src=src;
+  document.head.appendChild(s);
+ }
 }
 function init(){
  const head=mount();

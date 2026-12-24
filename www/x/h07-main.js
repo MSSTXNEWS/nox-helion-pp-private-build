@@ -97,7 +97,7 @@ function gameStudio(b,name){
     const prev=mk('span',{class:'h7-mini','aria-hidden':'true'},L.rows.join('').split('').map(c=>mk('i',{class:c==='#'?'w':c==='E'?'x':''})));
     gallery.append(mk('button',{type:'button','data-tpl':i,class:i===t?'on':'','aria-label':L.n},[mk('b',{text:L.n}),prev]));
   });
-  const tools=mk('div',{class:'m2-bar'},[
+  const tools=mk('div',{class:'h7-tools'},[
     mk('button',{type:'button','data-t':'1',class:'on',text:'Стена'}),
     mk('button',{type:'button','data-t':'2',text:'Выход'}),
     mk('button',{type:'button','data-t':'0',text:'Ластик'}),
@@ -184,7 +184,57 @@ function gameStudio(b,name){
   aiBox(b,'Игры',()=>'Уровень '+(t+1)+' (# стена, E выход, старт в левом верхнем углу, строки по 12 клеток):\n'+rowsText());
   function rowsText(){const a=[];for(let y=0;y<H;y++){let s='';for(let x=0;x<W;x++){const v=g[y*W+x];s+=v===1?'#':v===2?'E':'.'}a.push(s)}return a.join('\n')}
 }
-S['Игры']=gameStudio;
+
+/* ========== Мини-приложения: шахматы (правила chess.js из vendor) и крестики-нолики ========== */
+function miniTabs(b,name){
+  const lvl=mk('div',{}),other=mk('div',{style:'display:grid;gap:10px'});other.hidden=true;
+  const T=[['lvl','Уровни'],['chess','Шахматы'],['xo','Крестики-нолики']];
+  const tabs=mk('div',{class:'h7-tabs',role:'tablist','aria-label':'Мини-приложения'},T.map(([k,n],i)=>mk('button',{type:'button',role:'tab','data-g':k,'aria-selected':i?'false':'true',text:n})));
+  b.textContent='';b.append(tabs,lvl,other);
+  gameStudio(lvl,name);
+  tabs.onclick=e=>{const x=e.target.closest('[data-g]');if(!x)return;e.stopPropagation();
+    [...tabs.children].forEach(c=>c.setAttribute('aria-selected',String(c===x)));
+    lvl.hidden=x.dataset.g!=='lvl';other.hidden=!lvl.hidden;other.textContent='';
+    if(x.dataset.g==='chess')chessApp(other);if(x.dataset.g==='xo')xoApp(other)};
+}
+function chessApp(root){
+  const note=mk('p',{class:'m2-n',role:'status',text:'Загрузка правил…'});root.append(note);
+  import(new URL('vendor/chess/chess.js',document.baseURI).href).then(({Chess})=>{
+    const game=new Chess();try{const p=localStorage.getItem('nox.h7.chess');if(p)game.loadPgn(p)}catch(e){}
+    const G={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};let from=null;
+    const board=mk('div',{class:'h7-board chess',role:'grid','aria-label':'Шахматная доска'});
+    const bar=mk('div',{class:'m2-bar'},[mk('button',{type:'button','data-c':'undo',text:'Отменить ход'}),mk('button',{type:'button','data-c':'new',text:'Новая партия'}),mk('button',{type:'button','data-c':'pgn',text:'Скачать PGN'})]);
+    root.textContent='';root.append(note,board,bar);
+    const keep=()=>{try{localStorage.setItem('nox.h7.chess',game.pgn())}catch(e){}};
+    function draw(){
+      board.textContent='';const to=from?game.moves({square:from,verbose:true}).map(m=>m.to):[];
+      game.board().forEach((row,r)=>row.forEach((c,f)=>{const sq='abcdefgh'[f]+(8-r);
+        const x=mk('button',{type:'button','data-sq':sq,class:((r+f)%2?'d':'')+(sq===from?' on':'')+(to.includes(sq)?' to':''),'aria-label':sq+(c?' '+(c.color==='w'?'белые ':'чёрные ')+c.type:''),text:c?G[c.type]+'\uFE0E':''});
+        if(c)x.style.color=c.color==='w'?'#fff':'#14100d';if(c&&c.color==='w')x.style.textShadow='0 0 3px #000';board.append(x)}));
+      const side=game.turn()==='w'?'белые':'чёрные';
+      note.textContent=game.isCheckmate()?'Мат. Победили '+(game.turn()==='w'?'чёрные':'белые')+'.':game.isDraw()?'Ничья.':'Ход: '+side+(game.isCheck()?' · шах':'')+'. Два игрока на одном устройстве.';
+    }
+    board.onclick=e=>{e.stopPropagation();const x=e.target.closest('[data-sq]');if(!x)return;const sq=x.dataset.sq;
+      if(from){try{game.move({from,to:sq,promotion:'q'});from=null;keep();draw();return}catch(err){}}
+      const p=game.get(sq);from=p&&p.color===game.turn()?sq:null;draw()};
+    bar.onclick=e=>{e.stopPropagation();const k=e.target.closest('button')?.dataset.c;if(!k)return;
+      if(k==='undo')game.undo();if(k==='new'){game.reset()}from=null;
+      if(k==='pgn'&&window.NOXdownload)window.NOXdownload('partiya.pgn','data:text/plain;charset=utf-8,'+encodeURIComponent(game.pgn()));keep();draw()};
+    draw();
+  }).catch(()=>{note.textContent='Нет данных: правила шахмат не загрузились.'});
+}
+function xoApp(root){
+  const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let a=Array(9).fill('');
+  const win=s=>{for(const [x,y,z] of L)if(s[x]&&s[x]===s[y]&&s[x]===s[z])return s[x];return s.every(Boolean)?'=':''};
+  const best=(s,me)=>{const w=win(s);if(w)return{v:w==='='?0:w==='O'?1:-1};let r=null;
+    for(let i=0;i<9;i++)if(!s[i]){s[i]=me;const v=best(s,me==='O'?'X':'O').v;s[i]='';if(!r||(me==='O'?v>r.v:v<r.v))r={v,i}}return r};
+  const note=mk('p',{class:'m2-n',role:'status'}),board=mk('div',{class:'h7-board xo'}),re=mk('button',{type:'button',text:'Новая игра'});
+  root.append(note,board,mk('div',{class:'m2-bar'},[re]));
+  const draw=()=>{board.textContent='';a.forEach((v,i)=>board.append(mk('button',{type:'button','data-i':i,'aria-label':'клетка '+(i+1)+' '+v,text:v})));const w=win(a);note.textContent=w?(w==='='?'Ничья.':w==='X'?'Вы победили.':'Победил браузер.'):'Ваш ход: крестики. Соперник — перебор вариантов в браузере.'};
+  board.onclick=e=>{e.stopPropagation();const x=e.target.closest('[data-i]');if(!x)return;const i=+x.dataset.i;if(a[i]||win(a))return;a[i]='X';if(!win(a))a[best(a,'O').i]='O';draw()};
+  re.onclick=e=>{e.stopPropagation();a=Array(9).fill('');draw()};draw();
+}
+S['Игры']=miniTabs;
 
 /* ========== Сайты и Мобильные приложения: блок ИИ поверх функций rdy.js ========== */
 function addAiOnce(b,name){

@@ -5,6 +5,7 @@
 const D=document,W=window;
 const byId=i=>D.getElementById(i);
 const layers=[
+ {open:()=>!!D.querySelector('dialog.h4-sheet[open]'),close:()=>[...D.querySelectorAll('dialog.h4-sheet[open]')].pop()?.close()},
  {open:()=>!!byId('keys'),close:()=>byId('keys')?.remove()},
  {open:()=>{const p=byId('pal');return!!p&&!p.hidden},close:()=>{const p=byId('pal');if(p)p.hidden=true}},
  {open:()=>D.body.classList.contains('menus'),close:()=>D.body.classList.remove('menus')},
@@ -17,7 +18,7 @@ const layers=[
 const top=()=>layers.find(l=>l.open())||null;
 let pushed=false,skip=false;
 const sync=()=>{const open=!!top();if(open&&!pushed){history.pushState({nox:1},'');pushed=true}else if(!open&&pushed){pushed=false;skip=true;history.back()}};
-new MutationObserver(sync).observe(D.body,{attributes:true,attributeFilter:['class','hidden'],subtree:true});
+new MutationObserver(sync).observe(D.body,{attributes:true,attributeFilter:['class','hidden','open'],subtree:true});
 W.addEventListener('popstate',()=>{if(skip){skip=false;return}if(!pushed)return;pushed=false;const t=top();if(t)t.close();sync()});
 /* Esc: закрыть один верхний слой; дальше обработчики не получают нажатие */
 W.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const t=top();if(!t)return;t.close();e.stopImmediatePropagation();e.preventDefault();sync()},true);

@@ -188,13 +188,21 @@ function videoStudio(b,name){
   const save=()=>{sh('vid.clips',st.clips);sh('vid.subs',st.subs);sh('vid.marks',st.marks);sh('vid.in',st.inT);sh('vid.out',st.outT)};
   const total=()=>Math.max(30,...st.clips.map(c=>c.start+c.dur+5),...st.subs.map(c=>c.e+5));
   const media=mkE('video',{controls:'',preload:'metadata',class:'h7m-vid','aria-label':'Предпросмотр видео'});
+  media.hidden=true; /* пустой серый плеер не показываем, пока файл не открыт */
   const tShow=mkE('span',{class:'h7m-tc',text:tcFrames(0)});
   const info1=info('Пробел — пуск, ←/→ — кадр (Shift — секунда), I и O — метки входа и выхода, M — маркер кадра.');
   const lanes={V1:mkE('div',{class:'h7m-lane'}),S1:mkE('div',{class:'h7m-lane'}),A1:mkE('div',{class:'h7m-lane'})};
   const row=(n,l)=>mkE('div',{class:'h7m-row'},[mkE('b',{text:n}),l]);
   const seekAt=(lane)=>lane.addEventListener('click',e=>{const r=lane.getBoundingClientRect();seek((e.clientX-r.left)/r.width*total())});
   Object.values(lanes).forEach(seekAt);
-  const tl=mkE('div',{class:'h7m-tl'},[row('V1',lanes.V1),row('S1',lanes.S1),row('A1',lanes.A1)]);
+  /* волна звука выбранного файла — WaveSurfer из vendor */
+  const waveBox=mkE('div',{class:'h7m-wave','aria-label':'Волна звука'});let ws=null;
+  function wave(f){if(ws){ws.destroy();ws=null}waveBox.textContent='';
+    if(window.NOXneed)window.NOXneed('wavesurfer/wavesurfer.min.js').then(()=>{if(!root.isConnected||file!==f)return;
+      ws=window.WaveSurfer.create({container:waveBox,height:56,waveColor:'#8a5a34',progressColor:'#ff9d3d',media});
+      ws.on('error',()=>{waveBox.textContent='Нет данных: звуковую дорожку файла прочитать не удалось.'})}).catch(()=>{waveBox.textContent='Нет данных: волна не построена.'})}
+  if(window.NOXclean)window.NOXclean(()=>{ws&&ws.destroy()});
+  const tl=mkE('div',{class:'h7m-tl'},[row('V1',lanes.V1),row('S1',lanes.S1),row('A1',lanes.A1),waveBox]);
 
   function drawTL(){
     const T=total();heads=[];
@@ -226,7 +234,7 @@ function videoStudio(b,name){
   fin.onchange=()=>{
     const f=fin.files[0];if(!f)return;
     if(url)URL.revokeObjectURL(url);
-    url=URL.createObjectURL(f);media.src=url;file=f;t=0;playing=false;
+    url=URL.createObjectURL(f);media.src=url;media.hidden=false;file=f;wave(f);t=0;playing=false;
     info1.textContent='Видео с вашего устройства: '+f.name+'. Файл никуда не отправляется.';
     showT();
   };
@@ -343,6 +351,13 @@ function videoStudio(b,name){
   );
   drawClips();drawSubs();drawMarks();drawTL();
   aiFor(root,name);
+  /* проверка субтитров: длина строки, пересечения, скорость чтения; громкость и C2PA без инструментов не считаются */
+  const qcOut=mkE('div',{class:'m2-rows',role:'status'});
+  root.append(bar([btn('Проверить субтитры (QC)',()=>{const a=[...st.subs].sort((x,y)=>x.s-y.s),bad=[];
+    a.forEach((c,i)=>{const n=i+1,len=Math.max(...c.t.split('\n').map(l=>l.length)),cps=c.t.replace(/\s+/g,' ').length/Math.max(.1,c.e-c.s);
+      if(len>42)bad.push('реплика '+n+': строка '+len+' знаков (норма до 42)');if(cps>17)bad.push('реплика '+n+': '+cps.toFixed(0)+' зн/с (норма до 17)');if(a[i+1]&&a[i+1].s<c.e)bad.push('реплики '+n+' и '+(n+1)+' пересекаются')});
+    qcOut.textContent=!a.length?'Реплик нет: проверять нечего.':bad.length?'Замечаний '+bad.length+': '+bad.slice(0,10).join('; '):'Замечаний нет, реплик проверено: '+a.length+'.';
+  })]),qcOut,info('Громкость (LUFS) и C2PA: нет данных — нужен сервер.'));
   root.dataset.studio='video';
 }
 
@@ -496,7 +511,7 @@ function dataStudio(b,name){
   const table=mkE('table',{class:'h7m-tbl'});
   const cv=mkE('canvas',{class:'m2-cv',width:'600',height:'300','aria-label':'Диаграмма'});
   const colSel=mkE('select',{'aria-label':'Числовой столбец'});
-  const kindSel=mkE('select',{'aria-label':'Тип диаграммы'},[mkE('option',{value:'bar',text:'Столбцы'}),mkE('option',{value:'line',text:'Линия'})]);
+  const kindSel=mkE('select',{'aria-label':'Тип диаграммы'},[mkE('option',{value:'bar',text:'Столбцы'}),mkE('option',{value:'line',text:'Линия'}),mkE('option',{value:'pie',text:'Круг'})]);
   const info1=info('Первая строка — заголовки. Запятая разделяет поля, кавычки — для полей с запятой.');
   const fileIn=mkE('input',{type:'file',accept:'.csv,text/csv','aria-label':'Открыть CSV'});
   fileIn.onchange=()=>{
@@ -539,7 +554,7 @@ function dataStudio(b,name){
     const thead=mkE('tr',{},head.map(h=>mkE('th',{text:h})));
     table.append(mkE('thead',{},[thead]));
     table.append(mkE('tbody',{},body.slice(0,50).map(r=>mkE('tr',{},head.map((_,j)=>mkE('td',{text:r[j]!==undefined?r[j]:''}))))));
-    draw(head,body,vals);
+    if(chart)plot(body,vals);else draw(head,body,vals);
   }
   function draw(head,body,vals){
     const g=cv.getContext('2d'),W=cv.width,H=cv.height,pd=30;
@@ -562,6 +577,21 @@ function dataStudio(b,name){
     const step=Math.max(1,Math.ceil(60/bw));
     body.forEach((r,i)=>{if(i%step===0)g.fillText(String(r[0]||'').slice(0,8),pd+i*bw,H-8)});
   }
+  let chart=null;
+  function plot(body,vals){
+    const pie=kind==='pie',names=body.map(r=>String(r[0]||''));
+    chart.setOption({backgroundColor:'transparent',color:['#ff9d3d','#c2571c','#e9dccb','#8a5a34','#ffc46b'],tooltip:{},grid:{left:40,right:12,top:16,bottom:30},
+      xAxis:pie?{show:false}:{type:'category',data:names},yAxis:pie?{show:false}:{type:'value'},
+      series:[{type:kind,radius:'68%',data:vals.map((v,i)=>({name:names[i],value:isNaN(v)?null:v}))}]},true);
+  }
+  if(window.NOXneed)window.NOXneed('echarts/echarts.min.js').then(()=>{
+    if(!root.isConnected||!window.echarts)return;
+    const box=mkE('div',{class:'h7m-chart',role:'img','aria-label':'Диаграмма'});cv.replaceWith(box);
+    chart=window.echarts.init(box,'dark');
+    const ro=new ResizeObserver(()=>box.clientWidth&&chart.resize());ro.observe(box);
+    if(window.NOXclean)window.NOXclean(()=>{ro.disconnect();chart.dispose()});
+    recalc();
+  }).catch(()=>{});
   colSel.onchange=()=>{col=+colSel.value;recalc()};
   kindSel.onchange=()=>{kind=kindSel.value;recalc()};
   ta.addEventListener('input',()=>{clearTimeout(ta._t);ta._t=setTimeout(recalc,200)});
@@ -595,7 +625,12 @@ function threeStudio(b,name){
   let sel=0,rx=-0.4,ry=0.6,drag=null;
   const cv=mkE('canvas',{class:'m2-cv dark',width:'960',height:'460','aria-label':'Объёмная модель'});
   const list=mkE('select',{'aria-label':'Объект сцены'});
-  const info1=info('Тяните мышью по холсту — вращение. Отдельно — три библиотеки: см. HOLD ниже.');
+  const info1=info('Тяните по холсту — вращение.');
+  let gl=null;
+  const matSel=mkE('select',{'aria-label':'Материал объекта'},[['matte','Матовый'],['metal','Металл'],['glass','Стекло'],['wire','Каркас']].map(([v,t])=>mkE('option',{value:v,text:t})));
+  matSel.onchange=()=>{if(objs[sel]){objs[sel].m=matSel.value;save();draw()}};
+  const view3=(x,y,z)=>{if(gl)gl.view(x,y,z);else{rx=y>1?-1.55:-0.4;ry=0;draw()}};
+  const snap=()=>{if(window.NOXdownload)window.NOXdownload('scene.png',gl?gl.png():cv.toDataURL('image/png'))};
   const sl=(label,min,max,step,key)=>{
     const r=mkE('input',{type:'range',min:String(min),max:String(max),step:String(step),'aria-label':label});
     r.oninput=()=>{if(objs[sel]){objs[sel][key]=+r.value;save();draw()}};
@@ -610,7 +645,7 @@ function threeStudio(b,name){
     objs.forEach((o,i)=>list.append(mkE('option',{value:String(i),text:(i+1)+'. '+MESH_NAME[o.t],selected:i===sel?'selected':null})));
     list.value=String(sel);
     const o=objs[sel];
-    if(o){sX.r.value=o.x;sY.r.value=o.y;sS.r.value=o.s;color.value=o.c}
+    if(o){sX.r.value=o.x;sY.r.value=o.y;sS.r.value=o.s;color.value=o.c;matSel.value=o.m||'matte'}
   }
   list.onchange=()=>{sel=+list.value;syncSel();draw()};
   const add=t=>{objs.push({t,x:0,y:0,z:0,s:1,c:'#e8792b'});sel=objs.length-1;save();syncSel();draw()};
@@ -625,6 +660,7 @@ function threeStudio(b,name){
     return [cv.width/2+x1*k,cv.height/2-y1*k];
   };
   function draw(){
+    if(gl){gl.draw();return}
     const g=cv.getContext('2d');
     g.clearRect(0,0,cv.width,cv.height);
     g.lineJoin='round';
@@ -654,9 +690,52 @@ function threeStudio(b,name){
       })]),
     info1,list,
     bar([sX.el,sY.el,sS.el]),
-    cv,
-    holdNote('three.js (полная 3D-сцена)','библиотека three нет в vendor/, запрос к H01 отправлен')
+    mkE('div',{class:'h7m-3d'},[cv]),
+    bar([mkE('label',{},['Материал ',matSel]),btn('Вид спереди',()=>view3(0,0.6,7)),btn('Вид сверху',()=>view3(0,8,0.01)),btn('Снимок PNG',snap)])
   );
+  /* полная сцена на three.js (vendor/three): свет, тени, материалы, вращение и щипок (OrbitControls). Без WebGL остаётся проволочный вид */
+  Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]).then(([T,C])=>{
+    if(!root.isConnected)return;
+    const rn=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+    rn.setPixelRatio(Math.min(2,(window.OPT&&window.OPT.dpr)||devicePixelRatio||1));rn.shadowMap.enabled=true;rn.toneMapping=T.ACESFilmicToneMapping;
+    const scene=new T.Scene();scene.background=new T.Color('#14110f');
+    const cam=new T.PerspectiveCamera(42,2,.1,100);cam.position.set(3.5,2.8,5);
+    scene.add(new T.HemisphereLight('#ffe6c4','#1a120c',1.3));
+    const sun=new T.DirectionalLight('#ffcf94',2.6);sun.position.set(4,7,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+    const floor=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshStandardMaterial({color:'#2a211a',roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.6;floor.receiveShadow=true;scene.add(floor);
+    const grid=new T.GridHelper(30,30,'#5a4636','#3a2e24');grid.position.y=-1.59;scene.add(grid);
+    const group=new T.Group();scene.add(group);
+    const el=rn.domElement;el.className='h7m-gl';el.setAttribute('aria-label','Объёмная модель');el.style.touchAction='none';
+    cv.replaceWith(el);
+    const ctl=new C.OrbitControls(cam,el);ctl.minDistance=2;ctl.maxDistance=20;
+    const render=()=>rn.render(scene,cam);ctl.addEventListener('change',render);
+    const size=()=>{const w=el.parentElement&&el.parentElement.clientWidth;if(!w)return;const h=Math.round(Math.max(260,Math.min(520,w*.75)));rn.setSize(w,h,false);el.style.width=w+'px';el.style.height=h+'px';cam.aspect=w/h;cam.updateProjectionMatrix();render()};
+    const MAT={matte:{roughness:.85,metalness:0},metal:{roughness:.28,metalness:.9},glass:{roughness:.08,metalness:.1,transparent:true,opacity:.45},wire:{wireframe:true}};
+    gl={render,view(x,y,z){cam.position.set(x,y,z);ctl.target.set(0,0,0);ctl.update();render()},
+      png(){render();return el.toDataURL('image/png')},
+      draw(){
+        group.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose()});group.clear();
+        objs.forEach((o,i)=>{
+          const m=MESH[o.t],w=transform3(o),pos=[];
+          const ce=w.reduce((a,p)=>[a[0]+p[0]/w.length,a[1]+p[1]/w.length,a[2]+p[2]/w.length],[0,0,0]);
+          m.f.forEach(f=>{for(let k=1;k<f.length-1;k++){
+            const t=[w[f[0]],w[f[k]],w[f[k+1]]];
+            const u=[0,1,2].map(j=>t[1][j]-t[0][j]),v=[0,1,2].map(j=>t[2][j]-t[0][j]);
+            const nr=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+            if([0,1,2].reduce((a,j)=>a+nr[j]*(t[0][j]-ce[j]),0)<0)t.reverse();
+            t.forEach(p=>pos.push(...p));
+          }});
+          const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
+          const mesh=new T.Mesh(geo,new T.MeshStandardMaterial(Object.assign({color:o.c,flatShading:true,side:T.DoubleSide},MAT[o.m]||MAT.matte)));
+          mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+          if(i===sel)group.add(new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:'#ffd9a0'})));
+        });
+        render();
+      }};
+    info1.textContent='Тяните — вращение, два пальца — масштаб и сдвиг. Сцена three.js считается в браузере.';
+    const ro=new ResizeObserver(size);ro.observe(el.parentElement);size();gl.draw();
+    if(window.NOXclean)window.NOXclean(()=>{ro.disconnect();ctl.dispose();rn.dispose();rn.forceContextLoss();gl=null});
+  }).catch(e=>{console.warn('3D: нет WebGL',e);info1.textContent='WebGL недоступен: показан проволочный вид. Тяните по холсту — вращение.'});
   syncSel();draw();
   aiFor(root,name);
   root.dataset.studio='3d';

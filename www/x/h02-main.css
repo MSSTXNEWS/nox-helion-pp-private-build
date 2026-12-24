@@ -45,3 +45,10 @@ body.h2m-t #mt,body.h2m-b #mb{transform:none;visibility:visible}
 #pal .h2chips .h2tg{margin-left:auto;color:#a9a39b}
 /* шапка панели категорий — тоже <header>: общие стили шапки сайта уносили поиск и ✕ за край */
 #h2cat .h2c-h{position:static;transform:none;height:auto;flex:none;padding:0;border:0;background:none!important}
+/* телефон: контент не просвечивает под шапкой */
+@media(max-width:700px){body::before{content:"";position:fixed;left:0;right:0;top:0;height:60px;background:linear-gradient(#0c0b0a 78%,#0c0b0a00);z-index:46;pointer-events:none}body.light::before{background:linear-gradient(#f7f0e1 78%,#f7f0e100)}}
+/* R2-MOB-03: цели ≥44 и подписи ≥11 на телефоне */
+@media(max-width:700px){#dash :is(.m2-sets button,.d2-bar button){min-height:44px!important}#dash small{font-size:11px!important}}
+/* R2-NAV-03: шапка сжимается после прокрутки */
+#trust{transition:padding .2s,transform .2s;transform-origin:top right}body.h2-compact #trust{padding:1px;transform:scale(.92)}
+#ml .h2-grp{margin:10px 0 4px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}#ml .h2-g button{display:block;width:100%;min-height:40px;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:0 8px}#ml .h2-g summary{min-height:40px;display:flex;align-items:center;cursor:pointer}

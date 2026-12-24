@@ -55,7 +55,7 @@ function open(t){close();const n=name(t);menu=document.createElement('div');menu
   if(k==='ask'){window.go('reso');const i=document.querySelector('#reso form.ask input');if(i){i.value=n+': ';setTimeout(()=>i.focus(),300)}}
   if(k==='fav'){let v=fav();v=v.includes(n)?v.filter(z=>z!==n):[n,...v];try{localStorage.setItem('nox.pg.fav',JSON.stringify(v))}catch(e){}}};
  menu.querySelector('button').focus()}
-document.addEventListener('pointerdown',e=>{const t=e.target.closest(SEL);fired=false;if(!t||e.button)return;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{fired=true;open(t)},550)},true);
+document.addEventListener('pointerdown',e=>{const t=e.target.closest(SEL);fired=false;if(!t||e.button)return;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{fired=true;open(t)},400)},true);
 document.addEventListener('pointermove',e=>{if(timer&&Math.hypot(e.clientX-x,e.clientY-y)>10)clearTimeout(timer)},true);
 ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,()=>clearTimeout(timer),true));
 /* отпускание после долгого нажатия не должно открывать плитку */

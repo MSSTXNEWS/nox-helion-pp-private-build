@@ -47,3 +47,10 @@ animejs, boardgame, chess, cm-chessboard, cytoscape, diff, diff2html, docx, epub
 | cropperjs | cropperjs 1.6.2 | MIT, `LICENSE` | `cropper.min.js`, `cropper.min.css` | Фото: кадрирование | |
 | exifr | exifr 7.1.3 | MIT, `LICENSE` | `exifr.js` (dist/full.umd.js) | Фото: сведения о файле | |
 | qrcode-generator | qrcode-generator 2.0.4 | MIT, `LICENSE.txt` создан | `qrcode.js` | Дизайнер: слой QR | |
+- mermaid 11.17.2 (MIT): mermaid/mermaid.min.js — «Построить из текста» в схемах
+- chess.js 1.4.0 (BSD-2-Clause): chess/chess.js — правила шахмат в студии «Игры»
+- gridstack 12.6.0 (MIT): gridstack/ — перетаскиваемые панели «Мостика»
+- three 0.188.0 (MIT): addons/controls/OrbitControls.js — 3D-студия
+
+| cytoscape | 3.35.1 | MIT | dist/cytoscape.min.js | граф связей (R1-FUN-02), x/h03-home.js |
+| html-to-image | 1.11.13 (в листе указана 2.3.3: в ней нет dist-сборки) | MIT | dist/html-to-image.js | ответ → PNG (R2-CHAT-14), x/h05-more.js |

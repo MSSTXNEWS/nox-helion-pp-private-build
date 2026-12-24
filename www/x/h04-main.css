@@ -19,3 +19,14 @@ dialog.h4-sheet:not([open]){display:none}
 @media(min-width:1025px){
  dialog.h4-sheet{left:50%;right:auto;width:min(640px,calc(100% - 48px));translate:-50% 0;border-radius:16px;bottom:24px;max-height:88dvh}
 }
+/* стили шапки и карточек сайта не должны ломать лист */
+dialog.h4-sheet{background:#171513!important;color:#ece8e2!important;z-index:80;border:1px solid #ff8a3d55}
+body.light dialog.h4-sheet{background:#fbf6ea!important;color:#1d1610!important}
+dialog.h4-sheet header.h4-head{position:static!important;background:none!important;height:auto!important;width:auto!important;inset:auto!important;transform:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+/* H04: панель «Приложение», очередь, обновление */
+.h4-appb{width:100%;min-height:48px;margin:10px 0 0;border-radius:12px;border:1px solid #ff8a3d55;background:#171513cc;color:#ece8e2;font-weight:600}.h4-appb svg,.h4-app button svg{display:none}
+.h4-app h3{margin:14px 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}.h4-app button{min-height:44px;width:100%;margin:4px 0;border-radius:10px;border:1px solid #ff8a3d55;background:transparent;color:inherit;font-size:15px}
+.h4-cores{display:grid;grid-template-columns:1fr 1fr;gap:6px}.h4-cores button{margin:0;font-size:12px}
+.h4-qr img{display:block;margin:8px auto;width:200px;height:200px;image-rendering:pixelated;background:#fff;border-radius:8px}
+.h4-queue,.h4-update{position:fixed;left:10px;bottom:calc(var(--dockh,100px) + 8px);z-index:41;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #ff8a3d;background:#171513;color:#ffb27a;font-weight:700}.h4-queue[hidden]{display:none}
+.h4-update{bottom:calc(var(--dockh,100px) + 60px)}

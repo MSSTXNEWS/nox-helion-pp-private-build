@@ -87,10 +87,19 @@ function runSearch(q){
 }
 
 /* ---------- экспорт MD / JSON (PDF пока не подключён) ---------- */
+function exportPdf(turns,stamp){
+ const need=window.NOXneed;
+ if(!need){say('PDF: загрузчик библиотек недоступен.');return}
+ need('pdfmake/pdfmake.min.js').then(()=>need('pdfmake/vfs_fonts.js')).then(()=>{
+  window.pdfMake.createPdf({content:[{text:'Чат NOX · '+stamp,style:'h'},...turns.flatMap(t=>[{text:t.role==='user'?'Вы':'NOX',bold:true,margin:[0,10,0,2]},{text:t.content}])],styles:{h:{fontSize:15,bold:true}}}).download('nox-chat-'+stamp+'.pdf');
+  say('Экспорт PDF: реплик '+turns.length+'.');
+ }).catch(()=>say('PDF: библиотека не загрузилась.'));
+}
 function exportChat(kind){
  const turns=H.getTurns?H.getTurns():[];
  if(!turns.length){say('В этом чате пока нет реплик для экспорта.');return}
  const stamp=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+ if(kind==='pdf')return exportPdf(turns,stamp);
  let body,type,ext;
  if(kind==='md'){
   body='# Чат NOX · '+stamp+'\n\n'+turns.map(t=>(t.role==='user'?'**Вы:**':'**NOX:**')+'\n\n'+t.content).join('\n\n---\n\n')+'\n';
@@ -133,25 +142,33 @@ function actBar(msg,items){
   const b=el('button','',label);
   b.type='button';
   if(aria)b.setAttribute('aria-label',aria);
-  b.addEventListener('click',fn);
+  b.dataset.h5=fn;
   bar.appendChild(b);
  });
  msg.appendChild(bar);
 }
+/* кнопки без собственных обработчиков: работают и после смены диалога или перезагрузки (делегирование в h05-more.js) */
 H.afterAnswer=(ai,buf,state)=>{
  const raw=ai.dataset.raw!=null?ai.dataset.raw:String(buf||'');
- if(!raw)return;
- actBar(ai,[
-  ['Копировать',()=>copyText(raw),'Копировать ответ'],
-  ['Цитата',()=>putInInput(raw.split('\n').map(l=>'> '+l).join('\n')+'\n\n'),'Вставить ответ в поле как цитату']
- ]);
+ const items=[['↻ Ещё раз','again','Повторить ответ']];
+ if(raw){
+  items.unshift(['Копировать','copy','Копировать ответ'],['Цитата','quote','Вставить ответ в поле как цитату']);
+  items.push(['Ветка','branch','Новая ветка от этого ответа'],['Слух','speak','Прочитать вслух'],['В заметку','note','Добавить в блокнот']);
+  if(state==='STOPPED')items.push(['Продолжить','cont','Продолжить прерванный ответ']);
+  const v=JSON.parse(ai.dataset.vars||'[]');
+  if(v.length)items.push(['‹ Вариант '+(v.length+1)+'/'+(v.length+1),'var','Показать другой вариант'],['Сравнить','diff','Сравнить варианты']);
+ }
+ actBar(ai,items);
 };
-H.afterUser=(me,v)=>{
+H.afterUser=me=>{
  actBar(me,[
-  ['Копировать',()=>copyText(v),'Копировать сообщение'],
-  ['В поле',()=>putInInput(v),'Вернуть сообщение в поле для правки']
+  ['Копировать','copy','Копировать сообщение'],
+  ['Правка','edit','Изменить и отправить веткой'],
+  ['Ветка','branch','Новая ветка от этого сообщения']
  ]);
 };
+H.put=putInInput;
+H.copy=copyText;
 
 /* ---------- вложения: только интерфейс, отправка заблокирована (HOLD) ---------- */
 let chipsEl=null;
@@ -160,6 +177,7 @@ function renderChips(){
  chipsEl.textContent='';
  ATT.forEach((f,idx)=>{
   const c=el('span','h05-chip',f.name+' · '+Math.round(f.size/1024)+' КБ');
+  if(f.thumb){const im=el('img','h05-thumb');im.src=f.thumb;im.alt='';c.prepend(im)}
   const x=el('button','',String.fromCharCode(0x00d7));
   x.type='button';
   x.setAttribute('aria-label','Убрать файл '+f.name);
@@ -173,9 +191,24 @@ function addFiles(list){
  for(const f of list){
   if(ATT.length>=MAX_FILES){say('Не больше '+MAX_FILES+' файлов в одном сообщении.');break}
   if(f.size>MAX_FILE){say('Файл «'+f.name+'» больше 25 МБ и не добавлен.');continue}
-  ATT.push({name:f.name,size:f.size,type:f.type||''});
+  const rec={name:f.name||'вставка.png',size:f.size,type:f.type||'',file:f};
+  ATT.push(rec);
+  if(/^image\//.test(rec.type))shrink(rec);
  }
  renderChips();
+}
+/* фото до 2 МБ, длинная сторона 2048; перерисовка убирает EXIF. Ничего не отправляется. */
+async function shrink(rec){
+ try{
+  const bm=await createImageBitmap(rec.file,{imageOrientation:'from-image'});
+  const k=Math.min(1,2048/Math.max(bm.width,bm.height));
+  const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+  c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close();
+  let q=.9,b;do{b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));q-=.15}while(b&&b.size>2*1024*1024&&q>.3);
+  if(!b)return;
+  rec.file=b;rec.size=b.size;rec.type='image/jpeg';rec.thumb=URL.createObjectURL(b);
+  if(ATT.includes(rec))renderChips();
+ }catch(e){}
 }
 
 /* ---------- монтирование панели ---------- */
@@ -203,7 +236,19 @@ function mount(){
  const file=el('input','');
  file.type='file';file.multiple=true;file.hidden=true;
  file.setAttribute('aria-hidden','true');
- bar.append(search,count,prev,next,mdBtn,jsBtn,attBtn,file);
+ const pdfBtn=el('button','','Экспорт PDF');
+ pdfBtn.type='button';pdfBtn.addEventListener('click',()=>exportChat('pdf'));
+ const camBtn=el('button','','Камера');
+ camBtn.type='button';
+ const cam=el('input','');
+ cam.type='file';cam.accept='image/*';cam.setAttribute('capture','environment');cam.hidden=true;
+ camBtn.addEventListener('click',()=>cam.click());
+ cam.addEventListener('change',()=>{addFiles(cam.files||[]);cam.value=''});
+ bar.append(search,count,prev,next,mdBtn,jsBtn,pdfBtn,attBtn,camBtn,file,cam);
+ /* вставка из буфера и перетаскивание в колонку чата */
+ col.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();addFiles(f)}});
+ col.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()});
+ col.addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])];if(f.length){e.preventDefault();addFiles(f)}});
  chipsEl=el('div','h05-chips');
  chipsEl.hidden=true;
  log.before(bar);
@@ -225,12 +270,12 @@ function mount(){
  /* отправка с вложениями блокируется: сервер загрузки не подключён, текст не уходит, файлы остаются в списке */
  if(H.send&&!H.send._h05tools){
   const orig=H.send;
-  const wrapped=function(text){
+  const wrapped=function(text,opt){
    if(ATT.length){
     say('Вложения не отправлены: загрузка файлов на сервер не подключена (HOLD). Уберите файлы или дождитесь связи.');
     return false;
    }
-   const ok=orig.call(this,text);
+   const ok=orig.call(this,text,opt);
    if(ok)clearDraft();
    return ok;
   };

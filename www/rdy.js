@@ -223,17 +223,21 @@ const SITE={'Сайты':[['Лендинг','helion',()=>hero('Название 
 'Мобильные приложения':[['Лента','e_new',()=>hero('Лента','e_new')+cards(['Запись'])+cards(['Запись'])+BLOCKS()[7][1]],['Профиль','e_mind',()=>`<section class="s"><img src="${IMG('e_mind')}" alt=""><h2>Имя</h2></section>`+cards(['Настройки','История'])+BLOCKS()[7][1]],['Чат','e_voice',()=>'<section class="s"><div class="c">Привет</div><br><div class="c">Ответ</div><input placeholder="Сообщение"></section>'+BLOCKS()[7][1]],['Вход','e_install',()=>'<section class="s" style="padding-top:80px"><h1>Вход</h1><input placeholder="Почта"><a class="btn" href="#">Дальше</a></section>']]};
 function site(b,name){const mob=name==='Мобильные приложения';boot(b,['grapesjs/grapes.min.css','grapesjs/grapes.min.js'],()=>{
  const key='nox.r.gjs.'+name,T=SITE[name];let fresh=!localStorage.getItem(key);
- b.innerHTML=bar('<button data-a="save">Скачать .html</button><button data-a="see">Предпросмотр</button><button data-a="undo">Отменить</button><button data-a="redo">Вернуть</button><button data-a="del">Убрать блок</button>'+(mob?'':'<button data-d="Desktop">Компьютер</button><button data-d="Mobile portrait">Телефон</button>'))+tpls(T.map(t=>[t[0],t[1]]))+'<p class="m2-n">Нажмите на значок «квадраты», чтобы добавить блок; нажмите на элемент в холсте, чтобы править. Публикация и сборка APK ждут сервер.</p><div class="rd-gjs"></div><iframe title="Предпросмотр" sandbox hidden></iframe>';
- const ed=grapesjs.init({container:q(b,'.rd-gjs'),height:'520px',width:'auto',telemetry:false,cssIcons:'',noticeOnUnload:false,storageManager:{type:'local',autosave:true,autoload:true,stepsBeforeSave:1,options:{local:{key}}},blockManager:{blocks:BLOCKS().map(([label,content],i)=>({id:'b'+i,label,content}))},...(mob?{deviceManager:{default:'phone',devices:[{id:'phone',name:'Телефон',width:'375px'}]}}:{})});
+ b.innerHTML=bar('<button data-a="save">Скачать .html</button><button data-a="see">Предпросмотр</button><button data-a="undo">Отменить</button><button data-a="redo">Вернуть</button><button data-a="del">Убрать блок</button>'+(mob?'':'<button data-d="Desktop">Компьютер</button><button data-d="Mobile portrait">Телефон</button>'))+tpls(T.map(t=>[t[0],t[1]]))+'<p class="m2-n">Блоки: перетащите из боковой панели (на телефоне — кнопка «Блоки и стиль»); нажмите на элемент в холсте, чтобы править. Публикация и сборка APK ждут сервер.</p><div class="rd-gjs"></div><iframe title="Предпросмотр" sandbox hidden></iframe>';
+ const ed=grapesjs.init({i18n:{locale:'ru',detectLocale:false,messagesAdd:{ru:{deviceManager:{device:'Экран',devices:{desktop:'Компьютер',tablet:'Планшет',mobileLandscape:'Телефон боком',mobilePortrait:'Телефон'}},styleManager:{empty:'Выберите элемент, чтобы менять стиль'},traitManager:{empty:'Выберите элемент'},blockManager:{labels:{},categories:{}},selectorManager:{label:'Классы',selected:'Выбрано',emptyState:'— состояние —'}}}},container:q(b,'.rd-gjs'),height:'520px',width:'auto',telemetry:false,cssIcons:'',noticeOnUnload:false,storageManager:{type:'local',autosave:true,autoload:true,stepsBeforeSave:1,options:{local:{key}}},blockManager:{blocks:BLOCKS().map(([label,content],i)=>({id:'b'+i,label,content}))},...(mob?{deviceManager:{default:'phone',devices:[{id:'phone',name:'Телефон',width:'375px'}]}}:{})});
  /* быстрое закрытие: пока GrapesJS дорисовывается, destroy и отсоединённый iframe дают pageerror (lastComponent, body),
     поэтому молодой редактор не уничтожаем, а оставляем сборщику мусора */
  let ready=false,gone=false,born=Date.now();
  clean(()=>{gone=true;if(ready){try{ed.store()}catch(e){}}if(ready&&Date.now()-born>3000){try{ed.destroy()}catch(e){}}});
  /* сначала стили, потом блоки: setStyle после setComponents стирал фон шапки из inline-style */
  const use=i=>{ed.setStyle(CSS);ed.setComponents(T[i][2]())};
+ /* телефон: боковая панель стилей и блоков открывается кнопкой, холст во всю ширину */
+ const side=document.createElement('button');side.type='button';side.dataset.a='side';side.textContent='Блоки и стиль';side.setAttribute('aria-pressed','false');
+ if(matchMedia('(max-width:700px)').matches){q(b,'.rd-gjs').classList.add('h6-narrow');q(b,'.m2-bar,.rf-rail')?.prepend(side)}
  ed.on('load',()=>{if(gone)return;ready=true;if(fresh)use(0)});
  const page=()=>`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${ed.getCss()}</style>${ed.getHtml()}`;
  b.onclick=e=>{const x=e.target.closest('button');if(!x||x.closest('.rd-gjs'))return;const s=x.dataset,f=q(b,':scope>iframe');
+  if(s.a==='side'){const on=q(b,'.rd-gjs').classList.toggle('h6-side');x.setAttribute('aria-pressed',String(on));if(on)ed.Panels.getButton('views','open-blocks')?.set('active',true);ed.refresh()}
   if(s.tpl)use(+s.tpl);if(s.d)ed.setDevice(s.d);
   if(s.a==='undo')ed.UndoManager.undo();if(s.a==='redo')ed.UndoManager.redo();if(s.a==='del')ed.getSelected()?.remove();
   if(s.a==='save')dl(mob?'ekran.html':'sait.html',textUrl(page(),'text/html'));
@@ -243,21 +247,68 @@ function site(b,name){const mob=name==='Мобильные приложения'
 /* ===== Код: Monaco ===== */
 const SAMPLES=[['Числа','server','<h2>Квадраты</h2>\n<p id="o"></p>\n<script>\n  o.textContent = [1,2,3].map(n => n*n).join(", ");\n<\/script>'],['Часы','e_tasks2','<h1 id="t"></h1>\n<script>\n  setInterval(() => t.textContent = new Date().toLocaleTimeString(), 500);\n<\/script>'],['Анимация','e_music','<canvas id="c" width="300" height="150"></canvas>\n<script>\n  const g = c.getContext("2d"); let x = 0;\n  (function f(){ g.clearRect(0,0,300,150); g.fillStyle="#ff9d3d"; g.fillRect(x=(x+2)%300,60,30,30); requestAnimationFrame(f) })();\n<\/script>'],['Форма','e_new','<input id="i" placeholder="Имя"> <button onclick="o.textContent=\'Привет, \'+i.value">Ок</button>\n<p id="o"></p>']];
 function code(b){boot(b,['monaco/vs/loader.js'],()=>{
- b.innerHTML=bar('<button data-a="run">Запустить на сервере</button><button data-a="vim">Vim</button><button data-a="save">Скачать .html</button><button data-a="clr">Сбросить</button><span>В браузере код не исполняется</span>')+tpls(SAMPLES.map(t=>[t[0],t[1]]))+'<div class="m2-split half"><div class="rd-code" style="height:360px"></div><div class="rd-out" role="status" aria-label="Результат">Результата пока нет. Запуск идёт на сервере, после подтверждения.</div></div>';
+ b.innerHTML=bar('<button data-a="run">Запустить на сервере</button><button data-a="vim">Vim</button><button data-a="save">Скачать .html</button><button data-a="clr">Сбросить</button><button data-a="nf">+ Файл</button><button data-a="rmf">Удалить файл</button><button data-a="snap">Снимок версии</button><button data-a="diff">Сравнить со снимком</button><button data-a="tests">Тесты</button><span>В браузере код не исполняется</span>')+'<div class="rd-files" role="tablist" aria-label="Файлы" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0"></div><div class="rd-diffbar" hidden style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="acc">Принять текущее</button><button data-a="rej">Вернуть снимок</button></div><div class="rd-diff" hidden style="height:360px"></div>'+tpls(SAMPLES.map(t=>[t[0],t[1]]))+'<div class="m2-split half"><div class="rd-code" style="height:360px"></div><div class="rd-out" role="status" aria-label="Результат">Результата пока нет. Запуск идёт на сервере, после подтверждения.</div></div>';
  const out=q(b,'.rd-out'),host=q(b,'.rd-code');let ed=null,dead=false;clean(()=>{dead=true;ed&&ed.dispose()});
  const say=t=>{out.textContent=t};
  const run=()=>{const B=window.NOXbus,c=B&&typeof B.can==='function'?B.can('code.run'):{state:'hold',reason:'шина NOXbus не загружена'};
   if(c.state!=='ok'){say('HOLD: '+(c.reason||'запуск на сервере не подключён')+'. Код не исполнен.');return}
   window.NOXconfirm({what:'Запустить код на сервере',where:'K1, изолированная песочница; текст кода уйдёт на сервер',risk:'код выполнится на сервере',undo:'отменить нельзя после запуска',run:async()=>{say('Запускаю…');const env=await B.call('code.run',{language:'html',code:ed.getValue()});say(env.state==='ok'?(typeof env.data==='string'?env.data:JSON.stringify(env.data,null,2)):'HOLD/ошибка: '+(env.reason||env.state))}})};
  window.require.config({paths:{vs:new URL('vendor/monaco/vs',location.href).href}});
- window.require(['vs/editor/editor.main'],()=>{if(dead)return;ed=monaco.editor.create(host,{value:load('code',SAMPLES[0][2]),language:'html',theme:document.body.classList.contains('light')?'vs':'vs-dark',automaticLayout:true,minimap:{enabled:false},fontSize:13,ariaLabel:'Код'});ed.onDidChangeModelContent(()=>save('code',ed.getValue()));host.dataset.ready=1});
- b.onclick=e=>{const x=e.target.closest('button');if(!x||!ed||x.closest('.rd-code'))return;const s=x.dataset;
+ window.require(['vs/editor/editor.main'],()=>{if(dead)return;ed=monaco.editor.create(host,{value:files.list[files.cur].t,language:lang(files.list[files.cur].n),theme:document.body.classList.contains('light')?'vs':'vs-dark',automaticLayout:true,minimap:{enabled:false},fontSize:13,ariaLabel:'Код'});ed.onDidChangeModelContent(()=>{files.list[files.cur].t=ed.getValue();keepF()});host.dataset.ready=1;tabs()});
+ /* локальное дерево файлов (плоское) и сравнение со снимком на Monaco diff */
+ const files=load('files',null)||{cur:0,list:[{n:'index.html',t:load('code',SAMPLES[0][2])}]};let diff=null;
+ const keepF=()=>{save('files',files);save('code',files.list[0].t)};
+ const lang=n=>({js:'javascript',css:'css',json:'json',md:'markdown',py:'python',ts:'typescript'})[n.split('.').pop()]||'html';
+ const tabs=()=>{const h=q(b,'.rd-files');h.innerHTML=files.list.map((f,i)=>`<button type="button" role="tab" data-f="${i}" aria-selected="${i===files.cur}" style="flex:none;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid ${i===files.cur?'#ff9d3d':'#ff9d3d33'}">${esc(f.n)}</button>`).join('')};
+ const closeDiff=()=>{if(!diff)return;const m=diff.getModel();diff.dispose();m.original.dispose();m.modified.dispose();diff=null;q(b,'.rd-diff').hidden=true;q(b,'.rd-diffbar').hidden=true;q(b,'.m2-split').style.display=''};
+ const open=i=>{closeDiff();files.cur=i;keepF();ed.setValue(files.list[i].t);monaco.editor.setModelLanguage(ed.getModel(),lang(files.list[i].n));tabs()};
+ clean(()=>{try{closeDiff()}catch(e){}});
+ b.onclick=e=>{const x=e.target.closest('button');if(!x||!ed||x.closest('.rd-code')||x.closest('.rd-diff'))return;const s=x.dataset,f=files.list[files.cur];
+  if(s.f!==undefined)open(+s.f);
+  if(s.a==='nf'){let n=1;while(files.list.some(z=>z.n==='file'+n+'.js'))n++;const nm=(prompt('Имя файла','file'+n+'.js')||'').trim().slice(0,60);if(nm){files.list.push({n:nm,t:''});open(files.list.length-1)}}
+  if(s.a==='rmf'){if(files.list.length<2){say('Это единственный файл.');return}window.NOXconfirmWipe(f.n,()=>{files.list.splice(files.cur,1);open(0)})}
+  if(s.a==='snap'){f.snap=ed.getValue();keepF();say('Снимок «'+f.n+'» сохранён в этом браузере.')}
+  if(s.a==='diff'){if(diff){closeDiff();return}if(f.snap===undefined){say('Сначала нажмите «Снимок версии».');return}const h=q(b,'.rd-diff');h.hidden=false;q(b,'.rd-diffbar').hidden=false;q(b,'.m2-split').style.display='none';
+   diff=monaco.editor.createDiffEditor(h,{readOnly:true,renderSideBySide:h.clientWidth>700,automaticLayout:true,minimap:{enabled:false},theme:document.body.classList.contains('light')?'vs':'vs-dark'});diff.setModel({original:monaco.editor.createModel(f.snap,lang(f.n)),modified:monaco.editor.createModel(f.t,lang(f.n))})}
+  if(s.a==='acc'){f.snap=f.t;keepF();closeDiff();say('Изменения приняты: снимок обновлён.')}
+  if(s.a==='rej'){const t=f.snap;closeDiff();ed.setValue(t);say('Файл возвращён к снимку.')}
+  if(s.a==='tests')say('HOLD: тесты выполняются только на сервере, запуск тестов не подключён. Результатов нет.');
   if(s.tpl){ed.setValue(SAMPLES[+s.tpl][2]);say('Пример вставлен. Запуск — отдельной кнопкой')}
   if(s.a==='run')run();
   if(s.a==='vim')say('HOLD: режим Vim не подключён: пакета monaco-vim нет в vendor/ (лицензию проверяет H01).');
   if(s.a==='save')dl('nox.html',textUrl(ed.getValue(),'text/html'));
   if(s.a==='clr')window.NOXconfirmWipe('Код',()=>{ed.setValue(SAMPLES[0][2]);say('Результата пока нет. Запуск идёт на сервере, после подтверждения.')})}})}
 S['Код']=code;S['Код-студия']=code;
+
+/* ===== Перевод: ваша редакция, TMX, лист заверения, длина строк (R2-CHAT-20, R1-ST2-05) ===== */
+const oldTr=S['Перевод'];
+if(oldTr)S['Перевод']=(b,n)=>{oldTr(b,n);
+ const LANG={'русский':'ru','испанский':'es','английский':'en'};
+ const box=document.createElement('div');box.className='rd-tmx';box.style.cssText='display:grid;gap:8px;margin-top:10px';
+ box.innerHTML='<label class="m2-f">Ваша редакция перевода (строка к строке)<textarea class="rd-tgt" rows="5"></textarea></label><div class="m2-bar"><button type="button" data-t="exp">Скачать TMX</button><label class="m2-file">Открыть TMX<input type="file" accept=".tmx,.xml" hidden></label><button type="button" data-t="cert">Лист заверения</button><button type="button" data-t="cols" aria-pressed="false">Три колонки</button><button type="button" data-t="docx">Скачать DOCX</button></div><div class="rd-cols3" hidden></div><p class="m2-n rd-len" role="status"></p>';
+ b.append(box);const src=q(b,'[data-k=a]'),tgt=q(box,'.rd-tgt'),msg=q(box,'.rd-len'),sel=()=>qa(b,'select').map(x=>LANG[x.value]);
+ tgt.value=load('tr.tgt','');
+ const lines=()=>{const a=src.value.split('\n'),c=tgt.value.split('\n');return a.map((x,i)=>[x.trim(),(c[i]||'').trim()]).filter(p=>p[0])};
+ const len=()=>{const p=lines().filter(x=>x[1]);msg.textContent=p.length?'Пар: '+p.length+'. Длиннее оригинала более чем на 30%: '+p.filter(x=>x[1].length>x[0].length*1.3).length+'.':'Переведённых пар пока нет.'};
+ tgt.oninput=e=>{e.stopPropagation();save('tr.tgt',tgt.value);len()};len();
+ q(box,'input[type=file]').onchange=async e=>{e.stopPropagation();const f=e.target.files[0];if(!f)return;if(f.size>5e6){msg.textContent='Файл больше 5 МБ отклонён.';return}
+  const d=new DOMParser().parseFromString(await f.text(),'application/xml'),tu=[...d.getElementsByTagName('tu')].map(u=>[...u.getElementsByTagName('tuv')].map(v=>(v.getElementsByTagName('seg')[0]?.textContent||'').replace(/\s+/g,' ').trim())).filter(p=>p.length>1);
+  if(d.getElementsByTagName('parsererror').length||!tu.length){msg.textContent='Это не TMX с парами сегментов.';return}
+  src.value=tu.map(p=>p[0]).join('\n');tgt.value=tu.map(p=>p[1]).join('\n');src.dispatchEvent(new Event('input'));save('tr.tgt',tgt.value);len()};
+ /* «Оригинал · Перевод · Пояснения»: строки сегмента имеют общую высоту */
+ const cols=q(box,'.rd-cols3'),notes=load('tr.notes',[]);
+ const table=()=>{const a=src.value.split('\n'),c=tgt.value.split('\n');cols.innerHTML=a.map((x,i)=>`<fieldset style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;border:1px solid #ff9d3d33;border-radius:10px;padding:8px;margin:0 0 6px"><legend>${i+1}</legend><div aria-label="Оригинал" style="white-space:pre-wrap">${esc(x)}</div><textarea data-c="${i}" rows="2" aria-label="Перевод, строка ${i+1}">${esc(c[i]||'')}</textarea><textarea data-n="${i}" rows="2" aria-label="Пояснение, строка ${i+1}" placeholder="Пояснение">${esc(notes[i]||'')}</textarea></fieldset>`).join('')};
+ cols.oninput=e=>{e.stopPropagation();const d=e.target.dataset;if(d.c!==undefined){const c=tgt.value.split('\n');while(c.length<=+d.c)c.push('');c[+d.c]=e.target.value.replace(/\n/g,' ');tgt.value=c.join('\n');save('tr.tgt',tgt.value);len()}else if(d.n!==undefined){notes[+d.n]=e.target.value;save('tr.notes',notes)}};
+ box.onclick=e=>{const x=e.target.closest('button');if(!x)return;e.stopPropagation();const[from,to]=sel(),p=lines().filter(z=>z[1]);
+  if(x.dataset.t==='cols'){cols.hidden=!cols.hidden;x.setAttribute('aria-pressed',String(!cols.hidden));if(!cols.hidden)table();return}
+  if(x.dataset.t==='docx'){if(!p.length){msg.textContent='Сначала впишите исходный текст и свою редакцию перевода.';return}
+   need('docx/docx.umd.js').then(async()=>{const D=window.docx,c=t=>new D.TableCell({children:[new D.Paragraph(t)],width:{size:33,type:D.WidthType.PERCENTAGE}}),a=src.value.split('\n'),t=tgt.value.split('\n');
+    const doc=new D.Document({sections:[{children:[new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:[['Оригинал','Перевод','Пояснения'],...a.map((z,i)=>[z,t[i]||'',notes[i]||''])].filter(r=>r[0].trim()).map(r=>new D.TableRow({children:r.map(c)}))})]}]});
+    dl('perevod.docx',URL.createObjectURL(await D.Packer.toBlob(doc)))}).catch(()=>{msg.textContent='DOCX не собран: модуль не загрузился.'});return}
+  if(!p.length){msg.textContent='Сначала впишите исходный текст и свою редакцию перевода.';return}
+  if(x.dataset.t==='exp')dl('nox.tmx',textUrl('<?xml version="1.0" encoding="UTF-8"?>\n<tmx version="1.4"><header creationtool="NOX" creationtoolversion="1" datatype="plaintext" segtype="sentence" adminlang="ru" srclang="'+from+'" o-tmf="NOX"/><body>\n'+p.map(z=>'<tu><tuv xml:lang="'+from+'"><seg>'+esc(z[0])+'</seg></tuv><tuv xml:lang="'+to+'"><seg>'+esc(z[1])+'</seg></tuv></tu>').join('\n')+'\n</body></tmx>','application/xml'));
+  if(x.dataset.t==='cert')dl('list-zavereniya.txt',textUrl('ЛИСТ ЗАВЕРЕНИЯ ПЕРЕВОДА\n\nЯзыки: '+from+' → '+to+'\nСегментов: '+p.length+'\nДата: '+new Date().toLocaleDateString('ru-RU')+'\n\nПереводчик (ФИО): ______________________\nДокумент, удостоверяющий квалификацию: ______________________\nПодпись: ______________________\n\nЛист не является нотариальным заверением.\n\n'+p.map((z,i)=>(i+1)+'. '+z[0]+'\n   '+z[1]).join('\n')))};
+};
 
 /* ===== Холст: Excalidraw ===== */
 function canvas(b){window.EXCALIDRAW_ASSET_PATH=new URL('vendor/excalidraw/',location.href).href;boot(b,['excalidraw/excalidraw.min.css','excalidraw/excalidraw.min.js'],()=>{
@@ -302,13 +353,28 @@ function flow(b,name){boot(b,['drawflow/drawflow.min.css','drawflow/drawflow.min
  const keep=()=>{if(ready)save(key,ed.export())};ready=true;keep();
  ['nodeCreated','nodeRemoved','nodeMoved','nodeDataChanged','connectionCreated','connectionRemoved'].forEach(e=>ed.on(e,keep));
  ed.on('nodeSelected',id=>sel=id);ed.on('nodeUnselected',()=>setTimeout(()=>sel=null,200));
+ if(idea){const P=load('passport',{t:'',use:'',com:'',wow:'',ready:''}),d=document.createElement('details');d.className='rd-pass';d.innerHTML='<summary style="min-height:44px;line-height:44px">Паспорт идеи</summary>'+[['t','Идея в одной фразе'],['use','Личная польза'],['com','Коммерция (без цен)'],['wow','Что удивляет (WOW)'],['ready','Готовность: что уже есть']].map(([k,n])=>`<label class="m2-f">${n}<textarea data-p="${k}" rows="2">${esc(P[k])}</textarea></label>`).join('')+'<div class="m2-bar"><label>Куда <select class="rd-to"><option>Писатель</option><option>Дизайнер</option><option>Холст</option><option>Код</option><option>Видео</option><option>Сайты</option></select></label><button type="button" data-a="hand">Передать в студию</button><button type="button" data-a="pmd">Скачать паспорт</button></div><p class="m2-n rd-pw" role="status"></p>';
+  q(b,'.rd-text').before(d);d.oninput=e=>{const k=e.target.dataset.p;if(k){P[k]=e.target.value;save('passport',P)}};
+  const md=()=>'Паспорт идеи\nИдея: '+P.t+'\nЛичная польза: '+P.use+'\nКоммерция: '+P.com+'\nWOW: '+P.wow+'\nГотовность: '+P.ready;
+  d.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;e.stopPropagation();const w=q(d,'.rd-pw');if(!P.t.trim()){w.textContent='Сначала напишите идею в одной фразе.';return}
+   if(a==='pmd')dl('pasport-idei.txt',textUrl(md()));
+   if(a==='hand'){const to=q(d,'.rd-to').value;try{sessionStorage.setItem('nox.handoff',JSON.stringify({to,from:name,text:md()}))}catch(e){}const t=document.querySelector(`#studios .tl[data-t="${to}"]`);if(!t){w.textContent='Студия не найдена.';return}document.getElementById('sheet').hidden=true;setTimeout(()=>t.click(),50)}})}
+ if(name==='Архитектор'){const a=document.createElement('button');a.type='button';a.textContent='Карта A01–A32';a.onclick=e=>{e.stopPropagation();window.NOXconfirmWipe(name,()=>{ed.clear();const col=narrow()?2:8;for(let i=0;i<32;i++){const c='A'+String(i+1).padStart(2,'0');node(c,'Узел '+c,30+(i%col)*(narrow()?130:170),20+Math.floor(i/col)*100)}keep();q(b,'.rd-txt-why').textContent='32 узла с кодами. Названий в источнике нет — впишите свои.'})};q(b,'.rd-text').append(a)}
+ let mm=0;
+ const drawText=(t,w)=>{w.textContent='Строю…';need('mermaid/mermaid.min.js').then(async()=>{
+   mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'dark',flowchart:{htmlLabels:false}});
+   /* «A -> B -> C», по связи в строке или через «;»; готовый текст mermaid берётся как есть */
+   let src=t;if(!/^\s*(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|mindmap|journey|pie|timeline)\b/.test(t)){const ids=new Map(),id=v=>{if(!ids.has(v))ids.set(v,'n'+ids.size);return ids.get(v)+'["'+v.replace(/["<>]/g,' ')+'"]'};
+    src='flowchart TD\n'+t.split(/[;\n]+/).map(l=>l.split(/-+>|→/).map(v=>v.trim()).filter(Boolean)).filter(a=>a.length).map(a=>a.map(id).join(' --> ')).join('\n')}
+   const {svg}=await mermaid.render('rdmm'+Date.now()+(mm++),src);let o=q(b,'.rd-mm');if(!o){o=document.createElement('div');o.className='rd-mm';o.style.cssText='overflow:auto;background:#14110f;border-radius:12px;padding:8px';q(b,'.rd-text').after(o)}
+   o.innerHTML=svg;const d=document.createElement('button');d.type='button';d.textContent='Скачать SVG';d.onclick=ev=>{ev.stopPropagation();dl('nox-shema.svg',textUrl(svg,'image/svg+xml'))};o.append(d);w.textContent='Построено из текста.'}).catch(()=>{w.textContent='Текст схемы не разобран. Пример: Заявка -> Проверка -> Готово'})};
  let n=0;b.onclick=e=>{const x=e.target.closest('button');if(!x||x.closest('.rd-flow'))return;const s=x.dataset;
   if(s.add){n++;node(s.add,s.add,(40+(n%4)*40-ed.canvas_x)/ed.zoom,(30+(n%5)*55-ed.canvas_y)/ed.zoom)}
   if(s.a==='del'){const id=sel||Object.keys(ed.export().drawflow.Home.data).pop();if(id){ed.removeNodeId('node-'+id);sel=null}}
   if(s.a==='zin')ed.zoom_in();if(s.a==='zout')ed.zoom_out();
   if(s.a==='json')dl('nox-shema.json',textUrl(JSON.stringify(ed.export()),'application/json'));
   if(s.a==='idea'){const t=q(b,'.m2-topic').value.trim();if(!t)return q(b,'.m2-topic').focus();ed.clear();[`Проблема: что мешает в «${t}»`,'Клиент: кто платит','Решение: что делаем','Деньги: откуда доход','Первый шаг: проверить спрос'].forEach((v,i)=>node(v,'Черновик',narrow()?36:30+(i%3)*230,narrow()?20+i*92:50+Math.floor(i/3)*170));keep()}
-  if(s.a==='text'){const t=q(b,'.m2-text').value.trim(),w=q(b,'.rd-txt-why');if(!t){w.textContent='Опишите схему';return}w.textContent='HOLD: mermaid не подключён (нет файла в vendor/). Схема не построена.'}
+  if(s.a==='text'){const t=q(b,'.m2-text').value.trim(),w=q(b,'.rd-txt-why');if(!t){w.textContent='Опишите схему';return}drawText(t,w)}
   if(s.a==='clr')window.NOXconfirmWipe(name,()=>{ed.clear();init();keep()})}})}
 Object.keys(FLOW).forEach(n=>S[n]=flow);
 })();

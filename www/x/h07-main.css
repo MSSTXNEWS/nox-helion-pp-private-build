@@ -45,3 +45,29 @@
 .h7m-scroll{max-height:320px;overflow:auto}
 .h7m-hold{border-left:3px solid currentColor;padding-left:8px}
 @media (max-width:600px){.h7m-trk{grid-template-columns:60px 30px 30px 1fr}.h7m-trk>input{grid-column:1/-1}.h7m-steps{grid-template-columns:repeat(8,1fr)}}
+
+/* 390: поля ввода в студиях, клетки уровней, 3D, диаграмма */
+.h7m input:not([type=range]):not([type=file]):not([type=color]):not([type=checkbox]),.h7m select,.h7m textarea{box-sizing:border-box;min-height:40px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,157,61,.45);background:rgba(127,127,127,.12);color:inherit;font:inherit}
+.h7m textarea{width:100%}
+#sheet .m2-grid button,.m2-grid button{min-width:0!important;min-height:0!important;width:100%;padding:0}
+.h7m-gl{display:block;border-radius:12px;max-width:100%}
+.h7m-chart{width:100%;height:300px;min-width:0}
+.h7m .m2-split{grid-template-columns:minmax(0,1fr)}
+.h7-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.h7-tabs button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit}
+.h7-tabs button[aria-selected=true]{background:#e8792b;border-color:#e8792b;color:#14100d}
+.h7-board{display:grid;width:100%;max-width:420px;margin:auto;gap:0;border:2px solid #8a5a34;border-radius:8px;overflow:hidden}
+.h7-board.chess{grid-template-columns:repeat(8,minmax(0,1fr))}
+.h7-board.xo{grid-template-columns:repeat(3,minmax(0,1fr));max-width:300px;gap:4px;border:0}
+#sheet .h7-board button{aspect-ratio:1;min-width:0!important;min-height:0!important;padding:0;border:0;border-radius:0;font:400 min(9vw,40px)/1 "Segoe UI Symbol","Noto Sans Symbols2",serif;background:#d9c3a0;color:#14100d}
+#sheet .h7-board button.d{background:#8a5a34}
+#sheet .h7-board button.on{box-shadow:inset 0 0 0 3px #ff9d3d}
+#sheet .h7-board button.to{box-shadow:inset 0 0 0 3px #2f7d4f}
+#sheet .h7-board.xo button{border-radius:12px;background:#221c17;color:#ffb35c;font:700 44px/1 system-ui}
+.h7m-vid[hidden]{display:none}
+.h7m button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid rgba(255,157,61,.45)}
+.h7m .h7m-tg,.h7m .h7m-step{min-height:24px;padding:0;border-radius:4px}
+.h7-tools{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.h7-tools button{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,157,61,.45)}
+.h7-tools button.on{background:#e8792b;border-color:#e8792b;color:#14100d}
+#sheet .h7-strip>button{width:150px;min-width:150px;max-width:150px}

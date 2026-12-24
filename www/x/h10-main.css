@@ -82,3 +82,12 @@ body.q-bal .h10-mv.h10-live::before{animation-duration:calc(var(--mv-d,9s)*1.4)}
   .h10-mv::before,.lg,.mo,.rg{display:none!important}
   button{border:1px solid ButtonText}
 }
+
+/* высокий контраст */
+body.hc p,body.hc small,body.hc span,body.hc li{opacity:1!important;text-shadow:none}
+body.hc button,body.hc input,body.hc select,body.hc textarea,body.hc .if,body.hc .h9-sec{border:1px solid currentColor}
+body.hc :focus-visible{outline-width:3px}
+/* смена темы: круг раскрывается от точки нажатия */
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:h10-vt .45s ease-out}
+@keyframes h10-vt{from{clip-path:circle(0 at var(--vt-x,50%) var(--vt-y,50%))}to{clip-path:circle(150% at var(--vt-x,50%) var(--vt-y,50%))}}

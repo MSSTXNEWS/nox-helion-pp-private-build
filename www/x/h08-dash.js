@@ -56,7 +56,7 @@ const RENDER={
 const cards=new Map();
 function card(key){
   const m=MODULES[key];const c=el('section',{class:'h8-mod h8-s-'+key,'data-k':key,'data-ok':'0','aria-label':m.t});
-  const head=el('header',{},el('h3',{},m.t));const body=el('div',{class:'h8-body'});
+  const head=el('div',{class:'h8-hd'},el('h3',{},m.t));const body=el('div',{class:'h8-body'});
   c.append(head,body);
   if(key==='kill'){
     const b=el('button',{type:'button',class:'h8-kill tap'},'STOP всего (удержать 1 с)');
@@ -105,18 +105,30 @@ function build(){
   const keys=lay.order.filter(k=>MODULES[k]);
   const all=keys.map(k=>{const c=card(k);c.setAttribute('role','listitem');grid.append(c);return c});
   /* Перестановка кнопками «выше/ниже» (доступна с клавиатуры). Порядок сохраняется в nox.dash.layout и переживает перезагрузку. */
-  const swap=(c,dir)=>{const nodes=[...grid.children];const i=nodes.indexOf(c);const j=i+dir;if(i<0||j<0||j>=nodes.length)return;
+  let gs=null;
+  const swap=(c,dir)=>{if(gs){const its=gs.engine.nodes.slice().sort((a,b)=>a.y-b.y||a.x-b.x).map(n=>n.el);const me=c.closest('.grid-stack-item'),i=its.indexOf(me),o=its[i+dir];if(!o)return;const a={x:me.gridstackNode.x,y:me.gridstackNode.y},b={x:o.gridstackNode.x,y:o.gridstackNode.y};gs.update(me,b);gs.update(o,a);return}
+    const nodes=[...grid.children];const i=nodes.indexOf(c);const j=i+dir;if(i<0||j<0||j>=nodes.length)return;
     if(dir<0)grid.insertBefore(c,nodes[j]);else grid.insertBefore(nodes[j],c);
     saveLayout({order:[...grid.children].map(n=>n.dataset.k),preset:'Своя'});
     const btn=c.querySelector('.h8-mv[data-dir="'+dir+'"]');if(btn)btn.focus();};
-  all.forEach(c=>{const hd=c.querySelector('header');const t=MODULES[c.dataset.k].t;
+  all.forEach(c=>{const hd=c.querySelector('.h8-hd');const t=MODULES[c.dataset.k].t;
     const up=el('button',{type:'button',class:'h8-mv','data-dir':'-1','aria-label':'Выше: '+t},'↑');
     const dn=el('button',{type:'button',class:'h8-mv','data-dir':'1','aria-label':'Ниже: '+t},'↓');
     up.onclick=()=>swap(c,-1);dn.onclick=()=>swap(c,1);
     hd.append(el('span',{class:'h8-mvs'},up,dn));});
   sec.append(bar,grid);host.append(sec);
+  /* компьютер: перетаскивание за заголовок и изменение размера — GridStack из vendor; на телефоне остаются кнопки ↑↓, чтобы не мешать прокрутке */
+  if(matchMedia('(min-width:701px)').matches&&window.NOXneed)NOXneed('gridstack/gridstack.min.css','gridstack/gridstack-all.js').then(()=>{
+    if(!window.GridStack)return;const pos=loadLayout().pos||{};
+    grid.className='grid-stack';
+    [...grid.children].forEach((c,i)=>{const k=c.dataset.k,p=pos[k]||{x:(i%3)*4,y:Math.floor(i/3)*3,w:4,h:3};
+      const it=el('div',{class:'grid-stack-item','gs-x':String(p.x),'gs-y':String(p.y),'gs-w':String(p.w),'gs-h':String(p.h),'gs-id':k}),box=el('div',{class:'grid-stack-item-content'});
+      box.append(c);it.append(box);grid.append(it)});
+    gs=GridStack.init({cellHeight:80,margin:4,handle:'.h8-hd h3',float:false},grid);
+    gs.on('change',()=>{const v=loadLayout();v.pos={};gs.engine.nodes.forEach(n=>v.pos[n.el.getAttribute('gs-id')]={x:n.x,y:n.y,w:n.w,h:n.h});saveLayout(v)});
+  }).catch(e=>console.warn('H08: gridstack не загрузился',e));
   /* Раскладка переживает перезагрузку: порядок сохраняется при каждой смене пресета. Перетаскивание и размер через GridStack — когда H01 положит vendor/gridstack. */
-  saveLayout({order:keys,preset:lay.preset||'Командир'});
+  saveLayout({order:keys,preset:lay.preset||'Командир',pos:lay.pos});
   /* Опрос не более трёх запросов одновременно: модули стартуют через очередь H.call. */
   all.forEach(c=>c._load&&c._load());
 }

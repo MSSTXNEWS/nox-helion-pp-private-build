@@ -48,8 +48,23 @@
 .h8-export{min-height:44px;margin-top:8px;cursor:pointer}
 
 /* перестановка модулей и киоск */
-.h8-mod header{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.h8-mod .h8-hd{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .h8-mvs{display:flex;gap:4px;flex:none}
 .h8-mv{min-width:44px;min-height:44px;border:1px solid #9ca3af;border-radius:8px;background:#fff;color:#111827;cursor:pointer}
 .h8-mv:focus-visible{outline:3px solid #1f2937;outline-offset:2px}
 .h8-kiosk .h8-mvs,.h8-kiosk .h8-mod[data-ok="0"]{display:none}
+
+/* extra.css прячет на странице дашбордов все section, кроме #dash: вложенный «Мостик» и блоки доверия тоже пропадали */
+body[data-view="dash"] #main #dash section[class*="h8-"]{display:block}
+/* цвета темы вместо белых карточек */
+.h8-mod,.h8-card,.h8-bar button,.h8-mv,.h8-small{background:rgba(127,127,127,.1);color:inherit;border-color:rgba(255,157,61,.3)}
+.h8-bar button[aria-pressed="true"],.h8-steps li[aria-current="step"]{background:#e8792b;border-color:#e8792b;color:#14100d}
+.h8-steps li,.h8-hash{color:inherit;opacity:.85}
+.h8-diff{background:rgba(127,127,127,.15)}
+.h8-rows li,.h8-item,.h8-list li{border-color:rgba(127,127,127,.3)}
+.h8-ring{background:conic-gradient(#e8792b calc(var(--p)*1%),rgba(127,127,127,.3) 0)}
+.h8-ring b{background:#1b1512;color:#f3e9da}
+.h8-dash .grid-stack-item-content{overflow:auto;inset:4px}
+.h8-dash .grid-stack-item-content>.h8-mod{min-height:100%;box-sizing:border-box}
+.h8-dash .grid-stack .h8-hd h3{cursor:move}
+.h8-kiosk .grid-stack-item:not(:has(.h8-s-status,.h8-s-ring)){display:none}

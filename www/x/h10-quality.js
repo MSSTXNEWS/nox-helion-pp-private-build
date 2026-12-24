@@ -58,3 +58,17 @@ addEventListener('resize',()=>{if(saved==='auto')apply()});
 apply();
 NOXx.calm(get(CKEY,'0')==='1');
 })();
+/* H10 · R1-DSG-04, R2-DS-04: высокий контраст (класс hc) и смена темы/цвета через View Transitions с откатом на обычный клик */
+(()=>{
+const get=()=>{try{return localStorage.getItem('nox.hc')==='1'}catch(e){return false}};
+NOXx.hc=on=>{const v=on===undefined?!get():!!on;try{localStorage.setItem('nox.hc',v?'1':'0')}catch(e){}document.body.classList.toggle('hc',v);return v};
+document.body.classList.toggle('hc',get()||matchMedia('(prefers-contrast:more)').matches);
+let pass=false;
+document.addEventListener('click',e=>{
+  if(pass||!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('calm'))return;
+  const b=e.target.closest?.('[data-theme-b],[data-color-b]');if(!b)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  const root=document.documentElement;root.style.setProperty('--vt-x',(e.clientX||innerWidth/2)+'px');root.style.setProperty('--vt-y',(e.clientY||innerHeight/2)+'px');
+  document.startViewTransition(()=>{pass=true;try{b.click()}finally{pass=false}});
+},true);
+})();

@@ -49,6 +49,7 @@ function render(host){
   toggle('ECO','eco',ecoDefault(),applyDataset),
   toggle('Плотная сетка','dense',false,applyDataset),
   toggle('Движение','motion',true,applyDataset),
+  toggle('Высокий контраст','hc',false,v=>window.NOXx?.hc?.(v)),
   toggle('Звук','sound',false),
   toggle('Вибрация','haptic',false),
   el('p',{class:'ifn',text:'Звук и вибрация выключены по умолчанию. Вибрация не длиннее 20 мс и не чаще трёх раз в секунду.'})));

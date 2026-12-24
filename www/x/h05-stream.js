@@ -4,10 +4,8 @@
 (()=>{
 'use strict';
 const H=window.NOXh05=window.NOXh05||{};
-const hist=[];
 let cur=null;
 let lastText='';
-let conv='';
 H.lats=[];
 const logEl=()=>document.getElementById('log');
 const bus=()=>window.NOXbus;
@@ -54,7 +52,13 @@ function newId(){
  try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}
  return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 }
-function convId(){if(!conv)conv=newId();return conv}
+function convId(){
+ const L=logEl(),m=L&&L.querySelector('[data-conv]');
+ return m?m.dataset.conv:newId();
+}
+function history(){
+ return H.getTurns().filter(t=>t.content&&!t.el.dataset.live).map(t=>({role:t.role,content:t.content}));
+}
 function scrollEnd(){
  const L=logEl();
  if(L&&H.follow!==false)L.scrollTop=L.scrollHeight;
@@ -78,7 +82,6 @@ function retryBtn(){
  b.type='button';
  b.className='h05-retry tap';
  b.textContent='Повторить';
- b.addEventListener('click',()=>{if(lastText)H.send(lastText)});
  return b;
 }
 function breakNote(reason){
@@ -116,33 +119,41 @@ H.lat=(kind,ms)=>{
 H.showLat=showLat;
 H.note=note;
 /* новый диалог: история хода этой страницы сбрасывается */
-H.reset=()=>{hist.length=0;lastText='';conv=''};
+H.reset=()=>{lastText=''};
 /* реплики этой страницы без служебных плашек: для поиска, экспорта и копирования */
 H.getTurns=()=>[...document.querySelectorAll('#log .h05-msg.h05-me, #log .h05-msg.h05-ai')].map(d=>({
  role:d.classList.contains('h05-me')?'user':'assistant',
  content:d.dataset.raw!=null?d.dataset.raw:(d.querySelector('.h05-txt')||{}).textContent||'',
  el:d
 }));
-H.getConv=()=>conv;
+H.getConv=()=>convId();
+H.busyTurn=()=>!!cur;
+H.md=showText;
 
 /* отправка хода. Возвращает true, если ввод принят (поле можно очистить) */
-H.send=function(text){
+H.send=function(text,opt){
+ opt=opt||{};
  const B=bus();
  const v=String(text==null?'':text).trim();
  if(!v)return false;
  if(cur){note('Ответ ещё идёт. Дождитесь конца или нажмите STOP.');return false}
  lastText=v;
- const me=bubble('h05-me',v);
- if(me){me.dataset.raw=v;if(H.afterUser)H.afterUser(me,v)}
+ const conv=convId();
+ if(!opt.again){
+  const me=bubble('h05-me',v);
+  if(me){me.dataset.raw=v;me.dataset.conv=conv;if(H.afterUser)H.afterUser(me,v)}
+ }
  if(!B||typeof B.turn!=='function'){
   H.set('HOLD','NOXbus','адаптер связи не подключён');
   holdNote('адаптер связи NOXbus не подключён к этой странице, NOX не вызывался.');
   return true;
  }
- hist.push({role:'user',content:v});
+ const past=history();
+ if(past.length&&past[past.length-1].role==='user'&&past[past.length-1].content===v)past.pop();
  const src='NOXbus.turn';
  const t0=performance.now();
  const ai=bubble('h05-ai','');
+ if(ai){ai.dataset.live='1';if(opt.vars)ai.dataset.vars=JSON.stringify(opt.vars)}
  const txt=ai?ai.querySelector('.h05-txt'):null;
  let buf='',first=0,timer=0,done=false,stopped=false,blocks={};
  const T={};
@@ -179,7 +190,7 @@ H.send=function(text){
   done=true;
   clearTimeout(timer);timer=0;
   showText(txt,buf);
-  if(ai)ai.dataset.raw=buf;
+  if(ai){ai.dataset.raw=buf;delete ai.dataset.live;ai.querySelector('.h05-status')?.remove()}
   if(cur===T)cur=null;
   H.lat('total',performance.now()-t0);
   H.set(state,src,reason||'');
@@ -192,7 +203,7 @@ H.send=function(text){
   if(reason&&reason!=='done')return;
   clearTimeout(timer);timer=0;
   showText(txt,buf);
-  if(buf)hist.push({role:'assistant',content:buf});
+  if(ai&&f.unverified)ai.dataset.unverified=[].concat(f.unverified).join('; ');
   const r=f.receipt||null;
   if(r&&ai){
    const eng=r.engine?String(r.engine):'';
@@ -228,6 +239,8 @@ H.send=function(text){
    H.set('TOOL_RUNNING',src);
    const pre=block('tools');
    if(pre)pre.textContent+=String(f.name||'инструмент')+(f.status?' · '+String(f.status):'')+'\n';
+  }else if(f.type==='phase'||f.type==='refine'||/^card_/.test(f.type||'')){
+   if(ai&&H.frame)H.frame(ai,f,{get:()=>buf,set:t=>{buf=t;sched()}});
   }else if(f.type==='status'){
    statusLine(String(f.text||''));
   }else if(f.type==='done'){
@@ -240,8 +253,12 @@ H.send=function(text){
   stopped=true;
   clearTimeout(timer);timer=0;
   showText(txt,buf);
-  if(ai)ai.dataset.raw=buf;
-  if(buf)hist.push({role:'assistant',content:buf});
+  if(ai){
+   ai.dataset.raw=buf;delete ai.dataset.live;
+   ai.querySelector('.h05-status')?.remove();
+   if(H.phaseEnd)H.phaseEnd(ai);
+   if(!buf&&txt)txt.textContent='Остановлено до первого слова.';
+  }
   H.set('STOPPED',src,'Ответ прерван');
   breakNote('остановлено');
   if(ai&&H.afterAnswer)H.afterAnswer(ai,buf,'STOPPED');
@@ -256,10 +273,11 @@ H.send=function(text){
  try{
   h=B.turn({
    conversationId:convId(),
-   messages:hist.slice(-40),
-   incognito:false,
+   messages:past.concat({role:'user',content:v}).slice(-40),
+   incognito:!!H.incognito,
    mode:['fast','auto','thoughtful','thoughtful'][+(document.querySelector('#dp')?.value??1)]||'auto',
-   context:{page:(location.hash.slice(1)||'reso')}
+   context:Object.assign({page:(location.hash.slice(1)||'reso')},H.context||{}),
+   continue_of:opt.continueOf
   },onFrame);
  }catch(e){
   cur=null;done=true;
@@ -274,7 +292,6 @@ H.send=function(text){
   if(!env||done||stopped)return;
   const s=env.state;
   if(s==='ok'){
-   if(buf)hist.push({role:'assistant',content:buf});
    settle('IDLE','');
   }else if(s==='hold'){
    settle('HOLD',env.reason||'сервер ещё не подтвердил эту функцию');
@@ -283,7 +300,6 @@ H.send=function(text){
    settle('AUTH_REQUIRED',env.reason||'устройство не доверено');
    holdNote(env.reason||'устройство не доверено');
   }else if(env.reason==='остановлено'){
-   if(buf)hist.push({role:'assistant',content:buf});
    settle('STOPPED','остановлено');
    breakNote('остановлено');
   }else if(s==='offline'){
