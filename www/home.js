@@ -6,7 +6,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,idle=()=>/\b(paused|covered)\b/.test(document.body.className)||document.hidden;
 const openT=n=>{const t=[...document.querySelectorAll('.tl')].find(x=>x.dataset.t===n);t?t.click():window.NOXpage(n)};
 /* кино-кадры (фото, pics/SOURCES.md); плитки без кадра берут прежнюю home_*.webp */
-const CINE={reso:'pics/cine_dome_s.webp',roles:'pics/cine_colossus_s.webp',studio:'pics/cine_gate_s.webp',tasks:'pics/cine_guard_s.webp',clock:'pics/cine_bridge_s.webp',cal:'pics/cine_pillars_s.webp',gal:'pics/cine_hero_s.webp',weather:'pics/cine_abu_s.webp'},pic=c=>CINE[c]||'pics/home_'+c+'.webp';
+const CINE={reso:'pics/cine_dome_s.webp',roles:'pics/cine_monolith_s.webp',studio:'pics/cine_glass_s.webp',tasks:'pics/cine_guard_s.webp',clock:'pics/cine_bridge_s.webp',cal:'pics/cine_stairs_s.webp',gal:'pics/cine_tower_grid_s.webp',weather:'pics/cine_concrete_prow_s.webp'},pic=c=>CINE[c]||'pics/home_'+c+'.webp';
 const T=(cls,tint,head,body,go)=>`<div class="t-${cls}" role="button" tabindex="0" data-go="${go}" aria-label="${head}"><i class="pic" style="background-image:url(${pic(cls)})"></i><i class="veil" style="--c:${tint}"></i><h3>${head}</h3>${body}</div>`;
 const hm=document.createElement('div');hm.className='hm';
 hm.innerHTML=[
@@ -24,7 +24,7 @@ hm.innerHTML=[
  T('fx','#7a4a16e6','Курсы','<small data-v="fx">Курсы ЦБ</small>','p:Курсы'),
  T('music','#1c1a18cc','Музыка','<div class="eqz">'+Array.from({length:22},(_,i)=>`<i style="--d:${(.5+((i*.37)%1)*.9).toFixed(2)}s"></i>`).join('')+'</div>','t:Музыка')].join('');
 after.after(hm);
-const go=(g,el)=>{const[k,v]=g.split(':');if(g==='gal')return window.NOXgallery(load('nox.r.gal',[]).map(src=>({src,width:480,height:270})).concat(['pics/cine_hero.webp','pics/cine_gate.webp','pics/cine_colossus.webp','pics/cine_abu.webp','pics/cine_bridge.webp','pics/cine_dome.webp','pics/cine_pillars.webp','pics/cine_guard.webp','helion.jpg','chronos.jpg','somnium.jpg','forge.jpg','synapse.jpg'].map(src=>({src}))));if(k==='s')window.go(v);else if(k==='p')window.NOXpage(v);else openT(v)};
+const go=(g,el)=>{const[k,v]=g.split(':');if(g==='gal')return window.NOXgallery(load('nox.r.gal',[]).map(src=>({src,width:480,height:270})).concat(['pics/cine_tower_grid.webp','pics/cine_glass.webp','pics/cine_monolith.webp','pics/cine_concrete_prow.webp','pics/cine_bridge.webp','pics/cine_dome.webp','pics/cine_stairs.webp','pics/cine_guard.webp','helion.jpg','chronos.jpg','somnium.jpg','forge.jpg','synapse.jpg'].map(src=>({src}))));if(k==='s')window.go(v);else if(k==='p')window.NOXpage(v);else openT(v)};
 hm.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.stopPropagation();go(t.dataset.go)}});
 hm.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go)}}});
 const V=k=>$(`[data-v="${k}"]`,hm),put=(k,v)=>{const n=V(k);if(n&&n.textContent!==String(v))n.textContent=v};
@@ -53,7 +53,7 @@ if(matchMedia('(pointer:fine)').matches&&!still)window.NOXneed('tilt/vanilla-til
 })();
 /* герой главной: кино-кадр (фото + дорисовка, pics/SOURCES.md); прежнее видео colossus.mp4 перекрывало бы кадр и отключено */
 (()=>{const bg=document.querySelector('#start .st-hero>b');if(!bg)return;
-const F=['bridge','colossus','hero','abu','karnak_hall','pillars'].map(n=>'pics/cine_'+n+'.webp');
+const F=['monolith','dome','glass','concrete_prow','guard','tower_grid'].map(n=>'pics/cine_'+n+'.webp');
 const next=bg.cloneNode(false);bg.after(next);const L=[bg,next];L.forEach(l=>l.classList.add('raw','cin'));
 let i=0,cur=0;const show=(l,src)=>{l.style.backgroundImage=`url(${src})`;l.style.animation='none';l.offsetWidth;l.style.animation='';l.classList.add('on')};
 show(bg,F[0]);

@@ -8,13 +8,13 @@
 #start .vk-sv>div>button>i{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;background-size:cover!important}
 #start .vk-sv>div>button>span{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;background:linear-gradient(#0000,#000d);color:#fff;font-size:13px;text-align:left}
 #start .vk-sv>div>button>em.ic{display:none}
-#start .vk-sv>div>button:nth-child(1)>i{background-image:url(pics/cine_abu_s.webp)!important;filter:none!important}
+#start .vk-sv>div>button:nth-child(1)>i{background-image:url(pics/cine_concrete_prow_s.webp)!important;filter:none!important}
 #start .vk-sv>div>button:nth-child(2)>i{background-image:url(pics/home_fx.webp)!important;filter:none!important}
 #start .vk-sv>div>button:nth-child(3)>i{background-image:url(pics/home_news.webp)!important;filter:none!important}
 #start .vk-sv>div>button:nth-child(5)>i{background-image:url(pics/cine_guard_s.webp)!important;filter:none!important}
-#start .vk-sv>div>button:nth-child(6)>i{background-image:url(pics/cine_gate_s.webp)!important;filter:none!important}
+#start .vk-sv>div>button:nth-child(6)>i{background-image:url(pics/cine_glass_s.webp)!important;filter:none!important}
 #start .vk-sv>div>button:nth-child(7)>i{background-image:url(pics/main_01.webp)!important;filter:none!important}
-#start .vk-sv>div>button:nth-child(8)>i{background-image:url(pics/cine_pillars_s.webp)!important;filter:none!important}
+#start .vk-sv>div>button:nth-child(8)>i{background-image:url(pics/cine_stairs_s.webp)!important;filter:none!important}
 }
 /* H04, второй проход: сервисы — привязка к плиткам (R1-MOB-05); заметка «только на компьютере» (R3-115), только CSS */
 @media(max-width:700px){

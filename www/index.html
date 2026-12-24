@@ -73,7 +73,7 @@ h1{font-weight:500;letter-spacing:.3em;font-size:clamp(20px,3vw,34px)}.hero p{co
 <div id="edge" aria-hidden="true"></div>
 <nav id="nav" aria-label="Главное меню"></nav>
 <main id="main"><div class="wrap">
-<section id="home"><div class="hero"><video id="hv" autoplay muted loop playsinline poster="pics/cine_hero.webp"></video><div class="t"><h1>ЦИТАДЕЛЬ</h1><p id="mat"></p><form class="ask"><input placeholder="Спросить NOX…" aria-label="Вопрос"><button class="go tap">Отправить</button></form></div></div></section>
+<section id="home"><div class="hero"><video id="hv" autoplay muted loop playsinline poster="pics/cine_tower_grid.webp"></video><div class="t"><h1>ЦИТАДЕЛЬ</h1><p id="mat"></p><form class="ask"><input placeholder="Спросить NOX…" aria-label="Вопрос"><button class="go tap">Отправить</button></form></div></div></section>
 <section id="reso"><h2>Резонанс</h2><div class="reso">
 <div class="col"><h3>Диалоги</h3><button class="row tap">Новый диалог</button><button class="row tap">Закреплённое</button><button class="row tap">Проекты</button><button class="row tap">Архив</button></div>
 <div class="col"><h3>Команды</h3><button class="row tap cmd">Статус служб</button><button class="row tap cmd">Свод за сутки</button><button class="row tap cmd">Очередь задач</button><button class="row tap cmd">Поиск по памяти</button></div>
@@ -109,7 +109,7 @@ $('#foot').innerHTML=F.map(([t,n,i,a])=>`<a href="#${t}" class="f tap${t==='reso
 const W={helion:['HELION',65,.13,14,'обсидиан'],chronos:['CHRONOS',78,.12,4,'латунь','vault.mp4'],somnium:['SOMNIUM',285,.06,26,'жемчуг'],forge:['FORGE',40,.14,2,'титан','reactor.mp4'],synapse:['SYNAPSE',70,.08,18,'стекло']};
 $('#wl').innerHTML=Object.entries(W).map(([k,w])=>`<button class="card tap" data-w="${k}">${art(k)}<span class="l"><strong>${w[0]}</strong><small>${w[4]}</small></span></button>`).join('');
 function world(k){const w=W[k],r=document.documentElement.style;r.setProperty('--h',w[1]);r.setProperty('--C',w[2]);r.setProperty('--r',w[3]+'px');$('#mat').textContent=w[0]+' · материал: '+w[4];
-const v=$('#hv');v.poster=k==='helion'?'pics/cine_hero.webp':k+'.jpg';if(w[5]){v.src=w[5];v.play().catch(()=>{})}else{v.removeAttribute('src');v.load()}
+const v=$('#hv');v.poster=k==='helion'?'pics/cine_tower_grid.webp':k+'.jpg';if(w[5]){v.src=w[5];v.play().catch(()=>{})}else{v.removeAttribute('src');v.load()}
 $$('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===k))}
 /* drawer */
 const thumb=a=>`<span style="width:28px;height:22px;border-radius:4px;flex:none;background:url(${a}.jpg) center/cover"></span>`;

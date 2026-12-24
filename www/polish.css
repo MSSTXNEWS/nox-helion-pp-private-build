@@ -221,3 +221,5 @@ body.light #trust button:not(.stp):not(.stop){color:#1d1610}
 #start .st-hero>b.cin.on{opacity:1}
 @keyframes cine-push{from{transform:scale(1.02)}to{transform:scale(1.14) translate3d(-1.2%,-1.5%,0)}}
 @media (prefers-reduced-motion:reduce){#start .st-hero>b.cin{animation:none;transition:none}}
+/* Харконнены (25.12): чёрно-белая монументальность, без тёплой сепии */
+#start .st-hero>b.cin.raw{filter:grayscale(1) contrast(1.12) brightness(1.08)!important}
