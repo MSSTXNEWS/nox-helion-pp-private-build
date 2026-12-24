@@ -110,5 +110,12 @@
   "timeout": 60,
   "ts": 1798144986,
   "cmd": "for p in /api/health /api/nox/status /api/pc-metrics \"/api/convs?user=owner\" ; do echo \"== GET $p\"; curl -s -m 8 -w '\\nHTTP %{http_code}\\n' \"http://127.0.0.1:8091$p\" | head -c 1500; echo; done\necho \"== static\"; ls /workspace/nox/web/site | head -60; ls -d /workspace/nox/web/site/citadel /workspace/nox/web/site/citadel-test 2>&1\necho \"== routes\"; grep -nE 'path ?== ?\"|startswith\\(\"/' /workspace/nox/web/pkg/server/web_server.py | head -120\n"
+ },
+ {
+  "id": "k1w-leaderprobe-1798150476",
+  "type": "sh",
+  "timeout": 60,
+  "ts": 1798150476,
+  "cmd": "supervisorctl status nox_cascade_draft_recovery; curl -s -m 3 -o /dev/null -w \"8104:%{http_code}\\n\" http://127.0.0.1:8104/health\n"
  }
 ]
