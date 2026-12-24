@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Чинит битый YAML BODY :8104 из исправной резервной копии. Ничего не удаляет. Запускает владелец/лидер."""
-import difflib, os, shutil, subprocess, sys, time, urllib.request
+import difflib, os, re, shutil, subprocess, sys, time, urllib.request
 import yaml
 
 ROOT = os.environ.get("NOX_ROOT", "/workspace/nox")
@@ -29,7 +29,10 @@ if parse(target):
     say("YAML уже читается — файл не меняю.")
     changed = None
 else:
-    good = sorted([p for p in found if p != target and parse(p)], key=os.path.getmtime, reverse=True)
+    # копия с меньшим числом разных моделей (например, всё заменено на одну) не берётся
+    def models(p): return len(set(re.findall(r"[^\s\"']+\.gguf", open(p, encoding="utf-8", errors="replace").read())))
+    need = models(target)
+    good = sorted([p for p in found if p != target and parse(p) and models(p) >= need], key=os.path.getmtime, reverse=True)
     if not good:
         say("Исправной копии нет. Строки 1-20 файла:")
         say("".join(open(target, encoding="utf-8", errors="replace").readlines()[:20]))
