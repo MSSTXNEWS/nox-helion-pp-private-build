@@ -39,7 +39,7 @@ async function status(){
       if(j.services&&typeof j.services==='object')out.services=Object.entries(j.services).map(([name,v])=>{
         const up=v&&typeof v==='object'?v.up:v;return{name,state:up===true?'работает':up===false?'не отвечает':'Нет данных'}})}
     else{out.state='hold';out.reason='ответ сервера неизвестного вида'}
-  }else if(r.code){out.reason='HTTP '+r.code}
+  }else if(r.code){out.reason=r.code===200?'ответ не прочитан':'HTTP '+r.code}
   if(m){out.raw=m;out.metrics={gpu:num(m.gpu_percent),cpu:num(m.cpu_percent),ram:num(m.ram_percent),
     vramUsed:num(m.vram_used_gb),vramTotal:num(m.vram_total_gb)};out.load=out.metrics.gpu}
   out.server=server;emit('status',out);return out;

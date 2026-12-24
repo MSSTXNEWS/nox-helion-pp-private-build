@@ -6,3 +6,10 @@ const add=(src,done)=>{const s=document.createElement('script');s.src=src;s.asyn
 add('vendor/minisearch/minisearch.js');
 ['registry','routes','search','keys','capsule','edges','catmenu','crumbs'].forEach(n=>add('x/h02-'+n+'.js?v=2'));
 })();
+/* S4b: пустая отправка не молчит. Слушатель на window (capture) срабатывает до обработчиков форм и ничего не отменяет. */
+addEventListener('submit',e=>{
+ const f=e.target;if(!(f instanceof HTMLFormElement)||!(f.matches('.ask,.cl')||f.closest('#sheet')))return;
+ const i=f.querySelector('input:not([type]),input[type=text],input[type=search],textarea');
+ if(!i||i.value.trim())return;
+ i.focus();window.NOXx?.toast?.('Поле пустое: сначала введите текст');
+},true);

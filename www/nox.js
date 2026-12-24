@@ -82,7 +82,8 @@ function badges(s){
   const why=s?(s.status==='READY'?'без пометки «пример» - данные NOX':(s.reason||'модель не отвечает')):state==='auth'?'нужен токен: откройте с ?token=, как обычный веб':state==='bad'?'ответ сервера неверный':'нет связи с сервером';
   const t=q('#trust .s');if(t)t.replaceChildren(E('b',null,word),document.createTextNode(why));
   const d=q('.demo');if(d)d.textContent=s?word+' · «пример» = не подключено':'OFFLINE · нет данных';
-  const h=q('#reso .col:nth-child(3) h3 small');if(h)h.textContent='ответчик '+word;
+  const line=q('#reso .r22 > span:last-child');if(line)line.textContent='NOX: '+(s?word:'нет связи');
+  const h=q('#reso .col h3 small');if(h)h.textContent='ответчик '+word;
   qa('#reso .wb').forEach(b=>{if(!/Тело NOX/.test(q('b',b)?.textContent||b.textContent))return;const i=E('i',null,word),head=E('b',null,'Тело NOX ');head.append(i);
     b.replaceChildren(head,document.createTextNode(s?(s.status==='READY'?'модель отвечает; веса не аттестованы':why):'Нет данных'))});
   card('reso',word);card('monitor',s?'Живые данные':'Нет данных');

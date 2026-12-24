@@ -58,7 +58,7 @@ tick();setInterval(()=>{if(d.offsetParent&&!document.hidden){tick();fills.forEac
 const charts=[];
 const redraw=()=>{ink();charts.forEach(c=>c.ch.setOption(c.mk(),true))};
 bar.onclick=e=>{const x=e.target.dataset.x;if(!x)return;
- if(x==='upd'){redraw();tick();fills.forEach(f=>f());window.NOXev&&window.NOXev()}
+ if(x==='upd'){redraw();tick();fills.forEach(f=>f());window.NOXev&&window.NOXev();window.NOXx?.toast?.('Обновлено в '+new Date().toLocaleTimeString('ru-RU'))}
  if(x==='reset'){localStorage.removeItem(ORDER);location.reload()}
  if(x==='csv'||x==='json'){const rows=boxes.flatMap(b=>b.rows().map(([t,v])=>({панель:b.title,точка:t,значение:v})));
   const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
