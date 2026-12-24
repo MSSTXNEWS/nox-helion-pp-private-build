@@ -5,7 +5,7 @@
 const D=document,W=window;
 const byId=i=>D.getElementById(i);
 const layers=[
- {open:()=>!!D.querySelector('dialog.h4-sheet[open]'),close:()=>[...D.querySelectorAll('dialog.h4-sheet[open]')].pop()?.close()},
+ {open:()=>!!D.querySelector('dialog.h4-sheet[open],dialog.s2-dlg[open]'),close:()=>[...D.querySelectorAll('dialog.h4-sheet[open],dialog.s2-dlg[open]')].pop()?.close()},
  {open:()=>!!byId('keys'),close:()=>byId('keys')?.remove()},
  {open:()=>{const p=byId('pal');return!!p&&!p.hidden},close:()=>{const p=byId('pal');if(p)p.hidden=true}},
  {open:()=>D.body.classList.contains('menus'),close:()=>D.body.classList.remove('menus')},

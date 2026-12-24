@@ -181,6 +181,4 @@ void main(){
  return {canvas:c,draw};
 };
 /* подключение к главным экранам */
-(()=>{const go=()=>document.querySelectorAll('#start .st-hero, #home .hero').forEach(h=>{if(h.dataset.live)return;h.dataset.live=1;
- window.noxLiveHero(h,'pics/live_gate.jpg','pics/live_mask.jpg',{after:'.st-vid, video, b',onready:()=>h.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.remove();})});});
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();addEventListener('load',go);})();
+/* 25.12: оверлей поверх фото отключён, на главной чистый кадр */

@@ -2,7 +2,7 @@
 (()=>{
 const K=window.NOXK,hm=K.q('#start .hm');if(!hm)return;
 /* CONFIG: ключ плитки (класс после t-) -> [pics/home_*.webp из MANIFEST, описание]. */
-const CFG={reso:['pics/cine_dome_s.webp','Разговор с NOX'],clock:['pics/cine_bridge_s.webp','Время и даты'],cal:['pics/cine_pillars_s.webp','Календарь'],weather:['pics/cine_abu_s.webp','Погода в вашем городе'],load:['pics/home_load.webp','Нагрузка'],studio:['pics/cine_gate_fx_s.webp','Мастерские'],rings:['pics/home_rings.webp','Приборы'],tasks:['pics/cine_guard_s.webp','Ваши задачи'],roles:['pics/cine_colossus_s.webp','Роли разума'],gal:['pics/cine_hero_fx_s.webp','Ваши работы'],news:['pics/home_news.webp','Лента новостей'],fx:['pics/home_fx.webp','Курсы валют'],music:['pics/home_music.webp','Музыка']};
+const CFG={reso:['pics/cine_dome_s.webp','Разговор с NOX'],clock:['pics/cine_bridge_s.webp','Время и даты'],cal:['pics/cine_pillars_s.webp','Календарь'],weather:['pics/cine_abu_s.webp','Погода в вашем городе'],load:['pics/home_load.webp','Нагрузка'],studio:['pics/cine_gate_s.webp','Мастерские'],rings:['pics/home_rings.webp','Приборы'],tasks:['pics/cine_guard_s.webp','Ваши задачи'],roles:['pics/cine_colossus_s.webp','Роли разума'],gal:['pics/cine_hero_s.webp','Ваши работы'],news:['pics/home_news.webp','Лента новостей'],fx:['pics/home_fx.webp','Курсы валют'],music:['pics/home_music.webp','Музыка']};
 /* 1) hover 400 мс -> карточка 320x380 (R3-006). Долгое нажатие уже есть в странице. */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){
  const card=K.el('div','h1-card');card.hidden=true;card.setAttribute('role','dialog');document.body.appendChild(card);let t,cur;

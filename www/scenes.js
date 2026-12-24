@@ -1,6 +1,6 @@
 /* сцены со знамёнами и статуями (свой рендер) не только на главной */
 (()=>{
-const A=['pics/cine_colossus_s','pics/cine_hero_fx_s','pics/cine_pillars_s','pics/cine_gate_fx_s','pics/cine_abu_s','pics/cine_guard_s','pics/cine_bridge_s','pics/cine_dome_s'];
+const A=['pics/cine_colossus_s','pics/cine_hero_s','pics/cine_pillars_s','pics/cine_gate_s','pics/cine_abu_s','pics/cine_guard_s','pics/cine_bridge_s','pics/cine_dome_s'];
 const set=(el,i)=>{if(!el||el.dataset.art)return;el.dataset.art=1;el.style.backgroundImage=`url("${A[i%A.length]}.webp")`};
 const each=(sel,step,shift,inner)=>document.querySelectorAll(sel).forEach((n,i)=>{if(i%step===shift)set(inner?n.querySelector(inner):n,(i/step|0)+shift)});
 function run(){

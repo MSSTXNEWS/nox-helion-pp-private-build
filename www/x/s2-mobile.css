@@ -1,7 +1,7 @@
 /* S2 — телефон (≤600px, Flip 7 = 390). Только мобильные правки; листы — vendor/bottom-sheet (MIT). */
 @media(max-width:600px){
  /* «Спросить»: в свободном левом верхнем углу, не поверх приборов */
- .h05-minib{right:auto!important;left:8px!important;bottom:auto!important;top:calc(10px + env(safe-area-inset-top))!important;width:48px;padding:0!important;font-size:10px!important;border-radius:12px!important}
+ .h05-minib{z-index:61!important;background:#171513!important;right:auto!important;left:8px!important;bottom:auto!important;top:calc(10px + env(safe-area-inset-top))!important;width:48px;padding:0!important;font-size:10px!important;border-radius:12px!important}
  /* Резонанс: одна колонка на весь экран, переключение вкладками/свайпом */
  #reso .reso{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:100%!important;gap:8px;overscroll-behavior-x:contain;scrollbar-width:none}
  #reso .reso>.col{min-width:0;width:auto}

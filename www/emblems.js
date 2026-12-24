@@ -22,7 +22,7 @@ let timer=0;run();setTimeout(run,1200);new MutationObserver(()=>{if(!timer)timer
 /* 14:01: роли — у каждой своя сцена. Похожие пары (chronos/t_calendar и т. п.) взяты по одной, знамёна разнесены. */
 (()=>{
 const B='e_roles server t_data e_voice t_games chat e_board t_design know e_books t_events e_mind e_music t_map e_new somnium e_projects t_rates e_cinema tasks e_dispatch t_sites e_training chronos e_universe t_func e_worlds t_news studios e_atelier t_mobile e_council synapse t_reports e_install reactor e_downloads t_video helion e_services t_weather e_studios2 t_writer e_tasks2'.split(' ');
-const A=['pics/cine_colossus_s','pics/cine_hero_fx_s','pics/cine_pillars_s','pics/cine_gate_fx_s','pics/cine_abu_s','pics/cine_guard_s','pics/cine_bridge_s','pics/cine_dome_s'];
+const A=['pics/cine_colossus_s','pics/cine_hero_s','pics/cine_pillars_s','pics/cine_gate_s','pics/cine_abu_s','pics/cine_guard_s','pics/cine_bridge_s','pics/cine_dome_s'];
 const P=[];let k=0;B.forEach((b,i)=>{P.push(b);if(i%5===4&&k<A.length)P.push(A[k++])});P.push(...A.slice(k));
 function run(){const num=new Map();document.querySelectorAll('#rolesx .tl').forEach(t=>{const n=t.dataset.t;if(!num.has(n))num.set(n,num.size);const a=P[num.get(n)%P.length],u=`url("${a}.${a.includes('/')?'webp':'jpg'}")`;t.dataset.art=1;
  t.querySelectorAll('.flow i').forEach(i=>{if(i.style.backgroundImage!==u)i.style.backgroundImage=u});t.querySelector('.flow u')?.style.setProperty('display','none')})}

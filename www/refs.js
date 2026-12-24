@@ -25,7 +25,7 @@ const dg=q('#dash .dg');if(dg){const row=document.createElement('div');row.class
 (()=>{
 const q=s=>document.querySelector(s),st=q('#start');if(!st)return;
 const hero=document.createElement('div');hero.className='st-hero';
-hero.innerHTML='<b class="raw" style="background-image:url(pics/cine_hero_fx.webp)"></b><div><small>Сейчас в NOX</small><strong>Событий нет</strong></div>';
+hero.innerHTML='<b class="raw" style="background-image:url(pics/cine_hero.webp)"></b><div><small>Сейчас в NOX</small><strong>Событий нет</strong></div>';
 st.querySelector('.st-ask').after(hero);
 const DEF=[['Писатель','e_books'],['Дизайнер','e_atelier'],['Код','e_board'],['Видео','e_cinema'],['Музыка','e_music'],['Игры','e_dispatch'],['Данные','server'],['Голос','e_voice']];
 const run=document.createElement('div');run.className='st-run';

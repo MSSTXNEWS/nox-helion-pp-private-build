@@ -216,3 +216,8 @@ body.light #trust button:not(.stp):not(.stop){color:#1d1610}
 }
 @media (max-width:600px){ .m2-sets{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;scrollbar-width:none}
  .m2-sets>button{flex:0 0 auto!important;width:auto!important;min-height:36px!important;height:36px!important;padding:0 14px!important;font-size:12px!important;white-space:nowrap} }
+/* кино на главной: настоящие фото, наезд камеры и наплыв */
+#start .st-hero>b.cin{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2s ease;animation:cine-push 13s linear both}
+#start .st-hero>b.cin.on{opacity:1}
+@keyframes cine-push{from{transform:scale(1.02)}to{transform:scale(1.14) translate3d(-1.2%,-1.5%,0)}}
+@media (prefers-reduced-motion:reduce){#start .st-hero>b.cin{animation:none;transition:none}}
