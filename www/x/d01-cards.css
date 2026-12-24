@@ -1,0 +1,15 @@
+/* d01 — живые стеклянные карточки (графит + янтарь). Наклон: vendor/tilt (vanilla-tilt, MIT). */
+.d01-card{
+  position:relative;overflow:hidden;border-radius:16px;
+  background:linear-gradient(160deg,rgba(38,41,47,.72),rgba(20,22,26,.78));
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
+  border:1px solid rgba(216,155,61,.22);
+  box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
+  transform-style:preserve-3d;will-change:transform;
+  transition:border-color .3s ease,box-shadow .3s ease;
+}
+.d01-card:hover{border-color:rgba(216,155,61,.5);box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 1px rgba(216,155,61,.12),inset 0 1px 0 rgba(255,255,255,.08)}
+.d01-card>*{position:relative;z-index:1}
+.d01-card .js-tilt-glare{position:absolute;inset:0;pointer-events:none;z-index:0;border-radius:inherit}
+.d01-card .js-tilt-glare-inner{background:linear-gradient(0deg,rgba(216,155,61,.0),rgba(216,155,61,.9))!important}
+@media (prefers-reduced-motion:reduce){.d01-card{transition:none;will-change:auto}}

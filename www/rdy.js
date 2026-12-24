@@ -208,9 +208,9 @@ function genPanel(b){
 }
 
 /* ===== галерея: PhotoSwipe ===== */
-async function gallery(items){await need('photoswipe/photoswipe.css','photoswipe/photoswipe.umd.min.js');
+async function gallery(items,index=0){await need('photoswipe/photoswipe.css','photoswipe/photoswipe.umd.min.js');
  await Promise.all(items.map(it=>new Promise(ok=>{if(it.width)return ok();const im=new Image();im.onload=()=>{it.width=im.naturalWidth;it.height=im.naturalHeight;ok()};im.onerror=ok;im.src=it.src})));
- const p=new PhotoSwipe({dataSource:items,index:0});p.on('keydown',e=>{if(e.originalEvent.key==='Escape')e.originalEvent.stopPropagation()});p.init()}
+ const p=new PhotoSwipe({dataSource:items,index});p.on('keydown',e=>{if(e.originalEvent.key==='Escape')e.originalEvent.stopPropagation()});p.init()}
 window.NOXgallery=gallery;
 
 /* ===== Сайты и Мобильные приложения: GrapesJS ===== */

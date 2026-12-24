@@ -54,3 +54,11 @@ animejs, boardgame, chess, cm-chessboard, cytoscape, diff, diff2html, docx, epub
 
 | cytoscape | 3.35.1 | MIT | dist/cytoscape.min.js | граф связей (R1-FUN-02), x/h03-home.js |
 | html-to-image | 1.11.13 (в листе указана 2.3.3: в ней нет dist-сборки) | MIT | dist/html-to-image.js | ответ → PNG (R2-CHAT-14), x/h05-more.js |
+- bottom-sheet/ — pure-web-bottom-sheet 1.1.1 (MIT, npm) — нижние листы телефона
+
+## S1 (25.12.2026): модули d01–d07
+| Папка | Пакет и версия | Лицензия | Кто использует |
+|---|---|---|---|
+| notyf | notyf 3.10.0 | MIT, LICENSE | x/d07-toast.js (все сообщения NOXx.toast) |
+| tsparticles | @tsparticles/slim версия в файле не найдена | MIT, LICENSE | x/d06-fx.js |
+| swiper | Swiper 11.2.10 | MIT, LICENSE | x/d05-carousel.js (ленты полок) |

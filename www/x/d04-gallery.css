@@ -1,0 +1,6 @@
+/* D04: оформление PhotoSwipe под Цитадель (тёмная подложка, тонкие элементы управления). */
+.pswp{--pswp-bg:#0b0a08;z-index:9000}
+.pswp__bg{background:#0b0a08}
+.pswp__img{border-radius:6px}
+.pswp__button{opacity:.85}
+.pswp__button:hover{opacity:1}

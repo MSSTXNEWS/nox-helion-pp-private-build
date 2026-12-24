@@ -1,0 +1,24 @@
+/* S2 — телефон (≤600px, Flip 7 = 390). Только мобильные правки; листы — vendor/bottom-sheet (MIT). */
+@media(max-width:600px){
+ /* «Спросить»: в свободном левом верхнем углу, не поверх приборов */
+ .h05-minib{right:auto!important;left:8px!important;bottom:auto!important;top:calc(10px + env(safe-area-inset-top))!important;width:48px;padding:0!important;font-size:10px!important;border-radius:12px!important}
+ /* Резонанс: одна колонка на весь экран, переключение вкладками/свайпом */
+ #reso .reso{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:100%!important;gap:8px;overscroll-behavior-x:contain;scrollbar-width:none}
+ #reso .reso>.col{min-width:0;width:auto}
+ /* купол Резонанса виден */
+ #dock .c b{filter:brightness(1.6) saturate(1.2)}
+ main,.pg-body,.h4-body{overscroll-behavior-y:contain}
+ input,textarea,select{font-size:16px!important}
+ /* живые значки 22px в текстовых чипах на телефоне не читаются и оставляют пустоту */
+ :is(.h3-chips,.h05-tags) button>i.lv,button.h05-minib>i.lv{display:none!important}
+}
+/* нижний лист */
+dialog.s2-dlg{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:none;overflow:hidden}
+dialog.s2-dlg::backdrop{background:#0009}
+dialog.s2-dlg bottom-sheet{--sheet-background:#1b1714;--sheet-border-radius:18px;--sheet-max-height:92dvh;color:#ece8e2;border-top:1px solid #ff8a3d88}
+.s2-head{display:flex;align-items:center;gap:12px;padding:0 16px 8px}
+.s2-head h2{flex:1;margin:0;font-size:17px;color:#ece8e2}
+.s2-head button{min-width:44px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #ff8a3d;color:#ffb27a;background:none;font-weight:600}
+.s2-body{padding:0 16px calc(24px + env(safe-area-inset-bottom));font-size:16px;line-height:1.5}
+body.light dialog.s2-dlg bottom-sheet{--sheet-background:#fbf6ea;color:#1d1610}
+body.light .s2-head h2{color:#1d1610}

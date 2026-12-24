@@ -1,0 +1,6 @@
+/* d07-toast.css — оформление уведомлений NOX (поверх vendor/notyf/notyf.min.css) */
+.notyf { z-index: 10050; }
+.notyf__toast { font-family: inherit; font-size: 14px; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .28); }
+.notyf__message { line-height: 1.35; }
+#nox-d07-fallback { position: fixed; right: 16px; bottom: 16px; z-index: 10050; max-width: 320px; padding: 10px 14px; border-radius: 10px; background: #6b5a3e; color: #fff; font-family: inherit; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0, 0, 0, .28); }
+#nox-d07-fallback[hidden] { display: none; }

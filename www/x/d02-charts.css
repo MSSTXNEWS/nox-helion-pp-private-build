@@ -1,0 +1,7 @@
+/* D02 · контейнер графика дашборда. Цвета — из темы страницы; пустое состояние — «Нет данных». */
+.d02-chart{position:relative;width:100%;height:220px;min-height:120px;box-sizing:border-box}
+.d02-chart canvas{display:block}
+.d02-chart.d02-empty{display:flex;align-items:center;justify-content:center;border:1px dashed currentColor;border-radius:8px;opacity:.7}
+.d02-nodata{margin:0;font-size:13px;color:inherit}
+.pn>.d02-chart{flex:1;height:auto;min-height:0}
+.pn>.d02-chart.d02-empty{border:0}

@@ -1,0 +1,8 @@
+/* NOX · d05 — ленты полок (Swiper) */
+.run.d05-rail{display:block;overflow:hidden;touch-action:pan-y}
+.run.d05-rail>.swiper-wrapper{display:flex;transition-timing-function:linear}
+.run.d05-rail .swiper-slide{flex-shrink:0;width:250px}
+.run.low.d05-rail .swiper-slide{width:220px}
+@media(max-width:700px){.run.d05-rail .swiper-slide{width:200px}}
+.run.d05-rail .swiper-slide{height:var(--tile,200px)}
+.run.low.d05-rail .swiper-slide{height:calc(var(--tile,200px)*.75)}
