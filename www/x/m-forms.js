@@ -1,5 +1,7 @@
 /* NOX: живые абстрактные фигуры (WebGL, половинное разрешение) */
 (()=>{const T={forms:[1.,.62,.22],formsb:[.82,.86,.95],formsr:[1.,.16,.1]};
+/* WEB2: второй WebGL-контекст и тяжёлый шейдер создаются только при выборе темы forms* */
+const mk=()=>{
 const c=document.createElement('canvas');c.id='nox-forms-bg';c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none';
 const gl=c.getContext('webgl',{antialias:false,preserveDrawingBuffer:true,powerPreference:'low-power'});if(!gl)return;
 const fs=`precision highp float;uniform vec2 R;uniform float t;uniform vec3 C;
@@ -63,4 +65,7 @@ const upd=()=>{const on=key() in T;c.style.display=on?'block':'none';if(on){cons
 const loop=ms=>{requestAnimationFrame(loop);if(!(key() in T)||document.hidden||still||ms-last<41)return;
  const gap=ms-last;if(last&&gap<200){k=gap>60?k+1:0;if(k>20&&q>.3){q-=.08;k=0}}last=ms;draw(ms/1000)};
 const go=()=>{document.body.prepend(c);upd();new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['data-theme']});requestAnimationFrame(loop)};
-document.body?go():addEventListener('DOMContentLoaded',go)})();
+document.body?go():addEventListener('DOMContentLoaded',go)};
+let made=false,ob;const chk=()=>{if(!made&&document.body.dataset.theme in T){made=true;ob.disconnect();mk()}};
+const w=()=>{ob=new MutationObserver(chk);ob.observe(document.body,{attributes:true,attributeFilter:['data-theme']});chk()};
+document.body?w():addEventListener('DOMContentLoaded',w)})();

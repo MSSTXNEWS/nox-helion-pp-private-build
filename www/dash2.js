@@ -76,12 +76,13 @@ const arrange=()=>{const by=new Map([...dg.children].map(p=>[keyOf(p),p]));dg.cl
   items.forEach(([slot,key])=>{const p=by.get(key);if(!p)return;p.dataset.id=key;p.dataset.s1=slot;dg.appendChild(p)})});
  [...dg.children].forEach(p=>{if(!p.dataset.s1&&!p.classList.contains('s1-h'))dg.appendChild(p)})};
 const ready=new Promise(r=>document.readyState==='loading'?addEventListener('DOMContentLoaded',r,{once:true}):r()).then(arrange);
-let started=false;
-const start=()=>{if(started||document.body.dataset.view!=='dash'&&!d.offsetParent)return;started=true;
+let started=false,near=false;
+const start=()=>{if(started||document.body.dataset.view!=='dash'&&!near)return;started=true;
  window.NOXneed('echarts/echarts.min.js').then(()=>{ink();boxes.forEach(({p,mk})=>{const el=p.querySelector('.ec'),ch=echarts.init(el);ch.setOption(mk());charts.push({p,ch,mk});new ResizeObserver(()=>el.clientWidth&&el.clientHeight&&ch.resize()).observe(el)});
   new MutationObserver(redraw).observe(document.body,{attributes:true,attributeFilter:['data-theme','data-color']});
   setInterval(()=>{if(/\b(paused|covered|eco)\b/.test(document.body.className)||document.hidden||!d.offsetParent)return;redraw()},15000)}).catch(()=>bar.insertAdjacentText('beforeend',' Графики не загрузились.'));
  Promise.all([window.NOXneed('sortable/Sortable.min.js'),ready]).then(()=>{[...dg.children].forEach((p,i)=>p.dataset.id=p.dataset.id||keyOf(p)||i);
   Sortable.create(dg,{handle:'h3',animation:200,dataIdAttr:'data-id',store:{get:()=>(localStorage.getItem(ORDER)||'').split('|').filter(Boolean),set:s=>localStorage.setItem(ORDER,s.toArray().join('|'))}})}).catch(()=>{})};
 new MutationObserver(start).observe(document.body,{attributes:true,attributeFilter:['data-view']});start();
+new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){near=true;o.disconnect();start()}},{rootMargin:'400px'}).observe(d);
 })();

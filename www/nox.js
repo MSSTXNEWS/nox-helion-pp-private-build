@@ -205,6 +205,8 @@ window.addEventListener('click',e=>{if(state==='mock')return;
   else if(e.target.closest('.cmd')){e.stopImmediatePropagation();window.NOXrun(e.target.closest('.cmd').textContent.trim())}},true);
 
 poll();
-setInterval(()=>{if(!document.hidden&&!window.NOXx?.chatBusy)poll()},8000);  /* H01: опрос стоит во время ответа чата */
-setInterval(()=>{if(!document.hidden)slow()},60000);
+/* следующий опрос через 20 с после конца прошлого (без наложения); во время ответа чата опрос стоит (H01) */
+const tick=()=>setTimeout(async()=>{try{if(!document.hidden&&!window.NOXx?.chatBusy)await poll()}finally{tick()}},20000);
+tick();
+setInterval(()=>{if(!document.hidden&&!window.NOXx?.chatBusy)slow()},90000);
 })();

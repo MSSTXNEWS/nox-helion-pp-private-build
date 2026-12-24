@@ -140,3 +140,6 @@ body:not(.light) #sheet :is(.rd-tools,.rd-flow~*,.m2-st) button>span{opacity:1}
 #sheet .m2-st figure :is(figcaption,strong){background:#000000c0;color:#fff!important;border-radius:6px;padding:1px 6px}
 #sheet header2 .m2-star{background:#fbf7ee!important;color:#1d1610!important;opacity:1}
 #sheet div>h4{background:#000000d0;color:#fff!important;width:fit-content;border-radius:6px;padding:1px 7px}
+
+/* WEB2: плитки вне экрана не рисуются и не грузят картинки; размеры не меняются */
+.card,.tl{content-visibility:auto;contain-intrinsic-size:auto 200px}

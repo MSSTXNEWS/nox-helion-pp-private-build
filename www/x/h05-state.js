@@ -16,6 +16,10 @@ const LBL={
 };
 const BUSY=['WAITING','STREAMING','TOOL_RUNNING','STALE'];
 const st={v:'IDLE',source:'нет',t:Date.now(),reason:'',frame:0};
+/* колонка «Чат»: панель поиска/экспорта (flex:1 1 100% в колонке) сжимала #log до 0 px, сообщения были в DOM, но не видны */
+const css=document.createElement('style');
+css.textContent='#reso .col:has(>#log){overflow-y:auto}#reso .col:has(>#log)>*{flex-shrink:0}#reso .col>.h05-tools{flex:0 0 auto}#reso .col>#log{flex:1 0 220px;min-height:220px;overflow-y:auto}';
+document.head.appendChild(css);
 H.STATES=Object.keys(LBL);
 H.LABEL=LBL;
 H.st=st;
