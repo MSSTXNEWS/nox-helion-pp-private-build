@@ -1,0 +1,15 @@
+/* H1 */
+.h1-card{position:fixed;z-index:60;width:320px;height:380px;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--r);background:var(--card);color:var(--fg);border:1px solid var(--acc);box-shadow:0 20px 50px var(--bg)}
+.h1-card[hidden]{display:none}
+.h1-card i{flex:1;border-radius:calc(var(--r) - 4px);background:center/cover}
+.h1-card h3{font-size:15px}.h1-card p{font-size:13px;color:var(--mu)}
+.h1-card button{min-height:44px;border-radius:10px;border:1px solid var(--acc);background:var(--card);color:var(--fg)}
+.h1-card button[data-a=open]{background:var(--acc);color:var(--card)}
+.h1-sw{position:relative;margin:0}
+.h1-sw .swiper-wrapper{display:flex!important;gap:0!important;overflow:visible!important}
+.h1-sw .swiper-slide{width:150px;flex:none}
+.h1-sw :is(.swiper-button-prev,.swiper-button-next){color:var(--fg);background:var(--card);width:44px;height:44px;border-radius:50%}
+.h1-sw :is(.swiper-button-prev,.swiper-button-next)::after{font-size:16px}
+@media(max-width:700px){.h1-sw :is(.swiper-button-prev,.swiper-button-next){display:none}}
+#start .hm u{display:none!important}
+body.light #start .hm>*>i.pic.dk{filter:brightness(1.35) saturate(1.05)!important}

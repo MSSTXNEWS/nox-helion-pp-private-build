@@ -1,0 +1,22 @@
+/* H04: боковая рейка — картинки по таблице 6.6 (pics/*.webp), без nav/*.svg */
+#rail i,#dock b{filter:none!important;background-size:cover!important;background-repeat:no-repeat!important;background-position:center!important}
+#rail i{width:56px!important;height:48px!important;border-radius:10px;flex:none;box-shadow:0 0 0 1.5px #0006!important;background-color:#000}
+#rail button{font-size:11px;font-weight:600;min-height:44px}
+#rail button[data-r="home"] i{background-image:url(pics/cine_bridge_s.webp)!important}
+#rail button[data-r="funcs"] i{background-image:url(pics/main_07.webp)!important}
+#rail button[data-r="rolesx"] i{background-image:url(pics/cine_colossus_s.webp)!important}
+#rail button[data-r="worlds"] i{background-image:url(pics/cine_pillars_s.webp)!important}
+#rail button[data-r="themes"] i{background-image:url(pics/cine_hero_fx_s.webp)!important}
+#rail button[data-r="new"] i{background-image:url(pics/func_12.webp)!important}
+#rail button[data-r="widgets"] i{background-image:url(pics/main_05.webp)!important}
+#rail button[data-r="c-library"] i{background-image:url(pics/main_04.webp)!important}
+/* светлая тема: без тёмных блоков в окнах */
+body.light .rd-flow .drawflow .drawflow-node,body.light .rd-flow .drawflow .drawflow-node.selected{background:#fff;color:#1d1610;border-color:#c25a1c99}
+body.light .rd-flow .drawflow-node small{color:#8c3a14}
+html body.light #sheet .rd-flow .drawflow .drawflow-node input[df-name],html body.light #page .rd-flow .drawflow .drawflow-node input[df-name]{background:#fff!important;color:#1d1610!important}
+body.light canvas.m2-cv,body.light canvas.m2-cv.dark{background:#fff9ee!important}
+body.light .rd-gjs .gjs-one-bg{background-color:#efe4cd}
+body.light .rd-gjs .gjs-two-color{color:#3a2414}
+body.light .rd-gjs .gjs-four-color,body.light .rd-gjs .gjs-four-color-h:hover{color:#a3421a}
+/* кадры видео: кнопки не наезжают друг на друга */
+.m2-tl>div:not(.m2-empty){min-width:200px!important;flex:none}

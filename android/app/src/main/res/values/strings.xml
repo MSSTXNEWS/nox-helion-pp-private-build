@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NOX</string>
+    <string name="title_activity_main">NOX</string>
+    <string name="package_name">ai.nox.citadel</string>
+    <string name="custom_url_scheme">ai.nox.citadel</string>
+</resources>

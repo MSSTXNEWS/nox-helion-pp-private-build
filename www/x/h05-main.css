@@ -1,0 +1,38 @@
+/* H05 · Резонанс и чат. Файл: citadel/x/h05-main.css */
+#reso .h05-head{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12px;margin:4px 0 8px}
+#reso .h05-state{flex:1 1 100%;min-height:1.4em}
+#reso .h05-state[data-s="HOLD"],#reso .h05-state[data-s="OFFLINE"],#reso .h05-state[data-s="ERROR"],#reso .h05-state[data-s="AUTH_REQUIRED"],#reso .h05-state[data-s="STALE"]{font-weight:600}
+#reso .h05-mod,#reso .h05-lat{opacity:.8}
+#reso .h05-stop{background:#c62828;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:36px}
+#reso .h05-end{border:1px solid currentColor;background:transparent;border-radius:8px;padding:4px 8px;cursor:pointer;min-height:32px}
+#reso .h05-end[hidden]{display:none}
+#reso .h05-msg{margin:6px 0;padding:8px 10px;border-radius:10px;overflow-wrap:anywhere}
+#reso .h05-txt{white-space:pre-wrap}
+#reso .h05-me{background:rgba(127,127,127,.14);margin-left:18%}
+#reso .h05-ai{background:transparent}
+#reso .h05-note{font-size:13px;opacity:.9}
+#reso .h05-break{border:1px solid #c62828}
+#reso .h05-retry{margin-left:8px;min-height:32px;padding:4px 10px;border-radius:8px;cursor:pointer}
+#reso .h05-pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,monospace;margin:4px 0}
+#reso .h05-status,#reso .h05-meta{font-size:12px;opacity:.8}
+/* markdown ответа (R2-CHAT-05): без пузыря, блоки кода и таблицы с прокруткой */
+#reso .h05-txt.h05-md{white-space:normal}
+#reso .h05-md p{margin:.4em 0}
+#reso .h05-md pre{overflow:auto;background:rgba(127,127,127,.12);padding:6px 8px;border-radius:6px;font:12px/1.4 ui-monospace,monospace}
+#reso .h05-md code{font:12px ui-monospace,monospace}
+#reso .h05-md table{display:block;overflow-x:auto;border-collapse:collapse}
+#reso .h05-md td,#reso .h05-md th{border:1px solid rgba(127,127,127,.3);padding:2px 6px}
+#reso .h05-md img{display:none}
+/* инструменты чата: поиск, экспорт, вложения (R1-CHAT-05, R2-CHAT-06) */
+#reso .h05-tools{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#reso .h05-tools input[type=search]{flex:1 1 140px;min-width:0;min-height:32px;padding:4px 8px;border-radius:8px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit}
+#reso .h05-tools button{min-height:32px;padding:4px 8px;border-radius:8px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;cursor:pointer}
+#reso .h05-tools .h05-count{font-size:12px;opacity:.8}
+#reso .h05-hit{outline:2px solid currentColor;outline-offset:2px}
+#reso .h05-acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#reso .h05-acts button{min-height:28px;padding:2px 8px;font-size:12px;border-radius:6px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;cursor:pointer}
+#reso .h05-chips{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+#reso .h05-chip{font-size:12px;padding:2px 6px;border-radius:999px;border:1px solid rgba(127,127,127,.4)}
+/* R2-CHAT-01: крайние колонки шире на настольном экране (шесть колонок не добавляются) */
+@media(min-width:1181px){#reso .reso{grid-template-columns:minmax(150px,1fr) minmax(140px,.9fr) minmax(320px,2.2fr) minmax(150px,1fr) minmax(180px,1.2fr);overflow-x:hidden}
+ #reso .reso>.col{min-width:0}}

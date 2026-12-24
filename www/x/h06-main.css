@@ -1,0 +1,4 @@
+.h06-ask{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #ff8a3d44;border-radius:12px}
+.h06-ask textarea{min-height:44px;width:100%;box-sizing:border-box}
+.h06-ask button{min-height:44px}
+.h06-ask .h06-why{font-size:12px;color:var(--mu,#655645)}

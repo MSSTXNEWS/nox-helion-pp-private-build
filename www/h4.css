@@ -1,0 +1,31 @@
+/* H4 — всё только для телефона */
+@media(max-width:700px){
+.h4-rings{display:block;width:100%;margin:10px 0;padding:12px;border-radius:var(--r);background:var(--card);color:var(--fg);border:1px solid color-mix(in oklab,var(--acc) 30%,transparent);text-align:left}
+.h4-nodata{margin:8px 0;font-size:14px;color:var(--mu)}
+.h4-retry{min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--acc);background:none;color:var(--fg);font-weight:600;cursor:pointer}
+#start .vk-sv>div{grid-template-columns:1fr 1fr!important;gap:8px!important}
+#start .vk-sv>div>button{height:112px;position:relative;overflow:hidden;border-radius:var(--r);padding:0}
+#start .vk-sv>div>button>i{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;background-size:cover!important}
+#start .vk-sv>div>button>span{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;background:linear-gradient(#0000,#000d);color:#fff;font-size:13px;text-align:left}
+#start .vk-sv>div>button>em.ic{display:none}
+#start .vk-sv>div>button:nth-child(1)>i{background-image:url(pics/cine_abu_s.webp)!important;filter:none!important}
+#start .vk-sv>div>button:nth-child(2)>i{background-image:url(pics/home_fx.webp)!important;filter:none!important}
+#start .vk-sv>div>button:nth-child(3)>i{background-image:url(pics/home_news.webp)!important;filter:none!important}
+#start .vk-sv>div>button:nth-child(5)>i{background-image:url(pics/cine_guard_s.webp)!important;filter:none!important}
+#start .vk-sv>div>button:nth-child(6)>i{background-image:url(pics/cine_gate_fx_s.webp)!important;filter:none!important}
+#start .vk-sv>div>button:nth-child(7)>i{background-image:url(pics/main_01.webp)!important;filter:none!important}
+#start .vk-sv>div>button:nth-child(8)>i{background-image:url(pics/cine_pillars_s.webp)!important;filter:none!important}
+}
+/* H04, второй проход: сервисы — привязка к плиткам (R1-MOB-05); заметка «только на компьютере» (R3-115), только CSS */
+@media(max-width:700px){
+ #start .vk-sv>div>button{scroll-snap-align:start}
+ [data-desktop-only]{position:relative}
+ [data-desktop-only]::after{content:attr(data-desktop-only);display:block;margin-top:4px;font-size:12px;line-height:1.3;color:var(--mu,#8a7f70);text-align:left}
+ [data-desktop-only=""]::after{content:"Эта функция — на компьютере"}
+}
+/* узкий телефон 360: плитки сервисов ниже и плотнее */
+@media(max-width:360px){
+ #start .vk-sv>div{gap:6px!important}
+ #start .vk-sv>div>button{height:100px}
+ #start .vk-sv>div>button>span{font-size:12px;padding:14px 8px 6px}
+}

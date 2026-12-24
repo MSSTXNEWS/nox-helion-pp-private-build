@@ -1,0 +1,31 @@
+#info{background:#0c0b0a;color:#ece8e2;border-radius:14px;padding:14px;margin:12px 0}
+.if-head{display:flex;justify-content:space-between;align-items:center}.if-head h2{margin:0;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+#info button{min-height:40px;min-width:40px;border:1px solid #ff8a3d55;border-radius:8px;background:#171513;color:#ffb066;cursor:pointer}
+.if-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.if{background:linear-gradient(155deg,#221d19,#100f0e);border:1px solid #ff8a3d33;border-radius:12px;padding:10px;position:relative;min-width:0;overflow:hidden}
+.if.wide{grid-column:span 2}.if h3{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffb066}
+.if .ifn{color:#a29a8f;font-size:12px;margin:6px 0}.if dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0;font-size:13px}.if dt{color:#a29a8f}.if dd{margin:0;text-align:right}
+.if .up{color:#ffb066;font-size:11px}.if .dn{color:#8fbf8f;font-size:11px}
+.if ul{margin:0;padding:0;list-style:none;font-size:13px}.if li a{display:block;padding:8px 0;color:#ece8e2;text-decoration:none;border-bottom:1px solid #ffffff14}
+.if form{display:flex;gap:6px}.if input{flex:1;min-width:0;min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #ff8a3d44;background:#171513;color:#ece8e2}
+.if output{display:block;font-size:30px;margin-top:10px;text-align:right}
+.if .now{display:flex;gap:12px;align-items:center;margin:8px 0}.if .now strong{font-size:44px}.if .now span{font-size:12px;color:#cfc8bd}
+.if .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.if .days div{display:flex;flex-direction:column;align-items:center;background:#ffffff0a;border-radius:8px;padding:6px 0;font-size:12px}.if .days span{color:#a29a8f}
+.if .map{position:relative;height:260px;overflow:hidden;border-radius:8px;background:#141210}.if .map img{position:absolute;width:256px;height:256px;max-width:none;filter:brightness(.55) saturate(.4)}.if .map img.rain{filter:none;opacity:.85}
+.if .map i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#ff8a3d;box-shadow:0 0 0 6px #ff8a3d44}.if .map em{position:absolute;right:6px;bottom:4px;font-size:11px;background:#000a;padding:2px 6px;border-radius:4px;font-style:normal}
+.if-zoom{position:absolute;right:10px;top:6px;display:flex;gap:4px}.if small,.if small a{font-size:11px;color:#8a8277}
+@media(max-width:900px){.if-grid{grid-template-columns:1fr 1fr}.if.wide{grid-column:1/-1}}
+@media(max-width:700px){#if-time,#if-calc,#if-news{grid-column:1/-1}}
+.if-city button{white-space:nowrap;padding:0 12px;flex:none}.if-city button em,.if-city button i.lv{display:none!important}
+.if .map{margin-top:14px}.if-go{min-height:40px;padding:0 14px;border:1px solid #ff8a3d55;border-radius:8px;background:#171513;color:#ffb066}@media(max-width:700px){#if-air,#if-fx{grid-column:1/-1}}
+/* H09: шапка раздела, время и источник, «Повторить», ползунок радара, график курсов */
+.if-hero{height:64px;margin:-10px -10px 8px;background-size:cover;background-position:center;border-radius:12px 12px 0 0;opacity:.55}
+.if-meta{margin:0 0 8px;font-size:12px;color:#a29a8f;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.if-retry{min-height:36px;padding:0 10px}
+.if-city{margin-bottom:8px}
+.if-map-range,#info input[type=range]{width:100%;margin-top:6px;accent-color:#ff8a3d}
+.if-periods{display:flex;gap:6px;margin:8px 0}.if-periods button[aria-pressed=true]{background:#ff8a3d33}
+.if-chart{height:180px;width:100%}
+.if-filter{width:100%;margin-bottom:6px}
+.if-feed-add{display:flex;gap:6px;margin-top:8px}.if-feed-add input{flex:1}
+#info li small{color:#a29a8f}

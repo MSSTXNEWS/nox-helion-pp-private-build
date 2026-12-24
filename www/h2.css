@@ -1,0 +1,9 @@
+/* H2 */
+#dash .dg>.pn.h2-p{display:flex;flex-direction:column}
+#dash .dg:not(.m2-flt)>.pn.h2-s3{grid-column:span 3}
+#dash .dg:not(.m2-flt)>.pn.h2-s6{grid-column:span 6}
+.h2-b{flex:1;min-height:0;overflow:auto;font-size:12px}
+.h2-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--mu) 30%,transparent)}.h2-row b{font-weight:500;color:var(--mu)}
+.h2-none{display:grid;place-items:center;height:100%;color:var(--mu)}
+.h2-nums{display:flex;height:100%;align-items:center;justify-content:space-around;text-align:center}.h2-nums strong{display:block;font-size:44px;color:var(--acc);font-variant-numeric:tabular-nums}
+@media(max-width:700px){#dash .dg>.pn.h2-p{grid-column:1/-1!important;min-height:200px!important}}

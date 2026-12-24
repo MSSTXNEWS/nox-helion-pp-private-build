@@ -1,0 +1,30 @@
+/* окно студии не должно выезжать за экран */
+#sheet.rf-studio{padding-left:0!important;padding-right:0!important;padding-bottom:0!important}
+/* параметры сверху (ref21–24) */
+.sp-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-width:0;padding:4px 10px;border:1px solid #ff8a3d44;border-radius:12px;font-size:12px}
+.sp-top label{display:flex;align-items:center;gap:6px;min-height:44px}.sp-top input[type=range]{width:110px;height:44px}
+.sp-top input:disabled{opacity:.35}.sp-who{font-weight:600;min-width:9em}
+.sp-top button{min-width:44px;min-height:44px;border:1px solid #ff8a3d44;border-radius:8px;padding:0 12px}
+.m2-st.sp-fs :is(.rd-ed .ProseMirror,textarea,.m2-rows,.m2-grid,.rd-flow input[df-name],.m2-doc){font-size:var(--sp-fs)!important}
+.m2-st.sp-lh .rd-ed .ProseMirror{line-height:var(--sp-lh)}
+.m2-st.sp-w :is(.rd-doc,.rd-stage,.rd-ex,.m2-view,canvas.m2-cv,.m2-seq,.m2-rows,.rd-gjs){width:var(--sp-w)!important;justify-self:center;margin-inline:auto}
+.m2-st.sp-h .rd-flow{height:var(--sp-h)}.m2-st.sp-h textarea{height:var(--sp-h)!important;min-height:0!important}
+@media(min-width:701px){#sheet.rf-studio .box.sp-nodock>.rf-side{display:none}#sheet.rf-studio .box.sp-nodock{grid-template-columns:150px minmax(0,1fr)!important}}
+.box.sp-nodock>.rf-side{display:none}
+.sp-layers ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
+.sp-layers button{width:100%;text-align:left;min-height:36px;border:1px solid #ff8a3d44;border-radius:8px;padding:4px 8px}.sp-layers button.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+@media(max-width:700px){.sp-layers button{min-height:44px}.sp-top{flex-wrap:nowrap;overflow-x:auto}.sp-top>*{flex:none}}
+/* свои картинки маленьких плиток */
+i.emb,b.emb{filter:none!important}
+/* шапка не прячется под левой рейкой */
+@media(min-width:701px){header{padding-left:86px!important}}
+/* «Все сервисы» читается в светлой теме */
+body.light .vk-sv .all{background:#f7f0e1!important;color:#8a3412!important;border-color:#a2441a55!important}
+/* цели касания не меньше 44px */
+@media(max-width:700px){
+ body #main .wg [data-wa]{min-width:44px!important;min-height:44px!important}
+ [data-wa],.acts button,header button,header a,#sheet header2 button{min-width:44px!important;min-height:44px!important}
+ label.depth,.pick label,#reports label{min-height:44px!important;display:flex;align-items:center;gap:10px}
+ input[type=range]{min-height:44px}
+ .row,.go,.if-go,.st-chips button,.m2-cards button,.rd-layers button,.sp-top button{min-height:44px!important}
+}

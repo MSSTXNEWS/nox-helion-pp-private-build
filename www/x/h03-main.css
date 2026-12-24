@@ -1,0 +1,8 @@
+/* H03: стили волны 2 (орб роли, кнопки карточки, плитки реестра). Подключает H01 в index.html. */
+.tl .orb{position:absolute;right:10px;top:10px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8,var(--acc,#c2571c) 60%);box-shadow:0 0 10px var(--acc,#c2571c);z-index:2}
+#sheet .ca{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px}
+#sheet .ca button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #ffffff22;background:#0008;color:inherit;cursor:pointer}
+#sheet .ca button:focus-visible{outline:2px solid var(--acc,#c2571c);outline-offset:2px}
+#sheet .cm{flex-basis:100%;display:grid;gap:6px}
+#sheet .cm button{min-height:44px;text-align:left;padding:0 12px;border-radius:10px;border:1px solid #ffffff1a;background:#0006;color:inherit}
+#sheet .cm button:disabled{opacity:.6;cursor:not-allowed}

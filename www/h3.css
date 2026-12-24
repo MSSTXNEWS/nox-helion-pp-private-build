@@ -1,0 +1,11 @@
+/* H3 */
+.h3-gal{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+.h3-it{flex:none;width:132px;color:inherit;text-decoration:none;font-size:11px;text-align:center}
+.h3-it i{display:block;height:74px;border-radius:8px;background:center/cover;border:1px solid color-mix(in oklab,var(--acc) 40%,transparent)}
+.h3-min>*:not(h3){display:none!important}
+.rf-side h3{cursor:pointer;min-height:32px}
+body.light #sheet.rf-studio .box{background:var(--bg)!important;color:var(--fg)}
+body.light #sheet.rf-studio :is(.rf-rail,.rf-side section,.rf-tape){background:var(--card)!important}
+body.light #sheet.rf-studio :is(input,textarea,button,select,dt){background-color:var(--card);color:var(--fg)}
+
+[class*=h3-] ul,ul[class*=h3-],[class*=h3-] li{list-style:none;padding-left:0}

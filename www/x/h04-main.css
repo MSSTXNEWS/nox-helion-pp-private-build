@@ -1,0 +1,21 @@
+/* H04: нижний лист NOXx.sheet, баннер «Нет сети». Цвета — из переменных темы. */
+dialog.h4-sheet{position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;width:100%;max-width:none;max-height:92dvh;height:50dvh;padding:0;border:0;border-radius:16px 16px 0 0;background:var(--card,#fff);color:var(--fg,#1d1610);box-shadow:0 -8px 28px #0005;display:flex;flex-direction:column;overflow:hidden;transition:height .25s ease}
+dialog.h4-sheet::backdrop{background:#0006}
+dialog.h4-sheet[data-snap="peek"]{height:96px}
+dialog.h4-sheet[data-snap="full"]{height:92dvh}
+dialog.h4-sheet .h4-grip{flex:none;width:48px;height:6px;margin:10px auto 4px;border-radius:3px;background:var(--mu,#8a7f70);touch-action:none;cursor:grab}
+dialog.h4-sheet .h4-grip::before{content:"";display:block;width:100%;height:44px;margin:-19px 0 0;background:none}
+dialog.h4-sheet .h4-head{flex:none;display:flex;align-items:center;gap:12px;padding:4px 16px 8px}
+dialog.h4-sheet .h4-head h2{flex:1;margin:0;font-size:18px;font-weight:700}
+dialog.h4-sheet .h4-close{min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--acc,#b3261a);background:none;color:inherit;font-weight:600;cursor:pointer}
+dialog.h4-sheet .h4-body{flex:1;overflow:auto;padding:0 16px 24px;-webkit-overflow-scrolling:touch;font-size:16px;line-height:1.5}
+.h4-net{position:fixed;left:0;right:0;top:0;z-index:60;padding:8px 14px;font-size:14px;font-weight:600;color:#fff;background:#8a1f14;text-align:center}
+.h4-net[hidden]{display:none}
+dialog.h4-sheet:not([open]){display:none}
+/* H04, второй проход: планшет 701–1024 и широкий экран — лист по центру, не на всю ширину */
+@media(min-width:701px) and (max-width:1024px){
+ dialog.h4-sheet{left:50%;right:auto;width:min(560px,calc(100% - 32px));translate:-50% 0;border-radius:16px;bottom:16px;max-height:88dvh}
+}
+@media(min-width:1025px){
+ dialog.h4-sheet{left:50%;right:auto;width:min(640px,calc(100% - 48px));translate:-50% 0;border-radius:16px;bottom:24px;max-height:88dvh}
+}

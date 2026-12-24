@@ -1,0 +1,10 @@
+/* старые зацикленные «проезды» выключены — движением управляет life.js */
+.flow>i,.flow>u,.art>b,.art>u,.card .art{animation:none!important;transform:none!important}
+.flow>i+i{display:none!important}
+.flow>i,.art>b,#dock b{will-change:translate,scale}
+s.lg{position:absolute;inset:0;pointer-events:none;text-decoration:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 60%,transparent),transparent);opacity:0}
+s.mo{position:absolute;pointer-events:none;border-radius:50%;background:#ffd9a0;box-shadow:0 0 6px 1px var(--acc);text-decoration:none;opacity:0}
+s.rg{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.5px solid var(--acc);pointer-events:none;text-decoration:none;z-index:1}
+#dock .c::before{display:none!important}
+#today,#trust button,.send{animation:none!important}
+.flow{filter:none!important}

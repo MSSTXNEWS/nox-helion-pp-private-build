@@ -1,0 +1,32 @@
+.rd-tpl{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;flex:none;min-width:0}
+.rd-tpl button{flex:0 0 112px;height:76px;border-radius:10px;border:1px solid #ff8a3d55;background-color:#15110e;background-position:center;background-size:cover;position:relative;overflow:hidden}
+#sheet.rf-studio .rd-tpl button,#sheet .rd-tpl button{background-size:cover!important}
+.rd-tpl button span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000e);color:#fff;font-size:12px;padding:12px 4px 4px}
+.rd-tpl button:hover{border-color:#ff9d3d}
+.rd-tools{display:flex;flex-wrap:wrap;gap:4px}.rd-tools button{min-width:44px;min-height:44px;border:1px solid #ff8a3d44;border-radius:8px;padding:4px 10px}
+.rd-doc{display:flex;flex-direction:column;gap:6px;min-width:0}.rd-title{border:1px solid #ff8a3d44;border-radius:8px;padding:8px 10px;min-height:44px}
+.rd-ed .ProseMirror{min-height:300px;border:1px solid #ff8a3d44;border-radius:10px;padding:14px 18px;outline:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.rd-ed .ProseMirror:focus{border-color:var(--acc)}.rd-ed ul,.rd-ed ol{padding-left:22px}.rd-ed h1,.rd-ed h2,.rd-ed h3{font-weight:600;letter-spacing:0;text-transform:none;color:inherit;margin:.5em 0}.rd-ed h1{font-size:22px}.rd-ed h2{font-size:18px;text-transform:none}.rd-ed blockquote{border-left:3px solid var(--acc);padding-left:10px}
+.rd-stage{width:100%;min-width:0;border:1px solid #ff8a3d44;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#1a1613 0 25%,#121010 0 50%) 0 0/24px 24px;touch-action:pan-y}
+.rd-layers{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0;padding:0;flex:none;min-width:0}.rd-layers button{white-space:nowrap;border:1px solid #ff8a3d44;border-radius:8px;padding:8px 12px;min-height:44px}.rd-layers .on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.rd-gjs{border:1px solid #ff8a3d44;border-radius:10px;overflow:hidden;min-width:0}
+.rd-gjs .gjs-one-bg{background-color:#1a1613}.rd-gjs .gjs-two-color{color:#e9dccb}.rd-gjs .gjs-four-color,.rd-gjs .gjs-four-color-h:hover{color:#ff9d3d}
+#sheet .rd-gjs button{background:transparent;border:0}
+.rd-code{min-width:0;border:1px solid #ff8a3d44;border-radius:10px;overflow:hidden}
+.rd-ex{height:520px;border-radius:10px;overflow:hidden;position:relative;min-width:0;isolation:isolate}#sheet .rd-ex button,#sheet .rd-ex input{border-color:transparent}
+.rd-chart{width:100%;height:300px;min-width:0}.rd-wave{min-width:200px;width:100%}
+.m2-st{max-width:100%;overflow-x:clip}
+@media(max-width:700px){.rd-gjs{font-size:12px}.rd-gjs .gjs-pn-views-container{width:45%}.rd-gjs .gjs-cv-canvas{width:55%}.rd-gjs .gjs-pn-views{width:45%}.rd-ex{height:65dvh}}
+.rd-map{height:300px!important;border-radius:12px;isolation:isolate}
+.rd-flow{position:relative;height:420px;flex:none;min-width:0;border-radius:12px;overflow:hidden;background:radial-gradient(#8c5a3455 1px,transparent 1.4px) 0 0/20px 20px,#f7f0e1;border:1px solid #8c5a3444;touch-action:none}
+.rd-flow .drawflow .drawflow-node{width:170px;background:#1c1714;color:#f7f0e1;border:1px solid #ff9d3d66;border-radius:14px;padding:8px 0;box-shadow:0 8px 20px #0003}
+.rd-flow .drawflow .drawflow-node.selected{background:#2a201a;border-color:#ff9d3d}
+.rd-flow .drawflow-node small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffb057;padding:0 4px}
+.rd-flow .drawflow-node input[df-name]{width:100%;background:transparent!important;color:#f7f0e1!important;border:0!important;font-size:14px;padding:4px;min-height:32px}
+.rd-flow .drawflow .connection .main-path{stroke:#c2571c;stroke-width:3px;stroke-dasharray:9 6;animation:rdflow 1.6s linear infinite}
+@keyframes rdflow{to{stroke-dashoffset:-30}}
+.rd-flow .drawflow .drawflow-node .input,.rd-flow .drawflow .drawflow-node .output{width:18px;height:18px;background:#ff9d3d;border-color:#1c1714}
+body.paused .rd-flow .main-path,body.eco .rd-flow .main-path{animation:none}
+.rd-idea{display:flex;gap:8px;flex-wrap:wrap}.rd-idea input{flex:1;min-width:0;min-height:44px;border:1px solid #8c5a3455;border-radius:10px;padding:0 10px}.rd-idea button{min-height:44px;border:1px solid #ff9d3d88;border-radius:10px;padding:0 14px}
+@media(prefers-reduced-motion:reduce){.rd-flow .main-path{animation:none!important}}
+body .rd-flow .drawflow-node input[df-name],body.light .rd-flow .drawflow-node input[df-name]{background:#1c1714!important;color:#f7f0e1!important}

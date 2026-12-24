@@ -1,0 +1,56 @@
+/* S1 · дашборды: плотность и группы по референсам владельца (ref03, ref12, ref14). Только раскладка; цвета — из переменных темы.
+   Порядок и атрибуты data-s1 ставит dash2.js. Ряд 39 px: заголовок группы 1, малый прибор 2 (86 px), график 4, герой 8. */
+#dash>h2{margin-bottom:6px}
+#dash .m2-sets{margin:0 0 6px;gap:6px}
+#dash .m2-sets button{min-height:44px;height:44px}
+#dash .d2-bar{margin:0 0 6px}
+@media(min-width:1100px){#dash .m2-sets,#dash .d2-bar{display:inline-flex;vertical-align:middle;margin-right:14px}
+ #dash .d2-mini{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+ #dash .d2-mini>div{padding:4px 8px}#dash .d2-mini b{font-size:18px}}
+@media(max-width:700px){#dash .d2-mini{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#dash .d2-mini span{white-space:normal;line-height:1.15}#dash .d2-mini b{line-height:1.15}}
+
+#dash .dg.s1{grid-auto-rows:39px;gap:8px;grid-auto-flow:row}
+#dash .dg.s1.m2-flt{grid-auto-flow:row dense}
+#dash .dg.s1>.pn[data-s1]{order:0!important;height:auto!important;min-height:0!important;max-height:none!important;grid-column:span 3!important;grid-row:span 4!important;padding:7px 10px}
+#dash .dg.s1>.s1-h{grid-column:1/-1;align-self:end;display:flex;align-items:baseline;gap:10px;height:30px;border-bottom:2px solid color-mix(in srgb,var(--acc) 55%,transparent);padding:0 2px 4px}
+#dash .dg.s1>.s1-h h3{font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;cursor:default}
+#dash .dg.s1>.s1-h i{font-style:normal;font-size:11px;color:var(--mu)}
+#dash .dg.s1.m2-flt>.s1-h{display:none}
+
+#dash .dg.s1>.pn[data-s1="dial"]{grid-row:span 6!important}
+#dash .dg.s1>.pn[data-s1="hero"]{grid-column:span 6!important;grid-row:span 8!important}
+#dash .dg.s1>.pn[data-s1="tasks"]{grid-row:span 2!important}
+#dash .dg.s1>.pn:is([data-s1="acts"],[data-s1="slow"],[data-s1="line"],[data-s1="hours"],[data-s1="ctl"],[data-s1="knobs"],[data-s1="map"]){grid-column:span 6!important}
+#dash .dg.s1>.pn:is([data-s1="radar"],[data-s1="flow"],[data-s1="turns"],[data-s1="spend"]){grid-row:span 2!important}
+#dash .dg.s1>.pn:is([data-s1="okq"],[data-s1="feed"]){grid-column:span 6!important;grid-row:span 2!important}
+#dash .dg.s1>.pn[data-s1] :is(.d2-no,.h2-none,p){font-size:12px}
+#dash .dg.s1>.pn[data-s1="map"] p,#dash .dg.s1>.pn[data-s1="spend"] p{margin:auto;text-align:center;color:var(--mu)}
+#dash .dg.s1>.pn[data-s1="map"] canvas{display:none}
+
+/* герой */
+#dash .s1-fig{display:flex;gap:18px;flex-wrap:wrap}
+#dash .s1-fig b{display:block;font-size:30px;line-height:1.1;font-weight:300;font-variant-numeric:tabular-nums;color:var(--acc)}
+#dash .s1-fig span{font-size:11px;color:var(--mu)}
+#dash .p-land .ec{flex:1;min-height:0;width:100%}
+
+#dash .dg.s1 .p-ctl .ctl{gap:5px;grid-template-columns:repeat(5,minmax(0,1fr));align-content:stretch}
+#dash .dg.s1 .p-ctl button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.15;padding:2px;min-height:44px}
+#dash .dg.s1 .h2-row{padding:3px 0}
+#dash .dg.s1 .p-sl table{font-size:12px}#dash .dg.s1 .p-sl td{padding:2px 4px}
+#dash .dg.s1 .p-tab td{padding:2px 4px}
+#dash .dg.s1 .d2 li{padding:3px 0}
+#dash .dg.s1 .h2-nums strong{font-size:28px;display:inline;margin-right:5px}
+
+@media(max-width:1100px){
+ #dash .dg.s1>.pn[data-s1]{grid-column:span 6!important}
+ #dash .dg.s1>.pn:is([data-s1="dial"],[data-s1="hero"],[data-s1="tasks"],[data-s1="acts"],[data-s1="slow"],[data-s1="line"],[data-s1="hours"],[data-s1="ctl"],[data-s1="knobs"],[data-s1="map"]){grid-column:1/-1!important}
+ #dash .dg.s1>.pn[data-s1="dial"]{grid-row:span 5!important}}
+@media(max-width:700px){
+ #dash .dg.s1{gap:6px}
+ #dash .dg.s1>.pn[data-s1]{grid-column:1/-1!important;padding:6px 8px}
+ #dash .dg.s1>.pn:is([data-s1="radar"],[data-s1="flow"],[data-s1="turns"],[data-s1="spend"],[data-s1="okq"],[data-s1="feed"]){grid-column:span 6!important;grid-row:span 2!important}
+ #dash .dg.s1>.pn:is([data-s1="radar"],[data-s1="flow"],[data-s1="turns"],[data-s1="spend"],[data-s1="okq"],[data-s1="feed"]) h3 i{display:none}
+ #dash .dg.s1>.pn:is([data-s1="radar"],[data-s1="flow"],[data-s1="turns"],[data-s1="spend"],[data-s1="okq"],[data-s1="feed"]) :is(.d2-no,.h2-none,p){font-size:11px;line-height:1.2}
+ #dash .dg.s1 .p-ctl .ctl{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dash .dg.s1>.pn[data-s1="ctl"]{grid-row:span 6!important}
+ #dash .s1-fig{gap:12px}#dash .s1-fig b{font-size:22px}}

@@ -1,0 +1,58 @@
+/* H09 · стили разделов, настроек, приватности, голоса и ядер. Цвета берутся из переменных тем; жёстких фонов нет. */
+.h9-sec{margin:12px 0;padding:12px;border:1px solid #8884;border-radius:12px}
+.h9-sec>h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.h9-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.h9-row button,.h9-sec button,.h9-clear button,.h9-forget button,.h9-core-top button,.h9-core-side button,.h9-core-chat button,.h9-core-grid button{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid #8886;background:transparent;color:inherit;cursor:pointer}
+.h9-row button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}
+.h9-row button:disabled,.h9-sec button:disabled{opacity:.5;cursor:not-allowed}
+.h9-sec label{display:block;margin-top:8px}
+.h9-sec input[type=range]{width:100%;min-height:44px}
+.h9-clear{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.h9-clear input{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid #8886;background:transparent;color:inherit}
+.h9-md{white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto;margin:0}
+.h9-local ul{max-height:160px;overflow:auto;font-size:12px;padding-left:18px}
+.h9-forget{margin-top:10px}
+.h9-modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:9999}
+.h9-modal-box{max-width:min(92vw,420px);padding:16px;border-radius:14px;background:Canvas;color:CanvasText;display:grid;gap:10px}
+.h9-modal-box button{min-height:44px;border-radius:10px;padding:0 12px}
+#nox-led{position:fixed;top:8px;right:8px;z-index:9000;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#000c;color:#fff;font-size:12px}
+#nox-led i{width:10px;height:10px;border-radius:50%;background:#e5322d;animation:h9blink 1s steps(2,start) infinite}
+@keyframes h9blink{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#nox-led i{animation:none}}
+.h9-hint{font-size:12px;opacity:.8;margin-left:6px}
+.h9-core-top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.h9-core-big{padding:12px;border-radius:14px;border:1px solid #8884}
+.h9-core-big h2{margin:0 0 4px;letter-spacing:.12em}
+.h9-core-side{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.h9-core-side button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}
+.h9-core-body{min-height:64px;padding:8px 0}
+.h9-core-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:768px){.h9-core-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.h9-card{padding:8px;border-radius:12px;border:1px dashed #8886}
+.h9-card h4{margin:0 0 4px}
+.h9-core-log{max-height:260px;overflow:auto;margin:8px 0}
+.h9-core-log p{margin:4px 0}
+.h9-you{opacity:.8}
+.h9-core-chat textarea{width:100%;min-height:44px;border-radius:10px;padding:8px;background:transparent;color:inherit;border:1px solid #8886}
+.h9-core-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:768px){.h9-core-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* H09 · заметки, доска мира, матрица контраста */
+.h9-notes-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:768px){.h9-notes-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+.h9-note-list{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto}
+.h9-note-list li{margin:4px 0}
+.h9-note-list button{width:100%;min-height:44px;text-align:left;border-radius:10px;padding:6px 10px;border:1px solid #8886;background:transparent;color:inherit}
+.h9-note-list button[aria-pressed=true]{outline:2px solid var(--acc,currentColor);outline-offset:-2px}
+.h9-note-edit{display:grid;gap:8px}
+.h9-note-edit input,.h9-note-edit textarea,.h9-notes input[type=search]{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid #8886;background:transparent;color:inherit;width:100%;box-sizing:border-box}
+.h9-note-edit textarea{min-height:160px;resize:vertical}
+.h9-note-edit button,.h9-world button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #8886;background:transparent;color:inherit}
+.h9-world .h9-board{position:relative;width:100%;height:min(60vh,460px);border-radius:12px;border:1px solid #8886;overflow:hidden;background-image:radial-gradient(#8883 1px,transparent 1px);background-size:20px 20px}
+.h9-world .drawflow .drawflow-node{min-width:160px;color:inherit;background:var(--card,#1116);border:1px solid var(--acc,#8888)}
+.h9-world .drawflow .drawflow-node input{min-height:36px;width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid #8886;border-radius:6px}
+.h9-wcag{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.h9-wcag th,.h9-wcag td{padding:6px;border:1px solid #8884;text-align:left}
+.h9-wcag td[data-pass=no]{background:#8e1f1722}
+.h9-wcag td[data-pass=yes]{background:#2a7a3a22}
+.h9-wcag code{font-size:11px}
+.h9-wcag-box{overflow-x:auto}

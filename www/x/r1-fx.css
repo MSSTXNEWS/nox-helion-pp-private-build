@@ -1,0 +1,12 @@
+/* R1: стили готовых эффектов (x/r1-fx.js). Графит и янтарь, без неона. */
+#r1-amb{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+/* холст за контентом: тело не должно закрывать его собственным фоном (фон держит html) */
+body:has(#r1-amb){background:transparent!important}
+.r1-rel{position:relative}
+.r1-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--acc,#e8a04a) 55%,transparent),transparent)}
+/* рукописные пылинки и кольцо дока заменены r1 (three.js и motion) */
+s.mo,s.rg{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  #r1-amb,.r1-ripple{display:none!important}
+}

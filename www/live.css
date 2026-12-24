@@ -1,0 +1,13 @@
+button i.lv,.btn i.lv{display:inline-block!important;position:static!important;width:22px!important;height:22px!important;margin:0 7px 0 0!important;border-radius:50%;background-size:cover!important;background-position:center!important;vertical-align:middle;filter:var(--tint);flex:none;inset:auto!important;transform:none;opacity:1!important}
+/* кнопки без картинки: дыхание кольца */
+@keyframes breathe{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent),0 0 14px var(--acc)}}
+#trust button:not(.q):not(.ev),.send{animation:breathe 2.8s ease-in-out infinite}
+/* карточки без картинки: бегущий свет по левому краю */
+@keyframes edge{to{background-position:0 200%}}
+#today{background-image:linear-gradient(var(--acc),transparent 40%,transparent 60%,var(--acc));background-size:3px 200%;background-repeat:repeat-y;animation:edge 3s linear infinite}
+
+body.paused *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#trust .q,#trust .ev{position:relative}#trust .q i.lv,#trust .ev i.lv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border-radius:inherit;opacity:.65!important}#trust .m2-pic svg{position:relative;z-index:1}#trust .ev i:not(.lv){z-index:2}
+#mr .mf .themes{flex-wrap:wrap;width:100%;gap:6px}#mr .mf{max-height:none;overflow:visible}
+#trust .m2-pic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;z-index:2;filter:drop-shadow(0 0 3px #000)}

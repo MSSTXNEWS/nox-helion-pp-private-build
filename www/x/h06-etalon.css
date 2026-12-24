@@ -1,0 +1,45 @@
+/* H06 · эталонные студии */
+.et-tabs{display:flex;gap:4px;overflow-x:auto;flex:none;min-width:0;padding-bottom:2px}
+#sheet .et-tabs button{flex:none;min-height:44px;padding:0 14px;border:1px solid #ff8a3d44;border-radius:10px}
+#sheet .et-tabs button[aria-selected=true]{border-color:var(--acc,#ff9d3d);box-shadow:inset 0 -3px 0 var(--acc,#ff9d3d);font-weight:600}
+.et-pane{display:flex;flex-direction:column;gap:8px;min-width:0}
+.et-pane[hidden],.et-pane [hidden]{display:none!important}
+.et-art{display:flex;flex-direction:column;gap:8px;min-width:0}
+.et-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.et-row>label:not(.m2-file),.et-zoom label{display:flex;align-items:center;gap:8px;font-size:12px}
+.et-row input:not([type=range]):not([type=file]){flex:1;min-width:120px}
+#sheet .et-row button,#sheet .et-form button,#sheet .et-list button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #ff8a3d44;border-radius:8px}
+#sheet .et-row button[aria-pressed=true]{border-color:var(--acc,#ff9d3d);box-shadow:0 0 0 1px var(--acc,#ff9d3d)}
+#sheet .et-row button:disabled{opacity:.45}
+.et-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:8px;align-items:end;min-width:0}
+.et-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;min-width:0}
+.et-pane input:not([type=range]):not([type=color]):not([type=file]),.et-pane select,.et-pane textarea{min-height:44px;width:100%;box-sizing:border-box;border:1px solid #ff8a3d44;border-radius:8px;padding:6px 10px;font-size:14px}
+.et-pane input[type=color]{width:64px;height:44px;padding:3px}.et-pane input[type=range]{height:44px;min-width:0}
+.et-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.et-list li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #ff8a3d33;border-radius:10px;padding:8px;min-width:0;overflow-wrap:anywhere}
+.et-list li>span{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.et-list small{opacity:.75;font-size:12px}
+.et-diff{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #ff8a3d33;border-radius:10px;padding:10px;max-height:320px;overflow:auto;line-height:1.6}
+.et-diff ins{background:#2f7d3a55;text-decoration:none}.et-diff del{background:#b3372b55}
+.et-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.et-stats div{border:1px solid #ff8a3d33;border-radius:10px;padding:8px;display:flex;flex-direction:column}
+.et-stats small{font-size:11px;opacity:.7}.et-stats b{font-size:18px}
+.et-pane h4{margin:6px 0 0;font-size:13px}
+.et-out{white-space:pre-wrap;overflow-wrap:anywhere}
+.et-why:empty{display:none}
+.et-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}.et-dl dt{opacity:.7}.et-dl dd{margin:0;overflow-wrap:anywhere}
+.et-crop{height:min(60dvh,460px);min-width:0}.et-crop img{display:block;max-width:100%}
+.rd-stage .konvajs-content{margin-inline:auto}
+.rd-stage{overflow:auto}
+.rd-stage:focus-visible{outline:2px solid var(--acc,#ff9d3d)}
+/* панели, перенесённые из rdy.js */
+.rd-law,.rd-gen{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rd-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.rd-cols label,.rd-gen>label,.rd-gen-row label{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.rd-cols textarea{min-height:140px}
+.rd-norm-q,.rd-gen-row{display:flex;flex-wrap:wrap;gap:6px}.rd-norm-q input{flex:1;min-width:160px}
+.rd-gen-row label{flex:1 1 100px}.rd-gen-row input{width:100%}
+#sheet .rd-gen button[aria-pressed=true]{border-color:var(--acc,#ff9d3d);box-shadow:0 0 0 1px var(--acc,#ff9d3d)}
+#sheet .rd-norm-q button,#sheet .rd-gen-row button,#sheet .rd-norms button{min-height:44px;padding:0 12px;border:1px solid #ff8a3d44;border-radius:8px}
+body.light .et-pane :is(input,select,textarea,button),body.light #sheet .et-tabs button{background-color:#fbf7ee!important;color:#1d1610!important}
+.et-meta summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px}

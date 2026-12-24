@@ -1,0 +1,84 @@
+/* H10: движение (10 видов, 10 темпов), режимы качества, спокойный режим, доступность.
+   Правила: без зеркального повтора (направление только вперёд); анимируются только transform и opacity; у каждого вида цикл бесшовный
+   (0% и 100% совпадают); играют только элементы класса h10-live (не больше 40, только на экране). */
+
+/* слой движения: позади содержимого, зона нажатия не меняется */
+.h10-mv{position:relative;isolation:isolate}
+.h10-mv::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;animation:none;will-change:transform,opacity}
+.h10-mv.h10-live::before{animation-duration:var(--mv-d,9s);animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:normal}
+
+/* вид 1 — дыхание света */
+.h10-mv[data-mv="1"]::before{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%)}
+.h10-mv.h10-live[data-mv="1"]::before{animation-name:h10-mv1}
+@keyframes h10-mv1{0%,100%{opacity:.25}50%{opacity:.9}}
+
+/* вид 2 — бег блика */
+.h10-mv[data-mv="2"]::before{background:linear-gradient(105deg,transparent 35%,#ffffff26 50%,transparent 65%);transform:translateX(-100%)}
+.h10-mv.h10-live[data-mv="2"]::before{animation-name:h10-mv2}
+@keyframes h10-mv2{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* вид 3 — поворот кольца света */
+.h10-mv[data-mv="3"]::before{background:conic-gradient(from 0deg,transparent 0 70%,color-mix(in srgb,var(--acc) 28%,transparent) 80%,transparent 90%);border-radius:50%}
+.h10-mv.h10-live[data-mv="3"]::before{animation-name:h10-mv3}
+@keyframes h10-mv3{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+/* вид 4 — пыль, медленный подъём */
+.h10-mv[data-mv="4"]::before{background:radial-gradient(circle at 20% 80%,#ffd9a033 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#ffd9a026 0 1.5px,transparent 2.5px),radial-gradient(circle at 45% 90%,#ffd9a022 0 1px,transparent 2px)}
+.h10-mv.h10-live[data-mv="4"]::before{animation-name:h10-mv4}
+@keyframes h10-mv4{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* вид 5 — волна по ширине */
+.h10-mv[data-mv="5"]::before{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acc) 14%,transparent),transparent)}
+.h10-mv.h10-live[data-mv="5"]::before{animation-name:h10-mv5}
+@keyframes h10-mv5{0%,100%{transform:scaleX(1);opacity:.5}50%{transform:scaleX(1.06);opacity:1}}
+
+/* вид 6 — искра по кромке */
+.h10-mv[data-mv="6"]::before{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent)}
+.h10-mv.h10-live[data-mv="6"]::before{animation-name:h10-mv6}
+@keyframes h10-mv6{0%,88%,100%{opacity:.2}94%{opacity:1}}
+
+/* вид 7 — дымка, сдвиг на несколько пикселей */
+.h10-mv[data-mv="7"]::before{background:radial-gradient(ellipse at 30% 50%,#ffffff14,transparent 60%)}
+.h10-mv.h10-live[data-mv="7"]::before{animation-name:h10-mv7}
+@keyframes h10-mv7{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+
+/* вид 8 — круговой эквалайзер: пульс масштаба */
+.h10-mv[data-mv="8"]::before{background:radial-gradient(circle at 80% 20%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 45%)}
+.h10-mv.h10-live[data-mv="8"]::before{animation-name:h10-mv8}
+@keyframes h10-mv8{0%,100%{transform:scale(.96)}50%{transform:scale(1.03)}}
+
+/* вид 9 — смена кадра: лёгкое затухание */
+.h10-mv[data-mv="9"]::before{background:linear-gradient(#ffffff0d,#0000)}
+.h10-mv.h10-live[data-mv="9"]::before{animation-name:h10-mv9}
+@keyframes h10-mv9{0%,70%,100%{opacity:0}85%{opacity:.8}}
+
+/* вид 10 — рябь: мягкое расширение */
+.h10-mv[data-mv="10"]::before{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--acc) 20%,transparent) 0,transparent 60%)}
+.h10-mv.h10-live[data-mv="10"]::before{animation-name:h10-mv10}
+@keyframes h10-mv10{0%,100%{transform:scale(.9);opacity:.3}50%{transform:scale(1.05);opacity:.9}}
+
+/* пауза: вне экрана, за открытым окном, при STOP, при паузе и при скрытой вкладке — движение стоит */
+body.paused .h10-mv::before,body.covered .h10-mv::before,body.stopped .h10-mv::before{animation-play-state:paused}
+
+/* спокойный режим: фоновое движение почти убрано, при чтении и вводе */
+body.calm .h10-mv::before{opacity:.15!important;animation-play-state:paused!important}
+body.calm .lg,body.calm .mo,body.calm .rg{opacity:.1!important}
+
+/* режимы качества */
+body.q-eco .h10-mv::before,body.q-reduced .h10-mv::before{animation-play-state:paused!important}
+body.q-eco .lg,body.q-eco .mo,body.q-eco .rg{display:none}
+body.q-bal .h10-mv.h10-live::before{animation-duration:calc(var(--mv-d,9s)*1.4)}
+
+/* системная настройка «уменьшить движение»: всё статично, виды движения не запускаются */
+@media (prefers-reduced-motion:reduce){
+  .h10-mv::before{animation:none!important}
+  .lg,.mo,.rg{display:none!important}
+}
+
+/* доступность: видимый фокус, крупные зоны нажатия, системные цвета */
+:focus-visible{outline:2px solid var(--acc,#a2441a);outline-offset:2px}
+#trust button,#trust .cmdb,footer .f,#dock button{min-width:44px;min-height:44px}
+@media (forced-colors:active){
+  .h10-mv::before,.lg,.mo,.rg{display:none!important}
+  button{border:1px solid ButtonText}
+}

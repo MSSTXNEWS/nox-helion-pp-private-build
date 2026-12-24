@@ -1,0 +1,44 @@
+/* H02. Состояния кнопок и различимость опасных действий (R3-026). Цвет не единственный признак: у каждого типа своя форма и значок. */
+[data-action]{min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer;position:relative}
+[data-action]:hover{filter:brightness(1.08)}
+[data-action]:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+[data-action]:active,[data-action][aria-pressed=true]{transform:translateY(1px)}
+[data-action]:disabled,[data-action][aria-disabled=true]{opacity:.45;cursor:not-allowed;filter:none}
+[data-action][aria-busy=true]{cursor:progress}
+[data-action][aria-busy=true]::after{content:"…";margin-left:6px}
+[data-action][data-state=success]{border-color:#3f8f5a;color:#2f7a48}
+[data-action][data-state=success]::before{content:"✓ ";font-weight:700}
+[data-action][data-state=error]{border-color:#b3261e;color:#b3261e}
+[data-action][data-state=error]::before{content:"! ";font-weight:700}
+/* STOP: сплошная красная заливка, всегда видна */
+.act-stop,[data-action].act-stop{background:#b3261e;border:2px solid #7a1a14;color:#fff;font-weight:700;min-width:58px}
+.act-stop::before{content:"■ ";}
+/* отмена: контур без заливки */
+.act-cancel,[data-action].act-cancel{background:transparent;border:2px solid currentColor;color:inherit}
+/* удаление: красный контур и значок корзины */
+.act-delete,[data-action].act-delete{background:transparent;border:2px dashed #b3261e;color:#b3261e}
+.act-delete::before{content:"🗑 "}
+/* отправка: акцентная заливка и стрелка */
+.act-send,[data-action].act-send{background:var(--acc,#c97a2b);border:1px solid transparent;color:#111}
+.act-send::after{content:" →"}
+/* публикация: двойная рамка */
+.act-publish,[data-action].act-publish{border:4px double currentColor}
+
+/* капсула статуса в верхней полосе */
+#trust .cap{display:flex;gap:4px;flex-wrap:wrap;max-width:260px}
+#trust .cap i{font-style:normal;font-size:11px;line-height:1.2;border:1px solid #ffffff22;border-radius:6px;padding:2px 5px;color:var(--mu,#bbb)}
+#trust .pf{min-width:44px;height:44px}
+
+/* окно маршрута #/… и подтверждение несохранённого */
+#h02-screen{position:fixed;inset:0;z-index:46;background:var(--bg,#111);color:var(--ink,#eee);padding:72px 20px 20px;overflow:auto}
+#h02-screen[hidden]{display:none}
+#h02-screen h2:focus{outline:2px solid #ffd27a;outline-offset:4px}
+.h02-back{min-height:44px;min-width:44px;margin-bottom:12px}
+.h02-dirty{position:fixed;inset:0;z-index:49;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
+.h02-dirty>div{background:var(--card,#1d1b19);border:1px solid var(--acc,#c97a2b);border-radius:14px;padding:20px;max-width:420px;width:100%}
+.h02-dirty button{min-height:44px;margin:4px 6px 0 0}
+#trust .cap{position:absolute;top:calc(100% + 4px);right:0;max-width:none;flex-wrap:nowrap;background:var(--bg,#050407);border-radius:8px;padding:2px}
+#trust .cap{background:none!important;border:0!important;width:max-content}#trust .cap i{background:#0d0b0f!important;color:#b9b3ab!important;white-space:nowrap}
+/* ревизор 21:25: «очередь» не перекрывает карточки — слева от верхней панели на телефоне */
+@media (max-width:600px){html body #trust .cap{position:absolute!important;left:auto!important;right:calc(100% + 2px)!important;top:8px!important;font-size:9px!important;padding:3px 4px!important;margin:0!important;max-width:58px;white-space:normal;text-align:center;line-height:1.15}}
+@media (max-width:600px){html body #trust .cap i{font-size:9px!important;padding:2px 3px!important}}

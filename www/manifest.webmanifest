@@ -1,0 +1,11 @@
+{"name":"NOX · Цитадель","short_name":"NOX","lang":"ru","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#eadfcb","theme_color":"#eadfcb",
+"icons":[
+{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"maskable"},
+{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+"shortcuts":[
+{"name":"Резонанс","short_name":"Резонанс","url":"./index.html?open=reso","icons":[{"src":"icon-192.png","sizes":"192x192"}]},
+{"name":"Задачи","short_name":"Задачи","url":"./index.html?open=tasks","icons":[{"src":"icon-192.png","sizes":"192x192"}]},
+{"name":"STOP","short_name":"STOP","url":"./index.html?open=stop","icons":[{"src":"icon-192.png","sizes":"192x192"}]},
+{"name":"Погода","short_name":"Погода","url":"./index.html?open=weather","icons":[{"src":"icon-192.png","sizes":"192x192"}]}]}

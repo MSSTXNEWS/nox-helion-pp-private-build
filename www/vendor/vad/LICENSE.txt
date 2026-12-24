@@ -1,0 +1,3 @@
+ISC
+https://www.npmjs.com/package/@ricky0123/vad-web
+Файл лицензии в архиве отсутствует; лицензия из поля license в package.json.

@@ -1,0 +1,31 @@
+/* H04: телефон (до 700px) — полоска из 6 картинок, купол Резонанса над ячейками 3 и 4 */
+#dock{display:none}
+@media(max-width:700px){
+ :root{--bot:54px}
+ footer#foot,#hb{display:none!important}
+ #dock{display:block;position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:30;filter:drop-shadow(0 5px 10px #0007)}
+ #dock .bar{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;height:56px;border-radius:16px;overflow:hidden;background:#17140f}
+ #dock .bar button{position:relative;height:56px;min-height:44px;border:0;padding:0;margin:0;background:#000;overflow:hidden;cursor:pointer}
+ #dock .bar button b,#dock .c b{position:absolute;inset:0 0 15px 0;background:center/cover no-repeat;transition:transform .4s}
+ #dock button:active b{transform:scale(1.12)}
+ #dock button::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 25%,#000d);box-shadow:inset 0 1px 0 #ffffff59;pointer-events:none}
+ #dock .bar span{position:absolute;z-index:1;left:0;right:0;bottom:3px;font-size:10.5px;line-height:1;font-weight:600;color:#fff;text-align:center;white-space:nowrap;pointer-events:none}
+ #dock .bar button.on::after{box-shadow:inset 0 -3px 0 var(--acc)}
+ /* купол: ширина одной ячейки из шести, центр на границе 3-й и 4-й, видимая высота 30 */
+ #dock .c{position:absolute;z-index:2;left:50%;bottom:56px;translate:-50% 0;width:calc(100%/6);height:30px;padding:0;border:0;background:#b3261a;border-radius:999px 999px 0 0;overflow:visible;cursor:pointer;box-shadow:0 0 0 2px var(--acc),0 -4px 20px var(--acc)}
+ #dock .c b{inset:0;border-radius:inherit;overflow:hidden}
+ #dock .c::after{content:"";position:absolute;left:-6px;right:-6px;top:-14px;bottom:0;background:none;box-shadow:none}
+ #dock .c span{display:none}
+ body.menus #dock{display:none}
+ #cmd{bottom:126px!important}
+ .wrap{padding-bottom:150px!important}
+}
+@media(max-width:700px){
+ media-controller :is(media-play-button,media-mute-button,media-pip-button,media-fullscreen-button){min-width:44px!important;min-height:44px!important}
+ input#find{min-height:44px!important}
+}
+/* H04, второй проход: радиальное меню (только телефон) */
+@media(max-width:700px){
+ .h4-radial{position:fixed;inset:0;z-index:40;background:#0003}
+ .h4-radial button{position:fixed;transform:translate(-50%,-50%);min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--acc,#b3261a);background:#17140f;color:#fff;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px #000a}
+}

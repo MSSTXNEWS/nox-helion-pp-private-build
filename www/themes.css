@@ -1,0 +1,37 @@
+/* движущиеся картинки: вторая копия и маска не нужны */
+.live>b,.live>i{animation:none!important;transform:none!important;opacity:1!important}.live>u{display:none!important}.live>i+i{display:none}
+.art b{position:absolute;inset:0;background:center/cover}
+/* 6 тем: цвет, форма кнопок, тон картинок */
+:root{--tint:none}
+.flow,.art b,.mb b,.hero video,.f i,header2{filter:var(--tint)}
+body[data-theme=chronos]{--tint:hue-rotate(10deg) saturate(.8)}
+body[data-theme=somnium]{--tint:hue-rotate(215deg) saturate(.85)}
+body[data-theme=forge]{--tint:hue-rotate(-26deg) saturate(1.25)}
+body[data-theme=synapse]{--tint:hue-rotate(155deg) saturate(.9)}
+body[data-theme=helion] :is(.mb,.tl,.f,.cl button,#trust button,.mf>button,#chips button){border-radius:0;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+body[data-theme=chronos] :is(.mb,.tl,.f,.cl button,#trust button,.mf>button,#chips button){clip-path:none;border-radius:4px;box-shadow:inset 0 0 0 1px var(--acc),inset 0 0 0 4px #0006,inset 0 0 0 5px color-mix(in oklab,var(--acc) 55%,transparent)}
+body[data-theme=somnium] :is(.mb,.tl){clip-path:none;border-radius:26px}body[data-theme=somnium] :is(.f,.cl button,#trust button,.mf>button,#chips button){clip-path:none;border-radius:999px}
+body[data-theme=forge] :is(.mb,.tl,.f,.cl button,#trust button,.mf>button,#chips button){clip-path:none;border-radius:2px;border-bottom:4px solid var(--acc)}
+body[data-theme=synapse] :is(.mb,.tl,.cl button,#trust button,.mf>button,#chips button){clip-path:none;border-radius:18px 6px}body[data-theme=synapse] .f{border-radius:18px 6px}
+body[data-theme=light] :is(.mb,.tl,.cl button,#trust button,.mf>button){clip-path:none;border-radius:14px}
+/* выбор темы */
+.themes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.themes button{display:flex;align-items:center;gap:6px;border:1px solid #8886;border-radius:14px;padding:5px 10px;font-size:11px;min-height:32px}
+.themes i{width:14px;height:14px;border-radius:50%;background:var(--c);border:1px solid #8888}.themes button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#themebar{background:var(--card);border-radius:12px;padding:10px 12px;margin:10px 0}#themebar b{font-size:11px;letter-spacing:.15em;color:var(--acc);margin-right:6px}
+/* светлая */
+body.light header,body.light footer{border-color:#0002}
+body.light .mm{background:linear-gradient(180deg,#f8f9fbf8,#e9ebeffa);color:var(--fg)}
+body.light .mh,body.light .mf{border-color:#0002}
+body.light :is(.mf>button,.ctl button){background:linear-gradient(#fff,#e6e8ec);color:#16181d;border-color:#0003}body.light .mf>button:first-child{color:#b42318;border-color:#b42318}
+body.light #trust{background:#fffffff2;border-color:#0002}body.light #trust button{color:#16181d;border-color:#0003}body.light #trust .st2{color:#b42318;border-color:#b42318}body.light #trust .s b{color:#9a3412}
+body.light :is(.cl,textarea,#out){background:#fff;border-color:#0003;color:#16181d}
+body.light .toast{background:#fff;color:#16181d}
+body.light .pn{background:linear-gradient(160deg,#fff,#eceef1);border-color:#0002;box-shadow:0 8px 24px #0002}
+body.light .rg i{background:radial-gradient(circle,#fff 58%,transparent 60%),conic-gradient(var(--acc) calc(var(--v)*1%),#0002 0);color:#16181d}
+body.light :is(.card,.tl,.mb,.hero,header2,.f){color:#fff;--fg:#ece8e2;--mu:#c3beb6}
+body.light :is(.w,.pick,.feed li,.col,.msg,.wb,#today,#themebar){border-color:#00000018}
+body.light :is(.stop,.st2){color:#b42318}
+/* телефон: 6 кнопок */
+.f.ph{display:none}
+@media(max-width:700px){#foot .f:not(.ph6){display:none}#foot .f.ph{display:grid}#foot{width:100%;display:flex;justify-content:space-around}footer .f{width:50px;height:50px}}
+#themebar,#today,#chips{flex:none}body[data-view=dash] #themebar{display:none}
