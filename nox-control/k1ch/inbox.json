@@ -103,5 +103,12 @@
   "timeout": 60,
   "ts": 1798122381,
   "cmd": "cd /workspace/nox || exit 1\nls channel/STOP 2>&1 | head -1\necho \"ROLE=$NOX_ROLE NODE=$NOX_NODE\"\ncurl -s -m 5 127.0.0.1:8091/api/health; echo\ngrep -n 'WEBROOT =' /opt/nox-bridge/nox_webapi.py 2>/dev/null | head -2\nls /opt/nox-web | head -30\ndf -h /opt /workspace | tail -2\n"
+ },
+ {
+  "id": "k1w-noxc-ro-1798144986",
+  "type": "sh",
+  "timeout": 60,
+  "ts": 1798144986,
+  "cmd": "for p in /api/health /api/nox/status /api/pc-metrics \"/api/convs?user=owner\" ; do echo \"== GET $p\"; curl -s -m 8 -w '\\nHTTP %{http_code}\\n' \"http://127.0.0.1:8091$p\" | head -c 1500; echo; done\necho \"== static\"; ls /workspace/nox/web/site | head -60; ls -d /workspace/nox/web/site/citadel /workspace/nox/web/site/citadel-test 2>&1\necho \"== routes\"; grep -nE 'path ?== ?\"|startswith\\(\"/' /workspace/nox/web/pkg/server/web_server.py | head -120\n"
  }
 ]
