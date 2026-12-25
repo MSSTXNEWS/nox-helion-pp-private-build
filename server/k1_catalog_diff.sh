@@ -1,21 +1,19 @@
 cd /workspace/nox
 python3 - <<'PY'
-import json,os,glob
+import json,os,fnmatch,subprocess
 d=json.load(open('config/download_catalog.v5.json'))
-print('keys',list(d.keys())[:12],d.get('counts'))
-ms=d.get('models') or d.get('items') or []
-print('n',len(ms)); 
-if ms: print('sample',json.dumps(ms[0],ensure_ascii=False)[:500])
-have={os.path.basename(p).lower() for p in glob.glob('/workspace/nox/**/*.gguf',recursive=True)}
-miss=[];ok=0
+ms=[m for m in d['items'] if m.get('kind')=='model']
+print('keys',sorted(ms[0].keys()))
+print('first',json.dumps({k:ms[0][k] for k in ms[0] if k not in('execution',)},ensure_ascii=False)[:900])
+allf=subprocess.run("find /workspace/nox/models /dev/shm /workspace/nox/voice_models -type f -size +20M 2>/dev/null",shell=True,capture_output=True,text=True).stdout.split()
+bn=[os.path.basename(p) for p in allf]
+ok=[];no=[]
 for m in ms:
-    if not isinstance(m,dict): continue
-    s=json.dumps(m).lower()
-    nm=m.get('name') or m.get('id') or m.get('repo') or ''
-    f=m.get('file') or m.get('filename') or m.get('path') or ''
-    hit=os.path.basename(str(f)).lower() in have if f else False
-    ok+=hit
-    if not hit: miss.append((str(m.get('id') or nm)[:40],str(m.get('role') or m.get('group') or '')[:14],str(f)[:70],m.get('size_gb') or m.get('gb') or ''))
-print('present',ok,'missing',len(miss))
-for x in miss[:95]: print(x)
+    pat=m.get('file_pattern') or ''
+    hit=[b for b in bn if pat and fnmatch.fnmatch(b.lower(),pat.lower())]
+    rp=m.get('repo') or m.get('hf_repo') or m.get('source') or ''
+    row=(m['id'],str(rp)[:48],pat[:40],str(m.get('catalog_tier')),str(m.get('download_mode'))[:14])
+    (ok if hit else no).append(row)
+print('present',len(ok),'missing',len(no),'files_scanned',len(allf))
+for r in no: print(r)
 PY
