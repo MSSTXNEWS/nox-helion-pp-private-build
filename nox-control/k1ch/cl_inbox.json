@@ -1,86 +1,9 @@
 [
  {
-  "id": "cl-s10-1798053729",
+  "id": "cl-start-1798165880",
   "type": "sh",
-  "cmd": "W=/workspace/nox/staging/selfwrite; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_load_and_test.py > $W/nox_load_and_test.py; grep -c \"range(slots, 0, -10)\" $W/nox_load_and_test.py; python3 -m py_compile $W/nox_load_and_test.py && echo ok",
-  "timeout": 250,
-  "ts": 1798053729
- },
- {
-  "id": "cl-cfg-1798054827",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; P=$(ps -eo args | grep \"[l]lama-swap\" | head -1); echo \"$P\" | cut -c1-200; C=$(echo \"$P\" | grep -oE \"\\-\\-?config[= ][^ ]+\" | awk -F\"[= ]\" \"{print \\$2}\"); echo \"CFG=$C\"; head -c 3500 \"$C\"; echo; echo ---; for s in nox_llama_swap nox_live_body nox_model_proxy nox_svc_bus; do grep -rh -A3 \"program:$s\\]\" /etc/supervisor* 2>/dev/null | head -4; done; echo ---; df -BG /workspace | tail -1",
-  "timeout": 250,
-  "ts": 1798054827
- },
- {
-  "id": "cl-cfg2-1798055074",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; ps -eo args | grep -E \"llama-swap\" | grep -v grep | while read -r L; do echo \"$L\"; C=$(echo \"$L\" | sed -nE \"s/.*-config[= ]([^ ]+).*/\\1/p\"); grep -E \"^startPort|^  [a-zA-Z0-9_.-]+:\\s*$|aliases|--port|--alias|ttl|group|swap|persist|members\" \"$C\" | cut -c1-90; echo; done | head -c 6000; ps -eo args | grep -E \"server.py|gateway|proxy\" | grep -v grep | cut -c1-120 | sort -u | head -20; grep -rn -E \"8104|8112\" ops/live_loop/*.py config/*.json 2>/dev/null | cut -c1-110 | head -15",
-  "timeout": 250,
-  "ts": 1798055074
- },
- {
-  "id": "cl-v10src-1798055368",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_v10.py > staging/selfwrite/nox_v10.py; proxy/venv/bin/python3 -c \"import yaml; print(\\\"yaml ok\\\")\"; proxy/venv/bin/python3 staging/selfwrite/nox_v10.py --sources",
-  "timeout": 250,
-  "ts": 1798055368
- },
- {
-  "id": "cl-v10b-1798055619",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_v10.py > staging/selfwrite/nox_v10.py; proxy/venv/bin/python3 -m py_compile staging/selfwrite/nox_v10.py && echo compiled; proxy/venv/bin/python3 staging/selfwrite/nox_v10.py --sources; which aria2c; df -BG /workspace | tail -1",
-  "timeout": 250,
-  "ts": 1798055619
- },
- {
-  "id": "cl-v10dl-1798058080",
-  "type": "sh",
-  "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_v10.py > /workspace/nox/staging/selfwrite/nox_v10.py && /workspace/nox/proxy/venv/bin/python3 -m py_compile /workspace/nox/staging/selfwrite/nox_v10.py && sha256sum /workspace/nox/staging/selfwrite/nox_v10.py",
-  "timeout": 250,
-  "ts": 1798058080
- },
- {
-  "id": "cl-v10df-1798058342",
-  "type": "sh",
-  "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_v10.py > /workspace/nox/staging/selfwrite/nox_v10.py && /workspace/nox/proxy/venv/bin/python3 -m py_compile /workspace/nox/staging/selfwrite/nox_v10.py && sha256sum /workspace/nox/staging/selfwrite/nox_v10.py",
-  "timeout": 250,
-  "ts": 1798058342
- },
- {
-  "id": "cl-v10sk-1798060317",
-  "type": "sh",
-  "cmd": "git -C $CL_REPO fetch -q origin claude/k1-inbox; git -C $CL_REPO show origin/claude/k1-inbox:nox-control/k1ch/payload/ops/nox_v10.py > /workspace/nox/staging/selfwrite/nox_v10.py && /workspace/nox/proxy/venv/bin/python3 -m py_compile /workspace/nox/staging/selfwrite/nox_v10.py && sha256sum /workspace/nox/staging/selfwrite/nox_v10.py",
-  "timeout": 250,
-  "ts": 1798060317
- },
- {
-  "id": "cl-rep-1798060324",
-  "type": "sh",
-  "cmd": "df -h /workspace; echo BACKUPS; ls -lh /workspace/nox/backups; echo PORTS; for p in 8104 8110 8111 8112 8115 8120; do echo \"$p $(curl -s -m 5 -o /dev/null -w %{http_code} http://127.0.0.1:$p/v1/models)\"; done",
-  "timeout": 250,
-  "ts": 1798060324
- },
- {
-  "id": "cl-v105chk-1798063117",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; df -h /workspace | tail -1; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; echo SUP; supervisorctl status | grep -E \"FATAL|BACKOFF|canon|web_server|broker|s03|llama|embed|rerank|cascade|role\"; echo PORTS; for p in 8082 8083 8104 8110 8112 8121 8122 8190 8199; do echo -n \"$p=$(curl -s -m 3 -o /dev/null -w %{http_code} http://127.0.0.1:$p/v1/models) \"; done; echo; echo C247; grep -nE \"^(GPU_LANES|CRITIC)|127.0.0.1:81\" services/nox_core/nox_canon_247_engine.py | head -12; echo CHAT; grep -nE \"def _call\\(|reasoning_effort|cache_prompt|def _turn_payload\" web/pkg/server/chat_core.py | head -20; echo EMB; grep -rnE \"127.0.0.1:808[23]\" --include=*.py web/pkg/server services ops/live_loop | head -12; ls -l services/nox_core/nox_micro_advisors_prefusion.py bin/nox_v105_bus_model_deployer.py swap/nox_v10_heavy.yaml swap/nox_v10_decision.yaml 2>&1; proxy/venv/bin/python3 -c \"import huggingface_hub; print(\\\"hub ok\\\")\" 2>&1 | tail -1; python3 -c \"import huggingface_hub,sys; print(\\\"sys hub ok\\\")\" 2>&1 | tail -1; python3 -c \"import hf_transfer; print(\\\"hf_transfer ok\\\")\" 2>&1 | tail -1",
-  "timeout": 250,
-  "ts": 1798063117
- },
- {
-  "id": "cl-v106chk-1798064863",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; date; df -h /workspace | tail -1; du -sh /workspace/nox/* 2>/dev/null | sort -rh | head -8; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; supervisorctl status; for p in 8082 8083 8084 8085 8104 8121 8122 8199; do echo \"$p $(curl -s -o /dev/null -m 3 -w %{http_code} http://127.0.0.1:$p/health)\"; done; ls -lt bin | head -12; ls bin services/nox_core | grep -E \"reindex|executive|vibe|voice|claim_fusion|prefusion|v106\"; ls -lt tmp reports 2>/dev/null | head -14; ps -eo etimes,args | grep -E \"aria2c|huggingface|snapshot_download|v106|deployer\" | grep -v grep | cut -c1-200",
-  "timeout": 250,
-  "ts": 1798064863
- },
- {
-  "id": "cl-v106b-1798065465",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; echo LEDGER; timeout 5 cat state/migration/v10_5_model_deploy_ledger.json | head -c 4000; echo; echo LOG; timeout 5 tail -c 2500 logs/v105_bus_deployer_bg.log; echo SUP; timeout 15 supervisorctl status; echo GPU; timeout 8 nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; timeout 5 df -h /workspace | tail -1",
-  "timeout": 250,
-  "ts": 1798065465
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_start.sh | bash",
+  "timeout": 290,
+  "ts": 1798165880
  }
 ]
