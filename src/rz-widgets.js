@@ -36,6 +36,7 @@ function servers(col) {
   sc.onload = () => {
     const ch = G.map(([k, t]) => { const d = document.createElement('div'); box.querySelector('#rzG').append(d); const c = window.echarts.init(d);
       c.setOption({ series: [{ type: 'gauge', radius: '98%', center: ['50%', '56%'], startAngle: 215, endAngle: -35, min: 0, max: 100, progress: { show: true, width: 6, itemStyle: { color: '#ff7a2f', shadowBlur: 8, shadowColor: '#ff7a2f' } }, axisLine: { lineStyle: { width: 6, color: [[1, 'rgba(255,190,150,.16)']] } }, axisTick: { distance: -9, length: 3, lineStyle: { color: '#c98a6a' } }, splitLine: { show: false }, axisLabel: { show: false }, pointer: { width: 3, length: '60%', itemStyle: { color: '#ffd2a8' } }, title: { offsetCenter: [0, '78%'], fontSize: 10, color: '#c9a898' }, detail: { offsetCenter: [0, '40%'], fontSize: 13, color: '#f3e3da', formatter: (v) => (v < 0 ? '—' : Math.round(v)) }, data: [{ value: -1, name: t }] }] }); return [k, t, c]; });
+    new ResizeObserver(() => ch.forEach(([, , c]) => c.resize())).observe(box.querySelector('#rzG'));
     const tick = async () => {
       let m = null; try { m = await j('./metrics.json'); if (Date.now() / 1000 - m.ts > 30) m = null; } catch { m = null; }
       if (m) { m.vramp = 100 * m.vram / m.vram_t; m.ramp = 100 * m.ram / m.ram_t; m.diskp = 100 * m.disk / m.disk_t; }

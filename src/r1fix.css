@@ -103,5 +103,5 @@ nox-chat .cluster{gap:3px!important}
 .col[data-col=widgets] .col-b{gap:4px}
 .col-chat .depth{padding:0!important;margin:0!important}.col-chat .composer{padding:0 8px!important}
 #rzAdvise .rzc{white-space:normal!important;height:auto!important;text-align:left;justify-content:flex-start;line-height:1.25}
-.rzg{display:grid;grid-template-columns:1fr 1fr}.rzg>div{height:84px;width:100%}
+.rzg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rzg>div{height:84px;width:100%;min-width:0;overflow:hidden}
 #rzN td:last-child{font-size:11px}

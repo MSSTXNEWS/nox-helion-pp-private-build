@@ -175,6 +175,7 @@ export class NoxChat extends HTMLElement {
     const d = DEPTHS[this.depth ?? 1]; const am = { role: 'assistant', content: '', via: '', ts: Date.now() };
     this.msgs.push({ role: 'user', content: text, ts: Date.now() }, am); this.#setBusy(true); this.ctl = new AbortController();
     signals.stopClicked.listener = () => this.stop();
+    let late = false; const wd = setTimeout(() => { if (!am.content) { late = true; this.ctl?.abort(); } }, 60000);
     try {
       const done = await streamTurn({ cid: this.cid, message: text, mode: DEPTHS[0].mode, length: 'normal', signal: this.ctl.signal,
         onMeta: (f) => { this.turnId = f.turn_id || this.turnId; if (Array.isArray(f.advisors)) this.#adv(f.advisors); },
@@ -185,11 +186,11 @@ export class NoxChat extends HTMLElement {
       if ((this.depth ?? 1) > 0) this.#refine(text, am, d);
     } catch (e) {
       if ((this.depth ?? 1) > 0 && e.name !== 'AbortError') this.#refine(text, am, d);
-      const why = e.name === 'AbortError' ? 'остановлено' : (e.message || 'ошибка'); if (!am.content && typeof e.partial === 'string') am.content = e.partial;
+      const why = late ? 'ядро не ответило за 60 с (модель перегружена). Повторите позже' : e.name === 'AbortError' ? 'остановлено' : (e.message || 'ошибка'); if (!am.content && typeof e.partial === 'string') am.content = e.partial;
       
       signals.onResponse({ error: 'Ошибка: ' + why }); am.content += (am.content ? '\n\n' : '') + 'Ошибка: ' + why;
       this.querySelector('#chSrv').apply({ status: 'FAIL', reason: why, source: '/api/turn', ts: Date.now() }); this.#advTurn(text, am, d, null, 'FAIL');
-    } finally { this.#setBusy(false); this.ctl = null; signals.onClose(); this.#cache(); this.#head(); this.#renderThreads(); }
+    } finally { clearTimeout(wd); this.#setBusy(false); this.ctl = null; signals.onClose(); this.#cache(); this.#head(); this.#renderThreads(); }
   }
   /* уточнение после быстрого ответа: фоном, ввод не блокируется; ответ заменяется на глубокий */
   #refine(text, am, d) {
