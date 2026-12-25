@@ -1,23 +1,9 @@
 [
  {
-  "id": "cl-w3-dlw-1798238809",
+  "id": "cl-dl1-1798238910",
   "type": "sh",
-  "ts": 1798238809,
-  "timeout": 60,
-  "cmd": "head -c 2500 /workspace/nox/channel/dl_w.py; echo; tail -3 /workspace/nox/channel/dl_w.log"
- },
- {
-  "id": "cl-w3-hf-1798238809",
-  "type": "sh",
-  "ts": 1798238809,
-  "timeout": 60,
-  "cmd": "curl -sI -m 10 https://huggingface.co/BAAI/bge-m3/resolve/main/config.json | head -3; which hf huggingface-cli aria2c; ls /workspace/nox/bin | head -30"
- },
- {
-  "id": "cl-w3-hubcfg-1798238809",
-  "type": "sh",
-  "ts": 1798238809,
-  "timeout": 60,
-  "cmd": "supervisorctl tail -600 nox_k1_hub | tail -8 | cut -c1-250; ls /workspace/nox/state/dl 2>/dev/null | head"
+  "ts": 1798238910,
+  "timeout": 90,
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_dl_catalog.py > staging/k1_dl_catalog.py && (nohup nice -n 10 python3 staging/k1_dl_catalog.py > staging/k1_dl_catalog.log 2>&1 < /dev/null &) ; sleep 25; cat staging/catalog_dl/_status.jsonl | tail -5; df -h /workspace | tail -1"
  }
 ]
