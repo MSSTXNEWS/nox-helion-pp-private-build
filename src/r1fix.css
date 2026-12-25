@@ -112,3 +112,11 @@ html:not([data-route=chat]) #view{overflow:auto!important}
 .col[data-col=widgets],.col[data-col=widgets] .col-b{overflow-x:hidden!important}
 .col[data-col=widgets] .col-b>*{min-width:0;max-width:100%}
 body:not(:has(nox-chat .col)):not(:has(#view>:not(nox-chat)))::after{content:"NOX загружается…";position:fixed;inset:0;display:grid;place-items:center;color:#f3e3da;font:600 18px system-ui;z-index:70;pointer-events:none}
+
+.rz-tags{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:3px 8px;flex:0 0 auto}
+.rz-tags button{white-space:nowrap;font:600 11px system-ui;color:#f3e3da;background:rgba(255,150,100,.1);border:1px solid rgba(255,190,150,.25);border-radius:20px;padding:2px 9px;cursor:pointer}
+.col-chat:has(deep-chat)>.rz-tags{display:flex!important}
+.rz-find{width:100%;box-sizing:border-box;background:rgba(0,0,0,.25);border:1px solid rgba(255,190,150,.25);border-radius:8px;color:#f3e3da;padding:4px 8px;font-size:12px}
+.rz-g{display:flex;flex-direction:column;gap:3px}.rz-g>b{font-size:11px;color:#c9a898}
+.rz-pr{display:flex;gap:3px}.rz-pr .rzc{flex:1}.rz-pin{background:none;border:0;cursor:pointer;font-size:11px;opacity:.6}
+.rz-pr[hidden],.rz-g[hidden]{display:none}
