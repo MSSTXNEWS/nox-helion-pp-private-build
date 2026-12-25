@@ -167,3 +167,5 @@ nox-chat .cmd-sec::part(base) { min-width: 0; }
 nox-chat .cmd-sec .rzc { justify-content: flex-start !important; text-align: left; min-width: 0; box-sizing: border-box; }
 nox-chat .cmd-sec .rzc span { white-space: normal !important; overflow-wrap: anywhere; min-width: 0; }
 nox-chat .cmd-sec::part(header) { padding: 4px 6px; } nox-chat .cmd-sec::part(content) { padding: 0 0 6px; }
+
+@media (min-width:1500px){:root nox-chat .cluster:has(>[data-col=widgets]){grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr) !important}}
