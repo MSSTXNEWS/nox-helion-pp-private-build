@@ -14,23 +14,43 @@ export function mount(col) {
   const au = mus.querySelector('#rzAu'), tr = mus.querySelector('#rzTr'); let list = [], i = 0;
   const play = (k) => { if (!list.length) return; i = k % list.length; au.src = URL.createObjectURL(list[i]); tr.textContent = list[i].name; au.play().catch(() => {}); };
   mus.querySelector('#rzMus').onchange = (e) => { list = [...e.target.files]; play(0); }; au.onended = () => play(i + 1);
+  const tile = (n, v, prev, d = 2) => { const ch = Number.isFinite(prev) && Number.isFinite(v) ? prev : null; return `<div class="rz-q"><small>${n}</small><b>${f(v, d)}</b><i class="${ch < 0 ? 'dn' : 'up'}">${ch === null ? '' : (ch < 0 ? '▼ ' : '▲ ') + Math.abs(ch).toFixed(2) + '%'}</i></div>`; };
   const rates = async () => {
-    const r = await Promise.allSettled([j('https://www.cbr-xml-daily.ru/daily_json.js'), j('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,solana,ethereum&vs_currencies=usd')]);
-    const c = r[0].value?.Valute, k = r[1].value;
-    fx.querySelector('#rzFx').innerHTML = [['Доллар, ₽', f(c?.USD?.Value)], ['Евро, ₽', f(c?.EUR?.Value)], ['Биткоин, $', f(k?.bitcoin?.usd, 0)], ['Эфир, $', f(k?.ethereum?.usd)], ['Солана, $', f(k?.solana?.usd)]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+    const r = await Promise.allSettled([j('https://www.cbr-xml-daily.ru/daily_json.js'), j('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,solana,ethereum&vs_currencies=usd&include_24hr_change=true')]);
+    const c = r[0].value?.Valute, k = r[1].value, pc = (x) => (x ? 100 * (x.Value / x.Previous - 1) : NaN);
+    (fx.querySelector('#rzFx').innerHTML = `<tr><td><div class="rz-qs">${tile('Доллар ₽', c?.USD?.Value, pc(c?.USD))}${tile('Евро ₽', c?.EUR?.Value, pc(c?.EUR))}${tile('Биткоин $', k?.bitcoin?.usd, k?.bitcoin?.usd_24h_change, 0)}${tile('Эфир $', k?.ethereum?.usd, k?.ethereum?.usd_24h_change, 0)}${tile('Солана $', k?.solana?.usd, k?.solana?.usd_24h_change)}</div></td></tr>`);
   };
   rates(); setInterval(rates, 120000);
   const box = wx.querySelector('#rzWx');
-  navigator.geolocation?.getCurrentPosition(async (p) => {
-    try { const d = await j(`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude.toFixed(2)}&longitude=${p.coords.longitude.toFixed(2)}&current=temperature_2m,apparent_temperature,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=ms&timezone=auto&forecast_days=1`);
-      box.innerHTML = `<b style="font-size:22px">${f(d.current.temperature_2m, 0)}°</b> ощущается ${f(d.current.apparent_temperature, 0)}°<br>${f(d.daily.temperature_2m_min[0], 0)}…${f(d.daily.temperature_2m_max[0], 0)}° · осадки ${d.daily.precipitation_probability_max[0]}% · ветер ${f(d.current.wind_speed_10m, 0)} м/с`; } catch { box.textContent = 'нет данных'; }
-  }, () => { box.textContent = 'нет доступа к местоположению'; });
+  const ico = (c, day) => `./vendor/meteocons/${c === 0 ? 'clear-' + (day ? 'day' : 'night') : c < 3 ? 'partly-cloudy-' + (day ? 'day' : 'night') : c === 3 ? 'overcast' : c < 50 ? 'fog' : c < 58 ? 'drizzle' : c < 68 ? 'rain' : c < 78 ? 'snow' : c < 83 ? 'rain' : c < 87 ? 'snow' : 'thunderstorms'}.svg`;
+  const img = (c, day, px) => `<img src="${ico(c, day)}" width="${px}" height="${px}" alt="">`;
+  const show = async (lat, lon, name) => {
+    try {
+      const d = await j(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=6`);
+      const c = d.current, h = Math.max(0, d.hourly.time.findIndex((t) => t > c.time));
+      box.innerHTML = `<div class="rz-now"><span class="rz-city">${name}</span>${img(c.weather_code, c.is_day, 52)}<b>${Math.round(c.temperature_2m)}°</b><small>ощущается ${Math.round(c.apparent_temperature)}°</small></div>`
+        + `<div class="rz-hrs">${[0, 1, 2, 3, 4].map((n) => `<span><small>${d.hourly.time[h + n].slice(11, 16)}</small><b>${Math.round(d.hourly.temperature_2m[h + n])}°</b><i>💧${d.hourly.precipitation_probability[h + n]}%</i></span>`).join('')}</div>`
+        + `<div class="rz-days">${[1, 2, 3, 4, 5].map((n) => `<span><small>${new Date(d.daily.time[n] + 'T12:00').toLocaleDateString('ru', { weekday: 'short' })}</small>${img(d.daily.weather_code[n], 1, 26)}<b>${Math.round(d.daily.temperature_2m_max[n])}°</b><small>${Math.round(d.daily.temperature_2m_min[n])}°</small><i>💧${d.daily.precipitation_probability_max[n]}%</i></span>`).join('')}</div>`
+        + '<button type="button" class="rz-chg">сменить город</button>';
+      box.querySelector('.rz-chg').onclick = ask;
+    } catch { box.textContent = 'нет данных о погоде'; }
+  };
+  const ask = () => {
+    box.innerHTML = '<form class="rz-form"><input class="rz-find" placeholder="Ваш город" aria-label="Город"><button class="rzc">OK</button></form>';
+    box.querySelector('form').onsubmit = async (e) => { e.preventDefault(); const q = e.target.querySelector('input').value.trim(); if (!q) return;
+      try { const g = (await j(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name=${encodeURIComponent(q)}`)).results?.[0]; if (!g) { e.target.querySelector('input').value = ''; e.target.querySelector('input').placeholder = 'не найден'; return; }
+        const v = { lat: g.latitude.toFixed(2), lon: g.longitude.toFixed(2), name: g.name.replace(/[<>&"]/g, '') }; try { localStorage.setItem('nox.city', JSON.stringify(v)); } catch { /* без памяти */ } show(v.lat, v.lon, v.name); } catch { box.textContent = 'нет данных'; } };
+  };
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('nox.city')); } catch { /* нет */ }
+  if (saved) show(saved.lat, saved.lon, saved.name);
+  else if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => show(p.coords.latitude.toFixed(2), p.coords.longitude.toFixed(2), 'Моё место'), ask, { timeout: 8000 });
+  else ask();
 }
 
 /* спидометры: готовый ECharts gauge (Apache-2.0); данные — metrics.json с K1, без выдуманных значений */
 function servers(col) {
   const box = card('Сервер NOX · рой', '<div id="rzG" class="rzg"></div><table class="rzt"><tbody id="rzN"><tr><td>нет данных</td></tr></tbody></table>');
-  const note = [...col.children].find((n) => n.querySelector('#ntHost')); if (note) { col.prepend(note); note.after(box); } else col.prepend(box);
+  const note = [...col.children].find((n) => n.querySelector('#ntHost')), rt = [...col.children].find((n) => n.querySelector('#rzFx')), w = [...col.children].find((n) => n.querySelector('#rzWx')); if (note) col.prepend(note); if (note && w) note.after(w); if (w && rt) w.after(rt); if (rt) rt.after(box); else col.append(box);
   const G = [['gpu', 'GPU %'], ['vramp', 'VRAM %'], ['cpu', 'CPU %'], ['ramp', 'ОЗУ %'], ['diskp', 'Диск %'], ['temp', 'GPU °C']];
   const sc = document.createElement('script'); sc.src = './vendor/echarts/echarts.min.js';
   sc.onload = () => {

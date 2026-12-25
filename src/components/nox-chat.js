@@ -180,7 +180,7 @@ export class NoxChat extends HTMLElement {
     const text = String(body?.messages?.at(-1)?.text || '').trim(); if (!text) return signals.onClose();
     signals.onOpen();
     if (text.startsWith('/') && await this.#runSlash(text)) { signals.onResponse({ text: 'Команда выполнена, результат в «Быстрых командах».' }); return signals.onClose(); }
-    const d = DEPTHS[this.depth ?? 1]; const am = { role: 'assistant', content: '', via: '', ts: Date.now() };
+    const d = DEPTHS[this.depth ?? 2]; const am = { role: 'assistant', content: '', via: '', ts: Date.now() };
     this.msgs.push({ role: 'user', content: text, ts: Date.now() }, am); this.#setBusy(true); this.ctl = new AbortController();
     signals.stopClicked.listener = () => this.stop();
     let late = false; const wd = setTimeout(() => { if (!am.content) { late = true; this.ctl?.abort(); } }, 60000);
@@ -191,9 +191,9 @@ export class NoxChat extends HTMLElement {
       am.turn_id = done.turn_id || this.turnId;
       if (!am.content) { am.content = 'Ответа нет.'; signals.onResponse({ text: am.content }); }
       this.querySelector('#chSrv').apply({ status: 'LIVE', reason: '', source: '/api/turn', ts: Date.now() }); this.#advTurn(text, am, d, done);
-      if ((this.depth ?? 1) > 0) this.#refine(text, am, d);
+      if ((this.depth ?? 2) > 0) this.#refine(text, am, d);
     } catch (e) {
-      if ((this.depth ?? 1) > 0 && e.name !== 'AbortError') this.#refine(text, am, d);
+      if ((this.depth ?? 2) > 0 && e.name !== 'AbortError') this.#refine(text, am, d);
       const why = late ? 'ядро не ответило за 60 с (модель перегружена). Повторите позже' : e.name === 'AbortError' ? 'остановлено' : (e.message || 'ошибка'); if (!am.content && typeof e.partial === 'string') am.content = e.partial;
       
       signals.onResponse({ error: 'Ошибка: ' + why }); am.content += (am.content ? '\n\n' : '') + 'Ошибка: ' + why;
@@ -236,7 +236,7 @@ export class NoxChat extends HTMLElement {
           <span class="dim" id="inHint"></span></div>
       </div>`;
     const $ = (q) => s.querySelector(q), inp = $('#inp');
-    const depth = $('#depth'); depth.value = LS.g('nox.depth', '1'); this.#depthUi(+depth.value);
+    const depth = $('#depth'); depth.value = LS.g('nox.depth.v2', '2'); this.#depthUi(+depth.value);
     depth.addEventListener('input', () => this.#depthUi(+depth.value)); depth.addEventListener('change', () => this.#depthUi(+depth.value));
     $('#depthL').addEventListener('click', (e) => { const b = e.target.closest('.dl'); if (b) { depth.value = b.dataset.i; this.#depthUi(+b.dataset.i); } });
     $('#send').addEventListener('click', () => this.send()); $('#chStop').addEventListener('click', () => this.stop());
@@ -255,7 +255,7 @@ export class NoxChat extends HTMLElement {
     return s;
   }
   #depthUi(i) {
-    const d = DEPTHS[i] || DEPTHS[1]; LS.s('nox.depth', String(i)); this.depth = i;
+    const d = DEPTHS[i] || DEPTHS[2]; LS.s('nox.depth.v2', String(i)); this.depth = i;
     this.querySelectorAll('#depthL .dl').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
     const n = this.querySelector('#depthNote'); if (n) n.innerHTML = d.hold ? `<nox-state status="HOLD" reason="${esc(d.hold)}" source="CR-021" compact></nox-state> ${esc(d.hold)}` : esc(d.hint);
   }
@@ -287,7 +287,7 @@ export class NoxChat extends HTMLElement {
   #saveThreads() { const st = LS.j('nox.chat.threads', []), mine = new Map(this.threads.map((t) => [t.id, t])); const merged = [...this.threads, ...st.filter((t) => !mine.has(t.id))].sort((a, b) => (b.ts || 0) - (a.ts || 0)); this.threads = merged.slice(0, 300); LS.w('nox.chat.threads', this.threads); }
   newThread() { if (this.busy) return; this.cid = uid(); LS.s(this.#k('nox.wow.cur'), this.cid); this.threads.unshift({ id: this.cid, title: 'Новый диалог', project: '', ts: Date.now() }); this.#saveThreads(); this.msgs = []; this.#renderFeed(); this.#renderThreads(); this.#head(); this.drawers?.projects && (this.drawers.projects.open = false); }
   switchThread(id) { if (this.busy || id === this.cid) return; if ([...document.querySelectorAll('nox-chat')].some((c) => c !== this && c.cid === id)) { toast('Этот диалог открыт в соседнем окне'); this.#renderThreads(); return; } this.cid = id; LS.s(this.#k('nox.wow.cur'), id); this.msgs = []; this.#renderFeed(); this.#loadConv(); this.#renderThreads(); if (this.drawers?.projects) this.drawers.projects.open = false; }
-  #head() { const t = this.threads.find((x) => x.id === this.cid); this.querySelector('#chTitle').textContent = t?.title || 'Диалог'; this.querySelector('#chCid').textContent = ' · ' + this.cid.slice(0, 6); const w = this.querySelector('#wConv'); if (w) w.textContent = `id ${this.cid.slice(0, 8)}\nсообщений: ${this.msgs.length}\nглубина: ${DEPTHS[this.depth ?? 1].label}`; }
+  #head() { const t = this.threads.find((x) => x.id === this.cid); this.querySelector('#chTitle').textContent = t?.title || 'Диалог'; this.querySelector('#chCid').textContent = ' · ' + this.cid.slice(0, 6); const w = this.querySelector('#wConv'); if (w) w.textContent = `id ${this.cid.slice(0, 8)}\nсообщений: ${this.msgs.length}\nглубина: ${DEPTHS[this.depth ?? 2].label}`; }
   async #loadConv() {
     this.msgs = LS.j('nox.chat.msgs.' + this.cid, []); this.#renderFeed(); this.#head();
     const r = await call('/api/conv/' + encodeURIComponent(this.cid), { timeout: 6000 }); const srv = this.querySelector('#chSrv');
@@ -331,7 +331,7 @@ export class NoxChat extends HTMLElement {
   async send() {
     const inp = this.$('#inp'); let text = inp.value.trim(); if (!text || this.busy) return;
     if (text.startsWith('/')) { if (await this.#runSlash(text)) { inp.value = ''; LS.s(this.#k('nox.chat.draft'), ''); this.#autosize(); return; } }
-    const d = DEPTHS[this.depth ?? 1]; this.ghost = ''; this.#drawGhost(); this.clearDraftOnSend?.(text);
+    const d = DEPTHS[this.depth ?? 2]; this.ghost = ''; this.#drawGhost(); this.clearDraftOnSend?.(text);
     this.msgs.push({ role: 'user', content: text, ts: Date.now() }); const am = { role: 'assistant', content: '', pending: true, via: '', ts: Date.now() }; this.msgs.push(am);
     inp.value = ''; LS.s(this.#k('nox.chat.draft'), ''); this.#autosize(); this.#renderFeed(); this.#setBusy(true); this.ctl = new AbortController();
     const el = this.$('#feed').lastElementChild; let raf = 0, last = 0; const repaint = () => { if (raf) return; /* длинный ответ: перерисовка реже (O(n²) разбор markdown) — шаг растёт с длиной, 16…450 мс */ const gap = Math.min(450, Math.max(0, am.content.length / 350)); raf = setTimeout(() => { raf = 0; last = performance.now(); am.pending = !am.content; if (am.content) this.#paint(el, am); }, Math.max(0, gap - (performance.now() - last))); };

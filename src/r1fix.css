@@ -120,3 +120,9 @@ body:not(:has(nox-chat .col)):not(:has(#view>:not(nox-chat)))::after{content:"NO
 .rz-g{display:flex;flex-direction:column;gap:3px}.rz-g>b{font-size:11px;color:#c9a898}
 .rz-pr{display:flex;gap:3px}.rz-pr .rzc{flex:1}.rz-pin{background:none;border:0;cursor:pointer;font-size:11px;opacity:.6}
 .rz-pr[hidden],.rz-g[hidden]{display:none}
+
+.rz-qs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.rz-q{background:rgba(255,255,255,.06);border-radius:8px;padding:4px 6px;display:flex;flex-direction:column;text-align:left}.rz-q small{color:#c9a898;font-size:10px}.rz-q b{font-size:14px}.rz-q i{font-style:normal;font-size:10px}.rz-q .up{color:#7fd48a}.rz-q .dn{color:#ff7b6b}
+.rz-now{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.rz-now .rz-city{flex:1 0 100%;font-weight:600}.rz-now b{font-size:26px}.rz-now small{color:#c9a898;font-size:10px}
+.rz-hrs,.rz-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;margin-top:5px;background:rgba(255,255,255,.05);border-radius:8px;padding:4px 0}
+.rz-hrs span,.rz-days span{display:flex;flex-direction:column;align-items:center;font-size:11px;min-width:0}.rz-hrs small,.rz-days small{color:#c9a898;font-size:9px}.rz-hrs i,.rz-days i{font-style:normal;font-size:8.5px;color:#8fc3ff}
+.rz-chg{background:none;border:0;color:#ffcf8a;font-size:10px;cursor:pointer;padding:2px}.rz-form{display:flex;gap:4px}
