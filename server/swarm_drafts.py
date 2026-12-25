@@ -5,6 +5,11 @@ import ast, concurrent.futures as cf, itertools, json, os, re, threading, time, 
 ROOT = os.environ.get("NOX_ROOT", "/workspace/nox"); OUT = ROOT + "/staging/drafts"
 PORTS = dict((int(p), int(n)) for p, n in (x.split(":") for x in os.environ.get("DRAFT_PORTS", "6020:6,5930:2,8104:4,8122:3,8190:3").split(",")))
 STOPS = [ROOT + p for p in ("/STOP", "/channel/STOP", "/state/STOP")] + ["/run/nox/STOP"]
+OWN_STOP = OUT + "/_swarm.stop"
+def chat_busy():  # рой уступает чату
+    if os.path.exists(ROOT + "/state/chat_active.lock"): return True
+    try: return time.time() - os.path.getmtime(ROOT + "/state/chat_hold") < 30
+    except OSError: return False
 LOCK = threading.Lock(); ERRS = []; STAT = {"ok": 0, "bad_syntax": 0, "empty": 0, "error": 0}
 
 def http(url, body=None, timeout=170):
@@ -18,7 +23,7 @@ def extract(text):
 
 def draft(task, base, model):
     tid = re.sub(r"[^\w-]", "_", str(task["id"]))[:80]
-    if any(os.path.exists(s) for s in STOPS) or os.path.exists(f"{OUT}/{tid}.py"): return
+    if any(os.path.exists(s) for s in STOPS + [OWN_STOP]) or os.path.exists(f"{OUT}/{tid}.py"): return
     try:
         for attempt in range(6):
           try:
@@ -69,7 +74,8 @@ def main():
     jobs = tasks(); print("задач:", len(jobs), "параллельно:", len(live), flush=True)
     slots = iter(jobs); guard = threading.Lock()
     def worker(w):
-        while not any(os.path.exists(s) for s in STOPS):
+        while not any(os.path.exists(s) for s in STOPS + [OWN_STOP]):
+            while chat_busy(): time.sleep(2)
             with guard: t = next(slots, None)
             if t is None: return
             draft(t, *w)
