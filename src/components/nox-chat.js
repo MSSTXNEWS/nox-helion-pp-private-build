@@ -183,6 +183,13 @@ export class NoxChat extends HTMLElement {
     const text = String(body?.messages?.at(-1)?.text || '').trim(); if (!text) return signals.onClose();
     signals.onOpen();
     if (text.startsWith('/') && await this.#runSlash(text)) { signals.onResponse({ text: 'Команда выполнена, результат в «Быстрых командах».' }); return signals.onClose(); }
+    // вопросы о рое/задачах/сервере модель не видит: отвечают датчики (metrics.json), без выдуманных чисел
+    if (text.length < 120 && /(скольк|статус|загрузк|состояни)/i.test(text) && /(задач|очеред|рой|роя|роем|сервер|видеокарт)/i.test(text)) {
+      let m = null; try { const r = await fetch('./metrics.json', { cache: 'no-store' }); if (r.ok) m = await r.json(); if (m && Date.now() / 1000 - m.ts > 60) m = null; } catch { m = null; }
+      const n = (v) => (Number.isFinite(v) ? Math.round(v).toLocaleString('ru-RU') : 'нет данных');
+      const ans = m ? `По датчикам сервера:\n- задач в очереди: ${n(m.queue)}\n- черновиков роя готово: ${n(m.drafts)}\n- видеокарта: ${n(m.gpu)} %, память ${n(m.vram)} из ${n(m.vram_t)} ГБ\n- модели отвечают на портах: ${Object.entries(m.models || {}).filter(([, ok]) => ok).map(([p]) => p).join(', ') || 'нет'}\n\nЧисло исполнителей роя датчики не считают.` : 'Датчики сервера сейчас не отвечают: нет данных.';
+      this.msgs.push({ role: 'user', content: text, ts: Date.now() }, { role: 'assistant', content: ans, via: 'датчики', ts: Date.now() }); this.#cache?.(); signals.onResponse({ text: ans }); return signals.onClose();
+    }
     const d = DEPTHS[this.depth ?? 2]; const am = { role: 'assistant', content: '', via: '', ts: Date.now() };
     this.msgs.push({ role: 'user', content: text, ts: Date.now() }, am); this.#setBusy(true); this.ctl = new AbortController();
     signals.stopClicked.listener = () => this.stop();
