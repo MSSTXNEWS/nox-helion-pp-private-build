@@ -18,3 +18,7 @@ rm -f web/site/rz/advisor.stop
 git -C $R show refs/remotes/cl/apk:server/nox_advisor.py > state/nox_advisor.py
 nohup python3 -I state/nox_advisor.py >state/nox_advisor.log 2>&1 </dev/null &
 sleep 40; echo == ADVICE; cat web/site/rz/advice.json; echo; tail -3 state/nox_advisor.log
+rm -f web/site/rz/heal.stop
+git -C $R show refs/remotes/cl/apk:server/nox_heal.py > state/nox_heal.py
+nohup python3 -I state/nox_heal.py >/dev/null 2>&1 </dev/null &
+sleep 30; echo == HEALTH; cat web/site/rz/health.json; echo
