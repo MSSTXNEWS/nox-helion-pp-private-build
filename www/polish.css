@@ -223,3 +223,10 @@ body.light #trust button:not(.stp):not(.stop){color:#1d1610}
 @media (prefers-reduced-motion:reduce){#start .st-hero>b.cin{animation:none;transition:none}}
 /* Харконнены (25.12): чёрно-белая монументальность, без тёплой сепии */
 #start .st-hero>b.cin.raw{filter:grayscale(1) contrast(1.12) brightness(1.08)!important}
+/* наложения: верхнее меню — сплошная панель, страница сквозь него не просвечивает */
+@media(min-width:701px){header.open{background:#0d0c0b!important;box-shadow:0 18px 30px #000c}
+header.open::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:64px;background:#0d0c0b}
+body.light header.open,body.light header.open::before{background:#f7f0e1!important}}
+/* наложения: верхняя полоса принадлежит панели управления, страница идёт под ней, а не сквозь неё */
+@media(min-width:701px){#main{top:62px!important}#start .h3-chips{top:0!important}
+.h05-minib{top:9px!important;bottom:auto!important;right:418px!important}}
