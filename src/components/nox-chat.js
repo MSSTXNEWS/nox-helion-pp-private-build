@@ -185,9 +185,8 @@ export class NoxChat extends HTMLElement {
       if ((this.depth ?? 1) > 0) this.#refine(text, am, d);
     } catch (e) {
       if ((this.depth ?? 1) > 0 && e.name !== 'AbortError') this.#refine(text, am, d);
-      const why = e.name === 'AbortError' ? 'остановлено' : (e.message || 'ошибка'); if (!am.content) am.content = e.partial || '';
-      if (!am.content && e.partial) am.content = e.partial;
-      if (e.partial) signals.onResponse({ text: e.partial, overwrite: true });
+      const why = e.name === 'AbortError' ? 'остановлено' : (e.message || 'ошибка'); if (!am.content && typeof e.partial === 'string') am.content = e.partial;
+      
       signals.onResponse({ error: 'Ошибка: ' + why }); am.content += (am.content ? '\n\n' : '') + 'Ошибка: ' + why;
       this.querySelector('#chSrv').apply({ status: 'FAIL', reason: why, source: '/api/turn', ts: Date.now() }); this.#advTurn(text, am, d, null, 'FAIL');
     } finally { this.#setBusy(false); this.ctl = null; signals.onClose(); this.#cache(); this.#head(); this.#renderThreads(); }
