@@ -1,1 +1,93 @@
-[{"id":"cl-modaudit-1798237852","type":"sh","ts":1798237852,"timeout":290,"cmd":"cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_models_audit.sh | bash"}]
+[
+ {
+  "id": "cl-w1-svc-mm-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "supervisorctl tail -1500 nox_model_manager | tail -25"
+ },
+ {
+  "id": "cl-w1-svc-sh-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "supervisorctl tail -1500 nox_selfheal | tail -20; echo ==; supervisorctl tail -800 advisors_svc | tail -10; echo ==; supervisorctl tail -800 nox_autostart_armed | tail -10"
+ },
+ {
+  "id": "cl-w1-lanes-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "supervisorctl status nox_cl_lanes; grep -E 'CL_LANES|CL_REPO' /etc/supervisor/conf.d/nox_cl_lanes.conf; ls /workspace/nox/channel | head -30"
+ },
+ {
+  "id": "cl-w1-critic-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "grep -n -A3 'critic' /workspace/nox/swap/nox_v10_heavy.yaml | head -20; find / -iname '*Qwen3.8*' -size +100M -printf '%s %p\\n' 2>/dev/null | head"
+ },
+ {
+  "id": "cl-w1-gpu-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "nvidia-smi --query-compute-apps=pid,used_memory,name --format=csv,noheader; free -g | head -2; uptime; nproc"
+ },
+ {
+  "id": "cl-w1-du-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "du -xsh /workspace/nox/* 2>/dev/null | sort -rh | head -15; df -h /workspace /dev/shm /tmp | tail -3"
+ },
+ {
+  "id": "cl-w1-swap-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "curl -s -m 5 127.0.0.1:8190/running | head -c 700; echo; curl -s -m 5 127.0.0.1:8190/health | head -c 200"
+ },
+ {
+  "id": "cl-w1-chat-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "curl -s -m 60 -X POST 127.0.0.1:8091/api/turn -H 'content-type: application/json' -d '{\"text\":\"Сколько будет 17*23? Ответь одним числом.\"}' | head -c 900"
+ },
+ {
+  "id": "cl-w1-casc-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "python3 -c \"import json;d=json.load(open('/workspace/nox/config/foreground_cascade.v1.json'));print(json.dumps(d,ensure_ascii=False)[:1800])\""
+ },
+ {
+  "id": "cl-w1-swarm-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "tail -c 1500 /workspace/nox/state/swarm_247/last_fail.json 2>/dev/null; ls /workspace/nox/state | head -40"
+ },
+ {
+  "id": "cl-w1-hub-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "supervisorctl status | head -40"
+ },
+ {
+  "id": "cl-w1-sup-err-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "ls -t /var/log/supervisor 2>/dev/null | head -8"
+ },
+ {
+  "id": "cl-w1-rclone-1798238101",
+  "type": "sh",
+  "ts": 1798238101,
+  "timeout": 120,
+  "cmd": "ps aux --sort=-%cpu | head -8 | cut -c1-170"
+ }
+]
