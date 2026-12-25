@@ -1,9 +1,9 @@
 [
  {
-  "id": "cl-ci-1798239903",
+  "id": "cl-rw-1798239990",
   "type": "sh",
-  "ts": 1798239903,
-  "timeout": 250,
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_code_inv.sh | bash"
+  "ts": 1798239990,
+  "timeout": 120,
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_ready_wiring.sh | bash"
  }
 ]
