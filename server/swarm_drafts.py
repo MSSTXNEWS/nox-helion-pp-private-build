@@ -3,9 +3,9 @@
 только разбор синтаксиса и запись в staging/drafts. Маяк STOP останавливает."""
 import ast, concurrent.futures as cf, itertools, json, os, re, threading, time, urllib.request
 ROOT = os.environ.get("NOX_ROOT", "/workspace/nox"); OUT = ROOT + "/staging/drafts"
-PORTS = dict((int(p), int(n)) for p, n in (x.split(":") for x in os.environ.get("DRAFT_PORTS", "6020:6,5930:4,8104:8,8122:8,8190:8").split(",")))
+PORTS = dict((int(p), int(n)) for p, n in (x.split(":") for x in os.environ.get("DRAFT_PORTS", "6020:6,5930:2,8104:4,8122:3,8190:3").split(",")))
 STOPS = [ROOT + p for p in ("/STOP", "/channel/STOP", "/state/STOP")] + ["/run/nox/STOP"]
-LOCK = threading.Lock(); STAT = {"ok": 0, "bad_syntax": 0, "empty": 0, "error": 0}
+LOCK = threading.Lock(); ERRS = []; STAT = {"ok": 0, "bad_syntax": 0, "empty": 0, "error": 0}
 
 def http(url, body=None, timeout=170):
     req = urllib.request.Request(url, json.dumps(body).encode() if body else None, {"Content-Type": "application/json"})
@@ -20,10 +20,19 @@ def draft(task, base, model):
     tid = re.sub(r"[^\w-]", "_", str(task["id"]))[:80]
     if any(os.path.exists(s) for s in STOPS) or os.path.exists(f"{OUT}/{tid}.py"): return
     try:
-        r = http(base + "/v1/chat/completions", {"model": model, "max_tokens": 1800, "temperature": 0.3,
+        for attempt in range(6):
+          try:
+            r = http(base + "/v1/chat/completions", {"model": model, "max_tokens": int(os.environ.get("DRAFT_TOKENS", "2800")), "temperature": 0.3,
             "chat_template_kwargs": {"enable_thinking": False},
             "messages": [{"role": "system", "content": "Напиши один файл Python (только stdlib) по задаче. Только код в блоке ```python. Без сети, удаления файлов, секретов и выдуманных данных."},
                          {"role": "user", "content": str(task.get("goal") or task.get("text"))[:6000]}]})
+            break
+          except Exception as e:
+            body = e.read()[:300].decode(errors="replace") if hasattr(e, "read") else ""
+            with LOCK:
+                if len(ERRS) < 8: ERRS.append(f"{base[-4:]} {e!r} {body}"[:260]); print("ошибка:", ERRS[-1], flush=True)
+            if attempt == 5: raise
+            time.sleep(5 * (attempt + 1))
         code = extract(r["choices"][0]["message"].get("content"))
         if len(code) < 80: kind = "empty"
         else:
