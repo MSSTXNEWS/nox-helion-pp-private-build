@@ -46,6 +46,14 @@ if os.path.exists(f):
 with open(f+'.tmp','w',encoding='utf-8') as w:
     w.writelines(json.dumps(t,ensure_ascii=False)+'\n' for t in new); w.writelines(old)
 os.replace(f+'.tmp',f)
+q=r+'/staging/queue'; os.makedirs(q,exist_ok=True); n=0
+for t in new:
+    p=q+'/'+t['id']+'.json'
+    if os.path.exists(p): continue
+    d={'id':t['id'],'goal':t['text'],'canon_ids':[t['id']],'priority':0,'source':'genesis','target':'tools/generated/'+t['id'].lower().replace('-','_')+'.py'}
+    with open(p+'.tmp','w',encoding='utf-8') as w: json.dump(d,w,ensure_ascii=False)
+    os.replace(p+'.tmp',p); n+=1
+print('в очередь с приоритетом 0:',n)
 print('GENESIS:',len(new),'| всего задач:',len(new)+len(old))
 PY
 echo "== рой на 100"
@@ -54,7 +62,8 @@ P(){ echo "http://127.0.0.1:$1/v1"; }
 export SELFLOOP_API="$(P 6020)" SELFLOOP_REVIEW_APIS="$(P 5930)" SELFLOOP_INTERVAL=15 SELFLOOP_CANON_TASKS="$ROOT/staging/swarm/all_tasks.jsonl"
 export SELFLOOP_ACCEL_ENDPOINTS="$(P 6020),$(P 5930),$(P 8104),$(P 8122),$(P 8190)" SELFLOOP_ACCEL_HEAVY_PORT=6020
 export SELFLOOP_WORKERS=100 SELFLOOP_ACCEL_MAX_WORKERS=100 SELFLOOP_ACCEL_PER_ENDPOINT=100 SELFLOOP_ACCEL_NOSLOT=25 SELFLOOP_MAX_TASKS=100 SELFLOOP_CANON_BATCH=200 SELFLOOP_MAX_CALLS_PER_HOUR=100000
-bash "$S/install_selfloop.sh" | tail -8
+: > "$ROOT/staging/selfloop/selfloop.err.log" 2>/dev/null
+bash "$S/install_selfloop.sh" | tail -14
 sleep 90
 python3 -c "
 import json,collections,os
@@ -64,6 +73,8 @@ print('по статусам:',dict(collections.Counter(x.get('status') for x in
 print('в очереди файлов:',len(os.listdir(r+'/queue')))"
 echo "соединений к моделям сейчас: $(ss -tn state established 2>/dev/null | grep -cE ':(6020|5930|8104|8122|8190) *$')"
 pgrep -af 'selfloop\.py --loop' || echo "цикл НЕ работает"
+echo "-- журнал ошибок"; tail -6 "$ROOT/staging/selfloop/selfloop.err.log" 2>/dev/null
+grep -hE "Error|FAIL" "$S"/logs/test_*.log 2>/dev/null | head -5
 free -g | head -2; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader
 } 2>&1 | tee $O
 CFG=secrets/drive_media_gdrive.conf; REM=$(rclone --config $CFG listremotes 2>/dev/null | head -1)
