@@ -230,3 +230,42 @@ body.light header.open,body.light header.open::before{background:#f7f0e1!importa
 /* наложения: верхняя полоса принадлежит панели управления, страница идёт под ней, а не сквозь неё */
 @media(min-width:701px){#main{top:62px!important}#start .h3-chips{top:0!important}
 .h05-minib{top:9px!important;bottom:auto!important;right:418px!important}}
+/* боковых панелей нет (слово владельца 25.12): разделы внизу, инструменты сверху, темы спрятаны */
+@media(min-width:701px){#rail,.mm,.me,#menu,header .menu{display:none!important}
+header{padding-left:12px!important}#main{left:0!important;padding-left:12px!important}
+#mb .h2m-row{grid-template-columns:repeat(10,minmax(0,1fr))!important}
+#mb .h2m-main{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:78px;padding:4px}
+#mb .h2m-main i{width:100%;flex:1;min-height:44px;border-radius:6px;background:#000 center/cover}}
+/* чат на весь экран (25.12 04:16): без шапки и низа, плотно и мелко; меню — по узким полоскам */
+@media(min-width:701px){
+body.chat{overflow:hidden}
+body.chat header:not(.open),body.chat .h05-minib,body.chat #trust{visibility:hidden!important}
+body.chat .wrap,body.chat #main{transform:none!important;filter:none!important;contain:none!important;backdrop-filter:none!important}
+body.chat #reso{position:fixed!important;inset:0!important;z-index:40;margin:0!important;padding:8px 6px!important;max-width:none!important;width:auto!important;height:auto!important;display:flex!important;flex-direction:column;background:#0b0a09;transform:none!important;opacity:1!important}
+body.chat #reso>h2,body.chat #reso>.r22,body.chat #reso>.rtabs{display:none!important}
+body.chat #reso .reso{flex:1;min-height:0!important;height:auto!important;max-height:none!important;grid-template-columns:150px 158px minmax(0,1fr) 150px 170px!important;gap:5px!important;margin:0!important}
+body.chat #reso .col{height:100%!important;min-height:0;padding:6px!important;overflow-x:hidden!important;overflow-y:auto;scrollbar-width:none;font-size:11.5px!important}
+body.chat #reso .col::-webkit-scrollbar,body.chat #reso .h05-tags::-webkit-scrollbar{display:none}
+body.chat #reso .col h3{font-size:10px!important;margin:2px 0 4px!important;letter-spacing:.1em}
+body.chat #reso .row,body.chat #reso .col>button{min-height:26px!important;height:auto!important;padding:3px 7px!important;margin:0 0 3px!important;font-size:11.5px!important;gap:6px}
+body.chat #reso .row .lv{width:14px!important;height:14px!important}
+body.chat #reso .col .mu{font-size:10.5px!important;margin:3px 0!important}
+body.chat #reso .in,body.chat #reso .cl input{height:26px!important;min-height:26px!important;font-size:11.5px!important;margin-bottom:3px!important}
+body.chat #reso .h05-fold{height:20px!important;min-height:20px!important}
+/* центральная колонка */
+body.chat #reso .col:nth-child(3){display:flex!important;flex-direction:column;overflow:hidden!important}
+body.chat #reso .h05-orb{width:18px!important;height:18px!important;min-height:18px!important}
+body.chat #reso .h05-head{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:2px 10px;height:auto!important;font-size:10.5px!important;margin:0!important;padding:0!important;flex:none}
+body.chat #reso .h05-head>*{margin:0!important;min-height:0!important;height:auto!important;font-size:10.5px!important}
+body.chat #reso .h05-head button{padding:2px 8px!important;height:22px!important}
+body.chat #log{flex:1 1 0!important;height:auto!important;max-height:none!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;font-size:12.5px!important;line-height:1.35!important;scrollbar-width:thin;scrollbar-color:#6b3a1c transparent;margin:3px 0!important;padding:0 4px!important}
+body.chat #log *{line-height:1.35!important}
+body.chat #log p,body.chat #log ul,body.chat #log ol{margin:2px 0!important}
+body.chat #log>*{margin:0 0 4px!important;padding:4px 8px!important}
+body.chat #log button{min-height:18px!important;height:18px!important;padding:0 6px!important;font-size:10px!important}
+body.chat #reso .h05-tags{flex:none;height:auto!important;gap:4px!important;margin:0!important;overflow-x:auto;flex-wrap:nowrap}
+body.chat #reso .h05-tags button{min-height:22px!important;height:22px!important;padding:0 8px!important;font-size:10.5px!important}
+body.chat #reso form.ask{flex:none;height:auto!important;margin:3px 0 0!important;padding:3px!important}
+body.chat #reso form.ask :is(input,button){height:32px!important;min-height:32px!important}
+}
+@media(min-width:701px){body.chat header:not(.open),body.chat header:not(.open) *{opacity:0!important;pointer-events:none!important}}

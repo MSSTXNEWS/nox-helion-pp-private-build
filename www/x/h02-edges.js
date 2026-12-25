@@ -46,10 +46,12 @@ function act(t){
  toast(t+': нет данных, сервер не подключён');
 }
 /* Нижние основные кнопки; Резонанс — крупная */
-const BOT=[['Резонанс',()=>go('reso'),'big'],['STOP',()=>W.NOXrun&&W.NOXrun('STOP'),''],['Главная',()=>go('home'),''],['Дашборды',()=>go('dash'),''],['Отчёт',()=>W.NOXrun&&W.NOXrun('Отчёт'),''],['+ Задача',()=>W.NOXrun&&W.NOXrun('Новая задача'),'']];
+const zen=v=>D.body.classList.toggle('chat',!!v);const rl=r=>()=>{zen(0);D.querySelector(`#rail [data-r="${r}"]`)?.click()};
+zen(matchMedia('(min-width:701px)').matches&&(!location.hash||location.hash==='#reso'));
+const BOT=[['Резонанс',()=>{go('reso');zen(1)},'big'],['Главная',rl('home'),'','pics/cine_bridge_s.webp'],['Разделы',rl('funcs'),'','pics/main_07.webp'],['Роли',rl('rolesx'),'','pics/cine_monolith_s.webp'],['Миры',rl('worlds'),'','pics/cine_stairs_s.webp'],['Задачи',rl('widgets'),'','e_tasks2.jpg'],['Библиотека',rl('c-library'),'','know.jpg'],['Дашборды',()=>{zen(0);go('dash')},'','server.jpg'],['Отчёт',()=>W.NOXrun&&W.NOXrun('Отчёт'),'','e_downloads.jpg'],['+ Задача',()=>W.NOXrun&&W.NOXrun('Новая задача'),'','e_new.jpg']];
 const mk=(id,cls,label,html)=>{const n=D.createElement('aside');n.id=id;n.className='h2m-p '+cls;n.setAttribute('aria-label',label);n.innerHTML=html;D.body.appendChild(n);return n};
 mk('mt','h2m-t','Значки инструментов',`<div class="h2m-row">${TOOLS.map(([t,p])=>`<button type="button" class="h2m-i" data-tool="${t}" aria-label="${t}" title="${t}">${svg(p,PH[t])}<span>${t}</span></button>`).join('')}</div>`);
-mk('mb','h2m-b','Основные кнопки',`<div class="h2m-row">${BOT.map(([t,,c],i)=>`<button type="button" class="h2m-main ${c}" data-b="${i}">${t}</button>`).join('')}</div>`);
+mk('mb','h2m-b','Основные кнопки',`<div class="h2m-row">${BOT.map(([t,,c,img],i)=>`<button type="button" class="h2m-main ${c}" data-b="${i}">${img?`<i style="background-image:url(${img})"></i>`:''}${t}</button>`).join('')}</div>`);
 const edge=(cls,label)=>{const e=D.createElement('div');e.className='h2e '+cls;e.setAttribute('aria-hidden','true');e.title=label;D.body.appendChild(e);return e};
 const et=edge('h2e-t','Значки инструментов'),eb=edge('h2e-b','Основные кнопки');
 const top=D.getElementById('mt'),bot=D.getElementById('mb');
