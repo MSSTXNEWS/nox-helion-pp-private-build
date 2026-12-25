@@ -204,7 +204,7 @@ export class NoxChat extends HTMLElement {
     });
   }
 
-  #syncDeep() { const dc = this.dc; if (!dc?.addMessage || this.busy) return; try { dc.clearMessages(true); for (const m of this.msgs || []) if (m.content) dc.addMessage({ role: m.role === 'user' ? 'user' : 'ai', text: String(m.content) }); } catch { /* ещё не отрисован */ } }
+  #syncDeep() { const dc = this.dc; if (!dc?.addMessage || this.busy) return; try { dc.clearMessages(true); const out = []; let re = false; for (const m of this.msgs || []) { if (m.role === 'user' && String(m.content).startsWith('Уточни и улучши свой ответ на сообщение:')) { re = true; continue; } if (re && m.role !== 'user' && out.at(-1)?.role === 'ai') out.pop(); re = false; if (m.content) out.push({ role: m.role === 'user' ? 'user' : 'ai', text: String(m.content) }); } for (const m of out) dc.addMessage(m); } catch { /* ещё не отрисован */ } }
 
   #buildChat() {
     const s = document.createElement('section'); s.className = 'col col-chat'; s.dataset.col = 'chat'; s.setAttribute('aria-label', this.pane ? 'Чат, второе окно' : 'Чат');
