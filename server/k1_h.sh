@@ -2,7 +2,7 @@ cd /workspace/nox
 supervisorctl status nox_model_manager nox_web_server 2>&1
 echo "notrunning: $(supervisorctl status | grep -vc RUNNING)"
 cat web/site/rz/health.json; echo
-curl -s -N -m 70 -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{"conversation_id":"qa-rv5","message":"Что такое инфляция? Два предложения.","mode":"instant","length":"normal"}' | python3 -c 'import sys,json,time
+curl -s -N -m 70 -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{"conversation_id":"qa-rv6","message":"Почему летом дни длиннее? Два предложения.","mode":"instant","length":"normal"}' | python3 -c 'import sys,json,time
 t=time.time();tx="";rv=""
 for l in sys.stdin:
     try: j=json.loads(l)
