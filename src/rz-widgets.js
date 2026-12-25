@@ -12,6 +12,7 @@ export function mount(col) {
   const wx = card('Погода', '<span id="rzWx">разрешите доступ к местоположению…</span>');
   col.prepend(wx, fx, mus);
   servers(col);
+  training(col);
   const hl = card('Самопочинка 24/7', '<span id="rzHl">нет данных</span>'); col.querySelector('#rzG').closest('section').before(hl);
   const health = async () => { let h = null; try { h = await j('./health.json'); if (Date.now() / 1000 - h.ts > 200) h = null; } catch { h = null; }
     hl.querySelector('#rzHl').textContent = !h ? 'нет данных' : (h.bad.length ? '⚠ ' + h.bad.join('; ') : '● всё отвечает · чат ' + (h.chat_s ?? '—') + ' с') + (h.fixed.length ? ' · ' + h.fixed.at(-1) : ''); };
@@ -64,4 +65,17 @@ function servers(col) {
     tick(); setInterval(tick, 5000);
   };
   document.head.append(sc);
+}
+
+/* обучение: только реальный ответ /api/nox/morning; нет данных → виджета нет */
+async function training(col) {
+  try {
+    const d = await j('/api/nox/morning'), o = d?.data && typeof d.data === 'object' ? d.data : d;
+    if (!o || o.ok === false || ['HOLD', 'FAIL', 'ERROR'].includes(String(o.status).toUpperCase())) return;
+    const rows = Object.entries(o).filter(([k, v]) => k !== 'status' && k !== 'ok' && v !== null && typeof v !== 'object').slice(0, 8);
+    if (!rows.length) return;
+    const box = card('Обучение', '<table class="rzt"><tbody></tbody></table>'), tb = box.querySelector('tbody');
+    for (const [k, v] of rows) { const tr = tb.insertRow(); tr.insertCell().textContent = k; tr.insertCell().textContent = String(v); }
+    col.append(box);
+  } catch { /* эндпоинта нет — виджет не показываем */ }
 }

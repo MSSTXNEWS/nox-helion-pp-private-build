@@ -37,15 +37,16 @@ async function fillSources(el, signal) {
     const body = c.dataset.body ? JSON.parse(c.dataset.body) : undefined;
     const r = await call(c.dataset.url, { method: c.dataset.method, body });
     if (signal.aborted) return;
+    if (r.cls.status !== 'LIVE') { (c.parentElement?.className.startsWith('col') ? c.parentElement : c).remove(); return; }
     c.querySelector('nox-state').apply(r.cls);
     const b = c.querySelector('.body');
-    b.innerHTML = r.cls.status === 'LIVE' ? kv(r.data) : holdBox(r.cls.status, r.cls.reason);
+    b.innerHTML = kv(r.data);
   }));
 }
-const holdCard = (title, reason, extra = '') => tb.card(title, '', holdBox('HOLD', reason) + (extra ? `<p class="mb-0 small">${extra}</p>` : ''), { actions: `<nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md" compact></nox-state>` });
+const holdCard = () => ''; // нет источника данных → блок не показывается
 const grid = (cards) => tb.grid(cards);
 /* music (студии — зона Дизайнера-2): прежняя разметка без изменений */
-const holdCardL = (title, reason, extra = '') => `<section class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:16px">${esc(title)}</h2><nox-state status="HOLD" reason="${esc(reason)}" source="MAP.md"></nox-state></div><p class="hold-note" style="margin:8px 0 0">${esc(reason)}</p>${extra ? `<p style="margin:8px 0 0">${extra}</p>` : ''}</section>`;
+const holdCardL = () => ''; // нет источника данных → блок не показывается
 const gridL = (cards, min = 320) => `<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(${min}px,100%),1fr))">${cards.join('')}</div>`;
 
 /* ---- конфиг разделов ---- */
@@ -164,7 +165,9 @@ export async function mount(el, ctx) {
   const cards = !!cfg.cards && !cfg.legacy, own = cards || ['favorites', 'events', 'notes', 'cinema', 'voice'].includes(cfg.custom);
   el.innerHTML = own ? '<div class="page"><div class="cb"></div></div>' : `<div class="page"><div class="page-h"><h1>${esc(route.title)}</h1><span class="chip dim mono">${route.tpl} · ${esc(TEMPLATES[route.tpl] || '')}</span></div><div class="cb"></div></div>`;
   if (cards) { const cb = el.querySelector('.cb'); await tb.ready(cb); cb.innerHTML = tb.header(route.title, `${route.tpl} · ${TEMPLATES[route.tpl] || ''}`) + `<div class="page-body mt-0"><div class="container-xl">${route.id === 'me' ? '<div id="acc" class="mb-3"></div>' : ''}${grid(cfg.cards(ctx))}</div></div>`; if (route.id === 'me') import('../kits/account.js').then((m) => { cb.querySelector('#acc').innerHTML = tb.grid(m.hub(), 'col-lg-6'); m.bindHub(cb); }); }
-  if (cfg.custom) { const r = CUSTOM[cfg.custom](el, sig, ctx); r?.catch?.(() => {}); } else { fillSources(el, sig); cfg.after?.(el, sig); }
+  if (cards) el.querySelectorAll('.cb [class^="col"]:empty').forEach((n) => n.remove());
+  const noData = () => { const cb = el.querySelector('.cb'); if (cards && !sig.aborted && !cb.querySelector('.card,.panel,#acc')) cb.insertAdjacentHTML('beforeend', '<p class="dim">Для этого раздела пока нет источника данных.</p>'); };
+  if (cfg.custom) { const r = CUSTOM[cfg.custom](el, sig, ctx); r?.catch?.(() => {}); } else { fillSources(el, sig).then(noData); cfg.after?.(el, sig); }
   /* Дизайнер-2: Пульт-герой (E-08) над карточками источников */
   if (['hw', 'status', 'dispatcher', 'system'].includes(route.id)) { import('../worlds.js').then((w) => w.ensureD2Css()); import('../ds2/pult.js').then((m) => m.mountPult(el.querySelector('.cb'), route.id, sig)).catch(() => {}); }
   if (['hw', 'status', 'dispatcher', 'system'].includes(route.id)) import('../ds2/livefields.js').then((m) => m.mountLiveFields(el.querySelector('.page'), route.id, sig)).catch(() => {});

@@ -6,6 +6,8 @@
 import { mountVList } from '../kits/vlist.js';   /* P4 DEF-107 */
 import { marked } from '../../vendor/marked.esm.js';
 import './nox-suggest.js';
+import '../../vendor/katex/katex.min.js';                 // формулы в ответах (KaTeX, MIT)
+import hljs from '../../vendor/hljs/hljs.mjs';          // подсветка кода в ответах (highlight.js, BSD-3)
 import '../../vendor/deep-chat/deepChat.bundle.js';
 import './nox-cascade.js';
 import { traceFromTurn } from './nox-cascade.js';
@@ -107,8 +109,7 @@ export class NoxChat extends HTMLElement {
       `<wa-input class="srch sr-label" id="thSearch" size="s" label="Поиск по диалогам" placeholder="Поиск по диалогам" with-clear></wa-input><div id="thList" class="th-list" role="group" aria-label="Диалоги"></div>
        <div class="row"><wa-button size="s" id="thNew" variant="brand" appearance="outlined"><span slot="start">${icon('plus', 16)}</span>Новый диалог</wa-button></div>
        <div class="note"><nox-state status="HOLD" reason="серверный список диалогов не подключён: показан список этого браузера; сообщения читаются с /api/conv/&lt;id&gt;" source="localStorage nox.chat.threads" label="Список"></nox-state></div>`);
-    this.cols.commands = mk('commands', 'Быстрые команды', `<div id="cmdList" class="cmd-list" role="group" aria-label="Быстрые команды: выполняются сразу, в чат не попадают"></div><div id="cmdOut" class="cmd-out" aria-live="polite">Результат команды — здесь, в чат не попадает.</div>
-       <div class="cmd-leg" title="В строке ввода работает и как слэш: /status, /new…"><i class="srv"></i> ядро · <i></i> браузер · HOLD — нет эндпоинта</div>`);
+    this.cols.commands = mk('commands', 'Быстрые команды', `<div id="cmdList" class="cmd-list" role="group" aria-label="Быстрые команды: выполняются сразу, в чат не попадают"></div><div id="cmdOut" class="cmd-out" aria-live="polite">Результат команды — здесь, в чат не попадает.</div>`);
     this.cols.chat = this.#buildChat();
     this.cols.templates = mk('templates', 'Заготовки', `<div class="row rz-add"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}</wa-button></div><div id="tplList" class="tpl-list"></div><section class="rzw"><header><b>Советник по чату</b><kbd>Tab</kbd></header><div class="rzw-b"><div id="rzTips" class="rz-tips"><small class="dim">напишите в чат — предложу продолжение</small></div></div></section><details class="rzw"><summary><b>Заготовки</b></summary><div class="rzw-b"><div id="rzAdvise"></div></div></details>`);
     const card = (t, st, body) => `<section class="rzw"><header><b>${t}</b>${st}</header><div class="rzw-b">${body}</div></section>`;
@@ -117,7 +118,7 @@ export class NoxChat extends HTMLElement {
       card('Блокнот', '<span class="mono dim" id="ntInfo"></span>', '<div class="rz-tb" id="ntBar" role="toolbar" aria-label="Форматирование"><button type="button" data-t="bold" aria-label="Жирный"><b>B</b></button><button type="button" data-t="italic" aria-label="Курсив"><i>I</i></button><button type="button" data-t="bulletList" aria-label="Список">•</button><button type="button" data-t="taskList" aria-label="Задачи">☑</button></div><div class="rz-ed" id="ntHost">загрузка…</div>'));
     import('../rz-widgets.js').then((m) => m.mount(this.cols.widgets.querySelector('.col-b'))).catch(() => {});
     this.#mountNotes(this.cols.widgets);
-    const tick = async () => { const w = this.cols.widgets; try { const r = await call('/api/nox/status', { timeout: 5000 }); const d = r.data || {}; w.querySelector('#rzBody').textContent = r.cls.status === 'LIVE' && d.ok ? `ядро на связи · ${d.core?.ms ?? '—'} мс` : `${r.cls.status} · ${r.cls.reason || 'нет данных'}`; } catch { w.querySelector('#rzBody').textContent = 'нет связи'; }
+    const tick = async () => { const w = this.cols.widgets, core = w.querySelector('#rzBody').closest('section'); try { const r = await call('/api/nox/status', { timeout: 5000 }); const d = r.data || {}; w.querySelector('#rzBody').textContent = r.cls.status === 'LIVE' && d.ok ? `ядро на связи · ${d.core?.ms ?? '—'} мс` : `${r.cls.status} · ${r.cls.reason || 'нет данных'}`; core.hidden = !(r.cls.status === 'LIVE' && d.ok); } catch { core.hidden = true; }
       w.querySelector('#rzDlg').textContent = `id ${String(this.cid || '').slice(0, 8)} · сообщений: ${(this.msgs || []).length}`; };
     setTimeout(tick, 600); this.#stopPoll.push((() => { const t = setInterval(tick, 8000); return () => clearInterval(t); })());
     const wire = (c, fn) => fn(c);
@@ -154,11 +155,12 @@ export class NoxChat extends HTMLElement {
     const bubble = { maxWidth: '92%', padding: '6px 10px', marginTop: '4px', borderRadius: '10px', color: 'inherit' };
     dc.messageStyles = { default: { shared: { bubble }, user: { bubble: { background: 'color-mix(in oklab, var(--nox-accent) 22%, transparent)', border: '1px solid var(--nox-accent)', color: 'inherit' } }, ai: { bubble: { background: 'rgba(127,127,127,.14)', color: 'inherit' } } } };
     dc.textInput = { placeholder: { text: 'Сообщение…' }, styles: { container: { width: 'calc(100% - 56px)', marginRight: '40px', background: 'rgba(127,127,127,.12)', border: '1px solid rgba(127,127,127,.35)', color: 'inherit', borderRadius: '10px' }, text: { color: 'inherit' } } };
+    window.hljs ||= hljs; dc.remarkable = { math: true, highlight: (code, lang) => (lang && hljs.getLanguage(lang) ? hljs.highlight(code, { language: lang }).value : '') };   // свой config отключает авто-подсветку Deep Chat, поэтому highlight задан явно
     dc.errorMessages = { displayServiceErrorMessages: true };
     if (document.documentElement.dataset.noxScheme !== 'day') dc.auxiliaryStyle = '#text-input,.message-bubble{color:#f3e3da!important}';
     dc.introMessage = { text: 'Напишите сообщение. Ответ придёт от ядра NOX.' };
     dc.connect = { stream: true, handler: (body, signals) => this.#turn(body, signals) };
-    dc.onComponentRender = () => this.#syncDeep();
+    dc.onComponentRender = () => { const r = dc.shadowRoot; if (r && !r.querySelector('link[data-hl]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.hl = 1; l.href = new URL('../../vendor/hljs/theme.css', import.meta.url).href; r.append(l); } this.#syncDeep(); };
     const box = document.createElement('div'); box.className = 'dcbox'; box.append(dc); s.querySelector('header').after(box);
     const HINTS = ['Раскрой подробнее: причины, варианты, примеры', 'Дай 3 варианта и выбери лучший', 'Проверь на ошибки и слабые места', 'Составь пошаговый план'];
     const put = (t) => { const i = dc.shadowRoot?.querySelector('#text-input'); if (!i) return; i.classList.remove('text-input-placeholder'); i.textContent = t; i.dispatchEvent(new InputEvent('input', { bubbles: true })); i.focus(); };
@@ -397,8 +399,8 @@ export class NoxChat extends HTMLElement {
     { id: 'idle', srv: 1, label: 'Простой / активность', run: async () => { const { r, d } = await this.#sig(); return d?.idle ? 'LIVE · idle: ' + JSON.stringify(d.idle) : this.#na(r, 'поля idle нет'); } },
     { id: 'ledger', srv: 1, label: 'Хвост журнала (ts/kind/hash)', run: async () => { const { r, d } = await this.#sig(), l = d?.ledger_tail; return Array.isArray(l) ? `LIVE · записей: ${l.length}\n` + l.slice(-5).map((x) => JSON.stringify(x)).join('\n') : this.#na(r, 'поля ledger_tail нет'); } },
     { id: 'ping', srv: 1, label: 'Задержка /v7/health', run: async () => { const r = await call('/v7/health'); return `${r.cls.status} · ${r.net ? 'нет связи' : r.ms + ' мс'}${r.cls.reason ? ' — ' + r.cls.reason : ''}`; } },
-    { id: 'compact', srv: 1, label: 'Сжать контекст диалога (POST /api/conv/<id>/compact)', run: async () => { const r = await call('/api/conv/' + encodeURIComponent(this.cid) + '/compact', { method: 'POST', body: {}, timeout: 8000 }); return r.cls.status === 'LIVE' ? 'LIVE · контекст сжат' : `${r.cls.status} · ${r.cls.reason || 'эндпоинт не подтверждён'}`; } },
-    { id: 'summary', srv: 1, label: 'Свод диалога (POST /api/conv/<id>/summary)', run: async () => { const r = await call('/api/conv/' + encodeURIComponent(this.cid) + '/summary', { method: 'POST', body: {}, timeout: 8000 }); const t = r.data && (r.data.summary || r.data.text); return r.cls.status === 'LIVE' ? 'LIVE · ' + (t || 'свод без текста') : `${r.cls.status} · ${r.cls.reason || 'эндпоинт не подтверждён'}`; } },
+    { id: 'compact', srv: 1, label: 'Сжать контекст', run: async () => { const r = await call('/api/conv/' + encodeURIComponent(this.cid) + '/compact', { method: 'POST', body: {}, timeout: 8000 }); return r.cls.status === 'LIVE' ? 'LIVE · контекст сжат' : `${r.cls.status} · ${r.cls.reason || 'эндпоинт не подтверждён'}`; } },
+    { id: 'summary', srv: 1, label: 'Свод диалога', run: async () => { const r = await call('/api/conv/' + encodeURIComponent(this.cid) + '/summary', { method: 'POST', body: {}, timeout: 8000 }); const t = r.data && (r.data.summary || r.data.text); return r.cls.status === 'LIVE' ? 'LIVE · ' + (t || 'свод без текста') : `${r.cls.status} · ${r.cls.reason || 'эндпоинт не подтверждён'}`; } },
     { id: 'pins', label: 'Закреплённые сообщения', run: () => { const p = this.pins(); return p.length ? `Закреплено: ${p.length}\n` + p.map((x) => '· ' + String(x.m.content).slice(0, 60)).join('\n') : 'Закреплённых нет.'; } },
     { id: 'find', label: 'Поиск по диалогу', run: () => { this.$('#chFind')?.click(); return 'Поиск по диалогу.'; } },
     { id: 'top', label: 'В начало ленты', run: () => { const f = this.$('#feed'); f.scrollTop = 0; return 'Начало ленты.'; } },
@@ -415,7 +417,11 @@ export class NoxChat extends HTMLElement {
   #na(r, why = '') { return r.cls.status === 'LIVE' ? 'н/д — ' + why : `${r.cls.status} · ${r.cls.reason || 'нет данных'}`; }
   #renderCmds() { const box = this.$('#cmdList'), all = this.#cmds(), main = ['status', 'new', 'clear', 'world', 'stop', 'export', 'memory'];
     const btn = (c) => `<button type="button" class="rzc" data-cmd="${c.id}" title="/${c.id}">${icon(c.icon || 'plus', 18)}<span>${esc(c.label)}</span></button>`;
-    box.innerHTML = main.map((id) => all.find((c) => c.id === id)).filter(Boolean).map(btn).join('') + `<details class="cmd-more"><summary>Все команды (${all.length})</summary><div class="cmd-list">${all.filter((c) => !main.includes(c.id)).map(btn).join('')}</div></details>`;
+    const SEC = [['Диалог', ['status', 'new', 'clear', 'stop', 'export', 'exportmd', 'compact', 'summary', 'pins', 'find', 'top', 'bottom']], ['Ядро', ['live', 'cores', 'models', 'ctx', 'idle', 'ledger', 'ping']], ['Переходы', ['memory', 'council', 'board', 'journal', 'hw']], ['Вид', ['world', 'layout', 'focus', 'help']]];
+    box.innerHTML = SEC.map(([t, ids], i) => `<wa-details class="cmd-sec" summary="${t}" appearance="plain"${i ? '' : ' open'}><div class="cmd-list">${ids.map((id) => all.find((c) => c.id === id)).filter(Boolean).map(btn).join('')}</div></wa-details>`).join('');
+    // команды по /live/signals показываются только когда эндпоинт действительно отвечает
+    const sig = ['live', 'cores', 'models', 'ctx', 'idle', 'ledger'].map((id) => box.querySelector(`[data-cmd="${id}"]`)).filter(Boolean); sig.forEach((b) => { b.hidden = true; });
+    this.#sig().then(({ d }) => { if (d) sig.forEach((b) => { b.hidden = false; }); }).catch(() => {});
     box.addEventListener('click', async (e) => { const b = e.target.closest('[data-cmd]'); if (!b) return; const c = this.#cmds().find((x) => x.id === b.dataset.cmd); b.setAttribute('aria-busy', 'true'); let t; try { t = await c.run(); } catch (er) { t = 'FAIL · ' + (er.message || er); } b.removeAttribute('aria-busy'); const st = (/^(LIVE|HOLD|OFFLINE|FAIL)\b/.exec(String(t)) || [])[1]; if (st && st !== 'LIVE') b.dataset.st = st; else delete b.dataset.st; this.#out(t, c.id, st); }); }
   #out(t, id = '', st = '') { const o = this.$('#cmdOut'); if (!o) { toast(String(t).slice(0, 160)); return; } o.dataset.st = st || ''; o.textContent = (id ? '/' + id + (st ? ' · ' + st : '') + '\n' : '') + t; o.animate([{ background: 'var(--nox-accent-soft)' }, { background: 'transparent' }], { duration: 900 }); }
   async #runSlash(text) { const name = text.slice(1).split(/\s+/)[0].toLowerCase(), c = this.#cmds().find((x) => x.id === name); if (!c) { this.#out(`Команда «/${name}» не найдена. Доступны: ${this.#cmds().map((x) => '/' + x.id).join(' ')}`); if (this.drawers?.commands) this.drawers.commands.open = true; return true; } const t = await c.run(); this.#out(t, c.id, (/^(LIVE|HOLD|OFFLINE|FAIL)\b/.exec(String(t)) || [])[1]); return true; }

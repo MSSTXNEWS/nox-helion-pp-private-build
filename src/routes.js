@@ -67,6 +67,8 @@ export const ROUTES = [
   ...NX13_ROUTES,
   { id: 'settings', label: 'НАСТРОЙКИ', title: 'Настройки', area: 'top', grp: 'R2', icon: 'settings', cue: 'settings', tpl: 'T8', page: 'settings', pkg: 'T16,S03' }
 ];
+/* личности на паузе и в интерфейсе не показываются */
+ROUTES.splice(ROUTES.findIndex((r) => r.id === 'persona'), 1);
 export const byId = (id) => ROUTES.find((r) => r.id === id);
 export const TEMPLATES = {
   T1: 'Командный пункт (многоколоночный чат)', T2: 'Дашборд-сетка', T3: 'Канбан / таймлайн', T4: 'Граф / холст',

@@ -157,4 +157,13 @@ body:not(:has(nox-chat .col)):not(:has(#view>:not(nox-chat)))::after{content:"NO
 #view nox-chat .rz-tips button{white-space:normal!important;height:auto!important;min-height:0!important;line-height:1.3;padding:7px 9px!important;overflow-wrap:anywhere}
 #view nox-chat .rz-ext{display:block;width:100%;border:0;border-radius:8px;background:transparent}
 /* без заглушек: неподключённые пометки скрыты (функции не появились) */
-nox-chat .cmd-leg, nox-chat #draftState, nox-chat .note:has(nox-state[status="HOLD"]) { display: none !important; }
+nox-chat .rzc[hidden] { display: none !important; }
+nox-chat .cmd-leg, nox-chat #draftState, nox-chat [data-col="projects"] .note, nox-chat .note:has(nox-state[status="HOLD"]) { display: none !important; }
+
+/* блоки без источника данных скрыты; разделы команд не шире колонки */
+nox-chat .rzw[hidden], nox-chat .chat-st nox-state:is([status="HOLD"],[status="NA"]) { display: none !important; }
+nox-chat .cmd-sec, nox-chat .cmd-sec .cmd-list { width: 100%; min-width: 0; }
+nox-chat .cmd-sec::part(base) { min-width: 0; }
+nox-chat .cmd-sec .rzc { justify-content: flex-start !important; text-align: left; min-width: 0; box-sizing: border-box; }
+nox-chat .cmd-sec .rzc span { white-space: normal !important; overflow-wrap: anywhere; min-width: 0; }
+nox-chat .cmd-sec::part(header) { padding: 4px 6px; } nox-chat .cmd-sec::part(content) { padding: 0 0 6px; }
