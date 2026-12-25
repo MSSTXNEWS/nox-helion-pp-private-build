@@ -1,39 +1,27 @@
-#!/bin/bash
-# Включение: каскад (правка FAST7), свежий веб, самодописание. Запускает владелец.
-ROOT=${NOX_ROOT:-/workspace/nox}; R=$ROOT/state/lanes_repo; REF=refs/remotes/cl/apk; cd "$ROOT" || exit 1
-F=services/nox_core/nox_v132_true_cascade_brain_synthesizer.py
-B="$F.bak_$(date +%s)"; cp -p "$F" "$B" || exit 1
-python3 - "$F" <<'PY' || { cp -p "$B" "$F"; echo "КАСКАД: правка не применена"; }
-import sys,py_compile
-p=sys.argv[1]; s=open(p,encoding='utf-8').read()
-if '# FAST7' in s: print('каскад: уже исправлен'); sys.exit(0)
-def sub(a,b):
-    global s
-    assert s.count(a)==1, 'не найдено: '+a[:60]; s=s.replace(a,b)
-sub("msg.get('content') or ''","msg.get('content') or (msg.get('reasoning_content') if port == 8122 else '') or ''")
-sub("5808, ('lfm2', 'default')","8104, ('nox', 'default')")
-sub("'CIP2|ROLE=STRAT|FORMAT=VERDICT=..;KEY=..|NO\\_PROSE', q[:600], 128, 4.5)".replace('\\_','_'),"'CIP2|ROLE=STRAT|FORMAT=VERDICT=..;KEY=..|NO_PROSE', q[:300], 48, 4.5)")
-s=s.replace('cpu_lfm_5808','gpu_nox_8104')+'\n# FAST7\n'
-open(p,'w',encoding='utf-8').write(s); py_compile.compile(p,doraise=True); print('каскад: правка применена')
-PY
-up(){ for i in $(seq 1 20); do curl -sf -m 2 http://127.0.0.1:8126/health >/dev/null && return 0; sleep 1; done; return 1; }
-supervisorctl restart nox_micro_cortex_8126; up || { cp -p "$B" "$F"; supervisorctl restart nox_micro_cortex_8126; echo "КАСКАД: откат"; }
-python3 - <<'PY'
-import json,urllib.request
-try:
-    b=json.dumps({'query':'Как NOX за месяц стать умнее? Причины, риски, план.','force_deep':True}).encode()
-    c=json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8126/v1/true_cascade',b,{'Content-Type':'application/json'}),timeout=30))
-    print('каскад: веток',len(c.get('branches_used') or []),'из 4, мс',c.get('ms'))
-    for k,v in (c.get('branches_diag') or {}).items(): print(' ',k,v.get('ok'),v.get('ms'),v.get('err') or '')
-except Exception as e: print('каскад: ошибка',e)
-PY
-git -C $R show $REF:server/k1_web.sh | bash
-git -C $R show $REF:server/k1_selfloop.sh | bash
-echo "== ИТОГ"
-pgrep -af 'selfloop.py' || echo "самодописание: НЕ работает (причина выше)"
-python3 -c 'import jupyter_server_proxy' 2>/dev/null && P=да || P=нет
-/opt/instance-tools/bin/python -c 'import jupyter_server_proxy' 2>/dev/null && P=да
-jupyter server extension list 2>&1 | grep -qi proxy && P=да
-echo "прокси Jupyter: $P"
-echo "ССЫЛКА (телефон и ПК, после входа в Jupyter): http://211.245.212.130:40244/proxy/8091/web/citadel-test/index.html"
-echo "== КОНЕЦ"
+cd /workspace/nox
+C=config/foreground_cascade.v1.json; B=config/foreground_cascade.v1.json.before-owner-20261225
+[ -f $B ] || cp -p $C $B
+sed -i 's/"enabled": false/"enabled": true/' $C; grep -o '"enabled": *[a-z]*' $C
+cat > /tmp/nox_t.py <<'P'
+import sys,json,time
+t0=time.time(); text=""; first=None; st=[]; done=None; other=[]
+for l in sys.stdin:
+    try: j=json.loads(l)
+    except Exception: other.append(l.strip()[:200]); continue
+    k=j.get("t") or j.get("type")
+    if k=="delta": first=first or round(time.time()-t0,1); text+=j.get("text","")
+    elif k=="revision": text=j.get("text",""); st.append("revision:"+str(j.get("reason")))
+    elif k=="stage": st.append(str(j.get("code") or j.get("text"))[:40])
+    elif k=="meta" and j.get("backend"): st.append("backend="+j["backend"])
+    elif k in("done","error"): done=j
+ok=bool(done) and done.get("status")=="done" and len(text)>40 and "Не уверен в этом" not in text
+print("first",first,"total",round(time.time()-t0,1),"ok",ok)
+print("stages",st[:14]); print("done",json.dumps({x:done.get(x) for x in("status","backend","levels","fallback","error")} if done else other[:2],ensure_ascii=False)[:400]); print("text",text[:300].replace("\n"," "))
+open("/tmp/nox_t.ok","w").write("1" if ok or (len(text)>40 and bool(done) and done.get("status")=="done") else "0")
+P
+rm -f /tmp/nox_t.ok
+curl -s -N -m 170 -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{"conversation_id":"qa-on1","message":"Объясни подробно, чем атом отличается от молекулы, и приведи два примера каждого.","mode":"auto","length":"normal"}' | python3 /tmp/nox_t.py
+if [ "$(cat /tmp/nox_t.ok 2>/dev/null)" != "1" ]; then cp -p $B $C; echo ROLLED_BACK; else echo KEPT_ON; fi
+grep -o '"enabled": *[a-z]*' $C
+echo == ROOT; grep -n -E "p (==|in) \(?['\"]/['\"]|index\.html|SITE *=|WEB_DIR|ui/static" web/pkg/server/web_server.py | head -12 | cut -c1-200
+ls -la web/site | head -20
