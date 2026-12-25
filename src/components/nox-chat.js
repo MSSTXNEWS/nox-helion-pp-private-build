@@ -159,7 +159,7 @@ export class NoxChat extends HTMLElement {
     dc.introMessage = { text: 'Напишите сообщение. Ответ придёт от ядра NOX.' };
     dc.connect = { stream: true, handler: (body, signals) => this.#turn(body, signals) };
     dc.onComponentRender = () => this.#syncDeep();
-    const box = document.createElement('div'); box.className = 'dcbox'; box.append(dc); s.querySelector('header').after(box); new ResizeObserver(() => { if (box.clientHeight > 80) dc.style.height = box.clientHeight + 'px'; }).observe(box);
+    const box = document.createElement('div'); box.className = 'dcbox'; box.append(dc); s.querySelector('header').after(box); new MutationObserver(() => s.querySelectorAll('.p1b-mod').forEach((n) => n.remove())).observe(s, { childList: true, subtree: false }); new ResizeObserver(() => { if (box.clientHeight > 80) dc.style.height = box.clientHeight + 'px'; }).observe(box);
   }
   async #turn(body, signals) {
     const text = String(body?.messages?.at(-1)?.text || '').trim(); if (!text) return signals.onClose();
