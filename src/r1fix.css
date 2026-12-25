@@ -59,3 +59,20 @@ html[data-route=chat] #rzdock{display:flex;position:fixed;left:4px;right:4px;bot
 .col-chat .dcbox{flex:1 1 0;min-height:0;overflow:hidden}
 .col-chat:has(deep-chat) .p1b-mod{display:none!important}
 html body .col-chat div.p1b-mod{display:none!important}
+
+/* стекло на фоне ядра NOX */
+#scene,.vignette,#atm{display:none!important}
+html{background:#050203!important}body[data-theme]{background:transparent!important}
+body[data-theme] #shell,body[data-theme] #view,body[data-theme] nox-chat,body[data-theme] nox-chat .ch-desk,body[data-theme] nox-chat wa-split-panel,body[data-theme] nox-chat .cluster{background:transparent!important}
+#nox-core-bg{z-index:-1!important}
+body[data-theme] .col{background:rgba(16,9,10,.36)!important;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,190,150,.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+body[data-theme] .col .col-h,body[data-theme] .col .chat-h,body[data-theme] .col .composer,body[data-theme] .rzw,body[data-theme] .rzw header{background:transparent!important}
+body[data-theme] .rzw{background:rgba(255,255,255,.04)!important}
+/* без пустот: виджеты и списки заполняют колонку */
+.col[data-col=widgets] .col-b{display:flex;flex-direction:column;gap:8px}
+.col[data-col=widgets] .rzw{flex:1 1 auto;margin:0}
+.col[data-col=commands] .col-b{display:flex;flex-direction:column;min-height:0}
+.col[data-col=commands] #cmdOut{flex:1 1 auto;margin-top:6px}
+.col[data-col=commands] .cmd-leg{display:none}
+body[data-theme] nox-chat :is(.ch-mid,.ch-desk,.cl-left,.cl-right,.dcbox){background:transparent!important}
+html body[data-theme] nox-chat section.col,html body[data-theme] nox-chat section.col.col-chat{background:rgba(14,8,9,.24)!important;background-image:none!important}
