@@ -109,7 +109,7 @@ class Cfg:
         self.min_ram_gib = max(10.0, float(e.get("SELFLOOP_MIN_RAM_GIB", "10")))
         self.min_vram_gib = max(3.0, float(e.get("SELFLOOP_MIN_VRAM_GIB", "3")))
         self.budget = max(1, int(e.get("SELFLOOP_ATTEMPTS", "3")))
-        self.workers = max(1, min(8, int(e.get("SELFLOOP_WORKERS", "2"))))
+        self.workers = max(1, min(128, int(e.get("SELFLOOP_WORKERS", "2"))))
         self.max_tasks = int(e.get("SELFLOOP_MAX_TASKS", "6"))
         self.calls_per_hour = int(e.get("SELFLOOP_MAX_CALLS_PER_HOUR", "240"))
         self.gen_max_tokens = int(e.get("SELFLOOP_GEN_MAX_TOKENS", "8000"))

@@ -119,6 +119,7 @@ class Pool:
         self.eps = [Endpoint(u, urllib.parse.urlsplit(u).port == body_port) for u in urls]
         self.max_workers = max(1, int(e.get("SELFLOOP_ACCEL_MAX_WORKERS", "8")))
         self.per_ep = max(1, int(e.get("SELFLOOP_ACCEL_PER_ENDPOINT", "4")))
+        self.noslot = max(1, int(e.get("SELFLOOP_ACCEL_NOSLOT", "1")))  # запросов сразу, если сервер не сообщает слоты (vLLM батчит сам)
         self.min_vram = max(MIN_VRAM_GIB, float(e.get("SELFLOOP_ACCEL_MIN_VRAM_GIB", MIN_VRAM_GIB)))
         self.min_ram = max(MIN_RAM_GIB, float(e.get("SELFLOOP_ACCEL_MIN_RAM_GIB", MIN_RAM_GIB)))
         self.min_disk = max(MIN_DISK_GIB, float(e.get("SELFLOOP_MIN_FREE_GIB", MIN_DISK_GIB)))
@@ -205,7 +206,7 @@ class Pool:
         if ep.total_slots is None:
             if ep.is_body and not self.body_unknown_ok:
                 return []  # нельзя гарантировать, что не займём Slot 0
-            return [None] if ep.inflight == 0 else []
+            return [None] * max(0, self.noslot - ep.inflight)
         first = 1 if ep.is_body else 0
         cap = min(self.per_ep, ep.total_slots - first)
         if ep.inflight >= cap:
@@ -221,7 +222,7 @@ class Pool:
             for ep in self.eps:
                 free = self._free_slots(ep)
                 if free:
-                    cap = 1 if ep.total_slots is None else min(self.per_ep, ep.total_slots - int(ep.is_body))
+                    cap = self.noslot if ep.total_slots is None else min(self.per_ep, ep.total_slots - int(ep.is_body))
                     total += min(len(free), cap - ep.inflight)
         # без данных о VRAM не разгоняемся
         if self.resources().get("vram") is None:
