@@ -153,3 +153,6 @@ body:not(:has(nox-chat .col)):not(:has(#view>:not(nox-chat)))::after{content:"NO
 
 #view nox-chat .rzg>table{display:none!important}
 #view nox-chat .col-b{overflow-x:hidden}
+
+#view nox-chat .rz-tips button{white-space:normal!important;height:auto!important;min-height:0!important;line-height:1.3;padding:7px 9px!important;overflow-wrap:anywhere}
+#view nox-chat .rz-ext{display:block;width:100%;border:0;border-radius:8px;color-scheme:normal;background:transparent}
