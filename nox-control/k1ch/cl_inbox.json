@@ -1,9 +1,9 @@
 [
  {
-  "id": "cl-k1-turn-1798171394",
+  "id": "cl-k1-slot-1798171526",
   "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_turn.sh | bash",
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_slot.sh | bash",
   "timeout": 290,
-  "ts": 1798171394
+  "ts": 1798171526
  }
 ]
