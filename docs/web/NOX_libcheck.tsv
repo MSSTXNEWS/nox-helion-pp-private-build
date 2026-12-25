@@ -1,0 +1,549 @@
+type	name	status	version_or_code	license	deprecated_flag	deprecated_text	error
+github	4ian/GDevelop	OK					
+github	Ajaxy/telegram-tt	OK					
+github	AppFlowy-IO/AppFlowy	OK					
+github	BabylonJS/Babylon.js	OK					
+github	ChatGPTNextWeb/NextChat	OK					
+github	ColorlibHQ/AdminLTE	OK					
+github	ColorlibHQ/gentelella	OK					
+github	Donaldcwl/browser-image-compression	OK					
+github	FarazzShaikh/THREE-CustomShaderMaterial	OK					
+github	FluidSynth/fluidsynth	OK					
+github	GoogleChrome/web-vitals	OK					
+github	GoogleChrome/workbox	OK					
+github	GoogleChromeLabs/comlink	OK					
+github	KaTeX/KaTeX	OK					
+github	Kiranism/next-shadcn-dashboard-starter	OK					
+github	Leaflet/Leaflet	OK					
+github	Lissy93/dashy	OK					
+github	LottieFiles/dotlottie-web	OK					
+github	Milkdown/milkdown	OK					
+github	Myriad-Dreamin/typst.ts	OK					
+github	OpenCut-app/OpenCut	OK					
+github	OpenSignLabs/OpenSign	OK					
+github	Orillusion/orillusion	OK					
+github	Stellarium/stellarium-web-engine	OK					
+github	TailAdmin/free-react-tailwind-admin-dashboard	OK					
+github	TailAdmin/tailadmin-free-tailwind-dashboard-template	OK					
+github	TanStack/virtual	OK					
+github	Telegram-Mini-Apps/tma.js	OK					
+github	Tonejs/Tone.js	OK					
+github	TypeCellOS/BlockNote	OK					
+github	VKCOM/VKUI	OK					
+github	VKCOM/vk-bridge	OK					
+github	VKCOM/vk-mini-apps-router	OK					
+github	Vanilagy/mediabunny	OK					
+github	Vanilagy/mp4-muxer	OK					
+github	WebAudio/web-audio-api	OK					
+github	Zeyi-Lin/HivisionIDPhotos	OK					
+github	activepieces/activepieces	OK					
+github	airbnb/lottie-web	OK					
+github	ajnart/homarr	OK					
+github	ajv-validator/ajv	OK					
+github	andremichelle/openDAW	OK					
+github	ant-design/ant-design-pro	OK					
+github	apache/echarts	OK					
+github	apache/echarts-examples	OK					
+github	argyleink/open-props	OK					
+github	arwes/arwes	OK					
+github	assistant-ui/assistant-ui	OK					
+github	automerge/automerge	OK					
+github	basmilius/weather-icons	OK					
+github	bbc/peaks.js	OK					
+github	bilibili/web-demuxer	OK					
+github	boardgameio/boardgame.io	OK					
+github	bumbu/svg-pan-zoom	OK					
+github	calcom/cal.com	OK					
+github	cambecc/earth	OK					
+github	caroso1222/notyf	OK					
+github	ccampbell/mousetrap	OK					
+github	chakra-ui/ark	OK					
+github	chartjs/Chart.js	OK					
+github	codesandbox/sandpack	OK					
+github	colinhacks/zod	OK					
+github	coreui/coreui-free-bootstrap-admin-template	OK					
+github	cortex-js/compute-engine	OK					
+github	creativetimofficial/argon-dashboard	OK					
+github	creativetimofficial/material-dashboard	OK					
+github	cure53/DOMPurify	OK					
+github	cwilso/PitchDetect	OK					
+github	danny-avila/LibreChat	OK					
+github	darkroomengineering/lenis	OK					
+github	date-fns/date-fns	OK					
+github	dequelabs/axe-core	OK					
+github	diffusionstudio/core	OK					
+github	docmost/docmost	OK					
+github	dotlottie/player-component	OK					
+github	dream-num/univer	OK					
+github	dyad-sh/dyad	OK					
+github	electric-sql/pglite	OK					
+github	emilkowalski/sonner	OK					
+github	emilkowalski/vaul	OK					
+github	evanw/esbuild	OK					
+github	evidence-dev/evidence	OK					
+github	excaliburjs/Excalibur	OK					
+github	excalidraw/excalidraw	OK					
+github	fabricjs/fabric.js	OK					
+github	fengyuanchen/cropperjs	OK					
+github	ffmpegwasm/ffmpeg.wasm	OK					
+github	fifteen42/otio.js	OK					
+github	finos/perspective	OK					
+github	floating-ui/floating-ui	OK					
+github	framework7io/framework7	OK					
+github	fullcalendar/fullcalendar	OK					
+github	furnishup/blueprint3d	OK					
+github	gchq/CyberChef	OK					
+github	gephi/gephi-lite	OK					
+github	gethomepage/homepage	OK					
+github	gitbrent/PptxGenJS	OK					
+github	givanz/VvvebJs	OK					
+github	glanceapp/glance	OK					
+github	google/blockly	OK					
+github	gradio-app/gradio	OK					
+github	grafana/grafana	OK					
+github	greensock/GSAP	OK					
+github	hexgrad/kokoro	OK					
+github	hpcc-systems/Visualization	OK					
+github	huggingface/transformers.js	OK					
+github	hvianna/audioMotion-analyzer	OK					
+github	i18next/i18next	OK					
+github	iconify/iconify	OK					
+github	ifcjs/web-ifc	OK					
+github	inkle/inkjs	OK					
+github	inorganik/countUp.js	OK					
+github	ionic-team/capacitor	OK					
+github	ionic-team/ionic-framework	OK					
+github	ionic-team/stencil	OK					
+github	jaames/iro.js	OK					
+github	jakearchibald/idb-keyval	OK					
+github	jaywcjlove/hotkeys-js	OK					
+github	jellyfin/jellyfin-web	OK					
+github	jgraph/drawio	OK					
+github	johannesjo/super-productivity	OK					
+github	johnnesky/beepbox	OK					
+github	jsxgraph/jsxgraph	OK					
+github	jupyterlite/jupyterlite	OK					
+github	justjake/quickjs-emscripten	OK					
+github	kaplayjs/kaplay	OK					
+github	kieler/elkjs	OK					
+github	klembot/twinejs	OK					
+github	konstaui/konsta	OK					
+github	leanprover-community/lean4web	OK					
+github	leeoniya/uPlot	OK					
+github	lichess-org/chessground	OK					
+github	lichess-org/lila	OK					
+github	linuxserver/Heimdall	OK					
+github	livekit/client-sdk-js	OK					
+github	livekit/components-js	OK					
+github	lobehub/lobe-chat	OK					
+github	lobehub/lobe-ui	OK					
+github	localForage/localForage	OK					
+github	logseq/logseq	OK					
+github	loro-dev/loro	OK					
+github	lucaong/minisearch	OK					
+github	lucide-icons/lucide	OK					
+github	mantinedev/mantine	OK					
+github	mapbox/mapbox-gl-js	OK					
+github	maplibre/maplibre-gl-js	OK					
+github	markmap/markmap	OK					
+github	marktext/marktext	OK					
+github	mathigon/textbooks	OK					
+github	mathjax/MathJax	OK					
+github	mckaywrigley/chatbot-ui	OK					
+github	measuredco/puck	OK					
+github	mermaid-js/mermaid	OK					
+github	metabase/metabase	OK					
+github	meyda/meyda	OK					
+github	microsoft/fluentui	OK					
+github	microsoft/monaco-editor	OK					
+github	mlc-ai/web-llm	OK					
+github	molstar/molstar	OK					
+github	morethanwords/tweb	OK					
+github	motiondivision/motion	OK					
+github	mozilla/pdf.js	OK					
+github	mrdoob/three.js	OK					
+github	mswjs/msw	OK					
+github	mudcube/MIDI.js	OK					
+github	mui/material-ui	OK					
+github	n8n-io/n8n	OK					
+github	nanostores/nanostores	OK					
+github	nextapps-de/flexsearch	OK					
+github	ngxson/wllama	OK					
+github	nhn/tui.calendar	OK					
+github	nhn/tui.image-editor	OK					
+github	nocodb/nocodb	OK					
+github	nodeca/pica	OK					
+github	nolimits4web/swiper	OK					
+github	nostalgic-css/NES.css	OK					
+github	observablehq/framework	OK					
+github	observablehq/plot	OK					
+github	olton/Metro-UI-CSS	OK					
+github	omni-media/omniclip	OK					
+github	onlook-dev/onlook	OK					
+github	open-circle/valibot	OK					
+github	open-telemetry/opentelemetry-js	OK					
+github	open-webui/open-webui	OK					
+github	openreplay/openreplay	OK					
+github	oramasearch/orama	OK					
+github	outline/outline	OK					
+github	overextended/ox_lib	OK					
+github	pacocoursey/cmdk	OK					
+github	penpot/penpot	OK					
+github	phosphor-icons/web	OK					
+github	photonstorm/phaser	OK					
+github	pixijs/layout	OK					
+github	pixijs/pixijs	OK					
+github	pkalogiros/AudioMass	OK					
+github	playcanvas/engine	OK					
+github	plouc/nivo	OK					
+github	pmgl/microstudio	OK					
+github	pmndrs/postprocessing	OK					
+github	preactjs/signals	OK					
+github	processing/p5.js	OK					
+github	processing/p5.js-web-editor	OK					
+github	pubkey/rxdb	OK					
+github	puckeditor/puck	OK					
+github	pyodide/pyodide	OK					
+github	radix-ui/primitives	OK					
+github	retejs/rete	OK					
+github	rive-app/rive-wasm	OK					
+github	ruffle-rs/ruffle	OK					
+github	saadeghi/daisyui	OK					
+github	satnaing/shadcn-admin	OK					
+github	scalar/scalar	OK					
+github	scaleflex/filerobot-image-editor	OK					
+github	scratchfoundation/scratch-gui	OK					
+github	sebpiq/WebPd	OK					
+github	shadcn-ui/ui	OK					
+github	sharkdp/pastel	OK					
+github	shikijs/shiki	OK					
+github	slidevjs/slidev	OK					
+github	sql-js/sql.js	OK					
+github	stackblitz-labs/bolt.diy	OK					
+github	stackblitz/webcontainer-core	OK					
+github	startbootstrap/startbootstrap-sb-admin-2	OK					
+github	steven-tey/novel	OK					
+github	steveruizok/perfect-freehand	OK					
+github	streamlit/streamlit	OK					
+github	stremio/stremio-web	OK					
+github	tabler/tabler	OK					
+github	tabler/tabler-icons	OK					
+github	tabulator-tables/tabulator	OK					
+github	thatopen/engine_components	OK					
+github	theatre-js/theatre	OK					
+github	themesberg/flowbite-admin-dashboard	OK					
+github	tidalcycles/strudel	OK					
+github	tldraw/tldraw	OK					
+github	toeverything/AFFiNE	OK					
+github	toeverything/blocksuite	OK					
+github	tonaljs/tonal	OK					
+github	tonejs/Tone.js	OK					
+github	tradingview/lightweight-charts	OK					
+github	tremorlabs/tremor	OK					
+github	twentyhq/twenty	OK					
+github	typst/typst	OK					
+github	vasturiano/3d-force-graph	OK					
+github	vasturiano/globe.gl	OK					
+github	vercel/ai	OK					
+github	vercel/ai-chatbot	OK					
+github	vercel/geist-font	OK					
+github	vercel/streamdown	OK					
+github	viliusle/miniPaint	OK					
+github	visgl/deck.gl	OK					
+github	visgl/luma.gl	OK					
+github	vite-pwa/vite-plugin-pwa	OK					
+github	vitest-dev/vitest	OK					
+github	vuejs/vue-hackernews-2.0	OK					
+github	webstudio-is/webstudio	OK					
+github	xtermjs/xterm.js	OK					
+github	xyflow/xyflow	OK					
+github	yjs/y-codemirror.next	OK					
+github	yjs/yjs	OK					
+npm	@arwes/core	OK	1.0.0-next.24051001	MIT			
+npm	@arwes/react	OK	1.0.0-next.25020502	MIT			
+npm	@assistant-ui/react	OK	0.16.0	MIT			
+npm	@awesome.me/webawesome	OK	3.16.0	MIT			
+npm	@babylonjs/core	OK	9.40.0	Apache-2.0			
+npm	@babylonjs/loaders	OK	9.40.0	Apache-2.0			
+npm	@blocknote/core	OK	0.59.0	MPL-2.0			
+npm	@capacitor/android	OK	9.2.1	MIT			
+npm	@capacitor/cli	OK	9.2.1	MIT			
+npm	@capacitor/core	OK	9.2.1	MIT			
+npm	@cortex-js/compute-engine	OK	0.237.0	MIT			
+npm	@craftjs/core	OK	0.2.12	MIT			
+npm	@deck.gl/core	OK	10.0.0	MIT			
+npm	@dimforge/rapier2d-compat	OK	0.21.0	Apache-2.0			
+npm	@dimforge/rapier3d-compat	OK	0.21.0	Apache-2.0			
+npm	@duckdb/duckdb-wasm	OK	1.33.1-dev57.0	MIT			
+npm	@esotericsoftware/spine-player	OK	4.3.17	LicenseRef-LICENSE			
+npm	@excalidraw/excalidraw	OK	0.18.1	MIT			
+npm	@ffmpeg/core	OK	0.13.0	GPL-2.0-or-later			
+npm	@ffmpeg/ffmpeg	OK	0.13.0	MIT			
+npm	@finos/perspective-viewer	OK	3.8.0	Apache-2.0	DEPRECATED	This package is no longer maintained. Please upgrade to @perspective-dev/viewer	
+npm	@floating-ui/dom	OK	1.8.1	MIT			
+npm	@fluentui/tokens	OK	1.0.0-alpha.25	MIT			
+npm	@fluentui/web-components	OK	3.3.0	MIT			
+npm	@formatjs/intl	OK	6.2.3	MIT			
+npm	@formkit/auto-animate	OK	0.11.0	MIT			
+npm	@fullcalendar/core	OK	7.2.0	MIT			
+npm	@fullcalendar/daygrid	OK	6.1.22	MIT			
+npm	@fullcalendar/list	OK	6.1.22	MIT			
+npm	@fullcalendar/timegrid	OK	6.1.22	MIT			
+npm	@glideapps/glide-data-grid	OK	6.0.3	MIT			
+npm	@google/model-viewer	OK	4.4.0	Apache-2.0			
+npm	@hpcc-js/wasm-graphviz	OK	1.32.1	Apache-2.0			
+npm	@huggingface/transformers	OK	4.3.2	Apache-2.0			
+npm	@ionic/core	OK	9.1.2	MIT			
+npm	@jscad/modeling	OK	2.13.0	MIT			
+npm	@jsonforms/core	OK	3.9.0	MIT			
+npm	@jsonforms/vanilla-renderers	OK	3.9.0	MIT			
+npm	@jupyterlite/pyodide-kernel	OK	0.9.0	BSD-3-Clause			
+npm	@knight-lab/timelinejs	OK	3.9.13	MPL-2.0			
+npm	@lexical/react	OK	0.54.0	MIT			
+npm	@lingui/core	OK	6.13.0	MIT			
+npm	@loaders.gl/core	OK	5.0.11	MIT			
+npm	@maxgraph/core	OK	0.25.3	Apache-2.0			
+npm	@measured/puck	OK	0.20.2	MIT	DEPRECATED	Puck has moved. Please use @puckeditor/core instead: https://www.npmjs.com/package/@puckeditor/core	
+npm	@meteocons/svg-static	OK	0.1.0	MIT			
+npm	@mozilla/readability	OK	0.6.0	Apache-2.0			
+npm	@myriaddreamin/typst-ts-web-compiler	OK	0.7.0	Apache-2.0			
+npm	@myriaddreamin/typst.ts	OK	0.7.0	Apache-2.0			
+npm	@nivo/core	OK	0.99.0	MIT			
+npm	@observablehq/plot	OK	0.6.19	ISC			
+npm	@paper-design/shaders	OK	0.0.84	Apache-2.0			
+npm	@phosphor-icons/core	OK	2.1.1	MIT			
+npm	@playcanvas/react	OK	0.12.0	MIT			
+npm	@pmndrs/vanilla	OK	1.25.0	MIT			
+npm	@radix-ui/colors	OK	3.0.0	MIT			
+npm	@react-three/drei	OK	10.7.9	MIT			
+npm	@react-three/fiber	OK	9.8.2	MIT			
+npm	@remotion/player	OK	4.0.551	SEE LICENSE IN LICENSE.md			
+npm	@rive-app/canvas	OK	2.61.0	MIT			
+npm	@shoelace-style/shoelace	OK	2.20.1	MIT			
+npm	@shopify/draggable	OK	1.2.1	MIT			
+npm	@spotify/basic-pitch	OK	1.0.1	Apache-2.0			
+npm	@stoplight/elements	OK	9.0.30	Apache-2.0			
+npm	@studio-freight/lenis	OK	1.0.42	MIT	DEPRECATED	The '@studio-freight/lenis' package has been renamed to 'lenis'. Please update your dependencies: npm install lenis and visit the documentation: https	
+npm	@svgdotjs/svg.js	OK	3.2.12	MIT			
+npm	@tabler/core	OK	1.8.6	MIT			
+npm	@tanstack/react-table	OK	9.3.8	MIT			
+npm	@tanstack/table-core	OK	9.3.8	MIT			
+npm	@techstark/opencv-js	OK	5.0.0-release.1	Apache-2.0			
+npm	@tensorflow/tfjs	OK	4.22.0	Apache-2.0			
+npm	@thatopen/components	OK	3.6.1	MIT			
+npm	@theatre/core	OK	0.7.2	Apache-2.0			
+npm	@theatre/studio	OK	0.7.2	AGPL-3.0-only			
+npm	@tiptap/core	OK	3.35.3	MIT			
+npm	@tiptap/pm	OK	3.35.3	MIT			
+npm	@tiptap/starter-kit	OK	3.35.3	MIT			
+npm	@tonejs/midi	OK	2.0.28	MIT			
+npm	@tremor/react	OK	3.18.7	Apache 2.0			
+npm	@tsparticles/confetti	OK	4.6.0	MIT			
+npm	@tsparticles/engine	OK	4.6.0	MIT			
+npm	@tsparticles/slim	OK	4.6.0	MIT			
+npm	@use-gesture/vanilla	OK	10.3.1	MIT			
+npm	@webcontainer/api	OK	1.6.4	MIT			
+npm	@xterm/addon-fit	OK	0.11.0	MIT			
+npm	@xterm/xterm	OK	6.0.0	MIT			
+npm	abcjs	OK	6.7.3	MIT			
+npm	ag-grid-community	OK	37.0.0	MIT			
+npm	algebrite	OK	1.4.0	MIT			
+npm	animate.css	OK	4.1.1	MIT			
+npm	animejs	OK	5.1.0	MIT			
+npm	aos	OK	2.3.4	MIT			
+npm	apexcharts	OK	8.10.1	SEE LICENSE IN LICENSE.md			
+npm	astronomy-engine	OK	2.1.19	MIT			
+npm	atropos	OK	2.0.2	MIT			
+npm	augmented-ui	OK	2.0.0	BSD-2-Clause			
+npm	billboard.js	OK	4.2.1	MIT			
+npm	bpmn-js	OK	18.33.1	SEE LICENSE IN LICENSE			
+npm	broadcast-channel	OK	7.4.0	MIT			
+npm	butterchurn	OK	2.6.7	MIT			
+npm	cal-heatmap	OK	4.2.5	MIT			
+npm	cannon-es	OK	0.20.0	MIT			
+npm	canvas-confetti	OK	1.9.4	ISC			
+npm	cesium	OK	1.148.1	Apache-2.0			
+npm	chartjs-chart-matrix	OK	3.1.1	MIT			
+npm	chroma-js	OK	3.3.0	(BSD-3-Clause AND Apache-2.0)			
+npm	chrono-node	OK	2.10.3	MIT			
+npm	circuitsvis	OK	1.43.3	MIT			
+npm	cobe	OK	2.2.1	MIT			
+npm	colorjs.io	OK	0.7.1	MIT			
+npm	colorthief	OK	3.5.0	MIT			
+npm	compromise	OK	14.22.0	MIT			
+npm	culori	OK	4.0.2	MIT			
+npm	cytoscape	OK	3.35.1	MIT			
+npm	cytoscape-cola	OK	2.5.1	MIT			
+npm	cytoscape-dagre	OK	4.1.0	MIT			
+npm	d3	OK	7.9.2	ISC			
+npm	d3-celestial	OK	0.7.35	BSD-3-Clause			
+npm	d3-cloud	OK	2.0.1	BSD-3-Clause			
+npm	d3-hexbin	OK	0.2.2	BSD-3-Clause			
+npm	d3-sankey	OK	0.12.3	BSD-3-Clause			
+npm	d3-shape	OK	3.2.1	ISC			
+npm	dagre	OK	0.8.5	MIT			
+npm	dashjs	OK	5.3.0	BSD-3-Clause			
+npm	deep-chat	OK	2.5.1	MIT			
+npm	dexie	OK	4.4.7	Apache-2.0			
+npm	dhtmlx-gantt	OK	10.1.2	MIT			
+npm	dmn-js	OK	18.2.0	SEE LICENSE IN LICENSE			
+npm	docxtemplater	OK	3.72.0	MIT			
+npm	dom-to-image-more	OK	3.11.0	MIT			
+npm	echarts-gl	OK	2.1.0	MIT			
+npm	echarts-liquidfill	OK	3.1.0	MIT			
+npm	echarts-wordcloud	OK	2.1.0	ISC			
+npm	embla-carousel	OK	8.6.0	MIT			
+npm	epubjs	OK	0.3.93	BSD-2-Clause			
+npm	essentia.js	OK	0.1.3	AGPL-3.0			
+npm	fabric	OK	7.4.0	MIT			
+npm	fast-average-color	OK	9.6.0	MIT			
+npm	ffmpeg	OK	1.1.3	MIT			
+npm	fft.js	OK	4.0.4	MIT			
+npm	file-type	OK	22.4.0	MIT			
+npm	foliate-js	OK	1.0.1	MIT			
+npm	fontkit	OK	3.1.1	MIT			
+npm	force-graph	OK	1.52.1	MIT			
+npm	fountain-js	OK	1.2.4	MIT			
+npm	franc-min	OK	6.2.0	MIT			
+npm	frappe-charts	OK	2.3.1	MIT			
+npm	frappe-gantt	OK	1.4.2	MIT			
+npm	function-plot	OK	1.26.1	MIT			
+npm	gantt-task-react	OK	0.3.9	MIT			
+npm	grapesjs	OK	0.23.9	BSD-3-Clause			
+npm	graphology	OK	0.26.0	MIT			
+npm	graphology-layout-forceatlas2	OK	0.10.1	MIT			
+npm	gridstack	OK	14.1.1	MIT			
+npm	hammerjs	OK	2.0.10	MIT			
+npm	handsontable	OK	19.0.0	SEE LICENSE IN LICENSE.txt			
+npm	highlight.js	OK	11.13.0	BSD-3-Clause			
+npm	hls.js	OK	1.7.5	Apache-2.0			
+npm	hover.css	OK	2.3.2	None			
+npm	howler	OK	2.2.4	MIT			
+npm	html-to-image	OK	2.3.8	MIT			
+npm	html2canvas	OK	1.4.1	MIT			
+npm	i18next-browser-languagedetector	OK	8.3.2	MIT			
+npm	idb	OK	8.0.4	ISC			
+npm	img-comparison-slider	OK	8.0.7	MIT			
+npm	interactjs	OK	1.10.29	MIT			
+npm	ios-haptics	OK	3.4.0	MIT			
+npm	isotope-layout	OK	3.0.6	GPL-3.0			
+npm	jsonforms	OK	1.4.4	MIT	DEPRECATED	The structure of the JSONForms project has changed. We suggest to use the new @jsonforms packages as the old ones may no longer be updated. See jsonfo	
+npm	jspdf	OK	4.2.1	MIT			
+npm	jszip	OK	3.10.2	(MIT OR GPL-3.0-or-later)			
+npm	justified-layout	OK	4.1.0	ISC			
+npm	jzz	OK	1.9.6	MIT			
+npm	kbar	OK	1.1.0	MIT			
+npm	konva	OK	10.14.0	MIT			
+npm	kuromoji	OK	0.1.2	Apache-2.0			
+npm	leaflet.heat	OK	1.0.1	BSD-2-Clause			
+npm	leaflet.markercluster	OK	2.0.0	MIT			
+npm	lexical	OK	0.54.0	MIT			
+npm	lightgallery	OK	3.0.0	(GPL-3.0-only OR LicenseRef-Commercial)			
+npm	lindenmayer	OK	1.5.4	MIT			
+npm	liquid-glass-react	OK	1.1.1	MIT			
+npm	locomotive-scroll	OK	5.1.2	MIT			
+npm	lrc-kit	OK	1.2.1	MIT			
+npm	lucide-static	OK	1.96.0	ISC			
+npm	magic.css	OK	1.4.8	MIT			
+npm	maplibre-gl	OK	6.23.1	BSD-3-Clause			
+npm	markdown-it	OK	15.2.1	MIT			
+npm	masonry	OK	0.0.2	None			
+npm	masonry-layout	OK	4.2.2	MIT			
+npm	mathbox	OK	2.3.2-rc1	MIT			
+npm	mathjs	OK	15.3.0	Apache-2.0			
+npm	mathlive	OK	0.111.4	MIT			
+npm	matter-js	OK	0.20.0	MIT			
+npm	media-chrome	OK	4.19.5	MIT			
+npm	metro4	OK	5.0.0-rc0	MIT	DEPRECATED	Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.	
+npm	midi-player-js	OK	2.0.17	MIT			
+npm	ml-matrix	OK	6.15.1	MIT			
+npm	mo-js	OK	0.288.2	MIT			
+npm	muuri	OK	0.9.5	MIT			
+npm	nerdamer	OK	2.1.0	Apache-2.0			
+npm	ninja-keys	OK	1.2.2	MIT			
+npm	nipplejs	OK	1.0.4	MIT			
+npm	nosleep.js	OK	0.12.0	MIT			
+npm	novnc	OK	1.2.0	MPL-2.0			
+npm	ogl	OK	1.0.11	Unlicense			
+npm	onnxruntime-web	OK	1.31.1	MIT			
+npm	onsenui	OK	2.12.9	Apache-2.0			
+npm	opensheetmusicdisplay	OK	3.0.0	BSD-3-Clause			
+npm	opentype.js	OK	2.0.2	MIT			
+npm	p5	OK	2.4.0	LGPL-2.1			
+npm	packery	OK	3.0.0	MIT			
+npm	page-flip	OK	2.0.7	MIT			
+npm	pagedjs	OK	0.5.0	MIT			
+npm	paper	OK	0.17.1	MIT			
+npm	party-js	OK	3.0.0	MIT			
+npm	pdf-lib	OK	1.17.1	MIT			
+npm	pdfjs-dist	OK	6.5.438	Apache-2.0			
+npm	peerjs	OK	1.5.5	MIT			
+npm	perspective-transform	OK	1.1.3	MIT			
+npm	photoswipe	OK	5.4.4	MIT			
+npm	pitchy	OK	4.1.0	MIT			
+npm	pixi-filters	OK	6.1.5	MIT			
+npm	planck	OK	1.5.1	MIT			
+npm	playcanvas	OK	2.25.0	MIT			
+npm	plotly.js-dist-min	OK	4.4.0	MIT			
+npm	plyr	OK	3.8.5	MIT	DEPRECATED	Plyr is deprecated and receives security updates only. Use Video.js 10 for new projects. Migration guide: https://videojs.org/docs/framework/html/guid	
+npm	pmtiles	OK	4.5.0	BSD-3-Clause			
+npm	pointer-tracker	OK	2.5.3	Apache-2.0			
+npm	popmotion	OK	11.0.5	MIT			
+npm	prosemirror-view	OK	1.45.0	MIT			
+npm	quill	OK	2.0.3	BSD-3-Clause			
+npm	react-force-graph-3d	OK	1.30.0	MIT			
+npm	react-markdown	OK	10.1.0	MIT			
+npm	readability	OK	0.1.0	None			
+npm	recharts	OK	3.11.3	MIT			
+npm	redoc	OK	3.4.2	MIT			
+npm	remotion	OK	4.0.551	SEE LICENSE IN LICENSE.md			
+npm	resonance-audio	OK	1.0.0	Apache-2.0			
+npm	reveal.js	OK	6.0.2	MIT			
+npm	satellite.js	OK	7.2.0	MIT			
+npm	scrollreveal	OK	4.0.9	GPL-3.0			
+npm	shoelace	OK	0.1.1	MIT			
+npm	sigma	OK	4.1.4	MIT			
+npm	simplex-noise	OK	4.0.3	MIT			
+npm	sortablejs	OK	1.15.7	MIT			
+npm	soundtouchjs	OK	0.3.0	LGPL-2.1			
+npm	split.js	OK	1.6.5	MIT			
+npm	splitting	OK	1.1.0	MIT			
+npm	style-dictionary	OK	5.8.1	Apache-2.0			
+npm	subsrt-ts	OK	2.1.3	MIT			
+npm	suncalc	OK	2.1.4	None			
+npm	survey-core	OK	3.5.0	MIT			
+npm	swagger-ui-dist	OK	5.36.0	Apache-2.0			
+npm	tau-prolog	OK	0.3.4	BSD-3-Clause			
+npm	three	OK	0.188.0	MIT			
+npm	three-globe	OK	2.45.7	MIT			
+npm	three-mesh-bvh	OK	0.10.1	MIT			
+npm	three-spritetext	OK	1.10.0	MIT			
+npm	three-stdlib	OK	2.36.1	MIT			
+npm	tinykeys	OK	4.0.1	MIT			
+npm	tmx-parser	OK	1.5.0	MIT			
+npm	tone	OK	15.1.22	MIT			
+npm	tone-piano	OK	0.0.12	MIT			
+npm	ts-fsrs	OK	6.0.1	MIT			
+npm	tsparticles	OK	4.6.0	MIT			
+npm	tweakpane	OK	4.0.5	MIT			
+npm	typewriter-effect	OK	3.3.0	MIT			
+npm	urdf-loader	OK	0.13.1	Apache-2.0			
+npm	vanilla-tilt	OK	1.8.1	MIT			
+npm	vanta	OK	0.5.24	MIT			
+npm	vega	OK	6.4.4	BSD-3-Clause			
+npm	vega-embed	OK	8.0.0	BSD-3-Clause			
+npm	vega-lite	OK	6.5.0	BSD-3-Clause			
+npm	vexflow	OK	5.12.0	MIT			
+npm	video.js	OK	10.10.0	Apache-2.0			
+npm	vidstack	OK	1.15.7	MIT	DEPRECATED	Vidstack is deprecated and gets security fixes only until January 2028. Use Video.js 10: https://videojs.org/docs/framework/html/guides/migrate-from-v	
+npm	viewerjs	OK	1.15.2	MIT			
+npm	vis-network	OK	10.3.9	(Apache-2.0 OR MIT)			
+npm	vis-timeline	OK	8.8.0	(Apache-2.0 OR MIT)			
+npm	wavesurfer.js	OK	8.1.6	BSD-3-Clause			
+npm	webmidi	OK	3.3.1	Apache-2.0			
+npm	wink-nlp	OK	2.4.0	MIT			
+npm	workbox-window	OK	7.4.1	MIT			
+npm	xterm	OK	5.3.0	MIT	DEPRECATED	This package is now deprecated. Move to @xterm/xterm instead.	
+npm	y-webrtc	OK	10.3.0	MIT			
+npm	z3-solver	OK	5.5.0	MIT			
+npm	zustand	OK	5.1.1	MIT			
