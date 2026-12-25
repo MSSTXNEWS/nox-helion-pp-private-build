@@ -110,13 +110,10 @@ export class NoxChat extends HTMLElement {
     this.cols.commands = mk('commands', 'Быстрые команды', `<div id="cmdList" class="cmd-list" role="group" aria-label="Быстрые команды: выполняются сразу, в чат не попадают"></div><div id="cmdOut" class="cmd-out" aria-live="polite">Результат команды — здесь, в чат не попадает.</div>
        <div class="cmd-leg" title="В строке ввода работает и как слэш: /status, /new…"><i class="srv"></i> ядро · <i></i> браузер · HOLD — нет эндпоинта</div>`);
     this.cols.chat = this.#buildChat();
-    this.cols.templates = mk('templates', 'Заготовки', `<div class="row rz-add"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}</wa-button></div><div id="tplList" class="tpl-list"></div><section class="rzw"><header><b>Советник</b><kbd>Tab</kbd></header><div class="rzw-b"><div id="rzAdvise"></div><small class="dim">ИИ-советник: не подключён (/api/draft нет на ядре). Пока готовые подсказки.</small></div></section>`);
+    this.cols.templates = mk('templates', 'Заготовки', `<div class="row rz-add"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}</wa-button></div><div id="tplList" class="tpl-list"></div><section class="rzw"><header><b>Советник по чату</b><kbd>Tab</kbd></header><div class="rzw-b"><div id="rzTips" class="rz-tips"><small class="dim">напишите в чат — предложу продолжение</small></div></div></section><details class="rzw"><summary><b>Заготовки</b></summary><div class="rzw-b"><div id="rzAdvise"></div></div></details>`);
     const card = (t, st, body) => `<section class="rzw"><header><b>${t}</b>${st}</header><div class="rzw-b">${body}</div></section>`;
     this.cols.widgets = mk('widgets', 'Виджеты',
-      card('Советники', '<nox-state id="advState" status="HOLD" reason="сервер не передаёт данные о советниках" source="/api/turn" compact></nox-state>', '<div id="advHint">Подсказка: н/д</div><ol id="advLog" class="adv-log"></ol>') +
-      card('Тело NOX', '', '<span id="rzBody">проверяю…</span>') +
-      card('Настроение', '', '<span id="rzMood">н/д</span>') +
-      card('Диалог', '', '<span class="mono" id="rzDlg">—</span>') +
+      card('Ядро', '', '<span id="rzBody">проверяю…</span> · <span class="mono" id="rzDlg">—</span><nox-state id="advState" hidden></nox-state><div id="advHint" hidden></div><ol id="advLog" hidden></ol><span id="rzMood" hidden></span>') +
       card('Блокнот', '<span class="mono dim" id="ntInfo"></span>', '<div class="rz-tb" id="ntBar" role="toolbar" aria-label="Форматирование"><button type="button" data-t="bold" aria-label="Жирный"><b>B</b></button><button type="button" data-t="italic" aria-label="Курсив"><i>I</i></button><button type="button" data-t="bulletList" aria-label="Список">•</button><button type="button" data-t="taskList" aria-label="Задачи">☑</button></div><div class="rz-ed" id="ntHost">загрузка…</div>'));
     import('../rz-widgets.js').then((m) => m.mount(this.cols.widgets.querySelector('.col-b'))).catch(() => {});
     this.#mountNotes(this.cols.widgets);
@@ -165,7 +162,13 @@ export class NoxChat extends HTMLElement {
     const box = document.createElement('div'); box.className = 'dcbox'; box.append(dc); s.querySelector('header').after(box);
     const HINTS = ['Раскрой подробнее: причины, варианты, примеры', 'Дай 3 варианта и выбери лучший', 'Проверь на ошибки и слабые места', 'Составь пошаговый план'];
     const put = (t) => { const i = dc.shadowRoot?.querySelector('#text-input'); if (!i) return; i.classList.remove('text-input-placeholder'); i.textContent = t; i.dispatchEvent(new InputEvent('input', { bubbles: true })); i.focus(); };
-    dc.addEventListener('keydown', (e) => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); put(HINTS[0]); } }, true);
+    dc.addEventListener('keydown', (e) => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); put(this.tips?.[0] || HINTS[0]); } }, true);
+    const adv = async () => { const h = this.querySelector('#rzTips'); if (!h) return; let d = null; try { const r = await fetch('./advice.json', { cache: 'no-store' }); if (r.ok) d = await r.json(); } catch { d = null; }
+      const tips = d && d.cid === String(this.cid) && Array.isArray(d.tips) ? d.tips : null; this.tips = tips; const key = tips ? tips.join('|') : '';
+      if (h.dataset.k === key) return; h.dataset.k = key; h.replaceChildren();
+      if (!tips) { const e = document.createElement('small'); e.className = 'dim'; e.textContent = 'напишите в чат — предложу продолжение'; return h.append(e); }
+      tips.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rzc'; b.textContent = (i ? '' : '⇥ ') + t; b.onclick = () => put(t); h.append(b); }); };
+    const at = setInterval(adv, 4000); this.#stopPoll.push(() => clearInterval(at));
     const TAGS = [['Уточни', 'Уточни ответ'], ['Проще', 'Объясни проще'], ['Подробнее', 'Раскрой подробнее'], ['Короче', 'Сделай короче'], ['Продолжить', 'Продолжи'], ['Иначе', 'Предложи другой вариант'], ['Пример', 'Приведи пример'], ['План', 'Составь пошаговый план'], ['Проверь', 'Проверь ответ на ошибки'], ['Итог', 'Подведи краткий итог']];
     const tg = document.createElement('div'); tg.className = 'rz-tags'; tg.innerHTML = TAGS.map(([n, t]) => `<button type="button" data-t="${t}">${n}</button>`).join(''); box.after(tg);
     tg.onclick = (e) => { const b = e.target.closest('[data-t]'); if (b && !this.busy) dc.submitUserMessage({ text: b.dataset.t }); };

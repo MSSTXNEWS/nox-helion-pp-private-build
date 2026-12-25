@@ -5,9 +5,9 @@ const j = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r
 const f = (n, d = 2) => Number.isFinite(n) ? n.toLocaleString('ru-RU', { maximumFractionDigits: d }) : 'нет данных';
 export function mount(col) {
   if (!col || col.querySelector('#rzMus')) return;
-  const mus = card('Музыка', '<input type="file" id="rzMus" accept="audio/*" multiple aria-label="Выбрать музыку"><media-controller audio style="width:100%"><audio slot="media" id="rzAu"></audio><media-control-bar style="width:100%"><media-play-button></media-play-button><media-time-range></media-time-range><media-mute-button></media-mute-button></media-control-bar></media-controller><small id="rzTr" class="dim">выберите файлы</small>');
+  const mus = card('Музыка', '<label class="rzc rz-file">Выбрать музыку<input hidden type="file" id="rzMus" accept="audio/*" multiple aria-label="Выбрать музыку"></label><media-controller audio style="width:100%"><audio slot="media" id="rzAu"></audio><media-control-bar style="width:100%"><media-play-button></media-play-button><media-time-range></media-time-range><media-mute-button></media-mute-button></media-control-bar></media-controller><small id="rzTr" class="dim">выберите файлы</small>');
   const fx = card('Курсы', '<table class="rzt"><tbody id="rzFx"><tr><td>загрузка…</td></tr></tbody></table>');
-  const oil = card('Нефть', '<iframe title="Brent (TradingView)" loading="lazy" style="width:100%;height:118px;border:0" src="https://s.tradingview.com/embed-widget/single-quote/?locale=ru#%7B%22symbol%22%3A%22TVC%3AUKOIL%22%2C%22colorTheme%22%3A%22dark%22%2C%22isTransparent%22%3Atrue%2C%22width%22%3A%22100%25%22%7D"></iframe><div>Urals: <b>нет данных</b> <small class="dim">(нет бесплатного источника)</small></div>');
+  const oil = card('Нефть', '<iframe title="Brent (TradingView)" loading="lazy" style="width:100%;height:96px;border:0;color-scheme:normal;background:transparent" allowtransparency="true" src="https://s.tradingview.com/embed-widget/single-quote/?locale=ru#%7B%22symbol%22%3A%22TVC%3AUKOIL%22%2C%22colorTheme%22%3A%22dark%22%2C%22isTransparent%22%3Atrue%2C%22width%22%3A%22100%25%22%7D"></iframe><div>Urals: <b>нет данных</b> <small class="dim">(нет бесплатного источника)</small></div>');
   const wx = card('Погода', '<span id="rzWx">разрешите доступ к местоположению…</span>');
   col.prepend(wx, fx, oil, mus);
   servers(col);
@@ -49,13 +49,13 @@ export function mount(col) {
 
 /* спидометры: готовый ECharts gauge (Apache-2.0); данные — metrics.json с K1, без выдуманных значений */
 function servers(col) {
-  const box = card('Сервер NOX · рой', '<div id="rzG" class="rzg"></div><table class="rzt"><tbody id="rzN"><tr><td>нет данных</td></tr></tbody></table>');
+  const box = card('Сервер NOX · отчёт', '<div id="rzG" class="rzg"></div><table class="rzt rz-rep"><tbody id="rzN"><tr><td>нет данных</td></tr></tbody></table>');
   const note = [...col.children].find((n) => n.querySelector('#ntHost')), rt = [...col.children].find((n) => n.querySelector('#rzFx')), w = [...col.children].find((n) => n.querySelector('#rzWx')); if (note) col.prepend(note); if (note && w) note.after(w); if (w && rt) w.after(rt); if (rt) rt.after(box); else col.append(box);
   const G = [['gpu', 'GPU %'], ['vramp', 'VRAM %'], ['cpu', 'CPU %'], ['ramp', 'ОЗУ %'], ['diskp', 'Диск %'], ['temp', 'GPU °C']];
   const sc = document.createElement('script'); sc.src = './vendor/echarts/echarts.min.js';
   sc.onload = () => {
     const ch = G.map(([k, t]) => { const d = document.createElement('div'); box.querySelector('#rzG').append(d); const c = window.echarts.init(d);
-      c.setOption({ series: [{ type: 'gauge', radius: '98%', center: ['50%', '56%'], startAngle: 215, endAngle: -35, min: 0, max: 100, progress: { show: true, width: 6, itemStyle: { color: '#ff7a2f', shadowBlur: 8, shadowColor: '#ff7a2f' } }, axisLine: { lineStyle: { width: 6, color: [[1, 'rgba(255,190,150,.16)']] } }, axisTick: { distance: -9, length: 3, lineStyle: { color: '#c98a6a' } }, splitLine: { show: false }, axisLabel: { show: false }, pointer: { width: 3, length: '60%', itemStyle: { color: '#ffd2a8' } }, title: { offsetCenter: [0, '78%'], fontSize: 10, color: '#c9a898' }, detail: { offsetCenter: [0, '40%'], fontSize: 13, color: '#f3e3da', formatter: (v) => (v < 0 ? '—' : Math.round(v)) }, data: [{ value: -1, name: t }] }] }); return [k, t, c]; });
+      c.setOption({ series: [{ type: 'gauge', radius: '98%', center: ['50%', '56%'], startAngle: 215, endAngle: -35, min: 0, max: 100, progress: { show: true, width: 4, itemStyle: { color: '#ff7a2f', shadowBlur: 8, shadowColor: '#ff7a2f' } }, axisLine: { lineStyle: { width: 4, color: [[1, 'rgba(255,190,150,.16)']] } }, axisTick: { distance: -9, length: 3, lineStyle: { color: '#c98a6a' } }, splitLine: { show: false }, axisLabel: { show: false }, pointer: { width: 3, length: '60%', itemStyle: { color: '#ffd2a8' } }, title: { offsetCenter: [0, '80%'], fontSize: 9, color: '#c9a898' }, detail: { offsetCenter: [0, '40%'], fontSize: 11, color: '#f3e3da', formatter: (v) => (v < 0 ? '—' : Math.round(v)) }, data: [{ value: -1, name: t }] }] }); return [k, t, c]; });
     new ResizeObserver(() => ch.forEach(([, , c]) => c.resize())).observe(box.querySelector('#rzG'));
     const tick = async () => {
       let m = null; try { m = await j('./metrics.json'); if (Date.now() / 1000 - m.ts > 30) m = null; } catch { m = null; }

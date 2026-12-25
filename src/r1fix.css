@@ -130,3 +130,23 @@ body:not(:has(nox-chat .col)):not(:has(#view>:not(nox-chat)))::after{content:"NO
 .col-chat .dcbox>deep-chat{height:100%!important;width:100%!important}
 #view nox-chat .col-chat.col-chat>.rz-tags{display:flex!important}
 #view nox-chat .col-chat.col-chat>.p1b-mod.p1b-mod{display:none!important}
+
+/* 25.12: всё стекло, датчики и отчёты компактно, один скролл в колонке */
+#view nox-chat .rzw,#view nox-chat details.rzw{background:rgba(30,14,8,.34)!important;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,190,150,.18);border-radius:10px;margin:0 0 6px}
+#view nox-chat .rzw>header,#view nox-chat .rzw>summary{padding:4px 8px;font-size:12px;cursor:default}
+#view nox-chat .rzw>summary{cursor:pointer}
+#view nox-chat .rzw-b{padding:6px 8px!important;font-size:12px}
+#view nox-chat .rzg{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0}
+#view nox-chat .rzg>div{height:64px!important;min-height:0!important}
+#view nox-chat .rz-rep{display:block}
+#view nox-chat .rz-rep tbody{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#view nox-chat .rz-rep tr{display:flex;flex-direction:column;padding:3px 6px;border-radius:6px;background:rgba(255,190,150,.07)}
+#view nox-chat .rz-rep tr:last-child{grid-column:1/-1}
+#view nox-chat .rz-rep td{padding:0;font-size:11px;border:0}
+#view nox-chat .rz-rep td+td{font-size:13px;font-weight:600}
+#view nox-chat .rz-tips{display:flex;flex-direction:column;gap:5px}
+#view nox-chat .rz-tips button{text-align:left;width:100%}
+#view nox-chat .rz-file{display:block;text-align:center;cursor:pointer;margin-bottom:4px}
+#view nox-chat .col-b .rz-ed{max-height:120px;overflow:auto}
+#view nox-chat .col-b .rzw-b .col-b,#view nox-chat .col-b .rzw{max-height:none;overflow:visible}
+#view nox-chat textarea,#view nox-chat .cmd-out,#view nox-chat input[type=search]{background:rgba(30,14,8,.3)!important;backdrop-filter:blur(10px)}
