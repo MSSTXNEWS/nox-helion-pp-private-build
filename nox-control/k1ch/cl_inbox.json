@@ -1,1 +1,1 @@
-[{"id":"cl-catdiff-1798238598","type":"sh","ts":1798238598,"timeout":120,"cmd":"cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_catalog_diff.sh | bash"}]
+[{"id":"cl-catdiff2-1798238718","type":"sh","ts":1798238718,"timeout":120,"cmd":"cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_catalog_diff.sh | bash"}]
