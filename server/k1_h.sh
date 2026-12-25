@@ -13,3 +13,4 @@ for l in sys.stdin:
 print("total",round(time.time()-t,1),"rv",rv);print(tx[:200].replace("\n"," "))'
 grep -o '"enabled": *[a-z]*' config/foreground_cascade.v1.json
 grep -o '"queue": *[0-9]*, *"drafts": *[0-9]*' web/site/rz/metrics.json
+echo ---SUP; grep -hE "(nox_model_manager|nox_web_server)" /var/log/supervisor/supervisord.log 2>/dev/null | tail -n 8 | cut -c1-150
