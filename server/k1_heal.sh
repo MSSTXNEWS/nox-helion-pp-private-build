@@ -15,7 +15,9 @@ def http(url,body=None,t=30):
     return r.status,r.read().decode('utf-8','replace')
 def check(tid,name,fn):
     try: ok,fact=fn()
-    except Exception as e: ok,fact=False,str(e)[:90]
+    except Exception as e:
+        ok,fact=False,str(e)[:90]
+        if hasattr(e,'read'): fact+=' '+e.read(160).decode('utf-8','replace').replace('\n',' ').replace('|','/')
     rows.append((tid,name,'РАБОТАЕТ' if ok else 'НЕТ',fact))
     if not ok: fails.append((tid,name,fact))
 def model(port):
@@ -86,7 +88,7 @@ def add(o,f):
 files=[root+'/patches/selfloop2_src/tasks.jsonl']
 for d,dirs,fs in os.walk(root):
     if any(x in d for x in skip): dirs[:]=[]; continue
-    files+=[os.path.join(d,f) for f in fs if f.endswith(('.jsonl','.json')) and any(w in (d+f).lower() for w in ('task','queue','backlog','canon','zadach'))]
+    files+=[os.path.join(d,f) for f in fs if not any(x in (d+'/'+f).lower() for x in ('journal','sft','outcome','distill','archive')) and f.endswith(('.jsonl','.json')) and any(w in (d+f).lower() for w in ('task','queue','backlog','canon','zadach'))]
 for f in files:
     try:
         if os.path.getsize(f)>200*2**20: continue
@@ -99,10 +101,14 @@ for f in files:
                 j=json.load(fh)
                 for o in (j if isinstance(j,list) else j.get('tasks') or j.get('items') or [j]): add(o,f)
     except (OSError,ValueError,AttributeError,UnicodeDecodeError): pass
+import time
+heal=[{'id':f'HEAL-{t}-{time.strftime("%d%H")}','text':f'Не работает: {n}. Факт: {fc}. Напиши диагностику и безопасное исправление с тестом.','status':'open','line':-1,'topics':['self_write']} for t,n,fc in json.load(open('/tmp/nox_heal.json'))['fails']]
+out=heal+out
+print('из них на исправление несработавшего:',len(heal))
 os.makedirs(root+'/staging/swarm',exist_ok=True)
 with open(root+'/staging/swarm/all_tasks.jsonl','w',encoding='utf-8') as w:
     for o in out: w.write(json.dumps(o,ensure_ascii=False)+'\n')
-print('найдено задач (без повторов):',len(out))
+print('настоящих задач в очереди (без повторов):',len(out))
 for f,n in sorted(src.items(),key=lambda x:-x[1])[:8]: print('  ',n,f)
 PY
 echo "== самоисправление"
@@ -114,14 +120,6 @@ if [ -z "$B" ]; then echo "нет двух живых разных моделе�
   export SELFLOOP_ACCEL_ENDPOINTS="$(P 6020),$(P 5930),$(P 8104),$(P 8122),$(P 8190),$(P 5808)" SELFLOOP_ACCEL_HEAVY_PORT=6020
   export SELFLOOP_WORKERS=8 SELFLOOP_ACCEL_MAX_WORKERS=8 SELFLOOP_MAX_TASKS=16 SELFLOOP_CANON_BATCH=64 SELFLOOP_MAX_CALLS_PER_HOUR=2000
   bash "$S/install_selfloop.sh" | tail -8
-  env -u NOX_ROLE -u NOX_NODE python3 - <<'PY'
-import json,sys,time
-sys.path.insert(0,'/workspace/nox/staging/selfloop'); import selfloop as s
-cfg=s.Cfg(); n=0
-for tid,name,fact in json.load(open('/tmp/nox_heal.json'))['fails']:
-    n+=bool(s.add_task(cfg,{'id':f'HEAL-{tid}-{time.strftime("%d%H")}','goal':f'Не работает: {name}. Факт: {fact}. Напиши диагностику и безопасное исправление с тестом.','priority':0},'heal-test'))
-print('задач на исправление добавлено:',n)
-PY
   sleep 20; pgrep -af 'selfloop\.py --loop' || echo "цикл НЕ работает"
 fi
 } 2>&1 | tee $O

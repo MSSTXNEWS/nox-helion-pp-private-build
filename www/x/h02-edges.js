@@ -48,10 +48,20 @@ function act(t){
 /* Нижние основные кнопки; Резонанс — крупная */
 const zen=v=>D.body.classList.toggle('chat',!!v);const rl=r=>()=>{zen(0);D.querySelector(`#rail [data-r="${r}"]`)?.click()};
 zen(matchMedia('(min-width:701px)').matches&&(!location.hash||location.hash==='#reso'));
-const BOT=[['Резонанс',()=>{go('reso');zen(1)},'big'],['Главная',rl('home'),'','pics/cine_bridge_s.webp'],['Разделы',rl('funcs'),'','pics/main_07.webp'],['Роли',rl('rolesx'),'','pics/cine_monolith_s.webp'],['Миры',rl('worlds'),'','pics/cine_stairs_s.webp'],['Задачи',rl('widgets'),'','e_tasks2.jpg'],['Библиотека',rl('c-library'),'','know.jpg'],['Дашборды',()=>{zen(0);go('dash')},'','server.jpg'],['Отчёт',()=>W.NOXrun&&W.NOXrun('Отчёт'),'','e_downloads.jpg'],['+ Задача',()=>W.NOXrun&&W.NOXrun('Новая задача'),'','e_new.jpg']];
+/* низ: один ряд — по 10 разделов с боков, в центре круг «Резонанс»; верх: значки и кружки цвета */
+const page=n=>()=>{zen(0);const t=D.querySelector(`.tl[data-t="${n}"]`);if(t){t.scrollIntoView({block:'center'});t.click()}else W.NOXpage?W.NOXpage(n):toast(n+': нет данных')};
+const L=[['Писатель','pics/func_00.webp'],['Креатив','pics/func_02.webp','Генератор бизнес-идей'],['Видео','pics/func_03.webp','Кинотеатр'],['Переводчик','pics/func_05.webp','Перевод'],['Ателье','pics/func_06.webp'],['Музыка','pics/func_07.webp'],['Код','pics/func_08.webp'],['Игры','pics/func_10.webp'],['Сайты','pics/func_11.webp'],['Приложения','pics/func_12.webp','Мобильные приложения']];
+const Rr=[['Юрист','pics/func_13.webp','Юридическая'],['Консилиум','pics/func_14.webp'],['Роли','pics/cine_monolith_s.webp'],['Задачи','e_tasks2.jpg'],['Диспетчер','pics/cine_stairs_s.webp'],['Доска','pics/main_07.webp'],['Проекты','pics/cine_bridge_s.webp'],['Библиотека','know.jpg'],['Память','server.jpg'],['Разделы','e_new.jpg']];
+const BOT=[...L,...Rr].map(([t,img,n])=>[t,page(n||t),'',img]);
+BOT.push(['Резонанс',()=>{go('reso');zen(1)},'big','']);
+const btn=i=>{const [t,,c,img]=BOT[i];return `<button type="button" class="h2m-main ${c}" data-b="${i}" title="${t}">${c?'<b></b><b></b><b></b>':`<i style="background-image:url(${img})"></i>`}<span>${t}</span></button>`};
+const ten=a=>Array.from({length:10},(_,i)=>btn(a+i)).join('');
+const extra=[['Главная',rl('home')],['Дашборды',()=>{zen(0);go('dash')}],['Отчёт',()=>W.NOXrun&&W.NOXrun('Отчёт')],['Задача',()=>W.NOXrun&&W.NOXrun('Новая задача')]];
+const dot=(a,v,c,n)=>`<button type="button" class="h2m-dot" ${a}="${v}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`;
+const dots=[['nox','#d9a45a','Чёрная лава'],['ruby','#ff4d63','Рубин'],['emerald','#2fd08a','Изумруд'],['sapphire','#5b8cff','Сапфир'],['amethyst','#b77cff','Аметист'],['light','#f2e8d5','Свет']].map(([k,c,n])=>dot('data-theme-b',k,c,n)).join('')+'<em></em>'+[['Янтарь','#ff9d3d'],['Кровь','#ff5b4d'],['Медь','#e1ad56'],['Олива','#b6c45a'],['Сталь','#5fc3d6']].map(([n,c])=>dot('data-color-b',n,c,n)).join('');
 const mk=(id,cls,label,html)=>{const n=D.createElement('aside');n.id=id;n.className='h2m-p '+cls;n.setAttribute('aria-label',label);n.innerHTML=html;D.body.appendChild(n);return n};
-mk('mt','h2m-t','Значки инструментов',`<div class="h2m-row">${TOOLS.map(([t,p])=>`<button type="button" class="h2m-i" data-tool="${t}" aria-label="${t}" title="${t}">${svg(p,PH[t])}<span>${t}</span></button>`).join('')}</div>`);
-mk('mb','h2m-b','Основные кнопки',`<div class="h2m-row">${BOT.map(([t,,c,img],i)=>`<button type="button" class="h2m-main ${c}" data-b="${i}">${img?`<i style="background-image:url(${img})"></i>`:''}${t}</button>`).join('')}</div>`);
+mk('mt','h2m-t','Значки инструментов',`<div class="h2m-row">${extra.map(([t],i)=>`<button type="button" class="h2m-i h2m-x" data-x="${i}">${t}</button>`).join('')}${TOOLS.map(([t,p])=>`<button type="button" class="h2m-i" data-tool="${t}" aria-label="${t}" title="${t}">${svg(p,PH[t])}<span>${t}</span></button>`).join('')}</div><div class="h2m-dots">${dots}</div>`);
+mk('mb','h2m-b','Разделы',`<div class="h2m-row">${ten(0)}${btn(20)}${ten(10)}</div>`);
 const edge=(cls,label)=>{const e=D.createElement('div');e.className='h2e '+cls;e.setAttribute('aria-hidden','true');e.title=label;D.body.appendChild(e);return e};
 const et=edge('h2e-t','Значки инструментов'),eb=edge('h2e-b','Основные кнопки');
 const top=D.getElementById('mt'),bot=D.getElementById('mb');
@@ -65,7 +75,7 @@ const later=()=>{clearTimeout(tm);tm=setTimeout(hide,350)};
  e.addEventListener('click',()=>{const open=D.body.classList.contains('h2m')&&D.body.classList.contains(w==='t'?'h2m-t':'h2m-b');open?hide():show(w)});
 });
 [top,bot].forEach(p=>{p.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')clearTimeout(tm)});p.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')later()})});
-top.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool;hide();setTimeout(()=>act(t),0)});
+top.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){hide();setTimeout(extra[+x.dataset.x][1],0);return}const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool;hide();setTimeout(()=>act(t),0)});
 bot.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const f=BOT[+b.dataset.b][1];hide();setTimeout(f,0)});
 /* Касание или клик мимо меню закрывает его */
 D.addEventListener('pointerdown',e=>{if(X.r2||!D.body.classList.contains('h2m'))return;/* с zag клик мимо закрывает он */if(e.target.closest('#mt,#mb,.h2e'))return;hide()},true);

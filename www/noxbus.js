@@ -85,7 +85,7 @@ async function chat(messages,onToken,opts={}){ /* opts.mode; depth и context н
     let path,body;
     if(server==='k1'){
       path='/api/turn';
-      body={conversation_id:conv,message:last.content,mode:mode==='thoughtful'?'deep':mode,length:'normal',source:'full'};
+      body={conversation_id:conv,message:last.content,mode:mode==='fast'?'fast':'deep',length:'long',source:'full'};
       if(!sent&&messages.length>1)body.seed=messages.slice(0,-1).slice(-20).map(m=>({role:m.role,content:m.content}));
     }else if(server==='s1'){
       path='/api/chat';
