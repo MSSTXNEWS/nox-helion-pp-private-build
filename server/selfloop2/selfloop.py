@@ -977,6 +977,12 @@ def task_update(cfg, tid, **kw):
         return dict(t)
 
 
+def prio(t):
+    """Приоритет приходит из разных источников: 1, "1", "P1". Непонятный -> 2."""
+    m = re.search(r"\d+", str(t.get("priority", 2)))
+    return int(m.group()) if m else 2
+
+
 def queued_tasks(cfg):
     out = []
     for fn in sorted(os.listdir(cfg.p("queue"))):
@@ -987,7 +993,7 @@ def queued_tasks(cfg):
                 continue
             if task_state(cfg, t["id"])["status"] in ("NEW", "RETRY"):
                 out.append(t)
-    return sorted(out, key=lambda t: (t.get("priority", 2), t["id"]))
+    return sorted(out, key=lambda t: (prio(t), str(t["id"])))
 
 
 TOPIC_PRIO = ["self_write", "self_heal", "self_improve", "merge", "cascade", "swarm"]
@@ -1689,7 +1695,12 @@ def main(argv=None):
         return 0 if run_once(cfg) == "PASS" else 2
     own = sha256_file(os.path.abspath(__file__))
     while True:
-        res = run_once(cfg)
+        try:
+            res = run_once(cfg)
+        except Exception as ex:  # одна плохая задача не должна останавливать цикл
+            receipt(cfg, "cycle", "crash", "HOLD", reason=repr(ex)[:300])
+            print("HOLD: сбой цикла: %r" % ex, file=sys.stderr, flush=True)
+            res = "HOLD"
         if res == "STOP":
             return 0
         t_end = time.time() + tuning_load(cfg)["interval"]
