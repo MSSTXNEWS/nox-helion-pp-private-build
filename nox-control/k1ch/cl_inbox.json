@@ -1,93 +1,58 @@
 [
  {
-  "id": "cl-w1-svc-mm-1798238101",
+  "id": "cl-w2-chat1-1798238313",
   "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "supervisorctl tail -1500 nox_model_manager | tail -25"
+  "ts": 1798238313,
+  "timeout": 150,
+  "cmd": "curl -s -m 90 -X POST 127.0.0.1:8091/api/turn -H 'content-type: application/json' -d '{\"conversation_id\":\"claudeprobe1\",\"text\":\"Сколько будет 17*23? Кратко.\"}' | tail -c 1200"
  },
  {
-  "id": "cl-w1-svc-sh-1798238101",
+  "id": "cl-w2-chat2-1798238313",
   "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "supervisorctl tail -1500 nox_selfheal | tail -20; echo ==; supervisorctl tail -800 advisors_svc | tail -10; echo ==; supervisorctl tail -800 nox_autostart_armed | tail -10"
+  "ts": 1798238313,
+  "timeout": 150,
+  "cmd": "curl -s -m 120 -X POST 127.0.0.1:8091/api/turn -H 'content-type: application/json' -d '{\"conversation_id\":\"claudeprobe2\",\"text\":\"Объясни, почему лёд плавает в воде, в двух предложениях.\"}' | tail -c 1500"
  },
  {
-  "id": "cl-w1-lanes-1798238101",
+  "id": "cl-w2-roles-1798238313",
   "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "supervisorctl status nox_cl_lanes; grep -E 'CL_LANES|CL_REPO' /etc/supervisor/conf.d/nox_cl_lanes.conf; ls /workspace/nox/channel | head -30"
+  "ts": 1798238313,
+  "timeout": 150,
+  "cmd": "ls /workspace/nox/config | head -40; grep -rIl 'foreground_cascade' /workspace/nox/web /workspace/nox/agent /workspace/nox/services 2>/dev/null | head -8"
  },
  {
-  "id": "cl-w1-critic-1798238101",
+  "id": "cl-w2-mmlog-1798238313",
   "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "grep -n -A3 'critic' /workspace/nox/swap/nox_v10_heavy.yaml | head -20; find / -iname '*Qwen3.8*' -size +100M -printf '%s %p\\n' 2>/dev/null | head"
+  "ts": 1798238313,
+  "timeout": 150,
+  "cmd": "grep -h stdout_logfile /etc/supervisor/conf.d/nox_model_manager.conf; tail -25 $(grep -h stdout_logfile /etc/supervisor/conf.d/nox_model_manager.conf | head -1 | cut -d= -f2) 2>&1 | cut -c1-300"
  },
  {
-  "id": "cl-w1-gpu-1798238101",
+  "id": "cl-w2-q38-1798238313",
   "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "nvidia-smi --query-compute-apps=pid,used_memory,name --format=csv,noheader; free -g | head -2; uptime; nproc"
+  "ts": 1798238313,
+  "timeout": 150,
+  "cmd": "find /workspace /dev/shm -iname '*Qwen3.8*' -printf '%s %p\\n' 2>/dev/null | head; ls /workspace/nox/models/v10/critic 2>&1 | head"
  },
  {
-  "id": "cl-w1-du-1798238101",
+  "id": "cl-w2-bodycfg-1798238313",
   "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "du -xsh /workspace/nox/* 2>/dev/null | sort -rh | head -15; df -h /workspace /dev/shm /tmp | tail -3"
+  "ts": 1798238313,
+  "timeout": 150,
+  "cmd": "grep -rIn 'BODY' /workspace/nox/config 2>/dev/null | cut -c1-260 | head -12"
  },
  {
-  "id": "cl-w1-swap-1798238101",
+  "id": "cl-w2-sw-fail-1798238313",
   "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "curl -s -m 5 127.0.0.1:8190/running | head -c 700; echo; curl -s -m 5 127.0.0.1:8190/health | head -c 200"
+  "ts": 1798238313,
+  "timeout": 150,
+  "cmd": "ls -t /workspace/nox/state/swarm_247 2>/dev/null | head -8; cat /workspace/nox/state/LIVE_STATUS.txt 2>/dev/null | head -c 900"
  },
  {
-  "id": "cl-w1-chat-1798238101",
+  "id": "cl-w2-shm-1798238313",
   "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "curl -s -m 60 -X POST 127.0.0.1:8091/api/turn -H 'content-type: application/json' -d '{\"text\":\"Сколько будет 17*23? Ответь одним числом.\"}' | head -c 900"
- },
- {
-  "id": "cl-w1-casc-1798238101",
-  "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "python3 -c \"import json;d=json.load(open('/workspace/nox/config/foreground_cascade.v1.json'));print(json.dumps(d,ensure_ascii=False)[:1800])\""
- },
- {
-  "id": "cl-w1-swarm-1798238101",
-  "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "tail -c 1500 /workspace/nox/state/swarm_247/last_fail.json 2>/dev/null; ls /workspace/nox/state | head -40"
- },
- {
-  "id": "cl-w1-hub-1798238101",
-  "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "supervisorctl status | head -40"
- },
- {
-  "id": "cl-w1-sup-err-1798238101",
-  "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "ls -t /var/log/supervisor 2>/dev/null | head -8"
- },
- {
-  "id": "cl-w1-rclone-1798238101",
-  "type": "sh",
-  "ts": 1798238101,
-  "timeout": 120,
-  "cmd": "ps aux --sort=-%cpu | head -8 | cut -c1-170"
+  "ts": 1798238313,
+  "timeout": 150,
+  "cmd": "du -sh /dev/shm/* 2>/dev/null | sort -rh | head -8"
  }
 ]
