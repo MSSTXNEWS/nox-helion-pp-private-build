@@ -150,3 +150,6 @@ body:not(:has(nox-chat .col)):not(:has(#view>:not(nox-chat)))::after{content:"NO
 #view nox-chat .col-b .rz-ed{max-height:120px;overflow:auto}
 #view nox-chat .col-b .rzw-b .col-b,#view nox-chat .col-b .rzw{max-height:none;overflow:visible}
 #view nox-chat textarea,#view nox-chat .cmd-out,#view nox-chat input[type=search]{background:rgba(30,14,8,.3)!important;backdrop-filter:blur(10px)}
+
+#view nox-chat .rzg>table{display:none!important}
+#view nox-chat .col-b{overflow-x:hidden}
