@@ -28,6 +28,26 @@ for p in (6020,5930,8104,8122,8190):
         dt=time.time()-t; ok=[x for x in res if x is not None]
         print(f'   {n:>3} -> {len(ok)} за {dt:.1f} с, {sum(ok)/dt:.0f} ток/с')
 PY
+echo "== задачи GENESIS XI в начало очереди"
+mkdir -p "$ROOT/staging/swarm" "$ROOT/staging/genesis"
+git -C $R show $REF:server/genesis/psyche.py > "$ROOT/staging/genesis/psyche.py"
+git -C $R show $REF:server/genesis/genesis_tasks.jsonl > "$ROOT/staging/genesis/genesis_tasks.jsonl"
+python3 - "$ROOT" <<'PY'
+import json,os,sys
+r=sys.argv[1]; f=r+'/staging/swarm/all_tasks.jsonl'
+new=[dict(json.loads(l),status='open',line=i) for i,l in enumerate(open(r+'/staging/genesis/genesis_tasks.jsonl',encoding='utf-8'))]
+ids={t['id'] for t in new}
+old=[]
+if os.path.exists(f):
+    for l in open(f,encoding='utf-8'):
+        try:
+            if json.loads(l).get('id') not in ids: old.append(l)
+        except ValueError: pass
+with open(f+'.tmp','w',encoding='utf-8') as w:
+    w.writelines(json.dumps(t,ensure_ascii=False)+'\n' for t in new); w.writelines(old)
+os.replace(f+'.tmp',f)
+print('GENESIS:',len(new),'| всего задач:',len(new)+len(old))
+PY
 echo "== рой на 100"
 pkill -f 'staging/selfloop/selfloop\.py --loop' && sleep 3
 P(){ echo "http://127.0.0.1:$1/v1"; }
