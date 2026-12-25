@@ -63,7 +63,7 @@ const MZ=[['Резонанс','cine_dome_s',4,3],['Писатель','cine_bayon
 const mz=D.createElement('div');mz.id='mz';mz.hidden=true;
 mz.innerHTML='<div class="mzh"><b>Разделы</b><span id="mzq"></span><button type="button" aria-label="Закрыть">✕</button></div><div class="mzg">'+MZ.map(([t,p,w,h],i)=>`<button type="button" data-z="${i}" style="grid-column:span ${w};grid-row:span ${h};--d:${14+(i*7)%13}s;--w:-${(i*3)%11}s"><i style="background-image:url(pics/${p}.webp)"></i><span>${t}</span></button>`).join('')+'</div>';
 D.body.appendChild(mz);
-const mzo=()=>{zen(0);mz.hidden=false;fetch('swarm.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{D.getElementById('mzq').textContent=j?`Рой на ${j.at}: задач ${j.tasks}, в работе ${j.queued}, готово ${j.done}`:'Рой: нет данных'}).catch(()=>{D.getElementById('mzq').textContent='Рой: нет данных'})};
+const mzo=()=>{zen(0);mz.hidden=false;fetch('swarm.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{D.getElementById('mzq').textContent=j?`Рой на ${j.at}: задач ${j.tasks}, взято в очередь ${j.queued}, с готовым результатом ${j.done}`:'Рой: нет данных'}).catch(()=>{D.getElementById('mzq').textContent='Рой: нет данных'})};
 mz.addEventListener('click',e=>{if(e.target.closest('.mzh button')){mz.hidden=true;return}const b=e.target.closest('[data-z]');if(!b)return;const [t,,,,n]=MZ[+b.dataset.z];mz.hidden=true;if(t==='Резонанс'){go('reso');zen(1)}else if(t==='Дашборды'){go('dash')}else page(n||t)()});
 D.addEventListener('keydown',e=>{if(e.key==='Escape')mz.hidden=true});
 const BOT=[...L,...Rr].map(([t,img,n])=>[t,page(n||t),'',img]);
