@@ -1,0 +1,178 @@
+/* NOX · ds2/glass.css · «Премиум-стекло» для системных/данных экранов (Консилиум, Память/Мозг, Статус, Диспетчер, Persona и общий стиль остальных).
+   Подгружается из loadDs2() (ds2/ui.js). Только @layer d2 (слой d2 объявлен первым, поэтому его !important сильнее corona.css overrides и d2.css; !important + :root для перебива solid-прохода Д1).
+   Стекло 2 уровня: L1 — панели (blur 20 + насыщенность), L2 — вложенные карточки/чипы только тонировкой (без blur).
+   ECO / reduce-motion / prefers-reduced-motion: blur отключается, фон плотнее. Ядро (чёрное солнце) и навигацию не трогаем. */
+@layer d2 {
+:root {
+  --gl-1: var(--s-1); --gl-1s: transparent; --gl-2: var(--s-2); --gl-2h: var(--s-3);
+  --gl-edge: var(--line); --gl-edge-hi: var(--accent); --gl-hi: var(--glass-hi);
+  --gl-blur: none; --gl-r: var(--r-1); --gl-r2: var(--r-2); --gl-shadow: var(--shadow-1);
+  --gl-amber: var(--accent-text); --gl-bronze: var(--accent);
+}
+:root[data-nox-scheme="kino"], :root[data-nox-scheme="oled"] { --gl-amber: var(--accent-fill); --gl-edge: var(--accent-line); }
+
+/* ---- L1: панели ---- */
+:root .page .panel, :root .page .hm-card, :root .page .nox-card, :root .gl, :root .gl-l1 {
+  background: linear-gradient(180deg, var(--gl-1s), transparent 46%), var(--gl-1) !important;
+  backdrop-filter: var(--gl-blur) !important; -webkit-backdrop-filter: var(--gl-blur) !important;
+  border: 1px solid var(--gl-edge) !important; border-radius: var(--gl-r) !important;
+  box-shadow: var(--gl-shadow) !important; padding: 12px 14px;
+}
+:root .page .panel:hover, :root .page .hm-card:hover { border-color: var(--gl-edge-hi) !important; }
+/* ---- L2: вложенное — только тонировка ---- */
+:root .gl-l2, :root .page .panel .panel, :root .page .panel .nox-card {
+  background: var(--gl-2) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--gl-edge) !important; border-radius: var(--gl-r2) !important; box-shadow: none !important; padding: 8px 10px;
+}
+/* ---- заголовки/подписи/таблицы единого вида ---- */
+:root .page-h { margin: 4px 0 10px !important; gap: 4px 12px !important; align-items: center; }
+:root .page-h h1 { font-size: clamp(17px, 1.7vw, 22px) !important; font-weight: 650; letter-spacing: .01em; }
+:root .page-h .dim { font-size: 12px; }
+:root .page h2 { font-size: 13px; font-weight: 650; letter-spacing: .02em; }
+:root .page table { border-collapse: collapse; font-size: 12.5px; }
+:root .page th { font: 600 10.5px var(--nox-font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--nox-text-dim); }
+:root .page td, :root .page th { border-bottom: 1px solid var(--gl-edge) !important; padding: 5px 8px; }
+:root .page wa-button:not([appearance="plain"])::part(base) { background: var(--gl-2) !important; border: 1px solid var(--gl-edge) !important; box-shadow: inset 0 1px 0 var(--gl-hi) !important; border-radius: var(--r-pill) !important; }
+:root .page wa-button:not([appearance="plain"]):hover::part(base) { background: var(--gl-2h) !important; border-color: var(--gl-edge-hi) !important; }
+:root .page wa-button[variant="brand"]:not([appearance="plain"])::part(base) { background: var(--accent-fill) !important; border-color: var(--accent-fill) !important; color: var(--on-accent) !important; }
+:root .page wa-input::part(base), :root .page wa-textarea::part(base), :root .page wa-select::part(combobox) { background: var(--gl-2) !important; border-color: var(--gl-edge) !important; border-radius: 8px !important; }
+:root .page .dim { color: var(--nox-text-dim); }
+:root .page .mono { font-variant-numeric: tabular-nums; }
+
+/* ---- HUD-метка (mini caps) и состояния ---- */
+.gl-k { font: 600 10px var(--nox-font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--nox-text-dim); }
+.gl-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--gl-edge); background: var(--gl-2); font: 600 10.5px var(--nox-font-mono); color: var(--nox-text-dim); white-space: nowrap; }
+.gl-chip[data-s="live"] { color: var(--nox-ok); border-color: color-mix(in oklab, var(--nox-ok) 45%, transparent); }
+.gl-chip[data-s="hold"] { color: var(--nox-hold); }
+.gl-chip[data-s="amber"] { color: var(--gl-amber); border-color: var(--gl-edge-hi); }
+.gl-chip[data-s="na"] { color: var(--nox-na); border-style: dashed; }
+.gl-na { font: 500 12px var(--nox-font-mono); color: var(--nox-na); }
+
+/* ================= КОНСИЛИУМ ================= */
+:root .cs-page { padding: 6px 0 8px; }
+:root .cs { grid-template-columns: minmax(290px, 340px) minmax(0, 1fr) !important; gap: 10px !important; }
+:root .cs[data-reader="open"] { grid-template-columns: minmax(290px, 330px) minmax(0, 1fr) minmax(320px, .85fr) !important; }
+:root .cs-panel { gap: 10px !important; padding: 12px !important; }
+:root .cs-h h1 { font-size: 19px; }
+:root .cs-sub { display: none; }
+.cs-prof .cs-profs { grid-template-columns: repeat(5, 1fr) !important; gap: 4px !important; }
+.cs-prof wa-button b { font-size: 11px; letter-spacing: .02em; }
+.cs-prof wa-button .mono { font-size: 9.5px; display: block; }
+.cs-prof wa-button::part(base) { height: auto; min-height: 40px; padding: 3px 2px; line-height: 1.15; }
+.cs-prof wa-button::part(label) { padding: 0; text-align: center; }
+.cs-sl { gap: 6px; }.cs-sl wa-slider::part(label) { font: 600 10.5px var(--nox-font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--nox-text-dim); }
+.cs-v { font-size: 18px; padding-bottom: 4px; }
+:root .cs-cap { padding: 6px 10px !important; gap: 8px; background: var(--gl-2) !important; border: 1px solid var(--gl-edge) !important; border-radius: var(--gl-r2) !important; }
+.cs-cap>div:first-child { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }.cs-cap .dim { font-size: 11px; }.cs-capn { font-size: 26px !important; text-shadow: none !important; }
+.cs-cap wa-progress-ring { --size: 40px; }
+.cs-sw { grid-template-columns: 1fr; gap: 5px; }.cs-sw wa-switch { font-size: 12px; --width: 36px; --height: 20px; }.cs-sw wa-switch::part(hint) { display: none; }
+.cs-act { gap: 8px; }
+.cs-json { margin: 0; }.cs-json summary { min-height: 24px; font-size: 10.5px; }
+.cs-plan { gap: 3px !important; }
+:root .pw { padding: 4px 8px !important; border-radius: var(--gl-r2) !important; background: var(--gl-2) !important; border-color: var(--gl-edge) !important; grid-template-columns: 30px 1fr auto; }
+.pw .pl { font-size: 12px !important; }
+:root .pw[data-st="run"], :root .pw[aria-current="step"] { border-color: var(--gl-amber) !important; box-shadow: none !important; background: color-mix(in oklab, var(--gl-amber) 14%, transparent) !important; }
+.cs-h2 .dim { text-transform: none; letter-spacing: 0; font-size: 10px; text-align: right; }
+.cs-h2 { font-size: 10.5px !important; display: flex; justify-content: space-between; gap: 8px; }
+/* ростер советников */
+.cs-roster { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cs-roster li { display: grid; grid-template-columns: 8px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 7px; gap: 8px; align-items: center; padding: 5px 8px; border-radius: var(--gl-r2); border: 1px solid var(--gl-edge); background: var(--gl-2); font-size: 12px; }
+.cs-roster .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--nox-na); }
+.cs-roster li[data-s="live"] .dot { background: var(--nox-ok); }
+.cs-roster li[data-s="run"] .dot { background: var(--gl-amber); animation: cs-blink 1s infinite; }
+.cs-roster b { font-weight: 600; }.cs-roster small { grid-column: 2; font: 500 10px var(--nox-font-mono); color: var(--nox-text-dim); }
+.cs-blind { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--nox-text-dim); padding: 6px 8px; border-radius: var(--gl-r2); border: 1px dashed var(--gl-edge); }
+/* рейка стадий A→B→C→D→V→E */
+.cs-rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 8px 10px !important; }
+.cs-rail .st { display: grid; gap: 1px; justify-items: center; padding: 6px 4px; border-radius: var(--gl-r2); border: 1px solid var(--gl-edge); background: var(--gl-2); position: relative; min-width: 0; text-align: center; }
+.cs-rail .st:not(:last-child)::after { content: "›"; position: absolute; right: -7px; top: 50%; translate: 0 -50%; color: var(--gl-bronze); font-size: 12px; }
+.cs-rail .st b { font: 700 16px var(--nox-font-mono); color: var(--gl-amber); }.cs-rail .st i { font: normal 500 9.5px var(--nox-font-mono); letter-spacing: .06em; color: var(--nox-text-dim); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
+.cs-rail .st u { text-decoration: none; font: 500 10px var(--nox-font-mono); color: var(--nox-na); }
+.cs-rail .st[data-s="done"] { border-color: color-mix(in oklab, var(--nox-ok) 50%, transparent); }.cs-rail .st[data-s="done"] u { color: var(--nox-ok); }
+.cs-rail .st[data-s="run"] { border-color: var(--gl-amber); background: color-mix(in oklab, var(--gl-amber) 14%, transparent); }.cs-rail .st[data-s="run"] u { color: var(--gl-amber); }
+.cs-rail .st[data-s="na"] { border-style: dashed; }
+.cs-vrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.cs-vrow .gl-l2 { display: grid; gap: 3px; font-size: 12.5px; }
+.cs-vrow ul { margin: 0; padding-left: 16px; }
+:root .cs-thread { padding: 10px !important; gap: 10px !important; }
+:root .cs-empty { max-width: 420px; padding: 10px; }.cs-empty h2 { font-size: 16px !important; margin: 8px 0 4px !important; }.cs-empty p { font-size: 12.5px; }
+.cs-orb { width: 56px !important; height: 56px !important; }
+:root .msg.user { background: color-mix(in oklab, var(--gl-bronze) 26%, transparent) !important; border: 1px solid var(--gl-edge) !important; border-radius: var(--gl-r) !important; }
+:root .msg.mon { background: var(--gl-2) !important; border: 1px solid var(--gl-edge) !important; border-radius: var(--gl-r) !important; padding: 10px !important; gap: 8px !important; }
+:root .mc { background: var(--gl-2); border-color: var(--gl-edge) !important; border-radius: var(--gl-r2) !important; padding: 7px 9px !important; }
+:root .fin { border-color: var(--gl-amber) !important; box-shadow: none !important; background: color-mix(in oklab, var(--gl-amber) 7%, transparent); }
+.cs-composer { padding: 10px !important; gap: 6px !important; }
+.cs-composer wa-textarea::part(label) { display: none; }
+:root .cs-mini::part(base) { background: var(--gl-2) !important; border-color: var(--gl-edge) !important; border-radius: var(--gl-r) !important; }
+:root .cs-reader { padding: 10px !important; }
+:root .cs-limit { background: var(--gl-2) !important; border-color: var(--nox-hold); }
+
+/* ================= ПАМЯТЬ / МОЗГ ================= */
+.bm { display: grid; gap: 10px; }
+.bm-top { display: grid; gap: 10px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.bm-s03 { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bm-core { display: grid; gap: 3px; align-content: start; }
+.bm-core .v { font: 600 22px/1.1 var(--nox-font-mono); color: var(--gl-amber); }
+.bm-core .v.na { color: var(--nox-na); font-size: 16px; }
+.bm-core .d { font-size: 11px; color: var(--nox-text-dim); line-height: 1.35; }
+.bm-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.bm-hd h2 { margin: 0; }.bm-hd .sp { flex: 1; }
+.bm-m { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+.bm-mc { display: grid; gap: 2px; justify-items: center; padding: 7px 2px; border-radius: var(--gl-r2); border: 1px dashed var(--gl-edge); background: var(--gl-2); }
+.bm-mc b { font: 700 12px var(--nox-font-mono); color: var(--nox-text-dim); }.bm-mc u { text-decoration: none; font: 500 9.5px var(--nox-font-mono); color: var(--nox-na); }
+.bm-mc[data-s="live"] { border-style: solid; }.bm-mc[data-s="live"] b { color: var(--gl-amber); }.bm-mc[data-s="live"] u { color: var(--nox-ok); }
+.bm-acl { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.4; }
+.bm-acl svg { flex: none; color: var(--gl-amber); margin-top: 1px; }
+.bm-acl b { font-weight: 600; }
+.bm-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+.bm-grid .br-card { margin: 0; }
+.bm-na { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--nox-text-dim); }
+.bm-na .v { font: 500 16px var(--nox-font-mono); color: var(--nox-na); }
+.bm-na .s { flex-basis: 100%; font: 500 10px var(--nox-font-mono); opacity: .8; }
+.bm-prov { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+.bm-prov li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 4px 8px; border-radius: var(--gl-r2); background: var(--gl-2); border: 1px solid var(--gl-edge); align-items: center; }
+.bm-prov code { font: 600 10.5px var(--nox-font-mono); color: var(--gl-amber); }
+.bm-graph { height: 300px; border-radius: var(--gl-r2); border: 1px solid var(--gl-edge); background: var(--s-2); }
+@media (max-width: 1100px) { .bm-top { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .bm-s03 { grid-template-columns: 1fr; } .bm-m { grid-template-columns: repeat(4, 1fr); } }
+
+/* ================= мобильный ================= */
+@media (max-width: 1180px) {
+  :root .cs, :root .cs[data-reader="open"] { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (max-width: 640px) {
+  .cs-prof .cs-profs { grid-template-columns: repeat(5, 1fr) !important; }
+  .cs-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }.cs-rail .st:nth-child(3)::after { display: none; }
+  :root .page .panel { padding: 10px 11px; }
+}
+
+/* ================= ECO / reduce: без blur, плотнее ================= */
+@media (prefers-reduced-motion: reduce) {
+  :root .page .panel, :root .page .hm-card, :root .gl, :root .gl-l1 { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--s-1) !important; }
+  .cs-roster li[data-s="run"] .dot { animation: none; }
+}
+:root[data-nox-reduce="1"] .page .panel, :root[data-nox-reduce="1"] .page .hm-card, :root[data-nox-reduce="1"] .gl, :root[data-nox-reduce="1"] .gl-l1,
+:root[data-nox-q-eff="eco"] .page .panel, :root[data-nox-q-eff="eco"] .page .hm-card, :root[data-nox-q-eff="eco"] .gl, :root[data-nox-q-eff="eco"] .gl-l1 {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--s-1) !important; }
+}
+
+/* ================= СИСТЕМНЫЕ ЭКРАНЫ: Пульт / Persona / HOLD-записки / хабы ================= */
+@layer d2 {
+:root .page .pult-hero, :root .page .pult-g, :root .page .pult-spark, :root .page .ph-card, :root .page .hb-c {
+  background: linear-gradient(180deg, var(--gl-1s), transparent 50%), var(--gl-1) !important; backdrop-filter: var(--gl-blur) !important; -webkit-backdrop-filter: var(--gl-blur) !important;
+  border: 1px solid var(--gl-edge) !important; border-radius: var(--gl-r) !important; box-shadow: var(--gl-shadow) !important; }
+:root .page .pult-g { min-height: 72px !important; padding: 9px 12px !important; }
+:root .page .pult-g .v { font-size: 20px !important; }
+:root .page .pult-hero { padding: 12px 14px 10px !important; }
+:root .page .pult-g:hover, :root .page .ph-card:hover { border-color: var(--gl-edge-hi) !important; }
+:root .page .hb-c { background: var(--gl-2) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 6px 9px !important; }
+:root .page .pult-hero::after, :root .page .pult-g::after, :root .page .ph-card::after { display: none !important; }
+:root .page .hold-note { background: var(--gl-2); border: 1px solid var(--gl-edge); border-inline-start: 2px solid var(--nox-hold); border-radius: var(--gl-r2); padding: 6px 10px; font-size: 12px; margin: 6px 0 0; color: var(--nox-text-dim); }
+:root .page .at-card { padding: 9px 11px !important; gap: 3px !important; }
+:root .page .at-card:hover { transform: none; box-shadow: inset 0 1px 0 var(--gl-hi) !important; }
+:root .page .ph-card .ph-b { padding: 8px 10px; }
+:root .page wa-tab-group::part(base), :root .page wa-tab-group::part(nav) { border-color: var(--gl-edge); }
+.lf { margin-top: 10px; }
+.lf-g { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); }
+.lf-c { display: grid; gap: 2px; align-content: start; }.lf-c b { font: 600 15px var(--nox-font-mono); color: var(--gl-amber); overflow-wrap: anywhere; }.lf-c .dim { font-size: 11px; line-height: 1.3; }
+}

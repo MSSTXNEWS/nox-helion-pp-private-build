@@ -1,0 +1,290 @@
+/* NOX · Дизайнер-2 · «Затмение»: режимы схемы (day/kino/oled), HUD-скобки, Резонанс A/B/C (рельсы), Пульт, nox-cascade.
+   ВСЁ внутри @layer d2. Существующий CSS эталона не в слоях, поэтому где нужно перебить его значения — используется !important (в слое он сильнее нормальных незаложенных правил).
+   Токены tokens.css НЕ переопределяются в корне: режимы меняют только производные (--nox-bg/-text/-accent…) при data-nox-scheme. 6 палитр миров не тронуты. */
+@layer d2 {
+
+/* ===== 1. РЕЖИМЫ СХЕМЫ (ВО-19: дефолт = «Свет»; значения токенов — в tokens.css «СИНТЕЗ-М»; здесь только производные компонентов) ===== */
+/* Свет: материалы-кнопки светлые, без стеклянного блюра; сцена — без invert/hue-rotate (§10.1), тёплое пятно ≤ 8% */
+:root:not([data-nox-scheme]), :root[data-nox-scheme="day"], :root[data-nox-scheme="light"] {
+  --wa-color-brand-on-loud: var(--on-accent);
+  --mat-bg: var(--s-1) !important; --mat-bd: var(--line-strong) !important;
+  --mat-hi: 0 0 0 0 transparent !important; --mat-glow: 0 0 0 0 transparent !important; --mat-text: var(--text) !important; --mat-blur: 0px !important;
+}
+:root:not([data-nox-scheme]) #scene, :root[data-nox-scheme="day"] #scene, :root[data-nox-scheme="light"] #scene { opacity: 0 !important; }
+@media (max-width: 900px) { :root:not([data-nox-scheme]) #scene, :root[data-nox-scheme="day"] #scene { opacity: 0 !important; } }
+:root:not([data-nox-scheme]) .vignette, :root[data-nox-scheme="day"] .vignette { display: none !important; }
+:root:not([data-nox-scheme]) nox-topbar, :root[data-nox-scheme="day"] nox-topbar { background: var(--bar-bg) !important; border-bottom: 1px solid var(--line); backdrop-filter: var(--blur-bar); }
+:root:not([data-nox-scheme]) .tile, :root[data-nox-scheme="day"] .tile { background-image: none !important; background-color: var(--s-1) !important; }
+
+/* Кино: HUD-скобки циан (метки) + бронза; поверхности — из tokens.css */
+:root[data-nox-scheme="kino"] { --wa-color-brand-on-loud: var(--on-accent); }
+:root[data-nox-scheme="kino"] .panel::after, :root[data-nox-scheme="kino"] nox-chat .col::after { opacity: 1; --hud: oklch(.82 .13 205 / .85); --hud-l: 14px; }
+:root[data-nox-scheme="oled"] body { background: #000; }
+:root[data-nox-scheme="oled"] .vignette { opacity: .25; }
+
+/* ===== 2. HUD-СКОБКИ «Затмение» (4 угла, 1 px; ничего не анимируется, hitbox не меняется) ===== */
+.page .panel, nox-chat .col, .ph-card, .pult-hero, .pult-g { position: relative; }
+.page .panel::after, nox-chat .col::after, .ph-card::after, .pult-hero::after, .pult-g::after {
+  content: ""; position: absolute; inset: 6px; pointer-events: none; border-radius: 2px; opacity: .6;
+  --hud: var(--nox-line-strong); --hud-l: 10px;
+  background:
+    linear-gradient(var(--hud), var(--hud)) 0 0 / var(--hud-l) 1px no-repeat, linear-gradient(var(--hud), var(--hud)) 0 0 / 1px var(--hud-l) no-repeat,
+    linear-gradient(var(--hud), var(--hud)) 100% 0 / var(--hud-l) 1px no-repeat, linear-gradient(var(--hud), var(--hud)) 100% 0 / 1px var(--hud-l) no-repeat,
+    linear-gradient(var(--hud), var(--hud)) 0 100% / var(--hud-l) 1px no-repeat, linear-gradient(var(--hud), var(--hud)) 0 100% / 1px var(--hud-l) no-repeat,
+    linear-gradient(var(--hud), var(--hud)) 100% 100% / var(--hud-l) 1px no-repeat, linear-gradient(var(--hud), var(--hud)) 100% 100% / 1px var(--hud-l) no-repeat;
+}
+/* заголовок колонки/панели = HUD-метка */
+nox-chat .col-t, .pult-k { font-family: var(--nox-font-mono); letter-spacing: .14em; }
+
+/* ===== 3. РЕЗОНАНС: переключатель компоновки A/B/C + рельсы ===== */
+.d2-lay { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid var(--nox-line); background: var(--s-2); flex: none; }
+.d2-lay[data-float] { position: absolute; right: 14px; top: 8px; z-index: 12; }
+.d2-lay button { all: unset; cursor: pointer; box-sizing: border-box; min-width: 30px; min-height: 28px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font: 700 12px var(--nox-font-mono); color: var(--nox-text-dim); }
+.d2-lay button:hover { color: var(--nox-text); background: var(--nox-accent-soft); }
+.d2-lay button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent-fill); }
+.d2-lay button:focus-visible { outline: 2px solid var(--nox-accent); outline-offset: 2px; }
+@media (max-width: 1179px) { .d2-lay { display: none; } }
+/* A: плотный — боковые колонки вровень, шапки-HUD */
+:root:not([data-nox-layout="b"]):not([data-nox-layout="c"]) nox-chat .col-h { background: linear-gradient(90deg, var(--nox-accent-soft), transparent 70%); }
+/* B: кинематограф — рельсы не создают blur (≤2 blur-слоя: центр + бабблы), подпись колонки виднее при наведении */
+:root[data-nox-layout="b"] nox-chat .cluster .col { backdrop-filter: none; }
+:root[data-nox-layout="b"] nox-chat .col-chat::after { --hud: var(--nox-accent); opacity: .8; }
+/* C: фокус на диалоге — рельсы сжаты в тонкие плашки */
+:root[data-nox-layout="c"] nox-chat .cluster .col { backdrop-filter: none; opacity: .86; }
+:root[data-nox-layout="c"] nox-chat .col-chat::after { --hud: var(--nox-accent); opacity: .85; }
+
+/* ===== 4. NOX-CASCADE «Как думал» (стадии A→B→C→D→V→E; только из реального каскада) ===== */
+nox-cascade { display: block; margin-top: 6px; }
+nox-cascade[hidden] { display: none; }
+nox-cascade .cs-b { all: unset; cursor: pointer; box-sizing: border-box; min-height: 28px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--nox-line); border-radius: 8px; font: 600 11px var(--nox-font-mono); letter-spacing: .08em; color: var(--nox-text-dim); }
+nox-cascade .cs-b:hover, nox-cascade .cs-b[aria-expanded="true"] { color: var(--nox-text); border-color: var(--nox-line-strong); }
+nox-cascade .cs-b:focus-visible { outline: 2px solid var(--nox-accent); outline-offset: 2px; }
+nox-cascade .cs-r { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+nox-cascade .cs-r[hidden] { display: none; }
+nox-cascade .cs-s { border: 1px solid var(--nox-line); border-radius: 8px; padding: 6px 7px; background: var(--nox-surface-2); min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+nox-cascade .cs-s b { font: 700 12px var(--nox-font-mono); color: var(--nox-text); }
+nox-cascade .cs-s i { font: normal 10px var(--nox-font-mono); letter-spacing: .06em; color: var(--nox-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nox-cascade .cs-s u { text-decoration: none; font: 10.5px var(--nox-font-mono); color: var(--nox-text-dim); }
+nox-cascade .cs-s[data-st="done"] { border-color: var(--nox-line-strong); box-shadow: inset 0 -2px 0 var(--nox-accent); }
+nox-cascade .cs-s[data-st="run"] { border-color: var(--nox-accent); box-shadow: var(--nox-glow); }
+nox-cascade .cs-s[data-st="fail"] { border-color: var(--nox-bad); box-shadow: inset 0 -2px 0 var(--nox-bad); }
+nox-cascade .cs-s[data-st="skip"], nox-cascade .cs-s[data-st="na"] { opacity: .55; border-style: dashed; }
+nox-cascade .cs-src { margin: 6px 0 0; font: 10.5px var(--nox-font-mono); color: var(--nox-text-dim); }
+
+/* ===== 5. ПУЛЬТ (E-08): герой-тело + ≤6 gauge + sparkline. Только реальные данные; нет данных → «н/д», дуга не рисуется ===== */
+.pult { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 14px; margin-bottom: 14px; align-items: stretch; }
+@media (max-width: 860px) { .pult { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .pult-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pult-hero { display: grid; place-items: center; gap: 6px; padding: 18px 16px 14px; border-radius: var(--nox-radius); border: var(--nox-edge); background: var(--nox-surface); text-align: center; }
+.pult-k { font-size: 10.5px; color: var(--nox-text-dim); text-transform: uppercase; }
+.pult-ring { width: 168px; height: 168px; }
+.pult-ring .tr { fill: none; stroke: var(--nox-line); stroke-width: 6; }
+.pult-ring .ar { fill: none; stroke: var(--nox-accent); stroke-width: 6; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .8s var(--nox-ease, ease); filter: drop-shadow(0 0 6px var(--nox-accent)); }
+.pult-ring[data-st="HOLD"] .ar { stroke: var(--nox-hold); filter: none; } .pult-ring[data-st="FAIL"] .ar { stroke: var(--nox-bad); } .pult-ring[data-st="OFFLINE"] .ar, .pult-ring[data-st="NA"] .ar { stroke: var(--nox-na); filter: none; }
+.pult-ring text { fill: var(--nox-text); font: 700 26px var(--nox-font-mono); text-anchor: middle; }
+.pult-ring .sub { font: 500 10.5px var(--nox-font-mono); fill: var(--nox-text-dim); letter-spacing: .1em; }
+.pult-ring[data-tick="1"] .ar { animation: pultTick .9s ease-out 1; }
+@keyframes pultTick { 0% { stroke-width: 11; } 100% { stroke-width: 6; } }
+.pult-seal { font: 600 12px var(--nox-font-mono); letter-spacing: .08em; color: var(--nox-text-dim); }
+.pult-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; }
+.pult-g { border: var(--nox-edge); border-radius: var(--nox-radius); background: var(--nox-surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-height: 92px; }
+.pult-g .v { font: 700 24px var(--nox-font-mono); font-variant-numeric: tabular-nums; color: var(--nox-text); }
+.pult-g .v small { font-size: 11px; font-weight: 500; color: var(--nox-text-dim); margin-inline-start: 3px; }
+.pult-g[data-na="1"] .v { color: var(--nox-na); }
+.pult-g .bar { height: 3px; border-radius: 2px; background: var(--nox-line); overflow: hidden; margin-top: auto; }
+.pult-g .bar i { display: block; height: 100%; background: var(--nox-accent); width: 0; transition: width .6s var(--nox-ease, ease); }
+.pult-g .src { font: 10px var(--nox-font-mono); color: var(--nox-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pult-spark { grid-column: 1 / -1; border: var(--nox-edge); border-radius: var(--nox-radius); background: var(--nox-surface); padding: 10px 14px 6px; }
+.pult-spark .u { min-height: 80px; }
+.pult-spark .u .u-legend { display: none; }
+.pult-live { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 11px var(--nox-font-mono); color: var(--nox-text-dim); }
+:root[data-nox-reduce="1"] .pult-ring[data-tick="1"] .ar { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pult-ring[data-tick="1"] .ar { animation: none; } .pult-ring .ar, .pult-g .bar i { transition: none; } }
+
+/* ===== 6. ТЕМЫ в настройках (THEME-06…08 плитки) и конструктор ===== */
+.d2-sw { display: flex; height: 28px; border-radius: 8px; overflow: hidden; margin-bottom: 10px; border: 1px solid oklch(.5 0 0 / .35); }
+.d2-sw i { flex: 1; }
+.d2-sw i:nth-child(1) { flex: 2; }
+.d2-recipe { display: grid; gap: 8px; }
+.d2-recipe pre { margin: 0; padding: 10px; border-radius: 8px; border: 1px dashed var(--nox-line-strong); background: var(--nox-bg); font: 12px/1.5 var(--nox-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 190px; overflow: auto; }
+
+/* ===== 7. Каркас студий: единая шапка (локально/HOLD) и фокус-корона ===== */
+.page-h nox-state { align-self: center; }
+:where(button, a, [tabindex], wa-button, wa-switch, wa-slider, wa-input):focus-visible { outline-offset: 2px; }
+}
+
+/* ===== 8. ПРЕМИУМ-ПРОХОД v3 (Дизайнер-2, 2026-12-10): МИНИМАЛИЗМ + ПРЕМИУМ (бронза/янтарь) + УРБАНИЗМ.
+   Плотные чистые поверхности (solid монолит), тонкая бронзовая линия, без blur/мутной прозрачности/дешёвого градиента, без двойных рамок.
+   Только добавление: токены tokens.css не переопределяются; свои значения — --d2-* (по схемам ниже). ⛔OWNER: дефолтную тему/шрифт не трогаем. ===== */
+@layer d2 {
+:root {
+  --d2-void: var(--core-void, #050506); --d2-slab: var(--s-1); --d2-slab-2: var(--s-2); --d2-in: var(--s-2);
+  --d2-line: var(--line); --d2-line-hi: var(--accent); --d2-r: var(--r-2); --d2-rc: var(--r-1);
+  --d2-bronze: var(--accent); --d2-amber: var(--accent-text); --d2-hud: var(--hud); --d2-rim: var(--text);
+  --wa-form-control-background-color: var(--d2-in) !important;
+  --wa-form-control-border-color: var(--line-strong) !important;
+  --wa-border-radius-m: var(--d2-r); --wa-border-radius-l: var(--d2-r);
+}
+:root[data-nox-scheme="kino"], :root[data-nox-scheme="oled"] { --d2-amber: var(--accent-fill); --d2-line: var(--accent-line); }
+
+/* --- поверхности: solid + 1px линия; HUD-скобки (двойная рамка) убраны, остаются только в «Кино» --- */
+.page .panel, nox-chat .col, nox-chat .ch-drawer .col, .ph-card, .pult-hero, .pult-g, .pult-spark, .cs-panel, .cs-reader, .bk-view, .msg.mon, .cs-composer,
+button.tile, .at-card, .bd-col, nox-mini .mn-panel, .wow-item, .gx-stage {
+  background: var(--d2-slab) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--d2-line) !important; border-radius: var(--d2-rc) !important; box-shadow: var(--shadow-1) !important;
+}
+.page .panel { padding: 12px 14px !important; }
+.page .panel::after, nox-chat .col::after, .ph-card::after, .pult-hero::after, .pult-g::after { display: none !important; }
+:root[data-nox-scheme="kino"] .page .panel::after, :root[data-nox-scheme="kino"] nox-chat .col::after { display: block !important; }
+nox-chat .col-chat { background: transparent !important; }   /* центр: солнце сцены остаётся видно; читаемость — solid-пузыри */
+nox-chat .col-h { background: none !important; padding: 8px 12px !important; }
+nox-chat .col-t, .pult-k, .cs-h2, .th-g { font: 600 10px var(--nox-font-mono) !important; letter-spacing: .16em !important; color: var(--d2-bronze) !important; }
+nox-chat .col-b { padding: 8px 10px !important; gap: 6px !important; }
+nox-chat .chat-h { padding: 8px 12px !important; }
+nox-chat .composer { padding: 8px 12px 10px !important; gap: 6px !important; }
+
+/* --- сообщения: плотные пузыри --- */
+nox-chat .bub { border: 1px solid var(--d2-line) !important; border-radius: var(--d2-r) !important; backdrop-filter: none !important; box-shadow: none !important; }
+nox-chat .assistant .bub { background: var(--d2-slab) !important; }
+nox-chat .user .bub { background: var(--d2-slab-2) !important; border-color: var(--d2-line-hi) !important; }
+nox-chat .msg.crown .bub { animation: none !important; box-shadow: none !important; border-color: var(--d2-line-hi) !important; }
+nox-chat .code-box, nox-chat .mermaid-host, nox-chat .vc-p { background: var(--d2-in) !important; border-color: var(--d2-line) !important; border-radius: var(--d2-r) !important; }
+nox-chat .inwrap textarea, nox-chat .inwrap .ghost { border: 1px solid var(--d2-line) !important; border-radius: var(--d2-r) !important; }
+nox-chat .inwrap .ghost { background: var(--d2-in) !important; }
+nox-chat .inwrap textarea:focus { border-color: var(--d2-line-hi) !important; box-shadow: none !important; }
+nox-chat .sel-pop, nox-chat .drafts[open] .dr-list { background: var(--d2-slab) !important; border-color: var(--d2-line) !important; box-shadow: none !important; }
+nox-chat .th[aria-current="true"] { background: var(--d2-slab-2) !important; box-shadow: inset 2px 0 var(--d2-amber) !important; }
+nox-chat .cmd-out { border-radius: var(--d2-r); border-color: var(--d2-line); }
+
+/* --- кнопки: solid, без градиента/блюра/подъёма; primary = бронза --- */
+wa-button:not([appearance="plain"]):not(.tb-stop):not(.nx-btn):not(.dk-btn)::part(base), .mat-btn, nox-chat .cb-btn, .hm-b {
+  background: var(--d2-slab-2) !important; background-image: none !important; border: 1px solid var(--d2-line) !important; border-radius: var(--d2-r) !important;
+  box-shadow: none !important; backdrop-filter: none !important; transform: none !important; filter: none !important; color: var(--nox-text) !important;
+  min-height: 44px !important; font-weight: 600; letter-spacing: .01em;
+}
+wa-button:not([appearance="plain"]):not(.tb-stop):not(.nx-btn):not(.dk-btn):hover::part(base), .mat-btn:hover, nox-chat .cb-btn:hover { border-color: var(--d2-line-hi) !important; background: var(--d2-slab-2) !important; transform: none !important; filter: none !important; }
+wa-button[variant="brand"]:not([appearance="plain"])::part(base) { background: var(--accent-fill) !important; border-color: var(--accent-fill) !important; color: var(--on-accent) !important; }
+wa-button[variant="brand"]:not([appearance="plain"]):hover::part(base) { background: var(--accent-text) !important; border-color: var(--accent-text) !important; }
+wa-button[disabled]:not(.tb-stop)::part(base) { opacity: .45; filter: none !important; }
+wa-button[variant="danger"]:not([appearance="plain"])::part(base) { border-color: var(--nox-bad) !important; }
+@media (pointer: coarse) { wa-button:not([appearance="plain"]):not(.tb-stop):not(.nx-btn):not(.dk-btn)::part(base), .mat-btn { min-height: 44px !important; } }
+nox-chat .cmd-list { gap: 4px !important; } nox-chat .cmd-list wa-button::part(base) { min-height: 34px !important; justify-content: flex-start; }
+.cs-prof wa-button::part(base), .cs-cact wa-button::part(base) { min-height: 36px !important; }
+
+/* --- плитки (миры/цвета/режимы): solid, выбранная = янтарная линия --- */
+button.tile { padding: 10px 12px !important; transition: border-color .15s; }
+.tile:hover { transform: none !important; box-shadow: none !important; border-color: var(--d2-line-hi) !important; }
+.tile[aria-pressed="true"], .ph-card[aria-pressed="true"] { box-shadow: none !important; border-color: var(--d2-amber) !important; }
+.tile .sw { height: 10px !important; margin-bottom: 8px !important; border-radius: 2px !important; }
+.tile small { font-size: 11.5px; }
+.d2-sw { height: 10px !important; border-radius: 2px !important; border: 0 !important; }
+
+/* --- Persona Hub: монолит + тонкая линия оттенка; без градиентов и наклона --- */
+.ph-grid { perspective: none !important; gap: 10px !important; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)) !important; }
+.ph-card { transform: none !important; }
+.ph-card:hover, .ph-card:focus-visible { border-color: var(--d2-line-hi) !important; }
+.ph-ph { height: 84px !important; background: var(--d2-slab-2) !important; border-bottom: 1px solid var(--d2-line); }
+.ph-ph b { transform: none !important; font-size: 40px !important; color: oklch(.82 .09 var(--ph-h)) !important; }
+.ph-ph i { display: none !important; }
+.ph-b { padding: 8px 12px 10px !important; gap: 4px !important; } .ph-b h2 { font-size: 15px !important; }
+
+/* --- Консилиум --- */
+.cs-cap { background: var(--d2-slab-2) !important; border: 1px solid var(--d2-line) !important; border-radius: var(--d2-r) !important; padding: 8px 12px !important; }
+.cs-capn { text-shadow: none !important; font-size: 30px !important; color: var(--d2-amber) !important; }
+.cs-limit, .hold-note { background: var(--d2-slab-2) !important; border-inline-start: 2px solid var(--nox-hold) !important; border-radius: 0 var(--d2-r) var(--d2-r) 0 !important; }
+.pw { background: var(--d2-in) !important; border-radius: var(--d2-r) !important; }
+.pw[data-st="run"], .pw[aria-current="step"] { background: var(--d2-slab-2) !important; box-shadow: none !important; border-color: var(--d2-line-hi) !important; }
+.fin { box-shadow: none !important; border-color: var(--d2-line-hi) !important; border-radius: var(--d2-r) !important; }
+.msg.user { background: var(--d2-slab-2) !important; border-color: var(--d2-line-hi) !important; border-radius: var(--d2-r) !important; }
+.mc { border-radius: var(--d2-r) !important; background: var(--d2-in); }
+.cs-orb { box-shadow: none !important; animation: none !important; width: 56px !important; height: 56px !important; }
+.cs-empty h2 { font-size: 16px !important; margin: 8px 0 4px !important; }
+.cs-sub { display: none; }
+.cs-h h1 { font-size: 18px !important; }
+.cs-sw { gap: 6px !important; }
+.cs-json pre, .md pre, .d2-recipe pre { background: var(--d2-in) !important; border-radius: var(--d2-r) !important; }
+
+/* --- Пульт --- */
+.pult-ring .ar { filter: none !important; stroke-width: 4; } .pult-ring .tr { stroke-width: 4; }
+.pult-ring[data-tick="1"] .ar { animation: none !important; }
+.pult-hero { padding: 10px 12px !important; } .pult-ring { width: 120px !important; height: 120px !important; }
+.pult-g { min-height: 70px !important; padding: 8px 12px !important; } .pult-g .v { font-size: 20px !important; }
+.pult-grid, .pult { gap: 8px !important; }
+
+/* --- каркас страниц: компактная шапка --- */
+.page-h { margin: 6px 0 10px !important; gap: 10px !important; }
+.page-h h1 { font-size: clamp(18px, 2vw, 24px) !important; letter-spacing: .01em; }
+.page-h .dim { font-size: 12px; }
+.panel h2, .panel h3 { font-size: 14px; }
+.panel > p.dim, .panel > .dim:not(:first-child) { font-size: 12px; }
+.grid { gap: 8px !important; }
+.page .panel + .panel { margin-top: 8px; }
+
+/* --- формы --- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea, .wow-in {
+  background: var(--d2-in); border: 1px solid var(--d2-line); border-radius: var(--d2-r); color: var(--nox-text);
+}
+input[type="file"]::file-selector-button { background: var(--d2-slab-2); color: var(--nox-text); border: 1px solid var(--d2-line); border-radius: var(--d2-r); padding: 6px 10px; margin-inline-end: 8px; cursor: pointer; }
+wa-input::part(base), wa-textarea::part(base), wa-select::part(combobox) { background: var(--d2-in) !important; border-color: var(--d2-line) !important; border-radius: var(--d2-r) !important; box-shadow: none !important; }
+.wow-item { padding: 6px 10px !important; } .wow-item[aria-current="true"] { border-color: var(--d2-amber) !important; background: var(--d2-slab-2) !important; }
+.d2-lay { background: var(--d2-in) !important; border-color: var(--d2-line) !important; }
+.d2-lay button[aria-pressed="true"] { background: var(--accent-fill) !important; color: var(--on-accent) !important; }
+nox-cascade .cs-s { background: var(--d2-in) !important; border-radius: var(--d2-r) !important; }
+nox-cascade .cs-s[data-st="run"] { box-shadow: none !important; }
+:root[data-nox-layout="c"] nox-chat .cluster .col { opacity: 1 !important; }
+.page .panel > h2[style], .page section.panel > h2 { font-size: 14px !important; margin: 0 0 4px !important; letter-spacing: .02em; }
+.page section.panel[style*="margin-top"], .page .panel[style*="margin-top"] { margin-top: 8px !important; }
+.hold-note { font-size: 12.5px; padding: 6px 12px !important; }
+.cs-sw wa-switch + .dim, .cs-sw .dim { font-size: 11px; margin: -2px 0 2px; }
+/* ===== 9. ЕЩЁ 4 РЕЖИМА СХЕМЫ: Бронза, Глубокий космос, Рассвет, Неон-HUD (дефолт — HOLD владельца) ===== */
+:root[data-nox-scheme="bronze"], :root[data-nox-scheme="bronze"] [data-nox-world] {
+  --nox-bg: oklch(.14 .02 60) !important; --nox-surface: #14100c !important; --nox-surface-2: #1c1610 !important;
+  --nox-text: oklch(.94 .03 75) !important; --nox-text-dim: oklch(.76 .04 70) !important; --nox-accent: oklch(.72 .12 62) !important;
+  --nox-accent-2: oklch(.72 .12 calc(62 + 25)) !important; --nox-accent-soft: oklch(.72 .12 62 / .14) !important;
+  --nox-line: rgba(198,131,60, .22) !important; --nox-line-strong: oklch(.72 .12 62 / .55) !important; --nox-glow: none !important;
+  --wa-color-brand-on-loud: oklch(.14 .02 60) !important;
+}
+:root[data-nox-scheme="bronze"] { --d2-slab: #14100c; --d2-slab-2: #1c1610; --d2-in: #0e0b08; --d2-line: rgba(198,131,60, .34); --d2-line-hi: rgba(198,131,60, .8); --d2-bronze: oklch(.72 .12 62); --d2-amber: oklch(.78 .12 62); }
+
+:root[data-nox-scheme="deep"], :root[data-nox-scheme="deep"] [data-nox-world] {
+  --nox-bg: oklch(.12 .03 265) !important; --nox-surface: #0d0f1c !important; --nox-surface-2: #141828 !important;
+  --nox-text: oklch(.94 .015 265) !important; --nox-text-dim: oklch(.75 .03 265) !important; --nox-accent: oklch(.75 .14 280) !important;
+  --nox-accent-2: oklch(.75 .14 calc(280 + 25)) !important; --nox-accent-soft: oklch(.75 .14 280 / .14) !important;
+  --nox-line: rgba(140,150,255, .22) !important; --nox-line-strong: oklch(.75 .14 280 / .55) !important; --nox-glow: none !important;
+  --wa-color-brand-on-loud: oklch(.14 .02 265) !important;
+}
+:root[data-nox-scheme="deep"] { --d2-slab: #0d0f1c; --d2-slab-2: #141828; --d2-in: #080a14; --d2-line: rgba(140,150,255, .34); --d2-line-hi: rgba(140,150,255, .8); --d2-bronze: oklch(.75 .14 280); --d2-amber: oklch(.81 .14 280); }
+
+:root[data-nox-scheme="dawn"], :root[data-nox-scheme="dawn"] [data-nox-world] {
+  --nox-bg: oklch(.16 .03 15) !important; --nox-surface: #1a1114 !important; --nox-surface-2: #241719 !important;
+  --nox-text: oklch(.95 .02 40) !important; --nox-text-dim: oklch(.78 .04 30) !important; --nox-accent: oklch(.78 .14 40) !important;
+  --nox-accent-2: oklch(.78 .14 calc(40 + 25)) !important; --nox-accent-soft: oklch(.78 .14 40 / .14) !important;
+  --nox-line: rgba(255,140,110, .22) !important; --nox-line-strong: oklch(.78 .14 40 / .55) !important; --nox-glow: none !important;
+  --wa-color-brand-on-loud: oklch(.14 .02 15) !important;
+}
+:root[data-nox-scheme="dawn"] { --d2-slab: #1a1114; --d2-slab-2: #241719; --d2-in: #120b0d; --d2-line: rgba(255,140,110, .34); --d2-line-hi: rgba(255,140,110, .8); --d2-bronze: oklch(.78 .14 40); --d2-amber: oklch(.84 .14 40); }
+
+:root[data-nox-scheme="neon"], :root[data-nox-scheme="neon"] [data-nox-world] {
+  --nox-bg: oklch(.1 .02 300) !important; --nox-surface: #0e0a14 !important; --nox-surface-2: #171021 !important;
+  --nox-text: oklch(.95 .02 320) !important; --nox-text-dim: oklch(.76 .05 310) !important; --nox-accent: oklch(.8 .22 330) !important;
+  --nox-accent-2: oklch(.8 .22 calc(330 + 25)) !important; --nox-accent-soft: oklch(.8 .22 330 / .14) !important;
+  --nox-line: rgba(255,70,200, .22) !important; --nox-line-strong: oklch(.8 .22 330 / .55) !important; --nox-glow: none !important;
+  --wa-color-brand-on-loud: oklch(.14 .02 300) !important;
+}
+:root[data-nox-scheme="neon"] { --d2-slab: #0e0a14; --d2-slab-2: #171021; --d2-in: #09060f; --d2-line: rgba(255,70,200, .34); --d2-line-hi: rgba(255,70,200, .8); --d2-bronze: oklch(.8 .22 330); --d2-amber: oklch(.86 .22 330); }
+/* ===== 10. <nox-suggest> советник команд: одна строка чипов, solid, без переноса (скролл внутри) ===== */
+nox-suggest { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
+nox-suggest .sg-r { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 1px 0; }
+nox-suggest .sg-r::-webkit-scrollbar { display: none; }
+nox-suggest .sg-c { all: unset; cursor: pointer; box-sizing: border-box; flex: none; min-height: 26px; padding: 0 7px; display: inline-flex; align-items: center; border: 1px solid var(--d2-line); border-radius: var(--d2-r); background: var(--d2-slab-2); color: var(--nox-text); font: 600 11.5px var(--nox-font-body); white-space: nowrap; }
+nox-suggest .sg-c:hover { border-color: var(--d2-line-hi); }
+nox-suggest .sg-c:focus-visible { outline: 2px solid var(--d2-amber); outline-offset: 1px; }
+nox-suggest .sg-p { color: var(--nox-text-dim); font-weight: 500; }
+nox-suggest .sg-s { font-family: var(--nox-font-mono); color: var(--d2-amber); }
+nox-suggest .sg-d { flex: none; width: 1px; align-self: stretch; margin: 3px 4px; background: var(--d2-line); }
+nox-suggest .sg-n { font: 11px var(--nox-font-mono); color: var(--nox-text-dim); align-self: center; }
+nox-suggest .sg-src { flex: none; font: 9.5px var(--nox-font-mono); letter-spacing: .08em; color: var(--nox-text-dim); text-transform: uppercase; }
+@media (max-width: 760px) { nox-suggest .sg-src, nox-suggest .sg-p, nox-suggest .sg-d { display: none; } }
+@media (pointer: coarse) { nox-suggest .sg-c { min-height: 36px; } }
+nox-mini nox-suggest { margin-bottom: 6px; }
+}

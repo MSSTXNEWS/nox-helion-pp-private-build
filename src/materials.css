@@ -1,0 +1,43 @@
+/* NOX · 6 материалов кнопок × 12 атмосфер. Независимы от мира: html[data-nox-mat], html[data-nox-atm]. Пусто = авто (материал по миру, без атмосферы).
+   Только токены мира (--h, --nox-*, --w-*): цвет следует миру и 6 цветам. Применяется к кнопкам содержимого (wa-button, плитки), не к верхнему меню/пилюле. */
+:root{--mat-bg:var(--nox-accent-soft);--mat-bd:var(--nox-line-strong);--mat-hi:transparent;--mat-glow:none;--mat-blur:0px;--mat-text:var(--nox-text)}
+:root[data-nox-mat-eff="obsidian"],[data-mat-prev="obsidian"]{
+  --mat-bg:linear-gradient(180deg,oklch(.24 .03 var(--h)) 0,oklch(.12 .02 var(--h)) 100%);--mat-bd:oklch(.8 .1 var(--h) / .35);--mat-hi:inset 0 1px 0 oklch(1 0 0 / .22),inset 0 -8px 14px oklch(0 0 0 / .35);--mat-glow:0 0 14px -6px var(--nox-accent)}
+:root[data-nox-mat-eff="brass"],[data-mat-prev="brass"]{
+  --mat-bg:linear-gradient(135deg,oklch(.5 .09 80),oklch(.34 .07 70) 45%,oklch(.5 .1 85));--mat-bd:oklch(.82 .11 82 / .7);--mat-hi:inset 0 1px 0 oklch(.95 .08 88 / .5),inset 0 -2px 0 oklch(.2 .04 70 / .6);--mat-glow:none}
+:root[data-nox-mat-eff="pearl"],[data-mat-prev="pearl"]{
+  --mat-bg:linear-gradient(120deg,oklch(.4 .08 calc(var(--h) - 30) / .75),oklch(.5 .09 var(--h) / .6) 40%,oklch(.45 .09 calc(var(--h) + 50) / .75) 75%,oklch(.42 .08 calc(var(--h) + 100) / .7));--mat-bd:oklch(.92 .06 calc(var(--h) + 40) / .5);--mat-hi:inset 0 1px 0 oklch(1 0 0 / .4),inset 0 0 18px oklch(1 0 0 / .08);--mat-blur:6px}
+:root[data-nox-mat-eff="titanium"],[data-mat-prev="titanium"]{
+  --mat-bg:repeating-linear-gradient(90deg,oklch(.36 .01 260) 0 2px,oklch(.31 .012 260) 2px 4px),linear-gradient(180deg,oklch(.42 .01 260),oklch(.28 .01 260));--mat-bd:oklch(.7 .02 260 / .55);--mat-hi:inset 0 1px 0 oklch(1 0 0 / .25),inset 0 -1px 0 oklch(0 0 0 / .5);--mat-glow:none}
+:root[data-nox-mat-eff="glass"],[data-mat-prev="glass"]{
+  --mat-bg:oklch(1 0 0 / .08);--mat-bd:oklch(1 0 0 / .28);--mat-hi:inset 0 1px 0 oklch(1 0 0 / .35);--mat-blur:12px}
+:root[data-nox-mat-eff="ember"],[data-mat-prev="ember"]{--mat-bg:radial-gradient(ellipse at 50% 120%,oklch(.6 .22 calc(var(--h) - 8) / .7),oklch(.16 .03 var(--h)) 70%);--mat-bd:oklch(.78 .2 calc(var(--h) + 6) / .8);--mat-hi:inset 0 1px 0 oklch(1 .1 var(--h) / .3);--mat-glow:0 0 18px -2px oklch(.7 .22 var(--h) / .6)}
+wa-button:not(.nx-btn):not(.dk-btn):not([appearance="plain"])::part(base),.mat-btn{background:var(--mat-bg);border:1px solid var(--mat-bd);box-shadow:var(--mat-hi),var(--mat-glow);backdrop-filter:blur(var(--mat-blur));color:var(--mat-text);transition:transform .18s var(--nox-ease),box-shadow .2s,filter .2s}
+wa-button:not(.nx-btn):not(.dk-btn):not([appearance="plain"]):hover::part(base),.mat-btn:hover{filter:brightness(1.14);transform:translateY(-1px)}
+wa-button:not(.nx-btn):not(.dk-btn):not([appearance="plain"]):active::part(base),.mat-btn:active{transform:translateY(1px);filter:brightness(.92)}
+wa-button[disabled]:not(.nx-btn)::part(base){filter:grayscale(.8) brightness(.7);box-shadow:none}
+wa-button[variant="danger"]:not(.nx-btn)::part(base){border-color:var(--nox-bad)}
+.mat-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--nox-tap);padding:0 18px;border-radius:var(--nox-radius);font:600 13px var(--nox-font-body);cursor:default}
+
+/* ---------- 12 атмосфер: слой над сценой, под интерфейсом (pointer-events:none) ---------- */
+#atm{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s;mix-blend-mode:screen}
+:root[data-nox-atm] #atm{opacity:1}
+:root[data-nox-atm="haze"] #atm{background:radial-gradient(ellipse at 50% 100%,oklch(.55 .04 var(--h) / .38),transparent 65%),linear-gradient(180deg,oklch(.4 .02 var(--h) / .18),transparent 40%)}
+:root[data-nox-atm="dusk"] #atm{background:linear-gradient(180deg,oklch(.3 .14 calc(var(--h) + 250) / .4),oklch(.5 .17 calc(var(--h) + 20) / .26) 55%,transparent)}
+:root[data-nox-atm="dawn"] #atm{background:radial-gradient(ellipse at 50% 105%,oklch(.8 .14 70 / .5),oklch(.6 .12 20 / .25) 40%,transparent 70%)}
+:root[data-nox-atm="storm"] #atm{background:linear-gradient(180deg,oklch(.22 .03 255 / .55),transparent 70%);animation:atm-flash 9s infinite}
+:root[data-nox-atm="aurora"] #atm{background:linear-gradient(100deg,transparent 10%,oklch(.7 .18 160 / .22) 30%,oklch(.65 .2 300 / .2) 55%,transparent 80%);background-size:200% 100%;animation:atm-drift 22s linear infinite alternate;filter:blur(30px)}
+:root[data-nox-atm="embers"] #atm{background:radial-gradient(circle,oklch(.8 .2 55) 0 1.2px,transparent 1.6px) 0 0/90px 120px,radial-gradient(circle,oklch(.7 .22 35) 0 1px,transparent 1.5px) 40px 60px/130px 170px;animation:atm-rise 14s linear infinite;opacity:.55}
+:root[data-nox-atm="snow"] #atm{background:radial-gradient(circle,#fff 0 1.4px,transparent 2px) 0 0/110px 130px,radial-gradient(circle,#fff 0 1px,transparent 1.6px) 50px 70px/70px 90px;animation:atm-fall 18s linear infinite;opacity:.5}
+:root[data-nox-atm="void"] #atm{background:radial-gradient(ellipse at 50% 50%,transparent 20%,oklch(0 0 0 / .78) 85%);mix-blend-mode:multiply}
+:root[data-nox-atm="dust"] #atm{background:radial-gradient(circle,oklch(.8 .05 80 / .8) 0 .8px,transparent 1.2px) 0 0/60px 60px,linear-gradient(180deg,oklch(.5 .06 80 / .14),transparent);animation:atm-drift 40s linear infinite;opacity:.45}
+:root[data-nox-atm="neon"] #atm{background:linear-gradient(90deg,oklch(.6 .26 330 / .22),transparent 35%,transparent 65%,oklch(.7 .2 200 / .22))}
+:root[data-nox-atm="deep"] #atm{background:linear-gradient(180deg,oklch(.2 .08 235 / .45),oklch(.1 .06 250 / .7));mix-blend-mode:multiply}
+:root[data-nox-atm="sun"] #atm{background:radial-gradient(ellipse at 80% 0,oklch(.9 .15 85 / .45),transparent 55%)}
+@keyframes atm-flash{0%,92%,100%{opacity:.7}93%{opacity:1;filter:brightness(2.2)}95%{opacity:.7}97%{opacity:1;filter:brightness(1.8)}}
+@keyframes atm-drift{to{background-position:100% 0}}@keyframes atm-rise{to{background-position:0 -240px,40px -340px}}@keyframes atm-fall{to{background-position:30px 260px,60px 360px}}
+:root[data-nox-reduce="1"] #atm{animation:none!important}
+@media (prefers-reduced-motion:reduce){#atm{animation:none!important}}
+
+/* образцы атмосфер в настройках: те же слои, статично */
+:root{--ap-haze:radial-gradient(ellipse at 50% 100%,oklch(.55 .04 var(--h) / .6),transparent 70%);--ap-dusk:linear-gradient(180deg,oklch(.3 .14 calc(var(--h) + 250) / .8),oklch(.5 .17 calc(var(--h) + 20) / .5));--ap-dawn:radial-gradient(ellipse at 50% 105%,oklch(.8 .14 70 / .8),transparent 70%);--ap-storm:linear-gradient(180deg,oklch(.3 .04 255),transparent);--ap-aurora:linear-gradient(100deg,transparent 10%,oklch(.7 .18 160 / .6) 35%,oklch(.65 .2 300 / .55) 60%,transparent 90%);--ap-embers:radial-gradient(circle,oklch(.8 .2 55) 0 1.2px,transparent 1.6px) 0 0/22px 18px;--ap-snow:radial-gradient(circle,#fff 0 1.4px,transparent 2px) 0 0/20px 16px;--ap-void:radial-gradient(ellipse,transparent 20%,#000 90%);--ap-dust:radial-gradient(circle,oklch(.8 .05 80 / .8) 0 .8px,transparent 1.2px) 0 0/12px 12px;--ap-neon:linear-gradient(90deg,oklch(.6 .26 330 / .6),transparent 40%,transparent 60%,oklch(.7 .2 200 / .6));--ap-deep:linear-gradient(180deg,oklch(.2 .08 235),oklch(.1 .06 250));--ap-sun:radial-gradient(ellipse at 80% 0,oklch(.9 .15 85 / .8),transparent 60%)}

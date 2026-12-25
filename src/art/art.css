@@ -1,0 +1,5 @@
+/* NOX D3: превью шейдеров (Эффекты). Только токены темы. */
+.shc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.shc{margin:0;border:1px solid var(--line);border-radius:var(--r-1);overflow:hidden;background:var(--s-1)}
+.shc-v{height:160px;background:var(--s-3)}.shc figcaption{padding:10px 14px;color:var(--text)}
+.shc .dim{color:var(--text-2);font-size:13px;display:block}

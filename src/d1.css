@@ -1,0 +1,49 @@
+/* NOX · D-A: Совет в чате, вложения, вспомнить, артефакты 2.0, архив Совета, хранилище. Токены «Затмения»; без новых цветов. */
+@layer d2 {
+  .d1-b { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 10px; border: 1px solid var(--nox-line); border-radius: 8px; font: 12px/1 var(--nox-font-body); color: var(--nox-text-dim); }
+  .d1-b:hover:not(:disabled) { color: var(--nox-text); border-color: var(--nox-accent); }
+  .d1-b:disabled { opacity: .5; cursor: not-allowed; }
+  .d1-b:focus-visible, .d1-ref:focus-visible, .d1-tabs button:focus-visible { outline: 2px solid var(--nox-accent); outline-offset: 2px; }
+  .d1-dim { color: var(--nox-text-dim); font-size: 11px; }
+  .d1-hold { font-style: normal; font-size: 9px; padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--nox-hold) 25%, transparent); color: var(--nox-hold); }
+  .d1-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; }
+  .d1-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+  .d1-chip, .d1-badge { display: inline-flex; padding: 2px 8px; border: 1px solid var(--nox-line); border-radius: 999px; font-size: 11px; color: var(--nox-text); cursor: default; }
+  .d1-badge { border-color: var(--nox-line-strong); color: var(--nox-accent); }
+  .d1-council { margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--nox-line-strong); border-radius: 12px; background: var(--nox-surface); display: flex; flex-direction: column; gap: 8px; max-width: 100%; min-width: 0; }
+  .d1-council > header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .d1-voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px; }
+  .d1-voice { border: 1px solid var(--nox-line); border-radius: 8px; padding: 6px 8px; min-width: 0; font-size: 13px; }
+  .d1-voice summary { cursor: pointer; font-weight: 600; } .d1-voice.hit { box-shadow: 0 0 0 2px var(--nox-accent); }
+  .d1-voice .md { margin-top: 6px; max-height: 260px; overflow: auto; overflow-wrap: anywhere; }
+  .d1-verdict { border-inline-start: 3px solid var(--nox-accent); padding-inline-start: 10px; }
+  .d1-ref { all: unset; cursor: pointer; color: var(--nox-accent); font: 11px var(--nox-font-mono); text-decoration: underline dotted; } .d1-ref0 { color: var(--nox-text-dim); cursor: help; }
+  .d1-conf ul { margin: 4px 0 0 18px; padding: 0; font-size: 13px; } .d1-votes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .d1-dtxt { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 var(--nox-font-mono); max-height: 300px; overflow: auto; } .d1-dtxt .del { background: color-mix(in srgb, var(--nox-bad) 28%, transparent); text-decoration: line-through; } .d1-dtxt .ins { background: color-mix(in srgb, var(--nox-ok) 28%, transparent); }
+  .d1-block { border: 1px solid var(--nox-bad); background: color-mix(in srgb, var(--nox-bad) 16%, transparent); color: var(--nox-text); border-radius: 8px; padding: 8px 10px; } .d1-block b { color: var(--nox-bad); } .d1-block p { margin: 4px 0; }
+  .d1-disp { max-height: 320px; overflow: auto; } .d1-rep { padding: 4px 0; border-bottom: 1px solid var(--nox-line); font-size: 13px; overflow-wrap: anywhere; }
+  .d1-cores { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .d1-core summary { list-style: none; cursor: pointer; }
+  .d1-ctx { margin: 4px 0; font-size: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .d1-ctx progress { width: 140px; accent-color: var(--nox-accent); }
+  .d1-sug { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; margin-bottom: 6px; border: 1px solid var(--nox-line-strong); border-radius: 10px; font-size: 13px; } .d1-sug[hidden], .d1-att[hidden], .d1-recall[hidden], .d1-tip[hidden] { display: none !important; }
+  .d1-tip { position: fixed; z-index: 120; max-width: 280px; padding: 6px 9px; border-radius: 8px; background: var(--nox-bg); border: 1px solid var(--nox-line-strong); font-size: 12px; pointer-events: none; }
+  ::highlight(d1-tts) { background: color-mix(in srgb, var(--nox-accent) 35%, transparent); } ::highlight(d1-sup) { background: color-mix(in srgb, var(--nox-ok) 35%, transparent); }
+  .d1-att { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; } .d1-ac { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid var(--nox-line); border-radius: 8px; font-size: 12px; } .d1-ac b { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .d1-hold-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .d1-recall { margin-bottom: 6px; padding: 8px 10px; border: 1px solid var(--nox-line-strong); border-radius: 10px; max-height: 260px; overflow: auto; font-size: 13px; } .d1-recall > header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .d1-hit { padding: 6px 0; border-top: 1px solid var(--nox-line); overflow-wrap: anywhere; }
+  .d1-drop { outline: 2px dashed var(--nox-accent); outline-offset: -4px; }
+  nox-chat .d1-clip, nox-chat .d1-recb { width: 34px; height: 32px; }
+  /* артефакт 2.0 */
+  .rz-art .d1-art { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+  .d1-tabs { display: flex; gap: 4px; align-items: center; padding: 4px 0; } .d1-tabs button { all: unset; cursor: pointer; padding: 4px 10px; border-radius: 8px; font-size: 12px; color: var(--nox-text-dim); border: 1px solid transparent; } .d1-tabs button[aria-selected="true"] { color: var(--nox-text); border-color: var(--nox-line-strong); } .d1-tabs .mono { margin-inline-start: auto; }
+  .d1-pane { flex: 1; min-height: 220px; overflow: auto; border: 1px solid var(--nox-line); border-radius: 8px; } .d1-pane[hidden] { display: none; } .d1-pane .cm-editor { height: 100%; max-height: 60vh; font-size: 12px; } .d1-pane .cm-scroller { overflow: auto; }
+  .d1-vl { display: flex; flex-direction: column; } .d1-v { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--nox-line); } .d1-merge { max-height: 300px; overflow: auto; } .d1-merge .cm-mergeView { max-width: 100%; }
+  .d1-tb { border-collapse: collapse; font-size: 12px; width: 100%; } .d1-tb td, .d1-tb th { border: 1px solid var(--nox-line); padding: 3px 6px; text-align: start; }
+  .d1-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .d1-note { font-size: 13px; color: var(--nox-text-dim); } .d1-st { display: flex; flex-direction: column; gap: 10px; }
+  /* страница Консилиума */
+  .d1-cbtn { display: inline-flex; gap: 6px; margin: 6px 0; flex-wrap: wrap; } .d1-arch .d1-run { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--nox-line); font-size: 13px; }
+  @media (max-width: 760px) { .d1-voices { grid-template-columns: 1fr; } .d1-ac b { max-width: 140px; } }
+  @media (prefers-reduced-motion: reduce) { .d1-voice.hit { transition: none; } }
+}
+.d1-next { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 2px; }
+.d1-next .d1-b { max-width: 100%; text-align: left; white-space: normal; }

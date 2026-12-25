@@ -1,0 +1,104 @@
+/* NOX · c1.css (Каскад 1): единый вид полей/кнопок/чипов/секций для Видео, Конструктор, Юр, Архитектор, Избранное, Заметки, Доска, PC, Безопасность, Правда о сборке.
+   Только токены tokens.css (--s-*, --line, --accent, --r-1/--r-2/--r-pill); радиусы 22/14/999. Тач-цели ≥44 при coarse/узком экране. */
+.c1-root{display:grid;gap:14px;min-width:0}
+.c1-in,.c1-sel,.c1-ta{font:inherit;color:var(--text);background:var(--s-2);border:1px solid var(--line-strong);border-radius:var(--r-2);padding:8px 12px;min-height:40px;min-width:0;max-width:100%;box-sizing:border-box}
+.c1-ta{width:100%;resize:vertical;line-height:1.5}
+.c1-in:focus-visible,.c1-sel:focus-visible,.c1-ta:focus-visible,.c1-chip:focus-visible,.c1-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.c1-btn{font-weight:600;font-size:14px;line-height:1;font-family:inherit;color:var(--text);background:var(--s-1);border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:0 16px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.c1-btn:hover{background:var(--s-3)}
+.c1-btn[data-v=brand]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+.c1-btn[data-v=brand]:hover{filter:brightness(.94)}
+.c1-btn:disabled{opacity:.5;cursor:not-allowed}
+.c1-chip{font-weight:500;font-size:13px;line-height:1;font-family:inherit;color:var(--text-2);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 14px;min-height:36px;cursor:pointer}
+.c1-chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
+.c1-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.c1-bar .grow{flex:1 1 200px}
+.c1-sec{background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-1);padding:16px 18px;box-shadow:var(--shadow-1);min-width:0}
+.c1-sec>h2,.c1-sec>h3{margin:0 0 8px;font-size:16px}
+.c1-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));align-items:start}
+.c1-dim{color:var(--text-2);font-size:13px}.c1-mono{font-family:var(--nox-font-mono)}
+.c1-stat{display:flex;gap:14px;flex-wrap:wrap}.c1-stat b{font-size:22px;display:block}.c1-stat span{color:var(--text-2);font-size:12px}
+.c1-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.c1-item{background:var(--s-2);border:1px solid var(--line);border-radius:var(--r-2);padding:10px 12px;min-width:0}
+.c1-item[data-pin=true]{border-color:var(--accent)}
+.c1-pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.c1-tag{display:inline-block;font-weight:500;font-size:12px;line-height:1;font-family:inherit;color:var(--accent-text);background:var(--accent-soft);border-radius:var(--r-pill);padding:4px 10px}
+details.c1-det>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}
+.c1-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (pointer:coarse),(max-width:760px){.c1-in,.c1-sel,.c1-btn,.c1-chip,.c1-ta{min-height:44px}.c1-chip{padding:0 16px}}
+@media (forced-colors:active){.c1-btn,.c1-chip,.c1-in,.c1-sel,.c1-sec,.c1-item{border:1px solid CanvasText}.c1-chip[aria-pressed=true]{outline:2px solid Highlight}}
+
+/* ---- Видео: приведение нативных контролов к системе (поверх studios/translate.css) ---- */
+.vd-in{background:var(--s-2);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--r-2);padding:6px 10px;min-height:40px;font:inherit;box-sizing:border-box}
+.vd-sec input[type=range]{accent-color:var(--accent);height:28px;width:100%;margin:0}
+.vd-sec label.tr-note{display:grid;gap:2px}
+.c1-file{position:relative;display:block}.c1-file .c1-btn{width:100%;justify-content:center;box-sizing:border-box}.c1-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.c1-file:focus-within .c1-btn{outline:2px solid var(--accent);outline-offset:2px}
+.vd-clip{background:var(--s-2);border-color:var(--line);border-radius:var(--r-2)}.vd-clip[aria-current=true]{border-color:var(--accent);background:var(--accent-soft)}
+.vd-bar{background:var(--s-3)}.vd-bar i{background:var(--accent)}
+.vd-clip button,.vd-tt button{font:inherit;color:var(--text);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-2);min-width:40px;min-height:40px;cursor:pointer}
+.vd-blk{background:var(--s-3) center/cover;color:var(--text);border-color:var(--line-strong)}.vd-blk[aria-current=true]{outline-color:var(--accent)}
+.vd-blk i{background:var(--s-1);color:var(--text)}
+.vd-ruler{color:var(--text-2);border-color:var(--line)}
+.vd-tt1{background:var(--accent-soft);border-color:var(--accent)}
+.vd-vid{border-radius:var(--r-2)}
+.ws-drop{border:1px dashed var(--line-strong);border-radius:var(--r-2);padding:10px;text-align:center}.ws-drop[data-over=true]{border-color:var(--accent);background:var(--accent-soft)}
+@media (max-width:760px){.vd-clip button,.vd-tt button{min-width:44px;min-height:44px}}
+
+/* d2.css даёт .page .panel + .panel {margin-top:8px}: в сетках это сдвигает карточки — гасим для сеток и колонок доски */
+.page .c1-grid>.panel+.panel,.page .c1-grid>.card+.card,.page .c1-root>.panel+.panel,.page .bd-cols>.panel+.panel,.page .c1-grid>*+*{margin-top:0}
+
+/* Tiptap в заметках */
+.c1-tt{outline:none;min-height:70px;overflow-wrap:anywhere}.c1-tt p{margin:0 0 .4em}.c1-tt p.is-editor-empty:first-child::before{content:attr(data-placeholder);color:var(--text-3);float:left;height:0;pointer-events:none}
+.c1-tt ul[data-type=taskList],.c1-pre ul[data-type=taskList]{list-style:none;padding-left:4px}.c1-tt ul[data-type=taskList] li,.c1-pre ul[data-type=taskList] li{display:flex;gap:8px;align-items:flex-start}.c1-tt ul[data-type=taskList] li>label{flex:0 0 auto;padding-top:2px}
+.c1-pre p{margin:0 0 .4em}
+.c1-item[data-edge=top]{box-shadow:0 -3px 0 var(--accent)}.c1-item[data-edge=bottom]{box-shadow:0 3px 0 var(--accent)}
+
+/* Tabler-kit (.kit-t button{border-radius:0}) перебивает базовые правила — повышаем специфичность */
+:is(body,.kit-t) .c1-btn{border-radius:var(--r-pill);border:1px solid var(--line-strong);background:var(--s-1);color:var(--text);font-family:inherit}
+:is(body,.kit-t) .c1-btn:hover{background:var(--s-3)}
+:is(body,.kit-t) .c1-btn[data-v=brand]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+:is(body,.kit-t) .c1-chip{border-radius:var(--r-pill);border:1px solid var(--line);background:var(--s-1);color:var(--text-2);font-family:inherit}
+:is(body,.kit-t) .c1-chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
+:is(body,.kit-t) :is(.c1-in,.c1-sel,.c1-ta){border-radius:var(--r-2);background:var(--s-2);color:var(--text);border:1px solid var(--line-strong)}
+:is(body,.kit-t) .c1-item.c1-bar{border-radius:var(--r-2)}
+
+dialog.c1-dlg{border:1px solid var(--line-strong);border-radius:var(--r-1);background:var(--s-1);color:var(--text);padding:20px;width:min(480px,calc(100vw - 32px));box-shadow:var(--shadow-1)}dialog.c1-dlg::backdrop{background:rgba(16,20,32,.45)}
+.bd-card small[data-late=true]{color:var(--nox-bad)}
+
+/* Архитектор: перекрываем тёмные фолбэки встроенного <style> студии (специфичность выше) */
+.page .ar-in{background:var(--s-2);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--r-2);min-height:40px;padding:6px 12px}
+.page .ar-c span{border-color:var(--line);color:var(--text-2)}
+.page .ar-ok{color:color-mix(in oklch,var(--nox-ok) 45%,black)}.page .ar-no{color:color-mix(in oklch,var(--nox-warn) 40%,black)}
+.page .ar-l button{min-width:40px;min-height:40px;color:var(--text-2)}
+#arDag svg{max-width:100%;height:auto}
+progress{accent-color:var(--accent)}
+@media (pointer:coarse),(max-width:760px){.page .ar-in,.page .ar-l button{min-height:44px;min-width:44px}}
+
+/* Конструктор: холст/3D-подложка и шапка по токенам; тач-цели */
+.gx-stage{background:var(--s-2)}.gx-3d{background:var(--s-2)}
+.page.gx>.page-h,#view .page.gx.st>.page-h{background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-1);box-shadow:var(--shadow-1);padding:14px 20px;margin-bottom:12px}
+.page.gx .sfb-btn,.page.gx .wow-item{min-height:40px}
+@media (pointer:coarse),(max-width:760px){.page.gx .sfb-btn,.page.gx select,.page.gx .wow-item{min-height:44px}}
+
+:is(body,.kit-f,.kit-t) .c1-file input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;margin:0}
+/* мобайл 390: реестр коннекторов — карточками, поля форм — на всю ширину */
+@media (max-width:760px){
+  #p1bCon table,#p1bCon tbody,#p1bCon tr,#p1bCon td{display:block;width:100%}
+  #p1bCon thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #p1bCon tr{border:1px solid var(--line);border-radius:var(--r-2);padding:8px 12px;margin-bottom:8px}
+  #p1bCon td{border:0;padding:2px 0}
+  #lN{flex:1 1 100%!important;max-width:none!important}.input-group:has(#lN){flex-wrap:wrap}
+  #gxTitle{flex:1 1 100%!important}
+}
+#view progress{appearance:none;-webkit-appearance:none;height:8px;border:0;border-radius:var(--r-pill);background:var(--s-3);overflow:hidden}
+#view progress::-webkit-progress-bar{background:var(--s-3);border-radius:var(--r-pill)}
+#view progress::-webkit-progress-value{background:var(--accent);border-radius:var(--r-pill)}
+#view progress::-moz-progress-bar{background:var(--accent);border-radius:var(--r-pill)}
+
+/* Каскад 2: перетаскивание пальцем (избранное) и узлы конструктора на мобайле */
+.c1-drag{opacity:.7;box-shadow:0 6px 20px rgb(0 0 0/.18)}
+.c1-over{outline:2px solid var(--accent,var(--brand,currentColor));outline-offset:-2px}
+.fv-h{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+.c1-sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:55vh;overflow:auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:var(--s-1);border-top:1px solid var(--line-strong,var(--line));border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgb(0 0 0/.18);display:grid;gap:10px}
+.c1-sheet .c1-in,.c1-sheet .c1-btn{min-height:44px}
+@media (max-width:759px){.p1b-add a{display:inline-flex;align-items:center;min-height:44px}}

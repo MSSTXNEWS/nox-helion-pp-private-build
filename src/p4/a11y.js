@@ -1,0 +1,7 @@
+/* NOX · P4 DEF-120: текстовые зеркала графиков ECharts (W8-72) — для каждого графика в #view без зеркала добавляется скрытая таблица данных + role=img/aria-label. Идемпотентно, значений не выдумывает (берёт из option графика). */
+export function mirrorCharts(view) {
+  if (!window.echarts) return; view.querySelectorAll('[_echarts_instance_]:not([data-p4m])').forEach((el) => { const inst = window.echarts.getInstanceByDom(el); if (!inst) return; let o; try { o = inst.getOption(); } catch { return; } if (!o) return; el.dataset.p4m = '1';
+    const ser = (o.series || []).slice(0, 8), name = (o.title?.[0]?.text) || ser.map((s) => s.name).filter(Boolean).join(', ') || 'график'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'График: ' + name + '. Данные — в таблице ниже.');
+    const rows = []; ser.forEach((s) => { const d = (s.data || []).slice(0, 40); d.forEach((x, i) => { const v = Array.isArray(x) ? x.join('; ') : (x && typeof x === 'object' ? (x.name ? x.name + ': ' : '') + (Array.isArray(x.value) ? x.value.join('; ') : x.value) : x); rows.push(`<tr><td>${String(s.name ?? s.type ?? '')}</td><td>${i + 1}</td><td>${String(v)}</td></tr>`); }); });
+    const t = document.createElement('table'); t.className = 'sr-only'; t.setAttribute('aria-label', 'Данные графика: ' + name); t.innerHTML = '<thead><tr><th>Ряд</th><th>№</th><th>Значение</th></tr></thead><tbody>' + rows.join('') + '</tbody>'; el.after(t); });
+}

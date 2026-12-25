@@ -1,0 +1,65 @@
+/* NOX · дизайнер DB2: слой К2 (дизайн-система) + К8 (доступность). Только добавление; tokens.css/ds2 не трогаются.
+   Слой sfb объявлен раньше (code.css) → !important в нём правится прямо в src/lib/sfb.css; здесь — переменные и не-слойные правила. */
+
+/* ===== К2: sfb-страницы. Радиусы/отступы правятся в src/lib/sfb.css (слой sfb объявлен раньше моего — !important оттуда не перебить).
+   Здесь — только переменные (они не !important), чтобы светлая схема не получала тёмное стекло (контраст был 1.1–2.6). ===== */
+:root:not([data-nox-scheme]) .sfb, :root[data-nox-scheme="day"] .sfb, :root[data-nox-scheme="light"] .sfb {
+  --sfb-glass: var(--s-1); --sfb-in: var(--s-1); --sfb-line: var(--line-strong); --sfb-amber: var(--accent-text); --sfb-on: var(--on-accent);
+}
+/* прочие нестандартные радиусы (не-слойные источники) */
+/* flowbite-тема: --radius-base 10 / --radius 8 → 14 */
+:root .kit-f, :root .kit-f * { --radius-base: 14px; --radius: 14px; }
+:root .kit-f .ws-item, :root .kit-f .wow-item, :root .kit-f .ed-doc, :root .ws-item { border-radius: var(--r-2, 14px); }
+.ns-pill:first-child { background: var(--accent-fill, #c2410c); color: var(--on-accent, #fff); }   /* контраст: тёмный текст на рыжем = 3.9 */
+:root .kit-t .card-header:first-child { border-radius: var(--r-1, 22px) var(--r-1, 22px) 0 0; }
+
+/* ===== К2: утилиты вместо inline-style (значения кратны 4/8) ===== */
+.u-fs18 { font-size: 18px; } .u-fs22 { font-size: 22px; }
+.u-mt4 { margin-top: 4px; } .u-mt8 { margin-top: 8px; } .u-mt16 { margin-top: 16px; }
+.u-mb4 { margin-bottom: 4px; } .u-mb8 { margin-bottom: 8px; }
+.u-m0 { margin: 0; } .u-m0b4 { margin: 0 0 4px; } .u-m0b8 { margin: 0 0 8px; } .u-m0b16 { margin: 0 0 16px; } .u-m8t0 { margin: 8px 0 0; } .u-my4 { margin: 4px 0; }
+.u-h15 { font-size: 15px; margin: 8px 0 4px; }
+.u-ico { vertical-align: -3px; margin-inline-end: 8px; }
+.u-minw0 { min-width: 0; } .u-minw160 { min-width: 160px; }
+.u-list { margin: 8px 0; padding: 0; list-style: none; }
+.u-scroll200 { margin: 0; padding-left: 24px; max-height: 200px; overflow: auto; }
+.u-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.u-mh34 { max-height: 34vh; overflow: auto; } .u-mh130 { max-height: 130px; overflow: auto; } .u-mh170 { max-height: 170px; } .u-mh340 { max-height: 340px; overflow: auto; }
+.u-brk { margin: 0; word-break: break-all; }
+.u-btnreset { width: 100%; cursor: pointer; color: inherit; font: inherit; }
+.u-btnreset-s { width: 100%; cursor: pointer; color: inherit; font: inherit; text-align: start; }
+.u-pdf { max-height: 68vh; background: #fff; border-radius: var(--r-2, 14px); }
+.u-cols2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.u-blk { display: block; max-width: none; height: auto; }
+.u-kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-size: 12.5px; }
+.u-w130 { width: 130px; } .u-key { min-width: 38px; justify-content: center; }
+.u-res { font-size: 22px; min-height: 32px; } .u-box320 { height: 320px; width: 100%; }
+.u-grid8 { display: grid; gap: 8px; min-width: 0; } .u-end { align-self: end; }
+.u-h240 { min-height: 240px; } .u-fill { height: 100%; overflow: auto; }
+
+/* ===== К8: фокус при клавиатуре (двойное кольцо видно на светлом и тёмном) ===== */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="menuitem"]):focus-visible {
+  outline: 2px solid var(--accent, #c2410c); outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--s-bg, #fff) 85%, transparent);
+}
+wa-button:focus-visible::part(base), wa-switch:focus-visible::part(control), wa-checkbox:focus-visible::part(control) { outline: 2px solid var(--accent, #c2410c); outline-offset: 2px; }
+:where(#view):focus-visible { outline: none; }
+.skip:focus, .skip:focus-visible { position: fixed; z-index: 9999; top: 8px; left: 8px; padding: 8px 16px; background: var(--s-1, #fff); color: var(--text, #000); border-radius: var(--r-pill, 999px); outline: 2px solid var(--accent, #c2410c); }
+
+/* ===== К8: prefers-contrast: more ===== */
+@media (prefers-contrast: more) {
+  :root { --line: color-mix(in srgb, var(--text) 55%, transparent); --line-strong: var(--text); --text-2: var(--text); --text-3: var(--text); --accent-line: var(--text); }
+  :where(button, input, select, textarea, .sfb-card, .card, wa-card) { border-width: 2px; }
+  a { text-decoration: underline; }
+  * { text-shadow: none !important; }
+  .vignette, #atm { opacity: 0 !important; }
+}
+/* ===== К8: forced-colors (Windows High Contrast) ===== */
+@media (forced-colors: active) {
+  :where(button, .sfb-btn, wa-button::part(base), input, select, textarea, .sfb-card, .tb-more, .d2m-pop) { border: 1px solid ButtonText; }
+  .sfb-btn.pri, [aria-pressed="true"], [aria-current="page"], [aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  svg { forced-color-adjust: auto; } canvas#scene, .vignette, #atm { display: none; }
+  .sfb-chip { border: 1px solid CanvasText; }
+  [disabled], [aria-disabled="true"] { color: GrayText; }
+}

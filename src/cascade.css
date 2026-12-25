@@ -1,0 +1,51 @@
+/* NOX · блок «Как NOX пришёл к ответу» — стекло, @layer d2 */
+@layer d2 {
+nox-cascade { display: block !important; margin-top: 4px !important; }
+nox-cascade[hidden] { display: none !important; }
+nox-cascade .cx-b { all: unset; cursor: pointer; box-sizing: border-box; min-height: 22px; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px 0 6px; border-radius: 999px; font: 600 11.5px var(--nox-font-body); color: var(--nox-text-dim); background: var(--rz-glass-s, rgba(255, 236, 210, .07)); border: 1px solid var(--rz-edge, var(--d2-line)); box-shadow: inset 0 1px 0 var(--rz-hi, transparent); }
+nox-cascade .cx-b:hover, nox-cascade .cx-b[aria-expanded="true"] { color: var(--nox-text); border-color: var(--d2-line-hi); }
+nox-cascade .cx-b:focus-visible { outline: 2px solid var(--d2-amber); outline-offset: 2px; }
+nox-cascade .cx-b > span { white-space: nowrap; }
+nox-cascade .cx-b small { font: 500 10px var(--nox-font-mono); color: var(--nox-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nox-cascade .cx-chev { flex: none; transition: transform .2s ease; color: var(--d2-amber); }
+nox-cascade .cx-b[aria-expanded="true"] .cx-chev { transform: rotate(180deg); }
+nox-cascade .cx-card { margin-top: 5px; padding: 8px 10px; display: flex; flex-direction: column; gap: 9px; border-radius: 12px; font-size: 12px; line-height: 1.4; color: var(--nox-text); background: var(--rz-bub, rgba(26, 22, 18, .58)); border: 1px solid var(--rz-edge, var(--d2-line)); box-shadow: inset 0 1px 0 var(--rz-hi, transparent); backdrop-filter: var(--rz-blur-s, blur(10px)); -webkit-backdrop-filter: var(--rz-blur-s, blur(10px)); max-width: 100%; box-sizing: border-box; }
+nox-cascade .cx-card[hidden] { display: none; }
+nox-cascade .cx-card h4 { margin: 0 0 4px; font: 700 9.5px var(--nox-font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--d2-bronze); }
+nox-cascade .cx-card p { margin: 2px 0 0; overflow-wrap: anywhere; }
+nox-cascade .cx-card ul, nox-cascade .cx-card ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+nox-cascade .cx-card li { padding: 4px 7px; border-radius: 8px; background: var(--rz-glass-s, rgba(255, 236, 210, .07)); border: 1px solid var(--rz-edge, var(--d2-line)); min-width: 0; }
+nox-cascade .cx-st { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 4px; flex-direction: row; }
+nox-cascade .cx-st li { display: flex; flex-direction: column; gap: 1px; }
+nox-cascade .cx-st b { font: 700 12px var(--nox-font-mono); } nox-cascade .cx-st i { font: normal 10px var(--nox-font-body); color: var(--nox-text-dim); } nox-cascade .cx-st u { text-decoration: none; font: 10px var(--nox-font-mono); color: var(--nox-text-dim); }
+nox-cascade .cx-st li[data-st="done"] { box-shadow: inset 0 -2px 0 var(--d2-amber); } nox-cascade .cx-st li[data-st="run"] { border-color: var(--d2-amber); } nox-cascade .cx-st li[data-st="fail"] { box-shadow: inset 0 -2px 0 var(--nox-bad); }
+nox-cascade .cx-st li[data-st="na"], nox-cascade .cx-st li[data-st="skip"] { opacity: .55; border-style: dashed; }
+nox-cascade .cx-ah { display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+nox-cascade .cx-ah b { font: 700 12px var(--nox-font-body); } nox-cascade .cx-ah span, nox-cascade .cx-src small, nox-cascade .cx-sup small { font: 10px var(--nox-font-mono); color: var(--nox-text-dim); }
+nox-cascade .cx-m { font: 600 10.5px var(--nox-font-mono); color: var(--d2-amber); background: none; padding: 0; }
+nox-cascade .cx-src a { color: var(--d2-amber); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+nox-cascade .cx-src small { margin-inline-start: 6px; } nox-cascade .cx-src p { color: var(--nox-text-dim); font-size: 11.5px; }
+nox-cascade .cx-sup li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+nox-cascade .cx-cf { display: flex; align-items: center; gap: 8px; } nox-cascade .cx-bar { flex: 1; height: 5px; border-radius: 3px; background: var(--rz-edge, var(--d2-line)); overflow: hidden; } nox-cascade .cx-bar i { display: block; height: 100%; background: var(--d2-amber); }
+nox-cascade .cx-na, nox-cascade .cx-note, nox-cascade .cx-foot { font: 10.5px var(--nox-font-mono); color: var(--nox-text-dim); }
+nox-cascade .cx-na b { color: var(--nox-warn); } nox-cascade .cx-bad { color: var(--nox-bad); font-size: 11.5px; } nox-cascade .cx-cfl li { border-color: var(--nox-warn); }
+:root[data-nox-reduce="1"] nox-cascade .cx-card, :root[data-nox-q-eff="eco"] nox-cascade .cx-card { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--d2-slab); }
+@media (prefers-reduced-motion: reduce) { nox-cascade .cx-card { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--d2-slab); } nox-cascade .cx-chev { transition: none; } }
+}
+
+/* W8 лоск: плавное появление карточек Совета/Консилиума; без мишуры, уважает reduced-motion */
+@keyframes nox-card-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.cx-card { animation: nox-card-in .32s cubic-bezier(.2,.7,.2,1) both; transition: border-color .2s, box-shadow .2s; }
+.cx-card:hover { border-color: color-mix(in srgb, var(--accent, #c9a45c) 45%, transparent); }
+.cx-card:nth-child(2) { animation-delay: .04s; } .cx-card:nth-child(3) { animation-delay: .08s; } .cx-card:nth-child(4) { animation-delay: .12s; }
+@media (prefers-reduced-motion: reduce) { .cx-card { animation: none; transition: none; } }
+
+/* W8 Консилиум: доверие — спокойная шкала, расхождения и вердикт */
+nox-cascade .cx-bar > i, nox-cascade .cx-bar > span { transition: width .6s cubic-bezier(.2,.7,.2,1), background-color .4s; }
+nox-cascade .cx-card[data-conf="hi"], nox-cascade .cx-card[data-trust="hi"] { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--nox-ok, #6aa381) 70%, transparent); }
+nox-cascade .cx-card[data-conf="mid"], nox-cascade .cx-card[data-trust="mid"] { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--d2-amber, #c9a45c) 70%, transparent); }
+nox-cascade .cx-card[data-conf="lo"], nox-cascade .cx-card[data-trust="lo"] { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--nox-warn, #c58b4a) 70%, transparent); }
+nox-cascade .cx-cfl { border-left: 2px solid var(--nox-warn); padding-inline-start: 10px; line-height: 1.5; }
+nox-cascade .cx-cfl li { padding: 4px 8px; border-radius: 8px; background: color-mix(in srgb, var(--nox-warn) 7%, transparent); margin-block: 3px; }
+nox-cascade .cx-foot { border-top: 1px solid color-mix(in srgb, var(--d2-amber, #c9a45c) 35%, transparent); padding-top: 8px; font-weight: 500; }
+nox-cascade .cx-card:last-of-type { border-color: color-mix(in srgb, var(--d2-amber, #c9a45c) 50%, transparent); background: color-mix(in srgb, var(--d2-amber, #c9a45c) 5%, transparent); }

@@ -1,0 +1,40 @@
+/* NOX · d2ux.css (Дизайнер-2: визуал+юзабилити+мобайл). Только токены --s-*/--accent/--line; подгружается из nox-nav.js. */
+/* --- верх: 7 частых иконок + «Ещё» --- */
+.tb-sub{overflow:visible;gap:2px}
+.tb-ib::part(base){min-width:44px;min-height:44px;border-radius:10px}
+.tb-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;margin-left:6px;border:1px solid var(--line);border-radius:var(--r-pill,999px);background:var(--s-1);color:var(--text);font-size:13px;font-weight:600;line-height:1;cursor:pointer}
+.tb-more:hover,.tb-more[aria-expanded="true"]{background:var(--s-3);border-color:var(--accent)}
+.tb-more[data-has-active]{box-shadow:inset 0 -2px 0 var(--accent)}
+.tb-more svg{color:var(--accent-text)}
+.d2m-pop{margin:0;inset:auto;position:fixed;top:58px;left:max(8px,calc(50% - 360px));width:min(720px,calc(100vw - 16px));max-height:calc(100dvh - 76px);overflow:auto;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-1,22px);background:var(--s-1);color:var(--text);box-shadow:var(--shadow-2,0 12px 40px rgba(0,0,0,.18))}
+.d2m-pop:popover-open{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px}
+.d2m-grp h3{margin:0 0 6px;font-size:12px!important;font-weight:600;line-height:1.2;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+.d2m-gl{display:flex;flex-direction:column}
+.d2m-l{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:10px;color:var(--text);text-decoration:none;font-size:14px}
+.d2m-l svg{color:var(--accent-text);flex:none}
+.d2m-l:hover,.d2m-l:focus-visible{background:var(--accent-soft)}
+.d2m-l[aria-current="page"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.tb-more:focus-visible,.d2m-l:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:700px){.tb-more{display:none}.tb-sub{min-width:44px}.tb-more span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.tb-more{min-width:44px;min-height:44px;padding:0;justify-content:center;margin-left:2px}.tb-ib::part(base){min-width:44px;min-height:44px}.d2m-pop{top:60px;left:8px;width:calc(100vw - 16px);padding:12px}.d2m-pop:popover-open{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.d2m-pop:popover-open{grid-template-columns:1fr}.tb-sub .tb-ib:nth-child(n+2){display:none}}
+
+/* --- главная: нет пустоты сверху (светлая тема: сцена скрыта) --- */
+:root:not([data-nox-scheme]) .home,:root[data-nox-scheme="day"] .home,:root[data-nox-scheme="light"] .home{justify-content:flex-start;height:auto;min-height:100%;padding-top:clamp(12px,4vh,40px)}
+:root:not([data-nox-scheme]) .home-strip,:root[data-nox-scheme="day"] .home-strip{position:static;padding:0 0 6px}
+/* --- «Итоги дня»: компактно, без обрезки --- */
+.hm-grid.grid-stack .card-body{overflow:auto}
+.hm-grid.grid-stack nox-daily .dl-row{padding:0;overflow:visible}
+.hm-grid.grid-stack nox-daily .dl-c{width:100%;min-width:0;min-height:0;height:auto;padding:0;border:0;background:none;border-radius:0;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:12px;aspect-ratio:auto;max-height:none}
+.hm-grid.grid-stack nox-daily .dl-c .hud-l{display:none}
+.hm-grid.grid-stack nox-daily .dl-n{font-size:1.6rem}
+.hm-grid.grid-stack nox-daily .dl-n+br{display:none}
+.hm-grid.grid-stack nox-daily .dl-t{white-space:normal}
+.hm-grid.grid-stack nox-daily .dl-c>span:last-child{display:flex;align-items:baseline;gap:10px}
+@media (max-width:700px){
+:root:not([data-nox-scheme]) .home-strip+.home-desk,:root[data-nox-scheme="day"] .home-strip+.home-desk{margin-top:4px}
+html[data-route="home"] .mb-fabs{display:none}
+.home{padding-bottom:96px}}
+@media (max-width:700px){html .home .hm-row .hm-b{min-height:44px!important;padding-block:0!important;display:inline-flex;align-items:center}.hm-grid.grid-stack .btn-sm{min-height:44px}}
+.mn-fab::part(base){min-height:44px}
+.tb-stop::part(base){min-height:44px}.mn-fab{min-height:44px}
+.hm-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

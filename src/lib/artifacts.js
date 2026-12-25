@@ -1,0 +1,35 @@
+/* NOX · общая БИБЛИОТЕКА АРТЕФАКТОВ студий (код / текст / схема): локально (localStorage nox.artifacts), на сервер не уходит.
+   Пишут: Резонанс (панель артефакта), Редактор, Холст. Читает диалог «Библиотека» (wa-dialog) из шапки каждой студии. */
+import { db, esc, uid, sha256, toastUndo } from './db.js';
+import { d1, openStore } from './store.js';
+import { emptyHtml } from '../kits/empty.js';
+import { fb } from '../kits/fb.js';
+const K = 'nox.artifacts', get = () => { try { return JSON.parse(localStorage.getItem(K)) || []; } catch { return []; } };
+/* W8-25: источник правды — Dexie «nox-d1».artifacts (лимит 200 снят); localStorage nox.artifacts остаётся лёгким зеркалом для старых читателей. Миграция идемпотентна (bulkPut по id, флаг nox.d1.artmig). */
+const mig = async () => { try { if (localStorage.getItem('nox.d1.artmig')) return; const L = get(); if (L.length) await d1.artifacts.bulkPut(L.map((a) => ({ tags: [], ...a, updatedAt: a.ts || Date.now() }))); localStorage.setItem('nox.d1.artmig', '1'); } catch { /* повтор при следующем вызове */ } };
+export const artifacts = { all: get, async list() { await mig(); return d1.artifacts.orderBy('updatedAt').reverse().toArray(); }, async put(rec) { await mig(); await d1.artifacts.put(rec); document.dispatchEvent(new CustomEvent('nox:artifacts')); },
+  add(a) { const rec = { id: uid(), ts: Date.now(), tags: [], ...a }; rec.updatedAt = rec.ts; const L = get(); L.unshift(rec); try { localStorage.setItem(K, JSON.stringify(L.slice(0, 200))); } catch { /* зеркало переполнено — правда в Dexie */ }
+    mig().then(async () => { rec.sha256 = await sha256(new TextEncoder().encode(rec.body || '')); await d1.artifacts.put(rec); await d1.artifact_versions.put({ id: uid(), aid: rec.id, ts: rec.ts, title: rec.title, body: rec.body, sha256: rec.sha256, note: 'исходная' }); document.dispatchEvent(new CustomEvent('nox:artifacts')); }).catch(() => {}); return true; },
+  del(id) { try { localStorage.setItem(K, JSON.stringify(get().filter((x) => x.id !== id))); } catch { /* */ } d1.artifacts.delete(id).catch(() => {}); } };
+const KIND = { code: 'код', doc: 'текст', scene: 'схема' };
+export async function openLibrary() {
+  const box = document.createElement('div'); await fb(box); if (!document.querySelector('link[data-ws]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.ws = 1; l.href = new URL('../kits/ws.css', import.meta.url).href; document.head.append(l); }
+  let f = '', q = '', grid = false, all = [], sel = new Set(), d = document.querySelector('#artLib'); d?.remove(); d = document.createElement('wa-dialog'); d.id = 'artLib'; d.label = 'Библиотека артефактов'; d.open = true; d.style.setProperty('--width', 'min(780px, 96vw)');
+  const Fuse = (await import('../../vendor/fuse.mjs')).default;
+  const draw = () => { let L = all.filter((a) => !f || a.kind === f); if (q) { L = new Fuse(L, { keys: ['title', 'body', 'tags'], threshold: 0.35, ignoreLocation: true }).search(q).map((r) => r.item); }
+    box.innerHTML = `<div class="ws-bar" style="margin-bottom:10px;flex-wrap:wrap">${['', ...Object.keys(KIND)].map((k) => `<button class="st-chip" data-f="${k}" aria-pressed="${k === f}">${k ? KIND[k] : 'все'}</button>`).join('')}<input type="search" data-q value="${esc(q)}" placeholder="Поиск по названию, тексту, тегам" aria-label="Поиск" style="flex:1;min-width:140px"><button class="st-chip" data-g aria-pressed="${grid}">сетка</button><button class="st-chip" data-store title="Экспорт и импорт всего NOX">Хранилище…</button></div>`
+      + (sel.size ? `<div class="ws-bar" style="margin-bottom:8px"><span class="mono">выбрано ${sel.size}</span><wa-button size="s" appearance="outlined" data-bulk-rm>Удалить выбранные</wa-button><wa-button size="s" appearance="outlined" data-bulk-tag>Добавить тег…</wa-button></div>` : '')
+      + (L.length ? `<div class="${grid ? 'd1-grid' : 'ws-list'}">${L.map((a) => `<div class="ws-item" style="flex-wrap:wrap"><input type="checkbox" data-sel="${a.id}" ${sel.has(a.id) ? 'checked' : ''} aria-label="Выбрать"><b style="flex:1;min-width:140px">${esc(a.title || 'Без названия')}</b><span class="dim mono">${KIND[a.kind] || a.kind} · ${esc(a.src || '')} · ${new Date(a.ts).toLocaleDateString('ru')}${a.sha256 ? ' · sha256:' + a.sha256.slice(0, 8) : ''}</span>${(a.tags || []).map((t) => `<span class="st-chip">#${esc(t)}</span>`).join('')}<wa-button size="s" appearance="outlined" data-cp="${a.id}">Копировать</wa-button>${a.kind !== 'scene' ? `<wa-button size="s" appearance="outlined" data-ed="${a.id}">В редактор</wa-button>` : ''}<wa-button size="s" appearance="plain" data-rm="${a.id}">✕</wa-button></div>`).join('')}</div>`
+      : emptyHtml('stack', 'Библиотека пуста', 'Сюда попадают артефакты из Резонанса (код, текст), Редактора и Холста — по кнопке «В библиотеку». Хранятся только в этом браузере (IndexedDB), без лимита в 200 штук.')); const s = box.querySelector('[data-q]'); if (s && q) { s.focus(); s.setSelectionRange(q.length, q.length); } };
+  const load = async () => { all = await artifacts.list(); draw(); };
+  const undoRm = (ids) => { const gone = all.filter((a) => ids.includes(a.id)); ids.forEach((id) => artifacts.del(id)); all = all.filter((a) => !ids.includes(a.id)); sel.clear(); draw(); toastUndo(`Удалено: ${gone.length}`, async () => { await d1.artifacts.bulkPut(gone); gone.forEach((g) => { const L = get(); L.unshift(g); try { localStorage.setItem(K, JSON.stringify(L.slice(0, 200))); } catch { /* */ } }); load(); }, 9000); };
+  d.append(box); box.addEventListener('input', (e) => { if (e.target.matches('[data-q]')) { q = e.target.value; draw(); } });
+  d.addEventListener('click', async (e) => { const t = e.target.closest('[data-f],[data-cp],[data-ed],[data-rm],[data-g],[data-store],[data-sel],[data-bulk-rm],[data-bulk-tag]'); if (!t) return; const a = all.find((x) => x.id === (t.dataset.cp || t.dataset.ed || t.dataset.rm));
+    if (t.dataset.f !== undefined) f = t.dataset.f; if (t.dataset.g !== undefined) grid = !grid; if (t.dataset.store !== undefined) { openStore(); return; }
+    if (t.dataset.sel) { sel.has(t.dataset.sel) ? sel.delete(t.dataset.sel) : sel.add(t.dataset.sel); } if (t.dataset.rm) return undoRm([t.dataset.rm]); if (t.dataset.bulkRm !== undefined) return undoRm([...sel]);
+    if (t.dataset.bulkTag !== undefined) { const tag = (prompt('Тег для выбранных:') || '').trim().replace(/^#/, ''); if (tag) for (const id of sel) { const r = all.find((x) => x.id === id); if (r) { r.tags = [...new Set([...(r.tags || []), tag])]; await d1.artifacts.put(r); } } }
+    if (t.dataset.cp && a) navigator.clipboard?.writeText(a.body).catch(() => {});
+    if (t.dataset.ed && a) { const id = uid(); await db.docs.put({ id, title: a.title, html: a.kind === 'code' ? `<pre><code>${esc(a.body)}</code></pre>` : `<p>${esc(a.body).replace(/\n/g, '</p><p>')}</p>`, updatedAt: Date.now() }); d.open = false; location.hash = '#/editor'; return; }
+    draw(); });
+  load(); document.body.append(d); d.addEventListener('wa-after-hide', () => d.remove());
+}

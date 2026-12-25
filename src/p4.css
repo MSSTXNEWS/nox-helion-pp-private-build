@@ -1,0 +1,21 @@
+/* NOX · P4: только токены. Подключается из p4/boot.js. */
+.p4-ev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.p4-ev li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:14px}
+.p4-ev .ok{color:var(--text-2);font-style:normal}.p4-ev .bad{color:var(--text);font-style:normal;font-weight:700}
+.p4-evb{display:flex;flex-direction:column;gap:10px;padding-top:8px}.p4-lk{font-size:13px;color:var(--text);text-decoration:underline;min-height:24px}
+.p4-wtabs{width:100%}.p4-wtabs::part(base){min-width:0}
+.p4-rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.p4-rt{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--text);min-height:44px}
+.p4-rt em{font-style:normal;font-size:13px;color:var(--text);text-decoration:underline;margin-top:4px}
+.p4-chip{font:inherit;font-size:13px;color:var(--text);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:6px 12px;min-height:44px;cursor:pointer}
+.p4-st{grid-column:1/-1;display:flex;gap:12px;align-items:center;overflow-x:auto;padding:8px 2px 18px;scroll-snap-type:x mandatory}
+.p4-sc{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--text);cursor:pointer;scroll-snap-align:start;min-width:64px;min-height:44px}
+.p4-sr{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--accent,var(--text));background:var(--s-1,transparent)}
+.p4-sc small{font-size:12px;color:var(--text-2)}
+.p4-ttl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}.p4-ttl select{min-height:44px;border-radius:14px;border:1px solid var(--line-strong);background:var(--s-1);color:var(--text);padding:0 10px}
+@media (prefers-reduced-motion:reduce){.p4-st{scroll-behavior:auto}}
+.p4-tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.p4-tb th,.p4-tb td{border:1px solid var(--line);padding:6px 8px;text-align:left}.p4-mirror summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+@media (forced-colors:active){.p4-sr,.p4-chip,.p4-rt,.p4-ev li,.p4-tb th,.p4-tb td{border-color:CanvasText}.p4-sc,.p4-rt em,.p4-lk{color:LinkText}.p4-sc:focus-visible,.p4-chip:focus-visible,.p4-rt:focus-visible{outline:2px solid Highlight}#nox-toaster [data-sonner-toast]{border:1px solid CanvasText;forced-color-adjust:auto}}
+@media (prefers-contrast:more){.p4-sr,.p4-chip,.p4-rt,.p4-ev li{border-color:var(--text)}.p4-sc small{color:var(--text)}#nox-toaster{--normal-border:currentColor}}
+/* ВО-подстройка: .nx-b.p (nx13) — полупрозрачный акцент давал контраст 4.1–4.48; фон теперь сплошной токен, текст --text */
+.nx-b.p{background:var(--s-2,var(--s-1));color:var(--text);border-color:var(--accent)}

@@ -1,0 +1,52 @@
+/* NOX · F2 (сонет-2): единый лоск «Затмение/ВК» для страниц зоны: стекло, вкладки, пустые состояния, таблицы, микро-анимации, мобилка.
+   Только добавление; tokens.css/shell.css не тронуты. Цвета — var(--nox-*). Свой слой p1bp (поверх, но без !important там, где не нужно). */
+:root{--p1-glass:rgba(16,11,9,.62);--p1-line:var(--nox-edge-c,rgba(255,214,170,.18));--p1-amber:var(--d2-amber,#ff9e4d)}
+/* карточки/таблицы Tabler → стекло */
+.kit-t .card{background:var(--p1-glass);border:1px solid var(--p1-line);border-radius:14px;-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);box-shadow:inset 0 1px 0 rgba(255,236,210,.06),0 8px 28px rgba(0,0,0,.28);transition:border-color .2s,transform .2s}
+.kit-t .card:hover{border-color:color-mix(in srgb,var(--p1-amber) 45%,transparent)}
+.kit-t .card-header{border-bottom:1px solid var(--p1-line);background:transparent}
+.kit-t .card-title{letter-spacing:.01em}
+.kit-t .table{--tblr-table-bg:transparent;--tblr-table-hover-bg:rgba(255,178,107,.06)}
+.kit-t .table thead th{font:600 10.5px var(--nox-font-mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--nox-text-dim);border-bottom:1px solid var(--p1-line);white-space:nowrap}
+.kit-t .table tbody tr{transition:background .15s}
+.kit-t .table tbody tr:hover{background:rgba(255,178,107,.06)}
+/* вкладки-кнопки страниц (role=tablist) — единый «пилюльный» вид */
+[role=tablist]{scrollbar-width:none}[role=tablist]::-webkit-scrollbar{display:none}
+[role=tablist]>.btn,[role=tablist]>button{border-radius:999px;transition:background .18s,border-color .18s,color .18s,transform .12s}
+[role=tablist]>.btn:active,[role=tablist]>button:active{transform:scale(.97)}
+[role=tablist]>[aria-selected=true]{box-shadow:0 0 0 1px var(--p1-amber),0 4px 18px rgba(255,158,77,.22)}
+/* пустые состояния: стеклянная подложка, чтобы текст не тонул в сцене */
+.kit-t .empty,.ws-empty{background:var(--p1-glass);border:1px dashed var(--p1-line);border-radius:16px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:28px 20px;max-width:640px;margin:18px auto}
+.kit-t .empty .empty-title,.ws-empty h2{font-size:16px;font-weight:600}
+.kit-t .empty .empty-subtitle,.ws-empty p{color:var(--nox-text-dim);max-width:46ch;margin-inline:auto}
+/* HOLD-плашки и алерты */
+.kit-t .alert{background:var(--p1-glass);border:1px solid var(--p1-line);border-left:3px solid var(--nox-hold,#c9a227);border-radius:12px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.kit-t .form-control,.kit-t .form-select{background-color:var(--s-2);border-color:var(--p1-line);border-radius:10px;transition:border-color .15s,box-shadow .15s}
+.kit-t .form-control:focus,.kit-t .form-select:focus{border-color:var(--p1-amber);box-shadow:0 0 0 3px rgba(255,158,77,.18)}
+.kit-t .btn{border-radius:10px;transition:background .15s,border-color .15s,transform .12s}.kit-t .btn:active:not(:disabled){transform:scale(.98)}
+.kit-t .btn:disabled,.kit-t .btn[aria-disabled=true]{border-style:dashed;opacity:.55}
+.kit-t .badge{font-family:var(--nox-font-mono,monospace);letter-spacing:.08em}
+/* вход страницы и stagger карточек (дублирует Motion, если тот не загрузился; reduced-motion — без анимации) */
+@keyframes p1-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.p1-enter{animation:p1-in .42s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--p1-i,0)*45ms)}
+@media (prefers-reduced-motion:reduce){.p1-enter{animation:none}.kit-t .card,.kit-t .btn,[role=tablist]>*{transition:none}}
+/* текстовые зеркала графиков (W8-72): визуально скрытая таблица-эквивалент рядом с графиком */
+.p1-mirror{margin-top:6px;font-size:12px}.p1-mirror summary{cursor:pointer;color:var(--nox-text-dim)}
+/* тач-цели ≥44px и safe-area на телефоне: перекрываем Tabler (.kit-t .btn, 0,2,0) и студийный слой sfb */
+@media (max-width:759px){
+  .kit-t .btn,.kit-t .btn-sm,.kit-t .form-control,.kit-t .form-select,.kit-t .nav-link,[role=tablist]>button{min-height:44px}
+  .kit-t .form-control-sm,.kit-t .form-select-sm{min-height:44px}
+  .page-body,.page{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .kit-t .card{border-radius:12px}
+  .kit-t .table-responsive{overscroll-behavior-x:contain}
+  .kit-t .page-title{font-size:20px}
+  .kit-t .empty,.ws-empty{margin:12px 0;padding:22px 14px}
+  .kit-t .btn-list{gap:8px}
+}
+@layer sfb{@media (max-width:759px){
+  .sfb .sfb-tab,.sfb .sfb-btn,.sfb input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),.sfb select,.sfb .sfb-row,.sfb button{min-height:44px !important}
+}}
+@media (forced-colors:active){.kit-t .card,.kit-t .empty,.ws-empty,.kit-t .alert{background:Canvas;border:1px solid CanvasText;backdrop-filter:none}[role=tablist]>[aria-selected=true]{box-shadow:none}}
+@media (prefers-reduced-transparency:reduce){.kit-t .card,.kit-t .empty,.ws-empty,.kit-t .alert{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--nox-bg-solid,#0f0a0b)}}
+/* bottom-sheet для центра уведомлений на телефоне: ручка, скругление, safe-area */
+@media (max-width:759px){#ntD::part(panel),#ntD::part(dialog){border-radius:18px 18px 0 0;max-height:82dvh;padding-bottom:env(safe-area-inset-bottom)}}

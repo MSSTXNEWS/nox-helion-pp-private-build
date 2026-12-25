@@ -1,0 +1,1 @@
+Tabler @tabler/core 1.8.2 (MIT) · Flowbite 5.0.0 (MIT) · Preline 5.1.0 (MIT + Preline Fair Use License; нужна атрибуция) · HyperUI (MIT, markmead/hyperui, public/examples/application) · Tailwind CSS 4.3.5 (MIT, локально, только сборка) · сборка: tools/kits/build.mjs

@@ -1,0 +1,25 @@
+/* NOX · «Затмение» поверх Flowbite 5 (семантические токены) — переопределение @theme, блоки не переписываются.
+   void #050506 · монолит #101115 · бронза #c6833c · янтарь #ff9e4d · циан-HUD #53e6ff · rim #fff2e0 · стекло как ds2/glass.css */
+@theme {
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --radius-base: 10px; --radius: 8px;
+  --color-body: #cdbfae; --color-body-subtle: #9c8f80; --color-heading: #fff2e0;
+  --color-fg-brand: #ff9e4d; --color-fg-brand-strong: #ffc08a; --color-fg-brand-subtle: #c6833c;
+  --color-fg-success: #7bd88f; --color-fg-success-strong: #a6ebb4; --color-fg-danger: #ff7a6b; --color-fg-danger-strong: #ffb0a6;
+  --color-fg-warning: #ffc266; --color-fg-warning-subtle: #ff9e4d; --color-fg-disabled: #6b6055; --color-fg-cyan: #53e6ff;
+  --color-neutral-primary-soft: rgba(26,22,18,.52); --color-neutral-primary: #0a0a0d; --color-neutral-primary-medium: #101115; --color-neutral-primary-strong: #16171c;
+  --color-neutral-secondary-soft: rgba(255,236,210,.045); --color-neutral-secondary: rgba(255,236,210,.06); --color-neutral-secondary-medium: rgba(255,236,210,.08); --color-neutral-secondary-strong: rgba(255,236,210,.12); --color-neutral-secondary-strongest: rgba(255,236,210,.16);
+  --color-neutral-tertiary-soft: rgba(255,236,210,.06); --color-neutral-tertiary: rgba(255,236,210,.09); --color-neutral-tertiary-medium: rgba(255,236,210,.13);
+  --color-neutral-quaternary: rgba(255,236,210,.16); --color-neutral-quaternary-medium: rgba(255,236,210,.22); --color-gray: rgba(255,236,210,.3);
+  --color-brand-softer: rgba(198,131,60,.1); --color-brand-soft: rgba(198,131,60,.18); --color-brand: #b8742f; --color-brand-medium: rgba(198,131,60,.3); --color-brand-strong: #d68b3d;
+  --color-brand-subtle: rgba(198,131,60,.45); --color-brand-light: #c6833c;
+  --color-success-soft: rgba(80,200,120,.12); --color-success: #2f9e5f; --color-success-medium: rgba(80,200,120,.22); --color-success-strong: #3fb872; --color-success-subtle: rgba(80,200,120,.4);
+  --color-danger-soft: rgba(255,90,70,.12); --color-danger: #c2412f; --color-danger-medium: rgba(255,90,70,.22); --color-danger-strong: #d9503d; --color-danger-subtle: rgba(255,90,70,.4);
+  --color-warning-soft: rgba(255,158,77,.12); --color-warning: #c6833c; --color-warning-medium: rgba(255,158,77,.22); --color-warning-strong: #ff9e4d; --color-warning-subtle: rgba(255,158,77,.4);
+  --color-dark-soft: #16171c; --color-dark: #101115; --color-dark-strong: #0a0a0d; --color-dark-subtle: rgba(212,150,84,.3); --color-dark-backdrop: #050506; --color-disabled: rgba(255,236,210,.06);
+  --color-buffer: #101115; --color-buffer-medium: #16171c; --color-buffer-strong: #1c1d23; --color-muted: rgba(255,236,210,.05);
+  --color-light-subtle: rgba(212,150,84,.14); --color-light: rgba(212,150,84,.18); --color-light-medium: rgba(212,150,84,.24);
+  --color-default-subtle: rgba(212,150,84,.18); --color-default: rgba(212,150,84,.26); --color-default-medium: rgba(212,150,84,.34); --color-default-strong: rgba(255,158,77,.5);
+}

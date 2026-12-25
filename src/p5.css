@@ -1,0 +1,44 @@
+/* NOX · P5 (DEF-105): второе окно чата = <nox-chat pane="2"> в wa-split-panel; только токены. */
+wa-split-panel.rz-two{--divider-width:0px}
+wa-split-panel.rz-two:not(.two)::part(divider){display:none}
+wa-split-panel.rz-two.two{--divider-width:10px;--min:320px;--max:calc(100% - 320px)}
+wa-split-panel.rz-two>[slot=start],wa-split-panel.rz-two>[slot=end]{min-width:0;height:100%;overflow:hidden}
+.rz-pane2{border-inline-start:1px solid var(--line)}
+nox-chat.is-pane{display:flex;flex-direction:column;height:100%}
+nox-chat.is-pane .ch-bar{display:none}
+.pane-th{max-width:160px;min-height:32px;background:var(--s-1);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0 8px;font:inherit;font-size:12px}
+.pane-b{min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:14px;cursor:pointer;font:inherit}
+.pane-b:hover,.pane-b[aria-pressed=true]{background:var(--s-2,var(--s-1))}
+.pane-b:focus-visible,.pane-th:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:899px){.pane-split{display:none}}
+@media (forced-colors:active){.pane-b,.pane-th{border-color:CanvasText}}
+/* P5: Загрузки / Установка / Навыки / Исследование — только токены */
+.p5-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.p5-st{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--s-1)}
+.p5-st b{font-size:22px;line-height:1.1;color:var(--text)}.p5-st span{font-size:12px;color:var(--text-2)}
+.p5-st wa-progress-bar{--height:10px}
+.p5-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.p5-chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--s-1);color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.p5-chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.p5-chip:focus-visible,.p5-add:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.p5-empty{text-align:center;padding:24px 16px;border:1px dashed var(--line);border-radius:22px;background:var(--s-1)}
+.p5-empty b{font-size:16px;color:var(--text)}.p5-empty p{max-width:52ch;margin:8px auto 14px;color:var(--text-2);font-size:13px}
+.p5-check{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}
+.p5-check li{display:flex;gap:10px;align-items:baseline;font-size:14px;color:var(--text)}
+.p5-check li>span:first-child{width:20px;text-align:center;font-weight:700}
+.p5-check li[data-ok=true]>span:first-child{color:var(--text)}.p5-check li[data-ok=false]{color:var(--text-2)}
+.p5-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 16px}
+.p5-sk{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--s-1)}
+.p5-sk b{color:var(--text);font-size:15px}.p5-sk p{margin:0;color:var(--text-2);font-size:13px;flex:1}
+.p5-sk small{color:var(--text-2)}
+.p5-add{min-height:44px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.p5-add:hover{background:var(--accent);color:#fff}
+.p5-q{width:100%;min-height:44px;border:1px solid var(--line);border-radius:14px;padding:0 12px;background:var(--s-1);color:var(--text);font:inherit;margin:4px 0 12px}
+@media (max-width:700px){.p5-stats{grid-template-columns:1fr}}
+@media (forced-colors:active){.p5-st,.p5-sk,.p5-chip,.p5-empty,.p5-add{border-color:CanvasText}.p5-chip[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}
+wa-textarea.sr-label::part(form-control-label),wa-select.sr-label::part(form-control-label){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* P5 a11y (axe color-contrast): выбранная вкладка на акценте — белый текст; подпись профиля; kbd подсказки */
+.tr-tabs [role=tab][aria-selected=true]{color:#fff}
+button[data-prof][aria-pressed=true] .opacity-70{opacity:1}
+nox-chat .sg-tg kbd{color:var(--text)}
+.p1b-add wa-progress-bar{display:block;margin:8px 0 12px}

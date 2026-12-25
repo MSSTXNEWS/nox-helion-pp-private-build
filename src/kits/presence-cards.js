@@ -1,0 +1,29 @@
+/* W8-33/34/35 карточки Главной: «Пока вас не было», «Утренний бриф», «Напоминания». Только реальные данные; нет событий — молчание/«н/д» с причиной. */
+import { call } from '../api.js';
+import { mdb, rid, LSj, LSw, esc, fmtT } from '../mem/store.js';
+import * as P from '../presence/client.js';
+const body = (g, id) => g.querySelector(`[data-gs-id="${id}"] .card-body`);
+const HID = 'nox.home.hide';
+export function fill(g) {
+  const away = () => { const b = body(g, 'hmAway'); if (!b) return; const a = P.getAway(), on = P.enabled();
+    const st = `<div class="small text-secondary mb-2">Детектор простоя: <b>${on ? (P.state.idle ? 'простой с ' + fmtT(P.state.idleSince) + ' (уступил чату)' : 'активен') : 'выключен'}</b> · порог ${Math.round((+localStorage.getItem('nox.presence.idle.ms') || 60000) / 1000)} с · только в этом браузере.</div><label class="form-check form-switch small"><input class="form-check-input" type="checkbox" id="idleSw" ${on ? 'checked' : ''}><span class="form-check-label">Определять простой</span></label>`;
+    b.innerHTML = (a && a.items.length ? `<div class="list-group list-group-flush mb-2">${a.items.map((i) => `<a class="list-group-item list-group-item-action small" href="${esc(i.href)}">${esc(i.text)}<span class="float-end text-secondary">${esc(fmtT(i.ts))}</span></a>`).join('')}</div><div class="small text-secondary">Источник: этот браузер, с ${esc(fmtT(a.since))} по ${esc(fmtT(a.until))}. Серверный журнал появится с подключением сервера.</div><button class="btn btn-sm mt-1" id="awayClr">Прочитано</button>` : '<div class="small text-secondary">Новых событий нет — молчим.</div>') + '<hr class="my-2">' + st; };
+  const morning = async () => { const b = body(g, 'hmMorn'); if (!b) return; if (localStorage.getItem(HID + '.morn') === '1') { b.innerHTML = '<span class="small text-secondary">Скрыто («не показывать такое»). </span><button class="btn btn-sm" id="mornOn">Вернуть</button>'; return; }
+    const r = await call('/api/nox/morning'), c = r.cls, d = r.data?.data ?? r.data, rows = c.status === 'LIVE' && d && typeof d === 'object' ? Object.entries(d).filter(([k]) => k !== 'status').slice(0, 6) : null;
+    const th = LSj('nox.chat.threads', []).find((t) => t.title !== 'Новый диалог'), cont = `<div class="small mt-2">Продолжить: ${th ? `<a href="#/chat">${esc(th.title)}</a> <span class="text-secondary">(${esc(fmtT(th.ts))}, этот браузер)</span>` : '<span class="text-secondary">незавершённого нет</span>'}</div>`;
+    b.innerHTML = (rows ? `<dl class="mb-0 small">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(typeof v === 'object' ? JSON.stringify(v).slice(0, 120) : v)}</dd>`).join('')}</dl>` : `<div class="small">Итогов ночи пока нет — их приготовит сервер NOX, когда он подключится.</div>`) + cont + `<details class="small text-secondary mt-2 why"><summary>Почему так</summary>Источник: /api/nox/morning · ${esc(c.status)} · ${esc(fmtT(c.ts))}. Ничего не имитируется.</details><button class="btn btn-sm mt-1" id="mornOff">Не показывать такое</button>`; };
+  const reminders = async () => { const b = body(g, 'hmRem'); if (!b) return; const L = (await mdb.reminders.toArray()).sort((a, c) => a.at - c.at), perm = window.Notification?.permission || 'недоступно';
+    b.innerHTML = `<form id="remF" class="d-flex gap-1 flex-wrap mb-2"><input class="form-control form-control-sm" id="remT" placeholder="Что напомнить" aria-label="Текст напоминания" style="flex:1;min-width:120px"><input class="form-control form-control-sm" type="datetime-local" id="remA" aria-label="Когда" style="width:190px"><button class="btn btn-sm btn-primary">Добавить</button></form>
+      <ul class="list-group list-group-flush mb-2">${L.map((r) => `<li class="list-group-item small d-flex"><span class="${r.done ? 'text-decoration-line-through text-secondary' : ''}">${esc(r.text)}</span><span class="ms-auto text-secondary">${esc(fmtT(r.at))}${r.fired && !r.done ? ' · сработало' : ''}</span>${r.fired && !r.done ? `<button class="btn btn-sm ms-1" data-rdone="${r.id}">готово</button>` : ''}<button class="btn btn-sm ms-1" data-rdel="${r.id}" aria-label="Удалить">×</button></li>`).join('') || '<li class="list-group-item small text-secondary">напоминаний нет</li>'}</ul>
+      <div class="small text-secondary">Сработает, пока браузер открыт; круглосуточно — после подключения сервера. Уведомления ОС: ${esc(perm)} ${perm === 'default' ? '<button class="btn btn-sm" id="remPerm">разрешить</button>' : ''}</div>`; };
+  const all = () => { away(); morning(); reminders(); };
+  g.addEventListener('click', async (e) => { const T = (s) => e.target.closest(s);
+    if (T('#awayClr')) P.clearAway(); if (T('#mornOff')) { localStorage.setItem(HID + '.morn', '1'); morning(); } if (T('#mornOn')) { localStorage.removeItem(HID + '.morn'); morning(); }
+    if (T('#remPerm')) { await Notification.requestPermission(); reminders(); }
+    if (T('[data-rdel]')) { const id = T('[data-rdel]').dataset.rdel, r = await mdb.reminders.get(id); await mdb.reminders.delete(id); import('../mem/store.js').then((m) => m.undo10('Напоминание удалено', async () => { await mdb.reminders.put(r); reminders(); })); reminders(); P.badge(); }
+    if (T('[data-rdone]')) { await mdb.reminders.update(T('[data-rdone]').dataset.rdone, { done: 1 }); reminders(); P.badge(); } });
+  g.addEventListener('change', (e) => { if (e.target.id === 'idleSw') P.setEnabled(e.target.checked); });
+  g.addEventListener('submit', async (e) => { if (e.target.id !== 'remF') return; e.preventDefault(); const t = g.querySelector('#remT').value.trim(), a = Date.parse(g.querySelector('#remA').value); if (!t || !a) return; await mdb.reminders.put({ id: rid(), text: t, at: a, done: 0 }); reminders(); });
+  const h = () => { away(); }, h2 = () => reminders(); addEventListener('nox:away-updated', h); addEventListener('nox:presence-cfg', h); addEventListener('nox:idle', h); addEventListener('nox:reminders-changed', h2);
+  all();
+}

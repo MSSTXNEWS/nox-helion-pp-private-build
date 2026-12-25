@@ -1,0 +1,80 @@
+/* NOX · P1-фикс. Слой p0fix (ранний → его !important сильнее chat2/d2). Только токены. */
+@layer p0fix;
+/* РЕГРЕССИЯ Резонанса 390: композер — поле на всю ширину, кнопки рядом ниже; «призрак» подсказки не вылезает под кнопки; STOP снова подписан; карточка чата занимает высоту */
+@layer p0fix {
+  @media (max-width: 759px) {
+    html[data-mobile] nox-chat .inwrap { flex-wrap: wrap !important; align-items: center !important; }
+    html[data-mobile] nox-chat .inwrap textarea { flex: 1 0 100% !important; width: 100% !important; font-size: 15px !important; line-height: 22px !important; min-height: 60px !important; }
+    html[data-mobile] nox-chat .inwrap .ghost { inset: 0 !important; font-size: 15px !important; line-height: 22px !important; }
+    html[data-mobile] nox-chat .inwrap #send { margin-inline-start: auto; }
+    html[data-mobile] nox-chat .in-foot { margin-top: 2px; }
+    html[data-mobile] .tb-stop .nx-lb { display: inline !important; font: 600 13px/16px var(--nox-font-body, inherit); letter-spacing: 0; text-transform: none; }
+    html[data-mobile] .tb-stop::part(base) { padding: 0 12px; min-width: 44px; }
+    html[data-mobile] .tb-stop::after { display: none; }
+    html[data-mobile][data-mroute="chat"] #view { padding-bottom: 0 !important; }
+  }
+}
+
+/* ===== P1 · DEF-009 единая шапка раздела: H1 28/34 + подзаголовок 12/16, без градиентов и кодов T1–T8 ===== */
+@layer p0fix {
+  #view .page-header, #view .page-h, #view .ws-h { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 4px 0 8px !important; min-height: 0 !important; overflow: visible !important; backdrop-filter: none !important; }
+  #view .page-header .container-xl { padding-inline: 0; }
+  #view .page-pretitle { font: 500 12px/16px var(--nox-font-body, inherit) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--text-2) !important; margin: 0 0 2px; }
+  #view .page-title, #view .ws-ti { font: 650 28px/34px var(--nox-font-display, var(--nox-font-body, inherit)) !important; letter-spacing: -.01em !important; text-transform: none !important; color: var(--text) !important; margin: 0 !important; }
+  #view .ws-h { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+  #view .ws-h .p1-st-x { display: none !important; }
+  #view .ws-h[data-more] .p1-st-x { display: inline-flex !important; }
+  @media (max-width: 759px) { #view .page-title, #view .ws-ti { font-size: 24px !important; line-height: 30px !important; } }
+}
+.art-hd { display: none !important; }
+.p1-more { min-height: 24px; min-width: 24px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--s-1); color: var(--text-2); font: 600 12px/16px var(--nox-font-body, inherit); cursor: pointer; }
+.p1-more:hover { background: var(--accent-soft); color: var(--accent-text); }
+
+/* DEF-008: пустые состояния — иконка Tabler 44 в кольце акцента, у каждого раздела своя */
+.art-ico { display: grid !important; place-items: center; width: 56px; height: 56px; margin: 0 auto 10px !important; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--line); }
+.art-ico svg { width: 28px; height: 28px; }
+nox-daily .art-ill { display: none !important; }
+nox-daily .dl-c.empty { min-height: 0; height: auto; }
+
+/* ===== DEF-003: «Ждут сервер (N)» ===== */
+.p1-wait .card-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.p1-wait-t { font: 650 15px/22px var(--nox-font-body, inherit); color: var(--text); }
+.p1-wait-l { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 320px; }
+.p1-wait-l li { padding: 2px 10px; border: 1px dashed var(--line-strong); border-radius: 999px; font: 500 12px/18px var(--nox-font-body, inherit); color: var(--text-2); background: var(--s-2); }
+
+/* ===== Hero главной: mesh-gradient (Paper Shaders) под приветствием ===== */
+.hm-head { position: relative; isolation: isolate; }
+.p1-hero { position: absolute; inset: -28px 32% -10px -20px; z-index: -1; border-radius: 28px; pointer-events: none; opacity: .55; -webkit- overflow: hidden; }
+.p1-hero[data-css] { background: radial-gradient(60% 90% at 15% 10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), radial-gradient(50% 80% at 85% 0%, color-mix(in srgb, var(--accent-text) 10%, transparent), transparent 70%); }
+
+/* ===== DEF-012: русские date/file контролы под токены ===== */
+.p1-file { display: inline-flex; align-items: center; gap: 10px; padding: 6px; border: 1px dashed var(--line-strong); border-radius: 14px; background: var(--s-2); max-width: 100%; }
+.p1-file[data-over] { border-color: var(--accent); background: var(--accent-soft); }
+.p1-file .p1-file-b { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--s-1); color: var(--text); font: 600 14px/20px var(--nox-font-body, inherit); cursor: pointer; }
+.p1-file-b:hover { background: var(--accent-soft); color: var(--accent-text); }
+.p1-file-n { font: 400 13px/18px var(--nox-font-body, inherit); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.p1-file-in { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.flatpickr-input.p1-alt, input.p1-alt { min-height: 40px; }
+.flatpickr-calendar { font-family: var(--nox-font-body, inherit); background: var(--s-1); border-radius: 14px; box-shadow: 0 16px 40px -12px rgba(16, 20, 32, .35); border: 1px solid var(--line); color: var(--text); z-index: 10000; }
+.flatpickr-day.selected, .flatpickr-day.selected:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.flatpickr-day.today { border-color: var(--accent); }
+.flatpickr-day:hover { background: var(--accent-soft); border-color: transparent; }
+.flatpickr-months .flatpickr-month, .flatpickr-current-month .flatpickr-monthDropdown-months, .flatpickr-weekdays, span.flatpickr-weekday { background: transparent; color: var(--text); fill: var(--text); }
+.flatpickr-day { color: var(--text); } .flatpickr-day.prevMonthDay, .flatpickr-day.nextMonthDay { color: var(--text-2); }
+
+@media (max-width: 759px) { .p1-hero { inset: -20px -12px -6px; } }
+.p1-alt + .flatpickr-input { display: none; }
+
+/* ===== DEF-010: микро-типографика — нижний предел 12 px, капс только у статус-чипов; заголовки-метки обычным регистром ===== */
+@layer p0fix {
+  #view h3, .d2m-grp h3, #view th, #view .ws-t, #view .px-h3, #view .card-title, #view .datagrid-title, #view .subheader, #view .hud-l, #view .kit-t .card-title { text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; font-weight: 600 !important; }
+  #view th { font-size: 12px !important; color: var(--text-2) !important; }
+  #view .mono, #view .nt-badge, #view .cd-chip, #view .cd-cas-s, #view .cd-lane-s, #view .st-chip, #view .dim, #view figcaption, #view .ToolIcon__keybinding, #view .sg-c, #view .sg-n0, #view .sg-k, .orb-txt, .cd-sw-t, #view .d1-b, #view code, #view button.chip { font-size: 12px !important; }
+  #view .orb-txt { text-transform: none !important; letter-spacing: 0 !important; }
+  nox-chat .dl, nox-chat summary, nox-chat .in-foot .dim, nox-chat .cb-btn, nox-chat .sg-n0, nox-chat .sg-k, nox-chat kbd, nox-chat .sg-src, nox-chat .sg-c, nox-chat figcaption, nox-chat .rz-led, nox-chat .rz-role, nox-chat .rz-stg li, nox-chat .st, nox-chat .chat-t .mono, nox-chat .mono, nox-chat .rz-roles, nox-chat .depth-note, #p1bMod .p1b-chip { font-size: 12px !important; }
+}
+
+/* ===== DEF-013: «призрак» визуализации в пустых разделах-лайт ===== */
+.nx-ghost { opacity: .85; border-style: dashed; } .nx-ghost .nx-mx { opacity: .5; } .nx-ghost-n { margin: 8px 0 0; font: 400 12px/16px var(--nox-font-body, inherit); }
+/* DEF-014: конструктор — точечная сетка холста */
+#view #gxStage { background: radial-gradient(var(--line-strong) 1px, transparent 1px) 0 0 / 20px 20px, var(--s-1); }

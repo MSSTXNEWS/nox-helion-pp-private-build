@@ -1,0 +1,196 @@
+/* NOX HELION · токены 5 миров (ТЗ: HELION, CHRONOS, SOMNIUM, FORGE, SYNAPSE).
+   Единый источник: UI читает var(--nox-*), сцена three читает var(--scene-*) через worlds.js.
+   Цвета только OKLCH. Оттенок (--h) = цвет мира, либо 1 из 6 цветов (data-nox-color), либо настроение (mood_ui). */
+@property --h { syntax: '<number>'; inherits: true; initial-value: 40; }
+@property --nox-dim { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+:root {
+  /* общие, не зависят от мира */
+  --nox-ok: oklch(0.78 0.16 150);
+  --nox-warn: oklch(0.82 0.15 85);
+  --nox-bad: oklch(0.66 0.21 25);
+  --nox-hold: oklch(0.78 0.10 250);
+  --nox-na: oklch(0.62 0.01 260);
+  --nox-tap: 44px;
+  --nox-z-scene: 0; --nox-z-content: 10; --nox-z-bar: 40; --nox-z-modal: 100;
+  --nox-pad: clamp(16px, 2vw, 24px);
+}
+
+/* ---------- 6 цветов ТЗ V6 (палитры оригинала V29.3: gold/copper/glacier/ion/amethyst/platinum; OKLCH-оттенок из RGB оригинала; пусто = цвет мира) ---------- */
+:root[data-nox-color="gold"]     { --nox-hue-user: 76; }
+:root[data-nox-color="copper"]   { --nox-hue-user: 42; }
+:root[data-nox-color="glacier"]  { --nox-hue-user: 244; }
+:root[data-nox-color="ion"]      { --nox-hue-user: 185; }
+:root[data-nox-color="amethyst"] { --nox-hue-user: 303; }
+:root[data-nox-color="platinum"] { --nox-hue-user: 242; --nox-cs: .12; }
+
+/* ---------- производные от мира (одинаковая формула, разные параметры); работает и на корне, и на плитке-превью [data-nox-world] ---------- */
+:root, [data-nox-world] {
+  --h: var(--nox-hue-user, var(--w-hue));
+  --cc: calc(var(--w-c) * var(--nox-cs, 1));
+  transition: --h 1.2s ease;
+  --nox-accent:   oklch(var(--w-l) var(--cc) var(--h));
+  --nox-accent-2: oklch(calc(var(--w-l) + .08) calc(var(--cc) * .9) calc(var(--h) + var(--w-shift)));
+  --nox-accent-soft: oklch(var(--w-l) var(--cc) var(--h) / .16);
+  /* §10.7: поверхности/текст/линии — алиасы на семантические --s-* (ниже, по схеме). Мир влияет на сцену, не на поверхности. */
+  --nox-radius: var(--r-2);
+  --nox-bg: var(--s-bg); --nox-surface: var(--s-1); --nox-surface-2: var(--s-2);
+  --nox-line: var(--line); --nox-line-strong: var(--line-strong);
+  --nox-text: var(--text); --nox-text-dim: var(--text-2);
+  --nox-accent: var(--accent); --nox-accent-2: var(--accent-text); --nox-accent-soft: var(--accent-soft);
+  --nox-shadow: var(--shadow-1); --nox-glow: var(--glow-1);
+  /* сцена читает эти токены (worlds.js) */
+  --scene-cor:   oklch(.68 calc(.24 * var(--nox-cs, 1)) var(--h));
+  --scene-hot:   oklch(.86 calc(.17 * var(--nox-cs, 1)) calc(var(--h) + var(--w-shift)));
+  --scene-lava:  oklch(.70 calc(.23 * var(--nox-cs, 1)) calc(var(--h) + 6));
+  --scene-neb-a: oklch(.24 calc(.12 * var(--nox-cs, 1)) var(--h));
+  --scene-neb-b: oklch(.17 calc(.09 * var(--nox-cs, 1)) calc(var(--h) - 20));
+  --nox-font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --nox-font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  /* Web Awesome: цвета бренда следуют миру */
+  --wa-color-brand-fill-loud: var(--nox-accent);
+  --wa-color-brand-fill-normal: var(--nox-accent-soft);
+  --wa-color-brand-border-loud: var(--nox-accent);
+  --wa-color-brand-border-normal: var(--nox-line-strong);
+  --wa-color-brand-on-loud: var(--on-accent);
+  --wa-color-brand-on-normal: var(--nox-text);
+  --wa-color-brand-on-quiet: var(--nox-accent-2);
+  --wa-color-brand-border-quiet: var(--nox-line-strong);
+  --wa-color-brand-fill-quiet: var(--nox-accent-soft);
+  --wa-color-surface-default: var(--nox-surface-2);
+  --wa-color-surface-raised: var(--nox-surface-2);
+  --wa-color-surface-lowered: var(--nox-bg);
+  --wa-color-surface-border: var(--nox-line);
+  --wa-color-text-normal: var(--nox-text);
+  --wa-color-text-quiet: var(--nox-text-dim);
+  /* статусы Web Awesome (outlined-бейдж LIVE/HOLD/FAIL) читают доступные статус-токены темы */
+  --wa-color-success-on-quiet: var(--nox-ok); --wa-color-warning-on-quiet: var(--nox-warn); --wa-color-danger-on-quiet: var(--nox-bad); --wa-color-neutral-on-quiet: var(--text-2);
+  --wa-color-success-border-normal: var(--nox-ok); --wa-color-warning-border-normal: var(--nox-warn); --wa-color-danger-border-normal: var(--nox-bad);
+  --wa-border-radius-m: var(--nox-radius);
+  --wa-border-radius-l: calc(var(--nox-radius) * 1.4);
+  --wa-font-family-body: var(--nox-font-head);
+  --wa-focus-ring: 2px solid var(--nox-accent);
+  --wa-form-control-border-color: var(--nox-line-strong);
+  --wa-form-control-background-color: var(--s-2);
+  --wa-form-control-value-color: var(--nox-text);
+  --wa-form-control-activated-color: var(--nox-accent);
+  --wa-color-neutral-border-normal: var(--nox-line-strong);
+  --wa-color-neutral-border-quiet: var(--nox-line);
+}
+
+/* ===== 1. HELION — чёрное солнце: жидкий обсидиан, янтарные кромки ===== */
+:root, [data-nox-world="helion"] {
+  --w-hue: 40; --w-l: .76; --w-c: .17; --w-shift: 24;
+  --w-bg-l: .125; --w-bg-c: .02; --w-surface-a: .62;
+  --nox-font-head: 'Manrope Variable', 'Manrope', var(--nox-font-body);
+  --nox-heading-track: .01em; --nox-heading-weight: 650; --nox-heading-case: none;
+  --nox-edge: 1px solid var(--nox-line);
+  --nox-ease: cubic-bezier(.22, .8, .24, 1); --nox-dur: .42s;
+  --nox-blur: 18px; --scene-pulse-hz: .55;
+}
+/* ===== 2. CHRONOS — латунь и время: тонкие рамки, антиква ===== */
+[data-nox-world="chronos"] {
+  --w-hue: 78; --w-l: .78; --w-c: .12; --w-shift: 18;
+  --w-bg-l: .14; --w-bg-c: .018; --w-surface-a: .70;
+  --nox-font-head: 'Cormorant Variable', 'Cormorant', Georgia, serif;
+  --nox-heading-track: .03em; --nox-heading-weight: 600; --nox-heading-case: none;
+  --nox-edge: 1px solid var(--line);
+  --nox-ease: cubic-bezier(.45, 0, .25, 1); --nox-dur: .7s;
+  --nox-blur: 10px; --scene-pulse-hz: .2;
+}
+/* ===== 3. SOMNIUM — сон: перламутровое стекло, мягкие формы ===== */
+[data-nox-world="somnium"] {
+  --w-hue: 285; --w-l: .78; --w-c: .14; --w-shift: -45;
+  --w-bg-l: .135; --w-bg-c: .03; --w-surface-a: .42;
+  --nox-font-head: 'Comfortaa Variable', 'Comfortaa', var(--nox-font-body);
+  --nox-heading-track: .02em; --nox-heading-weight: 500; --nox-heading-case: none;
+  --nox-edge: 1px solid var(--line);
+  --nox-ease: cubic-bezier(.3, .7, .2, 1); --nox-dur: .9s;
+  --nox-blur: 28px; --scene-pulse-hz: .12;
+}
+/* ===== 4. FORGE — кузня: угловой титан, жар ===== */
+[data-nox-world="forge"] {
+  --w-hue: 28; --w-l: .70; --w-c: .21; --w-shift: 30;
+  --w-bg-l: .115; --w-bg-c: .012; --w-surface-a: .82;
+  --nox-font-head: 'Tektur Variable', 'Tektur', var(--nox-font-body);
+  --nox-heading-track: .04em; --nox-heading-weight: 600; --nox-heading-case: uppercase;
+  --nox-edge: 1px solid var(--line);
+  --nox-ease: cubic-bezier(.7, 0, .2, 1); --nox-dur: .28s;
+  --nox-blur: 4px; --scene-pulse-hz: 1.1;
+}
+/* ===== 5. SYNAPSE — нейро-мембрана: сеть, холодный электрик ===== */
+[data-nox-world="synapse"] {
+  --w-hue: 205; --w-l: .78; --w-c: .15; --w-shift: 40;
+  --w-bg-l: .12; --w-bg-c: .03; --w-surface-a: .55;
+  --nox-font-head: 'Exo 2 Variable', 'Exo 2', var(--nox-font-body);
+  --nox-heading-track: .02em; --nox-heading-weight: 600; --nox-heading-case: none;
+  --nox-edge: 1px solid var(--line);
+  --nox-ease: cubic-bezier(.16, 1, .3, 1); --nox-dur: .5s;
+  --nox-blur: 14px; --scene-pulse-hz: .8;
+}
+
+/* ---------- Reduce motion / ECO: длительности гасим, смысл не теряем ---------- */
+:root[data-nox-reduce="1"] { --nox-dur: .01s; transition: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-nox-motion="always"]) { --nox-dur: .01s; transition: none; } }
+
+/* ===== ДИЗАЙНЕР-1 · шкалы «Затмение» (G1; только добавление, существующие токены не менять) =====
+   Типографика: модульная шкала 1.2 от 15px; метрики — mono tabular. Шрифт заголовков не меняем (⛔OWNER). */
+:root {
+  --nox-fs-0: .6875rem; --nox-fs-1: .8125rem; --nox-fs-2: .9375rem; --nox-fs-3: 1.125rem;
+  --nox-fs-4: 1.375rem; --nox-fs-5: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); --nox-fs-6: clamp(2.2rem, 1.4rem + 3vw, 3.6rem);
+  --nox-lh-tight: 1.15; --nox-lh-body: 1.5;
+  --nox-track-hud: .14em;                                    /* HUD-метки: uppercase, разрядка */
+  /* шкала отступов (4px-сетка) */
+  --nox-sp-1: 4px; --nox-sp-2: 8px; --nox-sp-3: 12px; --nox-sp-4: 16px; --nox-sp-5: 24px; --nox-sp-6: 40px; --nox-sp-7: 64px;
+  /* палитра «Затмение» (арт-дирекция владельца): void/монолит/бронза/янтарь/циан-HUD/rim */
+  --nox-void: #050506; --core-void: #050506;   /* void — только ядро/орб */
+  --nox-monolith: var(--s-1); --nox-bronze: var(--accent); --nox-amber: var(--accent-fill); --nox-hud: var(--hud); --nox-rim: var(--text);
+  --nox-monolith-a: var(--s-1-a);               /* слэб-поверхность */
+  --nox-bronze-line: var(--accent-line);
+  /* монолит-слэб: срезы углов (clip-path), величина среза */
+  --nox-cut: 0px;
+  --nox-slab: polygon(var(--nox-cut) 0, 100% 0, 100% calc(100% - var(--nox-cut)), calc(100% - var(--nox-cut)) 100%, 0 100%, 0 var(--nox-cut));
+  /* корона-фокус (SIG-06): кольцо 1.5px + halo 4px/25% */
+  --nox-focus-ring: 0 0 0 1.5px var(--nox-rim), 0 0 0 4px oklch(.76 .17 var(--h) / .25);
+  --nox-ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* ===================================================================================================
+   СИНТЕЗ-М · система тем (ВО-19, §10.1/§10.7): ОДНА лестница поверхностей на тему.
+   Дефолт = «Свет» (:root без data-nox-scheme или data-nox-scheme=day|light). «Кино» (kino) и прочие тёмные схемы — отдельная целостная тема.
+   Лестница: --s-bg (страница) → --s-1 (карточка) → --s-2 (вложенное/поле) → --s-3 (hover/выбранное). Литералы #0…/#1… вне этого блока — дефект.
+   Контраст (WCAG): Свет: text 16.9 / text-2 7.7 / text-3 6.2 на белом; accent-text #9a3412 7.3; accent #c2410c 5.18 (белый текст на нём 5.18).
+   Кино: text 15.6 / text-2 9.3 / text-3 6.3 на #101115; accent #d4905a 7.1; on-accent #1a0e05 на #ff9e4d 9.0. */
+:root {
+  color-scheme: light; --nox-cs: light; --accent-rgb: 194, 65, 12;
+  --s-bg: #f4f5f7; --s-1: #ffffff; --s-2: #f7f8fa; --s-3: #eef0f3; --s-1-a: rgba(255, 255, 255, .92);
+  --line: rgba(16, 20, 32, .10); --line-strong: rgba(16, 20, 32, .24);
+  --text: #16181d; --text-2: #4a4f58; --text-3: #5b6068;
+  --accent: #c2410c; --accent-text: #9a3412; --accent-fill: #c2410c; --on-accent: #ffffff;
+  --accent-soft: rgba(194, 65, 12, .10); --accent-line: rgba(16, 20, 32, .14);
+  --hud: var(--text-2);                                   /* циан-HUD запрещён в «Свет» */
+  --shadow-1: 0 1px 2px rgba(16, 20, 32, .06), 0 8px 24px -12px rgba(16, 20, 32, .14);
+  --glow-1: 0 0 0 0 transparent;
+  --nox-ok: #15803d; --nox-warn: #92400e; --nox-bad: #b91c1c; --nox-hold: #1d4ed8; --nox-na: #4a4f58;
+  --bar-bg: rgba(255, 255, 255, .94); --bar-line: var(--line); --bar-shadow: 0 -6px 20px -12px rgba(16, 20, 32, .18);
+  --r-1: 22px; --r-2: 14px; --r-pill: 999px;
+  --blur-bar: blur(16px) saturate(1.2);
+  --glass-hi: rgba(255, 255, 255, 0);                     /* внутренний блик карточки (только «Кино») */
+  --hero-text: var(--text);
+}
+:root[data-nox-scheme]:not([data-nox-scheme="day"]):not([data-nox-scheme="light"]) {
+  color-scheme: dark; --nox-cs: dark; --accent-rgb: 212, 144, 90;
+  --s-bg: #0b0c0f; --s-1: #101115; --s-2: #16171c; --s-3: #1d1f25; --s-1-a: rgba(16, 17, 21, .88);
+  --line: rgba(255, 236, 210, .12); --line-strong: rgba(255, 236, 210, .28);
+  --text: #f1ece4; --text-2: #b9b1a6; --text-3: #9a9288;
+  --accent: #d4905a; --accent-text: #e8a874; --accent-fill: #ff9e4d; --on-accent: #1a0e05;
+  --accent-soft: rgba(212, 144, 90, .14); --accent-line: rgba(212, 150, 84, .34);
+  --hud: #53e6ff; --em-core: var(--core-void);
+  --shadow-1: inset 0 1px 0 rgba(255, 238, 215, .08);
+  --glow-1: 0 0 28px -4px rgba(255, 158, 77, .35);
+  --nox-ok: oklch(.78 .16 150); --nox-warn: oklch(.82 .15 85); --nox-bad: oklch(.7 .19 25); --nox-hold: oklch(.78 .10 250); --nox-na: oklch(.66 .01 260);
+  --bar-bg: #101115; --bar-line: rgba(212, 150, 84, .22); --bar-shadow: 0 -6px 20px rgba(0, 0, 0, .45);
+  --glass-hi: rgba(255, 238, 215, .08);
+}
+:root[data-nox-scheme="oled"] { --s-bg: #000; --s-1: #060607; --s-2: #0c0c0e; --s-3: #131316; --bar-bg: #000; }
+:root:root { --p1-glass: var(--s-1); --p1-line: var(--line); --p1-amber: var(--accent); }   /* совместимость p1b/polish.css */

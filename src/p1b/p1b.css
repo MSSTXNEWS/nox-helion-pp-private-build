@@ -1,0 +1,33 @@
+/* NOX · D-B P1: доступность (W8-71), bottom-sheet (W8-42), панель модальностей, быстрый захват. Только добавление; tokens.css/shell.css не тронуты. */
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.p1b-cap-m{font-size:12px;opacity:.75;margin:8px 0 0}
+.p1b-mod{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 6px;font-size:11px}
+.p1b-chip{border:1px solid var(--nox-edge-c,#ffffff26);border-radius:999px;padding:2px 9px;opacity:.95;white-space:nowrap}
+.p1b-chip[data-ok="0"]{opacity:.6;border-style:dashed}
+.p1b-add a:focus-visible,.p1b-add button:focus-visible,.p1b-add select:focus-visible,.p1b-add input:focus-visible,.p1b-add textarea:focus-visible,:where(button,a,[role=button],[tabindex],input,select,textarea,summary):focus-visible{outline:3px solid var(--nox-accent,#f0a35a);outline-offset:2px}
+/* W8-71: прозрачность и блюр выключаются по системной настройке */
+@media (prefers-reduced-transparency:reduce){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}wa-dialog::part(dialog),wa-drawer::part(dialog),.panel,.card{background:var(--nox-bg-solid,#0f0a0b)!important}}
+@media (prefers-contrast:more){:root,:host{--nox-text-dim:#f2ece6;--nox-edge:1px solid #fff}
+  .dim,.small.text-secondary,.text-secondary,.mono.dim,.pk{color:#f2ece6!important;opacity:1!important}
+  .card,.panel,wa-dialog::part(dialog),wa-drawer::part(dialog){border:1px solid #fff!important}
+  a{text-decoration:underline}.p1b-chip{border-color:#fff;opacity:1}.p1b-chip[data-ok="0"]{opacity:1}}
+@media (forced-colors:active){
+  .card,.panel,.list-group-item,.p1b-chip,nox-palette li,.ph-card{border:1px solid CanvasText!important;background:Canvas!important;color:CanvasText!important;forced-color-adjust:auto}
+  a{color:LinkText}.badge,[class*=badge]{border:1px solid CanvasText;background:Canvas;color:CanvasText}
+  button,.btn,wa-button::part(base){border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
+  [aria-selected="true"],[aria-pressed="true"],.nav-link.active,nox-palette li[aria-selected="true"]{background:Highlight!important;color:HighlightText!important;outline:2px solid Highlight}
+  :focus-visible{outline:3px solid Highlight!important}
+  nox-state{border:1px solid CanvasText}.progress-bar{background:Highlight!important;forced-color-adjust:none}
+  canvas{forced-color-adjust:none}}
+/* W8-42: bottom-sheet вместо центральных модалок на телефоне (десктоп не затронут) */
+@media (max-width:759px){
+  wa-dialog::part(dialog){position:fixed;inset:auto 0 0 0;width:100%;max-width:100%;margin:0;max-height:88dvh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  wa-dialog::part(overlay){align-items:flex-end}
+  wa-dialog::part(body){overflow:auto;-webkit-overflow-scrolling:touch}
+  wa-dialog::part(dialog)::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:currentColor;opacity:.3;margin:8px auto 0}
+  .btn,wa-button::part(base),.p1b-add button,.p1b-add select,.p1b-add input{min-height:44px}
+  .page-body .btn-list{gap:8px}.p1b-mod{flex-wrap:nowrap;overflow-x:auto}.table-responsive{-webkit-overflow-scrolling:touch}}
+/* читаемость вкладок/списков Tabler поверх сцены */
+.p1b-add .nav-link,.nav-tabs .nav-link{color:var(--nox-text,#f2ece6)}
+.nav-tabs .nav-link.active{background:var(--s-1);color:var(--nox-text,#fff);border-color:var(--nox-edge-c,#ffffff33) var(--nox-edge-c,#ffffff33) transparent}
+.p1b-mir{margin-top:6px}.p1b-mir summary{cursor:pointer}

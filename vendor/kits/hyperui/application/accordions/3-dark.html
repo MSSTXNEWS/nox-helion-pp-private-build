@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" class="dark font-sans antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>With dividers (dark) - Accordions - HyperUI</title>
+    <link href="/component.css" rel="stylesheet" />
+    <script src="/component.js" defer></script>
+  </head>
+  <body class="mx-auto max-w-3xl p-6 dark:bg-gray-900">
+    <div
+      class="divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-700 dark:border-gray-700"
+    >
+      <details class="group [&_summary::-webkit-details-marker]:hidden">
+        <summary
+          class="flex cursor-pointer items-center justify-between gap-4 py-4 font-medium text-gray-900 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-white dark:hover:text-gray-300 dark:focus-visible:outline-indigo-300"
+        >
+          <span class="flex items-center gap-3"><span>How long does shipping take?</span></span>
+          <svg
+            aria-hidden="true"
+            class="size-5 shrink-0 transition-transform duration-300 group-open:-rotate-180"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </summary>
+        <div class="pb-4">
+          <p class="text-pretty text-gray-700 dark:text-gray-200">
+            Orders ship within one working day. Standard delivery takes 3 to 5 days and express
+            takes 1 to 2 days.
+          </p>
+        </div>
+      </details>
+      <details class="group [&_summary::-webkit-details-marker]:hidden">
+        <summary
+          class="flex cursor-pointer items-center justify-between gap-4 py-4 font-medium text-gray-900 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-white dark:hover:text-gray-300 dark:focus-visible:outline-indigo-300"
+        >
+          <span class="flex items-center gap-3"><span>Can I return an item?</span></span>
+          <svg
+            aria-hidden="true"
+            class="size-5 shrink-0 transition-transform duration-300 group-open:-rotate-180"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </summary>
+        <div class="pb-4">
+          <p class="text-pretty text-gray-700 dark:text-gray-200">
+            Return anything unused within 30 days. We email a prepaid label and refund you when the
+            parcel arrives.
+          </p>
+        </div>
+      </details>
+      <details class="group [&_summary::-webkit-details-marker]:hidden">
+        <summary
+          class="flex cursor-pointer items-center justify-between gap-4 py-4 font-medium text-gray-900 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-white dark:hover:text-gray-300 dark:focus-visible:outline-indigo-300"
+        >
+          <span class="flex items-center gap-3"><span>Do you ship internationally?</span></span>
+          <svg
+            aria-hidden="true"
+            class="size-5 shrink-0 transition-transform duration-300 group-open:-rotate-180"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </summary>
+        <div class="pb-4">
+          <p class="text-pretty text-gray-700 dark:text-gray-200">
+            We ship to 38 countries. Duties are shown at checkout, so there are no surprise charges
+            on delivery.
+          </p>
+        </div>
+      </details>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,108 @@
+/* NOX · P3-фикс «добить хвосты». Только токены. Подключается из p3/boot.js. */
+/* DEF-022 Фото: лента истории + панель свойств + слои слева */
+.ph-lh { display: block; margin-top: 10px; }
+.ph-hs { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px; margin-top: 6px; border-top: 1px solid var(--line); min-height: 78px; align-items: flex-start; }
+.ph-hs button { flex: none; display: grid; justify-items: center; gap: 2px; padding: 4px; border: 1px solid var(--line-strong); border-radius: var(--r-2, 14px); background: var(--s-2); color: var(--text); cursor: pointer; font: 500 11px/14px var(--nox-font-mono, monospace); min-width: 44px; min-height: 44px; }
+.ph-hs button canvas { display: block; border-radius: 6px; max-width: 72px; max-height: 44px; }
+.ph-hs button[aria-current="true"] { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.ph-hs button[data-fut="1"] { opacity: .55; border-style: dashed; }
+.ph-hs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ph-prop { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-2, 14px); background: var(--s-2); }
+.ph-prop b, .ph-prop .tr-note { grid-column: 1 / -1; }
+.ph-prop label { display: grid; gap: 2px; font-size: 12px; color: var(--text-2); }
+.ph-prop input { width: 100%; min-height: 36px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--s-1); color: var(--text); font: inherit; }
+.ph-prop input:disabled { opacity: .5; }
+/* DEF-022 Видео: видео ниже, чтобы таймлайн целиком в экране */
+.vd-stage .vd-vid, #view .vd-vid { max-height: 36vh; }
+#vdTL canvas { display: block; max-width: 100%; }
+.ph-hs button span { display: block; line-height: 14px; color: var(--text-2); }
+.ph-hs button { height: auto; padding: 4px 6px 6px; }
+/* DEF-022 Дизайн: единая вкладочная строка wa-tab-group; логотип без наложения */
+.dg-tabs { padding: 0 12px; }
+.dg-tabs wa-tab { font-size: 14px; }
+#stBl { max-width: 100%; }
+#view .wow-bar:has(#stBl) { display: grid; grid-template-columns: 1fr; gap: 6px; align-items: start; }
+#view .wow-bar:has(#stBl) > * { min-width: 0; max-width: 100%; position: static; }
+.dg-tabs { flex: none; height: auto; }
+.dg-tabs::part(body) { display: none; }
+/* DEF-021 Редактор: лист-страница 720 px по центру с тенью; Экспорт ▾ */
+#view .ed-host { background: var(--s-2); border-radius: var(--r-2, 14px); padding: 16px; }
+#view .ed-host .ed-prose { max-width: 720px; margin: 0 auto; background: var(--s-1); color: var(--text); padding: 28px 36px; min-height: 100%; border-radius: 8px; box-shadow: var(--shadow-1, 0 1px 3px rgb(0 0 0 / .12), 0 8px 24px rgb(0 0 0 / .08)); }
+@media (max-width: 759px) { #view .ed-host { padding: 8px; } #view .ed-host .ed-prose { padding: 16px; } }
+#p3ex wa-button::part(base) { min-height: 36px; }
+@media (max-width: 759px), (pointer: coarse) { #p3ex wa-button::part(base) { min-height: 44px; } }
+/* DEF-021 Tools: калькулятор в 2 колонки, журнал на всю высоту */
+#view [data-p="calc"] .sfb-2 { align-items: stretch; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+#view [data-p="calc"] .sfb-2 .sfb-card:last-child { display: flex; flex-direction: column; }
+#view [data-p="calc"] #tcOut { flex: 1; max-height: none; min-height: 260px; }
+@media (max-width: 899px) { #view [data-p="calc"] .sfb-2 { grid-template-columns: minmax(0, 1fr); } }
+/* DEF-016 Музыка: «Ждут сервер» — сворачиваемый блок вместо вкладки HOLD */
+.px-srv { margin-top: 10px; border: 1px dashed var(--line-strong); border-radius: var(--r-2, 14px); background: var(--s-2); }
+.px-srv::part(summary) { font-size: 13px; color: var(--text-2); }
+/* DEF-017 Ателье: нижний промпт-бар, липкий внизу центральной колонки (специфичность #view #p3pb: общие form/input-правила в слоях перебивали .p3-pbar) */
+#view #p3pb { order: 99; position: sticky; bottom: 8px; display: flex; gap: 8px; align-items: center; margin: 10px 0 0; padding: 8px 8px 8px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--s-1); box-shadow: var(--shadow-1, 0 4px 16px rgb(0 0 0 / .12)); z-index: 2; box-sizing: border-box; max-width: 100%; }
+#view #p3pb input[type="text"] { flex: 1; min-width: 0; min-height: 40px; padding: 0 8px; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: var(--text); font: inherit; outline: none; }
+#view #p3pb input[type="text"]:focus-visible { box-shadow: 0 0 0 2px var(--accent) !important; }
+#view #p3pb .p3-go { flex: none; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--s-3); color: var(--text); font: 600 14px/1 var(--nox-font-body, inherit); cursor: pointer; white-space: nowrap; }
+#view #p3pb .p3-go[aria-disabled="false"] { background: var(--accent-fill); color: var(--on-accent, #fff); border-color: transparent; }
+/* DEF-014 Конструктор: вертикальный тулбар узлов слева от холста (Miro/FigJam) */
+.gx-body { display: flex; gap: 8px; align-items: stretch; }
+.gx-body .gx-stage { flex: 1; min-width: 0; }
+.gx-vtb { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 1px solid var(--line-strong); border-radius: var(--r-2, 14px); background: var(--s-1); align-self: flex-start; }
+.gx-tb { display: grid; justify-items: center; gap: 2px; width: 60px; min-height: 52px; padding: 6px 2px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--text); cursor: pointer; font: 500 11px/13px var(--nox-font-body, inherit); }
+.gx-tb i { font-style: normal; font-size: 18px; line-height: 20px; color: var(--accent-text, var(--accent)); }
+.gx-tb:hover { background: var(--s-3); } .gx-tb:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gx-tb-del i { color: var(--nox-bad); }
+@media (max-width: 759px) { .gx-body { flex-direction: column; } .gx-vtb { flex-direction: row; flex-wrap: wrap; align-self: stretch; } .gx-tb { width: auto; min-width: 56px; flex: 1; min-height: 52px; } }
+/* DEF-026 Консилиум: wa-progress-ring для стадий A–E */
+#rail { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.cn-st { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cn-ring { --size: 48px; --track-width: 5px; --indicator-width: 5px; --track-color: var(--s-3); --indicator-color: var(--accent); font: 700 14px/1 var(--nox-font-mono, monospace); color: var(--text); flex: none; }
+.cn-st[data-k="done"] .cn-ring { --indicator-color: var(--nox-ok); }
+.cn-st[data-k="na"] .cn-ring { color: var(--text-2); }
+.cn-stt { display: grid; min-width: 0; } .cn-stt b { font-size: 13px; font-weight: 600; } .cn-stt small { font-size: 12px; color: var(--text-2); }
+/* DEF-011: классы вместо inline-стилей (nx13/sections.js) */
+.nx-ai { align-items: center; } .nx-f1 { flex: 1; } .nx-f140 { flex: 1; min-width: 140px; } .nx-f160 { flex: 1; min-width: 160px; }
+.nx-dim45 { opacity: .45; } .nx-mw200 { max-width: 200px; } .nx-done { text-decoration: line-through; opacity: .6; } .nx-bar i:empty:not([style]) { width: 0; }
+/* DEF-109 Автономия */
+.p3-aut { margin: 16px 0; padding: 14px 16px; } .p3-h2 { font-size: 16px; margin: 0 0 8px; } .p3-note { font-size: 13px; color: var(--text-2); margin: 8px 0 0; }
+.p3-tabs::part(base) { min-width: 0; }
+.p3-aut wa-radio::part(base) { min-height: 44px; }
+/* DEF-106 shimmer «думает» — только пока реально идёт ответ (класс .crown ставится при pending) */
+nox-chat .msg.crown .bub .dim, nox-chat .msg.crown .bub wa-spinner + .dim { background: linear-gradient(90deg, var(--text-2) 0, var(--text) 50%, var(--text-2) 100%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; animation: p3sh 1.6s linear infinite; }
+@keyframes p3sh { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { nox-chat .msg.crown .bub .dim { animation: none; background: none; -webkit-text-fill-color: currentColor; color: var(--text-2); } }
+:root[data-nox-reduce="1"] nox-chat .msg.crown .bub .dim { animation: none; background: none; -webkit-text-fill-color: currentColor; color: var(--text-2); }
+/* DEF-104 аврора пустого чата — CSS вне сцены (бюджет canvas ≤2: сцена + ambilight); ECO/reduce — статично */
+nox-chat .empty { position: relative; isolation: isolate; }
+nox-chat .empty::after { content: ""; position: absolute; inset: -60px -25%; z-index: -1; pointer-events: none; filter: blur(28px); opacity: .9;
+  background: radial-gradient(38% 46% at 32% 42%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%), radial-gradient(34% 44% at 68% 58%, color-mix(in srgb, var(--accent-text) 14%, transparent), transparent 72%), radial-gradient(30% 36% at 50% 30%, color-mix(in srgb, var(--accent-fill) 10%, transparent), transparent 70%); animation: p3au 16s ease-in-out infinite alternate; }
+@keyframes p3au { to { transform: translate3d(3%, -2%, 0) scale(1.08) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { nox-chat .empty::after { animation: none; } }
+:root[data-nox-reduce="1"] nox-chat .empty::after, :root[data-nox-q-eff="eco"] nox-chat .empty::after { animation: none; }
+/* DEF-101 / ВО-05 один шрифт заголовков во всех мирах: миры различаются светом и цветом */
+:root, :root[data-nox-world], [data-nox-world] { --nox-font-head: 'Manrope Variable', 'Manrope', var(--nox-font-body); }
+/* ВО-подстройка: чёрное солнце — только на главной, на остальных разделах сцена приглушена */
+@layer p0fix { body:has(#view[data-p3r]:not([data-p3r="home"])) #scene { opacity: .3 !important; } }   /* тот же слой, что и p0fix: !important слоя сильнее неслойного */
+/* DEF-103 мобайл: CORE8 дугой над орбом (long-press по орбу). Перебивает «плиточный» откат shell.css на ≤520 px */
+@media (max-width: 520px) {
+  #noxMenu.nox-menu.radial { place-items: stretch; }
+  #noxMenu.nox-menu.radial .mn-box { background: transparent; box-shadow: none; border: 0; padding: 0; width: 100%; max-width: none; }
+  #noxMenu.nox-menu.radial .mn-h { position: fixed; top: 64px; left: 12px; right: 12px; z-index: 2; }
+  #noxMenu.nox-menu.radial .mn-n { display: none; }
+  #noxMenu.nox-menu.radial .mn-ring { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); width: 0; height: 0; margin: 0; display: block; }
+  #noxMenu.nox-menu.radial .mn-i:not(.mn-x) { position: absolute; left: 0; top: 0; width: 68px; min-height: 52px; margin: -26px 0 0 -34px; padding: 6px 2px; justify-items: center; text-align: center; align-items: center; transform: translate(var(--ax), var(--ay)); animation: p3fan .28s cubic-bezier(.22,.8,.24,1) both; }
+  #noxMenu.nox-menu.radial .mn-i b { font-size: 10px; letter-spacing: 0; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #noxMenu.nox-menu.radial .mn-i small { display: none; }
+  #noxMenu.nox-menu.radial .mn-i.mn-x { display: none; }
+  #noxMenu.nox-menu.radial .mn-i:nth-child(1) { --ax: -150px; --ay: 0px; animation-delay: 0ms; }
+  #noxMenu.nox-menu.radial .mn-i:nth-child(2) { --ax: -135px; --ay: -87px; animation-delay: 25ms; }
+  #noxMenu.nox-menu.radial .mn-i:nth-child(3) { --ax: -94px; --ay: -156px; animation-delay: 50ms; }
+  #noxMenu.nox-menu.radial .mn-i:nth-child(4) { --ax: -33px; --ay: -195px; animation-delay: 75ms; }
+  #noxMenu.nox-menu.radial .mn-i:nth-child(5) { --ax: 33px; --ay: -195px; animation-delay: 100ms; }
+  #noxMenu.nox-menu.radial .mn-i:nth-child(6) { --ax: 94px; --ay: -156px; animation-delay: 125ms; }
+  #noxMenu.nox-menu.radial .mn-i:nth-child(7) { --ax: 135px; --ay: -87px; animation-delay: 150ms; }
+  #noxMenu.nox-menu.radial .mn-i:nth-child(8) { --ax: 150px; --ay: 0px; animation-delay: 175ms; }
+}
+@keyframes p3fan { from { opacity: 0; transform: translate(0, 0) scale(.4); } }
+@media (prefers-reduced-motion: reduce) { #noxMenu .mn-i { animation: none !important; } }

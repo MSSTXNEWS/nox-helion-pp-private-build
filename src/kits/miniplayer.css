@@ -1,0 +1,30 @@
+/* P1a-1 мини-плеер: тонкий бар над доком. Всё в @layer overrides (порядок слоёв объявлен в ds2/corona.css). */
+@layer overrides {
+  .mp { position: fixed; z-index: var(--nox-z-bar, 20); left: 50%; transform: translateX(-50%); bottom: calc(var(--mp-dock, 76px) + 6px); width: min(760px, calc(100vw - 2 * var(--nox-pad, 12px)));
+    display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(70px, 1.2fr) auto auto 28px; gap: 10px; align-items: center; padding: 6px 12px; border-radius: 999px; font: 12px var(--nox-font-ui, system-ui);
+    color: var(--nox-text); background: color-mix(in oklab, var(--nox-surface-2, #14141c) 82%, transparent); border: 1px solid var(--nox-border, #ffffff22); box-shadow: 0 6px 24px #0007; }
+  .mp[hidden] { display: none; }
+  .mp-b { display: flex; gap: 2px; }
+  .mp button { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; color: var(--nox-text); }
+  .mp button:hover { background: color-mix(in oklab, var(--nox-accent, #6cf) 22%, transparent); }
+  .mp button:focus-visible, .mp input:focus-visible, .mp-t:focus-visible { outline: 2px solid var(--nox-accent, #6cf); outline-offset: 2px; }
+  .mp-pp { background: var(--nox-accent, #6cf); color: #05060a !important; }
+  .mp-t { color: var(--nox-text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .mp-tm { color: var(--nox-text-dim); white-space: nowrap; }
+  .mp input[type=range] { accent-color: var(--nox-accent, #6cf); width: 100%; min-width: 0; height: 18px; background: none; }
+  .mp-v { max-width: 80px; }
+  main#view { padding-bottom: var(--mp-h, 0px); }
+  @media (max-width: 760px) { .mp { grid-template-columns: auto minmax(0, 1fr) auto 28px; bottom: calc(var(--mp-dock, 104px) + 6px); border-radius: 16px; }
+    .mp-r { grid-column: 1 / -1; grid-row: 2; } .mp-v { display: none; } .mp-tm { font-size: 11px; } }
+  @media (prefers-reduced-motion: no-preference) { .mp { transition: opacity .2s; } }
+}
+/* P1a-2: кнопки «в студию» в панели артефакта */
+@layer overrides {
+  .rz-st { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .rz-st button[data-rec="1"] { outline: 1px solid var(--nox-accent, #6cf); font-weight: 700; }
+  .rz-st button[data-rec="1"]::after { content: ' ·рек.'; font-size: 10px; opacity: .7; }
+  /* P1a-3: account-хаб «Действия» */
+  .acc-rn { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .acc-rn input { min-width: 0; flex: 1 1 160px; }
+  .acc-dd .dropdown-menu { z-index: 60; }
+}

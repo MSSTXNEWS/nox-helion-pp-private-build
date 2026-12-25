@@ -1,0 +1,94 @@
+/* NOX · «Затмение» поверх готовых наборов: только переменные/overrides, разметка блоков не переписывается.
+   void #050506 · монолит #101115 · бронза #c6833c · янтарь #ff9e4d · циан-HUD #53e6ff · rim #fff2e0 · стекло = ds2/glass.css (blur 20 + saturate, тонкая бронзовая линия). */
+/* §10.1: наборы Tabler/Flowbite читают --s-* (одна лестница на тему); data-bs-theme выставляется из схемы (homedesk.js), но значения — из токенов. */
+.kit { --e-void: var(--core-void, #050506); --e-mono: var(--s-1); --e-bronze: var(--accent); --e-amber: var(--accent-text); --e-cyan: var(--hud); --e-rim: var(--text);
+  --e-glass: var(--s-1); --e-line: var(--line); --e-line-hi: var(--accent); --e-body: var(--text); --e-muted: var(--text-2);
+  --e-blur: none; --e-edge: var(--shadow-1);
+  color: var(--e-body); font-family: var(--nox-font-body, system-ui, sans-serif); background: transparent; min-width: 0; }
+.kit-t[data-bs-theme] { color-scheme: var(--nox-cs, light);
+  --tblr-body-bg: transparent; --tblr-body-color: var(--text); --tblr-heading-color: var(--text); --tblr-secondary-color: var(--text-2); --tblr-muted: var(--text-2);
+  --tblr-bg-surface: var(--s-1); --tblr-bg-surface-secondary: var(--s-2); --tblr-bg-surface-tertiary: var(--s-3); --tblr-bg-surface-dark: var(--s-3); --tblr-bg-forms: var(--s-2);
+  --tblr-border-color: var(--line); --tblr-border-color-translucent: var(--line); --tblr-border-radius: var(--r-2); --tblr-card-border-radius: var(--r-1);
+  --tblr-primary: var(--accent); --tblr-primary-rgb: var(--accent-rgb, 194, 65, 12); --tblr-primary-fg: var(--on-accent); --tblr-primary-lt: var(--accent-soft); --tblr-primary-lt-rgb: var(--accent-rgb, 194, 65, 12); --tblr-primary-darken: var(--accent-text);
+  --tblr-link-color: var(--accent-text); --tblr-link-hover-color: var(--accent);
+  --tblr-success: var(--nox-ok); --tblr-danger: var(--nox-bad); --tblr-warning: var(--nox-warn); --tblr-info: var(--nox-hold); --tblr-secondary: var(--text-2);
+  --tblr-success-lt: color-mix(in srgb, var(--nox-ok) 14%, transparent); --tblr-danger-lt: color-mix(in srgb, var(--nox-bad) 14%, transparent); --tblr-warning-lt: color-mix(in srgb, var(--nox-warn) 16%, transparent); --tblr-info-lt: color-mix(in srgb, var(--nox-hold) 14%, transparent); --tblr-secondary-lt: var(--s-3);
+  --tblr-card-box-shadow: var(--shadow-1); --tblr-font-sans-serif: var(--nox-font-body, system-ui); }
+.kit-t .card { backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: var(--r-1); }
+.kit-t .card:hover { border-color: var(--e-line-hi); }
+.kit-t .subheader { color: var(--e-bronze); letter-spacing: .12em; }
+.kit-t .page-header { padding-block: 4px 12px; } .kit-t .page-pretitle { color: var(--e-bronze); }
+.kit-t .page-title { color: var(--e-rim); }
+.kit-t .container-xl { max-width: 1400px; padding-inline: 0; }
+.kit-t .table { --tblr-table-bg: transparent; --tblr-table-color: var(--e-body); }
+.kit-t .mono, .kit-f .mono { font-family: var(--nox-font-mono, monospace); }
+.kit-f [class*="bg-neutral-primary-soft"] { backdrop-filter: var(--e-blur); -webkit-backdrop-filter: var(--e-blur); box-shadow: var(--e-edge); }
+.kit-f input[type=range] { accent-color: var(--e-amber); }
+.kit-f ::-webkit-scrollbar, .kit-t ::-webkit-scrollbar { width: 8px; height: 8px } .kit-f ::-webkit-scrollbar-thumb, .kit-t ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px }
+@media (prefers-reduced-motion: reduce) { .kit * { transition: none !important; animation: none !important; } }
+.kit-f input[type=range] { background: var(--s-3); }
+/* хост набора, растягиваемый на высоту экрана (≤1180 — обычная прокрутка страницы) */
+.kit-fill { display: flex; flex: 1; min-height: 0; } @media (max-width: 1180px) { .kit-fill { flex: none; } }
+/* совместимость: готовые <nox-*> компоненты внутри набора (preflight набора сбрасывает button) */
+.kit-f .sg-r { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.kit-f .sg-c { padding: 4px 11px; border-radius: 999px; border: 1px solid var(--e-line); background: var(--s-2); color: var(--e-body); font-size: 12px; cursor: pointer; }
+.kit-f .sg-c:hover { border-color: var(--e-line-hi); color: var(--e-rim); }
+.kit-f .sg-d { width: 1px; height: 18px; background: var(--e-line); }
+.kit-f .sg-src { font: 600 10px var(--nox-font-mono, monospace); letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); margin-inline-start: auto; }
+.kit-f nox-suggest button:not(.sg-c) { background: transparent; border: 0; color: inherit; cursor: pointer; text-align: start; }
+.kit-f .sg-c { max-width: 100%; white-space: normal; text-align: start; }
+.kit-t .ph-card { background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; transform: none !important; }
+/* W1-08: единый «дремлющий HOLD» — кольцо затмения вместо серой плашки */
+.kit-t .e-sleep { width: 52px; height: 52px; margin: 0 auto; border-radius: 50%; background: radial-gradient(circle, var(--em-core, var(--s-3)) 56%, transparent 58%), conic-gradient(from 200deg, transparent, color-mix(in srgb, var(--accent) 60%, transparent), transparent); box-shadow: none; opacity: .85; }
+.kit-t .empty { max-width: 34rem; margin-inline: auto; } .kit-t .empty-title { color: var(--e-rim); } .kit-t .empty-img { height: auto; }
+
+/* главная: GridStack-стол поверх сцены (W1-02) */
+.hm-grid.grid-stack{display:block;position:relative;min-height:0}
+.hm-grid.grid-stack .grid-stack-item-content{overflow:hidden;inset:3px}
+.hm-grid.grid-stack .card-header{cursor:grab}
+.hm-grid.grid-stack .card{background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-1);box-shadow:var(--shadow-1);backdrop-filter:none}
+.hm-grid.grid-stack nox-daily .dl-c{opacity:1;transform:none;width:100%;height:auto;min-height:90px}
+.hm-grid.grid-stack .card-header{min-height:2.4rem;padding:.35rem .9rem}
+.hm-grid.grid-stack .card-title{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.hm-grid.grid-stack .card-body{padding:.6rem .9rem;overflow:auto}
+.hm-grid.grid-stack .empty{padding:.5rem}.hm-grid.grid-stack .empty-img{margin-bottom:.4rem!important}
+
+/* §10.1/10.2: единая поверхность наборов поверх p1b/polish.css (там литералы #0…/rgba(16,11,9)); специфичность .kit-t[data-bs-theme] > .kit-t */
+.kit-t[data-bs-theme] .card, .kit-t[data-bs-theme] .empty, .kit-t[data-bs-theme] .alert, .ws-empty { background: var(--s-1); border-color: var(--line); box-shadow: var(--shadow-1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.kit-t[data-bs-theme] .card { border-radius: var(--r-1); } .kit-t[data-bs-theme] .empty, .ws-empty { border-radius: var(--r-1); }
+.kit-t[data-bs-theme] .alert { border-radius: var(--r-2); }
+.kit-t[data-bs-theme] .card-header { border-bottom-color: var(--line); }
+.kit-t[data-bs-theme] .form-control, .kit-t[data-bs-theme] .form-select { background-color: var(--s-2); border-color: var(--line-strong); border-radius: var(--r-2); color: var(--text); }
+.kit-t[data-bs-theme] .form-control::placeholder { color: var(--text-3); }
+.kit-t[data-bs-theme] .form-control:focus, .kit-t[data-bs-theme] .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.kit-t[data-bs-theme] .table { --tblr-table-hover-bg: var(--s-3); } .kit-t[data-bs-theme] .table tbody tr:hover { background: var(--s-3); }
+.kit-t[data-bs-theme] .btn { border-radius: var(--r-pill); }
+.kit-t[data-bs-theme] .btn:not(.btn-primary):not(.btn-link) { background: var(--s-1); color: var(--text); border-color: var(--line-strong); }
+.kit-t[data-bs-theme] .btn-primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.kit-t[data-bs-theme] [role=tablist] > [aria-selected=true] { box-shadow: none; border-color: var(--accent); }
+.kit-t[data-bs-theme] .text-secondary, .kit-t[data-bs-theme] .text-muted { color: var(--text-2) !important; }
+:root:root { --p1-glass: var(--s-1); --p1-line: var(--line); --p1-amber: var(--accent); }
+
+/* Flowbite: вендорный CSS зашил палитру «Затмения» в --color-*; маппим на единую лестницу --s-* (обе темы, §10.1/10.7) */
+.kit.kit-f {
+  --color-body: var(--text); --color-body-subtle: var(--text-2); --color-heading: var(--text); --color-fg-disabled: var(--text-3);
+  --color-fg-brand: var(--accent-text); --color-fg-brand-strong: var(--accent-text); --color-fg-brand-subtle: var(--accent-text);
+  --color-fg-success: var(--nox-ok); --color-fg-success-strong: var(--nox-ok); --color-fg-danger: var(--nox-bad); --color-fg-danger-strong: var(--nox-bad);
+  --color-fg-warning: var(--nox-warn); --color-fg-warning-subtle: var(--nox-warn); --color-fg-cyan: var(--hud);
+  --color-neutral-primary-soft: var(--s-1); --color-neutral-primary: var(--s-1); --color-neutral-primary-medium: var(--s-2); --color-neutral-primary-strong: var(--s-3);
+  --color-neutral-secondary-soft: var(--s-2); --color-neutral-secondary: var(--s-2); --color-neutral-secondary-medium: var(--s-3); --color-neutral-secondary-strong: var(--s-3); --color-neutral-secondary-strongest: var(--s-3);
+  --color-neutral-tertiary-soft: var(--s-2); --color-neutral-tertiary: var(--s-3); --color-neutral-tertiary-medium: var(--s-3); --color-neutral-quaternary: var(--line-strong); --color-neutral-quaternary-medium: var(--line-strong);
+  --color-buffer: var(--s-1); --color-buffer-medium: var(--s-2); --color-buffer-strong: var(--s-3); --color-muted: var(--s-2); --color-disabled: var(--s-3); --color-gray: var(--line-strong);
+  --color-default-subtle: var(--line); --color-default: var(--line); --color-default-medium: var(--line-strong); --color-default-strong: var(--accent);
+  --color-light-subtle: var(--line); --color-light: var(--line); --color-light-medium: var(--line-strong);
+  --color-brand-softer: var(--accent-soft); --color-brand-soft: var(--accent-soft); --color-brand-medium: var(--accent-soft); --color-brand-subtle: var(--accent-line);
+  --color-brand: var(--accent-fill); --color-brand-strong: var(--accent-text); --color-brand-light: var(--accent);
+  --color-success: var(--nox-ok); --color-success-strong: var(--nox-ok); --color-success-soft: color-mix(in srgb, var(--nox-ok) 14%, transparent); --color-success-medium: color-mix(in srgb, var(--nox-ok) 22%, transparent); --color-success-subtle: color-mix(in srgb, var(--nox-ok) 40%, transparent);
+  --color-danger: var(--nox-bad); --color-danger-strong: var(--nox-bad); --color-danger-soft: color-mix(in srgb, var(--nox-bad) 14%, transparent); --color-danger-medium: color-mix(in srgb, var(--nox-bad) 22%, transparent); --color-danger-subtle: color-mix(in srgb, var(--nox-bad) 40%, transparent);
+  --color-warning: var(--nox-warn); --color-warning-strong: var(--nox-warn); --color-warning-soft: color-mix(in srgb, var(--nox-warn) 14%, transparent); --color-warning-medium: color-mix(in srgb, var(--nox-warn) 22%, transparent); --color-warning-subtle: color-mix(in srgb, var(--nox-warn) 40%, transparent);
+  color-scheme: var(--nox-cs, light);
+}
+.kit-f[class] [class*="bg-neutral-primary-soft"] { box-shadow: var(--shadow-1); backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root:not([data-nox-scheme]) .kit.kit-f, :root[data-nox-scheme="day"] .kit.kit-f { --color-brand: var(--accent-text); --color-brand-light: var(--accent-text); }
+:root[data-nox-scheme="kino"] .kit.kit-f, :root[data-nox-scheme="oled"] .kit.kit-f { --color-brand: #a8641f; --color-brand-strong: #c4772d; }
+.kit-t[data-bs-theme] .btn.active, .kit-t[data-bs-theme] .btn[aria-pressed="true"], .kit-t[data-bs-theme] .btn-check:checked + .btn, .kit-t[data-bs-theme] .btn-primary:hover { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }

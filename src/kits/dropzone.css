@@ -1,0 +1,6 @@
+.nx-dz{display:grid;gap:4px;justify-items:center;text-align:center;padding:14px 12px;margin:0 0 10px;border:1.5px dashed var(--nox-line-strong);border-radius:var(--r-2,14px);background:var(--s-2,transparent);color:var(--nox-text-dim);font-size:13px;cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.nx-dz b{color:var(--nox-text);font-weight:600}.nx-dz span,.nx-dz i{font-style:normal;font-size:12px}.nx-dz i:empty{display:none}
+.nx-dz:hover,.nx-dz:focus-visible,.nx-dz[data-over=true]{border-color:var(--nox-accent);background:var(--s-3,transparent)}
+.nx-dz:focus-visible{outline:2px solid var(--nox-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.nx-dz{transition:none}}
+@media (forced-colors:active){.nx-dz{border-color:CanvasText}.nx-dz[data-over=true]{border-color:Highlight}}

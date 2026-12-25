@@ -1,0 +1,45 @@
+/* NOX · Заметки (T12): Tiptap 3 (vendor/tiptap, MIT) как редактор быстрого захвата + локальное хранилище nox.notes ({t,ts} совместимо с presence/Входящим; h — HTML, pin, id).
+   Функции: Ctrl+Enter — сохранить, правка существующей, закрепление, #теги-фильтры, поиск, экспорт .md (Turndown) и импорт .md/.txt, удаление с UNDO. Сервер не нужен; ничего не отправляется. */
+import { Editor, StarterKit, Placeholder, TaskList, TaskItem } from '../../vendor/tiptap/tiptap.js';
+import DOMPurify from '../../vendor/purify.es.mjs';
+import { loadScript, esc, uid } from '../lib/db.js';
+import { useC1, dl } from './c1.js';
+const LS = { g(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, s(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } } };
+const tagsOf = (t) => [...new Set((String(t).match(/(^|\s)#([\p{L}\p{N}_-]{2,30})/gu) || []).map((x) => x.trim().slice(1).toLowerCase()))];
+const toH = (n) => n.h || '<p>' + esc(n.t).replace(/\n/g, '<br>') + '</p>';
+export function mount(b, sig, tb, title) {
+  useC1();
+  let edit = null, q = '', tag = '', ed = null;
+  const get = () => LS.g('nox.notes', []), put = (a) => LS.s('nox.notes', a);
+  b.innerHTML = tb.header(title, 'T12 · локально (nox.notes)') + `<div class="page-body mt-0"><div class="container-xl"><div class="c1-root">
+    <section class="c1-sec"><p class="c1-dim" style="margin:0 0 8px">Быстрые заметки: хранятся только в этом браузере и на сервер не отправляются. Теги — словами с #. Ctrl+Enter — сохранить.</p>
+      <div id="ntEd" class="c1-in" style="padding:8px 14px;min-height:96px;display:block" aria-label="Текст заметки"></div>
+      <div class="c1-bar" style="margin-top:10px"><button type="button" class="c1-btn" data-v="brand" id="ntSave">Сохранить</button><button type="button" class="c1-btn" id="ntCancel" hidden>Отмена правки</button><span class="grow"></span><button type="button" class="c1-btn" id="ntTask" title="Список задач">☑ Задачи</button><button type="button" class="c1-btn" id="ntB" title="Жирный" aria-label="Жирный"><b>Ж</b></button></div></section>
+    <div class="c1-bar"><input id="ntQ" class="c1-in grow" type="search" placeholder="Поиск по заметкам" aria-label="Поиск по заметкам"><span id="ntTags" class="c1-bar" role="group" aria-label="Теги"></span><span class="c1-file"><span class="c1-btn" aria-hidden="true">Импорт .md/.txt</span><input id="ntImp" type="file" accept=".md,.txt,text/markdown,text/plain" multiple aria-label="Импорт заметок из .md или .txt"></span><button type="button" class="c1-btn" id="ntExp">Экспорт .md</button></div>
+    <ul class="c1-list" id="ntL"></ul><p id="ntM" class="c1-dim" role="status" aria-live="polite"></p></div></div></div>`;
+  const $ = (s) => b.querySelector(s), msg = (t) => { $('#ntM').textContent = t; };
+  ed = new Editor({ element: $('#ntEd'), extensions: [StarterKit, Placeholder.configure({ placeholder: 'Мысль, дело, ссылка… #тег' }), TaskList, TaskItem.configure({ nested: true })], content: '', editorProps: { attributes: { class: 'c1-tt', 'aria-label': 'Текст заметки', role: 'textbox' } } });
+  const save = () => { const t = ed.getText({ blockSeparator: '\n' }).trim(); if (!t) return msg('пусто: напишите текст заметки'); const a = get(), h = ed.getHTML();
+    if (edit) { const n = a.find((x) => x.id === edit); if (n) { n.t = t; n.h = h; n.ed = Date.now(); } } else a.unshift({ id: uid(), t, h, ts: Date.now() });
+    put(a); ed.commands.clearContent(); edit = null; $('#ntCancel').hidden = true; $('#ntSave').textContent = 'Сохранить'; draw(); msg('сохранено'); };
+  const draw = () => { const all = get(), ts = {}; all.forEach((n) => tagsOf(n.t).forEach((g) => { ts[g] = (ts[g] || 0) + 1; })); if (tag && !ts[tag]) tag = '';
+    $('#ntTags').innerHTML = Object.keys(ts).sort().slice(0, 12).map((g) => `<button type="button" class="c1-chip" data-tag="${esc(g)}" aria-pressed="${g === tag}">#${esc(g)} · ${ts[g]}</button>`).join('');
+    const rows = all.map((n, i) => ({ n, i })).filter(({ n }) => (!q || n.t.toLowerCase().includes(q)) && (!tag || tagsOf(n.t).includes(tag))).sort((x, y) => (y.n.pin ? 1 : 0) - (x.n.pin ? 1 : 0) || y.n.ts - x.n.ts);
+    $('#ntL').innerHTML = rows.map(({ n, i }) => `<li class="c1-item" data-pin="${!!n.pin}" data-i="${i}"><div class="c1-pre">${DOMPurify.sanitize(toH(n))}</div><div class="c1-bar" style="margin-top:6px"><small class="c1-dim">${new Date(n.ts).toLocaleString('ru-RU')}${n.ed ? ' · изм.' : ''}</small><span class="grow"></span><button type="button" class="c1-btn" data-act="pin" aria-pressed="${!!n.pin}">${n.pin ? 'Открепить' : 'Закрепить'}</button><button type="button" class="c1-btn" data-act="edit">Править</button><button type="button" class="c1-btn" data-act="md">.md</button><button type="button" class="c1-btn" data-act="del">Удалить</button></div></li>`).join('') || `<li class="c1-dim">${all.length ? 'ничего не найдено' : 'заметок нет — напишите первую выше'}</li>`; };
+  const toMd = async (list) => { await loadScript('./vendor/turndown/turndown.browser.umd.js'); const td = new window.TurndownService({ headingStyle: 'atx', bulletListMarker: '-' }); return list.map((n) => `<!-- ${new Date(n.ts).toISOString()} -->\n` + td.turndown(DOMPurify.sanitize(toH(n)))).join('\n\n---\n\n') + '\n'; };
+  const on = (n, e, f) => n.addEventListener(e, f, { signal: sig });
+  on($('#ntSave'), 'click', save); on($('#ntEd'), 'keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); save(); } });
+  on($('#ntTask'), 'click', () => ed.chain().focus().toggleTaskList().run()); on($('#ntB'), 'click', () => ed.chain().focus().toggleBold().run());
+  on($('#ntCancel'), 'click', () => { edit = null; ed.commands.clearContent(); $('#ntCancel').hidden = true; $('#ntSave').textContent = 'Сохранить'; });
+  on($('#ntQ'), 'input', (e) => { q = e.target.value.trim().toLowerCase(); draw(); });
+  on($('#ntTags'), 'click', (e) => { const t = e.target.closest('[data-tag]'); if (t) { tag = tag === t.dataset.tag ? '' : t.dataset.tag; draw(); } });
+  on($('#ntL'), 'click', async (e) => { const bt = e.target.closest('[data-act]'); if (!bt) return; const i = +bt.closest('[data-i]').dataset.i, a = get(), n = a[i]; if (!n) return;
+    if (bt.dataset.act === 'pin') { n.pin = !n.pin; put(a); draw(); }
+    else if (bt.dataset.act === 'edit') { n.id ||= uid(); put(a); edit = n.id; ed.commands.setContent(toH(n)); ed.commands.focus('end'); $('#ntCancel').hidden = false; $('#ntSave').textContent = 'Сохранить правку'; msg('режим правки'); window.scrollTo?.({ top: 0 }); }
+    else if (bt.dataset.act === 'md') dl('nox-note.md', await toMd([n]), 'text/markdown');
+    else if (bt.dataset.act === 'del') { const [x] = a.splice(i, 1); put(a); draw(); import('../kits/toast.js').then((m) => m.toastUndo('Заметка удалена', () => { const c = get(); c.splice(Math.min(i, c.length), 0, x); put(c); draw(); })); } });
+  on($('#ntExp'), 'click', async () => { const a = get(); if (!a.length) return msg('экспортировать нечего'); dl('nox-notes.md', await toMd(a), 'text/markdown'); msg(`выгружено заметок: ${a.length}`); });
+  on($('#ntImp'), 'change', async (e) => { const fs = [...e.target.files]; e.target.value = ''; let n = 0; const a = get(); for (const f of fs) { if (f.size > 2e6) { msg(`«${f.name}» больше 2 МБ — пропущено`); continue; } const t = (await f.text()).trim(); if (t) { a.unshift({ id: uid(), t, ts: Date.now() }); n++; } } put(a); draw(); msg(n ? `импортировано заметок: ${n}` : 'нечего импортировать'); });
+  draw();
+  sig.addEventListener('abort', () => ed?.destroy());
+}

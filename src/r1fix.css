@@ -1,0 +1,61 @@
+/* РЕЛИЗ 1 · Резонанс = 5 колонок (Диалоги | Команды | Чат | Заготовки-Советник | Виджеты) при >=1180px в компоновке A.
+   p0fix.css складывал кластеры в стопку (3 колонки) - возвращаем канон §10. Уже 1180px - прежнее поведение (стопка/drawer). */
+@media (min-width:1180px){
+  :root:not([data-nox-layout="b"]):not([data-nox-layout="c"]) nox-chat .cluster{display:grid !important;grid-template-columns:1fr 1fr;grid-auto-flow:column;gap:8px;overflow:hidden;height:100%}
+  :root:not([data-nox-layout="b"]):not([data-nox-layout="c"]) nox-chat .cluster > .col,
+  :root:not([data-nox-layout="b"]):not([data-nox-layout="c"]) nox-chat .cluster > .col[data-col="projects"]{flex:none;min-height:0;min-width:0;height:100%;overflow:auto}
+}
+
+/* R1b: компоновки B и C на >=1180px тоже 5 колонок (ширины сплитов как в A задаёт nox-chat.js) */
+@media (min-width:1180px){
+  :root[data-nox-layout="b"] nox-chat .cluster,:root[data-nox-layout="c"] nox-chat .cluster{display:grid !important;grid-template-columns:1fr 1fr !important;grid-auto-flow:column;grid-auto-rows:auto;gap:8px;overflow:hidden !important;height:100%}
+  :root[data-nox-layout="b"] nox-chat .cluster > .col,:root[data-nox-layout="c"] nox-chat .cluster > .col{flex:none;min-height:0;min-width:0;height:100%;overflow:auto}
+  :root[data-nox-layout="c"] nox-chat .cluster .col:nth-child(n+2) .note{display:block}
+  :root[data-nox-layout="b"] nox-chat .col-chat{width:100%}
+}
+/* R1b: цели >=44px на мобиле */
+@media (max-width:760px){ a.skip,.skip{min-height:44px;display:inline-flex;align-items:center} }
+
+/* эталон «Резонанс»: 5 колонок */
+.cmd-list{display:flex;flex-direction:column;gap:8px}
+.rzc{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 12px;border-radius:12px;border:1px solid color-mix(in oklab,var(--nox-accent) 35%,transparent);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.25));color:inherit;font:600 13px/1.2 inherit;text-align:left;cursor:pointer;box-shadow:0 0 14px color-mix(in oklab,var(--nox-accent) 14%,transparent)}
+.rzc:hover{border-color:var(--nox-accent)}
+.rz-add{display:flex;gap:8px;flex-wrap:nowrap}.rz-add wa-input{flex:1;min-width:0}
+.rzw{border:1px solid rgba(255,255,255,.1);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.rzw header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.rzw-b{padding:9px 12px;font-size:12.5px}
+.rzc{background:linear-gradient(180deg,color-mix(in oklab,var(--nox-accent) 16%,#1a0d0b),#140908)!important;color:#f3e3da!important}
+html[data-nox-scheme=day] .rzc{background:#fff!important;color:#16181d!important}
+.rzw{flex:0 0 auto}
+
+/* чат: весь экран под общение */
+#rzdock,#rzhot,#rzpal{display:none}
+html[data-route=chat] nox-dock{display:none!important}
+html[data-route=chat] #view{position:fixed!important;inset:8px 4px 46px 4px!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important}
+html[data-route=chat] #view>*{height:100%!important}
+html[data-route=chat] nox-topbar{position:fixed;left:0;right:0;top:0;z-index:60;transform:translateY(calc(-100% + 6px));transition:transform .18s}
+html[data-route=chat] nox-topbar:hover,html[data-route=chat] nox-topbar:focus-within,html[data-route=chat] #rzhot:hover~nox-topbar,html[data-route=chat] body:has(#rzhot:hover) nox-topbar,html[data-route=chat] body:has(#rzpal:hover) nox-topbar{transform:none}
+html[data-route=chat] #rzhot{display:block;position:fixed;top:0;left:0;right:0;height:8px;z-index:59}
+html[data-route=chat] #rzpal{display:flex;gap:6px;position:fixed;top:58px;right:8px;z-index:61;padding:5px 8px;border-radius:14px;background:#140b0a;border:1px solid #4a2a20;opacity:0;pointer-events:none;transition:opacity .18s}
+html[data-route=chat] body:has(#rzhot:hover) #rzpal,html[data-route=chat] body:has(nox-topbar:hover) #rzpal,html[data-route=chat] #rzpal:hover{opacity:1;pointer-events:auto}
+#rzpal button{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.4);cursor:pointer}
+html[data-route=chat] #rzdock{display:flex;position:fixed;left:4px;right:4px;bottom:3px;height:40px;gap:3px;align-items:stretch;justify-content:center;z-index:50;overflow-x:auto;scrollbar-width:none}
+.rzb{flex:1 1 0;min-width:44px;max-width:62px;position:relative;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#000 center/cover no-repeat;text-decoration:none;overflow:hidden}
+.rzb::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#000e)}
+.rzb small{position:absolute;z-index:1;left:0;right:0;bottom:2px;text-align:center;font-size:9px;font-weight:600;color:#fff;white-space:nowrap}
+.rzb:hover{border-color:var(--nox-accent)}
+.rzcore{flex:0 0 88px;position:relative;border-radius:44px 44px 6px 6px;background:#000 url(../vendor/pics/chat.webp) center 30%/cover;box-shadow:0 -2px 14px color-mix(in oklab,var(--nox-accent) 55%,transparent);overflow:hidden}
+.rzcore i{position:absolute;bottom:-20px;left:50%;width:56px;height:56px;margin-left:-28px;border-radius:50%;border:1px dashed #ffb48a;animation:rzspin 9s linear infinite}
+.rzcore i+i{width:72px;height:72px;margin-left:-36px;bottom:-28px;animation-duration:15s;animation-direction:reverse;opacity:.6}
+@keyframes rzspin{to{transform:rotate(360deg)}}
+/* центр: только заголовок, Deep Chat и глубина */
+.col-chat:has(deep-chat)>:not(header):not(.dcbox):not(.composer){display:none!important}
+.col-chat:has(deep-chat){display:flex;flex-direction:column;min-height:0}
+.col-chat:has(deep-chat) .composer>:not(.depth),.col-chat:has(deep-chat) .depth-note,.col-chat:has(deep-chat) #chSplit{display:none!important}
+.col-chat:has(deep-chat) .composer{padding:0 10px 2px}
+.col-chat:has(deep-chat) .depth-l .dl{min-height:0;padding:0;font-size:11px}
+.col-h .d2-lay,.col-h [class*=d2-lay]{display:none!important}
+.rzc{min-height:34px!important;font-size:12.5px!important}.cmd-list{gap:6px}
+.col-chat .dcbox{flex:1 1 0;min-height:0;overflow:hidden}
+.col-chat:has(deep-chat) .p1b-mod{display:none!important}
+html body .col-chat div.p1b-mod{display:none!important}
