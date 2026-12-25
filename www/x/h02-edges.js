@@ -52,11 +52,26 @@ zen(matchMedia('(min-width:701px)').matches&&(!location.hash||location.hash==='#
 const page=n=>()=>{zen(0);const t=D.querySelector(`.tl[data-t="${n}"]`);if(t){t.scrollIntoView({block:'center'});t.click()}else W.NOXpage?W.NOXpage(n):toast(n+': нет данных')};
 const L=[['Писатель','pics/func_00.webp'],['Креатив','pics/func_02.webp','Генератор бизнес-идей'],['Видео','pics/func_03.webp','Кинотеатр'],['Переводчик','pics/func_05.webp','Перевод'],['Ателье','pics/func_06.webp'],['Музыка','pics/func_07.webp'],['Код','pics/func_08.webp'],['Игры','pics/func_10.webp'],['Сайты','pics/func_11.webp'],['Приложения','pics/func_12.webp','Мобильные приложения']];
 const Rr=[['Юрист','pics/func_13.webp','Юридическая'],['Консилиум','pics/func_14.webp'],['Роли','pics/cine_monolith_s.webp'],['Задачи','e_tasks2.jpg'],['Диспетчер','pics/cine_stairs_s.webp'],['Доска','pics/main_07.webp'],['Проекты','pics/cine_bridge_s.webp'],['Библиотека','know.jpg'],['Память','server.jpg'],['Разделы','e_new.jpg']];
+/* мозаика разделов: плитки разного размера с живыми фото */
+const MZ=[['Резонанс','cine_dome_s',4,3],['Писатель','cine_bayon_s',3,2],['Видео','fon_arena',2,3,'Кинотеатр'],['Музыка','cine_pillars_s',3,2],
+['Дизайн','cine_ellora_hall_s',2,2,'Дизайнер'],['Код','cine_angkor_terraces_s',2,2],['Перевод','cine_petra_street_s',2,1],['Фото','cine_stairs_s',2,1],
+['Сайты','cine_gate_s',3,2],['Игры','cine_taprohm_s',2,2],['Приложения','cine_porto_cloister_s',2,2,'Мобильные приложения'],['Юридическая','cine_tower_grid_s',3,1],['Бизнес-идеи','cine_bridge_s',2,2,'Генератор бизнес-идей'],
+['Исследования','fon_korabli',3,1],['Стратегия','cine_hero_fx_s',2,1],['Данные','cine_chester_s',2,2],['Диаграммы','cine_glass_s',2,1],['Карта знаний','main_00',3,2],['Обучение','fon_bastion',2,1],
+['Голос','cine_monolith_s',1,2],['3D','cine_zeus_s',2,2],['Консилиум','cine_gate_fx_s',2,2],['Роли','fon_kanyon',2,3],['Задачи','cine_constantine_s',3,2],['Диспетчер','cine_concrete_prow_s',2,1],['Доска','cine_petra_tomb_s',2,1],
+['Проекты','cine_ellora_rock_s',2,2],['Библиотека','cine_metapontum_s',3,1],['Память','cine_bixby_s',2,1],['Ателье','cine_aigosthena_s',2,2],['Миры','cine_guard_s',3,2],['Мониторинг','cine_hero_s',2,1],
+['Дашборды','cine_dome_s',2,1],['Отчёты','cine_bayon_s',2,1],['Новости','fon_arena',3,1],['Погода','cine_pillars_s',2,1],['Календарь','cine_ellora_hall_s',2,1],['Бренд','cine_angkor_terraces_s',2,1]];
+const mz=D.createElement('div');mz.id='mz';mz.hidden=true;
+mz.innerHTML='<div class="mzh"><b>Разделы</b><span id="mzq"></span><button type="button" aria-label="Закрыть">✕</button></div><div class="mzg">'+MZ.map(([t,p,w,h],i)=>`<button type="button" data-z="${i}" style="grid-column:span ${w};grid-row:span ${h};--d:${14+(i*7)%13}s;--w:-${(i*3)%11}s"><i style="background-image:url(pics/${p}.webp)"></i><span>${t}</span></button>`).join('')+'</div>';
+D.body.appendChild(mz);
+const mzo=()=>{zen(0);mz.hidden=false;fetch('swarm.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{D.getElementById('mzq').textContent=j?`Рой на ${j.at}: задач ${j.tasks}, в работе ${j.queued}, готово ${j.done}`:'Рой: нет данных'}).catch(()=>{D.getElementById('mzq').textContent='Рой: нет данных'})};
+mz.addEventListener('click',e=>{if(e.target.closest('.mzh button')){mz.hidden=true;return}const b=e.target.closest('[data-z]');if(!b)return;const [t,,,,n]=MZ[+b.dataset.z];mz.hidden=true;if(t==='Резонанс'){go('reso');zen(1)}else if(t==='Дашборды'){go('dash')}else page(n||t)()});
+D.addEventListener('keydown',e=>{if(e.key==='Escape')mz.hidden=true});
 const BOT=[...L,...Rr].map(([t,img,n])=>[t,page(n||t),'',img]);
+const zi=BOT.findIndex(x=>x[0]==='Разделы');BOT[zi][1]=mzo;
 BOT.push(['Резонанс',()=>{go('reso');zen(1)},'big','']);
 const btn=i=>{const [t,,c,img]=BOT[i];return `<button type="button" class="h2m-main ${c}" data-b="${i}" title="${t}">${c?'<b></b><b></b><b></b>':`<i style="background-image:url(${img})"></i>`}<span>${t}</span></button>`};
 const ten=a=>Array.from({length:10},(_,i)=>btn(a+i)).join('');
-const extra=[['Главная',rl('home')],['Дашборды',()=>{zen(0);go('dash')}],['Отчёт',()=>W.NOXrun&&W.NOXrun('Отчёт')],['Задача',()=>W.NOXrun&&W.NOXrun('Новая задача')]];
+const extra=[['Разделы',mzo],['Главная',rl('home')],['Дашборды',()=>{zen(0);go('dash')}],['Отчёт',()=>W.NOXrun&&W.NOXrun('Отчёт')],['Задача',()=>W.NOXrun&&W.NOXrun('Новая задача')]];
 const dot=(a,v,c,n)=>`<button type="button" class="h2m-dot" ${a}="${v}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`;
 const dots=[['nox','#d9a45a','Чёрная лава'],['ruby','#ff4d63','Рубин'],['emerald','#2fd08a','Изумруд'],['sapphire','#5b8cff','Сапфир'],['amethyst','#b77cff','Аметист'],['light','#f2e8d5','Свет']].map(([k,c,n])=>dot('data-theme-b',k,c,n)).join('')+'<em></em>'+[['Янтарь','#ff9d3d'],['Кровь','#ff5b4d'],['Медь','#e1ad56'],['Олива','#b6c45a'],['Сталь','#5fc3d6']].map(([n,c])=>dot('data-color-b',n,c,n)).join('');
 const mk=(id,cls,label,html)=>{const n=D.createElement('aside');n.id=id;n.className='h2m-p '+cls;n.setAttribute('aria-label',label);n.innerHTML=html;D.body.appendChild(n);return n};
@@ -76,7 +91,7 @@ const later=()=>{clearTimeout(tm);tm=setTimeout(hide,350)};
 });
 [top,bot].forEach(p=>{p.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')clearTimeout(tm)});p.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')later()})});
 top.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){hide();setTimeout(extra[+x.dataset.x][1],0);return}const b=e.target.closest('[data-tool]');if(!b)return;const t=b.dataset.tool;hide();setTimeout(()=>act(t),0)});
-bot.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const f=BOT[+b.dataset.b][1];hide();setTimeout(f,0)});
+bot.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const f=BOT[+b.dataset.b][1];mz.hidden=true;hide();setTimeout(f,0)});
 /* Касание или клик мимо меню закрывает его */
 D.addEventListener('pointerdown',e=>{if(X.r2||!D.body.classList.contains('h2m'))return;/* с zag клик мимо закрывает он */if(e.target.closest('#mt,#mb,.h2e'))return;hide()},true);
 X.edgeMenus={show,hide,act};
