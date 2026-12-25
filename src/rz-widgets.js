@@ -7,8 +7,8 @@ export function mount(col) {
   if (!col || col.querySelector('#rzMus')) return;
   const mus = card('Музыка', '<label class="rzc rz-file">Выбрать музыку<input hidden type="file" id="rzMus" accept="audio/*" multiple aria-label="Выбрать музыку"></label><media-controller audio style="width:100%"><audio slot="media" id="rzAu"></audio><media-control-bar style="width:100%"><media-play-button></media-play-button><media-time-range></media-time-range><media-mute-button></media-mute-button></media-control-bar></media-controller><small id="rzTr" class="dim">выберите файлы</small>');
   const sym = [['FX_IDC:USDRUB', 'Доллар'], ['FX_IDC:EURRUB', 'Евро'], ['BITSTAMP:BTCUSD', 'Биткоин'], ['BITSTAMP:ETHUSD', 'Эфир'], ['COINBASE:SOLUSD', 'Солана'], ['OANDA:BCOUSD', 'Brent']];
-  const cfg = { colorTheme: 'dark', isTransparent: true, showSymbolLogo: true, width: '100%', height: '100%', locale: 'ru', symbolsGroups: [{ name: 'Курсы', symbols: sym.map(([name, displayName]) => ({ name, displayName })) }] };
-  const fx = card('Курсы и нефть', `<iframe class="rz-ext" title="Курсы (TradingView)" style="height:330px" allowtransparency="true" src="https://s.tradingview.com/embed-widget/market-quotes/?locale=ru#${encodeURIComponent(JSON.stringify(cfg))}"></iframe><small class="dim">Urals: нет данных</small>`);
+  const cfg = { colorTheme: 'dark', isTransparent: false, showChart: false, showSymbolLogo: false, showFloatingTooltip: false, width: '100%', height: '100%', locale: 'ru', tabs: [{ title: 'Курсы', symbols: sym.map(([s, d]) => ({ s, d })) }] };
+  const fx = card('Курсы и нефть', `<iframe class="rz-ext" title="Курсы (TradingView)" style="height:320px;color-scheme:dark" allowtransparency="true" src="https://s.tradingview.com/embed-widget/market-overview/?locale=ru#${encodeURIComponent(JSON.stringify(cfg))}"></iframe><small class="dim">Urals: нет данных</small>`);
   const wx = card('Погода', '<span id="rzWx">разрешите доступ к местоположению…</span>');
   col.prepend(wx, fx, mus);
   servers(col);
@@ -20,9 +20,18 @@ export function mount(col) {
   const play = (k) => { if (!list.length) return; i = k % list.length; au.src = URL.createObjectURL(list[i]); tr.textContent = list[i].name; au.play().catch(() => {}); };
   mus.querySelector('#rzMus').onchange = (e) => { list = [...e.target.files]; play(0); }; au.onended = () => play(i + 1);
   const box = wx.querySelector('#rzWx');
-  const show = (lat, lon, name) => {
-    box.innerHTML = `<span class="rz-city"></span><iframe class="rz-ext" title="Погода (Windy)" style="height:250px" src="https://embed.windy.com/embed.html?type=forecast&location=coordinates&detail=true&detailLat=${+lat}&detailLon=${+lon}&metricTemp=%C2%B0C&metricRain=mm&metricWind=m%2Fs"></iframe><button type="button" class="rz-chg">сменить город</button>`;
-    box.querySelector('.rz-city').textContent = name; box.querySelector('.rz-chg').onclick = ask;
+  const ico = (c, day) => `./vendor/meteocons/${c === 0 ? 'clear-' + (day ? 'day' : 'night') : c < 3 ? 'partly-cloudy-' + (day ? 'day' : 'night') : c === 3 ? 'overcast' : c < 50 ? 'fog' : c < 58 ? 'drizzle' : c < 68 ? 'rain' : c < 78 ? 'snow' : c < 83 ? 'rain' : c < 87 ? 'snow' : 'thunderstorms'}.svg`;
+  const img = (c, day, px) => `<img src="${ico(c, day)}" width="${px}" height="${px}" alt="">`;
+  const show = async (lat, lon, name) => {
+    try {
+      const d = await j(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=6`);
+      const c = d.current, h = Math.max(0, d.hourly.time.findIndex((t) => t > c.time));
+      box.innerHTML = `<div class="rz-now"><span class="rz-city">${name}</span>${img(c.weather_code, c.is_day, 52)}<b>${Math.round(c.temperature_2m)}°</b><small>ощущается ${Math.round(c.apparent_temperature)}°</small></div>`
+        + `<div class="rz-hrs">${[0, 1, 2, 3, 4].map((n) => `<span><small>${d.hourly.time[h + n].slice(11, 16)}</small><b>${Math.round(d.hourly.temperature_2m[h + n])}°</b><i>💧${d.hourly.precipitation_probability[h + n]}%</i></span>`).join('')}</div>`
+        + `<div class="rz-days">${[1, 2, 3, 4, 5].map((n) => `<span><small>${new Date(d.daily.time[n] + 'T12:00').toLocaleDateString('ru', { weekday: 'short' })}</small>${img(d.daily.weather_code[n], 1, 26)}<b>${Math.round(d.daily.temperature_2m_max[n])}°</b><small>${Math.round(d.daily.temperature_2m_min[n])}°</small><i>💧${d.daily.precipitation_probability_max[n]}%</i></span>`).join('')}</div>`
+        + '<button type="button" class="rz-chg">сменить город</button>';
+      box.querySelector('.rz-chg').onclick = ask;
+    } catch { box.textContent = 'нет данных о погоде'; }
   };
   const ask = () => {
     box.innerHTML = '<form class="rz-form"><input class="rz-find" placeholder="Ваш город" aria-label="Город"><button class="rzc">OK</button></form>';
