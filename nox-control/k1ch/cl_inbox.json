@@ -1,9 +1,9 @@
 [
  {
-  "id": "cl-ml-1798239672",
+  "id": "cl-ci-1798239903",
   "type": "sh",
-  "ts": 1798239672,
+  "ts": 1798239903,
   "timeout": 250,
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_mlist.sh | bash"
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_code_inv.sh | bash"
  }
 ]
