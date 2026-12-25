@@ -10,3 +10,7 @@ const hot = document.createElement('div'); hot.id = 'rzhot';
 const pal = document.createElement('div'); pal.id = 'rzpal'; pal.innerHTML = SCHEMES.map((s) => `<button type="button" data-s="${s.id}" title="${s.name}" aria-label="${s.name}" style="background:linear-gradient(135deg,${s.sw[0]} 50%,${s.sw[2]} 50%)"></button>`).join('');
 pal.addEventListener('click', (e) => { const t = e.target.closest('[data-s]'); if (t) setScheme(t.dataset.s); });
 document.body.append(nav, hot, pal);
+const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'rznav'; bk.textContent = '←'; bk.title = 'Назад'; bk.onclick = () => history.back();
+const sr = document.createElement('a'); sr.className = 'rznav'; sr.href = '#/search'; sr.textContent = '🔍'; sr.title = 'Поиск';
+pal.prepend(bk, sr);
+const low = document.createElement('div'); low.id = 'rzlow'; nav.before(low);

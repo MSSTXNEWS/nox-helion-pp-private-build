@@ -110,13 +110,16 @@ export class NoxChat extends HTMLElement {
     this.cols.commands = mk('commands', 'Быстрые команды', `<div id="cmdList" class="cmd-list" role="group" aria-label="Быстрые команды: выполняются сразу, в чат не попадают"></div><div id="cmdOut" class="cmd-out" aria-live="polite">Результат команды — здесь, в чат не попадает.</div>
        <div class="cmd-leg" title="В строке ввода работает и как слэш: /status, /new…"><i class="srv"></i> ядро · <i></i> браузер · HOLD — нет эндпоинта</div>`);
     this.cols.chat = this.#buildChat();
-    this.cols.templates = mk('templates', 'Заготовки', `<div class="row rz-add"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}</wa-button></div><div id="tplList" class="tpl-list"></div>`);
+    this.cols.templates = mk('templates', 'Заготовки', `<div class="row rz-add"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}</wa-button></div><div id="tplList" class="tpl-list"></div><section class="rzw"><header><b>Советник</b><kbd>Tab</kbd></header><div class="rzw-b"><div id="rzAdvise"></div><small class="dim">ИИ-советник: не подключён (/api/draft нет на ядре). Пока готовые подсказки.</small></div></section>`);
     const card = (t, st, body) => `<section class="rzw"><header><b>${t}</b>${st}</header><div class="rzw-b">${body}</div></section>`;
     this.cols.widgets = mk('widgets', 'Виджеты',
       card('Советники', '<nox-state id="advState" status="HOLD" reason="сервер не передаёт данные о советниках" source="/api/turn" compact></nox-state>', '<div id="advHint">Подсказка: н/д</div><ol id="advLog" class="adv-log"></ol>') +
       card('Тело NOX', '', '<span id="rzBody">проверяю…</span>') +
       card('Настроение', '', '<span id="rzMood">н/д</span>') +
-      card('Диалог', '', '<span class="mono" id="rzDlg">—</span>'));
+      card('Диалог', '', '<span class="mono" id="rzDlg">—</span>') +
+      card('Блокнот', '<span class="mono dim" id="ntInfo"></span>', '<div class="rz-tb" id="ntBar" role="toolbar" aria-label="Форматирование"><button type="button" data-t="bold" aria-label="Жирный"><b>B</b></button><button type="button" data-t="italic" aria-label="Курсив"><i>I</i></button><button type="button" data-t="bulletList" aria-label="Список">•</button><button type="button" data-t="taskList" aria-label="Задачи">☑</button></div><div class="rz-ed" id="ntHost">загрузка…</div>'));
+    import('../rz-widgets.js').then((m) => m.mount(this.cols.widgets.querySelector('.col-b'))).catch(() => {});
+    this.#mountNotes(this.cols.widgets);
     const tick = async () => { const w = this.cols.widgets; try { const r = await call('/api/nox/status', { timeout: 5000 }); const d = r.data || {}; w.querySelector('#rzBody').textContent = r.cls.status === 'LIVE' && d.ok ? `ядро на связи · ${d.core?.ms ?? '—'} мс` : `${r.cls.status} · ${r.cls.reason || 'нет данных'}`; } catch { w.querySelector('#rzBody').textContent = 'нет связи'; }
       w.querySelector('#rzDlg').textContent = `id ${String(this.cid || '').slice(0, 8)} · сообщений: ${(this.msgs || []).length}`; };
     setTimeout(tick, 600); this.#stopPoll.push((() => { const t = setInterval(tick, 8000); return () => clearInterval(t); })());
@@ -159,7 +162,11 @@ export class NoxChat extends HTMLElement {
     dc.introMessage = { text: 'Напишите сообщение. Ответ придёт от ядра NOX.' };
     dc.connect = { stream: true, handler: (body, signals) => this.#turn(body, signals) };
     dc.onComponentRender = () => this.#syncDeep();
-    const box = document.createElement('div'); box.className = 'dcbox'; box.append(dc); s.querySelector('header').after(box); new MutationObserver(() => s.querySelectorAll('.p1b-mod').forEach((n) => n.remove())).observe(s, { childList: true, subtree: false }); new ResizeObserver(() => { if (box.clientHeight > 80) dc.style.height = box.clientHeight + 'px'; }).observe(box);
+    const box = document.createElement('div'); box.className = 'dcbox'; box.append(dc); s.querySelector('header').after(box);
+    const HINTS = ['Раскрой подробнее: причины, варианты, примеры', 'Дай 3 варианта и выбери лучший', 'Проверь на ошибки и слабые места', 'Составь пошаговый план'];
+    const put = (t) => { const i = dc.shadowRoot?.querySelector('#text-input'); if (!i) return; i.classList.remove('text-input-placeholder'); i.textContent = t; i.dispatchEvent(new InputEvent('input', { bubbles: true })); i.focus(); };
+    dc.addEventListener('keydown', (e) => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); put(HINTS[0]); } }, true);
+    setTimeout(() => { const h = this.querySelector('#rzAdvise'); if (!h) return; h.innerHTML = HINTS.map((t) => `<button type="button" class="rzc">${t}</button>`).join(''); h.onclick = (e) => { const b = e.target.closest('button'); if (b) put(b.textContent); }; }, 0); new MutationObserver(() => s.querySelectorAll('.p1b-mod').forEach((n) => n.remove())).observe(s, { childList: true, subtree: false }); new ResizeObserver(() => { if (box.clientHeight > 80) dc.style.height = box.clientHeight + 'px'; }).observe(box);
   }
   async #turn(body, signals) {
     const text = String(body?.messages?.at(-1)?.text || '').trim(); if (!text) return signals.onClose();
@@ -169,13 +176,15 @@ export class NoxChat extends HTMLElement {
     this.msgs.push({ role: 'user', content: text, ts: Date.now() }, am); this.#setBusy(true); this.ctl = new AbortController();
     signals.stopClicked.listener = () => this.stop();
     try {
-      const done = await streamTurn({ cid: this.cid, message: text, mode: d.mode, length: 'normal', signal: this.ctl.signal,
+      const done = await streamTurn({ cid: this.cid, message: text, mode: DEPTHS[0].mode, length: 'normal', signal: this.ctl.signal,
         onMeta: (f) => { this.turnId = f.turn_id || this.turnId; if (Array.isArray(f.advisors)) this.#adv(f.advisors); },
         onDelta: (t) => { am.content += t; signals.onResponse({ text: t }); } });
       am.turn_id = done.turn_id || this.turnId;
       if (!am.content) { am.content = 'Ответа нет.'; signals.onResponse({ text: am.content }); }
       this.querySelector('#chSrv').apply({ status: 'LIVE', reason: '', source: '/api/turn', ts: Date.now() }); this.#advTurn(text, am, d, done);
+      if ((this.depth ?? 1) > 0) this.#refine(text, am, d);
     } catch (e) {
+      if ((this.depth ?? 1) > 0 && e.name !== 'AbortError') this.#refine(text, am, d);
       const why = e.name === 'AbortError' ? 'остановлено' : (e.message || 'ошибка'); if (!am.content) am.content = e.partial || '';
       if (!am.content && e.partial) am.content = e.partial;
       if (e.partial) signals.onResponse({ text: e.partial, overwrite: true });
@@ -183,6 +192,18 @@ export class NoxChat extends HTMLElement {
       this.querySelector('#chSrv').apply({ status: 'FAIL', reason: why, source: '/api/turn', ts: Date.now() }); this.#advTurn(text, am, d, null, 'FAIL');
     } finally { this.#setBusy(false); this.ctl = null; signals.onClose(); this.#cache(); this.#head(); this.#renderThreads(); }
   }
+  /* уточнение после быстрого ответа: фоном, ввод не блокируется; ответ заменяется на глубокий */
+  #refine(text, am, d) {
+    const cid = this.cid;
+    this.chain = (this.chain || Promise.resolve()).then(async () => {
+      let out = '';
+      try { await streamTurn({ cid, message: 'Уточни и улучши свой ответ на сообщение: ' + text, mode: d.mode, length: 'normal', onDelta: (t) => { out += t; } }); } catch (e) { out = ''; this.#out('Каскад не уточнил ответ: ' + (e.message || 'ошибка')); }
+      if (!out || this.cid !== cid) return;
+      am.content = out + '\n\n_уточнено каскадом_'; this.#cache();
+      const wait = () => { if (this.busy) return setTimeout(wait, 500); if (this.cid !== cid) return; const k = this.msgs.indexOf(am); try { this.dc.updateMessage({ role: 'ai', text: am.content }, k); } catch { this.#syncDeep(); } }; wait();
+    });
+  }
+
   #syncDeep() { const dc = this.dc; if (!dc?.addMessage || this.busy) return; try { dc.clearMessages(true); for (const m of this.msgs || []) if (m.content) dc.addMessage({ role: m.role === 'user' ? 'user' : 'ai', text: String(m.content) }); } catch { /* ещё не отрисован */ } }
 
   #buildChat() {
