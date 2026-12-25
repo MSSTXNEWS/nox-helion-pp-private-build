@@ -11,6 +11,10 @@ export function mount(col) {
   const wx = card('Погода', '<span id="rzWx">разрешите доступ к местоположению…</span>');
   col.prepend(wx, fx, oil, mus);
   servers(col);
+  const hl = card('Самопочинка 24/7', '<span id="rzHl">нет данных</span>'); col.querySelector('#rzG').closest('section').before(hl);
+  const health = async () => { let h = null; try { h = await j('./health.json'); if (Date.now() / 1000 - h.ts > 200) h = null; } catch { h = null; }
+    hl.querySelector('#rzHl').textContent = !h ? 'нет данных' : (h.bad.length ? '⚠ ' + h.bad.join('; ') : '● всё отвечает · чат ' + (h.chat_s ?? '—') + ' с') + (h.fixed.length ? ' · ' + h.fixed.at(-1) : ''); };
+  health(); setInterval(health, 20000);
   const au = mus.querySelector('#rzAu'), tr = mus.querySelector('#rzTr'); let list = [], i = 0;
   const play = (k) => { if (!list.length) return; i = k % list.length; au.src = URL.createObjectURL(list[i]); tr.textContent = list[i].name; au.play().catch(() => {}); };
   mus.querySelector('#rzMus').onchange = (e) => { list = [...e.target.files]; play(0); }; au.onended = () => play(i + 1);
