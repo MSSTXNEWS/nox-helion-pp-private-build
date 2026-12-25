@@ -1,9 +1,30 @@
 [
  {
-  "id": "cl-dl1-1798238910",
+  "id": "cl-w4-dl-1798239192",
   "type": "sh",
-  "ts": 1798238910,
-  "timeout": 90,
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_dl_catalog.py > staging/k1_dl_catalog.py && (nohup nice -n 10 python3 staging/k1_dl_catalog.py > staging/k1_dl_catalog.log 2>&1 < /dev/null &) ; sleep 25; cat staging/catalog_dl/_status.jsonl | tail -5; df -h /workspace | tail -1"
+  "ts": 1798239192,
+  "timeout": 60,
+  "cmd": "tail -40 /workspace/nox/staging/catalog_dl/_status.jsonl | cut -c1-170; du -sh /workspace/nox/staging/catalog_dl; df -h /workspace | tail -1"
+ },
+ {
+  "id": "cl-w4-canonv-1798239192",
+  "type": "sh",
+  "ts": 1798239192,
+  "timeout": 60,
+  "cmd": "ls -t /workspace/nox/canon | head -12; ls /workspace/nox/state/canon_version* 2>/dev/null; grep -rhoE 'canon_version[^,]{0,30}' /workspace/nox/state/*.json 2>/dev/null | sort | uniq -c | sort -rn | head -4"
+ },
+ {
+  "id": "cl-w4-bus-1798239192",
+  "type": "sh",
+  "ts": 1798239192,
+  "timeout": 60,
+  "cmd": "ls -la /dev/shm/nox_bus.ring; curl -s -m 5 127.0.0.1:8126/health | head -c 300; echo; for p in 8299 8104 8115 8122 8127 8128 8129 8190; do printf '%s ' ; curl -s -m 3 -o /dev/null -w '%{http_code}\n' 127.0.0.1:$p/health; done"
+ },
+ {
+  "id": "cl-w4-verif-1798239192",
+  "type": "sh",
+  "ts": 1798239192,
+  "timeout": 60,
+  "cmd": "find /workspace/nox -iname '*PairRM*' -o -iname '*prm*' -o -iname '*hhem*' -o -iname '*skywork*' 2>/dev/null | grep -v venv | head -10"
  }
 ]
