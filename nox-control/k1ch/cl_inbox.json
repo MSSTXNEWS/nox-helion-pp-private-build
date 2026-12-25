@@ -1,1 +1,23 @@
-[{"id":"cl-catdiff2-1798238718","type":"sh","ts":1798238718,"timeout":120,"cmd":"cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_catalog_diff.sh | bash"}]
+[
+ {
+  "id": "cl-w3-dlw-1798238809",
+  "type": "sh",
+  "ts": 1798238809,
+  "timeout": 60,
+  "cmd": "head -c 2500 /workspace/nox/channel/dl_w.py; echo; tail -3 /workspace/nox/channel/dl_w.log"
+ },
+ {
+  "id": "cl-w3-hf-1798238809",
+  "type": "sh",
+  "ts": 1798238809,
+  "timeout": 60,
+  "cmd": "curl -sI -m 10 https://huggingface.co/BAAI/bge-m3/resolve/main/config.json | head -3; which hf huggingface-cli aria2c; ls /workspace/nox/bin | head -30"
+ },
+ {
+  "id": "cl-w3-hubcfg-1798238809",
+  "type": "sh",
+  "ts": 1798238809,
+  "timeout": 60,
+  "cmd": "supervisorctl tail -600 nox_k1_hub | tail -8 | cut -c1-250; ls /workspace/nox/state/dl 2>/dev/null | head"
+ }
+]
