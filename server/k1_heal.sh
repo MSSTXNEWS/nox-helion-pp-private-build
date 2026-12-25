@@ -70,11 +70,49 @@ PY
 {
 python3 /tmp/nox_heal.py
 read A B <<<"$(python3 -c 'import json;print(*json.load(open("/tmp/nox_heal.json"))["pair"])')"
+echo "== задачи для роя"
+python3 - <<'PY'
+import os,json,hashlib
+root='/workspace/nox'; seen=set(); out=[]; src={}
+skip=('/models','/venv','/node_modules','/.git','/web','/patches','/logs','/receipts','/ledger','/secrets','/backup','/staging')
+def add(o,f):
+    if not isinstance(o,dict) or str(o.get('status','open')).lower() in ('done','pass','closed','completed'): return
+    t=next((o[k] for k in ('text','goal','task','title','prompt') if isinstance(o.get(k),str) and len(o[k])>12),None)
+    if not t: return
+    h=hashlib.sha1(t.strip().encode()).hexdigest()[:16]
+    if h in seen: return
+    seen.add(h); src[f]=src.get(f,0)+1
+    out.append({'id':str(o.get('id') or 'Q:'+h),'text':t,'status':'open','line':len(out),'topics':o.get('topics') or []})
+files=[root+'/patches/selfloop2_src/tasks.jsonl']
+for d,dirs,fs in os.walk(root):
+    if any(x in d for x in skip): dirs[:]=[]; continue
+    files+=[os.path.join(d,f) for f in fs if f.endswith(('.jsonl','.json')) and any(w in (d+f).lower() for w in ('task','queue','backlog','canon','zadach'))]
+for f in files:
+    try:
+        if os.path.getsize(f)>200*2**20: continue
+        with open(f,encoding='utf-8') as fh:
+            if f.endswith('.jsonl'):
+                for l in fh:
+                    try: add(json.loads(l),f)
+                    except ValueError: pass
+            else:
+                j=json.load(fh)
+                for o in (j if isinstance(j,list) else j.get('tasks') or j.get('items') or [j]): add(o,f)
+    except (OSError,ValueError,AttributeError,UnicodeDecodeError): pass
+os.makedirs(root+'/staging/swarm',exist_ok=True)
+with open(root+'/staging/swarm/all_tasks.jsonl','w',encoding='utf-8') as w:
+    for o in out: w.write(json.dumps(o,ensure_ascii=False)+'\n')
+print('найдено задач (без повторов):',len(out))
+for f,n in sorted(src.items(),key=lambda x:-x[1])[:8]: print('  ',n,f)
+PY
 echo "== самоисправление"
 if [ -z "$B" ]; then echo "нет двух живых разных моделей - цикл не перенастроен"; else
   echo "пишет :$A, проверяет :$B"
   pkill -f 'staging/selfloop/selfloop\.py --loop' && sleep 3
-  export SELFLOOP_API="http://127.0.0.1:$A/v1" SELFLOOP_REVIEW_APIS="http://127.0.0.1:$B/v1" SELFLOOP_INTERVAL=60
+  export SELFLOOP_API="http://127.0.0.1:$A/v1" SELFLOOP_REVIEW_APIS="http://127.0.0.1:$B/v1" SELFLOOP_INTERVAL=30 SELFLOOP_CANON_TASKS="$ROOT/staging/swarm/all_tasks.jsonl"
+  P(){ echo "http://127.0.0.1:$1/v1"; }
+  export SELFLOOP_ACCEL_ENDPOINTS="$(P 6020),$(P 5930),$(P 8104),$(P 8122),$(P 8190),$(P 5808)" SELFLOOP_ACCEL_HEAVY_PORT=6020
+  export SELFLOOP_WORKERS=8 SELFLOOP_ACCEL_MAX_WORKERS=8 SELFLOOP_MAX_TASKS=16 SELFLOOP_CANON_BATCH=64 SELFLOOP_MAX_CALLS_PER_HOUR=2000
   bash "$S/install_selfloop.sh" | tail -8
   env -u NOX_ROLE -u NOX_NODE python3 - <<'PY'
 import json,sys,time
