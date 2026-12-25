@@ -190,6 +190,11 @@ export class NoxChat extends HTMLElement {
       const ans = m ? `По датчикам сервера:\n- задач в очереди: ${n(m.queue)}\n- черновиков роя готово: ${n(m.drafts)}\n- видеокарта: ${n(m.gpu)} %, память ${n(m.vram)} из ${n(m.vram_t)} ГБ\n- модели отвечают на портах: ${Object.entries(m.models || {}).filter(([, ok]) => ok).map(([p]) => p).join(', ') || 'нет'}\n\nЧисло исполнителей роя датчики не считают.` : 'Датчики сервера сейчас не отвечают: нет данных.';
       this.msgs.push({ role: 'user', content: text, ts: Date.now() }, { role: 'assistant', content: ans, via: 'датчики', ts: Date.now() }); this.#cache?.(); signals.onResponse({ text: ans }); return signals.onClose();
     }
+    // время и дата берутся из часов устройства, а не из модели
+    if (text.length < 60 && /(сколько (сейчас )?времени|сколько сейчас|который час|какое сегодня число|какой сегодня день)/i.test(text)) {
+      const now = new Date(), ans = 'Сейчас ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ', ' + now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' (по часам этого устройства).';
+      this.msgs.push({ role: 'user', content: text, ts: Date.now() }, { role: 'assistant', content: ans, via: 'часы', ts: Date.now() }); this.#cache?.(); signals.onResponse({ text: ans }); return signals.onClose();
+    }
     const d = DEPTHS[this.depth ?? 2]; const am = { role: 'assistant', content: '', via: '', ts: Date.now() };
     this.msgs.push({ role: 'user', content: text, ts: Date.now() }, am); this.#setBusy(true); this.ctl = new AbortController();
     signals.stopClicked.listener = () => this.stop();

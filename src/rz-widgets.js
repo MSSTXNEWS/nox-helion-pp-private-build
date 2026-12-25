@@ -8,7 +8,7 @@ export function mount(col) {
   const mus = card('Музыка', '<label class="rzc rz-file">Выбрать музыку<input hidden type="file" id="rzMus" accept="audio/*" multiple aria-label="Выбрать музыку"></label><media-controller audio style="width:100%"><audio slot="media" id="rzAu"></audio><media-control-bar style="width:100%"><media-play-button></media-play-button><media-time-range></media-time-range><media-mute-button></media-mute-button></media-control-bar></media-controller><small id="rzTr" class="dim">выберите файлы</small>');
   const sym = [['FX_IDC:USDRUB', 'Доллар'], ['FX_IDC:EURRUB', 'Евро'], ['BITSTAMP:BTCUSD', 'Биткоин'], ['BITSTAMP:ETHUSD', 'Эфир'], ['COINBASE:SOLUSD', 'Солана'], ['OANDA:BCOUSD', 'Brent']];
   const cfg = { colorTheme: 'dark', isTransparent: false, showChart: false, showSymbolLogo: false, showFloatingTooltip: false, width: '100%', height: '100%', locale: 'ru', tabs: [{ title: 'Курсы', symbols: sym.map(([s, d]) => ({ s, d })) }] };
-  const fx = card('Курсы и нефть', `<iframe class="rz-ext" title="Курсы (TradingView)" style="height:372px;color-scheme:dark" allowtransparency="true" src="https://s.tradingview.com/embed-widget/market-overview/?locale=ru#${encodeURIComponent(JSON.stringify(cfg))}"></iframe><small class="dim">Urals: нет данных</small>`);
+  const fx = card('Курсы и нефть', `<iframe class="rz-ext" title="Курсы (TradingView)" style="height:372px;color-scheme:dark" allowtransparency="true" src="https://s.tradingview.com/embed-widget/market-overview/?locale=ru#${encodeURIComponent(JSON.stringify(cfg))}"></iframe>`);
   const wx = card('Погода', '<span id="rzWx">разрешите доступ к местоположению…</span>');
   col.prepend(wx, fx, mus);
   servers(col);
