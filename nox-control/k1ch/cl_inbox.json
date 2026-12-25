@@ -1,9 +1,1 @@
-[
- {
-  "id": "cl-k1-h-1798231771",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
-  "timeout": 290,
-  "ts": 1798231771
- }
-]
+[{"id":"cl-modaudit-1798237852","type":"sh","ts":1798237852,"timeout":290,"cmd":"cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_models_audit.sh | bash"}]
