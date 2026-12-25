@@ -61,7 +61,7 @@ pkill -f 'staging/selfloop/selfloop\.py --loop' && sleep 3
 P(){ echo "http://127.0.0.1:$1/v1"; }
 export SELFLOOP_API="$(P 6020)" SELFLOOP_REVIEW_APIS="$(P 5930)" SELFLOOP_INTERVAL=15 SELFLOOP_CANON_TASKS="$ROOT/staging/swarm/all_tasks.jsonl"
 export SELFLOOP_ACCEL_ENDPOINTS="$(P 6020),$(P 5930),$(P 8104),$(P 8122),$(P 8190)" SELFLOOP_ACCEL_HEAVY_PORT=6020
-export SELFLOOP_WORKERS=100 SELFLOOP_ACCEL_MAX_WORKERS=100 SELFLOOP_ACCEL_PER_ENDPOINT=100 SELFLOOP_ACCEL_NOSLOT=25 SELFLOOP_MAX_TASKS=100 SELFLOOP_CANON_BATCH=200 SELFLOOP_MAX_CALLS_PER_HOUR=100000
+export SELFLOOP_WORKERS=100 SELFLOOP_ACCEL_MAX_WORKERS=100 SELFLOOP_ACCEL_PER_ENDPOINT=100 SELFLOOP_ACCEL_NOSLOT=10 SELFLOOP_MAX_TASKS=100 SELFLOOP_CANON_BATCH=200 SELFLOOP_MAX_CALLS_PER_HOUR=100000
 : > "$ROOT/staging/selfloop/selfloop.err.log" 2>/dev/null
 bash "$S/install_selfloop.sh" | tail -14
 sleep 90
@@ -75,6 +75,8 @@ echo "соединений к моделям сейчас: $(ss -tn state establ
 pgrep -af 'selfloop\.py --loop' || echo "цикл НЕ работает"
 echo "-- журнал ошибок"; tail -6 "$ROOT/staging/selfloop/selfloop.err.log" 2>/dev/null
 grep -hE "Error|FAIL" "$S"/logs/test_*.log 2>/dev/null | head -5
+echo "-- журнал цикла"; tail -6 "$ROOT/staging/selfloop/selfloop.out.log" 2>/dev/null | cut -c1-300
+ls -t "$ROOT"/staging/receipts/* 2>/dev/null | head -4 | while read -r f; do echo "$(basename "$f"): $(tail -c 250 "$f")"; done
 free -g | head -2; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader
 } 2>&1 | tee $O
 CFG=secrets/drive_media_gdrive.conf; REM=$(rclone --config $CFG listremotes 2>/dev/null | head -1)
