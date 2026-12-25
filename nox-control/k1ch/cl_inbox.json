@@ -1,9 +1,9 @@
 [
  {
-  "id": "cl-k1-rv-1798211918",
+  "id": "cl-k1-gate-1798211921",
   "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_rv.sh | bash",
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_gate.sh | bash",
   "timeout": 290,
-  "ts": 1798211918
+  "ts": 1798211921
  }
 ]
