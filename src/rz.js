@@ -14,3 +14,6 @@ const bk = document.createElement('button'); bk.type = 'button'; bk.className = 
 const sr = document.createElement('a'); sr.className = 'rznav'; sr.href = '#/search'; sr.textContent = '🔍'; sr.title = 'Поиск';
 pal.prepend(bk, sr);
 const low = document.createElement('div'); low.id = 'rzlow'; nav.before(low);
+
+// пустой адрес → сразу Резонанс
+if (!/^#\/\w/.test(location.hash)) location.replace('#/chat');
