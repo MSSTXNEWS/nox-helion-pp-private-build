@@ -144,5 +144,6 @@
 	</div>
 	<div class="hidden" id="tmp"></div>
 	<div id="popups"></div>
+<script>/* имена слоёв по-русски */(function(){var f=function(){document.querySelectorAll('.layer-item .layer_name,.layers_list button,#layers_base button,.sidebar_right .item button').forEach(function(e){e.childNodes.forEach(function(n){if(n.nodeType===3&&/^Brush #/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace('Brush #','Кисть №')})})};new MutationObserver(f).observe(document.body,{childList:true,subtree:true,characterData:true});f()})();</script>
 </body>
 </html>

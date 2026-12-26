@@ -178,3 +178,12 @@ html[data-nox-scheme=day] #view .card,html[data-nox-scheme=day] #view div.col{ba
 
 /* телефон: низ списка прокручивается выше кнопки «+» */
 html[data-nxk-mob] #view>*:not(iframe){padding-bottom:72px!important}
+
+/* кнопка чата: картинка из набора владельца вместо плоского значка; на ПК прижата к краю и не закрывает текст */
+html nox-mini button.nx-fab{display:block;width:46px!important;height:46px!important;min-width:0!important;padding:0!important;border-radius:50%!important;border:2px solid rgba(180,69,26,.7)!important;background:#140b0a url(../vendor/pics/chat.webp) center/cover no-repeat!important;box-shadow:0 4px 14px rgba(80,30,10,.4)!important;cursor:pointer}
+@media(min-width:761px){html nox-mini button.nx-fab{transform:translateX(50%);transition:transform .2s}html nox-mini button.nx-fab:hover,html nox-mini button.nx-fab:focus-visible{transform:none}}
+#p1bBk a{color:#9a3a14}
+/* рабочие колонки (перевод, музыка, голос и т. п.): стекло в светлой теме; поля глоссария не обрезаются */
+html[data-nox-scheme=day] #view .ws-root>aside{background:rgba(255,255,255,.6)!important;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-color:rgba(120,60,30,.2)!important}
+#view aside .tr-row{flex-direction:column;align-items:stretch}
+#view aside .tr-row>.tr-in{width:100%;min-width:0;flex:0 0 auto}
