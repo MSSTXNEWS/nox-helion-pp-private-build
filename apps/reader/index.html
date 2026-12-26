@@ -18,4 +18,6 @@ document.getElementById('file').addEventListener('change', async e => {
 document.getElementById('prev').onclick = () => rendition && rendition.prev();
 document.getElementById('next').onclick = () => rendition && rendition.next();
 </script>
+<style>.nx-file{font:14px system-ui;padding:4px 14px;border:1px solid #999;border-radius:8px;cursor:pointer;background:#f4f4f4;color:#222}</style>
+<script>(function(){var i=document.querySelector('input[type=file]'),l=document.createElement('label');l.className='nx-file';l.textContent='Открыть файл';i.before(l);l.appendChild(i);i.style.cssText='position:absolute;width:1px;height:1px;opacity:0';i.addEventListener('change',function(){if(i.files[0])l.firstChild.textContent=i.files[0].name})})()</script>
 </body></html>

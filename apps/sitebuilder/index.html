@@ -6,6 +6,7 @@
     <link href="vendor/grapes.min.css" rel="stylesheet">
     <script src="vendor/grapes.min.js"></script>
     <script src="vendor/grapesjs-preset-webpage.js"></script>
+    <script src="vendor/ru.js"></script>
     <style>
       body,
       html {
@@ -26,6 +27,7 @@
           noticeOnUnload: false,
           storageManager: false,
           telemetry: false,
+          i18n: { locale: 'ru', detectLocale: false, messages: { ru: window.gjsRu } },
           cssIcons: new URL('vendor/font-awesome/css/font-awesome.min.css', location.href).href,
           container: '#gjs',
           fromElement: true,
@@ -35,6 +37,8 @@
             'grapesjs-preset-webpage': {}
           }
         });
+        const RU = { 'Link Block': 'Блок-ссылка', Quote: 'Цитата', 'Text section': 'Раздел с текстом' };
+        editor.on('load', () => { editor.BlockManager.getAll().forEach(b => { const l = b.get('label'); if (RU[l]) b.set('label', RU[l]); const c = b.get('category'); const n = c && (c.id || (c.get && c.get('id')) || c); if (n === 'Basic') { if (c.set) c.set('label', 'Основное'); else b.set('category', 'Основное'); } }); editor.BlockManager.render(); });
       };
     </script>
   </body>

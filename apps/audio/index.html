@@ -123,6 +123,7 @@
 			}
 		}
 	</style>
+<style>#text-content{display:none!important}</style>
 </head>
 
 <body>
@@ -149,12 +150,7 @@
 			</p>
 			<div class="donation">
 				BeepBox is a passion project, and will always be free to use. If you find it valuable and have the means, any gratuity via
-				<form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank">
-					<input type="hidden" name="cmd" value="_donations" />
-					<input type="hidden" name="business" value="QZJTX9GRYEV9N" />
-					<input type="hidden" name="currency_code" value="USD" />
-					<input type="submit" name="submit" value="Paypal"/>
-				</form>
+				
 				would be appreciated!
 			</div>
 		</section>
@@ -252,7 +248,7 @@
 				</h2>
 				<div style="background: black;">
 					<a class="twitter-timeline" data-width="300" data-height="2000" data-link-color="#9988ff" data-chrome="noheader nofooter transparent" data-dnt="true" data-theme="dark" href="https://twitter.com/beepboxco?ref_src=twsrc%5Etfw">Songs retweeted by @beepboxco</a>
-					<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+					
 				</div>
 			</aside>
 		</div>
@@ -315,5 +311,8 @@
 		}
 		
 	</script>
+<script>(function(){var T={'Play':'Играть','Pause':'Пауза','File':'Файл','Edit':'Правка','Preferences':'Настройки','Song Settings':'Песня','Scale:':'Лад:','Key:':'Тональность:','Tempo:':'Темп:','Reverb:':'Эхо:','Rhythm:':'Ритм:','Instrument Settings':'Инструмент','Volume:':'Громкость:','Panning:':'Панорама:','Type:':'Тип:','Customize Instrument':'Настроить инструмент','+ New Blank Song':'+ Новая песня','↗ Import JSON':'↗ Открыть JSON','↙ Export Song':'↙ Сохранить песню','Undo (Z)':'Отменить (Z)','Redo (Y)':'Повторить (Y)','Copy Pattern (C)':'Копировать (C)','Paste Pattern (V)':'Вставить (V)'};
+function walk(){var w=document.createTreeWalker(document.getElementById('beepboxEditorContainer'),NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var k=n.nodeValue.trim();if(T[k])n.nodeValue=n.nodeValue.replace(k,T[k])}}
+new MutationObserver(walk).observe(document.getElementById('beepboxEditorContainer'),{childList:true,subtree:true,characterData:true});walk()})()</script>
 </body>
 </html>
