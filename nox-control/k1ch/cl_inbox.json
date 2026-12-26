@@ -1,30 +1,9 @@
 [
  {
-  "id": "cl-k1-h-1798292421",
+  "id": "cl-k1-h-1798296214",
   "type": "sh",
   "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
   "timeout": 290,
-  "ts": 1798292421
- },
- {
-  "id": "cl-pub-1798295138",
-  "type": "sh",
-  "cmd": "openssl pkey -in /workspace/nox/state/keys/inbox.pem -pubout; df -h /workspace | tail -1",
-  "timeout": 60,
-  "ts": 1798295138
- },
- {
-  "id": "cl-prep-1798295255",
-  "type": "sh",
-  "cmd": "cd /workspace/nox || exit 1; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin claude/k1-inbox || exit 1; W=$(mktemp -d); git -C $R show FETCH_HEAD:nox-control/c300/bundles/enc_in/nox_patch.enc > $W/e; git -C $R show FETCH_HEAD:nox-control/c300/bundles/enc_in/nox_patch.key > $W/k; openssl pkeyutl -decrypt -inkey state/keys/inbox.pem -in $W/k -out $W/kk && openssl enc -d -aes-256-cbc -pbkdf2 -in $W/e -out $W/p -pass file:$W/kk || { echo DECRYPT_FAIL; rm -rf $W; exit 1; }; echo \"8def7f0cc318a6a4cf7a9358216405f95aace29d0a70c1881a6ad8e7825110c4  $W/p\" | sha256sum -c --quiet || { echo SHA_FAIL; rm -rf $W; exit 1; }; mkdir -p deploy; cp $W/p deploy/nox_patch.sh; rm -rf $W; nice -n 10 bash deploy/nox_patch.sh 2>&1 | tail -c 60000",
-  "timeout": 290,
-  "ts": 1798295255
- },
- {
-  "id": "cl-find-1798295373",
-  "type": "sh",
-  "cmd": "cd /workspace/nox || exit 1; X='--include=*.py --exclude-dir=venv --exclude-dir=.venv --exclude-dir=models --exclude-dir=state --exclude-dir=deploy --exclude-dir=node_modules --exclude-dir=site-packages --exclude-dir=lanes_repo --exclude-dir=backups'; echo '== store'; timeout 100 grep -rnE $X '^class [A-Za-z0-9_]*(Store|Memory|S03|TaskAdmin)' . 2>/dev/null | head -40; echo '== deliver'; timeout 100 grep -rnE $X '^def (deliver|publish|send_reply|post_reply|store_put)|def deliver\\(' . 2>/dev/null | head -30; echo '== chat'; timeout 60 grep -rlE $X '/api/turn' . 2>/dev/null | head -10",
-  "timeout": 280,
-  "ts": 1798295373
+  "ts": 1798296214
  }
 ]
