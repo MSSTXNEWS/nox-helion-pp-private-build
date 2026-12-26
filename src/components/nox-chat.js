@@ -165,6 +165,9 @@ export class NoxChat extends HTMLElement {
     const HINTS = ['Раскрой подробнее: причины, варианты, примеры', 'Дай 3 варианта и выбери лучший', 'Проверь на ошибки и слабые места', 'Составь пошаговый план'];
     const put = (t) => { const i = dc.shadowRoot?.querySelector('#text-input'); if (!i) return; i.classList.remove('text-input-placeholder'); i.textContent = t; i.dispatchEvent(new InputEvent('input', { bubbles: true })); i.focus(); };
     dc.addEventListener('keydown', (e) => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); put(this.tips?.[0] || HINTS[0]); } }, true);
+    /* черновик из студии или переводчика: показать в видимом поле Deep Chat */
+    const dk = this.#k('nox.chat.draft'), dv = LS.g(dk, '');
+    if (dv) { let n = 0; const w = setInterval(() => { const i = dc.shadowRoot?.querySelector('#text-input'); if (i) { put(dv); LS.s(dk, ''); clearInterval(w); } else if (++n > 60) clearInterval(w); }, 250); this.#stopPoll.push(() => clearInterval(w)); }
     const adv = async () => { const h = this.querySelector('#rzTips'); if (!h) return; let d = null; try { const r = await fetch('./advice.json', { cache: 'no-store' }); if (r.ok) d = await r.json(); } catch { d = null; }
       const tips = d && d.cid === String(this.cid) && Array.isArray(d.tips) ? d.tips : null; this.tips = tips; const key = tips ? tips.join('|') : '';
       if (h.dataset.k === key) return; h.dataset.k = key; h.replaceChildren();

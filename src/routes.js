@@ -81,6 +81,7 @@ export const ROUTES = [
   { id: 'app-compare', label: 'СРАВНЕНИЕ', title: 'Сравнение двух текстов', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'jsdiff + diff2html' },
   { id: 'app-rates', label: 'КУРСЫ', title: 'Курсы валют, криптовалют и нефти', area: 'apps', icon: 'layout-grid', cue: 'data', page: 'app', next: 'lightweight-charts' },
   { id: 'app-weather', label: 'ПОГОДА', title: 'Погода и карта осадков', area: 'apps', icon: 'layout-grid', cue: 'data', page: 'app', next: 'Leaflet + Open-Meteo + RainViewer' },
+  { id: 'app-studios', label: 'ВСЕ СТУДИИ', title: 'Все студии и пространства', area: 'apps', icon: 'layout-grid', cue: 'data', page: 'app', next: 'редакторы NOX' },
   { id: 'settings', label: 'НАСТРОЙКИ', title: 'Настройки', area: 'top', grp: 'R2', icon: 'settings', cue: 'settings', tpl: 'T8', page: 'settings', pkg: 'T16,S03' }
 ];
 /* личности на паузе и в интерфейсе не показываются */
