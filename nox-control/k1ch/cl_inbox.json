@@ -1,1 +1,9 @@
-[{"id": "cl-chat-1798299752", "type": "sh", "ts": 1798299752, "timeout": 200, "cmd": "curl -sS -m 150 -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -d '{\"conversation_id\":\"cl-check-1798299752\",\"message\":\"Почему бывает радуга? Ответь двумя предложениями.\",\"mode\":\"instant\",\"length\":\"short\",\"source\":\"full\"}' | tail -c 3000; echo; supervisorctl status | grep -E 'nox_|rz_' | head -20"}]
+[
+ {
+  "id": "cl-k1-h-1798300121",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
+  "timeout": 290,
+  "ts": 1798300121
+ }
+]
