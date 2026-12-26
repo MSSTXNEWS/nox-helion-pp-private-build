@@ -5,5 +5,12 @@
   "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
   "timeout": 290,
   "ts": 1798292421
+ },
+ {
+  "id": "cl-pub-1798295138",
+  "type": "sh",
+  "cmd": "openssl pkey -in /workspace/nox/state/keys/inbox.pem -pubout; df -h /workspace | tail -1",
+  "timeout": 60,
+  "ts": 1798295138
  }
 ]
