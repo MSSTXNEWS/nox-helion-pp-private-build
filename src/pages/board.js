@@ -1,4 +1,4 @@
-/* NOX · Доска (T3): Atlassian pragmatic-drag-and-drop 4 (Apache-2.0, vendor/pdnd, бандл esbuild: element-adapter + closest-edge) вместо Sortable.
+/* NOX · Доска (T3; маршрут «Канбан» app-kanban открывает эту же страницу — дубли объединены, данные общие): Atlassian pragmatic-drag-and-drop 4 (Apache-2.0, vendor/pdnd, бандл esbuild: element-adapter + closest-edge) вместо Sortable.
    V1: локальная канбан-доска в IndexedDB (Dexie), 3 колонки, карточки создаются пользователем (ничего не выдумано), перетаскивание мышью/пальцем + те же перемещения кнопками «←/→/↑/↓» (клавиатура),
    подсветка места посадки (closest-edge), счётчики, UNDO удаления. V2: пружинная посадка (Motion), фильтр, колонка «Сервер (только чтение)» из /v7/state/act_queue только при LIVE.
    HOLD: POST /v7/act/move (квитанция move, исполняет ACT task_runner) не подключён — перемещения на сервер НЕ уходят и «выполнено на сервере» не показывается. */

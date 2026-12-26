@@ -30,6 +30,17 @@ export async function mount(el) {
   const W = await workspace(el, { title: 'Анализ документа', badges: `<span class="sfb-loc">файл не уходит</span><nox-state status="LIVE" reason="разбор локально в браузере; файл на сервер не уходит" source="PDF.js · tesseract.js" compact></nox-state>`, canvas: `
   <div class="sfb-bar"><button class="sfb-btn pri" id="dcPick">Открыть PDF, скан или текст</button><input id="dcFile" type="file" accept="application/pdf,text/plain,.md,.txt,image/png,image/jpeg,image/webp,image/bmp" hidden aria-label="Файл">
     <div id="dcDrop" class="sfb-hold" style="flex:1;min-width:200px;justify-content:center;cursor:pointer" tabindex="0" role="button" aria-label="Перетащите документ. Enter — выбрать файл">или перетащите файл сюда</div><span class="mono dim" id="dcM" role="status" aria-live="polite"></span></div>
+  <div id="dcEmpty" class="sfb-card" style="margin-top:14px;max-width:880px">
+    <h2 style="font-size:18px;margin:0 0 6px">Откройте документ — разбор пойдёт в этом браузере</h2>
+    <p class="sfb-note" style="margin:0 0 10px">PDF с текстовым слоем, скан или фото (OCR), txt и md до 25 МБ. Файл на сервер не уходит.</p>
+    <ul class="sfb-list" style="margin:0 0 10px">
+      <li>Текст по страницам, поиск с переходом на страницу, экспорт .txt</li>
+      <li>Заметки к страницам (цвет и текст сохраняются в браузере)</li>
+      <li>Оглавление, таблицы по координатам, факты: даты, суммы, e-mail, ссылки</li>
+      <li>Квитанция: sha-256, размер, время открытия</li>
+    </ul>
+    <p class="sfb-note" style="margin:0"><b>Не делает:</b> смысл и выводы по тексту — HOLD (нужен серверный разбор, SOURCE_REQUIRED). Здесь только то, что видно в файле.</p>
+  </div>
   <div id="dcBody" hidden><div class="sfb-2 u-cols2">
    <div class="sfb-card"><div class="sfb-bar"><button class="sfb-btn" id="dcP" aria-label="Предыдущая страница">←</button><span class="dim">стр.</span><input id="dcGo" type="number" min="1" value="1" style="width:72px !important" aria-label="Номер страницы"><span id="dcPn" class="mono dim"></span><button class="sfb-btn" id="dcN" aria-label="Следующая страница">→</button><span class="sp"></span><button class="sfb-btn" id="dcZo" aria-label="Уменьшить">−</button><span id="dcZv" class="mono">100%</span><button class="sfb-btn" id="dcZi" aria-label="Увеличить">+</button></div>
      <div class="sfb-scroll u-pdf"><img class="u-blk" id="dcImg" alt="Страница документа" hidden></div></div>
@@ -56,7 +67,7 @@ export async function mount(el) {
       await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; c.toBlob(put, 'image/jpeg', .92); } catch (e) { if (e?.name !== 'RenderingCancelledException') msg('FAIL рендер: ' + e.message); } }
   const showText = () => { const q = ($('#dcQ').value || '').trim(), t = pages[cur - 1] || ''; if (!t) { $('#dcTx').textContent = '(на странице нет текстового слоя — запустите OCR)'; return; } if (q.length < 2) { $('#dcTx').textContent = t; return; } const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); $('#dcTx').innerHTML = esc(t).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (m) => `<mark>${m}</mark>`); void re; };
   async function open(f) {
-    if (!f) return; name = f.name; msg('чтение…'); $('#dcBody').hidden = true; doc?.destroy?.(); doc = null; pages = []; tables = []; anns = []; facts = {}; imgBlob = null; notes = []; outlineN = 0; $('#dcFl').innerHTML = ''; $('#dcOcrS').textContent = ''; $('#dcTb').innerHTML = $('#dcAl').innerHTML = $('#dcOl').innerHTML = '';
+    if (!f) return; name = f.name; msg('чтение…'); $('#dcBody').hidden = true; $('#dcEmpty').hidden = false; doc?.destroy?.(); doc = null; pages = []; tables = []; anns = []; facts = {}; imgBlob = null; notes = []; outlineN = 0; $('#dcFl').innerHTML = ''; $('#dcOcrS').textContent = ''; $('#dcTb').innerHTML = $('#dcAl').innerHTML = $('#dcOl').innerHTML = '';
     try { const buf = await f.arrayBuffer(); sha = await sha256(buf); rcpt = { file: f.name, size: f.size, sha256: sha, type: f.type || 'н/д', opened: new Date().toISOString(), engine: 'PDF.js (локально, файл не уходит)' };
       if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) { const m = await getPdf(); doc = await m.getDocument({ data: buf.slice(0) }).promise; rcpt.pages = doc.numPages; const meta = await doc.getMetadata().catch(() => null), i = meta?.info || {}; ['Title', 'Author', 'Producer', 'CreationDate'].forEach((k) => { if (i[k]) rcpt[k] = String(i[k]).slice(0, 200); });
         for (let n = 1; n <= doc.numPages; n++) { msg(`текст: стр. ${n}/${doc.numPages}`); const pg = await doc.getPage(n), tc = await pg.getTextContent(); pages.push(tc.items.map((x) => x.str).join(' ').replace(/\s+/g, ' ').trim());
@@ -65,7 +76,7 @@ export async function mount(el) {
         await paintOutline(await doc.getOutline().catch(() => null)); }
       else if (/^image\//.test(f.type)) { imgBlob = f; pages = ['']; rcpt.pages = 1; rcpt.kind = 'изображение (OCR вручную)'; $('#dcOe').textContent = ''; }
       else { const t = new TextDecoder().decode(buf); pages = t.match(/[\s\S]{1,3000}/g) || ['']; rcpt.pages = pages.length; rcpt.kind = 'текст, условные страницы по 3000 зн.'; }
-      rcpt.chars = pages.join('').length; notes = LSa.g(nkey()); paintRc(); paintExtras(); paintNotes(); $('#dcBody').hidden = false; msg(pages.join('').length ? 'готово: текст извлечён' : 'текстового слоя нет (скан) — вкладка OCR'); paintFacts(); await render(1); hits(); }
+      rcpt.chars = pages.join('').length; notes = LSa.g(nkey()); paintRc(); paintExtras(); paintNotes(); $('#dcBody').hidden = false; $('#dcEmpty').hidden = true; msg(pages.join('').length ? 'готово: текст извлечён' : 'текстового слоя нет (скан) — вкладка OCR'); paintFacts(); await render(1); hits(); }
     catch (e) { msg('FAIL: ' + (e.message || e)); } }
   const paintRc = () => { $('#dcRc').innerHTML = Object.entries(rcpt).map(([k, v]) => `<dt class="dim">${esc(k)}</dt><dd class="u-brk">${esc(k === 'size' ? fmtBytes(v) : v)}</dd>`).join(''); };
   function paintFacts() { facts = findFacts(pages); const ks = Object.keys(facts); $('#dcFn').textContent = `видов: ${ks.length}`; $('#dcFl').innerHTML = ks.length ? ks.map((k) => `<div class="u-m0b8"><b>${k}</b> <span class="dim mono">${facts[k].length}</span><ul class="sfb-list u-mt4">${facts[k].slice(0, 12).map((f) => `<li class="sfb-row"><span class="mono">${esc(f.v)}</span><span class="dim">стр. ${f.p.slice(0, 6).map((p) => `<a href="#" data-p="${p}">${p}</a>`).join(', ')}</span></li>`).join('')}</ul></div>`).join('') : '<div class="sfb-empty">шаблонных фактов не найдено</div>'; }

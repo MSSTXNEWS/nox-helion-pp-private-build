@@ -1,3 +1,4 @@
+import { secR } from '../studios/sec-R.js';
 /* NOX · Код-студия (#/code): spec-driven / agentic engineering. Человек задаёт архитектуру (спек, ворота приёмки) и ревьюит; агенты реализуют.
    Готовое (npm → vendor/, без CDN): CodeMirror 6 + @codemirror/merge (редактор, подсветка, diff / единый diff с принять-отклонить по кускам; MIT, vendor/codemirror),
    Web Awesome 3 (кнопки, wa-copy-button), Motion 14 (появление узлов дорожек), JSZip 3 (пакет .zip), <nox-consent> (деплой — действие через согласие).
@@ -29,7 +30,7 @@ const SEV = { block: ['БЛОКЕР', 'bad'], warn: ['ДЫРА', 'warn'], info: 
 const GATE = { green: ['✓ зелёные', 'ok'], red: ['✕ красные', 'bad'], stale: ['✓ устарели', 'warn'], na: ['Н/Д', 'na'], notest: ['нет теста', 'warn'], none: ['нет критерия', 'warn'] };
 const STEPS = [['plan', 'Планировщик', 'исполнительный пакет :8777'], ['a', 'Исполнитель A', 'программист 1 · дешёвая хорошая модель'], ['b', 'Исполнитель B', 'программист 2 · дешёвая хорошая модель'], ['cross', 'Перекрёстная проверка', 'A↔B меняются и проверяют друг друга'], ['rev', 'Ревизор', 'интеграция, слияние дорожек'], ['crit', 'Адверсарный критик', 'другая модель, чем у исполнителей'], ['test', 'Тесты', 'детерминированный прогон, без модели'], ['ship', 'Vibe-ship', 'Caddy, без модели']];
 
-export async function mount(el) { 
+export async function mount(el) { secR(el); 
   const S = Object.assign(M.STARTER(), LSget() || {}); S.files.forEach((f) => { if (f.base == null || (f.base === '' && !f.text)) f.base = f.text; if (f.base === '' && S.spec.src === 'template') f.base = f.text; });
   S.checks ||= {}; S.cascade ||= {}; S.ship ||= { port: 4180, path: '/apps/code-studio', mode: 'static' }; S.prevSpec = null;
   sfbSkin(el);

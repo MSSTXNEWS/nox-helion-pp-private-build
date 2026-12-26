@@ -22,7 +22,9 @@ async function extract(file, say) {
 export async function mount(el) {
   useC1(); const ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }); let cur = null, tab = 'time', curDoc = null, pg = 0, msg = '';
   el.innerHTML = '<div class="page"><div class="cb"></div></div>'; const cb = el.querySelector('.cb'); await tb.ready(cb);
-  const probe = await call('/v7/legal/search', { method: 'POST', body: { q: '' }, timeout: 4000 }), corpus = probe.cls.status === 'LIVE';
+  /* Проверка корпуса не блокирует отрисовку: шапка и список видны сразу, статус норм приходит после ответа сервера */
+  let probe = { cls: { status: 'HOLD', reason: 'ожидание ответа сервера' } }, corpus = false;
+  call('/v7/legal/search', { method: 'POST', body: { q: '' }, timeout: 4000 }).then((p) => { if (p?.cls) { probe = p; corpus = p.cls.status === 'LIVE'; } }).catch(() => {});
   const disc = '<div class="alert alert-warning mb-3" role="note"><b>Не юридическая консультация.</b> Это личное рабочее место: нормы права не показываются без корпуса и точной ссылки. Подачу документов выполняет лицензированный адвокат.</div>';
   const touch = (patch = {}) => pdb1.cases.update(cur, { ...patch, updatedAt: Date.now() });
   async function list() {

@@ -4,13 +4,14 @@
 import { ws as workspace } from '../kits/ws.js';
 import { db, REDUCE } from '../lib/db.js';
 import { esc, LS, uid, proCss, undo, dl } from './pro-db.js';
+import { secR } from './sec-R.js';
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const CID = 'voice-studio', MAX = 600;
 export async function voice(b, sig) {
-  await proCss(); let devs = [], err = '', perm = 'unknown'; const cfg = Object.assign({ mic: '', spk: '', ec: true, ns: true, agc: true, gain: 1, mode: 'hold' }, LS.g('nox.voice.cfg', {}));
+  await proCss(); secR(b); let devs = [], err = '', perm = 'unknown'; const cfg = Object.assign({ mic: '', spk: '', ec: true, ns: true, agc: true, gain: 1, mode: 'hold' }, LS.g('nox.voice.cfg', {}));
   const sv = () => LS.s('nox.voice.cfg', cfg);
   const W = await workspace(b, { title: 'Голос', badges: '<nox-state status="LIVE" reason="запись и уровень — только в этом браузере (MediaDevices, Web Audio)" source="navigator.mediaDevices" label="локально" compact></nox-state><nox-state status="LIVE" reason="озвучка — локально (speechSynthesis)" source="speechSynthesis" label="TTS" compact></nox-state><nox-state status="HOLD" reason="расшифровка речи (STT) идёт на сервере (/v7/voice, WOW voice_server :8098) — не подключён" source="/v7/voice" label="STT" compact></nox-state>',
-    sideTitle: 'Устройства', side: '<div id="vxDev" class="vx-dev"></div><wa-button id="vxPerm" size="s" variant="brand">Разрешить микрофон</wa-button><p class="ws-note" style="margin-top:8px">Имена устройств скрыты браузером, пока нет разрешения. Микрофон включается только по нажатию.</p>',
+    sideTitle: 'Устройства', side: '<div id="vxDev" class="vx-dev"></div><wa-button id="vxPerm" size="s" variant="brand">Разрешить микрофон</wa-button><p class="ws-note" style="margin-top:8px">Имена устройств скрыты браузером, пока нет разрешения. Микрофон включается только по нажатию.</p><nox-state status="HOLD" label="Серверный голос" reason="порт голоса на K1 не подтверждён (Q-16)" compact></nox-state>',
     canvas: '<div id="vxMain" class="px-pro px-root vx-main"></div>', inspTitle: 'Настройки записи', insp: '<div id="vxSet" class="px-root"></div>', sideW: '290px', inspW: '300px' });
   W.root.classList.add('px-root'); const $ = (s) => b.querySelector(s);
   const main = $('#vxMain'); main.innerHTML = `<div class="vx-orbwrap"><div class="px-orb" id="vxOrb" data-on="0" style="--lv:0" role="img" aria-label="Уровень голоса"><i></i><i></i><i></i><span id="vxOt">микрофон выключен</span></div></div>

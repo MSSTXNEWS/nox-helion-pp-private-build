@@ -58,7 +58,7 @@ const SECTIONS = {
   music: { legacy: true, cards: () => [holdCardL('Студия / плейлисты', S2, OLD('studio.html')), `<section class="panel"><h2 style="font-size:16px">Локальный плеер</h2><p class="dim">Файл читается только в браузере, на сервер не уходит.</p><input type="file" accept="audio/*" id="mf" aria-label="Выбрать аудио"><audio id="ma" controls style="width:100%;margin-top:10px"></audio></section>`], after(el, sig) { const f = $(el, '#mf'); f?.addEventListener('change', () => { const x = f.files[0]; if (x) $(el, '#ma').src = URL.createObjectURL(x); }, { signal: sig }); } },
   dispatcher: { cards: () => [sourceCard('d', 'Службы (DSP)', '/v7/state/dsp_state'), sourceCard('h', 'Апстримы', '/v7/health')] },
   downloads: { cards: () => [holdCard('Загрузки', S2, OLD('downloads.html'))] },
-  training: { cards: () => [sourceCard('m', 'Итоги ночи (morning_report)', '/api/nox/morning', { note: 'Обучение на паузе — честно: данные покажутся, только если SLP sleep_cycle их отдаёт.' })] },
+  training: { custom: 'training' },
   memory: { cards: () => [sourceCard('f', 'Факты памяти', '/memory/api', { method: 'POST', body: { op: 'list' }, note: 'Провенанс «откуда я это знаю» требует MEM provenance.install_hook, иначе HOLD.' })] },
   hw: { cards: (ctx) => [sourceCard('h', 'Тело сервера (health)', '/v7/health', { note: 'Телеметрия CPU/GPU/VRAM сервера: отдельного эндпоинта в MAP.md нет → «н/д» (не рисуем выдуманные графики).' }),
     `<section class="panel"><div style="display:flex;gap:10px;align-items:center"><h2 style="font-size:16px">Это устройство (браузер)</h2><nox-state status="LIVE" source="navigator" label="локально"></nox-state></div>${kv({ 'ядра CPU': navigator.hardwareConcurrency ?? 'н/д', 'память, ГБ (≈)': navigator.deviceMemory ?? 'н/д', 'сцена': ctx.scene?.ok ? `${ctx.scene.level} · ${ctx.scene.fps || '—'} к/с` : 'недоступна', 'GPU': gpu() })}</section>`] },
@@ -68,7 +68,7 @@ const SECTIONS = {
   projects: { cards: () => [holdCard('Проекты', S2, OLD('projects.html'))] },
   install: { cards: () => [holdCard('Установка / версия / откат', S2 + '. Откат пойдёт через <nox-consent> (категория «ключи/удаление»)', OLD('install.html')), sourceCard('h', 'Версия (health)', '/v7/health')] },
   atelier: { custom: 'atelier' }, effects: { custom: 'effects' }, voice: { custom: 'voice' }, cinema: { custom: 'cinema' }, advisors: { custom: 'advisors' },
-  favorites: { custom: 'favorites' }, notes: { custom: 'notes' }, editor: { custom: 'editor' }, events: { custom: 'events' }, journal: { custom: 'events' }
+  favorites: { custom: 'favorites' }, notes: { custom: 'notes' }, inbox: { custom: 'notes' }, editor: { custom: 'editor' }, events: { custom: 'events' }, journal: { custom: 'events' }
 };
 function gpu() { try { const g = document.createElement('canvas').getContext('webgl'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'н/д'; } catch { return 'н/д'; } }
 
@@ -139,12 +139,14 @@ const CUSTOM = {
       <div class="tiles" style="margin-top:10px">${list.map((p) => `<div class="panel"><b>Советник ${p.prio}</b> <small class="dim">волна ${p.prio}</small><br><span class="dim">модель: только владельцу (Система → Модели)</span><br><span class="dim">роль: ${esc(p.role)} · ${p.rpm} rpm · ${p.daily}/сут</span><br><span class="dim">обучается на данных: ${p.trains_on_data ? 'ДА (только публичное)' : 'нет'}</span></div>`).join('')}</div></section>` : holdCard('Советники', r.cls.reason);
   },
   async favorites(el, sig) { const b = el.querySelector('.cb'); await tb.ready(b); (await import('../c1/favorites.js')).mount(b, sig, tb); },
-  async notes(el, sig, ctx) { const b = el.querySelector('.cb'); await tb.ready(b); (await import('../c1/notes.js')).mount(b, sig, tb, ctx.route.title); },
+  /* Заметки и Входящее — одна страница с вкладками (маршрут inbox открывает вкладку «Входящее») */
+  async notes(el, sig, ctx) { const b = el.querySelector('.cb'); await tb.ready(b); (await import('../c1/notes.js')).mount(b, sig, tb, ctx.route.title, { tab: ctx.route.id === 'inbox' ? 'inbox' : 'notes' }); },
   async editor(el, sig) {
     const b = el.querySelector('.cb'); await tb.ready(b); b.innerHTML = tb.reskin(`<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))"><section class="panel"><h2 style="font-size:16px">Markdown (локально)</h2><wa-textarea id="src" rows="16" resize="auto" label="Текст"></wa-textarea><p class="dim">Автосохранение в браузере (nox.editor). Tiptap/CodeMirror — следующий заход.</p></section><section class="panel"><h2 style="font-size:16px">Просмотр</h2><div id="pv" class="md"></div></section></div>`);
     const t = $(b, '#src'), pv = $(b, '#pv'), upd = () => { LS.s('nox.editor', t.value); pv.innerHTML = DOMPurify.sanitize(marked.parse(t.value || '')); };
     t.value = LS.g('nox.editor', ''); upd(); t.addEventListener('input', upd, { signal: sig });
   },
+  async training(el, sig, ctx) { const m = await import('./training.js'); return m.mount(el, sig, ctx); },
   async events(el, sig, ctx) {
     const b = el.querySelector('.cb'), j = LS.g('nox.journal', []).slice(-50).reverse(); await tb.ready(b);
     b.innerHTML = tb.header(ctx.route.title, 'T7 · журнал') + `<div class="page-body mt-0"><div class="container-xl">${tb.grid([tb.card('Журнал действий (локально)', 'nox.journal · последние 50', j.length ? tb.table(['Запись'], j.map((x) => [`<span class="mono small">${esc(JSON.stringify(x).slice(0, 220))}</span>`])) : tb.empty('Пусто', 'действий с согласием ещё не было'), { actions: `<nox-state status="${j.length ? 'LIVE' : 'NA'}" source="localStorage nox.journal" compact></nox-state>` }), sourceCard('n', 'Уведомления сервера', '/v7/state/notify')], 'col-lg-6')}</div></div>`; fillSources(b, sig);
@@ -156,13 +158,13 @@ function loadScript(src) { return scripts[src] ||= new Promise((ok, no) => { con
 
 export async function mount(el, ctx) {
   /* D-B P0: Память 2.0 и Проекты — отдельные модули (добавлено) */
-  if (['skills', 'inbox', 'research', 'legal'].includes(ctx.route.id)) return (await import(`../p1b/${ctx.route.id}.js`)).mount(el, ctx);   // D-B P1
+  if (['skills', 'research', 'legal'].includes(ctx.route.id)) return (await import(`../p1b/${ctx.route.id}.js`)).mount(el, ctx);   // D-B P1
   if (ctx.route.id === 'memory' || ctx.route.id === 'projects') return (await import(ctx.route.id === 'memory' ? './memory.js' : './projects.js')).mount(el, ctx);
   const { route } = ctx, cfg = SECTIONS[route.id] || { cards: () => [holdCard(route.title, 'нет конфигурации раздела')] };
   const ac = new AbortController(), sig = ac.signal; 
   /* готовые наборы (ТЗ §25.0): системный дашборд = Tabler (kits/dash.js), Ателье = Flowbite (kits/atelier.js) */
   if (['hw', 'status', 'dispatcher', 'system'].includes(route.id)) { el.innerHTML = '<div class="page"><div></div></div>'; import('../kits/dash.js').then((m) => m.mount(el.querySelector('.page > div'), route, sig)).catch((e) => { el.querySelector('.page > div').textContent = 'HOLD: набор не загрузился — ' + e.message; }); return () => ac.abort(); }
-  const cards = !!cfg.cards && !cfg.legacy, own = cards || ['favorites', 'events', 'notes', 'cinema', 'voice'].includes(cfg.custom);
+  const cards = !!cfg.cards && !cfg.legacy, own = cards || ['favorites', 'events', 'notes', 'cinema', 'voice', 'training'].includes(cfg.custom);
   el.innerHTML = own ? '<div class="page"><div class="cb"></div></div>' : `<div class="page"><div class="page-h"><h1>${esc(route.title)}</h1><span class="chip dim mono">${route.tpl} · ${esc(TEMPLATES[route.tpl] || '')}</span></div><div class="cb"></div></div>`;
   if (cards) { const cb = el.querySelector('.cb'); await tb.ready(cb); cb.innerHTML = tb.header(route.title, `${route.tpl} · ${TEMPLATES[route.tpl] || ''}`) + `<div class="page-body mt-0"><div class="container-xl">${route.id === 'me' ? '<div id="acc" class="mb-3"></div>' : ''}${grid(cfg.cards(ctx))}</div></div>`; if (route.id === 'me') import('../kits/account.js').then((m) => { cb.querySelector('#acc').innerHTML = tb.grid(m.hub(), 'col-lg-6'); m.bindHub(cb); }); }
   if (cards) el.querySelectorAll('.cb [class^="col"]:empty').forEach((n) => n.remove());

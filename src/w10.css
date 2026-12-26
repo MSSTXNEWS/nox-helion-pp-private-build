@@ -1,0 +1,16 @@
+/* NOX · общий слой 10+10+10 (ТЗ И-4): A6 вход карточек, U4/R2 материал кнопок, U8 тишина при вводе, U9 фокус и 44px, A10 STOP */
+#view .card,#view .panel,#view .bd-col{transition:translate .35s cubic-bezier(.2,.9,.25,1.15),box-shadow .35s}
+#view .w10-in{animation:w10in .55s cubic-bezier(.2,.9,.25,1.12) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes w10in{from{opacity:0;translate:0 14px;filter:blur(3px)}}
+@media (hover:hover){#view .card:hover{translate:0 -2px;box-shadow:0 14px 34px -18px rgba(60,20,8,.45),inset 0 1px 0 rgba(255,255,255,.5)}}
+#view :is(button,.btn):not(:disabled):not(.sub-c){min-height:44px;min-width:44px;background-image:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 45%,rgba(40,12,4,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px -3px rgba(50,18,6,.45);transition:transform .12s,box-shadow .2s,filter .2s}
+#view :is(button,.btn):not(:disabled):active{transform:translateY(1px) scale(.985);box-shadow:inset 0 2px 5px rgba(40,12,4,.3)}
+#view :is(button,.btn,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--nox-accent,#c2410c);outline-offset:2px}
+#scene{transition:opacity .5s}
+html.w10-typing #scene{opacity:.2}
+html.w10-stop #view *,html.w10-stop #scene{animation-play-state:paused!important;transition-duration:.01s!important}
+html.w10-stop #scene{opacity:.25}
+@media (prefers-reduced-motion:reduce){#view .w10-in{animation:none}#view .card,#view .panel,#view :is(button,.btn){transition:none}#view .card:hover{translate:none}}
+:root[data-nox-reduce="1"] #view .w10-in{animation:none}
+/* заголовки разделов не уходят под верхнюю панель */
+@media (min-width:900px){#view > div > .page:not(.st){padding-top:60px}}

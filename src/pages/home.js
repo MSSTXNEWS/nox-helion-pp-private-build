@@ -12,7 +12,13 @@ const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } c
 const LSg = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер'; };
 const QUICK = [['chat', 'Спросить NOX'], ['notes', 'Заметка'], ['board', 'Задача'], ['editor', 'Документ']];
+/* Плитки разделов: картинки из vendor/pics (ТЗ PG01). Ссылка только на существующий маршрут; без картинки плитки нет. */
+const TILES = [['chat', 'chat', 'Резонанс'], ['studios', 'studios', 'Студии'], ['projects', 'projects', 'Проекты'], ['memory', 'memory', 'Память'], ['board', 'board', 'Доска'], ['code', 'code', 'Код-студия'], ['training', 'training', 'Обучение'], ['dispatcher', 'dispatcher', 'Диспетчер'], ['notes', 'notes', 'Заметки'], ['music', 'music', 'Музыка'], ['voice', 'voice', 'Голос'], ['writer', 'writer', 'Писатель'], ['video', 'video', 'Видео']];
+const tilesHtml = () => TILES.filter(([id]) => byId(id)).map(([id, pic, t], i) => `<a class="hm-tile${i === 0 ? ' hm-tile-wide' : ''}" href="#/${id}"><img src="./vendor/pics/${pic}.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><span class="hm-tile-t">${esc(t)}</span></a>`).join('');
+const TILE_CSS = 'hm-tiles-css';
+function tilesCss() { if (document.getElementById(TILE_CSS)) return; const l = document.createElement('link'); l.id = TILE_CSS; l.rel = 'stylesheet'; l.href = new URL('./home-tiles.css', import.meta.url).href; document.head.append(l); }
 export function mount(el) {
+  tilesCss();
   const w = WORLDS.find((x) => x.id === getWorld()), hide = LSg('nox.home.hide', '') === '1';
   const cont = LSg('nox.last.hash', ''), contId = cont.replace(/^#\/?/, '').split(/[?/]/)[0], contR = contId && contId !== 'home' ? byId(contId) : null;
   const rec = recent().filter((r) => r.id !== 'home').slice(0, 6), fav = J('nox.fav', []).filter((id) => byId(id)).slice(0, 5);
@@ -37,7 +43,21 @@ export function mount(el) {
         <div class="hm-card slab hud" id="hmRecent"><span class="hud-l">Недавнее</span>${rec.length ? `<ul class="hm-ul">${rec.map((r) => `<li><a href="#/${r.id}">${esc(byId(r.id).title)}</a></li>`).join('')}</ul>` : '<span class="dim">Пока пусто — откройте любой раздел, и он появится здесь.</span>'}</div>
         <div class="hm-card slab hud" id="hmFav"><span class="hud-l">Избранное</span>${fav.length ? `<ul class="hm-ul">${fav.map((id) => `<li><a href="#/${id}">${esc(byId(id).title)}</a></li>`).join('')}</ul>` : '<span class="dim">Отмечайте разделы звёздочкой — быстрый доступ будет здесь. </span><a href="#/favorites" class="hm-l">Открыть избранное</a>'}</div>
         <div class="hm-card slab hud" id="hmDev"><span class="hud-l">Это устройство</span><div class="dm" id="hmDevBody"></div><span class="dim hm-note">Браузер: диалогов ${threads} · заметок ${notes}. Данные не покидают устройство.</span></div>
+      </div></section>
+    <section class="hm-tiles" aria-label="Разделы"><div class="hm-tile-grid">${tilesHtml()}</div>
+      <div class="hm-stats" aria-label="Данные этого браузера">
+        <div class="hm-stat"><span>Карточек к повтору</span><b id="hmDue" class="num">н/д</b></div>
+        <div class="hm-stat"><span>Проектов</span><b id="hmPrj" class="num">н/д</b></div>
+        <div class="hm-stat"><span>Диалогов</span><b class="num">${threads}</b></div>
+        <div class="hm-stat"><span>Записей журнала</span><b class="num">${J('nox.journal', []).length}</b></div>
       </div></section><div class="nox-dawn" aria-hidden="true"></div></div>`;
+  // счётчики из локальных хранилищ: пока не загружены — «н/д», ошибка чтения — тоже «н/д»
+  (async () => {
+    const [{ mdb }, nx] = await Promise.all([import('../mem/store.js'), import('../nx13/kit.js')]);
+    const n = await mdb.projects.count(), due = (await nx.all('card')).filter((c) => c.fsrs && new Date(c.fsrs.due) <= new Date()).length;
+    if (!el.isConnected) return;
+    el.querySelector('#hmPrj').textContent = String(n); el.querySelector('#hmDue').textContent = String(due);
+  })().catch(() => {});
   const stLive = liveStore.subscribe((S) => {   // presence из /live; поля нет → «н/д» (PRIN-007)
     const pr = liveStore.field('presence'), st = typeof pr === 'string' ? pr : pr && typeof pr === 'object' ? (pr.state || pr.status) : undefined, sl = el.querySelector('#hLive'); if (!sl) return;
     sl.apply(S); el.querySelector('#hLiveT').textContent = st ? String(st) : 'н/д';

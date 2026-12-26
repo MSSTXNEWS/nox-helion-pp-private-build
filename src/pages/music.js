@@ -9,11 +9,13 @@ import { db, esc, fmtBytes, toastUndo, REDUCE } from '../lib/db.js';
 import { icon } from '../icons.js';
 import { cssRgb, onWorld } from '../worlds.js';
 import { musicPro } from '../studios/music-pro.js';
+import { secR } from '../studios/sec-R.js';
 import { dropzone } from '../kits/dropzone.js';
 import { WaveSurfer, RegionsPlugin, TimelinePlugin, SpectrogramPlugin } from '../../vendor/wavesurfer/wavesurfer.bundle.js';
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const tok = (v, a = 1) => { const p = document.createElement('i'); document.body.append(p); p.style.color = v; const [r, g, b] = cssRgb(getComputedStyle(p).color); p.remove(); return `rgba(${r * 255 | 0},${g * 255 | 0},${b * 255 | 0},${a})`; };
 export async function mount(el) {
+  secR(el);
   const W = await workspace(el, { title: 'Музыка', badges: '<nox-state status="LIVE" label="локально" reason="файлы только в этом браузере (IndexedDB), на сервер не уходят. Серверная библиотека, генерация и стемы (NOX_MUSIC :8102) — HOLD, ниже в блоке «Ждут сервер»" source="Dexie · WaveSurfer" compact></nox-state>',
     sideTitle: 'Плейлист', side: `<div class="ws-bar" style="margin-bottom:8px"><wa-button id="msAdd" size="s" variant="brand"><span slot="start">${icon('plus', 14)}</span>Файлы</wa-button><input id="msFile" type="file" accept="audio/*" multiple hidden></div><div id="msPl" class="at-voc" style="margin:0 0 8px"></div><div id="msL" class="wow-list"></div>`,
     canvas: `<h2 id="msT" class="ws-t" style="font-size:15px;letter-spacing:.04em;text-transform:none;color:var(--e-rim)">Трек не выбран</h2><div id="msW" class="ms-wave" aria-label="Волна трека"></div><div id="msSp" class="ms-spec" hidden></div><div id="msV" class="ms-viz px-bars" role="img" aria-label="Анализатор спектра (только от реального звука)"></div><p id="msM" class="font-mono ws-note" role="status"></p>`,
