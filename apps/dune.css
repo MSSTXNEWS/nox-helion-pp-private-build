@@ -25,3 +25,9 @@ body.nx-slides #full{background:var(--nx-bronze);border-color:transparent;color:
 #left_mobile_menu_button{position:fixed!important;left:8px!important;bottom:30px!important;top:auto!important}
 #mobile_menu_button{position:fixed!important;right:8px!important;bottom:30px!important;top:auto!important}
 .main_menu .menu_bar{overflow-x:auto;justify-content:flex-start}.main_menu .menu_bar>li{flex:0 0 auto;padding:0 2px}}
+@media(max-width:600px){#main_menu_button{display:none!important}
+#undo_button,#redo_button{position:fixed!important;top:auto!important;bottom:30px!important;right:auto!important;width:52px!important;height:46px!important;margin:0!important;border:1px solid var(--nx-line)!important;border-radius:14px!important;background:#fbf6ef!important;box-shadow:0 4px 14px rgba(80,30,10,.25)!important;z-index:30;font-size:0!important;overflow:hidden}
+#undo_button{left:calc(50% - 58px)!important}#redo_button{left:calc(50% + 6px)!important}
+#undo_button>*,#redo_button>*{display:none!important}
+#undo_button::before,#redo_button::before{display:none!important}
+#undo_button::after{content:"↶";font-size:26px;color:#b4451a}#redo_button::after{content:"↷";font-size:26px;color:#b4451a}}
