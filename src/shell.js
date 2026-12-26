@@ -15,6 +15,7 @@ import { loadDs2 } from './ds2/ui.js';          // Д1: «Затмение» (co
 import './ds2/eclipse.js';
 import { initMobile } from './mobile/shell.js';
 import { mountMobar } from './mobile/mobar.js';
+import './nodata.js';
 import { initA11y } from './a11y/a11y.js';        // DB2: слой К2/К8 (a11y.css подключается отсюда — index.html не трогаем)
 import './core-vis.js';                                   // визуальные реакции ядра (idle/think)
 import('./kits/miniplayer.js').then((m) => m.initMiniPlayer()).catch(() => {});   // P1a: сквозной мини-плеер Музыки
