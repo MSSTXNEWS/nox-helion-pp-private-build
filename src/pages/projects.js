@@ -17,7 +17,7 @@ export async function mount(el) {
     cb.innerHTML = tb.header('Проекты', 'контекст: инструкции · файлы · диалоги', '<span class="badge bg-secondary-lt">локально · этот браузер</span>') + `<div class="page-body mt-0"><div class="container-xl">
       <div class="d-flex gap-2 mb-3 flex-wrap"><input class="form-control" style="max-width:340px" id="pN" placeholder="Название нового проекта" aria-label="Название проекта"><button class="btn btn-primary" id="pAdd">Создать проект</button></div>
       ${ps.length ? tb.grid(ps.map((p) => tb.card(p.name, `обновлён ${fmtT(p.updatedAt)}`, `<p class="small text-secondary">${esc((p.instructions || 'инструкций нет').slice(0, 140))}</p><div class="small">диалогов: <b>${th.filter((t) => t.project === p.name).length}</b> · файлов: <b>${(p.files || []).length}</b></div><div class="btn-list mt-2"><button class="btn btn-sm btn-primary" data-open="${p.id}">Открыть</button></div>`))) : tb.empty('Проектов пока нет', 'Создайте проект выше. Серверная память проекта — HOLD (нет эндпоинта); сейчас всё хранится только в этом браузере.')}
-      ${hold()}<p class="small text-secondary mt-3">Серверная память проекта: HOLD — эндпоинт не подключён. Инструкции проекта в чат передаются только с явным показом и согласием (подключение на стороне чата — отдельно).</p></div></div>`;
+      <p class="small text-secondary mt-3">Память проекта на сервере: нет данных.</p></div></div>`;
   }
   async function detail(id) {
     const p = await mdb.projects.get(id); if (!p) { cur = null; return list(); } cur = id;

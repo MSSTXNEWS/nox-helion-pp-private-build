@@ -7,6 +7,6 @@ export function heads(view) {
     b.addEventListener('click', () => { const o = h.toggleAttribute('data-more'); b.setAttribute('aria-expanded', String(o)); }); st.slice(1).forEach((s) => s.classList.add('p1-st-x')); });
   view.querySelectorAll('.row-cards:not([data-p1h])').forEach((row) => { const tiles = [...row.querySelectorAll(':scope > div > .card.card-sm')].filter((c) => /(^|\s)HOLD\b|ждёт сервер/i.test(c.textContent)); if (tiles.length < 2) return; row.dataset.p1h = '1';
     const items = tiles.map((c) => { const l = [...c.querySelectorAll('.text-secondary')].pop()?.textContent.replace(/\s*·\s*HOLD/i, '').replace(/\s*·\s*ждёт сервер/i, '').trim() || c.textContent.trim().replace(/\s+/g, ' '); return `<li>${l.replace(/[<&]/g, '')}</li>`; });
-    const w = document.createElement('div'); w.className = 'col-12'; w.innerHTML = `<div class="card card-sm p1-wait"><div class="card-body"><b class="p1-wait-t">Ждут сервер (${tiles.length})</b><ul class="p1-wait-l">${items.join('')}</ul><span class="text-secondary small">Сервер не подключён — замеров нет, ничего не выдумываем.</span></div></div>`;
+    const w = document.createElement('div'); w.className = 'col-12'; w.innerHTML = `<div class="card card-sm p1-wait"><div class="card-body"><b class="p1-wait-t">Появится с сервером (${tiles.length})</b><ul class="p1-wait-l">${items.join('')}</ul><span class="text-secondary small">Сервер не подключён — замеров нет, ничего не выдумываем.</span></div></div>`;
     tiles.forEach((c) => c.parentElement.remove()); row.append(w); });
 }
