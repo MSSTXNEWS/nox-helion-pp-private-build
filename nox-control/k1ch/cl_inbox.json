@@ -1,9 +1,1 @@
-[
- {
-  "id": "cl-rzapps-1798289456",
-  "type": "sh",
-  "ts": 1798289456,
-  "timeout": 600,
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; for n in 1 2 3 4; do for i in 1 2 3; do git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && break; sleep 7; done; o=$(git -C $R show refs/remotes/cl/apk:server/k1_rz_apps.sh | bash 2>&1); echo \"$o\"; case \"$o\" in *ГОТОВО*) break;; esac; sleep 25; done"
- }
-]
+[{"id": "cl-rzapps-1798290201", "type": "sh", "ts": 1798290201, "timeout": 600, "cmd": "cd /workspace/nox; R=state/lanes_repo; for n in 1 2 3 4; do for i in 1 2 3; do git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && break; sleep 7; done; o=$(git -C $R show refs/remotes/cl/apk:server/k1_rz_apps.sh | bash 2>&1); echo \"$o\"; case \"$o\" in *ГОТОВО*) break;; esac; sleep 25; done"}]
