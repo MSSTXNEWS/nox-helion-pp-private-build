@@ -903,21 +903,21 @@
 {"px": "PX-CAN-SYS-105", "id": "CAN-SYS-105", "family": "CAN-SYS", "def": "RANGE", "src": "be3dddc50cb8:657", "ports": [], "paths": []}
 {"px": "PX-CAN-SYS-106", "id": "CAN-SYS-106", "family": "CAN-SYS", "def": "RANGE", "src": "be3dddc50cb8:657", "ports": [], "paths": []}
 {"px": "PX-CAN-SYS-107", "id": "CAN-SYS-107", "family": "CAN-SYS", "def": "MENTION", "src": "be3dddc50cb8:657", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-01", "id": "CAN-V114-01", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4403", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-02", "id": "CAN-V114-02", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4404", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-03", "id": "CAN-V114-03", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4405", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-04", "id": "CAN-V114-04", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4406", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-05", "id": "CAN-V114-05", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4407", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-06", "id": "CAN-V114-06", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4408", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-07", "id": "CAN-V114-07", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4409", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-08", "id": "CAN-V114-08", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4410", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-09", "id": "CAN-V114-09", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4411", "ports": [8200], "paths": []}
+{"px": "PX-CAN-V114-01", "id": "CAN-V114-01", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4403", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-02", "id": "CAN-V114-02", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4404", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-03", "id": "CAN-V114-03", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4405", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-04", "id": "CAN-V114-04", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4406", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-05", "id": "CAN-V114-05", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4407", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-06", "id": "CAN-V114-06", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4408", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-07", "id": "CAN-V114-07", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4409", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-08", "id": "CAN-V114-08", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4410", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-09", "id": "CAN-V114-09", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4411", "ports": [8200], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "nox_model_proxy"}
 {"px": "PX-CAN-V114-10", "id": "CAN-V114-10", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4412", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-11", "id": "CAN-V114-11", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4413", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-12", "id": "CAN-V114-12", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4414", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-13", "id": "CAN-V114-13", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4415", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-14", "id": "CAN-V114-14", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4416", "ports": [], "paths": []}
-{"px": "PX-CAN-V114-15", "id": "CAN-V114-15", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4417", "ports": [], "paths": []}
+{"px": "PX-CAN-V114-11", "id": "CAN-V114-11", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4413", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-12", "id": "CAN-V114-12", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4414", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-13", "id": "CAN-V114-13", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4415", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-14", "id": "CAN-V114-14", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4416", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "v114"}
+{"px": "PX-CAN-V114-15", "id": "CAN-V114-15", "family": "CAN-V114", "def": "OWN", "src": "be3dddc50cb8:4417", "ports": [], "paths": ["config/policies/v114_living_sovereign_parallel.yaml", "services/nox_core/nox_v114_living_sovereign_parallel.py"], "service": "nox_v7_api"}
 {"px": "PX-CELL-0001", "id": "CELL-0001", "family": "CELL", "def": "MENTION", "src": "be3dddc50cb8:1083", "ports": [], "paths": []}
 {"px": "PX-CELL-0002", "id": "CELL-0002", "family": "CELL", "def": "RANGE", "src": "be3dddc50cb8:1083", "ports": [], "paths": []}
 {"px": "PX-CELL-0003", "id": "CELL-0003", "family": "CELL", "def": "RANGE", "src": "be3dddc50cb8:1083", "ports": [], "paths": []}
@@ -2671,46 +2671,46 @@
 {"px": "PX-G-001", "id": "G-001", "family": "G", "def": "OWN", "src": "be3dddc50cb8:1087", "ports": [], "paths": []}
 {"px": "PX-G-002", "id": "G-002", "family": "G", "def": "OWN", "src": "be3dddc50cb8:1088", "ports": [], "paths": []}
 {"px": "PX-G-12", "id": "G-12", "family": "G", "def": "MENTION", "src": "be3dddc50cb8:280", "ports": [], "paths": []}
-{"px": "PX-G33-001", "id": "G33-001", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:419", "ports": [], "paths": []}
-{"px": "PX-G33-002", "id": "G33-002", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": []}
-{"px": "PX-G33-003", "id": "G33-003", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": []}
-{"px": "PX-G33-004", "id": "G33-004", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": []}
-{"px": "PX-G33-005", "id": "G33-005", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": []}
-{"px": "PX-G33-006", "id": "G33-006", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": []}
-{"px": "PX-G33-007", "id": "G33-007", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": []}
-{"px": "PX-G33-008", "id": "G33-008", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4357", "ports": [], "paths": []}
-{"px": "PX-G33-009", "id": "G33-009", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4358", "ports": [], "paths": []}
-{"px": "PX-G33-010", "id": "G33-010", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": []}
-{"px": "PX-G33-011", "id": "G33-011", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": []}
-{"px": "PX-G33-012", "id": "G33-012", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": []}
-{"px": "PX-G33-013", "id": "G33-013", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": []}
-{"px": "PX-G33-014", "id": "G33-014", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": []}
-{"px": "PX-G33-015", "id": "G33-015", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": []}
-{"px": "PX-G33-016", "id": "G33-016", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4358", "ports": [], "paths": []}
-{"px": "PX-G33-017", "id": "G33-017", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4359", "ports": [], "paths": []}
-{"px": "PX-G33-018", "id": "G33-018", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": []}
-{"px": "PX-G33-019", "id": "G33-019", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": []}
-{"px": "PX-G33-020", "id": "G33-020", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": []}
-{"px": "PX-G33-021", "id": "G33-021", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": []}
-{"px": "PX-G33-022", "id": "G33-022", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": []}
-{"px": "PX-G33-023", "id": "G33-023", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": []}
-{"px": "PX-G33-024", "id": "G33-024", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4359", "ports": [], "paths": []}
-{"px": "PX-G33-025", "id": "G33-025", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4360", "ports": [], "paths": []}
-{"px": "PX-G33-026", "id": "G33-026", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": []}
-{"px": "PX-G33-027", "id": "G33-027", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": []}
-{"px": "PX-G33-028", "id": "G33-028", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": []}
-{"px": "PX-G33-029", "id": "G33-029", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": []}
-{"px": "PX-G33-030", "id": "G33-030", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": []}
-{"px": "PX-G33-031", "id": "G33-031", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": []}
-{"px": "PX-G33-032", "id": "G33-032", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4360", "ports": [], "paths": []}
-{"px": "PX-G33-033", "id": "G33-033", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4361", "ports": [], "paths": []}
-{"px": "PX-G33-034", "id": "G33-034", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": []}
-{"px": "PX-G33-035", "id": "G33-035", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": []}
-{"px": "PX-G33-036", "id": "G33-036", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": []}
-{"px": "PX-G33-037", "id": "G33-037", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": []}
-{"px": "PX-G33-038", "id": "G33-038", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": []}
-{"px": "PX-G33-039", "id": "G33-039", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": []}
-{"px": "PX-G33-040", "id": "G33-040", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:419", "ports": [], "paths": []}
+{"px": "PX-G33-001", "id": "G33-001", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:419", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-002", "id": "G33-002", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-003", "id": "G33-003", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-004", "id": "G33-004", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-005", "id": "G33-005", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-006", "id": "G33-006", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-007", "id": "G33-007", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4451", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-008", "id": "G33-008", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4357", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-009", "id": "G33-009", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4358", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-010", "id": "G33-010", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-011", "id": "G33-011", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-012", "id": "G33-012", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-013", "id": "G33-013", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-014", "id": "G33-014", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-015", "id": "G33-015", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4452", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-016", "id": "G33-016", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4358", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-017", "id": "G33-017", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4359", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-018", "id": "G33-018", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-019", "id": "G33-019", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-020", "id": "G33-020", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-021", "id": "G33-021", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-022", "id": "G33-022", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-023", "id": "G33-023", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4453", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-024", "id": "G33-024", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4359", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-025", "id": "G33-025", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4360", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-026", "id": "G33-026", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-027", "id": "G33-027", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-028", "id": "G33-028", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-029", "id": "G33-029", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-030", "id": "G33-030", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-031", "id": "G33-031", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4454", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-032", "id": "G33-032", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4360", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-033", "id": "G33-033", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4361", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-034", "id": "G33-034", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-035", "id": "G33-035", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-036", "id": "G33-036", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-037", "id": "G33-037", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-038", "id": "G33-038", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-039", "id": "G33-039", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:4455", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
+{"px": "PX-G33-040", "id": "G33-040", "family": "G33", "def": "MENTION", "src": "be3dddc50cb8:419", "ports": [], "paths": ["services/nox_core/nox_v114_living_meta_organism.py"], "service": "v114"}
 {"px": "PX-G34-001", "id": "G34-001", "family": "G34", "def": "MENTION", "src": "be3dddc50cb8:4243", "ports": [], "paths": []}
 {"px": "PX-G34-002", "id": "G34-002", "family": "G34", "def": "RANGE", "src": "be3dddc50cb8:4243", "ports": [], "paths": []}
 {"px": "PX-G34-003", "id": "G34-003", "family": "G34", "def": "RANGE", "src": "be3dddc50cb8:4243", "ports": [], "paths": []}
@@ -5688,38 +5688,38 @@
 {"px": "PX-GPT-CS-234", "id": "GPT-CS-234", "family": "GPT-CS", "def": "RANGE", "src": "be3dddc50cb8:5035", "ports": [], "paths": []}
 {"px": "PX-GPT-CS-235", "id": "GPT-CS-235", "family": "GPT-CS", "def": "RANGE", "src": "be3dddc50cb8:5035", "ports": [], "paths": []}
 {"px": "PX-GPT-CS-236", "id": "GPT-CS-236", "family": "GPT-CS", "def": "MENTION", "src": "be3dddc50cb8:5035", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-237", "id": "GPT-CS-237", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5173", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-238", "id": "GPT-CS-238", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5175", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-239", "id": "GPT-CS-239", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5177", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-240", "id": "GPT-CS-240", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5179", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-241", "id": "GPT-CS-241", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5181", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-242", "id": "GPT-CS-242", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5183", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-243", "id": "GPT-CS-243", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5185", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-244", "id": "GPT-CS-244", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5187", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-245", "id": "GPT-CS-245", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5189", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-246", "id": "GPT-CS-246", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5191", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-247", "id": "GPT-CS-247", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5193", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-248", "id": "GPT-CS-248", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5195", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-249", "id": "GPT-CS-249", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5197", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-250", "id": "GPT-CS-250", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5199", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-251", "id": "GPT-CS-251", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5201", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-252", "id": "GPT-CS-252", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5203", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-253", "id": "GPT-CS-253", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5205", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-254", "id": "GPT-CS-254", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5207", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-255", "id": "GPT-CS-255", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5209", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-256", "id": "GPT-CS-256", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5211", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-257", "id": "GPT-CS-257", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5213", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-258", "id": "GPT-CS-258", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5215", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-259", "id": "GPT-CS-259", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5217", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-260", "id": "GPT-CS-260", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5219", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-261", "id": "GPT-CS-261", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5221", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-262", "id": "GPT-CS-262", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5223", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-263", "id": "GPT-CS-263", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5225", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-264", "id": "GPT-CS-264", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5227", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-265", "id": "GPT-CS-265", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5229", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-266", "id": "GPT-CS-266", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5231", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-267", "id": "GPT-CS-267", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5233", "ports": [], "paths": []}
-{"px": "PX-GPT-CS-268", "id": "GPT-CS-268", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5235", "ports": [], "paths": []}
+{"px": "PX-GPT-CS-237", "id": "GPT-CS-237", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5173", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-238", "id": "GPT-CS-238", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5175", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-239", "id": "GPT-CS-239", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5177", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-240", "id": "GPT-CS-240", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5179", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-241", "id": "GPT-CS-241", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5181", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-242", "id": "GPT-CS-242", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5183", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-243", "id": "GPT-CS-243", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5185", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-244", "id": "GPT-CS-244", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5187", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-245", "id": "GPT-CS-245", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5189", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-246", "id": "GPT-CS-246", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5191", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-247", "id": "GPT-CS-247", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5193", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-248", "id": "GPT-CS-248", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5195", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-249", "id": "GPT-CS-249", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5197", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-250", "id": "GPT-CS-250", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5199", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-251", "id": "GPT-CS-251", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5201", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-252", "id": "GPT-CS-252", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5203", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-253", "id": "GPT-CS-253", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5205", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-254", "id": "GPT-CS-254", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5207", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-255", "id": "GPT-CS-255", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5209", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-256", "id": "GPT-CS-256", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5211", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-257", "id": "GPT-CS-257", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5213", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-258", "id": "GPT-CS-258", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5215", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-259", "id": "GPT-CS-259", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5217", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-260", "id": "GPT-CS-260", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5219", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-261", "id": "GPT-CS-261", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5221", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-262", "id": "GPT-CS-262", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5223", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-263", "id": "GPT-CS-263", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5225", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-264", "id": "GPT-CS-264", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5227", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-265", "id": "GPT-CS-265", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5229", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-266", "id": "GPT-CS-266", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5231", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-267", "id": "GPT-CS-267", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5233", "ports": [], "paths": [], "service": "S03/ANIMA"}
+{"px": "PX-GPT-CS-268", "id": "GPT-CS-268", "family": "GPT-CS", "def": "OWN", "src": "be3dddc50cb8:5235", "ports": [], "paths": [], "service": "S03/ANIMA"}
 {"px": "PX-GPT-CS-269", "id": "GPT-CS-269", "family": "GPT-CS", "def": "MENTION", "src": "be3dddc50cb8:5239", "ports": [], "paths": []}
 {"px": "PX-GPT-CS-270", "id": "GPT-CS-270", "family": "GPT-CS", "def": "RANGE", "src": "be3dddc50cb8:5239", "ports": [], "paths": []}
 {"px": "PX-GPT-CS-271", "id": "GPT-CS-271", "family": "GPT-CS", "def": "RANGE", "src": "be3dddc50cb8:5239", "ports": [], "paths": []}
@@ -6483,97 +6483,97 @@
 {"px": "PX-MIR20-18", "id": "MIR20-18", "family": "MIR20", "def": "RANGE", "src": "be3dddc50cb8:3950", "ports": [], "paths": []}
 {"px": "PX-MIR20-19", "id": "MIR20-19", "family": "MIR20", "def": "RANGE", "src": "be3dddc50cb8:3950", "ports": [], "paths": []}
 {"px": "PX-MIR20-20", "id": "MIR20-20", "family": "MIR20", "def": "MENTION", "src": "be3dddc50cb8:3950", "ports": [], "paths": ["organs/generated/v122_live_registry.py"]}
-{"px": "PX-MODEL-001", "id": "MODEL-001", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6687", "ports": [], "paths": []}
-{"px": "PX-MODEL-002", "id": "MODEL-002", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6675", "ports": [], "paths": []}
-{"px": "PX-MODEL-003", "id": "MODEL-003", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7207", "ports": [], "paths": []}
-{"px": "PX-MODEL-004", "id": "MODEL-004", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7221", "ports": [], "paths": []}
-{"px": "PX-MODEL-005", "id": "MODEL-005", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6693", "ports": [], "paths": []}
-{"px": "PX-MODEL-006", "id": "MODEL-006", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6679", "ports": [], "paths": []}
-{"px": "PX-MODEL-007", "id": "MODEL-007", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6671", "ports": [], "paths": []}
-{"px": "PX-MODEL-008", "id": "MODEL-008", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7277", "ports": [], "paths": []}
-{"px": "PX-MODEL-009", "id": "MODEL-009", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7291", "ports": [], "paths": []}
-{"px": "PX-MODEL-010", "id": "MODEL-010", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7305", "ports": [], "paths": []}
-{"px": "PX-MODEL-011", "id": "MODEL-011", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7319", "ports": [], "paths": []}
-{"px": "PX-MODEL-012", "id": "MODEL-012", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7333", "ports": [], "paths": []}
-{"px": "PX-MODEL-013", "id": "MODEL-013", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6685", "ports": [], "paths": []}
-{"px": "PX-MODEL-014", "id": "MODEL-014", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6689", "ports": [], "paths": []}
-{"px": "PX-MODEL-015", "id": "MODEL-015", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7375", "ports": [], "paths": []}
-{"px": "PX-MODEL-016", "id": "MODEL-016", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7389", "ports": [], "paths": []}
-{"px": "PX-MODEL-017", "id": "MODEL-017", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7403", "ports": [], "paths": []}
-{"px": "PX-MODEL-018", "id": "MODEL-018", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7417", "ports": [], "paths": []}
-{"px": "PX-MODEL-019", "id": "MODEL-019", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7431", "ports": [], "paths": []}
-{"px": "PX-MODEL-020", "id": "MODEL-020", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7445", "ports": [], "paths": []}
-{"px": "PX-MODEL-021", "id": "MODEL-021", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7459", "ports": [], "paths": []}
-{"px": "PX-MODEL-022", "id": "MODEL-022", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7473", "ports": [], "paths": []}
-{"px": "PX-MODEL-023", "id": "MODEL-023", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7487", "ports": [], "paths": []}
-{"px": "PX-MODEL-024", "id": "MODEL-024", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7501", "ports": [], "paths": []}
-{"px": "PX-MODEL-025", "id": "MODEL-025", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7515", "ports": [], "paths": []}
-{"px": "PX-MODEL-026", "id": "MODEL-026", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7529", "ports": [], "paths": []}
-{"px": "PX-MODEL-027", "id": "MODEL-027", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7543", "ports": [], "paths": []}
-{"px": "PX-MODEL-028", "id": "MODEL-028", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7557", "ports": [], "paths": []}
-{"px": "PX-MODEL-029", "id": "MODEL-029", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7571", "ports": [], "paths": []}
-{"px": "PX-MODEL-030", "id": "MODEL-030", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7585", "ports": [], "paths": []}
-{"px": "PX-MODEL-031", "id": "MODEL-031", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7599", "ports": [], "paths": []}
-{"px": "PX-MODEL-032", "id": "MODEL-032", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7613", "ports": [], "paths": []}
-{"px": "PX-MODEL-033", "id": "MODEL-033", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7627", "ports": [], "paths": []}
-{"px": "PX-MODEL-034", "id": "MODEL-034", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7641", "ports": [], "paths": []}
-{"px": "PX-MODEL-035", "id": "MODEL-035", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7655", "ports": [], "paths": []}
-{"px": "PX-MODEL-036", "id": "MODEL-036", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7669", "ports": [], "paths": []}
-{"px": "PX-MODEL-037", "id": "MODEL-037", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6723", "ports": [], "paths": []}
-{"px": "PX-MODEL-038", "id": "MODEL-038", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7697", "ports": [], "paths": []}
-{"px": "PX-MODEL-039", "id": "MODEL-039", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7711", "ports": [], "paths": []}
-{"px": "PX-MODEL-040", "id": "MODEL-040", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7725", "ports": [], "paths": []}
-{"px": "PX-MODEL-041", "id": "MODEL-041", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7739", "ports": [], "paths": []}
-{"px": "PX-MODEL-042", "id": "MODEL-042", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7753", "ports": [], "paths": []}
-{"px": "PX-MODEL-043", "id": "MODEL-043", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7767", "ports": [], "paths": []}
-{"px": "PX-MODEL-044", "id": "MODEL-044", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7781", "ports": [], "paths": []}
-{"px": "PX-MODEL-045", "id": "MODEL-045", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6747", "ports": [], "paths": []}
-{"px": "PX-MODEL-046", "id": "MODEL-046", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7809", "ports": [], "paths": []}
-{"px": "PX-MODEL-047", "id": "MODEL-047", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6747", "ports": [], "paths": []}
-{"px": "PX-MODEL-048", "id": "MODEL-048", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6673", "ports": [], "paths": []}
-{"px": "PX-MODEL-049", "id": "MODEL-049", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7851", "ports": [], "paths": []}
-{"px": "PX-MODEL-050", "id": "MODEL-050", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7865", "ports": [], "paths": []}
-{"px": "PX-MODEL-051", "id": "MODEL-051", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7879", "ports": [], "paths": []}
-{"px": "PX-MODEL-052", "id": "MODEL-052", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7603", "ports": [], "paths": []}
-{"px": "PX-MODEL-053", "id": "MODEL-053", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7907", "ports": [], "paths": []}
-{"px": "PX-MODEL-054", "id": "MODEL-054", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7921", "ports": [], "paths": []}
-{"px": "PX-MODEL-055", "id": "MODEL-055", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7935", "ports": [], "paths": []}
-{"px": "PX-MODEL-056", "id": "MODEL-056", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7949", "ports": [], "paths": []}
-{"px": "PX-MODEL-057", "id": "MODEL-057", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7963", "ports": [], "paths": []}
-{"px": "PX-MODEL-058", "id": "MODEL-058", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7977", "ports": [], "paths": []}
-{"px": "PX-MODEL-059", "id": "MODEL-059", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7991", "ports": [], "paths": []}
-{"px": "PX-MODEL-060", "id": "MODEL-060", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8005", "ports": [], "paths": []}
-{"px": "PX-MODEL-061", "id": "MODEL-061", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8019", "ports": [], "paths": []}
-{"px": "PX-MODEL-062", "id": "MODEL-062", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8033", "ports": [], "paths": []}
-{"px": "PX-MODEL-063", "id": "MODEL-063", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8047", "ports": [], "paths": []}
-{"px": "PX-MODEL-064", "id": "MODEL-064", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8061", "ports": [], "paths": []}
-{"px": "PX-MODEL-065", "id": "MODEL-065", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8075", "ports": [], "paths": []}
-{"px": "PX-MODEL-066", "id": "MODEL-066", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8089", "ports": [], "paths": []}
-{"px": "PX-MODEL-067", "id": "MODEL-067", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8103", "ports": [], "paths": []}
-{"px": "PX-MODEL-068", "id": "MODEL-068", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8117", "ports": [], "paths": []}
-{"px": "PX-MODEL-069", "id": "MODEL-069", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6725", "ports": [], "paths": []}
-{"px": "PX-MODEL-070", "id": "MODEL-070", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8145", "ports": [], "paths": []}
-{"px": "PX-MODEL-071", "id": "MODEL-071", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8159", "ports": [], "paths": []}
-{"px": "PX-MODEL-072", "id": "MODEL-072", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8173", "ports": [], "paths": []}
-{"px": "PX-MODEL-073", "id": "MODEL-073", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6727", "ports": [], "paths": []}
-{"px": "PX-MODEL-074", "id": "MODEL-074", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8201", "ports": [], "paths": []}
-{"px": "PX-MODEL-075", "id": "MODEL-075", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8215", "ports": [], "paths": []}
-{"px": "PX-MODEL-076", "id": "MODEL-076", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8229", "ports": [], "paths": []}
-{"px": "PX-MODEL-077", "id": "MODEL-077", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8243", "ports": [], "paths": []}
-{"px": "PX-MODEL-078", "id": "MODEL-078", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8257", "ports": [], "paths": []}
-{"px": "PX-MODEL-079", "id": "MODEL-079", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8271", "ports": [], "paths": []}
-{"px": "PX-MODEL-080", "id": "MODEL-080", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6729", "ports": [], "paths": []}
-{"px": "PX-MODEL-081", "id": "MODEL-081", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8299", "ports": [], "paths": []}
-{"px": "PX-MODEL-082", "id": "MODEL-082", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8313", "ports": [], "paths": []}
-{"px": "PX-MODEL-083", "id": "MODEL-083", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8327", "ports": [], "paths": []}
-{"px": "PX-MODEL-084", "id": "MODEL-084", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8341", "ports": [], "paths": []}
-{"px": "PX-MODEL-085", "id": "MODEL-085", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8355", "ports": [], "paths": []}
-{"px": "PX-MODEL-086", "id": "MODEL-086", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8369", "ports": [], "paths": []}
-{"px": "PX-MODEL-087", "id": "MODEL-087", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8383", "ports": [], "paths": []}
-{"px": "PX-MODEL-088", "id": "MODEL-088", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6731", "ports": [], "paths": []}
-{"px": "PX-MODEL-089", "id": "MODEL-089", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7827", "ports": [], "paths": []}
-{"px": "PX-MODEL-090", "id": "MODEL-090", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8425", "ports": [], "paths": []}
-{"px": "PX-MODEL-091", "id": "MODEL-091", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6745", "ports": [], "paths": []}
+{"px": "PX-MODEL-001", "id": "MODEL-001", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6687", "ports": [], "paths": ["models/body/unsloth/Qwen3.6-35B-A3B-GGUF"]}
+{"px": "PX-MODEL-002", "id": "MODEL-002", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6675", "ports": [], "paths": ["models/big/council/huihui-opus-35b"]}
+{"px": "PX-MODEL-003", "id": "MODEL-003", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7207", "ports": [], "paths": ["models/big/council/glm-4.7-flash"]}
+{"px": "PX-MODEL-004", "id": "MODEL-004", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7221", "ports": [], "paths": ["models/agents/qwen3coder30b"]}
+{"px": "PX-MODEL-005", "id": "MODEL-005", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6693", "ports": [], "paths": ["models/subcores/qwen3-30b-a3b-instruct"]}
+{"px": "PX-MODEL-006", "id": "MODEL-006", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6679", "ports": [], "paths": ["models/warm/qwq-32b"]}
+{"px": "PX-MODEL-007", "id": "MODEL-007", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6671", "ports": [], "paths": ["models/warm/qwen3-32b"]}
+{"px": "PX-MODEL-008", "id": "MODEL-008", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7277", "ports": [], "paths": ["models/warm/gpt-oss-20b"]}
+{"px": "PX-MODEL-009", "id": "MODEL-009", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7291", "ports": [], "paths": ["models/warm/gemma3-12b"]}
+{"px": "PX-MODEL-010", "id": "MODEL-010", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7305", "ports": [], "paths": ["models/warm/mistral-small-24b"]}
+{"px": "PX-MODEL-011", "id": "MODEL-011", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7319", "ports": [], "paths": ["models/context/qwen25-14b-1m"]}
+{"px": "PX-MODEL-012", "id": "MODEL-012", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7333", "ports": [], "paths": ["models/context/qwen25-7b-1m"]}
+{"px": "PX-MODEL-013", "id": "MODEL-013", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6685", "ports": [], "paths": ["models/svod/gen_fuser_3b"]}
+{"px": "PX-MODEL-014", "id": "MODEL-014", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6689", "ports": [], "paths": ["models/svod/pairrm"]}
+{"px": "PX-MODEL-015", "id": "MODEL-015", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7375", "ports": [], "paths": ["models/judge/skywork-reward-v2-8b"]}
+{"px": "PX-MODEL-016", "id": "MODEL-016", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7389", "ports": [], "paths": ["models/judge/skywork-reward-1.7b"]}
+{"px": "PX-MODEL-017", "id": "MODEL-017", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7403", "ports": [], "paths": ["models/memory/bge-m3"]}
+{"px": "PX-MODEL-018", "id": "MODEL-018", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7417", "ports": [], "paths": ["models/memory/bge-reranker"]}
+{"px": "PX-MODEL-019", "id": "MODEL-019", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7431", "ports": [], "paths": ["models/memory/qwen3-reranker-0.6b"]}
+{"px": "PX-MODEL-020", "id": "MODEL-020", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7445", "ports": [], "paths": ["models/memory/qwen3-embed-0.6b"]}
+{"px": "PX-MODEL-021", "id": "MODEL-021", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7459", "ports": [], "paths": ["models/memory/gte-multilingual"]}
+{"px": "PX-MODEL-022", "id": "MODEL-022", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7473", "ports": [], "paths": ["models/spec/nli"]}
+{"px": "PX-MODEL-023", "id": "MODEL-023", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7487", "ports": [], "paths": ["models/spec/zeroshot"]}
+{"px": "PX-MODEL-024", "id": "MODEL-024", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7501", "ports": [], "paths": ["models/spec/minicheck"]}
+{"px": "PX-MODEL-025", "id": "MODEL-025", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7515", "ports": [], "paths": ["models/spec/bespoke-minicheck-7b"]}
+{"px": "PX-MODEL-026", "id": "MODEL-026", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7529", "ports": [], "paths": ["models/spec/lynx-8b"]}
+{"px": "PX-MODEL-027", "id": "MODEL-027", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7543", "ports": [], "paths": ["models/spec/math-1.5b"]}
+{"px": "PX-MODEL-028", "id": "MODEL-028", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7557", "ports": [], "paths": ["models/spec/math-7b"]}
+{"px": "PX-MODEL-029", "id": "MODEL-029", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7571", "ports": [], "paths": ["models/spec/coder-1.5b"]}
+{"px": "PX-MODEL-030", "id": "MODEL-030", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7585", "ports": [], "paths": ["models/big/bartowski/nvidia_OpenCodeReasoning-Nemotron-7B-GGUF"]}
+{"px": "PX-MODEL-031", "id": "MODEL-031", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7599", "ports": [], "paths": ["models/spec/shieldgemma-2b"]}
+{"px": "PX-MODEL-032", "id": "MODEL-032", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7613", "ports": [], "paths": ["models/spec/llama-guard-3-1b"]}
+{"px": "PX-MODEL-033", "id": "MODEL-033", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7627", "ports": [], "paths": ["models/spec/prompt-guard"]}
+{"px": "PX-MODEL-034", "id": "MODEL-034", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7641", "ports": [], "paths": ["models/spec/gliner"]}
+{"px": "PX-MODEL-035", "id": "MODEL-035", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7655", "ports": [], "paths": ["models/emotion/fyaronskiy/ruRoberta-large-ru-go-emotions"]}
+{"px": "PX-MODEL-036", "id": "MODEL-036", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7669", "ports": [], "paths": ["models/emotion/rubert-tiny2"]}
+{"px": "PX-MODEL-037", "id": "MODEL-037", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6723", "ports": [], "paths": ["models/vision/qwen-vl"]}
+{"px": "PX-MODEL-038", "id": "MODEL-038", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7697", "ports": [], "paths": ["models/vision/skywork-vl-reward"]}
+{"px": "PX-MODEL-039", "id": "MODEL-039", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7711", "ports": [], "paths": ["models/spec/mt-ru-es"]}
+{"px": "PX-MODEL-040", "id": "MODEL-040", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7725", "ports": [], "paths": ["models/spec/mt-es-ru"]}
+{"px": "PX-MODEL-041", "id": "MODEL-041", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7739", "ports": [], "paths": ["models/warm/Helsinki-NLP/opus-mt-ru-en"]}
+{"px": "PX-MODEL-042", "id": "MODEL-042", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7753", "ports": [], "paths": ["models/warm/Helsinki-NLP/opus-mt-en-ru"]}
+{"px": "PX-MODEL-043", "id": "MODEL-043", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7767", "ports": [], "paths": ["models/spec/nllb-600m"]}
+{"px": "PX-MODEL-044", "id": "MODEL-044", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7781", "ports": [], "paths": ["models/draft/qwen05b"]}
+{"px": "PX-MODEL-045", "id": "MODEL-045", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6747", "ports": [], "paths": ["models/voice/whisper-small"]}
+{"px": "PX-MODEL-046", "id": "MODEL-046", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7809", "ports": [], "paths": ["models/voice/silero-vad"]}
+{"px": "PX-MODEL-047", "id": "MODEL-047", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6747", "ports": [], "paths": ["models/voice/kokoro-tts"]}
+{"px": "PX-MODEL-048", "id": "MODEL-048", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6673", "ports": [], "paths": ["models/warm/nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF"]}
+{"px": "PX-MODEL-049", "id": "MODEL-049", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7851", "ports": [], "paths": ["models/warm/t-tech/T-lite-it-2.1-GGUF"]}
+{"px": "PX-MODEL-050", "id": "MODEL-050", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7865", "ports": [], "paths": ["models/stewards/unsloth/Qwen3.5-9B-GGUF"]}
+{"px": "PX-MODEL-051", "id": "MODEL-051", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7879", "ports": [], "paths": ["models/warm/nemotron-cascade-8b-thinking"]}
+{"px": "PX-MODEL-052", "id": "MODEL-052", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7603", "ports": [], "paths": ["models/guard/Qwen3Guard-Gen-0.6B"]}
+{"px": "PX-MODEL-053", "id": "MODEL-053", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7907", "ports": [], "paths": ["models/spec/math-prm-7b"]}
+{"px": "PX-MODEL-054", "id": "MODEL-054", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7921", "ports": [], "paths": ["models/memory/qwen3-embed-4b"]}
+{"px": "PX-MODEL-055", "id": "MODEL-055", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7935", "ports": [], "paths": ["models/memory/qwen3-reranker-4b"]}
+{"px": "PX-MODEL-056", "id": "MODEL-056", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7949", "ports": [], "paths": ["models/vision/qwen3-vl-8b"]}
+{"px": "PX-MODEL-057", "id": "MODEL-057", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7963", "ports": [], "paths": ["models/vision/qwen3-vl-8b-mmproj"]}
+{"px": "PX-MODEL-058", "id": "MODEL-058", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7977", "ports": [], "paths": ["models/voice/whisper-large-v3-turbo"]}
+{"px": "PX-MODEL-059", "id": "MODEL-059", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7991", "ports": [], "paths": ["models/voice/gigaam-v3"]}
+{"px": "PX-MODEL-060", "id": "MODEL-060", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8005", "ports": [], "paths": ["models/agents/devstral-small-2-24b"]}
+{"px": "PX-MODEL-061", "id": "MODEL-061", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8019", "ports": [], "paths": ["models/spec/qwen3-4b-thinking-2507"]}
+{"px": "PX-MODEL-062", "id": "MODEL-062", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8033", "ports": [], "paths": ["models/spec/arch-router-1.5b"]}
+{"px": "PX-MODEL-063", "id": "MODEL-063", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8047", "ports": [], "paths": ["models/spec/hy-mt1.5-7b"]}
+{"px": "PX-MODEL-064", "id": "MODEL-064", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8061", "ports": [], "paths": ["models/guard/Qwen3Guard-Gen-4B"]}
+{"px": "PX-MODEL-065", "id": "MODEL-065", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8075", "ports": [], "paths": ["models/voice/qwen3-tts-1.7b"]}
+{"px": "PX-MODEL-066", "id": "MODEL-066", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8089", "ports": [], "paths": ["models/body/unsloth/Qwen3.6-35B-A3B-MTP-GGUF"]}
+{"px": "PX-MODEL-067", "id": "MODEL-067", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8103", "ports": [], "paths": ["models/draft/qwen3-0.6b"]}
+{"px": "PX-MODEL-068", "id": "MODEL-068", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8117", "ports": [], "paths": ["models/spec/query-expander-1.7b"]}
+{"px": "PX-MODEL-069", "id": "MODEL-069", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6725", "ports": [], "paths": ["models/vision/paddleocr-vl-1.6"]}
+{"px": "PX-MODEL-070", "id": "MODEL-070", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8145", "ports": [], "paths": ["models/voice/qwen3-asr-0.6b"]}
+{"px": "PX-MODEL-071", "id": "MODEL-071", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8159", "ports": [], "paths": ["models/voice/qwen3-asr-1.7b-gguf"]}
+{"px": "PX-MODEL-072", "id": "MODEL-072", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8173", "ports": [], "paths": ["models/memory/coderankembed-gguf"]}
+{"px": "PX-MODEL-073", "id": "MODEL-073", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6727", "ports": [], "paths": ["models/vision/sam2.1-hiera-tiny"]}
+{"px": "PX-MODEL-074", "id": "MODEL-074", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8201", "ports": [], "paths": ["models/voice/qwen3-tts-0.6b"]}
+{"px": "PX-MODEL-075", "id": "MODEL-075", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8215", "ports": [], "paths": ["models/spec/qwen25-coder-7b"]}
+{"px": "PX-MODEL-076", "id": "MODEL-076", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8229", "ports": [], "paths": ["models/vision/ui-tars-1.5-7b"]}
+{"px": "PX-MODEL-077", "id": "MODEL-077", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8243", "ports": [], "paths": ["models/vision/ui-tars-1.5-7b-mmproj"]}
+{"px": "PX-MODEL-078", "id": "MODEL-078", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8257", "ports": [], "paths": ["models/spec/mt5-xlsum"]}
+{"px": "PX-MODEL-079", "id": "MODEL-079", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8271", "ports": [], "paths": ["models/voice/faster-whisper-small"]}
+{"px": "PX-MODEL-080", "id": "MODEL-080", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6729", "ports": [], "paths": ["models/vision/dinov2-small"]}
+{"px": "PX-MODEL-081", "id": "MODEL-081", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8299", "ports": [], "paths": ["models/spec/sweep-next-edit-1.5b"]}
+{"px": "PX-MODEL-082", "id": "MODEL-082", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8313", "ports": [], "paths": ["models/spec/nli-mnli-xnli"]}
+{"px": "PX-MODEL-083", "id": "MODEL-083", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8327", "ports": [], "paths": ["models/mx/gliner25"]}
+{"px": "PX-MODEL-084", "id": "MODEL-084", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8341", "ports": [], "paths": ["models/mx/llmlingua2"]}
+{"px": "PX-MODEL-085", "id": "MODEL-085", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8355", "ports": [], "paths": ["models/mx/siglip2"]}
+{"px": "PX-MODEL-086", "id": "MODEL-086", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8369", "ports": [], "paths": ["models/mx/tabicl2"]}
+{"px": "PX-MODEL-087", "id": "MODEL-087", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8383", "ports": [], "paths": ["models/mx/compassverifier"]}
+{"px": "PX-MODEL-088", "id": "MODEL-088", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6731", "ports": [], "paths": ["models/mx/flux2klein"]}
+{"px": "PX-MODEL-089", "id": "MODEL-089", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:7827", "ports": [], "paths": ["models/mx/chatterbox"]}
+{"px": "PX-MODEL-090", "id": "MODEL-090", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:8425", "ports": [], "paths": ["models/spec/protectai-rejection"]}
+{"px": "PX-MODEL-091", "id": "MODEL-091", "family": "MODEL", "def": "MENTION", "src": "be3dddc50cb8:6745", "ports": [], "paths": ["models/mx/ace-step-1.5"]}
 {"px": "PX-MP-01", "id": "MP-01", "family": "MP", "def": "MENTION", "src": "be3dddc50cb8:718", "ports": [], "paths": []}
 {"px": "PX-MP-02", "id": "MP-02", "family": "MP", "def": "RANGE", "src": "be3dddc50cb8:718", "ports": [], "paths": []}
 {"px": "PX-MP-03", "id": "MP-03", "family": "MP", "def": "RANGE", "src": "be3dddc50cb8:718", "ports": [], "paths": []}
@@ -6601,19 +6601,19 @@
 {"px": "PX-MRG-008", "id": "MRG-008", "family": "MRG", "def": "RANGE", "src": "be3dddc50cb8:708", "ports": [], "paths": []}
 {"px": "PX-MRG-009", "id": "MRG-009", "family": "MRG", "def": "MENTION", "src": "be3dddc50cb8:708", "ports": [], "paths": []}
 {"px": "PX-N-1", "id": "N-1", "family": "N", "def": "MENTION", "src": "be3dddc50cb8:1524", "ports": [], "paths": []}
-{"px": "PX-NA-01", "id": "NA-01", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4601", "ports": [18221], "paths": []}
+{"px": "PX-NA-01", "id": "NA-01", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4601", "ports": [18221], "paths": [], "service": "supervisor"}
 {"px": "PX-NA-02", "id": "NA-02", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4602", "ports": [8085, 8104], "paths": []}
-{"px": "PX-NA-03", "id": "NA-03", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4603", "ports": [8104, 8112], "paths": []}
-{"px": "PX-NA-04", "id": "NA-04", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4604", "ports": [8085], "paths": []}
+{"px": "PX-NA-03", "id": "NA-03", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4603", "ports": [8104, 8112], "paths": [], "service": "BODY/Bolt"}
+{"px": "PX-NA-04", "id": "NA-04", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4604", "ports": [8085], "paths": [], "service": "reranker"}
 {"px": "PX-NA-05", "id": "NA-05", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4605", "ports": [], "paths": []}
 {"px": "PX-NA-06", "id": "NA-06", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4606", "ports": [], "paths": []}
-{"px": "PX-NA-07", "id": "NA-07", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4607", "ports": [8092, 8096, 8500, 18092], "paths": []}
+{"px": "PX-NA-07", "id": "NA-07", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4607", "ports": [8092, 8096, 8500, 18092], "paths": ["agent/nox_ops/task_admin_owner.py"], "service": "TaskAdmin"}
 {"px": "PX-NA-08", "id": "NA-08", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4608", "ports": [], "paths": []}
-{"px": "PX-NA-09", "id": "NA-09", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4609", "ports": [], "paths": []}
-{"px": "PX-NA-10", "id": "NA-10", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4610", "ports": [], "paths": []}
+{"px": "PX-NA-09", "id": "NA-09", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4609", "ports": [], "paths": [], "service": "v67"}
+{"px": "PX-NA-10", "id": "NA-10", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4610", "ports": [], "paths": [], "service": "core.yaml"}
 {"px": "PX-NA-11", "id": "NA-11", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4611", "ports": [], "paths": []}
-{"px": "PX-NA-12", "id": "NA-12", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4612", "ports": [18221], "paths": []}
-{"px": "PX-NA-13", "id": "NA-13", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4613", "ports": [], "paths": []}
+{"px": "PX-NA-12", "id": "NA-12", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4612", "ports": [18221], "paths": [], "service": "web"}
+{"px": "PX-NA-13", "id": "NA-13", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4613", "ports": [], "paths": [], "service": "voice /api/turn/stop, /v7/voice/normalize"}
 {"px": "PX-NA-14", "id": "NA-14", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4614", "ports": [], "paths": []}
 {"px": "PX-NA-15", "id": "NA-15", "family": "NA", "def": "OWN", "src": "be3dddc50cb8:4615", "ports": [18221], "paths": []}
 {"px": "PX-NA-G32-01", "id": "NA-G32-01", "family": "NA-G32", "def": "MENTION", "src": "be3dddc50cb8:4282", "ports": [], "paths": ["config/policies/genesis_xxxii_runtime.yaml", "services/nox_core/nox_v109_genesis_xxxii_sovereign_ecosystem.py"]}
@@ -6792,10 +6792,10 @@
 {"px": "PX-OLY-09", "id": "OLY-09", "family": "OLY", "def": "RANGE", "src": "be3dddc50cb8:871", "ports": [], "paths": []}
 {"px": "PX-OLY-10", "id": "OLY-10", "family": "OLY", "def": "MENTION", "src": "be3dddc50cb8:871", "ports": [], "paths": []}
 {"px": "PX-OM-ADV-001", "id": "OM-ADV-001", "family": "OM-ADV", "def": "MENTION", "src": "be3dddc50cb8:2170", "ports": [8126], "paths": []}
-{"px": "PX-OM-AI-001", "id": "OM-AI-001", "family": "OM-AI", "def": "OWN", "src": "be3dddc50cb8:2123", "ports": [8126], "paths": []}
-{"px": "PX-OM-AI-002", "id": "OM-AI-002", "family": "OM-AI", "def": "OWN", "src": "be3dddc50cb8:2125", "ports": [], "paths": []}
-{"px": "PX-OM-AI-003", "id": "OM-AI-003", "family": "OM-AI", "def": "OWN", "src": "be3dddc50cb8:2124", "ports": [], "paths": []}
-{"px": "PX-OM-AI-004", "id": "OM-AI-004", "family": "OM-AI", "def": "OWN", "src": "be3dddc50cb8:2126", "ports": [8104], "paths": []}
+{"px": "PX-OM-AI-001", "id": "OM-AI-001", "family": "OM-AI", "def": "OWN", "src": "be3dddc50cb8:2123", "ports": [8126], "paths": [], "service": "BUS/AUTO9"}
+{"px": "PX-OM-AI-002", "id": "OM-AI-002", "family": "OM-AI", "def": "OWN", "src": "be3dddc50cb8:2125", "ports": [], "paths": [], "service": "ONE MIND INBOX"}
+{"px": "PX-OM-AI-003", "id": "OM-AI-003", "family": "OM-AI", "def": "OWN", "src": "be3dddc50cb8:2124", "ports": [], "paths": [], "service": "BUS/AUTO9"}
+{"px": "PX-OM-AI-004", "id": "OM-AI-004", "family": "OM-AI", "def": "OWN", "src": "be3dddc50cb8:2126", "ports": [8104], "paths": [], "service": "BUS/AUTO9"}
 {"px": "PX-OM-AI-005", "id": "OM-AI-005", "family": "OM-AI", "def": "MENTION", "src": "be3dddc50cb8:1951", "ports": [8126], "paths": []}
 {"px": "PX-OM-TR-001", "id": "OM-TR-001", "family": "OM-TR", "def": "OWN", "src": "be3dddc50cb8:2134", "ports": [], "paths": []}
 {"px": "PX-OM-TR-002", "id": "OM-TR-002", "family": "OM-TR", "def": "OWN", "src": "be3dddc50cb8:2135", "ports": [], "paths": []}
