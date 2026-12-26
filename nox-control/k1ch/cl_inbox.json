@@ -1,9 +1,9 @@
 [
  {
-  "id": "cl-k1-h-1798257459",
+  "id": "cl-rzapps-1798258059",
   "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
-  "timeout": 290,
-  "ts": 1798257459
+  "ts": 1798258059,
+  "timeout": 600,
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_rz_apps.sh | bash"
  }
 ]
