@@ -6,5 +6,12 @@ export async function mount(host, { route }) {
   f.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent';
   f.allow = 'microphone; camera; fullscreen; clipboard-write';
   host.append(f);
-  return () => f.remove();
+  if (!document.getElementById('rz-app-css')) {
+    const c = document.createElement('style'); c.id = 'rz-app-css';
+    /* телефон: кружки тем не висят поверх приложения (темы — в «Цвет сцены»), верхняя строка не закрывает его шапку */
+    c.textContent = '@media (max-width:760px){body.rz-app #rzpal{display:none!important}body.rz-app #view iframe{padding-top:56px;box-sizing:border-box}}';
+    document.head.append(c);
+  }
+  document.body.classList.add('rz-app');
+  return () => { document.body.classList.remove('rz-app'); f.remove(); };
 }
