@@ -2,7 +2,7 @@
 html[data-nxk-mob] .mb-tabs{display:none!important}
 html[data-nxk-mob] #rzhot,html[data-nxk-mob] #rzdock{display:none!important}
 html[data-nxk-mob] nox-topbar{transform:none!important}
-html[data-nxk-mob] #view{top:60px!important;bottom:92px!important}
+html[data-nxk-mob] #view{top:96px!important;bottom:108px!important}
 html[data-nxk-mob][data-mroute^="k-"] .mb-fabs{display:none!important}
 html[data-nxk-mob] .nxk-mob{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;position:fixed;left:0;right:0;bottom:0;z-index:70;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#120a09}
 .nxk-mob-b{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px;padding:0;height:auto;border:0;background:none;color:#f3e9e2;text-decoration:none;font:600 10px/1 inherit}
@@ -16,3 +16,7 @@ html[data-nxk-mob] .nxk-mob{display:grid;grid-template-columns:repeat(6,minmax(0
 @media(prefers-reduced-motion:reduce){.nxk-mob-core i{animation:none}}
 html[data-nxk-mob] .mb-fabs{bottom:calc(122px + env(safe-area-inset-bottom))!important}
 .nxk-mob .nxk-mob-b{justify-content:flex-start;margin:0;box-shadow:none}
+html[data-nxk-mob] body.rz-app #view{top:60px!important}
+html[data-nxk-mob] .ns-pills{bottom:calc(110px + env(safe-area-inset-bottom))!important}
+html[data-nxk-mob][data-mpills] #view{bottom:166px!important}
+html[data-nxk-mob][data-mpills] .mb-fabs{bottom:calc(168px + env(safe-area-inset-bottom))!important}
