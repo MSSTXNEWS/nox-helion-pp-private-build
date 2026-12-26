@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../page.css"><title>Погода</title><link rel="stylesheet" href="../../vendor/leaflet/leaflet.css"></head><body>
+<h1>Погода и карта осадков</h1>
+<form class="box row" id="f" style="gap:8px"><input id="q" placeholder="Город" aria-label="Город"><button style="flex:0 0 auto">Показать</button></form>
+<div class="box" id="now"><span class="muted">Введите город.</span></div>
+<div class="row" id="days"></div>
+<div class="box"><h2>Осадки сейчас</h2><div id="map" style="height:420px;border-radius:12px"></div><div class="muted" id="rv">Карта: OpenStreetMap, радар: RainViewer. Прогноз: Open-Meteo.</div></div>
+<script src="../../vendor/leaflet/leaflet.js"></script>
+<script>
+var j=function(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})};
+var map=L.map('map').setView([55.75,37.6],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+j('https://api.rainviewer.com/public/weather-maps.json').then(function(d){var p=d.radar.past.slice(-1)[0];L.tileLayer(d.host+p.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.7,maxNativeZoom:7,maxZoom:18}).addTo(map)}).catch(function(){document.getElementById('rv').textContent='Радар осадков: нет данных.'});
+var ico=function(c,day){return '../../vendor/meteocons/'+(c===0?'clear-'+(day?'day':'night'):c<3?'partly-cloudy-'+(day?'day':'night'):c===3?'overcast':c<50?'fog':c<58?'drizzle':c<68?'rain':c<78?'snow':c<83?'rain':c<87?'snow':'thunderstorms')+'.svg'};
+var now=document.getElementById('now'),days=document.getElementById('days'),mark;
+function show(v){map.setView([v.lat,v.lon],7);if(mark)mark.remove();mark=L.circleMarker([v.lat,v.lon],{color:'#b4451a'}).addTo(map);
+j('https://api.open-meteo.com/v1/forecast?latitude='+v.lat+'&longitude='+v.lon+'&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=6').then(function(d){var c=d.current,r=Math.round;
+now.innerHTML='<h2></h2><img src="'+ico(c.weather_code,c.is_day)+'" width="72" height="72" alt=""> <span class="num">'+r(c.temperature_2m)+'°</span> <span class="muted">ощущается '+r(c.apparent_temperature)+'°, ветер '+r(c.wind_speed_10m)+' км/ч</span>';now.querySelector('h2').textContent=v.name;
+days.innerHTML=d.daily.time.map(function(t,i){return '<div class="box" style="flex:1 1 100px;text-align:center"><div>'+new Date(t+'T12:00').toLocaleDateString('ru',{weekday:'short',day:'numeric'})+'</div><img src="'+ico(d.daily.weather_code[i],1)+'" width="48" height="48" alt=""><div><b>'+r(d.daily.temperature_2m_max[i])+'°</b> '+r(d.daily.temperature_2m_min[i])+'°</div><div class="muted">осадки '+d.daily.precipitation_probability_max[i]+'%</div></div>'}).join('')}).catch(function(){now.textContent='Прогноз: нет данных.'})}
+document.getElementById('f').onsubmit=function(e){e.preventDefault();var q=document.getElementById('q').value.trim();if(!q)return;j('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+encodeURIComponent(q)).then(function(d){var g=d.results&&d.results[0];if(!g){now.textContent='Город не найден.';return}var v={lat:g.latitude.toFixed(2),lon:g.longitude.toFixed(2),name:g.name};try{localStorage.setItem('nox.city',JSON.stringify(v))}catch(x){}show(v)}).catch(function(){now.textContent='Нет данных.'})};
+try{var s=JSON.parse(localStorage.getItem('nox.city'));if(s)show(s)}catch(x){}
+</script></body></html>

@@ -1,0 +1,14 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../page.css"><title>Сравнение</title><link rel="stylesheet" href="../../vendor/diff2html/diff2html.min.css"></head><body>
+<h1>Сравнение двух текстов</h1>
+<div class="row"><div class="box"><h2>Первый ответ или версия</h2><textarea id="a" placeholder="Вставьте первый текст"></textarea></div><div class="box"><h2>Второй ответ или версия</h2><textarea id="b" placeholder="Вставьте второй текст"></textarea></div></div>
+<div class="box"><div id="out" class="muted">Расхождения появятся здесь.</div></div>
+<script src="../../vendor/diff/diff.min.js"></script><script src="../../vendor/diff2html/diff2html.min.js"></script>
+<script>
+var a=document.getElementById('a'),b=document.getElementById('b'),out=document.getElementById('out');
+function draw(){if(!a.value&&!b.value){out.textContent='Расхождения появятся здесь.';return}
+if(a.value===b.value){out.textContent='Тексты совпадают.';return}
+var p=Diff.createTwoFilesPatch('Текст','Текст',a.value+'\n',b.value+'\n','','',{context:3});
+out.innerHTML=Diff2Html.html(p,{drawFileList:false,matching:'words',diffStyle:'word',outputFormat:innerWidth>760?'side-by-side':'line-by-line'});
+var h=out.querySelector('.d2h-file-header');if(h)h.remove()}
+a.oninput=b.oninput=draw;
+</script></body></html>

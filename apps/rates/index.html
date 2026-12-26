@@ -1,0 +1,15 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../page.css"><title>Курсы</title></head><body>
+<h1>Курсы</h1>
+<div class="row" id="fx"><div class="box muted">Загружаю курсы Банка России…</div></div>
+<div class="box"><h2>Криптовалюты, 30 дней, доллары</h2><div class="row" style="gap:8px;margin-bottom:8px"><button data-c="bitcoin" style="flex:0 0 auto">Биткоин</button><button data-c="ethereum" style="flex:0 0 auto">Эфир</button><button data-c="solana" style="flex:0 0 auto">Солана</button></div><div id="cur" class="num">—</div><div id="ch" style="height:320px"></div><div class="muted">Источник: CoinGecko</div></div>
+<div class="box"><h2>Нефть Brent</h2><iframe title="Brent (TradingView)" style="width:100%;height:220px;border:0;border-radius:10px" src="https://s.tradingview.com/embed-widget/mini-symbol-overview/?locale=ru#%7B%22symbol%22%3A%22OANDA%3ABCOUSD%22%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22100%25%22%2C%22colorTheme%22%3A%22light%22%7D"></iframe><div class="muted">Источник: TradingView</div></div>
+<script src="../../vendor/lwc/lightweight-charts.standalone.production.js"></script>
+<script>
+var nf=function(n,d){return n.toLocaleString('ru-RU',{maximumFractionDigits:d==null?2:d})};
+var j=function(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})};
+j('https://www.cbr-xml-daily.ru/daily_json.js').then(function(d){document.getElementById('fx').innerHTML=['USD','EUR','CNY','GBP'].map(function(k){var v=d.Valute[k],x=v.Value/v.Nominal,dx=x-v.Previous/v.Nominal;return '<div class="box" style="flex-basis:180px"><div class="muted">'+k+' к рублю</div><div class="num">'+nf(x)+' ₽</div><div class="'+(dx>0?'up':'down')+'">'+(dx>0?'▲ ':'▼ ')+nf(Math.abs(dx))+'</div><div class="muted">Банк России, '+new Date(d.Date).toLocaleDateString('ru')+'</div></div>'}).join('')}).catch(function(){document.getElementById('fx').innerHTML='<div class="box muted">Курсы валют: нет данных.</div>'});
+var chart=LightweightCharts.createChart(document.getElementById('ch'),{autoSize:true,layout:{background:{color:'transparent'},textColor:'#2a1812'},grid:{vertLines:{color:'rgba(140,70,30,.1)'},horzLines:{color:'rgba(140,70,30,.1)'}}});
+var area=chart.addSeries(LightweightCharts.AreaSeries,{lineColor:'#b4451a',topColor:'rgba(180,69,26,.35)',bottomColor:'rgba(180,69,26,0)'}),cur=document.getElementById('cur'),seq=0;
+function show(c){var n=++seq;cur.textContent='…';area.setData([]);j('https://api.coingecko.com/api/v3/coins/'+c+'/market_chart?vs_currency=usd&days=30').then(function(d){if(n!==seq)return;var last=0,pts=[];d.prices.forEach(function(p){var t=Math.floor(p[0]/1000);if(t>last){pts.push({time:t,value:p[1]});last=t}});area.setData(pts);chart.timeScale().fitContent();cur.textContent=nf(pts[pts.length-1].value)+' $'}).catch(function(){if(n===seq)cur.textContent='Нет данных'})}
+document.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){show(b.dataset.c)}});show('bitcoin');
+</script></body></html>

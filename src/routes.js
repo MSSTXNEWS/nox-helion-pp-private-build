@@ -78,6 +78,9 @@ export const ROUTES = [
   { id: 'app-presentations', label: 'ПРЕЗЕНТАЦИИ', title: 'Презентации', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'reveal.js 6.0.2 (MIT)' },
   { id: 'app-audio', label: 'АУДИО', title: 'Аудио (BeepBox)', area: 'apps', icon: 'layout-grid', cue: 'media', page: 'app', next: 'BeepBox 3.0.13 (MIT)' },
   { id: 'app-game2048', label: '2048', title: 'Игра 2048', area: 'apps', icon: 'layout-grid', cue: 'media', page: 'app', next: '2048 (MIT), статика' },
+  { id: 'app-compare', label: 'СРАВНЕНИЕ', title: 'Сравнение двух текстов', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'jsdiff + diff2html' },
+  { id: 'app-rates', label: 'КУРСЫ', title: 'Курсы валют, криптовалют и нефти', area: 'apps', icon: 'layout-grid', cue: 'data', page: 'app', next: 'lightweight-charts' },
+  { id: 'app-weather', label: 'ПОГОДА', title: 'Погода и карта осадков', area: 'apps', icon: 'layout-grid', cue: 'data', page: 'app', next: 'Leaflet + Open-Meteo + RainViewer' },
   { id: 'settings', label: 'НАСТРОЙКИ', title: 'Настройки', area: 'top', grp: 'R2', icon: 'settings', cue: 'settings', tpl: 'T8', page: 'settings', pkg: 'T16,S03' }
 ];
 /* личности на паузе и в интерфейсе не показываются */
