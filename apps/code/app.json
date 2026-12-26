@@ -1,0 +1,9 @@
+{
+  "id": "code",
+  "title": "Редактор кода",
+  "entry": "index.html",
+  "license": "MIT",
+  "source": "npm monaco-editor (min/)",
+  "version_or_commit": "0.58.0",
+  "opens": true
+}

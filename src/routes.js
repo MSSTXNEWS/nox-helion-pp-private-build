@@ -65,6 +65,19 @@ export const ROUTES = [
   { id: 'architect', label: 'АРХИТЕКТОР', title: 'Архитектор · Исполнительный ИИ (ACI): A01–A32, SystemIR, журнал улучшений', area: 'palette', icon: 'topology-star-ring-3', cue: 'work', tpl: 'T6', page: 'architect', pkg: 'CAN-ACI,OPUS-ACI-01..05', next: 'карта A01–A32, конструктор SystemIR, ступени, журнал; исполнение/самодеплой — HOLD ⛔OWNER' },
   /* §13: новые роли и разделы (ROLE-NEW-xx / SEC-NEW-xx), каталог — src/nx13/catalog.js */
   ...NX13_ROUTES,
+  /* встроенные готовые приложения из ./apps/<id>/ (открываются из каталога «Студии»; адаптер pages/app.js) */
+  { id: 'app-sheets', label: 'ТАБЛИЦЫ', title: 'Таблицы', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'x-data-spreadsheet 1.1.9 (MIT)' },
+  { id: 'app-kanban', label: 'КАНБАН', title: 'Канбан', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'jkanban 1.3.1 (Apache-2.0)' },
+  { id: 'app-calendar', label: 'КАЛЕНДАРЬ', title: 'Календарь', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'FullCalendar 6 (MIT)' },
+  { id: 'app-code', label: 'РЕДАКТОР КОДА', title: 'Редактор кода', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'monaco-editor 0.58.0 (MIT)' },
+  { id: 'app-diagrams', label: 'ДИАГРАММЫ', title: 'Диаграммы', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'mermaid (MIT), версия не зафиксирована' },
+  { id: 'app-pdf', label: 'PDF', title: 'PDF', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'pdf.js 6.5.438 (Apache-2.0)' },
+  { id: 'app-reader', label: 'ЧИТАЛКА', title: 'Читалка', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'epub.js (BSD-2-Clause, LICENSE в копии нет)' },
+  { id: 'app-docs', label: 'ДОКУМЕНТЫ', title: 'Документы', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'tiptap (MIT), версия не зафиксирована' },
+  { id: 'app-sitebuilder', label: 'САЙТЫ', title: 'Конструктор сайтов', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'GrapesJS 0.23.9 (BSD-3-Clause)' },
+  { id: 'app-presentations', label: 'ПРЕЗЕНТАЦИИ', title: 'Презентации', area: 'apps', icon: 'layout-grid', cue: 'work', page: 'app', next: 'reveal.js 6.0.2 (MIT)' },
+  { id: 'app-audio', label: 'АУДИО', title: 'Аудио (BeepBox)', area: 'apps', icon: 'layout-grid', cue: 'media', page: 'app', next: 'BeepBox 3.0.13 (MIT)' },
+  { id: 'app-game2048', label: '2048', title: 'Игра 2048', area: 'apps', icon: 'layout-grid', cue: 'media', page: 'app', next: '2048 (MIT), статика' },
   { id: 'settings', label: 'НАСТРОЙКИ', title: 'Настройки', area: 'top', grp: 'R2', icon: 'settings', cue: 'settings', tpl: 'T8', page: 'settings', pkg: 'T16,S03' }
 ];
 /* личности на паузе и в интерфейсе не показываются */

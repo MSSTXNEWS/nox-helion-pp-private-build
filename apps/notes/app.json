@@ -1,0 +1,9 @@
+{
+  "id": "notes",
+  "title": "Заметки",
+  "entry": "index.html",
+  "license": "MIT",
+  "source": "npm easymde (dist/)",
+  "version_or_commit": "2.21.0",
+  "opens": true
+}

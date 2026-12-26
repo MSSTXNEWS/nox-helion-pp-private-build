@@ -1,0 +1,1 @@
+{"id":"whiteboard","title":"Доска (Excalidraw 0.18.1)","entry":"index.html","license":"MIT","source":"npm: @excalidraw/excalidraw@0.18.1 (dist/prod: шрифты, локали, чанки) + react 19.2.8 / react-dom 19.2.8; тонкий хост-entry (React-монтирование) собран esbuild --conditions=production","version_or_commit":"0.18.1","opens":true}

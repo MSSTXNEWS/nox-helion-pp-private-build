@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>PDF</title>
+<link rel="stylesheet" href="web/pdf_viewer.css">
+<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:8px;align-items:center}#container{position:absolute;top:44px;bottom:0;left:0;right:0;overflow:auto;background:#777}.pdfViewer .page{border-image:none}</style></head>
+<body>
+<div id="bar">
+  <input type="file" id="file" accept="application/pdf">
+  <button id="prev">◀</button><span id="pg">–</span><button id="next">▶</button>
+  <button id="zin">+</button><button id="zout">−</button>
+</div>
+<div id="container"><div id="viewer" class="pdfViewer"></div></div>
+<script type="module">
+import * as pdfjsLib from './build/pdf.min.mjs';
+import * as pdfjsViewer from './web/pdf_viewer.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = './build/pdf.worker.min.mjs';
+const eventBus = new pdfjsViewer.EventBus();
+const linkService = new pdfjsViewer.PDFLinkService({ eventBus });
+const viewer = new pdfjsViewer.PDFViewer({
+  container: document.getElementById('container'),
+  viewer: document.getElementById('viewer'),
+  eventBus, linkService,
+  cMapUrl: './cmaps/', cMapPacked: true,
+  standardFontDataUrl: './standard_fonts/'
+});
+linkService.setViewer(viewer);
+eventBus.on('pagesinit', () => document.getElementById('pg').textContent = '1 / ' + viewer.pagesCount);
+eventBus.on('pagechanging', e => document.getElementById('pg').textContent = e.pageNumber + ' / ' + viewer.pagesCount);
+document.getElementById('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const doc = await pdfjsLib.getDocument({ data: await f.arrayBuffer(), cMapUrl: './cmaps/', cMapPacked: true, standardFontDataUrl: './standard_fonts/' }).promise;
+  viewer.setDocument(doc); linkService.setDocument(doc, null);
+});
+document.getElementById('prev').onclick = () => viewer.previousPage();
+document.getElementById('next').onclick = () => viewer.nextPage();
+document.getElementById('zin').onclick = () => viewer.increaseScale();
+document.getElementById('zout').onclick = () => viewer.decreaseScale();
+</script>
+</body></html>

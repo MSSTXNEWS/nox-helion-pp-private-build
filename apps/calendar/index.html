@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Календарь</title>
+<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#cal{height:100%;padding:8px;box-sizing:border-box}</style></head>
+<body><div id="cal"></div>
+<script src="fullcalendar-global.js"></script>
+<script>
+const cal = new FullCalendar.Calendar(document.getElementById('cal'), {
+  initialView: 'dayGridMonth',
+  locale: 'ru',
+  height: '100%',
+  editable: true,
+  selectable: true,
+  headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek' },
+  events: []
+});
+cal.render();
+</script>
+</body></html>

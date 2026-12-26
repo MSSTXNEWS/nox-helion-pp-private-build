@@ -1,0 +1,9 @@
+{
+  "id": "reader",
+  "title": "Читалка",
+  "entry": "index.html",
+  "license": "BSD-2-Clause (epub.js, по upstream; LICENSE в копии отсутствует)",
+  "source": "vendor/epubjs (epub.min.js) + jszip.min.js",
+  "version_or_commit": "unknown (версия не зафиксирована)",
+  "opens": true
+}

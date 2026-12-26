@@ -1,0 +1,9 @@
+{
+  "id": "pdf",
+  "title": "PDF",
+  "entry": "index.html",
+  "license": "Apache-2.0",
+  "source": "npm pdfjs-dist (build/, web/, cmaps/, standard_fonts/)",
+  "version_or_commit": "6.5.438",
+  "opens": true
+}

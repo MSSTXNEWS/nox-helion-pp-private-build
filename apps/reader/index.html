@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Читалка</title>
+<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:8px;align-items:center}#area{position:absolute;top:44px;bottom:0;left:0;right:0}</style></head>
+<body>
+<div id="bar"><input type="file" id="file" accept=".epub,application/epub+zip"><button id="prev">◀</button><button id="next">▶</button></div>
+<div id="area"></div>
+<script src="jszip.min.js"></script>
+<script src="epub.min.js"></script>
+<script>
+let rendition = null;
+document.getElementById('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const book = ePub(await f.arrayBuffer());
+  if (rendition) rendition.destroy();
+  rendition = book.renderTo('area', { width: '100%', height: '100%', flow: 'paginated' });
+  rendition.display();
+});
+document.getElementById('prev').onclick = () => rendition && rendition.prev();
+document.getElementById('next').onclick = () => rendition && rendition.next();
+</script>
+</body></html>

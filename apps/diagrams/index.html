@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Диаграммы</title>
+<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#wrap{display:flex;height:100%}#src{width:40%;font:14px monospace;padding:8px;box-sizing:border-box;border:0;border-right:1px solid #ccc;resize:none}#out{flex:1;overflow:auto;padding:8px}#err{color:#b00;white-space:pre-wrap}</style></head>
+<body><div id="wrap"><textarea id="src" placeholder="Введите код диаграммы Mermaid…"></textarea><div id="out"><div id="svg"></div><div id="err"></div></div></div>
+<script src="mermaid.min.js"></script>
+<script>
+const src = document.getElementById('src');
+const svgBox = document.getElementById('svg');
+const err = document.getElementById('err');
+mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+let n = 0;
+async function render() {
+  if (!src.value.trim()) { svgBox.innerHTML = ''; err.textContent = ''; return; }
+  try {
+    const { svg } = await mermaid.render('d' + (++n), src.value);
+    svgBox.innerHTML = svg; err.textContent = '';
+  } catch (e) { err.textContent = String(e && e.message || e); }
+}
+src.addEventListener('input', render);
+render();
+</script>
+</body></html>

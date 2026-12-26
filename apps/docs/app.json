@@ -1,0 +1,9 @@
+{
+  "id": "docs",
+  "title": "Документы",
+  "entry": "index.html",
+  "license": "MIT",
+  "source": "vendor/tiptap (tiptap.js)",
+  "version_or_commit": "unknown (версия не зафиксирована в копии)",
+  "opens": true
+}

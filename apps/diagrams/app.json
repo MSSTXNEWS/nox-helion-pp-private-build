@@ -1,0 +1,9 @@
+{
+  "id": "diagrams",
+  "title": "Диаграммы",
+  "entry": "index.html",
+  "license": "MIT",
+  "source": "vendor/mermaid (mermaid.min.js)",
+  "version_or_commit": "unknown (версия не зафиксирована в копии)",
+  "opens": true
+}

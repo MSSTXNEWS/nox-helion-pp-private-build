@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Редактор кода</title>
+<style>html,body{margin:0;height:100%;background:#1e1e1e}#editor{height:100%}</style></head>
+<body><div id="editor"></div>
+<script src="min/vs/loader.js"></script>
+<script>
+require.config({ paths: { vs: 'min/vs' } });
+require(['vs/editor/editor.main'], function () {
+  monaco.editor.create(document.getElementById('editor'), {
+    value: '',
+    language: 'javascript',
+    theme: 'vs-dark',
+    automaticLayout: true,
+    minimap: { enabled: true }
+  });
+});
+</script>
+</body></html>

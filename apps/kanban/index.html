@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Канбан</title>
+<link rel="stylesheet" href="jkanban.min.css">
+<style>html,body{margin:0;font-family:system-ui,sans-serif}#board{padding:8px}</style></head>
+<body><div id="board"></div>
+<script src="jkanban.min.js"></script>
+<script>
+new jKanban({
+  element: '#board',
+  gutter: '10px',
+  widthBoard: '260px',
+  responsivePercentage: false,
+  dragBoards: false,
+  boards: [
+    { id: 'todo', title: 'К выполнению', item: [] },
+    { id: 'doing', title: 'В работе', item: [] },
+    { id: 'done', title: 'Готово', item: [] }
+  ]
+});
+</script>
+</body></html>

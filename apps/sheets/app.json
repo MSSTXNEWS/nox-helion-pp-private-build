@@ -1,0 +1,9 @@
+{
+  "id": "sheets",
+  "title": "Таблицы",
+  "entry": "index.html",
+  "license": "MIT",
+  "source": "npm x-data-spreadsheet (dist/)",
+  "version_or_commit": "1.1.9",
+  "opens": true
+}

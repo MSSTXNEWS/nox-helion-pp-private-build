@@ -1,0 +1,9 @@
+{
+  "id": "calendar",
+  "title": "Календарь",
+  "entry": "index.html",
+  "license": "MIT",
+  "source": "npm fullcalendar (all/global.js)",
+  "version_or_commit": "6.x",
+  "opens": true
+}

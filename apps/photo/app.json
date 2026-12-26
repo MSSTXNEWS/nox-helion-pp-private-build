@@ -1,0 +1,1 @@
+{"id":"photo","title":"Фоторедактор (miniPaint)","entry":"index.html","license":"MIT","source":"git: github.com/viliusle/miniPaint @ fc921f0 (dist/ собран в исходнике; обёртка index.html из репо)","version_or_commit":"fc921f0 (package 5.0.1)","opens":true,"notes":"Ряд функций (удаление фона remove.bg, шрифты Google) обращаются к внешним API только по действию пользователя."}

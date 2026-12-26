@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Документы</title>
+<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:6px;flex-wrap:wrap}#ed{position:absolute;top:44px;bottom:0;left:0;right:0;overflow:auto;padding:16px;box-sizing:border-box}.ProseMirror{min-height:100%;outline:none;max-width:800px;margin:0 auto}.ProseMirror p.is-editor-empty:first-child::before{content:attr(data-placeholder);color:#999;float:left;height:0;pointer-events:none}mark{background:#ffe066}</style></head>
+<body>
+<div id="bar">
+  <button data-c="bold" title="Жирный"><b>Ж</b></button><button data-c="italic" title="Курсив"><i>К</i></button>
+  <button data-c="h1" title="Заголовок 1">H1</button><button data-c="h2" title="Заголовок 2">H2</button>
+  <button data-c="bullet">• Список</button><button data-c="ordered">1. Список</button>
+  <button data-c="task">☐ Задачи</button><button data-c="highlight">Выделить</button>
+  <button data-c="undo">Отменить</button><button data-c="redo">Вернуть</button>
+  <button id="save">Сохранить .html</button>
+</div>
+<div id="ed"></div>
+<script type="module">
+import { Editor, StarterKit, TaskList, TaskItem, Highlight, Placeholder } from './tiptap/tiptap.js';
+const editor = new Editor({
+  element: document.getElementById('ed'),
+  extensions: [StarterKit, TaskList, TaskItem.configure({ nested: true }), Highlight, Placeholder.configure({ placeholder: 'Начните писать документ…' })],
+  content: '<p></p>'
+});
+const cmds = {
+  bold: () => editor.chain().focus().toggleBold().run(),
+  italic: () => editor.chain().focus().toggleItalic().run(),
+  h1: () => editor.chain().focus().toggleHeading({ level: 1 }).run(),
+  h2: () => editor.chain().focus().toggleHeading({ level: 2 }).run(),
+  bullet: () => editor.chain().focus().toggleBulletList().run(),
+  ordered: () => editor.chain().focus().toggleOrderedList().run(),
+  task: () => editor.chain().focus().toggleTaskList().run(),
+  highlight: () => editor.chain().focus().toggleHighlight().run(),
+  undo: () => editor.chain().focus().undo().run(),
+  redo: () => editor.chain().focus().redo().run()
+};
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => cmds[b.dataset.c]());
+document.getElementById('save').onclick = () => {
+  const blob = new Blob(['<!DOCTYPE html><meta charset="utf-8">' + editor.getHTML()], { type: 'text/html' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'document.html' });
+  a.click();
+};
+</script>
+</body></html>
