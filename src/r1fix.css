@@ -172,3 +172,6 @@ nox-chat .cmd-sec::part(header) { padding: 4px 6px; } nox-chat .cmd-sec::part(co
 /* чипы быстрых ответов: по ширине слова, переносятся, читаются на светлом и тёмном */
 html #view nox-chat .col-chat.col-chat>.rz-tags{flex-wrap:wrap;overflow:visible}
 html #view nox-chat .rz-tags button{flex:0 0 auto;width:auto!important;min-width:0!important;height:28px!important;min-height:0!important;aspect-ratio:auto!important;padding:0 10px!important;border-radius:14px!important;background:#2a1712!important;color:#f7e9e0!important;opacity:1!important}
+/* светлая тема: светлая дымка между ядром-фоном и интерфейсом, чтобы тёмный текст читался */
+html[data-nox-scheme=day] #shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(248,243,236,.9),rgba(248,238,226,.8))}
+html[data-nox-scheme=day] #view .card,html[data-nox-scheme=day] #view div.col{background-color:rgba(255,255,255,.78)!important;border-color:rgba(120,60,30,.18)!important}

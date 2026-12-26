@@ -113,7 +113,7 @@ export function initWorlds() {
 
 /* ---- Дизайнер-2: режимы схемы THEME-06…08 (День/Кино/OLED) через data-nox-scheme + слой d2.css. ----
    ⛔OWNER: дефолт = '' (тёмная «Затмение»/HELION как в эталоне). DEFAULT_SCHEME — единая константа, значение не решаем. 6 палитр миров не трогаем. */
-export const DEFAULT_SCHEME = 'dawn';   /* ВО-19: дефолт = светлая база «синтез-М»; «Кино» — отдельная тема в один тап */
+export const DEFAULT_SCHEME = 'day';   /* канон: светлая тема по умолчанию */
 export const SCHEMES = [
   { id: 'day', name: 'Свет', note: 'светлая база (по умолчанию)', sw: ['#f4f5f7', '#16181d', '#c2410c'] },
   { id: 'kino', name: 'Кино', note: 'тёмная: чёрное солнце, бронза', sw: ['#101115', '#f1ece4', '#d4905a'] },
