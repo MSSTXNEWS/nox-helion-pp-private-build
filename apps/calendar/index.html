@@ -6,7 +6,7 @@
 <script>
 const cal = new FullCalendar.Calendar(document.getElementById('cal'), {
   initialView: 'dayGridMonth',
-  locale: 'ru',
+  locale: 'ru', firstDay: 1, buttonText: { today: 'Сегодня', month: 'Месяц', week: 'Неделя', day: 'День', list: 'Список' }, allDayText: 'Весь день', noEventsText: 'Нет событий',
   height: '100%',
   editable: true,
   selectable: true,
