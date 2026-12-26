@@ -14,6 +14,7 @@ import { initCanon } from './canon.js';
 import { loadDs2 } from './ds2/ui.js';          // Д1: «Затмение» (corona.css в @layer, нижний слой; грузится отсюда — index.html не трогаем)
 import './ds2/eclipse.js';
 import { initMobile } from './mobile/shell.js';
+import { mountMobar } from './mobile/mobar.js';
 import { initA11y } from './a11y/a11y.js';        // DB2: слой К2/К8 (a11y.css подключается отсюда — index.html не трогаем)
 import './core-vis.js';                                   // визуальные реакции ядра (idle/think)
 import('./kits/miniplayer.js').then((m) => m.initMiniPlayer()).catch(() => {});   // P1a: сквозной мини-плеер Музыки
@@ -79,7 +80,7 @@ initCanon();
 
 /* ---- роутер ---- */
 startRouter({ view: $('#view'), scene, live: $('#live') });
-initMobile();                                                      // Д1: tab-bar <760px (десктоп не затрагивается)
+initMobile(); mountMobar();                                                      // Д1: tab-bar <760px (десктоп не затрагивается)
 document.documentElement.dataset.shell = 'ready';
 import('./presence/client.js').catch(() => {});                  // D-B P0: детектор простоя + напоминания (локально)
 import('./p1b/boot.js').catch(() => {});                         // D-B P1: добавки, захват, журнал файлов, a11y-стили
