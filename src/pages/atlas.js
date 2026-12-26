@@ -7,7 +7,7 @@ import { icon } from '../icons.js';
 import * as tb from '../kits/tb.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const code = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
-const ST = { 'есть': { c: 'LIVE', t: 'есть в сборке' }, 'частично': { c: 'HOLD', t: 'частично' }, 'нет': { c: 'NA', t: 'нет (HOLD)' } };
+const ST = { 'есть': { c: 'LIVE', t: 'есть в сборке' }, 'частично': { c: 'HOLD', t: 'частично' }, 'нет': { c: 'NA', t: 'нет данных' } };
 let cache; export const inventory = () => (cache ||= call('./data/inventory.json').then((r) => r.data));
 
 export async function mount(el) {
@@ -44,6 +44,6 @@ function detail(el, inv, slug) {
   const live = it.route && byId(it.route);
   const sec = (t, v) => v ? `<div class="col-md-6">${tb.card(t, '', `<p class="mb-0">${code(v)}</p>`)}</div>` : '';
   el.innerHTML = tb.header(it.name, `Атлас · ${it.group} · тип ${it.type}`, `<nox-state status="${ST[it.status].c}" reason="${esc(it.where)}" source="NOX_WEB_PACKAGE_FULL §1"></nox-state> <a class="btn" href="#/atlas">← Атлас</a>`) + `<div class="page-body mt-0"><div class="container-xl">
-    <p class="text-secondary">${it.status === 'нет' ? 'В сборке этого раздела нет — честный HOLD: ничего не имитируется.' : 'В сборке есть родственная страница или часть функции.'} Где: ${esc(it.where)}.${live ? ` <a href="#/${it.route}">Открыть родственную страницу сборки (${esc(live.title)})</a>.` : ''}</p>
+    <p class="text-secondary">${it.status === 'нет' ? 'В сборке этого раздела нет — ничего не имитируется.' : 'В сборке есть родственная страница или часть функции.'} Где: ${esc(it.where)}.${live ? ` <a href="#/${it.route}">Открыть родственную страницу сборки (${esc(live.title)})</a>.` : ''}</p>
     ${b ? `<div class="row row-cards">${sec('Данные / точка подключения', b.data)}${sec('V1 — ship-fast', b.v1)}${sec('V2 — wow-max', b.v2)}${sec('Референс отрасли', b.ref)}${sec('Приёмка', b.accept)}</div>${it.note ? `<p class="dim">Статус исполнителя: ${esc(it.note)}${it.v1 ? ' · V1: ' + esc(it.v1) + ' · V2: ' + esc(it.v2 || '—') : ''}</p>` : ''}<p class="dim mono">пакет §${esc(b.no)} ${esc(b.title)} · ${esc(b.status)}</p>` : '<p class="dim">Детальная запись V1/V2 для этой позиции в пакете не выделена (сгруппирована с соседними по §3).</p>'}</div></div>`;
 }

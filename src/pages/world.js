@@ -7,7 +7,7 @@ import { studioSkin } from '../lib/studio-skin.js';
 import { esc, loadScript } from '../lib/db.js';
 import { sfbSkin, dlText } from '../lib/sfb-skin.js';
 const LANGS = 'ru en uk be kk uz ka hy az tr de fr es it pt nl pl cs sk bg sr hr sl ro hu el fi sv no da et lv lt he ar fa ur hi bn ta te th vi id ms zh ja ko mn sw am af la'.split(' ');
-const flag = (a2) => String.fromCodePoint(...[...a2.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
+const flag = (a2) => /^[A-Za-z]{2}$/.test(a2 || '') ? `<img src="vendor/flags/${a2.toLowerCase()}.svg" alt="" width="20" height="15" loading="lazy" style="display:inline-block;vertical-align:-2px;border-radius:3px;box-shadow:0 0 0 1px rgba(80,40,20,.2)">` : '';
 export const likelyLang = (a2) => { try { return new Intl.Locale('und-' + a2).maximize().language; } catch { return ''; } };
 export function searchCountries(list, q) { q = String(q || '').trim().toLowerCase(); if (!q) return list; return list.filter((c) => c.ru.toLowerCase().includes(q) || c.en.toLowerCase().includes(q) || c.a.toLowerCase() === q || c.c.toLowerCase() === q); }
 
