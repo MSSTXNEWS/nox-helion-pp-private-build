@@ -3,7 +3,7 @@
 import ast, hashlib, json, os, re, time
 from concurrent.futures import ThreadPoolExecutor
 import nox_own as o
-SRC = o.OWN + "/owner_src"
+SRC = os.environ.get("NOX_SRC", o.OWN + "/owner_src")
 SEC = re.compile(r"(sk-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_\w{20,}|AIza[0-9A-Za-z_-]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|xox[bp]-[\w-]{10,}|rpa_[A-Za-z0-9]{20,}|\d{8,10}:AA[\w-]{30,}|(?i:(password|passwd|api_?key|secret|token|pwd))[\"']?\s*[:=]\s*[\"'][^\"'\s${}<>]{8,}[\"'])")
 def chunks(t, py, n=int(os.environ.get("NOX_CHUNK", "9000"))):
     lines = t.splitlines(True); cuts = []
