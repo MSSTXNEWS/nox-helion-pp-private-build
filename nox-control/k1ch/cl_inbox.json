@@ -54,5 +54,12 @@
   "cmd": "ps -eo pid,etimes,time,pcpu,args | grep '[l]lama-server' | sed -E 's#/workspace/nox/[^ ]*/##g' | cut -c1-260; uptime",
   "timeout": 120,
   "ts": 1798374289
+ },
+ {
+  "id": "cl-have-1798374476",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/state/go_final; echo lock=$(grep -c . lock.tsv); cut -f1,5 lock.tsv; echo ---ADOPT; cut -f1,4 adopted.tsv; echo ---SHA; grep -ciE 'mismatch|FAIL|СТОП' adopted_sha.txt journal.log; ls -1 . | head -40; ls -d /workspace/nox/venv_extras /workspace/nox/vendor_ready && ls /workspace/nox/vendor_ready | head -40",
+  "timeout": 120,
+  "ts": 1798374476
  }
 ]
