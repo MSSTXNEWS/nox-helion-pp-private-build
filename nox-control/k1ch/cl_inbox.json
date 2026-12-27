@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-idle-1798395683",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/own; cat loop.sh; echo ---; sed -n '/^def running/,$p' nox_loop.py; echo ---; sed -n '/\"work\"/,+14p' nox_own.py | head -50; echo ---; ls -t *.log; for f in work.log nox_own.log; do [ -f $f ] && { echo \"== $f\"; grep -c ERROR $f; tail -8 $f | cut -c1-160; }; done; pgrep -af '[l]oop.sh|[n]ox_' | cut -c1-90\n",
-  "timeout": 200,
-  "ts": 1798395683
- },
- {
   "id": "cl-fast-1798395795",
   "type": "sh",
   "cmd": "cd /workspace/nox/own\nfor f in nox_own.py nox_loop.py; do [ -f $f.bak_fast ] || cp -p $f $f.bak_fast; done\ngrep -nE '^N *=|\\bN *=' nox_own.py | head\npython3 -I - <<'P'\nimport re\ns=open(\"nox_own.py\",encoding=\"utf-8\").read()\ns,n=re.subn(r'(?m)^(.*\\bN\\b[^=\\n]*)=.*$', lambda m: m.group(0), s, count=0)\nm=re.search(r'(?m)^N\\s*=.*$',s)\nif m: s=s[:m.start()]+\"N = 40\"+s[m.end():]\nelse: s=s.replace(\"ThreadPoolExecutor(N)\",\"ThreadPoolExecutor(40)\")\ncompile(s,\"o\",\"exec\"); open(\"nox_own.py\",\"w\",encoding=\"utf-8\").write(s)\nt=open(\"nox_loop.py\",encoding=\"utf-8\").read()\na='rec.get(\"status\") == \"OWN_UNTESTED\" and \"canon\" not in rec:'\nif 'and not left:' not in t:\n    assert t.count(a)==1; t=t.replace(a,a[:-1]+' and not left:')\n    compile(t,\"l\",\"exec\"); open(\"nox_loop.py\",\"w\",encoding=\"utf-8\").write(t)\nP\ngrep -nE '\\bN\\b|ThreadPoolExecutor\\(' nox_own.py | head -5; grep -n 'and not left' nox_loop.py | cut -c1-140\na=$(find mod -name module.py | wc -l); for i in 1 2 3 4 5 6; do sleep 15; echo \"gpu $(nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader) load $(cut -d' ' -f1 /proc/loadavg) busy $(for p in 5800 5802 5805; do curl -s -m 3 127.0.0.1:$p/slots | python3 -I -c 'import json,sys;print(sum(x.get(\"is_processing\",False) for x in json.load(sys.stdin)),end=\"\")' 2>/dev/null || printf x; printf /; done)\"; done\necho \"new_in_90s $(( $(find mod -name module.py | wc -l)-a ))\"; grep -c Traceback loop.log\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\necho \"== status\"; supervisorctl status | awk '{c[$2]++} END{for(k in c) print k,c[k]}'; supervisorctl status | grep -v RUNNING | awk '{print $1,$2}'\necho \"== procs canon $(ps -eo args | grep -c '[n]ox_canon_247') own:\"; pgrep -af '[n]ox_(own|loop)' | grep python | awk '{print $1,$NF}'\npython3 -I - <<'P'\nimport sqlite3,time,json\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nfor k,x,ts in c.execute(\"select kind,text,ts from outbox order by n\"): print(k, round(time.time()-ts),\"s ago\", x[:120].replace(\"\\n\",\" \"))\nfor (v,) in c.execute(\"select v from log order by n desc limit 12\"): r=json.loads(v); print(r.get(\"kind\"), r.get(\"stage\",\"\"), r.get(\"model\",r.get(\"ready\",r.get(\"status\",\"\"))), str(r.get(\"detail\",\"\"))[:80])\nP\necho \"== webchat src\"; cat ops/web_services/run_web.py | head -30; timeout 30 grep -rlE \"full_cascade_bound\" --include=*.py --exclude-dir=node_modules --exclude-dir='venv*' --exclude-dir=repos --exclude-dir=ready --exclude-dir=own ops web webserv services svc agent staging 2>/dev/null | head\n",
   "timeout": 200,
   "ts": 1798397233
+ },
+ {
+  "id": "cl-web-1798397347",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nW=web/pkg/server/web_server.py\necho \"== web $(wc -l < $W)\"; grep -nE \"^(def|class|async def)|^    (def|async def)|/api/(chat|ask|message)|8190|generate|full_cascade|nox_bind\" $W | head -90\necho \"== bind\"; cat $(find . -maxdepth 4 -name nox_bind.py -not -path './own/*' | head -1)\necho \"== own\"; ls own | head -50; echo \"== brain\"; B=$(find . -maxdepth 4 -type d -name nox_brain | head -1); echo $B; ls $B | head; wc -l $B/approved.txt; sed -n 1,80p $B/__init__.py\n",
+  "timeout": 200,
+  "ts": 1798397347
  }
 ]
