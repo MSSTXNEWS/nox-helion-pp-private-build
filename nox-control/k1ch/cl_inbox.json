@@ -26,5 +26,12 @@
   "cmd": "cd /workspace/nox/web/pkg/server || exit 1; f=$(find /workspace/nox/web /workspace/nox/agent /workspace/nox/c300 -name 'chat_hold_8104.py' 2>/dev/null | head -1); echo $f; sed -n 1,90p $f; echo '== ws'; sed -n 20,40p web_server.py; sed -n 660,682p web_server.py; echo '== turn'; sed -n 1176,1240p chat_core.py; grep -nE 'def (run_turn|emit|push|finish|_run|run)\\b|run_turn\\(' chat_core.py | head -30",
   "timeout": 60,
   "ts": 1798336158
+ },
+ {
+  "id": "cl-turn3-1798336285",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/web/pkg/server || exit 1; ls /workspace/nox/*/chat_hold_8104.py /workspace/nox/*/*/chat_hold_8104.py 2>/dev/null; echo '== ws'; sed -n 20,40p web_server.py; sed -n 660,682p web_server.py; echo '== turn'; sed -n 1176,1240p chat_core.py; grep -nE 'def (run_turn|emit|_emit|push|finish|run)\\b|run_turn\\(' chat_core.py | head -30",
+  "timeout": 100,
+  "ts": 1798336285
  }
 ]
