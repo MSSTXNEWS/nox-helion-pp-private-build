@@ -5,5 +5,12 @@
   "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
   "timeout": 290,
   "ts": 1798390367
+ },
+ {
+  "id": "cl-can-1798390730",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own\necho ---SV; supervisorctl status 2>&1 | grep -c RUNNING; supervisorctl status 2>&1 | grep -v RUNNING\necho ---HEALTH; for u in 8091/api/health 8091/api/nox/status 8190/running; do echo \"$u $(curl -s -m 8 -o /tmp/h -w '%{http_code}' http://127.0.0.1:$u) $(head -c 160 /tmp/h | tr '\\n' ' ')\"; done\necho ---CFG; head -1 /workspace/nox/nox_cascade/run/llama-swap.yaml\necho ---CASCADE; P=$(supervisorctl pid nox_cascade); A=$(tr '\\0' ' ' </proc/$P/cmdline); echo \"$A\" | cut -c1-200\nF=$(echo \"$A\" | grep -oE '/[^ ]+\\.py' | head -1); [ -z \"$F\" ] && F=\"$(readlink /proc/$P/cwd)/$(echo \"$A\" | grep -oE '[^ ]+\\.py' | head -1)\"; echo \"$F\"\nD=$(dirname \"$F\"); for k in PRIME VERITAS ALTER RoleResolver S0 S1 S2 R0 R1 A1 A2; do echo \"$k $(grep -rwl --include=*.py --include=*.json --include=*.yaml $k $D 2>/dev/null | wc -l)\"; done; grep -rnwE 'PRIME|VERITAS' --include=*.py $D 2>/dev/null | head -8 | cut -c1-170\necho ---OWN; ps -eo etime,args | grep -E 'nox_(own|mine|retry|loop)|loop.sh' | grep -v grep\npython3 -I - <<'P'\nimport json,glob,time,collections\nr=[json.load(open(f)) for f in glob.glob(\"mod/*/passport.json\")]\nn=time.time()\nprint(\"last600\",dict(collections.Counter(x[\"status\"] for x in r if x[\"at\"]>n-600)))\nprint(\"all\",dict(collections.Counter(x[\"status\"] for x in r)))\nP\ncat loop_report.json; echo; grep -c 429 work.log; tail -n 2 work.log; tail -n 2 mine.log\n",
+  "timeout": 200,
+  "ts": 1798390730
  }
 ]
