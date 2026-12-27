@@ -61,5 +61,12 @@
   "cmd": "cd /workspace/nox\npython3 -I - <<'P'\nimport sqlite3,time,json,urllib.request,subprocess\ndef tl():\n    c=sqlite3.connect(\"file:state/cascade2.db?mode=ro\",uri=True)\n    r=list(c.execute(\"select kind,ts,text from outbox where id='web-6c4919ca4307' order by n\")); c.close(); return r\nt0=1798407063.34\nfor _ in range(20):\n    r=tl()\n    if any(k in(\"FINAL\",\"HOLD\") for k,_,_ in r): break\n    time.sleep(5)\nfor k,t,x in r: print(round(t-t0),k,x.split()[0] if k==\"STAGE\" else \"\")\nif not any(k in(\"FINAL\",\"HOLD\") for k,_,_ in r): print(\"final not yet, now\",round(time.time()-t0)); raise SystemExit\nfor m in [\"tpro\",\"cascade3\",\"tpro\",\"bolt\",\"tpro\"]:\n    s=time.time()\n    b=json.dumps({\"model\":m,\"messages\":[{\"role\":\"user\",\"content\":\"1\"}],\"max_tokens\":1}).encode()\n    try:\n        d=json.load(urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",b,{\"Content-Type\":\"application/json\"}),timeout=100))\n        print(\"call\",m,round(time.time()-s,1),\"s\")\n    except Exception as e: print(\"call\",m,\"err\",e,round(time.time()-s,1))\nP\n",
   "timeout": 200,
   "ts": 1798407397
+ },
+ {
+  "id": "cl-r0-1798407858",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nls nox_cascade nox_cascade/services | head -40\ngrep -rnE \"\\bR0\\b\" nox_cascade --include=*.py --exclude-dir='venv*' | grep -v \"/tests\" | head -25 | cut -c1-170\ngrep -E \"eval time|total time\" state/go_final/nox_cascade_swap.log | tail -14 | cut -c1-170\nfor m in tpro cascade3 bolt body; do echo \"$m $(curl -s -m 5 http://127.0.0.1:8190/running | grep -o \"\\\"model\\\":\\\"$m\\\"\" | head -1)\"; done\ncurl -s -m 5 http://127.0.0.1:8190/upstream/tpro/slots | python3 -I -c 'import sys,json\ntry:\n  for s in json.load(sys.stdin): print(\"tpro slot\",s[\"id\"],s.get(\"is_processing\"),s.get(\"next_token\",[{}])[0].get(\"n_decoded\") if isinstance(s.get(\"next_token\"),list) else s.get(\"n_decoded\"))\nexcept Exception as e: print(e)' &\nwait\n",
+  "timeout": 200,
+  "ts": 1798407858
  }
 ]
