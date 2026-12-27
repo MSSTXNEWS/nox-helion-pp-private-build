@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-e2e-1798396730",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\npython3 -I - <<'P'\nimport sys,time; sys.path.insert(0,\".\"); import nox_bind as b\nprint(\"alive\",b.alive()); b.ask(\"test-cl-1\",\"Проверка каскада: назови два способа ускорить сайт. Коротко.\"); t=time.time()\nseen=0\nwhile time.time()-t<150:\n    a=b.answers(\"test-cl-1\",seen)\n    for n,k,x in a: seen=n; print(round(time.time()-t,1),\"s OUT\",k,x[:250].replace(\"\\n\",\" \"))\n    if any(k not in (\"PRELIMINARY\",\"STAGE\") for n,k,x in a): break\n    time.sleep(3)\nP\npython3 -I - <<'P'\nimport sqlite3,json\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nrows=[json.loads(v) for (v,) in c.execute(\"select v from log order by n\")]\nt0=rows[0][\"ts\"] if rows else 0\nfor r in rows[-25:]: print(round(r[\"ts\"]-t0,1), r.get(\"kind\"), r.get(\"stage\",\"\"), r.get(\"model\",r.get(\"ready\",r.get(\"status\",\"\"))), str(r.get(\"detail\",\"\"))[:90])\nP\necho \"== webchat\"; grep -nE \"import|backend|fast|127\\.0\\.0\\.1:[0-9]+\" /workspace/nox/ops/web_services/run_web.py | head -15 | cut -c1-150\n",
-  "timeout": 200,
-  "ts": 1798396730
- },
- {
   "id": "cl-e2f-1798396932",
   "type": "sh",
   "cmd": "cd /workspace/nox\npython3 -I - <<'P'\nimport sqlite3,json,time\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nfor n,k,x,ts in c.execute(\"select n,kind,text,ts from outbox order by n\"): print(k, round(time.time()-ts), \"s ago\", x[:200].replace(\"\\n\",\" \"))\nrows=[json.loads(v) for (v,) in c.execute(\"select v from log order by n\")]\nfor r in rows[-20:]: print(round(r[\"ts\"]-rows[0][\"ts\"],1), r.get(\"kind\"), r.get(\"stage\",\"\"), r.get(\"model\",r.get(\"ready\",r.get(\"status\",\"\"))), str(r.get(\"detail\",\"\"))[:90])\nP\nps -eo args | grep -oE '[n]ox_cascade/(tpro|cascade3|body)\\.gguf'\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\ncp -n advisors.py advisors.py.bak_noprose\npython3 -I - <<'P'\np=\"/workspace/nox/nox_cascade/services/advisors.py\"; s=open(p).read()\nR=[('легко допустить в ответе на этот вопрос. Кратко.','легко допустить в ответе на этот вопрос. Только тезисы или код, без прозы.'),\n   ('готовых решений по вопросу. Кратко.','готовых решений по вопросу. Только тезисы или код, без прозы.'),\n   ('что важнее всего в ответе.','что важнее всего в ответе. Без прозы.'),\n   ('def start(req_id, request, control):','def _lib(box, request):\\n    try:\\n        import sys\\n        sys.path.append(\"/workspace/nox/own\")\\n        import nox_lib\\n        t = nox_lib.lookup(request, 600)\\n        if t: box[\"код\"] = t\\n    except Exception:\\n        pass\\n\\ndef start(req_id, request, control):'),\n   ('    for a in ADVISERS:\\n','    threading.Thread(target=_lib, args=(box, request), daemon=True).start()\\n    for a in ADVISERS:\\n')]\nfor a,b in R:\n    if b not in s:\n        assert s.count(a)==1, a\n        s=s.replace(a,b)\nopen(p,\"w\").write(s); print(\"patched\")\nP\n/workspace/nox/nox_cascade/venv_cascade/bin/python -m py_compile advisors.py 2>/dev/null && echo syntax ok || python3 -m py_compile advisors.py && echo syntax ok2\npython3 -I - <<'P'\nimport sqlite3,time,json\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nfor k,x,ts in c.execute(\"select kind,text,ts from outbox where id='test-cl-1' and kind!='STAGE' order by n\"): print(k, round(time.time()-ts),\"s ago\", x[:200].replace(\"\\n\",\" \"))\nfor (s,) in c.execute(\"select text from outbox where id='test-cl-1' and kind='STAGE' order by n\"): print(s.split()[0], end=\" \")\nprint()\nfor (v,) in c.execute(\"select v from log where v like '%advisors%' order by n desc limit 2\"): print(v[:200])\nP\n",
   "timeout": 200,
   "ts": 1798397630
+ },
+ {
+  "id": "cl-st-1798397670",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\npython3 -I - <<'P'\nimport sqlite3,time,json\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nfor (v,) in c.execute(\"select v from log order by n desc limit 8\"): r=json.loads(v); print(round(time.time()-r.pop(\"ts\")), str(r)[:220])\nfor (v,) in c.execute(\"select v from tasks where id='test-cl-1'\"): t=json.loads(v); print(\"state\",t.get(\"state\"),sorted(t))\nP\ncurl -s -m 5 127.0.0.1:8190/running; echo\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\ntail -5 state/go_final/nox_cascade.log | cut -c1-250\n",
+  "timeout": 200,
+  "ts": 1798397670
  }
 ]
