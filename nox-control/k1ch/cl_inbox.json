@@ -54,5 +54,12 @@
   "cmd": "cd /workspace/nox/own; sleep 90\npython3 - <<'P'\nimport glob,os,json,collections\nf=glob.glob(\"mod/*/passport.json.first\"); m=[x for x in f if not os.path.exists(x[:-6])]\nprint(\"first\",len(f),\"missing\",len(m),\"owner_missing\",sum(1 for x in m if \"/owner__\" in x))\nr=[json.load(open(x)) for x in glob.glob(\"mod/*/passport.json\")]\nprint(dict(collections.Counter(x[\"status\"] for x in r)),\"improved\",sum(x.get(\"canon\")==\"v15.8_static_review\" for x in r),\"kept\",sum(x.get(\"canon\")==\"kept_v1\" for x in r))\nP\ntail -n 4 mine.log; tail -n 4 loop.log | cut -c1-200; ps -eo etime,args | grep -E 'nox_(own|mine|loop)' | grep -v grep\n",
   "timeout": 200,
   "ts": 1798391723
+ },
+ {
+  "id": "cl-adv-1798391867",
+  "type": "sh",
+  "cmd": "for s in advisors_svc nox_cascade; do p=$(supervisorctl pid $s); echo \"== $s $p $(readlink /proc/$p/cwd) :: $(tr '\\0' ' ' </proc/$p/cmdline)\"; ss -ltnp 2>/dev/null | grep \"pid=$p,\" | awk '{print $4}'; done\ngrep -A8 'program:advisors_svc' /etc/supervisor/conf.d/*.conf /etc/supervisor/*.conf 2>/dev/null | grep -E 'command|directory'\ncd /workspace/nox/nox_cascade/services; ls; echo; wc -l *.py; echo ---; cat run.py | head -60; echo ---; cat organs.py | head -90\necho ---ADV; grep -rniE 'advisor|советник|council' --include=*.py . | head -20 | cut -c1-180\n",
+  "timeout": 200,
+  "ts": 1798391867
  }
 ]
