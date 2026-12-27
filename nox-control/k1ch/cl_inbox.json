@@ -33,5 +33,12 @@
   "cmd": "cd /workspace/nox\ntouch state/web_cascade.on && echo flag on\npython3 -I - <<'P'\nimport json,glob,os,time,re\ns=open(\"web/pkg/server/chat_core.py\").read()\nm=re.search(r\"^STATE\\s*=.*$\",s,re.M); print(m.group(0) if m else \"no STATE\")\nfs=[f for d in (\"state\",\"web\",\"data\",\"webserve\") for f in glob.glob(d+\"/**/web_conv/*.json\",recursive=True)]\ndirs={}\nfor f in fs: dirs[os.path.dirname(f)]=dirs.get(os.path.dirname(f),0)+1\nprint(dirs)\nfs=sorted([f for f in fs if not os.path.basename(f).startswith((\"qa-\",\"rv-\"))],key=os.path.getmtime,reverse=True)\nn=0\nfor f in fs:\n    try: ms=json.load(open(f))[\"messages\"]\n    except Exception: continue\n    prev=None\n    for x in ms[-6:]:\n        if x.get(\"role\")==\"assistant\" and prev:\n            print(time.strftime(\"%d %H:%M\",time.localtime(x.get(\"ts\",0))), x.get(\"backend\"), \"sec=%.0f\"%(x.get(\"ts\",0)-prev), \"len=%d\"%len(str(x.get(\"content\"))), x.get(\"status\"))\n            n+=1\n        prev=x.get(\"ts\",0)\n    if n>=30: break\nP\necho \"== swarm\"; cat own/REVIEW_MODEL; ls own/BODY_WORKS; grep -nE \"^ *(body|tpro|cascade3|bolt|elastic|groups)|swap:|members|-c \" /workspace/nox/nox_cascade/run/llama-swap.yaml.bak_swarm | cut -c1-200 | head -30\nnvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader\n",
   "timeout": 200,
   "ts": 1798406096
+ },
+ {
+  "id": "cl-mem-1798406948",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ntouch own/PAUSE && echo rewrite paused\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=', ' read -r p m u; do echo \"$m MiB $(tr '\\0' ' ' < /proc/$p/cmdline | grep -oE '[a-z0-9_]+\\.gguf|-c [0-9]+|-np [0-9]+' | tr '\\n' ' ')\"; done\ncat nox_cascade/run/llama-swap.yaml\ngrep -rhiE \"(tpro|bolt|cascade3|body).{0,60}(GiB|GB|MiB|vram)\" nox_cascade --include=*.py --include=*.yaml --include=*.json --include=*.md --exclude-dir='venv*' 2>/dev/null | head -12\ngrep -hE \"model buffer size|general.name|compute buffer size|KV buffer size\" state/go_final/*swap*.log nox_cascade/run/*.log 2>/dev/null | tail -30\nls state/go_final/ | head -20\n",
+  "timeout": 200,
+  "ts": 1798406948
  }
 ]
