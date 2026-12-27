@@ -91,6 +91,40 @@ def stats():
     for p in passports(): s[p["status"]] = s.get(p["status"], 0) + 1
     return s
 
+DOMAINS = [("memory", "memor|recall|remember|context|cache|store"), ("search", "search|retriev|index|rank|query|crawl|scrap"),
+ ("planning", "plan|task|schedul|workflow|orchestrat|rout|queue|dispatch"), ("code", "code|compil|ast|lint|diff|patch|git|refactor|debug"),
+ ("models", "model|llm|prompt|token|infer|embed|train|quant"), ("guard", "secur|sandbox|valid|sanit|guard|permission|audit|verify"),
+ ("speed", "fast|speed|optim|parallel|batch|async|compress|benchmark"), ("agents", "agent|swarm|tool|skill|mcp|chat")]
+
+def brain():
+    """One package, direct calls, no bus. Modules are loaded only when listed in approved.txt."""
+    base = OWN + "/nox_brain"; seen = set(); index = {}
+    for p in sorted(passports(), key=lambda x: x["id"]):
+        if p["status"] != "OWN_UNTESTED": continue
+        code = open(os.path.join(OWN, "mod", p["id"], "module.py")).read()
+        key = ast.dump(ast.parse(code))
+        if key in seen: continue
+        seen.add(key)
+        text = (p.get("capability", "") + " " + p["id"]).lower()
+        dom = next((d for d, rx in DOMAINS if re.search(rx, text)), "other")
+        mod = "c_" + re.sub(r"\W", "_", p["id"]).lower()
+        os.makedirs(base + "/" + dom, exist_ok=True)
+        open(base + "/" + dom + "/__init__.py", "a").close()
+        open(base + "/" + dom + "/" + mod + ".py", "w").write("# source: %s @ %s, license: %s\n%s" % (p["source"], p.get("commit"), p.get("license"), code))
+        index[dom + "." + mod] = p.get("capability", "")
+    os.makedirs(base, exist_ok=True)
+    open(base + "/__init__.py", "w").write(
+        '"""NOX brain: one package. find(words) lists capabilities, load(name) imports an approved one."""\n'
+        "import importlib, json, os\n_D = os.path.dirname(__file__)\n"
+        "INDEX = json.load(open(os.path.join(_D, 'index.json')))\n\n"
+        "def find(q):\n    w = q.lower().split()\n    return [(n, c) for n, c in INDEX.items() if all(x in (n + ' ' + c).lower() for x in w)]\n\n"
+        "def load(name):\n    ok = open(os.path.join(_D, 'approved.txt')).read().split()\n"
+        "    if name not in ok:\n        raise PermissionError(name + ' is not approved')\n"
+        "    return importlib.import_module(__name__ + '.' + name)\n")
+    json.dump(index, open(base + "/index.json", "w"), ensure_ascii=False, indent=0)
+    open(base + "/approved.txt", "a").close()
+    return len(index)
+
 def serve():
     sys.path.insert(0, ROOT + "/accel")
     from nox_codec import bus, codec
@@ -115,6 +149,10 @@ if __name__ == "__main__":
     elif mode == "work":
         rows = list(csv.DictReader(open(READY + "/INSTALL.tsv", errors="replace"), delimiter="\t", quoting=csv.QUOTE_NONE))
         rows.sort(key=lambda r: r["type"] not in ("python", "skill", "python-req"))
-        with ThreadPoolExecutor(N) as ex: list(ex.map(one, rows))
+        with ThreadPoolExecutor(N) as ex:
+            for i, _ in enumerate(ex.map(one, rows), 1):
+                if i % 25 == 0: brain()
+        print("BRAIN", brain())
         print("DONE", stats())
+    elif mode == "brain": print(brain())
     else: print(stats())
