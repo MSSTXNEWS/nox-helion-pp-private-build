@@ -61,5 +61,12 @@
   "cmd": "cd /workspace/nox/ready || exit 1; ls -l get.sh list.txt | awk '{print $5,$9}'; if ! pgrep -f '^bash /workspace/nox/ready/get.sh' >/dev/null; then echo RESTART; setsid -f nice -n 19 bash /workspace/nox/ready/get.sh >> get.log 2>&1 < /dev/null; fi; sleep 20; echo; grep -c '^OK ' get.log; grep -cE '^(FAIL|NOSPACE) ' get.log; tail -n 2 get.log | cut -c1-100; tail -n 2 ../state/go_final/journal.log; find ../state/go_final -name '*.done' -newermt '-60 min' -printf '%f '; echo; pgrep -af 'measure_flags|k1_owner' | cut -c1-90 | head -3",
   "timeout": 120,
   "ts": 1798377553
+ },
+ {
+  "id": "cl-pr-1798377945",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/ready || exit 1; B=https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/6b3699141cf5ad929770d08bc6258de40f0ddd69/nox-control/k1ch; curl -fsSL $B/prepare.py -o prepare.py && echo 'e129f000f56f811e79e2bbccc87f87b6afc8627be145f5ed5f89dd934256a8fd  prepare.py' | sha256sum -c - && curl -fsSL $B/catalog.tsv -o catalog.tsv || exit 1\nprintf '%s\\n' \"while pgrep -f '^bash /workspace/nox/ready/get.sh' >/dev/null; do sleep 30; done\" \"nice -n 19 python3 -I /workspace/nox/ready/prepare.py\" > prep.sh\nsetsid -f bash prep.sh > prep.log 2>&1 < /dev/null\nsleep 40; grep -c '^OK ' get.log; grep -cE '^(FAIL|NOSPACE) ' get.log; grep -E 'DONE' get.log; cat SUMMARY.json 2>/dev/null; echo; tail -n 3 prep.log | cut -c1-300; df -BG --output=avail /workspace | tail -1; tail -n 3 ../state/go_final/journal.log | cut -c1-200; find ../state/go_final -name '*.done' -newermt '-60 min' -printf '%f '; echo; pgrep -af '^bash k1_owner' ",
+  "timeout": 150,
+  "ts": 1798377945
  }
 ]
