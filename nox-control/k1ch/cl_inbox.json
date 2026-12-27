@@ -40,5 +40,12 @@
   "cmd": "cd /workspace/nox; tail -n 6 state/go_final/journal.log 2>/dev/null; pgrep -af 'measure_flags|k1_owner|k1_extras' | cut -c1-160 | head; echo ---SRC; for d in src llama.new unhold_src donors_ref t-search-harness pkg pkg_git vendor/claude-cookbooks vendor/openai-cookbook vendor/openai-agents-python vendor/optillm vendor/praxis vendor/skills vendor/drive_2026-11-23 runtime/stable-diffusion.cpp; do [ -e $d ] || continue; s=$(du -sh $d | cut -f1); run=$(ps -eo args | grep -F \"/workspace/nox/$d/\" | grep -vc grep); ref=$(grep -lsF \"/workspace/nox/$d/\" /etc/supervisor/conf.d/*.conf nox_cascade/run/*.yaml bin/*.sh | wc -l); ln=$(find venv* bin runners runtime -maxdepth 5 -type l -lname \"*/nox/$d/*\" 2>/dev/null | wc -l); pth=$(grep -lsF \"/workspace/nox/$d\" venv*/lib/python*/site-packages/*.pth | wc -l); echo \"$d size=$s proc=$run cfg=$ref link=$ln pth=$pth\"; done",
   "timeout": 200,
   "ts": 1798373363
+ },
+ {
+  "id": "cl-st-1798374191",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; tail -n 4 state/go_final/journal.log; pgrep -af 'measure_flags|k1_owner' | cut -c1-120 | head -4; find state -name '*.done' -newermt '-70 min' -printf '%f ' ; echo; ls -t state/go_final | head -6; nproc; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
+  "timeout": 120,
+  "ts": 1798374191
  }
 ]
