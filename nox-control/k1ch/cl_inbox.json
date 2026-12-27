@@ -1,79 +1,9 @@
 [
  {
-  "id": "cl-dl-1798374783",
+  "id": "cl-k1-h-1798378642",
   "type": "sh",
-  "cmd": "mkdir -p /workspace/nox/coder && cd /workspace/nox/coder && cat > dl.sh <<'S'\nset -u\nC=/workspace/nox/coder; export TMPDIR=$C/tmp PIP_CACHE_DIR=$C/cache/pip npm_config_cache=$C/cache/npm; mkdir -p $TMPDIR; cd $C\nsay(){ echo \"$(date -u +%T) $1 $2\"; }\nvenv(){ [ -x \"$1/bin/pip\" ] || python3 -m venv \"$1\"; }\nvenv $C/aider; $C/aider/bin/pip -q install aider-chat && $C/aider/bin/aider --version && say OK aider || say FAIL aider\nnpm install -q --prefix $C/opencode opencode-ai && $C/opencode/node_modules/.bin/opencode --version && say OK opencode || say FAIL opencode\npython3 -V; venv $C/openhands; $C/openhands/bin/pip -q install openhands && say OK openhands || say FAIL openhands\nmkdir -p goose && curl -fsSL https://github.com/block/goose/releases/download/stable/goose-x86_64-unknown-linux-gnu.tar.bz2 | tar -xj -C goose && say OK goose || say FAIL goose\nV=/workspace/nox/venv_extras; for p in zstandard llguidance nats-py iceoryx2 llmlingua; do $V/bin/pip -q install $p && say OK $p || say FAIL $p; done\n/workspace/nox/venv_hf/bin/hf download RedHatAI/Qwen3-30B-A3B-Instruct-2507-speculator.eagle3 --local-dir /workspace/nox/state/eagle3/draft && say OK eagle3 || say FAIL eagle3\nsay DONE all\nS\npgrep -f 'coder/dl.sh' >/dev/null || nohup nice -n 19 bash /workspace/nox/coder/dl.sh > /workspace/nox/coder/dl.log 2>&1 &\nsleep 100; grep -E ' (OK|FAIL|DONE) |^Python|ERROR' /workspace/nox/coder/dl.log | cut -c1-200 | tail -30",
-  "timeout": 180,
-  "ts": 1798374783
- },
- {
-  "id": "cl-dl2-1798374958",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/coder; test -s dl.sh || exit 1; pgrep -f '^bash /workspace/nox/coder/dl.sh' >/dev/null || nohup nice -n 19 bash /workspace/nox/coder/dl.sh > dl.log 2>&1 < /dev/null & sleep 150; grep -E ' (OK|FAIL|DONE) |^Python|ERROR' /workspace/nox/coder/dl.log | cut -c1-200 | tail -30; echo ---; tail -n 3 /workspace/nox/coder/dl.log | cut -c1-200",
-  "timeout": 230,
-  "ts": 1798374958
- },
- {
-  "id": "cl-dl3-1798375177",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/coder; openhands/bin/pip show openhands openhands-ai 2>/dev/null | grep -E '^(Name|Version|Summary)'; ls openhands/bin | grep -i hands; ls -l goose; goose/goose --version; aider/bin/aider --version; node -v; grep -iE 'npm (err|ERR)|engine' dl.log | head -5; ls opencode/node_modules/.bin 2>/dev/null; du -sh /workspace/nox/state/eagle3/draft; ls /workspace/nox/state/eagle3/draft",
-  "timeout": 120,
-  "ts": 1798375177
- },
- {
-  "id": "cl-dl4-1798375287",
-  "type": "sh",
-  "cmd": "C=/workspace/nox/coder; cd $C; export TMPDIR=$C/tmp PIP_CACHE_DIR=$C/cache/pip UV_CACHE_DIR=$C/cache/uv UV_PYTHON_INSTALL_DIR=$C/python UV_TOOL_DIR=$C/uvtools UV_TOOL_BIN_DIR=$C/bin\npython3 -m venv uv && uv/bin/pip -q install uv\ntimeout 170 nice -n 19 uv/bin/uv tool install --python 3.12 openhands 2>&1 | tail -n 4; ls bin; timeout 30 bin/openhands --version 2>&1 | tail -n 2\nmkdir -p opencode-bin && curl -fsSL https://github.com/sst/opencode/releases/latest/download/opencode-linux-x64.tar.gz | tar -xz -C opencode-bin; ls opencode-bin; timeout 30 opencode-bin/opencode --version",
-  "timeout": 280,
-  "ts": 1798375287
- },
- {
-  "id": "cl-dl5-1798375444",
-  "type": "sh",
-  "cmd": "C=/workspace/nox/coder; cd $C; export TMPDIR=$C/tmp UV_CACHE_DIR=$C/cache/uv UV_PYTHON_INSTALL_DIR=$C/python UV_TOOL_DIR=$C/uvtools UV_TOOL_BIN_DIR=$C/bin\ntimeout 150 nice -n 19 uv/bin/uv tool install --force --python 3.12 --with authlib openhands 2>&1 | tail -n 2; timeout 60 bin/openhands --version 2>&1 | tail -n 4; grep -E '^L|== ' /workspace/nox/state/go_final/journal.log | tail -n 1; find /workspace/nox/state/go_final -name '*.done' -newermt '-30 min' -printf '%f ' ",
-  "timeout": 260,
-  "ts": 1798375444
- },
- {
-  "id": "cl-ant-1798375589",
-  "type": "sh",
-  "cmd": "C=/workspace/nox/coder; mkdir -p $C/anthropic $C/tmp; cd $C/anthropic; export TMPDIR=$C/tmp npm_config_cache=$C/cache/npm\nfor r in anthropic-experimental/sandbox-runtime anthropics/defending-code-reference-harness anthropics/claude-agent-sdk-python anthropics/claude-quickstarts anthropics/skills anthropics/claude-cookbooks; do n=${r##*/}; [ -d $n ] || timeout 60 git clone -q --depth 1 https://github.com/$r $n; echo \"$n $(git -C $n log -1 --format='%h %cs' 2>/dev/null || echo FAIL)\"; done\nV=$(curl -fsSL https://nodejs.org/dist/index.json | python3 -c 'import sys,json;print(next(x[\"version\"] for x in json.load(sys.stdin) if x[\"version\"].startswith(\"v22.\")))'); cd $C; F=node-$V-linux-x64.tar.xz\ncurl -fsSLO https://nodejs.org/dist/$V/$F && curl -fsSL https://nodejs.org/dist/$V/SHASUMS256.txt | grep \" $F\\$\" | sha256sum -c - && tar -xJf $F && rm -f $F && export PATH=$C/node-$V-linux-x64/bin:$PATH && nice npm install -q --prefix $C/srt @anthropic-ai/sandbox-runtime >/dev/null && echo \"node $(node -v) srt $($C/srt/node_modules/.bin/srt --version)\"\nwhich bwrap socat rg; bwrap --ro-bind / / --unshare-net true 2>&1 | head -2; echo bwrap_rc=$?",
-  "timeout": 280,
-  "ts": 1798375589
- },
- {
-  "id": "cl-rd-1798377291",
-  "type": "sh",
-  "cmd": "mkdir -p /workspace/nox/ready && cd /workspace/nox/ready && curl -fsSL https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/d3966f8f654ca1c86f3323c8615f0c12fd073cab/nox-control/k1ch/ready_list.txt -o list.txt && echo '8384de0d515a47ca9fd7dc0d8704593eeea5cc30f8ec4b0f279da146e270a288  list.txt' | sha256sum -c - || exit 1\ncat > get.sh <<'S'\ncd /workspace/nox/ready\nwhile pgrep -f '^python3 [^ ]*measure_flags' >/dev/null; do sleep 60; done\necho \"$(date -u +%T) START\"\none(){ r=$1; d=repos/${r%/*}__${r#*/}; [ -d \"$d/.git\" ] && return 0\n  [ \"$(df --output=avail -BG /workspace | tail -1 | tr -dc 0-9)\" -ge 80 ] || { echo \"NOSPACE $r\"; return 0; }\n  GIT_LFS_SKIP_SMUDGE=1 GIT_TERMINAL_PROMPT=0 timeout 300 git clone -q --depth 1 --single-branch https://github.com/$r \"$d\" 2>/dev/null && echo \"OK $r $(git -C $d rev-parse HEAD)\" || echo \"FAIL $r\"; }\nexport -f one; mkdir -p repos\nxargs -P 6 -I{} bash -c 'one \"$1\"' _ {} < list.txt\necho \"$(date -u +%T) DONE\"\nS\npgrep -f '^bash /workspace/nox/ready/get.sh' >/dev/null || nohup nice -n 19 bash /workspace/nox/ready/get.sh > get.log 2>&1 < /dev/null &\nsleep 5; cat get.log; grep -c . list.txt; tail -n 3 /workspace/nox/state/go_final/journal.log; find /workspace/nox/state/go_final -name '*.done' -newermt '-60 min' -printf '%f '; echo; pgrep -af 'measure_flags|k1_owner' | cut -c1-90 | head -3; ps -eo args | grep -o '[l]lama-server.*-m [^ ]*' | sed 's#.*/##' | head",
-  "timeout": 180,
-  "ts": 1798377291
- },
- {
-  "id": "cl-rd2-1798377553",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/ready || exit 1; ls -l get.sh list.txt | awk '{print $5,$9}'; if ! pgrep -f '^bash /workspace/nox/ready/get.sh' >/dev/null; then echo RESTART; setsid -f nice -n 19 bash /workspace/nox/ready/get.sh >> get.log 2>&1 < /dev/null; fi; sleep 20; echo; grep -c '^OK ' get.log; grep -cE '^(FAIL|NOSPACE) ' get.log; tail -n 2 get.log | cut -c1-100; tail -n 2 ../state/go_final/journal.log; find ../state/go_final -name '*.done' -newermt '-60 min' -printf '%f '; echo; pgrep -af 'measure_flags|k1_owner' | cut -c1-90 | head -3",
-  "timeout": 120,
-  "ts": 1798377553
- },
- {
-  "id": "cl-pr-1798377945",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/ready || exit 1; B=https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/6b3699141cf5ad929770d08bc6258de40f0ddd69/nox-control/k1ch; curl -fsSL $B/prepare.py -o prepare.py && echo 'e129f000f56f811e79e2bbccc87f87b6afc8627be145f5ed5f89dd934256a8fd  prepare.py' | sha256sum -c - && curl -fsSL $B/catalog.tsv -o catalog.tsv || exit 1\nprintf '%s\\n' \"while pgrep -f '^bash /workspace/nox/ready/get.sh' >/dev/null; do sleep 30; done\" \"nice -n 19 python3 -I /workspace/nox/ready/prepare.py\" > prep.sh\nsetsid -f bash prep.sh > prep.log 2>&1 < /dev/null\nsleep 40; grep -c '^OK ' get.log; grep -cE '^(FAIL|NOSPACE) ' get.log; grep -E 'DONE' get.log; cat SUMMARY.json 2>/dev/null; echo; tail -n 3 prep.log | cut -c1-300; df -BG --output=avail /workspace | tail -1; tail -n 3 ../state/go_final/journal.log | cut -c1-200; find ../state/go_final -name '*.done' -newermt '-60 min' -printf '%f '; echo; pgrep -af '^bash k1_owner' ",
-  "timeout": 150,
-  "ts": 1798377945
- },
- {
-  "id": "cl-mac-1798378115",
-  "type": "sh",
-  "cmd": "mkdir -p /workspace/nox/bin && cd /workspace/nox/bin || exit 1; [ -e nox-dl ] && cp nox-dl nox-dl.bak.$(date +%s)\ncat > nox-dl <<'S'\n#!/usr/bin/env bash\n# ПРАВИЛО ВЛАДЕЛЬЦА 27.12: загрузка всегда в 100 параллельных потоков. Использование: nox-dl СПИСОК [ПАПКА]\n# строка списка: owner/repo (git) или http(s) URL (aria2c). Ничего не устанавливает и не запускает.\nset -u\nexport P=${NOX_DL_STREAMS:-100} D=${2:-/workspace/nox/ready/repos} MIN=${NOX_DL_MIN_FREE_GB:-80}\nL=$(realpath \"$1\") || exit 1; mkdir -p \"$D\"\none(){ r=$1\n  [ \"$(df --output=avail -BG \"$D\" | tail -1 | tr -dc 0-9)\" -ge \"$MIN\" ] || { echo \"NOSPACE $r\"; return 0; }\n  case \"$r\" in\n   http*) aria2c -q -c -x16 -s16 --auto-file-renaming=false -d \"$D\" \"$r\" && echo \"OK $r\" || echo \"FAIL $r\";;\n   */*) d=$D/${r%/*}__${r#*/}; [ -d \"$d/.git\" ] && return 0\n        GIT_LFS_SKIP_SMUDGE=1 GIT_TERMINAL_PROMPT=0 timeout 600 git clone -q --depth 1 --single-branch \"https://github.com/$r\" \"$d\" 2>/dev/null && echo \"OK $r\" || echo \"FAIL $r\";;\n  esac; }\nexport -f one\ngrep -vE '^\\s*(#|$)' \"$L\" | xargs -P \"$P\" -I{} bash -c 'one \"$1\"' _ {}\necho \"$(date -u +%T) DONE\"\nS\nchmod +x nox-dl; bash -n nox-dl || exit 1\ncd /workspace/nox/ready; tac list.txt > list_rev.txt; setsid -f bash /workspace/nox/bin/nox-dl /workspace/nox/ready/list_rev.txt > get100.log 2>&1 < /dev/null\nsleep 45; echo old=$(grep -c '^OK ' get.log) new=$(grep -c '^OK ' get100.log) fail=$(cat get.log get100.log | grep -c '^FAIL ') nospace=$(cat get.log get100.log | grep -c '^NOSPACE '); ls repos | wc -l; df -BG --output=avail /workspace | tail -1; grep DONE get.log get100.log; tail -n 1 ../state/go_final/journal.log",
-  "timeout": 150,
-  "ts": 1798378115
- },
- {
-  "id": "cl-rem-1798378423",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/ready || exit 1; ls -l /workspace/nox/bin/nox-dl | awk '{print $1,$5}'; echo total=$(grep -c . list.txt) done=$(ls repos | wc -l) fail=$(cat get.log get100.log 2>/dev/null | grep -c '^FAIL ') nospace=$(cat get.log get100.log 2>/dev/null | grep -c '^NOSPACE '); grep -h DONE get.log get100.log; df -BG --output=avail /workspace | tail -1; du -sh repos 2>/dev/null | cut -f1; cat SUMMARY.json 2>/dev/null; echo; tail -n 1 ../state/go_final/journal.log",
-  "timeout": 100,
-  "ts": 1798378423
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
+  "timeout": 290,
+  "ts": 1798378642
  }
 ]
