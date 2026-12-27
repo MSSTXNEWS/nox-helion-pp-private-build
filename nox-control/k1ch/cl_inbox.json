@@ -5,5 +5,12 @@
   "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
   "timeout": 290,
   "ts": 1798394247
+ },
+ {
+  "id": "cl-bodyw-1798394439",
+  "type": "sh",
+  "cmd": "set -e\ncd /workspace/nox/own\n[ -f nox_own.py.bak_body ] || cp -p nox_own.py nox_own.py.bak_body\n[ -f llama-swap.swarm.yaml.bak_body ] || cp -p llama-swap.swarm.yaml llama-swap.swarm.yaml.bak_body\npython3 -I - <<'P'\np=\"llama-swap.swarm.yaml\"; s=open(p,encoding=\"utf-8\").read()\ndef sub(a,b):\n    global s\n    assert s.count(a)==1,(\"anchor\",a); s=s.replace(a,b)\nif \"persistent: true, members: [body]\" not in s:\n    sub(\"-c 26624 -np 3 --kv-unified\",\"-c 53248 -np 6 --kv-unified\")\n    sub(\"members: [body, tpro, cascade3, bolt]}\",\"members: [tpro, cascade3, bolt]}\\n  body: {swap: false, exclusive: false, persistent: true, members: [body]}\")\n    sub(\"# swarm first: body yields by swap (owner 27.12)\",\"# max load (owner 27.12): body stays resident and also writes code\")\n    open(p,\"w\",encoding=\"utf-8\").write(s)\nq=\"nox_own.py\"; s=open(q,encoding=\"utf-8\").read()\nif \"BODY_WORKS\" not in s:\n    i=s.index(\"    body = json.dumps({\\\"model\\\": model\")\n    s=s[:i]+'''    out_tokens = 6000\n    if model == \"CODE\" and os.path.exists(OWN + \"/BODY_WORKS\"):   # spread writing: main model (GPU) and gemma (CPU)\n        x = random.random()\n        if x < 0.2: model = \"BODY\"\n        elif x < 0.3: model, out_tokens = \"ANIMA\", 2500\n'''+s[i:]\n    sub('\"max_tokens\": 6000,','\"max_tokens\": out_tokens,')\n    s=s.replace(\"def ask(prompt, model=\\\"CODE\\\"):\",\"def ask(prompt, model=\\\"CODE\\\"):\\n    import random\",1)\n    compile(s,q,\"exec\"); open(q,\"w\",encoding=\"utf-8\").write(s)\nP\ngrep -q BODY_WORKS swarm_off.sh || sed -i 's#^rm -f /workspace/nox/own/REVIEW_MODEL$#rm -f /workspace/nox/own/REVIEW_MODEL /workspace/nox/own/BODY_WORKS#' swarm_off.sh\ngrep -n -A10 '^def ask' nox_own.py | cut -c1-120; grep -nE 'body|members|np 6' llama-swap.swarm.yaml | grep -oE '(np [0-9]+|-c [0-9]+|members.*|^[0-9]+:  body.*)'; tail -3 swarm_off.sh; grep -nE 'nox_own|ask\\(' nox_loop.py | head -5 | cut -c1-120\n",
+  "timeout": 200,
+  "ts": 1798394439
  }
 ]
