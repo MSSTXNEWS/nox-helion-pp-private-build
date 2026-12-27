@@ -47,5 +47,12 @@
   "cmd": "cd /workspace/nox\ngrep -hE 'command|environment|numprocs' /etc/supervisor/conf.d/nox_cascade.conf | sed -E 's/(TOKEN|KEY|SECRET|PASS[A-Z]*)=\"[^\"]*\"/\\1=\"<hidden>\"/g' | cut -c1-600\necho \"== canon engine\"; grep -l canon_247 /etc/supervisor/conf.d/*.conf | head; grep -hE 'program:|command|numprocs' $(grep -l canon_247 /etc/supervisor/conf.d/*.conf | head -3) 2>/dev/null | head\nps -eo ppid,lstart,args | grep '[n]ox_canon_247' | awk '{print $1\" \"$3\" \"$4\" \"substr($5,1,5)}' | sort | uniq -c | head -12\nps -eo pcpu,args | grep '[n]ox_canon_247' | awk '{s+=$1;n++} END{print \"engine procs\",n,\"cpu%\",s}'\necho \"== chat path\"; grep -hE '^command' /etc/supervisor/conf.d/nox_web_{server,frontend,research}.conf | cut -c1-200\ngrep -rnE \"'/api/chat|\\\"/api/chat|/api/chat|8190|chat/completions\" --include=*.py webserv web ops/nox_web8080.py 2>/dev/null | grep -v node_modules | head -12 | cut -c1-180\n",
   "timeout": 200,
   "ts": 1798396213
+ },
+ {
+  "id": "cl-cfg-1798396548",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nfor f in nox_cascade nox_canon_247_engine nox_web_server nox_web_frontend; do echo \"== $f\"; grep -hE '^(command|numprocs|environment)' /etc/supervisor/conf.d/$f.conf 2>/dev/null | sed -E 's/((TOKEN|KEY|SECRET|PASS)[A-Z_]*)=(\"[^\"]*\"|[^,]*)/\\1=<hidden>/g' | cut -c1-500; done\nps -eo ppid,pcpu,etimes,args | grep '[n]ox_canon_247' | awk '{c[$1]++; s[$1]+=$2; t[$1]=$3} END{for(p in c) print \"ppid\",p,\"n\",c[p],\"cpu%\",s[p],\"age_s\",t[p]}'\nsupervisorctl status nox_canon_247_engine | head -3\n",
+  "timeout": 200,
+  "ts": 1798396548
  }
 ]
