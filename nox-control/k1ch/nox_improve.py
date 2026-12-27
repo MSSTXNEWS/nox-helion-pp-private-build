@@ -76,8 +76,7 @@ if __name__ == "__main__":
     mode = sys.argv[1] if sys.argv[1:] else "status"
     if mode == "run":
         if not paras: sys.exit("no canon")
-        with ThreadPoolExecutor(6) as ex: list(ex.map(one, list(o.passports())))
-            list(ex.map(grow_one, rows()))
+        with ThreadPoolExecutor(6) as ex: list(ex.map(one, list(o.passports()))); list(ex.map(grow_one, rows()))
         print("BRAIN", o.brain())
     elif mode == "rollback":
         d = o.OWN + "/mod/" + re.sub(r"[^\w.\-]", "", sys.argv[2]); os.replace(d + "/module.py.v1", d + "/module.py"); print("rolled back", o.brain())
