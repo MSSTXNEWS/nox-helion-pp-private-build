@@ -33,5 +33,12 @@
   "cmd": "pgrep -af '^bash k1_owner' | head -3; find /workspace/nox/state -name '*.done' -printf '%f ' ; echo; L=$(find /workspace/nox/state/go_final -name '*.log' -printf '%T@ %p\\n' | sort -n | tail -1 | cut -d' ' -f2); tail -n 8 \"$L\"; echo ---DIRS; du -sh /workspace/nox/* /workspace/* 2>/dev/null | sort -h | tail -30; echo ---GIT; find /workspace -maxdepth 4 -name .git -type d 2>/dev/null | sed 's#/.git##' | head -60; echo ---ARCH; find /workspace -maxdepth 4 \\( -name '*.tar.gz' -o -name '*.zip' -o -name '*.tgz' \\) -printf '%s %p\\n' 2>/dev/null | head -40; echo ---BIN; command -v aider openhands opencode goose llama-server llama-swap node npm; supervisorctl status | awk '{print $1,$2}' ",
   "timeout": 200,
   "ts": 1798373267
+ },
+ {
+  "id": "cl-src-1798373363",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; tail -n 6 state/go_final/journal.log 2>/dev/null; pgrep -af 'measure_flags|k1_owner|k1_extras' | cut -c1-160 | head; echo ---SRC; for d in src llama.new unhold_src donors_ref t-search-harness pkg pkg_git vendor/claude-cookbooks vendor/openai-cookbook vendor/openai-agents-python vendor/optillm vendor/praxis vendor/skills vendor/drive_2026-11-23 runtime/stable-diffusion.cpp; do [ -e $d ] || continue; s=$(du -sh $d | cut -f1); run=$(ps -eo args | grep -F \"/workspace/nox/$d/\" | grep -vc grep); ref=$(grep -lsF \"/workspace/nox/$d/\" /etc/supervisor/conf.d/*.conf nox_cascade/run/*.yaml bin/*.sh | wc -l); ln=$(find venv* bin runners runtime -maxdepth 5 -type l -lname \"*/nox/$d/*\" 2>/dev/null | wc -l); pth=$(grep -lsF \"/workspace/nox/$d\" venv*/lib/python*/site-packages/*.pth | wc -l); echo \"$d size=$s proc=$run cfg=$ref link=$ln pth=$pth\"; done",
+  "timeout": 200,
+  "ts": 1798373363
  }
 ]
