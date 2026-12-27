@@ -40,5 +40,12 @@
   "cmd": "echo \"== CPU top\"; ps -eo pcpu,pmem,args --sort=-pcpu | head -12 | sed -E 's#/workspace/nox/##g' | cut -c1-110\necho \"== dup counts\"; ps -eo args | grep -oE '[n]ox_[a-z0-9_]+\\.py( [a-z]+)?' | sort | uniq -c | sort -rn | head -12\ncd /workspace/nox/nox_cascade/services; echo \"== adapter\"; sed -n '/^def main/,$p;/^def build\\|^def env/,+25p' adapter.py | head -60\necho \"== log\"; f=$(grep -h stdout_logfile /etc/supervisor/conf.d/nox_cascade.conf | head -1 | cut -d= -f2); echo $f; tail -8 $f | cut -c1-200\n",
   "timeout": 200,
   "ts": 1798396121
+ },
+ {
+  "id": "cl-chat-1798396213",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ngrep -hE 'command|environment|numprocs' /etc/supervisor/conf.d/nox_cascade.conf | sed -E 's/(TOKEN|KEY|SECRET|PASS[A-Z]*)=\"[^\"]*\"/\\1=\"<hidden>\"/g' | cut -c1-600\necho \"== canon engine\"; grep -l canon_247 /etc/supervisor/conf.d/*.conf | head; grep -hE 'program:|command|numprocs' $(grep -l canon_247 /etc/supervisor/conf.d/*.conf | head -3) 2>/dev/null | head\nps -eo ppid,lstart,args | grep '[n]ox_canon_247' | awk '{print $1\" \"$3\" \"$4\" \"substr($5,1,5)}' | sort | uniq -c | head -12\nps -eo pcpu,args | grep '[n]ox_canon_247' | awk '{s+=$1;n++} END{print \"engine procs\",n,\"cpu%\",s}'\necho \"== chat path\"; grep -hE '^command' /etc/supervisor/conf.d/nox_web_{server,frontend,research}.conf | cut -c1-200\ngrep -rnE \"'/api/chat|\\\"/api/chat|/api/chat|8190|chat/completions\" --include=*.py webserv web ops/nox_web8080.py 2>/dev/null | grep -v node_modules | head -12 | cut -c1-180\n",
+  "timeout": 200,
+  "ts": 1798396213
  }
 ]
