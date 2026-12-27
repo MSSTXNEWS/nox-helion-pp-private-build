@@ -5,5 +5,12 @@
   "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
   "timeout": 290,
   "ts": 1798335464
+ },
+ {
+  "id": "cl-web-1798335946",
+  "type": "sh",
+  "cmd": "cd /workspace/nox || exit 1; echo '== searx'; pgrep -af searx | head -3; ss -ltnp 2>/dev/null | grep -E ':(8888|8080|8091|8092|8190|8199|8200)\\b'; grep -rhoE 'https?://127.0.0.1:[0-9]+[^\"'\\'' ]*searx[^\"'\\'' ]*' config web/pkg/server 2>/dev/null | sort -u | head -3; echo '== web'; ls web/pkg/server | head -40; grep -nE '/api/turn|^def (route|turn|stream)|^class |8104|8110|8200|BACKEND|UPSTREAM|urlopen' web/pkg/server/web_server.py web/pkg/server/chat_core.py | head -60; echo '== sv'; supervisorctl status | grep -E 'web|swap|cascade|searx' ; echo '== build'; llama-server --version 2>&1 | head -2; free -g | head -2",
+  "timeout": 120,
+  "ts": 1798335946
  }
 ]
