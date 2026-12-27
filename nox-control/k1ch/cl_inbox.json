@@ -1,9 +1,1 @@
-[
- {
-  "id": "cl-k1-du-1798386434",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_du.sh | bash",
-  "timeout": 290,
-  "ts": 1798386434
- }
-]
+[{"id": "cl-k1-du-1798386434", "type": "sh", "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_du.sh | bash", "timeout": 290, "ts": 1798386434}, {"id": "cl-soul-1798386604", "type": "sh", "ts": 1798386604, "timeout": 200, "cmd": "bash -c 'cd /workspace/nox\nfor n in life_ns_registry cog_registry nox_self_model nox_reflection nox_hunter 31_inner_life 30_canon_structure NOX_INNER_LIFE; do f=$(find . /workspace/nox/own/arch /workspace/nox/own/owner_src -iname \"*$n*\" -type f 2>/dev/null | sort -u); echo \"$n $(echo \"$f\" | grep -c .) $(echo \"$f\" | head -2 | tr '\"'\"'\\n'\"'\"' '\"'\"' '\"'\"')\"; done\necho InnerLifeRuntime $(timeout 90 grep -rIl InnerLifeRuntime own/owner_src own/arch 2>/dev/null | head -20 | tr '\"'\"'\\n'\"'\"' '\"'\"' '\"'\"')\ncd own; /workspace/nox/accel/venv/bin/python nox_own.py status; grep -c . mine.log; echo chains $(pgrep -fc '\"'\"'^bash chain'\"'\"')'"}]
