@@ -26,5 +26,12 @@
   "cmd": "ps -eo pid,ppid,etimes,pcpu,rss,args | grep -E 'measure_flags|llama-server|k1_owner' | grep -v grep | cut -c1-400; echo == ; ls -lt /workspace/nox/state/go_final | head -8",
   "timeout": 120,
   "ts": 1798372807
+ },
+ {
+  "id": "cl-inv-1798373267",
+  "type": "sh",
+  "cmd": "pgrep -af '^bash k1_owner' | head -3; find /workspace/nox/state -name '*.done' -printf '%f ' ; echo; L=$(find /workspace/nox/state/go_final -name '*.log' -printf '%T@ %p\\n' | sort -n | tail -1 | cut -d' ' -f2); tail -n 8 \"$L\"; echo ---DIRS; du -sh /workspace/nox/* /workspace/* 2>/dev/null | sort -h | tail -30; echo ---GIT; find /workspace -maxdepth 4 -name .git -type d 2>/dev/null | sed 's#/.git##' | head -60; echo ---ARCH; find /workspace -maxdepth 4 \\( -name '*.tar.gz' -o -name '*.zip' -o -name '*.tgz' \\) -printf '%s %p\\n' 2>/dev/null | head -40; echo ---BIN; command -v aider openhands opencode goose llama-server llama-swap node npm; supervisorctl status | awk '{print $1,$2}' ",
+  "timeout": 200,
+  "ts": 1798373267
  }
 ]
