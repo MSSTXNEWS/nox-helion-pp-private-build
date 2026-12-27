@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-grow-1798387137",
-  "type": "sh",
-  "ts": 1798387137,
-  "timeout": 250,
-  "cmd": "bash -c 'set -e; N=/workspace/nox; R=https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/edc6a69facfedf410bb000fa6c181ec333e9c498/nox-control\nW=$(mktemp -d); curl -fsSL $R/c300/bundles/enc_in/own8.enc -o $W/e; curl -fsSL $R/c300/bundles/enc_in/own8.key -o $W/k\nopenssl pkeyutl -decrypt -inkey $N/state/keys/inbox.pem -in $W/k -out $W/kk; openssl enc -d -aes-256-cbc -pbkdf2 -in $W/e -pass file:$W/kk -out $W/l.gz\ncurl -fsSL $R/k1ch/nox_improve.py -o $W/i.py; echo \"937e7d2c93fc580e5cc9f573f2b3af447f35b69ffde79c34dfb789f8b17cd9c9  $W/i.py\" | sha256sum -c -\ngunzip -c $W/l.gz > $N/own/legacy_list.md; cp $N/own/nox_improve.py $N/own/nox_improve.py.bak; mv $W/i.py $N/own/nox_improve.py; rm -rf $W\nD=$N/own/owner_src/server; mkdir -p $D; cd $N\nfind . \\( -name ready -o -name own -o -name models -o -name venv -o -name .venv -o -name site-packages -o -name node_modules -o -name .git -o -name keys -o -name __pycache__ -o -iname '\"'\"'*secret*'\"'\"' \\) -prune -o -type f \\( -name '\"'\"'*.py'\"'\"' -o -name '\"'\"'*.sh'\"'\"' \\) -size -200k ! -iname '\"'\"'*secret*'\"'\"' ! -iname '\"'\"'*token*'\"'\"' -print0 > $D/.list\necho server_files $(tr -cd '\"'\"'\\0'\"'\"' < $D/.list | wc -c); xargs -0 -r cp --parents -t $D < $D/.list; rm $D/.list\ncd own; echo own_src $(find owner_src -type f \\( -name '\"'\"'*.py'\"'\"' -o -name '\"'\"'*.sh'\"'\"' \\) | wc -l); echo chains $(pgrep -fc '\"'\"'^bash chain'\"'\"' || true); tail -2 mine.log'"
- },
- {
   "id": "cl-fix-1798387257",
   "type": "sh",
   "ts": 1798387257,
@@ -68,5 +61,12 @@
   "cmd": "supervisorctl status 2>&1 | awk '{print $1,$2}' | head -150\necho ---CNT; supervisorctl status 2>&1 | awk '{print $2}' | sort | uniq -c\necho ---SWARM; ps -eo pid,etime,args | grep -iE 'swarm|roy' | grep -v grep | head -15\nls -d /workspace/nox/*swarm* /workspace/nox/*/*swarm* 2>/dev/null | head -20\nnvidia-smi --query-gpu=utilization.gpu,memory.used,memory.free --format=csv,noheader; free -g | head -2\n",
   "timeout": 200,
   "ts": 1798388541
+ },
+ {
+  "id": "cl-fast-1798388670",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own || exit 1\ncp -n nox_own.py nox_own.py.bak_think; cp -n nox_loop.py nox_loop.py.bak_think\ncat > /tmp/p.py <<'P'\ns=open(\"nox_own.py\").read()\na='def ask(prompt):\\n    body = json.dumps({\"model\": \"CODE\", \"max_tokens\": 6000,'\nb='def ask(prompt, model=\"CODE\"):\\n    body = json.dumps({\"model\": model, \"chat_template_kwargs\": {\"enable_thinking\": False}, \"max_tokens\": 6000,'\nassert s.count(a)==1, \"ask not found\"\nopen(\"nox_own.py\",\"w\").write(s.replace(a,b))\nl=open(\"nox_loop.py\").read()\na2='(code[:6000], new[:9000])).strip()'\nassert l.count(a2)==1\nl=l.replace(a2,'(code[:6000], new[:9000]), model=\"body\").strip()')\na3='w = 2 if busy else 8'\nassert l.count(a3)==1\nl=l.replace(a3,'run = running(); w = max(3, 14 - (8 if (\"nox_own.py\", \"work\") in run else 0) - (5 if any(s in (\"nox_mine.py\", \"nox_retry.py\") for s, m in run) else 0))')\nopen(\"nox_loop.py\",\"w\").write(l)\nP\npython3 -I /tmp/p.py && python3 -I -c 'import ast;[ast.parse(open(f).read()) for f in (\"nox_own.py\",\"nox_loop.py\")]' && echo PATCHED || { cp nox_own.py.bak_think nox_own.py; cp nox_loop.py.bak_think nox_loop.py; exit 1; }\ncat > swap.sh <<'S'\n#!/bin/bash\ncd /workspace/nox/own || exit 1\nPY=/workspace/nox/accel/venv/bin/python\ntouch PAUSE LOOP_STOP\nwhile pgrep -f 'nox_own.py work' >/dev/null; do sleep 10; done\nrm -f PAUSE\nsetsid nohup $PY -u nox_own.py work >>work.log 2>&1 &\nwhile pgrep -f 'nox_loop.py|bash loop.sh' >/dev/null; do sleep 10; done\nrm -f LOOP_STOP\npython3 -I - <<'P'\nimport json,glob\nfor f in glob.glob(\"mod/*/passport.json\"):\n    r=json.load(open(f))\n    if r.get(\"repairs\"): r.pop(\"repairs\"); json.dump(r,open(f,\"w\"),ensure_ascii=False)\nP\nsetsid nohup bash loop.sh >/dev/null 2>&1 &\necho swapped $(date) >>swap.log\nS\nsetsid nohup bash swap.sh >/dev/null 2>&1 &\nsupervisorctl start advisors_svc; sleep 30; supervisorctl status advisors_svc\ntail -n 3 swap.log 2>/dev/null; ps -eo etime,args | grep -E 'nox_(own|loop)|swap.sh' | grep -v grep\n",
+  "timeout": 200,
+  "ts": 1798388670
  }
 ]
