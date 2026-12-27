@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-k1-h-1798394247",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
-  "timeout": 290,
-  "ts": 1798394247
- },
- {
   "id": "cl-bodyw-1798394439",
   "type": "sh",
   "cmd": "set -e\ncd /workspace/nox/own\n[ -f nox_own.py.bak_body ] || cp -p nox_own.py nox_own.py.bak_body\n[ -f llama-swap.swarm.yaml.bak_body ] || cp -p llama-swap.swarm.yaml llama-swap.swarm.yaml.bak_body\npython3 -I - <<'P'\np=\"llama-swap.swarm.yaml\"; s=open(p,encoding=\"utf-8\").read()\ndef sub(a,b):\n    global s\n    assert s.count(a)==1,(\"anchor\",a); s=s.replace(a,b)\nif \"persistent: true, members: [body]\" not in s:\n    sub(\"-c 26624 -np 3 --kv-unified\",\"-c 53248 -np 6 --kv-unified\")\n    sub(\"members: [body, tpro, cascade3, bolt]}\",\"members: [tpro, cascade3, bolt]}\\n  body: {swap: false, exclusive: false, persistent: true, members: [body]}\")\n    sub(\"# swarm first: body yields by swap (owner 27.12)\",\"# max load (owner 27.12): body stays resident and also writes code\")\n    open(p,\"w\",encoding=\"utf-8\").write(s)\nq=\"nox_own.py\"; s=open(q,encoding=\"utf-8\").read()\nif \"BODY_WORKS\" not in s:\n    i=s.index(\"    body = json.dumps({\\\"model\\\": model\")\n    s=s[:i]+'''    out_tokens = 6000\n    if model == \"CODE\" and os.path.exists(OWN + \"/BODY_WORKS\"):   # spread writing: main model (GPU) and gemma (CPU)\n        x = random.random()\n        if x < 0.2: model = \"BODY\"\n        elif x < 0.3: model, out_tokens = \"ANIMA\", 2500\n'''+s[i:]\n    sub('\"max_tokens\": 6000,','\"max_tokens\": out_tokens,')\n    s=s.replace(\"def ask(prompt, model=\\\"CODE\\\"):\",\"def ask(prompt, model=\\\"CODE\\\"):\\n    import random\",1)\n    compile(s,q,\"exec\"); open(q,\"w\",encoding=\"utf-8\").write(s)\nP\ngrep -q BODY_WORKS swarm_off.sh || sed -i 's#^rm -f /workspace/nox/own/REVIEW_MODEL$#rm -f /workspace/nox/own/REVIEW_MODEL /workspace/nox/own/BODY_WORKS#' swarm_off.sh\ngrep -n -A10 '^def ask' nox_own.py | cut -c1-120; grep -nE 'body|members|np 6' llama-swap.swarm.yaml | grep -oE '(np [0-9]+|-c [0-9]+|members.*|^[0-9]+:  body.*)'; tail -3 swarm_off.sh; grep -nE 'nox_own|ask\\(' nox_loop.py | head -5 | cut -c1-120\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\npython3 -I - <<'P'\nimport sys,time; sys.path.insert(0,\".\"); import nox_bind as b\nprint(\"alive\",b.alive()); b.ask(\"test-cl-1\",\"Проверка каскада: назови два способа ускорить сайт. Коротко.\"); t=time.time()\nseen=0\nwhile time.time()-t<150:\n    a=b.answers(\"test-cl-1\",seen)\n    for n,k,x in a: seen=n; print(round(time.time()-t,1),\"s OUT\",k,x[:250].replace(\"\\n\",\" \"))\n    if any(k not in (\"PRELIMINARY\",\"STAGE\") for n,k,x in a): break\n    time.sleep(3)\nP\npython3 -I - <<'P'\nimport sqlite3,json\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nrows=[json.loads(v) for (v,) in c.execute(\"select v from log order by n\")]\nt0=rows[0][\"ts\"] if rows else 0\nfor r in rows[-25:]: print(round(r[\"ts\"]-t0,1), r.get(\"kind\"), r.get(\"stage\",\"\"), r.get(\"model\",r.get(\"ready\",r.get(\"status\",\"\"))), str(r.get(\"detail\",\"\"))[:90])\nP\necho \"== webchat\"; grep -nE \"import|backend|fast|127\\.0\\.0\\.1:[0-9]+\" /workspace/nox/ops/web_services/run_web.py | head -15 | cut -c1-150\n",
   "timeout": 200,
   "ts": 1798396730
+ },
+ {
+  "id": "cl-e2f-1798396932",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\npython3 -I - <<'P'\nimport sqlite3,json,time\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nfor n,k,x,ts in c.execute(\"select n,kind,text,ts from outbox order by n\"): print(k, round(time.time()-ts), \"s ago\", x[:200].replace(\"\\n\",\" \"))\nrows=[json.loads(v) for (v,) in c.execute(\"select v from log order by n\")]\nfor r in rows[-20:]: print(round(r[\"ts\"]-rows[0][\"ts\"],1), r.get(\"kind\"), r.get(\"stage\",\"\"), r.get(\"model\",r.get(\"ready\",r.get(\"status\",\"\"))), str(r.get(\"detail\",\"\"))[:90])\nP\nps -eo args | grep -oE '[n]ox_cascade/(tpro|cascade3|body)\\.gguf'\n",
+  "timeout": 200,
+  "ts": 1798396932
  }
 ]
