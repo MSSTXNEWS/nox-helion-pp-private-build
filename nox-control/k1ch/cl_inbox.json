@@ -19,5 +19,12 @@
   "cmd": "cd /workspace/nox/coder; test -s dl.sh || exit 1; pgrep -f '^bash /workspace/nox/coder/dl.sh' >/dev/null || nohup nice -n 19 bash /workspace/nox/coder/dl.sh > dl.log 2>&1 < /dev/null & sleep 150; grep -E ' (OK|FAIL|DONE) |^Python|ERROR' /workspace/nox/coder/dl.log | cut -c1-200 | tail -30; echo ---; tail -n 3 /workspace/nox/coder/dl.log | cut -c1-200",
   "timeout": 230,
   "ts": 1798374958
+ },
+ {
+  "id": "cl-dl3-1798375177",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/coder; openhands/bin/pip show openhands openhands-ai 2>/dev/null | grep -E '^(Name|Version|Summary)'; ls openhands/bin | grep -i hands; ls -l goose; goose/goose --version; aider/bin/aider --version; node -v; grep -iE 'npm (err|ERR)|engine' dl.log | head -5; ls opencode/node_modules/.bin 2>/dev/null; du -sh /workspace/nox/state/eagle3/draft; ls /workspace/nox/state/eagle3/draft",
+  "timeout": 120,
+  "ts": 1798375177
  }
 ]
