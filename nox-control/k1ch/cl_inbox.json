@@ -54,5 +54,12 @@
   "cmd": "cd /workspace/nox/web/pkg/server || exit 1; grep -nE '^def (load_conv|save_conv|_save_conv|append_conv|conv_add|_store_turn|_commit)|^def .*conv' chat_core.py | head; n=$(grep -nE '^def save_conv' chat_core.py | cut -d: -f1); [ -n \"$n\" ] && sed -n \"$n,$((n+25))p\" chat_core.py; n=$(grep -nE '^def load_conv' chat_core.py | cut -d: -f1); [ -n \"$n\" ] && sed -n \"$n,$((n+14))p\" chat_core.py; grep -nE 'save_conv\\(' chat_core.py | head -5",
   "timeout": 100,
   "ts": 1798336575
+ },
+ {
+  "id": "cl-sw-1798336757",
+  "type": "sh",
+  "cmd": "for s in nox_llama_swap nox_svc_swap nox_cpu_turbo_swap_8127; do pid=$(supervisorctl pid $s); echo \"== $s $pid\"; tr '\\0' ' ' </proc/$pid/cmdline; echo; for c in $(pgrep -P $pid); do tr '\\0' ' ' </proc/$c/cmdline | cut -c1-400; echo; done; grep -lr \"program:$s\\]\" /etc/supervisor/conf.d/ | head -1; done; echo '== ports'; ss -ltnp | grep -E 'llama|:8104|:8090|:8190' | head -20; echo '== gpu'; nvidia-smi --query-compute-apps=pid,used_memory,process_name --format=csv; ls /workspace/nox/mods/ | grep -E 'chat_|identity'; ls /workspace/nox/deploy /workspace/nox/deploy/server_draft | head -30",
+  "timeout": 100,
+  "ts": 1798336757
  }
 ]
