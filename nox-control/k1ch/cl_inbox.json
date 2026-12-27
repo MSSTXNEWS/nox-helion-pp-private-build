@@ -1,9 +1,1 @@
-[
- {
-  "id": "cl-k1-h-1798378642",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
-  "timeout": 290,
-  "ts": 1798378642
- }
-]
+[{"id": "cl-k1-h-1798378642", "type": "sh", "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash", "timeout": 290, "ts": 1798378642}, {"id": "cl-st-1798379384", "type": "sh", "ts": 1798379384, "timeout": 60, "cmd": "cd /workspace/nox/ready 2>/dev/null; echo repos $(ls repos|wc -l); wc -l list.txt list2.txt all.txt 2>/dev/null; echo fail $(cat get*.log 2>/dev/null|grep -c '^FAIL'); echo nospace $(cat get*.log 2>/dev/null|grep -c NOSPACE); ls -l /workspace/nox/bin/nox-dl; pgrep -af 'nox-dl|get.sh'|grep -v pgrep|head -3; test -f SUMMARY.json && cat SUMMARY.json; df -h /workspace|tail -1"}]
