@@ -33,5 +33,12 @@
   "cmd": "cd /workspace/nox/web/pkg/server || exit 1; ls /workspace/nox/*/chat_hold_8104.py /workspace/nox/*/*/chat_hold_8104.py 2>/dev/null; echo '== ws'; sed -n 20,40p web_server.py; sed -n 660,682p web_server.py; echo '== turn'; sed -n 1176,1240p chat_core.py; grep -nE 'def (run_turn|emit|_emit|push|finish|run)\\b|run_turn\\(' chat_core.py | head -30",
   "timeout": 100,
   "ts": 1798336285
+ },
+ {
+  "id": "cl-mods-1798336372",
+  "type": "sh",
+  "cmd": "cd /workspace/nox || exit 1; echo '== gguf count/size'; find -L /workspace/nox /workspace/models -name '*.gguf' -printf '%s %f\\n' 2>/dev/null | sort -rn | awk '{n++; s+=$1; printf \"%.1f %s\\n\",$1/1e9,$2} END {print \"TOTAL\",n,s/1e9}'; echo '== swap'; curl -s -m5 http://127.0.0.1:8200/v1/models | head -c 3000",
+  "timeout": 100,
+  "ts": 1798336372
  }
 ]
