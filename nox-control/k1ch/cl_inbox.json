@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-adv2-1798391956",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/svc/advisors; ls; sed -E 's/(key|token|secret)([A-Za-z_]*\\s*=\\s*)[\"'\"'\"'][^\"'\"'\"']+[\"'\"'\"']/\\1\\2\"<hidden>\"/Ig' advisors_svc.py | head -150\ncd /workspace/nox/nox_cascade/services; echo ---W; grep -nE 'def |guard_request|draft|models.ask\\(|\"BODY\"|PRIME|ALTER' cascade_worker.py | head -50 | cut -c1-170\n",
-  "timeout": 200,
-  "ts": 1798391956
- },
- {
   "id": "cl-adv3-1798392040",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ncat cascade_worker.py; echo ---CORE; cat core.py; echo ---RUN; sed -n 60,189p run.py; echo ---ROLES; cat roles.py; cat memory_worker.py | sed -n '/def supercontext/,+25p'\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/own; cat loop_report.json; echo; tail -2 mine.log | cut -c1-150\nsupervisorctl status | grep -iE 'web|resonan' | awk '{print $1,$2}'; ss -ltnp | grep -vE ':(58[0-9]{2}|819[0-9]|22) ' | awk '{print $4, $6}' | grep -iE 'node|next|nginx|caddy|web' | head\nfor p in $(ss -ltn | awk 'NR>1{n=split($4,a,\":\"); print a[n]}' | sort -un | head -40); do c=$(curl -s -m 2 -o /dev/null -w '%{http_code}' http://127.0.0.1:$p/api/health); [ \"$c\" = 200 ] && echo health200 $p; done\n",
   "timeout": 200,
   "ts": 1798393841
+ },
+ {
+  "id": "cl-body-1798394231",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own; grep -n -A45 '^def ask' nox_own.py | head -70; echo ---; cat llama-swap.swarm.yaml; echo ---; cat swarm_off.sh; echo; nproc; cat /proc/loadavg; nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv,noheader\n",
+  "timeout": 200,
+  "ts": 1798394231
  }
 ]
