@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-dup-1798396121",
-  "type": "sh",
-  "cmd": "echo \"== CPU top\"; ps -eo pcpu,pmem,args --sort=-pcpu | head -12 | sed -E 's#/workspace/nox/##g' | cut -c1-110\necho \"== dup counts\"; ps -eo args | grep -oE '[n]ox_[a-z0-9_]+\\.py( [a-z]+)?' | sort | uniq -c | sort -rn | head -12\ncd /workspace/nox/nox_cascade/services; echo \"== adapter\"; sed -n '/^def main/,$p;/^def build\\|^def env/,+25p' adapter.py | head -60\necho \"== log\"; f=$(grep -h stdout_logfile /etc/supervisor/conf.d/nox_cascade.conf | head -1 | cut -d= -f2); echo $f; tail -8 $f | cut -c1-200\n",
-  "timeout": 200,
-  "ts": 1798396121
- },
- {
   "id": "cl-chat-1798396213",
   "type": "sh",
   "cmd": "cd /workspace/nox\ngrep -hE 'command|environment|numprocs' /etc/supervisor/conf.d/nox_cascade.conf | sed -E 's/(TOKEN|KEY|SECRET|PASS[A-Z]*)=\"[^\"]*\"/\\1=\"<hidden>\"/g' | cut -c1-600\necho \"== canon engine\"; grep -l canon_247 /etc/supervisor/conf.d/*.conf | head; grep -hE 'program:|command|numprocs' $(grep -l canon_247 /etc/supervisor/conf.d/*.conf | head -3) 2>/dev/null | head\nps -eo ppid,lstart,args | grep '[n]ox_canon_247' | awk '{print $1\" \"$3\" \"$4\" \"substr($5,1,5)}' | sort | uniq -c | head -12\nps -eo pcpu,args | grep '[n]ox_canon_247' | awk '{s+=$1;n++} END{print \"engine procs\",n,\"cpu%\",s}'\necho \"== chat path\"; grep -hE '^command' /etc/supervisor/conf.d/nox_web_{server,frontend,research}.conf | cut -c1-200\ngrep -rnE \"'/api/chat|\\\"/api/chat|/api/chat|8190|chat/completions\" --include=*.py webserv web ops/nox_web8080.py 2>/dev/null | grep -v node_modules | head -12 | cut -c1-180\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/web/pkg/server\nsed -n 57,112p web_server.py; echo ----; sed -n 657,731p web_server.py; echo ----; sed -n 940,1026p web_server.py; echo ----; grep -nE \"^import|^from|CC\\b.*=|as CC\" web_server.py | head -20; ls; \nF=$(grep -oE \"(import|from) [a-z_0-9]+ as CC|import [a-z_0-9]+ as CC\" web_server.py | head -1 | awk '{print $2}'); echo CC=$F; grep -nE \"^def |^class |^    def (run|health|stop|turn)|8082|URL\" $F.py | head -60\ngrep -n \"run_web\\|web\" /etc/supervisor/conf.d/*.conf 2>/dev/null | head -20; supervisorctl status | grep -i web\necho == front; ls /workspace/nox/web/site | head -30; grep -rhoE \"[\\\"'\\`](/api/chat[a-z/_]*|/glm/[a-z/_]+)\" /workspace/nox/web/site --include=*.js --include=*.html | sort | uniq -c\n",
   "timeout": 200,
   "ts": 1798397388
+ },
+ {
+  "id": "cl-web3-1798397438",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ngrep -nE \"deliver\\(|cancel|CANCEL|PARKED|\\\"kind\\\"|kind=\" nox_cascade/services/cascade_worker.py | head -40\necho ----; sed -n 101,142p web/pkg/server/chat_core.py\ngrep -nE \"^def run_turn\" -A45 web/pkg/server/chat_core.py | grep -nE \"emit\\(|save_conv|load_conv|messages|incognito|\\\"t\\\"\" | head -30\ngrep -nE \"def _incognito\" -A8 web/pkg/server/chat_core.py\necho ----; sed -n 85,99p web/pkg/server/web_server.py\necho ----; ls own/mod | wc -l; ls own/mod | head -3; D=own/mod/$(ls own/mod | head -1); ls $D; head -c 600 $D/module.py\necho ----; grep -nE \"prompt|сист|system|\\(\\\"\" nox_cascade/services/advisors.py | head\npython3 -I - <<'P'\nimport sqlite3,time\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nfor k,x,ts in c.execute(\"select kind,text,ts from outbox order by n desc limit 6\"): print(k, round(time.time()-ts),\"s ago\", x[:90].replace(\"\\n\",\" \"))\nP\npgrep -af '[n]ox_(own|loop)' | grep python | awk '{print $1,$NF}'; tail -3 own/loop.log\n",
+  "timeout": 200,
+  "ts": 1798397438
  }
 ]
