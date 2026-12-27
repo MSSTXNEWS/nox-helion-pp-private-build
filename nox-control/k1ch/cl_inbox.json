@@ -1,9 +1,1 @@
-[
- {
-  "id": "cl-k1-h-1798339365",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
-  "timeout": 290,
-  "ts": 1798339365
- }
-]
+[{"id": "cl-k1-h-1798339365", "type": "sh", "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash", "timeout": 290, "ts": 1798339365}, {"id": "cl-unused-1798340107", "type": "sh", "cmd": "cd /workspace/nox/state/go_final || exit 1; echo '== unused'; awk -F'\\t' '{n=split($1,a,\"/\"); printf \"%.2f %s/%s\\n\",$2,a[n-1],a[n]}' unused.tsv; echo '== journal'; tail -8 journal.log", "timeout": 60, "ts": 1798340107}]
