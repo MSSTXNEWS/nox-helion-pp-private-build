@@ -26,5 +26,12 @@
   "cmd": "ps -eo pid,ppid,etime,args | grep -E 'llama-server|llama-swap' | grep -v grep | sed -E 's/--slots --jinja .*(-c [0-9]+ -np [0-9]+).*/\\1/' | cut -c1-190\necho ---GPU; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader\necho ---LOG; supervisorctl tail nox_cascade_swap stdout 2>&1 | tail -n 15 | cut -c1-200; supervisorctl tail nox_cascade_swap stderr 2>&1 | tail -n 15 | cut -c1-200\necho ---; curl -s -m 8 http://127.0.0.1:8190/running | grep -oE '\"model\":\"[^\"]*\",\"state\":\"[^\"]*\"'\n",
   "timeout": 200,
   "ts": 1798390946
+ },
+ {
+  "id": "cl-pause-1798391036",
+  "type": "sh",
+  "cmd": "touch /workspace/nox/own/PAUSE && echo paused; sleep 20; ps -eo etime,args | grep -E 'nox_(own|mine|retry|loop)' | grep -v grep\n",
+  "timeout": 200,
+  "ts": 1798391036
  }
 ]
