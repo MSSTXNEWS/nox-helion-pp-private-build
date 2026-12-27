@@ -61,5 +61,12 @@
   "cmd": "cd /workspace/nox\ncat nox_cascade/services/nox_bind.py | sed -n 1,99p\necho \"== web->cascade\"; ls ops/web_services | head -30; grep -rnE \"cascade2\\.db|nox_bind|8190|/v1/chat|full_cascade|deep_cascade\" --include=*.py ops/web_services ops/nox_web8080.py 2>/dev/null | cut -c1-170 | head -20\necho \"== db\"; python3 -I - <<'P'\nimport sqlite3\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nfor (n,s) in c.execute(\"select name,sql from sqlite_master where type='table'\"):\n    cnt=c.execute(f'select count(*) from \"{n}\"').fetchone()[0]; print(n,cnt,s[:200])\nP\ntail -5 state/go_final/nox_cascade.log | cut -c1-200\n",
   "timeout": 200,
   "ts": 1798396628
+ },
+ {
+  "id": "cl-e2e-1798396730",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\npython3 -I - <<'P'\nimport sys,time; sys.path.insert(0,\".\"); import nox_bind as b\nprint(\"alive\",b.alive()); b.ask(\"test-cl-1\",\"Проверка каскада: назови два способа ускорить сайт. Коротко.\"); t=time.time()\nseen=0\nwhile time.time()-t<150:\n    a=b.answers(\"test-cl-1\",seen)\n    for n,k,x in a: seen=n; print(round(time.time()-t,1),\"s OUT\",k,x[:250].replace(\"\\n\",\" \"))\n    if any(k not in (\"PRELIMINARY\",\"STAGE\") for n,k,x in a): break\n    time.sleep(3)\nP\npython3 -I - <<'P'\nimport sqlite3,json\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nrows=[json.loads(v) for (v,) in c.execute(\"select v from log order by n\")]\nt0=rows[0][\"ts\"] if rows else 0\nfor r in rows[-25:]: print(round(r[\"ts\"]-t0,1), r.get(\"kind\"), r.get(\"stage\",\"\"), r.get(\"model\",r.get(\"ready\",r.get(\"status\",\"\"))), str(r.get(\"detail\",\"\"))[:90])\nP\necho \"== webchat\"; grep -nE \"import|backend|fast|127\\.0\\.0\\.1:[0-9]+\" /workspace/nox/ops/web_services/run_web.py | head -15 | cut -c1-150\n",
+  "timeout": 200,
+  "ts": 1798396730
  }
 ]
