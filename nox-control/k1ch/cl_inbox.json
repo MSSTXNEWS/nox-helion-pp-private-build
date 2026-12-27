@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-fix-1798387257",
-  "type": "sh",
-  "ts": 1798387257,
-  "timeout": 200,
-  "cmd": "bash -c 'set -e; N=/workspace/nox; W=$(mktemp -d); curl -fsSL https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/4a8a36bce5645a1c3c67529df4c9d9c30e516591/nox-control/k1ch/nox_improve.py -o $W/i.py\necho \"737ca9206d9905bad8bfd8df8e59b3c2270540fb09d689c1c9d718758c256d2d  $W/i.py\" | sha256sum -c -; $N/accel/venv/bin/python -c \"import ast,sys;ast.parse(open(sys.argv[1]).read())\" $W/i.py; mv $W/i.py $N/own/nox_improve.py; rm -rf $W\ncd $N/own; $N/accel/venv/bin/python -c \"import nox_improve as m; print('\"'\"'directions'\"'\"', len(m.rows()), '\"'\"'canon_paragraphs'\"'\"', len(m.paras))\"\necho own_src $(find owner_src -type f \\( -name '\"'\"'*.py'\"'\"' -o -name '\"'\"'*.sh'\"'\"' \\) | wc -l) server_copied $(find owner_src/server -type f | wc -l); echo chains $(pgrep -fc '\"'\"'^bash chain'\"'\"' || true) watch $(pgrep -fc '\"'\"'python[^ ]* nox_watch'\"'\"' || true); tail -2 mine.log; cat status.json'"
- },
- {
   "id": "cl-mv-1798387358",
   "type": "sh",
   "ts": 1798387358,
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/own || exit 1\ncp -n nox_own.py nox_own.py.bak_think; cp -n nox_loop.py nox_loop.py.bak_think\ncat > /tmp/p.py <<'P'\ns=open(\"nox_own.py\").read()\na='def ask(prompt):\\n    body = json.dumps({\"model\": \"CODE\", \"max_tokens\": 6000,'\nb='def ask(prompt, model=\"CODE\"):\\n    body = json.dumps({\"model\": model, \"chat_template_kwargs\": {\"enable_thinking\": False}, \"max_tokens\": 6000,'\nassert s.count(a)==1, \"ask not found\"\nopen(\"nox_own.py\",\"w\").write(s.replace(a,b))\nl=open(\"nox_loop.py\").read()\na2='(code[:6000], new[:9000])).strip()'\nassert l.count(a2)==1\nl=l.replace(a2,'(code[:6000], new[:9000]), model=\"body\").strip()')\na3='w = 2 if busy else 8'\nassert l.count(a3)==1\nl=l.replace(a3,'run = running(); w = max(3, 14 - (8 if (\"nox_own.py\", \"work\") in run else 0) - (5 if any(s in (\"nox_mine.py\", \"nox_retry.py\") for s, m in run) else 0))')\nopen(\"nox_loop.py\",\"w\").write(l)\nP\npython3 -I /tmp/p.py && python3 -I -c 'import ast;[ast.parse(open(f).read()) for f in (\"nox_own.py\",\"nox_loop.py\")]' && echo PATCHED || { cp nox_own.py.bak_think nox_own.py; cp nox_loop.py.bak_think nox_loop.py; exit 1; }\ncat > swap.sh <<'S'\n#!/bin/bash\ncd /workspace/nox/own || exit 1\nPY=/workspace/nox/accel/venv/bin/python\ntouch PAUSE LOOP_STOP\nwhile pgrep -f 'nox_own.py work' >/dev/null; do sleep 10; done\nrm -f PAUSE\nsetsid nohup $PY -u nox_own.py work >>work.log 2>&1 &\nwhile pgrep -f 'nox_loop.py|bash loop.sh' >/dev/null; do sleep 10; done\nrm -f LOOP_STOP\npython3 -I - <<'P'\nimport json,glob\nfor f in glob.glob(\"mod/*/passport.json\"):\n    r=json.load(open(f))\n    if r.get(\"repairs\"): r.pop(\"repairs\"); json.dump(r,open(f,\"w\"),ensure_ascii=False)\nP\nsetsid nohup bash loop.sh >/dev/null 2>&1 &\necho swapped $(date) >>swap.log\nS\nsetsid nohup bash swap.sh >/dev/null 2>&1 &\nsupervisorctl start advisors_svc; sleep 30; supervisorctl status advisors_svc\ntail -n 3 swap.log 2>/dev/null; ps -eo etime,args | grep -E 'nox_(own|loop)|swap.sh' | grep -v grep\n",
   "timeout": 200,
   "ts": 1798388670
+ },
+ {
+  "id": "cl-chk2-1798389009",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own; cat swap.log 2>/dev/null; ps -eo etime,args | grep -E 'nox_(own|mine|retry|loop)|swap.sh|loop.sh' | grep -v grep\ntail -n 6 work.log; python3 - <<'P'\nimport json,glob,time,collections\nr=[json.load(open(f)) for f in glob.glob(\"mod/*/passport.json\")]\nn=time.time(); new=[x for x in r if x[\"at\"]>n-200]\nprint(\"new200s\",dict(collections.Counter(x[\"status\"] for x in new)))\nprint(\"all\",dict(collections.Counter(x[\"status\"] for x in r)))\nP\ntail -n 5 loop.log; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/slots | python3 -c 'import json,sys;d=json.load(sys.stdin);print(\"busy\",sum(1 for s in d if s.get(\"is_processing\")),len(d))'\nnvidia-smi --query-gpu=utilization.gpu,memory.free --format=csv,noheader\n",
+  "timeout": 200,
+  "ts": 1798389009
  }
 ]
