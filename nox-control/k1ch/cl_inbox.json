@@ -12,5 +12,12 @@
   "cmd": "cd /workspace/nox/own\necho ---SV; supervisorctl status 2>&1 | grep -c RUNNING; supervisorctl status 2>&1 | grep -v RUNNING\necho ---HEALTH; for u in 8091/api/health 8091/api/nox/status 8190/running; do echo \"$u $(curl -s -m 8 -o /tmp/h -w '%{http_code}' http://127.0.0.1:$u) $(head -c 160 /tmp/h | tr '\\n' ' ')\"; done\necho ---CFG; head -1 /workspace/nox/nox_cascade/run/llama-swap.yaml\necho ---CASCADE; P=$(supervisorctl pid nox_cascade); A=$(tr '\\0' ' ' </proc/$P/cmdline); echo \"$A\" | cut -c1-200\nF=$(echo \"$A\" | grep -oE '/[^ ]+\\.py' | head -1); [ -z \"$F\" ] && F=\"$(readlink /proc/$P/cwd)/$(echo \"$A\" | grep -oE '[^ ]+\\.py' | head -1)\"; echo \"$F\"\nD=$(dirname \"$F\"); for k in PRIME VERITAS ALTER RoleResolver S0 S1 S2 R0 R1 A1 A2; do echo \"$k $(grep -rwl --include=*.py --include=*.json --include=*.yaml $k $D 2>/dev/null | wc -l)\"; done; grep -rnwE 'PRIME|VERITAS' --include=*.py $D 2>/dev/null | head -8 | cut -c1-170\necho ---OWN; ps -eo etime,args | grep -E 'nox_(own|mine|retry|loop)|loop.sh' | grep -v grep\npython3 -I - <<'P'\nimport json,glob,time,collections\nr=[json.load(open(f)) for f in glob.glob(\"mod/*/passport.json\")]\nn=time.time()\nprint(\"last600\",dict(collections.Counter(x[\"status\"] for x in r if x[\"at\"]>n-600)))\nprint(\"all\",dict(collections.Counter(x[\"status\"] for x in r)))\nP\ncat loop_report.json; echo; grep -c 429 work.log; tail -n 2 work.log; tail -n 2 mine.log\n",
   "timeout": 200,
   "ts": 1798390730
+ },
+ {
+  "id": "cl-up-1798390863",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own\ncurl -s -m 8 http://127.0.0.1:8190/running | grep -oE '\"model\":\"[^\"]*\",\"state\":\"[^\"]*\"'\ncurl -s -m 8 http://127.0.0.1:8190/upstream/CODE/slots | python3 -c 'import json,sys\ntry:\n  d=json.load(sys.stdin); print(\"slots\",len(d),\"busy\",sum(1 for s in d if s.get(\"is_processing\")),\"ctx\",d[0].get(\"n_ctx\"))\nexcept Exception as e: print(\"noslots\",e)'\nnvidia-smi --query-gpu=utilization.gpu,memory.used,memory.free --format=csv,noheader\nsupervisorctl status nox_cascade_swap nox_cascade\ngrep -c 'Error 500' work.log; tail -n 4 work.log; tail -n 4 loop.log\npython3 -c 'import json,glob,time;n=time.time();r=[json.load(open(f)) for f in glob.glob(\"mod/*/passport.json\")];print(len(r),\"last120\",sum(1 for x in r if x[\"at\"]>n-120))'\n",
+  "timeout": 200,
+  "ts": 1798390863
  }
 ]
