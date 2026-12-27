@@ -1,1 +1,9 @@
-[{"id": "cl-k1-h-1798343252", "type": "sh", "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash", "timeout": 290, "ts": 1798343252}, {"id": "cl-rep-1798343365", "type": "sh", "cmd": "cd /workspace/nox; mkdir -p tmp_pip; TMPDIR=/workspace/nox/tmp_pip setsid nohup venv_extras/bin/pip install --no-cache-dir --resume-retries 100 --timeout 60 docling > state/docling.log 2>&1 < /dev/null & sleep 250; tail -n 2 state/docling.log | cut -c1-200; G=state/go_final; echo ==LOCK; cut -f1,5 $G/lock.tsv; echo ==ADOPT; cut -f1,4 $G/adopted.tsv | tr '\\t' ' ' | tr '\\n' ';'; echo; echo unused=$(wc -l < $G/unused.tsv); cat vendor/REVISIONS | cut -c1-60; venv_extras/bin/pip list 2>/dev/null | grep -iE '^(msgspec|sympy|z3-solver|duckdb|ortools|onnxruntime|tree-sitter |tree-sitter-language|opentelemetry-sdk|docling )' | tr -s ' ' | tr '\\n' ';'; echo; ls llama.new/build/bin/llama-server 2>/dev/null; tail -n 3 $G/journal.log; df -h / | tail -1", "timeout": 285, "ts": 1798343365}]
+[
+ {
+  "id": "cl-k1-du-1798343519",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_du.sh | bash",
+  "timeout": 290,
+  "ts": 1798343519
+ }
+]
