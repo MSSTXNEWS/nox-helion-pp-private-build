@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-res-1798408078",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"def |max_|turns|rounds|timeout|steps|budget|limit\" research.py | head -50 | cut -c1-170\ngrep -nE \"retriever|SUBSTITUT|research\\.\" adapter.py | head -20 | cut -c1-170\npython3 -I - <<'P'\nimport sqlite3,time,json,urllib.request\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\nr=list(c.execute(\"select kind,ts,text from outbox where id='web-6c4919ca4307' order by n\")); c.close()\nt0=1798407063.34\nfor k,t,x in r: print(round(t-t0),k,x.split()[0] if k==\"STAGE\" else \"\")\ndone=any(k in(\"FINAL\",\"HOLD\") for k,_,_ in r)\nprint(\"done\",done)\nif done:\n    for m in [\"tpro\",\"cascade3\",\"tpro\",\"bolt\",\"tpro\"]:\n        s=time.time()\n        b=json.dumps({\"model\":m,\"messages\":[{\"role\":\"user\",\"content\":\"1\"}],\"max_tokens\":1}).encode()\n        try:\n            urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",b,{\"Content-Type\":\"application/json\"}),timeout=80).read()\n            print(\"call\",m,round(time.time()-s,1),\"s\")\n        except Exception as e: print(\"call\",m,\"err\",e)\nP\n",
-  "timeout": 200,
-  "ts": 1798408078
- },
- {
   "id": "cl-tl-1798408427",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\npython3 -I - <<'P'\nimport sqlite3\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\nfor k,t,x in c.execute(\"select kind,ts,text from outbox where id='web-6c4919ca4307' order by n\"): print(round(t-1798407063.34),k,x.split()[0] if k==\"STAGE\" else \"\")\nP\ngrep -nE \"def |max_|turns|rounds|timeout|steps|budget|limit\" research.py | head -40 | cut -c1-150\ngrep -E \"eval time|total time\" /workspace/nox/state/go_final/nox_cascade_swap.log | tail -8 | cut -c1-150\n",
@@ -68,5 +61,12 @@
   "cmd": "python3 -I - <<'P'\nimport sqlite3\nt0=int(open(\"/tmp/cl_t2\").read())\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\nr=c.execute(\"select id from outbox where ts>? order by ts limit 1\",(t0-2,)).fetchone()\nfor k,t,x in c.execute(\"select kind,ts,text from outbox where id=? order by n\",(r[0],)): print(round(t-t0),k,x.split()[0] if k==\"STAGE\" else \"\")\nP\n",
   "timeout": 200,
   "ts": 1798412696
+ },
+ {
+  "id": "cl-c80-1798414263",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ndate; supervisorctl status 2>/dev/null | cut -c1-90 | head -30\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; uptime; free -g | sed -n 2p; df -h /workspace | tail -1\necho \"--loops\"; pgrep -af 'nox_own|nox_loop|nox_improve|nox_fix' | cut -c1-120 | head; ls own/PAUSE state/search_rounds state/web_cascade.on 2>&1\necho \"--errors\"\nfor f in $(find . /var/log/supervisor -name '*.log' -mmin -240 -size -200M 2>/dev/null | grep -v venv | head -40); do n=$(tail -3000 $f | grep -ciE 'error|traceback|exception|timeout'); [ $n -gt 0 ] && echo \"$n $f :: $(tail -3000 $f | grep -iE 'error|exception|timeout' | tail -1 | cut -c1-200)\"; done | sort -rn | head -25\necho \"--own\"; ls -t own/*.log own/*.json* 2>/dev/null | head -6\npython3 - <<'P'\nimport sqlite3\nc=sqlite3.connect('state/cascade2.db')\nfor t in ('tasks','inbox'):\n    try:\n        cols=[r[1] for r in c.execute('pragma table_info(%s)'%t)]\n        print(t,cols,c.execute('select count(*) from %s'%t).fetchone())\n        if 'status' in cols: print(c.execute('select status,count(*) from %s group by status'%t).fetchall())\n    except Exception as e: print(t,e)\nP\n",
+  "timeout": 200,
+  "ts": 1798414263
  }
 ]
