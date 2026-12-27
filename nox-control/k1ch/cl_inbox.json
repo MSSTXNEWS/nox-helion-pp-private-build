@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-fast-1798395795",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/own\nfor f in nox_own.py nox_loop.py; do [ -f $f.bak_fast ] || cp -p $f $f.bak_fast; done\ngrep -nE '^N *=|\\bN *=' nox_own.py | head\npython3 -I - <<'P'\nimport re\ns=open(\"nox_own.py\",encoding=\"utf-8\").read()\ns,n=re.subn(r'(?m)^(.*\\bN\\b[^=\\n]*)=.*$', lambda m: m.group(0), s, count=0)\nm=re.search(r'(?m)^N\\s*=.*$',s)\nif m: s=s[:m.start()]+\"N = 40\"+s[m.end():]\nelse: s=s.replace(\"ThreadPoolExecutor(N)\",\"ThreadPoolExecutor(40)\")\ncompile(s,\"o\",\"exec\"); open(\"nox_own.py\",\"w\",encoding=\"utf-8\").write(s)\nt=open(\"nox_loop.py\",encoding=\"utf-8\").read()\na='rec.get(\"status\") == \"OWN_UNTESTED\" and \"canon\" not in rec:'\nif 'and not left:' not in t:\n    assert t.count(a)==1; t=t.replace(a,a[:-1]+' and not left:')\n    compile(t,\"l\",\"exec\"); open(\"nox_loop.py\",\"w\",encoding=\"utf-8\").write(t)\nP\ngrep -nE '\\bN\\b|ThreadPoolExecutor\\(' nox_own.py | head -5; grep -n 'and not left' nox_loop.py | cut -c1-140\na=$(find mod -name module.py | wc -l); for i in 1 2 3 4 5 6; do sleep 15; echo \"gpu $(nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader) load $(cut -d' ' -f1 /proc/loadavg) busy $(for p in 5800 5802 5805; do curl -s -m 3 127.0.0.1:$p/slots | python3 -I -c 'import json,sys;print(sum(x.get(\"is_processing\",False) for x in json.load(sys.stdin)),end=\"\")' 2>/dev/null || printf x; printf /; done)\"; done\necho \"new_in_90s $(( $(find mod -name module.py | wc -l)-a ))\"; grep -c Traceback loop.log\n",
-  "timeout": 200,
-  "ts": 1798395795
- },
- {
   "id": "cl-dup-1798396121",
   "type": "sh",
   "cmd": "echo \"== CPU top\"; ps -eo pcpu,pmem,args --sort=-pcpu | head -12 | sed -E 's#/workspace/nox/##g' | cut -c1-110\necho \"== dup counts\"; ps -eo args | grep -oE '[n]ox_[a-z0-9_]+\\.py( [a-z]+)?' | sort | uniq -c | sort -rn | head -12\ncd /workspace/nox/nox_cascade/services; echo \"== adapter\"; sed -n '/^def main/,$p;/^def build\\|^def env/,+25p' adapter.py | head -60\necho \"== log\"; f=$(grep -h stdout_logfile /etc/supervisor/conf.d/nox_cascade.conf | head -1 | cut -d= -f2); echo $f; tail -8 $f | cut -c1-200\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\nW=web/pkg/server/web_server.py\necho \"== web $(wc -l < $W)\"; grep -nE \"^(def|class|async def)|^    (def|async def)|/api/(chat|ask|message)|8190|generate|full_cascade|nox_bind\" $W | head -90\necho \"== bind\"; cat $(find . -maxdepth 4 -name nox_bind.py -not -path './own/*' | head -1)\necho \"== own\"; ls own | head -50; echo \"== brain\"; B=$(find . -maxdepth 4 -type d -name nox_brain | head -1); echo $B; ls $B | head; wc -l $B/approved.txt; sed -n 1,80p $B/__init__.py\n",
   "timeout": 200,
   "ts": 1798397347
+ },
+ {
+  "id": "cl-web2-1798397388",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/web/pkg/server\nsed -n 57,112p web_server.py; echo ----; sed -n 657,731p web_server.py; echo ----; sed -n 940,1026p web_server.py; echo ----; grep -nE \"^import|^from|CC\\b.*=|as CC\" web_server.py | head -20; ls; \nF=$(grep -oE \"(import|from) [a-z_0-9]+ as CC|import [a-z_0-9]+ as CC\" web_server.py | head -1 | awk '{print $2}'); echo CC=$F; grep -nE \"^def |^class |^    def (run|health|stop|turn)|8082|URL\" $F.py | head -60\ngrep -n \"run_web\\|web\" /etc/supervisor/conf.d/*.conf 2>/dev/null | head -20; supervisorctl status | grep -i web\necho == front; ls /workspace/nox/web/site | head -30; grep -rhoE \"[\\\"'\\`](/api/chat[a-z/_]*|/glm/[a-z/_]+)\" /workspace/nox/web/site --include=*.js --include=*.html | sort | uniq -c\n",
+  "timeout": 200,
+  "ts": 1798397388
  }
 ]
