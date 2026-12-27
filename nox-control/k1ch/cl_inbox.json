@@ -40,5 +40,12 @@
   "cmd": "cd /workspace/nox\ntouch own/PAUSE && echo rewrite paused\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=', ' read -r p m u; do echo \"$m MiB $(tr '\\0' ' ' < /proc/$p/cmdline | grep -oE '[a-z0-9_]+\\.gguf|-c [0-9]+|-np [0-9]+' | tr '\\n' ' ')\"; done\ncat nox_cascade/run/llama-swap.yaml\ngrep -rhiE \"(tpro|bolt|cascade3|body).{0,60}(GiB|GB|MiB|vram)\" nox_cascade --include=*.py --include=*.yaml --include=*.json --include=*.md --exclude-dir='venv*' 2>/dev/null | head -12\ngrep -hE \"model buffer size|general.name|compute buffer size|KV buffer size\" state/go_final/*swap*.log nox_cascade/run/*.log 2>/dev/null | tail -30\nls state/go_final/ | head -20\n",
   "timeout": 200,
   "ts": 1798406948
+ },
+ {
+  "id": "cl-noroi-1798407019",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ngrep -nE \"PAUSE\" own/nox_own.py own/nox_loop.py own/loop.sh own/nox_fix.py | head; pgrep -af \"nox_(own|loop|fix|improve)\" | cut -c1-120\npython3 -I -c 'import sqlite3;c=sqlite3.connect(\"file:state/cascade2.db?mode=ro\",uri=True);[print(r[0]) for r in c.execute(\"select sql from sqlite_master where name in (\\\"log\\\",\\\"outbox\\\")\")]'\nnohup curl -sN -m 1200 -H 'Content-Type: application/json' -d '{\"conversation_id\":\"qa-cl-noroi1\",\"message\":\"Чем отличается кэш браузера от CDN? Коротко.\"}' http://127.0.0.1:8091/api/turn > /tmp/cl_noroi1.ndjson 2>&1 < /dev/null &\n",
+  "timeout": 200,
+  "ts": 1798407019
  }
 ]
