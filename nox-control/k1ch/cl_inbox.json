@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-noroib-1798407188",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\necho ndjson; grep -v '\"delta\": *\"\"' /tmp/cl_noroi1.ndjson | cut -c1-300 | head -12\npython3 -I - <<'P'\nimport sqlite3,time\nc=sqlite3.connect(\"file:state/cascade2.db?mode=ro\",uri=True)\nr=c.execute(\"select id,min(ts) from outbox where ts>1798407015-60 group by id order by 2 desc limit 1\").fetchone()\nprint(\"task\",r)\nif r:\n    for k,t,x in c.execute(\"select kind,ts,text from outbox where id=? order by n\",(r[0],)): print(round(t-r[1]),k,x[:70].replace(\"\\n\",\" \"))\nP\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\nf=$(ls -t state/go_final/nox_cascade_swap.log nox_cascade/run/*swap*.log /var/log/supervisor/nox_cascade_swap*.log 2>/dev/null | head -1); echo $f; grep -iE \"health|ready|loaded|starting|stopping\" $f 2>/dev/null | tail -16 | cut -c1-170\n",
-  "timeout": 200,
-  "ts": 1798407188
- },
- {
   "id": "cl-swapt-1798407397",
   "type": "sh",
   "cmd": "cd /workspace/nox\npython3 -I - <<'P'\nimport sqlite3,time,json,urllib.request,subprocess\ndef tl():\n    c=sqlite3.connect(\"file:state/cascade2.db?mode=ro\",uri=True)\n    r=list(c.execute(\"select kind,ts,text from outbox where id='web-6c4919ca4307' order by n\")); c.close(); return r\nt0=1798407063.34\nfor _ in range(20):\n    r=tl()\n    if any(k in(\"FINAL\",\"HOLD\") for k,_,_ in r): break\n    time.sleep(5)\nfor k,t,x in r: print(round(t-t0),k,x.split()[0] if k==\"STAGE\" else \"\")\nif not any(k in(\"FINAL\",\"HOLD\") for k,_,_ in r): print(\"final not yet, now\",round(time.time()-t0)); raise SystemExit\nfor m in [\"tpro\",\"cascade3\",\"tpro\",\"bolt\",\"tpro\"]:\n    s=time.time()\n    b=json.dumps({\"model\":m,\"messages\":[{\"role\":\"user\",\"content\":\"1\"}],\"max_tokens\":1}).encode()\n    try:\n        d=json.load(urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",b,{\"Content-Type\":\"application/json\"}),timeout=100))\n        print(\"call\",m,round(time.time()-s,1),\"s\")\n    except Exception as e: print(\"call\",m,\"err\",e,round(time.time()-s,1))\nP\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\ncp -n research.py research.py.bak_rounds\npython3 -I - <<'P'\np=\"research.py\"; s=open(p).read()\na='cfg = AgentConfig(model=\"SEARCH\")'\nif a in s:\n    s=s.replace(a,'cfg = AgentConfig(model=\"SEARCH\", max_rounds=_rounds())')\n    s=s.replace('def build_agent(llm_url, search):','def _rounds():\\n    \"\"\"Search rounds ceiling (harness default 5); number in state/search_rounds, read at service start.\"\"\"\\n    try: return max(1, min(5, int(open(\"/workspace/nox/state/search_rounds\").read())))\\n    except (OSError, ValueError): return 2\\n\\ndef build_agent(llm_url, search):')\n    open(p,\"w\").write(s); print(\"patched\")\nelse: print(\"pattern not found\")\nP\n/workspace/nox/venv_cascade/bin/python -c \"import research; from retriever_agent import AgentConfig; c=AgentConfig(model='SEARCH', max_rounds=research._rounds()); print('max_rounds',c.max_rounds)\"\ndiff research.py.bak_rounds research.py\n",
   "timeout": 200,
   "ts": 1798410529
+ },
+ {
+  "id": "cl-st-1798411974",
+  "type": "sh",
+  "cmd": "supervisorctl status nox_cascade nox_cascade_swap nox_web_server\nP=$(supervisorctl pid nox_cascade); echo \"cascade started $(stat -c %y /proc/$P | cut -c1-19) research_patched $(stat -c %y /workspace/nox/nox_cascade/services/research.py | cut -c1-19)\"\nls /workspace/nox/state/web_cascade.on /workspace/nox/own/PAUSE\n",
+  "timeout": 200,
+  "ts": 1798411974
  }
 ]
