@@ -12,5 +12,12 @@
   "cmd": "cd /workspace/nox || exit 1; echo '== searx'; pgrep -af searx | head -3; ss -ltnp 2>/dev/null | grep -E ':(8888|8080|8091|8092|8190|8199|8200)\\b'; grep -rhoE 'https?://127.0.0.1:[0-9]+[^\"'\\'' ]*searx[^\"'\\'' ]*' config web/pkg/server 2>/dev/null | sort -u | head -3; echo '== web'; ls web/pkg/server | head -40; grep -nE '/api/turn|^def (route|turn|stream)|^class |8104|8110|8200|BACKEND|UPSTREAM|urlopen' web/pkg/server/web_server.py web/pkg/server/chat_core.py | head -60; echo '== sv'; supervisorctl status | grep -E 'web|swap|cascade|searx' ; echo '== build'; llama-server --version 2>&1 | head -2; free -g | head -2",
   "timeout": 120,
   "ts": 1798335946
+ },
+ {
+  "id": "cl-turn-1798336089",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/web/pkg/server || exit 1; f=$(find /workspace/nox -name 'chat_hold_8104.py' -not -path '*/models/*' 2>/dev/null | head -1); echo $f; sed -n 1,90p $f; echo '== ws'; sed -n 20,40p web_server.py; sed -n 660,682p web_server.py; echo '== turn'; sed -n 1176,1240p chat_core.py; grep -nE 'def (run_turn|emit|push|finish|_run|run|stop)\\b|run_turn\\(' chat_core.py | head -30",
+  "timeout": 60,
+  "ts": 1798336089
  }
 ]
