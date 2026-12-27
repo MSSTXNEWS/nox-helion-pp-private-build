@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-st-1798411974",
-  "type": "sh",
-  "cmd": "supervisorctl status nox_cascade nox_cascade_swap nox_web_server\nP=$(supervisorctl pid nox_cascade); echo \"cascade started $(stat -c %y /proc/$P | cut -c1-19) research_patched $(stat -c %y /workspace/nox/nox_cascade/services/research.py | cut -c1-19)\"\nls /workspace/nox/state/web_cascade.on /workspace/nox/own/PAUSE\n",
-  "timeout": 200,
-  "ts": 1798411974
- },
- {
   "id": "cl-m2-1798412219",
   "type": "sh",
   "cmd": "date +%s > /tmp/cl_t2\nnohup curl -sN -m 1200 -H 'Content-Type: application/json' -d '{\"conversation_id\":\"qa-cl-noroi2\",\"message\":\"Чем отличается кэш браузера от CDN? Коротко.\"}' http://127.0.0.1:8091/api/turn > /tmp/cl_noroi2.ndjson 2>&1 < /dev/null &\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/own\nls *.py; grep -n 'halted\\|improve\\|PAUSE\\|def \\|subprocess\\|sleep' nox_loop.py | head -45\necho \"--improve\"; grep -n 'def \\|PAUSE\\|argv\\|sleep\\|STOP\\|halt\\|exec\\|apply' nox_improve.py | head -45; tail -5 improve.log | cut -c1-200\npgrep -af 'nox_own|nox_loop|nox_improve|nox_fix|nox_test' | grep -v pgrep | cut -c1-140; ls -la STOP* HALT* *.flag 2>/dev/null\n",
   "timeout": 200,
   "ts": 1798415517
+ },
+ {
+  "id": "cl-c87-1798415707",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own\npgrep -af 'nox_improve.py run' | grep -v pgrep | head -2\na=$(wc -l < improve.log); sleep 60; b=$(wc -l < improve.log); echo \"improve lines $a -> $b\"; tail -2 improve.log | cut -c1-150\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\necho \"--errs\"; tail -1500 ../logs/pods/nox_gem_bridge.log | grep -oE \"(Error|error|timeout|Timeout|429|403|404)[^\\\"']{0,60}\" | sort | uniq -c | sort -rn | head -5\n",
+  "timeout": 200,
+  "ts": 1798415707
  }
 ]
