@@ -12,5 +12,12 @@
   "cmd": "cd /workspace/nox\nsupervisorctl status nox_cascade nox_web_server\nps -eo pid,etime,args | grep -E '[n]ox_(own|loop)' | cut -c1-120\ncat own/nox_own.py | sed -n 1,110p\ngrep -nE \"ask\\(|urlopen|8190\" own/nox_loop.py own/nox_improve.py own/nox_retry.py | head\nwhich unshare; unshare -rn true && echo netns ok\n",
   "timeout": 200,
   "ts": 1798398667
+ },
+ {
+  "id": "cl-own2-1798398799",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nsupervisorctl status nox_cascade nox_web_server\nps -eo pid,etime,args | grep -E '[n]ox_(own|loop)' | cut -c1-120\ncat own/nox_own.py | sed -n 1,110p\ngrep -nE \"ask\\(|urlopen|8190\" own/nox_loop.py own/nox_improve.py own/nox_retry.py | head\nwhich unshare; unshare -rn true && echo netns ok\n",
+  "timeout": 200,
+  "ts": 1798398799
  }
 ]
