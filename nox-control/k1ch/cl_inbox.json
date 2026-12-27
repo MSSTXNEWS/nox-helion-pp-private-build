@@ -1,9 +1,1 @@
-[
- {
-  "id": "cl-k1-du-1798343519",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_du.sh | bash",
-  "timeout": 290,
-  "ts": 1798343519
- }
-]
+[{"id": "cl-k1-du-1798343519", "type": "sh", "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_du.sh | bash", "timeout": 290, "ts": 1798343519}, {"id": "cl-bld-1798343683", "type": "sh", "cmd": "cd /workspace/nox; mkdir -p tmp_pip; TMPDIR=/workspace/nox/tmp_pip setsid nohup cmake --build llama.new/build -j 24 --target llama-server > state/build.log 2>&1 < /dev/null & sleep 270; grep -nE 'error|Error|No space' state/build.log | head -5 | cut -c1-220; tail -n 3 state/build.log | cut -c1-200; ls -la llama.new/build/bin/llama-server 2>/dev/null", "timeout": 290, "ts": 1798343683}]
