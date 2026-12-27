@@ -47,5 +47,12 @@
   "cmd": "cd /workspace/nox/own\npgrep -f 'nox_mine.py' >/dev/null || NOX_OWN_WORKERS=8 setsid nohup /workspace/nox/accel/venv/bin/python nox_mine.py >>mine.log 2>&1 &\nsleep 60; ps -eo etime,args | grep -E 'nox_(own|mine|loop)' | grep -v grep; tail -n 3 mine.log; cat loop_report.json\n",
   "timeout": 200,
   "ts": 1798391611
+ },
+ {
+  "id": "cl-own-1798391723",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own; sleep 90\npython3 - <<'P'\nimport glob,os,json,collections\nf=glob.glob(\"mod/*/passport.json.first\"); m=[x for x in f if not os.path.exists(x[:-6])]\nprint(\"first\",len(f),\"missing\",len(m),\"owner_missing\",sum(1 for x in m if \"/owner__\" in x))\nr=[json.load(open(x)) for x in glob.glob(\"mod/*/passport.json\")]\nprint(dict(collections.Counter(x[\"status\"] for x in r)),\"improved\",sum(x.get(\"canon\")==\"v15.8_static_review\" for x in r),\"kept\",sum(x.get(\"canon\")==\"kept_v1\" for x in r))\nP\ntail -n 4 mine.log; tail -n 4 loop.log | cut -c1-200; ps -eo etime,args | grep -E 'nox_(own|mine|loop)' | grep -v grep\n",
+  "timeout": 200,
+  "ts": 1798391723
  }
 ]
