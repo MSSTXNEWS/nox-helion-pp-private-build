@@ -1,16 +1,9 @@
 [
  {
-  "id": "cl-k1-h-1798374515",
+  "id": "cl-k1-sw-1798374761",
   "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_sw.sh | bash",
   "timeout": 290,
-  "ts": 1798374515
- },
- {
-  "id": "cl-idx-1798374578",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; echo rows=$(grep -c . vendor_ready/INDEX.tsv); cut -c1-90 vendor_ready/INDEX.tsv | head -40; echo ---ERR; grep -iE 'fail|error|не ' vendor_ready/fetch.log | head -8; echo ---AGENT; ls -d venv*/bin/{aider,openhands,opencode,goose} pkg/*aider* pkg/*openhands* pkg/*opencode* 2>/dev/null; echo ---PKG; ls pkg | wc -l; ls state/eagle3 2>/dev/null",
-  "timeout": 120,
-  "ts": 1798374578
+  "ts": 1798374761
  }
 ]
