@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# nox-dl LIST [DIR] : download in parallel (default 100 streams), 3 tries, keeps a free-space floor, installs nothing
+L=$(readlink -f "$1") || exit 1
+export D=${2:-/workspace/nox/ready} MIN=${NOX_DL_MIN_FREE_GB:-80} GIT_TERMINAL_PROMPT=0
+P=${NOX_DL_STREAMS:-100}
+mkdir -p "$D/repos" "$D/files"
+one(){
+  r=$1; d="$D/repos/${r%%/*}__${r##*/}"
+  [ -d "$d/.git" ] && git -C "$d" rev-parse -q --verify HEAD >/dev/null && return
+  for n in 1 2 3; do
+    free=$(df -BG --output=avail "$D" | tail -1 | tr -dc 0-9)
+    [ "$free" -lt "$MIN" ] && { echo "NOSPACE $r"; return; }
+    case $r in
+      http*) e=$(timeout 3600 aria2c -c -x8 -d "$D/files" "$r" 2>&1) && { echo "OK $r"; return; } ;;
+      *) e=$(timeout 900 git clone -q --depth 1 "https://github.com/$r.git" "$d" 2>&1) && { echo "OK $r $(git -C "$d" rev-parse HEAD)"; return; } ;;
+    esac
+    sleep $((n*20))
+  done
+  echo "FAIL $r :: $(echo "$e" | tail -1)"
+}
+export -f one
+grep -v '^[[:space:]]*$' "$L" | xargs -P "$P" -I{} bash -c 'one "$@"' _ {}
