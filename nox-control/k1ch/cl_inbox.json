@@ -40,5 +40,12 @@
   "cmd": "C=/workspace/nox/coder; cd $C; export TMPDIR=$C/tmp UV_CACHE_DIR=$C/cache/uv UV_PYTHON_INSTALL_DIR=$C/python UV_TOOL_DIR=$C/uvtools UV_TOOL_BIN_DIR=$C/bin\ntimeout 150 nice -n 19 uv/bin/uv tool install --force --python 3.12 --with authlib openhands 2>&1 | tail -n 2; timeout 60 bin/openhands --version 2>&1 | tail -n 4; grep -E '^L|== ' /workspace/nox/state/go_final/journal.log | tail -n 1; find /workspace/nox/state/go_final -name '*.done' -newermt '-30 min' -printf '%f ' ",
   "timeout": 260,
   "ts": 1798375444
+ },
+ {
+  "id": "cl-ant-1798375589",
+  "type": "sh",
+  "cmd": "C=/workspace/nox/coder; mkdir -p $C/anthropic $C/tmp; cd $C/anthropic; export TMPDIR=$C/tmp npm_config_cache=$C/cache/npm\nfor r in anthropic-experimental/sandbox-runtime anthropics/defending-code-reference-harness anthropics/claude-agent-sdk-python anthropics/claude-quickstarts anthropics/skills anthropics/claude-cookbooks; do n=${r##*/}; [ -d $n ] || timeout 60 git clone -q --depth 1 https://github.com/$r $n; echo \"$n $(git -C $n log -1 --format='%h %cs' 2>/dev/null || echo FAIL)\"; done\nV=$(curl -fsSL https://nodejs.org/dist/index.json | python3 -c 'import sys,json;print(next(x[\"version\"] for x in json.load(sys.stdin) if x[\"version\"].startswith(\"v22.\")))'); cd $C; F=node-$V-linux-x64.tar.xz\ncurl -fsSLO https://nodejs.org/dist/$V/$F && curl -fsSL https://nodejs.org/dist/$V/SHASUMS256.txt | grep \" $F\\$\" | sha256sum -c - && tar -xJf $F && rm -f $F && export PATH=$C/node-$V-linux-x64/bin:$PATH && nice npm install -q --prefix $C/srt @anthropic-ai/sandbox-runtime >/dev/null && echo \"node $(node -v) srt $($C/srt/node_modules/.bin/srt --version)\"\nwhich bwrap socat rg; bwrap --ro-bind / / --unshare-net true 2>&1 | head -2; echo bwrap_rc=$?",
+  "timeout": 280,
+  "ts": 1798375589
  }
 ]
