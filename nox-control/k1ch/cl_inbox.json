@@ -1,65 +1,9 @@
 [
  {
-  "id": "cl-k1-h-1798371026",
+  "id": "cl-k1-h-1798374515",
   "type": "sh",
   "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
   "timeout": 290,
-  "ts": 1798371026
- },
- {
-  "id": "cl-s14-1798371302",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/state/go_final; ls *.done | tr '\\n' ' '; echo; tail -n 14 journal.log | cut -c1-220; echo ==; ps -eo etime,args | grep -E 'k1_owner|k1_vau|k1_extras|k1_spec|k1_eagle|measure_flags' | grep -v grep | head -5 | cut -c1-100; supervisorctl status | grep -E 'cascade' | awk '{print $1\":\"$2}' | tr '\\n' ' '; echo; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader",
-  "timeout": 60,
-  "ts": 1798371302
- },
- {
-  "id": "cl-st15-1798372786",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/state/go_final 2>/dev/null && ls *.done; echo == RUN; pgrep -af '^bash k1_' ; echo == SV; supervisorctl status | grep nox_ ; echo == GPU; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader; echo == LOG; tail -n 25 /workspace/nox/state/go_final/journal.log | cut -c1-220; echo == D; df -h /workspace | tail -1",
-  "timeout": 120,
-  "ts": 1798372786
- },
- {
-  "id": "cl-st16-1798372807",
-  "type": "sh",
-  "cmd": "ps -eo pid,ppid,etimes,pcpu,rss,args | grep -E 'measure_flags|llama-server|k1_owner' | grep -v grep | cut -c1-400; echo == ; ls -lt /workspace/nox/state/go_final | head -8",
-  "timeout": 120,
-  "ts": 1798372807
- },
- {
-  "id": "cl-inv-1798373267",
-  "type": "sh",
-  "cmd": "pgrep -af '^bash k1_owner' | head -3; find /workspace/nox/state -name '*.done' -printf '%f ' ; echo; L=$(find /workspace/nox/state/go_final -name '*.log' -printf '%T@ %p\\n' | sort -n | tail -1 | cut -d' ' -f2); tail -n 8 \"$L\"; echo ---DIRS; du -sh /workspace/nox/* /workspace/* 2>/dev/null | sort -h | tail -30; echo ---GIT; find /workspace -maxdepth 4 -name .git -type d 2>/dev/null | sed 's#/.git##' | head -60; echo ---ARCH; find /workspace -maxdepth 4 \\( -name '*.tar.gz' -o -name '*.zip' -o -name '*.tgz' \\) -printf '%s %p\\n' 2>/dev/null | head -40; echo ---BIN; command -v aider openhands opencode goose llama-server llama-swap node npm; supervisorctl status | awk '{print $1,$2}' ",
-  "timeout": 200,
-  "ts": 1798373267
- },
- {
-  "id": "cl-src-1798373363",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; tail -n 6 state/go_final/journal.log 2>/dev/null; pgrep -af 'measure_flags|k1_owner|k1_extras' | cut -c1-160 | head; echo ---SRC; for d in src llama.new unhold_src donors_ref t-search-harness pkg pkg_git vendor/claude-cookbooks vendor/openai-cookbook vendor/openai-agents-python vendor/optillm vendor/praxis vendor/skills vendor/drive_2026-11-23 runtime/stable-diffusion.cpp; do [ -e $d ] || continue; s=$(du -sh $d | cut -f1); run=$(ps -eo args | grep -F \"/workspace/nox/$d/\" | grep -vc grep); ref=$(grep -lsF \"/workspace/nox/$d/\" /etc/supervisor/conf.d/*.conf nox_cascade/run/*.yaml bin/*.sh | wc -l); ln=$(find venv* bin runners runtime -maxdepth 5 -type l -lname \"*/nox/$d/*\" 2>/dev/null | wc -l); pth=$(grep -lsF \"/workspace/nox/$d\" venv*/lib/python*/site-packages/*.pth | wc -l); echo \"$d size=$s proc=$run cfg=$ref link=$ln pth=$pth\"; done",
-  "timeout": 200,
-  "ts": 1798373363
- },
- {
-  "id": "cl-st-1798374191",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; tail -n 4 state/go_final/journal.log; pgrep -af 'measure_flags|k1_owner' | cut -c1-120 | head -4; find state -name '*.done' -newermt '-70 min' -printf '%f ' ; echo; ls -t state/go_final | head -6; nproc; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
-  "timeout": 120,
-  "ts": 1798374191
- },
- {
-  "id": "cl-m-1798374289",
-  "type": "sh",
-  "cmd": "ps -eo pid,etimes,time,pcpu,args | grep '[l]lama-server' | sed -E 's#/workspace/nox/[^ ]*/##g' | cut -c1-260; uptime",
-  "timeout": 120,
-  "ts": 1798374289
- },
- {
-  "id": "cl-have-1798374476",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/state/go_final; echo lock=$(grep -c . lock.tsv); cut -f1,5 lock.tsv; echo ---ADOPT; cut -f1,4 adopted.tsv; echo ---SHA; grep -ciE 'mismatch|FAIL|СТОП' adopted_sha.txt journal.log; ls -1 . | head -40; ls -d /workspace/nox/venv_extras /workspace/nox/vendor_ready && ls /workspace/nox/vendor_ready | head -40",
-  "timeout": 120,
-  "ts": 1798374476
+  "ts": 1798374515
  }
 ]
