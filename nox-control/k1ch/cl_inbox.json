@@ -47,5 +47,12 @@
   "cmd": "cd /workspace/nox\ngrep -nE \"PAUSE\" own/nox_own.py own/nox_loop.py own/loop.sh own/nox_fix.py | head; pgrep -af \"nox_(own|loop|fix|improve)\" | cut -c1-120\npython3 -I -c 'import sqlite3;c=sqlite3.connect(\"file:state/cascade2.db?mode=ro\",uri=True);[print(r[0]) for r in c.execute(\"select sql from sqlite_master where name in (\\\"log\\\",\\\"outbox\\\")\")]'\nnohup curl -sN -m 1200 -H 'Content-Type: application/json' -d '{\"conversation_id\":\"qa-cl-noroi1\",\"message\":\"Чем отличается кэш браузера от CDN? Коротко.\"}' http://127.0.0.1:8091/api/turn > /tmp/cl_noroi1.ndjson 2>&1 < /dev/null &\n",
   "timeout": 200,
   "ts": 1798407019
+ },
+ {
+  "id": "cl-noroib-1798407188",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\necho ndjson; grep -v '\"delta\": *\"\"' /tmp/cl_noroi1.ndjson | cut -c1-300 | head -12\npython3 -I - <<'P'\nimport sqlite3,time\nc=sqlite3.connect(\"file:state/cascade2.db?mode=ro\",uri=True)\nr=c.execute(\"select id,min(ts) from outbox where ts>1798407015-60 group by id order by 2 desc limit 1\").fetchone()\nprint(\"task\",r)\nif r:\n    for k,t,x in c.execute(\"select kind,ts,text from outbox where id=? order by n\",(r[0],)): print(round(t-r[1]),k,x[:70].replace(\"\\n\",\" \"))\nP\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\nf=$(ls -t state/go_final/nox_cascade_swap.log nox_cascade/run/*swap*.log /var/log/supervisor/nox_cascade_swap*.log 2>/dev/null | head -1); echo $f; grep -iE \"health|ready|loaded|starting|stopping\" $f 2>/dev/null | tail -16 | cut -c1-170\n",
+  "timeout": 200,
+  "ts": 1798407188
  }
 ]
