@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-mv-1798387358",
-  "type": "sh",
-  "ts": 1798387358,
-  "timeout": 200,
-  "cmd": "bash -c 'cd /workspace/nox/own; [ -d owner_src/server ] && mv owner_src/server server_code_all\necho own_src $(find owner_src -type f \\( -name '\"'\"'*.py'\"'\"' -o -name '\"'\"'*.sh'\"'\"' \\) | wc -l)\npgrep -af '\"'\"'^[^ ]*python[^ ]* [^ ]*nox_(mine|retry|improve)|^bash chain'\"'\"' | cut -c1-120\ntail -4 mine.log; df -h /workspace | tail -1\necho TOP; cd server_code_all && find . -type f | awk -F/ '\"'\"'{print $2\"/\"(NF>3?$3:\"\")}'\"'\"' | sort | uniq -c | sort -rn | head -40'"
- },
- {
   "id": "cl-cat-1798387464",
   "type": "sh",
   "ts": 1798387464,
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/own; cat swap.log 2>/dev/null; ps -eo etime,args | grep -E 'nox_(own|mine|retry|loop)|swap.sh|loop.sh' | grep -v grep\ntail -n 6 work.log; python3 - <<'P'\nimport json,glob,time,collections\nr=[json.load(open(f)) for f in glob.glob(\"mod/*/passport.json\")]\nn=time.time(); new=[x for x in r if x[\"at\"]>n-200]\nprint(\"new200s\",dict(collections.Counter(x[\"status\"] for x in new)))\nprint(\"all\",dict(collections.Counter(x[\"status\"] for x in r)))\nP\ntail -n 5 loop.log; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/slots | python3 -c 'import json,sys;d=json.load(sys.stdin);print(\"busy\",sum(1 for s in d if s.get(\"is_processing\")),len(d))'\nnvidia-smi --query-gpu=utilization.gpu,memory.free --format=csv,noheader\n",
   "timeout": 200,
   "ts": 1798389009
+ },
+ {
+  "id": "cl-one-1798389104",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own || exit 1\ncp -n nox_own.py nox_own.py.bak_429; cp -n nox_loop.py nox_loop.py.bak_429\ncat > /tmp/p2.py <<'P'\ns=open(\"nox_own.py\").read()\na='    r = urllib.request.urlopen(urllib.request.Request(API, body, {\"Content-Type\": \"application/json\"}), timeout=1800)\\n'\nassert s.count(a)==1\nb=('    for k in range(120):\\n'\n   '        try:\\n'\n   '            r = urllib.request.urlopen(urllib.request.Request(API, body, {\"Content-Type\": \"application/json\"}), timeout=1800); break\\n'\n   '        except urllib.error.HTTPError as e:\\n'\n   '            if e.code not in (429, 502, 503) or k == 119: raise\\n'\n   '            time.sleep(5 + (k + os.getpid()) % 11)\\n')\nopen(\"nox_own.py\",\"w\").write(s.replace(a,b))\nl=open(\"nox_loop.py\").read()\na2='        if len(a) > 2 and b\"python\" in a[0]:'\nassert l.count(a2)==1\nopen(\"nox_loop.py\",\"w\").write(l.replace(a2,'        a = [x for x in a if x != b\"-u\"]\\n'+a2))\nP\npython3 -I /tmp/p2.py && python3 -I -c 'import ast;[ast.parse(open(f).read()) for f in (\"nox_own.py\",\"nox_loop.py\")]' && echo PATCHED || { cp nox_own.py.bak_429 nox_own.py; cp nox_loop.py.bak_429 nox_loop.py; exit 1; }\ncat > swap2.sh <<'S'\n#!/bin/bash\ncd /workspace/nox/own || exit 1\nPY=/workspace/nox/accel/venv/bin/python\ntouch PAUSE LOOP_STOP\nwhile pgrep -f 'nox_own.py work|nox_loop.py|bash loop.sh' >/dev/null; do sleep 10; done\nrm -f PAUSE LOOP_STOP\nNOX_OWN_WORKERS=8 setsid nohup $PY nox_own.py work >>work.log 2>&1 &\nsleep 5\nsetsid nohup bash loop.sh >/dev/null 2>&1 &\necho swapped2 $(date) >>swap.log\nS\nsetsid nohup bash swap2.sh >/dev/null 2>&1 &\nsleep 150; tail -n 2 swap.log; ps -eo etime,args | grep -E 'nox_(own|mine|retry|loop)|swap|loop.sh' | grep -v grep\n",
+  "timeout": 200,
+  "ts": 1798389104
  }
 ]
