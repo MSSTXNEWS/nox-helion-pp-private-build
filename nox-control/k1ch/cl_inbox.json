@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-can-1798390730",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/own\necho ---SV; supervisorctl status 2>&1 | grep -c RUNNING; supervisorctl status 2>&1 | grep -v RUNNING\necho ---HEALTH; for u in 8091/api/health 8091/api/nox/status 8190/running; do echo \"$u $(curl -s -m 8 -o /tmp/h -w '%{http_code}' http://127.0.0.1:$u) $(head -c 160 /tmp/h | tr '\\n' ' ')\"; done\necho ---CFG; head -1 /workspace/nox/nox_cascade/run/llama-swap.yaml\necho ---CASCADE; P=$(supervisorctl pid nox_cascade); A=$(tr '\\0' ' ' </proc/$P/cmdline); echo \"$A\" | cut -c1-200\nF=$(echo \"$A\" | grep -oE '/[^ ]+\\.py' | head -1); [ -z \"$F\" ] && F=\"$(readlink /proc/$P/cwd)/$(echo \"$A\" | grep -oE '[^ ]+\\.py' | head -1)\"; echo \"$F\"\nD=$(dirname \"$F\"); for k in PRIME VERITAS ALTER RoleResolver S0 S1 S2 R0 R1 A1 A2; do echo \"$k $(grep -rwl --include=*.py --include=*.json --include=*.yaml $k $D 2>/dev/null | wc -l)\"; done; grep -rnwE 'PRIME|VERITAS' --include=*.py $D 2>/dev/null | head -8 | cut -c1-170\necho ---OWN; ps -eo etime,args | grep -E 'nox_(own|mine|retry|loop)|loop.sh' | grep -v grep\npython3 -I - <<'P'\nimport json,glob,time,collections\nr=[json.load(open(f)) for f in glob.glob(\"mod/*/passport.json\")]\nn=time.time()\nprint(\"last600\",dict(collections.Counter(x[\"status\"] for x in r if x[\"at\"]>n-600)))\nprint(\"all\",dict(collections.Counter(x[\"status\"] for x in r)))\nP\ncat loop_report.json; echo; grep -c 429 work.log; tail -n 2 work.log; tail -n 2 mine.log\n",
-  "timeout": 200,
-  "ts": 1798390730
- },
- {
   "id": "cl-up-1798390863",
   "type": "sh",
   "cmd": "cd /workspace/nox/own\ncurl -s -m 8 http://127.0.0.1:8190/running | grep -oE '\"model\":\"[^\"]*\",\"state\":\"[^\"]*\"'\ncurl -s -m 8 http://127.0.0.1:8190/upstream/CODE/slots | python3 -c 'import json,sys\ntry:\n  d=json.load(sys.stdin); print(\"slots\",len(d),\"busy\",sum(1 for s in d if s.get(\"is_processing\")),\"ctx\",d[0].get(\"n_ctx\"))\nexcept Exception as e: print(\"noslots\",e)'\nnvidia-smi --query-gpu=utilization.gpu,memory.used,memory.free --format=csv,noheader\nsupervisorctl status nox_cascade_swap nox_cascade\ngrep -c 'Error 500' work.log; tail -n 4 work.log; tail -n 4 loop.log\npython3 -c 'import json,glob,time;n=time.time();r=[json.load(open(f)) for f in glob.glob(\"mod/*/passport.json\")];print(len(r),\"last120\",sum(1 for x in r if x[\"at\"]>n-120))'\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\ncat cascade_worker.py; echo ---CORE; cat core.py; echo ---RUN; sed -n 60,189p run.py; echo ---ROLES; cat roles.py; cat memory_worker.py | sed -n '/def supercontext/,+25p'\n",
   "timeout": 200,
   "ts": 1798392040
+ },
+ {
+  "id": "cl-adv4-1798392120",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade\ngrep -nE '^  [a-zA-Z0-9_-]+:|cmd:|\\.gguf|-ngl|-c [0-9]|--threads|-t [0-9]|-np|aliases|ttl|members|persistent|swap:' run/llama-swap.yaml | sed -E 's#/[^ ]*/##g' | head -70\ncd services; cat specialists.py; grep -nE 'cascade_worker\\.|def (main|tick|chat|loop)|8190|Models\\(' run.py adapter.py | head -30\ngrep -n 'load1' /proc/loadavg; cat /proc/loadavg\nfor m in DECISION ANIMA GUARD; do python3 - \"$m\" <<'P'\nimport json,sys,time,urllib.request\nm=sys.argv[1];t=time.time()\nbody={\"model\":m,\"messages\":[{\"role\":\"user\",\"content\":\"Вопрос: как ускорить запуск веб-сервиса? Дай 3 коротких замечания.\"}],\"max_tokens\":200,\"temperature\":0.2,\"chat_template_kwargs\":{\"enable_thinking\":False}}\ntry:\n    r=json.load(urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",json.dumps(body).encode(),{\"Content-Type\":\"application/json\"}),timeout=55))\n    print(m,round(time.time()-t,1),\"s\",r.get(\"usage\",{}).get(\"completion_tokens\"),repr(r[\"choices\"][0][\"message\"].get(\"content\",\"\"))[:200])\nexcept Exception as e: print(m,round(time.time()-t,1),\"s ERR\",repr(e)[:150])\nP\ndone\n",
+  "timeout": 200,
+  "ts": 1798392120
  }
 ]
