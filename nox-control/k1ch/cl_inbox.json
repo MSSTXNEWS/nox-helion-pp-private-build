@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-chk-1798387820",
-  "type": "sh",
-  "cmd": "sleep 120; cd /workspace/nox/own\ntail -n 12 loop.log; echo ---; cat loop_report.json; echo; echo ---\n/workspace/nox/accel/venv/bin/python nox_own.py status; tail -n 2 mine.log; tail -n 3 retry.log 2>/dev/null\nps -eo pid,etime,args | grep -E 'nox_(own|mine|retry|loop)|chain|loop.sh' | grep -v grep\n",
-  "timeout": 200,
-  "ts": 1798387820
- },
- {
   "id": "cl-perf-1798388316",
   "type": "sh",
   "cmd": "cd /workspace/nox/own\nnvidia-smi --query-gpu=utilization.gpu,memory.used,memory.free,power.draw --format=csv,noheader; nproc; uptime\necho ---RUN; curl -s -m 10 http://127.0.0.1:8190/running | head -c 1500; echo\necho ---LIST; curl -s -m 10 http://127.0.0.1:8190/v1/models | grep -oE '\"id\":\"[^\"]*\"' | head -40\necho ---SLOTS; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/slots | python3 -c 'import json,sys\ntry:\n  d=json.load(sys.stdin); print(len(d),\"busy\",sum(1 for s in d if s.get(\"is_processing\")),\"ctx\",d[0].get(\"n_ctx\"))\nexcept Exception as e: print(\"no slots\",e)'\necho ---MET; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/metrics | grep -E '^llamacpp' | head -20\necho ---PROPS; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/props | python3 -c 'import json,sys\ntry:\n  d=json.load(sys.stdin); t=d.get(\"chat_template\",\"\"); print(\"thinking_in_template\",\"enable_thinking\" in t, \"<think>\" in t); print(d.get(\"model_alias\"), d.get(\"total_slots\"))\nexcept Exception as e: print(e)'\necho ---RATE; python3 - <<'P'\nimport json,glob,time\na=sorted(json.load(open(f))[\"at\"] for f in glob.glob(\"mod/*/passport.json\"))\nn=time.time(); print(\"total\",len(a),\"last10min\",sum(1 for x in a if x>n-600))\nP\ntail -n 6 loop.log; cat loop_report.json\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/run; cat llama-swap.yaml; echo ---SH; cat ../llama_srv.sh; echo ---SV; supervisorctl status nox_cascade nox_cascade_swap\nps -eo pid,ppid,args | grep -E 'llama-swap|llama-server' | grep -v grep | cut -c1-110\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader\n",
   "timeout": 200,
   "ts": 1798389986
+ },
+ {
+  "id": "cl-swm-1798390206",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own || exit 1\ncat > /tmp/p3.py <<'P'\nimport yaml\nsrc=\"/workspace/nox/nox_cascade/run/llama-swap.yaml\"\ns=open(src).read()\ndef one(a,b):\n    global s\n    assert s.count(a)==1, \"not found: \"+a\n    s=s.replace(a,b)\none(\"-c 131072 -np 14 \",\"-c 196608 -np 24 \")\none(\"concurrencyLimit: 18\",\"concurrencyLimit: 32\")\none(\"  body: {swap: false, exclusive: false, persistent: true, members: [body]}\\n\",\"\")\none(\"members: [tpro, cascade3, bolt]\",\"members: [body, tpro, cascade3, bolt]\")\ns=\"# swarm first: body yields by swap (owner 27.12)\\n\"+s\nyaml.safe_load(s)\nopen(\"/workspace/nox/own/llama-swap.swarm.yaml\",\"w\").write(s)\nl=open(\"nox_loop.py\").read()\na='model=\"body\").strip()'\nif l.count(a)==1:\n    open(\"nox_loop.py\",\"w\").write(l.replace(a,'model=(open(\"REVIEW_MODEL\").read().strip() if os.path.exists(\"REVIEW_MODEL\") else \"body\")).strip()'))\nP\ncp -n nox_loop.py nox_loop.py.bak_rm\n/workspace/nox/accel/venv/bin/python /tmp/p3.py || /usr/bin/python3 /tmp/p3.py || exit 1\ncat > swarm_on.sh <<'S'\n#!/bin/sh\nset -e\nR=/workspace/nox/nox_cascade/run; O=/workspace/nox/own\n[ -e $R/llama-swap.yaml.bak_swarm ] || cp $R/llama-swap.yaml $R/llama-swap.yaml.bak_swarm\ncp $O/llama-swap.swarm.yaml $R/llama-swap.yaml\necho CODE > $O/REVIEW_MODEL\necho OK config swapped, restart the swap service now\nS\ncat > swarm_off.sh <<'S'\n#!/bin/sh\nset -e\nR=/workspace/nox/nox_cascade/run\ncp $R/llama-swap.yaml.bak_swarm $R/llama-swap.yaml\nrm -f /workspace/nox/own/REVIEW_MODEL\necho OK old config restored, restart the swap service now\nS\ndiff /workspace/nox/nox_cascade/run/llama-swap.yaml llama-swap.swarm.yaml | cut -c1-90\ncat > swap3.sh <<'S'\n#!/bin/bash\ncd /workspace/nox/own || exit 1\ntouch LOOP_STOP\nwhile pgrep -f 'nox_loop.py|bash loop.sh' >/dev/null; do sleep 10; done\nrm -f LOOP_STOP\nsetsid nohup bash loop.sh >/dev/null 2>&1 &\nS\nsetsid nohup bash swap3.sh >/dev/null 2>&1 &\npython3 -I -c 'import ast;ast.parse(open(\"nox_loop.py\").read());print(\"loop ok\")'; ls -la swarm_on.sh swarm_off.sh llama-swap.swarm.yaml\n",
+  "timeout": 200,
+  "ts": 1798390206
  }
 ]
