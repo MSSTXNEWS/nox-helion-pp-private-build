@@ -12,9 +12,9 @@ one(){
     [ "$free" -lt "$MIN" ] && { echo "NOSPACE $r"; return; }
     case $r in
       http*) e=$(timeout 3600 aria2c -c -x8 -d "$D/files" "$r" 2>&1) && { echo "OK $r"; return; } ;;
-      *) e=$(timeout 900 git clone -q --depth 1 "https://github.com/$r.git" "$d" 2>&1) && { echo "OK $r $(git -C "$d" rev-parse HEAD)"; return; } ;;
+      *) e=$(timeout 900 git -c http.version=HTTP/1.1 clone -q --depth 1 "https://github.com/$r.git" "$d" 2>&1) && { echo "OK $r $(git -C "$d" rev-parse HEAD)"; return; } ;;
     esac
-    sleep $((n*20))
+    sleep $((n*20 + RANDOM % 40))
   done
   echo "FAIL $r :: $(echo "$e" | tail -1)"
 }
