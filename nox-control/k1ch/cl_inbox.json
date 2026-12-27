@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-cat-1798387464",
-  "type": "sh",
-  "ts": 1798387464,
-  "timeout": 290,
-  "cmd": "bash -c 'set -e; cd /workspace/nox/own; curl -fsSL https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/dd1e8744e935b3b23494df042d14d787799dfd8f/nox-control/k1ch/nox_catalog.py -o nox_catalog.py\necho \"22b117b76ae281266c3fe76a622df327ea7956be6f6e93e222e32ebac56f10a8  nox_catalog.py\" | sha256sum -c -; timeout 270 /workspace/nox/accel/venv/bin/python nox_catalog.py; cat status.json'"
- },
- {
   "id": "cl-st-1798387513",
   "type": "sh",
   "cmd": "cd /workspace/nox/own\n/workspace/nox/accel/venv/bin/python nox_own.py status\necho ---; tail -n 3 work.log; echo ---; tail -n 3 mine.log; echo ---; tail -n 3 retry.log\necho ---; ps -eo pid,etime,args | grep -E 'nox_(own|mine|retry)|chain' | grep -v grep\necho ---; ls nox_brain 2>/dev/null | head; wc -l nox_brain/approved.txt 2>/dev/null; df -h /workspace | tail -1\necho ---; cat nox_own.py\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/own || exit 1\ncp -n nox_own.py nox_own.py.bak_429; cp -n nox_loop.py nox_loop.py.bak_429\ncat > /tmp/p2.py <<'P'\ns=open(\"nox_own.py\").read()\na='    r = urllib.request.urlopen(urllib.request.Request(API, body, {\"Content-Type\": \"application/json\"}), timeout=1800)\\n'\nassert s.count(a)==1\nb=('    for k in range(120):\\n'\n   '        try:\\n'\n   '            r = urllib.request.urlopen(urllib.request.Request(API, body, {\"Content-Type\": \"application/json\"}), timeout=1800); break\\n'\n   '        except urllib.error.HTTPError as e:\\n'\n   '            if e.code not in (429, 502, 503) or k == 119: raise\\n'\n   '            time.sleep(5 + (k + os.getpid()) % 11)\\n')\nopen(\"nox_own.py\",\"w\").write(s.replace(a,b))\nl=open(\"nox_loop.py\").read()\na2='        if len(a) > 2 and b\"python\" in a[0]:'\nassert l.count(a2)==1\nopen(\"nox_loop.py\",\"w\").write(l.replace(a2,'        a = [x for x in a if x != b\"-u\"]\\n'+a2))\nP\npython3 -I /tmp/p2.py && python3 -I -c 'import ast;[ast.parse(open(f).read()) for f in (\"nox_own.py\",\"nox_loop.py\")]' && echo PATCHED || { cp nox_own.py.bak_429 nox_own.py; cp nox_loop.py.bak_429 nox_loop.py; exit 1; }\ncat > swap2.sh <<'S'\n#!/bin/bash\ncd /workspace/nox/own || exit 1\nPY=/workspace/nox/accel/venv/bin/python\ntouch PAUSE LOOP_STOP\nwhile pgrep -f 'nox_own.py work|nox_loop.py|bash loop.sh' >/dev/null; do sleep 10; done\nrm -f PAUSE LOOP_STOP\nNOX_OWN_WORKERS=8 setsid nohup $PY nox_own.py work >>work.log 2>&1 &\nsleep 5\nsetsid nohup bash loop.sh >/dev/null 2>&1 &\necho swapped2 $(date) >>swap.log\nS\nsetsid nohup bash swap2.sh >/dev/null 2>&1 &\nsleep 150; tail -n 2 swap.log; ps -eo etime,args | grep -E 'nox_(own|mine|retry|loop)|swap|loop.sh' | grep -v grep\n",
   "timeout": 200,
   "ts": 1798389104
+ },
+ {
+  "id": "cl-chk3-1798389351",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own; tail -n 2 swap.log; ps -eo etime,args | grep -E 'nox_(own|mine|retry|loop)|swap2|loop.sh' | grep -v grep\ngrep -c 429 work.log; tail -n 4 work.log\npython3 -I - <<'P'\nimport json,glob,time,collections\nr=[json.load(open(f)) for f in glob.glob(\"mod/*/passport.json\")]\nn=time.time(); new=[x for x in r if x[\"at\"]>n-240]\nprint(\"new240s\",dict(collections.Counter(x[\"status\"] for x in new)))\nprint(\"all\",dict(collections.Counter(x[\"status\"] for x in r)))\nP\ncat loop_report.json\n",
+  "timeout": 200,
+  "ts": 1798389351
  }
 ]
