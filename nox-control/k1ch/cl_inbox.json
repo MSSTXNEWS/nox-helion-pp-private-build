@@ -33,5 +33,12 @@
   "cmd": "C=/workspace/nox/coder; cd $C; export TMPDIR=$C/tmp PIP_CACHE_DIR=$C/cache/pip UV_CACHE_DIR=$C/cache/uv UV_PYTHON_INSTALL_DIR=$C/python UV_TOOL_DIR=$C/uvtools UV_TOOL_BIN_DIR=$C/bin\npython3 -m venv uv && uv/bin/pip -q install uv\ntimeout 170 nice -n 19 uv/bin/uv tool install --python 3.12 openhands 2>&1 | tail -n 4; ls bin; timeout 30 bin/openhands --version 2>&1 | tail -n 2\nmkdir -p opencode-bin && curl -fsSL https://github.com/sst/opencode/releases/latest/download/opencode-linux-x64.tar.gz | tar -xz -C opencode-bin; ls opencode-bin; timeout 30 opencode-bin/opencode --version",
   "timeout": 280,
   "ts": 1798375287
+ },
+ {
+  "id": "cl-dl5-1798375444",
+  "type": "sh",
+  "cmd": "C=/workspace/nox/coder; cd $C; export TMPDIR=$C/tmp UV_CACHE_DIR=$C/cache/uv UV_PYTHON_INSTALL_DIR=$C/python UV_TOOL_DIR=$C/uvtools UV_TOOL_BIN_DIR=$C/bin\ntimeout 150 nice -n 19 uv/bin/uv tool install --force --python 3.12 --with authlib openhands 2>&1 | tail -n 2; timeout 60 bin/openhands --version 2>&1 | tail -n 4; grep -E '^L|== ' /workspace/nox/state/go_final/journal.log | tail -n 1; find /workspace/nox/state/go_final -name '*.done' -newermt '-30 min' -printf '%f ' ",
+  "timeout": 260,
+  "ts": 1798375444
  }
 ]
