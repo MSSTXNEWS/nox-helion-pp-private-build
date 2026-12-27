@@ -5,5 +5,12 @@
   "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
   "timeout": 290,
   "ts": 1798398155
+ },
+ {
+  "id": "cl-own-1798398667",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nsupervisorctl status nox_cascade nox_web_server\nps -eo pid,etime,args | grep -E '[n]ox_(own|loop)' | cut -c1-120\ncat own/nox_own.py | sed -n 1,110p\ngrep -nE \"ask\\(|urlopen|8190\" own/nox_loop.py own/nox_improve.py own/nox_retry.py | head\nwhich unshare; unshare -rn true && echo netns ok\n",
+  "timeout": 200,
+  "ts": 1798398667
  }
 ]
