@@ -19,5 +19,12 @@
   "cmd": "cd /workspace/nox/state/go_final 2>/dev/null && ls *.done; echo == RUN; pgrep -af '^bash k1_' ; echo == SV; supervisorctl status | grep nox_ ; echo == GPU; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader; echo == LOG; tail -n 25 /workspace/nox/state/go_final/journal.log | cut -c1-220; echo == D; df -h /workspace | tail -1",
   "timeout": 120,
   "ts": 1798372786
+ },
+ {
+  "id": "cl-st16-1798372807",
+  "type": "sh",
+  "cmd": "ps -eo pid,ppid,etimes,pcpu,rss,args | grep -E 'measure_flags|llama-server|k1_owner' | grep -v grep | cut -c1-400; echo == ; ls -lt /workspace/nox/state/go_final | head -8",
+  "timeout": 120,
+  "ts": 1798372807
  }
 ]
