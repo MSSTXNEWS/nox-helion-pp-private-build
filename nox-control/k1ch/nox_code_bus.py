@@ -31,12 +31,12 @@ def run(task, fname, model):
 
 def handle(rec):
     b = rec.get("body") or {}; d = b.get("data") or {}
-    r = run(str(d.get("task", ""))[:8000], str(d.get("file", "main.py")), str(d.get("model", "CODE")))
+    r = run(str(d.get("task", ""))[:8000], str(d.get("file", "main.py")), str(d.get("model", "S0")))
     return codec.make("EVENT", {"name": "code.result", "data": r}, src=SRC)
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["ask"]:
-        rec = codec.make("EVENT", {"name": "code.task", "data": {"task": sys.argv[3], "file": sys.argv[2]}}, src="owner:cli")
+        rec = codec.make("EVENT", {"name": "code.task", "data": {"task": sys.argv[3], "file": sys.argv[2], "model": "S0"}}, src="owner:cli")
         r = bus.call(NAME, rec, timeout=620)["body"]
         d = r.get("data", r)
         print(d.get("code") or d)
