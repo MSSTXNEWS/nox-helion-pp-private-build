@@ -40,5 +40,12 @@
   "cmd": "cd /workspace/nox || exit 1; echo '== gguf count/size'; find -L /workspace/nox /workspace/models -name '*.gguf' -printf '%s %f\\n' 2>/dev/null | sort -rn | awk '{n++; s+=$1; printf \"%.1f %s\\n\",$1/1e9,$2} END {print \"TOTAL\",n,s/1e9}'; echo '== swap'; curl -s -m5 http://127.0.0.1:8200/v1/models | head -c 3000",
   "timeout": 100,
   "ts": 1798336372
+ },
+ {
+  "id": "cl-rt-1798336474",
+  "type": "sh",
+  "cmd": "cd /workspace/nox || exit 1; cat mods/chat_hold_8104.py | sed -n 1,80p; echo '== run_turn'; sed -n 5620,5700p web/pkg/server/chat_core.py; grep -n -A22 'def _turn(self' web/pkg/server/web_server.py; wc -c config/soul/core.yaml; python3 -V",
+  "timeout": 100,
+  "ts": 1798336474
  }
 ]
