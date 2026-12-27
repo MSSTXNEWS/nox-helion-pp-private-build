@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-soul-1798386604",
-  "type": "sh",
-  "ts": 1798386604,
-  "timeout": 200,
-  "cmd": "bash -c 'cd /workspace/nox\nfor n in life_ns_registry cog_registry nox_self_model nox_reflection nox_hunter 31_inner_life 30_canon_structure NOX_INNER_LIFE; do f=$(find . /workspace/nox/own/arch /workspace/nox/own/owner_src -iname \"*$n*\" -type f 2>/dev/null | sort -u); echo \"$n $(echo \"$f\" | grep -c .) $(echo \"$f\" | head -2 | tr '\"'\"'\\n'\"'\"' '\"'\"' '\"'\"')\"; done\necho InnerLifeRuntime $(timeout 90 grep -rIl InnerLifeRuntime own/owner_src own/arch 2>/dev/null | head -20 | tr '\"'\"'\\n'\"'\"' '\"'\"' '\"'\"')\ncd own; /workspace/nox/accel/venv/bin/python nox_own.py status; grep -c . mine.log; echo chains $(pgrep -fc '\"'\"'^bash chain'\"'\"')'"
- },
- {
   "id": "cl-soul2-1798386792",
   "type": "sh",
   "ts": 1798386792,
@@ -68,5 +61,12 @@
   "cmd": "sleep 120; cd /workspace/nox/own\ntail -n 12 loop.log; echo ---; cat loop_report.json; echo; echo ---\n/workspace/nox/accel/venv/bin/python nox_own.py status; tail -n 2 mine.log; tail -n 3 retry.log 2>/dev/null\nps -eo pid,etime,args | grep -E 'nox_(own|mine|retry|loop)|chain|loop.sh' | grep -v grep\n",
   "timeout": 200,
   "ts": 1798387820
+ },
+ {
+  "id": "cl-perf-1798388316",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own\nnvidia-smi --query-gpu=utilization.gpu,memory.used,memory.free,power.draw --format=csv,noheader; nproc; uptime\necho ---RUN; curl -s -m 10 http://127.0.0.1:8190/running | head -c 1500; echo\necho ---LIST; curl -s -m 10 http://127.0.0.1:8190/v1/models | grep -oE '\"id\":\"[^\"]*\"' | head -40\necho ---SLOTS; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/slots | python3 -c 'import json,sys\ntry:\n  d=json.load(sys.stdin); print(len(d),\"busy\",sum(1 for s in d if s.get(\"is_processing\")),\"ctx\",d[0].get(\"n_ctx\"))\nexcept Exception as e: print(\"no slots\",e)'\necho ---MET; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/metrics | grep -E '^llamacpp' | head -20\necho ---PROPS; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/props | python3 -c 'import json,sys\ntry:\n  d=json.load(sys.stdin); t=d.get(\"chat_template\",\"\"); print(\"thinking_in_template\",\"enable_thinking\" in t, \"<think>\" in t); print(d.get(\"model_alias\"), d.get(\"total_slots\"))\nexcept Exception as e: print(e)'\necho ---RATE; python3 - <<'P'\nimport json,glob,time\na=sorted(json.load(open(f))[\"at\"] for f in glob.glob(\"mod/*/passport.json\"))\nn=time.time(); print(\"total\",len(a),\"last10min\",sum(1 for x in a if x>n-600))\nP\ntail -n 6 loop.log; cat loop_report.json\n",
+  "timeout": 200,
+  "ts": 1798388316
  }
 ]
