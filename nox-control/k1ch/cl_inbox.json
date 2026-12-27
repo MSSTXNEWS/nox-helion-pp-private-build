@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-ag-1798409220",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade\nsed -n 20,100p services/research.py\nsed -n 120,175p services/adapter.py\nsed -n 105,135p services/cascade_worker.py\ncat llama_srv.sh | head -30\nd=$(python3 -I -c 'import importlib.util' ; find /workspace -type d -name retriever_agent -not -path '*/node_modules/*' 2>/dev/null | head -1); echo AGENT $d; ls $d | head\ngrep -rnE \"max_turns|max_steps|max_iter|top_k|max_tokens|timeout|reasoning|temperature\" $d/*.py 2>/dev/null | head -30 | cut -c1-150\n",
-  "timeout": 200,
-  "ts": 1798409220
- },
- {
   "id": "cl-pr-1798409469",
   "type": "sh",
   "cmd": "cd /workspace/nox\nd=own/server_code_all/t-search-harness/src/retriever_agent\nsed -n 20,100p $d/config.py | grep -vE '^\\s*$|description|^\\s*\\)' \nP=$(pgrep -f \"nox_cascade/services/adapter.py|cascade_worker|adapter.py\" | head -1)\ntr '\\0' '\\n' < /proc/$P/environ | grep -E \"^(NOX_SOURCES|PYTHONPATH|NOX_SWAP_URL|NOX_ROOT)=\"\ntr '\\0' ' ' < /proc/$P/cmdline; echo\ncat > /tmp/r_probe.py <<'P'\nimport sys,time,os,logging,importlib\nlogging.basicConfig(format=\"%(relativeCreated)d %(name)s %(message)s\",level=logging.INFO)\nsys.path[:0]=[\"/workspace/nox/nox_cascade/services\",\"/workspace/nox/own/server_code_all/t-search-harness/src\"]\nimport research\nclass C:\n    def check(self,*a): pass\nfmod,ffn=os.environ[\"NOX_SOURCES\"].split(\":\",1)\nsrc=getattr(importlib.import_module(fmod),ffn)()\nS=research.Search(src,C()); orig=S.search; T=[]\ndef s(q,k):\n    t=time.time(); r=orig(q,k); print(\"SEARCH\",round(time.time()-t,1),\"s len\",len(r),\"err\",S.errors[:2],q[:60],flush=True); return r\nS.search=s\na=research.build_agent(\"http://127.0.0.1:8190/v1\",S)\nt=time.time(); r=a.retrieve(\"Чем отличается кэш браузера от CDN?\")\nprint(\"TOTAL\",round(time.time()-t,1),\"docs\",len(r.documents),[x for x in vars(r) if x!=\"documents\"],flush=True)\nfor k,v in vars(r).items():\n    if k!=\"documents\": print(k,str(v)[:600])\nP\n( set -a; . <(tr '\\0' '\\n' < /proc/$P/environ | grep -E \"^(NOX_[A-Z_]*|PYTHONPATH)=[A-Za-z0-9_./:,-]*$\" | grep -vE \"KEY|TOKEN|SECRET|PASS\"); set +a; PY=$(tr '\\0' '\\n' < /proc/$P/cmdline | head -1); nohup $PY /tmp/r_probe.py > /tmp/r_probe.log 2>&1 < /dev/null & )\nsleep 150; echo === ; cut -c1-200 /tmp/r_probe.log | tail -40\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\necho \"--hold\"; tail -5 state/body_chat_hold.log; f=$(grep -rl 'body_chat_hold\\|wait_ready timeout' --include=*.py --include=*.sh . 2>/dev/null | grep -v venv | head -5); echo \"$f\"; for x in $f; do echo \"== $x\"; grep -n 'wait_ready\\|flag\\|body_chat_hold\\|def \\|timeout' $x | head -30; done\necho \"--advisor\"; tail -3 state/nox_advisor.log; a=$(grep -rl 'nox_advisor.log\\|advisor: ' --include=*.py --include=*.sh --include=*.conf . /etc/supervisor 2>/dev/null | grep -v venv | head -5); echo \"$a\"; grep -n 'http://\\|127.0.0.1\\|sleep\\|advisor:' $a 2>/dev/null | head -20; pgrep -af advisor | grep -v pgrep | cut -c1-160\necho \"--ctx\"; ls -l state/go_final/nox_cascade.log; grep -c 'exceeds the available context' state/go_final/nox_cascade.log; ls -lt logs/pods/nox_cascade*.log 2>/dev/null | head -2; grep -h 'exceeds the available context' logs/pods/nox_cascade*.log 2>/dev/null | tail -2 | cut -c1-200\ngrep -n 'MAX_CONTEXT\\|max_context\\|context_limit\\|max_tokens\\|budget' t-search-harness/src/retriever_agent/agent*.py t-search-harness/src/retriever_agent/config*.py 2>/dev/null | head -30\nls t-search-harness/src/retriever_agent\n",
   "timeout": 200,
   "ts": 1798414383
+ },
+ {
+  "id": "cl-c82-1798414714",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nF=$(ls *.py *.sh nox_cascade/*.py nox_cascade/services/*.py web/pkg/server/*.py accel/*.py own/*.py tools/*.py bin/* state/*.py 2>/dev/null)\necho \"--hold\"; tail -4 state/body_chat_hold.log; for x in $(grep -l 'body_chat_hold\\|wait_ready timeout' $F /etc/supervisor/conf.d/*.conf 2>/dev/null | head -4); do echo \"== $x\"; grep -n 'wait_ready\\|flag\\|hold\\|timeout' $x | head -25; done\necho \"--advisor\"; tail -2 state/nox_advisor.log | cut -c1-200; a=$(grep -l 'nox_advisor' $F /etc/supervisor/conf.d/*.conf 2>/dev/null | head -4); echo \"$a\"; grep -n 'http://\\|127.0.0.1\\|nox_advisor' $a 2>/dev/null | head -15\necho \"--ctx\"; ls -l state/go_final/nox_cascade.log; grep -c 'exceeds the available context' state/go_final/nox_cascade.log\nfor f in $(ls -t logs/pods/nox_cascade*.log 2>/dev/null | head -2); do echo $f $(grep -c 'exceeds the available context' $f); grep -h 'exceeds the available context' $f | tail -2 | cut -c1-220; done\nP=$(ls -d nox_cascade/../venv_cascade/lib/python*/site-packages/retriever_agent venv_cascade/lib/python*/site-packages/retriever_agent 2>/dev/null | head -1); echo $P; ls $P; grep -n 'context\\|budget\\|max_tokens' $P/agent*.py $P/config*.py 2>/dev/null | head -30\n",
+  "timeout": 200,
+  "ts": 1798414714
  }
 ]
