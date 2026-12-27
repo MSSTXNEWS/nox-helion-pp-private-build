@@ -1,9 +1,1 @@
-[
- {
-  "id": "cl-k1-h-1798371026",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
-  "timeout": 290,
-  "ts": 1798371026
- }
-]
+[{"id": "cl-k1-h-1798371026", "type": "sh", "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash", "timeout": 290, "ts": 1798371026}, {"id": "cl-s14-1798371302", "type": "sh", "cmd": "cd /workspace/nox/state/go_final; ls *.done | tr '\\n' ' '; echo; tail -n 14 journal.log | cut -c1-220; echo ==; ps -eo etime,args | grep -E 'k1_owner|k1_vau|k1_extras|k1_spec|k1_eagle|measure_flags' | grep -v grep | head -5 | cut -c1-100; supervisorctl status | grep -E 'cascade' | awk '{print $1\":\"$2}' | tr '\\n' ' '; echo; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader", "timeout": 60, "ts": 1798371302}]
