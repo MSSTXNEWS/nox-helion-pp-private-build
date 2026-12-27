@@ -54,5 +54,12 @@
   "cmd": "cd /workspace/nox\nfor f in nox_cascade nox_canon_247_engine nox_web_server nox_web_frontend; do echo \"== $f\"; grep -hE '^(command|numprocs|environment)' /etc/supervisor/conf.d/$f.conf 2>/dev/null | sed -E 's/((TOKEN|KEY|SECRET|PASS)[A-Z_]*)=(\"[^\"]*\"|[^,]*)/\\1=<hidden>/g' | cut -c1-500; done\nps -eo ppid,pcpu,etimes,args | grep '[n]ox_canon_247' | awk '{c[$1]++; s[$1]+=$2; t[$1]=$3} END{for(p in c) print \"ppid\",p,\"n\",c[p],\"cpu%\",s[p],\"age_s\",t[p]}'\nsupervisorctl status nox_canon_247_engine | head -3\n",
   "timeout": 200,
   "ts": 1798396548
+ },
+ {
+  "id": "cl-bind-1798396628",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ncat nox_cascade/services/nox_bind.py | sed -n 1,99p\necho \"== web->cascade\"; ls ops/web_services | head -30; grep -rnE \"cascade2\\.db|nox_bind|8190|/v1/chat|full_cascade|deep_cascade\" --include=*.py ops/web_services ops/nox_web8080.py 2>/dev/null | cut -c1-170 | head -20\necho \"== db\"; python3 -I - <<'P'\nimport sqlite3\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nfor (n,s) in c.execute(\"select name,sql from sqlite_master where type='table'\"):\n    cnt=c.execute(f'select count(*) from \"{n}\"').fetchone()[0]; print(n,cnt,s[:200])\nP\ntail -5 state/go_final/nox_cascade.log | cut -c1-200\n",
+  "timeout": 200,
+  "ts": 1798396628
  }
 ]
