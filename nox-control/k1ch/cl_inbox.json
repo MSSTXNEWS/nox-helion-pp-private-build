@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-k1-h-1798402041",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/k1_h.sh | bash",
-  "timeout": 290,
-  "ts": 1798402041
- },
- {
   "id": "cl-chk-1798405525",
   "type": "sh",
   "cmd": "cd /workspace/nox\nsupervisorctl status nox_cascade nox_web_server nox_cascade_swap\nps -eo pid,etime,args | grep -E '[n]ox_(own|loop|fix)' | grep python | cut -c1-110\npython3 -I - <<'P'\nimport sqlite3,time,json\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=5)\nhb=c.execute(\"select v from kv where k='hb'\").fetchone(); print(\"heartbeat_age\", int(time.time()-json.loads(hb[0])))\nprint(\"open\", [t[\"id\"] for t in (json.loads(v) for (v,) in c.execute(\"select v from tasks\")) if t.get(\"kind\")==\"chat\" and t.get(\"state\") not in (\"DONE\",\"FAILED\",\"PARKED\")])\nids=[r[0] for r in c.execute(\"select id from outbox group by id order by max(n) desc limit 5\")]\nfor i in ids:\n    rows=list(c.execute(\"select kind,ts from outbox where id=? order by n\",(i,)))\n    print(i, \"last\", int(time.time()-rows[-1][1]),\"s ago\", \"total\", int(rows[-1][1]-rows[0][1]), [k for k,_ in rows if k!=\"STAGE\"])\n    for (v,) in c.execute(\"select v from log where v like ? and v like '%advisors%'\",('%'+i+'%',)): print(\"  advisors\", json.loads(v).get(\"ready\"))\nP\ntail -2 own/lib_fix.log\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\nls nox_cascade nox_cascade/services | head -40\ngrep -rnE \"\\bR0\\b\" nox_cascade --include=*.py --exclude-dir='venv*' | grep -v \"/tests\" | head -25 | cut -c1-170\ngrep -E \"eval time|total time\" state/go_final/nox_cascade_swap.log | tail -14 | cut -c1-170\nfor m in tpro cascade3 bolt body; do echo \"$m $(curl -s -m 5 http://127.0.0.1:8190/running | grep -o \"\\\"model\\\":\\\"$m\\\"\" | head -1)\"; done\ncurl -s -m 5 http://127.0.0.1:8190/upstream/tpro/slots | python3 -I -c 'import sys,json\ntry:\n  for s in json.load(sys.stdin): print(\"tpro slot\",s[\"id\"],s.get(\"is_processing\"),s.get(\"next_token\",[{}])[0].get(\"n_decoded\") if isinstance(s.get(\"next_token\"),list) else s.get(\"n_decoded\"))\nexcept Exception as e: print(e)' &\nwait\n",
   "timeout": 200,
   "ts": 1798407858
+ },
+ {
+  "id": "cl-res-1798408078",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"def |max_|turns|rounds|timeout|steps|budget|limit\" research.py | head -50 | cut -c1-170\ngrep -nE \"retriever|SUBSTITUT|research\\.\" adapter.py | head -20 | cut -c1-170\npython3 -I - <<'P'\nimport sqlite3,time,json,urllib.request\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\nr=list(c.execute(\"select kind,ts,text from outbox where id='web-6c4919ca4307' order by n\")); c.close()\nt0=1798407063.34\nfor k,t,x in r: print(round(t-t0),k,x.split()[0] if k==\"STAGE\" else \"\")\ndone=any(k in(\"FINAL\",\"HOLD\") for k,_,_ in r)\nprint(\"done\",done)\nif done:\n    for m in [\"tpro\",\"cascade3\",\"tpro\",\"bolt\",\"tpro\"]:\n        s=time.time()\n        b=json.dumps({\"model\":m,\"messages\":[{\"role\":\"user\",\"content\":\"1\"}],\"max_tokens\":1}).encode()\n        try:\n            urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",b,{\"Content-Type\":\"application/json\"}),timeout=80).read()\n            print(\"call\",m,round(time.time()-s,1),\"s\")\n        except Exception as e: print(\"call\",m,\"err\",e)\nP\n",
+  "timeout": 200,
+  "ts": 1798408078
  }
 ]
