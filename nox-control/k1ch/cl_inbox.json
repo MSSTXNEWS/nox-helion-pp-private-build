@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-tl-1798408427",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\npython3 -I - <<'P'\nimport sqlite3\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\nfor k,t,x in c.execute(\"select kind,ts,text from outbox where id='web-6c4919ca4307' order by n\"): print(round(t-1798407063.34),k,x.split()[0] if k==\"STAGE\" else \"\")\nP\ngrep -nE \"def |max_|turns|rounds|timeout|steps|budget|limit\" research.py | head -40 | cut -c1-150\ngrep -E \"eval time|total time\" /workspace/nox/state/go_final/nox_cascade_swap.log | tail -8 | cut -c1-150\n",
-  "timeout": 200,
-  "ts": 1798408427
- },
- {
   "id": "cl-ag-1798409220",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade\nsed -n 20,100p services/research.py\nsed -n 120,175p services/adapter.py\nsed -n 105,135p services/cascade_worker.py\ncat llama_srv.sh | head -30\nd=$(python3 -I -c 'import importlib.util' ; find /workspace -type d -name retriever_agent -not -path '*/node_modules/*' 2>/dev/null | head -1); echo AGENT $d; ls $d | head\ngrep -rnE \"max_turns|max_steps|max_iter|top_k|max_tokens|timeout|reasoning|temperature\" $d/*.py 2>/dev/null | head -30 | cut -c1-150\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\ndate; supervisorctl status 2>/dev/null | cut -c1-90 | head -30\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; uptime; free -g | sed -n 2p; df -h /workspace | tail -1\necho \"--loops\"; pgrep -af 'nox_own|nox_loop|nox_improve|nox_fix' | cut -c1-120 | head; ls own/PAUSE state/search_rounds state/web_cascade.on 2>&1\necho \"--errors\"\nfor f in $(find . /var/log/supervisor -name '*.log' -mmin -240 -size -200M 2>/dev/null | grep -v venv | head -40); do n=$(tail -3000 $f | grep -ciE 'error|traceback|exception|timeout'); [ $n -gt 0 ] && echo \"$n $f :: $(tail -3000 $f | grep -iE 'error|exception|timeout' | tail -1 | cut -c1-200)\"; done | sort -rn | head -25\necho \"--own\"; ls -t own/*.log own/*.json* 2>/dev/null | head -6\npython3 - <<'P'\nimport sqlite3\nc=sqlite3.connect('state/cascade2.db')\nfor t in ('tasks','inbox'):\n    try:\n        cols=[r[1] for r in c.execute('pragma table_info(%s)'%t)]\n        print(t,cols,c.execute('select count(*) from %s'%t).fetchone())\n        if 'status' in cols: print(c.execute('select status,count(*) from %s group by status'%t).fetchall())\n    except Exception as e: print(t,e)\nP\n",
   "timeout": 200,
   "ts": 1798414263
+ },
+ {
+  "id": "cl-c81-1798414383",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\necho \"--hold\"; tail -5 state/body_chat_hold.log; f=$(grep -rl 'body_chat_hold\\|wait_ready timeout' --include=*.py --include=*.sh . 2>/dev/null | grep -v venv | head -5); echo \"$f\"; for x in $f; do echo \"== $x\"; grep -n 'wait_ready\\|flag\\|body_chat_hold\\|def \\|timeout' $x | head -30; done\necho \"--advisor\"; tail -3 state/nox_advisor.log; a=$(grep -rl 'nox_advisor.log\\|advisor: ' --include=*.py --include=*.sh --include=*.conf . /etc/supervisor 2>/dev/null | grep -v venv | head -5); echo \"$a\"; grep -n 'http://\\|127.0.0.1\\|sleep\\|advisor:' $a 2>/dev/null | head -20; pgrep -af advisor | grep -v pgrep | cut -c1-160\necho \"--ctx\"; ls -l state/go_final/nox_cascade.log; grep -c 'exceeds the available context' state/go_final/nox_cascade.log; ls -lt logs/pods/nox_cascade*.log 2>/dev/null | head -2; grep -h 'exceeds the available context' logs/pods/nox_cascade*.log 2>/dev/null | tail -2 | cut -c1-200\ngrep -n 'MAX_CONTEXT\\|max_context\\|context_limit\\|max_tokens\\|budget' t-search-harness/src/retriever_agent/agent*.py t-search-harness/src/retriever_agent/config*.py 2>/dev/null | head -30\nls t-search-harness/src/retriever_agent\n",
+  "timeout": 200,
+  "ts": 1798414383
  }
 ]
