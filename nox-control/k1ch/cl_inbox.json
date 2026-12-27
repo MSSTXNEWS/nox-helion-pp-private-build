@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-fst-1798405664",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nrm state/web_cascade.on && echo flag off\nW=web/pkg/server/web_cascade.py\ncp -n $W $W.bak_all\npython3 -I - <<'P'\np=\"/workspace/nox/web/pkg/server/web_cascade.py\"; s=open(p).read()\na='os.path.exists(S + \"/web_cascade.on\") and not'\nb='(text.startswith(\"!\") or os.path.exists(S + \"/web_cascade.on\")) and not'\nif b not in s:\n    assert s.count(a)==1\n    s=s.replace(a,b).replace('text = str(body.get(\"message\") or \"\").strip()\\n','text = str(body.get(\"message\") or \"\").strip()\\n            deep = text[1:].strip() if text.startswith(\"!\") else text\\n')\n    s=s.replace('q = text + (','q = text.lstrip(\"! \") + (')\n    open(p,\"w\").write(s); print(\"patched\")\nP\n/workspace/nox/venv/bin/python -m py_compile $W && echo syntax ok\ncurl -sN -m 150 -o /tmp/cl_fast.ndjson -w 'first_byte %{time_starttransfer}s total %{time_total}s\\n' -H 'Content-Type: application/json' -d '{\"conversation_id\":\"qa-cl-fast1\",\"message\":\"Чем отличается кэш браузера от CDN? Коротко.\"}' http://127.0.0.1:8091/api/turn\npython3 -I - <<'P'\nimport json\nt=\"\"\nfor l in open(\"/tmp/cl_fast.ndjson\",errors=\"replace\"):\n    try: o=json.loads(l)\n    except: continue\n    if o.get(\"t\") in (\"meta\",\"done\",\"error\"): print(o.get(\"t\"),o.get(\"backend\"),o.get(\"status\"),str(o.get(\"error\",\"\"))[:150])\n    t+=o.get(\"text\",\"\") if o.get(\"t\")==\"delta\" else \"\"\nprint(len(t), t[:300].replace(\"\\n\",\" \"))\nP\n",
-  "timeout": 200,
-  "ts": 1798405664
- },
- {
   "id": "cl-old-1798405879",
   "type": "sh",
   "cmd": "cd /workspace/nox\necho \"== result of test\"; head -c 600 /tmp/cl_fast.ndjson; echo\necho \"== history\"\npython3 -I - <<'P'\nimport json,glob,os,time\nfs=sorted(glob.glob(\"state/web_conv/*.json\"),key=os.path.getmtime,reverse=True)\nn=0\nfor f in fs:\n    if os.path.basename(f).startswith((\"qa-\",\"rv-\")): continue\n    try: m=json.load(open(f))[\"messages\"]\n    except Exception: continue\n    prev=None\n    for x in m[-4:]:\n        if x.get(\"role\")==\"assistant\" and prev:\n            md=x.get(\"meta\") or {}\n            print(time.strftime(\"%d %H:%M\",time.localtime(x.get(\"ts\",0))), x.get(\"backend\"), \"sec=%.0f\"%(x.get(\"ts\",0)-prev), \"len=%d\"%len(str(x.get(\"content\"))), x.get(\"status\"), {k:md[k] for k in list(md)[:6] if k in (\"full_cascade_bound\",\"stages\",\"route\",\"cascade\",\"model\",\"mode\",\"level\")})\n        prev=x.get(\"ts\",0)\n    n+=1\n    if n>=10: break\nP\nC=web/pkg/server/chat_core.py\necho \"== hosts\"; grep -nE \"127\\.0\\.0\\.1:[0-9]+|foreground_cascade\" $C | head -20\nfor p in $(grep -ohE \"127\\.0\\.0\\.1:[0-9]+\" $C web/pkg/server/foreground_cascade_v1.py | sort -u | cut -d: -f2); do echo \"$p $(curl -s -o /dev/null -m 3 -w '%{http_code}' 127.0.0.1:$p/health)\"; done\nsed -n 1,15p web/pkg/server/foreground_cascade_v1.py\ncurl -s -m 5 127.0.0.1:8190/running | grep -oE '\"model\":\"[a-z0-9]+\",\"state\":\"[a-z]+\"'; pgrep -af '[n]ox_(own|loop|fix)' | grep python | awk '{print $1,$NF}'\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\npython3 -I - <<'P'\nimport sqlite3\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\nfor k,t,x in c.execute(\"select kind,ts,text from outbox where id='web-6c4919ca4307' order by n\"): print(round(t-1798407063.34),k,x.split()[0] if k==\"STAGE\" else \"\")\nP\ngrep -nE \"def |max_|turns|rounds|timeout|steps|budget|limit\" research.py | head -40 | cut -c1-150\ngrep -E \"eval time|total time\" /workspace/nox/state/go_final/nox_cascade_swap.log | tail -8 | cut -c1-150\n",
   "timeout": 200,
   "ts": 1798408427
+ },
+ {
+  "id": "cl-ag-1798409220",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade\nsed -n 20,100p services/research.py\nsed -n 120,175p services/adapter.py\nsed -n 105,135p services/cascade_worker.py\ncat llama_srv.sh | head -30\nd=$(python3 -I -c 'import importlib.util' ; find /workspace -type d -name retriever_agent -not -path '*/node_modules/*' 2>/dev/null | head -1); echo AGENT $d; ls $d | head\ngrep -rnE \"max_turns|max_steps|max_iter|top_k|max_tokens|timeout|reasoning|temperature\" $d/*.py 2>/dev/null | head -30 | cut -c1-150\n",
+  "timeout": 200,
+  "ts": 1798409220
  }
 ]
