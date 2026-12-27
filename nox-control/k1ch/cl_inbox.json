@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-soul2-1798386792",
-  "type": "sh",
-  "ts": 1798386792,
-  "timeout": 200,
-  "cmd": "bash -c 'cd /workspace/nox; mkdir -p own/owner_src/soul; find brain import state/lanes_repo -type f \\( -iname '\"'\"'*self_model*.py'\"'\"' -o -iname '\"'\"'*reflection*.py'\"'\"' -o -iname '\"'\"'*hunter*.py'\"'\"' \\) 2>/dev/null | while read f; do h=$(sha256sum \"$f\" | cut -c1-8); cp -n \"$f\" own/owner_src/soul/${h}_$(basename \"$f\"); done; echo soul $(ls own/owner_src/soul | wc -l) chain2 $(pgrep -fc '\"'\"'^bash chain2.sh'\"'\"')'"
- },
- {
   "id": "cl-imp-1798386982",
   "type": "sh",
   "ts": 1798386982,
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/own\nnvidia-smi --query-gpu=utilization.gpu,memory.used,memory.free,power.draw --format=csv,noheader; nproc; uptime\necho ---RUN; curl -s -m 10 http://127.0.0.1:8190/running | head -c 1500; echo\necho ---LIST; curl -s -m 10 http://127.0.0.1:8190/v1/models | grep -oE '\"id\":\"[^\"]*\"' | head -40\necho ---SLOTS; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/slots | python3 -c 'import json,sys\ntry:\n  d=json.load(sys.stdin); print(len(d),\"busy\",sum(1 for s in d if s.get(\"is_processing\")),\"ctx\",d[0].get(\"n_ctx\"))\nexcept Exception as e: print(\"no slots\",e)'\necho ---MET; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/metrics | grep -E '^llamacpp' | head -20\necho ---PROPS; curl -s -m 10 http://127.0.0.1:8190/upstream/CODE/props | python3 -c 'import json,sys\ntry:\n  d=json.load(sys.stdin); t=d.get(\"chat_template\",\"\"); print(\"thinking_in_template\",\"enable_thinking\" in t, \"<think>\" in t); print(d.get(\"model_alias\"), d.get(\"total_slots\"))\nexcept Exception as e: print(e)'\necho ---RATE; python3 - <<'P'\nimport json,glob,time\na=sorted(json.load(open(f))[\"at\"] for f in glob.glob(\"mod/*/passport.json\"))\nn=time.time(); print(\"total\",len(a),\"last10min\",sum(1 for x in a if x>n-600))\nP\ntail -n 6 loop.log; cat loop_report.json\n",
   "timeout": 200,
   "ts": 1798388316
+ },
+ {
+  "id": "cl-probe-1798388427",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own\ngrep -nE 'ask\\(|import nox_own|PAUSE|def one|urlopen' nox_mine.py nox_retry.py | head -20\ncat > /tmp/probe.py <<'P'\nimport json,time,urllib.request\ndef go(think):\n    b={\"model\":\"CODE\",\"max_tokens\":2500,\"temperature\":0.2,\"messages\":[{\"role\":\"user\",\"content\":\"Write a Python module with an LRU cache class with TTL and a run(ctx) function. Code only.\"}]}\n    if not think: b[\"chat_template_kwargs\"]={\"enable_thinking\":False}\n    t=time.time()\n    r=json.load(urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",json.dumps(b).encode(),{\"Content-Type\":\"application/json\"}),timeout=180))\n    c=r[\"choices\"][0]; m=c[\"message\"]\n    print(\"think\",think,\"finish\",c.get(\"finish_reason\"),\"tokens\",r.get(\"usage\",{}).get(\"completion_tokens\"),\"reasoning_chars\",len(m.get(\"reasoning_content\") or \"\"),\"content_chars\",len(m.get(\"content\") or \"\"),\"sec\",round(time.time()-t))\ngo(False); go(True)\nP\ntimeout 190 python3 -I /tmp/probe.py\n",
+  "timeout": 200,
+  "ts": 1798388427
  }
 ]
