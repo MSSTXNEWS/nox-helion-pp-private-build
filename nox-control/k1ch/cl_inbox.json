@@ -61,5 +61,12 @@
   "cmd": "for s in advisors_svc nox_cascade; do p=$(supervisorctl pid $s); echo \"== $s $p $(readlink /proc/$p/cwd) :: $(tr '\\0' ' ' </proc/$p/cmdline)\"; ss -ltnp 2>/dev/null | grep \"pid=$p,\" | awk '{print $4}'; done\ngrep -A8 'program:advisors_svc' /etc/supervisor/conf.d/*.conf /etc/supervisor/*.conf 2>/dev/null | grep -E 'command|directory'\ncd /workspace/nox/nox_cascade/services; ls; echo; wc -l *.py; echo ---; cat run.py | head -60; echo ---; cat organs.py | head -90\necho ---ADV; grep -rniE 'advisor|советник|council' --include=*.py . | head -20 | cut -c1-180\n",
   "timeout": 200,
   "ts": 1798391867
+ },
+ {
+  "id": "cl-adv2-1798391956",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/svc/advisors; ls; sed -E 's/(key|token|secret)([A-Za-z_]*\\s*=\\s*)[\"'\"'\"'][^\"'\"'\"']+[\"'\"'\"']/\\1\\2\"<hidden>\"/Ig' advisors_svc.py | head -150\ncd /workspace/nox/nox_cascade/services; echo ---W; grep -nE 'def |guard_request|draft|models.ask\\(|\"BODY\"|PRIME|ALTER' cascade_worker.py | head -50 | cut -c1-170\n",
+  "timeout": 200,
+  "ts": 1798391956
  }
 ]
