@@ -12,5 +12,12 @@
   "cmd": "mkdir -p /workspace/nox/coder && cd /workspace/nox/coder && cat > dl.sh <<'S'\nset -u\nC=/workspace/nox/coder; export TMPDIR=$C/tmp PIP_CACHE_DIR=$C/cache/pip npm_config_cache=$C/cache/npm; mkdir -p $TMPDIR; cd $C\nsay(){ echo \"$(date -u +%T) $1 $2\"; }\nvenv(){ [ -x \"$1/bin/pip\" ] || python3 -m venv \"$1\"; }\nvenv $C/aider; $C/aider/bin/pip -q install aider-chat && $C/aider/bin/aider --version && say OK aider || say FAIL aider\nnpm install -q --prefix $C/opencode opencode-ai && $C/opencode/node_modules/.bin/opencode --version && say OK opencode || say FAIL opencode\npython3 -V; venv $C/openhands; $C/openhands/bin/pip -q install openhands && say OK openhands || say FAIL openhands\nmkdir -p goose && curl -fsSL https://github.com/block/goose/releases/download/stable/goose-x86_64-unknown-linux-gnu.tar.bz2 | tar -xj -C goose && say OK goose || say FAIL goose\nV=/workspace/nox/venv_extras; for p in zstandard llguidance nats-py iceoryx2 llmlingua; do $V/bin/pip -q install $p && say OK $p || say FAIL $p; done\n/workspace/nox/venv_hf/bin/hf download RedHatAI/Qwen3-30B-A3B-Instruct-2507-speculator.eagle3 --local-dir /workspace/nox/state/eagle3/draft && say OK eagle3 || say FAIL eagle3\nsay DONE all\nS\npgrep -f 'coder/dl.sh' >/dev/null || nohup nice -n 19 bash /workspace/nox/coder/dl.sh > /workspace/nox/coder/dl.log 2>&1 &\nsleep 100; grep -E ' (OK|FAIL|DONE) |^Python|ERROR' /workspace/nox/coder/dl.log | cut -c1-200 | tail -30",
   "timeout": 180,
   "ts": 1798374783
+ },
+ {
+  "id": "cl-dl2-1798374958",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/coder; test -s dl.sh || exit 1; pgrep -f '^bash /workspace/nox/coder/dl.sh' >/dev/null || nohup nice -n 19 bash /workspace/nox/coder/dl.sh > dl.log 2>&1 < /dev/null & sleep 150; grep -E ' (OK|FAIL|DONE) |^Python|ERROR' /workspace/nox/coder/dl.log | cut -c1-200 | tail -30; echo ---; tail -n 3 /workspace/nox/coder/dl.log | cut -c1-200",
+  "timeout": 230,
+  "ts": 1798374958
  }
 ]
