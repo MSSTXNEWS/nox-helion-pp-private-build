@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-imp-1798386982",
-  "type": "sh",
-  "ts": 1798386982,
-  "timeout": 250,
-  "cmd": "bash -c 'set -e; N=/workspace/nox; R=https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/38c58f5b8bdbbbd486ac55682dd8840a1c8d25ea/nox-control\nW=$(mktemp -d); curl -fsSL $R/c300/bundles/enc_in/own7.enc -o $W/e; curl -fsSL $R/c300/bundles/enc_in/own7.key -o $W/k\nopenssl pkeyutl -decrypt -inkey $N/state/keys/inbox.pem -in $W/k -out $W/kk; openssl enc -d -aes-256-cbc -pbkdf2 -in $W/e -pass file:$W/kk -out $W/c.gz\nfor f in nox_improve nox_watch; do curl -fsSL $R/k1ch/$f.py -o $W/$f.py; done\necho \"87f6105833bffbf91293c6d11b8875ce607a5facf0c621c3b04b963ddc10bc6a  $W/nox_improve.py\" | sha256sum -c -; echo \"0abc81a8d32e007e3d54bec7c2ff06649082dfa0f014049bad97c568f982f64e  $W/nox_watch.py\" | sha256sum -c -\ngunzip -c $W/c.gz > $N/own/canon.txt; chmod 600 $N/own/canon.txt; mv $W/nox_improve.py $W/nox_watch.py $N/own/; rm -rf $W; cd $N/own\npgrep -f '\"'\"'python[^ ]* nox_watch[.]py$'\"'\"' >/dev/null || env -i PATH=$PATH setsid -f $N/accel/venv/bin/python nox_watch.py >> watch.log 2>&1 < /dev/null\nsleep 45; cat status.json; echo; tail -5 watch.log\necho pkg $(grep -c '\"'\"'\": '\"'\"' nox_brain/index.json) approved $(grep -c . nox_brain/approved.txt); echo repos $(ls $N/ready/repos | wc -l) own_src $(find owner_src -type f | wc -l)\npgrep -af '\"'\"'^[^ ]*python[^ ]* [^ ]*nox_(own|mine|retry|watch|ready_bus|code_bus)'\"'\"' | awk '\"'\"'{print $3, $4}'\"'\"''"
- },
- {
   "id": "cl-grow-1798387137",
   "type": "sh",
   "ts": 1798387137,
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/own\ngrep -nE 'ask\\(|import nox_own|PAUSE|def one|urlopen' nox_mine.py nox_retry.py | head -20\ncat > /tmp/probe.py <<'P'\nimport json,time,urllib.request\ndef go(think):\n    b={\"model\":\"CODE\",\"max_tokens\":2500,\"temperature\":0.2,\"messages\":[{\"role\":\"user\",\"content\":\"Write a Python module with an LRU cache class with TTL and a run(ctx) function. Code only.\"}]}\n    if not think: b[\"chat_template_kwargs\"]={\"enable_thinking\":False}\n    t=time.time()\n    r=json.load(urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",json.dumps(b).encode(),{\"Content-Type\":\"application/json\"}),timeout=180))\n    c=r[\"choices\"][0]; m=c[\"message\"]\n    print(\"think\",think,\"finish\",c.get(\"finish_reason\"),\"tokens\",r.get(\"usage\",{}).get(\"completion_tokens\"),\"reasoning_chars\",len(m.get(\"reasoning_content\") or \"\"),\"content_chars\",len(m.get(\"content\") or \"\"),\"sec\",round(time.time()-t))\ngo(False); go(True)\nP\ntimeout 190 python3 -I /tmp/probe.py\n",
   "timeout": 200,
   "ts": 1798388427
+ },
+ {
+  "id": "cl-sv-1798388541",
+  "type": "sh",
+  "cmd": "supervisorctl status 2>&1 | awk '{print $1,$2}' | head -150\necho ---CNT; supervisorctl status 2>&1 | awk '{print $2}' | sort | uniq -c\necho ---SWARM; ps -eo pid,etime,args | grep -iE 'swarm|roy' | grep -v grep | head -15\nls -d /workspace/nox/*swarm* /workspace/nox/*/*swarm* 2>/dev/null | head -20\nnvidia-smi --query-gpu=utilization.gpu,memory.used,memory.free --format=csv,noheader; free -g | head -2\n",
+  "timeout": 200,
+  "ts": 1798388541
  }
 ]
