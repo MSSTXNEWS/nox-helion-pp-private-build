@@ -47,5 +47,12 @@
   "cmd": "cd /workspace/nox; tail -n 4 state/go_final/journal.log; pgrep -af 'measure_flags|k1_owner' | cut -c1-120 | head -4; find state -name '*.done' -newermt '-70 min' -printf '%f ' ; echo; ls -t state/go_final | head -6; nproc; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
   "timeout": 120,
   "ts": 1798374191
+ },
+ {
+  "id": "cl-m-1798374289",
+  "type": "sh",
+  "cmd": "ps -eo pid,etimes,time,pcpu,args | grep '[l]lama-server' | sed -E 's#/workspace/nox/[^ ]*/##g' | cut -c1-260; uptime",
+  "timeout": 120,
+  "ts": 1798374289
  }
 ]
