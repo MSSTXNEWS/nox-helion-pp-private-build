@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c164-1798469249",
-  "type": "sh",
-  "cmd": "grep -c DONE /tmp/real.log; test -f /workspace/nox/own/PAUSE && echo PAUSED\npython3 -I -c '\nimport json,re\nR=json.load(open(\"/tmp/real.json\"))\na=R[4][\"a\"]; print(\"Q5 has49\", \"49\" in a, \"|\", a[:160].replace(\"\\n\",\" \"))\nfor m in (\"old\",\"quick\"):\n    x=[r for r in R if r[\"mode\"]==m and r[\"n\"]>12]; print(m,\"depth sec/len\",[(int(r[\"sec\"]),len(r[\"a\"] or \"\")) for r in x])\n'\nnvidia-smi --query-gpu=utilization.gpu --format=csv,noheader\nsed -i 's/test-live-%d/test-live2-%d/' /tmp/turn2.py; timeout 185 python3 /tmp/turn2.py | grep -v '^DEEP'\n",
-  "timeout": 200,
-  "ts": 1798469249
- },
- {
   "id": "cl-c165-1798469476",
   "type": "sh",
   "cmd": "cd /workspace/nox\nf=$(ls -t logs/*swap* nox_cascade/run/*.log /var/log/supervisor/*swap* logs/*llama* 2>/dev/null | head -1); echo LOG $f\ngrep -aE \"prompt eval time|eval time =|POST /v1|POST /upstream|loading|unload|<.*> /\" $f | tail -200 | grep -aE \"eval time\" | awk '{print}' | tail -14 | cut -c1-190\necho ---; grep -aE \"POST /v1|Starting|Stopp|health check|swap\" $f | tail -12 | cut -c1-170\ngrep -n \"_chat_busy\" -A7 own/nox_own.py | head -14 | cut -c1-200\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p m; do echo \"$p$m $(ps -o args= -p $p | grep -oE 'port [0-9]+|[^ /]+\\.gguf|nox_[a-z_]+\\.py' | tr '\\n' ' ')\"; done\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"ELASTIC *=\" nox_boost.py; sed -n 74,100p core.py | cut -c1-150\nW=$(find /workspace/nox -name web_cascade.py -not -path \"*bak*\" | head -1); echo $W\nsed -n '/def prefill/,+30p' $W | cut -c1-150\ngrep -n \"api/prefill\" /workspace/nox/web/pkg/webroot/*.js | cut -c1-200 | head -4\n",
   "timeout": 200,
   "ts": 1798471608
+ },
+ {
+  "id": "cl-c174-1798471733",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 36,62p adapter.py | cut -c1-140\ngrep -n \"system_split\\|STOP_AT *=\" adapter.py cascade_worker.py | head -5 | cut -c1-140\nW=/workspace/nox/web/pkg/server/web_cascade.py\ngrep -n \"^def \\|deep\\b.*=\\|INSERT\\|inbox\\|submit\\|DRAFTS.pop\\|DRAFTS.get\" $W | cut -c1-120 | head -40\n",
+  "timeout": 200,
+  "ts": 1798471733
  }
 ]
