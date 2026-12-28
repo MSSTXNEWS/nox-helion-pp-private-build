@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c87-1798415707",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/own\npgrep -af 'nox_improve.py run' | grep -v pgrep | head -2\na=$(wc -l < improve.log); sleep 60; b=$(wc -l < improve.log); echo \"improve lines $a -> $b\"; tail -2 improve.log | cut -c1-150\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\necho \"--errs\"; tail -1500 ../logs/pods/nox_gem_bridge.log | grep -oE \"(Error|error|timeout|Timeout|429|403|404)[^\\\"']{0,60}\" | sort | uniq -c | sort -rn | head -5\n",
-  "timeout": 200,
-  "ts": 1798415707
- },
- {
   "id": "cl-c88-1798418229",
   "type": "sh",
   "cmd": "cd /workspace/nox\ndate -u; supervisorctl status nox_cascade nox_web_server nox_cascade_swap\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; uptime\npgrep -af 'nox_improve.py|nox_loop.py|nox_own.py' | grep -v pgrep | cut -c1-120\necho \"improve $(wc -l < own/improve.log)\"; tail -2 own/improve.log | cut -c1-120; head -c 400 own/status.json; echo\necho \"hold $(tail -1 state/body_chat_hold.log)\"\nls -l state/go_final/nox_cascade.log; grep -c 'exceeds the available context' state/go_final/nox_cascade.log\npython3 - <<'P'\nimport sqlite3,time\nc=sqlite3.connect('state/cascade2.db')\nfor r in c.execute('select id,kind,ts,length(text) from outbox order by n desc limit 6'): print(r)\nP\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\nsupervisorctl status nox_cascade\npython3 - <<'P'\nimport sqlite3,json\nc=sqlite3.connect('file:state/cascade2.db?mode=ro',uri=True)\nM=('NOX HELION — Конституция','NOX HELION — SOUL-021','<R2>','Конец передачи','Каскад завершён')\nfor k,v in c.execute(\"select k,v from kv where k like 'mem:%' or k like 'constitution%'\"):\n    s=v if isinstance(v,str) else bytes(v).decode('utf-8','replace')\n    try: o=json.loads(s)\n    except Exception: o=s\n    if k.startswith('constitution'): print('CONST chars',len(str(o)),'markers',[m for m in M if m in str(o)])\n    elif isinstance(o,list): print(k,'items',len(o),'polluted',sum(any(m in json.dumps(x,ensure_ascii=False) for m in M) for x in o))\ntry:\n    cols=[r[1] for r in c.execute('pragma table_info(log)')]\n    n=0\n    for r in c.execute(\"select v from log order by n desc limit 400\"):\n        if 'truncated' in str(r[0]) and 'BODY' in str(r[0]): n+=1\n    print('BODY truncated receipts (last 400):',n)\nexcept Exception as e: print(e)\nP\ncurl -s -m 5 http://127.0.0.1:8190/upstream/BODY/props | python3 -c 'import json,sys; o=json.load(sys.stdin); t=o.get(\"chat_template\",\"\"); print(\"eos\",repr(o.get(\"eos_token\")),\"bos\",repr(o.get(\"bos_token\")),\"tmpl_len\",len(t),\"has_system\",\"system\" in t)'\n",
   "timeout": 200,
   "ts": 1798422521
+ },
+ {
+  "id": "cl-c97-1798423337",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ncat memory_worker.py | sed -n 1,50p\necho \"--store\"; grep -n 'def get\\|def put\\|def set\\|def commit\\|def tx\\|json\\|INSERT\\|kv' core.py busio.py run.py 2>/dev/null | head -30\necho \"--cw\"; sed -n 58,75p cascade_worker.py; sed -n 100,116p cascade_worker.py; grep -n 'mem:' *.py | grep -v test | head\npython3 - <<'P'\nimport sqlite3\nc=sqlite3.connect('file:/workspace/nox/state/cascade2.db?mode=ro',uri=True)\nprint(c.execute(\"select sql from sqlite_master where name='kv'\").fetchone())\nfor k,v in c.execute(\"select k,v from kv where k like 'mem:%'\"): print(k,type(v).__name__,str(v)[:220])\nP\n",
+  "timeout": 200,
+  "ts": 1798423337
  }
 ]
