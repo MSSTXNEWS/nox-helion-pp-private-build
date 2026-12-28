@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c137-1798431618",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 8,30p run.py | cut -c1-170\ngrep -n \"^LEAK\\|^STOP_AT\" -A3 cascade_worker.py | cut -c1-220\npython3 - <<'Q'\nimport sqlite3,json,re\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\npat=re.compile(r\"VERIFIED|Финальный статус|Одобрено|Соответствует:|PRIN-\\d|SOUL-\\d|SPEED_MODE|Выход в production\")\nfor k,v in c.execute(\"select k,v from kv where k like 'mem:%'\"):\n    for i in json.loads(v):\n        h=sorted(set(pat.findall(i.get(\"text\",\"\"))))\n        if h and not i.get(\"valid_to\"): print(k,i.get(\"source\"),i.get(\"label\"),h[:4],repr(i[\"text\"][:60]))\nQ\n",
-  "timeout": 200,
-  "ts": 1798431618
- },
- {
   "id": "cl-c138-1798431743",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ncp -n cascade_worker.py cascade_worker.py.bak_prelim\ncat > /tmp/p138.py <<'P'\nimport sqlite3,json,re,time\np=\"cascade_worker.py\"; s=open(p).read()\na='        store.receipt(kind=\"guard_in\", id=req_id, verdict=v); return None\\n'\ni=s.find(\"def preliminary(\"); j=s.find(a,i); assert i>0 and j>i\nj+=len(a)\ns=s[:j]+'    if os.path.exists(\"/workspace/nox/state/skip_preliminary\"): return None  # the web quick answer replaces it\\n'+s[j:]\nb='\"**Каскад завершён\"]'; assert s.count(b)==1\ns=s.replace(b,'\"**Каскад завершён\", \"**Финальный статус\", \"**Состояние:** `S\", \"`VERIFIED`\"]')\nopen(p,\"w\").write(s)\nP\npython3 -I /tmp/p138.py && python3 -I -m py_compile cascade_worker.py && echo COMPILED && touch /workspace/nox/state/skip_preliminary || { cp cascade_worker.py.bak_prelim cascade_worker.py; echo ROLLBACK; }\ncat > /tmp/q138.py <<'P'\nimport sqlite3,json,re,time\nsrc=sqlite3.connect(\"/workspace/nox/state/cascade2.db\",timeout=20)\ndst=sqlite3.connect(\"/workspace/nox/state/cascade2.db.bak_quarantine_%d\"%time.time()); src.backup(dst); dst.close()\npat=re.compile(r\"VERIFIED|Выход в production|SPEED_MODE\")\nsrc.isolation_level=None; src.execute(\"BEGIN IMMEDIATE\"); n=0\nfor k,v in src.execute(\"select k,v from kv where k like 'mem:%'\").fetchall():\n    d=json.loads(v); ch=0\n    for it in d:\n        if it.get(\"source\")==\"cascade\" and not it.get(\"valid_to\") and pat.search(it.get(\"text\",\"\")): it[\"valid_to\"]=int(time.time()); ch+=1\n    if ch: src.execute(\"update kv set v=? where k=?\",(json.dumps(d,ensure_ascii=False),k)); n+=ch\nsrc.execute(\"COMMIT\"); print(\"quarantined\",n)\nP\npython3 -I /tmp/q138.py\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\nfind . -name '*.py' -newermt '2026-12-28 09:00 UTC' -not -path './own/swarm*' -printf '%TT %p\\n' 2>/dev/null | cut -c1-8,19- | sort | tail -15\ngrep -n \"def \\(tokens\\|words\\|terms\\|search\\|rank\\|_tok\\)\\|re\\.\\(findall\\|compile\\|split\\)\" nox_cascade/services/memory_worker.py nox_cascade/services/memory_rank.py | cut -c1-170\ngrep -c . /tmp/bench.log; tail -3 /tmp/bench.log\n",
   "timeout": 200,
   "ts": 1798461742
+ },
+ {
+  "id": "cl-c147-1798461867",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -c . /tmp/bench.log; grep DONE /tmp/bench.log\ntimeout 60 python3 -c 'import memory_rank as m; q=\"какая видеокарта на сервере\"; d=\"На сервере стоит видеокарта Quadro RTX 8000\"; print(\"terms\",m.terms(q),\"common\",set(m.terms(q))&set(m.terms(d)))'\nstat -c '%y %n' memory_rank.py memory_worker.py | cut -c12-19,36-\ncat > /tmp/depth.py <<'PYEOF'\nimport sys, json\nsrc = open(\"/tmp/bench.py\").read()\nsrc = src.split(\"Q = [\")[0] + \"Q = [(q, '') for q in \" + repr([\n \"У меня одна видеокарта на 48 ГБ. Что лучше для умного помощника: одна большая модель или несколько малых, проверяющих друг друга? Обоснуй и скажи, когда твой вывод неверен.\",\n \"Средняя зарплата в фирме выросла на 10%, хотя ни одному сотруднику зарплату не поднимали и никому не снижали. Дай все возможные объяснения и скажи, как их различить по данным.\",\n \"Сервис отвечал за 2 секунды, стал за 40. Железо не менялось, ошибок в журнале нет. Построй порядок проверки так, чтобы найти причину за минимум шагов, и объясни порядок.\",\n \"Врач говорит: «У всех моих пациентов, бросивших кофе, прошла бессонница, значит кофе её вызывает». Разбери это рассуждение и предложи честную проверку.\"]) + \"]\\n\" + \"res = []\" + src.split(\"res = []\", 1)[1]\nsrc = src.replace('/tmp/bench.json', '/tmp/depth.json')\nexec(compile(src, \"depth\", \"exec\"))\nPYEOF\nP=/workspace/nox/own/PAUSE\nsed -e 's/bench\\.py live/depth.py live quick/' -e 's/bench\\.log/depth.log/' /tmp/bench.sh > /tmp/depth.sh\nrm -f /tmp/depth.json; nohup sh -c 'while pgrep -f \"bench.py live\" >/dev/null; do sleep 5; done; sh /tmp/depth.sh' >/dev/null 2>&1 &\nsleep 60; python3 -I - <<'P'\nimport json,re\nfor r in json.load(open('/tmp/bench.json')):\n    a=r['a'] or 'NONE'; m=re.findall(r'Ответ:?\\**\\s*(.{1,30})',a)\n    print(r['n'],r['sec'],len(a),'|',(m[-1] if m else a[:40]+' … '+a[-40:]).replace('\\n',' '))\nP\n",
+  "timeout": 200,
+  "ts": 1798461867
  }
 ]
