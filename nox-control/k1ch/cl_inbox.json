@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c175-1798471846",
-  "type": "sh",
-  "cmd": "W=/workspace/nox/web/pkg/server/web_cascade.py\nsed -n 72,150p $W | cut -c1-130\n",
-  "timeout": 200,
-  "ts": 1798471846
- },
- {
   "id": "cl-c176-1798471978",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 13,34p core.py | cut -c1-140\nsed -n 49,51p /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-200\ngrep -n \"cascade_live.run\" cascade_worker.py | cut -c1-200\ngrep -n \"setTimeout.*prefill\\|prefillT\\|clearTimeout(pf\\|},[0-9]\\{3,4\\});\" /workspace/nox/web/pkg/webroot/nox-dc.js | sed -n 1,6p | cut -c1-140\n",
@@ -68,5 +61,12 @@
   "cmd": "sed -n 1,75p /workspace/nox/state/k1hub/nox_k1_hub.py | grep -v \"^\\s*$\\|^\\s*#\" | cut -c1-160\n",
   "timeout": 200,
   "ts": 1798485208
+ },
+ {
+  "id": "cl-c186-1798485802",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ndate\ngrep -c predraft nox_cascade/services/cascade_live.py web/pkg/server/web_cascade.py\nsupervisorctl status nox_cascade nox_web_server\nls -l state/go_final/drafts_test.log 2>/dev/null; tail -c 2500 state/go_final/drafts_test.log 2>/dev/null\nls state/drafts 2>/dev/null | head -5\n",
+  "timeout": 200,
+  "ts": 1798485802
  }
 ]
