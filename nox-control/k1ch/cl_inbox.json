@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c91-1798419165",
-  "type": "sh",
-  "cmd": "python3 - <<'P'\nimport json\nfor f in ('/tmp/cl_budget1.ndjson','/tmp/cl_noroi2.ndjson','/tmp/cl_noroi1.ndjson'):\n    out=''\n    try:\n        for l in open(f,encoding='utf-8'):\n            o=json.loads(l)\n            if o.get('t')=='delta': out+=str(o.get('text') or o.get('d') or o.get('v') or '')\n        i=out.rfind('Черновик')\n        print('=====',f,len(out)); print('HEAD',out[:200]); print('AFTER-DRAFT',out[900:2000]); print('TAIL',out[-600:])\n    except Exception as e: print(f,e)\nP\ngrep -n 'SOUL-021\\|Конституция Ядра' -r /workspace/nox/nox_cascade/services/*.py /workspace/nox/soul/*.md 2>/dev/null | head -5 | cut -c1-160\n",
-  "timeout": 200,
-  "ts": 1798419165
- },
- {
   "id": "cl-c92-1798419396",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade\ngrep -n 'BODY\\|FINAL_REVIEW\\|stop\\|max_tokens\\|repeat\\|MEMORY' services/cascade_worker.py | head -40\necho \"--adapter\"; grep -n 'max_tokens\\|stop\\|repeat\\|temperature\\|finish\\|\"body\"\\|BODY\\|chat/completions' services/adapter.py | head -30\necho \"--ctx\"; grep -n 'BODY\\|OUT' services/ctx.py | head\necho \"--swap\"; grep -A6 -E '^\\s+\"?body\"?:' run/llama-swap.yaml | cut -c1-300\necho \"--mem\"; grep -n 'def \\|commit\\|recall\\|search' services/memory*.py | head -20; ls services\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\npython3 - <<'P'\nimport sqlite3,json\nt=int(open('/tmp/cl_t4').read())\nc=sqlite3.connect('file:state/cascade2.db?mode=ro',uri=True)\nfor k,ts,x in c.execute('select kind,ts,text from outbox where ts>=? order by n',(t,)):\n    print(int(ts-t),k,x[:14].replace('\\n',' '))\nout=''; st=''\nfor l in open('/tmp/cl_split1.ndjson',encoding='utf-8'):\n    try: o=json.loads(l)\n    except Exception: continue\n    if o.get('t')=='delta': out+=str(o.get('text') or o.get('d') or o.get('v') or '')\n    if o.get('t')=='done': st=o.get('status')\nprint('STATUS',st,'LEN',len(out))\nprint(out[:3500])\nM=('NOX HELION — Конституция','NOX HELION — SOUL-021','<R2>','Конец передачи','Каскад завершён','signed_by','SOUL-021')\nprint('MARKERS',[m for m in M if m in out])\nfor L in ('WORKING','TASK'):\n    r=c.execute(\"select v from kv where k=?\",('mem:'+L,)).fetchone(); it=json.loads(r[0])\n    print(L,len(it),'polluted',sum(any(m in i.get('text','') for m in M) for i in it),'newest',[i['text'][:70] for i in it[-2:]])\nP\nrm own/PAUSE; grep -c . own/improve.log\n",
   "timeout": 200,
   "ts": 1798424509
+ },
+ {
+  "id": "cl-c101-1798424549",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\npython3 - <<'P'\nimport json,time,urllib.request\nfor q in ('Зачем нужен индекс в базе данных? Коротко.','Что такое DNS? Коротко.'):\n    b={\"model\":\"BODY\",\"stream\":True,\"max_tokens\":300,\"temperature\":0.5,\"messages\":[{\"role\":\"system\",\"content\":\"Ты NOX. Отвечай по делу, по-русски.\"},{\"role\":\"user\",\"content\":q}],\"chat_template_kwargs\":{\"enable_thinking\":False}}\n    t=time.time(); first=None; out=''\n    r=urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8190/v1/chat/completions',json.dumps(b).encode(),{'Content-Type':'application/json'}),timeout=90)\n    for l in r:\n        if not l.startswith(b'data: {'): continue\n        d=(json.loads(l[6:])['choices'] or [{}])[0].get('delta',{}).get('content')\n        if d:\n            first=first or time.time()-t; out+=d\n    print('first %.1f s, full %.1f s, chars %d :: %s'%(first or -1,time.time()-t,len(out),out[:120].replace('\\n',' ')))\nP\necho \"--wc\"; cat web/pkg/server/web_cascade.py\n",
+  "timeout": 200,
+  "ts": 1798424549
  }
 ]
