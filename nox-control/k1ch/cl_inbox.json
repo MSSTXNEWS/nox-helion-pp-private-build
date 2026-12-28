@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c168-1798469837",
-  "type": "sh",
-  "cmd": "grep -a \"POST /v1/chat\\|POST /v1/comp\" /workspace/nox/state/go_final/nox_cascade_swap.log | tail -34 | sed -E 's/^.*(\\[INFO\\])//; s/\"Python[^\"]*\"//' | cut -c1-160\n",
-  "timeout": 200,
-  "ts": 1798469837
- },
- {
   "id": "cl-c169-1798469959",
   "type": "sh",
   "cmd": "cat > /tmp/sp.py <<'P'\nimport json,urllib.request,subprocess,time\ndef g(u): return json.load(urllib.request.urlopen(u,timeout=20))\nfor m in (\"BODY\",\"cascade3\"):\n    try:\n        s=g(\"http://127.0.0.1:8190/upstream/%s/slots\"%m); print(m,\"busy slots\",sum(x.get(\"is_processing\",False) for x in s),\"/\",len(s))\n    except Exception as e: print(m,type(e).__name__)\nr=urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",json.dumps({\"model\":\"BODY\",\"max_tokens\":300,\"messages\":[{\"role\":\"user\",\"content\":\"Расскажи про дождь подробно.\"}]}).encode(),{\"Content-Type\":\"application/json\"})\nt=time.time(); d=json.load(urllib.request.urlopen(r,timeout=150)); x=d.get(\"timings\",{})\nprint(\"BODY gen tok/s\",round(x.get(\"predicted_per_second\",0),1),\"prompt tok/s\",round(x.get(\"prompt_per_second\",0),1),\"sec\",round(time.time()-t,1))\nprint(subprocess.run([\"nvidia-smi\",\"--query-gpu=utilization.gpu,clocks.sm,temperature.gpu,power.draw,pstate\",\"--format=csv,noheader\"],capture_output=True,text=True).stdout.strip())\nP\ntimeout 170 python3 /tmp/sp.py\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\ndate; sed -n 13,34p core.py | cut -c1-140\ngrep -n \"cascade_live.run\" cascade_worker.py | cut -c1-160\nsed -n 49,51p /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-200\nsupervisorctl status | grep -i nox | cut -c1-80\n",
   "timeout": 200,
   "ts": 1798472434
+ },
+ {
+  "id": "cl-c178-1798472553",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n -A2 \"Control(\" nox_bind.py adapter.py run.py core.py | cut -c1-200 | head -20\ngrep -n \"STOP_FILE\\|stop_file *=\\|NOX_STOP_FILE\\|^STOP\\|also *=\" nox_bind.py adapter.py run.py | cut -c1-200 | head\n",
+  "timeout": 200,
+  "ts": 1798472553
  }
 ]
