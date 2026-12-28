@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c160-1798468256",
-  "type": "sh",
-  "cmd": "cd /etc/supervisor/conf.d; grep -hA8 -E \"^\\[program:nox_(cascade|web_server|web_frontend)\\]\" *.conf | grep -E \"program|command|environment|directory\" | sed -E 's/(KEY|TOKEN|PASS[A-Z]*|SECRET)[A-Z_]*=[^,]*/\\1=***/g' | cut -c1-600\nfind /workspace/nox -maxdepth 5 -name 'retriever_agent*' 2>/dev/null | head -3\ncat /tmp/real.log | grep -E \"^(old|quick)|DONE\" | head\n",
-  "timeout": 200,
-  "ts": 1798468256
- },
- {
   "id": "cl-c161-1798468873",
   "type": "sh",
   "cmd": "supervisorctl status nox_cascade | cut -c1-70\ngrep -E \"DONE\" /tmp/real.log; grep -cE \"^(old|quick)\" /tmp/real.log\npython3 -I - <<'P'\nimport json,re\nfor r in json.load(open('/tmp/real.json')):\n    if r['n']>12: continue\n    a=r['a'] or 'NONE'; m=re.findall(r'Ответ:?\\**\\s*(.{1,45})',a)\n    print(r['mode'][0],r['n'],int(r['sec']),r['key'],'|',(m[-1] if m else a[:45]+'…'+a[-45:]).replace('\\n',' '),'F!' if r.get('fallback') else '')\nP\n",
@@ -68,5 +61,12 @@
   "cmd": "cat > /tmp/sp.py <<'P'\nimport json,urllib.request,subprocess,time\ndef g(u): return json.load(urllib.request.urlopen(u,timeout=20))\nfor m in (\"BODY\",\"cascade3\"):\n    try:\n        s=g(\"http://127.0.0.1:8190/upstream/%s/slots\"%m); print(m,\"busy slots\",sum(x.get(\"is_processing\",False) for x in s),\"/\",len(s))\n    except Exception as e: print(m,type(e).__name__)\nr=urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",json.dumps({\"model\":\"BODY\",\"max_tokens\":300,\"messages\":[{\"role\":\"user\",\"content\":\"Расскажи про дождь подробно.\"}]}).encode(),{\"Content-Type\":\"application/json\"})\nt=time.time(); d=json.load(urllib.request.urlopen(r,timeout=150)); x=d.get(\"timings\",{})\nprint(\"BODY gen tok/s\",round(x.get(\"predicted_per_second\",0),1),\"prompt tok/s\",round(x.get(\"prompt_per_second\",0),1),\"sec\",round(time.time()-t,1))\nprint(subprocess.run([\"nvidia-smi\",\"--query-gpu=utilization.gpu,clocks.sm,temperature.gpu,power.draw,pstate\",\"--format=csv,noheader\"],capture_output=True,text=True).stdout.strip())\nP\ntimeout 170 python3 /tmp/sp.py\n",
   "timeout": 200,
   "ts": 1798469959
+ },
+ {
+  "id": "cl-c170-1798470081",
+  "type": "sh",
+  "cmd": "sed -i 's/test-live2-%d/test-live3-%d/' /tmp/turn2.py\nnohup timeout 185 python3 /tmp/turn2.py > /tmp/turn3.log 2>&1 &\ncat > /tmp/sm.py <<'P'\nimport json,urllib.request,subprocess,time\nt=time.time()\nfor i in range(13):\n    out=[int(time.time()-t)]\n    for m in (\"BODY\",\"cascade3\"):\n        try: s=json.load(urllib.request.urlopen(\"http://127.0.0.1:8190/upstream/%s/slots\"%m,timeout=8)); out.append(\"%s=%d\"%(m,sum(x.get(\"is_processing\",False) for x in s)))\n        except Exception as e: out.append(m+\"=?\")\n    out.append(subprocess.run([\"nvidia-smi\",\"--query-gpu=utilization.gpu\",\"--format=csv,noheader\"],capture_output=True,text=True).stdout.strip())\n    print(*out,flush=True); time.sleep(12)\nP\ntimeout 180 python3 /tmp/sm.py\n",
+  "timeout": 200,
+  "ts": 1798470081
  }
 ]
