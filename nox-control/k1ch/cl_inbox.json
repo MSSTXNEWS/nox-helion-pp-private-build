@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c152-1798462458",
-  "type": "sh",
-  "cmd": "grep -E \"DONE|^live|^quick\" /tmp/depth.log; test -f /workspace/nox/own/PAUSE && echo PAUSED\npython3 -I -c '\nimport json\nr=json.load(open(\"/tmp/depth.json\"))\nfor x in r:\n    if x[\"n\"]<=2: print(\"##\",x[\"mode\"],x[\"n\"],x[\"sec\"],len(x[\"a\"] or \"\")); print((x[\"a\"] or \"\")[:850])'\n",
-  "timeout": 200,
-  "ts": 1798462458
- },
- {
   "id": "cl-c153-1798462567",
   "type": "sh",
   "cmd": "python3 -I -c '\nimport json\nfor x in json.load(open(\"/tmp/depth.json\")):\n    if x[\"n\"]>=3: print(\"##\",x[\"mode\"],x[\"n\"],len(x[\"a\"] or \"\")); print((x[\"a\"] or \"\")[:900])'\n",
@@ -68,5 +61,12 @@
   "cmd": "supervisorctl status nox_cascade | cut -c1-70\ngrep -E \"DONE\" /tmp/real.log; grep -cE \"^(old|quick)\" /tmp/real.log\npython3 -I - <<'P'\nimport json,re\nfor r in json.load(open('/tmp/real.json')):\n    if r['n']>12: continue\n    a=r['a'] or 'NONE'; m=re.findall(r'Ответ:?\\**\\s*(.{1,45})',a)\n    print(r['mode'][0],r['n'],int(r['sec']),r['key'],'|',(m[-1] if m else a[:45]+'…'+a[-45:]).replace('\\n',' '),'F!' if r.get('fallback') else '')\nP\n",
   "timeout": 200,
   "ts": 1798468873
+ },
+ {
+  "id": "cl-c162-1798468911",
+  "type": "sh",
+  "cmd": "supervisorctl status nox_cascade nox_cascade_swap nox_web_server | cut -c1-70\ncd /workspace/nox; ls state/cascade_live\ngrep -E \"DONE\" /tmp/real.log; echo n=$(grep -cE \"^(old|quick)\" /tmp/real.log)\npython3 -I - <<'P'\nimport json,re\nfor r in json.load(open('/tmp/real.json')):\n    if r['n']>12: continue\n    a=r['a'] or 'NONE'; m=re.findall(r'Ответ:?\\**\\s*(.{1,35})',a)\n    print(r['mode'][0],r['n'],int(r['sec']),r['key'],'|',(m[-1] if m else a[:35]+'…'+a[-35:]).replace('\\n',' '),'F!' if r.get('fallback') else '')\nP\nss -ltnp 2>/dev/null | grep run_web | head -2; ps -o args= -C python3.10 | grep -m1 run_web\n",
+  "timeout": 200,
+  "ts": 1798468911
  }
 ]
