@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c118-1798428906",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\npython3 - <<'P'\nimport sqlite3\nc=sqlite3.connect('file:/workspace/nox/state/cascade2.db?mode=ro',uri=True,timeout=10)\ntid=c.execute(\"select id from outbox where kind='FINAL' order by n desc limit 1\").fetchone()[0]\nprev=None\nfor k,ts,t in c.execute(\"select kind,ts,text from outbox where id=? order by n\",(tid,)):\n    ts=float(ts); prev=prev or ts\n    if k=='STAGE': print('%.1f %s'%(ts-prev,t[:90]))\nP\n",
-  "timeout": 200,
-  "ts": 1798428906
- },
- {
   "id": "cl-c119-1798429354",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade\ncat llama_srv.sh; echo ----; which setpriv\nsed -n 20,135p services/cascade_worker.py\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/state && touch cascade_parallel cascade_a1_nemo && ls cascade_parallel cascade_a1_nemo cascade_one_model\ncurl -s -m 60 127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"A1\",\"max_tokens\":200,\"chat_template_kwargs\":{\"enable_thinking\":false},\"messages\":[{\"role\":\"user\",\"content\":\"Дай один совет: как ускорить цепочку из нескольких моделей без потери качества? По-русски, 2 предложения.\"}]}' | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d[\"choices\"][0][\"message\"][\"content\"]);print(d.get(\"timings\",{}).get(\"predicted_per_second\"))'\nsupervisorctl status nox_cascade nox_web_server 2>&1 | head\n",
   "timeout": 200,
   "ts": 1798430027
+ },
+ {
+  "id": "cl-c128-1798430131",
+  "type": "sh",
+  "cmd": "for m in A1 BODY A1 BODY; do\ncurl -s -m 80 127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"'$m'\",\"max_tokens\":500,\"chat_template_kwargs\":{\"enable_thinking\":false},\"messages\":[{\"role\":\"user\",\"content\":\"Подробно разбери, как ускорить цепочку из нескольких моделей без потери качества.\"}]}' | python3 -c 'import json,sys;d=json.load(sys.stdin);t=d.get(\"timings\",{});print(\"'$m'\",t.get(\"predicted_n\"),round(t.get(\"predicted_per_second\",0)),round(t.get(\"predicted_ms\",0)/1000,1),len(d[\"choices\"][0][\"message\"].get(\"content\") or \"\"))'\ndone\nnvidia-smi --query-gpu=utilization.gpu,clocks.sm,memory.used --format=csv,noheader\n",
+  "timeout": 200,
+  "ts": 1798430131
  }
 ]
