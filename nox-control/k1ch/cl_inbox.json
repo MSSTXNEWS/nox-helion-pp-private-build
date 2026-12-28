@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c114-1798427795",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/web/pkg\ncp -n server/web_cascade.py server/web_cascade.py.bak_two\ncat > /tmp/two_patch.py <<'P'\np='server/web_cascade.py'; s=open(p,encoding='utf-8').read()\ndef sub(old,new):\n    global s; assert s.count(old)==1,(old[:40],s.count(old)); s=s.replace(old,new)\nsub('def context(CC, body):','''SECOND = {}  # (cid) -> (question, history, thread, [text]): the second model reads the same text at the same moment\ndef second(cid, q, hist):\n    old = SECOND.get(cid)\n    if old and old[:2] == (q, hist): return old\n    if sum(v[2].is_alive() for v in list(SECOND.values())) >= 2: return None\n    box = [\"\"]\n    def work():\n        import json, urllib.request\n        b = {\"model\": \"A1\", \"max_tokens\": 350, \"temperature\": 0.4, \"chat_template_kwargs\": {\"enable_thinking\": False}, \"messages\": [\n             {\"role\": \"system\", \"content\": \"Ты NOX, второй взгляд. Отвечай только по-русски и очень коротко: что важно не упустить в ответе на вопрос. Не выдумывай.\"},\n             {\"role\": \"user\", \"content\": ((hist + \"\\\\n\\\\n\") if hist else \"\") + q}]}\n        try:\n            r = urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\", json.dumps(b).encode(), {\"Content-Type\": \"application/json\"}), timeout=45)\n            box[0] = (json.load(r)[\"choices\"][0][\"message\"].get(\"content\") or \"\").strip()\n        except Exception as e:\n            print(\"web_cascade second:\", repr(e), flush=True)\n    t = threading.Thread(target=work, daemon=True)\n    if len(SECOND) > 50: SECOND.clear()\n    SECOND[cid] = (q, hist, t, box); t.start()\n    return SECOND[cid]\ndef context(CC, body):''')\nsub('        hist = context(CC, body)\\n        answer','        hist = context(CC, body)\\n        second(cid, q, hist)\\n        answer')\nsub('        ready = DRAFTS.pop(cid, None)\\n','        other = second(cid, q, hist)\\n        ready = DRAFTS.pop(cid, None)\\n')\nsub('            quick = fast(q, hist, send)\\n        draft = quick\\n','''            quick = fast(q, hist, send)\n        draft = quick\n        if other:\n            other[2].join(3)\n            if other[3][0]: send({\"t\": \"delta\", \"text\": \"\\\\n\\\\nВторой взгляд (Nemotron):\\\\n\" + other[3][0]})\n            SECOND.pop(cid, None)\n''')\nopen(p,'w',encoding='utf-8').write(s)\nP\npython3 - <<'P'\nexec(open('/tmp/two_patch.py').read())\nP\n/workspace/nox/venv_cascade/bin/python -m py_compile server/web_cascade.py && echo PY_OK\ncd server && /workspace/nox/venv_cascade/bin/python - <<'P' 2>&1 | tail -12\nimport time,web_cascade as w\nq=\"Чем отличается TCP от UDP?\"\nt=time.time(); o=w.second(\"qa2\",q,\"\"); a=w.fast(q,\"\",lambda o:True); tb=time.time()-t; o[2].join(45); tn=time.time()-t\nprint('both started together: main %.1f s, second %.1f s'%(tb,tn)); print('SECOND:',o[3][0][:400])\nP\n",
-  "timeout": 200,
-  "ts": 1798427795
- },
- {
   "id": "cl-c115-1798427905",
   "type": "sh",
   "cmd": "supervisorctl status 2>&1 | grep -E 'nox_cascade|nox_web' | head\nnvidia-smi --query-gpu=memory.used --format=csv,noheader\nfor p in $(pgrep -f llama-server); do echo \"$(ps -o etimes= -p $p | tr -d ' ')s $(tr '\\0' ' ' </proc/$p/cmdline | grep -oE '[a-z0-9]+\\.gguf|-ngl [0-9]+' | tr '\\n' ' ')\"; done\nfor m in BODY A1 rerank; do printf '%s: ' $m; if [ $m = rerank ]; then curl -s -m 30 -w ' [%{http_code} %{time_total}s]' http://127.0.0.1:8190/v1/rerank -H 'Content-Type: application/json' -d '{\"model\":\"rerank\",\"query\":\"tcp\",\"documents\":[\"протокол\"]}' | tail -c 200; else curl -s -m 60 -w ' [%{http_code} %{time_total}s]' http://127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d \"{\\\"model\\\":\\\"$m\\\",\\\"max_tokens\\\":8,\\\"chat_template_kwargs\\\":{\\\"enable_thinking\\\":false},\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"Привет\\\"}]}\" | tail -c 250; fi; echo; done\ncurl -s -m 8 http://127.0.0.1:8190/logs | grep -aiE 'error|fail|memory|exit|unable' | tail -8 | cut -c1-220\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade\ngrep -nE \"^  [a-z0-9]|\\-np |parallel|ttl|concurrencyLimit\" run/llama-swap.yaml | cut -c1-200\ncat /workspace/nox/state/search_rounds; ls /workspace/nox/state/ | head -40 | tr '\\n' ' '\ncurl -s 127.0.0.1:8190/running | head -c 600; echo\nnvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader\n",
   "timeout": 200,
   "ts": 1798429586
+ },
+ {
+  "id": "cl-c124-1798429694",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"def ask\\b\" *.py\nf=$(grep -l \"def ask\\b\" *.py | grep -v test | head -1); n=$(grep -n \"def ask\\b\" $f | head -1 | cut -d: -f1)\ngrep -n \"^class\\|^from\\|^import\" $f | head -20\nsed -n \"$((n-15)),$((n+40))p\" $f | cut -c1-170\nsed -n 135,150p cascade_worker.py | grep -c . ; grep -n \"st\\[\\\"out\\\"\\]\\|def run\" cascade_worker.py | head -5 | cut -c1-80\n",
+  "timeout": 200,
+  "ts": 1798429694
  }
 ]
