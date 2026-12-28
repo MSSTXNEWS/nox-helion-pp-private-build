@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c161-1798468873",
-  "type": "sh",
-  "cmd": "supervisorctl status nox_cascade | cut -c1-70\ngrep -E \"DONE\" /tmp/real.log; grep -cE \"^(old|quick)\" /tmp/real.log\npython3 -I - <<'P'\nimport json,re\nfor r in json.load(open('/tmp/real.json')):\n    if r['n']>12: continue\n    a=r['a'] or 'NONE'; m=re.findall(r'Ответ:?\\**\\s*(.{1,45})',a)\n    print(r['mode'][0],r['n'],int(r['sec']),r['key'],'|',(m[-1] if m else a[:45]+'…'+a[-45:]).replace('\\n',' '),'F!' if r.get('fallback') else '')\nP\n",
-  "timeout": 200,
-  "ts": 1798468873
- },
- {
   "id": "cl-c162-1798468911",
   "type": "sh",
   "cmd": "supervisorctl status nox_cascade nox_cascade_swap nox_web_server | cut -c1-70\ncd /workspace/nox; ls state/cascade_live\ngrep -E \"DONE\" /tmp/real.log; echo n=$(grep -cE \"^(old|quick)\" /tmp/real.log)\npython3 -I - <<'P'\nimport json,re\nfor r in json.load(open('/tmp/real.json')):\n    if r['n']>12: continue\n    a=r['a'] or 'NONE'; m=re.findall(r'Ответ:?\\**\\s*(.{1,35})',a)\n    print(r['mode'][0],r['n'],int(r['sec']),r['key'],'|',(m[-1] if m else a[:35]+'…'+a[-35:]).replace('\\n',' '),'F!' if r.get('fallback') else '')\nP\nss -ltnp 2>/dev/null | grep run_web | head -2; ps -o args= -C python3.10 | grep -m1 run_web\n",
@@ -68,5 +61,12 @@
   "cmd": "sed -i 's/test-live2-%d/test-live3-%d/' /tmp/turn2.py\nnohup timeout 185 python3 /tmp/turn2.py > /tmp/turn3.log 2>&1 &\ncat > /tmp/sm.py <<'P'\nimport json,urllib.request,subprocess,time\nt=time.time()\nfor i in range(13):\n    out=[int(time.time()-t)]\n    for m in (\"BODY\",\"cascade3\"):\n        try: s=json.load(urllib.request.urlopen(\"http://127.0.0.1:8190/upstream/%s/slots\"%m,timeout=8)); out.append(\"%s=%d\"%(m,sum(x.get(\"is_processing\",False) for x in s)))\n        except Exception as e: out.append(m+\"=?\")\n    out.append(subprocess.run([\"nvidia-smi\",\"--query-gpu=utilization.gpu\",\"--format=csv,noheader\"],capture_output=True,text=True).stdout.strip())\n    print(*out,flush=True); time.sleep(12)\nP\ntimeout 180 python3 /tmp/sm.py\n",
   "timeout": 200,
   "ts": 1798470081
+ },
+ {
+  "id": "cl-c171-1798471330",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"class (Boost|LlamaBackend|Models|Control)|Lock\\(|Semaphore|with self\\._?\\w*lock|def (ask|__call__|generate|check)\\b|sleep\\(|preempt|cache_prompt|id_slot|slot\" nox_boost.py core.py adapter.py | grep -v \"^ *#\" | head -45 | cut -c1-170\ngrep -rn \"prefill\\|draft\\|черновик\" web_cascade.py run.py 2>/dev/null | head -8 | cut -c1-170\ngrep -n \"prefill\\|draft\" /workspace/nox/web/pkg/server/web_server.py | head -5 | cut -c1-170\n",
+  "timeout": 200,
+  "ts": 1798471330
  }
 ]
