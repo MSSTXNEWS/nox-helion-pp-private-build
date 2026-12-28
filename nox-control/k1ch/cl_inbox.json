@@ -1,19 +1,5 @@
 [
  {
-  "id": "cl-c110-1798426186",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/llama.new\necho \"== version\"; build/bin/llama-server --version 2>&1 | tail -3\necho \"== qwen4 support\"; cat build/bin/libllama.so* src/llama-arch.cpp 2>/dev/null | grep -aoiE 'qwen4[a-z0-9_]*' | sort | uniq -c | head\ngit log -1 --format='%h %cd' --date=short 2>/dev/null\n",
-  "timeout": 200,
-  "ts": 1798426186
- },
- {
-  "id": "cl-c111-1798426819",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/web\nls pkg pkg/server; find . -name '*.html' -o -name '*.js' | grep -vE 'node_modules|\\.min\\.|bak|vendor' | head -30\ncat pkg/server/web_cascade.py | sed -n '1,200p' | grep -nE 'def fast|def run|hist|def history|import|8190' | head -30\nsed -n \"$(grep -n 'def fast' pkg/server/web_cascade.py | cut -d: -f1),+28p\" pkg/server/web_cascade.py\ngrep -nE \"api/turn|def do_POST|web_cascade|def _auth|csrf|token|Content-Length|def _json\" pkg/server/web_server.py | head -30 | cut -c1-170\ngrep -rnE \"api/turn\" --include=*.js --include=*.html . | grep -v node_modules | head | cut -c1-200\n",
-  "timeout": 200,
-  "ts": 1798426819
- },
- {
   "id": "cl-c112-1798426918",
   "type": "sh",
   "cmd": "cd /workspace/nox/web/pkg\nsed -n 30,66p server/web_cascade.py\necho ----; sed -n 662,678p server/web_server.py | cut -c1-200\necho ----; sed -n 955,985p server/web_server.py | cut -c1-200\necho ----; sed -n 104,108p webroot/nox-dc.js | cut -c1-700; grep -noE '(conversation_id|conversationId|cid)[^;]{0,90}' webroot/nox-dc.js | head -8\ngrep -lE 'nox-dc\\.js' webroot/*.html webroot/pages/*.html 2>/dev/null | head\n",
@@ -68,5 +54,19 @@
   "cmd": "cd /workspace/nox/nox_cascade\ncat llama_srv.sh; echo ----; which setpriv\nsed -n 20,135p services/cascade_worker.py\n",
   "timeout": 200,
   "ts": 1798429354
+ },
+ {
+  "id": "cl-c120-1798429462",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 135,200p cascade_worker.py | cut -c1-200\necho ----\ngrep -hnE \"^(ROLES|ROLE|VIEW|OUT|THINK|FUSION|NEED|BUDGET|STAGE)[A-Z_]* *=|^def (params|need)\\b\" -A3 cascade_worker.py | cut -c1-260\n",
+  "timeout": 200,
+  "ts": 1798429462
+ },
+ {
+  "id": "cl-c121-1798429462",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade\nls services contracts config run 2>/dev/null | tr '\\n' ' '; echo\ngrep -rnE \"^(ROLES|OUT|VIEW|THINK|FUSION)\\b\" --include=*.py . | cut -c1-120\ngrep -rn \"R0\\b\" --include=*.py services contracts 2>/dev/null | grep -v cascade_worker | head -15 | cut -c1-200\n",
+  "timeout": 200,
+  "ts": 1798429462
  }
 ]
