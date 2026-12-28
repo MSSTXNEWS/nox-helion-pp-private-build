@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c134-1798431191",
-  "type": "sh",
-  "cmd": "cat > /tmp/turn.py <<'P'\nimport json,time,urllib.request\nt0=time.time(); txt=\"\"; first=None\nq=json.dumps({\"conversation_id\":\"speedtest-1228\",\"message\":\"Как мне ускорить твои ответы, не теряя качества? Назови три шага.\"}).encode()\ntry:\n    with urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8091/api/turn\",q,{\"Content-Type\":\"application/json\"}),timeout=600) as r:\n        for line in r:\n            m=json.loads(line)\n            d=m.get(\"text\") or m.get(\"delta\") or \"\"\n            if d and first is None: first=round(time.time()-t0,2)\n            txt+=d\n            json.dump({\"t0\":t0,\"first\":first,\"now\":round(time.time()-t0,1),\"done\":m.get(\"type\")==\"done\",\"txt\":txt},open(\"/tmp/turn.json\",\"w\"),ensure_ascii=False)\nexcept Exception as e: open(\"/tmp/turn.err\",\"w\").write(repr(e))\nP\nrm -f /tmp/turn.json /tmp/turn.err; nohup python3 -I /tmp/turn.py >/dev/null 2>&1 &\ncd /workspace/nox/nox_cascade/services; sed -n 55,120p memory_rank.py | cut -c1-170\npython3 - <<'Q'\nimport sqlite3,json\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\nfor k,v in c.execute(\"select k,v from kv where k like 'mem:%'\"):\n    d=json.loads(v); print(k,len(d),sum(len(i.get(\"text\",\"\")) for i in d))\nQ\n",
-  "timeout": 200,
-  "ts": 1798431191
- },
- {
   "id": "cl-c135-1798431361",
   "type": "sh",
   "cmd": "cat /tmp/turn.err 2>/dev/null; python3 -c 'import json;d=json.load(open(\"/tmp/turn.json\"));t=d.pop(\"txt\");print(d,len(t));print(t[:500]);i=t.find(\"глубокого каскада\");print(\"=====\",t[i:i+1400] if i>0 else \"NO DEEP YET\")'\npython3 - <<'Q'\nimport sqlite3,json,time\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\nt0=json.load(open(\"/tmp/turn.json\"))[\"t0\"]\nfor n,i,k,x,ts in c.execute(\"select n,id,kind,substr(text,1,40),ts from outbox where ts>=? order by n limit 40\",(t0-1,)): print(round(ts-t0,1),k,x.split()[0] if x else \"\")\nQ\n",
@@ -68,5 +61,12 @@
   "cmd": "sleep 60; grep -c . /tmp/bench.log; grep -E \"NO SEARCH|DONE|Error\" /tmp/bench.log | head -5\npython3 -I - <<'P'\nimport json,re\nfor r in json.load(open('/tmp/bench.json')):\n    a=r['a'] or 'NONE'; m=re.findall(r'Ответ:?\\**\\s*(.{1,60})',a)\n    print(r['mode'],r['n'],r['sec'],'|',(m[-1] if m else a[:60]+' … '+a[-60:]).replace('\\n',' '),'| len',len(a))\nP\nls /workspace/nox/own/PAUSE 2>/dev/null || echo pause_removed\n",
   "timeout": 200,
   "ts": 1798461326
+ },
+ {
+  "id": "cl-c144-1798461445",
+  "type": "sh",
+  "cmd": "python3 -I -c 'import json;r=json.load(open(\"/tmp/bench.json\"));print(r[1][\"a\"])'\n",
+  "timeout": 200,
+  "ts": 1798461445
  }
 ]
