@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-m2-1798412219",
-  "type": "sh",
-  "cmd": "date +%s > /tmp/cl_t2\nnohup curl -sN -m 1200 -H 'Content-Type: application/json' -d '{\"conversation_id\":\"qa-cl-noroi2\",\"message\":\"Чем отличается кэш браузера от CDN? Коротко.\"}' http://127.0.0.1:8091/api/turn > /tmp/cl_noroi2.ndjson 2>&1 < /dev/null &\n",
-  "timeout": 200,
-  "ts": 1798412219
- },
- {
   "id": "cl-t2-1798412696",
   "type": "sh",
   "cmd": "python3 -I - <<'P'\nimport sqlite3\nt0=int(open(\"/tmp/cl_t2\").read())\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\nr=c.execute(\"select id from outbox where ts>? order by ts limit 1\",(t0-2,)).fetchone()\nfor k,t,x in c.execute(\"select kind,ts,text from outbox where id=? order by n\",(r[0],)): print(round(t-t0),k,x.split()[0] if k==\"STAGE\" else \"\")\nP\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/own\npgrep -af 'nox_improve.py run' | grep -v pgrep | head -2\na=$(wc -l < improve.log); sleep 60; b=$(wc -l < improve.log); echo \"improve lines $a -> $b\"; tail -2 improve.log | cut -c1-150\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\necho \"--errs\"; tail -1500 ../logs/pods/nox_gem_bridge.log | grep -oE \"(Error|error|timeout|Timeout|429|403|404)[^\\\"']{0,60}\" | sort | uniq -c | sort -rn | head -5\n",
   "timeout": 200,
   "ts": 1798415707
+ },
+ {
+  "id": "cl-c88-1798418229",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ndate -u; supervisorctl status nox_cascade nox_web_server nox_cascade_swap\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; uptime\npgrep -af 'nox_improve.py|nox_loop.py|nox_own.py' | grep -v pgrep | cut -c1-120\necho \"improve $(wc -l < own/improve.log)\"; tail -2 own/improve.log | cut -c1-120; head -c 400 own/status.json; echo\necho \"hold $(tail -1 state/body_chat_hold.log)\"\nls -l state/go_final/nox_cascade.log; grep -c 'exceeds the available context' state/go_final/nox_cascade.log\npython3 - <<'P'\nimport sqlite3,time\nc=sqlite3.connect('state/cascade2.db')\nfor r in c.execute('select id,kind,ts,length(text) from outbox order by n desc limit 6'): print(r)\nP\n",
+  "timeout": 200,
+  "ts": 1798418229
  }
 ]
