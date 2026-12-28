@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c146-1798461742",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nfind . -name '*.py' -newermt '2026-12-28 09:00 UTC' -not -path './own/swarm*' -printf '%TT %p\\n' 2>/dev/null | cut -c1-8,19- | sort | tail -15\ngrep -n \"def \\(tokens\\|words\\|terms\\|search\\|rank\\|_tok\\)\\|re\\.\\(findall\\|compile\\|split\\)\" nox_cascade/services/memory_worker.py nox_cascade/services/memory_rank.py | cut -c1-170\ngrep -c . /tmp/bench.log; tail -3 /tmp/bench.log\n",
-  "timeout": 200,
-  "ts": 1798461742
- },
- {
   "id": "cl-c147-1798461867",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -c . /tmp/bench.log; grep DONE /tmp/bench.log\ntimeout 60 python3 -c 'import memory_rank as m; q=\"какая видеокарта на сервере\"; d=\"На сервере стоит видеокарта Quadro RTX 8000\"; print(\"terms\",m.terms(q),\"common\",set(m.terms(q))&set(m.terms(d)))'\nstat -c '%y %n' memory_rank.py memory_worker.py | cut -c12-19,36-\ncat > /tmp/depth.py <<'PYEOF'\nimport sys, json\nsrc = open(\"/tmp/bench.py\").read()\nsrc = src.split(\"Q = [\")[0] + \"Q = [(q, '') for q in \" + repr([\n \"У меня одна видеокарта на 48 ГБ. Что лучше для умного помощника: одна большая модель или несколько малых, проверяющих друг друга? Обоснуй и скажи, когда твой вывод неверен.\",\n \"Средняя зарплата в фирме выросла на 10%, хотя ни одному сотруднику зарплату не поднимали и никому не снижали. Дай все возможные объяснения и скажи, как их различить по данным.\",\n \"Сервис отвечал за 2 секунды, стал за 40. Железо не менялось, ошибок в журнале нет. Построй порядок проверки так, чтобы найти причину за минимум шагов, и объясни порядок.\",\n \"Врач говорит: «У всех моих пациентов, бросивших кофе, прошла бессонница, значит кофе её вызывает». Разбери это рассуждение и предложи честную проверку.\"]) + \"]\\n\" + \"res = []\" + src.split(\"res = []\", 1)[1]\nsrc = src.replace('/tmp/bench.json', '/tmp/depth.json')\nexec(compile(src, \"depth\", \"exec\"))\nPYEOF\nP=/workspace/nox/own/PAUSE\nsed -e 's/bench\\.py live/depth.py live quick/' -e 's/bench\\.log/depth.log/' /tmp/bench.sh > /tmp/depth.sh\nrm -f /tmp/depth.json; nohup sh -c 'while pgrep -f \"bench.py live\" >/dev/null; do sleep 5; done; sh /tmp/depth.sh' >/dev/null 2>&1 &\nsleep 60; python3 -I - <<'P'\nimport json,re\nfor r in json.load(open('/tmp/bench.json')):\n    a=r['a'] or 'NONE'; m=re.findall(r'Ответ:?\\**\\s*(.{1,30})',a)\n    print(r['n'],r['sec'],len(a),'|',(m[-1] if m else a[:40]+' … '+a[-40:]).replace('\\n',' '))\nP\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/state && touch cascade_live && ls cascade_live; supervisorctl status nox_cascade; tail -n 1 ../own/health.jsonl; pgrep -af nox_doctor | head -1 | cut -c1-80\n",
   "timeout": 200,
   "ts": 1798462830
+ },
+ {
+  "id": "cl-c156-1798467769",
+  "type": "sh",
+  "cmd": "date -u +%T; supervisorctl status | grep -E \"nox_(cascade|web)\" | cut -c1-80\ncd /workspace/nox; ls state/cascade_live state/skip_preliminary state/cascade_parallel 2>&1 | cut -c1-80\ntail -n 3 own/health.jsonl; head -c 600 own/proposals.md 2>/dev/null\nls -l --time-style=+%T own/PAUSE 2>/dev/null | cut -c30-\npython3 -I -c 'import sqlite3;d=sqlite3.connect(\"file:state/cascade2.db?mode=ro\",uri=True);print(d.execute(\"select n,id,kind,substr(text,1,60),ts from outbox order by n desc limit 4\").fetchall())'\n",
+  "timeout": 200,
+  "ts": 1798467769
  }
 ]
