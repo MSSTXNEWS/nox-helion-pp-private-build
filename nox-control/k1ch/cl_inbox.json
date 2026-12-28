@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c139-1798460728",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -rnE \"Models\\(|LlamaBackend\\(|retriever=|\\.retriever *=|RANKER *=|make_retriever|Boost\\(|Control\\(\" --include=*.py . | grep -v \"test_\\|^./core.py.*class\" | cut -c1-200\ngrep -n \"def __init__\\|class LlamaBackend\" -A4 adapter.py | head -14 | cut -c1-200\ngrep -n \"^def \\|^class \" research.py cascade_gate.py | cut -c1-150\ngrep -n \"def answer_kind\" -A3 cascade_gate.py | cut -c1-150\ngrep -n \"def check\\|def interrupt\\|def __init__\" -A5 core.py | head -30 | cut -c1-150\n",
-  "timeout": 200,
-  "ts": 1798460728
- },
- {
   "id": "cl-c140-1798460845",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 125,175p adapter.py | cut -c1-170\nsed -n 68,76p research.py | cut -c1-200\ngrep -n \"def answer_kind\" -r *.py ../*.py ../*/cascade_gate.py 2>/dev/null | head -3; python3 -c 'import sys;sys.path.insert(0,\".\");import cascade_worker as w,inspect;print(inspect.getsource(w.Cascade.answer_kind))' 2>&1 | tail -6\n",
@@ -68,5 +61,12 @@
   "cmd": "sleep 90; cd /workspace/nox/nox_cascade/services; date; ls -l --time-style=+%F_%T memory_rank.py memory_worker.py | awk '{print $6,$7}'; find /workspace/nox -maxdepth 4 -name 'test_*memory*' -printf '%TY-%Tm-%Td %TT %p\\n' 2>/dev/null | head -5\ntail -4 /tmp/depth.log\npython3 -I -c '\nimport json;r=json.load(open(\"/tmp/bench.json\"))\nprint(\"Q4:\",r[3][\"a\"][:400]); print(\"Q7:\",r[6][\"a\"])'\n",
   "timeout": 200,
   "ts": 1798461985
+ },
+ {
+  "id": "cl-c149-1798462117",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ntest -f /tmp/depth.sh && ! test -f /tmp/depth.log && { nohup sh /tmp/depth.sh >/dev/null 2>&1 & echo depth_started; }\nsupervisorctl status 2>/dev/null | grep -i -E \"own|improve|watch|heal|brain|dream|self|swarm\" | cut -c1-100\nfor f in $(ls -t own/*.log state/*.log logs/*improve* logs/*watch* logs/*own* logs/*heal* 2>/dev/null | head -5); do echo \"== $f $(stat -c %y $f | cut -c6-16)\"; tail -n 3 $f | cut -c1-170; done\nls own/*.py | head; sed -n '1,8p' own/nox_improve.py | cut -c1-200; head -6 own/nox_watch.py | cut -c1-200\nls own/improve* own/*.json 2>/dev/null | head\n",
+  "timeout": 200,
+  "ts": 1798462117
  }
 ]
