@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c130-1798430351",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nsed -n 95,135p own/nox_own.py | cut -c1-170\ngrep -nE \"8190|upstream|\\\"model\\\"|MODEL|def (ask|llm|chat|gen)\\b\" own/nox_own.py | head -15 | cut -c1-170\nps -eo pid,etime,pcpu,args | grep -E \"nox_own|swarm|worm|selfedit|nox_watch|nox_improve\" | grep -v grep | cut -c1-150\nss -tnp 2>/dev/null | grep ':8190' | grep -oE 'users:.*' | grep -v llama | sort | uniq -c | head\n",
-  "timeout": 200,
-  "ts": 1798430351
- },
- {
   "id": "cl-c131-1798430456",
   "type": "sh",
   "cmd": "cd /workspace/nox/own\ngrep -n \"halted\\|o\\.ask\\|own\\.ask\\|ask(\\|while\\|sleep\" nox_improve.py | head -30 | cut -c1-170\nsed -n 55,80p nox_own.py | cut -c1-200\ngrep -n \"PAUSE\\|brain\\|Popen\\|nox_improve\" nox_watch.py | head -15 | cut -c1-170\ngrep -rn \"nox_own\\|nox_watch\" /etc/supervisor/conf.d 2>/dev/null | cut -c1-200\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -rnE \"Models\\(|LlamaBackend\\(|retriever=|\\.retriever *=|RANKER *=|make_retriever|Boost\\(|Control\\(\" --include=*.py . | grep -v \"test_\\|^./core.py.*class\" | cut -c1-200\ngrep -n \"def __init__\\|class LlamaBackend\" -A4 adapter.py | head -14 | cut -c1-200\ngrep -n \"^def \\|^class \" research.py cascade_gate.py | cut -c1-150\ngrep -n \"def answer_kind\" -A3 cascade_gate.py | cut -c1-150\ngrep -n \"def check\\|def interrupt\\|def __init__\" -A5 core.py | head -30 | cut -c1-150\n",
   "timeout": 200,
   "ts": 1798460728
+ },
+ {
+  "id": "cl-c140-1798460845",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 125,175p adapter.py | cut -c1-170\nsed -n 68,76p research.py | cut -c1-200\ngrep -n \"def answer_kind\" -r *.py ../*.py ../*/cascade_gate.py 2>/dev/null | head -3; python3 -c 'import sys;sys.path.insert(0,\".\");import cascade_worker as w,inspect;print(inspect.getsource(w.Cascade.answer_kind))' 2>&1 | tail -6\n",
+  "timeout": 200,
+  "ts": 1798460845
  }
 ]
