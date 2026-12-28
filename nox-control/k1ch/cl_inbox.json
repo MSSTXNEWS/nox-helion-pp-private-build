@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c151-1798462343",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/own\ncat status.json | head -c 500; echo; ls -l --time-style=+%T PAUSE 2>/dev/null | cut -c30-\npgrep -af \"nox_(improve|own|watch|loop|fix)\" | cut -c1-90\ngrep -n \"def run\\|while\\|sleep\\|sys.exit\\|return$\\|PAUSE\\|def stopped\\|BRAIN\" nox_improve.py | cut -c1-150 | head -30\nsed -n '9,45p' nox_watch.py | cut -c1-160\nwc -l patches.jsonl canon.txt; tail -n 2 patches.jsonl | cut -c1-250\n",
-  "timeout": 200,
-  "ts": 1798462343
- },
- {
   "id": "cl-c152-1798462458",
   "type": "sh",
   "cmd": "grep -E \"DONE|^live|^quick\" /tmp/depth.log; test -f /workspace/nox/own/PAUSE && echo PAUSED\npython3 -I -c '\nimport json\nr=json.load(open(\"/tmp/depth.json\"))\nfor x in r:\n    if x[\"n\"]<=2: print(\"##\",x[\"mode\"],x[\"n\"],x[\"sec\"],len(x[\"a\"] or \"\")); print((x[\"a\"] or \"\")[:850])'\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /etc/supervisor/conf.d; grep -hA8 -E \"^\\[program:nox_(cascade|web_server|web_frontend)\\]\" *.conf | grep -E \"program|command|environment|directory\" | sed -E 's/(KEY|TOKEN|PASS[A-Z]*|SECRET)[A-Z_]*=[^,]*/\\1=***/g' | cut -c1-600\nfind /workspace/nox -maxdepth 5 -name 'retriever_agent*' 2>/dev/null | head -3\ncat /tmp/real.log | grep -E \"^(old|quick)|DONE\" | head\n",
   "timeout": 200,
   "ts": 1798468256
+ },
+ {
+  "id": "cl-c161-1798468873",
+  "type": "sh",
+  "cmd": "supervisorctl status nox_cascade | cut -c1-70\ngrep -E \"DONE\" /tmp/real.log; grep -cE \"^(old|quick)\" /tmp/real.log\npython3 -I - <<'P'\nimport json,re\nfor r in json.load(open('/tmp/real.json')):\n    if r['n']>12: continue\n    a=r['a'] or 'NONE'; m=re.findall(r'Ответ:?\\**\\s*(.{1,45})',a)\n    print(r['mode'][0],r['n'],int(r['sec']),r['key'],'|',(m[-1] if m else a[:45]+'…'+a[-45:]).replace('\\n',' '),'F!' if r.get('fallback') else '')\nP\n",
+  "timeout": 200,
+  "ts": 1798468873
  }
 ]
