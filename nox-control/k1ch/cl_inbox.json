@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c143-1798461326",
-  "type": "sh",
-  "cmd": "sleep 60; grep -c . /tmp/bench.log; grep -E \"NO SEARCH|DONE|Error\" /tmp/bench.log | head -5\npython3 -I - <<'P'\nimport json,re\nfor r in json.load(open('/tmp/bench.json')):\n    a=r['a'] or 'NONE'; m=re.findall(r'Ответ:?\\**\\s*(.{1,60})',a)\n    print(r['mode'],r['n'],r['sec'],'|',(m[-1] if m else a[:60]+' … '+a[-60:]).replace('\\n',' '),'| len',len(a))\nP\nls /workspace/nox/own/PAUSE 2>/dev/null || echo pause_removed\n",
-  "timeout": 200,
-  "ts": 1798461326
- },
- {
   "id": "cl-c144-1798461445",
   "type": "sh",
   "cmd": "python3 -I -c 'import json;r=json.load(open(\"/tmp/bench.json\"));print(r[1][\"a\"])'\n",
@@ -68,5 +61,12 @@
   "cmd": "grep -E \"DONE|^live|^quick\" /tmp/depth.log; test -f /workspace/nox/own/PAUSE && echo PAUSED\npython3 -I -c '\nimport json\nr=json.load(open(\"/tmp/depth.json\"))\nfor x in r:\n    if x[\"n\"]<=2: print(\"##\",x[\"mode\"],x[\"n\"],x[\"sec\"],len(x[\"a\"] or \"\")); print((x[\"a\"] or \"\")[:850])'\n",
   "timeout": 200,
   "ts": 1798462458
+ },
+ {
+  "id": "cl-c153-1798462567",
+  "type": "sh",
+  "cmd": "python3 -I -c '\nimport json\nfor x in json.load(open(\"/tmp/depth.json\")):\n    if x[\"n\"]>=3: print(\"##\",x[\"mode\"],x[\"n\"],len(x[\"a\"] or \"\")); print((x[\"a\"] or \"\")[:900])'\n",
+  "timeout": 200,
+  "ts": 1798462567
  }
 ]
