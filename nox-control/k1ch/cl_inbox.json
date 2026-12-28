@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c120-1798429462",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 135,200p cascade_worker.py | cut -c1-200\necho ----\ngrep -hnE \"^(ROLES|ROLE|VIEW|OUT|THINK|FUSION|NEED|BUDGET|STAGE)[A-Z_]* *=|^def (params|need)\\b\" -A3 cascade_worker.py | cut -c1-260\n",
-  "timeout": 200,
-  "ts": 1798429462
- },
- {
   "id": "cl-c121-1798429462",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade\nls services contracts config run 2>/dev/null | tr '\\n' ' '; echo\ngrep -rnE \"^(ROLES|OUT|VIEW|THINK|FUSION)\\b\" --include=*.py . | cut -c1-120\ngrep -rn \"R0\\b\" --include=*.py services contracts 2>/dev/null | grep -v cascade_worker | head -15 | cut -c1-200\n",
@@ -68,5 +61,12 @@
   "cmd": "for m in body cascade3; do echo -n \"$m busy=\"; curl -s -m 10 127.0.0.1:8190/upstream/$m/slots | python3 -c 'import json,sys;d=json.load(sys.stdin);print(sum(bool(s.get(\"is_processing\")) for s in d),\"/\",len(d))'; done\nps -eo pcpu,etime,args --sort=-pcpu | grep -iE \"swarm|rewrite|worm|own/|distill|train\" | grep -v grep | head -8 | cut -c1-170\nnvidia-smi --query-compute-apps=pid,used_memory,name --format=csv,noheader | cut -c1-120\nls -d /workspace/nox/own /workspace/nox/*/own 2>/dev/null\ngrep -rnI \"own/PAUSE\\|\\\"PAUSE\\\"\\|/PAUSE\" /workspace/nox/own /workspace/nox/nox_cascade/services /workspace/nox/web/pkg/server --include=*.py --include=*.sh 2>/dev/null | head -12 | cut -c1-200\n",
   "timeout": 200,
   "ts": 1798430246
+ },
+ {
+  "id": "cl-c130-1798430351",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nsed -n 95,135p own/nox_own.py | cut -c1-170\ngrep -nE \"8190|upstream|\\\"model\\\"|MODEL|def (ask|llm|chat|gen)\\b\" own/nox_own.py | head -15 | cut -c1-170\nps -eo pid,etime,pcpu,args | grep -E \"nox_own|swarm|worm|selfedit|nox_watch|nox_improve\" | grep -v grep | cut -c1-150\nss -tnp 2>/dev/null | grep ':8190' | grep -oE 'users:.*' | grep -v llama | sort | uniq -c | head\n",
+  "timeout": 200,
+  "ts": 1798430351
  }
 ]
