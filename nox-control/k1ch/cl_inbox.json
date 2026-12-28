@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c124-1798429694",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"def ask\\b\" *.py\nf=$(grep -l \"def ask\\b\" *.py | grep -v test | head -1); n=$(grep -n \"def ask\\b\" $f | head -1 | cut -d: -f1)\ngrep -n \"^class\\|^from\\|^import\" $f | head -20\nsed -n \"$((n-15)),$((n+40))p\" $f | cut -c1-170\nsed -n 135,150p cascade_worker.py | grep -c . ; grep -n \"st\\[\\\"out\\\"\\]\\|def run\" cascade_worker.py | head -5 | cut -c1-80\n",
-  "timeout": 200,
-  "ts": 1798429694
- },
- {
   "id": "cl-c125-1798429812",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"ONE_FLAG|def one\\b|one\\(|enable_thinking|thinking_budget|def warm\" -A2 adapter.py | cut -c1-200\ngrep -n \"gate = Cascade\\|models.ask(ROLE\\[stage\\], text, 1, prefix\\|^import\\|^from\\|warm(\" cascade_worker.py | cut -c1-160\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\nsupervisorctl status nox_cascade\ngrep -n \"def supercontext\\b\" -A45 memory_worker.py | cut -c1-200\ngrep -n \"def rank\\|def \\(embed\\|rerank\\)\\|timeout\\|8190\\|TOP\\|CAND\\|\\[:[0-9]*\\]\" memory_rank.py | head -25 | cut -c1-200\n",
   "timeout": 200,
   "ts": 1798431084
+ },
+ {
+  "id": "cl-c134-1798431191",
+  "type": "sh",
+  "cmd": "cat > /tmp/turn.py <<'P'\nimport json,time,urllib.request\nt0=time.time(); txt=\"\"; first=None\nq=json.dumps({\"conversation_id\":\"speedtest-1228\",\"message\":\"Как мне ускорить твои ответы, не теряя качества? Назови три шага.\"}).encode()\ntry:\n    with urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8091/api/turn\",q,{\"Content-Type\":\"application/json\"}),timeout=600) as r:\n        for line in r:\n            m=json.loads(line)\n            d=m.get(\"text\") or m.get(\"delta\") or \"\"\n            if d and first is None: first=round(time.time()-t0,2)\n            txt+=d\n            json.dump({\"t0\":t0,\"first\":first,\"now\":round(time.time()-t0,1),\"done\":m.get(\"type\")==\"done\",\"txt\":txt},open(\"/tmp/turn.json\",\"w\"),ensure_ascii=False)\nexcept Exception as e: open(\"/tmp/turn.err\",\"w\").write(repr(e))\nP\nrm -f /tmp/turn.json /tmp/turn.err; nohup python3 -I /tmp/turn.py >/dev/null 2>&1 &\ncd /workspace/nox/nox_cascade/services; sed -n 55,120p memory_rank.py | cut -c1-170\npython3 - <<'Q'\nimport sqlite3,json\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True)\nfor k,v in c.execute(\"select k,v from kv where k like 'mem:%'\"):\n    d=json.loads(v); print(k,len(d),sum(len(i.get(\"text\",\"\")) for i in d))\nQ\n",
+  "timeout": 200,
+  "ts": 1798431191
  }
 ]
