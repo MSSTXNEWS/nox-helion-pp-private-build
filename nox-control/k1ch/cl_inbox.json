@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c100-1798424509",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\npython3 - <<'P'\nimport sqlite3,json\nt=int(open('/tmp/cl_t4').read())\nc=sqlite3.connect('file:state/cascade2.db?mode=ro',uri=True)\nfor k,ts,x in c.execute('select kind,ts,text from outbox where ts>=? order by n',(t,)):\n    print(int(ts-t),k,x[:14].replace('\\n',' '))\nout=''; st=''\nfor l in open('/tmp/cl_split1.ndjson',encoding='utf-8'):\n    try: o=json.loads(l)\n    except Exception: continue\n    if o.get('t')=='delta': out+=str(o.get('text') or o.get('d') or o.get('v') or '')\n    if o.get('t')=='done': st=o.get('status')\nprint('STATUS',st,'LEN',len(out))\nprint(out[:3500])\nM=('NOX HELION — Конституция','NOX HELION — SOUL-021','<R2>','Конец передачи','Каскад завершён','signed_by','SOUL-021')\nprint('MARKERS',[m for m in M if m in out])\nfor L in ('WORKING','TASK'):\n    r=c.execute(\"select v from kv where k=?\",('mem:'+L,)).fetchone(); it=json.loads(r[0])\n    print(L,len(it),'polluted',sum(any(m in i.get('text','') for m in M) for i in it),'newest',[i['text'][:70] for i in it[-2:]])\nP\nrm own/PAUSE; grep -c . own/improve.log\n",
-  "timeout": 200,
-  "ts": 1798424509
- },
- {
   "id": "cl-c101-1798424549",
   "type": "sh",
   "cmd": "cd /workspace/nox\npython3 - <<'P'\nimport json,time,urllib.request\nfor q in ('Зачем нужен индекс в базе данных? Коротко.','Что такое DNS? Коротко.'):\n    b={\"model\":\"BODY\",\"stream\":True,\"max_tokens\":300,\"temperature\":0.5,\"messages\":[{\"role\":\"system\",\"content\":\"Ты NOX. Отвечай по делу, по-русски.\"},{\"role\":\"user\",\"content\":q}],\"chat_template_kwargs\":{\"enable_thinking\":False}}\n    t=time.time(); first=None; out=''\n    r=urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8190/v1/chat/completions',json.dumps(b).encode(),{'Content-Type':'application/json'}),timeout=90)\n    for l in r:\n        if not l.startswith(b'data: {'): continue\n        d=(json.loads(l[6:])['choices'] or [{}])[0].get('delta',{}).get('content')\n        if d:\n            first=first or time.time()-t; out+=d\n    print('first %.1f s, full %.1f s, chars %d :: %s'%(first or -1,time.time()-t,len(out),out[:120].replace('\\n',' ')))\nP\necho \"--wc\"; cat web/pkg/server/web_cascade.py\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\npython3 - <<'P'\nimport struct,os,re\ny=open('nox_cascade/run/llama-swap.yaml').read()\n# read GGUF header metadata of the four cascade weights\ndef meta(p):\n    f=open(p,'rb'); assert f.read(4)==b'GGUF'; f.read(4); nt,n=struct.unpack('<QQ',f.read(16))\n    def s(): return f.read(struct.unpack('<Q',f.read(8))[0])\n    fm={0:'B',1:'b',2:'H',3:'h',4:'I',5:'i',6:'f',7:'?',10:'Q',11:'q',12:'d'}\n    def val(t):\n        if t==8: return s().decode('utf-8','ignore')\n        if t==9:\n            et,c=struct.unpack('<IQ',f.read(12)); a=[val(et) for _ in range(c)]; return '[%d]'%c\n        return struct.unpack('<'+fm[t],f.read(struct.calcsize(fm[t])))[0]\n    d={}\n    for _ in range(n):\n        k=s().decode(); t=struct.unpack('<I',f.read(4))[0]; d[k]=val(t)\n        if k.startswith('tokenizer'): break\n    return d\nfor name in ('body','tpro','cascade3','bolt'):\n    m=re.search(r'-m (\\S*/%s\\.gguf)'%name,y) or re.search(r'-m (\\S+)[^\\n]*nox_slots/%s '%name,y)\n    try:\n        d=meta(m[1]); a=d.get('general.architecture','')\n        print(name,'| real file:',os.path.basename(os.path.realpath(m[1])),'| name:',d.get('general.name'),'| arch:',a,'| experts:',d.get(a+'.expert_count'),d.get(a+'.expert_used_count'),'| size:',d.get('general.size_label'))\n    except Exception as e: print(name,'err',type(e).__name__,str(e)[:80])\nP\n",
   "timeout": 200,
   "ts": 1798426074
+ },
+ {
+  "id": "cl-c110-1798426186",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/llama.new\necho \"== version\"; build/bin/llama-server --version 2>&1 | tail -3\necho \"== qwen4 support\"; cat build/bin/libllama.so* src/llama-arch.cpp 2>/dev/null | grep -aoiE 'qwen4[a-z0-9_]*' | sort | uniq -c | head\ngit log -1 --format='%h %cd' --date=short 2>/dev/null\n",
+  "timeout": 200,
+  "ts": 1798426186
  }
 ]
