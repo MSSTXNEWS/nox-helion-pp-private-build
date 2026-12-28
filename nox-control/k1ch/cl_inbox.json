@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c166-1798469596",
-  "type": "sh",
-  "cmd": "curl -s -m 10 http://127.0.0.1:8190/logs/stream/upstream?no-history=false 2>/dev/null > /tmp/up.log; [ -s /tmp/up.log ] || curl -s -m 10 http://127.0.0.1:8190/logs > /tmp/up.log\nwc -l < /tmp/up.log\ngrep -aE \"eval time|truncated|n_ctx|failed|out of|purging|context shift\" /tmp/up.log | tail -22 | cut -c1-200\nps -o args= -p 3916377 | tr ' ' '\\n' | paste -sd' ' | cut -c1-600\n",
-  "timeout": 200,
-  "ts": 1798469596
- },
- {
   "id": "cl-c167-1798469717",
   "type": "sh",
   "cmd": "grep -aiE \"tok|slot.*(release|launch)|t/s|print_timing|POST\" /tmp/up.log | tail -12 | cut -c1-220; tail -4 /tmp/up.log | cut -c1-220\ngrep -a -h \"stdout_logfile\\|redirect\" /etc/supervisor/conf.d/*cascade*swap* 2>/dev/null | head; grep -rh -A6 \"program:nox_cascade_swap\" /etc/supervisor/conf.d | grep -E \"logfile|command\" | cut -c1-200\n",
@@ -68,5 +61,12 @@
   "cmd": "W=/workspace/nox/web/pkg/server/web_cascade.py\nsed -n 72,150p $W | cut -c1-130\n",
   "timeout": 200,
   "ts": 1798471846
+ },
+ {
+  "id": "cl-c176-1798471978",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 13,34p core.py | cut -c1-140\nsed -n 49,51p /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-200\ngrep -n \"cascade_live.run\" cascade_worker.py | cut -c1-200\ngrep -n \"setTimeout.*prefill\\|prefillT\\|clearTimeout(pf\\|},[0-9]\\{3,4\\});\" /workspace/nox/web/pkg/webroot/nox-dc.js | sed -n 1,6p | cut -c1-140\n",
+  "timeout": 200,
+  "ts": 1798471978
  }
 ]
