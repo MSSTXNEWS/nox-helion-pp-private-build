@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c86-1798415517",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/own\nls *.py; grep -n 'halted\\|improve\\|PAUSE\\|def \\|subprocess\\|sleep' nox_loop.py | head -45\necho \"--improve\"; grep -n 'def \\|PAUSE\\|argv\\|sleep\\|STOP\\|halt\\|exec\\|apply' nox_improve.py | head -45; tail -5 improve.log | cut -c1-200\npgrep -af 'nox_own|nox_loop|nox_improve|nox_fix|nox_test' | grep -v pgrep | cut -c1-140; ls -la STOP* HALT* *.flag 2>/dev/null\n",
-  "timeout": 200,
-  "ts": 1798415517
- },
- {
   "id": "cl-c87-1798415707",
   "type": "sh",
   "cmd": "cd /workspace/nox/own\npgrep -af 'nox_improve.py run' | grep -v pgrep | head -2\na=$(wc -l < improve.log); sleep 60; b=$(wc -l < improve.log); echo \"improve lines $a -> $b\"; tail -2 improve.log | cut -c1-150\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\necho \"--errs\"; tail -1500 ../logs/pods/nox_gem_bridge.log | grep -oE \"(Error|error|timeout|Timeout|429|403|404)[^\\\"']{0,60}\" | sort | uniq -c | sort -rn | head -5\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/own\nls PAUSE 2>&1; pgrep -af 'nox_improve.py|nox_loop.py' | grep -v pgrep | cut -c1-100\necho \"lines $(wc -l < improve.log)\"; tail -2 improve.log | cut -c1-120\nnvidia-smi --query-gpu=utilization.gpu --format=csv,noheader; head -c 450 status.json; echo; tail -3 loop.log | cut -c1-150\nsed -n 70,95p nox_improve.py\n",
   "timeout": 200,
   "ts": 1798420116
+ },
+ {
+  "id": "cl-c96-1798422521",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nsupervisorctl status nox_cascade\npython3 - <<'P'\nimport sqlite3,json\nc=sqlite3.connect('file:state/cascade2.db?mode=ro',uri=True)\nM=('NOX HELION — Конституция','NOX HELION — SOUL-021','<R2>','Конец передачи','Каскад завершён')\nfor k,v in c.execute(\"select k,v from kv where k like 'mem:%' or k like 'constitution%'\"):\n    s=v if isinstance(v,str) else bytes(v).decode('utf-8','replace')\n    try: o=json.loads(s)\n    except Exception: o=s\n    if k.startswith('constitution'): print('CONST chars',len(str(o)),'markers',[m for m in M if m in str(o)])\n    elif isinstance(o,list): print(k,'items',len(o),'polluted',sum(any(m in json.dumps(x,ensure_ascii=False) for m in M) for x in o))\ntry:\n    cols=[r[1] for r in c.execute('pragma table_info(log)')]\n    n=0\n    for r in c.execute(\"select v from log order by n desc limit 400\"):\n        if 'truncated' in str(r[0]) and 'BODY' in str(r[0]): n+=1\n    print('BODY truncated receipts (last 400):',n)\nexcept Exception as e: print(e)\nP\ncurl -s -m 5 http://127.0.0.1:8190/upstream/BODY/props | python3 -c 'import json,sys; o=json.load(sys.stdin); t=o.get(\"chat_template\",\"\"); print(\"eos\",repr(o.get(\"eos_token\")),\"bos\",repr(o.get(\"bos_token\")),\"tmpl_len\",len(t),\"has_system\",\"system\" in t)'\n",
+  "timeout": 200,
+  "ts": 1798422521
  }
 ]
