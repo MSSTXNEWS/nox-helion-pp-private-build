@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c129-1798430246",
-  "type": "sh",
-  "cmd": "for m in body cascade3; do echo -n \"$m busy=\"; curl -s -m 10 127.0.0.1:8190/upstream/$m/slots | python3 -c 'import json,sys;d=json.load(sys.stdin);print(sum(bool(s.get(\"is_processing\")) for s in d),\"/\",len(d))'; done\nps -eo pcpu,etime,args --sort=-pcpu | grep -iE \"swarm|rewrite|worm|own/|distill|train\" | grep -v grep | head -8 | cut -c1-170\nnvidia-smi --query-compute-apps=pid,used_memory,name --format=csv,noheader | cut -c1-120\nls -d /workspace/nox/own /workspace/nox/*/own 2>/dev/null\ngrep -rnI \"own/PAUSE\\|\\\"PAUSE\\\"\\|/PAUSE\" /workspace/nox/own /workspace/nox/nox_cascade/services /workspace/nox/web/pkg/server --include=*.py --include=*.sh 2>/dev/null | head -12 | cut -c1-200\n",
-  "timeout": 200,
-  "ts": 1798430246
- },
- {
   "id": "cl-c130-1798430351",
   "type": "sh",
   "cmd": "cd /workspace/nox\nsed -n 95,135p own/nox_own.py | cut -c1-170\ngrep -nE \"8190|upstream|\\\"model\\\"|MODEL|def (ask|llm|chat|gen)\\b\" own/nox_own.py | head -15 | cut -c1-170\nps -eo pid,etime,pcpu,args | grep -E \"nox_own|swarm|worm|selfedit|nox_watch|nox_improve\" | grep -v grep | cut -c1-150\nss -tnp 2>/dev/null | grep ':8190' | grep -oE 'users:.*' | grep -v llama | sort | uniq -c | head\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\ncp -n cascade_worker.py cascade_worker.py.bak_prelim\ncat > /tmp/p138.py <<'P'\nimport sqlite3,json,re,time\np=\"cascade_worker.py\"; s=open(p).read()\na='        store.receipt(kind=\"guard_in\", id=req_id, verdict=v); return None\\n'\ni=s.find(\"def preliminary(\"); j=s.find(a,i); assert i>0 and j>i\nj+=len(a)\ns=s[:j]+'    if os.path.exists(\"/workspace/nox/state/skip_preliminary\"): return None  # the web quick answer replaces it\\n'+s[j:]\nb='\"**Каскад завершён\"]'; assert s.count(b)==1\ns=s.replace(b,'\"**Каскад завершён\", \"**Финальный статус\", \"**Состояние:** `S\", \"`VERIFIED`\"]')\nopen(p,\"w\").write(s)\nP\npython3 -I /tmp/p138.py && python3 -I -m py_compile cascade_worker.py && echo COMPILED && touch /workspace/nox/state/skip_preliminary || { cp cascade_worker.py.bak_prelim cascade_worker.py; echo ROLLBACK; }\ncat > /tmp/q138.py <<'P'\nimport sqlite3,json,re,time\nsrc=sqlite3.connect(\"/workspace/nox/state/cascade2.db\",timeout=20)\ndst=sqlite3.connect(\"/workspace/nox/state/cascade2.db.bak_quarantine_%d\"%time.time()); src.backup(dst); dst.close()\npat=re.compile(r\"VERIFIED|Выход в production|SPEED_MODE\")\nsrc.isolation_level=None; src.execute(\"BEGIN IMMEDIATE\"); n=0\nfor k,v in src.execute(\"select k,v from kv where k like 'mem:%'\").fetchall():\n    d=json.loads(v); ch=0\n    for it in d:\n        if it.get(\"source\")==\"cascade\" and not it.get(\"valid_to\") and pat.search(it.get(\"text\",\"\")): it[\"valid_to\"]=int(time.time()); ch+=1\n    if ch: src.execute(\"update kv set v=? where k=?\",(json.dumps(d,ensure_ascii=False),k)); n+=ch\nsrc.execute(\"COMMIT\"); print(\"quarantined\",n)\nP\npython3 -I /tmp/q138.py\n",
   "timeout": 200,
   "ts": 1798431743
+ },
+ {
+  "id": "cl-c139-1798460728",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -rnE \"Models\\(|LlamaBackend\\(|retriever=|\\.retriever *=|RANKER *=|make_retriever|Boost\\(|Control\\(\" --include=*.py . | grep -v \"test_\\|^./core.py.*class\" | cut -c1-200\ngrep -n \"def __init__\\|class LlamaBackend\" -A4 adapter.py | head -14 | cut -c1-200\ngrep -n \"^def \\|^class \" research.py cascade_gate.py | cut -c1-150\ngrep -n \"def answer_kind\" -A3 cascade_gate.py | cut -c1-150\ngrep -n \"def check\\|def interrupt\\|def __init__\" -A5 core.py | head -30 | cut -c1-150\n",
+  "timeout": 200,
+  "ts": 1798460728
  }
 ]
