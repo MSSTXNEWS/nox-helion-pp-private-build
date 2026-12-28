@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c178-1798472553",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n -A2 \"Control(\" nox_bind.py adapter.py run.py core.py | cut -c1-200 | head -20\ngrep -n \"STOP_FILE\\|stop_file *=\\|NOX_STOP_FILE\\|^STOP\\|also *=\" nox_bind.py adapter.py run.py | cut -c1-200 | head\n",
-  "timeout": 200,
-  "ts": 1798472553
- },
- {
   "id": "cl-c180-1798484592",
   "type": "sh",
   "cmd": "cd /workspace/nox\ndate\ngrep -c \"predraft\" nox_cascade/services/cascade_live.py web/pkg/server/web_cascade.py\nsupervisorctl status nox_cascade nox_web_server\nls state/drafts 2>/dev/null | head -3\nps -o args= -C python -C python3 | grep -i drive | head -3 | cut -c1-200\nD=$(grep -l \"parentId\\|drive\" nox-control/k1ch/*drive*.py k1ch/*drive*.py channel/*drive*.py 2>/dev/null | head -1); echo \"drive=$D\"\n",
@@ -68,5 +61,12 @@
   "cmd": "supervisorctl tail -20000 nox_cascade > /tmp/casc.tail 2>&1\necho keen_lines=$(grep -c 'keen-keen' /tmp/casc.tail) bytes=$(wc -c < /tmp/casc.tail)\ngrep -v 'keen-keen' /tmp/casc.tail | grep -E . | tail -n 6 | cut -c1-200\necho ---context; grep -o '.\\{300\\}keen-keen' /tmp/casc.tail | head -n 2 | cut -c1-320\necho ---who; grep -rlI 'keen-keen-keen' /workspace/nox/state 2>/dev/null | head -n 8\n",
   "timeout": 200,
   "ts": 1798499077
+ },
+ {
+  "id": "cl-c190-1798499285",
+  "type": "sh",
+  "cmd": "L=/workspace/nox/state/go_final/nox_cascade.log\ndate -u; ls -l --time-style=+%d_%H:%M $L\ngrep -n -E 'keen-keen' $L | wc -l\ngrep -n -E 'retries exhausted|empty assistant|streak|round=|request|req_id|model=' $L | grep -v keen | tail -n 14 | cut -c1-170\n",
+  "timeout": 200,
+  "ts": 1798499285
  }
 ]
