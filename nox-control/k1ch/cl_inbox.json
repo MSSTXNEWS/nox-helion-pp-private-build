@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c123-1798429586",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade\ngrep -nE \"^  [a-z0-9]|\\-np |parallel|ttl|concurrencyLimit\" run/llama-swap.yaml | cut -c1-200\ncat /workspace/nox/state/search_rounds; ls /workspace/nox/state/ | head -40 | tr '\\n' ' '\ncurl -s 127.0.0.1:8190/running | head -c 600; echo\nnvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader\n",
-  "timeout": 200,
-  "ts": 1798429586
- },
- {
   "id": "cl-c124-1798429694",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"def ask\\b\" *.py\nf=$(grep -l \"def ask\\b\" *.py | grep -v test | head -1); n=$(grep -n \"def ask\\b\" $f | head -1 | cut -d: -f1)\ngrep -n \"^class\\|^from\\|^import\" $f | head -20\nsed -n \"$((n-15)),$((n+40))p\" $f | cut -c1-170\nsed -n 135,150p cascade_worker.py | grep -c . ; grep -n \"st\\[\\\"out\\\"\\]\\|def run\" cascade_worker.py | head -5 | cut -c1-80\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/own\ngrep -n \"def _chat_busy\" -B2 -A16 nox_own.py | cut -c1-220\ngrep -n \"def _stream\" -A14 nox_own.py | grep -n \"busy\\|Yield\\|prio\" \ngrep -n \"tasks\\|enqueue\\|add_task\\|kind=.chat\\|\\\"chat\\\"\" /workspace/nox/web/pkg/server/web_cascade.py | head -10 | cut -c1-180\n",
   "timeout": 200,
   "ts": 1798430560
+ },
+ {
+  "id": "cl-c133-1798431084",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\nsupervisorctl status nox_cascade\ngrep -n \"def supercontext\\b\" -A45 memory_worker.py | cut -c1-200\ngrep -n \"def rank\\|def \\(embed\\|rerank\\)\\|timeout\\|8190\\|TOP\\|CAND\\|\\[:[0-9]*\\]\" memory_rank.py | head -25 | cut -c1-200\n",
+  "timeout": 200,
+  "ts": 1798431084
  }
 ]
