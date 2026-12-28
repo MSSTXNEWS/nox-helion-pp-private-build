@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c163-1798469024",
-  "type": "sh",
-  "cmd": "cat > /tmp/turn2.py <<'P'\nimport json, time, urllib.request, sqlite3\ndb = lambda q: sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\", uri=True).execute(q).fetchall()\nn0 = db(\"select coalesce(max(n),0) from outbox\")[0][0]\nbody = {\"conversation_id\": \"test-live-%d\" % time.time(), \"message\": \"Брошены три кубика. Какова вероятность, что наибольшее из выпавших чисел равно 4? Объясни.\"}\nt = time.time(); first = None; txt = \"\"\nr = urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8091/api/turn\", json.dumps(body).encode(), {\"Content-Type\": \"application/json\"}), timeout=175)\nfor line in r:\n    f = json.loads(line)\n    if f.get(\"t\") == \"delta\" and f.get(\"text\"):\n        first = first or round(time.time() - t, 2); txt += f[\"text\"]\n    if f.get(\"t\") in (\"done\", \"error\"): break\nprint(\"first\", first, \"total\", round(time.time() - t, 1), \"len\", len(txt), \"has37/216\", \"216\" in txt)\ndeep = txt.split(\"После глубокого каскада\")[-1]\nprint(\"DEEP:\", deep[:600].replace(\"\\n\", \" \"))\nfor k, x, ts in db(\"select kind, substr(text,1,14), ts from outbox where n>%d order by n\" % n0): print(k, x.split()[0] if x else \"\", round(ts - t, 1))\nprint(\"live_error\", db(\"select count(*) from kv where v like '%%live_error%%'\")[0][0])\nP\ntimeout 185 python3 /tmp/turn2.py\ngrep -a \"live_error\" /workspace/nox/logs/*cascade*.log 2>/dev/null | tail -2 | cut -c1-200\n",
-  "timeout": 200,
-  "ts": 1798469024
- },
- {
   "id": "cl-c164-1798469249",
   "type": "sh",
   "cmd": "grep -c DONE /tmp/real.log; test -f /workspace/nox/own/PAUSE && echo PAUSED\npython3 -I -c '\nimport json,re\nR=json.load(open(\"/tmp/real.json\"))\na=R[4][\"a\"]; print(\"Q5 has49\", \"49\" in a, \"|\", a[:160].replace(\"\\n\",\" \"))\nfor m in (\"old\",\"quick\"):\n    x=[r for r in R if r[\"mode\"]==m and r[\"n\"]>12]; print(m,\"depth sec/len\",[(int(r[\"sec\"]),len(r[\"a\"] or \"\")) for r in x])\n'\nnvidia-smi --query-gpu=utilization.gpu --format=csv,noheader\nsed -i 's/test-live-%d/test-live2-%d/' /tmp/turn2.py; timeout 185 python3 /tmp/turn2.py | grep -v '^DEEP'\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 140,180p nox_boost.py | cut -c1-150\ngrep -n \"pinned\\b\\|PINNED\\|def pinned\" nox_boost.py cascade_worker.py run.py nox_bind.py adapter.py | head -8 | cut -c1-150\nsed -n '/def prefill/,+28p' web_cascade.py | cut -c1-150\ngrep -n \"def turn\\|def chat\\|def submit\\|enqueue\\|def prefill\" web_cascade.py | head\n",
   "timeout": 200,
   "ts": 1798471499
+ },
+ {
+  "id": "cl-c173-1798471608",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"ELASTIC *=\" nox_boost.py; sed -n 74,100p core.py | cut -c1-150\nW=$(find /workspace/nox -name web_cascade.py -not -path \"*bak*\" | head -1); echo $W\nsed -n '/def prefill/,+30p' $W | cut -c1-150\ngrep -n \"api/prefill\" /workspace/nox/web/pkg/webroot/*.js | cut -c1-200 | head -4\n",
+  "timeout": 200,
+  "ts": 1798471608
  }
 ]
