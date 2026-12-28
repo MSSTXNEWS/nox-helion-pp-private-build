@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c82-1798414714",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nF=$(ls *.py *.sh nox_cascade/*.py nox_cascade/services/*.py web/pkg/server/*.py accel/*.py own/*.py tools/*.py bin/* state/*.py 2>/dev/null)\necho \"--hold\"; tail -4 state/body_chat_hold.log; for x in $(grep -l 'body_chat_hold\\|wait_ready timeout' $F /etc/supervisor/conf.d/*.conf 2>/dev/null | head -4); do echo \"== $x\"; grep -n 'wait_ready\\|flag\\|hold\\|timeout' $x | head -25; done\necho \"--advisor\"; tail -2 state/nox_advisor.log | cut -c1-200; a=$(grep -l 'nox_advisor' $F /etc/supervisor/conf.d/*.conf 2>/dev/null | head -4); echo \"$a\"; grep -n 'http://\\|127.0.0.1\\|nox_advisor' $a 2>/dev/null | head -15\necho \"--ctx\"; ls -l state/go_final/nox_cascade.log; grep -c 'exceeds the available context' state/go_final/nox_cascade.log\nfor f in $(ls -t logs/pods/nox_cascade*.log 2>/dev/null | head -2); do echo $f $(grep -c 'exceeds the available context' $f); grep -h 'exceeds the available context' $f | tail -2 | cut -c1-220; done\nP=$(ls -d nox_cascade/../venv_cascade/lib/python*/site-packages/retriever_agent venv_cascade/lib/python*/site-packages/retriever_agent 2>/dev/null | head -1); echo $P; ls $P; grep -n 'context\\|budget\\|max_tokens' $P/agent*.py $P/config*.py 2>/dev/null | head -30\n",
-  "timeout": 200,
-  "ts": 1798414714
- },
- {
   "id": "cl-c83-1798414901",
   "type": "sh",
   "cmd": "cd /workspace/nox\nF=$(find . -maxdepth 4 -name 'body_chat_hold.py' -not -path './venv*' 2>/dev/null | head -2); echo \"$F\"; for f in $F; do cat $f | head -90; done\necho \"--uses\"; grep -n '_BCH\\.\\|body_chat_hold' web/pkg/server/*.py | head -20; grep -n 'web_cascade\\|chat_core\\|def .*turn\\|hold' web/pkg/server/web_server.py | head -30\necho \"--pkg\"; P=$(venv_cascade/bin/python -c 'import retriever_agent,os;print(os.path.dirname(retriever_agent.__file__))'); echo $P; grep -rn 'budget_tokens\\|max_tokens_per_turn' $P --include=*.py | head -20\n",
@@ -68,5 +61,12 @@
   "cmd": "python3 - <<'P'\nimport json\nfor f in ('/tmp/cl_budget1.ndjson','/tmp/cl_noroi2.ndjson','/tmp/cl_noroi1.ndjson'):\n    out=''\n    try:\n        for l in open(f,encoding='utf-8'):\n            o=json.loads(l)\n            if o.get('t')=='delta': out+=str(o.get('text') or o.get('d') or o.get('v') or '')\n        i=out.rfind('Черновик')\n        print('=====',f,len(out)); print('HEAD',out[:200]); print('AFTER-DRAFT',out[900:2000]); print('TAIL',out[-600:])\n    except Exception as e: print(f,e)\nP\ngrep -n 'SOUL-021\\|Конституция Ядра' -r /workspace/nox/nox_cascade/services/*.py /workspace/nox/soul/*.md 2>/dev/null | head -5 | cut -c1-160\n",
   "timeout": 200,
   "ts": 1798419165
+ },
+ {
+  "id": "cl-c92-1798419396",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade\ngrep -n 'BODY\\|FINAL_REVIEW\\|stop\\|max_tokens\\|repeat\\|MEMORY' services/cascade_worker.py | head -40\necho \"--adapter\"; grep -n 'max_tokens\\|stop\\|repeat\\|temperature\\|finish\\|\"body\"\\|BODY\\|chat/completions' services/adapter.py | head -30\necho \"--ctx\"; grep -n 'BODY\\|OUT' services/ctx.py | head\necho \"--swap\"; grep -A6 -E '^\\s+\"?body\"?:' run/llama-swap.yaml | cut -c1-300\necho \"--mem\"; grep -n 'def \\|commit\\|recall\\|search' services/memory*.py | head -20; ls services\n",
+  "timeout": 200,
+  "ts": 1798419396
  }
 ]
