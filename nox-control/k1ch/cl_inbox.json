@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c183-1798484959",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/channel\nsed -n '/^def run_cmd/,/^def heartbeat/p' nox_drive_channel.py | cut -c1-200\ngrep -n \"^SAFE_PATHS\\|^STOPS\\|^REMOTE\\|^MAXAGE\\|^DENY\\|^MAXOUT\" nox_drive_channel.py | cut -c1-200\n",
-  "timeout": 200,
-  "ts": 1798484959
- },
- {
   "id": "cl-c184-1798485085",
   "type": "sh",
   "cmd": "grep -h -A3 \"program:nox_k1_hub\" /etc/supervisor/conf.d/*.conf | grep command | cut -c1-200\nF=$(grep -h -A3 \"program:nox_k1_hub\" /etc/supervisor/conf.d/*.conf | grep -o \"/[^ ]*\\.py\" | head -1)\ngrep -nE \"IN/|INBOX|REMOTE *=|DRIVE|k1drive|cmd_|DENY|\\\"sh\\\"|def (cycle|drive|run_cmd|safe|deny)\" $F | cut -c1-170 | head -30\n",
@@ -68,5 +61,12 @@
   "cmd": "grep -n -E 'def run|def context|def turn|past|recall|memory|retriev|history|conversation' /workspace/nox/web/pkg/server/web_cascade.py | head -n 30 | cut -c1-150\necho ---casc; grep -n -E 'memory|recall|gates|hist' /workspace/nox/nox_cascade/services/cascade_live.py | head -n 14 | cut -c1-170\n",
   "timeout": 200,
   "ts": 1798499658
+ },
+ {
+  "id": "cl-c194-1798499760",
+  "type": "sh",
+  "cmd": "date -u; tail -n 6 /workspace/nox/state/go_final/self_test.log | cut -c1-260\nls -l --time-style=+%H:%M:%S /workspace/nox/state/go_final/drafts_test.log\nsed -n 99,141p /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-200\n",
+  "timeout": 200,
+  "ts": 1798499760
  }
 ]
