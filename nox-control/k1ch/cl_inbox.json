@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c155-1798462830",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/state && touch cascade_live && ls cascade_live; supervisorctl status nox_cascade; tail -n 1 ../own/health.jsonl; pgrep -af nox_doctor | head -1 | cut -c1-80\n",
-  "timeout": 200,
-  "ts": 1798462830
- },
- {
   "id": "cl-c156-1798467769",
   "type": "sh",
   "cmd": "date -u +%T; supervisorctl status | grep -E \"nox_(cascade|web)\" | cut -c1-80\ncd /workspace/nox; ls state/cascade_live state/skip_preliminary state/cascade_parallel 2>&1 | cut -c1-80\ntail -n 3 own/health.jsonl; head -c 600 own/proposals.md 2>/dev/null\nls -l --time-style=+%T own/PAUSE 2>/dev/null | cut -c30-\npython3 -I -c 'import sqlite3;d=sqlite3.connect(\"file:state/cascade2.db?mode=ro\",uri=True);print(d.execute(\"select n,id,kind,substr(text,1,60),ts from outbox order by n desc limit 4\").fetchall())'\n",
@@ -68,5 +61,12 @@
   "cmd": "grep -c DONE /tmp/real.log; test -f /workspace/nox/own/PAUSE && echo PAUSED\npython3 -I -c '\nimport json,re\nR=json.load(open(\"/tmp/real.json\"))\na=R[4][\"a\"]; print(\"Q5 has49\", \"49\" in a, \"|\", a[:160].replace(\"\\n\",\" \"))\nfor m in (\"old\",\"quick\"):\n    x=[r for r in R if r[\"mode\"]==m and r[\"n\"]>12]; print(m,\"depth sec/len\",[(int(r[\"sec\"]),len(r[\"a\"] or \"\")) for r in x])\n'\nnvidia-smi --query-gpu=utilization.gpu --format=csv,noheader\nsed -i 's/test-live-%d/test-live2-%d/' /tmp/turn2.py; timeout 185 python3 /tmp/turn2.py | grep -v '^DEEP'\n",
   "timeout": 200,
   "ts": 1798469249
+ },
+ {
+  "id": "cl-c165-1798469476",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nf=$(ls -t logs/*swap* nox_cascade/run/*.log /var/log/supervisor/*swap* logs/*llama* 2>/dev/null | head -1); echo LOG $f\ngrep -aE \"prompt eval time|eval time =|POST /v1|POST /upstream|loading|unload|<.*> /\" $f | tail -200 | grep -aE \"eval time\" | awk '{print}' | tail -14 | cut -c1-190\necho ---; grep -aE \"POST /v1|Starting|Stopp|health check|swap\" $f | tail -12 | cut -c1-170\ngrep -n \"_chat_busy\" -A7 own/nox_own.py | head -14 | cut -c1-200\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p m; do echo \"$p$m $(ps -o args= -p $p | grep -oE 'port [0-9]+|[^ /]+\\.gguf|nox_[a-z_]+\\.py' | tr '\\n' ' ')\"; done\n",
+  "timeout": 200,
+  "ts": 1798469476
  }
 ]
