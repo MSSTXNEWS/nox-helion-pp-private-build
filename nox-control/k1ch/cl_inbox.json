@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c119-1798429354",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade\ncat llama_srv.sh; echo ----; which setpriv\nsed -n 20,135p services/cascade_worker.py\n",
-  "timeout": 200,
-  "ts": 1798429354
- },
- {
   "id": "cl-c120-1798429462",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 135,200p cascade_worker.py | cut -c1-200\necho ----\ngrep -hnE \"^(ROLES|ROLE|VIEW|OUT|THINK|FUSION|NEED|BUDGET|STAGE)[A-Z_]* *=|^def (params|need)\\b\" -A3 cascade_worker.py | cut -c1-260\n",
@@ -68,5 +61,12 @@
   "cmd": "for m in A1 BODY A1 BODY; do\ncurl -s -m 80 127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"'$m'\",\"max_tokens\":500,\"chat_template_kwargs\":{\"enable_thinking\":false},\"messages\":[{\"role\":\"user\",\"content\":\"Подробно разбери, как ускорить цепочку из нескольких моделей без потери качества.\"}]}' | python3 -c 'import json,sys;d=json.load(sys.stdin);t=d.get(\"timings\",{});print(\"'$m'\",t.get(\"predicted_n\"),round(t.get(\"predicted_per_second\",0)),round(t.get(\"predicted_ms\",0)/1000,1),len(d[\"choices\"][0][\"message\"].get(\"content\") or \"\"))'\ndone\nnvidia-smi --query-gpu=utilization.gpu,clocks.sm,memory.used --format=csv,noheader\n",
   "timeout": 200,
   "ts": 1798430131
+ },
+ {
+  "id": "cl-c129-1798430246",
+  "type": "sh",
+  "cmd": "for m in body cascade3; do echo -n \"$m busy=\"; curl -s -m 10 127.0.0.1:8190/upstream/$m/slots | python3 -c 'import json,sys;d=json.load(sys.stdin);print(sum(bool(s.get(\"is_processing\")) for s in d),\"/\",len(d))'; done\nps -eo pcpu,etime,args --sort=-pcpu | grep -iE \"swarm|rewrite|worm|own/|distill|train\" | grep -v grep | head -8 | cut -c1-170\nnvidia-smi --query-compute-apps=pid,used_memory,name --format=csv,noheader | cut -c1-120\nls -d /workspace/nox/own /workspace/nox/*/own 2>/dev/null\ngrep -rnI \"own/PAUSE\\|\\\"PAUSE\\\"\\|/PAUSE\" /workspace/nox/own /workspace/nox/nox_cascade/services /workspace/nox/web/pkg/server --include=*.py --include=*.sh 2>/dev/null | head -12 | cut -c1-200\n",
+  "timeout": 200,
+  "ts": 1798430246
  }
 ]
