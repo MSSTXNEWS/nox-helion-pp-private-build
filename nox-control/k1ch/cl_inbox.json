@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c115-1798427905",
-  "type": "sh",
-  "cmd": "supervisorctl status 2>&1 | grep -E 'nox_cascade|nox_web' | head\nnvidia-smi --query-gpu=memory.used --format=csv,noheader\nfor p in $(pgrep -f llama-server); do echo \"$(ps -o etimes= -p $p | tr -d ' ')s $(tr '\\0' ' ' </proc/$p/cmdline | grep -oE '[a-z0-9]+\\.gguf|-ngl [0-9]+' | tr '\\n' ' ')\"; done\nfor m in BODY A1 rerank; do printf '%s: ' $m; if [ $m = rerank ]; then curl -s -m 30 -w ' [%{http_code} %{time_total}s]' http://127.0.0.1:8190/v1/rerank -H 'Content-Type: application/json' -d '{\"model\":\"rerank\",\"query\":\"tcp\",\"documents\":[\"протокол\"]}' | tail -c 200; else curl -s -m 60 -w ' [%{http_code} %{time_total}s]' http://127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d \"{\\\"model\\\":\\\"$m\\\",\\\"max_tokens\\\":8,\\\"chat_template_kwargs\\\":{\\\"enable_thinking\\\":false},\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"Привет\\\"}]}\" | tail -c 250; fi; echo; done\ncurl -s -m 8 http://127.0.0.1:8190/logs | grep -aiE 'error|fail|memory|exit|unable' | tail -8 | cut -c1-220\n",
-  "timeout": 200,
-  "ts": 1798427905
- },
- {
   "id": "cl-c116-1798428569",
   "type": "sh",
   "cmd": "cd /workspace/nox\nsupervisorctl status 2>&1 | grep -E 'nox_cascade|nox_web_server'\nnvidia-smi --query-gpu=memory.used --format=csv,noheader\nfor p in $(pgrep -f llama-server); do echo \"$(ps -o etimes= -p $p | tr -d ' ')s $(tr '\\0' ' ' </proc/$p/cmdline | grep -oE '[a-z0-9]+\\.gguf|-ngl [0-9]+' | tr '\\n' ' ')\"; done\nfor m in BODY A1; do printf '%s: ' $m; curl -s -m 45 -o /dev/null -w '%{http_code} %{time_total}s\\n' http://127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d \"{\\\"model\\\":\\\"$m\\\",\\\"max_tokens\\\":8,\\\"chat_template_kwargs\\\":{\\\"enable_thinking\\\":false},\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"Привет\\\"}]}\"; done\nprintf 'rerank 10: '; python3 -c 'import json;print(json.dumps({\"model\":\"rerank\",\"query\":\"TCP UDP\",\"documents\":[\"протокол передачи данных \"*60]*10}))' | curl -s -m 30 -o /dev/null -w '%{http_code} %{time_total}s\\n' http://127.0.0.1:8190/v1/rerank -H 'Content-Type: application/json' -d @-\necho \"== real turn\"\npython3 - <<'P'\nimport json,time,urllib.request,uuid\ncid='qa-real-'+uuid.uuid4().hex[:6]\ndef post(path,b,to):\n    return urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8091'+path,json.dumps(b).encode(),{'Content-Type':'application/json'}),timeout=to)\nq='Объясни разницу между процессом и потоком и когда что выбирать.'\ntry: print('prefill',post('/api/prefill',{\"conversation_id\":cid,\"message\":q},40).read().decode()[:100])\nexcept Exception as e: print('prefill err',e)\nt=time.time(); first=None; text=''; \ntry:\n    for line in post('/api/turn',{\"conversation_id\":cid,\"message\":q},170):\n        d=json.loads(line)\n        if d.get('t') in('delta','done'):\n            if first is None: first=time.time()-t; print('first text %.2f s'%first)\n            s=d.get('text') or ''\n            if s and ('Второй взгляд' in s or 'После глубокого' in s or len(s)>200): print('+%.1f s: %d chars'%(time.time()-t,len(s)))\n            text+=s\n        if time.time()-t>165: break\nexcept Exception as e: print('turn err',repr(e)[:100])\nprint('total %.1f s'%(time.time()-t))\nprint('--- TEXT (cut)'); i=text.find('После глубокого'); print(text[:500]); print('... DEEP:',text[i:i+900] if i>=0 else 'нет глубокой части')\nP\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"def ask\\b\" *.py\nf=$(grep -l \"def ask\\b\" *.py | grep -v test | head -1); n=$(grep -n \"def ask\\b\" $f | head -1 | cut -d: -f1)\ngrep -n \"^class\\|^from\\|^import\" $f | head -20\nsed -n \"$((n-15)),$((n+40))p\" $f | cut -c1-170\nsed -n 135,150p cascade_worker.py | grep -c . ; grep -n \"st\\[\\\"out\\\"\\]\\|def run\" cascade_worker.py | head -5 | cut -c1-80\n",
   "timeout": 200,
   "ts": 1798429694
+ },
+ {
+  "id": "cl-c125-1798429812",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"ONE_FLAG|def one\\b|one\\(|enable_thinking|thinking_budget|def warm\" -A2 adapter.py | cut -c1-200\ngrep -n \"gate = Cascade\\|models.ask(ROLE\\[stage\\], text, 1, prefix\\|^import\\|^from\\|warm(\" cascade_worker.py | cut -c1-160\n",
+  "timeout": 200,
+  "ts": 1798429812
  }
 ]
