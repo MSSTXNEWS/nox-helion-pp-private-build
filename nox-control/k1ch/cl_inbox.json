@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c184-1798485085",
-  "type": "sh",
-  "cmd": "grep -h -A3 \"program:nox_k1_hub\" /etc/supervisor/conf.d/*.conf | grep command | cut -c1-200\nF=$(grep -h -A3 \"program:nox_k1_hub\" /etc/supervisor/conf.d/*.conf | grep -o \"/[^ ]*\\.py\" | head -1)\ngrep -nE \"IN/|INBOX|REMOTE *=|DRIVE|k1drive|cmd_|DENY|\\\"sh\\\"|def (cycle|drive|run_cmd|safe|deny)\" $F | cut -c1-170 | head -30\n",
-  "timeout": 200,
-  "ts": 1798485085
- },
- {
   "id": "cl-c185-1798485208",
   "type": "sh",
   "cmd": "sed -n 1,75p /workspace/nox/state/k1hub/nox_k1_hub.py | grep -v \"^\\s*$\\|^\\s*#\" | cut -c1-160\n",
@@ -68,5 +61,12 @@
   "cmd": "date -u; tail -n 6 /workspace/nox/state/go_final/self_test.log | cut -c1-260\nls -l --time-style=+%H:%M:%S /workspace/nox/state/go_final/drafts_test.log\nsed -n 99,141p /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-200\n",
   "timeout": 200,
   "ts": 1798499760
+ },
+ {
+  "id": "cl-c195-1798499867",
+  "type": "sh",
+  "cmd": "timeout 180 python3 - <<'PY'\nimport json,time,uuid,urllib.request\ncid=\"test-self-\"+uuid.uuid4().hex[:8]; t=time.time(); text=\"\"; marks=[]\nr=urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8091/api/turn\",json.dumps({\"conversation_id\":cid,\"message\":\"Привет, как ты?\"}).encode(),{\"Content-Type\":\"application/json\"}),timeout=170)\nfor l in r:\n    f=json.loads(l)\n    if f.get(\"t\")==\"delta\" and f.get(\"text\"):\n        marks.append((round(time.time()-t,1),len(text))); text+=f[\"text\"]\n    if f.get(\"t\") in (\"done\",\"error\"): break\nprint(\"total\",round(time.time()-t,1),\"len\",len(text),\"marks\",marks[:8])\nprint(text[:900]); print(\"......\"); print(text[-400:])\nPY\n",
+  "timeout": 200,
+  "ts": 1798499867
  }
 ]
