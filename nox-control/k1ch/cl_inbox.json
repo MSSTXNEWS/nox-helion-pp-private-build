@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c109-1798426074",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\npython3 - <<'P'\nimport struct,os,re\ny=open('nox_cascade/run/llama-swap.yaml').read()\n# read GGUF header metadata of the four cascade weights\ndef meta(p):\n    f=open(p,'rb'); assert f.read(4)==b'GGUF'; f.read(4); nt,n=struct.unpack('<QQ',f.read(16))\n    def s(): return f.read(struct.unpack('<Q',f.read(8))[0])\n    fm={0:'B',1:'b',2:'H',3:'h',4:'I',5:'i',6:'f',7:'?',10:'Q',11:'q',12:'d'}\n    def val(t):\n        if t==8: return s().decode('utf-8','ignore')\n        if t==9:\n            et,c=struct.unpack('<IQ',f.read(12)); a=[val(et) for _ in range(c)]; return '[%d]'%c\n        return struct.unpack('<'+fm[t],f.read(struct.calcsize(fm[t])))[0]\n    d={}\n    for _ in range(n):\n        k=s().decode(); t=struct.unpack('<I',f.read(4))[0]; d[k]=val(t)\n        if k.startswith('tokenizer'): break\n    return d\nfor name in ('body','tpro','cascade3','bolt'):\n    m=re.search(r'-m (\\S*/%s\\.gguf)'%name,y) or re.search(r'-m (\\S+)[^\\n]*nox_slots/%s '%name,y)\n    try:\n        d=meta(m[1]); a=d.get('general.architecture','')\n        print(name,'| real file:',os.path.basename(os.path.realpath(m[1])),'| name:',d.get('general.name'),'| arch:',a,'| experts:',d.get(a+'.expert_count'),d.get(a+'.expert_used_count'),'| size:',d.get('general.size_label'))\n    except Exception as e: print(name,'err',type(e).__name__,str(e)[:80])\nP\n",
-  "timeout": 200,
-  "ts": 1798426074
- },
- {
   "id": "cl-c110-1798426186",
   "type": "sh",
   "cmd": "cd /workspace/nox/llama.new\necho \"== version\"; build/bin/llama-server --version 2>&1 | tail -3\necho \"== qwen4 support\"; cat build/bin/libllama.so* src/llama-arch.cpp 2>/dev/null | grep -aoiE 'qwen4[a-z0-9_]*' | sort | uniq -c | head\ngit log -1 --format='%h %cd' --date=short 2>/dev/null\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\npython3 - <<'P'\nimport sqlite3\nc=sqlite3.connect('file:/workspace/nox/state/cascade2.db?mode=ro',uri=True,timeout=10)\ntid=c.execute(\"select id from outbox where kind='FINAL' order by n desc limit 1\").fetchone()[0]\nprev=None\nfor k,ts,t in c.execute(\"select kind,ts,text from outbox where id=? order by n\",(tid,)):\n    ts=float(ts); prev=prev or ts\n    if k=='STAGE': print('%.1f %s'%(ts-prev,t[:90]))\nP\n",
   "timeout": 200,
   "ts": 1798428906
+ },
+ {
+  "id": "cl-c119-1798429354",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade\ncat llama_srv.sh; echo ----; which setpriv\nsed -n 20,135p services/cascade_worker.py\n",
+  "timeout": 200,
+  "ts": 1798429354
  }
 ]
