@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c90-1798418944",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\npython3 - <<'P'\nimport sqlite3,json\nt=int(open('/tmp/cl_t3').read())\nc=sqlite3.connect('state/cascade2.db')\nfor k,ts,x in c.execute('select kind,ts,text from outbox where ts>=? order by n',(t,)):\n    print(int(ts-t),k,' '.join(x.split())[:60])\nP\ntail -c 500 /tmp/cl_budget1.ndjson; echo\necho \"ctxerr\"; supervisorctl tail -60000 nox_cascade 2>/dev/null | grep -c 'exceeds the available context'\nrm own/PAUSE; sleep 40; pgrep -af 'nox_improve.py' | grep -v pgrep | cut -c1-100; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\n",
-  "timeout": 200,
-  "ts": 1798418944
- },
- {
   "id": "cl-c91-1798419165",
   "type": "sh",
   "cmd": "python3 - <<'P'\nimport json\nfor f in ('/tmp/cl_budget1.ndjson','/tmp/cl_noroi2.ndjson','/tmp/cl_noroi1.ndjson'):\n    out=''\n    try:\n        for l in open(f,encoding='utf-8'):\n            o=json.loads(l)\n            if o.get('t')=='delta': out+=str(o.get('text') or o.get('d') or o.get('v') or '')\n        i=out.rfind('Черновик')\n        print('=====',f,len(out)); print('HEAD',out[:200]); print('AFTER-DRAFT',out[900:2000]); print('TAIL',out[-600:])\n    except Exception as e: print(f,e)\nP\ngrep -n 'SOUL-021\\|Конституция Ядра' -r /workspace/nox/nox_cascade/services/*.py /workspace/nox/soul/*.md 2>/dev/null | head -5 | cut -c1-160\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox\nsupervisorctl status nox_cascade\ntouch own/PAUSE; sleep 5\ndate +%s > /tmp/cl_t4\nnohup curl -sN -m 1200 -H 'Content-Type: application/json' -d '{\"conversation_id\":\"qa-cl-split1\",\"message\":\"Чем отличается процесс от потока? Коротко.\"}' http://127.0.0.1:8091/api/turn > /tmp/cl_split1.ndjson 2>&1 < /dev/null &\nsleep 3; head -c 200 /tmp/cl_split1.ndjson; echo\n",
   "timeout": 200,
   "ts": 1798424030
+ },
+ {
+  "id": "cl-c100-1798424509",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\npython3 - <<'P'\nimport sqlite3,json\nt=int(open('/tmp/cl_t4').read())\nc=sqlite3.connect('file:state/cascade2.db?mode=ro',uri=True)\nfor k,ts,x in c.execute('select kind,ts,text from outbox where ts>=? order by n',(t,)):\n    print(int(ts-t),k,x[:14].replace('\\n',' '))\nout=''; st=''\nfor l in open('/tmp/cl_split1.ndjson',encoding='utf-8'):\n    try: o=json.loads(l)\n    except Exception: continue\n    if o.get('t')=='delta': out+=str(o.get('text') or o.get('d') or o.get('v') or '')\n    if o.get('t')=='done': st=o.get('status')\nprint('STATUS',st,'LEN',len(out))\nprint(out[:3500])\nM=('NOX HELION — Конституция','NOX HELION — SOUL-021','<R2>','Конец передачи','Каскад завершён','signed_by','SOUL-021')\nprint('MARKERS',[m for m in M if m in out])\nfor L in ('WORKING','TASK'):\n    r=c.execute(\"select v from kv where k=?\",('mem:'+L,)).fetchone(); it=json.loads(r[0])\n    print(L,len(it),'polluted',sum(any(m in i.get('text','') for m in M) for i in it),'newest',[i['text'][:70] for i in it[-2:]])\nP\nrm own/PAUSE; grep -c . own/improve.log\n",
+  "timeout": 200,
+  "ts": 1798424509
  }
 ]
