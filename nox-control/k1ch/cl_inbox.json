@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c171-1798471330",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"class (Boost|LlamaBackend|Models|Control)|Lock\\(|Semaphore|with self\\._?\\w*lock|def (ask|__call__|generate|check)\\b|sleep\\(|preempt|cache_prompt|id_slot|slot\" nox_boost.py core.py adapter.py | grep -v \"^ *#\" | head -45 | cut -c1-170\ngrep -rn \"prefill\\|draft\\|черновик\" web_cascade.py run.py 2>/dev/null | head -8 | cut -c1-170\ngrep -n \"prefill\\|draft\" /workspace/nox/web/pkg/server/web_server.py | head -5 | cut -c1-170\n",
-  "timeout": 200,
-  "ts": 1798471330
- },
- {
   "id": "cl-c172-1798471499",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 140,180p nox_boost.py | cut -c1-150\ngrep -n \"pinned\\b\\|PINNED\\|def pinned\" nox_boost.py cascade_worker.py run.py nox_bind.py adapter.py | head -8 | cut -c1-150\nsed -n '/def prefill/,+28p' web_cascade.py | cut -c1-150\ngrep -n \"def turn\\|def chat\\|def submit\\|enqueue\\|def prefill\" web_cascade.py | head\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/channel\ngrep -nE \"def |DENY|denied|parentId|in parents|q=|FOLDER|inbox|name contains|sha256|sig\" nox_drive_channel.py | cut -c1-150 | head -50\n",
   "timeout": 200,
   "ts": 1798484707
+ },
+ {
+  "id": "cl-c182-1798484822",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/channel\nsed -n 36,53p nox_drive_channel.py | cut -c1-150\nsed -n 104,160p nox_drive_channel.py | cut -c1-150\n",
+  "timeout": 200,
+  "ts": 1798484822
  }
 ]
