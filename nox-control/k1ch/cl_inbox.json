@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c177-1798472434",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ndate; sed -n 13,34p core.py | cut -c1-140\ngrep -n \"cascade_live.run\" cascade_worker.py | cut -c1-160\nsed -n 49,51p /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-200\nsupervisorctl status | grep -i nox | cut -c1-80\n",
-  "timeout": 200,
-  "ts": 1798472434
- },
- {
   "id": "cl-c178-1798472553",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n -A2 \"Control(\" nox_bind.py adapter.py run.py core.py | cut -c1-200 | head -20\ngrep -n \"STOP_FILE\\|stop_file *=\\|NOX_STOP_FILE\\|^STOP\\|also *=\" nox_bind.py adapter.py run.py | cut -c1-200 | head\n",
@@ -68,5 +61,12 @@
   "cmd": "mkdir -p /workspace/nox/state/go_final\ncat > /workspace/nox/state/go_final/self_test.py <<'PY'\nimport json,os,time,uuid,hashlib,re,urllib.request\nB=\"http://127.0.0.1:8091\"; D=\"/workspace/nox/state/drafts\"\ndef post(p,b): return urllib.request.urlopen(urllib.request.Request(B+p,json.dumps(b).encode(),{\"Content-Type\":\"application/json\"}),timeout=400)\ndef run(name,q,expect=None,wait=0,first_version=None):\n    try:\n        cid=\"test-self-\"+uuid.uuid4().hex[:8]; k=os.path.join(D,hashlib.sha256(q.strip().encode()).hexdigest()[:24]); ready=\"-\"\n        if first_version: post(\"/api/prefill\",{\"conversation_id\":cid,\"message\":first_version}).read(); time.sleep(3)\n        if wait:\n            post(\"/api/prefill\",{\"conversation_id\":cid,\"message\":q}).read(); time.sleep(wait)\n            ready=len([n for n in os.listdir(k) if \".\" not in n and n!=\"claimed\"]) if os.path.isdir(k) else 0\n        t=time.time(); first=None; text=\"\"; end=\"?\"\n        for line in post(\"/api/turn\",{\"conversation_id\":cid,\"message\":q}):\n            f=json.loads(line)\n            if f.get(\"t\")==\"delta\" and f.get(\"text\"): first=first or time.time()-t; text+=f[\"text\"]\n            if f.get(\"t\") in (\"done\",\"error\"): end=f[\"t\"]; break\n        deep=text.split(\"После глубокого каскада:\")[-1]\n        ok=\"-\" if not expect else (\"ДА\" if re.search(expect,deep) else \"НЕТ\")\n        print(\"%s | готово %s из 8 | первый %.1f | весь %.1f | %s | верно %s | знаков %d | хвост: %s\"%(name,ready,first or -1,time.time()-t,end,ok,len(deep),deep.strip()[-90:].replace(\"\\n\",\" \")),flush=True)\n    except Exception as e: print(name,\"| СБОЙ\",repr(e)[:200],flush=True)\nrun(\"A привет\",\"Привет, как ты?\")\nrun(\"B шары, черновик 75с\",\"В мешке 5 красных и 3 синих шара, достают два без возвращения. Какова вероятность, что оба одного цвета?\",r\"13\\s*/\\s*28|frac\\{13\\}\\{28\\}\",75)\nrun(\"C нули, черновик 20с\",\"Сколько нулей стоит в конце числа 100 факториал? Объясни кратко.\",r\"\\b24\\b\",20)\nrun(\"D угол, без черновика\",\"Часы показывают 3 часа 15 минут. Какой угол между часовой и минутной стрелкой?\",r\"7[.,]5\")\nrun(\"E правка текста\",\"У фермера куры и кролики, всего 35 голов и 94 ноги. Сколько кур и сколько кроликов?\",r\"23\",75,\"У фермера куры и кролики, всего 30 голов и 80 ног. Сколько кур?\")\nrun(\"F код, черновик 75с\",\"Напиши на Python функцию длины самой длинной подстроки без повторяющихся символов и оцени сложность.\",r\"def |O\\(n\\)\",75)\nprint(\"КОНЕЦ\",flush=True)\nPY\n( sleep 150; python3 /workspace/nox/state/go_final/self_test.py ) > /workspace/nox/state/go_final/self_test.log 2>&1 < /dev/null &\ndisown\necho STARTED; date -u\necho ---prev; tail -n 12 /workspace/nox/state/go_final/drafts_test.log | cut -c1-200\necho ---errors; for s in nox_web_server nox_cascade; do echo $s; supervisorctl tail $s 2>&1 | grep -iE \"predraft|traceback|error\" | tail -n 4 | cut -c1-200; supervisorctl tail $s stderr 2>&1 | grep -iE \"predraft|traceback|error\" | tail -n 4 | cut -c1-200; done\nnvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader\n",
   "timeout": 200,
   "ts": 1798498935
+ },
+ {
+  "id": "cl-c188-1798499077",
+  "type": "sh",
+  "cmd": "supervisorctl tail -20000 nox_cascade > /tmp/casc.tail 2>&1\necho keen_lines=$(grep -c 'keen-keen' /tmp/casc.tail) bytes=$(wc -c < /tmp/casc.tail)\ngrep -v 'keen-keen' /tmp/casc.tail | grep -E . | tail -n 6 | cut -c1-200\necho ---context; grep -o '.\\{300\\}keen-keen' /tmp/casc.tail | head -n 2 | cut -c1-320\necho ---who; grep -rlI 'keen-keen-keen' /workspace/nox/state 2>/dev/null | head -n 8\n",
+  "timeout": 200,
+  "ts": 1798499077
  }
 ]
