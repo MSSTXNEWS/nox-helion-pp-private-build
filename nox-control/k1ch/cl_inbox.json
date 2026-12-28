@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c85-1798415277",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade\necho \"--test\"; NOX_SOURCES=sources:searxng PYTHONPATH=/workspace/nox:$PWD:$PWD/services ../venv_cascade/bin/python -c 'import services.research as r; from retriever_agent.config import AgentConfig as A; c=A(model=\"SEARCH\",max_rounds=r._rounds(),budget_tokens=18000,max_tokens_per_turn=4096); print(\"OK\",c.max_rounds,c.budget_tokens,c.max_tokens_per_turn)' 2>&1 | tail -3\ngrep -n 'AgentConfig(' services/research.py\ncd /workspace/nox\necho \"--hold\"; touch state/body_chat_hold.off; n=$(wc -l < state/body_chat_hold.log); sleep 50; echo \"new lines: $(( $(wc -l < state/body_chat_hold.log) - n ))\"; tail -2 state/body_chat_hold.log\necho \"--health\"; curl -s -m 5 -o /dev/null -w 'web %{http_code} %{time_total}\\n' http://127.0.0.1:8091/\necho \"--rewrite\"; rm own/PAUSE; sleep 45; tail -4 own/loop.log | cut -c1-200; tail -3 own/work.log | cut -c1-200; cat own/status.json | head -c 500; echo; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\n",
-  "timeout": 200,
-  "ts": 1798415277
- },
- {
   "id": "cl-c86-1798415517",
   "type": "sh",
   "cmd": "cd /workspace/nox/own\nls *.py; grep -n 'halted\\|improve\\|PAUSE\\|def \\|subprocess\\|sleep' nox_loop.py | head -45\necho \"--improve\"; grep -n 'def \\|PAUSE\\|argv\\|sleep\\|STOP\\|halt\\|exec\\|apply' nox_improve.py | head -45; tail -5 improve.log | cut -c1-200\npgrep -af 'nox_own|nox_loop|nox_improve|nox_fix|nox_test' | grep -v pgrep | cut -c1-140; ls -la STOP* HALT* *.flag 2>/dev/null\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\ncp -n adapter.py adapter.py.bak_stop; cp -n cascade_worker.py cascade_worker.py.bak_stop\npython3 - <<'P'\ndef sub(p,old,new):\n    s=open(p,encoding='utf-8').read(); assert s.count(old)==1,(p,old); open(p,'w',encoding='utf-8').write(s.replace(old,new))\na='adapter.py'\ns=open(a,encoding='utf-8').read()\ni=s.index('        if \"id_slot\" in params:') if '        if \"id_slot\" in params:' in s else s.index('if \"id_slot\" in params:')\nls=s.rfind('\\n',0,i)+1; ind=s[ls:s.index('if \"id_slot\"',ls)]\nopen(a,'w',encoding='utf-8').write(s[:ls]+ind+'if params.get(\"stop\"): body[\"stop\"] = list(params[\"stop\"])  # leaked service text ends the answer\\n'+s[ls:])\nw='cascade_worker.py'\nsub(w,'\"temperature\": 0.7, \"top_p\": 0.95})[0]','\"temperature\": 0.7, \"top_p\": 0.95, \"stop\": LEAK})[0]')\nsub(w,'out, model, sub = models.ask(ROLE[stage], text, 1, prefix, params(stage))\\n','out, model, sub = models.ask(ROLE[stage], text, 1, prefix, stage_params(stage))\\n')\nsub(w,'out, model, sub = models.ask(ROLE[stage], text, 1, \"\", params(stage))','out, model, sub = models.ask(ROLE[stage], text, 1, \"\", stage_params(stage))')\nsub(w,'\\nNEXT = {','\\n# BODY sometimes appends an echo of the constitution and of memory after the answer\\nLEAK = [\"**NOX HELION — Конституция\", \"**NOX HELION — SOUL-021\", \"<R2>\", \"**Конец передачи\", \"**Каскад завершён\"]\\ndef stage_params(stage): return dict(params(stage), stop=LEAK) if stage == \"BODY\" else params(stage)\\nNEXT = {')\nP\n/workspace/nox/venv_cascade/bin/python -m py_compile adapter.py cascade_worker.py && echo COMPILED\ngrep -n 'LEAK\\|stage_params\\|\"stop\"' adapter.py cascade_worker.py | cut -c1-150\ncd ..; PYTHONPATH=/workspace/nox:$PWD:$PWD/services NOX_SOURCES=sources:searxng ../venv_cascade/bin/python -c 'import services.cascade_worker as w; p=w.stage_params(\"BODY\"); print(\"OK\",p[\"max_tokens\"],len(p[\"stop\"]),\"stop\" in w.stage_params(\"A1\"))' 2>&1 | tail -3\ntimeout 120 env PYTHONPATH=/workspace/nox:$PWD:$PWD/services ../venv_cascade/bin/python -m pytest -q services/test_services.py 2>&1 | tail -4\n",
   "timeout": 200,
   "ts": 1798419868
+ },
+ {
+  "id": "cl-c95-1798420116",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/own\nls PAUSE 2>&1; pgrep -af 'nox_improve.py|nox_loop.py' | grep -v pgrep | cut -c1-100\necho \"lines $(wc -l < improve.log)\"; tail -2 improve.log | cut -c1-120\nnvidia-smi --query-gpu=utilization.gpu --format=csv,noheader; head -c 450 status.json; echo; tail -3 loop.log | cut -c1-150\nsed -n 70,95p nox_improve.py\n",
+  "timeout": 200,
+  "ts": 1798420116
  }
 ]
