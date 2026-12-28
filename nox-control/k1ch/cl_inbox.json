@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c83-1798414901",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nF=$(find . -maxdepth 4 -name 'body_chat_hold.py' -not -path './venv*' 2>/dev/null | head -2); echo \"$F\"; for f in $F; do cat $f | head -90; done\necho \"--uses\"; grep -n '_BCH\\.\\|body_chat_hold' web/pkg/server/*.py | head -20; grep -n 'web_cascade\\|chat_core\\|def .*turn\\|hold' web/pkg/server/web_server.py | head -30\necho \"--pkg\"; P=$(venv_cascade/bin/python -c 'import retriever_agent,os;print(os.path.dirname(retriever_agent.__file__))'); echo $P; grep -rn 'budget_tokens\\|max_tokens_per_turn' $P --include=*.py | head -20\n",
-  "timeout": 200,
-  "ts": 1798414901
- },
- {
   "id": "cl-c84-1798415080",
   "type": "sh",
   "cmd": "cd /workspace/nox\necho \"--ports\"; ss -ltn 2>/dev/null | grep -oE ':(8104|8141|8142|8128|8190|8091)\\b' | sort | uniq -c\necho \"--line3203\"; sed -n 3192,3206p web/pkg/server/chat_core.py | cut -c1-170\necho \"--wc\"; sed -n 1,200p web/pkg/server/web_cascade.py | grep -n 'def \\|run_turn\\|CC\\.\\|wait' | head -20\necho \"--budget\"; f=nox_cascade/services/research.py; cp -n $f $f.bak_budget\npython3 - <<'P'\np='nox_cascade/services/research.py'\ns=open(p,encoding='utf-8').read()\nold='cfg = AgentConfig(model=\"SEARCH\", max_rounds=_rounds())'\nassert s.count(old)==1\ns=s.replace(old,'cfg = AgentConfig(model=\"SEARCH\", max_rounds=_rounds(), budget_tokens=18000, max_tokens_per_turn=4096)')\nopen(p,'w',encoding='utf-8').write(s)\nP\ncd nox_cascade && NOX_SOURCES=sources:searxng PYTHONPATH=/workspace/nox ../venv_cascade/bin/python -c 'import services.research; from retriever_agent.config import AgentConfig as A; c=A(model=\"SEARCH\",max_rounds=2,budget_tokens=18000,max_tokens_per_turn=4096); print(\"OK\",c.budget_tokens,c.max_tokens_per_turn)' 2>&1 | tail -3\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade\ngrep -n 'BODY\\|FINAL_REVIEW\\|stop\\|max_tokens\\|repeat\\|MEMORY' services/cascade_worker.py | head -40\necho \"--adapter\"; grep -n 'max_tokens\\|stop\\|repeat\\|temperature\\|finish\\|\"body\"\\|BODY\\|chat/completions' services/adapter.py | head -30\necho \"--ctx\"; grep -n 'BODY\\|OUT' services/ctx.py | head\necho \"--swap\"; grep -A6 -E '^\\s+\"?body\"?:' run/llama-swap.yaml | cut -c1-300\necho \"--mem\"; grep -n 'def \\|commit\\|recall\\|search' services/memory*.py | head -20; ls services\n",
   "timeout": 200,
   "ts": 1798419396
+ },
+ {
+  "id": "cl-c93-1798419631",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 34,44p adapter.py; echo ----; sed -n 44,56p cascade_worker.py; echo ----; sed -n 112,140p cascade_worker.py; echo ----; grep -n 'BODY\\|stop\\|params' adapter.py | sed -n 1,20p\n",
+  "timeout": 200,
+  "ts": 1798419631
  }
 ]
