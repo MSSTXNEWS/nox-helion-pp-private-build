@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798580894",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 120,175p adapter.py | cut -c1-220; sed -n 75,100p research.py | cut -c1-220; grep -n \"class Search\" -B2 -A16 research.py | cut -c1-220\ngrep -nE \"environment|command|directory\" /etc/supervisor/conf.d/*nox_{web,cascade}*.conf 2>/dev/null | cut -c1-200\n",
-  "ts": 1798580894,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798581022",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"def small_talk\" -B6 -A8 robots.py | cut -c1-300; grep -n \"def evidence\" -A6 search.py | cut -c1-160; grep -n \"def merge_hits\" -A6 robots.py | cut -c1-160\nsha256sum adapter.py robots.py cascade_live.py\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "date +%s; cat /workspace/nox/stage/vortex/t.log | cut -c1-400; pgrep -af \"t.py\" | head -3; tail -14 /workspace/nox/state/node_times.jsonl | cut -c7-110\nsupervisorctl status nox_cascade nox_web_server\ngrep -n \"nox_cascade\\b\\|logfile\" /etc/supervisor/conf.d/nox_cascade.conf | head; for f in $(grep -h logfile /etc/supervisor/conf.d/nox_cascade.conf /etc/supervisor/conf.d/nox_web_server.conf | cut -d= -f2); do echo \"== $f\"; grep -iE \"error|Traceback|prefetch|predraft:\" $f | tail -4 | cut -c1-200; done\n",
   "ts": 1798587572,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798587687",
+  "type": "sh",
+  "cmd": "cat /workspace/nox/stage/vortex/t.log | grep -E \"speedtest-b\" | cut -c1-200\nL=/workspace/nox/state/go_final/nox_cascade.log\ngrep -c \"Failed to parse tool call\" $L; grep -c \"attempt 5 failed\" $L; grep -n \"Failed to parse tool call\" $L | head -1 | cut -c1-80\ngrep -n -B3 \"attempt 1 failed\" $L | tail -5 | cut -c1-250\nP=$(/workspace/nox/venv_cascade/bin/python -c \"import retriever_agent,os;print(os.path.dirname(retriever_agent.__file__))\"); echo $P; ls $P; grep -rnE \"attempt|max_retries|retries|def chat|parse\" $P/*.py | head -20 | cut -c1-200\n",
+  "ts": 1798587687,
   "timeout": 90
  }
 ]
