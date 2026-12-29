@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c194-1798499760",
-  "type": "sh",
-  "cmd": "date -u; tail -n 6 /workspace/nox/state/go_final/self_test.log | cut -c1-260\nls -l --time-style=+%H:%M:%S /workspace/nox/state/go_final/drafts_test.log\nsed -n 99,141p /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-200\n",
-  "timeout": 200,
-  "ts": 1798499760
- },
- {
   "id": "cl-c195-1798499867",
   "type": "sh",
   "cmd": "timeout 180 python3 - <<'PY'\nimport json,time,uuid,urllib.request\ncid=\"test-self-\"+uuid.uuid4().hex[:8]; t=time.time(); text=\"\"; marks=[]\nr=urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8091/api/turn\",json.dumps({\"conversation_id\":cid,\"message\":\"Привет, как ты?\"}).encode(),{\"Content-Type\":\"application/json\"}),timeout=170)\nfor l in r:\n    f=json.loads(l)\n    if f.get(\"t\")==\"delta\" and f.get(\"text\"):\n        marks.append((round(time.time()-t,1),len(text))); text+=f[\"text\"]\n    if f.get(\"t\") in (\"done\",\"error\"): break\nprint(\"total\",round(time.time()-t,1),\"len\",len(text),\"marks\",marks[:8])\nprint(text[:900]); print(\"......\"); print(text[-400:])\nPY\n",
@@ -68,5 +61,12 @@
   "cmd": "cat > /tmp/nox_slots.py <<'PY'\nimport json,time,urllib.request,threading\nU=\"http://127.0.0.1:8190/v1/chat/completions\"\ndef one(m,i,out):\n    b={\"model\":m,\"messages\":[{\"role\":\"user\",\"content\":\"Вариант %d. Перечисли по пунктам, как ускорить сортировку больших данных.\"%i}],\"max_tokens\":200,\"temperature\":0.3,\"chat_template_kwargs\":{\"enable_thinking\":False}}\n    t=time.time()\n    try:\n        r=json.load(urllib.request.urlopen(urllib.request.Request(U,json.dumps(b).encode(),{\"Content-Type\":\"application/json\"}),timeout=300))\n        out.append((r[\"usage\"][\"completion_tokens\"],time.time()-t))\n    except Exception as e: out.append((0,-1))\nfor m,ns in ((\"BODY\",(1,2,4,6)),(\"cascade3\",(1,4,8,16,24))):\n    one(m,0,[])\n    for n in ns:\n        out=[]; th=[threading.Thread(target=one,args=(m,n*100+i,out)) for i in range(n)]\n        t=time.time(); [x.start() for x in th]; [x.join() for x in th]; d=time.time()-t\n        ok=[o for o in out if o[0]]\n        print(m,\"n=%d ok=%d total_tok_s=%.0f wall=%.1f per_req=%.1f\"%(n,len(ok),sum(o[0] for o in ok)/d,d,sum(o[1] for o in ok)/max(1,len(ok))),flush=True)\nprint(\"END\")\nPY\nnohup python3 /tmp/nox_slots.py > /tmp/nox_slots.log 2>&1 < /dev/null &\nsleep 150; cat /tmp/nox_slots.log\n",
   "timeout": 200,
   "ts": 1798504064
+ },
+ {
+  "id": "cl-c203-1798504604",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nC=$(find . -path '*/cascade_live.py' -not -path '*/node_modules/*' -not -name '*.bak*' 2>/dev/null | head -3)\necho \"$C\"; sha256sum $C | cut -c1-80\nW=web/pkg/server/web_cascade.py; wc -lc $W $C; sha256sum $W\ngrep -nE '^(def |class |async def )|    def ' $W | cut -c1-90 | head -50\nB=$(find . -name 'nox_bind.py' 2>/dev/null | head -2); echo \"$B\"\nnvidia-smi --query-gpu=driver_version,memory.used --format=csv,noheader\n",
+  "timeout": 200,
+  "ts": 1798504604
  }
 ]
