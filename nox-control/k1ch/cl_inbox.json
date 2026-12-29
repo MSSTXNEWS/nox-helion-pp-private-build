@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798577192",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/stage/vortex\ncat > t.py <<'EOF'\nimport json,time,urllib.request\nB=\"http://127.0.0.1:8091\"\ndef post(p,o,t=600): return urllib.request.urlopen(urllib.request.Request(B+p,json.dumps(o).encode(),{\"Content-Type\":\"application/json\",\"Origin\":B}),timeout=t)\ndef turn(cid,q,pre):\n    try:\n        if pre:\n            s=time.time(); r=post(\"/api/prefill\",{\"conversation_id\":cid,\"message\":q}).read()[:80]; print(\"prefill\",round(time.time()-s,1),r,flush=True); time.sleep(20)\n        s=time.time(); first=None; n=0; kinds={}; text=\"\"; back=None\n        for line in post(\"/api/turn\",{\"conversation_id\":cid,\"message\":q}):\n            try: o=json.loads(line)\n            except Exception: continue\n            k=o.get(\"t\"); kinds[k]=kinds.get(k,0)+1; back=o.get(\"backend\") or back\n            if k==\"delta\" and o.get(\"text\"):\n                if first is None: first=time.time()-s; print(cid,\"first\",round(first,1),flush=True)\n                text+=o[\"text\"]\n            if k==\"error\": print(\"ERR\",str(o)[:200])\n        print(cid,\"total\",round(time.time()-s,1),\"chars\",len(text),\"backend\",back,kinds,\"tail:\",text[-120:].replace(\"\\n\",\" \"),flush=True)\n    except Exception as e:\n        print(cid,\"FAIL\",repr(e)[:200],getattr(e,\"read\",lambda:b\"\")()[:200],flush=True)\ni=str(int(time.time()))\nturn(\"speedtest-a-\"+i,\"Поезд идёт 240 км со скоростью 80 км/ч, потом 150 км со скоростью 50 км/ч. Какова средняя скорость на всём пути?\",False)\nturn(\"speedtest-b-\"+i,\"Бассейн наполняется первой трубой за 6 часов, второй за 4 часа. За сколько часов наполнят обе вместе?\",True)\nprint(\"END\",flush=True)\nEOF\nsetsid nohup /workspace/nox/venv/bin/python -u t.py > t.log 2>&1 &\nsleep 80; cat t.log\n",
-  "ts": 1798577192,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798577456",
   "type": "sh",
   "cmd": "cat /workspace/nox/stage/vortex/t.log; nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader\nfor p in 5800 5802; do echo $p busy=$(curl -s -m5 127.0.0.1:$p/slots | grep -o '\"is_processing\":true' | wc -l); done\ncurl -s -m5 127.0.0.1:8190/running | grep -oE '\"model\":\"[a-z0-9]+\"' | tr '\\n' ' '\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 120,175p adapter.py | cut -c1-220; sed -n 75,100p research.py | cut -c1-220; grep -n \"class Search\" -B2 -A16 research.py | cut -c1-220\ngrep -nE \"environment|command|directory\" /etc/supervisor/conf.d/*nox_{web,cascade}*.conf 2>/dev/null | cut -c1-200\n",
   "ts": 1798580894,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798581022",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"def small_talk\" -B6 -A8 robots.py | cut -c1-300; grep -n \"def evidence\" -A6 search.py | cut -c1-160; grep -n \"def merge_hits\" -A6 robots.py | cut -c1-160\nsha256sum adapter.py robots.py cascade_live.py\n",
+  "ts": 1798581022,
   "timeout": 90
  }
 ]
