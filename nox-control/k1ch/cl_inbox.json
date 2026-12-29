@@ -1,19 +1,5 @@
 [
  {
-  "id": "cl-c203-1798504604",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nC=$(find . -path '*/cascade_live.py' -not -path '*/node_modules/*' -not -name '*.bak*' 2>/dev/null | head -3)\necho \"$C\"; sha256sum $C | cut -c1-80\nW=web/pkg/server/web_cascade.py; wc -lc $W $C; sha256sum $W\ngrep -nE '^(def |class |async def )|    def ' $W | cut -c1-90 | head -50\nB=$(find . -name 'nox_bind.py' 2>/dev/null | head -2); echo \"$B\"\nnvidia-smi --query-gpu=driver_version,memory.used --format=csv,noheader\n",
-  "timeout": 200,
-  "ts": 1798504604
- },
- {
-  "id": "cl-c204-1798504687",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; sed -n '1,48p' web/pkg/server/web_cascade.py\n",
-  "timeout": 200,
-  "ts": 1798504687
- },
- {
   "id": "cl-c205-1798504687",
   "type": "sh",
   "cmd": "cd /workspace/nox; sed -n '49,143p' web/pkg/server/web_cascade.py\n",
@@ -68,5 +54,19 @@
   "cmd": "cd /workspace/nox; for f in $(grep -rIlE 'ускорен|speedup' state config 2>/dev/null | head -20); do echo \"$(grep -cE 'ускорен|speedup' \"$f\") $f\"; done | sort -rn | head -15\ngrep -nE 'searx|8888|def .*search' nox_cascade/services/*.py | head -12 | cut -c1-170\n",
   "timeout": 200,
   "ts": 1798504966
+ },
+ {
+  "id": "cl-c213-1798505088",
+  "type": "sh",
+  "cmd": "sed -n '49,100p' /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-260\n",
+  "timeout": 200,
+  "ts": 1798505088
+ },
+ {
+  "id": "cl-c214-1798505088",
+  "type": "sh",
+  "cmd": "sed -n '101,143p' /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-260\n",
+  "timeout": 200,
+  "ts": 1798505088
  }
 ]
