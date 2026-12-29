@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c193-1798499658",
-  "type": "sh",
-  "cmd": "grep -n -E 'def run|def context|def turn|past|recall|memory|retriev|history|conversation' /workspace/nox/web/pkg/server/web_cascade.py | head -n 30 | cut -c1-150\necho ---casc; grep -n -E 'memory|recall|gates|hist' /workspace/nox/nox_cascade/services/cascade_live.py | head -n 14 | cut -c1-170\n",
-  "timeout": 200,
-  "ts": 1798499658
- },
- {
   "id": "cl-c194-1798499760",
   "type": "sh",
   "cmd": "date -u; tail -n 6 /workspace/nox/state/go_final/self_test.log | cut -c1-260\nls -l --time-style=+%H:%M:%S /workspace/nox/state/go_final/drafts_test.log\nsed -n 99,141p /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-200\n",
@@ -68,5 +61,12 @@
   "cmd": "echo cpu=$(nproc); free -g | awk '/Mem/{print \"ram_gb=\"$2\" avail=\"$7}'; df -h /workspace /dev/shm | awk 'NR>1{print $6\" free=\"$4}'\nnvidia-smi --query-gpu=name,utilization.gpu,power.draw,power.limit --format=csv,noheader\nS=/workspace/nox/nox_cascade/services\necho ---swarm_used_by; grep -lE '^\\s*(import|from) .*swarm' $S/*.py /workspace/nox/web/pkg/server/*.py 2>/dev/null | xargs -r -n1 basename | tr '\\n' ' '; echo\ngrep -nE '^def |^class |MAX|SLOTS|WORKERS' $S/swarm_pool.py | head -n 10 | cut -c1-110\npgrep -af 'swarm_(pool|worker)[.]py' | wc -l\necho ---bus; grep -c . $S/nox_bind.py 2>/dev/null; grep -lE 'nox_bind|svc_bus' $S/cascade_live.py $S/advisors.py $S/swarm_pool.py /workspace/nox/web/pkg/server/web_cascade.py 2>/dev/null | xargs -r -n1 basename | tr '\\n' ' '; echo\ngrep -cE 'bus|publish' $S/cascade_live.py $S/advisors.py $S/swarm_pool.py\n",
   "timeout": 200,
   "ts": 1798503826
+ },
+ {
+  "id": "cl-c202-1798504064",
+  "type": "sh",
+  "cmd": "cat > /tmp/nox_slots.py <<'PY'\nimport json,time,urllib.request,threading\nU=\"http://127.0.0.1:8190/v1/chat/completions\"\ndef one(m,i,out):\n    b={\"model\":m,\"messages\":[{\"role\":\"user\",\"content\":\"Вариант %d. Перечисли по пунктам, как ускорить сортировку больших данных.\"%i}],\"max_tokens\":200,\"temperature\":0.3,\"chat_template_kwargs\":{\"enable_thinking\":False}}\n    t=time.time()\n    try:\n        r=json.load(urllib.request.urlopen(urllib.request.Request(U,json.dumps(b).encode(),{\"Content-Type\":\"application/json\"}),timeout=300))\n        out.append((r[\"usage\"][\"completion_tokens\"],time.time()-t))\n    except Exception as e: out.append((0,-1))\nfor m,ns in ((\"BODY\",(1,2,4,6)),(\"cascade3\",(1,4,8,16,24))):\n    one(m,0,[])\n    for n in ns:\n        out=[]; th=[threading.Thread(target=one,args=(m,n*100+i,out)) for i in range(n)]\n        t=time.time(); [x.start() for x in th]; [x.join() for x in th]; d=time.time()-t\n        ok=[o for o in out if o[0]]\n        print(m,\"n=%d ok=%d total_tok_s=%.0f wall=%.1f per_req=%.1f\"%(n,len(ok),sum(o[0] for o in ok)/d,d,sum(o[1] for o in ok)/max(1,len(ok))),flush=True)\nprint(\"END\")\nPY\nnohup python3 /tmp/nox_slots.py > /tmp/nox_slots.log 2>&1 < /dev/null &\nsleep 150; cat /tmp/nox_slots.log\n",
+  "timeout": 200,
+  "ts": 1798504064
  }
 ]
