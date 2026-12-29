@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c200-1798503399",
-  "type": "sh",
-  "cmd": "supervisorctl status | awk '{print $1\":\"substr($2,1,3)}' | tr '\\n' ' '; echo\nS=/workspace/nox/nox_cascade/services\necho ---svc; ls $S | tr '\\n' ' ' | cut -c1-600; echo\necho ---roy_council; grep -rlniE 'swarm|consilium|council|консилиум|\\bрой\\b' $S /workspace/nox/web/pkg/server --include=*.py 2>/dev/null | head -n 10\nfor f in $(grep -rlniE 'swarm|consilium|council|консилиум' $S --include=*.py 2>/dev/null | head -n 5); do echo \"## ${f##*/}\"; grep -nE '^def |^class |^[A-Z_]{4,} *=' $f | head -n 8 | cut -c1-120; done\necho ---worker; grep -nE '^def |cascade_live|role|A1|A2|S1|S2|C3|advis' $S/cascade_worker.py | head -n 18 | cut -c1-120\n",
-  "timeout": 200,
-  "ts": 1798503399
- },
- {
   "id": "cl-c200-1798503430",
   "type": "sh",
   "cmd": "supervisorctl status | awk '{print $1\":\"substr($2,1,3)}' | tr '\\n' ' '; echo\nS=/workspace/nox/nox_cascade/services\necho ---adv; grep -nE '^def |^class ' $S/advisors.py | head -n 14 | cut -c1-110\necho ---casc; grep -nE 'advisors\\.|search|C3|VERITAS|gates\\.|memory|def run' $S/cascade_live.py | head -n 22 | cut -c1-130\nls $S | grep -iE 'roy|swarm|consil|council|hive' | head\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services; sed -n '80,130p' nox_bind.py; grep -nE 'Draft|prefill' ../../web/pkg/webroot/*.html | head -5 | cut -c1-200\n",
   "timeout": 200,
   "ts": 1798504779
+ },
+ {
+  "id": "cl-c209-1798504845",
+  "type": "sh",
+  "cmd": "cd /workspace/nox 2>/dev/null; grep -rIilE 'ускорен|ускорит|speedup|latency' --include=*.md --include=*.txt --include=*.json --include=*.tsv --include=*.csv . 2>/dev/null | grep -vE 'models/|node_modules|venv|site-packages|llama\\.cpp|/repos?/|/vendor|/src_ro|drafts|\\.git/' | head -200 > /tmp/acc_files.txt; wc -l < /tmp/acc_files.txt\nwhile read f; do printf '%s %s\\n' \"$(grep -IciE 'ускор|speedup|latency' \"$f\")\" \"$f\"; done < /tmp/acc_files.txt | sort -rn | head -30 | cut -c1-150\n",
+  "timeout": 200,
+  "ts": 1798504845
  }
 ]
