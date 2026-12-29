@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798580521",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ncat /workspace/nox/state/web_cascade.on | head -c 200; grep -nE \"retriever|def gather|def retrieve|evid\\(|R0|R1|timeout\" cascade_live.py | head -30 | cut -c1-200\ngrep -nE \"def |rounds|budget|timeout|max_tokens\" research.py | head -30 | cut -c1-160\ngrep -nE \"appendix|APPENDIX\" -i /workspace/nox/web/pkg/server/web_cascade.py | head -10 | cut -c1-200\n",
-  "ts": 1798580521,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798580644",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nls; grep -nE \"APPENDIX\" -B2 -A2 robots.py 2>/dev/null | head -40 | cut -c1-220\ngrep -n \"def clean_data\" -A22 gates.py | cut -c1-200\ngrep -nE \"predraft|def head|head_for|class Models|def retriever|build_agent|make_retriever|SEARCH\" cascade_worker.py | head -20 | cut -c1-200\ncat /workspace/nox/state/search_rounds 2>/dev/null\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "date -u +%T; supervisorctl status | grep -E \"nox_(cascade|web_server|swarm|cascade_swap)|swarm|robot|self\" | cut -c1-110\ncurl -s -m5 http://127.0.0.1:8190/running | head -c 600; echo\nps -eo etime,cmd | grep -E \"swarm.py|run.py|run_web.py\" | grep -v grep | cut -c1-150\ngrep -c . /workspace/nox/state/node_times.jsonl; grep '\"typing\"' /workspace/nox/state/node_times.jsonl | tail -3\nls /workspace/nox/state | grep -E \"_off|\\.on|flag|swarm|STOP\" | head; ls /workspace/nox/selfwrite/bin | head -20\n",
   "ts": 1798587188,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798587306",
+  "type": "sh",
+  "cmd": "ps -eo etime,pcpu,cmd | grep -E \"forge|regress\" | grep -v grep | cut -c1-120 | head -3\ngrep -iE \"prefetch\" /var/log/supervisor/nox_cascade*.log 2>/dev/null | tail -3 | cut -c1-200\nls /workspace/nox/state/web/web_conv | wc -l\ncat /workspace/nox/stage/vortex/t.py\nls /workspace/nox/nox_cascade/services/robots.py; grep -c . /workspace/nox/nox_cascade/services/robots.py; grep -oE \"^def [a-z_]+\" /workspace/nox/nox_cascade/services/robots.py | cut -c5- | tr '\\n' ' '\n",
+  "ts": 1798587306,
   "timeout": 90
  }
 ]
