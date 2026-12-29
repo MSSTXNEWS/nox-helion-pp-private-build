@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798543447",
-  "type": "sh",
-  "cmd": "df -h /workspace | tail -1; nproc; free -g | sed -n 2p; which aria2c uv git\nls /workspace/nox /workspace/nox/ready /workspace/nox/features/web/vendor 2>/dev/null | tr '\\n' ' '; echo\n/workspace/nox/venv_cascade/bin/python -V\nfor v in /workspace/nox/venv*; do echo \"$v $(ls $v/lib/python*/site-packages | grep -c dist-info)\"; done\nls /workspace/nox/venv*/lib/python*/site-packages /venv/main/lib/python*/site-packages | grep dist-info | sed 's/-[0-9].*//' | sort -u | tr '\\n' ' '\n",
-  "ts": 1798543447,
-  "timeout": 90
- },
- {
   "id": "cl-web-1798543555",
   "type": "sh",
   "cmd": "cd /workspace/nox\ngit -C state/lanes_repo fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk\ngit -C state/lanes_repo show refs/remotes/cl/apk:server/k1_rz_apps.sh > state/k1_rz_apps.sh && bash state/k1_rz_apps.sh; echo \"deploy_rc=$?\"\nfor u in src/ai.js data/sitemap.json apps/studio/index.html; do curl -s -o /dev/null -w \"$u %{http_code} %{size_download}\\n\" http://127.0.0.1:8091/web/rz/$u; done\ncurl -s -N -m 90 -w '\\nturn=%{http_code} %{time_total}s\\n' -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{\"conversation_id\":\"qa-web-2912\",\"message\":\"Как образуется радуга? Два предложения.\",\"mode\":\"auto\",\"length\":\"normal\"}' | tail -c 1800\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade; cat llama_srv.sh; ls *.py | head -30\ngrep -nE \"[\\\"'](S0|S1|S2|MENTAT|VERIFIER|R0|R1|SEARCH|A1|CRITIC|A2|OMNIS)[\\\"']\" cascade_live.py | head -60\n",
   "ts": 1798544803,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798544904",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; F=$(find . -name cascade_live.py -not -path './ready/*' -not -path './backup*' -not -path './stage/*' | head -3); echo $F; d=$(dirname $(echo $F | cut -d' ' -f1)); grep -nE \"ROLES *=|[\\\"'](tpro|cascade3|BODY)[\\\"']|core\\.ROLES|[\\\"'](S0|R0|SEARCH|VERIFIER|MENTAT)[\\\"'] *:\" $d/*.py | head -40\ncurl -s -m5 127.0.0.1:8190/logs | grep -cE 'Health check passed on http://localhost:58(01|02)'\n",
+  "ts": 1798544904,
   "timeout": 90
  }
 ]
