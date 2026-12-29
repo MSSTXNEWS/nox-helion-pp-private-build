@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798517257",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nfor i in $(seq 1 14); do\n a=\"\"; for m in cascade3 body; do a=\"$a $m=$(curl -s -m 3 127.0.0.1:8190/upstream/$m/slots | python3 -c 'import sys,json\ntry: print(sum(1 for s in json.load(sys.stdin) if s.get(\"is_processing\")))\nexcept Exception: print(\"x\")')\"; done\n echo \"$(date +%T)$a gpu=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits)\"; sleep 4; done\nL=$(ls -t /var/log/portal/*swap*.log /var/log/supervisor/*swap*.log 2>/dev/null | head -1); echo \"log=$L\"; grep -E 'eval time|release:' \"$L\" | tail -n 24 | cut -c1-170\ntail -n 6 state/s2_regress.log\n",
-  "ts": 1798517257,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798517381",
   "type": "sh",
   "cmd": "cd /workspace/nox\nL=$(grep -h -A8 'program:nox_cascade_swap' /etc/supervisor/conf.d/*.conf | grep -m1 stdout_logfile= | cut -d= -f2); echo \"log=$L\"\ngrep -E ' eval time|prompt eval' \"$L\" | tail -n 30 | sed 's/.*\\(prompt eval\\|  *eval\\)/\\1/' | cut -c1-120\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader\nps -eo pid,pcpu,args | grep -E 'forge\\.py|swarm\\.py|llama-server' | grep -v grep | cut -c1-200\ntail -n 8 state/s2_regress.log\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cat /workspace/nox/state/s3_bench.log | tail -n 20\n",
   "ts": 1798539840,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798539929",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE '\"(S0|C0|D1|D2|C1|C2|D3|D4|C3)\"|def (run|graph|direct|predraft|_node|node)|\\.wait\\(|\\.result\\(|as_completed|submit\\(|Event\\(|deps|for .* in NODES|ThreadPool' cascade_live.py | cut -c1-230 | head -60\n",
+  "ts": 1798539929,
   "timeout": 90
  }
 ]
