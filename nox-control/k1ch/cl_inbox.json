@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798518251",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; tail -n 6 state/s2_regress.log; wc -l own/forge/regress.jsonl; tail -n 6 own/forge/regress.jsonl | cut -c1-400\n",
-  "ts": 1798518251,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798518403",
   "type": "sh",
   "cmd": "cd /workspace/nox\ngrep -nE 'def (grade|score|extract|regress|ask|chat)|re\\.(findall|search)|got *=|\"got\"' own/forge/forge.py | cut -c1-200\npython3 -c 'import json;r=json.loads(open(\"own/forge/regress.jsonl\").read().strip().split(\"\\n\")[-1])\nfor x in r[\"rows\"]:\n    if not x[\"ok\"]: print(json.dumps(x,ensure_ascii=False)[:700])\nprint(sorted(r))'\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/web/pkg/server\ngrep -nE 'live\\.run|cascade_live|APPENDIX|appendix|Второй|После глубокого|second|research|\\.result\\(|wait\\(|timeout=' web_cascade.py | cut -c1-200 | head -45\n",
   "ts": 1798540132,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798540235",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; sed -n '165,200p' nox_cascade/services/cascade_live.py; echo ----; sed -n '104,150p' web/pkg/server/web_cascade.py | cut -c1-220; echo ----; grep -c . nox_cascade/services/cascade_live.py; sha256sum nox_cascade/services/cascade_live.py\n",
+  "ts": 1798540235,
   "timeout": 90
  }
 ]
