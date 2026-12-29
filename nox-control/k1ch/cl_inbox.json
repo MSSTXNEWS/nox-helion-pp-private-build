@@ -1,19 +1,5 @@
 [
  {
-  "id": "cl-c209-1798504845",
-  "type": "sh",
-  "cmd": "cd /workspace/nox 2>/dev/null; grep -rIilE 'ускорен|ускорит|speedup|latency' --include=*.md --include=*.txt --include=*.json --include=*.tsv --include=*.csv . 2>/dev/null | grep -vE 'models/|node_modules|venv|site-packages|llama\\.cpp|/repos?/|/vendor|/src_ro|drafts|\\.git/' | head -200 > /tmp/acc_files.txt; wc -l < /tmp/acc_files.txt\nwhile read f; do printf '%s %s\\n' \"$(grep -IciE 'ускор|speedup|latency' \"$f\")\" \"$f\"; done < /tmp/acc_files.txt | sort -rn | head -30 | cut -c1-150\n",
-  "timeout": 200,
-  "ts": 1798504845
- },
- {
-  "id": "cl-c210-1798504966",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/web/pkg; sed -n '143,146p;182,187p' webroot/nox-dc.js | cut -c1-900\n",
-  "timeout": 200,
-  "ts": 1798504966
- },
- {
   "id": "cl-c211-1798504966",
   "type": "sh",
   "cmd": "cd /workspace/nox/web/pkg; sed -n '668,682p' server/web_server.py; grep -n 'nox-dc.js' webroot/*.html server/web_server.py | head -5 | cut -c1-200\n",
@@ -68,5 +54,19 @@
   "cmd": "cd /workspace/nox/nox_cascade/services; grep -n 'import.* as w\\b\\|^    w = \\|w = ' cascade_live.py | head -3; f=$(grep -l 'def supercontext' *.py | head -1); echo $f; grep -n -A14 'def supercontext' $f | cut -c1-170 | head -26\n",
   "timeout": 200,
   "ts": 1798505433
+ },
+ {
+  "id": "cl-c219-1798505525",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; find . -name '*.gguf' -printf '%s %f\\n' 2>/dev/null | awk '{printf \"%.2f %s\\n\",$1/1e9,$2}' | sort -rn | head -40\nnvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv,noheader; free -g | sed -n 2p; df -h /workspace | tail -1\ncurl -s -m5 127.0.0.1:8190/running | head -c 600\n",
+  "timeout": 200,
+  "ts": 1798505525
+ },
+ {
+  "id": "cl-c220-1798505525",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/state/life; ls -l --time-style=+%m-%d_%H:%M inner_stream.jsonl vital_pulse.json self_model.json | awk '{print $6,$7}'\ncrontab -l 2>/dev/null | grep -iE 'life|soul|self|pulse|triad' | cut -c1-170 | head -8\ngrep -rlE 'inner_stream|vital_pulse' /workspace/nox --include=*.py --include=*.sh 2>/dev/null | grep -vE 'bak|test|venv|staging' | head -8\n",
+  "timeout": 200,
+  "ts": 1798505525
  }
 ]
