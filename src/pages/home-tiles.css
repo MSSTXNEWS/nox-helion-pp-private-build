@@ -1,18 +1,60 @@
-/* Главная: плитки разделов с картинками (vendor/pics) и счётчики локальных данных. Подключается из home.js. */
-.hm-tiles { margin: 16px auto 0; max-width: 1200px; padding: 0 12px 24px; }
-.hm-tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-.hm-tile { position: relative; display: block; min-height: 44px; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; color: #fff; text-decoration: none; background: #2a2118; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
-.hm-tile-wide { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; min-height: 260px; }
-.hm-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hm-tile-t { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 12px 10px; font-weight: 600; font-size: 1rem; text-shadow: 0 1px 3px #000; background: linear-gradient(transparent, rgba(0, 0, 0, .78)); }
-.hm-tile:focus-visible { outline: 3px solid #ff9e4d; outline-offset: 3px; }
-.hm-tile:hover img { filter: brightness(1.08); }
-.hm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 14px; }
-.hm-stat { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; min-height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); }
+/* Главная (ref11 + ref02): пейзаж на весь экран, ряд «Продолжить», мозаика живых плиток разных размеров. Янтарь и графит, без размытия. Подключается из home.js. */
+.home { isolation: isolate; }
+.nx-bg { position: absolute; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; overflow: hidden; z-index: -1; pointer-events: none; }
+.nx-bg i { position: absolute; inset: 0; background: url(../../vendor/pics/spire.webp) 50% 40% / cover; animation: nx-drift 40s ease-in-out infinite alternate; }
+.nx-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 10, 7, .55), rgba(14, 10, 7, .1) 30%, rgba(14, 10, 7, .6) 65%, #0f0b08); }
+@keyframes nx-drift { to { transform: scale(1.09) translateY(-1.5%); } }
+.nx-hero { flex: 0 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 0 25px 10px; }
+.nx-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding-right: 90px; }
+.nx-clock { font-size: 14px; color: #f3c77a; text-transform: capitalize; }
+.nx-top .hm-h { margin: 4px 0 0; color: #fbf2e4; text-shadow: 0 2px 10px #000; }
+.nx-search { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 18px; border-radius: 6px; border: 1px solid rgba(243, 199, 122, .3); background: rgba(20, 14, 10, .86); color: #d8c4a4; font: inherit; text-align: left; cursor: pointer; }
+.nx-search:hover, .nx-search:focus-visible { border-color: #f3c77a; }
+.nx-search kbd { font: 12px ui-monospace, Menlo, monospace; color: #f3c77a; }
+.nx-cont { width: 100%; max-width: 1240px; margin: 0 auto 8px; box-sizing: border-box; padding: 0 20px; }
+.nx-cont .nx-jump { grid-auto-columns: calc((100% - 98px) / 8); }
+.nx-cont h2 { margin: 0; font-weight: 400; font-size: clamp(20px, 2.2vw, 28px); color: #f3e9dc; text-shadow: 0 1px 6px #000; }
+.nx-jump { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 70px) / 6); gap: 14px; overflow-x: auto; padding: 5px; }
+.nx-jump a { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; color: #f3e9dc; text-decoration: none; background: #241c15; outline: 3px solid transparent; outline-offset: 2px; transition: transform .18s, outline-color .18s; }
+.nx-jump a:first-child { outline-color: #b9772f; }
+.nx-jump a:hover, .nx-jump a:focus-visible { transform: scale(1.04); outline-color: #f3c77a; }
+.nx-jump img, .hm-tile img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.6) saturate(1.25); }
+.nx-jump b { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 10px; background: rgba(11, 7, 6, .82); font-weight: 500; font-size: 14px; }
+.nx-jump small { display: block; font-size: 11px; color: #c9ab82; }
+.nx-none { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 22px; border-radius: 10px; background: rgba(20, 14, 10, .82); border: 1px dashed #7a5a34; color: #f3e9dc; }
+.nx-none b { color: #f3c77a; font-size: 20px; }
+.nx-none a { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 22px; background: #e0a04a; color: #1a1008; text-decoration: none; }
+.hm-tiles { width: 100%; max-width: 1240px; box-sizing: border-box; margin: 0 auto 16px; padding: 0 25px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.hm-group { min-width: 0; }
+.hm-group h2, .nx-cont h2 { margin: 0 0 8px; font-weight: 400; font-size: 20px; color: #f3e9dc; text-shadow: 0 1px 6px #000; }
+.hm-tile-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 112px; grid-auto-flow: dense; gap: 8px; }
+.hm-tile { position: relative; display: block; border-radius: 3px; overflow: hidden; color: #fbf2e4; text-decoration: none; background: #2a2118; border: 1px solid rgba(243, 199, 122, .18); transition: transform .18s, border-color .18s; }
+.hm-t-l { grid-column: span 2; grid-row: span 2; }
+.hm-t-w { grid-column: span 2; }
+.hm-tile:hover { transform: translateY(-3px); border-color: #e0a04a; }
+.hm-tile:focus-visible { outline: 3px solid #f3c77a; outline-offset: 3px; }
+.hm-tile-t { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 8px; font-weight: 600; font-size: .95rem; background: linear-gradient(transparent, rgba(10, 7, 4, .9)); }
+/* живой оборот плитки: всплывает поверх картинки с данными */
+.hm-live { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 10px 30px; background: linear-gradient(160deg, #3a2a1a, #1b1511); transform: translateY(101%); animation: nx-flip 12s ease-in-out infinite; animation-delay: calc(var(--i) * -2.3s); }
+.hm-live b { font: 600 .8rem/1.15 ui-monospace, Menlo, monospace; color: #9a8b74; overflow: hidden; }
+.hm-live.has b { color: #f3c77a; font-size: 1.5rem; white-space: nowrap; text-overflow: ellipsis; }
+.hm-live small { font-size: 12px; color: #d8c4a4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.hm-t-l .hm-live.has b { font-size: 3rem; }
+@keyframes nx-flip { 0%, 55% { transform: translateY(101%); } 63%, 92% { transform: translateY(0); } 100% { transform: translateY(101%); } }
+.hm-tile:hover .hm-live, .hm-tile:focus-visible .hm-live { animation: none; transform: none; }
+.hm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; width: 100%; max-width: 1190px; margin: 14px auto 24px; }
+.hm-stat { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; min-height: 44px; border-radius: 12px; background: rgba(35, 27, 20, .9); border: 1px solid rgba(243, 199, 122, .16); }
 .hm-stat span { font-size: .85rem; opacity: .85; }
 .hm-stat b { font-size: 1.4rem; }
-@media (max-width: 760px) {
-  .hm-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hm-tile-wide { grid-column: span 2; grid-row: auto; min-height: 0; aspect-ratio: 4 / 3; }
+@media (max-width: 1000px) { .hm-tiles { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; } .nx-cont .nx-jump { grid-auto-columns: 30%; } .nx-top { padding-right: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .nx-bg i { animation: none; }
+  .nx-jump a, .hm-tile { transition: none; }
+  /* без движения: данные постоянно видны полосой над подписью */
+  .hm-live { animation: none; transform: none; inset: 0 0 auto 0; padding: 6px 10px; background: rgba(27, 21, 17, .9); }
+  .hm-live b, .hm-live.has b, .hm-t-l .hm-live.has b { font-size: 1rem; }
 }
-@media (prefers-reduced-motion: reduce) { .hm-tile img { transition: none !important; } }
+/* 1×1: длинные названия помещаются целиком */
+.hm-tile:not(.hm-t-w):not(.hm-t-l) .hm-tile-t { font-size: .76rem; padding-inline: 6px; overflow-wrap: anywhere; }
+/* пустая живая плитка: «Нет данных» мелко в одну строку */
+.hm-live:not(.has) b, .hm-t-l .hm-live:not(.has) b { font-size: .68rem; white-space: nowrap; }

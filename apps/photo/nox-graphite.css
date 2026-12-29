@@ -1,0 +1,20 @@
+/* NOX: графитово-янтарная рамка редактора (только экран; пиксели документа не трогаем) */
+html,body,.wrapper,.middle_area,.main_wrapper,.sidebar_left,.sidebar_right,.submenu,.status_bar{background-color:#17120f!important;color:#eadfce}
+.middle_area,.main_wrapper{background-color:#120e0c!important}
+.canvas_wrapper{background-color:transparent}
+#canvas_minipaint_background.transparent-grid{background-color:#1c1613!important;background-image:linear-gradient(45deg,#2a231e 25%,transparent 25%,transparent 75%,#2a231e 75%),linear-gradient(45deg,#2a231e 25%,transparent 25%,transparent 75%,#2a231e 75%)!important;background-size:16px 16px!important;background-position:0 0,8px 8px!important}
+#toggle_preview,.preview .content,.preview canvas{background:#120e0c!important}
+.ruler_left,.ruler_top{background:#1c1613!important}
+.status_bar,.submenu{border-color:rgba(222,170,110,.2)!important}
+button,.button,.block .content button{border-color:rgba(222,170,110,.28)}
+/* телефон: меню прокручивается по горизонтали, не обрезаясь */
+@media(max-width:700px){
+  #main_menu{left:0!important;right:0!important;width:100%!important;max-width:100vw;box-sizing:border-box;background:#17120f!important;-webkit-overflow-scrolling:touch}
+  #main_menu ul.menu_bar{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 6px;margin:0;max-width:100%;box-sizing:border-box;justify-content:flex-start}
+  #main_menu ul.menu_bar::-webkit-scrollbar{display:none}
+  #main_menu ul.menu_bar>li{flex:0 0 auto}
+  #main_menu ul.menu_bar>li>a{padding:0 9px;font-size:13px;white-space:nowrap;display:flex;align-items:center;height:50px}
+}
+
+/* наша графика вокруг листа (только на экране) */
+.middle_area{background:linear-gradient(rgb(14 11 9/.45),rgb(14 11 9/.6)),url("../../vendor/pics/studio.webp") center/cover no-repeat!important}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Перевод</title>
+<link rel="stylesheet" href="../dune.css">
+<style>
+html,body{margin:0;min-height:100%;background:#140e0c;color:#f3e9dc;font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column;box-sizing:border-box}
+header{padding:10px 14px;border-bottom:1px solid rgba(222,170,110,.24);background:#1d1512}
+header h1{margin:0;font-size:18px;font-weight:600}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;box-sizing:border-box;min-height:0}
+.pane{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pane label{font-size:14px;color:#c2702f}
+select,textarea{width:100%;box-sizing:border-box;min-height:44px;font:inherit;color:#f3e9dc;background:#181310;border:1px solid rgba(222,170,110,.24);border-radius:10px;padding:8px}
+textarea{flex:1;min-height:180px;resize:vertical}
+#out{background:#1d1512}
+.bar{display:flex;gap:8px;padding:0 10px 10px}
+button{min-height:44px;min-width:44px;padding:0 16px;font:inherit;color:#181311;background:#c2702f;border:0;border-radius:10px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#status{margin:0;padding:0 10px 12px;font-size:14px;color:#b9a28c;min-height:20px}
+@media(max-width:700px){main{grid-template-columns:1fr}textarea{min-height:140px}}
+</style>
+</head>
+<body class="nx-fill nx-p-translate">
+<header><h1>Перевод</h1></header>
+<main>
+  <section class="pane">
+    <label for="from">Язык оригинала</label>
+    <select id="from"></select>
+    <label for="src">Текст</label>
+    <textarea id="src" placeholder="Введите текст…"></textarea>
+  </section>
+  <section class="pane">
+    <label for="to">Язык перевода</label>
+    <select id="to"></select>
+    <label for="out">Перевод</label>
+    <textarea id="out" readonly aria-live="polite"></textarea>
+  </section>
+</main>
+<div class="bar"><button id="go" type="button">Перевести</button></div>
+<p id="status" role="status"></p>
+<script src="../../config.runtime.js"></script>
+<script>
+const LANGS = [['ru','Русский'],['en','English'],['es','Español'],['de','Deutsch'],['fr','Français'],['it','Italiano'],['pt','Português'],['zh','中文'],['ja','日本語']];
+const from = document.getElementById('from'), to = document.getElementById('to');
+for (const [c, n] of LANGS) {
+  from.append(new Option(n, c)); to.append(new Option(n, c));
+}
+from.value = 'en'; to.value = 'ru';
+const src = document.getElementById('src'), out = document.getElementById('out');
+const go = document.getElementById('go'), status = document.getElementById('status');
+/* на устройстве — если переводчик браузера готов; иначе перевод делает каскад NOX (../../src/ai.js) */
+async function device(opts, text) {
+  if (!('Translator' in self)) return null;
+  try { if (await Translator.availability(opts) !== 'available') return null; return await (await Translator.create(opts)).translate(text); } catch { return null; }
+}
+go.addEventListener('click', async () => {
+  const text = src.value.trim();
+  out.value = '';
+  if (!text) { status.textContent = 'Введите текст для перевода.'; return; }
+  if (from.value === to.value) { status.textContent = 'Выберите разные языки.'; return; }
+  go.disabled = true; status.textContent = 'Перевод…';
+  const name = (c) => LANGS.find((l) => l[0] === c)[1];
+  try {
+    const local = await device({ sourceLanguage: from.value, targetLanguage: to.value }, text);
+    if (local) { out.value = local; status.textContent = 'Переведено на устройстве.'; return; }
+    const [{ streamTurn }, { why }] = await Promise.all([import('../../src/api.js'), import('../../src/ai.js')]);
+    try {
+      await streamTurn({ cid: 'translate', message: `Переведи с языка «${name(from.value)}» на язык «${name(to.value)}». Верни только перевод без пояснений.\n\n${text}`, onDelta: (t) => { out.value += t; } });
+      status.textContent = out.value ? 'Переведено каскадом NOX.' : 'Каскад вернул пустой ответ.';
+    } catch (e) { status.textContent = 'Нет перевода: ' + why(e); }
+  } catch { status.textContent = 'Нет перевода: модуль связи не загрузился.'; }
+  finally { go.disabled = false; }
+});
+</script>
+<link rel="stylesheet" href="../dark.css">
+<link rel="stylesheet" href="../fill.css"></body></html>

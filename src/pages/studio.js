@@ -8,7 +8,7 @@ import { studioSkin } from '../lib/studio-skin.js';
 import { esc, loadScript, fmtBytes, toastUndo } from '../lib/db.js';
 import { sfbSkin, holdBtn } from '../lib/sfb-skin.js';
 
-export const BRAND_COLORS = { gold: '#E9B465', copper: '#F17C4D', glacier: '#8EC9FA', ion: '#47E0D1', amethyst: '#BF92FB', platinum: '#DCE7F0' }; /* RGB палитр ТЗ/оригинала V29.3 */
+export const BRAND_COLORS = { gold: '#E9B465', copper: '#F17C4D', glacier: '#BFAF92', ion: '#C8704E', amethyst: '#A996B4', platinum: '#E6E1D8' }; /* палитры V29.3; холодные приглушены — ТЗ: без неона cyan/blue */
 export const FONTS = { sans: 'Segoe UI, Arial, Helvetica, sans-serif', serif: 'Georgia, Times New Roman, serif', mono: 'Consolas, Courier New, monospace' };
 const PPT_FONT = { sans: 'Arial', serif: 'Georgia', mono: 'Courier New' };
 const LS = { g: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, s: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* нет хранилища */ } } };

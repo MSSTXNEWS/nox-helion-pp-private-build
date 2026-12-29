@@ -1,0 +1,1073 @@
+/* NOX · h1: картинка видна, панели полупрозрачные графит (без blur), карточки с картинками, мягкий hover, адаптив */
+/* палитра: янтарь/графит; без blur; scope по body[data-page] */
+
+/* home */
+body[data-page="home"] #view { background: transparent !important; }
+body[data-page="home"] #view .panel,
+body[data-page="home"] #view aside,
+body[data-page="home"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="home"] #view .page,
+body[data-page="home"] #view .wow-cols,
+body[data-page="home"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="home"] #view .card,
+body[data-page="home"] #view .tile,
+body[data-page="home"] #view .tiles > *,
+body[data-page="home"] #view .mat-grid > *,
+body[data-page="home"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="home"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="home"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="home"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="home"] #view .card:nth-child(6n+1)::before,
+body[data-page="home"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="home"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="home"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="home"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="home"] #view .card:nth-child(6n+2)::before,
+body[data-page="home"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="home"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="home"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="home"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="home"] #view .card:nth-child(6n+3)::before,
+body[data-page="home"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="home"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="home"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="home"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="home"] #view .card:nth-child(6n+4)::before,
+body[data-page="home"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="home"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="home"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="home"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="home"] #view .card:nth-child(6n+5)::before,
+body[data-page="home"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="home"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="home"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="home"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="home"] #view .card:nth-child(6n+6)::before,
+body[data-page="home"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="home"] #view .card:hover,
+body[data-page="home"] #view .tile:hover,
+body[data-page="home"] #view .tiles > *:hover,
+body[data-page="home"] #view .mat-grid > *:hover,
+body[data-page="home"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* constructor */
+body[data-page="constructor"] #view { background: transparent !important; }
+body[data-page="constructor"] #view .panel,
+body[data-page="constructor"] #view aside,
+body[data-page="constructor"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="constructor"] #view .page,
+body[data-page="constructor"] #view .wow-cols,
+body[data-page="constructor"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="constructor"] #view .card,
+body[data-page="constructor"] #view .tile,
+body[data-page="constructor"] #view .tiles > *,
+body[data-page="constructor"] #view .mat-grid > *,
+body[data-page="constructor"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="constructor"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="constructor"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="constructor"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="constructor"] #view .card:nth-child(6n+1)::before,
+body[data-page="constructor"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="constructor"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="constructor"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="constructor"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="constructor"] #view .card:nth-child(6n+2)::before,
+body[data-page="constructor"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="constructor"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="constructor"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="constructor"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="constructor"] #view .card:nth-child(6n+3)::before,
+body[data-page="constructor"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="constructor"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="constructor"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="constructor"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="constructor"] #view .card:nth-child(6n+4)::before,
+body[data-page="constructor"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="constructor"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="constructor"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="constructor"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="constructor"] #view .card:nth-child(6n+5)::before,
+body[data-page="constructor"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="constructor"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="constructor"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="constructor"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="constructor"] #view .card:nth-child(6n+6)::before,
+body[data-page="constructor"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="constructor"] #view .card:hover,
+body[data-page="constructor"] #view .tile:hover,
+body[data-page="constructor"] #view .tiles > *:hover,
+body[data-page="constructor"] #view .mat-grid > *:hover,
+body[data-page="constructor"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* cinema */
+body[data-page="cinema"] #view { background: transparent !important; }
+body[data-page="cinema"] #view .panel,
+body[data-page="cinema"] #view aside,
+body[data-page="cinema"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="cinema"] #view .page,
+body[data-page="cinema"] #view .wow-cols,
+body[data-page="cinema"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="cinema"] #view .card,
+body[data-page="cinema"] #view .tile,
+body[data-page="cinema"] #view .tiles > *,
+body[data-page="cinema"] #view .mat-grid > *,
+body[data-page="cinema"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="cinema"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="cinema"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="cinema"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="cinema"] #view .card:nth-child(6n+1)::before,
+body[data-page="cinema"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="cinema"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="cinema"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="cinema"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="cinema"] #view .card:nth-child(6n+2)::before,
+body[data-page="cinema"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="cinema"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="cinema"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="cinema"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="cinema"] #view .card:nth-child(6n+3)::before,
+body[data-page="cinema"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="cinema"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="cinema"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="cinema"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="cinema"] #view .card:nth-child(6n+4)::before,
+body[data-page="cinema"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="cinema"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="cinema"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="cinema"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="cinema"] #view .card:nth-child(6n+5)::before,
+body[data-page="cinema"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="cinema"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="cinema"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="cinema"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="cinema"] #view .card:nth-child(6n+6)::before,
+body[data-page="cinema"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="cinema"] #view .card:hover,
+body[data-page="cinema"] #view .tile:hover,
+body[data-page="cinema"] #view .tiles > *:hover,
+body[data-page="cinema"] #view .mat-grid > *:hover,
+body[data-page="cinema"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* atelier */
+body[data-page="atelier"] #view { background: transparent !important; }
+body[data-page="atelier"] #view .panel,
+body[data-page="atelier"] #view aside,
+body[data-page="atelier"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="atelier"] #view .page,
+body[data-page="atelier"] #view .wow-cols,
+body[data-page="atelier"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="atelier"] #view .card,
+body[data-page="atelier"] #view .tile,
+body[data-page="atelier"] #view .tiles > *,
+body[data-page="atelier"] #view .mat-grid > *,
+body[data-page="atelier"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="atelier"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="atelier"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="atelier"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="atelier"] #view .card:nth-child(6n+1)::before,
+body[data-page="atelier"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="atelier"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="atelier"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="atelier"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="atelier"] #view .card:nth-child(6n+2)::before,
+body[data-page="atelier"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="atelier"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="atelier"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="atelier"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="atelier"] #view .card:nth-child(6n+3)::before,
+body[data-page="atelier"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="atelier"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="atelier"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="atelier"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="atelier"] #view .card:nth-child(6n+4)::before,
+body[data-page="atelier"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="atelier"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="atelier"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="atelier"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="atelier"] #view .card:nth-child(6n+5)::before,
+body[data-page="atelier"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="atelier"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="atelier"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="atelier"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="atelier"] #view .card:nth-child(6n+6)::before,
+body[data-page="atelier"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="atelier"] #view .card:hover,
+body[data-page="atelier"] #view .tile:hover,
+body[data-page="atelier"] #view .tiles > *:hover,
+body[data-page="atelier"] #view .mat-grid > *:hover,
+body[data-page="atelier"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* advisors */
+body[data-page="advisors"] #view { background: transparent !important; }
+body[data-page="advisors"] #view .panel,
+body[data-page="advisors"] #view aside,
+body[data-page="advisors"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="advisors"] #view .page,
+body[data-page="advisors"] #view .wow-cols,
+body[data-page="advisors"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="advisors"] #view .card,
+body[data-page="advisors"] #view .tile,
+body[data-page="advisors"] #view .tiles > *,
+body[data-page="advisors"] #view .mat-grid > *,
+body[data-page="advisors"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="advisors"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="advisors"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="advisors"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="advisors"] #view .card:nth-child(6n+1)::before,
+body[data-page="advisors"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="advisors"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="advisors"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="advisors"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="advisors"] #view .card:nth-child(6n+2)::before,
+body[data-page="advisors"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="advisors"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="advisors"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="advisors"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="advisors"] #view .card:nth-child(6n+3)::before,
+body[data-page="advisors"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="advisors"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="advisors"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="advisors"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="advisors"] #view .card:nth-child(6n+4)::before,
+body[data-page="advisors"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="advisors"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="advisors"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="advisors"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="advisors"] #view .card:nth-child(6n+5)::before,
+body[data-page="advisors"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="advisors"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="advisors"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="advisors"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="advisors"] #view .card:nth-child(6n+6)::before,
+body[data-page="advisors"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="advisors"] #view .card:hover,
+body[data-page="advisors"] #view .tile:hover,
+body[data-page="advisors"] #view .tiles > *:hover,
+body[data-page="advisors"] #view .mat-grid > *:hover,
+body[data-page="advisors"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* scene */
+body[data-page="scene"] #view { background: transparent !important; }
+body[data-page="scene"] #view .panel,
+body[data-page="scene"] #view aside,
+body[data-page="scene"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="scene"] #view .page,
+body[data-page="scene"] #view .wow-cols,
+body[data-page="scene"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="scene"] #view .card,
+body[data-page="scene"] #view .tile,
+body[data-page="scene"] #view .tiles > *,
+body[data-page="scene"] #view .mat-grid > *,
+body[data-page="scene"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="scene"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="scene"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="scene"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="scene"] #view .card:nth-child(6n+1)::before,
+body[data-page="scene"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="scene"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="scene"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="scene"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="scene"] #view .card:nth-child(6n+2)::before,
+body[data-page="scene"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="scene"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="scene"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="scene"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="scene"] #view .card:nth-child(6n+3)::before,
+body[data-page="scene"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="scene"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="scene"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="scene"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="scene"] #view .card:nth-child(6n+4)::before,
+body[data-page="scene"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="scene"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="scene"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="scene"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="scene"] #view .card:nth-child(6n+5)::before,
+body[data-page="scene"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="scene"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="scene"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="scene"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="scene"] #view .card:nth-child(6n+6)::before,
+body[data-page="scene"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="scene"] #view .card:hover,
+body[data-page="scene"] #view .tile:hover,
+body[data-page="scene"] #view .tiles > *:hover,
+body[data-page="scene"] #view .mat-grid > *:hover,
+body[data-page="scene"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* effects */
+body[data-page="effects"] #view { background: transparent !important; }
+body[data-page="effects"] #view .panel,
+body[data-page="effects"] #view aside,
+body[data-page="effects"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="effects"] #view .page,
+body[data-page="effects"] #view .wow-cols,
+body[data-page="effects"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="effects"] #view .card,
+body[data-page="effects"] #view .tile,
+body[data-page="effects"] #view .tiles > *,
+body[data-page="effects"] #view .mat-grid > *,
+body[data-page="effects"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="effects"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="effects"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="effects"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="effects"] #view .card:nth-child(6n+1)::before,
+body[data-page="effects"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="effects"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="effects"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="effects"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="effects"] #view .card:nth-child(6n+2)::before,
+body[data-page="effects"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="effects"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="effects"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="effects"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="effects"] #view .card:nth-child(6n+3)::before,
+body[data-page="effects"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="effects"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="effects"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="effects"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="effects"] #view .card:nth-child(6n+4)::before,
+body[data-page="effects"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="effects"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="effects"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="effects"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="effects"] #view .card:nth-child(6n+5)::before,
+body[data-page="effects"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="effects"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="effects"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="effects"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="effects"] #view .card:nth-child(6n+6)::before,
+body[data-page="effects"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="effects"] #view .card:hover,
+body[data-page="effects"] #view .tile:hover,
+body[data-page="effects"] #view .tiles > *:hover,
+body[data-page="effects"] #view .mat-grid > *:hover,
+body[data-page="effects"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* downloads */
+body[data-page="downloads"] #view { background: transparent !important; }
+body[data-page="downloads"] #view .panel,
+body[data-page="downloads"] #view aside,
+body[data-page="downloads"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="downloads"] #view .page,
+body[data-page="downloads"] #view .wow-cols,
+body[data-page="downloads"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="downloads"] #view .card,
+body[data-page="downloads"] #view .tile,
+body[data-page="downloads"] #view .tiles > *,
+body[data-page="downloads"] #view .mat-grid > *,
+body[data-page="downloads"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="downloads"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="downloads"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="downloads"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="downloads"] #view .card:nth-child(6n+1)::before,
+body[data-page="downloads"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="downloads"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="downloads"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="downloads"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="downloads"] #view .card:nth-child(6n+2)::before,
+body[data-page="downloads"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="downloads"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="downloads"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="downloads"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="downloads"] #view .card:nth-child(6n+3)::before,
+body[data-page="downloads"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="downloads"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="downloads"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="downloads"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="downloads"] #view .card:nth-child(6n+4)::before,
+body[data-page="downloads"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="downloads"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="downloads"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="downloads"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="downloads"] #view .card:nth-child(6n+5)::before,
+body[data-page="downloads"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="downloads"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="downloads"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="downloads"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="downloads"] #view .card:nth-child(6n+6)::before,
+body[data-page="downloads"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="downloads"] #view .card:hover,
+body[data-page="downloads"] #view .tile:hover,
+body[data-page="downloads"] #view .tiles > *:hover,
+body[data-page="downloads"] #view .mat-grid > *:hover,
+body[data-page="downloads"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* install */
+body[data-page="install"] #view { background: transparent !important; }
+body[data-page="install"] #view .panel,
+body[data-page="install"] #view aside,
+body[data-page="install"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="install"] #view .page,
+body[data-page="install"] #view .wow-cols,
+body[data-page="install"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="install"] #view .card,
+body[data-page="install"] #view .tile,
+body[data-page="install"] #view .tiles > *,
+body[data-page="install"] #view .mat-grid > *,
+body[data-page="install"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="install"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="install"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="install"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="install"] #view .card:nth-child(6n+1)::before,
+body[data-page="install"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="install"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="install"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="install"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="install"] #view .card:nth-child(6n+2)::before,
+body[data-page="install"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="install"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="install"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="install"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="install"] #view .card:nth-child(6n+3)::before,
+body[data-page="install"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="install"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="install"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="install"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="install"] #view .card:nth-child(6n+4)::before,
+body[data-page="install"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="install"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="install"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="install"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="install"] #view .card:nth-child(6n+5)::before,
+body[data-page="install"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="install"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="install"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="install"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="install"] #view .card:nth-child(6n+6)::before,
+body[data-page="install"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="install"] #view .card:hover,
+body[data-page="install"] #view .tile:hover,
+body[data-page="install"] #view .tiles > *:hover,
+body[data-page="install"] #view .mat-grid > *:hover,
+body[data-page="install"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* world */
+body[data-page="world"] #view { background: transparent !important; }
+body[data-page="world"] #view .panel,
+body[data-page="world"] #view aside,
+body[data-page="world"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="world"] #view .page,
+body[data-page="world"] #view .wow-cols,
+body[data-page="world"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="world"] #view .card,
+body[data-page="world"] #view .tile,
+body[data-page="world"] #view .tiles > *,
+body[data-page="world"] #view .mat-grid > *,
+body[data-page="world"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="world"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="world"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="world"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="world"] #view .card:nth-child(6n+1)::before,
+body[data-page="world"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="world"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="world"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="world"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="world"] #view .card:nth-child(6n+2)::before,
+body[data-page="world"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="world"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="world"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="world"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="world"] #view .card:nth-child(6n+3)::before,
+body[data-page="world"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="world"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="world"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="world"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="world"] #view .card:nth-child(6n+4)::before,
+body[data-page="world"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="world"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="world"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="world"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="world"] #view .card:nth-child(6n+5)::before,
+body[data-page="world"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="world"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="world"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="world"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="world"] #view .card:nth-child(6n+6)::before,
+body[data-page="world"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="world"] #view .card:hover,
+body[data-page="world"] #view .tile:hover,
+body[data-page="world"] #view .tiles > *:hover,
+body[data-page="world"] #view .mat-grid > *:hover,
+body[data-page="world"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* atlas */
+body[data-page="atlas"] #view { background: transparent !important; }
+body[data-page="atlas"] #view .panel,
+body[data-page="atlas"] #view aside,
+body[data-page="atlas"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="atlas"] #view .page,
+body[data-page="atlas"] #view .wow-cols,
+body[data-page="atlas"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="atlas"] #view .card,
+body[data-page="atlas"] #view .tile,
+body[data-page="atlas"] #view .tiles > *,
+body[data-page="atlas"] #view .mat-grid > *,
+body[data-page="atlas"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="atlas"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="atlas"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="atlas"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="atlas"] #view .card:nth-child(6n+1)::before,
+body[data-page="atlas"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="atlas"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="atlas"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="atlas"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="atlas"] #view .card:nth-child(6n+2)::before,
+body[data-page="atlas"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="atlas"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="atlas"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="atlas"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="atlas"] #view .card:nth-child(6n+3)::before,
+body[data-page="atlas"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="atlas"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="atlas"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="atlas"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="atlas"] #view .card:nth-child(6n+4)::before,
+body[data-page="atlas"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="atlas"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="atlas"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="atlas"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="atlas"] #view .card:nth-child(6n+5)::before,
+body[data-page="atlas"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="atlas"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="atlas"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="atlas"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="atlas"] #view .card:nth-child(6n+6)::before,
+body[data-page="atlas"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="atlas"] #view .card:hover,
+body[data-page="atlas"] #view .tile:hover,
+body[data-page="atlas"] #view .tiles > *:hover,
+body[data-page="atlas"] #view .mat-grid > *:hover,
+body[data-page="atlas"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* skills */
+body[data-page="skills"] #view { background: transparent !important; }
+body[data-page="skills"] #view .panel,
+body[data-page="skills"] #view aside,
+body[data-page="skills"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="skills"] #view .page,
+body[data-page="skills"] #view .wow-cols,
+body[data-page="skills"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="skills"] #view .card,
+body[data-page="skills"] #view .tile,
+body[data-page="skills"] #view .tiles > *,
+body[data-page="skills"] #view .mat-grid > *,
+body[data-page="skills"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="skills"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="skills"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="skills"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="skills"] #view .card:nth-child(6n+1)::before,
+body[data-page="skills"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="skills"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="skills"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="skills"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="skills"] #view .card:nth-child(6n+2)::before,
+body[data-page="skills"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="skills"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="skills"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="skills"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="skills"] #view .card:nth-child(6n+3)::before,
+body[data-page="skills"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="skills"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="skills"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="skills"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="skills"] #view .card:nth-child(6n+4)::before,
+body[data-page="skills"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="skills"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="skills"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="skills"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="skills"] #view .card:nth-child(6n+5)::before,
+body[data-page="skills"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="skills"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="skills"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="skills"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="skills"] #view .card:nth-child(6n+6)::before,
+body[data-page="skills"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="skills"] #view .card:hover,
+body[data-page="skills"] #view .tile:hover,
+body[data-page="skills"] #view .tiles > *:hover,
+body[data-page="skills"] #view .mat-grid > *:hover,
+body[data-page="skills"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* inbox */
+body[data-page="inbox"] #view { background: transparent !important; }
+body[data-page="inbox"] #view .panel,
+body[data-page="inbox"] #view aside,
+body[data-page="inbox"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="inbox"] #view .page,
+body[data-page="inbox"] #view .wow-cols,
+body[data-page="inbox"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="inbox"] #view .card,
+body[data-page="inbox"] #view .tile,
+body[data-page="inbox"] #view .tiles > *,
+body[data-page="inbox"] #view .mat-grid > *,
+body[data-page="inbox"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="inbox"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="inbox"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="inbox"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="inbox"] #view .card:nth-child(6n+1)::before,
+body[data-page="inbox"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="inbox"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="inbox"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="inbox"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="inbox"] #view .card:nth-child(6n+2)::before,
+body[data-page="inbox"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="inbox"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="inbox"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="inbox"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="inbox"] #view .card:nth-child(6n+3)::before,
+body[data-page="inbox"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="inbox"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="inbox"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="inbox"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="inbox"] #view .card:nth-child(6n+4)::before,
+body[data-page="inbox"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="inbox"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="inbox"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="inbox"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="inbox"] #view .card:nth-child(6n+5)::before,
+body[data-page="inbox"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="inbox"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="inbox"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="inbox"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="inbox"] #view .card:nth-child(6n+6)::before,
+body[data-page="inbox"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="inbox"] #view .card:hover,
+body[data-page="inbox"] #view .tile:hover,
+body[data-page="inbox"] #view .tiles > *:hover,
+body[data-page="inbox"] #view .mat-grid > *:hover,
+body[data-page="inbox"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* search */
+body[data-page="search"] #view { background: transparent !important; }
+body[data-page="search"] #view .panel,
+body[data-page="search"] #view aside,
+body[data-page="search"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="search"] #view .page,
+body[data-page="search"] #view .wow-cols,
+body[data-page="search"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="search"] #view .card,
+body[data-page="search"] #view .tile,
+body[data-page="search"] #view .tiles > *,
+body[data-page="search"] #view .mat-grid > *,
+body[data-page="search"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="search"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="search"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="search"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="search"] #view .card:nth-child(6n+1)::before,
+body[data-page="search"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="search"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="search"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="search"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="search"] #view .card:nth-child(6n+2)::before,
+body[data-page="search"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="search"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="search"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="search"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="search"] #view .card:nth-child(6n+3)::before,
+body[data-page="search"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="search"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="search"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="search"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="search"] #view .card:nth-child(6n+4)::before,
+body[data-page="search"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="search"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="search"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="search"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="search"] #view .card:nth-child(6n+5)::before,
+body[data-page="search"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="search"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="search"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="search"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="search"] #view .card:nth-child(6n+6)::before,
+body[data-page="search"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="search"] #view .card:hover,
+body[data-page="search"] #view .tile:hover,
+body[data-page="search"] #view .tiles > *:hover,
+body[data-page="search"] #view .mat-grid > *:hover,
+body[data-page="search"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* favorites */
+body[data-page="favorites"] #view { background: transparent !important; }
+body[data-page="favorites"] #view .panel,
+body[data-page="favorites"] #view aside,
+body[data-page="favorites"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="favorites"] #view .page,
+body[data-page="favorites"] #view .wow-cols,
+body[data-page="favorites"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="favorites"] #view .card,
+body[data-page="favorites"] #view .tile,
+body[data-page="favorites"] #view .tiles > *,
+body[data-page="favorites"] #view .mat-grid > *,
+body[data-page="favorites"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="favorites"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="favorites"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="favorites"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="favorites"] #view .card:nth-child(6n+1)::before,
+body[data-page="favorites"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="favorites"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="favorites"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="favorites"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="favorites"] #view .card:nth-child(6n+2)::before,
+body[data-page="favorites"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="favorites"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="favorites"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="favorites"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="favorites"] #view .card:nth-child(6n+3)::before,
+body[data-page="favorites"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="favorites"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="favorites"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="favorites"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="favorites"] #view .card:nth-child(6n+4)::before,
+body[data-page="favorites"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="favorites"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="favorites"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="favorites"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="favorites"] #view .card:nth-child(6n+5)::before,
+body[data-page="favorites"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="favorites"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="favorites"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="favorites"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="favorites"] #view .card:nth-child(6n+6)::before,
+body[data-page="favorites"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="favorites"] #view .card:hover,
+body[data-page="favorites"] #view .tile:hover,
+body[data-page="favorites"] #view .tiles > *:hover,
+body[data-page="favorites"] #view .mat-grid > *:hover,
+body[data-page="favorites"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* events */
+body[data-page="events"] #view { background: transparent !important; }
+body[data-page="events"] #view .panel,
+body[data-page="events"] #view aside,
+body[data-page="events"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="events"] #view .page,
+body[data-page="events"] #view .wow-cols,
+body[data-page="events"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="events"] #view .card,
+body[data-page="events"] #view .tile,
+body[data-page="events"] #view .tiles > *,
+body[data-page="events"] #view .mat-grid > *,
+body[data-page="events"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="events"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="events"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="events"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="events"] #view .card:nth-child(6n+1)::before,
+body[data-page="events"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="events"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="events"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="events"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="events"] #view .card:nth-child(6n+2)::before,
+body[data-page="events"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="events"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="events"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="events"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="events"] #view .card:nth-child(6n+3)::before,
+body[data-page="events"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="events"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="events"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="events"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="events"] #view .card:nth-child(6n+4)::before,
+body[data-page="events"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="events"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="events"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="events"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="events"] #view .card:nth-child(6n+5)::before,
+body[data-page="events"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="events"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="events"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="events"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="events"] #view .card:nth-child(6n+6)::before,
+body[data-page="events"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="events"] #view .card:hover,
+body[data-page="events"] #view .tile:hover,
+body[data-page="events"] #view .tiles > *:hover,
+body[data-page="events"] #view .mat-grid > *:hover,
+body[data-page="events"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* system */
+body[data-page="system"] #view { background: transparent !important; }
+body[data-page="system"] #view .panel,
+body[data-page="system"] #view aside,
+body[data-page="system"] #view section {
+  background: rgb(18 16 14 / .34) !important;
+   
+  border-color: rgb(255 176 96 / .2) !important;
+}
+body[data-page="system"] #view .page,
+body[data-page="system"] #view .wow-cols,
+body[data-page="system"] #view .cb { max-width: 100%; min-width: 0; }
+body[data-page="system"] #view .card,
+body[data-page="system"] #view .tile,
+body[data-page="system"] #view .tiles > *,
+body[data-page="system"] #view .mat-grid > *,
+body[data-page="system"] #view .cards > * {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: transparent !important;
+  border-color: rgb(255 176 96 / .22) !important;
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+body[data-page="system"] #view .tiles > *:nth-child(6n+1)::before,
+body[data-page="system"] #view .mat-grid > *:nth-child(6n+1)::before,
+body[data-page="system"] #view .cards > *:nth-child(6n+1)::before,
+body[data-page="system"] #view .card:nth-child(6n+1)::before,
+body[data-page="system"] #view .tile:nth-child(6n+1)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/bridge.webp") center / cover no-repeat; }
+body[data-page="system"] #view .tiles > *:nth-child(6n+2)::before,
+body[data-page="system"] #view .mat-grid > *:nth-child(6n+2)::before,
+body[data-page="system"] #view .cards > *:nth-child(6n+2)::before,
+body[data-page="system"] #view .card:nth-child(6n+2)::before,
+body[data-page="system"] #view .tile:nth-child(6n+2)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/spire.webp") center / cover no-repeat; }
+body[data-page="system"] #view .tiles > *:nth-child(6n+3)::before,
+body[data-page="system"] #view .mat-grid > *:nth-child(6n+3)::before,
+body[data-page="system"] #view .cards > *:nth-child(6n+3)::before,
+body[data-page="system"] #view .card:nth-child(6n+3)::before,
+body[data-page="system"] #view .tile:nth-child(6n+3)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/studio.webp") center / cover no-repeat; }
+body[data-page="system"] #view .tiles > *:nth-child(6n+4)::before,
+body[data-page="system"] #view .mat-grid > *:nth-child(6n+4)::before,
+body[data-page="system"] #view .cards > *:nth-child(6n+4)::before,
+body[data-page="system"] #view .card:nth-child(6n+4)::before,
+body[data-page="system"] #view .tile:nth-child(6n+4)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/rings.webp") center / cover no-repeat; }
+body[data-page="system"] #view .tiles > *:nth-child(6n+5)::before,
+body[data-page="system"] #view .mat-grid > *:nth-child(6n+5)::before,
+body[data-page="system"] #view .cards > *:nth-child(6n+5)::before,
+body[data-page="system"] #view .card:nth-child(6n+5)::before,
+body[data-page="system"] #view .tile:nth-child(6n+5)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/forge.webp") center / cover no-repeat; }
+body[data-page="system"] #view .tiles > *:nth-child(6n+6)::before,
+body[data-page="system"] #view .mat-grid > *:nth-child(6n+6)::before,
+body[data-page="system"] #view .cards > *:nth-child(6n+6)::before,
+body[data-page="system"] #view .card:nth-child(6n+6)::before,
+body[data-page="system"] #view .tile:nth-child(6n+6)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgb(14 11 9 / .3), rgb(14 11 9 / .86)), url("../../vendor/pics/throne.webp") center / cover no-repeat; }
+body[data-page="system"] #view .card:hover,
+body[data-page="system"] #view .tile:hover,
+body[data-page="system"] #view .tiles > *:hover,
+body[data-page="system"] #view .mat-grid > *:hover,
+body[data-page="system"] #view .cards > *:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 176 96 / .6) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .38);
+}
+
+/* адаптив: телефон 390px — без горизонтального переполнения, колонки в столбик */
+@media (max-width: 640px) {
+  body[data-page] #view { overflow-x: hidden; }
+  body[data-page] #view .wow-cols { display: flex !important; flex-direction: column !important; }
+  body[data-page] #view .wow-cols > * { width: 100% !important; min-width: 0 !important; }
+  body[data-page] #view .tiles, body[data-page] #view .mat-grid, body[data-page] #view .cards {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important; }
+  body[data-page] #view img, body[data-page] #view video, body[data-page] #view canvas,
+  body[data-page] #view table, body[data-page] #view pre, body[data-page] #view svg { max-width: 100%; }
+  body[data-page] #view .panel { padding-left: 12px !important; padding-right: 12px !important; }
+}
+/* движение: мягко, без рывков; при reduce — без анимации */
+@media (prefers-reduced-motion: reduce) {
+  body[data-page] #view .tile, body[data-page] #view .card, body[data-page] #view .tiles > *, body[data-page] #view .mat-grid > * { transition: none !important; transform: none !important; }
+}
+

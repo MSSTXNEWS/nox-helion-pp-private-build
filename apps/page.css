@@ -1,8 +1,37 @@
-/* общий стиль своих тонких страниц: Дюна, светлое стекло */
-*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{padding:16px 20px 90px;background:radial-gradient(120% 80% at 85% 0,#f7c99a 0,#f3e6d6 45%,#eadbc7 100%) fixed;color:#2a1812;font:15px/1.45 system-ui,sans-serif}
+/* общий стиль своих тонких страниц: Дюна, тёмное стекло (референсы владельца). P-09: 6 форм карточек, кнопки 6 видов, движение */
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{padding:16px 20px 90px;background:radial-gradient(120% 80% at 85% 0,#3a1e0e 0,#160e0c 45%,#090605 100%) fixed;color:#f3e9dc;color-scheme:dark;font:15px/1.45 "Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif}
 h1{font:600 26px Georgia,serif;margin:0 0 12px}h2{font:600 17px Georgia,serif;margin:0 0 8px}
-.box{background:rgba(255,251,245,.72);border:1px solid rgba(140,70,30,.22);border-radius:16px;padding:14px;backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(90,40,10,.1);margin-bottom:14px}
+/* карточка: тёплое стекло, верхняя кромка янтарь .2, форма по порядку (6 видов, цикл) */
+.box{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(46,29,19,.72),rgba(13,8,7,.88));border:1px solid rgba(222,170,110,.24);border-radius:28px 8px 28px 8px;padding:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(232,162,84,.2),0 8px 24px rgba(0,0,0,.35);margin-bottom:14px;animation:nxFloat 9s ease-in-out infinite;will-change:transform}
+/* блик: конический луч, движется transform+opacity */
+.box::after{content:"";position:absolute;inset:-30% -60%;pointer-events:none;background:conic-gradient(from 200deg at 50% 50%,transparent 0deg,rgba(232,162,84,.16) 18deg,transparent 40deg,transparent 360deg);opacity:0;animation:nxGlare 12s ease-in-out infinite}
+.box:nth-child(6n+2){border-radius:8px 30px 8px 30px;animation-duration:11s}.box:nth-child(6n+2)::after{animation-duration:17s}
+.box:nth-child(6n+3){border-radius:8px 8px 34px 34px;animation-duration:8s}.box:nth-child(6n+3)::after{animation-duration:9s}
+.box:nth-child(6n+4){border-radius:34px 34px 8px 8px;animation-duration:13s}.box:nth-child(6n+4)::after{animation-duration:21s}
+.box:nth-child(6n+5){border-radius:4px 40px 4px 4px;animation-duration:10s}.box:nth-child(6n+5)::after{animation-duration:15s}
+.box:nth-child(6n+6){border-radius:22px;animation-duration:7s}.box:nth-child(6n+6)::after{animation-duration:11s}
+@keyframes nxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes nxGlare{0%{opacity:0;transform:translateX(-45%) rotate(0)}15%{opacity:1}55%{opacity:0;transform:translateX(45%) rotate(0)}100%{opacity:0;transform:translateX(45%)}}
+/* hover и кнопка STOP останавливают движение */
+.box:hover,.box:hover::after,html.nx-still .box,html.nx-still .box::after{animation-play-state:paused}
 .row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1 1 280px;min-width:0}
-input,textarea,button{font:inherit;color:inherit;border:1px solid #cfae8c;border-radius:10px;background:#fffaf4;padding:8px 12px}
-textarea{width:100%;height:190px;resize:vertical}button{cursor:pointer;background:#b4451a;border-color:#b4451a;color:#fff6ec}
-.num{font:600 28px Georgia,serif}.muted{color:#7a5a4c;font-size:13px}.up{color:#2d7a3a}.down{color:#b32d1e}
+input,textarea,button{font:inherit;color:inherit;border:1px solid rgba(222,170,110,.24);border-radius:10px;background:#1d1411;padding:8px 12px;max-width:100%}
+textarea{width:100%;height:190px;resize:vertical}
+/* кнопки: 6 видов. Обычная (по умолчанию) — тёплое стекло, светлый текст */
+button{cursor:pointer;background:linear-gradient(160deg,rgba(46,29,19,.72),rgba(13,8,7,.88));color:#f3e9dc;transition:transform .2s ease,opacity .2s ease}
+button:hover{transform:translateY(-1px)}button:focus-visible{outline:2px solid #e8a254;outline-offset:2px}
+/* главная — градиент янтарь→медь, 44 px, одна на экран */
+button.nx-main{min-height:44px;background:linear-gradient(135deg,#e8a254,#b35d1f);border-color:transparent;color:#140d09;font-weight:600}
+/* вкладка меню: заглавные 12–13 px, черта снизу у активной */
+button.nx-tab{background:none;border:0;border-radius:0;border-bottom:2px solid transparent;padding:8px 6px;text-transform:uppercase;font-size:12px;letter-spacing:.06em;color:#d8c3a5}
+button.nx-tab.active,button.nx-tab[aria-selected=true]{border-bottom-color:#e8a254;color:#f3e9dc}
+/* значок: 44×44, подпись и подсказка через title */
+button.nx-ico{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+/* опасная (STOP): красная, видна всегда */
+button.nx-stop{background:#b3201c;border-color:#b3201c;color:#fff6ec;font-weight:700}
+/* плитка: картинка + подпись; при фокусе рамка и увеличение 1.04 */
+button.nx-tile{padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center;border-radius:6px}
+button.nx-tile:focus-visible,button.nx-tile:focus{transform:scale(1.04);border-color:#e8a254}
+.num{font:600 28px Georgia,serif}.muted{color:#b9a28c;font-size:13px}.up{color:#d9b56a}.down{color:#ff8a75}
+/* Без движения: prefers-reduced-motion выключает анимации, кнопки без подъёма */
+@media (prefers-reduced-motion:reduce){.box,.box::after{animation:none!important}button,button:hover,button.nx-tile:focus{transition:none!important;transform:none!important}}

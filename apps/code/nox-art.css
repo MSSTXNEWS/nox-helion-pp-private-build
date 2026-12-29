@@ -1,0 +1,3 @@
+/* NOX: картинка с вуалью за пустой областью редактора; цвета кода не меняем, фон редактора прозрачный */
+body.nx-p-code #editor{background:linear-gradient(180deg,rgba(12,10,9,.66),rgba(12,10,9,.86)),url("../../vendor/pics/code.webp") center/cover no-repeat!important}
+body.nx-p-code .monaco-editor,body.nx-p-code .monaco-editor .margin,body.nx-p-code .monaco-editor-background,body.nx-p-code .monaco-editor .margin-view-overlays{background-color:transparent!important}

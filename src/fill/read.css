@@ -1,0 +1,12 @@
+/* читаемость мелкого текста поверх кадров: тёмный ореол по контуру букв (без серых плашек, без blur и cyan) */
+html body #view :is(h1, h2, label, dt, dd, td, th, small, figcaption, .dim, .p3-note, .nx-chip, .nx-b, .sfb-loc, .sfb-btn, .sfb-note, .p2-more, .page-pretitle, .card-subtitle, .datagrid-title, .alert, .badge, .avatar, .c1-btn, .h5-sub, .subheader, .text-body-subtle, .text-fg-br, .dm-st, .dm-fps, .num, span:not([class]), li.sfb-li) {
+  text-shadow: 0 1px 2px rgb(8 6 5 / .95), 0 0 6px rgb(8 6 5 / .9), 0 0 12px rgb(8 6 5 / .7);
+}
+/* светлая подпись на подложке: песочный текст, с приглушённым янтарём для вторичных */
+html body #view :is(.h5-sub, .subheader, .text-body-subtle, .card-subtitle, .datagrid-title, .dim, .sfb-note, .p3-note) { color: #efe6d8 !important; }
+/* тёмный текст на тёмном фоне кадра (чипы, бейджи, аватар, локальные кнопки): песочный текст */
+html body #view :is(.nx-chip, .nx-b, .sfb-loc, .sfb-btn, .badge, .avatar, .c1-btn, .p2-more) { color: #fbf7f0 !important; }
+/* буквы-маркеры советников (A–E, V) на круглых подложках */
+html body #view b { color: #fbf7f0; }
+/* заголовок страницы без серой плашки */
+html body #view .page-header :is(.col, [class*="col"]):has(> .page-title) { background: none !important; border: 0 !important; box-shadow: none !important; }

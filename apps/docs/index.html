@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Документы</title>
 <style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:6px;flex-wrap:wrap}#ed{position:absolute;top:44px;bottom:0;left:0;right:0;overflow:auto;padding:16px;box-sizing:border-box}.ProseMirror{min-height:100%;outline:none;max-width:800px;margin:0 auto}.ProseMirror p.is-editor-empty:first-child::before{content:attr(data-placeholder);color:#999;float:left;height:0;pointer-events:none}mark{background:#ffe066}</style></head>
-<body>
+<body class="nx-fill nx-p-docs">
 <div id="bar">
   <button data-c="bold" title="Жирный"><b>Ж</b></button><button data-c="italic" title="Курсив"><i>К</i></button>
   <button data-c="h1" title="Заголовок 1">H1</button><button data-c="h2" title="Заголовок 2">H2</button>
@@ -11,6 +11,7 @@
   <button id="save">Сохранить .html</button>
 </div>
 <div id="ed"></div>
+<script src="../rail.js"></script>
 <script type="module">
 import { Editor, StarterKit, TaskList, TaskItem, Highlight, Placeholder } from './tiptap/tiptap.js';
 const editor = new Editor({
@@ -30,6 +31,7 @@ const cmds = {
   undo: () => editor.chain().focus().undo().run(),
   redo: () => editor.chain().focus().redo().run()
 };
+window.dispatchEvent(new CustomEvent('nx:ready', { detail: editor }));
 document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => cmds[b.dataset.c]());
 document.getElementById('save').onclick = () => {
   const blob = new Blob(['<!DOCTYPE html><meta charset="utf-8">' + editor.getHTML()], { type: 'text/html' });
@@ -37,4 +39,4 @@ document.getElementById('save').onclick = () => {
   a.click();
 };
 </script>
-</body></html>
+<link rel="stylesheet" href="../dark.css"><a href="../pdf/index.html" style="position:fixed;right:10px;bottom:10px;z-index:9;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #6b4a2c;border-radius:8px;background:#24170f;color:#f2e7d8;text-decoration:none;font:14px sans-serif">Разбор PDF</a><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><link rel="stylesheet" href="../rail.css"></body></html>

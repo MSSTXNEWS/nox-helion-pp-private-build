@@ -78,7 +78,7 @@ nox-mini .mn-fab::part(base){border-radius:999px;box-shadow:var(--nox-glow);min-
 .bk-meta{display:flex;flex-direction:column;gap:3px;font-size:13px}.bk-meta b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bk-pr{height:4px;border-radius:4px;background:var(--nox-line)}.bk-pr i{display:block;height:100%;border-radius:4px;background:var(--nox-accent);transition:width .4s}
 .bk-r{display:flex;flex-direction:column;gap:8px;height:calc(100vh - 170px);min-height:420px}.bk-rh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.bk-rt{font:600 16px var(--nox-font-head)}
 .bk-body{flex:1;min-height:0;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}.bk-nav{all:unset;cursor:pointer;font-size:34px;text-align:center;color:var(--nox-text-dim);border-radius:10px;align-self:stretch;display:grid;place-items:center;min-height:var(--nox-tap)}.bk-nav:hover,.bk-nav:focus-visible{background:var(--nox-accent-soft);color:var(--nox-accent)}
-.bk-view{background:var(--s-2);border:var(--nox-edge);border-radius:var(--nox-radius);overflow:hidden;backdrop-filter:blur(var(--nox-blur));padding:6px 14px}.bk-view.bk-pdf{overflow:auto;display:flex;justify-content:center;padding:10px}.bk-pdf canvas{max-width:none;background:#fff;box-shadow:0 8px 30px #000}
+.bk-view{background:var(--s-2);border:var(--nox-edge);border-radius:var(--nox-radius);overflow:hidden;padding:6px 14px}.bk-view.bk-pdf{overflow:auto;display:flex;justify-content:center;padding:10px}.bk-pdf canvas{max-width:none;background:#fff;box-shadow:0 8px 30px #000}
 .bk-rf{display:flex;gap:12px;align-items:center}.bk-prw{flex:1}.bk-mk{display:flex;align-items:center;justify-content:space-between}
 @media (max-width:700px){.bk-body{grid-template-columns:minmax(0,1fr)}.bk-nav{display:none}.bk-r{height:calc(100vh - 210px)}}
 
@@ -123,7 +123,7 @@ nox-orb[data-s="na"] .orb-core{box-shadow:none;opacity:.6}@media (max-width:1100
   .cs-swipe{display:block}
   .cs-cols{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;gap:10px;padding-bottom:6px;scrollbar-width:thin}
   .cs-cols>*{flex:0 0 86%;scroll-snap-align:start;min-width:0}
-  .cs-verdict{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 18px -10px rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+  .cs-verdict{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 18px -10px rgba(0,0,0,.55);}
 }
 
 /* ---- Консилиум: ответ-карточки ---- */

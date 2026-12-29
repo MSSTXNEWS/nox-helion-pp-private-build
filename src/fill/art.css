@@ -1,0 +1,9 @@
+/* наша графика в блоках: кадр + тёмная вуаль для читаемости; без blur */
+html body #view [data-art="1"]{background-position:center,var(--art-pos);border-color:rgb(255 176 96/.24)}
+@media (prefers-reduced-motion:no-preference){
+  html body:not([data-nox-reduce="1"]) #view [data-art="1"]{animation-name:nx-art;animation-duration:36s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
+}
+@keyframes nx-art{to{background-position:center,50% 50%}}
+/* пауза вне экрана (art.js ставит data-art-off) и при скрытой вкладке (html[data-nx-hidden]) — кадр остаётся тем же */
+html body #view [data-art="1"][data-art-off="1"]{animation-play-state:paused}
+html[data-nx-hidden="1"] *{animation-play-state:paused!important}

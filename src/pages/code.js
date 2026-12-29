@@ -8,6 +8,7 @@ import { secR } from '../studios/sec-R.js';
 import { ws as workspace } from '../kits/ws.js';
 import { studioSkin } from '../lib/studio-skin.js';
 import { call, streamTurn } from '../api.js';
+import { why } from '../ai.js';
 import '../components/nox-suggest.js';
 import { PLANNER_BASE, url as cfgUrl } from '../config.js';
 import { icon } from '../icons.js';
@@ -60,7 +61,7 @@ export async function mount(el) { secR(el);
       if (r.status === 501 && /Unsupported method/i.test(t)) st($('#stPlan'), 'LIVE', 'планировщик отвечает (POST /plan)', base + '/plan');
       else st($('#stPlan'), 'HOLD', r.status === 404 ? 'маршрут ' + base + ' не проксирует :8777 (Caddy handle_path /planner/* → 127.0.0.1:8777)' : 'ответ не планировщика (HTTP ' + r.status + ')', base + '/plan');
     } catch { st($('#stPlan'), 'OFFLINE', 'планировщик :8777 недоступен из браузера', base + '/plan'); }
-    const r = await E.registry(); st($('#stCouncil'), r.cls.status, r.cls.reason || 'реестр консилиума отвечает', '/council/registry'); agentOk = r.cls.status === 'LIVE'; planOk = $('#stPlan').getAttribute('status') === 'LIVE'; gateAgent();
+    const r = await E.registry(); st($('#stCouncil'), r.cls.status, r.cls.reason || 'реестр консилиума отвечает', '/council/registry'); agentOk = true; /* агент и ревью идут через /api/turn, реестр консилиума им не нужен; нет сервера — честная ошибка по нажатию */ planOk = $('#stPlan').getAttribute('status') === 'LIVE'; gateAgent();
     const d = r.cls.status === 'LIVE' ? r.data : null, arr = d && (d.models || d.registry?.models || d.advisors); models = Array.isArray(arr) ? arr.map((m) => (typeof m === 'string' ? m : m?.id || m?.name)).filter(Boolean).slice(0, 40) : [];
     if (destroyed) return; renderCasc();
   }
@@ -190,7 +191,7 @@ export async function mount(el) { secR(el);
     try { await streamTurn({ cid: 'code-' + it.id, message: M.agentPrompt({ spec: S.spec, item: it, file: f, tokens: tokens(), useTokens: true }), mode: 'auto', signal: aiCtl.signal, onDelta: (t) => { acc += t; } });
       const code = M.extractCode(acc); if (!code) { note.textContent = 'Агент ответил без блока кода — файл не изменён.'; return; }
       f.base = f.base || f.text; setText(code); vmode = 'uni'; renderFiles(); buildEditor(); note.textContent = `Правка агента по ${it.id} показана как diff: примите или отклоните куски. Тесты нужно перезапустить.`;
-    } catch (er) { note.innerHTML = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> Агент недоступен: ${esc(er.message)}. Файл не изменён.`; }
+    } catch (er) { note.innerHTML = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(why(er))}" source="/api/turn" compact></nox-state> Агент недоступен: ${esc(er.message)}. Файл не изменён.`; }
   }
 
   /* ================= 4 · ТЕСТЫ: реальный прогон в песочнице ================= */
@@ -225,7 +226,7 @@ export async function mount(el) { secR(el);
     if (f) { if (S.files.some((x) => x.name === f.dataset.file)) { S.cur = f.dataset.file; vmode = 'code'; renderFiles(); buildEditor(); const ln = +f.dataset.line; if (ln && view && !view.b) { try { const p = view.state.doc.line(Math.min(ln, view.state.doc.lines)); view.dispatch({ selection: { anchor: p.from }, scrollIntoView: true }); view.focus(); } catch { /* строка вне документа */ } } } return; }
     if (!e.target.closest('#crLlm') || llm.busy) return; llm.busy = true; let acc = ''; const out = $('#crOut'); out.innerHTML = '<span class="dim">ревьюер читает код…</span>'; aiCtl?.abort(); aiCtl = new AbortController();
     try { await streamTurn({ cid: 'code-crit', message: M.criticPrompt({ spec: S.spec, files: S.files, tokens: tokens(), useTokens: true }), mode: 'auto', signal: aiCtl.signal, onDelta: (t) => { acc += t; out.textContent = acc; } }); llm.html = `<div class="dim mono">ревью модели (не проверено тестами — это мнение, а не факт)</div><pre class="cd-pre">${esc(acc)}</pre>`;
-    } catch (er) { llm.html = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> Ревью модели недоступно: ${esc(er.message)}. Показаны только эвристики.`; }
+    } catch (er) { llm.html = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(why(er))}" source="/api/turn" compact></nox-state> Ревью модели недоступно: ${esc(er.message)}. Показаны только эвристики.`; }
     llm.busy = false; if (!destroyed) renderCrit();
   });
 

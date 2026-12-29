@@ -1,0 +1,90 @@
+/* h5 · HUD: янтарь и графит, без синего и бирюзы, без размытия */
+.h5 {
+  --h5-amb: #e0a04a; --h5-amb-hi: #f3c77a; --h5-gra: #2b2a28; --h5-gra2: #3d3a36;
+  --h5-dim: #9a8b74; --h5-ink: #f1e6d2; --h5-panel: rgb(22 19 16 / .74);
+  position: relative; z-index: 1; margin: 12px auto 16px; max-width: 1200px; padding: 0 12px;
+  color: var(--h5-ink); font-family: inherit; box-sizing: border-box;
+}
+.h5 *, .h5 *::before, .h5 *::after { box-sizing: border-box; }
+.h5-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 8px 14px;
+  border: 1px solid var(--h5-gra2); border-left: 3px solid var(--h5-amb); background: var(--h5-panel); }
+.h5-time { font: 600 clamp(30px, 5vw, 46px)/1 ui-monospace, "SFMono-Regular", Menlo, monospace; letter-spacing: .04em; color: var(--h5-amb-hi);
+  font-variant-numeric: tabular-nums; }
+.h5-date { font-size: 14px; color: var(--h5-ink); margin-top: 4px; text-transform: capitalize; }
+.h5-sub { font: 10px/1.2 ui-monospace, Menlo, monospace; color: var(--h5-dim); letter-spacing: .12em; margin-top: 4px; }
+.h5-chip { font: 11px ui-monospace, Menlo, monospace; color: var(--h5-amb); border: 1px solid var(--h5-amb); padding: 3px 8px; white-space: nowrap; }
+
+.h5-rings { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 10px 0; }
+.h5-ring { position: relative; display: grid; justify-items: center; align-content: center; padding: 10px 6px 8px;
+  background: var(--h5-panel); border: 1px solid var(--h5-gra2); min-height: 150px; }
+.h5-ring svg { width: 104px; height: 104px; display: block; transform: rotate(-90deg); overflow: visible; }
+.h5-ring circle { fill: none; stroke-linecap: butt; }
+.h5-trk { stroke: var(--h5-gra2); stroke-width: 7; }
+.h5-val { stroke: var(--h5-amb); stroke-width: 7; transition: stroke-dasharray 900ms cubic-bezier(.2,.7,.2,1); }
+.h5-tick { stroke: var(--h5-dim); stroke-width: 1; stroke-dasharray: 1 3; opacity: .7; }
+.h5-ring .h5-c { position: absolute; top: 10px; left: 0; right: 0; height: 104px; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; }
+.h5-ring b { display: block; font: 600 20px/1 ui-monospace, Menlo, monospace; color: var(--h5-amb-hi); font-variant-numeric: tabular-nums; }
+.h5-ring .h5-c span { font-size: 10px; color: var(--h5-dim); }
+.h5-ring small { font: 10px/1.25 ui-monospace, Menlo, monospace; color: var(--h5-dim); letter-spacing: .08em; text-align: center; margin-top: 6px; }
+.h5-na { display: block; margin-top: 3px; font: 10px ui-monospace, Menlo, monospace; color: var(--h5-dim); font-style: normal; text-align: center; }
+.h5-ring[hidden] { display: none; }
+.h5-empty .h5-val { stroke-dasharray: 0 100 !important; }
+.h5-empty .h5-trk { stroke: var(--h5-gra); stroke-dasharray: 3 5; animation: h5-spin 14s linear infinite; }
+.h5-empty .h5-tick { animation: h5-spin 6s linear infinite reverse; }
+.h5-empty b { color: var(--h5-dim); }
+
+.h5-row { display: grid; grid-template-columns: 2fr 1.4fr 1fr; gap: 10px; }
+.h5-panel { margin: 0; padding: 10px 12px; background: var(--h5-panel); border: 1px solid var(--h5-gra2); min-width: 0; }
+.h5-panel figcaption { font: 11px ui-monospace, Menlo, monospace; color: var(--h5-amb); letter-spacing: .08em; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+.h5-panel figcaption span { color: var(--h5-dim); }
+.h5-spark svg { width: 100%; height: 110px; display: block; overflow: hidden; }
+.h5-grid line { stroke: var(--h5-gra2); stroke-width: 1; }
+.h5-line { fill: none; stroke: var(--h5-amb); stroke-width: 2; stroke-linejoin: round; transition: all 500ms linear; }
+.h5-scan { fill: var(--h5-amb-hi); opacity: .35; animation: h5-scan 6s linear infinite; }
+@keyframes h5-scan { from { transform: translateX(0); } to { transform: translateX(298px); } }
+
+.h5-bar-wrap { display: grid; gap: 5px; min-height: 80px; }
+.h5-bar { display: grid; grid-template-columns: minmax(70px, 1fr) 2fr auto; align-items: center; gap: 8px; font: 11px ui-monospace, Menlo, monospace; }
+.h5-bar span { color: var(--h5-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h5-bar i { display: block; height: 8px; background: var(--h5-gra2); position: relative; overflow: hidden; }
+.h5-bar i::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--h); background: linear-gradient(90deg, #8a5a22, var(--h5-amb)); transition: width 800ms ease; }
+.h5-bar b { color: var(--h5-amb-hi); font-weight: 600; font-variant-numeric: tabular-nums; }
+.h5-na-line { margin: 0; font: 11px ui-monospace, Menlo, monospace; color: var(--h5-dim); }
+
+.h5-list dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; font-size: 12px; }
+.h5-list dt { color: var(--h5-dim); }
+.h5-list dd { margin: 0; color: var(--h5-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+@keyframes h5-spin { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  .h5-row { grid-template-columns: 1fr; }
+  .h5-rings { grid-template-columns: repeat(3, 1fr); }
+  .h5-ring svg { width: 84px; height: 84px; }
+  .h5-ring .h5-c { top: 10px; height: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h5 *, .h5 *::before, .h5 *::after { animation: none !important; transition: none !important; }
+}
+.h5-na[hidden]{display:none!important}
+/* ландшафт-герой, глобус, радар */
+.h5-land { margin: 10px 0; position: relative; border-top: 2px solid var(--h5-amb);
+  background: repeating-linear-gradient(90deg, rgb(224 160 74 / .06) 0 1px, transparent 1px 48px), var(--h5-panel); }
+.h5-chart { width: 100%; }
+.h5-chart-land { height: 250px; }
+.h5-chart-globe, .h5-chart-radar { height: 300px; }
+.h5-chart-globe { overflow: hidden; cursor: grab; }
+.h5-off { visibility: hidden; }
+.h5-nodata { position: absolute; left: 0; right: 0; top: 45%; margin: 0; text-align: center; font: 13px ui-monospace, Menlo, monospace; color: var(--h5-dim); pointer-events: none; }
+.h5-nodata[hidden] { display: none; }
+.h5-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+.h5-globe, .h5-radar { position: relative; }
+.h5-geo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font: 11px ui-monospace, Menlo, monospace; color: var(--h5-dim); }
+.h5-geo button { min-height: 44px; padding: 0 12px; font: inherit; color: var(--h5-amb); background: none; border: 1px solid var(--h5-amb); cursor: pointer; }
+.h5-geo button:focus-visible { outline: 3px solid var(--h5-amb-hi); outline-offset: 2px; }
+.h5-geo button[hidden] { display: none; }
+.h5-note { margin: 0; min-height: 14px; font: 11px ui-monospace, Menlo, monospace; color: var(--h5-dim); }
+@media (max-width: 760px) {
+  .h5-duo { grid-template-columns: 1fr; }
+  .h5-chart-land { height: 210px; }
+  .h5-chart-globe, .h5-chart-radar { height: 270px; }
+}

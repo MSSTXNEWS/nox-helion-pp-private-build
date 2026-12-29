@@ -2,6 +2,7 @@
    V1: локальная канбан-доска в IndexedDB (Dexie), 3 колонки, карточки создаются пользователем (ничего не выдумано), перетаскивание мышью/пальцем + те же перемещения кнопками «←/→/↑/↓» (клавиатура),
    подсветка места посадки (closest-edge), счётчики, UNDO удаления. V2: пружинная посадка (Motion), фильтр, колонка «Сервер (только чтение)» из /v7/state/act_queue только при LIVE.
    HOLD: POST /v7/act/move (квитанция move, исполняет ACT task_runner) не подключён — перемещения на сервер НЕ уходят и «выполнено на сервере» не показывается. */
+import { need } from '../lib/need.js';
 import { db, esc, uid, toastUndo, REDUCE, motion } from '../lib/db.js';
 import { call } from '../api.js';
 import '../ds2/ui.js';
@@ -35,7 +36,7 @@ export async function mount(el) {
   // monitor живёт между render(): пересоздаём только элементы, поэтому monitor кладём отдельно
   const mon = cleanups.pop();
   on($('#bdAdd'), 'click', add); on($('#bdT'), 'keydown', (e) => { if (e.key === 'Enter') add(); });
-  function add() { const t = $('#bdT').value.trim(); if (!t) return; const card = { id: uid(), title: t, note: '', ts: Date.now() }; B.cols[0].cards.push(card); $('#bdT').value = ''; persist(); render(card.id); msg('добавлено в «Очередь»'); }
+  function add() { const t = $('#bdT').value.trim(); if (!t) return need($('#bdT'), 'Введите название карточки'); const card = { id: uid(), title: t, note: '', ts: Date.now() }; B.cols[0].cards.push(card); $('#bdT').value = ''; persist(); render(card.id); msg('добавлено в «Очередь»'); }
   on($('#bdF'), 'input', () => { q = $('#bdF').value.trim().toLowerCase(); render(); });
   on($('#bdC'), 'click', (e) => { const cd = e.target.closest('.bd-card'); if (!cd) return; const id = cd.dataset.id, f = find(id); if (!f) return; const ci = B.cols.indexOf(f.c);
     if (e.target.closest('[data-rm]')) { const bak = { cid: f.c.id, i: f.i, card: f.card }; f.c.cards.splice(f.i, 1); persist(); render(); toastUndo('Карточка удалена.', () => { B.cols.find((c) => c.id === bak.cid).cards.splice(bak.i, 0, bak.card); persist(); render(bak.card.id); }); return; }

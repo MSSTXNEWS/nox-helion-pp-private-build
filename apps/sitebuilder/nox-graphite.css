@@ -1,0 +1,38 @@
+/* NOX: графитово-янтарная тема конструктора (только экран; экспорт сайта не меняется) */
+:root,body,html{
+  --gjs-main-color:#1f1a17;--gjs-primary-color:#2a221e;--gjs-secondary-color:#f1e6d6;
+  --gjs-font-color:#eadfce;--gjs-font-color-active:#ffd7a0;--gjs-tertiary-color:#4a3224;--gjs-quaternary-color:#e8a254;
+  --gjs-main-light-color:rgba(232,162,84,.12);--gjs-main-dark-color:rgba(0,0,0,.35);
+  --gjs-color-blue:#c2702f;--gjs-color-highlight:#e8a254;--gjs-color-green:#b4451a;
+}
+body,html{background:#120e0c!important;color:#eadfce!important}
+.gjs-editor,.gjs-cv-canvas{background:#120e0c!important}
+.gjs-cv-canvas{background:#120e0c!important}
+.gjs-cv-canvas-bg,.gjs-cv-canvas__frames{background:#15110e!important}
+.gjs-frame-wrapper{background:#15110e!important}
+.gjs-frame-wrapper__top,.gjs-frame-wrapper__top .gjs-badge{background:#2a1e18!important;color:#f0c890!important}
+.gjs-pn-panel,.gjs-pn-commands,.gjs-pn-options,.gjs-pn-views,.gjs-pn-devices-c,.gjs-pn-views-container{background:#1d1714!important;border-color:rgba(222,170,110,.2)!important}
+.gjs-pn-btn,.gjs-btn-prim,.gjs-pn-buttons .gjs-pn-btn{color:#eadfce!important}
+.gjs-pn-btn.gjs-pn-active,.gjs-pn-btn:hover,.gjs-btn-prim.gjs-pn-active{background:#3a2a20!important;color:#ffd7a0!important;box-shadow:none!important}
+.gjs-block-category .gjs-title,.gjs-sm-sector-title,.gjs-trait-category .gjs-title{background:#241b16!important;color:#f0c890!important;border-color:rgba(222,170,110,.2)!important}
+.gjs-block{background:#241b16!important;border-color:rgba(222,170,110,.22)!important;color:#eadfce!important;box-shadow:none!important}
+.gjs-block:hover{background:#2f2219!important;color:#ffd7a0!important;box-shadow:0 0 0 1px rgba(232,162,84,.4)!important}
+/* иконки блоков: нормальный размер вместо гигантских */
+.gjs-block{width:calc(50% - 12px);min-height:84px;padding:8px 4px;margin:6px;box-sizing:border-box}
+.gjs-block svg,.gjs-block-svg,.gjs-block__media svg{width:30px!important;height:30px!important;max-width:30px;max-height:30px}
+.gjs-block__media{margin-bottom:4px}
+.gjs-block-label{font-size:11px;line-height:1.2}
+.gjs-blocks-c{padding:0 4px}
+.gjs-sm-sector,.gjs-sm-property{background:#1d1714!important}
+.gjs-field,.gjs-field input,.gjs-field select,.gjs-field textarea{background:#241b16!important;color:#eadfce!important;border-color:rgba(222,170,110,.25)!important}
+.gjs-clm-tags .gjs-clm-tag{background:#3a2a20!important;color:#ffd7a0!important}
+.gjs-off-prv,.gjs-selected-parent,.gjs-badge{color:#f0c890}
+.gjs-badge{background:#4a3224!important}
+.gjs-offset-v,.gjs-offset-h{border-color:rgba(232,162,84,.5)!important}
+/* телефон */
+@media(max-width:700px){
+  .gjs-pn-views-container{background:#1d1714!important}
+  .gjs-block{width:calc(50% - 10px);min-height:72px;margin:5px}
+  .gjs-block svg,.gjs-block-svg,.gjs-block__media svg{width:26px!important;height:26px!important;max-width:26px;max-height:26px}
+  .gjs-blocks-c{justify-content:space-between}
+}

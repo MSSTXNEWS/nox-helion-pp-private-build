@@ -1,0 +1,125 @@
+/* NOX · приведение к референсам (REFERENCES/README). Палитра: графит, песок, янтарь. Без blur и неона. */
+
+/* ref01 «Миры и сцена»: планета-иллюминатор центром экрана, стеклянные панели по бокам, малые планеты-кнопки */
+.ref-orbit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.ref-orbit > .panel { margin: 0; min-width: 0; }
+.ref-orbit .ro-left { order: 1; } .ref-orbit .ro-core { order: 2; text-align: center; } .ref-orbit .ro-right { order: 3; }
+.ro-planet { width: min(100%, 380px, 46vh); aspect-ratio: 1; margin: 6px auto 14px; border-radius: 50%; padding: 10px; border: 1px solid rgba(232, 162, 84, .55); box-shadow: 0 0 0 10px rgba(232, 162, 84, .07), 0 0 40px rgba(232, 162, 84, .22); }
+.ro-planet i { display: block; width: 100%; height: 100%; border-radius: 50%; background: url(../../vendor/pics/home.webp) center / cover; box-shadow: inset -30px -24px 60px rgba(0, 0, 0, .75); }
+#view .ref-orbit #worlds.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+#view .ref-orbit #worlds .tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; min-width: 0; background: none !important; border: 0 !important; box-shadow: none !important; text-align: center; }
+#view .ref-orbit #worlds .tile .sw { display: block; width: 58px !important; height: 58px !important; border-radius: 50% !important; border: 2px solid rgba(232, 162, 84, .3); box-shadow: inset -10px -8px 18px rgba(0, 0, 0, .7); }
+#view .ref-orbit #worlds .tile[aria-pressed="true"] .sw { border-color: #f3c77a; box-shadow: 0 0 0 4px rgba(232, 162, 84, .3), inset -10px -8px 18px rgba(0, 0, 0, .7); }
+.ref-orbit #worlds .tile b { font-size: 12px; } .ref-orbit #worlds .tile small { font-size: 10px; opacity: .8; }
+#view .ref-orbit :is(#schemes, #colors).tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#view .ref-orbit :is(#schemes, #colors) .tile { min-width: 0; min-height: 0; padding: 8px; }
+.ref-orbit #schemes .tile small { display: none; }
+@media (max-width: 900px) { .ref-orbit { grid-template-columns: minmax(0, 1fr); } .ref-orbit .ro-core { order: 0; } }
+#view .ref-orbit #worlds .tile { background-image: none !important; min-height: 0 !important; border-radius: 0 !important; }
+#view .ref-orbit #worlds .tile .sw { display: block !important; min-height: 58px !important; max-height: 58px !important; max-width: 58px !important; width: 58px !important; clip-path: circle(50%); height: 58px !important; margin: 0 auto !important; border-radius: 50% !important; }
+#view .ref-orbit #worlds .tile::before, #view .ref-orbit #worlds .tile::after { content: none !important; }
+
+/* ref21 «Конструктор»: рейка схем · холст · правый док свойств */
+@media (min-width: 1100px) {
+  #view .gx .wow-cols { grid-template-columns: 210px minmax(0, 1fr) 280px !important; align-items: start; }
+  #view .gx .wow-cols > .gx-dock { margin: 0; min-width: 0; max-height: calc(100dvh - 80px); overflow: auto; }
+  #view .gx .gx-dock .sfb-bar { flex-direction: column; align-items: stretch; }
+}
+#view .gx .page-h h1 { line-height: 1.3; }
+
+/* ref11 + ref21 «Кинотеатр»: источник слева, экран-герой по центру, режимы в доке справа */
+@media (min-width: 1181px) {
+  #view .ws-root:has(media-controller) { display: grid !important; grid-template-columns: 250px minmax(0, 1fr) 270px !important; grid-template-areas: "h h h" "s c i" !important; grid-template-rows: auto auto !important; height: auto !important; }
+  #view .ws-root:has(media-controller) > .ws-h { grid-area: h !important; }
+  #view .ws-root:has(media-controller) > .ws-s { grid-area: s !important; max-height: none !important; }
+  #view .ws-root:has(media-controller) > .ws-c { grid-area: c !important; height: auto !important; }
+  #view .ws-root:has(media-controller) > .ws-i { grid-area: i !important; max-height: none !important; }
+}
+
+/* ref14 «пульт» (диспетчер, статус, система, железо): метрики по центру, лента и устройство — колонкой справа */
+@media (min-width: 1100px) {
+  #view .kit-t:has(> .p0-dev):has(> .page-body) { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; align-content: start; align-items: start; }
+  #view .kit-t:has(> .p0-dev):has(> .page-body) > .page-header, #view .kit-t:has(> .p0-dev) > .page-header > .container-xl { display: contents; }
+  #view .kit-t:has(> .p0-dev) > .page-header > .container-xl > .row:first-child { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+  #view .kit-t:has(> .p0-dev) > .page-header > .container-xl > .row:not(:first-child) { grid-column: 2; grid-row: 2; margin: 0; }
+  #view .kit-t:has(> .p0-dev) > .p0-dev { grid-column: 2; grid-row: 3; margin: 0; }
+  #view .kit-t:has(> .p0-dev) > .page-body { grid-column: 1; grid-row: 2 / span 3; margin: 0; min-width: 0; }
+  #view .kit-t:has(> .p0-dev) > .page-body .container-xl { padding-inline: 0; }
+  #view .kit-t:has(> .p0-dev) > .page-body :is(.col-lg-5, .col-lg-7) { width: 100%; }
+  #view .kit-t:has(> .p0-dev) .p0-dev .dm { flex-wrap: wrap; }
+}
+@media (min-width: 1100px) { #view .kit-t:not(:has(> .page-header > .container-xl > .row + .row)) > .p0-dev { grid-row: 2; } }
+#view .page.gx { padding-top: 14px; }
+
+/* ref08 «Избранное»: полки плиток (закреплённое сверху, категории — рядами) */
+#view .c1-grid:has(#fvA) { grid-template-columns: minmax(0, 1fr) !important; }
+#view #fvA .c1-bar { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+#view #fvA .c1-chip { display: flex; align-items: flex-end; min-width: 0; min-height: 88px; padding: 8px 10px; border-radius: 3px; border: 1px solid rgba(232, 162, 84, .25); background: linear-gradient(rgba(12, 9, 7, .15), rgba(12, 9, 7, .94)), url(../../vendor/pics/t/studios.webp) center / cover; color: #fbf2e4; font-weight: 600; text-align: left; white-space: normal; }
+#view #fvA .c1-chip:nth-child(5n+1) { background-image: linear-gradient(rgba(12,9,7,.15), rgba(12,9,7,.94)), url(../../vendor/pics/t/spire.webp); }
+#view #fvA .c1-chip:nth-child(5n+2) { background-image: linear-gradient(rgba(12,9,7,.15), rgba(12,9,7,.94)), url(../../vendor/pics/t/throne.webp); }
+#view #fvA .c1-chip:nth-child(5n+3) { background-image: linear-gradient(rgba(12,9,7,.15), rgba(12,9,7,.94)), url(../../vendor/pics/t/wall.webp); }
+#view #fvA .c1-chip:nth-child(5n+4) { background-image: linear-gradient(rgba(12,9,7,.15), rgba(12,9,7,.94)), url(../../vendor/pics/t/forge.webp); }
+#view #fvA .c1-chip:hover, #view #fvA .c1-chip:focus-visible { border-color: #f3c77a; }
+
+/* ref05 «Память»: список узлов слева, круглое поле графа по центру */
+#view .m05 { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 12px; }
+#view .m05-list { max-height: 60vh; overflow: auto; padding: 8px 12px; border-left: 2px solid #e0a04a; background: rgba(20, 15, 11, .88); font: 12px/1.5 ui-monospace, Menlo, monospace; }
+#view .m05-list div { padding: 4px 0; border-bottom: 1px solid rgba(232, 162, 84, .15); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view .m05-f { position: relative; height: 60vh; min-height: 340px; background: rgba(14, 11, 9, .9); border: 1px solid rgba(232, 162, 84, .3); display: grid; place-items: center; overflow: hidden; }
+#view .m05-f > svg { width: 100%; height: 100%; }
+#view .m05-f > p { position: absolute; margin: 0; padding: 10px 14px; text-align: center; background: rgba(14, 11, 9, .92); color: #d8c4a4; }
+#view .m05-f #mG { width: 100%; height: 100%; }
+@media (max-width: 760px) { #view .m05 { grid-template-columns: minmax(0, 1fr); } #view .m05-list { order: 2; max-height: 30vh; } }
+
+/* ref18 «Советники»: HUD в центре, волны слева, карточки ниже */
+#view .adv18 { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px; }
+#view .adv-w > div { padding: 8px 0; border-bottom: 1px solid rgba(232, 162, 84, .18); }
+#view .adv-w small { display: block; color: #bfa98a; }
+#view .adv-hud { position: relative; justify-self: center; width: min(420px, 100%); aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 34px, rgba(232, 162, 84, .22) 35px 36px), radial-gradient(circle, rgba(224, 160, 74, .22), rgba(14, 11, 9, .92) 68%); }
+#view .adv-hud i { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%; font-style: normal; border: 1px solid #e0a04a; background: #17110c; color: #f3d9ae; }
+#view .adv-core { left: 50%; top: 50%; width: 34%; aspect-ratio: 1; text-align: center; font-weight: 700; letter-spacing: .14em; }
+#view .adv-core small { display: block; font-weight: 400; letter-spacing: 0; color: #bfa98a; }
+#view .adv-orb { width: 46px; height: 46px; }
+#view .adv-l { grid-column: 1 / -1; }
+@media (max-width: 760px) { #view .adv18 { grid-template-columns: minmax(0, 1fr); } #view .adv-hud { order: -1; } }
+
+/* ref21 «Заметки», «Документы»: левая панель, рабочая область, правый док */
+#view .r21 { display: grid; grid-template-columns: 200px minmax(0, 1fr) 210px; gap: 12px; align-items: start; margin-top: 12px; }
+#view .r21 > .sfb-card { margin: 0; min-width: 0; }
+#view .r21 > #dcEmpty { min-height: 46vh; display: grid; place-content: center; }
+@media (max-width: 900px) { #view .r21 { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1000px) {
+  #view #ntPaneN:not([hidden]) { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 12px; align-items: start; }
+  #view #ntPaneN > * { grid-column: 1; }
+  #view #ntPaneN > section.c1-sec:first-child { grid-column: 2; grid-row: 1 / span 6; min-height: 56vh; }
+}
+
+/* ref30 «Инструменты»: вкладки вертикальной колонкой слева */
+@media (min-width: 900px) {
+  #view .sfb .ws-root > section:has(> .sfb-tabs) { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; align-content: start; }
+  #view .sfb .ws-root > section > .sfb-tabs { grid-column: 1; grid-row: 1 / span 8; flex-direction: column; flex-wrap: nowrap; align-items: stretch; align-self: start; border-left: 2px solid #e0a04a; }
+  #view .sfb .ws-root > section > :not(.sfb-tabs) { grid-column: 2; min-width: 0; }
+  #view .sfb .ws-root > section > .sfb-tabs .sfb-tab { justify-content: flex-start; text-align: left; }
+}
+
+/* ref04 «Голос»: кольца HUD вокруг сферы */
+#view .px-root .vx-orbwrap { min-height: 320px; background: radial-gradient(circle, transparent 0 96px, rgba(232, 162, 84, .5) 97px 98px, transparent 99px 118px, rgba(232, 162, 84, .22) 119px 126px, transparent 127px 148px, rgba(232, 162, 84, .35) 149px 150px, transparent 151px); }
+
+/* ref05 «Доказательства»: локальный граф первым, круглое поле */
+#view .page-body .container-xl:has(#evL) { display: flex; flex-direction: column; gap: 12px; }
+#view .page-body .container-xl:has(#evL) > section.panel:has(#evL) { order: -1; margin: 0; background-image: radial-gradient(circle at 50% 55%, transparent 0 60px, rgba(232, 162, 84, .3) 61px 62px, transparent 63px 130px, rgba(232, 162, 84, .2) 131px 132px, transparent 133px) !important; min-height: 340px; }
+
+/* ref15 «Журнал»: гистограмма и фильтр */
+#view .j15 { margin-bottom: 12px; }
+#view .j15-b { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; height: 120px; align-items: end; margin-bottom: 22px; }
+#view .j15-b i { position: relative; height: max(2px, var(--h)); background: #c98a3c; font-style: normal; }
+#view .j15-b span { position: absolute; left: 0; right: 0; top: calc(100% + 3px); text-align: center; font-size: 10px; color: #bfa98a; }
+
+/* ref21 «Книги»: левая панель действий, полка справа */
+@media (min-width: 900px) {
+  #view #shelfV:not([hidden]) { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 12px; align-content: start; }
+  #view #shelfV > .bk-bar { grid-column: 1; grid-row: 1 / span 5; flex-direction: column; flex-wrap: nowrap; align-items: stretch; align-self: start; border-left: 2px solid #e0a04a; padding: 10px; background: rgba(20, 15, 11, .88); }
+  #view #shelfV > .bk-bar > * { flex: 0 0 auto; width: 100%; }
+  #view #shelfV > :not(.bk-bar) { grid-column: 2; min-width: 0; }
+  #view #shelfV > #bkDrop { min-height: 200px; display: grid; place-content: center; }
+}

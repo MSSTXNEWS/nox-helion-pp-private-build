@@ -1,21 +1,17 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Канбан</title>
 <link rel="stylesheet" href="jkanban.min.css">
-<style>html,body{margin:0;font-family:system-ui,sans-serif}#board{padding:8px}</style></head>
-<body><div id="board"></div>
+<style>html,body{margin:0;font-family:system-ui,sans-serif}#board{padding:8px;overflow-x:auto}#add{display:flex;gap:8px;padding:8px}#add input{flex:1;min-width:0}#add input,#add button{min-height:44px;font:inherit;padding:0 12px}</style></head>
+<body class="nx-fill nx-p-kanban"><form id="add"><input id="t" placeholder="Новая карточка" aria-label="Новая карточка" autocomplete="off"><button>Добавить</button></form><div id="board"></div>
 <script src="jkanban.min.js"></script>
 <script>
-new jKanban({
-  element: '#board',
-  gutter: '10px',
-  widthBoard: '260px',
-  responsivePercentage: false,
-  dragBoards: false,
-  boards: [
-    { id: 'todo', title: 'К выполнению', item: [] },
-    { id: 'doing', title: 'В работе', item: [] },
-    { id: 'done', title: 'Готово', item: [] }
-  ]
-});
+var KEY='nox.kanban',IDS=['todo','doing','done'],T={todo:'К выполнению',doing:'В работе',done:'Готово'},saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+function esc(x){var d=document.createElement('div');d.textContent=x;return d.innerHTML}
+var k=new jKanban({element:'#board',gutter:'10px',widthBoard:'260px',responsivePercentage:false,dragBoards:false,
+  dropEl:function(){setTimeout(save,0)},
+  boards:IDS.map(function(i){return{id:i,title:T[i],item:(saved[i]||[]).map(function(x){return{title:esc(x)}})}})});
+function save(){var o={};IDS.forEach(function(i){o[i]=[].map.call(k.getBoardElements(i),function(e){return e.textContent})});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+document.getElementById('add').onsubmit=function(e){e.preventDefault();var i=document.getElementById('t'),v=i.value.trim();if(!v)return;k.addElement('todo',{title:esc(v)});i.value='';save()};
 </script>
-</body></html>
+<link rel="stylesheet" href="../dark.css"><link rel="stylesheet" href="../fill.css"></body></html>

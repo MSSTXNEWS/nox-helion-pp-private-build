@@ -108,7 +108,7 @@
   :root { --d1-solid: var(--s-1); --d1-solid-2: var(--s-2); --d1-line: var(--line); --d1-line-hi: var(--accent); --d1-r: var(--r-1); }
   /* карточки: .panel / .slab / .hm-card / .nox-card / .bd-card → solid монолит + 1px бронза */
   .panel, .slab:not(.dk-pill), .hm-card, .page .panel {
-    background: var(--d1-solid); background-image: none; backdrop-filter: none !important; -webkit-backdrop-filter: none;
+    background: var(--d1-solid); background-image: none;  
     border: 1px solid var(--d1-line) !important; border-radius: var(--d1-r) !important; box-shadow: var(--shadow-1); clip-path: none; }
   .slab:not(.dk-pill)::before, .slab:not(.dk-pill)::after { display: none !important; }
   .page .panel::after, .hud::before { display: none !important; }
@@ -128,7 +128,7 @@
   /* поля и кнопки на странице: solid, тонкая линия */
   .wow-in, .page input:not([type]), .page input[type="text"], .page input[type="search"] { background: var(--d1-solid-2) !important; border: 1px solid var(--line-strong); border-radius: var(--r-2); box-shadow: none !important; }
   .wow-in:focus, .page input:focus { border-color: var(--nox-amber); }
-  .page wa-button::part(base), .wow-bar wa-button::part(base) { background: var(--d1-solid) !important; background-image: none !important; border: 1px solid var(--d1-line) !important; border-radius: 6px !important; box-shadow: none !important; backdrop-filter: none !important; transform: none !important; filter: none !important; }
+  .page wa-button::part(base), .wow-bar wa-button::part(base) { background: var(--d1-solid) !important; background-image: none !important; border: 1px solid var(--d1-line) !important; border-radius: 6px !important; box-shadow: none !important;  transform: none !important; filter: none !important; }
   .page wa-button[variant="brand"]::part(base) { background: var(--accent-fill) !important; color: var(--on-accent) !important; border-color: var(--accent-fill) !important; }
   .page wa-button:hover::part(base) { border-color: var(--d1-line-hi) !important; }
 
@@ -179,12 +179,12 @@
   .grid-stack.panel { background: transparent !important; border-style: dashed !important; }
 
   /* ЦЕНТР ЧАТА: только слои поверх — колонка и сообщения на solid, без блюра и скобок */
-  nox-chat .col { background: var(--d1-solid); backdrop-filter: none; border: 1px solid var(--d1-line); border-radius: var(--d1-r); box-shadow: none; }
+  nox-chat .col { background: var(--d1-solid);  border: 1px solid var(--d1-line); border-radius: var(--d1-r); box-shadow: none; }
   nox-chat .col::after { display: none; }
   nox-chat .empty::before { box-shadow: none; }
 
   /* МОБИЛКА */
-  .mb-tabs { background: var(--bar-bg); backdrop-filter: none; border-top: 1px solid var(--d1-line); box-shadow: none; }
+  .mb-tabs { background: var(--bar-bg);  border-top: 1px solid var(--d1-line); box-shadow: none; }
   .mb-orb { box-shadow: none; }
   .mb-t[aria-current="page"]::before { box-shadow: none; background: var(--nox-amber); }
   @media (max-width: 700px) {

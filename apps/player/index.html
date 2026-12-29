@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Кинотеатр</title>
+<script src="../../vendor/media-chrome/media-chrome.iife.js"></script>
+<style>html,body{margin:0;height:100%;background:#0c0806;color:#f2e7d8;font:14px sans-serif}body{display:flex;flex-direction:column}
+media-controller{flex:1;width:100%;min-height:0;background:#000;--media-primary-color:#ffd9a6;--media-secondary-color:rgba(24,15,10,.9);--media-range-bar-color:#c7803c;--media-control-hover-background:#3a271a}
+video{width:100%;height:100%;object-fit:contain}
+.bar{display:flex;gap:8px;align-items:center;padding:8px;flex-wrap:wrap}.bar label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #6b4a2c;border-radius:8px;cursor:pointer;background:#24170f}
+.bar input{position:absolute;opacity:0;width:1px;height:1px}media-control-bar>*{min-height:44px}media-control-bar svg{height:22px;width:22px}media-time-range{flex:1}@media(max-width:600px){media-volume-range,media-seek-backward-button,media-seek-forward-button{display:none}}</style></head><body class="nx-fill nx-p-player">
+<media-controller><video slot="media" playsinline></video>
+<media-control-bar><media-play-button></media-play-button><media-seek-backward-button></media-seek-backward-button><media-seek-forward-button></media-seek-forward-button><media-time-range></media-time-range><media-time-display showduration></media-time-display><media-mute-button></media-mute-button><media-volume-range></media-volume-range><media-playback-rate-button></media-playback-rate-button><media-fullscreen-button></media-fullscreen-button></media-control-bar></media-controller>
+<div class="bar"><label>Открыть видео<input type="file" id="f" accept="video/*,audio/*"></label><span id="n">Видео не выбрано</span></div>
+<script>var f=document.getElementById('f'),v=document.querySelector('video'),u;f.onchange=function(){var x=f.files[0];if(!x)return;if(u)URL.revokeObjectURL(u);u=URL.createObjectURL(x);v.src=u;document.getElementById('n').textContent=x.name};
+v.onerror=function(){document.getElementById('n').textContent='Этот файл браузер не открывает'};</script><link rel="stylesheet" href="../fill.css"></body></html>

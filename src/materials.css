@@ -12,7 +12,7 @@
 :root[data-nox-mat-eff="glass"],[data-mat-prev="glass"]{
   --mat-bg:oklch(1 0 0 / .08);--mat-bd:oklch(1 0 0 / .28);--mat-hi:inset 0 1px 0 oklch(1 0 0 / .35);--mat-blur:12px}
 :root[data-nox-mat-eff="ember"],[data-mat-prev="ember"]{--mat-bg:radial-gradient(ellipse at 50% 120%,oklch(.6 .22 calc(var(--h) - 8) / .7),oklch(.16 .03 var(--h)) 70%);--mat-bd:oklch(.78 .2 calc(var(--h) + 6) / .8);--mat-hi:inset 0 1px 0 oklch(1 .1 var(--h) / .3);--mat-glow:0 0 18px -2px oklch(.7 .22 var(--h) / .6)}
-wa-button:not(.nx-btn):not(.dk-btn):not([appearance="plain"])::part(base),.mat-btn{background:var(--mat-bg);border:1px solid var(--mat-bd);box-shadow:var(--mat-hi),var(--mat-glow);backdrop-filter:blur(var(--mat-blur));color:var(--mat-text);transition:transform .18s var(--nox-ease),box-shadow .2s,filter .2s}
+wa-button:not(.nx-btn):not(.dk-btn):not([appearance="plain"])::part(base),.mat-btn{background:var(--mat-bg);border:1px solid var(--mat-bd);box-shadow:var(--mat-hi),var(--mat-glow);color:var(--mat-text);transition:transform .18s var(--nox-ease),box-shadow .2s,filter .2s}
 wa-button:not(.nx-btn):not(.dk-btn):not([appearance="plain"]):hover::part(base),.mat-btn:hover{filter:brightness(1.14);transform:translateY(-1px)}
 wa-button:not(.nx-btn):not(.dk-btn):not([appearance="plain"]):active::part(base),.mat-btn:active{transform:translateY(1px);filter:brightness(.92)}
 wa-button[disabled]:not(.nx-btn)::part(base){filter:grayscale(.8) brightness(.7);box-shadow:none}
@@ -31,8 +31,8 @@ wa-button[variant="danger"]:not(.nx-btn)::part(base){border-color:var(--nox-bad)
 :root[data-nox-atm="snow"] #atm{background:radial-gradient(circle,#fff 0 1.4px,transparent 2px) 0 0/110px 130px,radial-gradient(circle,#fff 0 1px,transparent 1.6px) 50px 70px/70px 90px;animation:atm-fall 18s linear infinite;opacity:.5}
 :root[data-nox-atm="void"] #atm{background:radial-gradient(ellipse at 50% 50%,transparent 20%,oklch(0 0 0 / .78) 85%);mix-blend-mode:multiply}
 :root[data-nox-atm="dust"] #atm{background:radial-gradient(circle,oklch(.8 .05 80 / .8) 0 .8px,transparent 1.2px) 0 0/60px 60px,linear-gradient(180deg,oklch(.5 .06 80 / .14),transparent);animation:atm-drift 40s linear infinite;opacity:.45}
-:root[data-nox-atm="neon"] #atm{background:linear-gradient(90deg,oklch(.6 .26 330 / .22),transparent 35%,transparent 65%,oklch(.7 .2 200 / .22))}
-:root[data-nox-atm="deep"] #atm{background:linear-gradient(180deg,oklch(.2 .08 235 / .45),oklch(.1 .06 250 / .7));mix-blend-mode:multiply}
+:root[data-nox-atm="neon"] #atm{background:linear-gradient(90deg,oklch(.6 .2 30 / .2),transparent 35%,transparent 65%,oklch(.72 .15 65 / .2))}
+:root[data-nox-atm="deep"] #atm{background:linear-gradient(180deg,oklch(.2 .04 60 / .45),oklch(.1 .03 50 / .7));mix-blend-mode:multiply}
 :root[data-nox-atm="sun"] #atm{background:radial-gradient(ellipse at 80% 0,oklch(.9 .15 85 / .45),transparent 55%)}
 @keyframes atm-flash{0%,92%,100%{opacity:.7}93%{opacity:1;filter:brightness(2.2)}95%{opacity:.7}97%{opacity:1;filter:brightness(1.8)}}
 @keyframes atm-drift{to{background-position:100% 0}}@keyframes atm-rise{to{background-position:0 -240px,40px -340px}}@keyframes atm-fall{to{background-position:30px 260px,60px 360px}}

@@ -1,5 +1,6 @@
 /* NOX · мини-чат (пакет §2.4): на всех страницах, кроме «Резонанса». Тот же conversation_id, что у большого чата (localStorage nox.wow.cur).
    Протокол — тот же /api/turn (api.js::streamTurn); нет сервера → честный OFFLINE/HOLD в ленте. Готовое: Web Awesome (drawer-подобная панель на wa-card/wa-input/wa-button), marked + DOMPurify. */
+import { why } from '../ai.js';
 import { marked } from '../../vendor/marked.esm.js';
 import './nox-suggest.js';
 import DOMPurify from '../../vendor/purify.es.mjs';
@@ -18,7 +19,7 @@ export function mountMini(host, opts = {}) {
     const v = (q.value || '').trim(); if (!v || ac) return; q.value = ''; msg('u', esc(v)); const b = msg('n', '<span class="dim">…</span>'); let acc = '';
     ac = new AbortController(); stopB.disabled = false; document.dispatchEvent(new CustomEvent('nox:typing'));
     try { await streamTurn({ cid: cid(), message: v, mode: 'auto', signal: ac.signal, onMeta: (f) => { turn = f.turn_id || turn; }, onDelta: (t) => { acc += t; b.innerHTML = md(acc); log.scrollTop = 1e9; } }); b._text = acc; if (acc && opts.toTask) b.insertAdjacentHTML('beforeend', `<wa-button size="s" appearance="plain" data-totask>${icon('wand', 14)} в задачу</wa-button>`); }
-    catch (e) { if (e.name !== 'AbortError') b.innerHTML = `<nox-state status="${[404, 405, 501, 503].includes(e.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(e.message)}" source="/api/turn" compact></nox-state> НОКС недоступен: ${esc(e.message)}`; else b.insertAdjacentHTML('beforeend', ' <span class="dim">· остановлено</span>'); }
+    catch (e) { if (e.name !== 'AbortError') b.innerHTML = `<nox-state status="${[404, 405, 501, 503].includes(e.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(e.message)}" source="/api/turn" compact></nox-state> НОКС недоступен: ${esc(why(e))}`; else b.insertAdjacentHTML('beforeend', ' <span class="dim">· остановлено</span>'); }
     ac = null; stopB.disabled = true;
   }
   host.querySelector('.mn-send').addEventListener('click', send); q.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });

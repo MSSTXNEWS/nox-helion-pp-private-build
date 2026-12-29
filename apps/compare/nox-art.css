@@ -1,0 +1,2 @@
+/* NOX: картинка с вуалью за полями ввода текстов; результат сравнения не трогаем */
+body.nx-p-compare textarea#a,body.nx-p-compare textarea#b{background:linear-gradient(180deg,rgba(12,10,9,.66),rgba(12,10,9,.86)),url("../../vendor/pics/research.webp") center/cover no-repeat!important;color:#f3e9dc!important}

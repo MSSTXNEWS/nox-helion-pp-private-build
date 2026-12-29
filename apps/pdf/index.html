@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>PDF</title>
 <link rel="stylesheet" href="web/pdf_viewer.css">
-<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:8px;align-items:center}#container{position:absolute;top:44px;bottom:0;left:0;right:0;overflow:auto;background:#777}.pdfViewer .page{border-image:none}</style></head>
-<body>
+<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:8px;align-items:center}#container{position:absolute;top:57px;bottom:0;left:0;right:0;overflow:auto;background:#777}.pdfViewer .page{border-image:none}#out{position:absolute;top:44px;bottom:0;left:0;right:0;z-index:5;overflow:auto;white-space:pre-wrap;padding:12px;background:#120c09;color:#f2e7d8}#out[hidden]{display:none}</style></head>
+<body class="nx-fill nx-p-pdf">
 <div id="bar">
   <input type="file" id="file" accept="application/pdf">
   <button id="prev">◀</button><span id="pg">–</span><button id="next">▶</button>
-  <button id="zin">+</button><button id="zout">−</button>
+  <button id="zin">+</button><button id="zout">−</button><button id="txt">Разбор</button>
 </div>
-<div id="container"><div id="viewer" class="pdfViewer"></div></div>
+<div id="out" hidden></div><div id="container"><div id="viewer" class="pdfViewer"></div></div>
+<script src="../rail.js"></script>
 <script type="module">
 import * as pdfjsLib from './build/pdf.min.mjs';
 import * as pdfjsViewer from './web/pdf_viewer.mjs';
@@ -23,18 +24,29 @@ const viewer = new pdfjsViewer.PDFViewer({
   standardFontDataUrl: './standard_fonts/'
 });
 linkService.setViewer(viewer);
+window.dispatchEvent(new CustomEvent('nx:ready', { detail: viewer }));
 eventBus.on('pagesinit', () => document.getElementById('pg').textContent = '1 / ' + viewer.pagesCount);
 eventBus.on('pagechanging', e => document.getElementById('pg').textContent = e.pageNumber + ' / ' + viewer.pagesCount);
+let cur;
+document.getElementById('txt').onclick = async () => {
+  const o = document.getElementById('out'); if (!o.hidden) { o.hidden = true; return; }
+  o.hidden = false; if (!cur) { o.textContent = 'Сначала откройте PDF'; return; }
+  const toc = []; const walk = (a, n) => (a || []).forEach(i => { toc.push('  '.repeat(n) + i.title); walk(i.items, n + 1); }); walk(await cur.getOutline(), 0);
+  let text = ''; for (let i = 1; i <= cur.numPages; i++) { const c = await (await cur.getPage(i)).getTextContent(); text += '\n\n— стр. ' + i + ' —\n' + c.items.map(t => t.str + (t.hasEOL ? '\n' : '')).join(''); o.textContent = 'Читаю: ' + i + ' из ' + cur.numPages; }
+  o.textContent = 'ОГЛАВЛЕНИЕ\n' + (toc.join('\n') || 'в файле нет оглавления') + '\n\nСТРАНИЦ: ' + cur.numPages + '\n' + text;
+};
 document.getElementById('file').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   const doc = await pdfjsLib.getDocument({ data: await f.arrayBuffer(), cMapUrl: './cmaps/', cMapPacked: true, standardFontDataUrl: './standard_fonts/' }).promise;
+  cur = doc; document.getElementById('out').hidden = true;
   viewer.setDocument(doc); linkService.setDocument(doc, null);
+  window.dispatchEvent(new CustomEvent('nx:doc', { detail: { doc, name: f.name, size: f.size } }));
 });
 document.getElementById('prev').onclick = () => viewer.previousPage();
 document.getElementById('next').onclick = () => viewer.nextPage();
 document.getElementById('zin').onclick = () => viewer.increaseScale();
 document.getElementById('zout').onclick = () => viewer.decreaseScale();
 </script>
-<style>.nx-file{font:14px system-ui;padding:4px 14px;border:1px solid #999;border-radius:8px;cursor:pointer;background:#f4f4f4;color:#222}</style>
+<style>.nx-file,#bar button{font:14px system-ui;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:4px 14px;border:1px solid rgba(222,170,110,.35)!important;border-radius:10px;cursor:pointer;background:#17110c!important;color:#f3e9dc!important}#bar{border-bottom-color:rgba(222,170,110,.24)!important}</style>
 <script>(function(){var i=document.querySelector('input[type=file]'),l=document.createElement('label');l.className='nx-file';l.textContent='Открыть файл';i.before(l);l.appendChild(i);i.style.cssText='position:absolute;width:1px;height:1px;opacity:0';i.addEventListener('change',function(){if(i.files[0])l.firstChild.textContent=i.files[0].name})})()</script>
-</body></html>
+<link rel="stylesheet" href="../dark.css"><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><link rel="stylesheet" href="../rail.css"></body></html>

@@ -7,7 +7,7 @@ import { onWorld, getWorld, readScenePalette, isReduce } from './worlds.js';
 
 const NAME = { chronos: 'CHRONOS', somnium: 'SOMNIUM', forge: 'FORGE', synapse: 'SYNAPSE' };
 const FN = { chronos: D.chronos, somnium: D.somnium, forge: D.forge, synapse: D.synapse };
-const QN = { eco: 'ECO', on: 'BALANCED', high: 'MAX' }, FPS = { ECO: 14, BALANCED: 28, MAX: 50 }, DPR = { ECO: .75, BALANCED: 1.1, MAX: 1.5 };
+const QN = { eco: 'ECO', on: 'BALANCED', high: 'MAX' }, FPS = { ECO: 14, BALANCED: 28, MAX: 50 }, DPR = { ECO: .75, BALANCED: 2, MAX: 2 };
 
 export function initCinematic({ scene, onStats } = {}) {
   const cv = document.createElement('canvas'); cv.id = 'worldCv'; cv.setAttribute('aria-hidden', 'true');

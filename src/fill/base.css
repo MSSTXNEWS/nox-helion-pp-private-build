@@ -1,0 +1,7 @@
+/* фон-кадр под содержимым каждой страницы; без размытия */
+#view { position: relative; isolation: isolate; }
+#view::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(14 11 9 / .12), rgb(14 11 9 / .34)), var(--page-pic) var(--page-pos) / cover no-repeat;
+  filter: brightness(1.25) contrast(1.06); }
+/* читаемость поверх светлых кадров */
+html #view :is(p,small,label,.muted,.hint,h1,h2,h3){text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.85)}

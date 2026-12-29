@@ -14,29 +14,32 @@ export class NoxTopbar extends HTMLElement {
   connectedCallback() {
     this.setAttribute("role", "banner");
     const g = (k) => ROUTES.filter((r) => r.grp === k);
-    const iconBtn = (r) => `<span class="nx-i" id="tt-${r.id}">${link(r, { label: false })}</span>${tip(r)}`;
-    // Шапка: чистая основная строка (лого + меню + STOP) и ВЕРХНИЙ РЯД ИКОНОК (система/утилиты/данные) — больше иконок наверх, низ разгружен.
-    // Верх: 8 частых иконок + «Ещё» (popover со сгруппированными подписанными разделами) — раньше ~40 иконок в ряд.
-    const MAIN = ['search', 'projects', 'memory', 'notes', 'inbox', 'editor', 'favorites', 'history'];
-    const MORE = [['Знания', ['books', 'docs', 'tools', 'world', 'atlas', 'research', 'skills', 'inbox']], ['Разум', ['brain', 'persona', 'evidence', 'constructor', 'training']], ['Студии', ['writer', 'photo', 'video', 'translate', 'legal', 'architect']], ['Система', ['journal', 'dispatcher', 'hw', 'status', 'system', 'pc', 'security', 'events', 'scene', 'effects', 'settings']], ['Ещё', ['release', 'install', 'downloads', 'me']]];
-    const sBtn = (id) => { const r = ROUTES.find((x) => x.id === id); return r ? `<wa-button class="nx-btn tb-ib" appearance="plain" size="s" href="#/${r.id}" data-route="${r.id}" ${r.action ? `data-action="${r.action}"` : ''} aria-label="${r.title}" title="${r.title}">${icon(r.icon, 18)}</wa-button>` : ''; };
-    const mLink = (id) => { const r = ROUTES.find((x) => x.id === id); return r ? `<a class="d2m-l" href="#/${r.id}" data-route="${r.id}" ${r.action ? `data-action="${r.action}"` : ''}>${icon(r.icon, 18)}<span>${r.label || r.title}</span></a>` : ''; };
-    const moreHtml = `<button type="button" class="tb-more" id="tbMoreBtn" popovertarget="tbMore" aria-label="Ещё разделы" aria-haspopup="true">${icon('layout-grid', 18)}<span>Ещё</span></button>
-        <div id="tbMore" class="d2m-pop" popover role="region" aria-label="Ещё разделы">${MORE.map(([t, ids]) => `<section class="d2m-grp" aria-label="${t}"><h3>${t}</h3><div class="d2m-gl">${ids.map(mLink).join('')}</div></section>`).join('')}</div>`;
-    const SECONDARY = MAIN;
+    /* Порядок по ТЗ И-1.1: назад · домой · лупа · 10 разделов · мини-чат · события · STOP · настройки · профиль. Кружки цветов убраны (владелец 27.12) — темы в настройках. */
+    const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const SEC = [['work', 'Работа', 'layout-kanban'], ['mind', 'Интеллект', 'brain'], ['know', 'Знания', 'database'], ['study', 'Обучение', 'school'], ['fun', 'Развлечения', 'movie'], ['people', 'Общение', 'messages'], ['create', 'Творчество', 'palette'], ['biz', 'Бизнес', 'scale'], ['world', 'Мир', 'sun'], ['pc', 'ПК · NOX', 'cpu']];
+    const ic = (href, title, inner, cls = '') => `<a class="tb-b ${cls}" href="${href}" title="${title}" aria-label="${title}">${inner}</a>`;
     this.innerHTML = `
       <div class="tb-one">
         <a class="tb-logo" href="#/home" title="Главная"><span class="tb-sun" aria-hidden="true"></span><span class="tb-name">NOX</span></a>
-        <nav class="tb-sub" role="navigation" aria-label="Разделы">${SECONDARY.map(sBtn).join('')}${moreHtml}</nav>
+        <button type="button" class="tb-b" data-back title="Назад" aria-label="Назад">${svg('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button>
+        ${ic('#/home', 'Домой', svg('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'))}
+        <button type="button" class="tb-b" data-action="palette" title="Поиск (Ctrl+K)" aria-label="Поиск">${icon('search', 18)}</button>
+        <nav class="tb-sub" aria-label="Разделы">${SEC.map(([k, t, i]) => `<a class="tb-sec" href="#/map/${k}" data-sec="${k}">${icon(i, 17)}<span>${t}</span></a>`).join('')}</nav>
+        ${ic('#/map', 'Все страницы', icon('layout-grid', 18))}
+        ${ic('#/chat', 'Чат NOX', icon('message-chatbot', 18))}
+        <button type="button" class="tb-b" data-notify title="События" aria-label="События">${icon('bell', 18)}</button>
+        <button type="button" class="tb-stop" id="stopAll" aria-label="STOP — остановить всё (квитанция ≤10 с)"><i aria-hidden="true"></i><span class="nx-lb">STOP</span><span id="stopT" class="stop-t" hidden></span></button>
+        ${ic('#/settings', 'Настройки и темы', icon('settings', 18))}
+        ${ic('#/me', 'Профиль', icon('user', 18))}
         <wa-button class="tb-menu" id="menuBtn" appearance="plain" aria-label="Все разделы"><span slot="start">${icon('menu-2', 18)}</span><span class="sr-only">Меню</span></wa-button>
-        <wa-button class="tb-stop" id="stopAll" variant="danger" appearance="filled" size="s" aria-label="STOP — остановить всё (квитанция ≤10 с)"><span slot="start">${icon('player-stop', 15)}</span><span class="nx-lb">STOP</span><span id="stopT" class="stop-t" hidden></span></wa-button>
       </div>
       <wa-drawer id="menuDrawer" label="Все разделы" placement="start" light-dismiss>
         <div class="dr-list">${ROUTES.filter((r) => r.area !== 'logo').map((r) => `<wa-button appearance="plain" href="#/${r.id}" data-route="${r.id}" data-close><span slot="start">${icon(r.icon, 18)}</span>${r.title}</wa-button>`).join('')}</div>
       </wa-drawer>`;
     if (!document.getElementById('d2ux-css')) { const l = document.createElement('link'); l.id = 'd2ux-css'; l.rel = 'stylesheet'; l.href = new URL('../d2ux.css', import.meta.url).href; document.head.append(l); }
-    const mb = this.querySelector('#tbMoreBtn'), pop = this.querySelector('#tbMore'), syncMore = () => { const on = !!pop.querySelector('[aria-current="page"]'); mb.toggleAttribute('data-has-active', on); };
-    pop.addEventListener('click', (e) => { if (e.target.closest('a')) pop.hidePopover?.(); }); window.addEventListener('hashchange', () => setTimeout(syncMore, 0)); setTimeout(syncMore, 500);
+    this.querySelector('[data-back]').addEventListener('click', () => history.back());
+    this.querySelector('[data-notify]').addEventListener('click', () => document.dispatchEvent(new CustomEvent('nox:notify')));
+    const secSync = () => { const k = location.hash.startsWith('#/map/') ? location.hash.slice(6) : ''; this.querySelectorAll('[data-sec]').forEach((x) => x.toggleAttribute('data-on', x.dataset.sec === k)); }; addEventListener('hashchange', secSync); secSync();
     const dr = this.querySelector('#menuDrawer');
     this.querySelector('#menuBtn').addEventListener('click', () => { dr.open = true; });
     dr.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) dr.open = false; });
@@ -48,6 +51,9 @@ export class NoxTopbar extends HTMLElement {
       document.dispatchEvent(new CustomEvent('nox:stop'));
       clearInterval(tm); tm = setInterval(() => { left--; t.textContent = left + ' с'; if (left <= 0) { clearInterval(tm); t.textContent = 'нет квитанции'; st.removeAttribute('aria-busy'); document.dispatchEvent(new CustomEvent('nox:stop-timeout')); setTimeout(() => { t.hidden = true; }, 4000); } }, 1000);
     });
+    addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'Period') { e.preventDefault(); st.click(); } });
+    /* состояние кнопки видно и на плавающей копии (.nxs-stop) через атрибут на html */
+    new MutationObserver(() => { const m = document.querySelector('.nxs-stop'); if (!m) return; if (t.hidden) delete m.dataset.msg; else m.dataset.msg = t.textContent; }).observe(t, { childList: true, characterData: true, subtree: true, attributes: true });
     document.addEventListener('nox:stop-done', (e) => { clearInterval(tm); t.hidden = false; t.textContent = e.detail?.ok ? 'остановлено' : 'нечего останавливать'; st.removeAttribute('aria-busy'); setTimeout(() => { t.hidden = true; }, 3000); });
   }
 }

@@ -106,3 +106,18 @@ nox-chat .empty::after { content: ""; position: absolute; inset: -60px -25%; z-i
 }
 @keyframes p3fan { from { opacity: 0; transform: translate(0, 0) scale(.4); } }
 @media (prefers-reduced-motion: reduce) { #noxMenu .mn-i { animation: none !important; } }
+/* телефон, ref21: холст сверху, рейка инструментов слева, панели — доком ниже */
+@media (max-width:700px){
+  .page.gx .wow-cols{display:flex;flex-direction:column}.page.gx .wow-cols>section{order:-1;min-width:0}
+  .page.gx .wow-cols>section>.wow-bar:first-child{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.page.gx .wow-cols>section>.wow-bar:first-child>*{flex:0 0 auto}
+  .page.gx .gx-bar-in{width:150px;min-width:150px}.page.gx .gx-body .gx-stage{height:56vh;min-height:320px}
+  .page.gx .gx-vtb{gap:2px;padding:3px;overflow-y:auto;max-height:56vh}.page.gx .gx-tb{width:46px;min-height:44px}.page.gx .gx-tb span{font-size:9px}
+}
+@media (max-width:700px){.page.gx .gx-body{flex-direction:row!important}.page.gx .gx-body .gx-vtb{flex-direction:column!important;flex-wrap:nowrap}.page.gx #gxTitle{flex:0 0 150px!important;width:150px!important}}
+
+/* атлас: кино-шапка и стеклянные карточки без размытия */
+.at-hero{height:clamp(140px,28vh,260px);border-radius:16px;margin:0 0 12px;background-size:cover;background-position:center 40%;border:1px solid rgba(232,162,84,.34);box-shadow:0 16px 40px rgba(0,0,0,.5);animation:atpan 24s ease-in-out infinite alternate}
+.at-hero~.page-body .card,.at-hero~div .card{background:rgba(24,15,10,.86);border:1px solid rgba(232,162,84,.3);border-radius:14px}
+@keyframes atpan{to{background-position:center 62%}}
+@media (prefers-reduced-motion:reduce){.at-hero{animation:none}}
+@media (max-width:700px){#view .page{padding-inline:10px}}

@@ -2,7 +2,7 @@
 @layer reset, tokens, base, components, worlds, wow, overrides;
 @layer components {
   .mb-tabs { position: fixed; inset: auto 0 0 0; z-index: var(--nox-z-bar); display: grid; grid-template-columns: 1fr 1fr 72px 1fr 1fr; align-items: end; height: calc(64px + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom);
-    background: oklch(.13 .006 270 / .94); border-top: 1px solid var(--nox-bronze-line); backdrop-filter: blur(var(--nox-blur)); }
+    background: oklch(.13 .006 270 / .94); border-top: 1px solid var(--nox-bronze-line);  }
   .mb-t { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; color: var(--nox-text-dim); text-decoration: none; position: relative; -webkit-tap-highlight-color: transparent; }
   .mb-l { font: 600 12px/1 var(--nox-font-body); letter-spacing: .06em; text-transform: uppercase; }
   .mb-t[aria-current="page"] { color: var(--nox-text); }
@@ -56,7 +56,7 @@
   .sv-go { background: var(--nox-accent); color: var(--nox-void); border-color: transparent; }
   /* FAB: палитра / входящее / установить (слева над tab-bar; в чате скрыты) */
   .mb-fabs { position: fixed; z-index: var(--nox-z-bar); left: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
-  .mb-fab { all: unset; box-sizing: border-box; cursor: pointer; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--nox-text); background: var(--nox-surface-2); border: 1px solid var(--nox-bronze-line); box-shadow: 0 6px 20px -6px #000; backdrop-filter: blur(var(--nox-blur)); -webkit-tap-highlight-color: transparent; }
+  .mb-fab { all: unset; box-sizing: border-box; cursor: pointer; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--nox-text); background: var(--nox-surface-2); border: 1px solid var(--nox-bronze-line); box-shadow: 0 6px 20px -6px #000;  -webkit-tap-highlight-color: transparent; }
   .mb-fab[hidden] { display: none; }
   .mb-fab:active { border-color: var(--nox-accent); }
   .mb-fab-i { color: var(--nox-accent); }

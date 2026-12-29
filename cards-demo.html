@@ -1,0 +1,22 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Карточки NOX — демо</title>
+<style>body{font:15px/1.5 system-ui;max-width:760px;margin:0 auto;padding:16px}.warn{border:2px solid #b4471c;border-radius:10px;padding:8px 12px}</style>
+<p class="warn"><b>ДЕМО.</b> Все данные ниже выдуманы для проверки вида карточек. Это не замеры и не ответы NOX.</p><div id="h" class="nc-host"></div><pre id="log"></pre>
+<script type="module">
+import { createStore } from './src/cards/protocol.js';
+import { renderCards, renderNext } from './src/cards/ui-cards.js';
+const s = createStore();
+const demo = [
+ ['card.answer',{text:'**Пример ответа.** Две строки текста.',badges:[{kind:'fact'},{kind:'code'},{kind:'hypothesis'},{kind:'unknown'}]}],
+ ['card.council_trace',{members:[{name:'PRIME',weight:0.6},{name:'ALTER',weight:0.4}],variants:[{title:'Вариант A',text:'демо'},{title:'Вариант B',text:'демо'}]}],
+ ['card.vibe_diff',{diff:'@@ -1 +1 @@\n-старое\n+новое',checks:[{name:'pytest',ok:true},{name:'bandit'}],preview_html:'<b>превью</b>'}],
+ ['card.action_gate',{summary:'Демо-действие',command:'echo demo',risks:['риск 1','риск 2','риск 3'],rollback_ref:'demo-ref'}],
+ ['card.horizon_abc',{scenarios:[{id:'A',title:'демо',text:'…'},{id:'B',title:'демо',text:'…'},{id:'C',title:'демо',text:'…'}],blind_spots:['демо']}],
+ ['card.memory_ops',{facts:[{id:'d1',op:'recalled',text:'демо-факт',source:'демо'}]}],
+ ['card.k1_telemetry',{}],
+ ['card.artifact',{table:[['колонка','значение'],['демо','1']],files:[{name:'demo.txt'}]}]
+];
+demo.forEach(([card,data],i)=>{s.push({t:'card_start',id:'d'+i,card});s.push({t:'card_done',id:'d'+i,data})});
+const h=document.getElementById('h'); renderCards(h,s.cards);
+h.after(renderNext([{label:'Следующее действие (демо)',command:'demo'}],(t)=>{log.textContent+='подставить: '+t+'\n'}));
+document.addEventListener('nox:card-action',(e)=>{log.textContent+=e.detail.card+' → '+e.detail.action+'\n'});
+</script></html>

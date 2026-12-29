@@ -18,7 +18,6 @@
 	<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 	<link rel="icon" type="image/png" sizes="32x32" href="/icon_32.png" />
 	<link rel="manifest" href="/manifest.webmanifest" />
-	<link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet" rel="stylesheet" media="none" onload="if (this.media != 'all') this.media='all';" /> <!-- this is a trick to load CSS asynchronously. -->
 	<style type="text/css">
 		html {
 			background: var(--page-margin, black);
@@ -126,7 +125,7 @@
 <style>#text-content{display:none!important}</style>
 </head>
 
-<body>
+<body class="nx-fill nx-p-audio">
 	<div id="beepboxEditorContainer">
 		<noscript>
 			Sorry, BeepBox requires a JavaScript-enabled browser.
@@ -314,5 +313,5 @@
 <script>(function(){var T={'Play':'Играть','Pause':'Пауза','File':'Файл','Edit':'Правка','Preferences':'Настройки','Song Settings':'Песня','Scale:':'Лад:','Key:':'Тональность:','Tempo:':'Темп:','Reverb:':'Эхо:','Rhythm:':'Ритм:','Instrument Settings':'Инструмент','Volume:':'Громкость:','Panning:':'Панорама:','Type:':'Тип:','Customize Instrument':'Настроить инструмент','+ New Blank Song':'+ Новая песня','↗ Import JSON':'↗ Открыть JSON','↙ Export Song':'↙ Сохранить песню','Undo (Z)':'Отменить (Z)','Redo (Y)':'Повторить (Y)','Copy Pattern (C)':'Копировать (C)','Paste Pattern (V)':'Вставить (V)'};
 function walk(){var w=document.createTreeWalker(document.getElementById('beepboxEditorContainer'),NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var k=n.nodeValue.trim();if(T[k])n.nodeValue=n.nodeValue.replace(k,T[k])}}
 new MutationObserver(walk).observe(document.getElementById('beepboxEditorContainer'),{childList:true,subtree:true,characterData:true});walk()})()</script>
-</body>
+<link rel="stylesheet" href="../fill.css"></body>
 </html>

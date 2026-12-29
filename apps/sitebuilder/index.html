@@ -1,21 +1,33 @@
 <!doctype html>
-<html>
+<html lang="ru">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Конструктор сайтов</title>
     <link href="vendor/grapes.min.css" rel="stylesheet">
+    <link href="nox-graphite.css" rel="stylesheet">
     <script src="vendor/grapes.min.js"></script>
     <script src="vendor/grapesjs-preset-webpage.js"></script>
     <script src="vendor/ru.js"></script>
+    <script src="vendor/blocks-basic.js"></script>
+    <script src="vendor/forms.js"></script>
     <style>
       body,
       html {
         height: 100%;
         margin: 0;
       }
+      @media(max-width:700px){
+        .gjs-pn-views-container{width:100%;height:38%;top:auto;bottom:0;border-top:1px solid rgba(255,255,255,.15)}
+        .gjs-cv-canvas{width:100%;top:80px;height:calc(62% - 80px)}
+        .gjs-pn-commands{width:100%;left:0;top:40px}
+        .gjs-pn-options{left:0;right:auto}
+        .gjs-pn-views{width:auto;right:0;top:40px}
+        .gjs-pn-devices-c{display:none}
+      }
     </style>
   </head>
-  <body>
+  <body class="nx-fill nx-p-sitebuilder">
 
     <div id="gjs" style="height:0px; overflow:hidden"></div>
 
@@ -30,9 +42,10 @@
           i18n: { locale: 'ru', detectLocale: false, messages: { ru: window.gjsRu } },
           cssIcons: new URL('vendor/font-awesome/css/font-awesome.min.css', location.href).href,
           container: '#gjs',
+          canvas: { styles: [new URL('nox-canvas.css', location.href).href] },
           fromElement: true,
 
-          plugins: ['grapesjs-preset-webpage'],
+          plugins: ['grapesjs-preset-webpage', 'gjs-blocks-basic', 'grapesjs-plugin-forms'],
           pluginsOpts: {
             'grapesjs-preset-webpage': {}
           }
@@ -41,5 +54,5 @@
         editor.on('load', () => { editor.BlockManager.getAll().forEach(b => { const l = b.get('label'); if (RU[l]) b.set('label', RU[l]); const c = b.get('category'); const n = c && (c.id || (c.get && c.get('id')) || c); if (n === 'Basic') { if (c.set) c.set('label', 'Основное'); else b.set('category', 'Основное'); } }); editor.BlockManager.render(); });
       };
     </script>
-  </body>
+  <link rel="stylesheet" href="../dark.css"><link rel="stylesheet" href="../fill.css"></body>
 </html>

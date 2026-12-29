@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f4f5f7">
-<script>/* ВО-19: светлая база по умолчанию; тёмные схемы («Кино» и др.) выбираются отдельно; wa-dark ставится только для них */try{var s=localStorage.getItem("nox.scheme")||"day",d=document.documentElement;if(s==="day"||s==="light"){d.dataset.noxScheme=s;d.style.colorScheme="light"}else{d.classList.add("wa-dark");d.style.colorScheme="dark"}}catch(e){}</script>
+<script>/* по умолчанию тёмная «Кино»; светлая «Свет» выбирается в настройках; wa-dark — для тёмных */try{var s=localStorage.getItem("nox.scheme")||"kino",d=document.documentElement;if(s==="day"||s==="light"){d.dataset.noxScheme=s;d.style.colorScheme="light"}else{d.classList.add("wa-dark");d.style.colorScheme="dark"}}catch(e){}</script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,6 +28,22 @@
 <script src="./config.runtime.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","postprocessing":"./vendor/postprocessing/postprocessing.js"}}</script>
 <script type="module" src="./vendor/webawesome/webawesome.loader.js" data-webawesome="./vendor/webawesome"></script>
+<link rel="stylesheet" href="./src/readable.css">
+<link rel="stylesheet" href="./src/crisp.css">
+<link rel="stylesheet" href="./src/fill/base.css">
+<link rel="stylesheet" href="./src/fill/h1.css">
+<link rel="stylesheet" href="./src/fill/h2.css">
+<link rel="stylesheet" href="./src/fill/h5.css">
+<link rel="stylesheet" href="./src/fill/home.css">
+<link rel="stylesheet" href="./src/fill/phone.css">
+<link rel="stylesheet" href="src/fill/art.css">
+<link rel="stylesheet" href="src/fill/ref.css">
+<link rel="stylesheet" href="src/fill/read.css">
+<link rel="stylesheet" href="./src/fill/motion.css">
+<script type="module" src="./src/fill/pics.js"></script>
+<script type="module" src="src/fill/art.js"></script>
+<script type="module" src="./src/fill/warm.js"></script>
+<script type="module" src="./src/fill/h5.js"></script>
 </head>
 <body>
 <nav aria-label="Быстрый переход"><a class="skip" href="#view">К содержимому</a></nav>
@@ -46,9 +62,16 @@
 <noscript>Для интерфейса NOX нужен JavaScript.</noscript>
 <script type="module" src="./src/shell.js"></script>
 <script type="module" src="./src/p0fix.js"></script>
+<script type="module" src="./src/tz/pages.js"></script>
 <script type="module" src="./src/p1fix.js"></script>
 <script type="module" src="./src/rz.js"></script>
 <script type="module" src="./src/w10.js"></script>
+<script type="module" src="./src/cmd/cmd.js"></script>
+<script type="module" src="./src/radial/radial.js"></script>
+<link rel="stylesheet" href="./src/shellui/shellui.css">
+<script type="module" src="./src/shellui/shellui.js"></script>
+<link rel="stylesheet" href="./src/alive/alive.css">
+<script type="module" src="./src/alive/alive.js"></script>
 <script src="./vendor/core/themes.js"></script>
 <script src="./vendor/core/m-core.js"></script>
 </body>

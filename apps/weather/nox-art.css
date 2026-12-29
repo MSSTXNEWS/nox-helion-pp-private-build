@@ -1,0 +1,2 @@
+/* NOX: картинка с вуалью за пустой картой (до загрузки тайлов); тайлы карты не трогаем */
+body.nx-p-weather #map.leaflet-container{background:linear-gradient(180deg,rgba(12,10,9,.66),rgba(12,10,9,.86)),url("../../vendor/pics/wall.webp") center/cover no-repeat!important}

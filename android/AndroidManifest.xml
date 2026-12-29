@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.nox.helion">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+  <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+  <!-- cleartext разрешён манифестом, но MainActivity пропускает http только на адрес, заданный пользователем -->
+  <!-- configChanges без density: aapt API 23 его не знает; при смене масштаба экрана WebView восстановится из saveState -->
+  <application android:label="NOX HELION" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
+      android:usesCleartextTraffic="true" android:hardwareAccelerated="true" android:theme="@style/Nox">
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|fontScale|locale|layoutDirection">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

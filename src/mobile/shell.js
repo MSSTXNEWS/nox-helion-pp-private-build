@@ -7,7 +7,7 @@ import { initHeavy } from './heavy.js';
 import { initStudioSheets } from './studio-sheet.js';
 
 const TABS = [['home', 'Пульт', 'layout-dashboard', '#/home'], ['chat', 'Чат', 'messages', '#/chat'], null, ['ai', 'ИИ', 'users-group', null], ['menu', 'Сервисы', 'folders', null]];
-const V = new URL('../../vendor/', import.meta.url).href, PTR_ROUTES = /^(journal|events|dispatcher|status|downloads|history|training)$/;
+const V = new URL('../../vendor/', import.meta.url).href, PTR_ROUTES = /^(home|journal|events|dispatcher|status|downloads|history|training)$/;
 /* pull-to-refresh (pulltorefreshjs, MIT, vendor/pulltorefresh) — только журнал/события/статус; уважает prefers-reduced-motion */
 let ptr = null;
 const ptrSync = () => { const id = (location.hash.replace(/^#\/?/, '').split(/[?/]/)[0]) || 'home', on = document.documentElement.dataset.mobile && PTR_ROUTES.test(id) && !matchMedia('(prefers-reduced-motion: reduce)').matches; if (!on) { ptr?.destroy(); ptr = null; return; } if (ptr) return;

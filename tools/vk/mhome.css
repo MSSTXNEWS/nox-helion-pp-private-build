@@ -1,0 +1,65 @@
+.mh{--vkui--color_background_content:transparent;--vkui--color_background_secondary:rgba(255,215,170,.08);--vkui--color_background_modal_inverse:#17100d;--vkui--color_background_accent:#b9682a;--vkui--color_background_accent_themed:#b9682a;--vkui--color_accent:#e8a254;--vkui--color_text_accent:#e8a254;--vkui--color_text_accent_themed:#e8a254;--vkui--color_text_primary:#f6ecde;--vkui--color_text_secondary:#b7a28c;--vkui--color_icon_accent:#e8a254;--vkui--color_stroke_accent:#e8a254;--vkui--color_search_field_background:rgba(12,8,6,.75);color:#f6ecde;padding-bottom:110px}
+.mh .vkuiModalPage__content,.mh [class*=vkuiModalPage__content]{background:#17100d;color:#f6ecde}
+.mh-tabs{position:sticky;top:0;z-index:5;background:rgba(14,9,7,.94)}
+.mh .nf-card img{object-fit:cover}
+.mh-big{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px}
+.mh-sub{color:#b7a28c;margin:8px 0 14px}
+.home:has(>.nf)>.nx-hero{display:none}
+.home:has(>.mh)>:not(.mh){display:none}
+.mh [class*=vkuiCardGrid]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-inline:12px;margin:0!important}
+.mh [class*=vkuiCardGrid]>*{flex:none!important;width:auto!important;max-width:none!important;padding:0!important;margin:0!important;min-width:0}
+.mh .vkuiButton--mode-primary,.vkuiModalPage__host .vkuiButton--mode-primary,[class*=vkuiModalPage] .vkuiButton--mode-primary{background:linear-gradient(90deg,#e8a254,#b35d1f)!important;color:#140a04!important}
+.mh .nf-card img,.mh [class*=ContentCard] img{width:100%!important;height:120px!important;object-fit:cover;display:block}
+[class*=vkuiModalPage] [class*=odePrimary],[class*=vkuiModalPage] [class*=modePrimary]{background:linear-gradient(90deg,#e8a254,#b35d1f)!important;color:#140a04!important}
+.mh li.nf-card,.mh li.nf-card>*{display:block!important;width:100%!important}
+.zuck-modal .time{display:none}
+.mh .stories{padding:4px 12px}.mh .stories .info .name{color:#f6ecde}
+.mh .stories .story>.item-link>.item-preview{background:linear-gradient(45deg,#8a3f12,#e8a254,#f3d9b8)!important}.mh .stories .story>.item-link>.item-preview img{border-color:#100b09!important}.mh .stories .story.seen>.item-link>.item-preview{background:#4a3a30!important}
+
+/* ref25: одна колонка карточек — герой, метрики, график, история, плитки с живой графикой */
+.mh h2{margin:0 0 8px;font-size:15px;font-weight:600;color:#f6ecde}
+.mh .mh-card{box-sizing:border-box;position:relative;border-radius:18px;background:rgba(30,22,16,.92);border:1px solid rgba(232,162,84,.18);overflow:hidden;color:#f6ecde;text-decoration:none}
+.mh .mh-hero{margin:12px 12px 8px;min-height:320px;display:flex;align-items:flex-end}
+.mh-hero-bg{position:absolute;inset:0;background-size:cover;background-position:50% 40%;animation:mh-drift 36s ease-in-out infinite alternate}
+.mh-hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,9,7,0) 35%,rgba(14,9,7,.94))}
+.mh-hero-in{position:relative;padding:18px;width:100%}
+.mh-hero-in time{font-size:13px;color:#f3c77a;text-transform:capitalize}
+.mh-hero-in>b{display:block;font:600 46px/1.05 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.mh-hero-in h1{margin:2px 0 12px;font-size:20px;font-weight:500}
+.mh-hero-in button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:linear-gradient(90deg,#e8a254,#b35d1f);color:#140a04;font:600 15px inherit}
+.mh .mh-hero-in button{background:linear-gradient(90deg,#e8a254,#b35d1f)!important;color:#140a04!important;border:0!important;box-shadow:none}
+.mh .mh-metrics,.mh .mh-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 12px}
+.mh .mh-ring{display:grid;justify-items:center;padding:12px 8px}
+.mh-ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.mh-ring circle{fill:none;stroke-width:9}
+.mh-trk{stroke:#3d3228}
+.mh-val{stroke:#e8a254;stroke-linecap:round;animation:mh-fill 1.4s ease-out}
+.mh-empty .mh-trk{stroke-dasharray:3 5;transform-origin:center;animation:mh-spin 14s linear infinite}
+.mh-ring>b{position:absolute;top:48px;left:0;right:0;text-align:center;font:600 20px ui-monospace,Menlo,monospace;color:#f3c77a}
+.mh-ring span{font-size:13px}
+.mh-ring small{font-size:11px;color:#b7a28c}
+.mh .mh-wide{margin:0 12px 8px;padding:14px}
+.mh .uplot{font-family:inherit}
+.mh-none{margin:0;color:#b7a28c;padding:14px 0;text-align:center}
+.mh .mh-card.mh-none{padding:18px}
+.mh-back{padding:4px 12px 0}
+.mh-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.mh-scroll a{flex:0 0 124px;scroll-snap-align:start;color:#f6ecde;text-decoration:none}
+.mh-scroll img{width:124px;height:124px;object-fit:cover;border-radius:14px;filter:sepia(.6) saturate(1.25)}
+.mh-scroll b{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh-scroll small{color:#b7a28c;font-size:11px}
+.mh .mh-tile{display:block;min-height:150px}
+.mh .mh-tile-wide{grid-column:span 2;min-height:180px}
+.mh-tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.6) saturate(1.25);opacity:.62;animation:mh-drift 18s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-2s)}
+.mh-tile-in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;background:linear-gradient(transparent 20%,rgba(12,8,5,.93))}
+.mh-tile-in b{font-size:15px}
+.mh-tile-in em{font-style:normal;font-size:12px;color:#d8c4a4}
+.mh-tile-in strong{font:600 22px ui-monospace,Menlo,monospace;color:#f3c77a}
+.mh-bars,.mh-flat{display:flex;align-items:flex-end;gap:2px;height:24px;margin-top:6px}
+.mh-bars i{flex:1;max-width:16px;background:linear-gradient(#f3c77a,#8a5a22);border-radius:2px;transform-origin:bottom;animation:mh-pulse 2.8s ease-in-out infinite}
+.mh-flat{height:0;border-top:2px dashed #5a4632;margin:28px 0 2px}
+@keyframes mh-drift{to{transform:scale(1.1)}}
+@keyframes mh-pulse{50%{transform:scaleY(.72)}}
+@keyframes mh-fill{from{stroke-dasharray:0 100}}
+@keyframes mh-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mh-hero-bg,.mh-tile>img,.mh-bars i,.mh-val,.mh-empty .mh-trk{animation:none!important}}

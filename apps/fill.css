@@ -1,0 +1,185 @@
+@import url("../src/fill/motion.css");
+/* NOX · общий слой приложений (apps/fill.css).
+   Кинематографичный кадр за интерфейсом, медленное движение, графитовые полупрозрачные панели,
+   янтарные контролы. Без blur и backdrop-filter, без синего/голубого. Только CSS: JS и вендорные файлы не трогаем.
+   Подключается в каждый apps/<имя>/index.html; картинка выбирается классом nx-p-<имя> на <body>. */
+
+:root{
+  --nx-amber:#e8a254;
+  --nx-amber-deep:#c2702f;
+  --nx-ink:#f3e9dc;
+  --nx-muted:#b9a28c;
+  --nx-line:rgba(222,170,110,.26);
+  --nx-panel:rgba(30,25,22,.74);
+  --nx-field:rgba(18,14,12,.9);
+  --nx-solid:rgba(14,11,9,.94);
+  --nx-pic:none;
+}
+
+html:has(body.nx-fill){background:#0c0a09!important}
+
+body.nx-fill{
+  margin:0;
+  min-height:100vh;
+  background:transparent!important;
+  color:var(--nx-ink)!important;
+  color-scheme:dark;
+  accent-color:var(--nx-amber);
+  isolation:isolate;
+}
+
+/* кадр: медленный дрейф (80 с, туда-обратно), без размытия */
+body.nx-fill::before{
+  content:"";
+  position:fixed;
+  inset:-3%;
+  z-index:-2;
+  background:var(--nx-pic) center/cover no-repeat;
+  filter:brightness(1.25) contrast(1.06);
+  animation:nx-drift 80s ease-in-out infinite alternate;
+  will-change:transform;
+  pointer-events:none;
+}
+/* затемнение для читаемости: сверху мягче, снизу плотнее */
+body.nx-fill::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(180deg,rgba(12,10,9,.08) 0%,rgba(12,10,9,.26) 55%,rgba(12,10,9,.5) 100%);
+  pointer-events:none;
+}
+@keyframes nx-drift{
+  0%{transform:scale(1.03) translate3d(0,0,0)}
+  100%{transform:scale(1.1) translate3d(-1.2%,-.8%,0)}
+}
+
+/* графитовые панели (translucent, без blur) */
+body.nx-fill :is(main,header,nav,aside,section,article,footer,
+  [class*="panel"],[class*="card"],[class*="toolbar"],[class*="sidebar"],
+  [class*="drawer"],[class*="modal"],[class*="dialog"],[class*="menu"],
+  [role="dialog"],[role="toolbar"],[role="navigation"],[role="menubar"]){
+  background-color:var(--nx-panel)!important;
+  border-color:var(--nx-line)!important;
+  color:var(--nx-ink);
+}
+
+/* редакторы и поля ввода текста остаются плотными, чтобы текст читался */
+body.nx-fill :is(.CodeMirror,.cm-editor,.monaco-editor .monaco-editor-background,
+  .ProseMirror,.tiptap,.ql-editor,.editor-preview,.x-spreadsheet,.excalidraw,
+  .gjs-editor,textarea,pre){
+  background-color:var(--nx-solid)!important;
+  color:var(--nx-ink)!important;
+}
+
+/* кнопки */
+body.nx-fill :is(button,input[type="button"],input[type="submit"],[role="button"],.btn){
+  background-color:rgba(42,30,24,.88)!important;
+  color:var(--nx-ink)!important;
+  border:1px solid var(--nx-line)!important;
+  border-radius:9px;
+  min-height:32px;
+  font:inherit;
+  cursor:pointer;
+}
+body.nx-fill :is(button,[role="button"],.btn):hover:not(:disabled){
+  border-color:var(--nx-amber-deep)!important;
+  background-color:rgba(64,46,34,.94)!important;
+}
+body.nx-fill :is(button,[role="button"],.btn):disabled{opacity:.45;cursor:not-allowed}
+body.nx-fill :is(.active,.selected,.is-active,[aria-pressed="true"],[aria-selected="true"],[aria-current="true"]){
+  background-color:var(--nx-amber-deep)!important;
+  color:#140e0c!important;
+  border-color:var(--nx-amber)!important;
+}
+
+/* поля ввода */
+body.nx-fill :is(input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select){
+  background-color:var(--nx-field)!important;
+  color:var(--nx-ink)!important;
+  border:1px solid var(--nx-line)!important;
+  border-radius:8px;
+  min-height:36px;
+}
+body.nx-fill :is(input,select,textarea):focus{
+  border-color:var(--nx-amber)!important;
+  box-shadow:0 0 0 3px rgba(232,162,84,.18);
+  outline:none;
+}
+body.nx-fill ::placeholder,
+body.nx-fill .CodeMirror-placeholder,
+body.nx-fill .cm-placeholder{color:var(--nx-muted)!important;opacity:.85}
+
+/* фокус с клавиатуры, ссылки и выделение текста */
+body.nx-fill :is(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible{
+  outline:2px solid var(--nx-amber);
+  outline-offset:2px;
+}
+body.nx-fill a{color:var(--nx-amber)}
+body.nx-fill ::selection{background:rgba(232,162,84,.38);color:#fff}
+
+/* календарь и диаграммы: события янтарные, а не синие */
+body.nx-fill :is(.fc-event,.fc-daygrid-event,.fc-timegrid-event){
+  background-color:var(--nx-amber-deep)!important;
+  border-color:var(--nx-amber)!important;
+  color:#140e0c!important;
+}
+
+/* пустые списки: короткая подпись вместо пустоты (текст из CSS, данные не выдумываются) */
+body.nx-fill :is(ul:empty,ol:empty){
+  display:block;
+  min-height:64px;
+}
+body.nx-fill :is(ul:empty,ol:empty)::before{
+  content:"Пока пусто";
+  display:block;
+  padding:22px 12px;
+  text-align:center;
+  color:var(--nx-muted);
+  font-size:14px;
+  list-style:none;
+}
+
+/* верхний слой страницы: прозрачный графит, кадр виден между блоками (кроме моста — у него свой кадр) */
+body.nx-fill:not(.nx-p-bridge) > :is(div,main,section,form,article){
+  background-color:rgba(16,12,10,.58)!important;
+}
+
+/* телефон: кадр смещён к центру, панели со скруглением */
+@media (max-width:640px){
+  body.nx-fill::before{inset:-2%;background-position:62% center}
+  body.nx-fill :is(main,section,header,nav,aside,[class*="panel"],[class*="card"]){border-radius:12px!important}
+}
+
+/* кадры по приложениям (картинки из vendor/pics, каждой — своя) */
+body.nx-p-audio{--nx-pic:url("../vendor/pics/music.webp")}
+body.nx-p-bridge{--nx-pic:url("../vendor/pics/bridge.webp")}
+body.nx-p-calendar{--nx-pic:url("../vendor/pics/rings.webp")}
+body.nx-p-catalog{--nx-pic:url("../vendor/pics/studios.webp")}
+body.nx-p-code{--nx-pic:url("../vendor/pics/code.webp")}
+body.nx-p-compare{--nx-pic:url("../vendor/pics/research.webp")}
+body.nx-p-consilium{--nx-pic:url("../vendor/pics/consilium.webp")}
+body.nx-p-dash{--nx-pic:url("../vendor/pics/dispatcher.webp")}
+body.nx-p-diagrams{--nx-pic:url("../vendor/pics/spire.webp")}
+body.nx-p-diary{--nx-pic:url("../vendor/pics/memory.webp")}
+body.nx-p-docs{--nx-pic:url("../vendor/pics/docs.webp")}
+body.nx-p-game2048{--nx-pic:url("../vendor/pics/throne.webp")}
+body.nx-p-kanban{--nx-pic:url("../vendor/pics/board.webp")}
+body.nx-p-notes{--nx-pic:url("../vendor/pics/notes.webp")}
+body.nx-p-pdf{--nx-pic:url("../vendor/pics/legal.webp")}
+body.nx-p-photo{--nx-pic:url("../vendor/pics/photo.webp")}
+body.nx-p-player{--nx-pic:url("../vendor/pics/video.webp")}
+body.nx-p-presentations{--nx-pic:url("../vendor/pics/writer.webp")}
+body.nx-p-rates{--nx-pic:url("../vendor/pics/forge.webp")}
+body.nx-p-reader{--nx-pic:url("../vendor/pics/chat.webp")}
+body.nx-p-sheets{--nx-pic:url("../vendor/pics/projects.webp")}
+body.nx-p-sitebuilder{--nx-pic:url("../vendor/pics/home.webp")}
+body.nx-p-translate{--nx-pic:url("../vendor/pics/translate.webp")}
+body.nx-p-voice{--nx-pic:url("../vendor/pics/voice.webp")}
+body.nx-p-weather{--nx-pic:url("../vendor/pics/wall.webp")}
+body.nx-p-whiteboard{--nx-pic:url("../vendor/pics/training.webp")}
+
+@media (prefers-reduced-motion: reduce){body.nx-fill,body.nx-fill::before,body.nx-fill::after,.nx-fill::before,.nx-fill::after{animation:none!important}}
+
+/* голубое из чужих движков → янтарь */
+body.nx-p-audio > *:not(script), body.nx-p-voice canvas, body.nx-p-voice .pk_row, body.nx-p-voice .pk_timeline { filter: sepia(.85) hue-rotate(-12deg) saturate(1.25); }

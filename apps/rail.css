@@ -1,0 +1,46 @@
+/* рейки/доки приложений: тёплый графит, без cyan/blue */
+:root{--nxr-l:0px;--nxr-r:0px}
+body.has-l{--nxr-l:176px}body.has-r{--nxr-r:216px}
+.nxr{position:fixed;top:0;bottom:0;z-index:20;overflow:auto;box-sizing:border-box;padding:10px;background:rgba(19,15,12,.97)!important;color:#f3e9dc;font:13px/1.45 system-ui,sans-serif;border:0 solid rgba(222,170,110,.24)}
+.nxr-l{left:0;width:var(--nxr-l);border-right-width:1px}.nxr-r{right:0;width:var(--nxr-r);border-left-width:1px}
+.nxr h2{font-size:13px;margin:0 0 8px;color:#e8a254;text-transform:uppercase;letter-spacing:.05em}
+.nxr h3{font-size:12px;margin:12px 0 4px;color:#b9a28c}
+.nxr ul{list-style:none;margin:6px 0;padding:0}.nxr li{display:flex;gap:4px;margin-bottom:4px}
+.nxr li>button:first-child{flex:1;min-width:0}
+.nxr button,.nxr .nxr-btn,.nxr input:not([type=file]),.nxr textarea{box-sizing:border-box;width:100%;min-height:36px;margin:0 0 4px;padding:5px 8px;border-radius:8px;border:1px solid rgba(222,170,110,.3)!important;background:#17110c!important;color:#f3e9dc!important;font:inherit;text-align:left;cursor:pointer;display:block;overflow-wrap:anywhere}
+.nxr input:not([type=file]),.nxr textarea{cursor:text}
+.nxr button[aria-pressed=true],.nxr button[aria-current=true]{border-color:#e8a254!important;background:#3a2618!important}
+.nxr button small{display:block;color:#b9a28c;font-size:11px}
+.nxr .nxr-x{width:36px;flex:none;text-align:center}
+.nxr p{color:#b9a28c;margin:6px 0}
+.nxr .nxr-th{text-align:center}.nxr .nxr-th canvas{display:block;margin:0 auto;max-width:100%;height:auto;background:#fff;min-height:40px}
+.nxr .nxr-sl{padding:4px}.nxr .nxr-sl>span{display:block;aspect-ratio:16/10;overflow:hidden;background:#111;border-radius:4px;padding:6px;font-size:7px;line-height:1.3;pointer-events:none}
+.nxr .nxr-sl>span *{font-size:inherit!important;margin:0 0 2px!important;text-transform:none}
+.nxr .nxr-sl>span h1{font-size:11px!important}.nxr .nxr-sl>span h2{font-size:10px!important;color:#f3e9dc}
+.nxr-bk{display:flex;gap:4px;align-items:flex-start}.nxr-bk>button:first-child{flex:1;min-width:0}.nxr-bk img{display:block;width:100%;border-radius:4px}
+.nxr-nc{display:flex;align-items:flex-end;aspect-ratio:2/3;background:linear-gradient(150deg,#7a4320,#2a1a10);border-radius:4px;padding:8px;font-weight:600}
+.nxr-load{display:flex;gap:2px;align-items:flex-end;height:80px;margin-bottom:18px}
+.nxr-load i{flex:1;height:max(3px,var(--h));background:#e8a254;position:relative;border-radius:2px 2px 0 0;font-style:normal}
+.nxr-load span{position:absolute;top:100%;left:0;right:0;text-align:center;font-size:9px;color:#b9a28c}
+.nxr-t{display:none}
+/* место под рейки в каждом приложении */
+body.nx-p-code #editor{margin-left:var(--nxr-l);margin-right:var(--nxr-r);width:auto}
+body.nx-p-code #hint{left:calc(50% + (var(--nxr-l) - var(--nxr-r)) / 2)!important;max-width:min(420px,calc(100% - var(--nxr-l) - var(--nxr-r) - 24px))!important}
+body.nx-p-diagrams #wrap,body.nx-p-presentations #w,body.nx-p-docs #bar,body.nx-p-pdf #bar,body.nx-p-reader #bar{margin-left:var(--nxr-l);margin-right:var(--nxr-r)}
+body.nx-p-docs #ed,body.nx-p-pdf #container,body.nx-p-pdf #out,body.nx-p-reader #area{left:var(--nxr-l)!important;right:var(--nxr-r)!important}
+body.nx-p-docs>a{right:calc(var(--nxr-r) + 10px)!important}
+body.nx-p-calendar #cal{margin-right:var(--nxr-r)}
+@media print{.nxr,.nxr-t{display:none!important}}
+@media (max-width:760px){
+  body.has-l{--nxr-l:0px}body.has-r{--nxr-r:0px}
+  .nxr{top:auto;left:0;right:0;width:auto;height:62vh;bottom:48px;border-width:1px 0 0;display:none;z-index:40}
+  .nxr.open{display:block}
+  .nxr-t{display:block;position:fixed;bottom:4px;z-index:41;min-height:40px;width:calc(50% - 8px);border-radius:10px;border:1px solid rgba(222,170,110,.35);background:#17110c;color:#f3e9dc;font:13px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nxr-t-l{left:4px}.nxr-t-r{right:4px}
+  body.has-l,body.has-r{padding-bottom:48px}
+  body.nx-p-pdf #container,body.nx-p-pdf #out,body.nx-p-reader #area,body.nx-p-docs #ed{bottom:48px!important}
+  body.nx-p-code #editor{height:calc(100% - 48px)}
+  body.nx-p-docs>a{bottom:54px!important}
+}
+.reveal .progress,.reveal .controls,.reveal a{color:#e8a254!important}
+@media (max-width:760px){body.nx-p-reader .nxr-b,body.nx-p-pdf .nxr-l .nxr-b,body.nx-p-presentations .nxr-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start}}

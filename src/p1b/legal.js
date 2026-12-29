@@ -1,6 +1,7 @@
 /* W8-46: Юр-студия — рабочее место «дело» (РФ + Испания). ЛОКАЛЬНО: дела, хронология фактов, реестр документов (PDF.js / tesseract / txt — файл не уходит),
    разметка документа (выделить → «факт» в хронологию со ссылкой на стр.), чек-лист процедуры, заметки, экспорт MD.
    НОРМЫ: только из корпуса (BOE/EUR-Lex/РФ-право, RAG на сервере = HOLD). Без корпуса норм не показываем вообще: «Н/Д · проверить источник». Не юридическая консультация; подача — за лицензированным адвокатом. */
+import { need } from '../lib/need.js';
 import * as tb from '../kits/tb.js';
 import { call } from '../api.js';
 import { NoxConsent } from '../components/nox-consent.js';
@@ -68,17 +69,17 @@ export async function mount(el) {
   }
   on(cb, 'click', async (e) => {
     const Q = (s) => e.target.closest(s), v = (s) => cb.querySelector(s)?.value ?? '', d = (k) => Q(`[data-${k}]`)?.dataset[k];
-    if (Q('#lAdd')) { const n = v('#lN').trim(); if (!n) return; cur = rid(); await pdb1.cases.put({ id: cur, name: n, juris: v('#lJ'), notes: '', checklist: SKEL.map((t) => ({ t, done: false })), updatedAt: Date.now() }); tab = 'time'; curDoc = null; detail(); }
+    if (Q('#lAdd')) { const n = v('#lN').trim(); if (!n) return need(cb.querySelector('#lN'), 'Введите название дела'); cur = rid(); await pdb1.cases.put({ id: cur, name: n, juris: v('#lJ'), notes: '', checklist: SKEL.map((t) => ({ t, done: false })), updatedAt: Date.now() }); tab = 'time'; curDoc = null; detail(); }
     else if (d('open')) { cur = d('open'); tab = 'time'; curDoc = null; detail(); }
     else if (Q('#lBack')) list();
     else if (d('tab')) { tab = d('tab'); detail(); }
-    else if (Q('#eAdd')) { const t = v('#eT').trim(); if (!t) return; await pdb1.cevents.put({ id: rid(), caseId: cur, date: v('#eD'), text: t }); await touch(); detail(); }
+    else if (Q('#eAdd')) { const t = v('#eT').trim(); if (!t) return need(cb.querySelector('#eT'), 'Введите описание события'); await pdb1.cevents.put({ id: rid(), caseId: cur, date: v('#eD'), text: t }); await touch(); detail(); }
     else if (d('edel')) { const x = await pdb1.cevents.get(d('edel')); await pdb1.cevents.delete(x.id); detail(); undo10('Факт удалён', async () => { await pdb1.cevents.put(x); detail(); }); }
     else if (d('doc')) { e.preventDefault(); curDoc = await pdb1.cdocs.get(d('doc')); pg = 0; detail(); }
     else if (d('ddel')) { const x = await pdb1.cdocs.get(d('ddel')); await pdb1.cdocs.delete(x.id); if (curDoc?.id === x.id) curDoc = null; detail(); undo10('Документ удалён', async () => { await pdb1.cdocs.put(x); detail(); }); }
     else if (Q('#pP')) { pg = Math.max(0, pg - 1); detail(); } else if (Q('#pN')) { pg = Math.min(curDoc.pages.length - 1, pg + 1); detail(); }
     else if (Q('#mFact')) { const s = String(getSelection()).trim(); if (!s || !cb.querySelector('#dTx').contains(getSelection().anchorNode)) { cb.querySelector('#dTx').focus(); return; } await pdb1.cevents.put({ id: rid(), caseId: cur, date: v('#mD'), text: s.slice(0, 600), docId: curDoc.id, page: pg }); await touch(); tab = 'time'; detail(); }
-    else if (Q('#cAdd')) { const t = v('#cT').trim(); if (!t) return; const c = await pdb1.cases.get(cur); c.checklist.push({ t, done: false }); await touch({ checklist: c.checklist }); detail(); }
+    else if (Q('#cAdd')) { const t = v('#cT').trim(); if (!t) return need(cb.querySelector('#cT'), 'Введите пункт чек-листа'); const c = await pdb1.cases.get(cur); c.checklist.push({ t, done: false }); await touch({ checklist: c.checklist }); detail(); }
     else if (d('cdel')) { const c = await pdb1.cases.get(cur); c.checklist.splice(+d('cdel'), 1); await touch({ checklist: c.checklist }); detail(); }
     else if (Q('#kGo')) { const d0 = v('#kD'); if (!d0) return (cb.querySelector('#kR').textContent = 'укажите начальную дату'); const n = Math.trunc(+v('#kN') || 0), r = addDays(d0, n, v('#kM') === 'wd'), R = cb.querySelector('#kR'); R.textContent = `${d0} ${n < 0 ? '−' : '+'} ${Math.abs(n)} ${v('#kM') === 'wd' ? 'раб.' : 'кал.'} дн. = ${iso(r)} (${['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][r.getUTCDay()]})`; const b = cb.querySelector('#kAdd'); b.hidden = false; b.dataset.d = iso(r); b.dataset.t = 'Расчётная дата: ' + R.textContent + ' — справочно, не норма'; }
     else if (Q('#kDiff')) { const a = v('#kA'), b = v('#kB'), R = cb.querySelector('#kR'); if (!a || !b) return (R.textContent = 'укажите обе даты'); const n = Math.round((new Date(b) - new Date(a)) / 864e5); R.textContent = `${a} → ${b}: ${n} дн. (${Math.floor(Math.abs(n) / 7)} нед. ${Math.abs(n) % 7} дн.)`; cb.querySelector('#kAdd').hidden = true; }

@@ -1,0 +1,9 @@
+{
+  "id": "translate",
+  "title": "Перевод",
+  "entry": "index.html",
+  "license": "MIT",
+  "source": "встроенный Translator API браузера; собственная разметка без внешних библиотек",
+  "version_or_commit": "n/a",
+  "opens": true
+}

@@ -1,0 +1,41 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOX · Мостик</title>
+<style>/*GSCSS*/
+.hero{height:58vh;min-height:360px;display:flex;align-items:flex-end;padding:0 3vw 22px}.hero h1{margin:0;font:200 clamp(44px,7vw,104px)/1 "Segoe UI Variable Display","Segoe UI",Inter;letter-spacing:.02em;text-shadow:0 4px 40px #000}.hero small{letter-spacing:.5em;color:var(--a)}.hero p{margin:6px 0 14px;color:var(--m);text-shadow:0 1px 8px #000}.hero nav{display:flex;gap:8px;flex-wrap:wrap}
+:root{--a:#e8a254;--a2:#b35d1f;--t:#fff6ea;--m:#c9b39a;--red:#b3201c}
+*{box-sizing:border-box}html{background:#06040a;color-scheme:dark}body{margin:0;color:var(--t);font:13px/1.45 "Segoe UI Variable","Segoe UI",Inter,system-ui}
+#sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1}
+header{display:flex;gap:10px;align-items:center;padding:10px 14px;position:sticky;top:0;z-index:20;background:linear-gradient(#0b0706ee,#0b070600)}
+header b{letter-spacing:.35em;font-weight:600}#cmd{flex:1;min-width:0;background:#160e0acc;border:1px solid #ffd2a02a;border-radius:22px;color:var(--t);padding:11px 18px;font:inherit}
+#cmd:focus{outline:1px solid var(--a);box-shadow:0 0 24px #e8a25455}
+button{font:600 12px/1 inherit;color:var(--t);background:#ffd2a014;border:1px solid #ffd2a026;border-radius:10px;padding:8px 12px;cursor:pointer;transition:.16s}
+button:hover{background:#e8a25440;transform:translateY(-1px)}button.go{background:linear-gradient(180deg,#f3b668,#b35d1f);color:#140a04;border:0}button.stop{background:var(--red);border:0}
+input,select,textarea{font:inherit;color:var(--t);background:#0b0706aa;border:1px solid #ffd2a022;border-radius:9px;padding:7px 9px;width:100%}
+textarea{flex-shrink:0;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.row{display:flex;gap:6px;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.grid-stack-item-content{inset:6px!important;overflow:visible!important}
+.card{position:relative;height:100%;display:flex;flex-direction:column;isolation:isolate;animation:float var(--d,9s) ease-in-out var(--dl,0s) infinite}
+.card>.bg{position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--g,160deg),#2a1a12b8,#0d0807d4);backdrop-filter:blur(14px);clip-path:var(--clip,none);border-radius:var(--r,16px);box-shadow:inset 0 1px #ffd2a033,0 20px 50px #0009;overflow:hidden}
+.card>.bg:after{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 340deg,#ffc57a22 352deg,transparent 360deg);animation:spin var(--sp,14s) linear infinite}
+.card>canvas.fx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:var(--r,16px);opacity:.5}
+.card h3{margin:0;padding:11px 16px 6px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--a);cursor:move;display:flex;justify-content:space-between}
+.card .b{padding:4px 16px 14px;overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:7px}
+@keyframes float{0%,100%{transform:translate(0,0) rotate(0)}33%{transform:translate(var(--x,1px),-4px) rotate(var(--rot,.15deg))}66%{transform:translate(calc(var(--x,1px)*-1),2px) rotate(calc(var(--rot,.15deg)*-1))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.big{font:200 40px/1 "Segoe UI Variable Display","Segoe UI",Inter;letter-spacing:-.02em}.mu{color:var(--m);font-size:11px}
+ul{list-style:none;margin:0;padding:0}li{padding:4px 0;border-bottom:1px solid #ffd2a012}a{color:var(--a);text-decoration:none}
+#casc{display:flex;flex-wrap:wrap;gap:8px 4px;align-items:stretch}
+.n{flex:1 1 92px;padding:8px 9px;border:1px solid #ffd2a028;background:#0b0706b0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,8px 50%);padding-left:14px;transition:.3s}
+.n b{display:block;color:var(--a)}.n small{color:var(--m);display:block;font-size:10px}.n.on{background:linear-gradient(90deg,#b35d1fcc,#e8a254cc);color:#140a04;transform:scale(1.07);box-shadow:0 0 30px #e8a254}.n.on b,.n.on small{color:#140a04}
+#core{position:relative;margin:auto;width:100%;height:100%;min-height:210px}#core canvas{position:absolute;inset:0;width:100%;height:100%}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1a100bee;border:1px solid var(--a);border-radius:12px;padding:10px 18px;opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:92vw}#toast.on{opacity:1}
+.card:hover,.card:focus-within{animation-play-state:paused}body.calm *{animation-play-state:paused!important}
+@media(max-width:800px){.phone{display:flex;flex-direction:column;gap:12px;padding:0 10px 30px}.phone .card{height:auto;min-height:150px}.phone .card .b{overflow:visible}.phone #core{height:260px}header #mic,header #reset{padding:8px}header b{display:none}.card h3{cursor:default}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<canvas id="sky"></canvas>
+<header><b>NOX·HELION</b><input id="cmd" placeholder="Команда: погода Севастополь · найти Дюна · модели qwen · таймер 5 · заметка … · задача … · макрос утро · помощь"><button id="mic">Голос</button><button id="reset">Раскладка</button><button class="stop" id="stop">STOP</button></header>
+<div class="hero"><div><small>ГЛАВНЫЙ МОСТИК</small><h1>Резонанс</h1><p>Каскад, советники, скрипты и виджеты на одном экране</p><nav><button class="go" data-go="casc">Каскад</button><button data-go="adv">Советник</button><button data-go="cmds">Скрипты</button><button data-go="find">Поиск</button></nav></div></div>
+<main class="grid-stack" id="g"></main><div id="toast"></div>
+<script>/*GSJS*/</script>
+<script>const ADV=/*ADV*/;</script>
+<script>/*APP*/</script></body></html>

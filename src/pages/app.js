@@ -4,6 +4,8 @@ export async function mount(host, ctx) {
   const { route } = ctx;
   /* Канбан и Доска — одна страница (board.js): маршрут app-kanban открывает её, данные общие (IndexedDB nox-local.boards) */
   if (route.id === 'app-kanban') return (await import('./board.js')).mount(host, ctx);
+  /* router.js проверяет APPS[id] без hasOwn: «constructor» есть у любого объекта и попадал сюда (iframe 404) — отдаём своей странице (litegraph) */
+  if (!Object.hasOwn(APPS, route.id)) return (await import('./graph.js')).mount(host, ctx);
   const f = document.createElement('iframe');
   f.src = APPS[route.id]; f.title = route.title;
   f.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent';

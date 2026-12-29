@@ -9,6 +9,7 @@ import DOMPurify from '../../vendor/purify.es.mjs';
 import uPlot from '../../vendor/uplot/uPlot.esm.js';
 import { icon } from '../icons.js';
 import { call } from '../api.js';
+import { answer } from '../ai.js';
 import { cardsHTML } from '../consilium/cards.js';
 import { mountMini } from '../components/nox-mini.js';
 import * as M from '../consilium/model.js';
@@ -210,7 +211,9 @@ export async function mount(el, ctx) {
     const onEvent = (ev, d) => { M.reduce(run, ev, d); document.dispatchEvent(new CustomEvent('nox:council-frame', { detail: { ev, d, run, box } })); if (!q) q = requestAnimationFrame(flush); };
     const res = await E.run({ task, config: rc, signal: S.runAC.signal, onEvent, onId: (id) => { LS.w('nox.consilium.last', { id, task, cfg: c, at: Date.now() }); } });
     cancelAnimationFrame(q); paint(box, run); renderPlan(); document.dispatchEvent(new CustomEvent('nox:council-end', { detail: { run, task, cfg: c, box, res } }));
-    if (!res.ok && !run.started) { box.querySelector('.runState').apply({ status: res.ended === 'offline' ? 'OFFLINE' : 'FAIL', reason: res.error, source: '/council', ts: Date.now() }); S.online = res.ended !== 'offline' && S.online; if (res.ended === 'offline') { $('#engState').apply({ status: 'OFFLINE', reason: 'COUNCIL offline: ' + res.error, source: '/council', ts: Date.now() }); } box.querySelector('.mh').insertAdjacentHTML('afterend', `<p class="hold-note">${esc(res.error || 'запуск не удался')}. ${res.ended === 'offline' ? 'Автономный режим: ' + NA + '.' : ''}</p>`); }
+    if (!res.ok && !run.started) { box.querySelector('.runState').apply({ status: res.ended === 'offline' ? 'OFFLINE' : 'FAIL', reason: [404, 405, 501].includes(res.httpError) ? 'движок консилиума не подключён на этом сервере (код ' + res.httpError + ')' : res.error, source: '/council', ts: Date.now() }); S.online = res.ended !== 'offline' && S.online; if (res.ended === 'offline') { $('#engState').apply({ status: 'OFFLINE', reason: 'COUNCIL offline: ' + res.error, source: '/council', ts: Date.now() }); } box.querySelector('.mh').insertAdjacentHTML('afterend', `<p class="hold-note">${esc([404, 405, 501].includes(res.httpError) ? 'Движок консилиума не подключён на этом сервере (код ' + res.httpError + ')' : res.error || 'запуск не удался')}. ${res.ended === 'offline' ? 'Автономный режим: ' + NA + '.' : ''}</p>`); }
+    /* совета ролей нет — не оставляем задачу без ответа: один каскад /api/turn, и это прямо подписано */
+    if (!res.ok && !run.started && res.ended !== 'aborted') { const one = document.createElement('div'); one.className = 'nx-ans'; box.append(one); const note = document.createElement('p'); note.className = 'dim'; note.textContent = 'Совет ролей не запущен. Ниже — ответ одного каскада NOX, без консилиума.'; one.before(note); answer(one, task, { cid: 'consilium-one' }); }
     else if (!run.finished) box.querySelector('.runState').apply({ status: 'HOLD', reason: res.error || 'поток прервался; журнал на сервере ещё может быть доступен — «Восстановить»', source: '/council/' + run.id, ts: Date.now() });
     $('#runNote').textContent = run.finished ? 'готово' : ''; S.run = null; updateRun(); renderPlan();
   }

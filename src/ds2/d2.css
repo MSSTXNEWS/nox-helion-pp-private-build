@@ -13,12 +13,12 @@
 :root:not([data-nox-scheme]) #scene, :root[data-nox-scheme="day"] #scene, :root[data-nox-scheme="light"] #scene { opacity: 0 !important; }
 @media (max-width: 900px) { :root:not([data-nox-scheme]) #scene, :root[data-nox-scheme="day"] #scene { opacity: 0 !important; } }
 :root:not([data-nox-scheme]) .vignette, :root[data-nox-scheme="day"] .vignette { display: none !important; }
-:root:not([data-nox-scheme]) nox-topbar, :root[data-nox-scheme="day"] nox-topbar { background: var(--bar-bg) !important; border-bottom: 1px solid var(--line); backdrop-filter: var(--blur-bar); }
+:root:not([data-nox-scheme]) nox-topbar, :root[data-nox-scheme="day"] nox-topbar { background: var(--bar-bg) !important; border-bottom: 1px solid var(--line);  }
 :root:not([data-nox-scheme]) .tile, :root[data-nox-scheme="day"] .tile { background-image: none !important; background-color: var(--s-1) !important; }
 
 /* Кино: HUD-скобки циан (метки) + бронза; поверхности — из tokens.css */
 :root[data-nox-scheme="kino"] { --wa-color-brand-on-loud: var(--on-accent); }
-:root[data-nox-scheme="kino"] .panel::after, :root[data-nox-scheme="kino"] nox-chat .col::after { opacity: 1; --hud: oklch(.82 .13 205 / .85); --hud-l: 14px; }
+:root[data-nox-scheme="kino"] .panel::after, :root[data-nox-scheme="kino"] nox-chat .col::after { opacity: 1; --hud: oklch(.76 .14 62 / .85); --hud-l: 14px; }
 :root[data-nox-scheme="oled"] body { background: #000; }
 :root[data-nox-scheme="oled"] .vignette { opacity: .25; }
 
@@ -47,10 +47,10 @@ nox-chat .col-t, .pult-k { font-family: var(--nox-font-mono); letter-spacing: .1
 /* A: плотный — боковые колонки вровень, шапки-HUD */
 :root:not([data-nox-layout="b"]):not([data-nox-layout="c"]) nox-chat .col-h { background: linear-gradient(90deg, var(--nox-accent-soft), transparent 70%); }
 /* B: кинематограф — рельсы не создают blur (≤2 blur-слоя: центр + бабблы), подпись колонки виднее при наведении */
-:root[data-nox-layout="b"] nox-chat .cluster .col { backdrop-filter: none; }
+:root[data-nox-layout="b"] nox-chat .cluster .col {  }
 :root[data-nox-layout="b"] nox-chat .col-chat::after { --hud: var(--nox-accent); opacity: .8; }
 /* C: фокус на диалоге — рельсы сжаты в тонкие плашки */
-:root[data-nox-layout="c"] nox-chat .cluster .col { backdrop-filter: none; opacity: .86; }
+:root[data-nox-layout="c"] nox-chat .cluster .col {  opacity: .86; }
 :root[data-nox-layout="c"] nox-chat .col-chat::after { --hud: var(--nox-accent); opacity: .85; }
 
 /* ===== 4. NOX-CASCADE «Как думал» (стадии A→B→C→D→V→E; только из реального каскада) ===== */
@@ -130,7 +130,7 @@ nox-cascade .cs-src { margin: 6px 0 0; font: 10.5px var(--nox-font-mono); color:
 /* --- поверхности: solid + 1px линия; HUD-скобки (двойная рамка) убраны, остаются только в «Кино» --- */
 .page .panel, nox-chat .col, nox-chat .ch-drawer .col, .ph-card, .pult-hero, .pult-g, .pult-spark, .cs-panel, .cs-reader, .bk-view, .msg.mon, .cs-composer,
 button.tile, .at-card, .bd-col, nox-mini .mn-panel, .wow-item, .gx-stage {
-  background: var(--d2-slab) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  background: var(--d2-slab) !important;  
   border: 1px solid var(--d2-line) !important; border-radius: var(--d2-rc) !important; box-shadow: var(--shadow-1) !important;
 }
 .page .panel { padding: 12px 14px !important; }
@@ -144,7 +144,7 @@ nox-chat .chat-h { padding: 8px 12px !important; }
 nox-chat .composer { padding: 8px 12px 10px !important; gap: 6px !important; }
 
 /* --- сообщения: плотные пузыри --- */
-nox-chat .bub { border: 1px solid var(--d2-line) !important; border-radius: var(--d2-r) !important; backdrop-filter: none !important; box-shadow: none !important; }
+nox-chat .bub { border: 1px solid var(--d2-line) !important; border-radius: var(--d2-r) !important;  box-shadow: none !important; }
 nox-chat .assistant .bub { background: var(--d2-slab) !important; }
 nox-chat .user .bub { background: var(--d2-slab-2) !important; border-color: var(--d2-line-hi) !important; }
 nox-chat .msg.crown .bub { animation: none !important; box-shadow: none !important; border-color: var(--d2-line-hi) !important; }
@@ -159,7 +159,7 @@ nox-chat .cmd-out { border-radius: var(--d2-r); border-color: var(--d2-line); }
 /* --- кнопки: solid, без градиента/блюра/подъёма; primary = бронза --- */
 wa-button:not([appearance="plain"]):not(.tb-stop):not(.nx-btn):not(.dk-btn)::part(base), .mat-btn, nox-chat .cb-btn, .hm-b {
   background: var(--d2-slab-2) !important; background-image: none !important; border: 1px solid var(--d2-line) !important; border-radius: var(--d2-r) !important;
-  box-shadow: none !important; backdrop-filter: none !important; transform: none !important; filter: none !important; color: var(--nox-text) !important;
+  box-shadow: none !important;  transform: none !important; filter: none !important; color: var(--nox-text) !important;
   min-height: 44px !important; font-weight: 600; letter-spacing: .01em;
 }
 wa-button:not([appearance="plain"]):not(.tb-stop):not(.nx-btn):not(.dk-btn):hover::part(base), .mat-btn:hover, nox-chat .cb-btn:hover { border-color: var(--d2-line-hi) !important; background: var(--d2-slab-2) !important; transform: none !important; filter: none !important; }
@@ -247,13 +247,13 @@ nox-cascade .cs-s[data-st="run"] { box-shadow: none !important; }
 :root[data-nox-scheme="bronze"] { --d2-slab: #14100c; --d2-slab-2: #1c1610; --d2-in: #0e0b08; --d2-line: rgba(198,131,60, .34); --d2-line-hi: rgba(198,131,60, .8); --d2-bronze: oklch(.72 .12 62); --d2-amber: oklch(.78 .12 62); }
 
 :root[data-nox-scheme="deep"], :root[data-nox-scheme="deep"] [data-nox-world] {
-  --nox-bg: oklch(.12 .03 265) !important; --nox-surface: #0d0f1c !important; --nox-surface-2: #141828 !important;
-  --nox-text: oklch(.94 .015 265) !important; --nox-text-dim: oklch(.75 .03 265) !important; --nox-accent: oklch(.75 .14 280) !important;
-  --nox-accent-2: oklch(.75 .14 calc(280 + 25)) !important; --nox-accent-soft: oklch(.75 .14 280 / .14) !important;
-  --nox-line: rgba(140,150,255, .22) !important; --nox-line-strong: oklch(.75 .14 280 / .55) !important; --nox-glow: none !important;
-  --wa-color-brand-on-loud: oklch(.14 .02 265) !important;
+  --nox-bg: oklch(.12 .03 75) !important; --nox-surface: #14120e !important; --nox-surface-2: #1e1a14 !important;
+  --nox-text: oklch(.94 .015 75) !important; --nox-text-dim: oklch(.75 .03 75) !important; --nox-accent: oklch(.75 .09 80) !important;
+  --nox-accent-2: oklch(.75 .09 calc(80 + 25)) !important; --nox-accent-soft: oklch(.75 .09 80 / .14) !important;
+  --nox-line: rgba(190,165,120, .22) !important; --nox-line-strong: oklch(.75 .09 80 / .55) !important; --nox-glow: none !important;
+  --wa-color-brand-on-loud: oklch(.14 .02 75) !important;
 }
-:root[data-nox-scheme="deep"] { --d2-slab: #0d0f1c; --d2-slab-2: #141828; --d2-in: #080a14; --d2-line: rgba(140,150,255, .34); --d2-line-hi: rgba(140,150,255, .8); --d2-bronze: oklch(.75 .14 280); --d2-amber: oklch(.81 .14 280); }
+:root[data-nox-scheme="deep"] { --d2-slab: #14120e; --d2-slab-2: #1e1a14; --d2-in: #0e0c09; --d2-line: rgba(190,165,120, .34); --d2-line-hi: rgba(190,165,120, .8); --d2-bronze: oklch(.75 .09 80); --d2-amber: oklch(.81 .09 80); }
 
 :root[data-nox-scheme="dawn"], :root[data-nox-scheme="dawn"] [data-nox-world] {
   --nox-bg: oklch(.16 .03 15) !important; --nox-surface: #1a1114 !important; --nox-surface-2: #241719 !important;
@@ -265,13 +265,13 @@ nox-cascade .cs-s[data-st="run"] { box-shadow: none !important; }
 :root[data-nox-scheme="dawn"] { --d2-slab: #1a1114; --d2-slab-2: #241719; --d2-in: #120b0d; --d2-line: rgba(255,140,110, .34); --d2-line-hi: rgba(255,140,110, .8); --d2-bronze: oklch(.78 .14 40); --d2-amber: oklch(.84 .14 40); }
 
 :root[data-nox-scheme="neon"], :root[data-nox-scheme="neon"] [data-nox-world] {
-  --nox-bg: oklch(.1 .02 300) !important; --nox-surface: #0e0a14 !important; --nox-surface-2: #171021 !important;
-  --nox-text: oklch(.95 .02 320) !important; --nox-text-dim: oklch(.76 .05 310) !important; --nox-accent: oklch(.8 .22 330) !important;
-  --nox-accent-2: oklch(.8 .22 calc(330 + 25)) !important; --nox-accent-soft: oklch(.8 .22 330 / .14) !important;
-  --nox-line: rgba(255,70,200, .22) !important; --nox-line-strong: oklch(.8 .22 330 / .55) !important; --nox-glow: none !important;
-  --wa-color-brand-on-loud: oklch(.14 .02 300) !important;
+  --nox-bg: oklch(.1 .02 40) !important; --nox-surface: #120b08 !important; --nox-surface-2: #1d110b !important;
+  --nox-text: oklch(.95 .02 60) !important; --nox-text-dim: oklch(.76 .05 50) !important; --nox-accent: oklch(.8 .18 45) !important;
+  --nox-accent-2: oklch(.8 .22 calc(45 + 25)) !important; --nox-accent-soft: oklch(.8 .18 45 / .14) !important;
+  --nox-line: rgba(255,110,40, .22) !important; --nox-line-strong: oklch(.8 .18 45 / .55) !important; --nox-glow: none !important;
+  --wa-color-brand-on-loud: oklch(.14 .02 40) !important;
 }
-:root[data-nox-scheme="neon"] { --d2-slab: #0e0a14; --d2-slab-2: #171021; --d2-in: #09060f; --d2-line: rgba(255,70,200, .34); --d2-line-hi: rgba(255,70,200, .8); --d2-bronze: oklch(.8 .22 330); --d2-amber: oklch(.86 .22 330); }
+:root[data-nox-scheme="neon"] { --d2-slab: #120b08; --d2-slab-2: #1d110b; --d2-in: #0c0705; --d2-line: rgba(255,110,40, .34); --d2-line-hi: rgba(255,110,40, .8); --d2-bronze: oklch(.8 .18 45); --d2-amber: oklch(.86 .18 45); }
 /* ===== 10. <nox-suggest> советник команд: одна строка чипов, solid, без переноса (скролл внутри) ===== */
 nox-suggest { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
 nox-suggest .sg-r { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 1px 0; }

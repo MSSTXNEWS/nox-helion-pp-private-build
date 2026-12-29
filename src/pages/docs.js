@@ -30,7 +30,8 @@ export async function mount(el) {
   const W = await workspace(el, { title: 'Анализ документа', badges: `<span class="sfb-loc">файл не уходит</span><nox-state status="LIVE" reason="разбор локально в браузере; файл на сервер не уходит" source="PDF.js · tesseract.js" compact></nox-state>`, canvas: `
   <div class="sfb-bar"><button class="sfb-btn pri" id="dcPick">Открыть PDF, скан или текст</button><input id="dcFile" type="file" accept="application/pdf,text/plain,.md,.txt,image/png,image/jpeg,image/webp,image/bmp" hidden aria-label="Файл">
     <div id="dcDrop" class="sfb-hold" style="flex:1;min-width:200px;justify-content:center;cursor:pointer" tabindex="0" role="button" aria-label="Перетащите документ. Enter — выбрать файл">или перетащите файл сюда</div><span class="mono dim" id="dcM" role="status" aria-live="polite"></span></div>
-  <div id="dcEmpty" class="sfb-card" style="margin-top:14px;max-width:880px">
+  <div class="r21"><aside class="sfb-card" aria-label="Страницы"><h3 class="sfb-h">Страницы</h3><p class="dim">Нет данных</p></aside>
+  <div id="dcEmpty" class="sfb-card">
     <h2 style="font-size:18px;margin:0 0 6px">Откройте документ — разбор пойдёт в этом браузере</h2>
     <p class="sfb-note" style="margin:0 0 10px">PDF с текстовым слоем, скан или фото (OCR), txt и md до 25 МБ. Файл на сервер не уходит.</p>
     <ul class="sfb-list" style="margin:0 0 10px">
@@ -41,6 +42,7 @@ export async function mount(el) {
     </ul>
     <p class="sfb-note" style="margin:0"><b>Не делает:</b> смысл и выводы по тексту — HOLD (нужен серверный разбор, SOURCE_REQUIRED). Здесь только то, что видно в файле.</p>
   </div>
+  <aside class="sfb-card" aria-label="Разделы документа"><h3 class="sfb-h">Разделы</h3><ul class="sfb-list">${['Текст', 'Заметки', 'Оглавление', 'Таблицы', 'Факты', 'OCR', 'Квитанция'].map((n) => `<li class="dim">${n}</li>`).join('')}</ul></aside></div>
   <div id="dcBody" hidden><div class="sfb-2 u-cols2">
    <div class="sfb-card"><div class="sfb-bar"><button class="sfb-btn" id="dcP" aria-label="Предыдущая страница">←</button><span class="dim">стр.</span><input id="dcGo" type="number" min="1" value="1" style="width:72px !important" aria-label="Номер страницы"><span id="dcPn" class="mono dim"></span><button class="sfb-btn" id="dcN" aria-label="Следующая страница">→</button><span class="sp"></span><button class="sfb-btn" id="dcZo" aria-label="Уменьшить">−</button><span id="dcZv" class="mono">100%</span><button class="sfb-btn" id="dcZi" aria-label="Увеличить">+</button></div>
      <div class="sfb-scroll u-pdf"><img class="u-blk" id="dcImg" alt="Страница документа" hidden></div></div>
@@ -63,7 +65,7 @@ export async function mount(el) {
     /* страница рисуется в ОТСОЕДИНЁННЫЙ canvas и показывается как <img> → в DOM лишних canvas нет */
     if (!doc && imgBlob) { const bm = await createImageBitmap(imgBlob), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); bm.close?.(); img.dataset.w = Math.min(700, bm.width); c.toBlob(put, 'image/png'); return; }
     if (!doc) { img.hidden = true; return; }
-    try { const pg = await doc.getPage(cur), vp0 = pg.getViewport({ scale: 1 }), base = Math.min(700, Math.max(320, $('#dcImg').parentElement.clientWidth - 8)), vp = pg.getViewport({ scale: base / vp0.width * Math.max(1, zoom) * (devicePixelRatio > 1 ? 1.5 : 1) }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; img.dataset.w = base;
+    try { const pg = await doc.getPage(cur), vp0 = pg.getViewport({ scale: 1 }), base = Math.min(700, Math.max(320, $('#dcImg').parentElement.clientWidth - 8)), vp = pg.getViewport({ scale: base / vp0.width * Math.max(1, zoom) * Math.min(3, Math.max(1, devicePixelRatio || 1)) }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; img.dataset.w = base;
       await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; c.toBlob(put, 'image/jpeg', .92); } catch (e) { if (e?.name !== 'RenderingCancelledException') msg('FAIL рендер: ' + e.message); } }
   const showText = () => { const q = ($('#dcQ').value || '').trim(), t = pages[cur - 1] || ''; if (!t) { $('#dcTx').textContent = '(на странице нет текстового слоя — запустите OCR)'; return; } if (q.length < 2) { $('#dcTx').textContent = t; return; } const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); $('#dcTx').innerHTML = esc(t).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (m) => `<mark>${m}</mark>`); void re; };
   async function open(f) {

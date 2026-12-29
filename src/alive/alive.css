@@ -1,0 +1,17 @@
+#nx-ash{position:fixed;inset:0;z-index:2;pointer-events:none}
+.nx-alive.nx-on:not(.sk-t):not(.sk-art){background-image:linear-gradient(115deg,transparent 42%,rgba(255,196,132,.075) 50%,transparent 58%);background-size:320% 100%;animation:nxsweep 17s linear var(--nxd,0s) infinite}
+.sk-t.nx-on,.sk-art.nx-on,.nf-card.nx-on{animation:nxbreath 9s ease-in-out var(--nxd,0s) infinite alternate}
+.nf-card.nx-on img{animation:nxken 24s ease-in-out var(--nxd,0s) infinite alternate}
+.nf-card{overflow:hidden}
+@keyframes nxsweep{0%{background-position:130% 0}55%,100%{background-position:-30% 0}}
+@keyframes nxbreath{from{filter:brightness(.93)}to{filter:brightness(1.1)}}
+@keyframes nxken{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
+.nx-typing #nx-ash{opacity:.2}
+.nx-typing .nx-alive{animation-play-state:paused!important}
+.nx-still #nx-ash{display:none}
+.nx-still .nx-alive,.nx-still .nx-alive img{animation:none!important}
+@media (prefers-reduced-motion:reduce){#nx-ash{display:none}.nx-alive,.nx-alive img{animation:none!important}}
+.nx-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;z-index:0}
+.sk-live,.sk-home,.sk-hero-h{position:relative}.sk-live>:not(.nx-fx),.sk-home>:not(.nx-fx),.sk-hero-h>.sk-hero-in{position:relative;z-index:1}
+.nx-still .nx-fx{display:none}.nx-typing .nx-fx{opacity:.25}
+.sk-board,.nx-doc{position:relative}.sk-board>.nx-board{position:relative}.sk-board>.nx-fx{z-index:2}

@@ -107,7 +107,7 @@ export async function startScene({ canvas, level = 'on', onStats } = {}) {
 
   function applyLevel(l) {
     st.level = api.level = l; canvas.dataset.level = l;
-    const dprCap = l === 'high' ? 2 : l === 'on' ? 1.5 : .6;
+    const dprCap = l === 'eco' ? .6 : 2;
     gl.setPixelRatio(Math.min(devicePixelRatio || 1, dprCap));
     parts.visible = l !== 'eco' && !st.day; PU.uPx.value = l === 'high' ? 7 : 5;
     ensureComposer(l === 'high');

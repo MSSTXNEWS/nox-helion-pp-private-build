@@ -9,7 +9,7 @@ export const WORLDS = [
 ];
 export const COLORS = [
   { id: '', name: 'Цвет мира' }, { id: 'gold', name: 'Чёрное золото' }, { id: 'copper', name: 'Расплавленная медь' },
-  { id: 'glacier', name: 'Ледяной голубой' }, { id: 'ion', name: 'Ионный бирюзовый' }, { id: 'amethyst', name: 'Аметист' }, { id: 'platinum', name: 'Платина' }
+  { id: 'glacier', name: 'Песок и графит' }, { id: 'ion', name: 'Тлеющий уголь' }, { id: 'amethyst', name: 'Аметист' }, { id: 'platinum', name: 'Платина' }
 ];
 const LEGACY_COLOR = { ember: 'copper', crimson: 'copper', violet: 'amethyst', azure: 'glacier', emerald: 'ion' }; /* миграция прежних 6 цветов */
 /* 6 материалов кнопок × 12 атмосфер — независимо от мира (ТЗ V1.2: «6 материалов кнопок, 12 атмосфер»; сами названия/формулы — оформление исполнителя, не из ТЗ). Пусто = авто (материал по миру, без атмосферы). */
@@ -21,7 +21,7 @@ export const MATS = [
 export const WORLD_MAT = { helion: 'obsidian', chronos: 'brass', somnium: 'pearl', forge: 'titanium', synapse: 'glass' };
 export const ATMS = [
   { id: 'haze', name: 'Дымка' }, { id: 'dusk', name: 'Закат' }, { id: 'dawn', name: 'Рассвет' }, { id: 'storm', name: 'Гроза' }, { id: 'aurora', name: 'Сияние' }, { id: 'embers', name: 'Угли' },
-  { id: 'snow', name: 'Снег' }, { id: 'void', name: 'Пустота' }, { id: 'dust', name: 'Пыль' }, { id: 'neon', name: 'Неон-ночь' }, { id: 'deep', name: 'Глубина' }, { id: 'sun', name: 'Зной' }
+  { id: 'snow', name: 'Снег' }, { id: 'void', name: 'Пустота' }, { id: 'dust', name: 'Пыль' }, { id: 'neon', name: 'Зарево' }, { id: 'deep', name: 'Глубина' }, { id: 'sun', name: 'Зной' }
 ];
 import { check } from './compat.js';
 const root = document.documentElement;
@@ -113,15 +113,15 @@ export function initWorlds() {
 
 /* ---- Дизайнер-2: режимы схемы THEME-06…08 (День/Кино/OLED) через data-nox-scheme + слой d2.css. ----
    ⛔OWNER: дефолт = '' (тёмная «Затмение»/HELION как в эталоне). DEFAULT_SCHEME — единая константа, значение не решаем. 6 палитр миров не трогаем. */
-export const DEFAULT_SCHEME = 'day';   /* канон: светлая тема по умолчанию */
+export const DEFAULT_SCHEME = 'kino';   /* референсы владельца и ТЗ И-2: тёмная «чёрное солнце»; светлая остаётся в настройках */
 export const SCHEMES = [
-  { id: 'day', name: 'Свет', note: 'светлая база (по умолчанию)', sw: ['#f4f5f7', '#16181d', '#c2410c'] },
-  { id: 'kino', name: 'Кино', note: 'тёмная: чёрное солнце, бронза', sw: ['#101115', '#f1ece4', '#d4905a'] },
+  { id: 'day', name: 'Свет', note: 'светлая база', sw: ['#f4f5f7', '#16181d', '#c2410c'] },
+  { id: 'kino', name: 'Кино', note: 'тёмная: чёрное солнце, бронза (по умолчанию)', sw: ['#101115', '#f1ece4', '#d4905a'] },
   { id: 'oled', name: 'OLED', note: 'чистый чёрный', sw: ['oklch(0 0 0)', 'oklch(.93 .01 60)', 'oklch(.76 .15 55)'] },
   { id: 'bronze', name: 'Бронза', note: 'тёплый уголь, латунь', sw: ['oklch(.14 .02 60)', 'oklch(.94 .03 75)', 'oklch(.72 .12 62)'] },
-  { id: 'deep', name: 'Глубокая ночь', note: 'индиго, холодный свет', sw: ['oklch(.12 .03 265)', 'oklch(.94 .015 265)', 'oklch(.75 .14 280)'] },
+  { id: 'deep', name: 'Песчаная ночь', note: 'тёмный песок, мягкий свет', sw: ['oklch(.12 .02 75)', 'oklch(.94 .015 75)', 'oklch(.75 .09 80)'] },
   { id: 'dawn', name: 'Рассвет', note: 'тёплый бордо, коралл', sw: ['oklch(.16 .03 15)', 'oklch(.95 .02 40)', 'oklch(.78 .14 40)'] },
-  { id: 'neon', name: 'Неон-HUD', note: 'пурпур и циан', sw: ['oklch(.1 .02 300)', 'oklch(.95 .02 320)', 'oklch(.8 .22 330)'] }
+  { id: 'neon', name: 'Угли-HUD', note: 'жаркий янтарь и красный', sw: ['oklch(.1 .02 40)', 'oklch(.95 .02 60)', 'oklch(.8 .18 45)'] }
 ];
 export const getScheme = () => root.dataset.noxScheme || '';
 export function setScheme(id) {

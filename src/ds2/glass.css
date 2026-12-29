@@ -14,14 +14,14 @@
 /* ---- L1: панели ---- */
 :root .page .panel, :root .page .hm-card, :root .page .nox-card, :root .gl, :root .gl-l1 {
   background: linear-gradient(180deg, var(--gl-1s), transparent 46%), var(--gl-1) !important;
-  backdrop-filter: var(--gl-blur) !important; -webkit-backdrop-filter: var(--gl-blur) !important;
+   
   border: 1px solid var(--gl-edge) !important; border-radius: var(--gl-r) !important;
   box-shadow: var(--gl-shadow) !important; padding: 12px 14px;
 }
 :root .page .panel:hover, :root .page .hm-card:hover { border-color: var(--gl-edge-hi) !important; }
 /* ---- L2: вложенное — только тонировка ---- */
 :root .gl-l2, :root .page .panel .panel, :root .page .panel .nox-card {
-  background: var(--gl-2) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  background: var(--gl-2) !important;  
   border: 1px solid var(--gl-edge) !important; border-radius: var(--gl-r2) !important; box-shadow: none !important; padding: 8px 10px;
 }
 /* ---- заголовки/подписи/таблицы единого вида ---- */
@@ -148,24 +148,24 @@
 
 /* ================= ECO / reduce: без blur, плотнее ================= */
 @media (prefers-reduced-motion: reduce) {
-  :root .page .panel, :root .page .hm-card, :root .gl, :root .gl-l1 { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--s-1) !important; }
+  :root .page .panel, :root .page .hm-card, :root .gl, :root .gl-l1 {   background: var(--s-1) !important; }
   .cs-roster li[data-s="run"] .dot { animation: none; }
 }
 :root[data-nox-reduce="1"] .page .panel, :root[data-nox-reduce="1"] .page .hm-card, :root[data-nox-reduce="1"] .gl, :root[data-nox-reduce="1"] .gl-l1,
 :root[data-nox-q-eff="eco"] .page .panel, :root[data-nox-q-eff="eco"] .page .hm-card, :root[data-nox-q-eff="eco"] .gl, :root[data-nox-q-eff="eco"] .gl-l1 {
-  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--s-1) !important; }
+    background: var(--s-1) !important; }
 }
 
 /* ================= СИСТЕМНЫЕ ЭКРАНЫ: Пульт / Persona / HOLD-записки / хабы ================= */
 @layer d2 {
 :root .page .pult-hero, :root .page .pult-g, :root .page .pult-spark, :root .page .ph-card, :root .page .hb-c {
-  background: linear-gradient(180deg, var(--gl-1s), transparent 50%), var(--gl-1) !important; backdrop-filter: var(--gl-blur) !important; -webkit-backdrop-filter: var(--gl-blur) !important;
+  background: linear-gradient(180deg, var(--gl-1s), transparent 50%), var(--gl-1) !important;  
   border: 1px solid var(--gl-edge) !important; border-radius: var(--gl-r) !important; box-shadow: var(--gl-shadow) !important; }
 :root .page .pult-g { min-height: 72px !important; padding: 9px 12px !important; }
 :root .page .pult-g .v { font-size: 20px !important; }
 :root .page .pult-hero { padding: 12px 14px 10px !important; }
 :root .page .pult-g:hover, :root .page .ph-card:hover { border-color: var(--gl-edge-hi) !important; }
-:root .page .hb-c { background: var(--gl-2) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 6px 9px !important; }
+:root .page .hb-c { background: var(--gl-2) !important;   padding: 6px 9px !important; }
 :root .page .pult-hero::after, :root .page .pult-g::after, :root .page .ph-card::after { display: none !important; }
 :root .page .hold-note { background: var(--gl-2); border: 1px solid var(--gl-edge); border-inline-start: 2px solid var(--nox-hold); border-radius: var(--gl-r2); padding: 6px 10px; font-size: 12px; margin: 6px 0 0; color: var(--nox-text-dim); }
 :root .page .at-card { padding: 9px 11px !important; gap: 3px !important; }

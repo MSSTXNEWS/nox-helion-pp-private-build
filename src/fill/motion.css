@@ -1,0 +1,96 @@
+/* NOX · motion: чистый CSS, только transform / opacity / background-position, без blur и синего.
+   Карточки: .hm-card, .hm-tile, #view .card. Анимации идут на псевдоэлементах и на картинках внутри,
+   чтобы не перебивать animation/transform/translate, которые уже стоят на самих карточках
+   (.fx-in, .w10-in, .nx-alive). Отключается под prefers-reduced-motion и data-nox-reduce="1". */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* 1. янтарный блик, проходящий по карточке (фон-градиент сдвигается по background-position) */
+  .hm-card::after,
+  .hm-tile::after,
+  #view .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(105deg, transparent 40%, rgb(255 176 96 / .11) 50%, transparent 60%) no-repeat;
+    background-size: 300% 100%;
+    background-position: 130% 0;
+    animation: nx-mo-sheen 15s cubic-bezier(.45,0,.55,1) infinite;
+    animation-delay: -3s;
+  }
+  .hm-card:nth-child(3n+2)::after,
+  .hm-tile:nth-child(3n+2)::after,
+  #view .card:nth-child(3n+2)::after { animation-delay: -8.5s; }
+  .hm-card:nth-child(3n+3)::after,
+  .hm-tile:nth-child(3n+3)::after,
+  #view .card:nth-child(3n+3)::after { animation-delay: -12s; }
+
+  @keyframes nx-mo-sheen {
+    0%, 12%   { background-position: 130% 0; }
+    58%, 100% { background-position: -30% 0; }
+  }
+
+  /* 2. медленное «дыхание» картинки плитки */
+  .hm-tile img {
+    animation: nx-mo-breathe 18s ease-in-out infinite alternate;
+  }
+  .hm-tile:nth-child(2n) img { animation-delay: -9s; }
+
+  /* картинки-подложки карточек на главной и в конструкторе/кино (псевдо ::before) */
+  body[data-page="home"] #view .card::before,
+  body[data-page="constructor"] #view .card::before,
+  body[data-page="cinema"] #view .card::before {
+    animation: nx-mo-breathe 20s ease-in-out infinite alternate;
+    animation-delay: -4s;
+  }
+
+  @keyframes nx-mo-breathe {
+    from { transform: scale(1); }
+    to   { transform: scale(1.05); }
+  }
+
+  /* 3. ступенчатое появление плиток (карточки .hm-card и .card уже имеют свой вход) */
+  .hm-tile {
+    animation: nx-mo-rise .8s cubic-bezier(.2,.7,.2,1) backwards;
+    animation-delay: 0s;
+  }
+  .hm-tile:nth-child(6n+2) { animation-delay: .07s; }
+  .hm-tile:nth-child(6n+3) { animation-delay: .14s; }
+  .hm-tile:nth-child(6n+4) { animation-delay: .21s; }
+  .hm-tile:nth-child(6n+5) { animation-delay: .28s; }
+  .hm-tile:nth-child(6n+6) { animation-delay: .35s; }
+
+  @keyframes nx-mo-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* 4. подъём при наведении (только на устройствах с точным указателем) */
+  @media (hover: hover) {
+    .hm-tile {
+      transition: transform .45s cubic-bezier(.2,.7,.2,1);
+    }
+    .hm-tile:hover { transform: translateY(-3px); }
+
+    .hm-card {
+      transition: transform .45s cubic-bezier(.2,.7,.2,1);
+    }
+    .hm-card:hover { transform: translateY(-2px); }
+  }
+}
+
+/* явное выключение: системный запрет движения и переключатель NOX */
+@media (prefers-reduced-motion: reduce) {
+  .hm-card::after, .hm-tile::after, #view .card::after { content: none; }
+  .hm-tile img, #view .card::before { animation: none; }
+  .hm-tile { animation: none; }
+}
+:root[data-nox-reduce="1"] .hm-card::after,
+:root[data-nox-reduce="1"] .hm-tile::after,
+:root[data-nox-reduce="1"] #view .card::after { content: none; }
+:root[data-nox-reduce="1"] .hm-tile img,
+:root[data-nox-reduce="1"] #view .card::before { animation: none; }
+:root[data-nox-reduce="1"] .hm-tile { animation: none; }

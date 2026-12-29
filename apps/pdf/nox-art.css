@@ -1,0 +1,2 @@
+/* NOX: картинка с вуалью за пустой областью просмотра; страницы PDF не трогаем */
+body.nx-p-pdf #container{background:linear-gradient(180deg,rgba(12,10,9,.66),rgba(12,10,9,.86)),url("../../vendor/pics/legal.webp") center/cover no-repeat!important}

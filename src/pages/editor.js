@@ -1,6 +1,7 @@
 /* NOX · Редактор (T08): Tiptap 3 (MIT, vendor/tiptap — StarterKit, TaskList, Highlight, Placeholder) + Dexie (документы в IndexedDB) + Turndown (экспорт Markdown).
    V1: список документов, автосохранение, панель форматирования без select (кнопки aria-pressed), счётчик слов, экспорт .md/.html, удаление через <nox-consent> с UNDO.
    V2: колонка «НОКС-правки»: выделенный текст + действие → /api/turn → предложение (принять/отклонить), без сервера — честный OFFLINE. Ничего не меняется в тексте без «Принять». */
+import { why } from '../ai.js';
 import { emptyHtml } from '../kits/empty.js';
 import { dropzone } from '../kits/dropzone.js';
 import { ws as workspace } from '../kits/ws.js';
@@ -69,7 +70,7 @@ export async function mount(el) {
       card.insertAdjacentHTML('beforeend', `<div class="seg"><wa-button size="s" variant="brand" data-ok>Принять</wa-button><wa-button size="s" appearance="outlined" data-no>Отклонить</wa-button></div>`);
       card.querySelector('[data-ok]').onclick = () => { const html = DOMPurify.sanitize(marked.parse(acc)); a[0] === 'cont' ? editor.chain().focus('end').insertContent(html).run() : editor.chain().focus().insertContentAt({ from, to }, html).run(); card.remove(); };
       card.querySelector('[data-no]').onclick = () => card.remove();
-    } catch (er) { out.innerHTML = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(er.message)}" source="/api/turn" compact></nox-state> НОКС недоступен: ${esc(er.message)}. Текст не изменён.`; }
+    } catch (er) { out.innerHTML = `<nox-state status="${[404, 405, 501, 503].includes(er.http) ? 'HOLD' : 'OFFLINE'}" reason="${esc(why(er))}" source="/api/turn" compact></nox-state> НОКС недоступен: ${esc(er.message)}. Текст не изменён.`; }
     ai = null;
   });
   { const inc = takeStudioIn('editor'); if (inc) { const html = inc.kind === 'code' && !/^(md|markdown|text|txt)$/i.test(inc.lang) ? `<pre><code>${esc(inc.body)}</code></pre>` : DOMPurify.sanitize(marked.parse(inc.body)); await db.docs.put({ id: uid(), title: inc.title, html, updatedAt: Date.now() }); } }  /* P1a-2 */

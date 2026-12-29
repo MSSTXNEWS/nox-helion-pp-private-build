@@ -1,0 +1,27 @@
+/* NOX D02: чёрно-янтарная тема для встроенных редакторов (только цвета) */
+html,body{background:#100b09!important;color:#f3e9dc!important;color-scheme:dark}
+input,textarea,select,[contenteditable="true"]{background:#181210!important;color:#f3e9dc!important;border-color:rgba(222,170,110,.24)!important;caret-color:#e8a254}
+button{background:#2a1e18;color:#f3e9dc;border:1px solid rgba(222,170,110,.28);border-radius:8px}
+a{color:#f0b56c}
+/* календарь */
+.fc{--fc-page-bg-color:#100b09;--fc-neutral-bg-color:#1d1512;--fc-border-color:rgba(222,170,110,.22);--fc-button-bg-color:#2a1e18;--fc-button-border-color:#4a3224;--fc-button-hover-bg-color:#3a291f;--fc-button-hover-border-color:#c2702f;--fc-button-active-bg-color:#b4451a;--fc-button-active-border-color:#c2702f;--fc-today-bg-color:rgba(232,162,84,.16)}
+/* канбан */
+.kanban-board{background:#1d1512!important}.kanban-board header,.kanban-title-board{color:#f3e9dc!important}.kanban-item{background:#2a1e18!important;color:#f3e9dc!important}
+/* заметки */
+.editor-toolbar,.editor-statusbar{background:#1d1512;border-color:rgba(222,170,110,.24)!important;color:#b9a28c}.editor-toolbar button{color:#f3e9dc!important;border:0;background:transparent}.editor-toolbar button.active,.editor-toolbar button:hover{background:#3a291f!important}
+.CodeMirror,.editor-preview{background:#140e0c!important;color:#f3e9dc!important;border-color:rgba(222,170,110,.24)!important}.CodeMirror-cursor{border-color:#e8a254!important}
+/* 2048 */
+.game-container,.scores-container>div,.score-container,.best-container{background:#2a1e18!important}.grid-cell{background:rgba(222,170,110,.14)!important}.heading .title,.game-intro,.game-explanation,p,h1,h2{color:#f3e9dc!important}
+.tile .tile-inner{filter:sepia(.55) saturate(1.3) brightness(.82)}
+/* таблицы и доска рисования рисуют на canvas: перекрашиваются фильтром */
+.x-spreadsheet{filter:invert(.91) hue-rotate(180deg)}
+/* доска рисования: своя тёмная тема excalidraw (entry.js), без инверсии */
+/* конструктор сайтов: тёмное поле вокруг страницы пользователя */
+.gjs-one-bg{background-color:#1d1512!important}.gjs-two-color{color:#f3e9dc!important}.gjs-cv-canvas{background:#100b09!important}
+/* читалки */
+#v,#viewer,#view,#area,main{background-color:#140e0c}
+.leaflet-container{background:#1d1512!important}.leaflet-tile{filter:invert(.9) hue-rotate(180deg) sepia(.35)}
+/* конструктор сайтов: активные кнопки янтарные */
+.gjs-four-color,.gjs-four-color-h:hover,.gjs-pn-btn.gjs-pn-active{color:#e8a254!important}
+/* 2048: цифры на светлых плитках тёмные */
+html body .tile.tile-2 .tile-inner,html body .tile.tile-4 .tile-inner{color:#2a160c!important}

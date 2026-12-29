@@ -1,4 +1,5 @@
 /* W8-18/23: #/projects — сущность «Проект» (Dexie 'nox-mem'): инструкции, файлы, привязанные диалоги/заметки, «превратить в задачи». Всё локально; серверная память проекта — HOLD. */
+import { need } from '../lib/need.js';
 import * as tb from '../kits/tb.js';
 import { NoxConsent } from '../components/nox-consent.js';
 import { mdb, rid, LSj, LSw, undo10, esc, fmtT } from '../mem/store.js';
@@ -35,7 +36,7 @@ export async function mount(el) {
   }
   on(cb, 'click', async (e) => {
     const T = (s) => e.target.closest(s), p = cur && await mdb.projects.get(cur), touch = async (patch) => { await mdb.projects.update(cur, { ...patch, updatedAt: Date.now() }); };
-    if (T('#pAdd')) { const n = cb.querySelector('#pN').value.trim(); if (!n) return; if ((await mdb.projects.toArray()).some((x) => x.name === n)) return; await mdb.projects.put({ id: rid(), name: n, instructions: '', files: [], updatedAt: Date.now() }); list(); }
+    if (T('#pAdd')) { const n = cb.querySelector('#pN').value.trim(); if (!n) return need(cb.querySelector('#pN'), 'Введите название проекта'); if ((await mdb.projects.toArray()).some((x) => x.name === n)) return need(cb.querySelector('#pN'), 'Проект с таким названием уже есть'); await mdb.projects.put({ id: rid(), name: n, instructions: '', files: [], updatedAt: Date.now() }); list(); }
     else if (T('[data-open]')) detail(T('[data-open]').dataset.open);
     else if (T('#pBack')) { cur = null; list(); }
     else if (T('#pSave')) { await touch({ instructions: cb.querySelector('#pI').value }); cb.querySelector('#pM').textContent = 'Сохранено.'; }

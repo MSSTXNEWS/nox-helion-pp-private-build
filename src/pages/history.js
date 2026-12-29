@@ -2,6 +2,7 @@
    Всё локально (Dexie v3: bookmarks, watch + чтение уже имеющихся локальных данных: чаты, заметки, документы, книги, треки, схемы, холсты). Поиск — Fuse.js 7.
    Экспорт/импорт — только формат nox_history (строгая проверка полей, ссылки только http/https); сторонние архивы (чужие форматы) НЕ импортируются — HOLD, нет разрешённых источников.
    Серверное хранилище тредов чата сюда не подмешивается (только то, что лежит в этом браузере). */
+import { need } from '../lib/need.js';
 import * as tb from '../kits/tb.js';
 import Fuse from '../../vendor/fuse.mjs';
 import { db, esc, uid, toastUndo, loadScript } from '../lib/db.js';
@@ -50,9 +51,9 @@ export async function mount(el) {
       ...books.map((x) => ({ k: 'книга', t: x.title, ts: x.addedAt, to: '#/books' })), ...tracks.map((x) => ({ k: 'трек', t: x.title, ts: x.addedAt, to: '#/music' })), ...graphs.map((x) => ({ k: 'схема', t: x.title, ts: x.updatedAt, to: '#/constructor' })), ...canv.map((x) => ({ k: 'холст', t: x.title, ts: x.updatedAt, to: '#/draw' })),
       ...B.map((x) => ({ k: 'закладка', t: x.title + ' ' + x.url, ts: x.addedAt, to: x.url, ext: true })), ...W.map((x) => ({ k: 'просмотр', t: x.title, ts: x.ts, to: '#/cinema' }))].filter((x) => x.t);
   }
-  async function search() { const q = $('#hsQ').value.trim(), ul = $('#hsR'); ul.innerHTML = ''; if (q.length < 2) return; const f = new Fuse(await corpus(), { keys: ['t'], threshold: .35, ignoreLocation: true }), r = f.search(q, { limit: 30 });
+  async function search() { const q = ($('#hsQ').value || '').trim(), ul = $('#hsR'); ul.innerHTML = ''; if (q.length < 2) return; const f = new Fuse(await corpus(), { keys: ['t'], threshold: .35, ignoreLocation: true }), r = f.search(q, { limit: 30 });
     ul.innerHTML = r.length ? r.map(({ item: i }) => `<li><a href="${esc(i.to)}" ${i.ext ? 'target="_blank" rel="noopener noreferrer"' : ''}><b>${esc(String(i.t).slice(0, 90))}</b></a> <span class="dim">· ${i.k}${i.ts ? ' · ' + new Date(i.ts).toLocaleDateString('ru') : ''}</span></li>`).join('') : '<li class="dim">ничего не найдено</li>'; }
-  on($('#hsAdd'), 'click', async () => { const u = $('#hsU').value.trim(); if (!okUrl(u)) return msg('FAIL: нужна ссылка http(s)://…'); await db.bookmarks.put({ id: uid(), url: u, title: $('#hsT').value.trim() || new URL(u).host, addedAt: Date.now() }); $('#hsU').value = $('#hsT').value = ''; msg('добавлено'); paint(); });
+  on($('#hsAdd'), 'click', async () => { const u = ($('#hsU').value || '').trim(); if (!okUrl(u)) return need($('#hsU'), 'Введите ссылку, начинающуюся с http:// или https://'), msg('FAIL: нужна ссылка http(s)://…'); await db.bookmarks.put({ id: uid(), url: u, title: ($('#hsT').value || '').trim() || new URL(u).host, addedAt: Date.now() }); $('#hsU').value = $('#hsT').value = ''; msg('добавлено'); paint(); });
   on(el, 'click', async (e) => { const o = e.target.closest('[data-open]'), wd = e.target.closest('[data-wdel]'), bd = e.target.closest('[data-bdel]');
     if (o) { sessionStorage.setItem('nox.cinema.open', o.dataset.open); location.hash = '#/cinema'; }
     if (wd) { const w = await db.watch.get(wd.dataset.wdel); await db.watch.delete(w.key); paint(); toastUndo('Запись просмотра удалена', async () => { await db.watch.put(w); paint(); }); }

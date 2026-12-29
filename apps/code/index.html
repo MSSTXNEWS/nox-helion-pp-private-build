@@ -1,18 +1,21 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Редактор кода</title>
 <style>html,body{margin:0;height:100%;background:#1e1e1e}#editor{height:100%}</style></head>
-<body><div id="editor"></div>
+<body class="nx-fill nx-p-code"><div id="editor"></div><div id="hint" style="position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:calc(100% - 24px);max-width:420px;box-sizing:border-box;padding:14px 18px;border:1px solid rgba(222,170,110,.35);border-radius:12px;background:rgba(14,10,8,.9);color:#f1e6da;font:15px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;z-index:5">Пустой файл. Начните печатать — подсветка JavaScript. Редактор работает локально.</div>
+<script src="../rail.js"></script>
 <script src="min/vs/loader.js"></script>
 <script>
 require.config({ paths: { vs: 'min/vs' } });
 require(['vs/editor/editor.main'], function () {
-  monaco.editor.create(document.getElementById('editor'), {
+  const ed = monaco.editor.create(document.getElementById('editor'), {
     value: '',
     language: 'javascript',
     theme: 'vs-dark',
     automaticLayout: true,
     minimap: { enabled: true }
   });
+  ed.onDidChangeModelContent(function () { document.getElementById('hint').hidden = !!ed.getValue(); });
+  window.dispatchEvent(new CustomEvent('nx:ready', { detail: ed }));
 });
 </script>
-</body></html>
+<link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><link rel="stylesheet" href="../rail.css"></body></html>

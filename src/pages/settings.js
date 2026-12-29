@@ -10,25 +10,25 @@ import { liveLabel } from '../ds2/bridge.js';
 import { LAYERS, check } from '../compat.js';
 import { esc } from '../lib/db.js';
 const LS = { g: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, s: (k, v) => { try { v === '' ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* нет хранилища */ } } };
-const HUES = { gold: 76, copper: 42, glacier: 244, ion: 185, amethyst: 303, platinum: 242 };
+const HUES = { gold: 76, copper: 42, glacier: 82, ion: 32, amethyst: 303, platinum: 80 };
 const QUALITY = [['auto', 'АВТО', 'по GPU + адаптивный бюджет FPS'], ['eco', 'ECO', '½ разрешения, 30 к/с, без частиц'], ['on', 'BALANCED', 'DPR ≤ 1.5, частицы'], ['high', 'MAX', 'DPR ≤ 2, bloom (postprocessing)']];
 export function mount(el, { scene }) {
   const q = LS.g('nox.quality', 'auto');
   el.innerHTML = `<div class="page"><div class="page-h"><h1>Миры и сцена</h1><nox-state id="sSc" label="Сцена"></nox-state></div>
-    <section class="panel" aria-labelledby="hW"><h2 class="u-fs18" id="hW">5 миров</h2><p class="dim">Цвета, шрифт, формы, ритм — одни токены для сцены и интерфейса.</p>
+    <div class="ref-orbit"><section class="panel ro-core" aria-labelledby="hW"><h2 class="u-fs18" id="hW">5 миров</h2><p class="dim">Цвета, шрифт, формы, ритм — одни токены для сцены и интерфейса.</p><div class="ro-planet" aria-hidden="true"><i></i></div>
       <div class="tiles" id="worlds" role="group" aria-label="Миры">${WORLDS.map((w) => `<button type="button" class="tile" data-nox-world="${w.id}" data-w="${w.id}" aria-pressed="${w.id === getWorld()}"><span class="sw"></span><b>${w.name}</b><small>${w.note}</small></button>`).join('')}</div></section>
-    <section class="panel u-mt16" aria-labelledby="hSch"><h2 class="u-fs18" id="hSch">Оформление</h2><p class="dim">Фон, текст и акцент поверх любого мира. <b>По умолчанию — светлая «Свет»</b>; тёмные режимы и «Кино» выбираются здесь.</p>
+    <section class="panel ro-left" aria-labelledby="hSch"><h2 class="u-fs18" id="hSch">Оформление</h2><p class="dim">Фон, текст и акцент поверх любого мира. <b>По умолчанию — тёмная «Кино»</b>; светлая «Свет» и другие режимы выбираются здесь.</p>
       <div class="tiles" id="schemes" role="group" aria-label="Режим оформления">${SCHEMES.map((x) => `<button type="button" class="tile" data-sch="${x.id}" aria-pressed="${x.id === getScheme()}"><span class="d2-sw" aria-hidden="true">${x.sw.map((c) => `<i style="background:${c}"></i>`).join('')}</span><b><span class="u-ico" aria-hidden="true">${iconPh(SCH_IC[x.id], 18)}</span>${x.name}</b><small>${x.note}</small><small class="mono" data-ctr="${x.id}">контраст: …</small></button>`).join('')}</div></section>
-    <section class="panel u-mt16" aria-labelledby="hC"><h2 class="u-fs18" id="hC">6 цветов</h2><p class="dim">Цвет не зависит от мира; нет данных настроения — остаётся цвет мира.</p>
-      <div class="tiles" id="colors" role="group" aria-label="Цвета">${COLORS.map((c) => `<button type="button" class="tile ctile" data-c="${c.id}" style="--ch:${HUES[c.id] ?? 'var(--w-hue)'};--cs:${c.id === 'platinum' ? .12 : 1}" aria-pressed="${c.id === getColor()}"><span class="sw"></span><b>${c.name}</b></button>`).join('')}</div>
-      <p class="u-mt16"><wa-switch id="follow" ${LS.g('nox.mood.follow', '1') === '1' ? 'checked' : ''}>Следовать настроению NOX</wa-switch> <nox-state id="sMood" compact></nox-state></p></section>
+    <section class="panel ro-right" aria-labelledby="hC"><h2 class="u-fs18" id="hC">6 цветов</h2><p class="dim">Цвет не зависит от мира; нет данных настроения — остаётся цвет мира.</p>
+      <div class="tiles" id="colors" role="group" aria-label="Цвета">${COLORS.map((c) => `<button type="button" class="tile ctile" data-c="${c.id}" style="--ch:${HUES[c.id] ?? 'var(--w-hue)'};--cs:${({ platinum: .12, glacier: .4 })[c.id] ?? 1}" aria-pressed="${c.id === getColor()}"><span class="sw"></span><b>${c.name}</b></button>`).join('')}</div>
+      <p class="u-mt16"><wa-switch id="follow" ${LS.g('nox.mood.follow', '1') === '1' ? 'checked' : ''}>Следовать настроению NOX</wa-switch> <nox-state id="sMood" compact></nox-state></p></section></div>
     <section class="panel u-mt16" aria-labelledby="hQ"><h2 class="u-fs18" id="hQ">Качество и движение</h2>
       <div class="tiles" id="quality" role="group" aria-label="Качество">${QUALITY.map(([id, n, d]) => `<button type="button" class="tile" data-q="${id}" aria-pressed="${id === q}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
       <p class="u-mt16"><wa-switch id="reduce" ${isReduce() ? 'checked' : ''}>Уменьшить движение (сцена — один кадр, переходы отключены)</wa-switch></p>
       <p class="mono dim" id="sInfo"></p></section>
     <section class="panel u-mt16" aria-labelledby="hM"><h2 class="u-fs18" id="hM">6 материалов кнопок</h2><p class="dim">Материал не зависит от мира. «Авто» — материал по миру (${WORLDS.map((w) => w.name + ' → ' + (MATS.find((m) => m.id === WORLD_MAT[w.id])?.name)).join(', ')}). Живой образец — реальная кнопка в каждой плитке.</p>
       <div class="mat-grid" id="mats" role="group" aria-label="Материалы кнопок"><button type="button" class="tile" data-m="" aria-pressed="${getMat() === ''}"><b>Авто</b><small>по миру</small></button>${MATS.map((m) => `<button type="button" class="tile" data-m="${m.id}" aria-pressed="${m.id === getMat()}"><span class="mat-btn u-mb8" data-mat-prev="${m.id}" aria-hidden="true">Кнопка</span><b>${m.name}</b><small>${m.note}</small></button>`).join('')}</div>
-      <p class="u-mt16"><wa-button variant="brand">Пример</wa-button> <wa-button appearance="outlined">Пример</wa-button> <wa-button disabled>Отключена</wa-button> <wa-button variant="danger" appearance="outlined">Опасная</wa-button></p></section>
+      <p class="u-mt16" id="matDemo"><wa-button variant="brand">Пример</wa-button> <wa-button appearance="outlined">Пример</wa-button> <wa-button disabled>Отключена</wa-button> <wa-button variant="danger" appearance="outlined">Опасная</wa-button></p></section>
     <section class="panel u-mt16" aria-labelledby="hL"><h2 class="u-fs18" id="hL">Слой FX (один из пяти)</h2><p class="dim">Дополнительный слой поверх живой сцены мира; матрица совместимости из ТЗ V6: слой подходит не всем мирам, дорогие слои запрещены в ECO. Несовместимое не применяется — показывается причина и одна согласованная альтернатива.</p>
       <div class="tiles" id="layers" role="group" aria-label="Слой FX">${LAYERS.map((l) => `<button type="button" class="tile" data-l="${l.id}" aria-pressed="${l.id === getLayer()}"><b>${l.name}</b><small>${l.note}${l.worlds ? ' · ' + l.worlds.join(', ').toUpperCase() : ''}</small></button>`).join('')}</div>
       <p class="mono u-mt8" id="cmpMsg" role="status" aria-live="polite"></p><p><wa-button id="cmpAlt" appearance="outlined" size="s" hidden>Применить альтернативу</wa-button></p></section>
@@ -50,6 +50,7 @@ export function mount(el, { scene }) {
     <section class="panel u-mt16"><h2 class="u-fs18">Звук · присутствие · тихие часы · ECO-расписание</h2>
       <p><nox-state status="HOLD" reason="нужны soundscape.js (SELF), /presence/state (WOW :8096) и серверное расписание; в этой оболочке не подключены" source="MAP.md"></nox-state> <span class="dim">Настройки не имитируются; подключить на живом S1.</span></p></section></div>`;
   const $ = (s) => el.querySelector(s), press = (box, attr, val) => box.querySelectorAll('.tile').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset[attr] === val)));
+  $('#matDemo').addEventListener('click', (e) => { if (e.target.closest('wa-button')) import('../kits/nox-toast.js').then((m) => m.toast('Это образец: так выглядят кнопки выбранного материала')); });
   import('../canon.js').then((c) => c.settingsPanel(el));
   let pend = null;
   const cmsg = (t, alt) => { $('#cmpMsg').textContent = t; $('#cmpAlt').hidden = !alt; pend = alt || null; };

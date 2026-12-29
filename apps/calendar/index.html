@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Календарь</title>
 <style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#cal{height:100%;padding:8px;box-sizing:border-box}@media (max-width:600px){.fc .fc-toolbar{flex-direction:column;gap:6px}.fc .fc-toolbar-title{font-size:1.2rem}}</style></head>
-<body><div id="cal"></div>
+<body class="nx-fill nx-p-calendar"><div id="cal"></div>
+<script src="../rail.js"></script>
 <script src="fullcalendar-global.js"></script>
 <script>
 const cal = new FullCalendar.Calendar(document.getElementById('cal'), {
@@ -14,5 +15,6 @@ const cal = new FullCalendar.Calendar(document.getElementById('cal'), {
   events: []
 });
 cal.render();
+window.dispatchEvent(new CustomEvent('nx:ready', { detail: cal }));
 </script>
-</body></html>
+<link rel="stylesheet" href="../dark.css"><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="../rail.css"></body></html>

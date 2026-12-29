@@ -1,45 +1,92 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Все студии</title>
-<link rel="stylesheet" href="../page.css"><link rel="stylesheet" href="../../vendor/swiper/swiper-bundle.min.css">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Все студии</title><link rel="icon" href="../../icons/icon-192.png">
+<link rel="stylesheet" href="../page.css"><link rel="stylesheet" href="../../vendor/swiper/swiper-bundle.min.css"><link rel="stylesheet" href="studio.css">
 <style>
-body{--swiper-navigation-color:#fff1dc;--swiper-navigation-size:20px}
+body{--swiper-navigation-size:20px}
 .c{width:170px;aspect-ratio:2/3;border-radius:12px;background-size:cover;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#fff3df;overflow:hidden;box-shadow:0 6px 16px rgba(80,30,10,.25);transition:transform .15s}
 .c:hover,.c:focus-visible{transform:translateY(-5px)}
+@media (prefers-reduced-motion:no-preference){.c{animation:cin .45s ease backwards}@keyframes cin{from{opacity:0;translate:0 10px}}}
+@media (prefers-reduced-motion:reduce){.c,.c:hover,.c:focus-visible{transition:none;transform:none}}
 .c b{display:block;padding:40px 10px 10px;background:linear-gradient(transparent,rgba(18,8,2,.92));font:600 15px Georgia,serif}.c small{display:block;opacity:.8;font:12px system-ui}
 .swiper{padding:6px 2px 12px}.swiper-button-prev,.swiper-button-next{width:36px;height:36px;border-radius:50%;background:rgba(30,14,4,.75)}.swiper-button-disabled{display:none}
 #q{width:100%;max-width:420px;margin-bottom:6px}
-#studio{display:grid;grid-template-columns:230px 1fr 300px;gap:12px;height:calc(100vh - 130px)}
-#studio .box{margin:0;overflow:auto}#mid{padding:0!important;overflow:hidden!important}#mid iframe{width:100%;height:100%;border:0}
-#side textarea{height:150px}#side select,#side button{width:100%;margin-top:8px}
-.ver{display:flex;gap:6px;margin-top:6px}.ver button{flex:1;background:#fffaf4;color:inherit;text-align:left;border-color:#cfae8c}.ver .x{flex:0 0 auto}
-.back{color:#9a3a14;margin-right:10px}
-@media(max-width:900px){#studio{grid-template-columns:1fr;height:auto}#mid{height:70vh}}
-</style></head><body><div id="app"></div>
-<script src="reg.js"></script><script src="../../vendor/swiper/swiper-bundle.min.js"></script>
-<script>
+.hub{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:min(64vh,520px);margin-bottom:12px;overflow:hidden;background:linear-gradient(rgba(14,10,8,.35),rgba(14,10,8,.82)),url(../../vendor/pics/throne.webp) center/cover}
+.hub h1{position:absolute;left:16px;top:10px;margin:0;z-index:2;max-width:38%}
+.hub svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.hub line{stroke:rgba(232,162,84,.55);stroke-width:1;vector-effect:non-scaling-stroke}
+.sun{position:absolute;left:50%;top:30%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:#050302;box-shadow:0 0 0 2px rgba(243,199,122,.8),0 0 44px 10px rgba(232,162,84,.32)}
+.beam{position:absolute;left:50%;top:0;width:2px;height:30%;margin:-0px 0 0 -1px;background:linear-gradient(transparent,#f3c77a)}
+.hub-n{position:relative;display:grid;gap:8px;padding:10px}
+.hub-n button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:108px;padding:10px;border:1px solid rgba(232,162,84,.35);background-size:cover;background-position:center;color:#fff3df;font:600 14px Georgia,serif;text-align:left;cursor:pointer}
+.hub-n button:hover,.hub-n button:focus-visible{border-color:#f3c77a;outline:2px solid #e0a04a}.hub-n small{font:12px system-ui;opacity:.8}
+.hub-n button i{position:absolute;top:8px;left:8px;width:9px;height:9px;transform:rotate(45deg);border:1px solid #e0a04a}
+@media (max-width:760px){.hub{min-height:0;padding-top:190px}.hub h1{max-width:100%}.hub-n{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hub svg{display:none}.sun{top:110px;width:90px;height:90px;margin:-45px 0 0 -45px}.beam{height:65px}}
+</style><style id="studio-ai-css">#ask,#halt{margin-top:6px}.nx-ans{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;padding:10px;border:1px solid rgba(232,162,84,.3);border-radius:10px;background:#17110c;color:#f3e9dc;font-size:14px;line-height:1.5;max-height:40vh;overflow:auto}.nx-ans[data-state=err]{border-color:#c8553d99}</style></head><body><div id="app"></div>
+<script src="../../config.runtime.js"></script><script src="reg.js"></script><script src="../../vendor/swiper/swiper-bundle.min.js"></script>
+<script type="module">
+import {SPEC} from './spec.js';
+import {mount,shell} from './tools.js';
 var app=document.getElementById('app'),PICS=['studio','writer','music','video','photo','code','docs','research','board','projects','consilium','memory','legal','training','translate','voice','notes','chat','home','dispatcher','studios'];
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function card(x){var i=REG.indexOf(x);return '<a class="swiper-slide c" href="#'+encodeURIComponent(x.c)+'" data-c="'+x.c+'" style="background-image:url(../../vendor/pics/'+PICS[i%PICS.length]+'.webp);background-position:'+['20%','50%','80%'][i%3]+' center"><b>'+esc(x.n)+'<small>'+x.c+'</small></b></a>'}
-function catalog(){
- app.innerHTML='<h1>Все студии и пространства</h1><input id="q" placeholder="Найти студию" aria-label="Найти студию"><div id="sh"></div>';
+function catalog(){delete document.body.dataset.pic;
+ app.innerHTML='<section class="hub"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><i class="beam" aria-hidden="true"></i><i class="sun" aria-hidden="true"></i><h1>Все студии и пространства</h1><nav class="hub-n" aria-label="Разделы реестра"></nav></section><input id="q" placeholder="Найти студию" aria-label="Найти студию"><div id="sh"></div>';
+ var groups=[];REG.forEach(function(x){if(groups.indexOf(x.s)<0)groups.push(x.s)});
+ var hn=app.querySelector('.hub-n'),n=groups.length;
+ hn.style.gridTemplateColumns='repeat('+Math.min(n,6)+',minmax(0,1fr))';
+ app.querySelector('.hub svg').innerHTML=groups.map(function(g,i){var c=Math.min(n,6);return '<line x1="'+((i%c+.5)/c*100)+'" y1="100" x2="50" y2="30"/>'}).join('');
+ hn.innerHTML=groups.map(function(g,i){return '<button type="button" data-g="'+i+'" style="background-image:linear-gradient(rgba(14,10,8,.2),rgba(14,10,8,.92)),url(../../vendor/pics/t/'+PICS[i%PICS.length]+'.webp)"><i aria-hidden="true"></i>'+esc(g)+'<small>'+REG.filter(function(x){return x.s===g}).length+'</small></button>'}).join('');
+ hn.onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;var h=[].filter.call(sh.querySelectorAll('h2'),function(h){return h.textContent.indexOf(groups[+b.dataset.g]+' ·')===0})[0];if(h)h.scrollIntoView({block:'start'})};
  var sh=document.getElementById('sh'),q=document.getElementById('q');
  function draw(){var t=q.value.trim().toLowerCase(),g={};REG.forEach(function(x){if(t&&(x.n+' '+x.c).toLowerCase().indexOf(t)<0)return;(g[x.s]=g[x.s]||[]).push(x)});
   sh.innerHTML=Object.keys(g).map(function(k){return '<h2>'+k+' · '+g[k].length+'</h2><div class="swiper"><div class="swiper-wrapper">'+g[k].map(card).join('')+'</div><div class="swiper-button-prev"></div><div class="swiper-button-next"></div></div>'}).join('')||'<p class="muted">Ничего не найдено.</p>';
   sh.querySelectorAll('.swiper').forEach(function(s){new Swiper(s,{slidesPerView:'auto',spaceBetween:14,navigation:{prevEl:s.querySelector('.swiper-button-prev'),nextEl:s.querySelector('.swiper-button-next')}})})}
  q.oninput=draw;draw();
- sh.onclick=function(e){var a=e.target.closest('[data-c]');if(!a)return;var x=REG.filter(function(r){return r.c===a.dataset.c})[0];if(x.r){e.preventDefault();parent.location.hash='#/'+x.r}}
+ sh.onclick=function(e){var a=e.target.closest('[data-c]');if(!a)return;var x=REG.filter(function(r){return r.c===a.dataset.c})[0];if(x.r){e.preventDefault();openSpace(x.r)}}
 }
-function studio(x){
- app.innerHTML='<h1><a class="back" href="#">←</a>'+esc(x.n)+' <span class="muted">'+x.c+'</span></h1><div id="studio"><div class="box"><h2>Мои версии</h2><button id="save">Сохранить задачу</button><div id="vers"></div></div><div class="box" id="mid"><iframe title="Рабочее поле" src="../'+x.e+'/index.html'+(x.e==='photo'?'?lang=ru':'')+'"></iframe></div><div class="box" id="side"><h2>Советник NOX</h2><textarea id="task" placeholder="Что нужно сделать?"></textarea><select id="mode" aria-label="Что сделать"><option value="Предложи план">План</option><option value="Сделай черновик">Черновик</option><option value="Разбери и укажи слабые места">Разбор</option><option value="Дай три варианта">Три варианта</option></select><button id="send">Отправить в чат NOX</button></div></div>';
- var k='nx.studio.'+x.c,task=document.getElementById('task'),vers=document.getElementById('vers');
+var BY={};SPEC.forEach(function(s){BY[s.id]=s});
+var REFS=fetch('../../data/refmap.json').then(function(r){return r.ok?r.json():{}}).catch(function(){return {}});
+/* пространство UNV — маршрут главного приложения */
+function openSpace(r){if(parent!==window)parent.location.hash='#/'+r;else location.href='../../index.html#/'+r}
+function num(c){return +c.split('-')[1]}
+/* hash: ID страницы (STD-03) или диапазон реестра (STD-01–06): тогда берём страницу, с которой пришли (nox.skel.recent) */
+function resolve(h){if(BY[h])return h;var m=h.match(/^(STD|ATL|UNV)-(\d+)[–-](\d+)$/);if(!m)return null;
+ var a=+m[2],b=+m[3],last=get('nox.skel.recent',[])[0]||'';
+ if(last.indexOf(m[1]+'-')===0&&num(last)>=a&&num(last)<=b&&BY[last])return last;return m[1]+'-'+m[2]}
+function neighbors(id){var p=id.split('-')[0],n=num(id),g=REG.filter(function(r){var m=r.c.match(/^(\w+)-(\d+)(?:–(\d+))?$/);return m&&m[1]===p&&m[3]&&n>=+m[2]&&n<=+m[3]})[0];
+ var list=SPEC.filter(function(s){return s.id.indexOf(p+'-')===0});
+ if(g){var r=g.c.split('-')[1].split('–');return {title:g.n,list:list.filter(function(s){return num(s.id)>=+r[0]&&num(s.id)<=+r[1]})}}
+ var i=list.indexOf(BY[id]);return {title:'',list:list.slice(Math.max(0,i-4),i+5)}}
+function layout(ref,e){var t=(ref&&ref.tz)||'';if(e==='dash')return 'dash';if(/таблица: строки/.test(t)||e==='table')return 'table';if(/колонка-документ/.test(t)||e==='doc'||e==='slides')return 'doc';return 'studio'}
+var token=0;
+function studio(id){
+ var s=BY[id],reg=REG.filter(function(r){return r.c===id})[0],near=neighbors(id),my=++token;
+ var G={STD:[[6,'music'],[16,'video'],[24,'photo'],[32,'code'],[45,'writer'],[50,'voice'],[65,'projects'],[68,'legal'],[80,'board'],[94,'research'],[100,'consilium']],ATL:[[6,'studio'],[12,'forge'],[18,'research'],[24,'spire']],UNV:[[6,'memory'],[12,'rings'],[18,'bridge'],[24,'throne']]},pf=id.split('-')[0],pic=((G[pf]||[]).filter(function(x){return num(id)<=x[0]})[0]||[0,'studios'])[1];
+ document.body.dataset.pic=pic;document.body.style.setProperty('--pic','url("'+new URL('../../vendor/pics/'+pic+'.webp',location.href).href+'")');
+ var pan=function(t,body,open){return '<details class="pan"'+(open?' open':'')+'><summary>'+t+'</summary>'+body+'</details>'};
+ app.innerHTML='<div class="shell" id="shell"><header class="nx-hero"><h1><a class="back" href="#" aria-label="Все студии">←</a>'+esc(s.n)+' <span class="muted">'+id+(near.title?' · '+esc(near.title):'')+'</span></h1></header>'
+ +'<div class="s-param" id="param" role="toolbar" aria-label="Параметры"></div><nav class="s-rail" id="rail" aria-label="Инструменты"></nav>'
+ +'<main class="stu" id="stu"><div class="work" id="work"></div></main>'
+ +'<aside class="dock">'+pan('Слои','<ul class="s-layers" id="layers"><li class="muted">Нет данных</li></ul>',1)+pan('История','<ol class="s-hist" id="hist"></ol>',1)+pan('Свойства','<dl class="s-props" id="props"></dl>',1)
+ +pan('Советник NOX','<textarea id="task" placeholder="Что нужно сделать?" aria-label="Задача"></textarea><select id="mode" aria-label="Что сделать"><option value="Предложи план">План</option><option value="Сделай черновик">Черновик</option><option value="Разбери и укажи слабые места">Разбор</option><option value="Дай три варианта">Три варианта</option></select><button id="ask" type="button">Спросить здесь</button><button id="halt" type="button">Стоп</button><button id="send">Отправить в чат NOX</button><div id="ans" class="nx-ans" aria-live="polite" hidden></div>',1)
+ +pan('Мои версии задачи','<button id="save">Сохранить задачу</button><div id="vers"></div>')+(reg&&reg.r?'<button id="space">Открыть пространство «'+esc(reg.n)+'»</button>':'')+'</aside>'
+ +'<footer class="s-bottom"><div class="s-tabs" role="tablist"><button type="button" role="tab" class="nx-tab" data-tab="tl" aria-selected="true">Хроника</button><button type="button" role="tab" class="nx-tab" data-tab="nb" aria-selected="false">Соседние студии</button></div>'
+ +'<div class="s-tl" id="tl" data-pane="tl"></div><nav class="strip" data-pane="nb" hidden aria-label="Соседние студии"><div class="swiper"><div class="swiper-wrapper">'+near.list.map(function(x){return '<div class="swiper-slide"><a href="#'+x.id+'"'+(x.id===id?' aria-current="page"':'')+'>'+x.id+' · '+esc(x.n)+'</a></div>'}).join('')+'</div></div></nav></footer></div>';
+ var sw=new Swiper(app.querySelector('.strip .swiper'),{slidesPerView:'auto',spaceBetween:8,freeMode:true,observer:true,observeParents:true,initialSlide:Math.max(0,near.list.indexOf(s)-1)});
+ app.querySelector('.s-tabs').onclick=function(e){var b=e.target.closest('[data-tab]');if(!b)return;app.querySelectorAll('[data-tab]').forEach(function(x){x.setAttribute('aria-selected',x===b)});app.querySelectorAll('[data-pane]').forEach(function(x){x.hidden=x.dataset.pane!==b.dataset.tab});sw.update()};
+ REFS.then(function(r){if(my!==token)return;var rf=r[id];document.getElementById('stu').dataset.l=layout(rf,s.e);var w=document.getElementById('work'),sh=shell(s,w);mount(w,s).then(function(){if(my===token)sh.ready()})});
+ if(reg&&reg.r)document.getElementById('space').onclick=function(){openSpace(reg.r)};
+ var k='nx.studio.'+id,task=document.getElementById('task'),vers=document.getElementById('vers');
  task.value=get(k+'.t','');task.oninput=function(){set(k+'.t',task.value)};
  function list(){var v=get(k,[]);vers.innerHTML=v.length?v.map(function(a,i){return '<div class="ver"><button data-o="'+i+'">'+esc(a.slice(0,40))+'</button><button class="x" data-d="'+i+'" aria-label="Удалить">×</button></div>'}).join(''):'<p class="muted">Пока нет.</p>'}
  list();
  document.getElementById('save').onclick=function(){if(!task.value.trim())return;var v=get(k,[]);v.unshift(task.value);set(k,v.slice(0,30));list()};
  vers.onclick=function(e){var v=get(k,[]),b=e.target.closest('button');if(!b)return;if(b.dataset.d!==undefined){v.splice(+b.dataset.d,1);set(k,v);list()}else{task.value=v[+b.dataset.o];set(k+'.t',task.value)}};
- document.getElementById('send').onclick=function(){if(!task.value.trim()){task.focus();return}try{localStorage.setItem('nox.chat.draft','Ты в студии «'+x.n+'». '+document.getElementById('mode').value+': '+task.value)}catch(e){}parent.location.hash='#/chat'}
+ var prompt_=function(){return 'Ты в студии «'+s.n+'». '+document.getElementById('mode').value+': '+task.value.trim()};
+ document.getElementById('ask').onclick=function(){if(!task.value.trim()){task.focus();return}var o=document.getElementById('ans');import('../../src/ai.js').then(function(ai){ai.answer(o,prompt_(),{cid:'studio-'+id})}).catch(function(){o.hidden=false;o.dataset.state='err';o.textContent='Нет ответа: модуль ИИ не загрузился'})};
+ document.getElementById('halt').onclick=function(){document.dispatchEvent(new CustomEvent('nox:stop'))};
+ document.getElementById('send').onclick=function(){if(!task.value.trim()){task.focus();return}try{localStorage.setItem('nox.chat.draft','Ты в студии «'+s.n+'». '+document.getElementById('mode').value+': '+task.value)}catch(e){}openSpace('chat')}
 }
-function route(){var c=decodeURIComponent(location.hash.slice(1)),x=REG.filter(function(r){return r.c===c&&r.e})[0];x?studio(x):catalog();scrollTo(0,0)}
+function route(){var h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}var id=resolve(h);if(id)studio(id);else{token++;catalog()}scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 </script></body></html>

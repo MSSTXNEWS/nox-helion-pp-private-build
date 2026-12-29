@@ -134,9 +134,12 @@ const CUSTOM = {
     const b = el.querySelector('.cb'); b.innerHTML = '<p class="dim">загрузка…</p>';
     const r = await call('./data/advisors_free.json');
     const list = r.data?.providers;
-    b.innerHTML = list ? `<section class="panel"><div style="display:flex;gap:10px;align-items:center"><h2 style="font-size:16px">Пул советников (статический файл WORLD)</h2><nox-state status="HOLD" reason="это конфигурация, а не живой статус: ключи проверяются на сервере (api_key_env), доступность не измерялась" source="data/advisors_free.json"></nox-state></div>
+    /* ref18: HUD в центре (ядро и орбы советников), волны слева, карточки ниже */
+    b.innerHTML = list ? `<div class="adv18"><aside class="panel adv-w" aria-label="Волны"><h2>Волны</h2>${list.map((p) => `<div><b>Волна ${p.prio}</b><small>${esc(p.role)} · ${p.rpm} rpm</small></div>`).join('')}</aside>
+      <div class="adv-hud" role="img" aria-label="Пул советников: ${list.length}"><i class="adv-core">NOX<small>${list.length} в каталоге</small></i>${list.map((p, i) => { const a = i / list.length * 2 * Math.PI - Math.PI / 2; return `<i class="adv-orb" style="left:${(50 + 40 * Math.cos(a)).toFixed(1)}%;top:${(50 + 40 * Math.sin(a)).toFixed(1)}%">${p.prio}</i>`; }).join('')}</div>
+      <section class="panel adv-l"><h2>Пул советников (статический файл WORLD)</h2><nox-state status="HOLD" reason="это конфигурация, а не живой статус: ключи проверяются на сервере (api_key_env), доступность не измерялась" source="data/advisors_free.json"></nox-state>
       <p class="dim">Живой монитор ходов — в чате (виджет «Советники»). Здесь только каталог: ключи в файле не хранятся, только имена переменных окружения.</p>
-      <div class="tiles" style="margin-top:10px">${list.map((p) => `<div class="panel"><b>Советник ${p.prio}</b> <small class="dim">волна ${p.prio}</small><br><span class="dim">модель: только владельцу (Система → Модели)</span><br><span class="dim">роль: ${esc(p.role)} · ${p.rpm} rpm · ${p.daily}/сут</span><br><span class="dim">обучается на данных: ${p.trains_on_data ? 'ДА (только публичное)' : 'нет'}</span></div>`).join('')}</div></section>` : holdCard('Советники', r.cls.reason);
+      <div class="tiles">${list.map((p) => `<div class="panel"><b>Советник ${p.prio}</b> <small class="dim">волна ${p.prio}</small><br><span class="dim">модель: только владельцу (Система → Модели)</span><br><span class="dim">роль: ${esc(p.role)} · ${p.rpm} rpm · ${p.daily}/сут</span><br><span class="dim">обучается на данных: ${p.trains_on_data ? 'ДА (только публичное)' : 'нет'}</span></div>`).join('')}</div></section></div>` : holdCard('Советники', r.cls.reason);
   },
   async favorites(el, sig) { const b = el.querySelector('.cb'); await tb.ready(b); (await import('../c1/favorites.js')).mount(b, sig, tb); },
   /* Заметки и Входящее — одна страница с вкладками (маршрут inbox открывает вкладку «Входящее») */
@@ -148,8 +151,15 @@ const CUSTOM = {
   },
   async training(el, sig, ctx) { const m = await import('./training.js'); return m.mount(el, sig, ctx); },
   async events(el, sig, ctx) {
+    if (ctx.route.id === 'events') return (await import('../tz/feed.js')).mount(el.querySelector('.cb'), sig, tb);
     const b = el.querySelector('.cb'), j = LS.g('nox.journal', []).slice(-50).reverse(); await tb.ready(b);
-    b.innerHTML = tb.header(ctx.route.title, 'T7 · журнал') + `<div class="page-body mt-0"><div class="container-xl">${tb.grid([tb.card('Журнал действий (локально)', 'nox.journal · последние 50', j.length ? tb.table(['Запись'], j.map((x) => [`<span class="mono small">${esc(JSON.stringify(x).slice(0, 220))}</span>`])) : tb.empty('Пусто', 'действий с согласием ещё не было'), { actions: `<nox-state status="${j.length ? 'LIVE' : 'NA'}" source="localStorage nox.journal" compact></nox-state>` }), sourceCard('n', 'Уведомления сервера', '/v7/state/notify')], 'col-lg-6')}</div></div>`; fillSources(b, sig);
+    /* ref15: гистограмма активности за 14 суток и фильтр типов — только из реальных записей */
+    const at = (x) => +new Date(x?.ts || x?.at || x?.t || 0) || 0, kind = (x) => String(x?.type || x?.kind || x?.category || x?.action || x?.a || 'запись').slice(0, 24);
+    const d0 = new Date().setHours(0, 0, 0, 0), days = Array(14).fill(0); for (const x of j) { const t = at(x); if (!t) continue; const k = t >= d0 ? 13 : 13 - Math.ceil((d0 - t) / 864e5); if (k >= 0) days[k]++; }
+    const max = Math.max(...days), types = [...new Set(j.map(kind))];
+    const hist = `<section class="panel j15" aria-label="Активность за 14 суток"><h2>Активность · 14 суток</h2><div class="j15-b">${days.map((n, i) => `<i style="--h:${max ? n / max * 100 : 0}%" title="${n}"><span>${new Date(d0 - (13 - i) * 864e5).getDate()}</span></i>`).join('')}</div>${max ? '' : '<p class="dim">Нет данных</p>'}${types.length ? `<div class="seg">${['все', ...types].map((t, i) => `<button type="button" class="c1-chip" data-jt="${i ? esc(t) : ''}" aria-pressed="${!i}">${esc(t)}</button>`).join('')}</div>` : ''}</section>`;
+    b.innerHTML = tb.header(ctx.route.title, 'T7 · журнал') + `<div class="page-body mt-0"><div class="container-xl">${hist}${tb.grid([tb.card('Журнал действий (локально)', 'nox.journal · последние 50', j.length ? tb.table(['Запись'], j.map((x) => [`<span class="mono small">${esc(JSON.stringify(x).slice(0, 220))}</span>`])) : tb.empty('Пусто', 'действий с согласием ещё не было'), { actions: `<nox-state status="${j.length ? 'LIVE' : 'NA'}" source="localStorage nox.journal" compact></nox-state>` }), sourceCard('n', 'Уведомления сервера', '/v7/state/notify')], 'col-lg-6')}</div></div>`; fillSources(b, sig);
+    b.querySelector('.j15 .seg')?.addEventListener('click', (e) => { const c = e.target.closest('[data-jt]'); if (!c) return; for (const x of c.parentNode.children) x.setAttribute('aria-pressed', x === c); b.querySelectorAll('tbody tr').forEach((tr, i) => { if (j[i]) tr.hidden = !!c.dataset.jt && kind(j[i]) !== c.dataset.jt; }); }, { signal: sig });
   }
 };
 function toastUndo(fn) { import('../kits/toast.js').then((m) => m.toastUndo('Удалено', fn)); }

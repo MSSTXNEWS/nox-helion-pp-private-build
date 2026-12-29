@@ -31,7 +31,7 @@ const items = () => [
   ...WROLES.map((r) => ({ kind: 'роль Писателя', group: 'Команды', id: 'wr-' + r[0], title: `Писатель · ${r[0]} ${r[2]}`, hay: `писатель роль ${r[0]} ${r[1]} ${r[2]} студия writer`, icon: 'pencil', status: 'рабочее название', go: () => { try { localStorage.setItem('nox.writer.pick', JSON.stringify(r[0])); } catch { /* */ } if (/^#\/(writer|studio\/writer)/.test(location.hash)) document.dispatchEvent(new CustomEvent('nox:writer-role', { detail: r[0] })); else location.hash = '#/writer'; } })),
   { kind: 'рабочее место', group: 'Команды', id: 'ws-say', title: 'Озвучить выделенный текст', hay: 'озвучить прочитать вслух голос tts выделенное', icon: 'microphone', status: window.__noxSel ? 'готов' : 'выделите текст до Ctrl+K', go: () => { const t = (window.__noxSel || '').trim(); if (t && 'speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ru-RU'; speechSynthesis.speak(u); } } },
   ...invItems(),
-  ...ROUTES.filter((r) => r.id !== 'search').map((r) => ({ kind: 'раздел', id: r.id, title: r.title, hay: `${r.title} ${r.label} ${r.pkg || ''} ${r.next || ''}${r.id === 'consilium' ? ' консорциум consortium совет' : ''}`, icon: r.icon, status: r.page ? 'готов каркас' : 'HOLD', go: () => { location.hash = '#/' + r.id; } })),
+  ...ROUTES.filter((r) => r.id !== 'search' && r.id !== 'p').map((r) => ({ kind: 'раздел', id: r.id, title: r.title, hay: `${r.title} ${r.label} ${r.pkg || ''} ${r.next || ''}${r.id === 'consilium' ? ' консорциум consortium совет' : ''}`, icon: r.icon, status: r.page ? 'готов каркас' : 'HOLD', go: () => { location.hash = '#/' + r.id; } })),
   ...WORLDS.map((w) => ({ kind: 'мир', id: 'w-' + w.id, title: 'Мир: ' + w.name, hay: `мир тема ${w.name} ${w.note}`, icon: 'color-swatch', status: 'готов', go: () => setWorld(w.id) }))
 ];
 
@@ -82,6 +82,8 @@ export class NoxPalette extends HTMLElement {
     pool.forEach((it) => (by[G(it)] ||= []).push(it)); this.#list = []; let h = '';
     order.forEach((g) => { const a = (by[g] || []).slice(0, q ? 6 : 5); if (!a.length) return; h += `<li class="grp" role="presentation">${g}</li>`;
       a.forEach((it) => { h += `<li role="option" data-i="${this.#list.length}"><span class="pi">${icon(it.icon, 16)}</span><span class="pt">${esc(it.title)}</span><span class="pk">${esc(it.kind)}</span><span class="ps ${it.status === 'HOLD' ? 'hold' : ''}">${esc(it.status)}</span></li>`; this.#list.push(it); }); });
+    /* свободный запрос без префикса всегда можно передать каскаду */
+    if (q && !px) { const t = q; h += `<li class="grp" role="presentation">Спросить NOX</li><li role="option" data-i="${this.#list.length}"><span class="pi">${icon('messages', 16)}</span><span class="pt">Спросить NOX: ${esc(t)}</span><span class="pk">вопрос</span><span class="ps">в ввод чата</span></li>`; this.#list.push({ kind: 'вопрос', id: 'ask', title: 'Спросить NOX: ' + t, hay: t, icon: 'messages', status: 'в ввод чата', go: () => { localStorage.setItem('nox.chat.draft', t); location.hash = '#/chat'; } }); }
     this.#ul.innerHTML = h || '<li class="none">ничего не найдено</li>'; if (!keep) this.#sel = 0; this.#mark();
   }
   #prev() { const it = this.#list[this.#sel], p = this.querySelector('#pv'); if (!p) return; if (!it) { p.innerHTML = ''; return; }

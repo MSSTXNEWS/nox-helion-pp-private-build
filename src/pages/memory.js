@@ -22,10 +22,10 @@ async function erase(row) {
     undo10(`Стёрто: ${row.title}`, async () => { if (row.ls) localStorage.setItem(row.ls, snap); else if (row.board) await db.boards.put(snap); else await row.d[row.tn].bulkPut(snap); dc(); }); dc(); return { erased: row.n }; } });
 }
 export async function mount(el) {
-  const ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }); let cy = null, tab = 'table', q = '', sort = 'ts', SF = { cls: null, items: null };
+  const ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }); let cy = null, tab = 'graph', q = '', sort = 'ts', SF = { cls: null, items: null };
   el.innerHTML = '<div class="page"><div class="cb"></div></div>'; const cb = el.querySelector('.cb'); await tb.ready(cb);
   cb.innerHTML = tb.header('Память', 'Память 2.0 · факты · откуда знаю · что NOX знает обо мне') + `<div class="page-body mt-0"><div class="container-xl">
-    <div class="mb-3 d-flex flex-wrap gap-2 align-items-center" id="mTabs" role="tablist">${[['table', 'Таблица'], ['graph', 'Граф'], ['know', 'Что NOX знает обо мне'], ['add', 'Запомнить']].map(([k, t]) => `<button type="button" role="tab" class="btn btn-sm" data-tab="${k}">${t}</button>`).join('')}<span class="ms-auto" id="mSrv"><nox-state compact></nox-state></span></div>
+    <div class="mb-3 d-flex flex-wrap gap-2 align-items-center" id="mTabs" role="tablist">${[['graph', 'Граф'], ['table', 'Таблица'], ['know', 'Что NOX знает обо мне'], ['add', 'Запомнить']].map(([k, t]) => `<button type="button" role="tab" class="btn btn-sm" data-tab="${k}">${t}</button>`).join('')}<span class="ms-auto" id="mSrv"><nox-state compact></nox-state></span></div>
     <div id="mBody"></div></div></div>`;
   const B = cb.querySelector('#mBody');
   const load = async () => { SF = await serverFacts(); cb.querySelector('#mSrv nox-state').apply(SF.cls); draw(); };
@@ -43,8 +43,10 @@ export async function mount(el) {
     B.querySelector('#mS').addEventListener('change', (e) => { sort = e.target.value; drawTable(); });
   }
   async function drawGraph() {
-    const rows = await all(); if (!rows.length) { B.innerHTML = tb.empty('н/д', 'Граф «факт ↔ источник» не рисуется без реальных фактов.'); return; }
-    B.innerHTML = '<div class="small text-secondary mb-2">Узлы — только реальные факты и их источники. Размер — закреплён/нет, прозрачность ребра — свежесть. Связи «факт↔диалог» появятся с серверным provenance.</div><div id="mG" style="height:420px;border:1px solid var(--bs-border-color,#333);border-radius:8px"></div>';
+    const rows = await all(); /* ref05: круглое поле облака по центру, список узлов слева; без фактов узлы не рисуются */
+    const frame = (inner) => `<div class="m05"><aside class="m05-list" aria-label="Узлы">${rows.length ? rows.slice(0, 40).map((x) => `<div>${esc(x.text.slice(0, 48))}</div>`).join('') : '<div>Узлов нет</div>'}</aside><div class="m05-f">${inner}</div></div>`;
+    if (!rows.length) { B.innerHTML = frame('<svg viewBox="-110 -110 220 220" aria-hidden="true"><g fill="none" stroke="#e0a04a" stroke-opacity=".35"><circle r="100"/><circle r="72" stroke-dasharray="2 5"/><circle r="40"/><path d="M-108 0H108M0-108V108" stroke-opacity=".15"/></g></svg><p><b>Нет данных</b><br>Граф «факт ↔ источник» не рисуется без реальных фактов.</p>'); return; }
+    B.innerHTML = frame('<div id="mG"></div>') + '<div class="small text-secondary mt-2">Узлы — только реальные факты и их источники. Размер — закреплён/нет, прозрачность ребра — свежесть. Связи «факт↔диалог» появятся с серверным provenance.</div>';
     await loadScript('./vendor/cytoscape/cytoscape.min.js'); const els = [], seen = new Set(), now = Date.now();
     rows.forEach((x) => { els.push({ data: { id: 'f' + x.id, label: x.text.slice(0, 28), k: 'f', pin: facts.pinned(x.id) || x.pinned ? 1 : 0 } }); const s = x.source ? String(typeof x.source === 'object' ? (x.source.source ?? x.source.kind ?? 'источник') : x.source) : null;
       if (s) { if (!seen.has(s)) { seen.add(s); els.push({ data: { id: 's' + s, label: s.slice(0, 24), k: 's' } }); } const t = typeof x.ts === 'number' ? x.ts : Date.parse(x.ts) || now; els.push({ data: { id: 'e' + x.id, source: 'f' + x.id, target: 's' + s, op: Math.max(.25, 1 - (now - t) / 6048e5) } }); } });

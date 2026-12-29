@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Дневник NOX</title>
+<link rel="stylesheet" href="../../vendor/tabulator/tabulator_midnight.min.css">
+<style>html,body{margin:0;background:#120c09;color:#f2e7d8;font:14px sans-serif}form{display:flex;flex-wrap:wrap;gap:8px;padding:10px}input,button{min-height:44px;font:inherit;border-radius:8px;border:1px solid #6b4a2c;background:#24170f;color:#f2e7d8;padding:0 12px}input{flex:1 1 220px;min-width:0}button{cursor:pointer}button:disabled{opacity:.4}
+#t,#t .tabulator-header,#t .tabulator-col,#t .tabulator-tableholder,#t .tabulator-row{background:#1d130e;color:#f2e7d8;border-color:#3a271a}.act button{min-height:36px;margin-right:2px;padding:0 6px;font-size:13px}p{margin:0;padding:0 10px 8px;color:#b59f88}</style></head>
+<body class="nx-fill nx-p-diary"><form id="f"><input id="x" placeholder="Вывод или наблюдение" aria-label="Вывод или наблюдение" required><input id="r" placeholder="Основание (чем подтверждается)" aria-label="Основание"><button>Записать</button></form>
+<p>Записи хранятся в этом браузере. Без основания вывод нельзя принять.</p><div id="t"></div>
+<script type="module">
+import {TabulatorFull as T} from '../../vendor/tabulator/tabulator_esm.min.js';
+const KEY='nox.diary';let d=[];try{d=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
+const set=(row,s)=>{const x=row.getData();x.s=s;d.find(e=>e.id===x.id).s=s;save();row.reformat()};
+const btn=(t,off,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.disabled=off;b.onclick=fn;return b};
+const table=new T('#t',{data:d,layout:'fitColumns',responsiveLayout:'collapse',placeholder:'Записей нет',columns:[
+ {title:'Вывод',field:'text',formatter:'textarea',minWidth:200,responsive:0},
+ {title:'Основание',field:'ref',formatter:'textarea',minWidth:140,responsive:2},
+ {title:'Статус',field:'s',width:130,responsive:1},
+ {title:'Решение',minWidth:260,responsive:0,headerSort:false,formatter:c=>{const x=c.getRow().getData(),w=document.createElement('div');w.className='act';
+   w.append(btn('Верно',!x.ref,()=>set(c.getRow(),'Принято')),btn('Неверно',false,()=>set(c.getRow(),'Отклонено')),btn('Удалить',false,()=>{if(!confirm('Удалить запись?'))return;d=d.filter(e=>e.id!==x.id);save();c.getRow().delete()}));return w}}
+]});
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const x=document.getElementById('x'),r=document.getElementById('r');if(!x.value.trim())return;const row={id:Date.now(),text:x.value.trim(),ref:r.value.trim(),s:'Не проверено'};d.push(row);save();table.addRow(row,true);x.value=r.value=''};
+</script><link rel="stylesheet" href="../fill.css"></body></html>

@@ -1,0 +1,30 @@
+/* phone */
+
+/* 390px: поля матрицы «Сравнение решений» не обрезаются (текст помещается в ячейку) */
+@media (max-width: 600px) {
+  .nx-t th, .nx-t td { padding: 4px; }
+  .nx-t .nx-in { padding: 6px 4px; font-size: 13px; text-overflow: ellipsis; min-width: 0; }
+}
+
+/* 390px: плавающая кнопка «⌘» не закрывает последние элементы страницы — низ прокрутки отступает над ней */
+@media (max-width: 899px) {
+  html #view { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+@media(max-width:899px){
+  #noxcmd-btn{transition:opacity .2s;opacity:.9;scale:.82}
+  body.nx-scrolling #noxcmd-btn{opacity:0;pointer-events:none}
+}
+
+/* 390px: блок тап-целей и подложек (всё только в @media ≤899px) */
+@media (max-width: 899px) {
+  /* кнопки шапки: цель касания не меньше 40px */
+  nox-topbar button, nox-topbar a, nox-topbar [role="button"] { min-width: 40px; min-height: 40px; }
+  /* плавающая кнопка «⌘»: масштаб 1 (зона касания = видимый размер 40px), над нижней панелью, не на плитках */
+  html body #noxcmd-btn { scale: 1 !important; width: 40px !important; height: 40px !important; bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* заголовки секций не сидят в серых прямоугольниках-подложках */
+  #view .hm-tiles, #view .hm-sec, #view [class*="hm-sec"] { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+  /* строки списков-ссылок: высота ≥ 40px, текст по центру */
+  #view .hm-l a, #view .hm-l button { min-height: 40px; box-sizing: border-box; padding-block: 8px; }
+  /* строка поиска не выходит за правый край экрана */
+  #view [class*="vkuiSearch"] { max-width: 100% !important; box-sizing: border-box; }
+}

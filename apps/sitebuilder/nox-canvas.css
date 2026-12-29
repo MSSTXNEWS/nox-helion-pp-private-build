@@ -1,0 +1,3 @@
+/* NOX: холст конструктора на экране (стили только для вида редактора, в экспорт не попадают) */
+html{background:linear-gradient(rgb(14 11 9/.55),rgb(14 11 9/.7)),url("../../vendor/pics/forge.webp") center/cover fixed #1b1613!important}
+body{background:transparent!important;color:#eadfce}

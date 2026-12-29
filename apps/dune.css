@@ -1,33 +1,36 @@
-/* NOX · стиль Дюны для встроенных редакторов (светлая тема): песок, бронза, стекло. Только цвета и скругления — сами редакторы не меняются. */
-:root{--nx-sand:#f6efe6;--nx-sand2:#ecdfcf;--nx-ink:#2a1812;--nx-bronze:#b4451a;--nx-line:rgba(140,70,30,.25)}
+/* NOX · стиль Дюны для встроенных редакторов (тёмная тема по референсам): графит, песок, янтарь. Только цвета и скругления — сами редакторы не меняются. */
+:root{--nx-sand:#140e0c;--nx-sand2:#1d1512;--nx-ink:#f3e9dc;--nx-bronze:#c2702f;--nx-line:rgba(222,170,110,.24)}
 /* фоторедактор (miniPaint) */
-body.theme-dark,body.theme-light,body.theme-green{--background:var(--nx-sand)!important;--text-color:#2a1812!important;--text-color-muted:#6b4c40!important;--section-background-color:#f1e6d8!important;--area-background-color:#e4d3bf!important;--block-background-color:#f1e6d8!important;--header-background-color:#ead9c4!important;--button-background-color:#fbf6ef!important;--button-background-color-hover:#f4e2cc!important;--button-background-color-active:#f0d4b4!important;--button-text-color-active:#b4451a!important;--input-background-color:#fffaf4!important;--input-background-color-hover:#f6ead9!important;--input-text-color:#2a1812!important;--input-border-color:#cfae8c!important;--input-border-color-active:#b4451a!important;--input-group-border-color:#cfae8c!important;--menu-background-color:#ead9c4!important;--menu-text-color:#2a1812!important;--menu-icons-filter:none!important;--menu-dropdown-hover-background-color:#f0c9a0!important;--menu-dropdown-border-color:#b4451a!important;--ruler-background-color:#ead9c4!important;--ruler-color:#6b4c40!important}
+body.theme-dark,body.theme-light,body.theme-green{--background:var(--nx-sand)!important;--text-color:#f3e9dc!important;--text-color-muted:#b9a28c!important;--section-background-color:#1d1512!important;--area-background-color:#100b09!important;--block-background-color:#1d1512!important;--header-background-color:#231915!important;--button-background-color:#2a1e18!important;--button-background-color-hover:#3a291f!important;--button-background-color-active:#4a3224!important;--button-text-color-active:#b4451a!important;--input-background-color:#181310!important;--input-background-color-hover:#1b1613!important;--input-text-color:#f3e9dc!important;--input-border-color:#28221d!important;--input-border-color-active:#b4451a!important;--input-group-border-color:#28221d!important;--menu-background-color:#231915!important;--menu-text-color:#f3e9dc!important;--menu-icons-filter:invert(.87) sepia(.2)!important;--menu-dropdown-hover-background-color:#1d1c1a!important;--menu-dropdown-border-color:#b4451a!important;--ruler-background-color:#231915!important;--ruler-color:#b9a28c!important}
 /* таблицы (x-spreadsheet) */
-.x-spreadsheet-toolbar,.x-spreadsheet-bottombar{background:linear-gradient(180deg,#fbf5ec,#ecdfcf)!important;border-color:var(--nx-line)!important;color:var(--nx-ink)!important}
-.x-spreadsheet-toolbar-btn:hover,.x-spreadsheet-toolbar-btn.active{background:#f0d4b4!important}
-.x-spreadsheet-menu>li.active{color:var(--nx-bronze)!important;background:#fffaf4!important}
+.x-spreadsheet-toolbar,.x-spreadsheet-bottombar{background:linear-gradient(180deg,#191411,#1e1815)!important;border-color:var(--nx-line)!important;color:var(--nx-ink)!important}
+.x-spreadsheet-toolbar-btn:hover,.x-spreadsheet-toolbar-btn.active{background:#4a3224!important}
+.x-spreadsheet-menu>li.active{color:var(--nx-bronze)!important;background:#181310!important}
 .x-spreadsheet-sheet{filter:sepia(.14)}
 /* презентации (reveal.js) */
 body.nx-slides textarea{background:rgba(251,246,239,.92);color:var(--nx-ink);border-color:var(--nx-line)}
-body.nx-slides #v{background:radial-gradient(120% 90% at 80% 0,#f7c99a 0,#f3e3cf 45%,#ead9c4 100%)}
+body.nx-slides #v{background:radial-gradient(120% 90% at 80% 0,#1a1c1b 0,#1c1715 45%,#231915 100%)}
 body.nx-slides .reveal,body.nx-slides .reveal h1,body.nx-slides .reveal h2,body.nx-slides .reveal h3{color:var(--nx-ink)}
 body.nx-slides .reveal .controls{color:var(--nx-bronze)}
 body.nx-slides .reveal-viewport,body.nx-slides .reveal .backgrounds{background:transparent!important}
-body.nx-slides #full{background:var(--nx-bronze);border-color:transparent;color:#fff6ec}
+body.nx-slides #full{background:var(--nx-bronze);border-color:transparent;color:#181311}
 .sidebar_left .item.active{background-color:#b4451a!important;border-color:#b4451a!important}
-.layers_list .item.active,#layers .item.active,.undo_history .item.active,.history .item.active,.history_list .item.active,#layers_base .item.active,#history_base .item.active{background:#b4451a!important;color:#fff6ec!important}
+.layers_list .item.active,#layers .item.active,.undo_history .item.active,.history .item.active,.history_list .item.active,#layers_base .item.active,#history_base .item.active{background:#b4451a!important;color:#181311!important}
 /* фоторедактор на телефоне: логотип не мешает, кнопки «инструменты» и «панели» крупные */
 @media(max-width:600px){.submenu .logo{display:none!important}.submenu .block.attributes{margin-left:0!important;left:6px!important}
-#left_mobile_menu_button,#mobile_menu_button{width:52px!important;height:46px!important;background:#b4451a!important;border:0!important;border-radius:14px!important;box-shadow:0 4px 14px rgba(80,30,10,.35)!important;z-index:30;font-size:0!important;overflow:hidden}
+#left_mobile_menu_button,#mobile_menu_button{filter:none!important;width:52px!important;height:46px!important;background:#b4451a!important;border:0!important;border-radius:14px!important;box-shadow:0 4px 14px rgba(80,30,10,.35)!important;z-index:30;font-size:0!important;overflow:hidden}
 #left_mobile_menu_button>*,#mobile_menu_button>*{display:none!important}
-#left_mobile_menu_button::after{content:"✎";font-size:24px;color:#fff6ec}
-#mobile_menu_button::after{content:"☰";font-size:24px;color:#fff6ec}
+#left_mobile_menu_button::after{content:"✎";font-size:24px;color:#181311}
+#mobile_menu_button::after{content:"☰";font-size:24px;color:#181311}
 #left_mobile_menu_button{position:fixed!important;left:8px!important;bottom:30px!important;top:auto!important}
 #mobile_menu_button{position:fixed!important;right:8px!important;bottom:30px!important;top:auto!important}
 .main_menu .menu_bar{overflow-x:auto;justify-content:flex-start}.main_menu .menu_bar>li{flex:0 0 auto;padding:0 2px}}
 @media(max-width:600px){#main_menu_button{display:none!important}
-#undo_button,#redo_button{position:fixed!important;top:auto!important;bottom:30px!important;right:auto!important;width:52px!important;height:46px!important;margin:0!important;border:1px solid var(--nx-line)!important;border-radius:14px!important;background:#fbf6ef!important;box-shadow:0 4px 14px rgba(80,30,10,.25)!important;z-index:30;font-size:0!important;overflow:hidden}
+#undo_button,#redo_button{filter:none!important;position:fixed!important;top:auto!important;bottom:30px!important;right:auto!important;width:52px!important;height:46px!important;margin:0!important;border:1px solid var(--nx-line)!important;border-radius:14px!important;background:#2a1e18!important;box-shadow:0 4px 14px rgba(80,30,10,.25)!important;z-index:30;font-size:0!important;overflow:hidden}
 #undo_button{left:calc(50% - 58px)!important}#redo_button{left:calc(50% + 6px)!important}
 #undo_button>*,#redo_button>*{display:none!important}
 #undo_button::before,#redo_button::before{display:none!important}
 #undo_button::after{content:"↶";font-size:26px;color:#b4451a}#redo_button::after{content:"↷";font-size:26px;color:#b4451a}}
+
+/* фоторедактор: ползунки янтарные, не голубые */
+body.theme-dark input[type=range],body.theme-light input[type=range],body.theme-green input[type=range]{accent-color:#c2702f}

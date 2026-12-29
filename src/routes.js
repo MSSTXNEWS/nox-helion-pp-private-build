@@ -3,6 +3,8 @@
    с перечнем того, что туда переносится из пакета (pkg = ID функций в NOX_WEB_REBUILD_PACKAGE.md). */
 import { NX13_ROUTES } from './nx13/catalog.js';
 export const ROUTES = [
+  { id: 'map', label: 'ВСЕ СТРАНИЦЫ', title: 'Все страницы (карта)', area: 'palette', icon: 'list-check', cue: 'data', tpl: 'T8', page: 'skel', pkg: 'MAP' },
+  { id: 'p', label: 'СТРАНИЦА', title: 'Страница реестра', area: 'logo', icon: 'list-check', cue: 'data', tpl: 'T8', page: 'skel', pkg: 'MAP' },
   { id: 'home', label: 'ГЛАВНАЯ', title: 'Главная', area: 'logo', icon: 'sun', cue: 'home', tpl: 'T2', page: 'home', pkg: 'S01' },
 
   /* --- нижняя пилюля, 2 ряда (B01–B11) --- */
@@ -30,7 +32,7 @@ export const ROUTES = [
   { id: 'editor', label: 'РЕДАКТОР', title: 'Редактор', area: 'top', grp: 'R1', icon: 'edit', cue: 'work', tpl: 'T6', page: 'editor', pkg: 'T08,A02', next: 'Tiptap + CodeMirror', compact: true },
   { id: 'search', label: 'ПОИСК', title: 'Поиск (Ctrl+K)', area: 'top', grp: 'R1', icon: 'search', cue: 'data', tpl: 'T8', pkg: 'T09,I03', action: 'palette', compact: true },
   { id: 'favorites', label: 'ИЗБРАННОЕ', title: 'Избранное', area: 'top', grp: 'R1', icon: 'star', cue: 'data', tpl: 'T8', page: 'section', pkg: 'T10', next: 'закрепление, drag-сортировка', compact: true },
-  { id: 'events', label: 'СОБЫТИЯ', title: 'События', area: 'top', grp: 'R1', icon: 'bell', cue: 'data', action: 'notify', tpl: 'T7', page: 'section', pkg: 'T11,S09', next: 'лента с причиной и «отменить»', compact: true },
+  { id: 'events', label: 'СОБЫТИЯ', title: 'События', area: 'top', grp: 'R1', icon: 'bell', cue: 'data', tpl: 'T7', page: 'section', pkg: 'T11,S09', next: 'лента с причиной и «отменить»', compact: true },
   { id: 'notes', label: 'ЗАМЕТКИ', title: 'Заметки', area: 'top', grp: 'R1', icon: 'notes', cue: 'work', tpl: 'T6', page: 'section', pkg: 'T12', next: 'Tiptap quick-capture', compact: true },
   { id: 'system', label: 'СИСТЕМА', title: 'Система', area: 'top', grp: 'R2', icon: 'bolt', cue: 'system', tpl: 'T2', page: 'section', pkg: 'T13,S02' },
   { id: 'projects', label: 'ПРОЕКТЫ', title: 'Проекты', area: 'top', grp: 'R2', icon: 'folders', cue: 'work', tpl: 'T3', page: 'section', pkg: 'T14,W01' },

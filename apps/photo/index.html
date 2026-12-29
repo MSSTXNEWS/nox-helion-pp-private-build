@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html dir="ltr" lang="en-US">
+<html dir="ltr" lang="ru">
 <head>
+	<script>if(!/(^|; )config=/.test(document.cookie))document.cookie="config="+JSON.stringify({lang:"ru"})+"; path=/; max-age=31536000";</script>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<meta http-equiv="x-ua-compatible" content="IE=edge" />
 	<title>miniPaint - Free Online Photo &amp; Image Editor with Layers, PSD, AI</title>
@@ -54,8 +55,9 @@
 	
 	<script src="dist/bundle.js"></script>
 <link rel="stylesheet" href="../dune.css">
+
 </head>
-<body>
+<body class="nx-fill nx-p-photo">
 	<script>
 		//apply saved theme before first paint, to avoid flash of default css theme (Base_gui.change_theme() does it again later)
 		(function(){
@@ -145,5 +147,5 @@
 	<div class="hidden" id="tmp"></div>
 	<div id="popups"></div>
 <script>/* имена слоёв по-русски */(function(){var f=function(){document.querySelectorAll('.layer-item .layer_name,.layers_list button,#layers_base button,.sidebar_right .item button').forEach(function(e){e.childNodes.forEach(function(n){if(n.nodeType===3&&/^Brush #/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace('Brush #','Кисть №')})})};new MutationObserver(f).observe(document.body,{childList:true,subtree:true,characterData:true});f()})();</script>
-</body>
+<link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-graphite.css"></body>
 </html>

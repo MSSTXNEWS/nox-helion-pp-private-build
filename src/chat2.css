@@ -192,37 +192,37 @@
 /* ===== v3: ВСЁ НА СТЕКЛЕ. Уровни: L1 — панели и пузыри (blur), L2 — вложенные карточки/чипы только тонировкой (без blur) ===== */
 :root { --rz-glass: rgba(28, 24, 20, .46); --rz-glass-s: rgba(255, 236, 210, .075); --rz-glass-h: rgba(255, 236, 210, .14); --rz-edge: rgba(255, 214, 170, .2); --rz-hi: rgba(255, 238, 215, .2); --rz-bub: rgba(26, 22, 18, .58); --rz-bubu: rgba(198, 131, 60, .3); --rz-blur: blur(20px) saturate(1.5); --rz-blur-s: blur(10px) saturate(1.3); }
 :root[data-nox-scheme="day"] { --rz-glass: rgba(255, 255, 255, .56); --rz-glass-s: rgba(255, 255, 255, .62); --rz-glass-h: rgba(255, 255, 255, .85); --rz-edge: rgba(140, 86, 30, .26); --rz-hi: rgba(255, 255, 255, .9); --rz-bub: rgba(255, 255, 255, .72); --rz-bubu: rgba(255, 224, 186, .78); }
-:root[data-nox-scheme="kino"] { --rz-glass: rgba(10, 24, 30, .5); --rz-edge: rgba(83, 230, 255, .24); --rz-glass-s: rgba(160, 235, 255, .07); --rz-bub: rgba(8, 20, 26, .6); --rz-bubu: rgba(40, 140, 170, .32); }
-:root nox-chat .col { background: linear-gradient(180deg, var(--rz-glass-s), transparent 40%), var(--rz-glass) !important; backdrop-filter: var(--rz-blur) !important; -webkit-backdrop-filter: var(--rz-blur) !important; border: 1px solid var(--rz-edge) !important; border-radius: 16px !important; box-shadow: inset 0 1px 0 var(--rz-hi), 0 10px 32px -14px rgba(0, 0, 0, .6) !important; }
-:root nox-chat .col-chat { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border-color: var(--rz-edge) !important; }
+:root[data-nox-scheme="kino"] { --rz-glass: rgba(30, 18, 10, .5); --rz-edge: rgba(232, 162, 84, .24); --rz-glass-s: rgba(255, 214, 160, .07); --rz-bub: rgba(26, 15, 8, .6); --rz-bubu: rgba(199, 123, 53, .32); }
+:root nox-chat .col { background: linear-gradient(180deg, var(--rz-glass-s), transparent 40%), var(--rz-glass) !important;   border: 1px solid var(--rz-edge) !important; border-radius: 16px !important; box-shadow: inset 0 1px 0 var(--rz-hi), 0 10px 32px -14px rgba(0, 0, 0, .6) !important; }
+:root nox-chat .col-chat { background: transparent !important;   box-shadow: none !important; border-color: var(--rz-edge) !important; }
 :root nox-chat .col-h, :root nox-chat .chat-h, :root nox-chat .composer { border-color: var(--rz-edge) !important; }
-:root nox-chat .composer { background: var(--rz-glass) !important; backdrop-filter: var(--rz-blur-s) !important; -webkit-backdrop-filter: var(--rz-blur-s) !important; }
-:root nox-chat .chat-h { background: var(--rz-glass) !important; backdrop-filter: var(--rz-blur-s) !important; -webkit-backdrop-filter: var(--rz-blur-s) !important; }
-:root nox-chat .bub { background: var(--rz-bub) !important; backdrop-filter: var(--rz-blur-s) !important; -webkit-backdrop-filter: var(--rz-blur-s) !important; border: 1px solid var(--rz-edge) !important; box-shadow: inset 0 1px 0 var(--rz-hi) !important; border-radius: 14px !important; }
+:root nox-chat .composer { background: var(--rz-glass) !important;   }
+:root nox-chat .chat-h { background: var(--rz-glass) !important;   }
+:root nox-chat .bub { background: var(--rz-bub) !important;   border: 1px solid var(--rz-edge) !important; box-shadow: inset 0 1px 0 var(--rz-hi) !important; border-radius: 14px !important; }
 :root nox-chat .user .bub, :root nox-chat .assistant .bub { background: var(--rz-bub) !important; }
 :root nox-chat .user .bub { background: var(--rz-bubu) !important; border-color: var(--d2-line-hi) !important; border-end-end-radius: 4px !important; }
 :root nox-chat .assistant .bub { border-end-start-radius: 4px !important; }
-:root nox-chat .cmd-chip, :root nox-chat nox-suggest .sg-c, :root nox-chat .sg-rank li, :root nox-chat .rz-s, :root nox-chat .rz-ed, :root nox-chat .cmd-out, :root nox-chat .tpl, :root nox-chat .th[aria-current="true"], :root nox-chat .code-box, :root nox-chat .rz-tb button { background: var(--rz-glass-s) !important; border: 1px solid var(--rz-edge) !important; box-shadow: inset 0 1px 0 var(--rz-hi) !important; backdrop-filter: none !important; }
+:root nox-chat .cmd-chip, :root nox-chat nox-suggest .sg-c, :root nox-chat .sg-rank li, :root nox-chat .rz-s, :root nox-chat .rz-ed, :root nox-chat .cmd-out, :root nox-chat .tpl, :root nox-chat .th[aria-current="true"], :root nox-chat .code-box, :root nox-chat .rz-tb button { background: var(--rz-glass-s) !important; border: 1px solid var(--rz-edge) !important; box-shadow: inset 0 1px 0 var(--rz-hi) !important;  }
 :root nox-chat .rz-tb button { border-color: transparent !important; box-shadow: none !important; background: transparent !important; }
 :root nox-chat .rz-tb button[aria-pressed="true"] { background: var(--d2-bronze) !important; }
 :root nox-chat .cmd-chip:hover, :root nox-chat nox-suggest .sg-c:hover, :root nox-chat .sg-rank li:hover { background: var(--rz-glass-h) !important; border-color: var(--d2-line-hi) !important; }
 :root nox-chat .sg-rank li.top { background: var(--rz-glass-h) !important; border-color: var(--d2-line-hi) !important; box-shadow: inset 2px 0 var(--d2-amber), inset 0 1px 0 var(--rz-hi) !important; }
-:root nox-chat .inwrap textarea, :root nox-chat .inwrap .ghost { background: var(--rz-glass-s) !important; border: 1px solid var(--rz-edge) !important; backdrop-filter: none !important; border-radius: 12px !important; }
+:root nox-chat .inwrap textarea, :root nox-chat .inwrap .ghost { background: var(--rz-glass-s) !important; border: 1px solid var(--rz-edge) !important;  border-radius: 12px !important; }
 :root nox-chat .inwrap textarea { background: transparent !important; }
 :root nox-chat .inwrap .ghost { background: var(--rz-glass-s) !important; }
 :root nox-chat wa-button:not([appearance="plain"])::part(base) { background: var(--rz-glass-s) !important; border: 1px solid var(--rz-edge) !important; box-shadow: inset 0 1px 0 var(--rz-hi) !important; border-radius: 10px !important; }
 :root nox-chat wa-button[variant="brand"]:not([appearance="plain"])::part(base) { background: var(--d2-bronze) !important; border-color: var(--d2-amber) !important; }
 :root nox-chat wa-input::part(base) { background: var(--rz-glass-s) !important; border-color: var(--rz-edge) !important; border-radius: 10px !important; }
 /* ECO / reduce-motion: без тяжёлого blur — плотнее тонировка */
-@media (prefers-reduced-motion: reduce) { :root nox-chat .col, :root nox-chat .bub, :root nox-chat .composer, :root nox-chat .chat-h { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } :root nox-chat .col, :root nox-chat .composer, :root nox-chat .chat-h { background: var(--d2-slab) !important; } :root nox-chat .bub { background: var(--d2-slab) !important; } }
-:root[data-nox-reduce="1"] nox-chat .col, :root[data-nox-reduce="1"] nox-chat .bub, :root[data-nox-reduce="1"] nox-chat .composer, :root[data-nox-reduce="1"] nox-chat .chat-h, :root[data-nox-q-eff="eco"] nox-chat .col, :root[data-nox-q-eff="eco"] nox-chat .bub, :root[data-nox-q-eff="eco"] nox-chat .composer, :root[data-nox-q-eff="eco"] nox-chat .chat-h { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+@media (prefers-reduced-motion: reduce) { :root nox-chat .col, :root nox-chat .bub, :root nox-chat .composer, :root nox-chat .chat-h {   } :root nox-chat .col, :root nox-chat .composer, :root nox-chat .chat-h { background: var(--d2-slab) !important; } :root nox-chat .bub { background: var(--d2-slab) !important; } }
+:root[data-nox-reduce="1"] nox-chat .col, :root[data-nox-reduce="1"] nox-chat .bub, :root[data-nox-reduce="1"] nox-chat .composer, :root[data-nox-reduce="1"] nox-chat .chat-h, :root[data-nox-q-eff="eco"] nox-chat .col, :root[data-nox-q-eff="eco"] nox-chat .bub, :root[data-nox-q-eff="eco"] nox-chat .composer, :root[data-nox-q-eff="eco"] nox-chat .chat-h {   }
 :root[data-nox-reduce="1"] nox-chat .col, :root[data-nox-reduce="1"] nox-chat .composer, :root[data-nox-reduce="1"] nox-chat .chat-h, :root[data-nox-q-eff="eco"] nox-chat .col, :root[data-nox-q-eff="eco"] nox-chat .composer, :root[data-nox-q-eff="eco"] nox-chat .chat-h { background: var(--d2-slab) !important; }
 :root[data-nox-reduce="1"] nox-chat .bub, :root[data-nox-q-eff="eco"] nox-chat .bub { background: var(--d2-slab) !important; }
 @media (pointer: coarse) { :root nox-chat .cmd-chip { min-height: 38px !important; } }
 }
 
 /* ===== W8 лоск чата: «Telegram на стекле», сдержанно ===== */
-:root nox-chat .bub { border: 1px solid var(--nox-line, rgba(255,255,255,.08)) !important; box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 6px 18px -12px rgba(0,0,0,.55) !important; backdrop-filter: blur(6px); }
+:root nox-chat .bub { border: 1px solid var(--nox-line, rgba(255,255,255,.08)) !important; box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 6px 18px -12px rgba(0,0,0,.55) !important;  }
 :root nox-chat .user .bub { background: color-mix(in srgb, var(--nox-accent) 16%, var(--rz-glass-s, transparent)) !important; border-color: color-mix(in srgb, var(--nox-accent) 34%, transparent) !important; }
 :root nox-chat .assistant .bub { background: var(--rz-glass-s, rgba(255,255,255,.04)) !important; }
 @keyframes noxMsgIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }

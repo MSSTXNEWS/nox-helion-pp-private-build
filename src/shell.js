@@ -87,3 +87,6 @@ import('./presence/client.js').catch(() => {});                  // D-B P0: де
 import('./p1b/boot.js').catch(() => {});                         // D-B P1: добавки, захват, журнал файлов, a11y-стили
 import('./d1/f1.js').catch(() => {});                          // D1-f1: локальные функции функциональных разделов
 import('./art/boot.js').catch(() => {});                          // D-art: фоны шапок, иллюстрации, скелетоны, появления, тосты
+
+/* 10+10+10 · A10: STOP успокаивает движение на 10 с (стили — html[data-nox-calm]). */
+document.addEventListener('nox:stop', () => { const d = document.documentElement; d.dataset.noxCalm = '1'; setTimeout(() => delete d.dataset.noxCalm, 10000); });

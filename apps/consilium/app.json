@@ -1,0 +1,9 @@
+{
+  "id": "consilium",
+  "title": "Консилиум",
+  "entry": "index.html",
+  "license": "MIT",
+  "source": "vendor/deep-chat (deepChat.bundle.js, Deep Chat)",
+  "version_or_commit": "unknown (версия не зафиксирована в копии)",
+  "opens": true
+}

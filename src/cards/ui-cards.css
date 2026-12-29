@@ -1,0 +1,20 @@
+.nc-host{display:grid;gap:8px;margin-top:8px}
+.nc{border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,Canvas 72%,transparent);min-width:0;overflow:auto}
+.nc h4,.nc summary{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;cursor:default}.nc summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.nc h5{margin:8px 0 4px;font-size:13px}.nc pre{white-space:pre-wrap;overflow:auto;max-height:280px;font-size:12px}
+.nc table{width:100%;border-collapse:collapse;font-size:13px}.nc td,.nc th{border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);padding:4px 6px;text-align:left;vertical-align:top}
+.nc-b{min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);background:transparent;color:inherit;cursor:pointer;font:inherit}
+.nc-b.main{background:#b4471c;border-color:#b4471c;color:#fff}.nc-b.stop{border-color:#c62828;color:#c62828}.nc-b:disabled{opacity:.4;cursor:not-allowed}
+.nc-row,.nc-badges,.nc-next{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nc-badge{font-size:11px;border-radius:99px;padding:3px 8px;border:1px solid currentColor;text-decoration:none}
+.nc-badge.fact,.nc-badge.code{color:#2e7d32}.nc-badge.web{color:#1565c0}.nc-badge.hypothesis{color:#a86400}.nc-badge.unknown{opacity:.7}.nc-badge.bad{color:#c62828}
+.nc-diff span{display:block}.nc-diff .add{background:#2e7d3226}.nc-diff .del{background:#c6282826}.nc-diff .hunk{opacity:.6}
+.nc-preview{width:100%;height:260px;border:0;border-radius:8px;background:#fff}
+.nc-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.nc-tel{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.nc-tel div{display:flex;flex-direction:column}.nc-tel b{font-size:18px}.nc-tel span{font-size:11px;opacity:.6}
+.nc.live{animation:nc-live 1.4s ease-in-out infinite alternate}@keyframes nc-live{to{border-color:#e0672c}}
+html[data-nox-reduce="1"] .nc.live{animation:none}
+@media (prefers-reduced-motion:reduce){.nc.live{animation:none}}
+.nc-tray{max-height:40%;overflow:auto;flex:none;padding:0 8px;margin:4px 0}
+#view nox-chat .col-chat.col-chat>.nc-host.nc-tray{display:grid!important;flex:0 1 auto;min-height:120px;max-height:45%;overflow:auto;grid-auto-rows:max-content}
+@media (max-width:700px){#view nox-chat .col-chat.col-chat:has(>.nc-tray)>.rz-tags{display:none!important}#view nox-chat .col-chat.col-chat>.nc-host.nc-tray{max-height:42%}}

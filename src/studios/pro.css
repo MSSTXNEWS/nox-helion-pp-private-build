@@ -1,6 +1,6 @@
 /* NOX · студии PRO (Дизайнер-1): локальные проф-панели. Все селекторы с префиксом .px-root (без @layer: набор Flowbite .kit-f не в слое и иначе перебивает). Токены --e-* / --nox-*. */
-.px-pro.px-root { display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--e-line, var(--line-strong)); border-radius: 14px; background: var(--e-glass, rgba(26,22,18,.5)); backdrop-filter: var(--e-blur, blur(14px)); box-shadow: var(--e-edge, none); color: var(--e-body, #cdbfae); font-size: 13px; }
-:root[data-nox-reduce="1"] .px-pro.px-root, :root[data-nox-q-eff="eco"] .px-pro.px-root { backdrop-filter: none; background: var(--s-1); }
+.px-pro.px-root { display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--e-line, var(--line-strong)); border-radius: 14px; background: var(--e-glass, rgba(26,22,18,.5));  box-shadow: var(--e-edge, none); color: var(--e-body, #cdbfae); font-size: 13px; }
+:root[data-nox-reduce="1"] .px-pro.px-root, :root[data-nox-q-eff="eco"] .px-pro.px-root {  background: var(--s-1); }
 .px-pro.px-root * { box-sizing: border-box; }
 .px-root .px-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .px-root .px-tabs button, .px-root .px-seg button, .px-root .px-chip, .px-root .px-ac button, .px-root .px-hi > button { font: inherit; font-size: 12px; color: inherit; background: var(--s-2); border: 1px solid var(--e-line, var(--line-strong)); border-radius: 999px; padding: 5px 11px; cursor: pointer; min-height: 30px; }

@@ -1,0 +1,2 @@
+/* NOX: картинка и вуаль за пустой рабочей областью документа; сам лист (.ProseMirror) не перекрашиваем */
+body.nx-p-docs #ed{background:linear-gradient(180deg,rgba(12,10,9,.66),rgba(12,10,9,.86)),url("../../vendor/pics/docs.webp") center/cover no-repeat!important}

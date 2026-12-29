@@ -1,0 +1,4 @@
+/* минимум 11px и янтарь вместо голубого */
+small,kbd,li.grp,span.sfb-loc,.nxk-mob .nxk-mob-b small{font-size:max(11px,.85em)!important}
+/* серая размытая плашка под приветствием («мыло») убрана: фон даёт ядро */
+.hm-head>.p1-hero{display:none!important}

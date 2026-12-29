@@ -1,0 +1,47 @@
+/* Без мыла: размытие подложек отключено везде. Старое фоновое ядро не трогаем. */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* без синего: фокус и ссылки янтарные */
+:root{--wa-color-focus:#e8a254;--wa-color-brand-fill-loud:#d9914a;--wa-color-brand-on-normal:#f0b56c;--wa-color-text-link:#f0b56c;--vkui--color_text_accent:#f0b56c;--vkui--color_background_accent:#d9914a;--vkui--color_stroke_accent:#e8a254;--vkui--color_icon_accent:#e8a254}
+:focus-visible{outline-color:#e8a254!important}
+a{color:#f0b56c}
+@media (max-width:899px){html #noxcmd-btn{top:auto!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;right:10px!important}}
+/* движение кадров панорамой, а не масштабом: растянутый слой даёт «мыло» */
+@keyframes nx-pan{from{object-position:44% 50%;background-position:44% 40%}to{object-position:56% 50%;background-position:56% 40%}}
+html body .mh-tile>img,html body .mh-hero-bg,html body .hm-tile img,html body .nf-card.nx-on img{animation-name:nx-pan!important;transform:none!important}
+html body #view .card::before{animation:none!important}
+html body .sk .sk-dash :is(.sched,.ringp,.alerts,.m0,.m3){transform:none!important}
+::backdrop{backdrop-filter:none!important}wa-drawer,wa-dialog{--backdrop-filter:none!important}
+html body :is(.sk-t,.sk-art,.sk-home,.sk-live,.sk .sk-z.hero)::before{animation-name:nx-pan!important;scale:1!important}
+/* ответ ИИ на страницах (ai.js) */
+.nx-ans{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:10px 12px;border:1px solid rgba(232,162,84,.28);border-radius:10px;background:#17110cf2;color:#f3e9dc;font:14px/1.5 var(--nox-font-body,system-ui);text-align:left;max-height:40vh;overflow:auto}
+.nx-ans[data-state="err"]{border-color:rgba(200,85,61,.55)}
+/* STOP: тонкая янтарно-графитовая; красный только когда есть что останавливать (html[data-nox-busy]) */
+html body .nxs-stop,html:root body nox-topbar button.tb-stop{box-sizing:border-box;position:relative;height:30px;min-height:30px;min-width:0;padding:0 10px;border:1px solid rgba(232,162,84,.34);border-radius:8px;background:rgba(23,17,12,.92);color:#d9b98f;box-shadow:none;font:600 11px/1 var(--nox-font-body,system-ui);letter-spacing:.14em;text-transform:none;display:inline-flex;align-items:center;gap:7px;justify-content:center;cursor:pointer;flex:0 0 auto}
+html body .nxs-stop{position:fixed;top:10px;right:14px}
+html body .nxs-stop::before,html body .tb-stop i{content:"";width:8px;height:8px;border-radius:1.5px;background:currentColor;opacity:.8}
+html:root body nox-topbar button.tb-stop .nx-lb{display:inline!important;font:inherit!important}
+/* зона касания 44px при видимой высоте 30px */
+html:root body nox-topbar button.tb-stop::after{content:"";display:block;position:absolute;top:-7px;bottom:-7px;left:-2px;right:-2px;width:auto;height:auto;background:none;border-radius:0;pointer-events:auto}
+html body .nxs-stop:hover,html:root body nox-topbar button.tb-stop:hover{border-color:rgba(232,162,84,.7);color:#f3d9ae}
+html:is([data-nox-busy],[data-nox-busy-app]):root body .nxs-stop,html:is([data-nox-busy],[data-nox-busy-app]):root body nox-topbar button.tb-stop{border-color:#c8553d;color:#ff9a80;background:rgba(52,18,12,.94)}
+html body .nxs-stop[data-msg]::after{content:attr(data-msg);font:500 10px/1 var(--nox-font-mono,monospace);letter-spacing:0;color:#bfa98a}
+html body .stop-t{font:500 10px/1 var(--nox-font-mono,monospace);letter-spacing:0;margin-inline-start:0}
+/* телефон: «⌘» в свободном поле справа от полукруга «Резонанс», не на контенте */
+@media (max-width:899px){html[data-nxk-mob]:root body #noxcmd-btn{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;right:10px!important;width:40px!important;height:40px!important}}
+/* чат: значки верхней строки читаемы на тёмном */
+nox-chat .ch-tg wa-button::part(base){color:#e6c79c}
+nox-chat .ch-tg wa-button :is(svg,wa-icon){color:#e6c79c}
+/* главное действие — янтарный кант и текст на графите */
+html body #view wa-button[variant="brand"][appearance="accent"]::part(base){border-color:#c58a4a;color:#f3cf98}
+/* телефон: квитанция STOP не раздвигает шапку (остаётся для читалок); второй STOP в колонке чата не нужен — есть общий и квадрат на отправке */
+@media (max-width:899px){
+  html:root body nox-topbar button.tb-stop .stop-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  html:root body nox-chat #chStop{display:none}
+}
+/* карточка атласа: шапка и текст на плотной подложке, кадр страницы не спорит с буквами */
+html:root body #view#view#view .at-hero ~ div:is(.page-header.page-header,.page-body){background:rgba(12,9,7,.9)!important}
+html body #view .at-hero ~ .page-header{padding:10px 12px;margin:0;border-radius:12px 12px 0 0;flex-wrap:wrap;gap:8px}
+html body #view .at-hero ~ .page-body{padding-bottom:12px}
+/* фон самой шапки гасит слой выше по каскаду — подложка на внутренней строке */
+html:root body #view .at-hero ~ .page-header .row{background:rgba(12,9,7,.9);border-radius:12px;padding:8px 10px;margin:0;width:100%;box-sizing:border-box}
+#view .c1-list>li.c1-dim{background:rgba(14,9,8,.86);color:#f1e6da;border-radius:12px;padding:10px 12px;opacity:1}

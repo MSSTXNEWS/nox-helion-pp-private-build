@@ -19,10 +19,10 @@
 /* ---------- 6 цветов ТЗ V6 (палитры оригинала V29.3: gold/copper/glacier/ion/amethyst/platinum; OKLCH-оттенок из RGB оригинала; пусто = цвет мира) ---------- */
 :root[data-nox-color="gold"]     { --nox-hue-user: 76; }
 :root[data-nox-color="copper"]   { --nox-hue-user: 42; }
-:root[data-nox-color="glacier"]  { --nox-hue-user: 244; }
-:root[data-nox-color="ion"]      { --nox-hue-user: 185; }
+:root[data-nox-color="glacier"]  { --nox-hue-user: 82; --nox-cs: .4; }
+:root[data-nox-color="ion"]      { --nox-hue-user: 32; }
 :root[data-nox-color="amethyst"] { --nox-hue-user: 303; }
-:root[data-nox-color="platinum"] { --nox-hue-user: 242; --nox-cs: .12; }
+:root[data-nox-color="platinum"] { --nox-hue-user: 80; --nox-cs: .12; }
 
 /* ---------- производные от мира (одинаковая формула, разные параметры); работает и на корне, и на плитке-превью [data-nox-world] ---------- */
 :root, [data-nox-world] {
@@ -185,7 +185,7 @@
   --text: #f1ece4; --text-2: #b9b1a6; --text-3: #9a9288;
   --accent: #d4905a; --accent-text: #e8a874; --accent-fill: #ff9e4d; --on-accent: #1a0e05;
   --accent-soft: rgba(212, 144, 90, .14); --accent-line: rgba(212, 150, 84, .34);
-  --hud: #53e6ff; --em-core: var(--core-void);
+  --hud: #e29648; --em-core: var(--core-void);
   --shadow-1: inset 0 1px 0 rgba(255, 238, 215, .08);
   --glow-1: 0 0 28px -4px rgba(255, 158, 77, .35);
   --nox-ok: oklch(.78 .16 150); --nox-warn: oklch(.82 .15 85); --nox-bad: oklch(.7 .19 25); --nox-hold: oklch(.78 .10 250); --nox-na: oklch(.66 .01 260);

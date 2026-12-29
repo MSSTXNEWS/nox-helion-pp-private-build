@@ -1,0 +1,18 @@
+/* NOX: графитово-янтарная тема только для экрана (экспорт не затрагивается) */
+html,body{background:#15110e!important;color:#f1e6d6!important}
+/* общий фильтр dark.css (invert) и sepia из dune.css на экран не нужны: тему задаём явно */
+.x-spreadsheet,.x-spreadsheet .x-spreadsheet-sheet{filter:none!important}
+.x-spreadsheet .x-spreadsheet-toolbar,.x-spreadsheet .x-spreadsheet-bottombar{background:#1d1714!important;background-image:none!important;opacity:1!important}
+/* холст таблицы рисует цвета жёстко: инвертируем только его и возвращаем оттенок (красный остаётся красным) */
+.x-spreadsheet .x-spreadsheet-sheet{background:#15110e!important}
+.x-spreadsheet canvas.x-spreadsheet-table{filter:invert(.9) hue-rotate(180deg)!important}
+.x-spreadsheet .x-spreadsheet-toolbar *{color:#f1e6d6}
+/* рамка выделения и маркер: янтарные вместо синих */
+.x-spreadsheet-selector-area,.x-spreadsheet-selector-corner,.x-spreadsheet-selector-value,.x-spreadsheet-selector{border-color:#e8a254!important;background-color:transparent!important}
+.x-spreadsheet-selector-corner{background:#e8a254!important}
+.x-spreadsheet-icon .x-spreadsheet-icon-img,.x-spreadsheet-toolbar-btn .x-spreadsheet-icon-img{filter:invert(.92) sepia(.3) brightness(1.1)}
+/* мобильный экран */
+@media(max-width:700px){
+  .x-spreadsheet-toolbar{overflow-x:auto!important;white-space:nowrap}
+  .x-spreadsheet-toolbar-btn{min-width:34px}
+}

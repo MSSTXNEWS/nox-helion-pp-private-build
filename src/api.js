@@ -50,7 +50,25 @@ export function poll(url, fn, every = 15000) {
 }
 
 /* ---- чат: протокол из сборки web_unify (POST /api/turn → NDJSON кадры meta/delta/level/error/done; STOP: POST /api/turn/stop) ---- */
-export async function streamTurn({ cid, message, mode = 'auto', length = 'normal', options, signal, onMeta, onDelta, onLevel }) {
+/* реестр идущих ходов: общий STOP прерывает любой ход с любой страницы; html[data-nox-busy] — «есть что останавливать» */
+const turns = new Set();
+/* приложения apps/* идут во фрейме: занятость и общий STOP оболочки должны доходить до них */
+const shell = (() => { try { return typeof window !== 'undefined' && window.parent !== window ? window.parent.document : null; } catch { return null; } })();
+const markBusy = () => { if (typeof document === 'undefined') return; for (const [doc, key] of [[document, 'noxBusy'], [shell, 'noxBusyApp']]) { if (!doc) continue; if (turns.size) doc.documentElement.dataset[key] = '1'; else delete doc.documentElement.dataset[key]; } };
+if (shell) { const relay = () => document.dispatchEvent(new CustomEvent('nox:stop')); shell.addEventListener('nox:stop', relay); window.addEventListener('pagehide', () => { shell.removeEventListener('nox:stop', relay); turns.forEach((t) => t.ctl.abort()); delete shell.documentElement.dataset.noxBusyApp; }); }
+if (typeof document !== 'undefined') document.addEventListener('nox:stop', () => {
+  const list = [...turns]; let answered = false; const mark = () => { answered = true; }; document.addEventListener('nox:stop-done', mark, { once: true });
+  const acks = list.map((t) => { t.ctl.abort(); return stopTurn(t.cid, t.turnId); });
+  /* чат присылает свою квитанцию сам; если никто не ответил — сообщаем по факту прерванных ходов */
+  Promise.allSettled(acks).then(() => setTimeout(() => { document.removeEventListener('nox:stop-done', mark); if (!answered) document.dispatchEvent(new CustomEvent('nox:stop-done', { detail: { ok: list.length > 0 } })); }, 150));
+});
+export async function streamTurn(o) {
+  const t = { cid: o.cid, turnId: '', ctl: new AbortController() }; o.signal?.addEventListener('abort', () => t.ctl.abort()); if (o.signal?.aborted) t.ctl.abort();
+  turns.add(t); markBusy();
+  try { return await runTurn({ ...o, signal: t.ctl.signal, onMeta: (f) => { t.turnId = f.turn_id || t.turnId; o.onMeta?.(f); } }); }
+  finally { turns.delete(t); markBusy(); }
+}
+async function runTurn({ cid, message, mode = 'auto', length = 'normal', options, signal, onMeta, onDelta, onLevel, onCard }) {
   const res = await fetch(cfgUrl('/api/turn'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal, body: JSON.stringify({ conversation_id: cid, message, mode, length, ...(options ? { options } : {}), source: 'full' }) });
   if (!res.ok) { let m = 'HTTP ' + res.status; try { const j = await res.json(); m = j.reason || j.error || m; } catch { /* не JSON */ } const e = new Error(m); e.http = res.status; throw e; }
   const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', done = null, err = null;
@@ -59,7 +77,7 @@ export async function streamTurn({ cid, message, mode = 'auto', length = 'normal
     let k; while ((k = buf.indexOf('\n')) >= 0) {
       const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if (!line) continue; let f; try { f = JSON.parse(line); } catch { continue; }
       if (f.t === 'meta') onMeta?.(f); else if (f.t === 'delta') onDelta?.(f.text, f); else if (f.t === 'level') onLevel?.(f.level, f);
-      else if (f.t === 'error') err = f; else if (f.t === 'done') done = f;
+      else if (/^card_/.test(f.t)) onCard?.(f); else if (f.t === 'error') err = f; else if (f.t === 'done') done = f;
     }
   }
   if (err && (!done || done.status === 'error')) { const e = new Error(err.error || 'ошибка хода'); e.partial = err.partial; throw e; }
