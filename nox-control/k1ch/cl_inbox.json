@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798544484",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/ready/full\nfor k in git npm pip; do echo $k=$(cat status.txt retry.txt | grep -cE \"^($k )?OK\" ) >/dev/null; echo $k ok=$(grep -c \"^$k OK\" status.txt); done; echo retry_ok=$(grep -c ^OK retry.txt)\nnvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader\ncurl -s -m5 127.0.0.1:8190/running\necho; curl -s -m5 127.0.0.1:8190/logs | grep -E 'ProxyManager|swap|Health check|is ready|stopping|<(tpro|cascade3|bolt)>' | tail -30\nls /var/log/portal/ /var/log/supervisor/ 2>/dev/null | grep -i swap\n",
-  "ts": 1798544484,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798544589",
   "type": "sh",
   "cmd": "nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\nt(){ curl -s -o /dev/null -m 70 -w \"$1 http=%{http_code} %{time_total}s\\n\" 127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d \"{\\\"model\\\":\\\"$1\\\",\\\"max_tokens\\\":1,\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"ok\\\"}]}\"; }\nt cascade3; t tpro; t tpro; t cascade3; t cascade3\nnvidia-smi --query-gpu=memory.used --format=csv,noheader\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/stage/vortex && curl -sfL -m 30 https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/52895afacf3843d3ecd3a22bbfd16856874b3ece/nox-control/k1ch/p1.bin -o p1.bin &&\nopenssl cms -decrypt -binary -inform DER -in p1.bin -inkey xfer.key -recip xfer.crt -out v.tgz &&\necho \"81fe99ed7df2af3638eccb45d4db805f88ed93a3ab0509dddd33d7d83e26a85e  v.tgz\" | sha256sum -c && tar xzf v.tgz && bash apply.sh . &&\n(cd /workspace/nox/nox_cascade/services && timeout 40 /workspace/nox/venv_cascade/bin/python -B -c \"import search, cascade_live; print('import OK')\" 2>&1 | tail -4)\nls /workspace/nox/state/web_cascade.on /workspace/nox/state/predraft_web 2>&1\n",
   "ts": 1798576391,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798576487",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/stage/vortex && rm -f xfer.key xfer.crt v.tgz p1.bin; ls; ls -l /workspace/nox/state/cascade_live /workspace/nox/state/web_cascade.on | awk '{print $NF}'\n",
+  "ts": 1798576487,
   "timeout": 90
  }
 ]
