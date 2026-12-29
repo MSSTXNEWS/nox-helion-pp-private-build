@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798542071",
-  "type": "sh",
-  "cmd": "timeout 40 rclone lsf gdrive: --drive-root-folder-id 1Rr-FeM52Uv5II0O0W2Q2cE9IkNzw-2Fr 2>&1 | head -20; echo ---; rclone config show gdrive 2>/dev/null | grep -E '^(type|scope|root_folder_id|team_drive)'\n",
-  "ts": 1798542071,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798543447",
   "type": "sh",
   "cmd": "df -h /workspace | tail -1; nproc; free -g | sed -n 2p; which aria2c uv git\nls /workspace/nox /workspace/nox/ready /workspace/nox/features/web/vendor 2>/dev/null | tr '\\n' ' '; echo\n/workspace/nox/venv_cascade/bin/python -V\nfor v in /workspace/nox/venv*; do echo \"$v $(ls $v/lib/python*/site-packages | grep -c dist-info)\"; done\nls /workspace/nox/venv*/lib/python*/site-packages /venv/main/lib/python*/site-packages | grep dist-info | sed 's/-[0-9].*//' | sort -u | tr '\\n' ' '\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "q(){ curl -s -o /dev/null -m 60 -w \"$1 %{time_total}s\\n\" 127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d \"{\\\"model\\\":\\\"$1\\\",\\\"max_tokens\\\":1,\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"ok\\\"}]}\"; }\nm(){ nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p u; do echo \"$u $(ps -o args= -p $p | grep -oE '[a-z0-9_]+\\.gguf')\"; done; }\nfree -g; df -h /dev/shm | tail -1; du -sh /dev/shm/* 2>/dev/null | sort -h | tail -6\nq tpro; m; q cascade3; m\n",
   "ts": 1798544700,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798544803",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade; cat llama_srv.sh; ls *.py | head -30\ngrep -nE \"[\\\"'](S0|S1|S2|MENTAT|VERIFIER|R0|R1|SEARCH|A1|CRITIC|A2|OMNIS)[\\\"']\" cascade_live.py | head -60\n",
+  "ts": 1798544803,
   "timeout": 90
  }
 ]
