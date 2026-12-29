@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798539929",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE '\"(S0|C0|D1|D2|C1|C2|D3|D4|C3)\"|def (run|graph|direct|predraft|_node|node)|\\.wait\\(|\\.result\\(|as_completed|submit\\(|Event\\(|deps|for .* in NODES|ThreadPool' cascade_live.py | cut -c1-230 | head -60\n",
-  "ts": 1798539929,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798540028",
   "type": "sh",
   "cmd": "cd /workspace/nox\nvenv_cascade/bin/python -I - <<'P'\nimport json\nR=[json.loads(l) for l in open('state/node_times.jsonl')]\nT=[r for r in R if r.get('src')=='turn']\nprint(sorted(T[-1]))\nref=T[-1].get('ref')\ng=[r for r in T if r.get('ref')==ref]\nif len(g)<2: g=T[-12:]\nt0=min(r['t']-r['sec'] for r in g)\nfor r in sorted(g,key=lambda r:r['t']-r['sec']): print(r['node'],'start %.0f end %.0f'%(r['t']-r['sec']-t0,r['t']-t0),r.get('ref',''))\nP\nsed -n '196,240p' nox_cascade/services/cascade_live.py | cut -c1-170\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/web\ncat pkg/server/nox_draft_route.py | head -70\necho ---; grep -rl 'nox-draft-all' site --include=*.html | head; grep -rl 'nox-draft-all' site --include=*.js | head\nL=$(grep -h -A10 'program:nox_web_server' /etc/supervisor/conf.d/*.conf | grep -m1 stdout_logfile= | cut -d= -f2); echo log=$L; grep -c 'api/draft' $L; grep -cE 'api/turn' $L; grep -m3 'predraft\\|draft:' $L\n",
   "ts": 1798540755,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798541211",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services && timeout 30 python3 -c \"\nimport base64,zlib,os\nfor f in ['cascade_worker.py','gates.py','advisors.py']:\n    if os.path.exists(f): print('@@'+f+'@@'+base64.b64encode(zlib.compress(open(f,'rb').read(),9)).decode())\n\"\n",
+  "ts": 1798541211,
   "timeout": 90
  }
 ]
