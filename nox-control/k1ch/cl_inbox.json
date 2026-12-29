@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798581169",
-  "type": "sh",
-  "cmd": "mkdir -p /workspace/nox/stage/speed3 && cd /workspace/nox/stage/speed3 && umask 077 && openssl req -x509 -newkey rsa:3072 -nodes -days 2 -subj /CN=k1xfer -keyout xfer.key -out xfer.crt 2>/dev/null && cat xfer.crt\n",
-  "ts": 1798581169,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798581418",
   "type": "sh",
   "cmd": "cat /workspace/nox/stage/speed3/xfer.crt; head -c 90000 /dev/zero | tr '\\0' x\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "D=/workspace/nox/t-search-harness/src/retriever_agent; ls $D/clients; grep -rnE \"attempt|max_retries|retries\" $D/clients $D/config.py $D/agent.py | head -20 | cut -c1-200\nL=/workspace/nox/state/go_final/nox_cascade.log; ls -l $L | cut -c20-80; wc -l < $L; grep -cE \"attempt 5 failed|retries exhausted\" $L\npython3 - <<'P'\nimport json,glob,os\nfs=sorted(glob.glob('/workspace/nox/state/web/web_conv/speedtest-b-1798587423*'))\nfor f in fs:\n    t=json.load(open(f))['messages'][-1]['content']; i=t.find('глубокого каскада'); print(t[i:i+400]); print('2,4' in t)\nP\n",
   "ts": 1798587812,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798587930",
+  "type": "sh",
+  "cmd": "sed -n 125,165p /workspace/nox/t-search-harness/src/retriever_agent/clients/llm.py\n",
+  "ts": 1798587930,
   "timeout": 90
  }
 ]
