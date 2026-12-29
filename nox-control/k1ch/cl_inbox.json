@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c190-1798499285",
-  "type": "sh",
-  "cmd": "L=/workspace/nox/state/go_final/nox_cascade.log\ndate -u; ls -l --time-style=+%d_%H:%M $L\ngrep -n -E 'keen-keen' $L | wc -l\ngrep -n -E 'retries exhausted|empty assistant|streak|round=|request|req_id|model=' $L | grep -v keen | tail -n 14 | cut -c1-170\n",
-  "timeout": 200,
-  "ts": 1798499285
- },
- {
   "id": "cl-c191-1798499398",
   "type": "sh",
   "cmd": "date -u; cat /workspace/nox/state/go_final/self_test.log\n",
@@ -68,5 +61,12 @@
   "cmd": "curl -s -m 12 'http://127.0.0.1:8888/search?q=black+hole&categories=images&format=json' | python3 -c 'import sys,json;d=json.load(sys.stdin);r=d.get(\"results\",[]);print(\"images\",len(r),sum(1 for x in r if x.get(\"img_src\")))' 2>&1 | tail -n 1\nW=/workspace/nox/web\necho ---render; grep -rlE '<img|marked|markdown' $W --include=*.js --include=*.html --include=*.tsx 2>/dev/null | grep -v node_modules | head -n 8\ngrep -rhoE '.{0,60}(<img|createElement\\(.img.\\)|!\\\\\\[).{0,60}' $W --include=*.js --include=*.html 2>/dev/null | grep -v node_modules | head -n 5 | cut -c1-140\necho ---canon; grep -rniE 'картинк|image' /workspace/nox/web/pkg/server/web_cascade.py | head -n 4 | cut -c1-120\n",
   "timeout": 200,
   "ts": 1798503278
+ },
+ {
+  "id": "cl-c200-1798503399",
+  "type": "sh",
+  "cmd": "supervisorctl status | awk '{print $1\":\"substr($2,1,3)}' | tr '\\n' ' '; echo\nS=/workspace/nox/nox_cascade/services\necho ---svc; ls $S | tr '\\n' ' ' | cut -c1-600; echo\necho ---roy_council; grep -rlniE 'swarm|consilium|council|консилиум|\\bрой\\b' $S /workspace/nox/web/pkg/server --include=*.py 2>/dev/null | head -n 10\nfor f in $(grep -rlniE 'swarm|consilium|council|консилиум' $S --include=*.py 2>/dev/null | head -n 5); do echo \"## ${f##*/}\"; grep -nE '^def |^class |^[A-Z_]{4,} *=' $f | head -n 8 | cut -c1-120; done\necho ---worker; grep -nE '^def |cascade_live|role|A1|A2|S1|S2|C3|advis' $S/cascade_worker.py | head -n 18 | cut -c1-120\n",
+  "timeout": 200,
+  "ts": 1798503399
  }
 ]
