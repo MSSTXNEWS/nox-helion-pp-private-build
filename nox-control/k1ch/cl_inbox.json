@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798541794",
-  "type": "sh",
-  "cmd": "S=/workspace/nox/stage/vortex; mkdir -p $S && cd $S\ntimeout 50 rclone copy k1drive: $S --drive-root-folder-id 1Rr-FeM52Uv5II0O0W2Q2cE9IkNzw-2Fr --include 'vx_*' ; echo rc=$?\nfor n in cascade_live.py web_cascade.py search.py apply.sh; do [ -f vx_$n ] && mv -f vx_$n $n; done\nsha256sum *.py apply.sh | cut -c1-16,65-\n/workspace/nox/venv_cascade/bin/python - <<'P'\nimport py_compile,tempfile,importlib.util\nfor f in ('cascade_live.py','web_cascade.py','search.py'):\n    py_compile.compile(f,cfile=tempfile.mktemp(),doraise=True)\ns=importlib.util.spec_from_file_location('cl_stage','cascade_live.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\nprint('compile ok, import ok, nodes',len(m.NODES))\nP\nbash -n apply.sh && echo sh-ok\nsha256sum /workspace/nox/nox_cascade/services/cascade_live.py /workspace/nox/nox_cascade/services/search.py /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-16,65-\nsupervisorctl status 2>/dev/null | grep -iE 'cascade|web' | awk '{print $1,$2}'; ls /workspace/nox/state | grep -E 'cascade_live|web_cascade|predraft'\n",
-  "ts": 1798541794,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798541903",
   "type": "sh",
   "cmd": "rclone listremotes 2>&1 | head; ls ~/.config/rclone/ 2>/dev/null\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/ready/full\ncat > retry.sh <<'EOF'\ncd /workspace/nox/ready/full; export UV_CONCURRENT_DOWNLOADS=100 UV_CACHE_DIR=$PWD/uvcache UV_HTTP_TIMEOUT=600\n: > retry.txt\nfor t in \"code accelerate accelerate\" \"rag docling docling\" \"rag sentence-transformers sentence_transformers\" \"voice silero-vad silero_vad\" \"voice webrtcvad webrtcvad\" \"media controlnet-aux controlnet_aux\" \"sec sentence-transformers sentence_transformers\"; do\n  set -- $t; V=venv/$1\n  x=\"\"; [ $2 = webrtcvad ] && x=\"setuptools<81\"\n  timeout 1200 uv pip install -q --torch-backend=cpu -p $V/bin/python $2 $x 2>>retry.err\n  timeout 180 $V/bin/python -c \"import $3\" 2>>retry.err >/dev/null && echo \"OK $1 $2\" >> retry.txt || echo \"FAIL $1 $2\" >> retry.txt\ndone\necho END >> retry.txt\nEOF\nsetsid nohup nice -n 10 bash retry.sh > retry.log 2>&1 &\nsleep 75; cat retry.txt; tail -3 retry.err; df -h /workspace | tail -1\n",
   "ts": 1798544370,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798544484",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/ready/full\nfor k in git npm pip; do echo $k=$(cat status.txt retry.txt | grep -cE \"^($k )?OK\" ) >/dev/null; echo $k ok=$(grep -c \"^$k OK\" status.txt); done; echo retry_ok=$(grep -c ^OK retry.txt)\nnvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader\ncurl -s -m5 127.0.0.1:8190/running\necho; curl -s -m5 127.0.0.1:8190/logs | grep -E 'ProxyManager|swap|Health check|is ready|stopping|<(tpro|cascade3|bolt)>' | tail -30\nls /var/log/portal/ /var/log/supervisor/ 2>/dev/null | grep -i swap\n",
+  "ts": 1798544484,
   "timeout": 90
  }
 ]
