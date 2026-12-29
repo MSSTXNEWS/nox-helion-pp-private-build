@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798587306",
-  "type": "sh",
-  "cmd": "ps -eo etime,pcpu,cmd | grep -E \"forge|regress\" | grep -v grep | cut -c1-120 | head -3\ngrep -iE \"prefetch\" /var/log/supervisor/nox_cascade*.log 2>/dev/null | tail -3 | cut -c1-200\nls /workspace/nox/state/web/web_conv | wc -l\ncat /workspace/nox/stage/vortex/t.py\nls /workspace/nox/nox_cascade/services/robots.py; grep -c . /workspace/nox/nox_cascade/services/robots.py; grep -oE \"^def [a-z_]+\" /workspace/nox/nox_cascade/services/robots.py | cut -c5- | tr '\\n' ' '\n",
-  "ts": 1798587306,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798587419",
   "type": "sh",
   "cmd": "cd /workspace/nox/stage/vortex && nohup /workspace/nox/venv_cascade/bin/python -I t.py > t.log 2>&1 &\nsleep 75; cat /workspace/nox/stage/vortex/t.log\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nsed -n 29,91p web/pkg/server/web_cascade.py\necho \"== front\"; sed -n 180,232p web/pkg/webroot/nox-dc.js | cut -c1-420\necho \"== predraft\"; sed -n 142,192p nox_cascade/services/cascade_live.py; sed -n 233,248p nox_cascade/services/cascade_live.py\necho \"== gpu\"; nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=used_memory,process_name --format=csv\ncurl -s -m5 127.0.0.1:8190/running | head -c 700; echo\ncurl -s -m5 127.0.0.1:8190/v1/models | python3 -c \"import sys,json;print([m['id'] for m in json.load(sys.stdin)['data']])\"\nfree -g; df -h /workspace | tail -1\necho \"== rag\"; ls ready/full 2>/dev/null | head -30; grep -rnoiE \"bge-m3|rerank[a-z-]*|embed[a-z_-]*model|qdrant|lancedb|fts5\" nox_cascade/services t-search-harness/src 2>/dev/null | awk -F: '{print $1\":\"$3}' | sort | uniq -c | head -20\n",
   "ts": 1798588311,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798588447",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ngrep -nE \"aliases|^  [a-z0-9]+:|A1\" nox_cascade/run/llama-swap.yaml | cut -c1-170 | head -30\ngrep -ac \"web_cascade second\" state/web-services.log; grep -a \"web_cascade second\" state/web-services.log | tail -2 | cut -c1-200\ngrep -nE \"^SOUL|^SWAP|^ROUTE\" -A1 nox_cascade/services/cascade_live.py | cut -c1-200\ncat > /tmp/warm_t.py <<'P'\nimport json,sys,urllib.request,time\nsys.path.insert(0,\"/workspace/nox/nox_cascade/services\"); import cascade_live as c\nh=\"\\n\".join(\"user: вопрос %d про расчёт смеси и сроки поставки, объясни подробно по шагам и с примерами.\"%i for i in range(60))\nu=\"## MEMORY\\n\\n## REQUEST\\nПредыдущий диалог:\\n%s\\n\\nВопрос:\\n\"%h\nfor label,user in ((\"warm-first\",u),(\"after-warm\",u+\"Сколько часов займёт вся работа?\")):\n    b={\"model\":c.ROUTE.get(\"BODY\",\"body\"),\"max_tokens\":1,\"cache_prompt\":True,\"chat_template_kwargs\":{\"enable_thinking\":False},\"messages\":[{\"role\":\"system\",\"content\":c.read(c.SOUL)},{\"role\":\"user\",\"content\":user}]}\n    t=time.time(); r=json.load(urllib.request.urlopen(urllib.request.Request(c.SWAP,json.dumps(b).encode(),{\"Content-Type\":\"application/json\"}),timeout=60))\n    x=r.get(\"timings\",{}); print(label,\"wall %.2f\"%(time.time()-t),\"read\",x.get(\"prompt_n\"),\"ms\",x.get(\"prompt_ms\"),\"cached\",x.get(\"cache_n\"))\nP\n\ntimeout 70 /workspace/nox/venv_cascade/bin/python /tmp/warm_t.py 2>&1 | tail -4\n",
+  "ts": 1798588447,
   "timeout": 90
  }
 ]
