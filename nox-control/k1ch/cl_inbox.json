@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c192-1798499636",
-  "type": "sh",
-  "cmd": "date -u; cat /workspace/nox/state/go_final/self_test.log\n",
-  "timeout": 200,
-  "ts": 1798499636
- },
- {
   "id": "cl-c193-1798499658",
   "type": "sh",
   "cmd": "grep -n -E 'def run|def context|def turn|past|recall|memory|retriev|history|conversation' /workspace/nox/web/pkg/server/web_cascade.py | head -n 30 | cut -c1-150\necho ---casc; grep -n -E 'memory|recall|gates|hist' /workspace/nox/nox_cascade/services/cascade_live.py | head -n 14 | cut -c1-170\n",
@@ -68,5 +61,12 @@
   "cmd": "supervisorctl status | awk '{print $1\":\"substr($2,1,3)}' | tr '\\n' ' '; echo\nS=/workspace/nox/nox_cascade/services\necho ---adv; grep -nE '^def |^class ' $S/advisors.py | head -n 14 | cut -c1-110\necho ---casc; grep -nE 'advisors\\.|search|C3|VERITAS|gates\\.|memory|def run' $S/cascade_live.py | head -n 22 | cut -c1-130\nls $S | grep -iE 'roy|swarm|consil|council|hive' | head\n",
   "timeout": 200,
   "ts": 1798503430
+ },
+ {
+  "id": "cl-c201-1798503826",
+  "type": "sh",
+  "cmd": "echo cpu=$(nproc); free -g | awk '/Mem/{print \"ram_gb=\"$2\" avail=\"$7}'; df -h /workspace /dev/shm | awk 'NR>1{print $6\" free=\"$4}'\nnvidia-smi --query-gpu=name,utilization.gpu,power.draw,power.limit --format=csv,noheader\nS=/workspace/nox/nox_cascade/services\necho ---swarm_used_by; grep -lE '^\\s*(import|from) .*swarm' $S/*.py /workspace/nox/web/pkg/server/*.py 2>/dev/null | xargs -r -n1 basename | tr '\\n' ' '; echo\ngrep -nE '^def |^class |MAX|SLOTS|WORKERS' $S/swarm_pool.py | head -n 10 | cut -c1-110\npgrep -af 'swarm_(pool|worker)[.]py' | wc -l\necho ---bus; grep -c . $S/nox_bind.py 2>/dev/null; grep -lE 'nox_bind|svc_bus' $S/cascade_live.py $S/advisors.py $S/swarm_pool.py /workspace/nox/web/pkg/server/web_cascade.py 2>/dev/null | xargs -r -n1 basename | tr '\\n' ' '; echo\ngrep -cE 'bus|publish' $S/cascade_live.py $S/advisors.py $S/swarm_pool.py\n",
+  "timeout": 200,
+  "ts": 1798503826
  }
 ]
