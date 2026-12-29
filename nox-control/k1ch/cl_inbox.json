@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798576169",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; openssl version\nS=selfwrite/bin/swarm.py; wc -l $S; grep -nE \"cascade3|8190|[\\\"'](BODY|SWARM|SWARM_LIGHT|CODE|A1)[\\\"']|workers|WORKERS|concurr|Semaphore|slots|max_tokens|sleep\\(\" $S | head -30\ncurl -s -m5 127.0.0.1:8190/logs | grep -cE '<(tpro|bolt)>|5801' \nfor p in 5800 5802; do echo $p busy=$(curl -s -m5 127.0.0.1:$p/slots | grep -o '\"is_processing\":true' | wc -l) of $(curl -s -m5 127.0.0.1:$p/slots | grep -o '\"is_processing\"' | wc -l); done\nls -t selfwrite/out selfwrite/done selfwrite/queue 2>/dev/null | head -8\n",
-  "ts": 1798576169,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798576272",
   "type": "sh",
   "cmd": "d=/workspace/nox/stage/vortex; mkdir -p $d; cd $d; umask 077\n[ -f xfer.key ] || openssl req -x509 -newkey rsa:3072 -nodes -days 2 -subj /CN=k1xfer -keyout xfer.key -out xfer.crt 2>/dev/null\ncat xfer.crt\nsed -n '75,125p' /workspace/nox/selfwrite/bin/swarm.py\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cat /workspace/nox/stage/vortex/t.log; nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader\nfor p in 5800 5802; do echo $p busy=$(curl -s -m5 127.0.0.1:$p/slots | grep -o '\"is_processing\":true' | wc -l); done\ncurl -s -m5 127.0.0.1:8190/running | grep -oE '\"model\":\"[a-z0-9]+\"' | tr '\\n' ' '\n",
   "ts": 1798577456,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798577573",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/state\nls -t | head -8; f=$(ls -t | grep -iE 'timing|trace' | head -1); echo == $f; tail -40 $f | cut -c1-200\npython3 - <<'P'\nimport glob,json,os\nfor f in sorted(glob.glob('/workspace/nox/**/speedtest-*',recursive=False)+glob.glob('/workspace/nox/state/*/*speedtest-*')+glob.glob('/workspace/nox/state/*/*/*speedtest-*'),key=os.path.getmtime)[-2:]:\n    print(f); m=json.load(open(f))[\"messages\"]; t=m[-1][\"content\"]; print(len(t)); print(t[:300]); print('...',t[-900:])\nP\n",
+  "ts": 1798577573,
   "timeout": 90
  }
 ]
