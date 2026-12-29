@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c219-1798505525",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; find . -name '*.gguf' -printf '%s %f\\n' 2>/dev/null | awk '{printf \"%.2f %s\\n\",$1/1e9,$2}' | sort -rn | head -40\nnvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu --format=csv,noheader; free -g | sed -n 2p; df -h /workspace | tail -1\ncurl -s -m5 127.0.0.1:8190/running | head -c 600\n",
-  "timeout": 200,
-  "ts": 1798505525
- },
- {
   "id": "cl-c220-1798505525",
   "type": "sh",
   "cmd": "cd /workspace/nox/state/life; ls -l --time-style=+%m-%d_%H:%M inner_stream.jsonl vital_pulse.json self_model.json | awk '{print $6,$7}'\ncrontab -l 2>/dev/null | grep -iE 'life|soul|self|pulse|triad' | cut -c1-170 | head -8\ngrep -rlE 'inner_stream|vital_pulse' /workspace/nox --include=*.py --include=*.sh 2>/dev/null | grep -vE 'bak|test|venv|staging' | head -8\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\ngrep -nE 'def (grade|score|extract|regress|ask|chat)|re\\.(findall|search)|got *=|\"got\"' own/forge/forge.py | cut -c1-200\npython3 -c 'import json;r=json.loads(open(\"own/forge/regress.jsonl\").read().strip().split(\"\\n\")[-1])\nfor x in r[\"rows\"]:\n    if not x[\"ok\"]: print(json.dumps(x,ensure_ascii=False)[:700])\nprint(sorted(r))'\n",
   "ts": 1798518403,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798518493",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; sed -n '35,70p' own/forge/forge.py | cut -c1-260\n",
+  "ts": 1798518493,
   "timeout": 90
  }
 ]
