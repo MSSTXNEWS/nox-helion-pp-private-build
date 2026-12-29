@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798545008",
-  "type": "sh",
-  "cmd": "ls /workspace/nox/state | head -60; curl -s -m5 127.0.0.1:8190/running | grep -oE '\"model\":\"[a-z0-9]+\"' | tr '\\n' ' '\n",
-  "ts": 1798545008,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798576056",
   "type": "sh",
   "cmd": "cd /workspace/nox; date -u +%F_%T\nY=nox_cascade/run/llama-swap.yaml; sha256sum $Y nox_cascade/services/{cascade_live,web_cascade,search,slots,research,adapter}.py 2>&1 | cut -c1-16,65-\nls -l $Y | cut -c25-; ls state | grep -iE 'cascade|one_model|swarm|roy|web' \ngrep -rnE \"llama-swap\\.yaml|def (render|write|gen)[a-z_]*yaml\" nox_cascade/services/*.py | head -8\nfind /workspace /root -name 'nox_vortex_stage*' -maxdepth 4 2>/dev/null | head\ncurl -s -m5 127.0.0.1:8190/running | grep -oE '\"model\":\"[a-z0-9]+\"' | tr '\\n' ' '; echo\nsupervisorctl status 2>&1 | awk '{print $1,$2}' | tr '\\n' ';'; echo\nps -eo etime,args | grep -iE 'swarm|roy|cascade_worker|robots|background' | grep -v grep | cut -c1-150 | head -12\nls nox_cascade/services | grep -iE 'swarm|roy|robot|work|search' \n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/web/pkg/server\nsed -n 670,700p web_server.py; sed -n 1014,1045p web_server.py; sed -n 108,125p web_cascade.py\ngrep -nE \"def valid_id|_ID *= *re|def _incognito\" -A2 *.py | head; grep -oE \"8091|PORT[^\\n]{0,30}\" web_server.py | head -4\n",
   "ts": 1798577065,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798577192",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/stage/vortex\ncat > t.py <<'EOF'\nimport json,time,urllib.request\nB=\"http://127.0.0.1:8091\"\ndef post(p,o,t=600): return urllib.request.urlopen(urllib.request.Request(B+p,json.dumps(o).encode(),{\"Content-Type\":\"application/json\",\"Origin\":B}),timeout=t)\ndef turn(cid,q,pre):\n    try:\n        if pre:\n            s=time.time(); r=post(\"/api/prefill\",{\"conversation_id\":cid,\"message\":q}).read()[:80]; print(\"prefill\",round(time.time()-s,1),r,flush=True); time.sleep(20)\n        s=time.time(); first=None; n=0; kinds={}; text=\"\"; back=None\n        for line in post(\"/api/turn\",{\"conversation_id\":cid,\"message\":q}):\n            try: o=json.loads(line)\n            except Exception: continue\n            k=o.get(\"t\"); kinds[k]=kinds.get(k,0)+1; back=o.get(\"backend\") or back\n            if k==\"delta\" and o.get(\"text\"):\n                if first is None: first=time.time()-s; print(cid,\"first\",round(first,1),flush=True)\n                text+=o[\"text\"]\n            if k==\"error\": print(\"ERR\",str(o)[:200])\n        print(cid,\"total\",round(time.time()-s,1),\"chars\",len(text),\"backend\",back,kinds,\"tail:\",text[-120:].replace(\"\\n\",\" \"),flush=True)\n    except Exception as e:\n        print(cid,\"FAIL\",repr(e)[:200],getattr(e,\"read\",lambda:b\"\")()[:200],flush=True)\ni=str(int(time.time()))\nturn(\"speedtest-a-\"+i,\"Поезд идёт 240 км со скоростью 80 км/ч, потом 150 км со скоростью 50 км/ч. Какова средняя скорость на всём пути?\",False)\nturn(\"speedtest-b-\"+i,\"Бассейн наполняется первой трубой за 6 часов, второй за 4 часа. За сколько часов наполнят обе вместе?\",True)\nprint(\"END\",flush=True)\nEOF\nsetsid nohup /workspace/nox/venv/bin/python -u t.py > t.log 2>&1 &\nsleep 80; cat t.log\n",
+  "ts": 1798577192,
   "timeout": 90
  }
 ]
