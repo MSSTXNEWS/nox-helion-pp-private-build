@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798576692",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; supervisorctl status nox_cascade nox_web_server nox_cascade_swap\ndate +%T; ls -l --time-style=+%T nox_cascade/services/{cascade_live,search}.py web/pkg/server/web_cascade.py | awk '{print $6,$7}'\nfor s in nox_cascade nox_web_server; do p=$(supervisorctl pid $s); echo \"== $s pid=$p since $(ps -o lstart= -p $p | awk '{print $4}')\"; f=$(ls -t /var/log/portal/$s*.log /var/log/supervisor/$s* logs/$s* 2>/dev/null | head -1); echo $f; grep -niE 'traceback|error|predraft' $f 2>/dev/null | tail -8 | cut -c1-200; done\nls -lt --time-style=+%T state/drafts | head -5; tail -3 state/t1_cascade_trace.jsonl | cut -c1-300\nls -t eval tools 2>/dev/null | grep -iE 'bench|ttft|accept|chat' | head\n",
-  "ts": 1798576692,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798576830",
   "type": "sh",
   "cmd": "date +%T\nps -eo pid,lstart,args | grep -E 'web_server|cascade_(worker|server|live)|nox_cascade/services' | grep -v grep | awk '{print $1,$5,$7,$8,$9,$10}' | cut -c1-160\nls -lt --time-style=+%T /workspace/nox/state/drafts | head -6\nls -t /var/log/portal/ | grep -i nox_ | head -8\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ncat /workspace/nox/state/web_cascade.on | head -c 200; grep -nE \"retriever|def gather|def retrieve|evid\\(|R0|R1|timeout\" cascade_live.py | head -30 | cut -c1-200\ngrep -nE \"def |rounds|budget|timeout|max_tokens\" research.py | head -30 | cut -c1-160\ngrep -nE \"appendix|APPENDIX\" -i /workspace/nox/web/pkg/server/web_cascade.py | head -10 | cut -c1-200\n",
   "ts": 1798580521,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798580644",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\nls; grep -nE \"APPENDIX\" -B2 -A2 robots.py 2>/dev/null | head -40 | cut -c1-220\ngrep -n \"def clean_data\" -A22 gates.py | cut -c1-200\ngrep -nE \"predraft|def head|head_for|class Models|def retriever|build_agent|make_retriever|SEARCH\" cascade_worker.py | head -20 | cut -c1-200\ncat /workspace/nox/state/search_rounds 2>/dev/null\n",
+  "ts": 1798580644,
   "timeout": 90
  }
 ]
