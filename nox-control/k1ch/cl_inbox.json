@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798540132",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/web/pkg/server\ngrep -nE 'live\\.run|cascade_live|APPENDIX|appendix|Второй|После глубокого|second|research|\\.result\\(|wait\\(|timeout=' web_cascade.py | cut -c1-200 | head -45\n",
-  "ts": 1798540132,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798540235",
   "type": "sh",
   "cmd": "cd /workspace/nox; sed -n '165,200p' nox_cascade/services/cascade_live.py; echo ----; sed -n '104,150p' web/pkg/server/web_cascade.py | cut -c1-220; echo ----; grep -c . nox_cascade/services/cascade_live.py; sha256sum nox_cascade/services/cascade_live.py\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "mkdir -p /workspace/nox/ready/vortex && cd /workspace/nox/ready/vortex\nfor r in livekit/agents jacklishufan/PredGen SqueezeAILab/LLMCompiler; do d=$(basename $r); [ -d $d ] || timeout 60 git clone -q --depth 1 https://github.com/$r.git $d; echo \"$d rc=$? files=$(find $d -type f 2>/dev/null | wc -l) head=$(git -C $d rev-parse --short HEAD 2>/dev/null)\"; done; du -sh .\n",
   "ts": 1798541350,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798541794",
+  "type": "sh",
+  "cmd": "S=/workspace/nox/stage/vortex; mkdir -p $S && cd $S\ntimeout 50 rclone copy k1drive: $S --drive-root-folder-id 1Rr-FeM52Uv5II0O0W2Q2cE9IkNzw-2Fr --include 'vx_*' ; echo rc=$?\nfor n in cascade_live.py web_cascade.py search.py apply.sh; do [ -f vx_$n ] && mv -f vx_$n $n; done\nsha256sum *.py apply.sh | cut -c1-16,65-\n/workspace/nox/venv_cascade/bin/python - <<'P'\nimport py_compile,tempfile,importlib.util\nfor f in ('cascade_live.py','web_cascade.py','search.py'):\n    py_compile.compile(f,cfile=tempfile.mktemp(),doraise=True)\ns=importlib.util.spec_from_file_location('cl_stage','cascade_live.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\nprint('compile ok, import ok, nodes',len(m.NODES))\nP\nbash -n apply.sh && echo sh-ok\nsha256sum /workspace/nox/nox_cascade/services/cascade_live.py /workspace/nox/nox_cascade/services/search.py /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-16,65-\nsupervisorctl status 2>/dev/null | grep -iE 'cascade|web' | awk '{print $1,$2}'; ls /workspace/nox/state | grep -E 'cascade_live|web_cascade|predraft'\n",
+  "ts": 1798541794,
   "timeout": 90
  }
 ]
