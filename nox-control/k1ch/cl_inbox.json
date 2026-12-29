@@ -68,5 +68,12 @@
   "cmd": "df -h /workspace | tail -1; nproc; free -g | sed -n 2p; which aria2c uv git\nls /workspace/nox /workspace/nox/ready /workspace/nox/features/web/vendor 2>/dev/null | tr '\\n' ' '; echo\n/workspace/nox/venv_cascade/bin/python -V\nfor v in /workspace/nox/venv*; do echo \"$v $(ls $v/lib/python*/site-packages | grep -c dist-info)\"; done\nls /workspace/nox/venv*/lib/python*/site-packages /venv/main/lib/python*/site-packages | grep dist-info | sed 's/-[0-9].*//' | sort -u | tr '\\n' ' '\n",
   "ts": 1798543447,
   "timeout": 90
+ },
+ {
+  "id": "cl-web-1798543555",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ngit -C state/lanes_repo fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk\ngit -C state/lanes_repo show refs/remotes/cl/apk:server/k1_rz_apps.sh > state/k1_rz_apps.sh && bash state/k1_rz_apps.sh; echo \"deploy_rc=$?\"\nfor u in src/ai.js data/sitemap.json apps/studio/index.html; do curl -s -o /dev/null -w \"$u %{http_code} %{size_download}\\n\" http://127.0.0.1:8091/web/rz/$u; done\ncurl -s -N -m 90 -w '\\nturn=%{http_code} %{time_total}s\\n' -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{\"conversation_id\":\"qa-web-2912\",\"message\":\"Как образуется радуга? Два предложения.\",\"mode\":\"auto\",\"length\":\"normal\"}' | tail -c 1800\n",
+  "ts": 1798543555,
+  "timeout": 300
  }
 ]
