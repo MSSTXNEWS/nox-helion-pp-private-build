@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c215-1798505250",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; ls state/life | head; ls nox_cascade/services | grep -iE 'life|soul|self|super|core|mind|dream|idle|memory|consc' | head -30\nsupervisorctl status 2>/dev/null | awk '{print $1,$2}' | head -30\nls -t state/life/* 2>/dev/null | head -5 | xargs -r ls -l --time-style=+%m-%d_%H:%M | awk '{print $6,$7}'\n",
-  "timeout": 200,
-  "ts": 1798505250
- },
- {
   "id": "cl-c216-1798505345",
   "type": "sh",
   "cmd": "cd /workspace/nox; grep -rlE 'inner_stream|vital_pulse|self_model\\.json' --include=*.py --include=*.sh --include=*.conf . /etc/supervisor 2>/dev/null | grep -vE 'bak|test|venv' | head -12\ncrontab -l 2>/dev/null | grep -vE '^#' | grep -ciE 'nox'; crontab -l 2>/dev/null | grep -iE 'life|soul|self|pulse' | cut -c1-170 | head -8\ntail -1 state/life/vital_pulse.json | cut -c1-200; ls -l --time-style=+%m-%d_%H:%M state/life/inner_stream.jsonl | awk '{print $5,$6}'\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nfor i in $(seq 1 14); do\n a=\"\"; for m in cascade3 body; do a=\"$a $m=$(curl -s -m 3 127.0.0.1:8190/upstream/$m/slots | python3 -c 'import sys,json\ntry: print(sum(1 for s in json.load(sys.stdin) if s.get(\"is_processing\")))\nexcept Exception: print(\"x\")')\"; done\n echo \"$(date +%T)$a gpu=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits)\"; sleep 4; done\nL=$(ls -t /var/log/portal/*swap*.log /var/log/supervisor/*swap*.log 2>/dev/null | head -1); echo \"log=$L\"; grep -E 'eval time|release:' \"$L\" | tail -n 24 | cut -c1-170\ntail -n 6 state/s2_regress.log\n",
   "ts": 1798517257,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798517381",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nL=$(grep -h -A8 'program:nox_cascade_swap' /etc/supervisor/conf.d/*.conf | grep -m1 stdout_logfile= | cut -d= -f2); echo \"log=$L\"\ngrep -E ' eval time|prompt eval' \"$L\" | tail -n 30 | sed 's/.*\\(prompt eval\\|  *eval\\)/\\1/' | cut -c1-120\nnvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader\nps -eo pid,pcpu,args | grep -E 'forge\\.py|swarm\\.py|llama-server' | grep -v grep | cut -c1-200\ntail -n 8 state/s2_regress.log\n",
+  "ts": 1798517381,
   "timeout": 90
  }
 ]
