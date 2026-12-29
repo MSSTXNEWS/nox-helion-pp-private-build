@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c211-1798504966",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/web/pkg; sed -n '668,682p' server/web_server.py; grep -n 'nox-dc.js' webroot/*.html server/web_server.py | head -5 | cut -c1-200\n",
-  "timeout": 200,
-  "ts": 1798504966
- },
- {
   "id": "cl-c212-1798504966",
   "type": "sh",
   "cmd": "cd /workspace/nox; for f in $(grep -rIlE 'ускорен|speedup' state config 2>/dev/null | head -20); do echo \"$(grep -cE 'ускорен|speedup' \"$f\") $f\"; done | sort -rn | head -15\ngrep -nE 'searx|8888|def .*search' nox_cascade/services/*.py | head -12 | cut -c1-170\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/state/life; ls -l --time-style=+%m-%d_%H:%M inner_stream.jsonl vital_pulse.json self_model.json | awk '{print $6,$7}'\ncrontab -l 2>/dev/null | grep -iE 'life|soul|self|pulse|triad' | cut -c1-170 | head -8\ngrep -rlE 'inner_stream|vital_pulse' /workspace/nox --include=*.py --include=*.sh 2>/dev/null | grep -vE 'bak|test|venv|staging' | head -8\n",
   "timeout": 200,
   "ts": 1798505525
+ },
+ {
+  "id": "cl-c216-1798505645",
+  "type": "sh",
+  "cmd": "curl -s -m 8 127.0.0.1:8190/v1/models | python3 -c 'import sys,json;print(\", \".join(m[\"id\"] for m in json.load(sys.stdin)[\"data\"]))'\ncurl -s -m 8 127.0.0.1:8190/running | head -c 600; echo\nps -eo rss,args | grep -E 'llama-server|embed|rerank|guard|whisper|piper|tts' | grep -v grep | awk '{r=$1; $1=\"\"; if (match($0,/[^\\/ ]+\\.gguf/)) m=substr($0,RSTART,RLENGTH); else m=substr($0,1,70); print int(r/1048576) \"G \" m}' | head -14\nnvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; free -g | sed -n 2p\n",
+  "timeout": 200,
+  "ts": 1798505645
  }
 ]
