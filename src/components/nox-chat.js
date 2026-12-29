@@ -107,7 +107,7 @@ export class NoxChat extends HTMLElement {
 
   /* ---------- колонки ---------- */
   #buildCols() {
-    const mk = (name, title, html, extra = '') => { const s = document.createElement('section'); s.className = 'col'; s.dataset.col = name; s.setAttribute('aria-label', title); s.innerHTML = `<header class="col-h"><span class="col-t">${title}</span>${extra}</header><div class="col-b">${html}</div>`; return s; };
+    const mk = (name, title, html, extra = '') => { const s = document.createElement('section'); s.className = 'col'; s.dataset.noart = ''; s.dataset.col = name; s.setAttribute('aria-label', title); s.innerHTML = `<header class="col-h"><span class="col-t">${title}</span>${extra}</header><div class="col-b">${html}</div>`; return s; };
     if (this.pane) { this.cols.chat = this.#buildChat(); return; }
     this.cols.projects = mk('projects', 'Диалоги и проекты',
       `<wa-input class="srch sr-label" id="thSearch" size="s" label="Поиск по диалогам" placeholder="Поиск по диалогам" with-clear></wa-input><div id="thList" class="th-list" role="group" aria-label="Диалоги"></div>
@@ -244,14 +244,14 @@ export class NoxChat extends HTMLElement {
   #syncDeep() { const dc = this.dc; if (!dc?.addMessage || this.busy) return; this.#tray((this.msgs || []).filter((m) => m.role === 'assistant').at(-1)); try { dc.clearMessages(true); const out = []; let re = false; for (const m of this.msgs || []) { if (m.role === 'user' && String(m.content).startsWith('Уточни и улучши свой ответ на сообщение:')) { re = true; continue; } if (re && m.role !== 'user' && out.at(-1)?.role === 'ai') out.pop(); re = false; if (m.content) out.push({ role: m.role === 'user' ? 'user' : 'ai', text: String(m.content) }); } for (const m of out) dc.addMessage(m); } catch { /* ещё не отрисован */ } }
 
   #buildChat() {
-    const s = document.createElement('section'); s.className = 'col col-chat'; s.dataset.col = 'chat'; s.setAttribute('aria-label', this.pane ? 'Чат, второе окно' : 'Чат');
+    const s = document.createElement('section'); s.className = 'col col-chat'; s.dataset.noart = ''; s.dataset.col = 'chat'; s.setAttribute('aria-label', this.pane ? 'Чат, второе окно' : 'Чат');
     s.innerHTML = `
-      <header class="chat-h"><div class="chat-t"><b id="chTitle">Новый диалог</b><span class="mono dim" id="chCid"></span></div>
+      <header class="chat-h" data-noart><div class="chat-t"><b id="chTitle">Новый диалог</b><span class="mono dim" id="chCid"></span></div>
         <div class="chat-st"><nox-state id="chSrv" status="NA" label="Ответчик" reason="ещё не было ходов"></nox-state>
         <wa-button id="chStop" size="s" variant="danger" appearance="outlined" hidden aria-label="Остановить ответ">${icon('player-stop', 16)}<span style="margin-left:6px">STOP</span></wa-button>
         ${this.pane ? `<select id="paneThread" class="pane-th" aria-label="Диалог второго окна"></select><button type="button" id="paneNew" class="pane-b" aria-label="Новый диалог во втором окне" title="Новый диалог">+</button><button type="button" id="paneX" class="pane-b" aria-label="Закрыть второе окно" title="Закрыть второе окно">✕</button>`
           : `<button type="button" id="chSplit" class="pane-b pane-split" aria-label="Второе окно чата" aria-pressed="false" title="Второе окно: два диалога рядом">${icon('layout-sidebar-right', 16)}</button>`}</div></header>
-      <div id="feed" class="feed" role="log" aria-live="polite" aria-label="Лента сообщений"></div>
+      <div id="feed" data-noart class="feed" role="log" aria-live="polite" aria-label="Лента сообщений"></div>
       <div class="composer">
         <div class="depth" role="group" aria-label="Глубина ответа">
           <wa-slider id="depth" min="0" max="3" step="1" value="1" with-markers with-tooltip label="Глубина" aria-label="Глубина ответа: Мгновенно, Обдуманно, Глубоко, Совет"></wa-slider>

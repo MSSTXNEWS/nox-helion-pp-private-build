@@ -4,6 +4,7 @@ import { getWorld, WORLDS, getMood } from '../worlds.js';
 import { ROUTES, byId } from '../routes.js';
 import { recent, startTour, tourState, showMenu } from '../canon.js';
 import { liveStore } from '../api.js';
+import { icon } from '../icons.js';
 import '../ds2/ui.js';
 import { desk } from '../kits/homedesk.js';
 import { deviceMetrics } from '../kits/device-metrics.js';
@@ -56,9 +57,11 @@ const tileData = (id, d, a) => {
   const n = (v, t) => v ? [String(v), t] : null;
   return ({ chat: n(d.threads, d.lastThread || 'диалогов в браузере'), notes: n(d.notes, d.lastNote || 'заметок'), memory: n(a?.due, 'карточек к повтору'), board: n(a?.tasks, 'задач в работе'), projects: n(a?.projects, 'проектов'), dispatcher: n(d.journal, 'записей журнала') })[id];
 };
+// ref07: плоские цветные плитки с крупным значком в палитре канона; часть плиток — кадры (как фото-плитки на Start)
+const FACE = { chat: 'ph', memory: 'c2', dispatcher: 'c6', voice: 'c3', consilium: 'c4', advisors: 'c1', status: 'c6', board: 'c1', notes: 'c5', projects: 'c2', code: 'ph', editor: 'c4', journal: 'c3', training: 'c2', widgets: 'c6', services: 'ph', studios: 'c1', music: 'c3', writer: 'c5', cinema: 'ph', video: 'c2' };
 const tileHtml = (d, [id, t, size], i) => {
   const r = d.recent.find((x) => x.id === id);
-  return `<a class="hm-tile hm-t-${size}" href="#/${id}" data-tile="${id}" style="--i:${i}"><img src="${pic(id)}" alt="" decoding="async">${DATA_TILES.includes(id) || r ? `<span class="hm-live" data-live="${id}"><b>${NODATA}</b><small>${r ? 'открыт ' + r.ago : ''}</small></span>` : ''}<span class="hm-tile-t">${esc(t)}</span></a>`;
+  return `<a class="hm-tile hm-t-${size} hm-f-${FACE[id] || 'c6'}" href="#/${id}" data-tile="${id}" style="--i:${i}"><img src="${pic(id)}" alt="" decoding="async"><span class="hm-ic" aria-hidden="true">${icon(byId(id).icon, size === 's' ? 34 : 46)}</span>${DATA_TILES.includes(id) || r ? `<span class="hm-live" data-live="${id}"><b>${NODATA}</b><small>${r ? 'открыт ' + r.ago : ''}</small></span>` : ''}<span class="hm-tile-t">${esc(t)}</span></a>`;
 };
 const tilesHtml = (d) => { let i = 0; return GROUPS.map(([name, list]) => `<div class="hm-group" role="group" aria-label="${name}"><h2>${name}</h2><div class="hm-tile-grid">${list.filter(([id]) => byId(id)).map((t) => tileHtml(d, t, i++)).join('')}</div></div>`).join(''); };
 const TILE_CSS = 'hm-tiles-css';
@@ -75,11 +78,11 @@ export function mount(el) {
   // герой по ref11: пейзаж на весь экран, приветствие, ряд «Продолжить» — только из реальной истории этого браузера
   const data = localData();
   const jump = data.recent.length ? `<div class="nx-jump">${data.recent.slice(0, 6).map((r) => `<a href="#/${r.id}"><img src="${pic(r.id)}" alt="" decoding="async"><b>${esc(r.title)}<small>${r.ago}</small></b></a>`).join('')}</div>` : `<div class="nx-none"><b>${NODATA}</b><span>История этого браузера пуста — открытые разделы появятся здесь.</span><a href="#/chat">Открыть Резонанс</a></div>`;
-  const hero = `<div class="nx-bg" aria-hidden="true"><i></i></div><section class="nx-hero"><header class="nx-top"><div><time class="nx-clock" id="nxClock"></time><h1 class="hm-h">${greet()}, ${esc(LSg('nox.user.name', '') || 'Создатель')}</h1></div>
+  const hero = `<div class="nx-bg" aria-hidden="true"><i></i></div><section class="nx-hero" data-noart><header class="nx-top"><div><time class="nx-clock" id="nxClock"></time><h1 class="hm-h">${greet()}, ${esc(LSg('nox.user.name', '') || 'Создатель')}</h1></div>
       <div class="hm-row" role="group" aria-label="Быстрые действия">${QUICK.map(([id, t], i) => `<a class="hm-b${i ? '' : ' hm-primary'}" href="#/${id}" data-quick="${id}">${t}</a>`).join('')}<button type="button" class="hm-b" id="hmMenu">Меню разделов</button>${tour.done ? '' : `<button type="button" class="hm-b hm-first" id="hmTour">${tour.seen?.length ? 'Продолжить тур (' + tour.seen.length + ')' : 'Первый запуск: тур'}</button>`}</div></header><button type="button" class="nx-search" id="hmSearch"><span>Поиск по разделам, командам и своим записям</span><kbd>Ctrl+K</kbd></button></section>
-    <section class="hm-tiles" aria-label="Разделы">${tilesHtml(data)}</section>
-    <section class="nx-cont" aria-label="Продолжить"><h2>Продолжить</h2>${jump}</section>`;
-  el.innerHTML = `<div class="home" data-hv="${hvBase}" data-tod="${tod}">${hero}<div class="home-strip hud-l" aria-label="Состояние">
+    <section class="hm-tiles" data-noart aria-label="Разделы">${tilesHtml(data)}</section>
+    <section class="nx-cont" data-noart aria-label="Продолжить"><h2>Продолжить</h2>${jump}</section>`;
+  el.innerHTML = `<div class="home" data-noart data-hv="${hvBase}" data-tod="${tod}">${hero}<div class="home-strip hud-l" aria-label="Состояние">
     <span class="chip">Мир <b>${w.name}</b></span>
     <span class="chip">Тело <nox-seal id="hBody" src="/v7/health" every="20000" label=""></nox-seal></span>
     <span class="chip">Настроение <b id="hMood" class="num">н/д</b></span>

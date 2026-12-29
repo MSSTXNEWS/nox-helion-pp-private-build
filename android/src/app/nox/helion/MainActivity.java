@@ -9,15 +9,12 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.Base64;
 import android.view.View;
-import android.view.ViewTreeObserver;
-import android.view.WindowInsets;
-import android.view.WindowManager;
+import android.widget.ImageView;
 import android.webkit.*;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -31,6 +28,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -49,20 +48,33 @@ public class MainActivity extends Activity {
     private PermissionRequest micRequest;
     private byte[] pendingSave;
     private boolean clearHistory;
+    private ImageView splash;
+    private boolean pageReady;
+    private String pendingShare;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("nox", MODE_PRIVATE);
         applyServer(prefs.getString("server", ""));
-        useCutout();
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(10, 5, 6));
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        web.setBackgroundColor(Color.rgb(10, 5, 6));
+        splash = new ImageView(this);
+        splash.setImageResource(getResources().getIdentifier("splash_sun", "drawable", getPackageName()));
+        splash.setScaleType(ImageView.ScaleType.CENTER);
+        splash.setBackgroundColor(Color.rgb(10, 5, 6));
+        root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
-        watchInsets();
+        // страница сама сообщает о готовности (nox-app:ready); запасной срок — чтобы заставка не зависла
+        root.postDelayed(new Runnable() {
+            public void run() {
+                hideSplash();
+            }
+        }, 8000);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -89,6 +101,48 @@ public class MainActivity extends Activity {
         });
 
         if (state == null || web.restoreState(state) == null) loadHome();
+        if (state == null) takeShare(getIntent());
+    }
+
+    private void hideSplash() {
+        if (splash == null) return;
+        final ImageView v = splash;
+        splash = null;
+        v.animate().alpha(0f).setDuration(220).withEndAction(new Runnable() {
+            public void run() {
+                root.removeView(v);
+            }
+        });
+    }
+
+    /* ---------- «Поделиться» ---------- */
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        takeShare(intent);
+    }
+
+    private void takeShare(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())
+                || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        CharSequence text = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (text == null || text.length() == 0) return;
+        String subject = i.getStringExtra(Intent.EXTRA_SUBJECT);
+        pendingShare = (subject == null || subject.isEmpty() ? "" : subject + "\n") + text;
+        i.removeExtra(Intent.EXTRA_TEXT);
+        deliverShare();
+    }
+
+    private void deliverShare() {
+        if (!pageReady || pendingShare == null) return;
+        web.evaluateJavascript("window.__noxShared&&window.__noxShared(" + JSONObject.quote(pendingShare) + ")", null);
+        pendingShare = null;
+    }
+
+    private void shareOut(String text) {
+        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+        startActivity(Intent.createChooser(i, "Поделиться"));
     }
 
     private void applyServer(String value) {
@@ -130,7 +184,8 @@ public class MainActivity extends Activity {
         if (path == null) return status(404, "Not Found");
         if (path.equals("sw.js")) return status(404, "Not Found");
         if (path.equals("config.runtime.js")) {
-            String js = "window.NOX_API = { base: " + JSONObject.quote(server) + ", council: '', planner: '', ship: '' };\n";
+            String js = "window.NOX_API = { base: " + JSONObject.quote(server) + ", council: '', planner: '', ship: '' };\n"
+                    + "window.NOX_APP = { server: " + JSONObject.quote(server) + ", setup: " + prefs.contains("server") + " };\n";
             return ok("text/javascript", bytes(js));
         }
         try {
@@ -233,8 +288,7 @@ public class MainActivity extends Activity {
             if (scheme.equals("nox-app")) {
                 String page = v.getUrl();
                 if (r.isForMainFrame() && page != null && sameOrigin(Uri.parse(page))) {
-                    if ("settings".equals(u.getSchemeSpecificPart())) showSettings();
-                    else if ("download".equals(u.getSchemeSpecificPart())) pullDownload();
+                    command(u.toString().substring("nox-app:".length()));
                 }
                 return true;
             }
@@ -253,6 +307,21 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void command(String raw) {
+        int q = raw.indexOf('?');
+        String name = q < 0 ? raw : raw.substring(0, q);
+        String arg = q < 0 || raw.length() < q + 3 ? "" : Uri.decode(raw.substring(q + 3));
+        if (name.equals("download")) pullDownload();
+        else if (name.equals("share") && !arg.isEmpty()) shareOut(arg);
+        else if (name.equals("check")) checkServer(arg);
+        else if (name.equals("save")) confirmServer(arg);
+        else if (name.equals("ready")) {
+            pageReady = true;
+            hideSplash();
+            deliverShare();
+        }
+    }
+
     private void openExternal(Uri u) {
         String s = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
         if (!s.equals("http") && !s.equals("https") && !s.equals("mailto") && !s.equals("tel")) return;
@@ -265,10 +334,11 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        web.evaluateJavascript("!!(window.__noxBack&&window.__noxBack())", new ValueCallback<String>() {
-            public void onReceiveValue(String closed) {
-                if ("true".equals(closed)) return;
-                if (web.canGoBack()) web.goBack();
+        web.evaluateJavascript("window.__noxBack?!!window.__noxBack():null", new ValueCallback<String>() {
+            public void onReceiveValue(String handled) {
+                if ("true".equals(handled)) return;
+                // false — мы на Главной; null — страница не загрузилась, идём по истории WebView
+                if (!"false".equals(handled) && web.canGoBack()) web.goBack();
                 else moveTaskToBack(true);
             }
         });
@@ -282,6 +352,14 @@ public class MainActivity extends Activity {
             if (fileCallback != null) fileCallback.onReceiveValue(null);
             fileCallback = cb;
             Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            java.util.ArrayList<String> types = new java.util.ArrayList<String>();
+            String[] accept = p.getAcceptTypes();
+            boolean onlyMime = accept != null && accept.length > 0;
+            if (onlyMime) for (String t : accept) {
+                if (t.indexOf('/') > 0) types.add(t);
+                else onlyMime = false;   // расширения вида .md — не сужаем, иначе файл не выбрать
+            }
+            if (onlyMime && !types.isEmpty()) i.putExtra(Intent.EXTRA_MIME_TYPES, types.toArray(new String[0]));
             i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
             try {
                 startActivityForResult(i, REQ_FILE);
@@ -380,31 +458,69 @@ public class MainActivity extends Activity {
 
     /* ---------- адрес сервера ---------- */
 
-    private void showSettings() {
-        final EditText field = new EditText(this);
-        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        field.setHint("https://адрес-сервера");
-        field.setText(server);
-        final AlertDialog d = new AlertDialog.Builder(this)
-                .setTitle("Адрес сервера NOX")
-                .setMessage("Пусто — без сервера («Нет данных»).\nhttp:// передаёт данные без шифрования, микрофон при нём не работает.\nУ каждого адреса своё локальное хранилище: история другого адреса не видна, пока не вернёте его.")
-                .setView(field)
-                .setPositiveButton("Сохранить", null)
+    private void confirmServer(String raw) {
+        final String value = normalize(raw);
+        if (value == null) {
+            toast("Нужен адрес вида https://host[:порт][/путь]");
+            return;
+        }
+        if (value.equals(server)) {
+            prefs.edit().putString("server", value).apply();
+            if (!value.isEmpty()) toast("Этот адрес уже подключён");
+            return;
+        }
+        // подтверждает человек в системном окне: ссылка со страницы не может сменить сервер сама
+        new AlertDialog.Builder(this)
+                .setTitle(value.isEmpty() ? "Отключить сервер?" : "Подключить сервер?")
+                .setMessage(value.isEmpty() ? "Приложение будет работать без сервера." : value)
+                .setPositiveButton("Да", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int which) {
+                        prefs.edit().putString("server", value).apply();
+                        applyServer(value);
+                        pageReady = false;
+                        clearHistory = true;
+                        loadHome();
+                    }
+                })
                 .setNegativeButton("Отмена", (DialogInterface.OnClickListener) null)
-                .create();
-        d.show();
-        d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                String value = normalize(field.getText().toString());
-                if (value == null) {
-                    field.setError("Нужен адрес вида https://host[:порт][/путь]");
-                    return;
+                .show();
+    }
+
+    private void checkServer(String raw) {
+        final String value = normalize(raw);
+        if (value == null || value.isEmpty()) {
+            checked(false, "Нужен адрес вида https://host[:порт][/путь]");
+            return;
+        }
+        new Thread(new Runnable() {
+            public void run() {
+                HttpURLConnection c = null;
+                try {
+                    long t0 = System.currentTimeMillis();
+                    c = (HttpURLConnection) new URL(value + "/v7/health").openConnection();
+                    c.setConnectTimeout(6000);
+                    c.setReadTimeout(6000);
+                    int code = c.getResponseCode();
+                    long ms = System.currentTimeMillis() - t0;
+                    String type = String.valueOf(c.getContentType());
+                    if (code == 200 && type.contains("json")) checked(true, "Связь есть: NOX отвечает (" + ms + " мс)");
+                    else checked(false, "Сервер доступен, но /v7/health вернул HTTP " + code
+                            + (code == 200 ? " не в формате NOX" : "") + " — проверьте адрес");
+                } catch (Exception e) {
+                    checked(false, "Нет связи: " + e.getClass().getSimpleName()
+                            + (e.getMessage() == null ? "" : " — " + e.getMessage()));
+                } finally {
+                    if (c != null) c.disconnect();
                 }
-                prefs.edit().putString("server", value).apply();
-                applyServer(value);
-                d.dismiss();
-                clearHistory = true;
-                loadHome();
+            }
+        }).start();
+    }
+
+    private void checked(final boolean ok, final String text) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                if (web == null) return;
+                web.evaluateJavascript("window.__noxCheck&&window.__noxCheck({ok:" + ok + ",text:" + JSONObject.quote(text) + "})", null);
             }
         });
     }
@@ -419,67 +535,6 @@ public class MainActivity extends Activity {
                 || u.getUserInfo() != null || u.getQuery() != null || u.getFragment() != null || s.contains(" ")
                 || "appassets.androidplatform.net".equalsIgnoreCase(u.getHost())) return null;
         return scheme + s.substring(s.indexOf("://"));
-    }
-
-    /* ---------- экран ---------- */
-
-    /** вырезы: поля android-23.jar не знают про них, поэтому reflection (API 28+) */
-    private void useCutout() {
-        try {
-            WindowManager.LayoutParams lp = getWindow().getAttributes();
-            WindowManager.LayoutParams.class.getField("layoutInDisplayCutoutMode").setInt(lp, 1); // SHORT_EDGES
-            getWindow().setAttributes(lp);
-        } catch (Exception ignored) {
-            // API < 28: вырезов нет
-        }
-    }
-
-    private void immersive() {
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-    }
-
-    private int safeInset(WindowInsets in, String side) {
-        try {
-            Object cut = WindowInsets.class.getMethod("getDisplayCutout").invoke(in);
-            return cut == null ? 0 : (Integer) cut.getClass().getMethod("getSafeInset" + side).invoke(cut);
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-
-    /** отступы под вырез и под клавиатуру (в полном экране adjustResize сам не срабатывает) */
-    private void watchInsets() {
-        root.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            public void onGlobalLayout() {
-                WindowInsets in = root.getRootWindowInsets();
-                int l = 0, t = 0, r = 0, b = 0;
-                if (in != null) {
-                    l = safeInset(in, "Left");
-                    t = safeInset(in, "Top");
-                    r = safeInset(in, "Right");
-                    b = safeInset(in, "Bottom");
-                }
-                Rect visible = new Rect();
-                root.getWindowVisibleDisplayFrame(visible);
-                int[] pos = new int[2];
-                root.getLocationOnScreen(pos);
-                int covered = pos[1] + root.getHeight() - visible.bottom;
-                if (covered > 150 * getResources().getDisplayMetrics().density) b = covered;
-                if (l != root.getPaddingLeft() || t != root.getPaddingTop()
-                        || r != root.getPaddingRight() || b != root.getPaddingBottom()) {
-                    root.setPadding(l, t, r, b);
-                }
-            }
-        });
-    }
-
-    @Override
-    public void onWindowFocusChanged(boolean focus) {
-        super.onWindowFocusChanged(focus);
-        if (focus) immersive();
     }
 
     @Override

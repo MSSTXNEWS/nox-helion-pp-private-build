@@ -1,0 +1,197 @@
+/* NOX · доводка до референсов (ref07/09/10/29/31). Только компьютер (≥761px): телефон ведёт отдельный слой. Без blur, цен и неона. */
+@media (min-width: 761px) {
+/* ref07 «Start»: ровный глубокий фон с орнаментом справа вверху (чёрное солнце вместо рыбки), крупный лёгкий заголовок, плоские плитки */
+#view .home .nx-bg { position: fixed; inset: 0; height: auto; z-index: -1; background:
+  radial-gradient(circle at 78% 13%, #050202 0 62px, rgba(214, 142, 62, .75) 63px 65px, transparent 66px),
+  radial-gradient(circle at 78% 13%, transparent 0 96px, rgba(214, 142, 62, .16) 97px 98px, transparent 99px 140px, rgba(214, 142, 62, .09) 141px 190px, transparent 191px),
+  linear-gradient(112deg, transparent 0 52%, rgba(122, 34, 22, .22) 52% 64%, transparent 64% 71%, rgba(122, 34, 22, .14) 71% 76%, transparent 76%),
+  #1b0c0a; }
+#view .home .nx-bg i, #view .home .nx-bg::after { display: none; }
+#view .home .nx-hero { max-width: 1260px; padding: 18px 40px 14px; }
+#view .home .nx-top { align-items: center; padding-right: 96px; }
+#view .home .nx-top .hm-h { font: 200 44px/1.1 "Segoe UI", Inter, system-ui, sans-serif; text-shadow: none; }
+#view .home .nx-top > div:first-child { display: flex; flex-direction: column-reverse; }
+#view .home .nx-clock { color: #c9a57a; }
+#view .home .hm-row { gap: 2px; justify-content: flex-end; max-width: 560px; }
+#view .home .hm-row .hm-b { min-height: 36px; padding: 0 10px; border: 0; border-radius: 0; background: transparent; color: #f3e9dc; box-shadow: none; font-weight: 400; }
+#view .home .hm-row .hm-b:hover { background: rgba(255, 220, 180, .14); }
+#view .home .hm-row .hm-primary { background: #b4691f; }
+#view .home .nx-search { align-self: flex-end; width: 340px; min-height: 34px; margin-top: -4px; border-radius: 0; background: rgba(255, 228, 200, .1); border: 1px solid rgba(255, 228, 200, .22); font-size: 13px; }
+#view .home .hm-tiles { max-width: 1260px; padding: 0 40px; gap: 34px; margin-bottom: 30px; }
+#view .home .hm-group h2 { font-size: 19px; font-weight: 300; text-shadow: none; margin-bottom: 10px; }
+#view .home .hm-tile-grid { grid-auto-rows: 132px; gap: 6px; }
+#view .home .hm-tile { border: 0; border-radius: 0; background: #2b2927; }
+#view .home .hm-tile:hover { transform: none; outline: 3px solid rgba(255, 232, 205, .55); outline-offset: 0; }
+#view .home .hm-f-c1 { background: #a8641c; } #view .home .hm-f-c2 { background: #8c3216; } #view .home .hm-f-c3 { background: #761b17; }
+#view .home .hm-f-c4 { background: #6a5026; } #view .home .hm-f-c5 { background: #8d7048; } #view .home .hm-f-c6 { background: #34302c; }
+#view .home .hm-tile img { display: none; }
+#view .home .hm-f-ph img { display: block; filter: sepia(.25) contrast(1.08) brightness(1.08); }
+#view .home .hm-ic { position: absolute; inset: 0 0 18px; display: grid; place-items: center; color: #fff6ea; }
+#view .home .hm-f-ph .hm-ic { display: none; }
+#view .home .hm-tile-t { background: none; padding: 0 9px 7px; font-weight: 400; font-size: 13px; }
+#view .home .hm-f-ph .hm-tile-t { padding-top: 26px; background: linear-gradient(transparent, rgba(10, 7, 4, .85)); }
+#view .home .hm-live { background: inherit; }
+#view .home .hm-f-ph .hm-live { background: #3a2416; }
+#view .home .hm-live:not(.has) { animation: none; transform: none; inset: 6px 8px auto auto; padding: 0; background: none; }
+#view .home .hm-live:not(.has) b { color: rgba(255, 246, 234, .6); font-size: 10px; }
+#view .home .hm-live:not(.has) small, #view .home .hm-t-s .hm-live:not(.has) { display: none; }
+#view .home .nx-cont { max-width: 1260px; padding: 0 40px; }
+#view .home .nx-cont h2 { font-weight: 300; text-shadow: none; }
+#view .home .nx-none { border: 0; border-radius: 0; background: #2b1a15; }
+#view .home .nx-none a { border-radius: 0; }
+#view .home .nx-jump a { border-radius: 0; }
+
+/* ref09 «Start 8.1»: настройки — мозаика разделов во весь экран; раздел открывается на месте мозаики */
+body:has(#view .tz-set) #view .page { min-height: 100%; }
+#view .page:has(> .tz-set) { max-width: none; box-sizing: border-box; padding: 34px 64px 90px; background: linear-gradient(160deg, #1d0b09, #160a09 60%, #230f0a); }
+#view .page:has(> .tz-set) > .page-h h1 { font: 200 52px/1.1 "Segoe UI", Inter, system-ui, sans-serif; text-shadow: none; }
+#view .tz-set { display: block; margin-top: 26px; }
+#view .tz-set .tz-setnav { position: static; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: 132px; grid-auto-flow: dense; gap: 8px; }
+#view .tz-set .tz-setnav button { position: relative; display: flex; align-items: flex-end; justify-content: flex-start; min-width: 0; min-height: 0; padding: 8px 10px; border: 0; border-radius: 0; background: #8c3216; color: #fff6ea; }
+#view .tz-set .tz-setnav button svg { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); }
+#view .tz-set .tz-setnav button b { font-weight: 400; font-size: 13px; line-height: 1.2; }
+#view .tz-set .tz-setnav button:nth-child(6n+1) { grid-column: span 2; background: #a8641c; }
+#view .tz-set .tz-setnav button:is(:nth-child(2), :nth-child(8)) { grid-column: span 2; grid-row: span 2; background: linear-gradient(transparent 55%, rgba(10, 6, 4, .8)), url(../../vendor/pics/spire.webp) center / cover; }
+#view .tz-set .tz-setnav button:is(:nth-child(2), :nth-child(8)) svg { display: none; }
+#view .tz-set .tz-setnav button:nth-child(6n+3) { background: #6a5026; }
+#view .tz-set .tz-setnav button:nth-child(6n+4) { background: #761b17; }
+#view .tz-set .tz-setnav button:nth-child(6n+5) { grid-column: span 2; background: #34302c; }
+#view .tz-set .tz-setnav button:nth-child(6n) { grid-column: span 2; background: #8d7048; }
+#view .tz-set .tz-setnav button:nth-child(8) { background-image: linear-gradient(transparent 55%, rgba(10, 6, 4, .8)), url(../../vendor/pics/bastion_ash.webp); }
+#view .tz-set .tz-setnav button:hover, #view .tz-set .tz-setnav button[aria-current="true"] { outline: 3px solid rgba(255, 232, 205, .6); outline-offset: 0; }
+#view .tz-set .tz-setb { display: none; }
+#view .tz-set[data-open="1"] .tz-setb { display: block; max-width: 1100px; }
+#view .tz-set[data-open="1"] .tz-setnav { display: none; }
+#view .tz-set .tz-back { display: inline-flex; margin-bottom: 14px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 0; background: #a8641c; color: #fff6ea; cursor: pointer; }
+
+/* ref10 «Store»: чёрный фон, вкладки и поиск сверху, баннеры, блок 2×2 + картинки, ряд квадратов с подписью */
+#view .svc { max-width: 1240px; box-sizing: border-box; padding: 14px 24px 90px; }
+body:has(#view .svc) #view { background: #000; }
+}
+#view .svc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 76px 10px 0; }
+#view .svc-top h1 { margin: 0; font: 600 14px "Segoe UI", system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+#view .svc-chips { display: flex; flex-wrap: wrap; gap: 2px; }
+#view .svc-chips button { min-height: 40px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: #a9a29a; font: 14px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+#view .svc-chips [aria-pressed="true"] { color: #fff; border-bottom-color: #c8802f; }
+#view .svc-q { margin-left: auto; width: min(220px, 100%); min-height: 36px; padding: 0 10px; border: 1px solid #555; border-radius: 0; background: #000; color: #fff; font: 14px system-ui; }
+#view .svc-hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3px; }
+#view .svc-hero > div { display: flex; flex-direction: column; justify-content: flex-end; min-height: 236px; padding: 18px; background-size: cover; background-position: center; color: #fff; }
+#view .svc-hero b { font: 300 28px "Segoe UI", system-ui, sans-serif; } #view .svc-hero small { font-size: 13px; }
+#view .svc-mid { display: grid; grid-template-columns: 2.1fr 1fr 1fr 1fr; gap: 3px; margin-top: 3px; }
+#view .svc-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+#view .svc-cats button { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 14px; border: 0; background: #2b2b2b; color: #fff; font: 13px system-ui; cursor: pointer; }
+#view .svc-cats button:hover { background: #3d342b; }
+#view .svc-pt { display: flex; align-items: flex-end; min-height: 116px; padding: 8px 10px; background-size: cover; background-position: center; color: #fff; font: 13px system-ui; }
+#view .svc-sh { margin: 16px 0 8px; } #view .svc-sh h2 { margin: 0; font: 300 20px "Segoe UI", system-ui, sans-serif; }
+#view .svc-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+#view .svc-c { min-width: 0; }
+#view .svc-sq { display: grid; place-items: center; aspect-ratio: 1; color: #fff; }
+#view .sq0 { background: #8c3216; } #view .sq1 { background: #a8641c; } #view .sq2 { background: #6a5026; } #view .sq3 { background: #34302c; } #view .sq4 { background: #761b17; }
+#view .svc-c b { display: block; margin-top: 6px; font: 400 13px/1.25 system-ui; }
+#view .svc-c p { margin: 4px 0; font-size: 12px; color: #b9b1a8; } #view .svc-c small { font-size: 11px; color: #8f877e; }
+@media (max-width: 760px) { #view .svc-hero, #view .svc-mid { grid-template-columns: 1fr; } #view .svc-top { margin-right: 0; } #view .svc-hero > div { min-height: 160px; } }
+
+/* ref29 «Плац»: кадр сверху, чёрно-белые строгие ряды плиток со знаком-ромбом */
+#view .at-arena { min-height: clamp(220px, 58vh, 520px); margin: 0 0 -54px; background: linear-gradient(transparent 70%, #0b0b0b), url(../../vendor/pics/parade.webp) center / cover; }
+body:has(#view .at-arena) #view { background: #0b0b0b; }
+#view .page:has(.at-arena) { max-width: none; padding-inline: 0; }
+#view .page:has(.at-arena) .container-xl { max-width: none; padding-inline: 18px; }
+#view .at-arena ~ * { position: relative; }
+#view .at-arena ~ .page-body .at-t { border: 0; border-radius: 0; aspect-ratio: 3 / 4; filter: grayscale(1) contrast(1.15); text-align: center; align-items: center; }
+#view .at-arena ~ .page-body .at-t:hover, #view .at-arena ~ .page-body .at-t:focus-visible { filter: none; outline: 2px solid #eee; }
+#view .at-arena ~ .page-body .at-row { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important; gap: 14px 22px; }
+#view .at-arena ~ .page-body .at-d { left: 50% !important; right: auto !important; top: 12px !important; width: 26px !important; height: 26px !important; margin-left: -13px; border-radius: 0 !important; transform: rotate(45deg); border: 2px solid #e8e8e8 !important; background: #050505 !important; box-shadow: 0 0 0 5px #050505; }
+#view .at-arena ~ .page-body .at-t[data-st="есть"] .at-d { background: #e8e8e8 !important; }
+#view .at-arena ~ .page-body :is(.seg wa-button)::part(base) { border-radius: 0; min-height: 34px; }
+
+/* ref31 «HUD»: центральное кольцо в пустой ленте чата и тонкие срезанные модули; 5 колонок не меняются */
+@media (min-width: 761px) {
+#view nox-chat .col-chat .feed { background: url(../../vendor/pics/hud_ring.svg) center / min(86%, 440px, 52vh) no-repeat; }
+#view nox-chat .col { border: 1px solid rgba(230, 196, 154, .3); border-radius: 0; clip-path: polygon(0 12px, 12px 0, 62% 0, calc(62% + 8px) 4px, 100% 4px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+#view nox-chat .col-h, #view nox-chat .chat-h { border-bottom: 1px solid rgba(200, 128, 47, .55); background: linear-gradient(90deg, rgba(200, 128, 47, .2), transparent 70%); }
+}
+@media (min-width: 761px) {
+/* на экранах по референсу общий кадр сцены под страницей не нужен */
+body:has(#view .home, #view .tz-set, #view .svc, #view .at-arena, #view nox-chat, #view iframe[src*="catalog"]) #view::before { display: none !important; }
+body:has(#view iframe[src*="catalog"]) #view { background: #070a0e; }
+#view .home .hm-row { max-width: 680px; }
+#view .home .hm-row .hm-b, #view .home .nx-search, #view .svc button { border-radius: 0 !important; }
+#view .home .nx-search { box-sizing: border-box; width: 380px; white-space: nowrap; overflow: hidden; }
+#view .home .hm-tile-t { overflow-wrap: normal; font-size: 12px !important; }
+#view .svc-cats button, #view .svc-chips button { box-shadow: none !important; }
+#view .svc-chips button { background: none !important; }
+#view .svc-cats button { background: #2b2b2b !important; }
+#view .page:has(.at-arena) { display: flex; flex-direction: column; }
+#view .page:has(.at-arena) .at-arena { flex: 0 0 auto; }
+#view .at-arena { filter: contrast(1.25); }
+#view .at-arena ~ .page-header, #view .at-arena ~ .page-header * { background-color: transparent !important; background-image: none !important; }
+#view .at-arena ~ .page-body .at-top { background: #111 !important; border-radius: 0; }
+/* ref31: тёмный HUD без кадров в колонках, тонкая сетка точек, кольцо в центре */
+#view nox-chat .col { background: radial-gradient(rgba(230, 196, 154, .09) 1px, transparent 1.5px) 0 0 / 18px 18px, rgba(12, 9, 8, .94) !important; }
+#view nox-chat .col-chat .feed { background: url(../../vendor/pics/hud_ring.svg) center / min(92%, 440px, 56vh) no-repeat !important; }
+#view nox-chat :is(.col button, .col wa-button::part(base), textarea) { border-radius: 2px !important; }
+body:has(#view nox-chat) #view { background: repeating-linear-gradient(90deg, rgba(200, 128, 47, .08) 0 1px, transparent 1px 64px), #070505; }
+}
+@media (min-width: 761px) {
+html body #view .home .hm-row :is(.hm-b, button.hm-b, a.hm-b) { border-radius: 0 !important; border: 0 !important; box-shadow: none !important; }
+html body:has(#view .svc) #view, html body:has(#view .at-arena) #view { background: #050505 !important; }
+html body:has(#view .home) #view, html body:has(#view .tz-set) #view { background: #1b0c0a !important; }
+html body:has(#view iframe[src*="catalog"]) #view { background: #070a0e !important; }
+html body #view nox-chat .col.col-chat { background: url(../../vendor/pics/hud_ring.svg) center 44% / min(88%, 420px, 54vh) no-repeat, rgba(12, 9, 8, .94) !important; }
+html body #view nox-chat .col-chat :is(.feed, deep-chat) { background: transparent !important; }
+#view .page .cb:has(> .at-arena) { display: flex; flex-direction: column; }
+#view .cb > .at-arena { order: -1; flex: 0 0 auto; }
+}
+@media (min-width: 761px) {
+#view:not(#_):not(#__) nox-chat section.col.col-chat { background: url(../../vendor/pics/hud_ring.svg) center 44% / min(88%, 420px, 54vh) no-repeat, #0c0a09 !important; }
+#view:not(#_):not(#__) .home .hm-row .hm-b, #view:not(#_):not(#__) .home .nx-search, #view:not(#_):not(#__) .svc-chips button { border-radius: 0 !important; }
+}
+/* ——— HUD (ref03–05, 12–20, 22, 30, 31) и студии (ref21, 23, 24): плоский тёмный фон, чёткие панели, без кадров в блоках ——— */
+@media (min-width: 761px) {
+html body[data-nxflat] #view::before { display: none !important; }
+html body[data-nxflat="hud"] #view { background: linear-gradient(rgba(214,150,80,.055) 1px, transparent 1px) 0 0 / 100% 40px, linear-gradient(90deg, rgba(214,150,80,.055) 1px, transparent 1px) 0 0 / 40px 100%, radial-gradient(ellipse at 50% 30%, #17110d, #070606 75%) !important; }
+html body[data-nxflat="studio"] #view { background: #191817 !important; }
+html body[data-nxflat] #view :is(.panel, .card, .sfb-card, .px-card, .c1-sec, .bd-col, .slab, .ws-s, .ws-i, .ws-c, .stat, .hm-stat):not(#_):not(#__) { border-radius: 0 !important; box-shadow: none !important; }
+html body[data-nxflat="hud"] #view :is(.panel, .card, .sfb-card, .px-card, .c1-sec, .bd-col, .slab, .ws-s, .ws-i, .ws-c):not(#_):not(#__) {
+  border: 1px solid rgba(214,150,80,.28) !important; background-color: rgba(14,12,11,.92) !important;
+  background-image: linear-gradient(#e8a254,#e8a254), linear-gradient(#e8a254,#e8a254), linear-gradient(#e8a254,#e8a254), linear-gradient(#e8a254,#e8a254) !important;
+  background-repeat: no-repeat !important; background-size: 18px 2px, 2px 18px, 18px 2px, 2px 18px !important; background-position: 0 0, 0 0, 100% 100%, 100% 100% !important; }
+html body[data-nxflat="studio"] #view :is(.panel, .card, .sfb-card, .px-card, .c1-sec, .bd-col, .slab, .ws-s, .ws-i, .ws-c):not(#_):not(#__) { border: 1px solid #454240 !important; background: #2a2827 !important; }
+body[data-nxflat="hud"] #view :is(.page-h h1, .page-title) { font-weight: 300 !important; text-transform: uppercase; letter-spacing: .12em; color: #f3d9b4; text-shadow: none; }
+body[data-nxflat="hud"] #view :is(.panel, .card, .sfb-card) :is(h2, h3, .card-title) { font: 500 12px/1.4 ui-monospace, Menlo, monospace !important; text-transform: uppercase; letter-spacing: .14em; color: #e8a254; border-bottom: 1px solid rgba(214,150,80,.25); padding-bottom: 6px; }
+body[data-nxflat="studio"] #view :is(.panel, .card, .sfb-card) :is(h2, h3, .card-title) { font-size: 12px !important; font-weight: 600; color: #cfc9c2; border-bottom: 1px solid #454240; padding-bottom: 6px; }
+body[data-nxflat="studio"] #view :is(.page-h h1, .page-title) { font-size: 16px !important; font-weight: 600; }
+html body[data-nxflat] #view :is(button, wa-button::part(base), input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea):not(#_):not(#__) { border-radius: 2px !important; }
+}
+
+/* встроенные приложения и карточки атласа: без сцены и случайных кадров под панелями */
+@media (min-width:761px){
+html body[data-nxflat] #view::before{content:none!important;background:none!important}
+html body[data-nxflat] #view:has(> iframe){background:#141211!important}
+}
+
+/* слой объявлен первым в index.html: его !important сильнее !important из @layer p0fix/d2 */
+@layer ref90top { @media (min-width:761px){
+#view nox-chat section.col.col-chat { background: url(../../vendor/pics/hud_ring.svg) center 44% / min(88%, 420px, 54vh) no-repeat, #0c0a09 !important; }
+#view .home .hm-row .hm-b, #view .home .nx-search { border-radius: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+#view .home .hm-row .hm-b:hover { background: rgba(255,220,180,.14) !important; }
+#view .home .hm-row .hm-primary { background: #b4691f !important; }
+#view .home .nx-search { border: 1px solid rgba(255,220,180,.25) !important; }
+} }
+/* карточка раздела атласа (#/atlas/<slug>): плоская панель HUD без декоративных кадров */
+@layer ref90top { @media (min-width:761px){
+body[data-nxflat="hud"] #view .at-cimg { display: none !important; }
+body[data-nxflat="hud"] #view :is(.card, .p1b-add)::before { background-image: none !important; }
+body[data-nxflat="hud"] #view .card { background: #14100e !important; }
+body[data-nxflat="hud"] #view .at-hero { display: none !important; }
+} }
+/* ref29: плац сразу под шапкой, сводка покрытия — после списка; ref09: крупный лёгкий заголовок «Start» */
+@media (min-width:761px){
+#view .page:has(.at-arena) { display: flex; flex-direction: column; }
+#view .page:has(.at-arena) > .p1b-add { order: 2; }
+}
+@layer ref90top { @media (min-width:761px){
+#view .page:has(.tz-setnav) .page-h h1 { font-size: 44px !important; font-weight: 300 !important; line-height: 1.15 !important; }
+} }
+/* кнопка «← Разделы» на ширине ПК: tz.css прячет её, а мозаика при открытом разделе скрыта */
+@media (min-width:761px){ #view:not(#_) .tz-set[data-open="1"] .tz-back { display: inline-flex !important; align-items: center; } }

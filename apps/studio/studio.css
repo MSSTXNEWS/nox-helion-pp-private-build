@@ -119,3 +119,15 @@ body[data-pic]{padding:8px}
 .tabulator .tabulator-tableholder .tabulator-placeholder{width:100%!important;min-width:0!important}
 .tabulator .tabulator-placeholder .tabulator-placeholder-contents{font-size:14px;position:sticky;left:0}
 .shell [hidden]{display:none!important}
+
+/* ref21: плоская графитовая студия — без кадров под панелями, чёткие прямые доки */
+@media (min-width:761px){
+html,body[data-pic]{background:#191817!important}
+body[data-pic]::before,body[data-pic]::after,.stu::before,.stu::after{display:none!important}
+.shell .nx-hero{background:#2f2c2a!important;animation:none;border-radius:0;border-color:#46423f;height:38px}
+.shell :is(.s-param,.s-rail,.dock,.s-bottom){background:#2a2827!important;border-color:#46423f!important;border-radius:0!important}
+.shell .stu{background:#131211!important;border:1px solid #46423f;border-radius:0!important}
+.shell .dock details.pan{background:#2a2827!important;border-radius:0!important;border-color:#46423f!important}
+.shell .dock summary{background:#35322f;font:600 12px system-ui,sans-serif}
+.shell :is(button,input,select,textarea){border-radius:2px!important}
+}

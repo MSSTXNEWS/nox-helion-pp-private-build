@@ -183,3 +183,9 @@ body.nx-p-whiteboard{--nx-pic:url("../vendor/pics/training.webp")}
 
 /* голубое из чужих движков → янтарь */
 body.nx-p-audio > *:not(script), body.nx-p-voice canvas, body.nx-p-voice .pk_row, body.nx-p-voice .pk_timeline { filter: sepia(.85) hue-rotate(-12deg) saturate(1.25); }
+
+/* референсы (ref21/30/13): приложения внутри NOX — плоский графит без кадров под панелями; хаб студий не трогаем */
+@media (min-width:761px){
+body.nx-fill:not(.nx-p-catalog){--nx-pic:none;background:#141211!important}
+html body.nx-p-code #editor{background:#131211!important}
+}

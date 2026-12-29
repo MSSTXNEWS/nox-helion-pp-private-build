@@ -44,7 +44,7 @@ function list(el, inv) {
   const IC = { 'есть': icon('circle-check', 22), 'частично': icon('chart-line', 22), 'нет': icon('help-circle', 22) };
   const pm = picMap(inv.items);
   // ref29: строгие ряды плиток по категориям, знак-ромб на плитке, поиск сверху
-  el.innerHTML = tb.header('Атлас разделов', `${inv.items.length} позиций пакета · ${['есть', 'частично', 'нет'].map((s) => `${ST[s].t}: ${cnt(s)}`).join(' · ')}`) + `<div class="page-body mt-0"><div class="container-xl">
+  el.innerHTML = '<div class="at-arena" role="img" aria-label="Плац: ряды, знамёна с ромбом, дорога к монолиту"></div>' + tb.header('Атлас разделов', `${inv.items.length} позиций пакета · ${['есть', 'частично', 'нет'].map((s) => `${ST[s].t}: ${cnt(s)}`).join(' · ')}`) + `<div class="page-body mt-0"><div class="container-xl">
      <div class="at-top"><wa-input id="aq" placeholder="Поиск по разделам…" with-clear size="s"></wa-input>
      <div class="seg mt-2" id="ag"><wa-button size="s" appearance="filled" variant="brand" data-g="">Все</wa-button>${groups.map((g) => `<wa-button size="s" appearance="outlined" data-g="${esc(g)}" aria-pressed="false">${esc(g)}</wa-button>`).join('')}</div>
      <div class="seg mt-2" id="as">${['', 'есть', 'частично', 'нет'].map((s) => `<wa-button size="s" appearance="${s ? 'outlined' : 'filled'}" variant="${s ? 'neutral' : 'brand'}" data-s="${s}">${s || 'любой статус'}</wa-button>`).join('')}</div></div><div id="at-g"></div></div></div>`;

@@ -50,7 +50,7 @@ const installState = () => standalone() ? ['disabled', 'Уже установл�
 
 /* ---------- лист «Сервисы» (М1 + М2 + М9) ---------- */
 const tile = (r) => `<a class="sv-t" href="#/${r.id}" data-id="${r.id}"><span class="sv-i">${icon(r.icon, 22)}</span><span class="sv-l">${esc(r.label.length > 15 ? r.title.split(/[(·]/)[0].trim() : r.label)}</span></a>`;
-const KW = { palette: 'палитра команд поиск ctrl k', capture: 'входящее быстрый захват заметка', roles: 'роли писатель w01 w18 промпт', profiles: 'профили консилиум fast deep pro mega max', install: 'установить pwa приложение', radial: 'радиальное меню орб' };
+const KW = { palette: 'палитра команд поиск ctrl k', capture: 'входящее быстрый захват заметка', roles: 'роли писатель w01 w18 промпт', profiles: 'профили консилиум fast deep pro mega max', install: 'установить pwa приложение', radial: 'радиальное меню орб', server: 'сервер адрес связь подключение' };
 const act = (a, ic, t, sub, dis = '') => `<button type="button" class="sv-t sv-a" data-act="${a}" data-kw="${KW[a]}" ${dis ? `disabled title="${esc(sub)}"` : ''}><span class="sv-i">${icon(ic, 22)}</span><span class="sv-l">${t}</span>${dis ? `<small>${esc(sub)}</small>` : ''}</button>`;
 export async function openServices(focus = false) {
   const G = grouped(), [ist, itx] = installState(), self = [];
@@ -59,7 +59,7 @@ export async function openServices(focus = false) {
     <wa-input class="sv-q" type="search" clearable placeholder="Найти раздел, студию, роль…" aria-label="Поиск по разделам"><span slot="start">${icon('search', 16)}</span></wa-input>
     ${railHtml([['all', 'Все'], ...GROUPS, ['act', 'Действия']], 'all')}
     <section class="sv-g" data-g="act"><h3>Действия</h3><div class="sv-grid">
-      ${act('palette', 'command', 'Палитра команд')}${act('capture', 'notes', 'Входящее')}${act('roles', 'edit', 'Роли W01–W18')}${act('profiles', 'users-group', 'Профили консилиума')}${act('install', 'package', 'Установить NOX', itx, ist)}${act('radial', 'sun', 'Радиальное меню')}</div></section>
+      ${act('palette', 'command', 'Палитра команд')}${act('capture', 'notes', 'Входящее')}${act('roles', 'edit', 'Роли W01–W18')}${act('profiles', 'users-group', 'Профили консилиума')}${window.__NOX_ANDROID ? '' : act('install', 'package', 'Установить NOX', itx, ist)}${act('radial', 'sun', 'Радиальное меню')}${window.__NOX_ANDROID ? act('server', 'settings', 'Адрес сервера') : ''}</div></section>
     ${GROUPS.map(sec).join('')}<p class="sv-none" hidden>Ничего не найдено. Проверьте написание или откройте палитру команд.</p></div>`);
   const b = s.body; self.push(...G.studios);
   const fuse = new Fuse(ROUTES.filter((r) => r.area !== 'logo').map((r) => ({ id: r.id, t: r.title, l: r.label, g: GROUPS.find((x) => x[0] === groupOf(r))[1] })), { keys: ['t', 'l', 'id', 'g'], threshold: .36, ignoreLocation: true });
@@ -68,7 +68,7 @@ export async function openServices(focus = false) {
     b.querySelector('.sv-none').hidden = n > 0; };
   if (!s._wired) { s._wired = 1; s.addEventListener('click', (e) => {
       const c = e.target.closest('.sv-chip'); if (c) { c.parentNode.querySelectorAll('.sv-chip').forEach((x) => x.setAttribute('aria-pressed', x === c)); s._apply?.(); return; }
-      const a = e.target.closest('[data-act]'); if (a && !a.disabled) { const k = a.dataset.act; if (k === 'install') installNox().then((ok) => ok && live('NOX установлен')); else { s.hide(); if (k === 'palette') setTimeout(() => document.dispatchEvent(new CustomEvent('nox:palette')), 120); else if (k === 'capture') setTimeout(() => document.dispatchEvent(new CustomEvent('nox:capture')), 120); else if (k === 'roles') setTimeout(openRoles, 160); else if (k === 'profiles') setTimeout(() => openAI(), 160); else if (k === 'radial') showMenu('radial'); } return; }
+      const a = e.target.closest('[data-act]'); if (a && !a.disabled) { const k = a.dataset.act; if (k === 'install') installNox().then((ok) => ok && live('NOX установлен')); else { s.hide(); if (k === 'palette') setTimeout(() => document.dispatchEvent(new CustomEvent('nox:palette')), 120); else if (k === 'capture') setTimeout(() => document.dispatchEvent(new CustomEvent('nox:capture')), 120); else if (k === 'roles') setTimeout(openRoles, 160); else if (k === 'profiles') setTimeout(() => openAI(), 160); else if (k === 'radial') showMenu('radial'); else if (k === 'server') setTimeout(() => document.dispatchEvent(new CustomEvent('nox:server')), 160); } return; }
       if (e.target.closest('a.sv-t')) s.hide(); });
     s.addEventListener('input', (e) => { if (e.target.classList?.contains('sv-q')) s._apply?.(); }); }
   s._apply = apply; apply(); rail(b.querySelector('.sv-rail')); s.show();

@@ -90,6 +90,6 @@ export const A = {
     const s = await wait('#wbExp'); if (!s || document.getElementById('p1bBk')) return;
     const nav = document.createElement('p'); nav.id = 'p1bBk'; nav.className = 'p1b-add small'; nav.innerHTML = '<a href="#wbExp" id="p1bBkA">Резервная копия и сброс — к разделу</a> · <a href="#/downloads">Журнал файлов</a>';
     const h1 = document.querySelector('.page h1, .page .page-title'); (h1?.closest('.page-header, .page-h') || document.querySelector('.page'))?.append(nav);
-    nav.querySelector('#p1bBkA').addEventListener('click', (e) => { e.preventDefault(); s.scrollIntoView({ block: 'center' }); s.focus?.(); });
+    nav.querySelector('#p1bBkA').addEventListener('click', (e) => { e.preventDefault(); const sec = s.closest('.tz-setb > section'); if (sec) { const i = [...sec.parentElement.querySelectorAll(':scope > section')].indexOf(sec); document.querySelector(`#tzSet [data-i="${i}"]`)?.click(); } s.scrollIntoView({ block: 'center' }); s.focus?.(); });
   }
 };

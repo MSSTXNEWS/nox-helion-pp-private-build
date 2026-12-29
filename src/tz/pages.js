@@ -1,5 +1,6 @@
 /* NOX · доводка страниц по референсам и ТЗ: подключается по nox:route-ready. Всё считается из реальных данных этого браузера
    или из файлов сборки; где нужен сервер/ПК — «Нет данных». Внешних запросов нет. */
+import { icon } from '../icons.js';
 import { pick } from '../fill/pick.js';
 import { waitFor, view, esc, J, list, save, at, ring, rings, chart, days14, perDay, storagePct, mb, loadScript } from './kit.js';
 
@@ -88,12 +89,13 @@ async function advisors(alive) {
 }
 
 /* ---------- PG22: настройки — разделы слева, выбранный раздел справа ---------- */
+const SET_IC = ['sun', 'palette', 'color-swatch', 'cpu', 'layout-grid', 'sparkles', 'topology-star-ring-3', 'layout-dashboard', 'download', 'edit', 'package', 'route', 'heart-rate-monitor', 'database', 'bell', 'user'];
 async function settings(alive) {
   const orbit = await waitFor('.ref-orbit', alive); if (!orbit || !once(view(), 'tzSet')) return;
   await new Promise((ok) => setTimeout(ok, 350)); if (!alive()) return;
   const page = orbit.parentElement, secs = [...page.querySelectorAll(':scope > .ref-orbit > section, :scope > section')];
   if (secs.length < 3) return;
-  const nav = H(`<nav class="tz-setnav" id="tzSet" aria-label="Разделы настроек">${secs.map((s, i) => `<button type="button" data-i="${i}"><b>${esc(s.querySelector('h2')?.textContent || 'Раздел ' + (i + 1))}</b></button>`).join('')}</nav>`);
+  const nav = H(`<nav class="tz-setnav" id="tzSet" aria-label="Разделы настроек">${secs.map((s, i) => `<button type="button" data-i="${i}">${icon(SET_IC[i % SET_IC.length], 40)}<b>${esc(s.querySelector('h2')?.textContent || 'Раздел ' + (i + 1))}</b></button>`).join('')}</nav>`);
   const wrap = H('<div class="tz-set"><div class="tz-setb"><button type="button" class="tz-back">← Разделы</button></div></div>'), body = wrap.querySelector('.tz-setb');
   wrap.prepend(nav); orbit.before(wrap); secs.forEach((s) => body.append(s)); orbit.remove();
   const show = (i, open) => { secs.forEach((s, k) => { s.hidden = k !== i; }); nav.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === i))); wrap.dataset.open = open ? '1' : ''; save('nox.set.sec', i); };

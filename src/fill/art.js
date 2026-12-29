@@ -21,6 +21,7 @@ function slice() {
   scheduled = false;
   const view = document.querySelector('#view');
   if (!view) { queue = []; qi = 0; return; }
+  if (document.body.dataset.nxflat) { queue = []; qi = 0; for (const el of view.querySelectorAll('[data-art]')) { el.style.removeProperty('background-image'); delete el.dataset.art; } return; }   // ref90: у HUD и студий кадров в блоках нет
   if (key !== location.hash) { key = location.hash; n = 0; }
   const t0 = performance.now();
   const chosen = new Set(), batch = [];

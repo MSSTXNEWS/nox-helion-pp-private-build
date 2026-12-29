@@ -1,0 +1,99 @@
+/* NOX · слой «приложение». Только узкий экран и APK. */
+.nxa-toast { position: fixed; left: 16px; right: 16px; bottom: calc(128px + env(safe-area-inset-bottom, 0px)); z-index: 2147483100; padding: 12px 16px; border-radius: 14px; background: #1c130f; border: 1px solid #e8a25466; color: #f3e9e2; font: 600 14px/1.35 var(--nox-font-body, system-ui); text-align: center; opacity: 0; translate: 0 12px; pointer-events: none; transition: opacity .2s, translate .2s; }
+.nxa-toast.on { opacity: 1; translate: 0 0; }
+.nxa-net { position: fixed; left: 0; right: 0; top: calc(53px + env(safe-area-inset-top, 0px)); z-index: 75; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 8px 4px 14px; background: #3a1c12; border-bottom: 1px solid #e8a25488; color: #ffd9bd; font: 600 13px/1.3 var(--nox-font-body, system-ui); }
+.nxa-net button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #e8a254; background: none; color: #ffd9bd; font: inherit; }
+
+.nxa-server { position: fixed; inset: 0; z-index: 2147483000; overflow: auto; padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px)); background: radial-gradient(120% 55% at 50% 0%, #3b1d0e, #0a0506 70%); color: #f3e9e2; font: 15px/1.45 var(--nox-font-body, system-ui); animation: nxa-up .28s ease both; }
+.nxa-server h1 { margin: 0 0 6px; font-size: 26px; text-align: center; }
+.nxa-server p { margin: 0 0 14px; color: #cdbba9; text-align: center; }
+.nxa-server form { display: flex; flex-direction: column; gap: 10px; }
+.nxa-server label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #d79a5c; }
+.nxa-server input { min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #e8a25455; background: #140c0a; color: #f3e9e2; font-size: 16px; }
+.nxa-server button { min-height: 50px; border-radius: 14px; border: 1px solid #e8a25455; background: #17100d; color: #f3e9e2; font: 600 15px var(--nox-font-body, system-ui); }
+.nxa-server button.go { background: linear-gradient(135deg, #f0ab5c, #c8692c); border-color: transparent; color: #1a0c04; }
+.nxa-server button:active, .nxa-row:active { scale: .98; }
+.nxa-server .nxa-res { min-height: 22px; margin: 0; }
+.nxa-res[data-k="ok"] { color: #f0c27a; } .nxa-res[data-k="bad"] { color: #ff8f70; }
+.nxa-server small { display: block; margin-top: 16px; color: #a8968a; font-size: 12px; text-align: center; }
+.nxa-sun, html[data-nxk-mob] .mh-hero::after { content: ""; display: block; border-radius: 50%; background: #040102; box-shadow: 0 0 0 2px #ffb066, 0 0 18px 6px #ff7a3aaa, 0 0 60px 22px #b8481c66; animation: nxa-corona 6s ease-in-out infinite alternate; }
+.nxa-sun { width: 108px; height: 108px; margin: 8px auto 28px; }
+.nxa-row { box-sizing: border-box; flex: none; height: 64px !important; overflow: hidden; display: flex; justify-content: center; line-height: 1.35; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 60px; margin: 8px 0 12px; padding: 8px 16px !important; border-radius: 16px; border: 1px solid #e8a25466; background: #17100d; color: #f3e9e2; font: 15px var(--nox-font-body, system-ui); text-align: left; }
+html[data-nox-app][data-nox-app] #view > button.nxa-row { padding-bottom: 8px !important; }
+.nxa-row small { color: #cdbba9; overflow-wrap: anywhere; }
+@keyframes nxa-corona { to { box-shadow: 0 0 0 2px #ffc58a, 0 0 26px 10px #ff7a3acc, 0 0 80px 30px #b8481c77; } }
+@keyframes nxa-up { from { opacity: 0; translate: 0 24px; } }
+
+@media (max-width: 759px) {
+  html { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+  body { overscroll-behavior: none; }
+  html[data-nxk-mob] :is(nox-topbar, .nxk-mob) { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  html[data-nxk-mob] nox-topbar { view-transition-name: nxa-top; }
+  html[data-nxk-mob] nox-topbar :is(button, a, wa-button) { min-width: 44px; min-height: 44px; }
+  html[data-nxk-mob] .nxk-mob { view-transition-name: nxa-tabs; }
+  html[data-nxk-mob] .nxk-mob :is(a, button):active .nxk-mob-pic { scale: .93; }
+  html[data-nxk-mob] .nxk-mob-pic { transition: scale .12s; }
+  /* лента идёт до нижней панели, а не обрывается над ней; отступ внутри — под полукруг */
+  html[data-nxk-mob][data-nxk-mob] #view, html[data-nxk-mob] body.rz-app #view { top: calc(56px + env(safe-area-inset-top, 0px)) !important; bottom: calc(114px + env(safe-area-inset-bottom, 0px)) !important; padding-bottom: 0 !important; scroll-padding-block: 12px 48px; }
+  html[data-nxk-mob][data-nox-net] #view { top: calc(100px + env(safe-area-inset-top, 0px)) !important; }
+  /* полукруг «Резонанс» стоит в своей полосе под лентой и не накрывает содержимое */
+  html[data-nxk-mob] .nxk-mob::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 31px; background: linear-gradient(rgba(18, 10, 9, 0), #120a09); pointer-events: none; }
+  html[data-nxk-mob] .nxk-mob-core { z-index: 1; }
+  html[data-nxk-mob][data-nxk-mob] #view > *:not(iframe) { padding-bottom: 16px !important; }
+
+  /* кадр-фон на телефоне давал белую черту под шапкой (луч на снимке): остаётся только затемнение над общей сценой */
+  html[data-nxk-mob][data-nxk-mob] #view::before { background: linear-gradient(rgba(12, 8, 6, .5), rgba(12, 8, 6, .72)) !important; top: calc(56px + env(safe-area-inset-top, 0px)) !important; }
+  html[data-nxk-mob] .mh-card:is(.mh-wide, .mh-ring) { position: relative; isolation: isolate; }
+  html[data-nxk-mob] .mh-card:is(.mh-wide, .mh-ring)::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #150e0b; }
+
+  /* STOP — такая же иконка, как остальные кнопки шапки; при работе — красная */
+  html:root[data-nxk-mob] body nox-topbar button.tb-stop { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; gap: 0; border: 0; border-radius: 12px; background: none; }
+  html:root[data-nxk-mob] body nox-topbar button.tb-stop i { position: relative; box-sizing: border-box; width: 19px; height: 19px; border: 1.6px solid currentColor; border-radius: 50%; background: none; opacity: 1; }
+  html:root[data-nxk-mob] body nox-topbar button.tb-stop i::after { content: ""; position: absolute; inset: 5px; border-radius: 1px; background: currentColor; }
+  html:root[data-nxk-mob] body nox-topbar button.tb-stop .nx-lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html:root[data-nxk-mob]:is([data-nox-busy], [data-nox-busy-app]) body nox-topbar button.tb-stop { color: #ff7a5c; background: rgba(120, 36, 20, .45); }
+
+  /* шапка чата: кнопки внутри рамки, заголовок обрезается многоточием */
+  html[data-nxk-mob][data-nxk-mob] body #view nox-chat .col-chat .chat-h { height: auto !important; min-height: 52px !important; padding: 4px 6px 4px 12px !important; gap: 8px !important; flex: none; }
+  html[data-nxk-mob] #view nox-chat .chat-t { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  html[data-nxk-mob] #view nox-chat .chat-st { flex: none; gap: 4px !important; }
+  html[data-nxk-mob][data-nxk-mob] #view nox-chat .chat-st .cb-btn { width: 44px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+
+  /* дубли поиска и захвата поверх контента не нужны: поиск — в шапке, захват — в «Меню» */
+  html body #noxcmd-btn { display: none !important; }
+  html[data-nxk-mob]:not([data-mroute="home"]):not([data-mroute="notes"]) .mb-fabs { display: none !important; }
+  html[data-nxk-mob] .mb-fabs { bottom: calc(126px + env(safe-area-inset-bottom, 0px)) !important; left: auto !important; right: 12px; }
+  html[data-nxk-mob] .mb-fabs [data-fab="palette"] { display: none; }
+
+  /* герой Главной: чёрное солнце */
+  html[data-nxk-mob] .mh-hero { position: relative; }
+  html[data-nxk-mob] .mh-hero::after { position: absolute; width: 104px; height: 104px; right: 28px; top: 30px; pointer-events: none; }
+
+  /* чат: лента на всю высоту, быстрые команды одной строкой, ввод у нижнего края */
+  html[data-nxk-mob][data-mroute="chat"] #view { padding-bottom: 0 !important; }
+  html[data-nxk-mob][data-mroute="chat"][data-mroute] #view > div { padding-bottom: 0 !important; }
+  html[data-nxk-mob][data-mroute="chat"] #view > div, html[data-nxk-mob][data-mroute="chat"] #view wa-split-panel.rz-two, html[data-nxk-mob][data-mroute="chat"] #view nox-chat { height: 100% !important; min-height: 0 !important; }
+  html[data-nxk-mob] #view nox-chat :is(.ch-desk, .ch-mid, .col-chat) { min-height: 0; }
+  html[data-nxk-mob] #view nox-chat .col-chat .dcbox { flex: 1 1 0 !important; min-height: 80px !important; height: auto !important; }
+  html[data-nxk-mob] #view nox-chat .dcbox deep-chat { height: 100% !important; max-height: 100% !important; }
+  html[data-nxk-mob] #view nox-chat .rz-tags { flex: none; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 8px; }
+  html[data-nxk-mob] #view nox-chat .rz-tags button { flex: none; min-height: 40px; }
+  html[data-nxk-mob] #view nox-chat .composer { flex: none; }
+  html[data-nxk-mob] #view nox-chat .composer #depth { display: none; }
+  
+  /* клавиатура открыта: панель и плавающие кнопки уходят */
+  html[data-nxk-mob][data-kb] :is(.nxk-mob, .mb-fabs, nox-mini) { display: none !important; }
+  html[data-nxk-mob][data-kb][data-kb] #view { bottom: 0 !important; padding-bottom: 8px !important; }
+  html[data-nxk-mob][data-kb] #view nox-chat :is(.rz-tags, .depth, .ch-bar) { display: none !important; }
+
+  /* переходы между экранами: вперёд — справа, назад — слева, вкладки — проявление */
+  html[data-nav="fwd"]::view-transition-new(nox-view) { animation: nxa-fwd .26s cubic-bezier(.2, .8, .2, 1) both; }
+  html[data-nav="back"]::view-transition-new(nox-view) { animation: nxa-back .26s cubic-bezier(.2, .8, .2, 1) both; }
+  html[data-nav="tab"]::view-transition-new(nox-view) { animation: nxa-fade .18s ease both; }
+  html[data-nav]::view-transition-old(nox-view) { animation: nxa-out .14s ease both; }
+}
+@keyframes nxa-fwd { from { opacity: 0; transform: translateX(28%); } }
+@keyframes nxa-back { from { opacity: 0; transform: translateX(-28%); } }
+@keyframes nxa-fade { from { opacity: 0; } }
+@keyframes nxa-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nxa-server, .nxa-sun, html .mh-hero::after { animation: none !important; } html[data-nav]::view-transition-new(nox-view), html[data-nav]::view-transition-old(nox-view) { animation: none !important; } }
