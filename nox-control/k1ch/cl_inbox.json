@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798576953",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/web/pkg/server\ntimeout 20 supervisorctl status nox_cascade nox_web_server\ngrep -nE \"/api/(draft|prefill|chat|send|stream|message|conversation)|prefill\\(|valid_id|def _incognito|web_auth_off|chat_guest\" web_server.py web_cascade.py | head -30 | cut -c1-200\nls /workspace/nox/state/web_auth_off /workspace/nox/state/chat_guest.on 2>&1\n",
-  "ts": 1798576953,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798577065",
   "type": "sh",
   "cmd": "cd /workspace/nox/web/pkg/server\nsed -n 670,700p web_server.py; sed -n 1014,1045p web_server.py; sed -n 108,125p web_cascade.py\ngrep -nE \"def valid_id|_ID *= *re|def _incognito\" -A2 *.py | head; grep -oE \"8091|PORT[^\\n]{0,30}\" web_server.py | head -4\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"def appendix\" -B3 -A40 robots.py | cut -c1-200; sed -n 295,320p robots.py | cut -c1-200\n",
   "ts": 1798580757,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798580761",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"class .*Models|def retriever|def __init__\\(self, ?llm|make_retriever|build_agent|Models\\(|control=\" cascade_worker.py adapter.py run.py | head -20 | cut -c1-220\nsha256sum robots.py\n",
+  "ts": 1798580761,
   "timeout": 90
  }
 ]
