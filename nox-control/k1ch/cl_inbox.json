@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798518042",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; cat state/s2_regress.log | tail -n 8; echo REG $(pgrep -f 'own/forge/forge.py regress' | wc -l)\nvenv_cascade/bin/python -I -c \"import json,statistics as s,collections as c;d=c.defaultdict(list);[d[r['node']].append(r['sec']) for r in map(json.loads,open('state/node_times.jsonl')) if r['t']>1798515945 and r['src']=='turn'];print({k:(len(v),round(s.median(v),1)) for k,v in d.items()})\"\nls -t state/*regress* own/forge/*regress* state/life/*regress* 2>/dev/null | head\n",
-  "ts": 1798518042,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798518251",
   "type": "sh",
   "cmd": "cd /workspace/nox; tail -n 6 state/s2_regress.log; wc -l own/forge/regress.jsonl; tail -n 6 own/forge/regress.jsonl | cut -c1-400\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nvenv_cascade/bin/python -I - <<'P'\nimport json\nR=[json.loads(l) for l in open('state/node_times.jsonl')]\nT=[r for r in R if r.get('src')=='turn']\nprint(sorted(T[-1]))\nref=T[-1].get('ref')\ng=[r for r in T if r.get('ref')==ref]\nif len(g)<2: g=T[-12:]\nt0=min(r['t']-r['sec'] for r in g)\nfor r in sorted(g,key=lambda r:r['t']-r['sec']): print(r['node'],'start %.0f end %.0f'%(r['t']-r['sec']-t0,r['t']-t0),r.get('ref',''))\nP\nsed -n '196,240p' nox_cascade/services/cascade_live.py | cut -c1-170\n",
   "ts": 1798540028,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798540132",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/web/pkg/server\ngrep -nE 'live\\.run|cascade_live|APPENDIX|appendix|Второй|После глубокого|second|research|\\.result\\(|wait\\(|timeout=' web_cascade.py | cut -c1-200 | head -45\n",
+  "ts": 1798540132,
   "timeout": 90
  }
 ]
