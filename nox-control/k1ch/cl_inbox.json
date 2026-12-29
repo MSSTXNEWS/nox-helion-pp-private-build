@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798576272",
-  "type": "sh",
-  "cmd": "d=/workspace/nox/stage/vortex; mkdir -p $d; cd $d; umask 077\n[ -f xfer.key ] || openssl req -x509 -newkey rsa:3072 -nodes -days 2 -subj /CN=k1xfer -keyout xfer.key -out xfer.crt 2>/dev/null\ncat xfer.crt\nsed -n '75,125p' /workspace/nox/selfwrite/bin/swarm.py\n",
-  "ts": 1798576272,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798576391",
   "type": "sh",
   "cmd": "cd /workspace/nox/stage/vortex && curl -sfL -m 30 https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/52895afacf3843d3ecd3a22bbfd16856874b3ece/nox-control/k1ch/p1.bin -o p1.bin &&\nopenssl cms -decrypt -binary -inform DER -in p1.bin -inkey xfer.key -recip xfer.crt -out v.tgz &&\necho \"81fe99ed7df2af3638eccb45d4db805f88ed93a3ab0509dddd33d7d83e26a85e  v.tgz\" | sha256sum -c && tar xzf v.tgz && bash apply.sh . &&\n(cd /workspace/nox/nox_cascade/services && timeout 40 /workspace/nox/venv_cascade/bin/python -B -c \"import search, cascade_live; print('import OK')\" 2>&1 | tail -4)\nls /workspace/nox/state/web_cascade.on /workspace/nox/state/predraft_web 2>&1\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/state\nls -t | head -8; f=$(ls -t | grep -iE 'timing|trace' | head -1); echo == $f; tail -40 $f | cut -c1-200\npython3 - <<'P'\nimport glob,json,os\nfor f in sorted(glob.glob('/workspace/nox/**/speedtest-*',recursive=False)+glob.glob('/workspace/nox/state/*/*speedtest-*')+glob.glob('/workspace/nox/state/*/*/*speedtest-*'),key=os.path.getmtime)[-2:]:\n    print(f); m=json.load(open(f))[\"messages\"]; t=m[-1][\"content\"]; print(len(t)); print(t[:300]); print('...',t[-900:])\nP\n",
   "ts": 1798577573,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798577689",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/state\nls -l --time-style=+%T node_times.jsonl 2>&1 | awk '{print $6,$7}'\nawk -F'\"t\": ' '{split($2,a,\",\"); if (a[1]>=1798577190) print $0}' node_times.jsonl 2>/dev/null | sed 's/\"ref\": \"[^\"]*\"//; s/\"t\": 179857//' | head -60\nls -t . drafts | head -4; grep -l speedtest-a-1798577195 */*.json */*/*.json 2>/dev/null | head -3\n",
+  "ts": 1798577689,
   "timeout": 90
  }
 ]
