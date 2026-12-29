@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798544904",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; F=$(find . -name cascade_live.py -not -path './ready/*' -not -path './backup*' -not -path './stage/*' | head -3); echo $F; d=$(dirname $(echo $F | cut -d' ' -f1)); grep -nE \"ROLES *=|[\\\"'](tpro|cascade3|BODY)[\\\"']|core\\.ROLES|[\\\"'](S0|R0|SEARCH|VERIFIER|MENTAT)[\\\"'] *:\" $d/*.py | head -40\ncurl -s -m5 127.0.0.1:8190/logs | grep -cE 'Health check passed on http://localhost:58(01|02)'\n",
-  "ts": 1798544904,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798545008",
   "type": "sh",
   "cmd": "ls /workspace/nox/state | head -60; curl -s -m5 127.0.0.1:8190/running | grep -oE '\"model\":\"[a-z0-9]+\"' | tr '\\n' ' '\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/web/pkg/server\ntimeout 20 supervisorctl status nox_cascade nox_web_server\ngrep -nE \"/api/(draft|prefill|chat|send|stream|message|conversation)|prefill\\(|valid_id|def _incognito|web_auth_off|chat_guest\" web_server.py web_cascade.py | head -30 | cut -c1-200\nls /workspace/nox/state/web_auth_off /workspace/nox/state/chat_guest.on 2>&1\n",
   "ts": 1798576953,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798577065",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/web/pkg/server\nsed -n 670,700p web_server.py; sed -n 1014,1045p web_server.py; sed -n 108,125p web_cascade.py\ngrep -nE \"def valid_id|_ID *= *re|def _incognito\" -A2 *.py | head; grep -oE \"8091|PORT[^\\n]{0,30}\" web_server.py | head -4\n",
+  "ts": 1798577065,
   "timeout": 90
  }
 ]
