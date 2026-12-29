@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798544270",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/ready/full; grep DONE run.log; echo ok=$(grep -c ' OK ' status.txt); grep -E '^(pip|import|git|npm) FAIL|STOP' status.txt; grep -iE '^ *(error|×|╰|Caused|.*because)' err.log | sort | uniq -c | head -30; grep -E 'Error:' err.log | sort | uniq -c | head -15; du -sh .; df -h /workspace | tail -1\n",
-  "ts": 1798544270,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798544370",
   "type": "sh",
   "cmd": "cd /workspace/nox/ready/full\ncat > retry.sh <<'EOF'\ncd /workspace/nox/ready/full; export UV_CONCURRENT_DOWNLOADS=100 UV_CACHE_DIR=$PWD/uvcache UV_HTTP_TIMEOUT=600\n: > retry.txt\nfor t in \"code accelerate accelerate\" \"rag docling docling\" \"rag sentence-transformers sentence_transformers\" \"voice silero-vad silero_vad\" \"voice webrtcvad webrtcvad\" \"media controlnet-aux controlnet_aux\" \"sec sentence-transformers sentence_transformers\"; do\n  set -- $t; V=venv/$1\n  x=\"\"; [ $2 = webrtcvad ] && x=\"setuptools<81\"\n  timeout 1200 uv pip install -q --torch-backend=cpu -p $V/bin/python $2 $x 2>>retry.err\n  timeout 180 $V/bin/python -c \"import $3\" 2>>retry.err >/dev/null && echo \"OK $1 $2\" >> retry.txt || echo \"FAIL $1 $2\" >> retry.txt\ndone\necho END >> retry.txt\nEOF\nsetsid nohup nice -n 10 bash retry.sh > retry.log 2>&1 &\nsleep 75; cat retry.txt; tail -3 retry.err; df -h /workspace | tail -1\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox; openssl version\nS=selfwrite/bin/swarm.py; wc -l $S; grep -nE \"cascade3|8190|[\\\"'](BODY|SWARM|SWARM_LIGHT|CODE|A1)[\\\"']|workers|WORKERS|concurr|Semaphore|slots|max_tokens|sleep\\(\" $S | head -30\ncurl -s -m5 127.0.0.1:8190/logs | grep -cE '<(tpro|bolt)>|5801' \nfor p in 5800 5802; do echo $p busy=$(curl -s -m5 127.0.0.1:$p/slots | grep -o '\"is_processing\":true' | wc -l) of $(curl -s -m5 127.0.0.1:$p/slots | grep -o '\"is_processing\"' | wc -l); done\nls -t selfwrite/out selfwrite/done selfwrite/queue 2>/dev/null | head -8\n",
   "ts": 1798576169,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798576272",
+  "type": "sh",
+  "cmd": "d=/workspace/nox/stage/vortex; mkdir -p $d; cd $d; umask 077\n[ -f xfer.key ] || openssl req -x509 -newkey rsa:3072 -nodes -days 2 -subj /CN=k1xfer -keyout xfer.key -out xfer.crt 2>/dev/null\ncat xfer.crt\nsed -n '75,125p' /workspace/nox/selfwrite/bin/swarm.py\n",
+  "ts": 1798576272,
   "timeout": 90
  }
 ]
