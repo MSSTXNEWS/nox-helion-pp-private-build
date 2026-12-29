@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c212-1798504966",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; for f in $(grep -rIlE 'ускорен|speedup' state config 2>/dev/null | head -20); do echo \"$(grep -cE 'ускорен|speedup' \"$f\") $f\"; done | sort -rn | head -15\ngrep -nE 'searx|8888|def .*search' nox_cascade/services/*.py | head -12 | cut -c1-170\n",
-  "timeout": 200,
-  "ts": 1798504966
- },
- {
   "id": "cl-c213-1798505088",
   "type": "sh",
   "cmd": "sed -n '49,100p' /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-260\n",
@@ -68,5 +61,12 @@
   "cmd": "curl -s -m 8 127.0.0.1:8190/v1/models | python3 -c 'import sys,json;print(\", \".join(m[\"id\"] for m in json.load(sys.stdin)[\"data\"]))'\ncurl -s -m 8 127.0.0.1:8190/running | head -c 600; echo\nps -eo rss,args | grep -E 'llama-server|embed|rerank|guard|whisper|piper|tts' | grep -v grep | awk '{r=$1; $1=\"\"; if (match($0,/[^\\/ ]+\\.gguf/)) m=substr($0,RSTART,RLENGTH); else m=substr($0,1,70); print int(r/1048576) \"G \" m}' | head -14\nnvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; free -g | sed -n 2p\n",
   "timeout": 200,
   "ts": 1798505645
+ },
+ {
+  "id": "cl-own-1798517063",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; echo REG $(pgrep -fc 'forge.py regress'); tail -n 25 state/s2_regress.log; venv_cascade/bin/python -I -c \"import json,statistics as s,collections as c;d=c.defaultdict(list);[d[r['node']].append(r['sec']) for r in map(json.loads,open('state/node_times.jsonl')) if r['t']>1798515945 and r['src']=='turn'];print({k:(len(v),round(s.median(v),1)) for k,v in d.items()})\"; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; supervisorctl status | grep -E 'cascade|web_server|swarm'",
+  "ts": 1798517063,
+  "timeout": 60
  }
 ]
