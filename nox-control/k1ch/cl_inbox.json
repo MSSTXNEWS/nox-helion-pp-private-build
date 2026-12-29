@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798539596",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; cat > state/s3_bench.py <<'P'\nimport json,time,urllib.request,concurrent.futures as f\nT=[\"историю мостов\",\"устройство вулканов\",\"принципы навигации\",\"жизнь пчёл\",\"выращивание чая\",\"работу маяков\",\"типы облаков\",\"искусство переплёта\",\"строение кристаллов\",\"морские течения\",\"историю бумаги\",\"повадки воронов\"]\ndef one(m,i):\n    b={\"model\":m,\"messages\":[{\"role\":\"user\",\"content\":\"Подробно объясни \"+T[i%12]+\".\"}],\"max_tokens\":200,\"temperature\":0.7,\"ignore_eos\":True,\"chat_template_kwargs\":{\"enable_thinking\":False}}\n    t=time.time()\n    r=json.load(urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",json.dumps(b).encode(),{\"Content-Type\":\"application/json\"}),timeout=300))\n    return r[\"usage\"][\"completion_tokens\"],time.time()-t\ndef run(ms):\n    t=time.time()\n    with f.ThreadPoolExecutor(len(ms)) as p: res=list(p.map(lambda a:one(a[1],a[0]),enumerate(ms)))\n    w=time.time()-t\n    print(ms.count(\"body\"),\"body +\",ms.count(\"cascade3\"),\"nemo | всего %.1f ток/с | стена %.1f с | на запрос %.1f с\"%(sum(r[0] for r in res)/w,w,sum(r[1] for r in res)/len(res)),flush=True)\nfor m in (\"body\",\"cascade3\"):\n    one(m,11)\n    for n in (1,2,4,6): run([m]*n)\nrun([\"body\"]*3+[\"cascade3\"]*3)\nrun([\"body\"]*1+[\"cascade3\"]*1)\nprint(\"END\")\nP\necho regress=$(pgrep -f 'forge.py regress' | wc -l)\nnohup venv_cascade/bin/python state/s3_bench.py > state/s3_bench.log 2>&1 &\necho started\n",
-  "ts": 1798539596,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798539840",
   "type": "sh",
   "cmd": "cat /workspace/nox/state/s3_bench.log | tail -n 20\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nls web/pkg web/pkg/static web/pkg/server | head -60\nvenv_cascade/bin/python -I - <<'P'\nimport base64,zlib,glob\nfs=[\"nox_cascade/services/cascade_live.py\",\"web/pkg/server/web_cascade.py\",\"nox_cascade/services/search.py\",\"web/pkg/server/web_server.py\"]\nfor f in fs:\n    d=open(f,'rb').read(); print(\"@@\"+f+\"@@\"+base64.b64encode(zlib.compress(d,9)).decode())\nP\n",
   "ts": 1798540556,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798540653",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/web\ncat site/rz/src/nox-draft-all.js | head -60\ngrep -rl 'nox-draft-all' site pkg 2>/dev/null | head; grep -n 'api/draft\\|draft' site/rz/src/components/nox-chat.js | cut -c1-160 | head\nls site site/rz; grep -rn 'site/\\|STATIC\\|ROOT *=' pkg/server/web_server.py | cut -c1-150 | head\ngrep -hE '\"(GET|POST) /api/draft' /var/log/nox*.log ../state/go_final/nox_web_server*.log 2>/dev/null | tail -n 3\n",
+  "ts": 1798540653,
   "timeout": 90
  }
 ]
