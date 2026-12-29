@@ -1,26 +1,5 @@
 [
  {
-  "id": "cl-c195-1798499867",
-  "type": "sh",
-  "cmd": "timeout 180 python3 - <<'PY'\nimport json,time,uuid,urllib.request\ncid=\"test-self-\"+uuid.uuid4().hex[:8]; t=time.time(); text=\"\"; marks=[]\nr=urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8091/api/turn\",json.dumps({\"conversation_id\":cid,\"message\":\"Привет, как ты?\"}).encode(),{\"Content-Type\":\"application/json\"}),timeout=170)\nfor l in r:\n    f=json.loads(l)\n    if f.get(\"t\")==\"delta\" and f.get(\"text\"):\n        marks.append((round(time.time()-t,1),len(text))); text+=f[\"text\"]\n    if f.get(\"t\") in (\"done\",\"error\"): break\nprint(\"total\",round(time.time()-t,1),\"len\",len(text),\"marks\",marks[:8])\nprint(text[:900]); print(\"......\"); print(text[-400:])\nPY\n",
-  "timeout": 200,
-  "ts": 1798499867
- },
- {
-  "id": "cl-c196-1798500072",
-  "type": "sh",
-  "cmd": "cat > /tmp/nox_conc.py <<'PY'\nimport json,time,uuid,urllib.request,threading\ndef turn(name,q,delay):\n    time.sleep(delay); t=time.time(); text=\"\"\n    cid=\"test-self-\"+uuid.uuid4().hex[:8]\n    r=urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8091/api/turn\",json.dumps({\"conversation_id\":cid,\"message\":q}).encode(),{\"Content-Type\":\"application/json\"}),timeout=400)\n    for l in r:\n        f=json.loads(l)\n        if f.get(\"t\")==\"delta\": text+=f.get(\"text\") or \"\"\n        if f.get(\"t\") in (\"done\",\"error\"): break\n    d=text.split(\"После глубокого каскада:\")[-1].strip().replace(\"\\n\",\" \")\n    print(name,\"| %.1f с | начало: %s\"%(time.time()-t,d[:200]),flush=True)\na=threading.Thread(target=turn,args=(\"A поезд\",\"Машина проехала 240 км за 3 часа. С какой скоростью она ехала и за сколько проедет 400 км?\",0))\nb=threading.Thread(target=turn,args=(\"B кошки\",\"Назови три породы кошек без длинной шерсти и одну черту каждой.\",5))\na.start(); b.start(); a.join(); b.join(); print(\"КОНЕЦ\")\nPY\nnohup python3 /tmp/nox_conc.py > /tmp/nox_conc.log 2>&1 < /dev/null &\necho ok\n",
-  "timeout": 200,
-  "ts": 1798500072
- },
- {
-  "id": "cl-c197-1798500300",
-  "type": "sh",
-  "cmd": "cat /tmp/nox_conc.log; grep -n -E \"final|memory|mem_|recall|history|soul\" /workspace/nox/nox_cascade/services/cascade_live.py | tail -n 14 | cut -c1-190\n",
-  "timeout": 200,
-  "ts": 1798500300
- },
- {
   "id": "cl-c198-1798503016",
   "type": "sh",
   "cmd": "ps -eo rss,args | grep -E '[l]lama-server' | sed -E 's#/workspace/nox/[^ ]*/##g' | cut -c1-600\nB=$(ps -eo args | grep -E '[l]lama-server' | head -n1 | awk '{print $1}'); $B --version 2>&1 | head -n 3; $B --help 2>&1 | grep -E -- '--spec-type|--cache-reuse|--kv-unified|--slot-save-path|--cache-ram|eagle|--model-draft' | cut -c1-140 | head -n 10\nnvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader\ncurl -s -m 5 -o /dev/null -w 'searxng8888 %{http_code}\\n' http://127.0.0.1:8888/ ; supervisorctl status | grep -iE 'search|searx|swap' | cut -c1-90\n",
@@ -68,5 +47,26 @@
   "cmd": "cd /workspace/nox\nC=$(find . -path '*/cascade_live.py' -not -path '*/node_modules/*' -not -name '*.bak*' 2>/dev/null | head -3)\necho \"$C\"; sha256sum $C | cut -c1-80\nW=web/pkg/server/web_cascade.py; wc -lc $W $C; sha256sum $W\ngrep -nE '^(def |class |async def )|    def ' $W | cut -c1-90 | head -50\nB=$(find . -name 'nox_bind.py' 2>/dev/null | head -2); echo \"$B\"\nnvidia-smi --query-gpu=driver_version,memory.used --format=csv,noheader\n",
   "timeout": 200,
   "ts": 1798504604
+ },
+ {
+  "id": "cl-c204-1798504687",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; sed -n '1,48p' web/pkg/server/web_cascade.py\n",
+  "timeout": 200,
+  "ts": 1798504687
+ },
+ {
+  "id": "cl-c205-1798504687",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; sed -n '49,143p' web/pkg/server/web_cascade.py\n",
+  "timeout": 200,
+  "ts": 1798504687
+ },
+ {
+  "id": "cl-c206-1798504687",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; cat nox_cascade/services/nox_bind.py | head -80; wc -c nox_cascade/services/nox_bind.py\ngrep -rlE 'api/prefill' web --include=*.js --include=*.html --include=*.ts --include=*.py | grep -v node_modules | head\n",
+  "timeout": 200,
+  "ts": 1798504687
  }
 ]
