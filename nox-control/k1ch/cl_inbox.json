@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798544589",
-  "type": "sh",
-  "cmd": "nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\nt(){ curl -s -o /dev/null -m 70 -w \"$1 http=%{http_code} %{time_total}s\\n\" 127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d \"{\\\"model\\\":\\\"$1\\\",\\\"max_tokens\\\":1,\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"ok\\\"}]}\"; }\nt cascade3; t tpro; t tpro; t cascade3; t cascade3\nnvidia-smi --query-gpu=memory.used --format=csv,noheader\n",
-  "ts": 1798544589,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798544700",
   "type": "sh",
   "cmd": "q(){ curl -s -o /dev/null -m 60 -w \"$1 %{time_total}s\\n\" 127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d \"{\\\"model\\\":\\\"$1\\\",\\\"max_tokens\\\":1,\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"ok\\\"}]}\"; }\nm(){ nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p u; do echo \"$u $(ps -o args= -p $p | grep -oE '[a-z0-9_]+\\.gguf')\"; done; }\nfree -g; df -h /dev/shm | tail -1; du -sh /dev/shm/* 2>/dev/null | sort -h | tail -6\nq tpro; m; q cascade3; m\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/stage/vortex && rm -f xfer.key xfer.crt v.tgz p1.bin; ls; ls -l /workspace/nox/state/cascade_live /workspace/nox/state/web_cascade.on | awk '{print $NF}'\n",
   "ts": 1798576487,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798576692",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; supervisorctl status nox_cascade nox_web_server nox_cascade_swap\ndate +%T; ls -l --time-style=+%T nox_cascade/services/{cascade_live,search}.py web/pkg/server/web_cascade.py | awk '{print $6,$7}'\nfor s in nox_cascade nox_web_server; do p=$(supervisorctl pid $s); echo \"== $s pid=$p since $(ps -o lstart= -p $p | awk '{print $4}')\"; f=$(ls -t /var/log/portal/$s*.log /var/log/supervisor/$s* logs/$s* 2>/dev/null | head -1); echo $f; grep -niE 'traceback|error|predraft' $f 2>/dev/null | tail -8 | cut -c1-200; done\nls -lt --time-style=+%T state/drafts | head -5; tail -3 state/t1_cascade_trace.jsonl | cut -c1-300\nls -t eval tools 2>/dev/null | grep -iE 'bench|ttft|accept|chat' | head\n",
+  "ts": 1798576692,
   "timeout": 90
  }
 ]
