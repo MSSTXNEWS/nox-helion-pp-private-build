@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798540453",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ngrep -rl 'api/draft' web --include=*.js --include=*.html --include=*.ts --include=*.tsx --include=*.py 2>/dev/null | grep -v vendor | head\nvenv_cascade/bin/python -I - <<'P'\nimport json,collections as c\nR=[json.loads(l) for l in open('state/node_times.jsonl')]\np=[r for r in R if r['src']=='predraft']\nprint(\"predraft records\",len(p),c.Counter(r['node'] for r in p).most_common(), \"last t\", p[-1]['t'] if p else None, \"now last\", R[-1]['t'])\nP\ngrep -c '/api/draft' /var/log/nox*web* state/go_final/*web*.log 2>/dev/null | head\n",
-  "ts": 1798540453,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798540556",
   "type": "sh",
   "cmd": "cd /workspace/nox\nls web/pkg web/pkg/static web/pkg/server | head -60\nvenv_cascade/bin/python -I - <<'P'\nimport base64,zlib,glob\nfs=[\"nox_cascade/services/cascade_live.py\",\"web/pkg/server/web_cascade.py\",\"nox_cascade/services/search.py\",\"web/pkg/server/web_server.py\"]\nfor f in fs:\n    d=open(f,'rb').read(); print(\"@@\"+f+\"@@\"+base64.b64encode(zlib.compress(d,9)).decode())\nP\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "timeout 40 rclone lsf gdrive: --drive-root-folder-id 1Rr-FeM52Uv5II0O0W2Q2cE9IkNzw-2Fr 2>&1 | head -20; echo ---; rclone config show gdrive 2>/dev/null | grep -E '^(type|scope|root_folder_id|team_drive)'\n",
   "ts": 1798542071,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798543447",
+  "type": "sh",
+  "cmd": "df -h /workspace | tail -1; nproc; free -g | sed -n 2p; which aria2c uv git\nls /workspace/nox /workspace/nox/ready /workspace/nox/features/web/vendor 2>/dev/null | tr '\\n' ' '; echo\n/workspace/nox/venv_cascade/bin/python -V\nfor v in /workspace/nox/venv*; do echo \"$v $(ls $v/lib/python*/site-packages | grep -c dist-info)\"; done\nls /workspace/nox/venv*/lib/python*/site-packages /venv/main/lib/python*/site-packages | grep dist-info | sed 's/-[0-9].*//' | sort -u | tr '\\n' ' '\n",
+  "ts": 1798543447,
   "timeout": 90
  }
 ]
