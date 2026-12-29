@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798540235",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; sed -n '165,200p' nox_cascade/services/cascade_live.py; echo ----; sed -n '104,150p' web/pkg/server/web_cascade.py | cut -c1-220; echo ----; grep -c . nox_cascade/services/cascade_live.py; sha256sum nox_cascade/services/cascade_live.py\n",
-  "ts": 1798540235,
-  "timeout": 90
- },
- {
   "id": "cl-web-1798540295",
   "type": "sh",
   "cmd": "cd /workspace/nox\ngit -C state/lanes_repo fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk\ngit -C state/lanes_repo show refs/remotes/cl/apk:server/k1_rz_apps.sh > state/k1_rz_apps.sh && bash state/k1_rz_apps.sh; echo \"deploy_rc=$?\"\nfor u in src/ai.js data/sitemap.json apps/studio/index.html; do curl -s -o /dev/null -w \"$u %{http_code} %{size_download}\\n\" http://127.0.0.1:8091/web/rz/$u; done\ncurl -s -N -m 90 -w '\\nturn=%{http_code} %{time_total}s\\n' -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{\"conversation_id\":\"qa-web-2912\",\"message\":\"Как образуется радуга? Два предложения.\",\"mode\":\"auto\",\"length\":\"normal\"}' | tail -c 1800\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "S=/workspace/nox/stage/vortex; mkdir -p $S && cd $S\ntimeout 50 rclone copy k1drive: $S --drive-root-folder-id 1Rr-FeM52Uv5II0O0W2Q2cE9IkNzw-2Fr --include 'vx_*' ; echo rc=$?\nfor n in cascade_live.py web_cascade.py search.py apply.sh; do [ -f vx_$n ] && mv -f vx_$n $n; done\nsha256sum *.py apply.sh | cut -c1-16,65-\n/workspace/nox/venv_cascade/bin/python - <<'P'\nimport py_compile,tempfile,importlib.util\nfor f in ('cascade_live.py','web_cascade.py','search.py'):\n    py_compile.compile(f,cfile=tempfile.mktemp(),doraise=True)\ns=importlib.util.spec_from_file_location('cl_stage','cascade_live.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\nprint('compile ok, import ok, nodes',len(m.NODES))\nP\nbash -n apply.sh && echo sh-ok\nsha256sum /workspace/nox/nox_cascade/services/cascade_live.py /workspace/nox/nox_cascade/services/search.py /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-16,65-\nsupervisorctl status 2>/dev/null | grep -iE 'cascade|web' | awk '{print $1,$2}'; ls /workspace/nox/state | grep -E 'cascade_live|web_cascade|predraft'\n",
   "ts": 1798541794,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798541903",
+  "type": "sh",
+  "cmd": "rclone listremotes 2>&1 | head; ls ~/.config/rclone/ 2>/dev/null\n",
+  "ts": 1798541903,
   "timeout": 90
  }
 ]
