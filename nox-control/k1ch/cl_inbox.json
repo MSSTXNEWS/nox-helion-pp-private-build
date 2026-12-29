@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798576830",
-  "type": "sh",
-  "cmd": "date +%T\nps -eo pid,lstart,args | grep -E 'web_server|cascade_(worker|server|live)|nox_cascade/services' | grep -v grep | awk '{print $1,$5,$7,$8,$9,$10}' | cut -c1-160\nls -lt --time-style=+%T /workspace/nox/state/drafts | head -6\nls -t /var/log/portal/ | grep -i nox_ | head -8\n",
-  "ts": 1798576830,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798576953",
   "type": "sh",
   "cmd": "cd /workspace/nox/web/pkg/server\ntimeout 20 supervisorctl status nox_cascade nox_web_server\ngrep -nE \"/api/(draft|prefill|chat|send|stream|message|conversation)|prefill\\(|valid_id|def _incognito|web_auth_off|chat_guest\" web_server.py web_cascade.py | head -30 | cut -c1-200\nls /workspace/nox/state/web_auth_off /workspace/nox/state/chat_guest.on 2>&1\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nls; grep -nE \"APPENDIX\" -B2 -A2 robots.py 2>/dev/null | head -40 | cut -c1-220\ngrep -n \"def clean_data\" -A22 gates.py | cut -c1-200\ngrep -nE \"predraft|def head|head_for|class Models|def retriever|build_agent|make_retriever|SEARCH\" cascade_worker.py | head -20 | cut -c1-200\ncat /workspace/nox/state/search_rounds 2>/dev/null\n",
   "ts": 1798580644,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798580757",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"def appendix\" -B3 -A40 robots.py | cut -c1-200; sed -n 295,320p robots.py | cut -c1-200\n",
+  "ts": 1798580757,
   "timeout": 90
  }
 ]
