@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798541211",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services && timeout 30 python3 -c \"\nimport base64,zlib,os\nfor f in ['cascade_worker.py','gates.py','advisors.py']:\n    if os.path.exists(f): print('@@'+f+'@@'+base64.b64encode(zlib.compress(open(f,'rb').read(),9)).decode())\n\"\n",
-  "ts": 1798541211,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798541350",
   "type": "sh",
   "cmd": "mkdir -p /workspace/nox/ready/vortex && cd /workspace/nox/ready/vortex\nfor r in livekit/agents jacklishufan/PredGen SqueezeAILab/LLMCompiler; do d=$(basename $r); [ -d $d ] || timeout 60 git clone -q --depth 1 https://github.com/$r.git $d; echo \"$d rc=$? files=$(find $d -type f 2>/dev/null | wc -l) head=$(git -C $d rev-parse --short HEAD 2>/dev/null)\"; done; du -sh .\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/ready/full; cat run.log; grep -c ' OK ' status.txt; grep -E 'FAIL|STOP' status.txt | head -30; tail -5 err.log; du -sh .; df -h /workspace | tail -1; pgrep -af 'bash run.sh' | head -2\n",
   "ts": 1798543755,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798544270",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/ready/full; grep DONE run.log; echo ok=$(grep -c ' OK ' status.txt); grep -E '^(pip|import|git|npm) FAIL|STOP' status.txt; grep -iE '^ *(error|×|╰|Caused|.*because)' err.log | sort | uniq -c | head -30; grep -E 'Error:' err.log | sort | uniq -c | head -15; du -sh .; df -h /workspace | tail -1\n",
+  "ts": 1798544270,
   "timeout": 90
  }
 ]
