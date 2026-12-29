@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c220-1798505525",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/state/life; ls -l --time-style=+%m-%d_%H:%M inner_stream.jsonl vital_pulse.json self_model.json | awk '{print $6,$7}'\ncrontab -l 2>/dev/null | grep -iE 'life|soul|self|pulse|triad' | cut -c1-170 | head -8\ngrep -rlE 'inner_stream|vital_pulse' /workspace/nox --include=*.py --include=*.sh 2>/dev/null | grep -vE 'bak|test|venv|staging' | head -8\n",
-  "timeout": 200,
-  "ts": 1798505525
- },
- {
   "id": "cl-c216-1798505645",
   "type": "sh",
   "cmd": "curl -s -m 8 127.0.0.1:8190/v1/models | python3 -c 'import sys,json;print(\", \".join(m[\"id\"] for m in json.load(sys.stdin)[\"data\"]))'\ncurl -s -m 8 127.0.0.1:8190/running | head -c 600; echo\nps -eo rss,args | grep -E 'llama-server|embed|rerank|guard|whisper|piper|tts' | grep -v grep | awk '{r=$1; $1=\"\"; if (match($0,/[^\\/ ]+\\.gguf/)) m=substr($0,RSTART,RLENGTH); else m=substr($0,1,70); print int(r/1048576) \"G \" m}' | head -14\nnvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; free -g | sed -n 2p\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox; sed -n '35,70p' own/forge/forge.py | cut -c1-260\n",
   "ts": 1798518493,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798518588",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; cat > state/s2_three.py <<'P'\nimport sys,json; sys.path.insert(0,\"own/forge\"); import forge\nfor i in (0,4,9):\n    q,want=forge.TASKS[i]; t=forge.chat(q,i)\n    print(json.dumps({\"i\":i+1,\"q\":q,\"want\":want,\"graded\":forge.final(t),\"len\":len(t),\"head\":t[:250],\"tail\":t[-350:]},ensure_ascii=False),flush=True)\nP\nNOX_ROOT=/workspace/nox nohup venv_cascade/bin/python state/s2_three.py > state/s2_three.log 2>&1 &\necho started\n",
+  "ts": 1798518588,
   "timeout": 90
  }
 ]
