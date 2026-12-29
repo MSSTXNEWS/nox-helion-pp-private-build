@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c208-1798504779",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services; sed -n '80,130p' nox_bind.py; grep -nE 'Draft|prefill' ../../web/pkg/webroot/*.html | head -5 | cut -c1-200\n",
-  "timeout": 200,
-  "ts": 1798504779
- },
- {
   "id": "cl-c209-1798504845",
   "type": "sh",
   "cmd": "cd /workspace/nox 2>/dev/null; grep -rIilE 'ускорен|ускорит|speedup|latency' --include=*.md --include=*.txt --include=*.json --include=*.tsv --include=*.csv . 2>/dev/null | grep -vE 'models/|node_modules|venv|site-packages|llama\\.cpp|/repos?/|/vendor|/src_ro|drafts|\\.git/' | head -200 > /tmp/acc_files.txt; wc -l < /tmp/acc_files.txt\nwhile read f; do printf '%s %s\\n' \"$(grep -IciE 'ускор|speedup|latency' \"$f\")\" \"$f\"; done < /tmp/acc_files.txt | sort -rn | head -30 | cut -c1-150\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox; grep -n -A14 'def supercontext' nox_cascade/services/core.py | cut -c1-170 | head -30\n",
   "timeout": 200,
   "ts": 1798505345
+ },
+ {
+  "id": "cl-c218-1798505433",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services; grep -n 'import.* as w\\b\\|^    w = \\|w = ' cascade_live.py | head -3; f=$(grep -l 'def supercontext' *.py | head -1); echo $f; grep -n -A14 'def supercontext' $f | cut -c1-170 | head -26\n",
+  "timeout": 200,
+  "ts": 1798505433
  }
 ]
