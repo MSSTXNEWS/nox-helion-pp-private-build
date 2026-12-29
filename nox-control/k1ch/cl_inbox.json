@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798518588",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; cat > state/s2_three.py <<'P'\nimport sys,json; sys.path.insert(0,\"own/forge\"); import forge\nfor i in (0,4,9):\n    q,want=forge.TASKS[i]; t=forge.chat(q,i)\n    print(json.dumps({\"i\":i+1,\"q\":q,\"want\":want,\"graded\":forge.final(t),\"len\":len(t),\"head\":t[:250],\"tail\":t[-350:]},ensure_ascii=False),flush=True)\nP\nNOX_ROOT=/workspace/nox nohup venv_cascade/bin/python state/s2_three.py > state/s2_three.log 2>&1 &\necho started\n",
-  "ts": 1798518588,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798518992",
   "type": "sh",
   "cmd": "cat /workspace/nox/state/s2_three.log | cut -c1-900\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services; sed -n '10,15p;24,32p;60,164p' cascade_live.py | cut -c1-190\ngrep -rhoE '(predraft|/api/draft|/api/typing)[^,;]{0,80}' /workspace/nox/web/pkg/server/*.py /workspace/nox/web/pkg/static/*.js 2>/dev/null | head; grep -rnE 'draft|typing|oninput|debounce' /workspace/nox/web/pkg/*/*.js 2>/dev/null | cut -c1-150 | head -12\n",
   "ts": 1798540361,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798540453",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ngrep -rl 'api/draft' web --include=*.js --include=*.html --include=*.ts --include=*.tsx --include=*.py 2>/dev/null | grep -v vendor | head\nvenv_cascade/bin/python -I - <<'P'\nimport json,collections as c\nR=[json.loads(l) for l in open('state/node_times.jsonl')]\np=[r for r in R if r['src']=='predraft']\nprint(\"predraft records\",len(p),c.Counter(r['node'] for r in p).most_common(), \"last t\", p[-1]['t'] if p else None, \"now last\", R[-1]['t'])\nP\ngrep -c '/api/draft' /var/log/nox*web* state/go_final/*web*.log 2>/dev/null | head\n",
+  "ts": 1798540453,
   "timeout": 90
  }
 ]
