@@ -1,19 +1,5 @@
 [
  {
-  "id": "cl-own-1798518403",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ngrep -nE 'def (grade|score|extract|regress|ask|chat)|re\\.(findall|search)|got *=|\"got\"' own/forge/forge.py | cut -c1-200\npython3 -c 'import json;r=json.loads(open(\"own/forge/regress.jsonl\").read().strip().split(\"\\n\")[-1])\nfor x in r[\"rows\"]:\n    if not x[\"ok\"]: print(json.dumps(x,ensure_ascii=False)[:700])\nprint(sorted(r))'\n",
-  "ts": 1798518403,
-  "timeout": 90
- },
- {
-  "id": "cl-own-1798518493",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; sed -n '35,70p' own/forge/forge.py | cut -c1-260\n",
-  "ts": 1798518493,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798518588",
   "type": "sh",
   "cmd": "cd /workspace/nox; cat > state/s2_three.py <<'P'\nimport sys,json; sys.path.insert(0,\"own/forge\"); import forge\nfor i in (0,4,9):\n    q,want=forge.TASKS[i]; t=forge.chat(q,i)\n    print(json.dumps({\"i\":i+1,\"q\":q,\"want\":want,\"graded\":forge.final(t),\"len\":len(t),\"head\":t[:250],\"tail\":t[-350:]},ensure_ascii=False),flush=True)\nP\nNOX_ROOT=/workspace/nox nohup venv_cascade/bin/python state/s2_three.py > state/s2_three.log 2>&1 &\necho started\n",
@@ -75,5 +61,12 @@
   "cmd": "cd /workspace/nox\ngit -C state/lanes_repo fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk\ngit -C state/lanes_repo show refs/remotes/cl/apk:server/k1_rz_apps.sh > state/k1_rz_apps.sh && bash state/k1_rz_apps.sh; echo \"deploy_rc=$?\"\nfor u in src/ai.js data/sitemap.json apps/studio/index.html; do curl -s -o /dev/null -w \"$u %{http_code} %{size_download}\\n\" http://127.0.0.1:8091/web/rz/$u; done\ncurl -s -N -m 90 -w '\\nturn=%{http_code} %{time_total}s\\n' -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{\"conversation_id\":\"qa-web-2912\",\"message\":\"Как образуется радуга? Два предложения.\",\"mode\":\"auto\",\"length\":\"normal\"}' | tail -c 1800\n",
   "ts": 1798540295,
   "timeout": 300
+ },
+ {
+  "id": "cl-own-1798540361",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services; sed -n '10,15p;24,32p;60,164p' cascade_live.py | cut -c1-190\ngrep -rhoE '(predraft|/api/draft|/api/typing)[^,;]{0,80}' /workspace/nox/web/pkg/server/*.py /workspace/nox/web/pkg/static/*.js 2>/dev/null | head; grep -rnE 'draft|typing|oninput|debounce' /workspace/nox/web/pkg/*/*.js 2>/dev/null | cut -c1-150 | head -12\n",
+  "ts": 1798540361,
+  "timeout": 90
  }
 ]
