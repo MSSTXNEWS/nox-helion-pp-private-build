@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798539840",
-  "type": "sh",
-  "cmd": "cat /workspace/nox/state/s3_bench.log | tail -n 20\n",
-  "ts": 1798539840,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798539929",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE '\"(S0|C0|D1|D2|C1|C2|D3|D4|C3)\"|def (run|graph|direct|predraft|_node|node)|\\.wait\\(|\\.result\\(|as_completed|submit\\(|Event\\(|deps|for .* in NODES|ThreadPool' cascade_live.py | cut -c1-230 | head -60\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/web\ncat site/rz/src/nox-draft-all.js | head -60\ngrep -rl 'nox-draft-all' site pkg 2>/dev/null | head; grep -n 'api/draft\\|draft' site/rz/src/components/nox-chat.js | cut -c1-160 | head\nls site site/rz; grep -rn 'site/\\|STATIC\\|ROOT *=' pkg/server/web_server.py | cut -c1-150 | head\ngrep -hE '\"(GET|POST) /api/draft' /var/log/nox*.log ../state/go_final/nox_web_server*.log 2>/dev/null | tail -n 3\n",
   "ts": 1798540653,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798540755",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/web\ncat pkg/server/nox_draft_route.py | head -70\necho ---; grep -rl 'nox-draft-all' site --include=*.html | head; grep -rl 'nox-draft-all' site --include=*.js | head\nL=$(grep -h -A10 'program:nox_web_server' /etc/supervisor/conf.d/*.conf | grep -m1 stdout_logfile= | cut -d= -f2); echo log=$L; grep -c 'api/draft' $L; grep -cE 'api/turn' $L; grep -m3 'predraft\\|draft:' $L\n",
+  "ts": 1798540755,
   "timeout": 90
  }
 ]
