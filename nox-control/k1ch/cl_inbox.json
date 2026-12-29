@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798577573",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/state\nls -t | head -8; f=$(ls -t | grep -iE 'timing|trace' | head -1); echo == $f; tail -40 $f | cut -c1-200\npython3 - <<'P'\nimport glob,json,os\nfor f in sorted(glob.glob('/workspace/nox/**/speedtest-*',recursive=False)+glob.glob('/workspace/nox/state/*/*speedtest-*')+glob.glob('/workspace/nox/state/*/*/*speedtest-*'),key=os.path.getmtime)[-2:]:\n    print(f); m=json.load(open(f))[\"messages\"]; t=m[-1][\"content\"]; print(len(t)); print(t[:300]); print('...',t[-900:])\nP\n",
-  "ts": 1798577573,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798577689",
   "type": "sh",
   "cmd": "cd /workspace/nox/state\nls -l --time-style=+%T node_times.jsonl 2>&1 | awk '{print $6,$7}'\nawk -F'\"t\": ' '{split($2,a,\",\"); if (a[1]>=1798577190) print $0}' node_times.jsonl 2>/dev/null | sed 's/\"ref\": \"[^\"]*\"//; s/\"t\": 179857//' | head -60\nls -t . drafts | head -4; grep -l speedtest-a-1798577195 */*.json */*/*.json 2>/dev/null | head -3\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "mkdir -p /workspace/nox/stage/speed3 && cd /workspace/nox/stage/speed3 && umask 077 && openssl req -x509 -newkey rsa:3072 -nodes -days 2 -subj /CN=k1xfer -keyout xfer.key -out xfer.crt 2>/dev/null && cat xfer.crt\n",
   "ts": 1798581169,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798581418",
+  "type": "sh",
+  "cmd": "cat /workspace/nox/stage/speed3/xfer.crt; head -c 90000 /dev/zero | tr '\\0' x\n",
+  "ts": 1798581418,
   "timeout": 90
  }
 ]
