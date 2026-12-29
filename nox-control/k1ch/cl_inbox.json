@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798517168",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nfor m in cascade3 BODY body; do echo \"== $m\"; curl -s -m 5 127.0.0.1:8190/upstream/$m/slots | python3 -c 'import sys,json\ntry:\n    d=json.load(sys.stdin); print(\"busy\",sum(1 for s in d if s.get(\"is_processing\")),\"of\",len(d))\nexcept Exception as e: print(\"n/a\")'; done\ngrep -nE 'prio|8190|model|sleep|pause|chat' selfwrite/bin/swarm.py | cut -c1-150 | head -30\n",
-  "ts": 1798517168,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798517257",
   "type": "sh",
   "cmd": "cd /workspace/nox\nfor i in $(seq 1 14); do\n a=\"\"; for m in cascade3 body; do a=\"$a $m=$(curl -s -m 3 127.0.0.1:8190/upstream/$m/slots | python3 -c 'import sys,json\ntry: print(sum(1 for s in json.load(sys.stdin) if s.get(\"is_processing\")))\nexcept Exception: print(\"x\")')\"; done\n echo \"$(date +%T)$a gpu=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits)\"; sleep 4; done\nL=$(ls -t /var/log/portal/*swap*.log /var/log/supervisor/*swap*.log 2>/dev/null | head -1); echo \"log=$L\"; grep -E 'eval time|release:' \"$L\" | tail -n 24 | cut -c1-170\ntail -n 6 state/s2_regress.log\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox; cat > state/s3_bench.py <<'P'\nimport json,time,urllib.request,concurrent.futures as f\nT=[\"историю мостов\",\"устройство вулканов\",\"принципы навигации\",\"жизнь пчёл\",\"выращивание чая\",\"работу маяков\",\"типы облаков\",\"искусство переплёта\",\"строение кристаллов\",\"морские течения\",\"историю бумаги\",\"повадки воронов\"]\ndef one(m,i):\n    b={\"model\":m,\"messages\":[{\"role\":\"user\",\"content\":\"Подробно объясни \"+T[i%12]+\".\"}],\"max_tokens\":200,\"temperature\":0.7,\"ignore_eos\":True,\"chat_template_kwargs\":{\"enable_thinking\":False}}\n    t=time.time()\n    r=json.load(urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/chat/completions\",json.dumps(b).encode(),{\"Content-Type\":\"application/json\"}),timeout=300))\n    return r[\"usage\"][\"completion_tokens\"],time.time()-t\ndef run(ms):\n    t=time.time()\n    with f.ThreadPoolExecutor(len(ms)) as p: res=list(p.map(lambda a:one(a[1],a[0]),enumerate(ms)))\n    w=time.time()-t\n    print(ms.count(\"body\"),\"body +\",ms.count(\"cascade3\"),\"nemo | всего %.1f ток/с | стена %.1f с | на запрос %.1f с\"%(sum(r[0] for r in res)/w,w,sum(r[1] for r in res)/len(res)),flush=True)\nfor m in (\"body\",\"cascade3\"):\n    one(m,11)\n    for n in (1,2,4,6): run([m]*n)\nrun([\"body\"]*3+[\"cascade3\"]*3)\nrun([\"body\"]*1+[\"cascade3\"]*1)\nprint(\"END\")\nP\necho regress=$(pgrep -f 'forge.py regress' | wc -l)\nnohup venv_cascade/bin/python state/s3_bench.py > state/s3_bench.log 2>&1 &\necho started\n",
   "ts": 1798539596,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798539840",
+  "type": "sh",
+  "cmd": "cat /workspace/nox/state/s3_bench.log | tail -n 20\n",
+  "ts": 1798539840,
   "timeout": 90
  }
 ]
