@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798544700",
-  "type": "sh",
-  "cmd": "q(){ curl -s -o /dev/null -m 60 -w \"$1 %{time_total}s\\n\" 127.0.0.1:8190/v1/chat/completions -H 'Content-Type: application/json' -d \"{\\\"model\\\":\\\"$1\\\",\\\"max_tokens\\\":1,\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"ok\\\"}]}\"; }\nm(){ nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p u; do echo \"$u $(ps -o args= -p $p | grep -oE '[a-z0-9_]+\\.gguf')\"; done; }\nfree -g; df -h /dev/shm | tail -1; du -sh /dev/shm/* 2>/dev/null | sort -h | tail -6\nq tpro; m; q cascade3; m\n",
-  "ts": 1798544700,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798544803",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade; cat llama_srv.sh; ls *.py | head -30\ngrep -nE \"[\\\"'](S0|S1|S2|MENTAT|VERIFIER|R0|R1|SEARCH|A1|CRITIC|A2|OMNIS)[\\\"']\" cascade_live.py | head -60\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox; supervisorctl status nox_cascade nox_web_server nox_cascade_swap\ndate +%T; ls -l --time-style=+%T nox_cascade/services/{cascade_live,search}.py web/pkg/server/web_cascade.py | awk '{print $6,$7}'\nfor s in nox_cascade nox_web_server; do p=$(supervisorctl pid $s); echo \"== $s pid=$p since $(ps -o lstart= -p $p | awk '{print $4}')\"; f=$(ls -t /var/log/portal/$s*.log /var/log/supervisor/$s* logs/$s* 2>/dev/null | head -1); echo $f; grep -niE 'traceback|error|predraft' $f 2>/dev/null | tail -8 | cut -c1-200; done\nls -lt --time-style=+%T state/drafts | head -5; tail -3 state/t1_cascade_trace.jsonl | cut -c1-300\nls -t eval tools 2>/dev/null | grep -iE 'bench|ttft|accept|chat' | head\n",
   "ts": 1798576692,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798576830",
+  "type": "sh",
+  "cmd": "date +%T\nps -eo pid,lstart,args | grep -E 'web_server|cascade_(worker|server|live)|nox_cascade/services' | grep -v grep | awk '{print $1,$5,$7,$8,$9,$10}' | cut -c1-160\nls -lt --time-style=+%T /workspace/nox/state/drafts | head -6\nls -t /var/log/portal/ | grep -i nox_ | head -8\n",
+  "ts": 1798576830,
   "timeout": 90
  }
 ]
