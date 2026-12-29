@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-c188-1798499077",
-  "type": "sh",
-  "cmd": "supervisorctl tail -20000 nox_cascade > /tmp/casc.tail 2>&1\necho keen_lines=$(grep -c 'keen-keen' /tmp/casc.tail) bytes=$(wc -c < /tmp/casc.tail)\ngrep -v 'keen-keen' /tmp/casc.tail | grep -E . | tail -n 6 | cut -c1-200\necho ---context; grep -o '.\\{300\\}keen-keen' /tmp/casc.tail | head -n 2 | cut -c1-320\necho ---who; grep -rlI 'keen-keen-keen' /workspace/nox/state 2>/dev/null | head -n 8\n",
-  "timeout": 200,
-  "ts": 1798499077
- },
- {
   "id": "cl-c190-1798499285",
   "type": "sh",
   "cmd": "L=/workspace/nox/state/go_final/nox_cascade.log\ndate -u; ls -l --time-style=+%d_%H:%M $L\ngrep -n -E 'keen-keen' $L | wc -l\ngrep -n -E 'retries exhausted|empty assistant|streak|round=|request|req_id|model=' $L | grep -v keen | tail -n 14 | cut -c1-170\n",
@@ -68,5 +61,12 @@
   "cmd": "ps -eo rss,args | grep -E '[l]lama-server' | sed -E 's#/workspace/nox/[^ ]*/##g' | cut -c1-600\nB=$(ps -eo args | grep -E '[l]lama-server' | head -n1 | awk '{print $1}'); $B --version 2>&1 | head -n 3; $B --help 2>&1 | grep -E -- '--spec-type|--cache-reuse|--kv-unified|--slot-save-path|--cache-ram|eagle|--model-draft' | cut -c1-140 | head -n 10\nnvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader\ncurl -s -m 5 -o /dev/null -w 'searxng8888 %{http_code}\\n' http://127.0.0.1:8888/ ; supervisorctl status | grep -iE 'search|searx|swap' | cut -c1-90\n",
   "timeout": 200,
   "ts": 1798503016
+ },
+ {
+  "id": "cl-c199-1798503278",
+  "type": "sh",
+  "cmd": "curl -s -m 12 'http://127.0.0.1:8888/search?q=black+hole&categories=images&format=json' | python3 -c 'import sys,json;d=json.load(sys.stdin);r=d.get(\"results\",[]);print(\"images\",len(r),sum(1 for x in r if x.get(\"img_src\")))' 2>&1 | tail -n 1\nW=/workspace/nox/web\necho ---render; grep -rlE '<img|marked|markdown' $W --include=*.js --include=*.html --include=*.tsx 2>/dev/null | grep -v node_modules | head -n 8\ngrep -rhoE '.{0,60}(<img|createElement\\(.img.\\)|!\\\\\\[).{0,60}' $W --include=*.js --include=*.html 2>/dev/null | grep -v node_modules | head -n 5 | cut -c1-140\necho ---canon; grep -rniE 'картинк|image' /workspace/nox/web/pkg/server/web_cascade.py | head -n 4 | cut -c1-120\n",
+  "timeout": 200,
+  "ts": 1798503278
  }
 ]
