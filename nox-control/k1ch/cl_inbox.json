@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798580761",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"class .*Models|def retriever|def __init__\\(self, ?llm|make_retriever|build_agent|Models\\(|control=\" cascade_worker.py adapter.py run.py | head -20 | cut -c1-220\nsha256sum robots.py\n",
-  "ts": 1798580761,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798580894",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 120,175p adapter.py | cut -c1-220; sed -n 75,100p research.py | cut -c1-220; grep -n \"class Search\" -B2 -A16 research.py | cut -c1-220\ngrep -nE \"environment|command|directory\" /etc/supervisor/conf.d/*nox_{web,cascade}*.conf 2>/dev/null | cut -c1-200\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cat /workspace/nox/stage/vortex/t.log\ngrep '\"typing\"' /workspace/nox/state/node_times.jsonl | tail -6; tail -12 /workspace/nox/state/node_times.jsonl | cut -c9-110\ngrep -iE \"prefetch\" /var/log/supervisor/*cascade* /workspace/nox/logs/*cascade* 2>/dev/null | tail -3 | cut -c1-200\nmkdir -p /workspace/nox/stage/zor_kit && cd /workspace/nox/stage/zor_kit && umask 077 && openssl req -x509 -newkey rsa:3072 -nodes -days 2 -subj /CN=k1xfer -keyout xfer.key -out xfer.crt 2>/dev/null && cat xfer.crt; head -c 90000 /dev/zero | tr '\\0' x\n",
   "ts": 1798587450,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798587572",
+  "type": "sh",
+  "cmd": "date +%s; cat /workspace/nox/stage/vortex/t.log | cut -c1-400; pgrep -af \"t.py\" | head -3; tail -14 /workspace/nox/state/node_times.jsonl | cut -c7-110\nsupervisorctl status nox_cascade nox_web_server\ngrep -n \"nox_cascade\\b\\|logfile\" /etc/supervisor/conf.d/nox_cascade.conf | head; for f in $(grep -h logfile /etc/supervisor/conf.d/nox_cascade.conf /etc/supervisor/conf.d/nox_web_server.conf | cut -d= -f2); do echo \"== $f\"; grep -iE \"error|Traceback|prefetch|predraft:\" $f | tail -4 | cut -c1-200; done\n",
+  "ts": 1798587572,
   "timeout": 90
  }
 ]
