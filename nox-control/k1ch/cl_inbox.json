@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798591284",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/state\n/venv/main/bin/python3.10 - <<'PY'\nimport sqlite3\nc=sqlite3.connect('file:cascade2.db?mode=ro',uri=True)\nfor (t,s) in c.execute(\"select name,sql from sqlite_master where type='table'\"):\n    cols=[x[1] for x in c.execute(\"pragma table_info(%s)\"%t)]\n    print(t,cols)\n    for col in cols:\n        try:\n            r=c.execute(\"select * from %s where %s='draft_reuse' order by rowid desc limit 10\"%(t,col)).fetchall()\n        except Exception: continue\n        for x in r: print(' ',str(x)[:220])\nPY\n",
-  "ts": 1798591284,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798591396",
   "type": "sh",
   "cmd": "cd /workspace/nox/state\n/venv/main/bin/python3.10 - <<'PY'\nimport sqlite3\nc=sqlite3.connect('file:cascade2.db?mode=ro',uri=True)\nfor n,v in c.execute(\"select n,v from log where v like '%draft_reuse%' order by n desc limit 8\"): print(n,str(v)[:260])\nPY\nls -t /workspace/nox/nox_cascade/services/store*.py 2>/dev/null; grep -c . node_times.jsonl; tail -40 node_times.jsonl | grep -c predraft\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "supervisorctl status nox_web_server nox_cascade\ncd /workspace/nox/stage/vortex && mv -f t2.log t2.before_p5.log 2>/dev/null; nohup /venv/main/bin/python3.10 t2.py > t2.log 2>&1 &\ncd /workspace/nox/selfwrite; ls . bin | head -30\nsed -n 1,30p bin/swarm.py | cut -c1-160; grep -n \"add_parser\\|argv\\|def serve\\|def add\\|def submit\\|INBOX\\|QUEUE\\|queue\" bin/swarm.py | cut -c1-150 | head -40\ncat /workspace/nox/ready/SUMMARY.json | head -c 900; echo; head -5 /workspace/nox/ready/INSTALL.tsv | cut -c1-160; sed -n 1,20p /workspace/nox/ready/nox_lib_bus.py | cut -c1-150\n",
   "ts": 1798593918,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798594046",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/selfwrite\nsed -n 414,470p bin/swarm.py | cut -c1-200\ncat status.json; echo; ls queue done proposals reports | head -30; tail -n 6 swarm.log | cut -c1-200\nwc -c /workspace/nox/nox_cascade/services/{cascade_live,robots}.py /workspace/nox/web/pkg/server/web_cascade.py\ncat /workspace/nox/stage/vortex/t2.log | tail -c 1500\n",
+  "ts": 1798594046,
   "timeout": 90
  }
 ]
