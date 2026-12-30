@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798590989",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\nwc -l cascade_live.py adapter.py; grep -n \"def \\|^class \\|Thread\\|\\.join\\|Event\\|wait(\" cascade_live.py | cut -c1-150 | head -70\necho \"--- WEB\"\ncd /workspace/nox/web/pkg; grep -n \"predraft\\|prefill\\|draft\" webroot/nox-dc.js | cut -c1-160 | head -30\nfind /workspace/nox -maxdepth 4 \\( -name manifest.json -o -iname \"*zor*\" \\) 2>/dev/null | grep -v node_modules | head -20\n",
-  "ts": 1798590989,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798591166",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n '82,84p;161,189p;194,205p;233,241p;262,290p;319,324p' cascade_live.py | sed 's/^ *//' | cut -c1-170\necho \"--- CALL\"; grep -n \"predraft(\\|head_for(\\|\\.run(\" adapter.py ../../web/pkg/server/web_cascade.py | cut -c1-200\necho \"--- REUSE\"; grep -rhs \"draft_reuse\" /workspace/nox/state/*.jsonl 2>/dev/null | tail -6 | cut -c1-200\nls /workspace/nox/state/*.db /workspace/nox/state/*receipt* 2>/dev/null | head\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services; grep -n \"ошибок нет\" -B8 -A3 robots.py | cut -c1-170\n",
   "ts": 1798592183,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798593825",
+  "type": "sh",
+  "cmd": "supervisorctl status 2>&1 | head -20\ncd /workspace/nox; ls state | grep -vE \"\\.db|jsonl|json\" | tr '\\n' ' '; echo\ntail -3 state/node_times.jsonl | cut -c1-120\nls; ls ready ready/full 2>/dev/null | head -60; du -sh ready 2>/dev/null\nls nox_swarm2* swarm* */swarm2*.py 2>/dev/null | head; grep -h \"command=\" /etc/supervisor/conf.d/*.conf 2>/dev/null | cut -c1-200\n",
+  "ts": 1798593825,
   "timeout": 90
  }
 ]
