@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798660053",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 28,36p cascade_worker.py | cut -c1-200\ngrep -nE \"def guard|def screen|guard\" *.py | grep -vE \"^cascade_worker.py:(2[89]|3)\" | head -20 | cut -c1-190\nsed -n 84,97p run.py | cut -c1-190\nsed -n 157,168p run.py | cut -c1-190\ngrep -nE \"def ask|busy|slot|acquire|chat_active|def lease\" adapter.py | head -20 | cut -c1-180\n",
-  "ts": 1798660053,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798660172",
   "type": "sh",
   "cmd": "cd /workspace/nox\ncurl -s -m 5 127.0.0.1:8190/running | python3 -c 'import sys,json;print([(m.get(\"model\"),m.get(\"state\")) for m in json.load(sys.stdin).get(\"running\",[])])'\nfor i in 1 2; do curl -s -m 60 -o /dev/null -w \"GUARD $i: %{http_code} %{time_total}s\\n\" 127.0.0.1:8190/v1/chat/completions -H 'content-type: application/json' -d '{\"model\":\"GUARD\",\"messages\":[{\"role\":\"user\",\"content\":\"Что такое DFlash и зачем он нужен?\"}],\"max_tokens\":64,\"temperature\":0}'; done\ngrep -A14 -nE \"def check\\b|def check\\(\" nox_cascade/services/gates.py | cut -c1-190\ngrep -A8 -n \"def hold_p0\" nox_cascade/services/floors.py | cut -c1-180\ngrep -rn \"nox/p0_chat_active\\|hold_p0\" nox_cascade/services selfwrite/bin 2>/dev/null | grep -v \"def \" | head | cut -c1-170\ngrep -A12 -n \"def draft_aside\" nox_cascade/services/run.py | cut -c1-180\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ndate +%T\ngrep -E \"supercontext\" ../../state/go_final/nox_cascade.log | tail -8 | cut -c1-260\ngrep -rnE \"remember\\(|\\\"mem:\\\" *\\+|'mem:' *\\+|def recall|ingest\\(\" --include=*.py . | grep -vE \"test_|bak\" | head -20 | cut -c1-190\ngrep -n -A10 \"def remember\" cascade_worker.py | cut -c1-190\ngrep -n -A6 \"class ReadOnly\" cascade_live.py | cut -c1-170\ngrep -nE \"get\\(|def \" $(grep -rl \"class Store\" --include=*.py .. ../../*.py 2>/dev/null | head -1) | head -20 | cut -c1-170\n",
   "ts": 1798666181,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798666310",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ncat > /tmp/nox_rank.py <<'P'\nimport sqlite3,json,collections,time,urllib.request\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=3)\nrows=[json.loads(v) for (v,) in c.execute(\"select v from log order by n desc limit 1500\")]\nf=[r for r in rows if r.get(\"kind\")==\"rank_fallback\"]\nprint(\"rank_fallback\",len(f),\"of\",len(rows))\nfor d,n in collections.Counter(str(r.get(\"detail\"))[:170] for r in f).most_common(4): print(n,d)\ndef post(chars):\n    doc=(\"Память о проекте, ускорении генерации и настройке поиска на сервере. \"*80)[:chars]\n    b={\"model\":\"RERANK\",\"query\":\"Как настроить supervisor на автоперезапуск?\",\"documents\":[doc]*40}\n    t=time.time()\n    try: urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/rerank\",json.dumps(b).encode(),{\"content-type\":\"application/json\"}),timeout=60).read(); r=\"ok\"\n    except urllib.error.HTTPError as e: r=\"%s %s\"%(e.code,e.read()[:200])\n    except Exception as e: r=repr(e)[:100]\n    print(\"rerank 40 docs x\",chars,\"->\",r,round(time.time()-t,1),\"s\")\nfor n in (600,1200,2400): post(n)\nP\ntimeout 80 python3 /tmp/nox_rank.py\n",
+  "ts": 1798666310,
   "timeout": 90
  }
 ]
