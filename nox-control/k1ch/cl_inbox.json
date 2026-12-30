@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798635889",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 95,200p adapter.py | cut -c1-200\ngrep -rn \"def supercontext\\|supercontext *=\\|^ROLES\\|ROLES *=\" *.py ../core*.py ../*/core.py 2>/dev/null | cut -c1-260\nsed -n 17,40p gates.py | cut -c1-180\ngrep -n -A14 \"def read_card\" life.py | cut -c1-200\n",
-  "ts": 1798635889,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798636027",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 60,135p memory_worker.py | cut -c1-200\ngrep NOX_STORE /etc/supervisor/conf.d/nox_cascade.conf | grep -o 'NOX_STORE=\"[^\"]*\"\\|NOX_STORE=[^,]*'\nm=$(grep -o 'NOX_STORE=\"\\?[a-z_0-9]*' /etc/supervisor/conf.d/nox_cascade.conf | tr -d '\"' | cut -d= -f2); echo $m; grep -n \"sqlite3.connect\\|check_same_thread\\|class \\|def lock\\|RLock\\|def get\\b\\|def put\\b\\|def receipt\" $m.py | head -30\ngrep -n -A10 \"\\\"A1\\\"\\|'A1'\\|^R *=\" roles.py | head -30\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "date; ls state/vortex_full; supervisorctl status nox_cascade nox_cascade_swap nox_web_server nox_selfheal; curl -s -o /dev/null -w \"web %{http_code}\\n\" --max-time 10 http://127.0.0.1:8091/\ntail -5 selfheal/journal.md 2>&1\nfor f in /var/log/supervisor/nox_cascade*.log logs/nox_cascade*.log /var/log/portal/nox_cascade.log; do [ -f $f ] && { echo \"== $f\"; grep -n \"Traceback\\|Error\\|Exception\" $f | tail -8 | cut -c1-220; }; done\n",
   "ts": 1798648006,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798648126",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nls -l state/vortex_full; grep -c \"def finisher\" nox_cascade/services/cascade_live.py; cat selfheal/expected.txt | tr '\\n' ' '; echo\ntail -3 selfheal/service.log\ntail -c 6000 /var/log/portal/nox_cascade.log 2>/dev/null | grep -iE \"traceback|error|finisher\" | tail -6 | cut -c1-200\nls /var/log/portal/ | grep -i nox | head\nL=llama.new/build/bin/llama-server; $L --version 2>&1 | grep version; $L --help 2>&1 | grep -oE \"checkpoint-min-step|dflash[0-9]*|draft-eagle3\" | sort -u | tr '\\n' ' '; echo\ngrep -nE \"concurrencyLimit\" nox_cascade/run/llama-swap.yaml\ngrep -A1 -E \"^  (cascade3|body):\" nox_cascade/run/llama-swap.yaml | grep cmd | cut -c230-700\n",
+  "ts": 1798648126,
   "timeout": 90
  }
 ]
