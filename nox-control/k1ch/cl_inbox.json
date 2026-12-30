@@ -68,5 +68,12 @@
   "cmd": "ls -la /nox_fix*.sh; sha256sum /nox_fix*.sh; grep -c . /nox_fix.sh\ngrep -n \"\\\"S\\\"\\|tpro\\|T-pro\" /workspace/nox/nox_cascade/services/models*.py /workspace/nox/nox_cascade/services/nox_boost.py /workspace/nox/nox_cascade/services/llama*.py 2>/dev/null | head -12 | cut -c1-200\n",
   "ts": 1798641844,
   "timeout": 90
+ },
+ {
+  "id": "cl-web-1798646543",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ngit -C state/lanes_repo fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk\ngit -C state/lanes_repo show refs/remotes/cl/apk:server/k1_rz_apps.sh > state/k1_rz_apps.sh && bash state/k1_rz_apps.sh; echo \"deploy_rc=$?\"\nfor u in src/ai.js data/sitemap.json apps/studio/index.html; do curl -s -o /dev/null -w \"$u %{http_code} %{size_download}\\n\" http://127.0.0.1:8091/web/rz/$u; done\ncurl -s -N -m 90 -w '\\nturn=%{http_code} %{time_total}s\\n' -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{\"conversation_id\":\"qa-web-2912\",\"message\":\"Как образуется радуга? Два предложения.\",\"mode\":\"auto\",\"length\":\"normal\"}' | tail -c 1800\n",
+  "ts": 1798646543,
+  "timeout": 300
  }
 ]
