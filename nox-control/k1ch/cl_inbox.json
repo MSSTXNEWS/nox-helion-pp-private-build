@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798594908",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/selfwrite/proposals\ncat n1_link_filter/new | grep -v '^\\s*$\\|^\\s*#\\|\"\"\"' \nS=/workspace/nox/nox_cascade/services\nn=$(grep -n \"def appendix\" $S/robots.py | head -1 | cut -d: -f1); sed -n \"$n,$((n+40))p\" $S/robots.py | cut -c1-170\n",
-  "ts": 1798594908,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798595023",
   "type": "sh",
   "cmd": "cd /workspace/nox/selfwrite/proposals\nfor f in n1_vortex_times n1_search_deadline n1_role_ab; do echo \"=== $f\"; grep -v '^\\s*$\\|^\\s*#\\|\"\"\"\\|help=' $f/new | cut -c1-150 | sed 's/^    /\\t/'; done\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nfind /workspace /root -name 'nox_fix*' 2>/dev/null | head -5; echo \"--- backup\"; ls -dt backup/vortex-full-* 2>/dev/null | head -3; ls state/vortex_full 2>&1\nsupervisorctl status | grep -E \"nox_(cascade|web_server|selfheal)\"\necho \"--- expected\"; cat selfheal/expected.txt 2>/dev/null; echo \"--- journal\"; tail -12 selfheal/journal.md 2>/dev/null | cut -c1-200\necho \"--- log\"; supervisorctl tail -6000 nox_cascade | grep -iE \"traceback|error|finisher|predraft|prefetch\" | tail -8 | cut -c1-200\necho \"--- times\"; tail -25 state/node_times.jsonl\ncurl -s -o /dev/null -w \"web %{http_code}\\n\" --max-time 10 http://127.0.0.1:8091/\n",
   "ts": 1798637816,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798639380",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nfind /workspace /root -name 'nox_fix*' 2>/dev/null | head -5; echo \"--- backup\"; ls -dt backup/vortex-full-* 2>/dev/null | head -3; ls state/vortex_full 2>&1\nsupervisorctl status | grep -E \"nox_(cascade|web_server|selfheal)\"\necho \"--- expected\"; cat selfheal/expected.txt 2>/dev/null; echo \"--- journal\"; tail -12 selfheal/journal.md 2>/dev/null | cut -c1-200\necho \"--- log\"; supervisorctl tail -6000 nox_cascade | grep -iE \"traceback|error|finisher|predraft|prefetch\" | tail -8 | cut -c1-200\necho \"--- times\"; tail -25 state/node_times.jsonl\ncurl -s -o /dev/null -w \"web %{http_code}\\n\" --max-time 10 http://127.0.0.1:8091/\n",
+  "ts": 1798639380,
   "timeout": 90
  }
 ]
