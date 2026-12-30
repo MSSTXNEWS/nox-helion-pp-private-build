@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798654026",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ncat /tmp/nox_bench3.txt | cut -c1-600; echo ----; grep -h searchlog state/go_final/nox_cascade.log | tail -14 | cut -c1-300\n",
-  "ts": 1798654026,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798654158",
   "type": "sh",
   "cmd": "cd /workspace/nox\nF=selfwrite/bin/swarm.py\nsed -n '/^def plan(/,+28p' $F | cut -c1-200\nsed -n '/^def serve(/,+45p' $F | grep -nE \"max_minutes|time limit|queue|while|sleep|started|Halt\" | cut -c1-170\nvenv_cascade/bin/python -u $F list 2>&1 | head -20 | cut -c1-200\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nS=nox_cascade/services\ngrep -A34 -n \"def supercontext\" $S/cascade_worker.py | cut -c1-190\ngrep -nE \"def |timeout\" $S/superctx.py $S/memory*.py $S/life.py 2>/dev/null | grep -nE \"rerank|timeout|def (build|recall|search|super|context)\" | head -30 | cut -c1-180\ngrep -rn -A16 \"def rerank\" $S/*.py | grep -E \"rerank|timeout|url|limit|\\[:\" | head -20 | cut -c1-190\npython3 - <<'P'\nimport json,time,urllib.request\ndef post(p,b):\n    t=time.time()\n    try:\n        urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190\"+p,json.dumps(b).encode(),{\"content-type\":\"application/json\"}),timeout=60).read();r=\"ok\"\n    except Exception as e:r=repr(e)[:80]\n    print(p,b[\"model\"],len(str(b)),r,round(time.time()-t,2),\"s\")\ndoc=\"Память NOX о проекте и ускорителях генерации. \"*25\nfor n in (4,32,128):\n    post(\"/v1/rerank\",{\"model\":\"RERANK\",\"query\":\"Что такое DFlash\",\"documents\":[doc]*n})\npost(\"/v1/embeddings\",{\"model\":\"EMBED\",\"input\":[\"Что такое DFlash\"]})\nP\ngrep -cE \"rerank: Timeout\" state/go_final/nox_cascade.log\n",
   "ts": 1798660294,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798660418",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n -B2 -A4 \"def supercontext\" cascade_worker.py | cut -c1-190\nsed -n 80,130p memory_worker.py | cut -c1-200\n",
+  "ts": 1798660418,
   "timeout": 90
  }
 ]
