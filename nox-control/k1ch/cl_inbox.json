@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798659546",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ndate +%T; supervisorctl status | grep -E \"nox_(cascade|web_server|selfheal|swarm2|searxng)\" | cut -c1-90\nls state | grep -E \"vortex_full|cascade.on|prefetch_off|skip_prelim|critic|pin_slots\" | tr '\\n' ' '; echo\nS=nox_cascade/services\ngrep -nE \"def |RUN_IN|\\.join\\(|preliminary|PRELIM|sleep\\(|\\.take\\(|def poll|run\\(models|cascade_live\\.run|build\\(\\)\" $S/cascade_worker.py | head -70 | cut -c1-190\ngrep -nE \"build\\(\\)|def build|finisher|cascade_worker\\.|w\\.main|serve\" $S/adapter.py | head -20 | cut -c1-160\n",
-  "ts": 1798659546,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798659680",
   "type": "sh",
   "cmd": "cd /workspace/nox\ngrep -rnE \"prefetch_off|cascade_one_model|skip_preliminary|critic_parallel|chat_cascade\\.on|critic_split|pin_slots\" --include=*.py --include=*.sh --include=*.yaml . 2>/dev/null | grep -vE \"backup|/venv|\\.bak\" | head -30 | cut -c1-220\nls -l --time-style=+%m-%d_%T state | grep -E \"prefetch_off|cascade_one|skip_prelim|critic_par|chat_casc|vortex\"\ngrep -E \"searchlog|prefetch|vortex|finisher\" state/go_final/nox_cascade.log | tail -15 | cut -c1-200\nS=nox_cascade/services\nsed -n 96,115p $S/cascade_worker.py | cut -c1-200\ngrep -nE \"def finisher|def predraft|def run\\(|lease|busy|yield|sleep|\\.join|wait\\(\" $S/cascade_live.py | head -40 | cut -c1-180\nsed -n 160,200p $S/adapter.py | cut -c1-200\ntail -5 state/node_times.jsonl | cut -c1-500\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\ngrep -nE \"class Hybrid|def __call__|embed|rerank|timeout|top|\\[:\" nox_cascade/services/memory_rank.py | head -30 | cut -c1-200\ncat > /tmp/nox_mem.py <<'P'\nimport sqlite3,json,time,sys\nsys.path[:0]=[\"/workspace/nox/nox_cascade/services\"]\ncon=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=3)\ntabs=[r[0] for r in con.execute(\"select name from sqlite_master where type='table'\")]\nprint(\"tables\",tabs)\nfor t in tabs:\n    cols=[c[1] for c in con.execute(f\"pragma table_info({t})\")]\n    print(t,cols,con.execute(f\"select count(*) from {t}\").fetchone()[0])\n    if \"k\" in cols or \"key\" in cols:\n        k=\"k\" if \"k\" in cols else \"key\"; v=[c for c in cols if c!=k][0]\n        for layer in (\"LONG\",\"WORKING\",\"TASK\"):\n            r=con.execute(f\"select {v} from {t} where {k}=?\",(\"mem:\"+layer,)).fetchone()\n            if r:\n                items=json.loads(r[0]); live=[i for i in items if not i.get(\"valid_to\")]\n                print(layer,\"items\",len(items),\"live\",len(live),\"chars\",sum(len(i.get(\"text\",\"\")) for i in live))\nP\ntimeout 30 python3 /tmp/nox_mem.py\n",
   "ts": 1798660649,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798660769",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade\nS=services\ngrep -rn \"supercontext(\" $S/*.py server_draft/*.py | grep -v \"def \\|test_\" | cut -c1-190\nsed -n 457,492p $S/cascade_live.py | cut -c1-200\ngrep -rn \"predraft(\\|head_for(\" server_draft/*.py $S/cascade_live.py | cut -c1-190 | head\n",
+  "ts": 1798660769,
   "timeout": 90
  }
 ]
