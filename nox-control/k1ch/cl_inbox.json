@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798590269",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ngrep -a \"speedtest-c\" stage/vortex/t2.log | grep -aE \"total|FAIL\" | cut -c1-260; grep -c END stage/vortex/t2.log\necho \"== tb\"; tail -c 30000 state/web-services.log | grep -aA14 \"Traceback\" | tail -22 | cut -c1-200\necho \"== nodes\"; ls -t state/*timing* state/go_final/*timing* 2>/dev/null | head -3\ngrep -nE \"def timing\" -A7 nox_cascade/services/cascade_live.py | cut -c1-160\n",
-  "ts": 1798590269,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798590381",
   "type": "sh",
   "cmd": "cd /workspace/nox\ngrep -a \"speedtest-c\" stage/vortex/t2.log | grep -aE \"total|FAIL\" | cut -c1-200; grep -ac END stage/vortex/t2.log; pgrep -f \"t2.py\" | wc -l\necho \"== nodes\"; python3 - <<'P'\nimport json,time\nL=[json.loads(x) for x in open(\"state/node_times.jsonl\") if x.strip()]\nnow=time.time()\nfor r in [r for r in L if now-r[\"t\"]<720]:\n    print(int(r[\"t\"]-1798589734),r[\"node\"],r[\"sec\"],r[\"src\"],str(r[\"ref\"])[-6:])\nP\necho \"== tb tail\"; grep -aE \"^[A-Za-z]*(Error|Exception)|BrokenPipe|ConnectionReset\" state/web-services.log | tail -5 | cut -c1-200\ncurl -s -m4 127.0.0.1:5800/slots | python3 -c \"import sys,json;print([ (s['id'],s.get('is_processing')) for s in json.load(sys.stdin)])\"\nnvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n '254,269p;290,316p;320,350p' cascade_live.py | cut -c1-200\necho \"--- ADAPTER\"; grep -n \"cascade_live\\|def \\|time()\" adapter.py | cut -c1-160 | head -50\necho \"--- WEB\"; sed -n '95,200p' /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-170\n",
   "ts": 1798591517,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798591647",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/web/pkg/server\nsed -n '201,270p' web_cascade.py | cut -c1-170\ngrep -n \"def ask\\|sleep\\|def result\\|def wait\" -A0 nox_bind.py | cut -c1-160\ngrep -n \"appendix\" -A0 robots.py web_cascade.py ../../../nox_cascade/services/robots.py 2>/dev/null | cut -c1-160\ngrep -n \"sleep(\" /workspace/nox/nox_cascade/services/cascade_worker.py | cut -c1-160 | head\n",
+  "ts": 1798591647,
   "timeout": 90
  }
 ]
