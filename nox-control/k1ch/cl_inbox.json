@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798659931",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nS=nox_cascade/services\nR=$(timeout 10 find . -maxdepth 3 -name run.py -path \"*nox_cascade*\" | grep -v backup | head -1); echo $R\ngrep -nE \"def loop|while |sleep|night|take\\(|\\.get\\(|queue|preempt|warm|consolid\" $R | head -40 | cut -c1-180\npython3 - <<'P'\nimport json,collections\nrows=[json.loads(l) for l in open(\"state/node_times.jsonl\")][-200:]\nbs=collections.OrderedDict()\nfor r in rows:\n    if r[\"ref\"].startswith(\"web-\"): bs.setdefault(r[\"ref\"],[]).append(r)\nfor ref,v in list(bs.items())[-3:]:\n    t0=v[0][\"t\"]\n    print(ref, \" \".join(f'{x[\"node\"]}@{x[\"t\"]-t0}({x[\"sec\"]:.0f})' for x in v))\nP\ngrep -nE \"def direct|def shared|def ask|LOCK|Semaphore|SLOCK|def check|Stale\" $S/cascade_live.py | head -30 | cut -c1-170\nsed -n 325,360p $S/cascade_live.py | cut -c1-200\n",
-  "ts": 1798659931,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798660053",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 28,36p cascade_worker.py | cut -c1-200\ngrep -nE \"def guard|def screen|guard\" *.py | grep -vE \"^cascade_worker.py:(2[89]|3)\" | head -20 | cut -c1-190\nsed -n 84,97p run.py | cut -c1-190\nsed -n 157,168p run.py | cut -c1-190\ngrep -nE \"def ask|busy|slot|acquire|chat_active|def lease\" adapter.py | head -20 | cut -c1-180\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\ndate +%T; ls -l --time-style=+%T nox_cascade/services/memory_worker.py.bak-scdiag /tmp/nox_bench5.txt 2>&1 | cut -c1-120\nsupervisorctl status nox_cascade | cut -c1-90\ngrep -E \"pause=|FAIL|END\" /tmp/nox_bench5.txt 2>/dev/null\ngrep -E \"supercontext\" state/go_final/nox_cascade.log | tail -6 | cut -c1-260\n",
   "ts": 1798661851,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798666181",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\ndate +%T\ngrep -E \"supercontext\" ../../state/go_final/nox_cascade.log | tail -8 | cut -c1-260\ngrep -rnE \"remember\\(|\\\"mem:\\\" *\\+|'mem:' *\\+|def recall|ingest\\(\" --include=*.py . | grep -vE \"test_|bak\" | head -20 | cut -c1-190\ngrep -n -A10 \"def remember\" cascade_worker.py | cut -c1-190\ngrep -n -A6 \"class ReadOnly\" cascade_live.py | cut -c1-170\ngrep -nE \"get\\(|def \" $(grep -rl \"class Store\" --include=*.py .. ../../*.py 2>/dev/null | head -1) | head -20 | cut -c1-170\n",
+  "ts": 1798666181,
   "timeout": 90
  }
 ]
