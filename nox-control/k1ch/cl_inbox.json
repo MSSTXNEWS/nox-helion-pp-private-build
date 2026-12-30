@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798660172",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ncurl -s -m 5 127.0.0.1:8190/running | python3 -c 'import sys,json;print([(m.get(\"model\"),m.get(\"state\")) for m in json.load(sys.stdin).get(\"running\",[])])'\nfor i in 1 2; do curl -s -m 60 -o /dev/null -w \"GUARD $i: %{http_code} %{time_total}s\\n\" 127.0.0.1:8190/v1/chat/completions -H 'content-type: application/json' -d '{\"model\":\"GUARD\",\"messages\":[{\"role\":\"user\",\"content\":\"Что такое DFlash и зачем он нужен?\"}],\"max_tokens\":64,\"temperature\":0}'; done\ngrep -A14 -nE \"def check\\b|def check\\(\" nox_cascade/services/gates.py | cut -c1-190\ngrep -A8 -n \"def hold_p0\" nox_cascade/services/floors.py | cut -c1-180\ngrep -rn \"nox/p0_chat_active\\|hold_p0\" nox_cascade/services selfwrite/bin 2>/dev/null | grep -v \"def \" | head | cut -c1-170\ngrep -A12 -n \"def draft_aside\" nox_cascade/services/run.py | cut -c1-180\n",
-  "ts": 1798660172,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798660294",
   "type": "sh",
   "cmd": "cd /workspace/nox\nS=nox_cascade/services\ngrep -A34 -n \"def supercontext\" $S/cascade_worker.py | cut -c1-190\ngrep -nE \"def |timeout\" $S/superctx.py $S/memory*.py $S/life.py 2>/dev/null | grep -nE \"rerank|timeout|def (build|recall|search|super|context)\" | head -30 | cut -c1-180\ngrep -rn -A16 \"def rerank\" $S/*.py | grep -E \"rerank|timeout|url|limit|\\[:\" | head -20 | cut -c1-190\npython3 - <<'P'\nimport json,time,urllib.request\ndef post(p,b):\n    t=time.time()\n    try:\n        urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190\"+p,json.dumps(b).encode(),{\"content-type\":\"application/json\"}),timeout=60).read();r=\"ok\"\n    except Exception as e:r=repr(e)[:80]\n    print(p,b[\"model\"],len(str(b)),r,round(time.time()-t,2),\"s\")\ndoc=\"Память NOX о проекте и ускорителях генерации. \"*25\nfor n in (4,32,128):\n    post(\"/v1/rerank\",{\"model\":\"RERANK\",\"query\":\"Что такое DFlash\",\"documents\":[doc]*n})\npost(\"/v1/embeddings\",{\"model\":\"EMBED\",\"input\":[\"Что такое DFlash\"]})\nP\ngrep -cE \"rerank: Timeout\" state/go_final/nox_cascade.log\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\ncat > /tmp/nox_rank.py <<'P'\nimport sqlite3,json,collections,time,urllib.request\nc=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=3)\nrows=[json.loads(v) for (v,) in c.execute(\"select v from log order by n desc limit 1500\")]\nf=[r for r in rows if r.get(\"kind\")==\"rank_fallback\"]\nprint(\"rank_fallback\",len(f),\"of\",len(rows))\nfor d,n in collections.Counter(str(r.get(\"detail\"))[:170] for r in f).most_common(4): print(n,d)\ndef post(chars):\n    doc=(\"Память о проекте, ускорении генерации и настройке поиска на сервере. \"*80)[:chars]\n    b={\"model\":\"RERANK\",\"query\":\"Как настроить supervisor на автоперезапуск?\",\"documents\":[doc]*40}\n    t=time.time()\n    try: urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190/v1/rerank\",json.dumps(b).encode(),{\"content-type\":\"application/json\"}),timeout=60).read(); r=\"ok\"\n    except urllib.error.HTTPError as e: r=\"%s %s\"%(e.code,e.read()[:200])\n    except Exception as e: r=repr(e)[:100]\n    print(\"rerank 40 docs x\",chars,\"->\",r,round(time.time()-t,1),\"s\")\nfor n in (600,1200,2400): post(n)\nP\ntimeout 80 python3 /tmp/nox_rank.py\n",
   "ts": 1798666310,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798666447",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 84,110p memory_rank.py\nsed -n 186,198p search.py | cut -c1-200\ncurl -s -m 30 127.0.0.1:8190/v1/rerank -H 'content-type: application/json' -d '{\"model\":\"RERANK\",\"query\":\"столица Франции\",\"documents\":[\"Париж столица Франции\",\"Рецепт борща со свеклой\"]}' | cut -c1-300\necho\ngrep -nE -A4 \"^ *\\\"?rerank\\\"?:|name: *rerank|^ *rerank:\" /workspace/nox/llama*swap*.y*ml /workspace/nox/*/llama*swap*.y*ml 2>/dev/null | cut -c1-220 | head -20\n",
+  "ts": 1798666447,
   "timeout": 90
  }
 ]
