@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798637816",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nfind /workspace /root -name 'nox_fix*' 2>/dev/null | head -5; echo \"--- backup\"; ls -dt backup/vortex-full-* 2>/dev/null | head -3; ls state/vortex_full 2>&1\nsupervisorctl status | grep -E \"nox_(cascade|web_server|selfheal)\"\necho \"--- expected\"; cat selfheal/expected.txt 2>/dev/null; echo \"--- journal\"; tail -12 selfheal/journal.md 2>/dev/null | cut -c1-200\necho \"--- log\"; supervisorctl tail -6000 nox_cascade | grep -iE \"traceback|error|finisher|predraft|prefetch\" | tail -8 | cut -c1-200\necho \"--- times\"; tail -25 state/node_times.jsonl\ncurl -s -o /dev/null -w \"web %{http_code}\\n\" --max-time 10 http://127.0.0.1:8091/\n",
-  "ts": 1798637816,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798639380",
   "type": "sh",
   "cmd": "cd /workspace/nox\nfind /workspace /root -name 'nox_fix*' 2>/dev/null | head -5; echo \"--- backup\"; ls -dt backup/vortex-full-* 2>/dev/null | head -3; ls state/vortex_full 2>&1\nsupervisorctl status | grep -E \"nox_(cascade|web_server|selfheal)\"\necho \"--- expected\"; cat selfheal/expected.txt 2>/dev/null; echo \"--- journal\"; tail -12 selfheal/journal.md 2>/dev/null | cut -c1-200\necho \"--- log\"; supervisorctl tail -6000 nox_cascade | grep -iE \"traceback|error|finisher|predraft|prefetch\" | tail -8 | cut -c1-200\necho \"--- times\"; tail -25 state/node_times.jsonl\ncurl -s -o /dev/null -w \"web %{http_code}\\n\" --max-time 10 http://127.0.0.1:8091/\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nls state | tr '\\n' ' '; echo\ngrep -rliE \"самодопис|selfwrit|self_writ|self-writ|selfcode|self_code|selfdev|self_improve|selfimprove\" --include=*.py --include=*.conf --include=*.json --include=*.yaml . /etc/supervisor/conf.d 2>/dev/null | grep -vE \"venv|node_modules|backup|llama|tools/\" | head -20\nls /etc/supervisor/conf.d | grep -iE \"self|evol|code|swarm|roy|worker|task|dev|forge\" | tr '\\n' ' '; echo\nsupervisorctl status | grep -iE \"self|evol|code|swarm|roy|forge|task|cascade\" | awk '{print $1\":\"$2}' | tr '\\n' ' '; echo\nls | tr '\\n' ' '\n",
   "ts": 1798650767,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798651061",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nls state | tr '\\n' ' '; echo\nls | tr '\\n' ' '; echo\nls /etc/supervisor/conf.d | tr '\\n' ' '; echo\ntimeout 30 grep -liE \"самодопис|selfwrit|self_writ|selfcode|selfdev|selfimprove|self_improve\" nox_cascade/services/*.py services/*.py scripts/*.py web/pkg/server/*.py 2>/dev/null | head -15\nsupervisorctl status | awk '{print $1\":\"$2}' | tr '\\n' ' '\n",
+  "ts": 1798651061,
   "timeout": 90
  }
 ]
