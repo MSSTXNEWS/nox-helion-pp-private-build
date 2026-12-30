@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798651646",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/web/pkg/server\ngrep -nE \"_turn\\(|def _turn|def _conv_post|/send|/turn|\\.run_turn|ID_RE =|new_conversation|def new_conv|CC\\.new\" web_server.py chat_core.py | head -20 | cut -c1-190\nsed -n 995,1013p web_server.py | cut -c1-200\ngrep -n \"ID_RE = \" -A1 chat_core.py\nsed -n '/def handle(raw/,+25p' nox_draft_route.py\n",
-  "ts": 1798651646,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798651792",
   "type": "sh",
   "cmd": "cd /workspace/nox\ncat > /tmp/nox_bench.py <<'PY'\nimport json, time, urllib.request, sys\nW = \"http://127.0.0.1:8091\"\ndef post(path, body, t=900):\n    return urllib.request.urlopen(urllib.request.Request(W + path, json.dumps(body).encode(), {\"Content-Type\": \"application/json\", \"Origin\": W}), timeout=t)\ndef nodes(since):\n    out = []\n    for l in open(\"/workspace/nox/state/node_times.jsonl\"):\n        d = json.loads(l)\n        if d[\"t\"] >= since: out.append(\"%s@%d=%.1f/%s\" % (d[\"node\"], d[\"t\"] - since, d[\"sec\"], d[\"src\"]))\n    return \" \".join(out)\ndef run(tag, q, pause):\n    cid = \"bench-%s-%d\" % (tag, time.time()); t0 = int(time.time())\n    for n in (len(q) // 3, 2 * len(q) // 3, len(q)):\n        r = post(\"/api/draft\", {\"conversation_id\": cid, \"message\": q[:n]}).read()[:120]\n        time.sleep(1.5)\n    print(tag, \"draft reply\", r.decode(\"utf-8\", \"replace\"), flush=True)\n    time.sleep(pause); enter = time.time(); text = \"\"; first = deep = None\n    for line in post(\"/api/turn\", {\"conversation_id\": cid, \"message\": q}):\n        o = json.loads(line)\n        if o.get(\"t\") == \"delta\" and o.get(\"text\"):\n            if first is None: first = time.time() - enter\n            text += o[\"text\"]\n            if deep is None and (\"После глубокого каскада\" in text): deep = time.time() - enter\n        if o.get(\"t\") in (\"done\", \"error\"): break\n    print(tag, \"pause=%ds first_text=%s deep_final=%s done=%.1f chars=%d links=%d\" % (pause, first and round(first, 1), deep and round(deep, 1), time.time() - enter, len(text), text.count(\"http\")), flush=True)\n    print(tag, \"nodes (sec since typing start = duration):\", nodes(t0), flush=True)\n    print(tag, \"tail:\", text[-500:].replace(\"\\n\", \" | \"), flush=True)\ntry:\n    run(\"A\", \"Найди в интернете: что такое спекулятивное декодирование DFlash в llama.cpp и стоит ли включать его на Quadro RTX 8000?\", 90)\nexcept Exception as e: print(\"A FAIL\", repr(e)[:300], flush=True)\ntry:\n    run(\"B\", \"Найди в интернете: чем кэш префикса помогает каскаду из нескольких моделей на одной видеокарте?\", 3)\nexcept Exception as e: print(\"B FAIL\", repr(e)[:300], flush=True)\nprint(\"END\", flush=True)\nPY\nnohup venv_cascade/bin/python -I /tmp/nox_bench.py > /tmp/nox_bench.txt 2>&1 &\nsleep 20; cat /tmp/nox_bench.txt\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nB=$(dirname $(find nox_cascade web tools -name nox_bind.py 2>/dev/null | head -1))\ncat > /tmp/nox_bench3.py <<'PY'\nimport sys, os, json, time\nsys.path[:0] = [\"/workspace/nox/nox_cascade/services\", \"/workspace/nox/\" + sys.argv[1]]\nimport cascade_live as c, nox_bind\ndef nodes(since):\n    out = []\n    for l in open(\"/workspace/nox/state/node_times.jsonl\"):\n        d = json.loads(l)\n        if d[\"t\"] >= since: out.append(\"%s@%d=%.1f/%s\" % (d[\"node\"], d[\"t\"] - since, d[\"sec\"], d[\"src\"][:2]))\n    return \" \".join(out)\ndef run(tag, q, pause):\n    cid = \"bench-%s-%d\" % (tag, time.time()); t0 = int(time.time())\n    for n in (len(q) // 3, 2 * len(q) // 3, len(q)):\n        c.predraft(cid, q[:n]); time.sleep(1.5)\n    for i in range(int(pause)):\n        time.sleep(1)\n    ready = c.ready(q); enter = time.time(); tid = \"web-bench%d\" % time.time()\n    nox_bind.ask(tid, q); seen = 0; final = pre = None\n    while final is None and time.time() - enter < 600:\n        for n, kind, txt in nox_bind.answers(tid, seen):\n            seen = n\n            if kind == \"PRELIMINARY\": pre = pre or time.time() - enter\n            elif kind != \"STAGE\": final = txt\n        time.sleep(0.2)\n    d = time.time() - enter\n    print(tag, \"pause=%ds ready_at_enter=%s prelim=%s final=%.1fs chars=%d links=%d\" % (pause, ready, pre and round(pre, 1), d, len(final or \"\"), (final or \"\").count(\"http\")), flush=True)\n    print(tag, \"nodes:\", nodes(t0), flush=True)\n    print(tag, \"tail:\", (final or \"\")[-400:].replace(\"\\n\", \" | \"), flush=True)\nfor tag, q, pause in ((\"A\", \"Найди в интернете: как работает DFlash в llama.cpp?\", 60),\n                      ):\n    try: run(tag, q, pause)\n    except Exception as e: print(tag, \"FAIL\", repr(e)[:300], flush=True)\nprint(\"END\", flush=True)\nPY\necho \"bind=$B\"\nnohup venv_cascade/bin/python -I /tmp/nox_bench3.py \"$B\" > /tmp/nox_bench3.txt 2>&1 &\nsleep 150; cat /tmp/nox_bench3.txt; grep -h searchlog state/go_final/nox_cascade.log | tail -12 | cut -c1-300\n",
   "ts": 1798653625,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798654026",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ncat /tmp/nox_bench3.txt | cut -c1-600; echo ----; grep -h searchlog state/go_final/nox_cascade.log | tail -14 | cut -c1-300\n",
+  "ts": 1798654026,
   "timeout": 90
  }
 ]
