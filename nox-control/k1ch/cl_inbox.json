@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798639380",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nfind /workspace /root -name 'nox_fix*' 2>/dev/null | head -5; echo \"--- backup\"; ls -dt backup/vortex-full-* 2>/dev/null | head -3; ls state/vortex_full 2>&1\nsupervisorctl status | grep -E \"nox_(cascade|web_server|selfheal)\"\necho \"--- expected\"; cat selfheal/expected.txt 2>/dev/null; echo \"--- journal\"; tail -12 selfheal/journal.md 2>/dev/null | cut -c1-200\necho \"--- log\"; supervisorctl tail -6000 nox_cascade | grep -iE \"traceback|error|finisher|predraft|prefetch\" | tail -8 | cut -c1-200\necho \"--- times\"; tail -25 state/node_times.jsonl\ncurl -s -o /dev/null -w \"web %{http_code}\\n\" --max-time 10 http://127.0.0.1:8091/\n",
-  "ts": 1798639380,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798641721",
   "type": "sh",
   "cmd": "cd /workspace/nox\nls -la /workspace/nox_fix*.sh 2>&1; ls state/vortex_full 2>&1; ls -d backup/vortex-full-* 2>/dev/null | tail -2\necho \"--- board\"; ls; ls selfwrite selfwrite/queue selfwrite/proposals swarm* board* 2>/dev/null | head -60\ngrep -rIil \"доск\\|board\\|idea\\|идея\\|идеи\" selfwrite state own swarm* config 2>/dev/null | grep -v \"node_times\\|\\.log$\\|__pycache__\" | head -30\nfor d in $(find . -maxdepth 4 -name '*.db' -o -maxdepth 4 -name '*.sqlite*' | grep -v \"\\-wal\\|\\-shm\" | head -12); do python3 -I - \"$d\" <<'P'\nimport sqlite3,sys\ntry:\n    c=sqlite3.connect(\"file:%s?mode=ro\"%sys.argv[1],uri=True,timeout=3)\n    print(sys.argv[1],[(t,c.execute('select count(*) from \"%s\"'%t).fetchone()[0],[x[1] for x in c.execute('pragma table_info(\"%s\")'%t)]) for (t,) in c.execute(\"select name from sqlite_master where type='table'\")])\nexcept Exception as e: print(sys.argv[1],repr(e)[:80])\nP\ndone\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nls state | tr '\\n' ' '; echo\nls | tr '\\n' ' '; echo\nls /etc/supervisor/conf.d | tr '\\n' ' '; echo\ntimeout 30 grep -liE \"самодопис|selfwrit|self_writ|selfcode|selfdev|selfimprove|self_improve\" nox_cascade/services/*.py services/*.py scripts/*.py web/pkg/server/*.py 2>/dev/null | head -15\nsupervisorctl status | awk '{print $1\":\"$2}' | tr '\\n' ' '\n",
   "ts": 1798651061,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798651192",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ncat /etc/supervisor/conf.d/nox_swarm2.conf | grep -E \"command|directory|autorestart\"\necho \"== selfwrite\"; ls -lt selfwrite | head -20\nfor f in selfwrite/README* ; do [ -f $f ] && head -c 2500 $f; done\nP=$(grep -m1 ^command /etc/supervisor/conf.d/nox_swarm2.conf | grep -oE \"[^ =]+\\.py\" | head -1); echo \"== $P\"; head -40 \"$P\" | cut -c1-200; grep -nE \"selfwrite|environ|MAX|SLOTS|workers\" \"$P\" | head -30 | cut -c1-180\necho \"== log\"; supervisorctl tail -1500 nox_swarm2 | tail -12 | cut -c1-200\nls state | grep -iE \"swarm|selfw|roy|self_\" | tr '\\n' ' '\n",
+  "ts": 1798651192,
   "timeout": 90
  }
 ]
