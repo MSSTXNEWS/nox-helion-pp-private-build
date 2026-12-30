@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798594046",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/selfwrite\nsed -n 414,470p bin/swarm.py | cut -c1-200\ncat status.json; echo; ls queue done proposals reports | head -30; tail -n 6 swarm.log | cut -c1-200\nwc -c /workspace/nox/nox_cascade/services/{cascade_live,robots}.py /workspace/nox/web/pkg/server/web_cascade.py\ncat /workspace/nox/stage/vortex/t2.log | tail -c 1500\n",
-  "ts": 1798594046,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798594161",
   "type": "sh",
   "cmd": "cd /workspace/nox/selfwrite\ngrep -n 't\\.get(\\|task\\.get(\\|task\\[\\|def run_task\\|def author\\|context\\|def static_check' bin/swarm.py | cut -c1-200 | head -30\nfor r in proposals/*/report.json; do python3 -c \"import json,sys;d=json.load(open('$r'));print('$r'.split('/')[1],d.get('status'),d.get('target'),str(d.get('warnings'))[:80],str(d.get('reason',''))[:120])\"; done\ntail -c 900 /workspace/nox/stage/vortex/t2.log | cut -c1-200\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "f=/workspace/nox/channel/nox_drive_channel.py\ngrep -n 'def \\|FOLDER\\|parent\\|inbox\\|DENY\\|sha256\\|hmac\\|rclone\\|token' $f | cut -c1-170 | head -60\n",
   "ts": 1798635408,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798635542",
+  "type": "sh",
+  "cmd": "cat /workspace/nox/nox_cascade/services/cascade_live.py\n",
+  "ts": 1798635542,
   "timeout": 90
  }
 ]
