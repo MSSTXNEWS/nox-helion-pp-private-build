@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798589730",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/stage/vortex\nsed -n '/^i=str/q;p' t.py | sed 's/time.sleep(20)/time.sleep(pre)/' > t2.py\ncat >> t2.py <<'P'\ni=str(int(time.time()))\ndef warm(cid): \n    print(cid,\"warm\",post(\"/api/prefill\",{\"conversation_id\":cid,\"warm\":True}).read()[:60],flush=True); time.sleep(2)\nfor tag,pre,q in ((\"a\",0,\"Велосипедист проехал 36 км за 2 часа, потом 24 км за 1 час. Какая у него средняя скорость на всём пути?\"),\n                  (\"b\",20,\"Первый насос откачивает воду за 3 часа, второй за 6 часов. За сколько часов они откачают её вместе?\"),\n                  (\"c\",60,\"В магазине цену подняли на 20 процентов, потом снизили на 20 процентов. Как изменилась цена и почему?\")):\n    cid=\"speedtest-\"+tag+\"-\"+i; warm(cid); turn(cid,q,pre); time.sleep(5)\nprint(\"END\",flush=True)\nP\n: > t2.log; nohup python3 t2.py > t2.log 2>&1 &\n",
-  "ts": 1798589730,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798590155",
   "type": "sh",
   "cmd": "cd /workspace/nox; cat stage/vortex/t2.log\necho \"== errors\"; tail -c 20000 state/web-services.log | grep -aE \"warm:|predraft:|prefill:|Traceback\" | tail -6 | cut -c1-200\ntail -c 60000 state/go_final/nox_cascade.log | grep -aE \"Traceback|Error|retrying|giving up\" | tail -5 | cut -c1-200\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/state\n/venv/main/bin/python3.10 - <<'PY'\nimport sqlite3\nc=sqlite3.connect('file:cascade2.db?mode=ro',uri=True)\nfor (t,s) in c.execute(\"select name,sql from sqlite_master where type='table'\"):\n    cols=[x[1] for x in c.execute(\"pragma table_info(%s)\"%t)]\n    print(t,cols)\n    for col in cols:\n        try:\n            r=c.execute(\"select * from %s where %s='draft_reuse' order by rowid desc limit 10\"%(t,col)).fetchall()\n        except Exception: continue\n        for x in r: print(' ',str(x)[:220])\nPY\n",
   "ts": 1798591284,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798591396",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/state\n/venv/main/bin/python3.10 - <<'PY'\nimport sqlite3\nc=sqlite3.connect('file:cascade2.db?mode=ro',uri=True)\nfor n,v in c.execute(\"select n,v from log where v like '%draft_reuse%' order by n desc limit 8\"): print(n,str(v)[:260])\nPY\nls -t /workspace/nox/nox_cascade/services/store*.py 2>/dev/null; grep -c . node_times.jsonl; tail -40 node_times.jsonl | grep -c predraft\n",
+  "ts": 1798591396,
   "timeout": 90
  }
 ]
