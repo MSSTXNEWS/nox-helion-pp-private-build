@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798641844",
-  "type": "sh",
-  "cmd": "ls -la /nox_fix*.sh; sha256sum /nox_fix*.sh; grep -c . /nox_fix.sh\ngrep -n \"\\\"S\\\"\\|tpro\\|T-pro\" /workspace/nox/nox_cascade/services/models*.py /workspace/nox/nox_cascade/services/nox_boost.py /workspace/nox/nox_cascade/services/llama*.py 2>/dev/null | head -12 | cut -c1-200\n",
-  "ts": 1798641844,
-  "timeout": 90
- },
- {
   "id": "cl-web-1798646543",
   "type": "sh",
   "cmd": "cd /workspace/nox\ngit -C state/lanes_repo fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk\ngit -C state/lanes_repo show refs/remotes/cl/apk:server/k1_rz_apps.sh > state/k1_rz_apps.sh && bash state/k1_rz_apps.sh; echo \"deploy_rc=$?\"\nfor u in src/ai.js data/sitemap.json apps/studio/index.html; do curl -s -o /dev/null -w \"$u %{http_code} %{size_download}\\n\" http://127.0.0.1:8091/web/rz/$u; done\ncurl -s -N -m 90 -w '\\nturn=%{http_code} %{time_total}s\\n' -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{\"conversation_id\":\"qa-web-2912\",\"message\":\"Как образуется радуга? Два предложения.\",\"mode\":\"auto\",\"length\":\"normal\"}' | tail -c 1800\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nsed -n '/def main/,$p' selfwrite/bin/swarm.py | grep -nE \"add_parser|add_argument|sub\\.|cmd ==\" | head -30 | cut -c1-170\ncat selfwrite/status.json; echo; ls selfwrite/proposals | tr '\\n' ' '; echo; ls selfwrite/queue selfwrite/done | tr '\\n' ' '; echo\nls selfwrite/done | head -3; f=$(ls -t selfwrite/done/* 2>/dev/null | head -1); [ -f \"$f\" ] && head -c 700 \"$f\"\n",
   "ts": 1798651499,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798651521",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/web/pkg/server\ncat nox_draft_route.py | head -40\ngrep -nE \"CC\\.new|def new_conv|def valid_id|_re\\.|/api/conv\\b|p == \\\"/api/conv|def _chat_new|p == \\\"/api/send|run_turn\" web_server.py chat_core.py | head -20 | cut -c1-170\ngrep -nA4 \"def valid_id\" chat_core.py\nsed -n '/def do_POST/,+14p' web_server.py | cut -c1-170\n",
+  "ts": 1798651521,
   "timeout": 90
  }
 ]
