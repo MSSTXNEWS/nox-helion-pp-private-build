@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798587687",
-  "type": "sh",
-  "cmd": "cat /workspace/nox/stage/vortex/t.log | grep -E \"speedtest-b\" | cut -c1-200\nL=/workspace/nox/state/go_final/nox_cascade.log\ngrep -c \"Failed to parse tool call\" $L; grep -c \"attempt 5 failed\" $L; grep -n \"Failed to parse tool call\" $L | head -1 | cut -c1-80\ngrep -n -B3 \"attempt 1 failed\" $L | tail -5 | cut -c1-250\nP=$(/workspace/nox/venv_cascade/bin/python -c \"import retriever_agent,os;print(os.path.dirname(retriever_agent.__file__))\"); echo $P; ls $P; grep -rnE \"attempt|max_retries|retries|def chat|parse\" $P/*.py | head -20 | cut -c1-200\n",
-  "ts": 1798587687,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798587812",
   "type": "sh",
   "cmd": "D=/workspace/nox/t-search-harness/src/retriever_agent; ls $D/clients; grep -rnE \"attempt|max_retries|retries\" $D/clients $D/config.py $D/agent.py | head -20 | cut -c1-200\nL=/workspace/nox/state/go_final/nox_cascade.log; ls -l $L | cut -c20-80; wc -l < $L; grep -cE \"attempt 5 failed|retries exhausted\" $L\npython3 - <<'P'\nimport json,glob,os\nfs=sorted(glob.glob('/workspace/nox/state/web/web_conv/speedtest-b-1798587423*'))\nfor f in fs:\n    t=json.load(open(f))['messages'][-1]['content']; i=t.find('глубокого каскада'); print(t[i:i+400]); print('2,4' in t)\nP\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"^NODES|^SEARCHES|SETTLE|MAX_RESTARTS *=\" cascade_live.py | cut -c1-200\nsed -n '/^def predraft/,/threading.Thread(target=drive/p' cascade_live.py | sed -n '/def node/,/def drive/p'\n",
   "ts": 1798588836,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798589614",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ndate -u +%T; supervisorctl status nox_cascade nox_web_server nox_swarm2 nox_cascade_swap\necho \"flags:\"; ls state | grep -E \"^(cascade_live|web_cascade.on|typing_off|prefetch_off|flash_off|cascade_one_model|search_rounds|STOP)\" \ncurl -s -m4 127.0.0.1:8190/running | python3 -c \"import sys,json;print([(m['model'],m['state']) for m in json.load(sys.stdin)['running']])\"\nls stage/vortex; head -c 2200 stage/vortex/t.py\n",
+  "ts": 1798589614,
   "timeout": 90
  }
 ]
