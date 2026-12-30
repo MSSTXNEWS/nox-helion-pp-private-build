@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798651192",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ncat /etc/supervisor/conf.d/nox_swarm2.conf | grep -E \"command|directory|autorestart\"\necho \"== selfwrite\"; ls -lt selfwrite | head -20\nfor f in selfwrite/README* ; do [ -f $f ] && head -c 2500 $f; done\nP=$(grep -m1 ^command /etc/supervisor/conf.d/nox_swarm2.conf | grep -oE \"[^ =]+\\.py\" | head -1); echo \"== $P\"; head -40 \"$P\" | cut -c1-200; grep -nE \"selfwrite|environ|MAX|SLOTS|workers\" \"$P\" | head -30 | cut -c1-180\necho \"== log\"; supervisorctl tail -1500 nox_swarm2 | tail -12 | cut -c1-200\nls state | grep -iE \"swarm|selfw|roy|self_\" | tr '\\n' ' '\n",
-  "ts": 1798651192,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798651333",
   "type": "sh",
   "cmd": "cd /workspace/nox/web\ngrep -rnE \"wc.prefill|\\.prefill\\(|/api/prefill|/prefill|run_turn\\(|\\\"/api/chat\\\"|'/api/chat'|/api/chat\" --include=*.py pkg/server 2>/dev/null | grep -v \"def \" | head -15 | cut -c1-200\nls pkg/server | head -30\nls /workspace/nox/state | grep -iE \"web_|vortex|cascade|typing|chat_guest\"\ntail -12 /workspace/nox/state/node_times.jsonl\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nB=$(dirname $(find nox_cascade web tools -name nox_bind.py 2>/dev/null | head -1))\ncat > /tmp/nox_bench2.py <<'PY'\nimport sys, os, json, time\nsys.path[:0] = [\"/workspace/nox/nox_cascade/services\", \"/workspace/nox/\" + sys.argv[1]]\nimport cascade_live as c, nox_bind\ndef nodes(since):\n    out = []\n    for l in open(\"/workspace/nox/state/node_times.jsonl\"):\n        d = json.loads(l)\n        if d[\"t\"] >= since: out.append(\"%s@%d=%.1f/%s\" % (d[\"node\"], d[\"t\"] - since, d[\"sec\"], d[\"src\"][:2]))\n    return \" \".join(out)\ndef run(tag, q, pause):\n    cid = \"bench-%s-%d\" % (tag, time.time()); t0 = int(time.time())\n    for n in (len(q) // 3, 2 * len(q) // 3, len(q)):\n        c.predraft(cid, q[:n]); time.sleep(1.5)\n    for i in range(int(pause)):\n        time.sleep(1)\n    ready = c.ready(q); enter = time.time(); tid = \"web-bench%d\" % time.time()\n    nox_bind.ask(tid, q); seen = 0; final = pre = None\n    while final is None and time.time() - enter < 600:\n        for n, kind, txt in nox_bind.answers(tid, seen):\n            seen = n\n            if kind == \"PRELIMINARY\": pre = pre or time.time() - enter\n            elif kind != \"STAGE\": final = txt\n        time.sleep(0.2)\n    d = time.time() - enter\n    print(tag, \"pause=%ds ready_at_enter=%s prelim=%s final=%.1fs chars=%d links=%d\" % (pause, ready, pre and round(pre, 1), d, len(final or \"\"), (final or \"\").count(\"http\")), flush=True)\n    print(tag, \"nodes:\", nodes(t0), flush=True)\n    print(tag, \"tail:\", (final or \"\")[-400:].replace(\"\\n\", \" | \"), flush=True)\nfor tag, q, pause in ((\"A\", \"Найди в интернете: что такое спекулятивное декодирование DFlash в llama.cpp и стоит ли включать его на Quadro RTX 8000?\", 100),\n                      (\"B\", \"Найди в интернете: чем кэш префикса помогает каскаду из нескольких моделей на одной видеокарте?\", 3)):\n    try: run(tag, q, pause)\n    except Exception as e: print(tag, \"FAIL\", repr(e)[:300], flush=True)\nprint(\"END\", flush=True)\nPY\necho \"bind=$B\"\nnohup venv_cascade/bin/python -I /tmp/nox_bench2.py \"$B\" > /tmp/nox_bench2.txt 2>&1 &\nsleep 30; cat /tmp/nox_bench2.txt\n",
   "ts": 1798652834,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798653079",
+  "type": "sh",
+  "cmd": "cat /tmp/nox_bench2.txt\n",
+  "ts": 1798653079,
   "timeout": 90
  }
 ]
