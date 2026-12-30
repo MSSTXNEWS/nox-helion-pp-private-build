@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798650767",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nls state | tr '\\n' ' '; echo\ngrep -rliE \"самодопис|selfwrit|self_writ|self-writ|selfcode|self_code|selfdev|self_improve|selfimprove\" --include=*.py --include=*.conf --include=*.json --include=*.yaml . /etc/supervisor/conf.d 2>/dev/null | grep -vE \"venv|node_modules|backup|llama|tools/\" | head -20\nls /etc/supervisor/conf.d | grep -iE \"self|evol|code|swarm|roy|worker|task|dev|forge\" | tr '\\n' ' '; echo\nsupervisorctl status | grep -iE \"self|evol|code|swarm|roy|forge|task|cascade\" | awk '{print $1\":\"$2}' | tr '\\n' ' '; echo\nls | tr '\\n' ' '\n",
-  "ts": 1798650767,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798651061",
   "type": "sh",
   "cmd": "cd /workspace/nox\nls state | tr '\\n' ' '; echo\nls | tr '\\n' ' '; echo\nls /etc/supervisor/conf.d | tr '\\n' ' '; echo\ntimeout 30 grep -liE \"самодопис|selfwrit|self_writ|selfcode|selfdev|selfimprove|self_improve\" nox_cascade/services/*.py services/*.py scripts/*.py web/pkg/server/*.py 2>/dev/null | head -15\nsupervisorctl status | awk '{print $1\":\"$2}' | tr '\\n' ' '\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cat /tmp/nox_bench.txt\n",
   "ts": 1798652559,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798652682",
+  "type": "sh",
+  "cmd": "cd /workspace/nox; sed -E \"s/([?#&](token|key|t|auth)=)[^& ]+/\\1***/Ig\" state/WEB_CHAT_URL.txt\n",
+  "ts": 1798652682,
   "timeout": 90
  }
 ]
