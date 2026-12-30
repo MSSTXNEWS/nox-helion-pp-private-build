@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798590155",
-  "type": "sh",
-  "cmd": "cd /workspace/nox; cat stage/vortex/t2.log\necho \"== errors\"; tail -c 20000 state/web-services.log | grep -aE \"warm:|predraft:|prefill:|Traceback\" | tail -6 | cut -c1-200\ntail -c 60000 state/go_final/nox_cascade.log | grep -aE \"Traceback|Error|retrying|giving up\" | tail -5 | cut -c1-200\n",
-  "ts": 1798590155,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798590269",
   "type": "sh",
   "cmd": "cd /workspace/nox\ngrep -a \"speedtest-c\" stage/vortex/t2.log | grep -aE \"total|FAIL\" | cut -c1-260; grep -c END stage/vortex/t2.log\necho \"== tb\"; tail -c 30000 state/web-services.log | grep -aA14 \"Traceback\" | tail -22 | cut -c1-200\necho \"== nodes\"; ls -t state/*timing* state/go_final/*timing* 2>/dev/null | head -3\ngrep -nE \"def timing\" -A7 nox_cascade/services/cascade_live.py | cut -c1-160\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/state\n/venv/main/bin/python3.10 - <<'PY'\nimport sqlite3\nc=sqlite3.connect('file:cascade2.db?mode=ro',uri=True)\nfor n,v in c.execute(\"select n,v from log where v like '%draft_reuse%' order by n desc limit 8\"): print(n,str(v)[:260])\nPY\nls -t /workspace/nox/nox_cascade/services/store*.py 2>/dev/null; grep -c . node_times.jsonl; tail -40 node_times.jsonl | grep -c predraft\n",
   "ts": 1798591396,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798591517",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n '254,269p;290,316p;320,350p' cascade_live.py | cut -c1-200\necho \"--- ADAPTER\"; grep -n \"cascade_live\\|def \\|time()\" adapter.py | cut -c1-160 | head -50\necho \"--- WEB\"; sed -n '95,200p' /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-170\n",
+  "ts": 1798591517,
   "timeout": 90
  }
 ]
