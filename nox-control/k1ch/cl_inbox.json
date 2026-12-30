@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-web-1798646543",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ngit -C state/lanes_repo fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk\ngit -C state/lanes_repo show refs/remotes/cl/apk:server/k1_rz_apps.sh > state/k1_rz_apps.sh && bash state/k1_rz_apps.sh; echo \"deploy_rc=$?\"\nfor u in src/ai.js data/sitemap.json apps/studio/index.html; do curl -s -o /dev/null -w \"$u %{http_code} %{size_download}\\n\" http://127.0.0.1:8091/web/rz/$u; done\ncurl -s -N -m 90 -w '\\nturn=%{http_code} %{time_total}s\\n' -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{\"conversation_id\":\"qa-web-2912\",\"message\":\"Как образуется радуга? Два предложения.\",\"mode\":\"auto\",\"length\":\"normal\"}' | tail -c 1800\n",
-  "ts": 1798646543,
-  "timeout": 300
- },
- {
   "id": "cl-own-1798647634",
   "type": "sh",
   "cmd": "date; ls -d /workspace/nox/state/vortex_full /workspace/nox/backup/vortex-full-* 2>&1; ls /etc/supervisor/conf.d/nox_selfheal.conf 2>&1; supervisorctl status nox_cascade nox_web_server nox_selfheal 2>&1\ngrep -c \"def finisher\" /workspace/nox/nox_cascade/services/cascade_live.py\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/web/pkg/server\ncat nox_draft_route.py | head -40\ngrep -nE \"CC\\.new|def new_conv|def valid_id|_re\\.|/api/conv\\b|p == \\\"/api/conv|def _chat_new|p == \\\"/api/send|run_turn\" web_server.py chat_core.py | head -20 | cut -c1-170\ngrep -nA4 \"def valid_id\" chat_core.py\nsed -n '/def do_POST/,+14p' web_server.py | cut -c1-170\n",
   "ts": 1798651521,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798651646",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/web/pkg/server\ngrep -nE \"_turn\\(|def _turn|def _conv_post|/send|/turn|\\.run_turn|ID_RE =|new_conversation|def new_conv|CC\\.new\" web_server.py chat_core.py | head -20 | cut -c1-190\nsed -n 995,1013p web_server.py | cut -c1-200\ngrep -n \"ID_RE = \" -A1 chat_core.py\nsed -n '/def handle(raw/,+25p' nox_draft_route.py\n",
+  "ts": 1798651646,
   "timeout": 90
  }
 ]
