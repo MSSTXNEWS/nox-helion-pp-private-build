@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798651499",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nsed -n '/def main/,$p' selfwrite/bin/swarm.py | grep -nE \"add_parser|add_argument|sub\\.|cmd ==\" | head -30 | cut -c1-170\ncat selfwrite/status.json; echo; ls selfwrite/proposals | tr '\\n' ' '; echo; ls selfwrite/queue selfwrite/done | tr '\\n' ' '; echo\nls selfwrite/done | head -3; f=$(ls -t selfwrite/done/* 2>/dev/null | head -1); [ -f \"$f\" ] && head -c 700 \"$f\"\n",
-  "ts": 1798651499,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798651521",
   "type": "sh",
   "cmd": "cd /workspace/nox/web/pkg/server\ncat nox_draft_route.py | head -40\ngrep -nE \"CC\\.new|def new_conv|def valid_id|_re\\.|/api/conv\\b|p == \\\"/api/conv|def _chat_new|p == \\\"/api/send|run_turn\" web_server.py chat_core.py | head -20 | cut -c1-170\ngrep -nA4 \"def valid_id\" chat_core.py\nsed -n '/def do_POST/,+14p' web_server.py | cut -c1-170\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nfor f in $(grep -hE \"^(stdout|stderr)_logfile\" /etc/supervisor/conf.d/nox_cascade.conf | cut -d= -f2); do echo \"== $f\"; grep -inE \"robot|search|поиск|finisher|clean|Traceback|Error\" $f | tail -15 | cut -c1-220; done\ngrep -i \"searx\\|search\" /tmp/nox_bench2.txt | head -5\ncat > /tmp/nox_s.py <<'PY'\nimport sys, time\nsys.path[:0] = [\"/workspace/nox/nox_cascade/services\"]\nimport search\nt = time.time()\ntry:\n    r = search.evidence(\"что такое спекулятивное декодирование DFlash в llama.cpp\", \"DFlash llama.cpp speculative decoding\")\n    print(\"evidence %.1fs type=%s len=%d links=%d\" % (time.time() - t, type(r).__name__, len(str(r)), str(r).count(\"http\"))); print(str(r)[:400])\nexcept Exception as e:\n    import traceback; traceback.print_exc()\nPY\ntimeout 60 venv_cascade/bin/python -I /tmp/nox_s.py 2>&1 | tail -20 | cut -c1-200\ncurl -s --max-time 15 \"http://127.0.0.1:8888/search?q=llama.cpp+dflash&format=json\" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(\"searx results\",len(d[\"results\"]),\"unresponsive\",d.get(\"unresponsive_engines\"))' 2>&1 | cut -c1-600\n",
   "ts": 1798653208,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798653346",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ncat > /tmp/nox_d.py <<'PY'\nimport sys, os, time, json\nsys.path[:0] = [\"/workspace/nox/nox_cascade/services\"]\nimport cascade_live as c\nq = \"Найди в интернете: чем кэш префикса помогает каскаду из нескольких моделей на одной видеокарте?\"\nq2 = \"Найди в интернете: что такое спекулятивное декодирование DFlash в llama.cpp и стоит ли включать его на Quadro RTX 8000?\"\nfor x in (q, q2):\n    d = os.path.join(c.CACHE, c.key_of(x))\n    print(d, \"exists\", os.path.isdir(d))\n    if os.path.isdir(d):\n        print(\" \".join(\"%s:%d\" % (f, os.path.getsize(os.path.join(d, f))) for f in sorted(os.listdir(d))))\nPY\nvenv_cascade/bin/python -I /tmp/nox_d.py\ngrep -n \"retriever\\s*=\\|def retriever\\|\\.retriever\" nox_cascade/services/adapter.py nox_cascade/services/cascade_worker.py | head -8 | cut -c1-200\ngrep -n '\"INJECT\"\\|INJECT' nox_cascade/services/adapter.py nox_cascade/services/cascade_worker.py | head -5 | cut -c1-200\n",
+  "ts": 1798653346,
   "timeout": 90
  }
 ]
