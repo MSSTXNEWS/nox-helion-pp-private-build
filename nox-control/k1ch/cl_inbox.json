@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798588836",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"^NODES|^SEARCHES|SETTLE|MAX_RESTARTS *=\" cascade_live.py | cut -c1-200\nsed -n '/^def predraft/,/threading.Thread(target=drive/p' cascade_live.py | sed -n '/def node/,/def drive/p'\n",
-  "ts": 1798588836,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798589614",
   "type": "sh",
   "cmd": "cd /workspace/nox\ndate -u +%T; supervisorctl status nox_cascade nox_web_server nox_swarm2 nox_cascade_swap\necho \"flags:\"; ls state | grep -E \"^(cascade_live|web_cascade.on|typing_off|prefetch_off|flash_off|cascade_one_model|search_rounds|STOP)\" \ncurl -s -m4 127.0.0.1:8190/running | python3 -c \"import sys,json;print([(m['model'],m['state']) for m in json.load(sys.stdin)['running']])\"\nls stage/vortex; head -c 2200 stage/vortex/t.py\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nwc -l cascade_live.py adapter.py; grep -n \"def \\|^class \\|Thread\\|\\.join\\|Event\\|wait(\" cascade_live.py | cut -c1-150 | head -70\necho \"--- WEB\"\ncd /workspace/nox/web/pkg; grep -n \"predraft\\|prefill\\|draft\" webroot/nox-dc.js | cut -c1-160 | head -30\nfind /workspace/nox -maxdepth 4 \\( -name manifest.json -o -iname \"*zor*\" \\) 2>/dev/null | grep -v node_modules | head -20\n",
   "ts": 1798590989,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798591166",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n '82,84p;161,189p;194,205p;233,241p;262,290p;319,324p' cascade_live.py | sed 's/^ *//' | cut -c1-170\necho \"--- CALL\"; grep -n \"predraft(\\|head_for(\\|\\.run(\" adapter.py ../../web/pkg/server/web_cascade.py | cut -c1-200\necho \"--- REUSE\"; grep -rhs \"draft_reuse\" /workspace/nox/state/*.jsonl 2>/dev/null | tail -6 | cut -c1-200\nls /workspace/nox/state/*.db /workspace/nox/state/*receipt* 2>/dev/null | head\n",
+  "ts": 1798591166,
   "timeout": 90
  }
 ]
