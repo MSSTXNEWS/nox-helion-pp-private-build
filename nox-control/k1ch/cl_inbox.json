@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798635408",
-  "type": "sh",
-  "cmd": "f=/workspace/nox/channel/nox_drive_channel.py\ngrep -n 'def \\|FOLDER\\|parent\\|inbox\\|DENY\\|sha256\\|hmac\\|rclone\\|token' $f | cut -c1-170 | head -60\n",
-  "ts": 1798635408,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798635542",
   "type": "sh",
   "cmd": "cat /workspace/nox/nox_cascade/services/cascade_live.py\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nfind /workspace -maxdepth 4 -name 'nox_fix*.sh' -exec sha256sum {} \\; 2>/dev/null; date\necho \"--- flags\"; ls state | grep -E \"cascade|vortex|prefetch|typing|flash|critic|appendix|chat_guest|web_\" | tr '\\n' ' '; echo\necho \"--- swap\"; grep -E \"^ *[a-z0-9_-]+:$|llama-server|-c [0-9]|-np|--parallel\" nox_cascade/run/llama-swap.yaml | cut -c1-230 | head -30\ncurl -s --max-time 5 http://127.0.0.1:8190/running; echo\nfor u in \"http://127.0.0.1:8888/search?q=test&format=json\"; do curl -s -o /dev/null -w \"searxng %{http_code} %{time_total}s\\n\" --max-time 20 \"$u\"; done\nnvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader\n",
   "ts": 1798641820,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798641844",
+  "type": "sh",
+  "cmd": "ls -la /nox_fix*.sh; sha256sum /nox_fix*.sh; grep -c . /nox_fix.sh\ngrep -n \"\\\"S\\\"\\|tpro\\|T-pro\" /workspace/nox/nox_cascade/services/models*.py /workspace/nox/nox_cascade/services/nox_boost.py /workspace/nox/nox_cascade/services/llama*.py 2>/dev/null | head -12 | cut -c1-200\n",
+  "ts": 1798641844,
   "timeout": 90
  }
 ]
