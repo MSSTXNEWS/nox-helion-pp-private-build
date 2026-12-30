@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798652232",
-  "type": "sh",
-  "cmd": "cat /tmp/nox_bench.txt\n",
-  "ts": 1798652232,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798652559",
   "type": "sh",
   "cmd": "cat /tmp/nox_bench.txt\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nF=selfwrite/bin/swarm.py\nsed -n '/^def plan(/,+28p' $F | cut -c1-200\nsed -n '/^def serve(/,+45p' $F | grep -nE \"max_minutes|time limit|queue|while|sleep|started|Halt\" | cut -c1-170\nvenv_cascade/bin/python -u $F list 2>&1 | head -20 | cut -c1-200\n",
   "ts": 1798654158,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798654305",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\npython3 - <<'PY'\nimport json, time, os\nstamp = int(time.time())\nbase = \"Python 3.10 stdlib only, one file, CLI with --help. Read only, change nothing. \"\nT = [\n (\"node_report\", \"Время узлов\", base + \"Read /workspace/nox/state/node_times.jsonl (fields t, node, sec, src, ref). Print per node and src: count, median, p95, max of sec, slowest first. --since MINUTES filter.\"),\n (\"search_health\", \"Здоровье поиска\", base + \"Read /workspace/nox/state/go_final/nox_cascade.log. Lines 'searchlog typing {...}' or 'searchlog run {...}' hold a Python dict: key -> 'len N', 'pending' or 'err ...'. Use ast.literal_eval. Print per key how often ready, pending, error, and the last 3 errors.\"),\n (\"claim_check\", \"Проверка утверждений по источникам\", base + \"Input two UTF-8 files: an answer and the search sources. Split the answer into sentences; for each sentence with a technical term, number or Latin-script name, report whether the terms occur in the sources. Print unsupported sentences first and the share supported.\"),\n (\"cite_check\", \"Проверка ссылок в ответе\", base + \"Input two UTF-8 files: answer and search sources. List URLs present in the answer but absent from the sources (invented links), and source URLs not cited.\"),\n (\"tsearch_stats\", \"Польза второго поиска\", base + \"Read /workspace/nox/state/go_final/nox_cascade.log 'searchlog' lines (dict key -> state). Keys R0,R1 are the agentic retriever, VD1,VD2 the plain search. Print the share of turns where R0/R1 were ready and a one-line recommendation.\"),\n]\nfor tid, title, prompt in T:\n    i = \"c%d_%s\" % (stamp, tid); p = \"tools/%s.py\" % tid\n    if os.path.exists(p): print(\"exists\", p); continue\n    json.dump({\"id\": i, \"title\": title, \"target\": p, \"prompt\": prompt}, open(\"selfwrite/queue/%s.json\" % i, \"w\"), ensure_ascii=False); print(\"queued\", i)\nPY\nsleep 75; cat selfwrite/status.json; echo; ls selfwrite/queue selfwrite/work | tr '\\n' ' '; echo; tail -5 selfwrite/swarm.log | cut -c1-200\n",
+  "ts": 1798654305,
   "timeout": 90
  }
 ]
