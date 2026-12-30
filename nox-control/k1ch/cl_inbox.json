@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798588062",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/stage/zor_kit && curl -sfo kit.bin https://raw.githubusercontent.com/MSSTXNEWS/nox-helion-pp-private-build/78011a772672927ce67ac0eab07ef518f68c5fe1/nox-control/k1ch/kit.bin && openssl cms -decrypt -binary -inform DER -in kit.bin -inkey xfer.key -recip xfer.crt -out kit.zip && echo \"c40e3e27f9deeb3a4f9c7dc163099022d160b1f4d58ad8d8a5c11bb6aec0056c  kit.zip\" | sha256sum -c && rm xfer.key xfer.crt kit.bin && mkdir -p /workspace/nox/ready/zor_kit && python3 -I -m zipfile -e kit.zip /workspace/nox/ready/zor_kit && cd /workspace/nox/ready/zor_kit/* && timeout 40 python3 verify_kit.py 2>&1 | tail -2\nF=/workspace/nox/t-search-harness/src/retriever_agent/clients/llm.py\ncp $F /workspace/nox/backup/llm.py.$(date +%H%M%S)\npython3 - <<'P'\nimport re,py_compile\nf=\"/workspace/nox/t-search-harness/src/retriever_agent/clients/llm.py\"\ns=open(f).read()\nm=re.findall(r\"^([ \\t]*)except \\(APIError, APIConnectionError, APITimeoutError\\) as exc:.*\\n\",s,re.M)\nif len(m)!=1 or \"broken twice\" in s: raise SystemExit(\"llm.py anchor x%d\"%len(m))\ni=m[0]+\"    \"\nline=re.search(r\"^[ \\t]*except \\(APIError, APIConnectionError, APITimeoutError\\) as exc:.*\\n\",s,re.M).group(0)\ns=s.replace(line,line+i+'if attempt >= 1 and \"Failed to parse tool call\" in str(exc):\\n'+i+'    log.warning(\"tool-call JSON broken twice, giving up\"); return None, None\\n')\nopen(f+\".new\",\"w\").write(s); py_compile.compile(f+\".new\",cfile=f+\".newc\",doraise=True)\nimport os; os.replace(f+\".new\",f); os.remove(f+\".newc\"); print(\"llm.py patched\")\nP\n",
-  "ts": 1798588062,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798588178",
   "type": "sh",
   "cmd": "cd /workspace/nox\necho \"== web predraft/prefill\"; grep -nE \"def |predraft|prefill|prewarm|NOX_|_off\" web/pkg/server/web_cascade.py | head -90\necho \"== front\"; grep -rnE \"predraft|prefill\" web/pkg --include=*.js --include=*.html 2>/dev/null | cut -c1-170 | head -20\necho \"== live\"; grep -nE \"^def |^async def |^    def |^class |cache_prompt|n_predict|max_tokens|preempt|swarm|STOP|want_\" nox_cascade/services/cascade_live.py | cut -c1-150 | head -80\necho \"== swarm yield\"; grep -nE \"preempt|pause|yield|busy|chat_active|priority|def \" selfwrite/bin/swarm.py | cut -c1-140 | head -50\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox; cat stage/vortex/t2.log\necho \"== errors\"; tail -c 20000 state/web-services.log | grep -aE \"warm:|predraft:|prefill:|Traceback\" | tail -6 | cut -c1-200\ntail -c 60000 state/go_final/nox_cascade.log | grep -aE \"Traceback|Error|retrying|giving up\" | tail -5 | cut -c1-200\n",
   "ts": 1798590155,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798590269",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ngrep -a \"speedtest-c\" stage/vortex/t2.log | grep -aE \"total|FAIL\" | cut -c1-260; grep -c END stage/vortex/t2.log\necho \"== tb\"; tail -c 30000 state/web-services.log | grep -aA14 \"Traceback\" | tail -22 | cut -c1-200\necho \"== nodes\"; ls -t state/*timing* state/go_final/*timing* 2>/dev/null | head -3\ngrep -nE \"def timing\" -A7 nox_cascade/services/cascade_live.py | cut -c1-160\n",
+  "ts": 1798590269,
   "timeout": 90
  }
 ]
