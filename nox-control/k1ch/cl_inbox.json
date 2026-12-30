@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798593825",
-  "type": "sh",
-  "cmd": "supervisorctl status 2>&1 | head -20\ncd /workspace/nox; ls state | grep -vE \"\\.db|jsonl|json\" | tr '\\n' ' '; echo\ntail -3 state/node_times.jsonl | cut -c1-120\nls; ls ready ready/full 2>/dev/null | head -60; du -sh ready 2>/dev/null\nls nox_swarm2* swarm* */swarm2*.py 2>/dev/null | head; grep -h \"command=\" /etc/supervisor/conf.d/*.conf 2>/dev/null | cut -c1-200\n",
-  "ts": 1798593825,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798593918",
   "type": "sh",
   "cmd": "supervisorctl status nox_web_server nox_cascade\ncd /workspace/nox/stage/vortex && mv -f t2.log t2.before_p5.log 2>/dev/null; nohup /venv/main/bin/python3.10 t2.py > t2.log 2>&1 &\ncd /workspace/nox/selfwrite; ls . bin | head -30\nsed -n 1,30p bin/swarm.py | cut -c1-160; grep -n \"add_parser\\|argv\\|def serve\\|def add\\|def submit\\|INBOX\\|QUEUE\\|queue\" bin/swarm.py | cut -c1-150 | head -40\ncat /workspace/nox/ready/SUMMARY.json | head -c 900; echo; head -5 /workspace/nox/ready/INSTALL.tsv | cut -c1-160; sed -n 1,20p /workspace/nox/ready/nox_lib_bus.py | cut -c1-150\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/selfwrite/proposals\nfor f in n1_vortex_times n1_search_deadline n1_role_ab; do echo \"=== $f\"; grep -v '^\\s*$\\|^\\s*#\\|\"\"\"\\|help=' $f/new | cut -c1-150 | sed 's/^    /\\t/'; done\n",
   "ts": 1798595023,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798595184",
+  "type": "sh",
+  "cmd": "tail -n 45 /workspace/nox/state/node_times.jsonl\nsqlite3 -readonly /workspace/nox/state/cascade2.db \"select substr(v,1,300) from log where v like '%draft_reuse%' order by n desc limit 3\"\ngrep -n \"want_\\|clean=\" /workspace/nox/nox_cascade/services/cascade_live.py | cut -c1-150 | head\n",
+  "ts": 1798595184,
   "timeout": 90
  }
 ]
