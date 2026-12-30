@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798595023",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/selfwrite/proposals\nfor f in n1_vortex_times n1_search_deadline n1_role_ab; do echo \"=== $f\"; grep -v '^\\s*$\\|^\\s*#\\|\"\"\"\\|help=' $f/new | cut -c1-150 | sed 's/^    /\\t/'; done\n",
-  "ts": 1798595023,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798595184",
   "type": "sh",
   "cmd": "tail -n 45 /workspace/nox/state/node_times.jsonl\nsqlite3 -readonly /workspace/nox/state/cascade2.db \"select substr(v,1,300) from log where v like '%draft_reuse%' order by n desc limit 3\"\ngrep -n \"want_\\|clean=\" /workspace/nox/nox_cascade/services/cascade_live.py | cut -c1-150 | head\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\nfind /workspace /root -name 'nox_fix*' 2>/dev/null | head -5; echo \"--- backup\"; ls -dt backup/vortex-full-* 2>/dev/null | head -3; ls state/vortex_full 2>&1\nsupervisorctl status | grep -E \"nox_(cascade|web_server|selfheal)\"\necho \"--- expected\"; cat selfheal/expected.txt 2>/dev/null; echo \"--- journal\"; tail -12 selfheal/journal.md 2>/dev/null | cut -c1-200\necho \"--- log\"; supervisorctl tail -6000 nox_cascade | grep -iE \"traceback|error|finisher|predraft|prefetch\" | tail -8 | cut -c1-200\necho \"--- times\"; tail -25 state/node_times.jsonl\ncurl -s -o /dev/null -w \"web %{http_code}\\n\" --max-time 10 http://127.0.0.1:8091/\n",
   "ts": 1798639380,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798641721",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nls -la /workspace/nox_fix*.sh 2>&1; ls state/vortex_full 2>&1; ls -d backup/vortex-full-* 2>/dev/null | tail -2\necho \"--- board\"; ls; ls selfwrite selfwrite/queue selfwrite/proposals swarm* board* 2>/dev/null | head -60\ngrep -rIil \"доск\\|board\\|idea\\|идея\\|идеи\" selfwrite state own swarm* config 2>/dev/null | grep -v \"node_times\\|\\.log$\\|__pycache__\" | head -30\nfor d in $(find . -maxdepth 4 -name '*.db' -o -maxdepth 4 -name '*.sqlite*' | grep -v \"\\-wal\\|\\-shm\" | head -12); do python3 -I - \"$d\" <<'P'\nimport sqlite3,sys\ntry:\n    c=sqlite3.connect(\"file:%s?mode=ro\"%sys.argv[1],uri=True,timeout=3)\n    print(sys.argv[1],[(t,c.execute('select count(*) from \"%s\"'%t).fetchone()[0],[x[1] for x in c.execute('pragma table_info(\"%s\")'%t)]) for (t,) in c.execute(\"select name from sqlite_master where type='table'\")])\nexcept Exception as e: print(sys.argv[1],repr(e)[:80])\nP\ndone\n",
+  "ts": 1798641721,
   "timeout": 90
  }
 ]
