@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798591517",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n '254,269p;290,316p;320,350p' cascade_live.py | cut -c1-200\necho \"--- ADAPTER\"; grep -n \"cascade_live\\|def \\|time()\" adapter.py | cut -c1-160 | head -50\necho \"--- WEB\"; sed -n '95,200p' /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-170\n",
-  "ts": 1798591517,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798591647",
   "type": "sh",
   "cmd": "cd /workspace/nox/web/pkg/server\nsed -n '201,270p' web_cascade.py | cut -c1-170\ngrep -n \"def ask\\|sleep\\|def result\\|def wait\" -A0 nox_bind.py | cut -c1-160\ngrep -n \"appendix\" -A0 robots.py web_cascade.py ../../../nox_cascade/services/robots.py 2>/dev/null | cut -c1-160\ngrep -n \"sleep(\" /workspace/nox/nox_cascade/services/cascade_worker.py | cut -c1-160 | head\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/selfwrite\ngrep -n 't\\.get(\\|task\\.get(\\|task\\[\\|def run_task\\|def author\\|context\\|def static_check' bin/swarm.py | cut -c1-200 | head -30\nfor r in proposals/*/report.json; do python3 -c \"import json,sys;d=json.load(open('$r'));print('$r'.split('/')[1],d.get('status'),d.get('target'),str(d.get('warnings'))[:80],str(d.get('reason',''))[:120])\"; done\ntail -c 900 /workspace/nox/stage/vortex/t2.log | cut -c1-200\n",
   "ts": 1798594161,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798594330",
+  "type": "sh",
+  "cmd": "echo aW1wb3J0IGpzb24sb3MKUT0iL3dvcmtzcGFjZS9ub3gvc2VsZndyaXRlL3F1ZXVlIgpUPVsKKCJsaW5rX2ZpbHRlciIsItCk0LjQu9GM0YLRgCDRgdGB0YvQu9C+0Log0L/RgNC40LvQvtC20LXQvdC40Y8iLCJQeXRob24gMy4xMCBzdGRsaWIgb25seS4gRnVuY3Rpb24gZmlsdGVyX2hpdHMocXVlc3Rpb246c3RyLCBoaXRzOmxpc3RbZGljdHt0aXRsZSx1cmwsc25pcHBldH1dLCBsaW1pdD01KS0+bGlzdDoga2VlcCBvbmx5IGhpdHMgdGhhdCBzaGFyZSBtZWFuaW5nZnVsIFJ1c3NpYW4vRW5nbGlzaCB3b3JkIHN0ZW1zIChmaXJzdCA1IGxldHRlcnMsIHN0b3B3b3JkcyByZW1vdmVkKSB3aXRoIHRoZSBxdWVzdGlvbiwgc2NvcmUgdGl0bGUgaGlnaGVyIHRoYW4gc25pcHBldCwgZHJvcCBvbmxpbmUgc2hvcHMgYW5kIHByaWNlIHBhZ2VzLCBkZWR1cGUgYnkgZG9tYWluLiBObyBuZXR3b3JrLiBJbmNsdWRlIGEgX19tYWluX18gc2VsZi10ZXN0IHdpdGggNiBjYXNlcy4iKSwKKCJzZWFyY2hfZGVhZGxpbmUiLCLQn9C+0LjRgdC6INGBINC00LXQtNC70LDQudC90L7QvCIsIlB5dGhvbiAzLjEwIHN0ZGxpYiBvbmx5LiBGdW5jdGlvbiBzZWFyY2gocXVlcmllczpsaXN0W3N0cl0sIGRlYWRsaW5lX3M9Ni4wLCBiYXNlPSdodHRwOi8vMTI3LjAuMC4xOjg4ODgnKS0+bGlzdDogcnVuIFNlYXJYTkcgSlNPTiBxdWVyaWVzIGluIHBhcmFsbGVsIHRocmVhZHMsIHJldHVybiB3aGF0ZXZlciBhcnJpdmVkIGJ5IHRoZSBkZWFkbGluZSwgbmV2ZXIgYmxvY2sgbG9uZ2VyLCBkZWR1cGUgYnkgVVJMLiBJbmNsdWRlIGEgc2VsZi10ZXN0IHVzaW5nIGEgZmFrZSBmZXRjaCBmdW5jdGlvbiwgbm8gbmV0d29yay4iKSwKKCJyb2xlX2FiIiwiQS9CINC60LDQu9C40LHRgNC+0LLQutCwINGA0L7Qu9C10LkiLCJQeXRob24gMy4xMCBzdGRsaWIgb25seS4gQ0xJIHNjcmlwdDogcmVhZCBhIEpTT05MIG9mIHtxdWVzdGlvbiwgZXhwZWN0ZWR9LCBhc2sgT3BlbkFJLWNvbXBhdGlibGUgaHR0cDovLzEyNy4wLjAuMTo4MTkwL3YxL2NoYXQvY29tcGxldGlvbnMgbW9kZWwgJ2Nhc2NhZGUzJyB3aXRoIHR3byBzeXN0ZW0gcHJvbXB0cyBnaXZlbiBhcyBmaWxlcyBBIGFuZCBCLCBjb21wYXJlIGFuc3dlciBsaW5lIHN0YXJ0aW5nIHdpdGggJ9Ce0YLQstC10YI6JyB0byBleHBlY3RlZCwgcHJpbnQgYWNjdXJhY3kgYW5kIG1lYW4gbGF0ZW5jeSBmb3IgZWFjaC4gU2VxdWVudGlhbCByZXF1ZXN0cyBvbmx5LiBJbmNsdWRlIC0tZHJ5LXJ1biB3aXRob3V0IG5ldHdvcmsuIiksCigicmVhZHlfY2hlY2siLCLQn9GA0L7QstC10YDQutCwINCz0L7RgtC+0LLRi9GFINCx0LjQsdC70LjQvtGC0LXQuiIsIlB5dGhvbiAzLjEwIHN0ZGxpYiBvbmx5LiBDTEk6IHdhbGsgL3dvcmtzcGFjZS9ub3gvcmVhZHkvZnVsbC92ZW52IGFuZCAvd29ya3NwYWNlL25veC9yZWFkeS9mdWxsL25wbSwgbGlzdCBpbnN0YWxsZWQgcGFja2FnZXMgd2l0aCB2ZXJzaW9uLCBmb3IgcHl0aG9uIHBhY2thZ2VzIHRyeSBpbXBvcnQgaW4gYSBzdWJwcm9jZXNzIHdpdGggMjAgcyB0aW1lb3V0IHVzaW5nIHRoYXQgdmVudiBweXRob24sIHByaW50IFRTViBuYW1lLCB2ZXJzaW9uLCBPSyBvciBlcnJvciBmaXJzdCBsaW5lLiBSZWFkIG9ubHksIGluc3RhbGwgbm90aGluZy4iKSwKKCJ2b3J0ZXhfdGltZXMiLCLQntGC0YfRkdGCINC/0L4g0YPQt9C70LDQvCDQstC40YXRgNGPIiwiUHl0aG9uIDMuMTAgc3RkbGliIG9ubHkuIENMSTogcmVhZCAvd29ya3NwYWNlL25veC9zdGF0ZS9ub2RlX3RpbWVzLmpzb25sIGxpbmVzIHt0LG5vZGUsc2VjLHNyYyxyZWZ9LCBwcmludCBwZXIgbm9kZSBhbmQgc3JjOiBjb3VudCwgbWVkaWFuLCBwOTAsIG1heCBzZWNvbmRzIGZvciB0aGUgbGFzdCBOIGhvdXJzIChkZWZhdWx0IDYpLCBhbmQgZmxhZyBub2RlcyBvdmVyIDYwIHMuIFJlYWQgb25seS4iKSwKXQpmb3IgaSx0LHAgaW4gVDoKICAgIHRpZD0ibjFfIitpCiAgICBqc29uLmR1bXAoeyJpZCI6dGlkLCJ0aXRsZSI6dCwidGFyZ2V0IjoidG9vbHMvJXMucHkiJWksInByb21wdCI6cH0sb3Blbihvcy5wYXRoLmpvaW4oUSx0aWQrIi5qc29uIiksInciKSxlbnN1cmVfYXNjaWk9RmFsc2UpCnByaW50KCJxdWV1ZWQiLGxlbihUKSkK | base64 -d > /workspace/nox/stage/warm/q.py && python3 /workspace/nox/stage/warm/q.py\nS=/workspace/nox/nox_cascade/services\ngrep -n \"def predraft\\|def run(\\|supercontext\\|head_for\\|def head\" $S/cascade_live.py | cut -c1-170\nn=$(grep -n \"def predraft\" $S/cascade_live.py | cut -d: -f1); sed -n \"$n,$((n+30))p\" $S/cascade_live.py | cut -c1-170\ngrep -n \"predraft\" /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-170\nn=$(grep -n \"def run(\" $S/cascade_live.py | head -1 | cut -d: -f1); sed -n \"$n,$((n+25))p\" $S/cascade_live.py | cut -c1-170\n",
+  "ts": 1798594330,
   "timeout": 90
  }
 ]
