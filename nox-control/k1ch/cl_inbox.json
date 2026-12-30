@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798591396",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/state\n/venv/main/bin/python3.10 - <<'PY'\nimport sqlite3\nc=sqlite3.connect('file:cascade2.db?mode=ro',uri=True)\nfor n,v in c.execute(\"select n,v from log where v like '%draft_reuse%' order by n desc limit 8\"): print(n,str(v)[:260])\nPY\nls -t /workspace/nox/nox_cascade/services/store*.py 2>/dev/null; grep -c . node_times.jsonl; tail -40 node_times.jsonl | grep -c predraft\n",
-  "ts": 1798591396,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798591517",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n '254,269p;290,316p;320,350p' cascade_live.py | cut -c1-200\necho \"--- ADAPTER\"; grep -n \"cascade_live\\|def \\|time()\" adapter.py | cut -c1-160 | head -50\necho \"--- WEB\"; sed -n '95,200p' /workspace/nox/web/pkg/server/web_cascade.py | cut -c1-170\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/selfwrite\nsed -n 414,470p bin/swarm.py | cut -c1-200\ncat status.json; echo; ls queue done proposals reports | head -30; tail -n 6 swarm.log | cut -c1-200\nwc -c /workspace/nox/nox_cascade/services/{cascade_live,robots}.py /workspace/nox/web/pkg/server/web_cascade.py\ncat /workspace/nox/stage/vortex/t2.log | tail -c 1500\n",
   "ts": 1798594046,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798594161",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/selfwrite\ngrep -n 't\\.get(\\|task\\.get(\\|task\\[\\|def run_task\\|def author\\|context\\|def static_check' bin/swarm.py | cut -c1-200 | head -30\nfor r in proposals/*/report.json; do python3 -c \"import json,sys;d=json.load(open('$r'));print('$r'.split('/')[1],d.get('status'),d.get('target'),str(d.get('warnings'))[:80],str(d.get('reason',''))[:120])\"; done\ntail -c 900 /workspace/nox/stage/vortex/t2.log | cut -c1-200\n",
+  "ts": 1798594161,
   "timeout": 90
  }
 ]
