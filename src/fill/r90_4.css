@@ -1,0 +1,171 @@
+/* NOX · доводка до референсов, группа 4: студийный каркас (ref21) */
+@layer ref90top {
+  body.ps4 { overflow: hidden; }
+  body.ps4 #shell { transform: none !important; filter: none !important; contain: none !important; }
+  #ps4 { position: fixed !important; inset: 0 !important; z-index: 1 !important; background: #24211e !important; color: #d8cfc0 !important; font: 12px/1.3 Inter, system-ui, sans-serif !important; }
+  #ps4 button { font: inherit !important; color: inherit !important; cursor: pointer !important; }
+  #ps4 svg { width: 18px !important; height: 18px !important; fill: none !important; stroke: currentColor !important; stroke-width: 1.4 !important; stroke-linecap: round !important; stroke-linejoin: round !important; flex: none !important; }
+  .p4-menu { position: absolute !important; inset: 0 0 auto 0 !important; height: 26px !important; display: flex; align-items: center !important; gap: 2px !important; padding: 0 130px 0 8px !important; background: #46413b !important; border-bottom: 1px solid #191715 !important; white-space: nowrap !important; overflow: hidden !important; }
+  #ps4 h2 { font-size: 12px !important; line-height: 1.3 !important; }
+  .p4-menu b { color: #f0b45a !important; border: 1px solid #f0b45a !important; border-radius: 3px !important; padding: 0 4px !important; margin-right: 10px !important; font-size: 11px !important; }
+  #ps4 .p4-menu button, .p4-menu a { background: none !important; border: 0 !important; padding: 3px 9px !important; color: #e6ddcf !important; text-decoration: none !important; }
+  #ps4 .p4-menu button:hover, .p4-menu a:hover { background: #5d564e !important; }
+  .p4-opts { position: absolute !important; top: 27px !important; left: 0 !important; right: 0 !important; height: 33px !important; display: flex; align-items: center !important; gap: 18px !important; padding: 0 12px !important; background: #3d3934 !important; border-bottom: 1px solid #161412 !important; }
+  .p4-opts label { display: flex; align-items: center !important; gap: 6px !important; white-space: nowrap !important; }
+  .p4-opts input[type=range] { width: 96px !important; height: 14px !important; min-height: 0 !important; accent-color: #e0a04a !important; padding: 0 !important; }
+  .p4-opts output { min-width: 44px !important; background: #2a2724 !important; border: 1px solid #58514a !important; padding: 1px 5px !important; }
+  .p4-tools { position: absolute !important; top: 61px !important; left: 0 !important; bottom: 0 !important; width: 44px !important; display: flex; flex-direction: column !important; align-items: center !important; gap: 1px !important; padding-top: 6px !important; background: #3d3934 !important; border-right: 1px solid #161412 !important; }
+  #ps4 .p4-tools button { width: 32px !important; height: 31px !important; min-height: 0 !important; flex: 0 1 31px !important; display: grid; place-items: center !important; background: none !important; border: 0 !important; border-radius: 3px !important; padding: 0 !important; }
+  #ps4 .p4-tools button:hover { background: #57504a !important; }
+  #ps4 .p4-tools button[aria-pressed=true] { background: #1f1c19 !important; color: #ffc66e !important; }
+  .p4-fg { position: relative !important; width: 32px !important; height: 34px !important; margin-top: 6px !important; flex: none !important; }
+  .p4-fg input { position: absolute !important; left: 1px !important; top: 1px !important; width: 22px !important; height: 22px !important; min-height: 0 !important; padding: 0 !important; border: 1px solid #ddd !important; background: none !important; z-index: 1 !important; }
+  .p4-fg input::-webkit-color-swatch-wrapper { padding: 0; } .p4-fg input::-webkit-color-swatch { border: 0; }
+  .p4-fg i { position: absolute !important; right: 1px !important; bottom: 1px !important; width: 20px !important; height: 20px !important; background: #14110f !important; border: 1px solid #aaa !important; }
+  .p4-tab { position: absolute !important; top: 61px !important; left: 45px !important; right: 253px !important; height: 23px !important; background: #2f2c28 !important; display: flex; }
+  .p4-tab span { background: #47423c !important; padding: 4px 14px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .p4-stage { position: absolute !important; top: 84px !important; left: 45px !important; right: 253px !important; bottom: 21px !important; background: #1c1a18 !important; overflow: hidden !important; }
+  .p4-art { position: absolute !important; inset: 14px 10px !important; overflow: hidden !important; scale: var(--z, 1); }
+  .p4-art > img, .p4-art > canvas, .p4-grid, .p4-haze { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
+  .p4-art > img { object-fit: fill !important; filter: sepia(.45) saturate(1.25) brightness(1.08) !important; }
+  .p4-art > canvas { touch-action: none !important; cursor: crosshair !important; z-index: 2 !important; }
+  .p4-haze { pointer-events: none !important; background: radial-gradient(40% 30% at 30% 46%, rgba(255,205,135,.38), transparent 70%), radial-gradient(70% 22% at 70% 72%, rgba(232,170,120,.24), transparent 70%), linear-gradient(rgba(150,82,70,.22), transparent 45%, rgba(10,14,16,.35)) !important; mix-blend-mode: screen !important; }
+  .p4-ship { position: absolute !important; left: 0 !important; top: 52% !important; width: 7px !important; height: 4px !important; border-radius: 3px !important; background: #ffd28a !important; box-shadow: 12px 0 0 #ffd28a, 6px 0 14px 6px rgba(255,160,60,.55) !important; translate: 62vw 0; pointer-events: none !important; }
+  .p4-ship.two { top: 45% !important; scale: .6; translate: 48vw 0; }
+  .p4-grid { pointer-events: none !important; background: repeating-linear-gradient(90deg, rgba(255,230,190,.22) 0 1px, transparent 1px 5%), repeating-linear-gradient(rgba(255,230,190,.22) 0 1px, transparent 1px 8%) !important; }
+  #ps4 [hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .p4-ship { animation: p4fly 38s linear infinite; } .p4-ship.two { animation-duration: 61s; animation-delay: -22s; }
+    .p4-haze { animation: p4haze 14s ease-in-out infinite alternate; }
+  }
+  @keyframes p4fly { from { translate: 80vw 12px; } to { translate: -40px -30px; } }
+  @keyframes p4haze { from { opacity: .65; transform: translateX(-2%) scale(1.04); } to { opacity: 1; transform: translateX(2%) scale(1.08); } }
+  .p4-strip { position: absolute !important; top: 61px !important; right: 220px !important; bottom: 0 !important; width: 33px !important; background: #3d3934 !important; border: solid #161412 !important; border-width: 0 1px !important; display: flex; flex-direction: column !important; align-items: center !important; gap: 8px !important; padding-top: 10px !important; }
+  #ps4 .p4-strip button { background: #2c2925 !important; border: 0 !important; border-radius: 3px !important; width: 27px !important; height: 27px !important; min-height: 0 !important; padding: 0 !important; display: grid; place-items: center !important; }
+  .p4-dock { position: absolute !important; top: 61px !important; right: 0 !important; bottom: 0 !important; width: 220px !important; background: #3d3934 !important; display: flex; flex-direction: column !important; overflow: auto !important; }
+  .p4-dock section { border-bottom: 3px solid #1f1d1a !important; flex: none !important; }
+  #ps4 .p4-dock h2 { margin: 0 !important; font: 600 12px Inter, system-ui, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; background: #2f2c28 !important; color: #d8cfc0 !important; display: block; }
+  #ps4 .p4-dock h2::before, #ps4 .p4-dock h2::after { content: none !important; }
+  .p4-dock h2 { padding: 5px 10px !important; }
+  .p4-sw { display: grid; grid-template-columns: repeat(8, 1fr) !important; gap: 2px !important; padding: 7px 8px !important; }
+  #ps4 .p4-sw button { aspect-ratio: 1 !important; min-height: 0 !important; border: 1px solid rgba(0,0,0,.5) !important; padding: 0 !important; border-radius: 0 !important; }
+  .p4-lib { display: grid; grid-template-columns: repeat(4, 1fr) !important; gap: 4px !important; padding: 7px 8px !important; }
+  #ps4 .p4-lib button { height: 34px !important; min-height: 0 !important; background-size: cover !important; border: 1px solid #191715 !important; padding: 0 !important; }
+  #ps4 .p4-lib button:hover { border-color: #ffc66e !important; }
+  .p4-layers { list-style: none !important; margin: 0 !important; padding: 0 !important; }
+  .p4-layers li { display: flex; align-items: center !important; gap: 8px !important; height: 33px !important; padding: 0 8px !important; border-bottom: 1px solid #2a2724 !important; margin: 0 !important; }
+  .p4-layers li.on { background: #5b534a !important; }
+  #ps4 .p4-layers button { width: 16px !important; height: 16px !important; min-height: 0 !important; flex: none !important; background: none !important; border: 1px solid #6a625a !important; padding: 0 !important; border-radius: 2px !important; }
+  #ps4 .p4-layers button[aria-pressed=true]::before { content: "" !important; display: block; width: 10px !important; height: 6px !important; margin: 4px auto !important; border-radius: 50% !important; border: 1px solid #f0e6d6 !important; background: radial-gradient(#f0e6d6 0 2px, transparent 2px) !important; }
+  .p4-layers canvas, .p4-layers .th { width: 40px !important; height: 25px !important; flex: none !important;  border: 1px solid #111 !important; }
+  .p4-layers .th[data-th=img] { background-size: cover !important; background-position: center !important; }
+  .p4-layers .th.h { background: linear-gradient(#7c5348, #d9a56e, #24262a) !important; }
+  .p4-layers .th.s { background: radial-gradient(circle at 60% 55%, #ffd28a 0 2px, #2b2420 4px) !important; }
+  .p4-status { position: absolute !important; left: 45px !important; right: 253px !important; bottom: 0 !important; height: 21px !important; display: flex; gap: 20px !important; align-items: center !important; padding: 0 10px !important; background: #35312d !important; }
+  .p4-brush { position: absolute !important; z-index: 4 !important; top: 112px !important; right: 270px !important; width: 214px !important; background: #47423c !important; border: 1px solid #1a1816 !important; box-shadow: 0 10px 30px rgba(0,0,0,.55) !important; }
+  .p4-brush header { display: flex; justify-content: space-between !important; align-items: center !important; background: #35312d !important; padding: 3px 8px !important; }
+  #ps4 .p4-brush header button { background: none !important; border: 0 !important; min-height: 0 !important; padding: 0 4px !important; }
+  .p4-presets { display: grid; grid-template-columns: repeat(5, 1fr) !important; gap: 2px !important; padding: 6px !important; }
+  #ps4 .p4-presets button { display: flex; flex-direction: column !important; align-items: center !important; justify-content: flex-end !important; gap: 2px !important; height: 44px !important; min-height: 0 !important; padding: 2px !important; background: #3a3631 !important; border: 1px solid #5d564e !important; font-size: 10px !important; }
+  .p4-presets i { width: var(--d) !important; height: var(--d) !important; border-radius: 50% !important; background: radial-gradient(#fff var(--h), transparent 72%) !important; }
+  .p4-prev { display: block; margin: 0 6px 6px !important; width: 200px !important; height: 56px !important; background: #5b544d !important; }
+
+  /* панель раздела — плавающая палитра поверх холста */
+  body.ps4 #view { position: fixed !important; z-index: 3; left: var(--p4x, 60px) !important; top: var(--p4y, 98px) !important; bottom: 32px !important; right: auto !important; width: min(480px, 38vw) !important; max-width: none !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: auto !important; background: #2c2925; border: 1px solid #14120f; box-shadow: 0 16px 44px rgba(0,0,0,.6); border-radius: 3px; container-type: inline-size; scrollbar-width: thin; }
+  body.ps4.ps4-nowin #view { display: none; }
+  body.ps4 #view > div, body.ps4 #view .page { height: auto !important; min-height: 0 !important; max-width: 100% !important; margin: 0 !important; }
+  body.ps4 #view .page { padding: 8px !important; }
+  body.ps4 #view :is(.ws-root, .wow-cols, .st-grid, .dg-grid) { display: flex !important; flex-direction: column; height: auto !important; min-height: 0 !important; gap: 6px; }
+  body.ps4 #view .ws-root > * { width: auto !important; max-width: 100% !important; height: auto; max-height: none; }
+  body.ps4 #view .ws-root > .ws-h { order: -2; } body.ps4 #view .ws-root > main { order: -1; }
+  body.ps4 #view :is(.container-xl, .row > [class*=col-]) { max-width: 100% !important; width: 100% !important; }
+  body.ps4 #view :is([class*=grid], [class*=cols], [class*=layout], .dx-main, .dx-body) { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@layer ref90top { .p4-layers canvas, .p4-layers .th.g { background: repeating-conic-gradient(#8b837a 0 25%, #b9b0a4 0 50%) 0 0 / 8px 8px !important; } }
+@layer ref90top {
+  body.ps4 #view :is(.r21) { display: flex !important; flex-direction: column; gap: 6px; }
+  body.ps4 #view .r21 > * { width: 100% !important; }
+  #ps4 .p4-opts input[type=range] { -webkit-appearance: auto !important; appearance: auto !important; height: 14px !important; min-height: 0 !important; width: 96px !important; padding: 0 !important; margin: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+  #ps4 .p4-opts label { margin: 0 !important; }
+}
+@layer ref90top {
+  #ps4 .p4-presets i { display: block !important; flex: none; min-width: var(--d); min-height: var(--d); }
+  #ps4 .p4-opts label { flex-direction: row !important; }
+}
+/* ref23: редактор узлов */
+@layer ref90top {
+  body.n8n4 { overflow: hidden; }
+  body.n8n4 #shell { transform: none !important; filter: none !important; contain: none !important; }
+  #n8n4 { position: fixed; inset: 0; z-index: 2; background: #262320; color: #e9e0d2; font: 13px/1.3 Inter, system-ui, sans-serif; }
+  body.n8n4.n4-page #n8n4 .n4-canvas { visibility: hidden; }
+  .n4-side { position: absolute; inset: 0 auto 0 0; width: 196px; background: #3a3632; border-right: 1px solid #191715; display: flex; flex-direction: column; padding: 10px 8px; overflow: auto; }
+  .n4-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; padding: 0 4px 14px; }
+  .n4-logo svg { width: 34px; height: 18px; fill: none; stroke: #e8894a; stroke-width: 2; }
+  #n8n4 .n4-logo button { margin-left: auto; width: 28px; height: 28px; min-height: 0; padding: 0; border: 1px solid #8a8178; border-radius: 4px; background: none; color: inherit; font-size: 18px; cursor: pointer; }
+  #n8n4 wa-tree { font-size: 13px; --wa-space-xs: 3px; flex: 1; --indent-size: 10px; }
+  #n8n4 wa-tree-item::part(label) { color: #e9e0d2; font-size: 13px; }
+  #n8n4 wa-tree-item::part(item) { min-height: 26px; }
+  .n4-side nav { display: grid; gap: 2px; border-top: 1px solid #55504a; padding-top: 8px; }
+  .n4-side nav a { color: #cfc5b6; text-decoration: none; padding: 6px 10px; }
+  .n4-side nav a:hover { background: #4a4540; }
+  .n4-top { position: absolute; left: 196px; right: 0; top: 0; height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 130px 0 18px; background: #2f2c29; border-bottom: 1px solid #191715; white-space: nowrap; }
+  .n4-crumb em { font-style: normal; font-size: 11px; background: #48433d; border-radius: 3px; padding: 3px 7px; margin-left: 10px; }
+  .n4-tabs { display: flex; background: #4a4641; border-radius: 4px; padding: 3px; margin: 0 auto; }
+  #n8n4 .n4-tabs button { border: 0; background: none; color: #cfc5b6; min-height: 0; height: 26px; padding: 0 12px; border-radius: 3px; cursor: pointer; font: inherit; }
+  #n8n4 .n4-tabs button[aria-selected=true] { background: #25221f; color: #fff1da; }
+  .n4-sw { display: flex; align-items: center; gap: 7px; color: #e8b465; font-size: 12px; cursor: pointer; }
+  #n8n4 .n4-sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .n4-sw i { width: 32px; height: 17px; border-radius: 9px; background: #5b554e; position: relative; }
+  .n4-sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; transition: translate .2s; }
+  .n4-sw input:checked + i { background: #c77f32; } .n4-sw input:checked + i::after { translate: 15px 0; }
+  .n4-sw input:focus-visible + i { outline: 2px solid #ffc66e; }
+  #n8n4 .n4-btn { border: 1px solid #b9b0a4; background: none; color: inherit; border-radius: 3px; min-height: 0; height: 28px; padding: 0 12px; font: inherit; font-size: 12px; cursor: pointer; }
+  .n4-canvas { position: absolute; left: 196px; right: 0; top: 52px; bottom: 0; background: radial-gradient(circle, #5a544d 1px, transparent 1.4px) 0 0 / 16px 16px, #282522; }
+  .n4-svg { position: absolute; inset: 20px 24px 40px; width: calc(100% - 48px); height: calc(100% - 60px); overflow: visible; touch-action: none; }
+  .n4-svg .b { fill: #3b3733; stroke: #b9b0a4; stroke-width: 1.3; }
+  .n4-svg .r .b { fill: #39343a; }
+  .n4-svg .n4-n { cursor: grab; }
+  .n4-svg .n4-n:hover .b, .n4-svg .n4-n:focus-visible .b, .n4-svg .sel .b { stroke: #ffc66e; stroke-width: 2.2; }
+  .n4-svg .n4-n:focus { outline: none; }
+  .n4-svg .ic { fill: none; stroke: #e8b465; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .n4-svg .t .ic, .n4-svg .a .ic { stroke: #f4e2bd; }
+  .n4-svg .s:nth-of-type(2n) .ic { stroke: #e06d52; }
+  .n4-svg text { text-anchor: middle; font-family: Inter, system-ui, sans-serif; }
+  .n4-svg .tt { fill: #efe6d8; font-size: 12px; font-weight: 600; }
+  .n4-svg .ts { fill: #a89e90; font-size: 10px; }
+  .n4-svg .port { fill: #b9b0a4; stroke: #282522; }
+  .n4-svg .dia { fill: #a89e90; transform-box: fill-box; transform-origin: center; rotate: 45deg; }
+  .n4-svg .spark { fill: #e06d52; }
+  .n4-w { fill: none; stroke: #b9b0a4; stroke-width: 1.4; }
+  .n4-w.tool { stroke-dasharray: 5 5; stroke: #968d81; }
+  .n4-flow { fill: none; stroke: #ffc66e; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 2 46; }
+  #n8n4.still .n4-flow { display: none; }
+  @media (prefers-reduced-motion: no-preference) { .n4-flow, #n8n4:not(.still) .n4-w.tool { animation: n4run 2.4s linear infinite; } }
+  @media (prefers-reduced-motion: reduce) { .n4-flow { display: none; } }
+  @keyframes n4run { to { stroke-dashoffset: -48; } }
+  #n8n4 .n4-plus { position: absolute; right: 16px; top: 16px; width: 36px; height: 36px; min-height: 0; border: 1px solid #b9b0a4; border-radius: 4px; background: #332f2b; color: inherit; font-size: 22px; cursor: pointer; padding: 0; }
+  .n4-zoom { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 6px; }
+  #n8n4 .n4-zoom button { width: 34px; height: 30px; min-height: 0; padding: 0; background: #332f2b; border: 1px solid #8a8178; border-radius: 4px; color: inherit; cursor: pointer; }
+  #n8n4 .n4-info[hidden] { display: none; }
+  .n4-info { position: absolute; right: 16px; bottom: 76px; width: 210px; background: #3a3632; border: 1px solid #191715; border-radius: 6px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .n4-info p { margin: 4px 0 10px; color: #b8ae9f; }
+  body.n8n4 #view { position: fixed !important; z-index: 3; left: 196px !important; top: 52px !important; right: 0 !important; bottom: 0 !important; width: auto !important; max-width: none !important; min-height: 0 !important; height: auto !important; margin: 0 !important; overflow: auto !important; visibility: hidden; }
+  body.n8n4.n4-page #view { visibility: visible; background: #262320; }
+  body.n8n4.n4-page #view iframe { height: 100% !important; width: 100% !important; }
+}
+@layer ref90top {
+  #n8n4 button { border-radius: 4px !important; box-shadow: none !important; text-shadow: none !important; min-width: 0 !important; color: #e9e0d2 !important; }
+  #n8n4 .n4-tabs button { background: transparent !important; border: 0 !important; }
+  #n8n4 .n4-tabs button[aria-selected=true] { background: #25221f !important; color: #fff1da !important; }
+  #n8n4 .n4-btn, #n8n4 .n4-logo button { background: transparent !important; border: 1px solid #b9b0a4 !important; }
+  #n8n4 .n4-plus, #n8n4 .n4-zoom button { background: #332f2b !important; border: 1px solid #8a8178 !important; }
+  #n8n4 .n4-plus { font-size: 22px !important; }
+  #n8n4 .n4-logo button { font-size: 18px !important; }
+}
+@layer ref90top {
+  #ps4 .p4-opts label { display: flex !important; align-items: center !important; gap: 6px !important; }
+  #ps4 .p4-opts label > * { display: inline-block !important; margin: 0 !important; }
+  #ps4 .p4-sw { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; }
+  #ps4 .p4-sw button, #ps4 .p4-lib button { min-width: 0 !important; width: 100% !important; }
+  #ps4 .p4-presets button i { display: block !important; width: var(--d) !important; height: var(--d) !important; border-radius: 50% !important; background: radial-gradient(#fff var(--h), transparent 72%) !important; opacity: 1 !important; visibility: visible !important; }
+}

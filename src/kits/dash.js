@@ -48,6 +48,7 @@ export async function mount(el, route, sig) {
   const IC = { ok: 'heart-rate-monitor', cpu: 'cpu', gpu: 'sparkles', vram: 'memory', ram: 'hard-drives', live: 'broadcast' };
   const tiles = [['ok', 'успешных опросов'], ...FIELDS.map(([k, l]) => [k, l]), ['live', 'канал /live']].map(([k, l]) => { const t = H(tile); t.dataset.k = k;
     t.querySelector('.avatar').innerHTML = ['vram', 'ram', 'live'].includes(k) ? iconPh(IC[k], 22) : icon(IC[k], 22); t.querySelector('.fw-medium').textContent = '—'; t.querySelector('.text-secondary').textContent = l; return t.outerHTML; });
+  c1.querySelector('.h1').textContent = '—'; c1.querySelector('.text-secondary').textContent = 'Ждём первый ответ';   // демо-числа шаблона Tabler не показываем
   const t2 = H(tbl); t2.querySelector('.card-title').textContent = 'Источники'; t2.querySelector('.card-subtitle').textContent = 'Опрос каждые 20 с. Статус — из тела ответа и транспорта, не придумывается.';
   t2.querySelector('thead tr').innerHTML = '<th>Эндпоинт</th><th>Статус</th><th>мс</th><th>Причина</th>';
   const tb = t2.querySelector('tbody'); tb.innerHTML = '';

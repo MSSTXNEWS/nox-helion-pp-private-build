@@ -59,6 +59,23 @@ const Bars = ({ values }) => {
   const max = Math.max(...values);
   return <span className="mh-bars" aria-hidden="true">{values.map((v, i) => <i key={i} style={{ height: `${Math.max(6, v / max * 100)}%`, animationDelay: `${i * 0.12}s` }} />)}</span>;
 };
+/* декоративная волна без цифр (ref25): когда записей нет, рядом всегда подпись «Нет данных» */
+const Wave = () => <svg className="mh-wave" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+  <path className="a" d="M0 70 C30 40 55 85 90 55 S150 10 190 45 S260 80 300 38 S370 55 400 20 V90 H0Z" />
+  <path className="b" d="M0 80 C40 62 70 88 120 66 S200 40 240 68 S330 74 400 46 V90 H0Z" /></svg>;
+/* два циферблата на настоящих данных: доля прошедших суток и года по часам устройства */
+function Clocks() {
+  const [t, setT] = useState(new Date());
+  useEffect(() => { const i = setInterval(() => setT(new Date()), 30000); return () => clearInterval(i); }, []);
+  const day = (t.getHours() * 60 + t.getMinutes()) / 1440, y0 = new Date(t.getFullYear(), 0, 1), yr = (t - y0) / (new Date(t.getFullYear() + 1, 0, 1) - y0);
+  const dial = (label, v, sub) => <div className="mh-card mh-dial"><svg viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" className="tk" /><circle cx="60" cy="60" r="44" className="trk" pathLength="100" /><circle cx="60" cy="60" r="44" className="val" pathLength="100" style={{ strokeDasharray: `${v * 100} 100` }} />
+    <line x1="60" y1="60" x2="90" y2="60" className="hand" style={{ transform: `rotate(${v * 360}deg)` }} /><circle cx="60" cy="60" r="5" className="hub" /></svg>
+    <span>{label}</span><b>{Math.floor(v * 100)}%</b><small>{sub}</small></div>;
+  return <div className="mh-metrics">{dial('Сутки прошли', day, t.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }))}{dial('Год прошёл', yr, String(t.getFullYear()))}</div>;
+}
+const QUICK = [['writer', 'Писатель', 'writer'], ['photo', 'Фото', 'photo'], ['video', 'Видео', 'video'], ['music', 'Музыка', 'music'], ['translate', 'Перевод', 'translate'], ['legal', 'Юр', 'legal'], ['research', 'Поиск', 'research'], ['training', 'Учёба', 'training']];
+const Quick = () => <div className="mh-card mh-wide mh-quick">{QUICK.map(([id, n, art]) => <a key={id} href={'#/' + id}><i style={{ backgroundImage: `url(${pic(art)})` }} aria-hidden="true" /><span>{n}</span></a>)}</div>;
 function Now({ greet, name }) {
   const [t, setT] = useState(new Date());
   useEffect(() => { const i = setInterval(() => setT(new Date()), 10000); return () => clearInterval(i); }, []);
@@ -81,7 +98,9 @@ function Dash({ data, extra }) {
       <Ring label="Хранилище" pct={stPct} text={stPct < 1 ? '<1%' : Math.round(stPct) + '%'} sub={st ? `${gbs(st.used)} из ${gbs(st.quota)} ГБ` : ''} />
       <Ring label="Активность 7 дн" pct={week != null && total ? week / total * 100 : NaN} text={String(week)} sub={`из ${total} за 14 дн`} />
     </div>
-    <section className="mh-card mh-wide"><h2>Записи по дням · 14 суток</h2>{data.days ? <Graph days={data.days} /> : <p className="mh-none">{NODATA}</p>}</section>
+    <section className="mh-card mh-wide"><h2>Записи по дням · 14 суток</h2>{data.days ? <Graph days={data.days} /> : <div className="mh-wavebox"><Wave /><p className="mh-none">{NODATA}</p></div>}</section>
+    <Clocks />
+    <Quick />
     <section className="mh-back"><h2>Продолжить</h2>
       {data.recent.length ? <div className="mh-scroll">{data.recent.map((r) => <a key={r.id} href={'#/' + r.id}><img src={pic(r.id)} alt="" /><b>{r.title}</b><small>{r.ago}</small></a>)}</div>
         : <p className="mh-card mh-none">{NODATA}: история этого браузера пуста</p>}

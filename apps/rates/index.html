@@ -13,4 +13,18 @@ var area=chart.addSeries(LightweightCharts.AreaSeries,{lineColor:'#b4451a',topCo
 function show(c){var n=++seq;cur.textContent='…';area.setData([]);j('https://api.coingecko.com/api/v3/coins/'+c+'/market_chart?vs_currency=usd&days=30').then(function(d){if(n!==seq)return;var last=0,pts=[];d.prices.forEach(function(p){var t=Math.floor(p[0]/1000);if(t>last){pts.push({time:t,value:p[1]});last=t}});area.setData(pts);chart.timeScale().fitContent();cur.textContent=nf(pts[pts.length-1].value)+' $'}).catch(function(){if(n===seq)cur.textContent='Нет данных'})}
 document.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){show(b.dataset.c)}});show('bitcoin');
 var tvSrc='https://s.tradingview.com/embed-widget/mini-symbol-overview/?locale=ru#%7B%22symbol%22%3A%22OANDA%3ABCOUSD%22%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22100%25%22%2C%22colorTheme%22%3A%22dark%22%7D';function tv(){var el=document.getElementById('tv');fetch('https://s.tradingview.com/favicon.ico',{mode:'no-cors',cache:'no-store'}).then(function(){el.innerHTML='<iframe title="Brent (TradingView)" style="width:100%;height:220px;border:0;border-radius:10px;color-scheme:dark" src="'+tvSrc+'"></iframe>'}).catch(function(){el.textContent='Нет данных: TradingView не отвечает (нет сети или виджет заблокирован).';addEventListener('online',tv,{once:true})})}tv();
-</script><link rel="stylesheet" href="../fill.css"></body></html>
+</script><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="../../src/fill/r90_3.css"><script type="module">import * as Q from "../../src/fill/r90_3.js";
+
+const B=document.body, $=(s)=>document.querySelector(s);
+const h1=$('h1'), fx=$('#fx'), box=$('#ch').parentElement, brent=$('#tv').parentElement;
+const root=document.createElement('div'); root.className='q3-rates';
+const win=(t,side,body)=>{const w=document.createElement('section');w.className='q3-win';w.innerHTML='<header aria-hidden="true"><i></i><i></i><i></i><b>'+t+'</b><span></span></header><div class="q3-wb">'+(side?'<aside aria-hidden="true">'+Array.from({length:11},(_,i)=>'<p>'+Q.ic(i)+'<s></s></p>').join('')+'</aside>':'')+'<div class="q3-wm"></div></div>';if(body)w.querySelector('.q3-wm').innerHTML=body;root.append(w);return w.querySelector('.q3-wm')};
+const a=win('Рынок',true), b=win('Обзор'), c=win('Брокер'), d=win('Сырьё');
+a.append(h1,fx); a.insertAdjacentHTML('beforeend',Q.panel('Динамика',Q.area(3,false,'#a8341f')+Q.area(9,false),'',true)+'<div class="q3-duo">'+Q.panel('Объём',Q.bars(22,4,'#c8702f'),'',true)+Q.panel('Доли',Q.donut(6),'',true)+'</div>');
+b.insertAdjacentHTML('beforeend','<div class="q3-duo">'+Q.panel('Котировки',Q.rowsTable(5,3),'',true)+Q.panel('Волна',Q.area(17,false,'#d9b98a'),'',true)+'</div>'); b.append(box);
+b.insertAdjacentHTML('beforeend','<div class="q3-trio">'+[2,7,12].map(n=>Q.panel('Кольцо',Q.donut(n),'',true)).join('')+'</div>');
+c.insertAdjacentHTML('beforeend','<div class="q3-orbrow" aria-hidden="true">'+[0,1,2,3].map(n=>Q.orb(n,true)).join('')+'</div>'+Q.panel('Поток',Q.area(23,false,'#a8341f'),'',true)+'<div class="q3-duo">'+Q.panel('Сделки',Q.bars(14,8),'',true)+Q.panel('Спектр',Q.wave(5),'',true)+'</div>');
+d.append(brent); d.insertAdjacentHTML('beforeend','<div class="q3-duo">'+Q.panel('Баррель',Q.area(29,true),'',true)+Q.panel('Структура',Q.heat(4)+Q.dials(4),'',true)+'</div>'+Q.panel('Ход торгов',Q.bars(30,11),'',true));
+B.prepend(root);
+
+</script></body></html>

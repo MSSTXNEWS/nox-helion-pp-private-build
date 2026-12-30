@@ -24,4 +24,20 @@ now.innerHTML='<h2></h2><img src="'+ico(c.weather_code,c.is_day)+'" width="72" h
 days.innerHTML=d.daily.time.map(function(t,i){return '<div class="box" style="flex:1 1 100px;text-align:center"><div>'+new Date(t+'T12:00').toLocaleDateString('ru',{weekday:'short',day:'numeric'})+'</div><img src="'+ico(d.daily.weather_code[i],1)+'" width="48" height="48" alt=""><div><b>'+r(d.daily.temperature_2m_max[i])+'°</b> '+r(d.daily.temperature_2m_min[i])+'°</div><div class="muted">осадки '+d.daily.precipitation_probability_max[i]+'%</div></div>'}).join('')}).catch(function(){now.hidden=false;document.getElementById('nxw').hidden=true;days.innerHTML='';now.textContent='Прогноз: нет данных.'})}
 document.getElementById('f').onsubmit=function(e){e.preventDefault();var q=document.getElementById('q').value.trim();if(!q)return;j('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+encodeURIComponent(q)).then(function(d){var g=d.results&&d.results[0];if(!g){now.hidden=false;now.textContent='Город не найден.';return}var v={lat:g.latitude.toFixed(2),lon:g.longitude.toFixed(2),name:g.name};try{localStorage.setItem('nox.city',JSON.stringify(v))}catch(x){}show(v)}).catch(function(){now.hidden=false;now.textContent='Нет данных.'})};
 try{var s=JSON.parse(localStorage.getItem('nox.city'));if(s)show(s)}catch(x){}
-</script><link rel="stylesheet" href="../dark.css"><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"></body></html>
+</script><link rel="stylesheet" href="../dark.css"><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><link rel="stylesheet" href="../../src/fill/r90_3.css"><script type="module">import * as Q from "../../src/fill/r90_3.js";
+
+const $=(s)=>document.querySelector(s);
+const root=document.createElement('div'); root.className='q3-wx';
+const el=(c,h)=>{const e=document.createElement('div');e.className=c;if(h)e.innerHTML=h;root.append(e);return e};
+const hero=el('q3-wxhero',Q.land(7)+Q.mesa());
+hero.insertAdjacentHTML('beforeend','<div class="q3-suns" aria-hidden="true">'+[0,1,3,2,0].map(n=>'<i>'+Q.orb(n)+'<s></s></i>').join('')+'</div>');
+const top=document.createElement('div'); top.className='q3-herotop'; hero.append(top); top.append($('h1'),$('#f'),$('#now'),$('#nxw'),$('#days'));
+el('q3-side',Q.panel('Ветер',Q.donut(4),'',true)+Q.panel('Ход температуры',Q.area(13,false),'',true));
+el('q3-sliver',Q.land(3)); el('q3-sliver two',Q.land(9,{sun:false,spikes:true}));
+el('q3-b1',Q.panel('Состав воздуха',Q.donut(11)+Q.hbars(['Влага','Пыль','Озон']),'',true));
+el('q3-b2',Q.panel('Миры',[0,1,2,3].map(n=>'<p class="q3-orbline">'+Q.orb(n)+'<span>Нет данных</span></p>').join('')));
+const mapBox=$('#map').parentElement; el('q3-b3').append(mapBox);
+el('q3-b4',Q.land(12,{sun:true})+'<span>Горы · Нет данных</span>');
+document.body.prepend(root); window.dispatchEvent(new Event('resize'));
+
+</script></body></html>

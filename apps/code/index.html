@@ -18,4 +18,13 @@ require(['vs/editor/editor.main'], function () {
   window.dispatchEvent(new CustomEvent('nx:ready', { detail: ed }));
 });
 </script>
-<link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><link rel="stylesheet" href="../rail.css"></body></html>
+<link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><link rel="stylesheet" href="../rail.css"><link rel="stylesheet" href="../../src/fill/r90_3.css"><script type="module">import * as Q from "../../src/fill/r90_3.js";
+
+const B=document.body, mk=(c,h)=>{const e=document.createElement('div');e.className=c;e.setAttribute('aria-hidden','true');e.innerHTML=h;B.append(e);return e};
+mk('q3-ide-head',Q.dials(3)+'<b>Анализ ландшафта кода</b>'+Q.dials(6));
+const ter=mk('q3-terrain',Q.terrain());
+mk('q3-ide-tr',Q.panel('Анализ последовательности',Q.heat(11))+Q.panel('Матрица',Q.keys(13,6,9))+Q.panel('Поток',Q.rowsTable(8,21)));
+mk('q3-ide-bot',Q.panel('Журнал строк',Q.rowsTable(11,33),'',true)+Q.panel('Сегменты',Q.area(44,false)+Q.wave(7,'#d9b98a'),'',true)+Q.panel('Регуляторы',Q.sliders(10,4)+Q.dials(5))+Q.panel('Ядро',Q.rings()));
+window.addEventListener('nx:ready',(e)=>{const ed=e.detail;const f=()=>{ter.dataset.typing=ed.getValue()?'1':''};ed.onDidChangeModelContent(f);f();setTimeout(f,400);},{once:true});
+
+</script></body></html>

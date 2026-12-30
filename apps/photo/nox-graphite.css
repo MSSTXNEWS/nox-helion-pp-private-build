@@ -18,3 +18,26 @@ button,.button,.block .content button{border-color:rgba(222,170,110,.28)}
 
 /* наша графика вокруг листа (только на экране) */
 .middle_area{background:linear-gradient(rgb(14 11 9/.45),rgb(14 11 9/.6)),url("../../vendor/pics/studio.webp") center/cover no-repeat!important}
+
+/* NOX · ref21: образцы, библиотека, плавающая панель кисти */
+.sidebar_right .preview{display:none!important}
+.sidebar_right .nx-sw .content{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:6px}
+.sidebar_right .nx-sw button{aspect-ratio:1;min-width:0!important;min-height:0!important;height:auto!important;width:100%!important;border-radius:0!important;padding:0;border:1px solid rgba(0,0,0,.5);border-radius:0;cursor:pointer}
+.sidebar_right .nx-lib .content{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px}
+.sidebar_right .nx-lib button{height:30px!important;min-width:0!important;min-height:0!important;padding:0;border:1px solid #111;background:center/cover;cursor:pointer}
+.canvas_wrapper .transparent-grid{opacity:1}
+.nx-brush{position:fixed;left:104px;top:120px;width:236px;z-index:20;background:#47423c;border:1px solid #1a1816;box-shadow:0 10px 30px rgba(0,0,0,.55);color:#e6ddcf;font:12px system-ui}
+.nx-brush header{display:flex;justify-content:space-between;background:#35312d;padding:3px 8px}
+.nx-brush header button{background:none;border:0;color:inherit;cursor:pointer}
+.nx-brush>div{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px}
+.nx-brush>div button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:44px;padding:2px;background:#3a3631;border:1px solid #5d564e;color:inherit;font-size:10px;cursor:pointer}
+.nx-brush i{display:block;border-radius:50%}
+.nx-brush canvas{display:block;margin:0 8px 8px;background:#5b544d}
+.nx-brush.min>div,.nx-brush.min canvas{display:none}
+@media(max-width:999px){.nx-brush{display:none}}
+.sidebar_right .history{display:none!important}
+.sidebar_right .layers,.sidebar_right .layers .content,.sidebar_right .layers_list,#layers_base{max-height:none!important;height:auto}
+#layers_base .layers_list,#layers{max-height:none!important}
+/* живой свет над холстом (только экран) */
+.canvas_wrapper{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.canvas_wrapper::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(38% 26% at 34% 46%,rgba(255,205,135,.2),transparent 70%);mix-blend-mode:screen;animation:nxhaze 13s ease-in-out infinite alternate}@keyframes nxhaze{to{transform:translateX(16%);opacity:.5}}}

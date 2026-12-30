@@ -131,3 +131,47 @@ body[data-pic]::before,body[data-pic]::after,.stu::before,.stu::after{display:no
 .shell .dock summary{background:#35322f;font:600 12px system-ui,sans-serif}
 .shell :is(button,input,select,textarea){border-radius:2px!important}
 }
+
+/* ── ref21/24: открытый холст с нашей картиной, меню, образцы, библиотека, навигатор ── */
+.r21-menu,.r21-tab,.r21-nav{display:none}
+@media (min-width:901px){
+.shell .nx-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 126px 0 8px;overflow:hidden}
+.shell .nx-hero::before,.shell .nx-hero::after{display:none}
+.shell .nx-hero h1{position:static;order:2;font-size:14px;line-height:22px;min-width:0}
+.r21-menu{display:flex;gap:2px;position:relative;z-index:2;flex:0 0 auto}
+.shell .r21-menu button{background:none!important;border:0!important;min-height:26px;height:26px;padding:0 9px;font:12px system-ui;color:#e6ddcf;width:auto}
+.shell .r21-menu button:hover{background:#56504a!important}
+.shell .stu{--dim:.12;--zoom:1}
+.shell .stu::before{content:"";display:block!important;position:absolute;inset:30px 10px 10px;z-index:-2;background:linear-gradient(rgba(12,9,7,var(--dim)),rgba(12,9,7,var(--dim))),var(--art) center/cover;scale:var(--zoom);filter:sepia(.62) saturate(1.25) brightness(1.1);animation:r21pan 40s ease-in-out infinite alternate}
+.shell .stu::after{content:"";display:block!important;position:absolute;inset:30px 10px 10px;z-index:-1;background:radial-gradient(42% 30% at 34% 48%,rgba(255,200,130,.24),transparent 70%),linear-gradient(rgba(150,82,70,.12),transparent 45%,rgba(10,12,14,.28));animation:r21haze 14s ease-in-out infinite alternate}
+.shell.no-art .stu::before{display:none!important}.shell.no-haze .stu::after{display:none!important}.shell.no-work .work{visibility:hidden}
+.shell .stu .work{padding:30px 10px 10px}
+.shell .work .nx-stage{max-width:760px;margin:0 0 0 14px;min-height:0;height:100%}
+.shell .work .nx-stage:has(>.nx-kb,.tabulator,>.nx-map,>.nx-graph,>.nx-lg,>.nx-3d,>.nx-gal){max-width:calc(100% - 28px)}
+.shell .work .nx-stage>.tabulator{flex:0 0 auto;max-height:60%}
+.shell .work .nx-stage>.nx-kb{flex:0 0 auto}
+.shell .work .nx-kb .kanban-board{background:rgba(29,20,17,.9)}
+.shell .work .nx-svg{max-height:62%;overflow:auto}
+.shell .work .nx-tool>iframe{width:calc(100% - 28px);margin:6px 14px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.r21-tab{display:block;position:absolute;left:0;top:0;padding:4px 14px;background:#47423c;color:#d8cfc0;font:12px system-ui;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3}
+.r21-nav{display:block;position:absolute;right:18px;top:40px;width:196px;z-index:600;background:#47423c;border:1px solid #191715;box-shadow:0 10px 30px rgba(0,0,0,.55);font:11px system-ui;color:#e6ddcf}
+.r21-nav header{display:flex;justify-content:space-between;align-items:center;background:#35312d;padding:2px 8px}
+.shell .r21-nav header button{background:none!important;border:0!important;min-height:0;width:auto;padding:0 4px}
+.r21-nav i{display:block;height:96px;margin:6px;background:center/cover;filter:sepia(.42) saturate(1.2);border:1px solid #e8b465}
+.r21-nav label{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px 6px}.r21-nav input{width:100px;accent-color:#e0a04a;min-height:0;padding:0;background:transparent}
+.r21-nav.min i,.r21-nav.min label{display:none}.r21-nav.min{width:120px}
+.shell .dock .r21-sw{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:6px}
+.shell .dock .r21-sw button{aspect-ratio:1;width:100%;min-height:0;min-width:0;margin:0;padding:0;border:1px solid rgba(0,0,0,.55);border-radius:0!important}
+.shell .dock .r21-lib{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:6px}
+.shell .dock .r21-lib button{height:30px;width:100%;min-height:0;min-width:0;margin:0;padding:0;background-size:cover!important;border:1px solid #111}
+.r21-layers{list-style:none;margin:4px -9px -7px;padding:0;font-size:12px}
+.r21-layers li{display:flex;align-items:center;gap:8px;height:30px;padding:0 9px;border-top:1px solid #222}
+.shell .dock .r21-layers button{width:16px;height:16px;min-height:0;min-width:0;margin:0;padding:0;background:none!important;border:1px solid #6a625a}
+.shell .dock .r21-layers button[aria-pressed=true]::before{content:"";display:block;width:8px;height:8px;margin:auto;border-radius:50%;background:#f0e6d6}
+.r21-layers i{width:36px;height:22px;flex:none;border:1px solid #111;background:#211a15}
+.r21-layers i.haze{background:linear-gradient(#7c5348,#d9a56e,#24262a)}.r21-layers i.art{background:var(--art,#8a5a30) center/cover;background-color:#8a5a30}
+.shell .s-rail button svg{stroke:var(--acc,#e8a254)}
+}
+@keyframes r21pan{to{transform:translate(-1%,-.6%) scale(1.02)}}
+@keyframes r21haze{to{transform:translateX(3%);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.shell .stu::before,.shell .stu::after{animation:none!important}}

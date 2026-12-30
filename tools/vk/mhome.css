@@ -63,3 +63,21 @@
 @keyframes mh-fill{from{stroke-dasharray:0 100}}
 @keyframes mh-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.mh-hero-bg,.mh-tile>img,.mh-bars i,.mh-val,.mh-empty .mh-trk{animation:none!important}}
+
+/* ref25: волна, циферблаты, сетка значков */
+.mh-wavebox{position:relative;min-height:96px}.mh-wavebox .mh-none{position:relative;padding-top:6px;text-align:left;font-size:12px}
+.mh-wave{position:absolute;left:-14px;right:-14px;bottom:-14px;width:calc(100% + 28px);height:90px}
+.mh-wave .a{fill:rgba(232,162,84,.3);stroke:#e8a254;stroke-width:2;animation:mh-pulse 5s ease-in-out infinite;transform-origin:bottom}
+.mh-wave .b{fill:rgba(165,52,42,.35);stroke:#c4533f;stroke-width:1.5;animation:mh-pulse 3.6s ease-in-out infinite reverse;transform-origin:bottom}
+.mh .mh-dial{display:grid;justify-items:center;padding:12px 8px}
+.mh-dial svg{width:118px;height:118px;transform:rotate(-90deg)}
+.mh-dial circle{fill:none}.mh-dial .tk{stroke:#6a5742;stroke-width:4;stroke-dasharray:1 6;transform-origin:60px 60px;animation:mh-spin 60s linear infinite}
+.mh-dial .trk{stroke:#3d3228;stroke-width:8}.mh-dial .val{stroke:#e8a254;stroke-width:8;stroke-linecap:round;animation:mh-fill 1.4s ease-out;filter:drop-shadow(0 0 4px #e8a254aa)}
+.mh-dial .hand{stroke:#f6ecde;stroke-width:2;transform-origin:60px 60px;}.mh-dial .hub{fill:#e8a254}
+.mh-dial span{font-size:13px}.mh-dial b{font:600 22px ui-monospace,Menlo,monospace;color:#f3c77a}.mh-dial small{font-size:11px;color:#b7a28c}
+.mh .mh-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;padding:14px 10px}
+.mh-quick a{display:grid;justify-items:center;gap:5px;color:#f6ecde;text-decoration:none;font-size:11px;min-height:44px}
+.mh-quick i{width:54px;height:54px;border-radius:16px;background-size:cover;background-position:center;border:1px solid rgba(243,199,122,.55);box-shadow:0 4px 14px rgba(232,162,84,.22);filter:sepia(.5) saturate(1.3)}
+@media (prefers-reduced-motion:reduce){.mh-wave path,.mh-dial .tk,.mh-dial .val{animation:none!important}}
+.mh .mh-card.mh-dial{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:206px}
+.mh .mh-dial>*{position:static;flex:none;margin:0;text-align:center}
