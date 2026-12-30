@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798653346",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ncat > /tmp/nox_d.py <<'PY'\nimport sys, os, time, json\nsys.path[:0] = [\"/workspace/nox/nox_cascade/services\"]\nimport cascade_live as c\nq = \"Найди в интернете: чем кэш префикса помогает каскаду из нескольких моделей на одной видеокарте?\"\nq2 = \"Найди в интернете: что такое спекулятивное декодирование DFlash в llama.cpp и стоит ли включать его на Quadro RTX 8000?\"\nfor x in (q, q2):\n    d = os.path.join(c.CACHE, c.key_of(x))\n    print(d, \"exists\", os.path.isdir(d))\n    if os.path.isdir(d):\n        print(\" \".join(\"%s:%d\" % (f, os.path.getsize(os.path.join(d, f))) for f in sorted(os.listdir(d))))\nPY\nvenv_cascade/bin/python -I /tmp/nox_d.py\ngrep -n \"retriever\\s*=\\|def retriever\\|\\.retriever\" nox_cascade/services/adapter.py nox_cascade/services/cascade_worker.py | head -8 | cut -c1-200\ngrep -n '\"INJECT\"\\|INJECT' nox_cascade/services/adapter.py nox_cascade/services/cascade_worker.py | head -5 | cut -c1-200\n",
-  "ts": 1798653346,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798653625",
   "type": "sh",
   "cmd": "cd /workspace/nox\nB=$(dirname $(find nox_cascade web tools -name nox_bind.py 2>/dev/null | head -1))\ncat > /tmp/nox_bench3.py <<'PY'\nimport sys, os, json, time\nsys.path[:0] = [\"/workspace/nox/nox_cascade/services\", \"/workspace/nox/\" + sys.argv[1]]\nimport cascade_live as c, nox_bind\ndef nodes(since):\n    out = []\n    for l in open(\"/workspace/nox/state/node_times.jsonl\"):\n        d = json.loads(l)\n        if d[\"t\"] >= since: out.append(\"%s@%d=%.1f/%s\" % (d[\"node\"], d[\"t\"] - since, d[\"sec\"], d[\"src\"][:2]))\n    return \" \".join(out)\ndef run(tag, q, pause):\n    cid = \"bench-%s-%d\" % (tag, time.time()); t0 = int(time.time())\n    for n in (len(q) // 3, 2 * len(q) // 3, len(q)):\n        c.predraft(cid, q[:n]); time.sleep(1.5)\n    for i in range(int(pause)):\n        time.sleep(1)\n    ready = c.ready(q); enter = time.time(); tid = \"web-bench%d\" % time.time()\n    nox_bind.ask(tid, q); seen = 0; final = pre = None\n    while final is None and time.time() - enter < 600:\n        for n, kind, txt in nox_bind.answers(tid, seen):\n            seen = n\n            if kind == \"PRELIMINARY\": pre = pre or time.time() - enter\n            elif kind != \"STAGE\": final = txt\n        time.sleep(0.2)\n    d = time.time() - enter\n    print(tag, \"pause=%ds ready_at_enter=%s prelim=%s final=%.1fs chars=%d links=%d\" % (pause, ready, pre and round(pre, 1), d, len(final or \"\"), (final or \"\").count(\"http\")), flush=True)\n    print(tag, \"nodes:\", nodes(t0), flush=True)\n    print(tag, \"tail:\", (final or \"\")[-400:].replace(\"\\n\", \" | \"), flush=True)\nfor tag, q, pause in ((\"A\", \"Найди в интернете: как работает DFlash в llama.cpp?\", 60),\n                      ):\n    try: run(tag, q, pause)\n    except Exception as e: print(tag, \"FAIL\", repr(e)[:300], flush=True)\nprint(\"END\", flush=True)\nPY\necho \"bind=$B\"\nnohup venv_cascade/bin/python -I /tmp/nox_bench3.py \"$B\" > /tmp/nox_bench3.txt 2>&1 &\nsleep 150; cat /tmp/nox_bench3.txt; grep -h searchlog state/go_final/nox_cascade.log | tail -12 | cut -c1-300\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 28,36p cascade_worker.py | cut -c1-200\ngrep -nE \"def guard|def screen|guard\" *.py | grep -vE \"^cascade_worker.py:(2[89]|3)\" | head -20 | cut -c1-190\nsed -n 84,97p run.py | cut -c1-190\nsed -n 157,168p run.py | cut -c1-190\ngrep -nE \"def ask|busy|slot|acquire|chat_active|def lease\" adapter.py | head -20 | cut -c1-180\n",
   "ts": 1798660053,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798660172",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ncurl -s -m 5 127.0.0.1:8190/running | python3 -c 'import sys,json;print([(m.get(\"model\"),m.get(\"state\")) for m in json.load(sys.stdin).get(\"running\",[])])'\nfor i in 1 2; do curl -s -m 60 -o /dev/null -w \"GUARD $i: %{http_code} %{time_total}s\\n\" 127.0.0.1:8190/v1/chat/completions -H 'content-type: application/json' -d '{\"model\":\"GUARD\",\"messages\":[{\"role\":\"user\",\"content\":\"Что такое DFlash и зачем он нужен?\"}],\"max_tokens\":64,\"temperature\":0}'; done\ngrep -A14 -nE \"def check\\b|def check\\(\" nox_cascade/services/gates.py | cut -c1-190\ngrep -A8 -n \"def hold_p0\" nox_cascade/services/floors.py | cut -c1-180\ngrep -rn \"nox/p0_chat_active\\|hold_p0\" nox_cascade/services selfwrite/bin 2>/dev/null | grep -v \"def \" | head | cut -c1-170\ngrep -A12 -n \"def draft_aside\" nox_cascade/services/run.py | cut -c1-180\n",
+  "ts": 1798660172,
   "timeout": 90
  }
 ]
