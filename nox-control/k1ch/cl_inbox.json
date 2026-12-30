@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798588447",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ngrep -nE \"aliases|^  [a-z0-9]+:|A1\" nox_cascade/run/llama-swap.yaml | cut -c1-170 | head -30\ngrep -ac \"web_cascade second\" state/web-services.log; grep -a \"web_cascade second\" state/web-services.log | tail -2 | cut -c1-200\ngrep -nE \"^SOUL|^SWAP|^ROUTE\" -A1 nox_cascade/services/cascade_live.py | cut -c1-200\ncat > /tmp/warm_t.py <<'P'\nimport json,sys,urllib.request,time\nsys.path.insert(0,\"/workspace/nox/nox_cascade/services\"); import cascade_live as c\nh=\"\\n\".join(\"user: вопрос %d про расчёт смеси и сроки поставки, объясни подробно по шагам и с примерами.\"%i for i in range(60))\nu=\"## MEMORY\\n\\n## REQUEST\\nПредыдущий диалог:\\n%s\\n\\nВопрос:\\n\"%h\nfor label,user in ((\"warm-first\",u),(\"after-warm\",u+\"Сколько часов займёт вся работа?\")):\n    b={\"model\":c.ROUTE.get(\"BODY\",\"body\"),\"max_tokens\":1,\"cache_prompt\":True,\"chat_template_kwargs\":{\"enable_thinking\":False},\"messages\":[{\"role\":\"system\",\"content\":c.read(c.SOUL)},{\"role\":\"user\",\"content\":user}]}\n    t=time.time(); r=json.load(urllib.request.urlopen(urllib.request.Request(c.SWAP,json.dumps(b).encode(),{\"Content-Type\":\"application/json\"}),timeout=60))\n    x=r.get(\"timings\",{}); print(label,\"wall %.2f\"%(time.time()-t),\"read\",x.get(\"prompt_n\"),\"ms\",x.get(\"prompt_ms\"),\"cached\",x.get(\"cache_n\"))\nP\n\ntimeout 70 /workspace/nox/venv_cascade/bin/python /tmp/warm_t.py 2>&1 | tail -4\n",
-  "ts": 1798588447,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798588571",
   "type": "sh",
   "cmd": "d=/workspace/nox/stage/warm; mkdir -p -m 700 $d && cd $d && openssl req -x509 -newkey rsa:3072 -nodes -days 2 -subj /CN=k1xfer -keyout xfer.key -out xfer.crt 2>/dev/null; chmod 600 xfer.key; cat xfer.crt; head -c 90000 /dev/zero | tr '\\0' x\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\ngrep -a \"speedtest-c\" stage/vortex/t2.log | grep -aE \"total|FAIL\" | cut -c1-200; grep -ac END stage/vortex/t2.log\necho \"== NODES\"; sed -n 17,75p nox_cascade/services/cascade_live.py\necho \"== run uses\"; grep -nE \"NODES|C3_INSTR|FINAL\" nox_cascade/services/cascade_live.py | cut -c1-120 | tail -12\ngrep -aE \"node_times\" /dev/null; tail -5 state/node_times.jsonl\n",
   "ts": 1798590500,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798590631",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ntouch state/prefetch_off && ls -l state/prefetch_off\ngrep -n \"prefetch_off\" -B1 -A2 nox_cascade/services/adapter.py | cut -c1-160\n",
+  "ts": 1798590631,
   "timeout": 90
  }
 ]
