@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798651792",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ncat > /tmp/nox_bench.py <<'PY'\nimport json, time, urllib.request, sys\nW = \"http://127.0.0.1:8091\"\ndef post(path, body, t=900):\n    return urllib.request.urlopen(urllib.request.Request(W + path, json.dumps(body).encode(), {\"Content-Type\": \"application/json\", \"Origin\": W}), timeout=t)\ndef nodes(since):\n    out = []\n    for l in open(\"/workspace/nox/state/node_times.jsonl\"):\n        d = json.loads(l)\n        if d[\"t\"] >= since: out.append(\"%s@%d=%.1f/%s\" % (d[\"node\"], d[\"t\"] - since, d[\"sec\"], d[\"src\"]))\n    return \" \".join(out)\ndef run(tag, q, pause):\n    cid = \"bench-%s-%d\" % (tag, time.time()); t0 = int(time.time())\n    for n in (len(q) // 3, 2 * len(q) // 3, len(q)):\n        r = post(\"/api/draft\", {\"conversation_id\": cid, \"message\": q[:n]}).read()[:120]\n        time.sleep(1.5)\n    print(tag, \"draft reply\", r.decode(\"utf-8\", \"replace\"), flush=True)\n    time.sleep(pause); enter = time.time(); text = \"\"; first = deep = None\n    for line in post(\"/api/turn\", {\"conversation_id\": cid, \"message\": q}):\n        o = json.loads(line)\n        if o.get(\"t\") == \"delta\" and o.get(\"text\"):\n            if first is None: first = time.time() - enter\n            text += o[\"text\"]\n            if deep is None and (\"После глубокого каскада\" in text): deep = time.time() - enter\n        if o.get(\"t\") in (\"done\", \"error\"): break\n    print(tag, \"pause=%ds first_text=%s deep_final=%s done=%.1f chars=%d links=%d\" % (pause, first and round(first, 1), deep and round(deep, 1), time.time() - enter, len(text), text.count(\"http\")), flush=True)\n    print(tag, \"nodes (sec since typing start = duration):\", nodes(t0), flush=True)\n    print(tag, \"tail:\", text[-500:].replace(\"\\n\", \" | \"), flush=True)\ntry:\n    run(\"A\", \"Найди в интернете: что такое спекулятивное декодирование DFlash в llama.cpp и стоит ли включать его на Quadro RTX 8000?\", 90)\nexcept Exception as e: print(\"A FAIL\", repr(e)[:300], flush=True)\ntry:\n    run(\"B\", \"Найди в интернете: чем кэш префикса помогает каскаду из нескольких моделей на одной видеокарте?\", 3)\nexcept Exception as e: print(\"B FAIL\", repr(e)[:300], flush=True)\nprint(\"END\", flush=True)\nPY\nnohup venv_cascade/bin/python -I /tmp/nox_bench.py > /tmp/nox_bench.txt 2>&1 &\nsleep 20; cat /tmp/nox_bench.txt\n",
-  "ts": 1798651792,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798652232",
   "type": "sh",
   "cmd": "cat /tmp/nox_bench.txt\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox\ncat /tmp/nox_bench3.txt | cut -c1-600; echo ----; grep -h searchlog state/go_final/nox_cascade.log | tail -14 | cut -c1-300\n",
   "ts": 1798654026,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798654158",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\nF=selfwrite/bin/swarm.py\nsed -n '/^def plan(/,+28p' $F | cut -c1-200\nsed -n '/^def serve(/,+45p' $F | grep -nE \"max_minutes|time limit|queue|while|sleep|started|Halt\" | cut -c1-170\nvenv_cascade/bin/python -u $F list 2>&1 | head -20 | cut -c1-200\n",
+  "ts": 1798654158,
   "timeout": 90
  }
 ]
