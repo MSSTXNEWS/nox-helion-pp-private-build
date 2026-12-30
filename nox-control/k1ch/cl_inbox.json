@@ -1,19 +1,5 @@
 [
  {
-  "id": "cl-own-1798635542",
-  "type": "sh",
-  "cmd": "cat /workspace/nox/nox_cascade/services/cascade_live.py\n",
-  "ts": 1798635542,
-  "timeout": 90
- },
- {
-  "id": "cl-own-1798635593",
-  "type": "sh",
-  "cmd": "cat /workspace/nox/web/pkg/server/web_cascade.py\ngrep -n -B2 -A14 \"def attach\\|def install\\|def run(\" /workspace/nox/nox_cascade/services/robots.py\ncat /workspace/nox/nox_cascade/services/robots.py | sed -n '/def appendix/,$p'\nls /etc/supervisor/conf.d/ ; cat /etc/supervisor/conf.d/nox_swarm2.conf\n",
-  "ts": 1798635593,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798635739",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"prefetch\\|cascade_live\\.\\|L\\.run(\\|live\\.run\" *.py | grep -v \"^cascade_live.py\\|^robots.py\" | cut -c1-200\nfor f in supercontext remember write publish final_text; do n=$(grep -n \"def $f\" cascade_worker.py | cut -d: -f1); echo \"== $f\"; sed -n \"$n,$((n+16))p\" cascade_worker.py | cut -c1-160; done\nn=$(grep -n \"cascade_live\\|prefetch(\" cascade_worker.py | tail -1 | cut -d: -f1); sed -n \"$((n-12)),$((n+6))p\" cascade_worker.py | cut -c1-160\ngrep -n -A8 \"def check\\b\\|def check(\" gates.py | cut -c1-150 | head -30\n",
@@ -75,5 +61,12 @@
   "cmd": "cd /workspace/nox\ngit -C state/lanes_repo fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk\ngit -C state/lanes_repo show refs/remotes/cl/apk:server/k1_rz_apps.sh > state/k1_rz_apps.sh && bash state/k1_rz_apps.sh; echo \"deploy_rc=$?\"\nfor u in src/ai.js data/sitemap.json apps/studio/index.html; do curl -s -o /dev/null -w \"$u %{http_code} %{size_download}\\n\" http://127.0.0.1:8091/web/rz/$u; done\ncurl -s -N -m 90 -w '\\nturn=%{http_code} %{time_total}s\\n' -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{\"conversation_id\":\"qa-web-2912\",\"message\":\"Как образуется радуга? Два предложения.\",\"mode\":\"auto\",\"length\":\"normal\"}' | tail -c 1800\n",
   "ts": 1798646543,
   "timeout": 300
+ },
+ {
+  "id": "cl-own-1798647634",
+  "type": "sh",
+  "cmd": "date; ls -d /workspace/nox/state/vortex_full /workspace/nox/backup/vortex-full-* 2>&1; ls /etc/supervisor/conf.d/nox_selfheal.conf 2>&1; supervisorctl status nox_cascade nox_web_server nox_selfheal 2>&1\ngrep -c \"def finisher\" /workspace/nox/nox_cascade/services/cascade_live.py\n",
+  "ts": 1798647634,
+  "timeout": 90
  }
 ]
