@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798659808",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ntimeout 30 grep -rnE \"prefetch_off|cascade_one_model|skip_preliminary|critic_parallel|chat_cascade.on|critic_split\" --include=*.py nox_cascade selfwrite/bin search robots selfheal 2>/dev/null | head -30 | cut -c1-220\nls -l --time-style=+%m-%d_%T state | grep -E \"prefetch_off|cascade_one|skip_prelim|critic_par|chat_casc|vortex\"\ngrep -E \"searchlog|prefetch|vortex|finisher\" state/go_final/nox_cascade.log | tail -15 | cut -c1-200\nS=nox_cascade/services\nsed -n 96,115p $S/cascade_worker.py | cut -c1-200\ngrep -nE \"def finisher|def predraft|def run\\(|lease|busy|yield|sleep|\\.join|wait\\(\" $S/cascade_live.py | head -40 | cut -c1-180\nsed -n 160,200p $S/adapter.py | cut -c1-200\ntail -5 state/node_times.jsonl | cut -c1-500\n",
-  "ts": 1798659808,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798659931",
   "type": "sh",
   "cmd": "cd /workspace/nox\nS=nox_cascade/services\nR=$(timeout 10 find . -maxdepth 3 -name run.py -path \"*nox_cascade*\" | grep -v backup | head -1); echo $R\ngrep -nE \"def loop|while |sleep|night|take\\(|\\.get\\(|queue|preempt|warm|consolid\" $R | head -40 | cut -c1-180\npython3 - <<'P'\nimport json,collections\nrows=[json.loads(l) for l in open(\"state/node_times.jsonl\")][-200:]\nbs=collections.OrderedDict()\nfor r in rows:\n    if r[\"ref\"].startswith(\"web-\"): bs.setdefault(r[\"ref\"],[]).append(r)\nfor ref,v in list(bs.items())[-3:]:\n    t0=v[0][\"t\"]\n    print(ref, \" \".join(f'{x[\"node\"]}@{x[\"t\"]-t0}({x[\"sec\"]:.0f})' for x in v))\nP\ngrep -nE \"def direct|def shared|def ask|LOCK|Semaphore|SLOCK|def check|Stale\" $S/cascade_live.py | head -30 | cut -c1-170\nsed -n 325,360p $S/cascade_live.py | cut -c1-200\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nfor r in 276,290 366,376 494,512; do echo \"== $r\"; sed -n ${r}p cascade_live.py; done\ngrep -n \"def supercontext\" -A3 memory_worker.py; grep -n \"^import\\|^from\" memory_worker.py\nsha256sum memory_worker.py cascade_live.py\n",
   "ts": 1798660890,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798661851",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ndate +%T; ls -l --time-style=+%T nox_cascade/services/memory_worker.py.bak-scdiag /tmp/nox_bench5.txt 2>&1 | cut -c1-120\nsupervisorctl status nox_cascade | cut -c1-90\ngrep -E \"pause=|FAIL|END\" /tmp/nox_bench5.txt 2>/dev/null\ngrep -E \"supercontext\" state/go_final/nox_cascade.log | tail -6 | cut -c1-260\n",
+  "ts": 1798661851,
   "timeout": 90
  }
 ]
