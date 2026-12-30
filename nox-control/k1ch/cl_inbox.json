@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798590500",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ngrep -a \"speedtest-c\" stage/vortex/t2.log | grep -aE \"total|FAIL\" | cut -c1-200; grep -ac END stage/vortex/t2.log\necho \"== NODES\"; sed -n 17,75p nox_cascade/services/cascade_live.py\necho \"== run uses\"; grep -nE \"NODES|C3_INSTR|FINAL\" nox_cascade/services/cascade_live.py | cut -c1-120 | tail -12\ngrep -aE \"node_times\" /dev/null; tail -5 state/node_times.jsonl\n",
-  "ts": 1798590500,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798590631",
   "type": "sh",
   "cmd": "cd /workspace/nox\ntouch state/prefetch_off && ls -l state/prefetch_off\ngrep -n \"prefetch_off\" -B1 -A2 nox_cascade/services/adapter.py | cut -c1-160\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n '236,345p' robots.py | cut -c1-170\n",
   "ts": 1798591766,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798591916",
+  "type": "sh",
+  "cmd": "mkdir -p /workspace/nox/stage/warm && cd /workspace/nox/stage/warm && openssl req -x509 -newkey rsa:3072 -nodes -days 2 -subj /CN=k1xfer -keyout xfer.key -out xfer.crt 2>/dev/null; cat xfer.crt; head -c 90000 /dev/zero | tr '\\0' x\n",
+  "ts": 1798591916,
   "timeout": 90
  }
 ]
