@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798635739",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n \"prefetch\\|cascade_live\\.\\|L\\.run(\\|live\\.run\" *.py | grep -v \"^cascade_live.py\\|^robots.py\" | cut -c1-200\nfor f in supercontext remember write publish final_text; do n=$(grep -n \"def $f\" cascade_worker.py | cut -d: -f1); echo \"== $f\"; sed -n \"$n,$((n+16))p\" cascade_worker.py | cut -c1-160; done\nn=$(grep -n \"cascade_live\\|prefetch(\" cascade_worker.py | tail -1 | cut -d: -f1); sed -n \"$((n-12)),$((n+6))p\" cascade_worker.py | cut -c1-160\ngrep -n -A8 \"def check\\b\\|def check(\" gates.py | cut -c1-150 | head -30\n",
-  "ts": 1798635739,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798635889",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 95,200p adapter.py | cut -c1-200\ngrep -rn \"def supercontext\\|supercontext *=\\|^ROLES\\|ROLES *=\" *.py ../core*.py ../*/core.py 2>/dev/null | cut -c1-260\nsed -n 17,40p gates.py | cut -c1-180\ngrep -n -A14 \"def read_card\" life.py | cut -c1-200\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "date; ls -d /workspace/nox/state/vortex_full /workspace/nox/backup/vortex-full-* 2>&1; ls /etc/supervisor/conf.d/nox_selfheal.conf 2>&1; supervisorctl status nox_cascade nox_web_server nox_selfheal 2>&1\ngrep -c \"def finisher\" /workspace/nox/nox_cascade/services/cascade_live.py\n",
   "ts": 1798647634,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798648006",
+  "type": "sh",
+  "cmd": "date; ls state/vortex_full; supervisorctl status nox_cascade nox_cascade_swap nox_web_server nox_selfheal; curl -s -o /dev/null -w \"web %{http_code}\\n\" --max-time 10 http://127.0.0.1:8091/\ntail -5 selfheal/journal.md 2>&1\nfor f in /var/log/supervisor/nox_cascade*.log logs/nox_cascade*.log /var/log/portal/nox_cascade.log; do [ -f $f ] && { echo \"== $f\"; grep -n \"Traceback\\|Error\\|Exception\" $f | tail -8 | cut -c1-220; }; done\n",
+  "ts": 1798648006,
   "timeout": 90
  }
 ]
