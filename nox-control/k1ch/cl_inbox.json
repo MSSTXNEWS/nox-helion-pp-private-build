@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798592183",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services; grep -n \"ошибок нет\" -B8 -A3 robots.py | cut -c1-170\n",
-  "ts": 1798592183,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798593825",
   "type": "sh",
   "cmd": "supervisorctl status 2>&1 | head -20\ncd /workspace/nox; ls state | grep -vE \"\\.db|jsonl|json\" | tr '\\n' ' '; echo\ntail -3 state/node_times.jsonl | cut -c1-120\nls; ls ready ready/full 2>/dev/null | head -60; du -sh ready 2>/dev/null\nls nox_swarm2* swarm* */swarm2*.py 2>/dev/null | head; grep -h \"command=\" /etc/supervisor/conf.d/*.conf 2>/dev/null | cut -c1-200\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cd /workspace/nox/selfwrite/proposals\ncat n1_link_filter/new | grep -v '^\\s*$\\|^\\s*#\\|\"\"\"' \nS=/workspace/nox/nox_cascade/services\nn=$(grep -n \"def appendix\" $S/robots.py | head -1 | cut -d: -f1); sed -n \"$n,$((n+40))p\" $S/robots.py | cut -c1-170\n",
   "ts": 1798594908,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798595023",
+  "type": "sh",
+  "cmd": "cd /workspace/nox/selfwrite/proposals\nfor f in n1_vortex_times n1_search_deadline n1_role_ab; do echo \"=== $f\"; grep -v '^\\s*$\\|^\\s*#\\|\"\"\"\\|help=' $f/new | cut -c1-150 | sed 's/^    /\\t/'; done\n",
+  "ts": 1798595023,
   "timeout": 90
  }
 ]
