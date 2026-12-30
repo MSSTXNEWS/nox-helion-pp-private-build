@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798648126",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nls -l state/vortex_full; grep -c \"def finisher\" nox_cascade/services/cascade_live.py; cat selfheal/expected.txt | tr '\\n' ' '; echo\ntail -3 selfheal/service.log\ntail -c 6000 /var/log/portal/nox_cascade.log 2>/dev/null | grep -iE \"traceback|error|finisher\" | tail -6 | cut -c1-200\nls /var/log/portal/ | grep -i nox | head\nL=llama.new/build/bin/llama-server; $L --version 2>&1 | grep version; $L --help 2>&1 | grep -oE \"checkpoint-min-step|dflash[0-9]*|draft-eagle3\" | sort -u | tr '\\n' ' '; echo\ngrep -nE \"concurrencyLimit\" nox_cascade/run/llama-swap.yaml\ngrep -A1 -E \"^  (cascade3|body):\" nox_cascade/run/llama-swap.yaml | grep cmd | cut -c230-700\n",
-  "ts": 1798648126,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798650767",
   "type": "sh",
   "cmd": "cd /workspace/nox\nls state | tr '\\n' ' '; echo\ngrep -rliE \"самодопис|selfwrit|self_writ|self-writ|selfcode|self_code|selfdev|self_improve|selfimprove\" --include=*.py --include=*.conf --include=*.json --include=*.yaml . /etc/supervisor/conf.d 2>/dev/null | grep -vE \"venv|node_modules|backup|llama|tools/\" | head -20\nls /etc/supervisor/conf.d | grep -iE \"self|evol|code|swarm|roy|worker|task|dev|forge\" | tr '\\n' ' '; echo\nsupervisorctl status | grep -iE \"self|evol|code|swarm|roy|forge|task|cascade\" | awk '{print $1\":\"$2}' | tr '\\n' ' '; echo\nls | tr '\\n' ' '\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "cat /tmp/nox_bench.txt\n",
   "ts": 1798652232,
+  "timeout": 90
+ },
+ {
+  "id": "cl-own-1798652559",
+  "type": "sh",
+  "cmd": "cat /tmp/nox_bench.txt\n",
+  "ts": 1798652559,
   "timeout": 90
  }
 ]
