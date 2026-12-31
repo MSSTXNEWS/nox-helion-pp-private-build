@@ -145,5 +145,12 @@
   "ts": 1798736002,
   "timeout": 300,
   "cmd": "D=/workspace/zor-9b; R=/workspace/nox/state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/k1-inbox:refs/remotes/cl/inbox && touch $D/data/PAUSE && cd $D && (nohup bash -c \"flock -w 1200 conveyor.lock true && git -C $R archive refs/remotes/cl/inbox zor9b/conveyor | tar -x --strip-components=1 -C $D && python3 -I conveyor/gen_tools.py data/train/ready_toolcalls.jsonl && rm -f data/PAUSE && exec bash conveyor/start.sh\" >> conveyor.log 2>&1 &)\nfor u in 'https://geocoding-api.open-meteo.com/v1/search?count=1&name=Madrid' 'https://api.open-meteo.com/v1/forecast?latitude=40&longitude=-3&current=temperature_2m' 'https://api.frankfurter.app/latest?from=EUR&to=USD' 'https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&language=en&search=Madrid' 'https://api.openalex.org/works?per-page=1&search=webgpu' 'https://api.stackexchange.com/2.3/search/advanced?site=stackoverflow&pagesize=1&q=webgpu' 'https://hn.algolia.com/api/v1/search?hitsPerPage=1&query=webgpu' 'https://openlibrary.org/search.json?limit=1&q=rome'; do echo \"$(curl -sL -o /dev/null -m 15 -w '%{http_code}' \"$u\") ${u%%\\?*}\"; done\nsleep 100; grep toolcalls conveyor.log | tail -1; cat data/status.json | cut -c1-300; ls data/PAUSE 2>/dev/null; true"
+ },
+ {
+  "id": "cl-zorgpu-1798736560",
+  "type": "sh",
+  "ts": 1798736560,
+  "timeout": 60,
+  "cmd": "nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p m; do echo \"$m | $(tr '\\0' ' ' < /proc/$p/cmdline | grep -oE '(-m|--model|--port|-c|--parallel|-np)[ =][^ ]+|^[^ ]+' | tr '\\n' ' ' | cut -c1-260)\"; done; nvidia-smi --query-gpu=memory.free --format=csv,noheader; df -h /workspace | tail -1; ls /workspace/zor-9b /workspace/zor-9b/data/train"
  }
 ]
