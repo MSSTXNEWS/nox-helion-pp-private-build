@@ -152,5 +152,12 @@
   "ts": 1798736560,
   "timeout": 60,
   "cmd": "nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read p m; do echo \"$m | $(tr '\\0' ' ' < /proc/$p/cmdline | grep -oE '(-m|--model|--port|-c|--parallel|-np)[ =][^ ]+|^[^ ]+' | tr '\\n' ' ' | cut -c1-260)\"; done; nvidia-smi --query-gpu=memory.free --format=csv,noheader; df -h /workspace | tail -1; ls /workspace/zor-9b /workspace/zor-9b/data/train"
+ },
+ {
+  "id": "cl-du-1798737683",
+  "type": "sh",
+  "cmd": "df -h /workspace; echo ---; du -xh --max-depth=2 /workspace 2>/dev/null | sort -rh | head -30; echo ---; find /workspace -xdev -type f -size +1G -mtime -2 -printf '%s %TY-%Tm-%Td %TH:%TM %p\\n' 2>/dev/null | sort -rn | head -20",
+  "ts": 1798737683,
+  "timeout": 300
  }
 ]
