@@ -159,5 +159,12 @@
   "cmd": "df -h /workspace; echo ---; du -xh --max-depth=2 /workspace 2>/dev/null | sort -rh | head -30; echo ---; find /workspace -xdev -type f -size +1G -mtime -2 -printf '%s %TY-%Tm-%Td %TH:%TM %p\\n' 2>/dev/null | sort -rn | head -20",
   "ts": 1798737683,
   "timeout": 300
+ },
+ {
+  "id": "cl-web-1798746904",
+  "type": "sh",
+  "cmd": "cd /workspace/nox\ngit -C state/lanes_repo fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk\ngit -C state/lanes_repo show refs/remotes/cl/apk:server/k1_rz_apps.sh > state/k1_rz_apps.sh && bash state/k1_rz_apps.sh; echo \"deploy_rc=$?\"\nfor u in src/ai.js data/sitemap.json apps/studio/index.html; do curl -s -o /dev/null -w \"$u %{http_code} %{size_download}\\n\" http://127.0.0.1:8091/web/rz/$u; done\ncurl -s -N -m 90 -w '\\nturn=%{http_code} %{time_total}s\\n' -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{\"conversation_id\":\"qa-web-2912\",\"message\":\"Как образуется радуга? Два предложения.\",\"mode\":\"auto\",\"length\":\"normal\"}' | tail -c 1800\n",
+  "ts": 1798746904,
+  "timeout": 300
  }
 ]
