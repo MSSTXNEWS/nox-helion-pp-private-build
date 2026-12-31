@@ -96,5 +96,12 @@
   "cmd": "cd /workspace/nox\ngit -C state/lanes_repo fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk\ngit -C state/lanes_repo show refs/remotes/cl/apk:server/k1_rz_apps.sh > state/k1_rz_apps.sh && bash state/k1_rz_apps.sh; echo \"deploy_rc=$?\"\nfor u in src/ai.js data/sitemap.json apps/studio/index.html; do curl -s -o /dev/null -w \"$u %{http_code} %{size_download}\\n\" http://127.0.0.1:8091/web/rz/$u; done\ncurl -s -N -m 90 -w '\\nturn=%{http_code} %{time_total}s\\n' -X POST http://127.0.0.1:8091/api/turn -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:8091' -d '{\"conversation_id\":\"qa-web-2912\",\"message\":\"Как образуется радуга? Два предложения.\",\"mode\":\"auto\",\"length\":\"normal\"}' | tail -c 1800\n",
   "ts": 1798733249,
   "timeout": 300
+ },
+ {
+  "id": "cl-zorres-1798733326",
+  "type": "sh",
+  "ts": 1798733326,
+  "timeout": 150,
+  "cmd": "df -h / /workspace /tmp /dev/shm 2>/dev/null; lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT 2>/dev/null | head -20; echo ---DU; timeout 80 du -xh --max-depth=2 /workspace 2>/dev/null | sort -rh | head -30; echo ---GPU; nvidia-smi --query-gpu=name,memory.total,memory.used,memory.free,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader; echo ---MEM; free -g; nproc; echo ---SUP; supervisorctl status 2>&1 | head -40; echo ---PORTS; for p in $(ss -ltn | awk 'NR>1{n=split($4,a,\":\");print a[n]}' | sort -un | head -40); do r=$(curl -s -m 3 http://127.0.0.1:$p/props | head -c 20000 | python3 -c 'import json,sys;j=json.load(sys.stdin);print(\"slots\",j.get(\"total_slots\"),\"model\",str(j.get(\"model_alias\") or j.get(\"model_path\",\"\")).split(\"/\")[-1],\"ctx\",j.get(\"default_generation_settings\",{}).get(\"n_ctx\"))' 2>/dev/null); [ -n \"$r\" ] && echo \"port $p $r\"; done; echo ---PY; python3 -c 'import torch,transformers;print(torch.__version__,torch.cuda.is_available(),transformers.__version__)' 2>&1 | tail -1"
  }
 ]
