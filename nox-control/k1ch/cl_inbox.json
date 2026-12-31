@@ -82,5 +82,12 @@
   "ts": 1798732381,
   "timeout": 60,
   "cmd": "cd /workspace/zor-9b && tail -n 8 dl.log; du -sh gguf bf16 2>/dev/null; df -h /workspace | tail -1; pgrep -af get.py | head -2"
+ },
+ {
+  "id": "cl-zorls9b-1798732552",
+  "type": "sh",
+  "ts": 1798732552,
+  "timeout": 60,
+  "cmd": "cd /workspace/zor-9b && ls -l gguf bf16 2>&1 | head -30; cat dl.log | tail -c 800; df -h /workspace | tail -1"
  }
 ]
