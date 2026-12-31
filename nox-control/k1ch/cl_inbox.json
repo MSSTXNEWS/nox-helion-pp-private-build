@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798660294",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\nS=nox_cascade/services\ngrep -A34 -n \"def supercontext\" $S/cascade_worker.py | cut -c1-190\ngrep -nE \"def |timeout\" $S/superctx.py $S/memory*.py $S/life.py 2>/dev/null | grep -nE \"rerank|timeout|def (build|recall|search|super|context)\" | head -30 | cut -c1-180\ngrep -rn -A16 \"def rerank\" $S/*.py | grep -E \"rerank|timeout|url|limit|\\[:\" | head -20 | cut -c1-190\npython3 - <<'P'\nimport json,time,urllib.request\ndef post(p,b):\n    t=time.time()\n    try:\n        urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8190\"+p,json.dumps(b).encode(),{\"content-type\":\"application/json\"}),timeout=60).read();r=\"ok\"\n    except Exception as e:r=repr(e)[:80]\n    print(p,b[\"model\"],len(str(b)),r,round(time.time()-t,2),\"s\")\ndoc=\"Память NOX о проекте и ускорителях генерации. \"*25\nfor n in (4,32,128):\n    post(\"/v1/rerank\",{\"model\":\"RERANK\",\"query\":\"Что такое DFlash\",\"documents\":[doc]*n})\npost(\"/v1/embeddings\",{\"model\":\"EMBED\",\"input\":[\"Что такое DFlash\"]})\nP\ngrep -cE \"rerank: Timeout\" state/go_final/nox_cascade.log\n",
-  "ts": 1798660294,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798660418",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n -B2 -A4 \"def supercontext\" cascade_worker.py | cut -c1-190\nsed -n 80,130p memory_worker.py | cut -c1-200\n",
@@ -68,5 +61,12 @@
   "cmd": "cd /workspace/nox/nox_cascade/services\nsed -n 84,110p memory_rank.py\nsed -n 186,198p search.py | cut -c1-200\ncurl -s -m 30 127.0.0.1:8190/v1/rerank -H 'content-type: application/json' -d '{\"model\":\"RERANK\",\"query\":\"столица Франции\",\"documents\":[\"Париж столица Франции\",\"Рецепт борща со свеклой\"]}' | cut -c1-300\necho\ngrep -nE -A4 \"^ *\\\"?rerank\\\"?:|name: *rerank|^ *rerank:\" /workspace/nox/llama*swap*.y*ml /workspace/nox/*/llama*swap*.y*ml 2>/dev/null | cut -c1-220 | head -20\n",
   "ts": 1798666447,
   "timeout": 90
+ },
+ {
+  "id": "cl-zor-inspect-1798728392",
+  "type": "sh",
+  "cmd": "nvidia-smi --query-gpu=name,memory.total,memory.used,memory.free,utilization.gpu --format=csv\nnvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv | cut -c1-160\ndf -h /workspace / /tmp\nfree -g\nnproc\ncat /workspace/nox/channel/STOP /workspace/nox/STOP 2>/dev/null | head -3\n",
+  "ts": 1798728392,
+  "timeout": 60
  }
 ]
