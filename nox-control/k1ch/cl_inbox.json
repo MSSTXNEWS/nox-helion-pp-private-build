@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798660418",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -n -B2 -A4 \"def supercontext\" cascade_worker.py | cut -c1-190\nsed -n 80,130p memory_worker.py | cut -c1-200\n",
-  "ts": 1798660418,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798660535",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"^LAYERS|^BUDGET|RANKER *=|\\.RANKER\" *.py | head | cut -c1-200\ngrep -A14 -nE \"class .*Rank|def rerank_rank|def ranker|def _rank\\b\" memory_rank.py memory_worker.py | head -30 | cut -c1-200\nls -d ../state/* ../../state/*.db ../../state/*.sqlite* ../../state/store* 2>/dev/null | head -20\ngrep -nE \"class Store|def __init__|sqlite3.connect|NOX_STATE|NOX_STORE\" *store*.py core.py adapter.py 2>/dev/null | head | cut -c1-170\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "nvidia-smi --query-gpu=name,memory.total,memory.used,memory.free,utilization.gpu --format=csv\nnvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv | cut -c1-160\ndf -h /workspace / /tmp\nfree -g\nnproc\ncat /workspace/nox/channel/STOP /workspace/nox/STOP 2>/dev/null | head -3\n",
   "ts": 1798728392,
+  "timeout": 60
+ },
+ {
+  "id": "cl-zor-inspect2-1798728504",
+  "type": "sh",
+  "cmd": "nvidia-smi --query-gpu=name,memory.total,memory.used,memory.free,utilization.gpu --format=csv\nnvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv | cut -c1-160\ndf -h /workspace / /tmp\nfree -g\nnproc\nsupervisorctl status | cut -c1-80\n",
+  "ts": 1798728504,
   "timeout": 60
  }
 ]
