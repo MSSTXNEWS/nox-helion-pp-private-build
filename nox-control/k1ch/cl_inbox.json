@@ -103,5 +103,12 @@
   "ts": 1798733326,
   "timeout": 150,
   "cmd": "df -h / /workspace /tmp /dev/shm 2>/dev/null; lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT 2>/dev/null | head -20; echo ---DU; timeout 80 du -xh --max-depth=2 /workspace 2>/dev/null | sort -rh | head -30; echo ---GPU; nvidia-smi --query-gpu=name,memory.total,memory.used,memory.free,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader; echo ---MEM; free -g; nproc; echo ---SUP; supervisorctl status 2>&1 | head -40; echo ---PORTS; for p in $(ss -ltn | awk 'NR>1{n=split($4,a,\":\");print a[n]}' | sort -un | head -40); do r=$(curl -s -m 3 http://127.0.0.1:$p/props | head -c 20000 | python3 -c 'import json,sys;j=json.load(sys.stdin);print(\"slots\",j.get(\"total_slots\"),\"model\",str(j.get(\"model_alias\") or j.get(\"model_path\",\"\")).split(\"/\")[-1],\"ctx\",j.get(\"default_generation_settings\",{}).get(\"n_ctx\"))' 2>/dev/null); [ -n \"$r\" ] && echo \"port $p $r\"; done; echo ---PY; python3 -c 'import torch,transformers;print(torch.__version__,torch.cuda.is_available(),transformers.__version__)' 2>&1 | tail -1"
+ },
+ {
+  "id": "cl-zorconv-1798733714",
+  "type": "sh",
+  "ts": 1798733714,
+  "timeout": 180,
+  "cmd": "R=/workspace/nox/state/lanes_repo; D=/workspace/zor-9b; mkdir -p $D && git -C $R fetch -q --depth=1 origin +claude/k1-inbox:refs/remotes/cl/inbox && git -C $R archive refs/remotes/cl/inbox zor9b/conveyor | tar -x --strip-components=1 -C $D && cd $D && (nohup bash conveyor/start.sh >> conveyor.log 2>&1 &) ; sleep 100; tail -n 30 conveyor.log | cut -c1-900; df -h /workspace | tail -1"
  }
 ]
