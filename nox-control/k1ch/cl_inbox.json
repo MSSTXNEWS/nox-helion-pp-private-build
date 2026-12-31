@@ -68,5 +68,12 @@
   "cmd": "W=/workspace/zor-merge; ls -la $W; tail -8 $W/prep.log 2>/dev/null; du -sh $W; df -h /workspace / | tail -2; pgrep -af 'zor-merge.sh|hf download|pip install' | cut -c1-150",
   "ts": 1798729118,
   "timeout": 60
+ },
+ {
+  "id": "cl-zordl9b-1798732175",
+  "type": "sh",
+  "ts": 1798732175,
+  "timeout": 200,
+  "cmd": "cd /workspace/nox; R=state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/nox-android-apk:refs/remotes/cl/apk && git -C $R show refs/remotes/cl/apk:server/zor_dl9b.sh | bash"
  }
 ]
