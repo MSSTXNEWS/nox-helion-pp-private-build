@@ -110,5 +110,12 @@
   "ts": 1798733714,
   "timeout": 180,
   "cmd": "R=/workspace/nox/state/lanes_repo; D=/workspace/zor-9b; mkdir -p $D && git -C $R fetch -q --depth=1 origin +claude/k1-inbox:refs/remotes/cl/inbox && git -C $R archive refs/remotes/cl/inbox zor9b/conveyor | tar -x --strip-components=1 -C $D && cd $D && (nohup bash conveyor/start.sh >> conveyor.log 2>&1 &) ; sleep 100; tail -n 30 conveyor.log | cut -c1-900; df -h /workspace | tail -1"
+ },
+ {
+  "id": "cl-zorprog-1798734230",
+  "type": "sh",
+  "ts": 1798734230,
+  "timeout": 60,
+  "cmd": "cd /workspace/zor-9b/data && cat status.json; echo; wc -l train/teach.jsonl; grep -o '\"kind\": \"[a-z_]*\", \"src\": \"teacher:[a-z0-9]*' train/teach.jsonl | sort | uniq -c; df -h /workspace | tail -1; du -sh . "
  }
 ]
