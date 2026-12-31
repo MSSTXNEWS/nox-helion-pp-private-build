@@ -33,9 +33,8 @@ def ask(t, system, user, max_tokens, temperature=0.4):
 
 
 SEARCH = {"url": "http://127.0.0.1:8888/search", "gap": 2.0, "next": 0.0, "lock": threading.Lock()}
-TOOL_SYSTEM = ("# Tools\n\nweb_search(query): поиск в интернете. Вызывай, когда нужен факт, в котором не уверен.\n"
-               "Формат вызова:\n<tool_call>\n<function=web_search>\n<parameter=query>\nзапрос\n</parameter>\n"
-               "</function>\n</tool_call>")
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "system_prompt.txt"), encoding="utf-8") as _f:
+    TOOL_SYSTEM = _f.read()
 
 
 def search(query, limit=5):
