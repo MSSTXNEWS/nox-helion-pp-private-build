@@ -131,5 +131,12 @@
   "ts": 1798734715,
   "timeout": 200,
   "cmd": "D=/workspace/zor-9b; R=/workspace/nox/state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/k1-inbox:refs/remotes/cl/inbox && touch $D/data/PAUSE && cd $D && (nohup bash -c \"flock -w 1200 conveyor.lock true && git -C $R archive refs/remotes/cl/inbox zor9b/conveyor | tar -x --strip-components=1 -C $D && rm -f data/PAUSE && exec bash conveyor/start.sh\" >> conveyor.log 2>&1 &) ; sleep 150; tail -n 12 conveyor.log | cut -c1-700; ls data/PAUSE 2>/dev/null"
+ },
+ {
+  "id": "cl-zorrag2-1798734953",
+  "type": "sh",
+  "ts": 1798734953,
+  "timeout": 60,
+  "cmd": "cd /workspace/zor-9b/data && grep mmlu_aux ../conveyor.log | tail -1; wc -l seeds/mmlu_aux.jsonl train/teach.jsonl; grep -c '\"kind\": \"rag_mc\"' train/teach.jsonl; tail -n 1 ../conveyor.log | cut -c1-600"
  }
 ]
