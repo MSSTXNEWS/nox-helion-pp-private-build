@@ -1,0 +1,63 @@
+/* r32_1 · метки приборов [data-nx]: настоящие данные, пустое — честное «Нет данных» */
+[data-nx]{display:block;min-width:0;font-style:normal;text-decoration:none;font:500 10px/1.35 ui-monospace,Menlo,monospace;color:#d9bd93;letter-spacing:.02em}
+[data-nx]:empty{display:none}
+[data-nx] small{display:block;font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-nx] b{color:#f3e9dc;font-weight:600}
+[data-nx=fact]{line-height:1.3;max-width:100%}
+[data-nx=fact] b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-nx=fact].nx-big b{font-size:19px;color:#ff9d4a}
+.nx-nd{color:#a8957c!important;font-style:normal;font-weight:500!important}
+.nx-flat{display:block;border-bottom:1px dashed rgba(217,189,147,.35);padding:8px 0}
+.nx-cap{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+[data-nx=series]{position:relative;overflow:hidden;width:100%;flex:1 1 auto}
+[data-nx=series] svg{display:block;width:100%;height:var(--nxh,54px)}
+[data-nx=series]::after,[data-nx=radar]::after{content:'';position:absolute;top:14px;bottom:0;left:0;width:1px;background:linear-gradient(transparent,#ff9d4a,transparent);animation:nxscan 4.5s linear infinite}
+[data-nx=radar]{position:relative;flex:1}
+[data-nx=ring]{text-align:center;flex:1}
+[data-nx=ring] svg,[data-nx=donut] svg{display:block;width:100%;max-width:120px;margin:auto}
+[data-nx=ring] .nx-cap{justify-content:center;flex-direction:column;align-items:center}
+[data-nx] text{fill:#f3e9dc;font:600 11px ui-monospace,Menlo,monospace;text-anchor:middle}
+[data-nx] .nx-tick{fill:none;stroke:#d9bd93;stroke-opacity:.35;stroke-width:2;stroke-dasharray:1 5;transform-origin:center;animation:nxspin 40s linear infinite}
+[data-nx] .nx-trk{fill:none;stroke:#2a1f18;stroke-width:7}
+[data-nx] .nx-web{fill:none;stroke:#b0764a;stroke-opacity:.5}
+[data-nx=radar] svg{display:block;width:100%;max-height:130px}
+[data-nx=donut]{flex:1;text-align:center}
+.nx-leg{display:block;text-align:left;margin-top:4px}
+.nx-leg>span,.nx-file{display:flex;gap:5px;align-items:center}
+.nx-leg u{width:8px;height:8px;flex:none}
+.nx-leg b,.nx-file b{margin-left:auto;white-space:nowrap}
+.nx-file>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;opacity:.8}
+.nx-row{display:grid;grid-template-columns:1fr auto;gap:0 6px;margin-bottom:5px}
+.nx-row>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nx-row u{grid-column:1/-1;display:block;height:4px;background:#2a1f18;text-decoration:none}
+.nx-row s{display:block;height:100%;text-decoration:none;transition:width .8s;animation:nxglow 3s ease-in-out infinite alternate}
+.nx-rec{display:block;border:1px solid rgba(255,157,74,.22);border-left:3px solid #b0764a;padding:5px 7px;margin-bottom:6px;background:rgba(255,157,74,.06)}
+.nx-rec b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.nx-rec b.nx-nd{white-space:normal}
+.r9-btns,.r9-tools,.r9-dock{display:none!important}
+@keyframes nxscan{to{left:100%}}
+@keyframes nxspin{to{transform:rotate(360deg)}}
+@keyframes nxglow{from{filter:brightness(.85)}to{filter:brightness(1.2)}}
+@media (prefers-reduced-motion:reduce){[data-nx]::after,[data-nx] *{animation:none!important}}
+.r9-tiles i{display:grid!important;place-items:center;overflow:hidden}
+.r9-tiles i em{font:600 8px/1 ui-monospace,Menlo,monospace;color:#0b0807;font-style:normal;white-space:nowrap;text-transform:uppercase}
+.r9-nav>div>span{font:600 11px ui-monospace,Menlo,monospace;color:#d9bd93}
+.r9-toggles [data-nx]{text-align:center}
+.r9-istat [data-nx]{text-align:center}.r9-istat b,.r9-cols [data-nx] b{display:block;font-size:17px;color:#ff9d4a}
+.r9-cols [data-nx]{text-align:center}
+.r9-wheels [data-nx=ring] .nx-cap{font-size:8px}
+.r9-dots>div{min-width:0}
+[data-nx=fact]{overflow:hidden}
+.r9-nums{display:grid!important;grid-template-columns:1fr 1fr;gap:5px}
+.r9-nums i{height:auto!important;min-width:0;place-items:stretch!important;padding:3px 6px;background:rgba(217,189,147,.06)!important;overflow:hidden}
+.r9-nums [data-nx=fact] b{font-size:13px}
+.r9-dots{grid-template-columns:1fr!important}
+.r9-lr,.r9-pos{gap:8px}.r9-lr>[data-nx],.r9-pos>[data-nx]{flex:1 1 0}
+html body[data-r90] .page.bd .bd-cols{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body[data-r90] .page.bd .bd-col{min-width:0!important;width:auto!important}
+/* скелетные полоски в пустых состояниях читаются как заглушки: остаётся только подпись */
+html body .bd-ghost,html body .nx-gh-l{display:none!important}
+/* панель с отметкой «Нет данных» в шапке не рисует посторонние графики */
+.q3-p:has(>header>em) [data-nx]{display:none}
+.r9-pos,.r9-lr{flex-direction:column;align-items:stretch}.r9-pos>[data-nx],.r9-lr>[data-nx]{flex:none}
+.r9-p:has(>.r9-btns:only-child){display:none}

@@ -1,0 +1,71 @@
+/* колонка приборов рядом со студией: плотные модули как в ref05/13/31; сторона — напротив дока */
+#app:has(>.inst){display:flex;gap:6px;align-items:stretch}
+#app:has(>.inst)>.shell{flex:1;min-width:0}
+.inst{flex:0 0 252px;min-width:0;height:calc(100dvh - 16px);min-height:560px;overflow:hidden auto;scrollbar-width:none;display:flex;flex-direction:column;gap:6px}
+.inst[data-side=left]{order:-1}
+.in{flex:0 0 auto;padding:0 10px 9px;background:linear-gradient(160deg,#2c231e,#1b1817);border:1px solid #4a3c32;border-radius:3px;color:#f3e9dc;animation:inIn .5s ease both;transition:border-color .2s}
+.in:hover{border-color:#a8713f}
+.in:last-child{flex:1 0 auto}
+.in>h2{position:relative;margin:0 -10px 8px;padding:5px 10px 5px 22px;font:600 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#f0c088;background:linear-gradient(90deg,#4a2c18,transparent);border-bottom:1px solid #4a3c32;overflow:hidden}
+.in>h2::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;rotate:45deg;border:1px solid #e8a254}
+.in>h2::after{content:"";position:absolute;bottom:-1px;left:-40%;width:40%;height:1px;background:linear-gradient(90deg,transparent,#ffd9a6,transparent);animation:inScan 6s linear infinite}
+.in canvas{display:block;width:100%}
+.in-globe canvas{touch-action:pan-y;cursor:grab}
+.in-globe{background:linear-gradient(rgba(16,11,9,.72),rgba(16,11,9,.92)),url(../../vendor/pics/t/rings.webp) center/cover}
+.in-moon{background:linear-gradient(90deg,rgba(20,14,11,.55),rgba(20,14,11,.92)),url(../../vendor/pics/t/bastion_night.webp) center/cover}
+.in-clock{background:radial-gradient(circle at 50% 55%,rgba(232,162,84,.14),transparent 65%),#1d1917}
+.in-cap{margin:6px 0 0;font:11px/1.35 system-ui;color:#c9b098}
+.in-kv{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin:7px 0 0;font:11px system-ui}.in-kv dt{color:#b9a28c}.in-kv dd{margin:0;text-align:right}
+.in :is(button,input,select){min-width:0;min-height:26px;margin:0;padding:3px 6px;font:11px system-ui;color:#f3e9dc;background:#221a15;border:1px solid #5a4432;border-radius:2px;width:auto}
+.in button{cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.in button:hover{background:#3a2618;border-color:#e8a254}.in button:active{transform:translateY(1px)}.in button[aria-pressed=true]{background:#5a3418;border-color:#f0b56c}
+.in-row{display:flex;gap:4px;align-items:center;justify-content:space-between;margin-top:7px}.in-row>button{flex:1}
+.in-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;text-align:center;font:11px system-ui}
+.in-cal small{color:#b9a28c;font-size:9px}.in-cal span{padding:2px 0}.in-cal span.used{background:#5a3418}.in-cal span.now{outline:1px solid #f0b56c;color:#ffd9a6;font-weight:700}
+.in-cal span:empty{background:none}
+.in-cal span{min-height:14px}
+.in-list{list-style:none;margin:0;padding:0;font:11px system-ui}.in-list a{position:relative;display:flex;justify-content:space-between;gap:8px;padding:3px 0 7px;color:#f3e9dc;text-decoration:none}
+.in-list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.in-list em{flex:none;font-style:normal;color:#c9b098}.in-list i{position:absolute;left:0;bottom:2px;height:3px;background:linear-gradient(90deg,#b9622a,#f0b56c);transition:width .6s}
+.in-keys{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:7px}.in .in-keys button{height:52px;padding:0 0 3px;align-self:end;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#d9c3a0,#f4e2bd);color:#2a1a10;border-color:#1a1210;touch-action:manipulation}.in .in-keys button:active{background:#e8a254}
+.in-row select{flex:1.2}.in-row input[type=number]{width:52px}.in-row input[type=color]{width:36px;height:28px;padding:2px}
+.in-calc input{width:100%;box-sizing:border-box;font-size:13px}.in-out{display:block;min-height:22px;margin:4px 0;font:600 15px system-ui;color:#ffd9a6;overflow-wrap:anywhere}
+.in-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.in-log{display:grid;gap:2px;margin-top:4px}.in .in-log button{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.in-pal{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:6px}.in .in-pal button{height:20px;min-height:0;padding:0;border-color:#000}
+.in .in-pal button:hover{filter:brightness(1.2)}
+.in-demo{margin-top:7px;padding:8px 10px;font:600 17px Georgia,serif;border:1px solid #000}.in-demo small{display:block;font:11px system-ui;margin-top:2px}
+@keyframes inIn{from{opacity:0;translate:0 8px}}
+@keyframes inScan{60%,100%{left:100%}}
+@media(max-width:1179px){
+ #app:has(>.inst){flex-direction:column}
+ #app:has(>.inst)>.shell{flex:0 0 auto}
+ .inst{order:1!important;flex:0 0 auto;height:auto;min-height:0;overflow:visible;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));padding-bottom:60px}
+ .in:last-child{flex:none}
+}
+@media(prefers-reduced-motion:reduce){.in,.in>h2::after{animation:none}}
+
+/* кадрирование в общем виде NOX */
+.nx-crop cropper-canvas{background-color:#140d09;border:1px solid #4a3c32}
+.nx-crop cropper-shade{outline-color:rgba(10,6,4,.68)}
+.nx-crop cropper-selection{outline:1px solid #f0b56c}
+.nx-crop .cropper-view-box{outline-color:#f0b56c}.nx-crop :is(.cropper-point,.cropper-line){background-color:#e8a254}
+/* «Приборы» раздела показываются, только когда в разделе есть что считать */
+.shell .r21-p4.in-empty{display:none}
+
+/* приборы внутри широкого ряда дока */
+.shell .dock>.in{order:0;overflow:hidden auto;scrollbar-width:none}
+@media(min-width:901px){.shell .work .nx-stage:has(>.grid-stack){max-width:calc(100% - 28px)}}
+@media(max-width:900px){.shell .dock>.in{flex:0 0 auto}}
+
+/* узкий экран: образцы, библиотека и слои подложки сеткой, а не полосами */
+@media(max-width:900px){
+ .shell .dock .r21-sw{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:6px}
+ .shell .dock .r21-sw button{aspect-ratio:1;width:100%;min-height:0;margin:0;padding:0}
+ .shell .dock .r21-lib{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+ .shell .dock .r21-lib button{height:48px;margin:0;padding:0;background-size:cover!important}
+ .shell .dock .r21-layers{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
+ .shell .dock .r21-layers li{display:flex;align-items:center;gap:8px;height:34px}
+ .shell .dock .r21-layers button{width:20px;height:20px;min-height:0;margin:0;padding:0;flex:none}
+ .shell .dock .r21-layers button[aria-pressed=true]::before{content:"";display:block;width:8px;height:8px;margin:auto;border-radius:50%;background:#f0e6d6}
+ .shell .dock .r21-layers i{width:36px;height:22px;flex:none;border:1px solid #111;background:#211a15}
+}
+@media(min-width:1180px) and (max-width:1399px){.inst{flex-basis:200px}}

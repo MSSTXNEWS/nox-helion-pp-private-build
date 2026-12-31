@@ -14,7 +14,7 @@
 /* ref22: ленты колонками (хроника слева), экран по центру */
 .shell[data-fam=feed]:not(.nodock){grid-template-columns:64px 196px minmax(0,1fr) 256px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head head head head" "param param param param" "rail bottom canvas dock"}
 .shell[data-fam=feed] .s-bottom{padding:4px 6px}
-.shell[data-fam=feed] .s-tl{flex-direction:column;overflow:hidden auto;background:repeating-linear-gradient(rgba(232,162,84,.14) 0 1px,transparent 1px 24px)}
+.shell[data-fam=feed] .s-tl{flex-direction:column;overflow:hidden auto;background:none}
 .shell[data-fam=feed] .s-tl button{flex:0 0 44px}
 .shell[data-fam=feed] .stu{border-width:6px!important;border-color:#2f2a27!important;outline:1px solid #6a5646;outline-offset:-1px}
 .shell[data-fam=feed] :is(.dock summary,.s-tabs){font-family:ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
@@ -66,12 +66,17 @@
 .shell[data-fam=game] :is(.r21-sw,.r21-lib){gap:5px}
 
 /* ref13/20/14/12: ряд карточек-метрик сверху, рабочая область под ним */
-.shell[data-fam=dash]:not(.nodock){grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto 164px minmax(0,1fr) 92px;grid-template-areas:"head head" "param param" "rail dock" "rail canvas" "rail bottom"}
+.shell[data-fam=dash]:not(.nodock){grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto 184px minmax(0,1fr) 84px;grid-template-areas:"head head" "param param" "rail dock" "rail canvas" "rail bottom"}
 .shell[data-fam=dash] .dock{flex-direction:row;overflow:auto hidden;background:none!important;border:0!important}
 .shell[data-fam=dash] .dock>*{flex:1 0 228px;height:100%;overflow:auto;margin:0;order:2}
 .shell[data-fam=dash] .dock>.pan:not([class*="r21-"]){order:1}
 .shell[data-fam=dash] .dock details.pan{border-radius:12px!important;border-top:2px solid #e8a254!important;background:#221d1a!important}
 .shell[data-fam=dash] .dock summary{background:none}
+.shell[data-fam=dash] .dock>.r21-p4{order:0;flex:0 0 272px}
+.shell[data-fam=dash] .dock>.r21-nav{order:3}
+.shell[data-fam=dash] .dock :is(textarea){min-height:44px;height:44px}
+.shell[data-fam=wall] .dock>.r21-p4{flex-basis:272px}
+.shell[data-fam=ring] .dock .r21-g{flex-wrap:wrap;justify-content:center}.shell[data-fam=ring] .dock .r21-g figure:first-child{flex-basis:128px}.shell[data-fam=ring] .dock .r21-g figure:first-child svg{height:124px}.shell[data-fam=ring] .dock .r21-g figure.w{flex-basis:100%}
 .shell[data-fam=dash] :is(.stu,.s-bottom,.s-param){border-radius:12px!important}
 
 /* ref23: боковая панель, поле с точками, компактная рейка */

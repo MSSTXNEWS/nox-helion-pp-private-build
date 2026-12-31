@@ -127,7 +127,7 @@ export class NoxChat extends HTMLElement {
     setTimeout(tick, 600); this.#stopPoll.push((() => { const t = setInterval(tick, 8000); return () => clearInterval(t); })());
     const wire = (c, fn) => fn(c);
     wire(this.cols.projects, (c) => { c.querySelector('#thNew').addEventListener('click', () => this.newThread()); c.querySelector('#thSearch').addEventListener('input', () => this.#renderThreads()); });
-    wire(this.cols.templates, (c) => { const add = () => { const i = c.querySelector('#tplIn'), v = i.value.trim(); if (!v) return need(i, 'Введите текст шаблона'); const a = LS.j('nox.chat.tpl', []); a.push({ id: uid(), text: v, pinned: false, ts: Date.now() }); LS.w('nox.chat.tpl', a); i.value = ''; this.#renderTpl(); }; c.querySelector('#tplAdd').addEventListener('click', add); c.querySelector('#tplIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); }); });
+    wire(this.cols.templates, (c) => { const add = () => { const i = c.querySelector('#tplIn'), v = (i.value || '').trim(); if (!v) return need(i, 'Введите текст шаблона'); const a = LS.j('nox.chat.tpl', []); a.push({ id: uid(), text: v, pinned: false, ts: Date.now() }); LS.w('nox.chat.tpl', a); i.value = ''; this.#renderTpl(); }; c.querySelector('#tplAdd').addEventListener('click', add); c.querySelector('#tplIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); }); });
   }
   #layout() {
     const wide = (this.#mq?.matches ?? matchMedia('(min-width:1180px)').matches) && !this.hasAttribute('compact') && !this.pane, desk = this.$('.ch-desk'), sh = this.$('.ch-sheets'), C = this.cols;

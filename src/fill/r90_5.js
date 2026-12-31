@@ -1,5 +1,11 @@
 // NOX · доводка до референсов, группа 5: декоративные HUD-модули без цифр (свой SVG/canvas), всё движется.
 // ref07 главная/CRM, ref09 настройки, ref10 сервисы, ref13 бизнес, ref16 умный дом, ref20 карточки, ref21 вики, ref25 телефон, ref31 нексус/пространства.
+const nx = (k, a = '') => `<nx-d data-nx="${k}" ${a}></nx-d>`;
+let sq = 0;
+const SR = ['frames', 'kb', 'ms', 'days'];
+const ser = (t, c, h) => nx('series', `data-s="${SR[sq++ % 4]}" data-t="${t}" data-c="${c}" style="--nxh:${h}px"`);
+const met = (n) => nx('meters', `data-n="${n}" data-o="${sq++ % 7}"`);
+const rg = (c) => nx('ring', `data-o="${sq++ % 8}" data-c="${c}"`);
 const view = () => document.getElementById('view');
 const phone = matchMedia('(max-width: 759px)');
 const H = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -9,19 +15,11 @@ let n = 0;
 /* ---------- набор графики ---------- */
 const rnd = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const svg = (w, h, body, cls = '') => `<svg class="r5-svg ${cls}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
-function area(seed = 3, color = '#e8a254') {
-  const r = rnd(seed + 11); let d = 'M0 60', y = 55; for (let x = 8; x <= 320; x += 8) { y = Math.max(8, Math.min(72, y + (r() - .5) * 30)); d += ` L${x} ${y.toFixed(1)}`; }
-  const id = 'r5g' + (++n);
-  return svg(320, 80, `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".65"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><g class="r5-br"><path d="${d} V80 H0Z" fill="url(#${id})"/><path class="r5-dash" d="${d}" fill="none" stroke="${color}" stroke-width="1.6"/></g>`);
-}
-function bars(seed = 5, k = 24, color = '#e8a254') {
-  const r = rnd(seed + 7); let b = '';
-  for (let i = 0; i < k; i++) { const h = 12 + r() * 62; b += `<rect class="r5-bar" style="animation-delay:${(-r() * 3).toFixed(2)}s" x="${i * 320 / k + 2}" y="${80 - h}" width="${320 / k - 4}" height="${h}" fill="${i % 5 === 3 ? '#a5342a' : color}"/>`; }
-  return svg(320, 80, b);
-}
-const ring = (p = 62, color = '#e8a254', label = '') => `<div class="r5-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" class="t"/><circle cx="40" cy="40" r="29" class="b"/><circle cx="40" cy="40" r="29" class="v" pathLength="100" stroke="${color}" stroke-dasharray="${p} 100"/></svg>${label ? `<span>${label}</span>` : ''}</div>`;
-const lines = (seed = 2, k = 5) => { const r = rnd(seed + 3); return `<div class="r5-lines">${Array.from({ length: k }, (_, i) => `<p><i class="d${i % 3}"></i><b style="width:${30 + r() * 55 | 0}%"></b><em style="width:${10 + r() * 18 | 0}%;animation-delay:${-i * .7}s"></em></p>`).join('')}</div>`; };
-const card = (cls, title, body, note = true) => `<section class="r5-c ${cls}"><h3>${title}${note ? ND : ''}</h3>${body}</section>`;
+function area(seed, color = '#e8a254') { return ser('line', color, 56); }
+function bars(seed, k, color = '#e8a254') { return ser('bar', color, 56); }
+const ring = (p, color = '#e8a254') => rg(color);
+const lines = (seed, k = 5) => nx('files', `data-n="${Math.min(k, 5)}" data-o="${(sq++ % 6) * 5}"`);
+const card = (cls, title, body, note = !/data-nx/.test(body)) => `<section class="r5-c ${cls}"><h3>${title}${note ? ND : ''}</h3>${body}</section>`;
 function hudCircle(size = 420) {
   const c = size / 2; let ticks = '';
   for (let i = 0; i < 90; i++) { const a = i * 4 * Math.PI / 180, r1 = c * .93, r2 = c * (i % 5 ? .89 : .85); ticks += `<line x1="${c + r1 * Math.cos(a)}" y1="${c + r1 * Math.sin(a)}" x2="${c + r2 * Math.cos(a)}" y2="${c + r2 * Math.sin(a)}"/>`; }
@@ -72,8 +70,8 @@ function crm(page) {
   const t = (cls, inner, label, href = '', extra = '') => href ? `<a class="r5-t ${cls}" href="${href}" ${extra}>${inner}<small>${label}</small></a>` : `<button type="button" class="r5-t ${cls}" data-r5-add ${extra}>${inner}<small>${label}</small></button>`;
   const wall = H(`<div class="r5-wall">
     <div class="r5-grp">${t('w2 o', ico('u'), 'Новый контакт')}${t('g', ico('m'), 'Почта', '#/inbox')}${t('pic', '', 'Резонанс', '#/chat', pic('chat'))}${t('r', ico('b'), 'Напоминания', '#/agenda')}${t('s', ico('p'), 'Голос', '#/voice')}${t('h2 w2 pic', '', 'Общение', '#/chat', pic('spire'))}${t('w2 p', ico('c'), 'Календарь', '#/app-calendar')}</div>
-    <div class="r5-grp">${t('w2 s', area(31, '#f3c77a'), 'Ритм связи · Нет данных', '#/journal')}${t('o', ico('n'), 'Заметки', '#/notes')}${t('g', ico('k'), 'Доска', '#/board')}${t('w2 h2 pic', '', 'Страны и языки', '#/world', pic('bridge'))}${t('r', ico('s'), 'Настройки', '#/settings')}${t('p', ico('m'), 'Дайджест', '#/digest')}</div>
-    <div class="r5-grp">${t('pic', '', 'Память', '#/memory', pic('memory'))}${t('r', ico('n'), 'Вики', '#/wiki')}${t('w2 g', bars(33, 16, '#d9d2c4'), 'Активность · Нет данных', '#/journal')}${t('o', ico('c'), 'Повестка', '#/agenda')}${t('s', ico('b'), 'События', '#/events')}${t('w2 h2 pic', '', 'Проекты', '#/projects', pic('projects'))}${t('g', ico('u'), 'Роли', '#/nexus')}${t('p', ico('k'), 'OKR', '#/okr')}</div></div>`);
+    <div class="r5-grp">${t('w2 s', nx('series', 'data-s="days" data-t="line" data-c="#f3c77a"'), 'Ритм связи', '#/journal')}${t('o', ico('n'), 'Заметки', '#/notes')}${t('g', ico('k'), 'Доска', '#/board')}${t('w2 h2 pic', '', 'Страны и языки', '#/world', pic('bridge'))}${t('r', ico('s'), 'Настройки', '#/settings')}${t('p', ico('m'), 'Дайджест', '#/digest')}</div>
+    <div class="r5-grp">${t('pic', '', 'Память', '#/memory', pic('memory'))}${t('r', ico('n'), 'Вики', '#/wiki')}${t('w2 g', nx('series', 'data-s="days" data-t="bar" data-c="#d9d2c4"'), 'Активность', '#/journal')}${t('o', ico('c'), 'Повестка', '#/agenda')}${t('s', ico('b'), 'События', '#/events')}${t('w2 h2 pic', '', 'Проекты', '#/projects', pic('projects'))}${t('g', ico('u'), 'Роли', '#/nexus')}${t('p', ico('k'), 'OKR', '#/okr')}</div></div>`);
   wall.addEventListener('click', (e) => { if (e.target.closest('[data-r5-add]')) { const i = page.querySelector('form input, .nx-form input'); i?.scrollIntoView({ block: 'center' }); i?.focus(); } });
   const after = page.querySelector('#tzCr') || page.querySelector('.page-h');
   after ? after.after(wall) : page.prepend(wall);

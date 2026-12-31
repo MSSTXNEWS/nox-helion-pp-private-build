@@ -1,0 +1,29 @@
+/* r33_3 · «без мыла» */
+/* появление блоков без размытия: сдвиг и прозрачность из w10.css остаются, blur не накладывается */
+.w10-in{filter:none!important}
+/* фоны из vendor/pics без background-size показывались в натуральных CSS-пикселях и растягивались в dpr раз */
+html:not(#_):not(#_) .c1-chip,
+html:not(#_):not(#_) .tile::before,
+html:not(#_):not(#_) body[data-page="atlas"] #view::before,
+html:not(#_):not(#_) .at-arena,
+html:not(#_):not(#_) .p1b-add,
+html:not(#_):not(#_) .p1b-add::before,
+html:not(#_):not(#_) [id^="d1"]::before,
+html:not(#_):not(#_) #view .card::before,
+html:not(#_):not(#_) .hub,
+html:not(#_):not(#_) textarea,
+html:not(#_):not(#_) #empty,
+html:not(#_):not(#_) .leaflet-container,
+html:not(#_):not(#_) #ed,
+html:not(#_):not(#_) #container,
+html:not(#_):not(#_) #middle_area,
+html:not(#_):not(#_) .tz-setnav button{background-size:cover!important}
+/* значки и подписи на кадрах читаются */
+.q3-face[data-r33]>svg,.q3-big[data-r33]>svg{filter:drop-shadow(0 1px 3px #000)}
+/* контраст главной: «Нет данных» на кадре, подписи на цветных плитках, дата телефона */
+#view .home .hm-live:not(.has) b,#view .home .hm-f-ph .hm-live:not(.has) b{color:#fff6ea;font-size:11px;font-weight:500;background:rgb(14 10 8/.82);padding:2px 7px;border-radius:999px}
+#view .home .hm-f-ph .hm-live:not(.has){background:none}
+#view .home .hm-tile:not(.hm-f-ph) .hm-tile-t{background:linear-gradient(transparent,rgb(10 7 4/.45) 45%)}
+html:root #view .r5-t small{color:#fff!important;opacity:1!important;background:rgb(14 10 8/.55);border-radius:6px;padding:0 5px}
+#view .mh-hero-in time{color:#fff6ea!important;background:rgb(14 10 8/.78);padding:2px 9px;border-radius:999px;width:fit-content}
+#ntPaneN{grid-template-columns:minmax(0,1fr)!important}#ntPaneN>*{grid-column:1!important;grid-row:auto!important}

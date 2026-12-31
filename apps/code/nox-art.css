@@ -1,3 +1,12 @@
 /* NOX: картинка с вуалью за пустой областью редактора; цвета кода не меняем, фон редактора прозрачный */
 body.nx-p-code #editor{background:linear-gradient(180deg,rgba(12,10,9,.66),rgba(12,10,9,.86)),url("../../vendor/pics/code.webp") center/cover no-repeat!important}
 body.nx-p-code .monaco-editor,body.nx-p-code .monaco-editor .margin,body.nx-p-code .monaco-editor-background,body.nx-p-code .monaco-editor .margin-view-overlays{background-color:transparent!important}
+/* приборы из открытого файла */
+.q3-ide-head>span{font:12px system-ui;letter-spacing:0;text-transform:none;color:#d9b98a}
+.q3-ide-tr .q3-p,.q3-ide-bot .q3-p{display:flex;flex-direction:column;min-height:0}
+.q3-terrain>svg{width:100%;height:100%;display:block}
+.cm-no{margin:auto;color:#a8957f;font:12px system-ui}
+.cm-l{list-style:none;margin:0;padding:4px 8px;overflow:hidden;font:11px/1.6 ui-monospace,monospace;color:#d8cbbb}
+.cm-l li{display:flex;justify-content:space-between;gap:8px}.cm-l span{overflow:hidden;text-overflow:ellipsis;white-space:pre}.cm-l b{color:#e8a254;font-weight:600}
+@media (prefers-reduced-motion:no-preference){svg.cm rect{transform-box:fill-box;transform-origin:bottom;animation:cmUp .4s ease both}svg.cm polyline{animation:cmIn .6s ease both}}
+@keyframes cmUp{from{transform:scaleY(0)}}@keyframes cmIn{from{opacity:0}}

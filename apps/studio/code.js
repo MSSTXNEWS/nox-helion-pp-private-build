@@ -1,5 +1,5 @@
 /* Стартовые программы для редактора кода: запускаются в изолированном iframe. */
-const H=(body,js)=>`<!doctype html><meta charset="utf-8"><style>body{margin:8px;background:#140d09;color:#f3e9dc;font:14px system-ui}canvas{max-width:100%;border:1px solid #5a3a22}input,button{font:inherit;background:#1d1411;color:#f3e9dc;border:1px solid #7a5232;border-radius:8px;padding:6px 10px;max-width:100%}pre{white-space:pre-wrap}</style>\n${body}\n<script>\n${js}\n</script>`;
+const H=(body,js)=>`<!doctype html><meta charset="utf-8"><style>body{margin:8px;background:#140d09;color:#f3e9dc;font:14px system-ui}canvas{max-width:100%;border:1px solid #5a3a22}input,button{accent-color:#e8a254;font:inherit;background:#1d1411;color:#f3e9dc;border:1px solid #7a5232;border-radius:8px;padding:6px 10px;max-width:100%}pre{white-space:pre-wrap}</style>\n${body}\n<script>\n${js}\n</script>`;
 const C='<canvas id="c" width="360" height="260"></canvas>',G="const g=c.getContext('2d');g.strokeStyle=g.fillStyle='#e8a254';\n";
 export default {
 loop:H(C,G+"let x=30,v=3;\n(function f(){g.clearRect(0,0,360,260);x+=v;if(x<10||x>350)v=-v;g.beginPath();g.arc(x,130,10,0,7);g.fill();requestAnimationFrame(f)})();"),

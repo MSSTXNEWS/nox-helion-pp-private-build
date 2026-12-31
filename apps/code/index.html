@@ -18,13 +18,29 @@ require(['vs/editor/editor.main'], function () {
   window.dispatchEvent(new CustomEvent('nx:ready', { detail: ed }));
 });
 </script>
-<link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><link rel="stylesheet" href="../rail.css"><link rel="stylesheet" href="../../src/fill/r90_3.css"><script type="module">import * as Q from "../../src/fill/r90_3.js";
-
-const B=document.body, mk=(c,h)=>{const e=document.createElement('div');e.className=c;e.setAttribute('aria-hidden','true');e.innerHTML=h;B.append(e);return e};
-mk('q3-ide-head',Q.dials(3)+'<b>Анализ ландшафта кода</b>'+Q.dials(6));
-const ter=mk('q3-terrain',Q.terrain());
-mk('q3-ide-tr',Q.panel('Анализ последовательности',Q.heat(11))+Q.panel('Матрица',Q.keys(13,6,9))+Q.panel('Поток',Q.rowsTable(8,21)));
-mk('q3-ide-bot',Q.panel('Журнал строк',Q.rowsTable(11,33),'',true)+Q.panel('Сегменты',Q.area(44,false)+Q.wave(7,'#d9b98a'),'',true)+Q.panel('Регуляторы',Q.sliders(10,4)+Q.dials(5))+Q.panel('Ядро',Q.rings()));
-window.addEventListener('nx:ready',(e)=>{const ed=e.detail;const f=()=>{ter.dataset.typing=ed.getValue()?'1':''};ed.onDidChangeModelContent(f);f();setTimeout(f,400);},{once:true});
-
+<link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><link rel="stylesheet" href="../rail.css"><link rel="stylesheet" href="../../src/fill/r90_3.css"><script type="module">
+/* Приборы редактора считаются только из открытого файла; пустой файл — «Нет данных». */
+const B=document.body, mk=(c)=>{const e=document.createElement('div');e.className=c;B.append(e);return e};
+const head=mk('q3-ide-head'),ter=mk('q3-terrain'),tr=mk('q3-ide-tr'),bot=mk('q3-ide-bot');
+const esc=(t)=>t.replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const svg=(w,h,body)=>`<svg class="q3-s cm" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
+const panel=(t,body)=>`<section class="q3-p" data-noart><header><b>${t}</b></header>${body||'<p class="cm-no">Нет данных</p>'}</section>`;
+const bars=(v,w=300,h=70,o=()=>1)=>{const m=Math.max(1,...v),s=w/Math.max(v.length,1);return svg(w,h,v.map((x,i)=>x?`<rect x="${(i*s).toFixed(2)}" y="${(h-x/m*h).toFixed(1)}" width="${Math.max(.6,s-1).toFixed(2)}" height="${(x/m*h).toFixed(1)}" fill="#e8a254" opacity="${o(i)}" style="animation-delay:${(i%40)*12}ms"/>`:'').join(''))};
+const list=(rows)=>rows.length?'<ul class="cm-l">'+rows.map(([a,b])=>`<li><span>${esc(a)}</span><b>${b}</b></li>`).join('')+'</ul>':'';
+const top=(a,n)=>{const m=new Map;a.forEach((x)=>m.set(x,(m.get(x)||0)+1));return[...m].sort((x,y)=>y[1]-x[1]).slice(0,n)};
+function draw(src){
+ const has=!!src.trim(),L=has?src.split('\n').slice(0,2000):[],words=has?src.match(/[A-Za-z_$][\w$]*/g)||[]:[];
+ const step=Math.ceil(L.length/120)||1,len=[],ind=[];
+ for(let i=0;i<L.length;i+=step){const c=L.slice(i,i+step);len.push(Math.max(...c.map((l)=>l.length)));ind.push(Math.max(...c.map((l)=>l.match(/^\s*/)[0].length)))}
+ head.innerHTML='<b>Анализ ландшафта кода</b><span>'+(has?`строк ${src.split('\n').length} · знаков ${src.length} · имён ${new Set(words).size}`:'Нет данных')+'</span>';
+ ter.innerHTML=has?svg(440,260,len.map((v,i)=>{const y=30+i*220/Math.max(len.length,1),m=Math.max(1,...len),h=v/m*70;return `<polyline fill="rgba(16,12,10,.55)" stroke="#e8a254" stroke-opacity="${(.35+v/m*.6).toFixed(2)}" points="0,${y} ${20+ind[i]*6},${y} ${60+ind[i]*6},${(y-h).toFixed(1)} ${80+v/m*320},${(y-h*.4).toFixed(1)} 440,${y}"/>`}).join('')):'';
+ const cnt=(re)=>(src.match(re)||[]).length,bal=[['( )',/\(/g,/\)/g],['[ ]',/\[/g,/\]/g],['{ }',/\{/g,/\}/g]].map(([n,o,c])=>[n,cnt(o)+' / '+cnt(c)]);
+ tr.innerHTML=panel('Длины строк',has&&bars(len))+panel('Отступы',has&&ind.some(Boolean)&&bars(ind))+panel('Частые имена',list(top(words,6)));
+ bot.innerHTML=panel('Длинные строки',has&&list(L.map((l,i)=>[(i+1)+'  '+l.trim().slice(0,40),l.length]).sort((x,y)=>y[1]-x[1]).slice(0,6)))
+  +panel('Состав знаков',has&&list([['буквы',cnt(/\p{L}/gu)],['цифры',cnt(/\d/g)],['пробелы',cnt(/\s/g)],['знаки',cnt(/[^\p{L}\d\s_]/gu)]]))
+  +panel('Скобки откр. / закр.',has&&list(bal))
+  +panel('Строки',has&&list([['пустых',L.filter((l)=>!l.trim()).length],['комментариев',L.filter((l)=>/^\s*(\/\/|\/\*|\*)/.test(l)).length],['функций',cnt(/\bfunction\b|=>/g)]]));
+}
+draw('');
+window.addEventListener('nx:ready',(e)=>{const ed=e.detail;let t;const f=()=>{ter.dataset.typing=ed.getValue()?'1':'';draw(ed.getValue())};ed.onDidChangeModelContent(()=>{clearTimeout(t);t=setTimeout(f,200)});f();setTimeout(f,400);},{once:true});
 </script></body></html>

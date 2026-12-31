@@ -31,11 +31,11 @@ async table(el,s,k){css(V+'tabulator/tabulator_midnight.min.css');const{Tabulato
  const tb=h('div'),chart=h('div',{class:'nx-chart'});stage.append(tb,chart);
  const t=new T(tb,{data:get(k,[]),layout:'fitColumns',placeholder:'Нет данных',columns:[...cols.map(({num,...c})=>c),{title:'',width:44,headerSort:false,formatter:()=>'×',cellClick:(e,c)=>{c.getRow().delete()}}]});
  const num=cols.find(c=>c.num);let ch;if(num)ch=await chartIn(chart);else chart.remove();
- const draw=()=>{if(!ch)return;const d=t.getData().filter(r=>r[num.field]!==''&&r[num.field]!=null);ch.setOption({grid:{left:40,right:10,top:30,bottom:24},title:{text:d.length?num.title:'Нет данных',textStyle:{color:'#c9b098',fontSize:13}},xAxis:{type:'category',data:d.map(r=>r.f0||'—'),axisLabel:AXIS},yAxis:{type:'value',axisLabel:AXIS,splitLine:SPLIT},series:[{type:'bar',data:d.map(r=>+r[num.field]),itemStyle:{color:AMBER}}]},true)};
+ const draw=()=>{if(!ch)return;const d=t.getData().filter(r=>r[num.field]!==''&&r[num.field]!=null);chart.hidden=!d.length;if(!d.length)return;ch.resize();ch.setOption({grid:{left:40,right:10,top:30,bottom:24},title:{text:num.title,textStyle:{color:'#c9b098',fontSize:13}},xAxis:{type:'category',data:d.map(r=>r.f0||'—'),axisLabel:AXIS},yAxis:{type:'value',axisLabel:AXIS,splitLine:SPLIT},series:[{type:'bar',data:d.map(r=>+r[num.field]),itemStyle:{color:AMBER}}]},true)};
  const di=cols.findIndex(c=>/Дата|Заезд/.test(c.title)),ei=cols.findIndex(c=>/Выезд/.test(c.title));let tl,ds;
  if(di>=0){css(V+'vis-timeline/vis-timeline-graph2d.min.css');await js(V+'vis-timeline/vis-timeline-graph2d.min.js');const box=h('div',{class:'nx-tl'});stage.append(h('p',{class:'muted'},'Лента по датам (ГГГГ-ММ-ДД или ДД.ММ.ГГГГ)'),box);ds=new vis.DataSet();tl=new vis.Timeline(box,ds,{height:220,locale:'ru'})}
  const day=v=>{const x=String(v||'').trim(),m=x.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/),r=new Date(m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:/^\d{4}-\d\d-\d\d$/.test(x)?x:NaN);return isNaN(r)?null:r};
- const line=()=>{if(!tl)return;ds.clear();t.getData().forEach((r,i)=>{const a=day(r['f'+di]),b=ei>=0?day(r['f'+ei]):null;if(a)ds.add({id:i,content:h('span',{},String(r.f0||i+1)),start:a,...(b&&b>a?{end:b}:{})})});if(ds.length)tl.fit()};
+ const line=()=>{if(!tl)return;ds.clear();t.getData().forEach((r,i)=>{const a=day(r['f'+di]),b=ei>=0?day(r['f'+ei]):null;if(a)ds.add({id:i,content:h('span',{},String(r.f0||i+1)),start:a,...(b&&b>a?{end:b}:{})})});const bx=tl.dom.root.parentNode;bx.hidden=!ds.length;if(ds.length){tl.redraw();tl.fit()}};
  const store=()=>{set(k,t.getData());draw();line()};t.on('tableBuilt',()=>{draw();line()});setTimeout(()=>{draw();line()},600);for(const ev of['dataChanged','rowDeleted','cellEdited','rowAdded'])t.on(ev,store);t.on('tableBuilt',draw);
  bar.append(btn('+ Строка',()=>t.addRow({})),btn('Скачать CSV',()=>t.download('csv',s.id+'.csv')))},
 
@@ -93,7 +93,9 @@ async nodes(el,s,k){const math=(await import(V+'mathjs/mathjs.bundle.js')),M=mat
  LiteGraph.NODE_DEFAULT_BGCOLOR='#2a1a10';LiteGraph.NODE_DEFAULT_COLOR='#4a2c14';LiteGraph.NODE_DEFAULT_BOXCOLOR=AMBER;LiteGraph.LINK_COLOR=AMBER;
  lgTypes(M);const g=new LGraph(),gc=new LGraphCanvas(cv,g,{autoresize:false});gc.clear_background_color='rgba(20,13,9,.55)';gc.background_image=null;gc.render_canvas_border=false;gc.show_info=false;if(innerWidth<600)gc.ds.scale=.75;gc.default_connection_color_byType={number:AMBER,string:'#d9c07a'};gc.default_link_color=AMBER;
  const saved=get(k,null);if(saved)g.configure(saved);else{const[t1,t2]=s.p.split(','),a=LiteGraph.createNode(t1),b=LiteGraph.createNode(t2);a.pos=[20,60];b.pos=[220,160];g.add(a);g.add(b);a.connect(0,b,0)}
- new ResizeObserver(()=>{cv.width=box.clientWidth;cv.height=box.clientHeight;gc.resize(cv.width,cv.height);gc.draw(true,true)}).observe(box);g.start(200);
+ /* без мыла: буфер в пикселях экрана, ds.scale и мышь остаются в CSS-пикселях */
+ gc.ds.toCanvasContext=function(c){const q=this.scale*(devicePixelRatio||1);c.scale(q,q);c.translate(this.offset[0],this.offset[1])};
+ new ResizeObserver(()=>{const w=box.clientWidth,hh=box.clientHeight,q=devicePixelRatio||1;if(!w||!hh)return;cv.style.width=w+'px';cv.style.height=hh+'px';gc.resize(Math.round(w*q),Math.round(hh*q));gc.draw(true,true)}).observe(box);g.start(200);
  const store=()=>set(k,g.serialize());cv.addEventListener('pointerup',()=>setTimeout(store));
  const names={'nox/const':'Число','nox/op':'Операция','nox/formula':'Формула','nox/watch':'Результат','nox/step':'Шаг'};
  bar.append(...s.p.split(',').map(t=>btn('+ '+names[t],()=>{const n=LiteGraph.createNode(t);const i=g._nodes.length;n.pos=[30+(i%3)*190,50+Math.floor(i/3)*110];g.add(n);store()})),btn('Убрать выбранное',()=>{Object.values(gc.selected_nodes||{}).forEach(n=>g.remove(n));store()}),btn('Скачать JSON',()=>save(s.id+'.json',JSON.stringify(g.serialize()),'application/json')))},
@@ -160,11 +162,21 @@ async wave(el,s,k){const[{default:W},{default:Rec}]=await Promise.all([import(V+
  const cat=opts('Вид метки',s.p.split(',')),note=field('Заметка');
  bar.append(rec,file('Открыть файл','audio/*',f=>ws.loadBlob(f)),btn('▶ / ❚❚',()=>has&&ws.playPause()),cat,note,btn('+ Метка',()=>{marks.push({t:has?ws.getCurrentTime():0,c:cat.value,n:note.value.trim()});note.value='';set(k,marks);draw()}));draw()},
 
-async crop(el,s){await js(V+'cropperjs/cropper.min.js');const{bar,stage}=frame(el);const box=h('div',{class:'nx-crop'},h('p',{class:'muted'},'Нет данных — откройте изображение'));stage.append(box);
- let cr,sel;bar.append(file('Открыть изображение','image/*',f=>{const img=h('img',{alt:'',src:URL.createObjectURL(f)});box.replaceChildren(img);
-   const K=Cropper.default||Cropper;if(K.prototype.getCropperCanvas){cr=new K(img);sel=cr.getCropperSelection()}else{cr?.destroy?.();cr=new K(img,{viewMode:1})}}),
-  ...s.p.split(',').map(r=>btn({'2.39':'2,39:1','1.85':'1,85:1','1.7778':'16:9','0.5625':'9:16','1':'1:1','1.3333':'4:3','0.8':'4:5','0.7071':'A4'}[r]||r,()=>{if(sel){sel.aspectRatio=+r;sel.$change(sel.x,sel.y,sel.width,sel.width/+r)}else cr?.setAspectRatio(+r)})),
-  btn('Скачать PNG',async()=>{if(!cr)return;const pic=box.querySelector('cropper-image'),k=sel&&pic?pic.$image.naturalWidth/pic.getBoundingClientRect().width:1;const c=sel?await sel.$toCanvas({width:Math.round(sel.width*k),height:Math.round(sel.height*k)}):cr.getCroppedCanvas();save(s.id+'.png',c.toDataURL())}))},
+async crop(el,s){await js(V+'cropperjs/cropper.min.js');const{bar,stage}=frame(el);const box=h('div',{class:'nx-crop'},h('p',{class:'muted'},'Нет данных — откройте изображение')),info=h('span',{class:'muted'});stage.append(box);
+ let cr,sel,url,ratio=0;
+ const pic=()=>box.querySelector('cropper-image');
+ /* прямоугольник изображения в координатах холста кадрирования */
+ const area=()=>{const a=pic().getBoundingClientRect(),c=cr.getCropperCanvas().getBoundingClientRect();return{x:a.left-c.left,y:a.top-c.top,w:a.width,h:a.height,k:pic().$image.naturalWidth/a.width}};
+ /* рамка в пикселях оригинала; погрешность экранного округления у краёв прилипает к краю */
+ const region=()=>{const a=area(),n=pic().$image,snap=(v,max)=>Math.abs(v)<2*a.k?0:Math.abs(v-max)<2*a.k?max:Math.round(v),x=snap((sel.x-a.x)*a.k,n.naturalWidth),y=snap((sel.y-a.y)*a.k,n.naturalHeight);return{x,y,w:snap((sel.x-a.x+sel.width)*a.k,n.naturalWidth)-x,h:snap((sel.y-a.y+sel.height)*a.k,n.naturalHeight)-y}};
+ const size=()=>{if(!sel||!pic()?.$image.naturalWidth)return;const g=region();info.textContent='Выгрузка: '+g.w+' × '+g.h+' px'};
+ /* наибольшая рамка нужной пропорции внутри кадра; без пропорции — весь кадр */
+ const fit=r=>{ratio=r;if(!sel){cr?.setAspectRatio?.(r||NaN);return}const a=area();let w=a.w,hh=r?w/r:a.h;if(hh>a.h){hh=a.h;w=hh*r}sel.aspectRatio=NaN;sel.$change(a.x+(a.w-w)/2,a.y+(a.h-hh)/2,w,hh);size()};
+ bar.append(file('Открыть изображение','image/*',f=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);const img=h('img',{alt:'',src:url});box.replaceChildren(img);
+   const K=Cropper.default||Cropper;if(K.prototype.getCropperCanvas){cr=new K(img);sel=cr.getCropperSelection();sel.initialCoverage=1;sel.addEventListener('change',()=>requestAnimationFrame(size));cr.getCropperImage().$ready(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>fit(ratio))))}else{cr?.destroy?.();cr=new K(img,{viewMode:1,autoCropArea:1})}}),
+  btn('Весь кадр',()=>cr&&fit(0)),
+  ...s.p.split(',').map(r=>btn({'2.39':'2,39:1','1.85':'1,85:1','1.7778':'16:9','0.5625':'9:16','1':'1:1','1.3333':'4:3','0.8':'4:5','0.7071':'A4'}[r]||r,()=>cr&&fit(+r))),
+  btn('Скачать PNG',()=>{if(!cr)return;let c;if(sel){const g=region();if(g.w<1||g.h<1)return;c=h('canvas');c.width=g.w;c.height=g.h;c.getContext('2d').drawImage(pic().$image,-g.x,-g.y)}else c=cr.getCroppedCanvas();c.toBlob(b=>b&&save(s.id+'.png',b,'image/png'))}),info)},
 
 async scene3d(el,s,k){const T=await import(V+'three/three.module.js');const{bar,stage}=frame(el);const box=h('div',{class:'nx-3d'}),note=h('p',{class:'muted'});stage.append(box,note);
  let r;try{r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch{note.textContent='3D недоступно в этом браузере';return}

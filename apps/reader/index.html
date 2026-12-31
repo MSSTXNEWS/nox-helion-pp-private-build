@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Читалка</title>
-<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:8px;align-items:center}#area{position:absolute;top:57px;bottom:0;left:0;right:0}</style></head>
+<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:8px;align-items:center}#area{position:absolute;top:57px;bottom:0;left:0;right:0}</style><link rel="stylesheet" href="../../src/fill/r33_3.css"></head>
 <body class="nx-fill nx-p-reader">
 <div id="bar"><input type="file" id="file" accept=".epub,application/epub+zip"><button id="prev">◀</button><button id="next">▶</button></div>
 <div id="area"><div id="empty" style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:24px;box-sizing:border-box;background:linear-gradient(transparent,rgba(14,8,4,.92)),url(../../vendor/pics/docs.webp) center/cover;color:#f3e9dc"><b style="font:600 22px Georgia,serif">Книга не открыта</b><span>Нажмите «Открыть файл» и выберите книгу EPUB. Файл остаётся на этом устройстве.</span></div></div>
@@ -28,4 +28,4 @@ document.getElementById('next').onclick = () => rendition && rendition.next();
 </script>
 <style>.nx-file,#bar button{font:14px system-ui;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:4px 14px;border:1px solid rgba(222,170,110,.35)!important;border-radius:10px;cursor:pointer;background:#17110c!important;color:#f3e9dc!important}#bar{border-bottom-color:rgba(222,170,110,.24)!important}</style>
 <script>(function(){var i=document.querySelector('input[type=file]'),l=document.createElement('label');l.className='nx-file';l.textContent='Открыть файл';i.before(l);l.appendChild(i);i.style.cssText='position:absolute;width:1px;height:1px;opacity:0';i.addEventListener('change',function(){if(i.files[0])l.firstChild.textContent=i.files[0].name})})()</script>
-<link rel="stylesheet" href="../dark.css"><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="../rail.css"></body></html>
+<link rel="stylesheet" href="../dark.css"><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="../rail.css"><script type="module" src="../../src/fill/r33_3.js"></script></body></html>

@@ -1,0 +1,50 @@
+/* r32_4 · телефон: цели нажатия от 44px, читаемость, активный чип, отступы заголовков */
+@media (max-width: 759px) {
+  /* активный чип «Сервисов» — прежний стиль перебивался общим градиентом кнопок */
+  html body #view#view .svc-chips > button[aria-pressed="true"][data-c] { background: linear-gradient(135deg, #f0ab5c, #c8692c) !important; color: #1a0c04 !important; font-weight: 700; box-shadow: 0 0 14px -2px #e8a25499 !important; }
+  html body #view#view .svc-chips > button[aria-pressed="false"][data-c] { border: 1px solid #e8a25444 !important; background: #1b1310 !important; color: #e4d3c4 !important; box-shadow: none !important; }
+  /* блок «Исчезающие заметки» не прижимается к краю */
+  html[data-mroute="notes"] body #view > :is(.p4-ttl, label, select, .p3-note) { margin-inline: 12px !important; max-width: calc(100% - 24px); box-sizing: border-box; }
+  /* шапка студий не прижимается к краям экрана */
+  html[data-nxk-mob] body #view header.ws-h { padding: 8px 10px !important; box-sizing: border-box; }
+  /* полукруг «Резонанс»: видимый размер тот же, зона нажатия выше */
+  html[data-nxk-mob] .nxk-mob-core::after { content: ""; position: absolute; left: 0; right: 0; top: -20px; bottom: -6px; }
+  html[data-nxk-mob][data-nxk-mob] body #view nox-chat .rz-tags button { min-height: 44px !important; height: 44px !important; font-size: 13px !important; padding: 0 14px !important; }
+  html:root body #view#view .r2 .r2-top button.r2-jump { height: 44px !important; min-height: 44px !important; font-size: 12px !important; }
+  html body #view .q3-ps-menu { flex-wrap: wrap; row-gap: 0; }
+  html body #view .q3-ps-menu > span { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-inline: 4px; }
+  html body #view .q3-store nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  html body #view .r2-folders a { display: flex; align-items: center; min-height: 30px; font-size: 11px; letter-spacing: 0; padding-inline: 4px !important; }
+  html body #view .r2-folders { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; align-content: start; }
+  /* ссылки в «Настройках»: тёмно-рыжий по чёрному не читался */
+  html body #view .p1b-add.small a { color: #f0b56c !important; display: inline-flex; align-items: center; min-height: 44px; }
+  /* «Заметки»: плавающая «+» накрывала «Импорт», а быстрый захват на странице уже есть */
+  html[data-nxk-mob][data-mroute="notes"] body .mb-fabs { display: none !important; }
+  /* шапки Tabler (атлас и др.): бейдж и кнопка переносятся вниз, а не наезжают на длинный заголовок */
+  html body #view .page-header .row > .col { flex: 1 0 68%; min-width: 0; }
+  html body #view .page-header .page-title { overflow-wrap: anywhere; }
+  /* кольцевые приборы в мини-панелях не налезают друг на друга */
+  html body #view .r2 .r2-m { overflow: hidden; }
+  html body #view .r2 .r2-row { flex-wrap: nowrap !important; min-height: 0; gap: 3px; }
+  html body #view .r2 .r2-row > nx-d { flex: 1 1 0 !important; min-width: 0 !important; min-height: 0; overflow: hidden; }
+  html body #view .r2 .r2-row > nx-d > svg { width: 100% !important; height: auto !important; max-height: 54px; }
+  html body #view .r2 .r2-row .nx-cap { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  /* две строки приборов или приборы + шкалы в одной мини-панели: кольца меньше, чтобы всё поместилось */
+  html body #view .r2 .r2-m:has(.r2-row ~ .r2-row) .r2-row > nx-d > svg { max-height: 32px; }
+  html body #view .r2 .r2-m:has(.r2-row ~ [data-nx="meters"]) .r2-row { flex: none; }
+  html body #view .r2 .r2-m:has(.r2-row ~ [data-nx="meters"]) .r2-row > nx-d > svg { max-height: 30px; }
+  html body #view .r2 .r2-m:has(.r2-row ~ [data-nx="meters"]) .nx-cap { display: none; }
+  html body #view .r2 .r2-m:has(.r2-row ~ [data-nx="meters"]) [data-nx="meters"] { min-height: 0; overflow: hidden; }
+}
+/* узкие телефоны (360): «Меню» в шапке не уезжает за край */
+@media (max-width: 389px) {
+  html:root body nox-topbar .tb-one { gap: 2px !important; padding-inline: 4px !important; }
+  html:root body nox-topbar .tb-logo { padding-inline: 4px !important; }
+}
+/* телефон: ничего не тянет экран вбок (страны, «Правда о сборке», витрина) */
+@media (max-width: 759px) {
+  html body #view .sfb-row { flex-wrap: wrap !important; white-space: normal !important; min-height: 44px; }
+  html body #view .sfb-row > * { min-width: 0; white-space: normal !important; overflow-wrap: anywhere; }
+  html body #view .r2 .mono.dim, html body #view .page .mono.dim { white-space: normal; overflow-wrap: anywhere; }
+  html body #view:has(.q3-store) { overflow-x: hidden !important; }
+}

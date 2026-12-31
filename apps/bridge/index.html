@@ -76,7 +76,7 @@ grid.on('change',()=>{const o={};grid.getGridItems().forEach(e=>{const n=e.grids
 $('#reset').onclick=()=>{store.set('layout',{});location.reload()};
 /* собственная анимация каждой карточки */
 const R=Math.random, TAU=Math.PI*2;
-function drawFx(f,t){const c=f.c,w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h;f.p=null}const g=c.getContext('2d');g.clearRect(0,0,w,h);const P=f.p||(f.p=Array.from({length:44},()=>({x:R(),y:R(),s:R(),v:.3+R()})));g.fillStyle=g.strokeStyle='#e8a254';g.lineWidth=1;const k=f.k;
+function drawFx(f,t){const c=f.c,w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,3);if(!w)return;if(c.width!==(w*D|0)||c.height!==(h*D|0)){c.width=w*D;c.height=h*D;f.p=null}const g=c.getContext('2d');g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);const P=f.p||(f.p=Array.from({length:44},()=>({x:R(),y:R(),s:R(),v:.3+R()})));g.fillStyle=g.strokeStyle='#e8a254';g.lineWidth=1;const k=f.k;
  if(k==='rain')for(const p of P){const y=(p.y+t*p.v*.25)%1*h;g.globalAlpha=.25+p.s*.4;g.fillRect(p.x*w,y,1,9)}
  else if(k==='embers'||k==='rise')for(const p of P){const y=h-((p.y+t*p.v*.06)%1)*h;g.globalAlpha=(y/h)*.8;g.beginPath();g.arc(p.x*w+Math.sin(t*p.v+p.s*9)*12,y,k==='rise'?p.s*3:p.s*1.8,0,TAU);g.fill()}
  else if(k==='stars')for(const p of P){g.globalAlpha=.2+.8*Math.abs(Math.sin(t*p.v+p.s*9));g.fillRect(p.x*w,p.y*h,2,2)}
@@ -90,7 +90,7 @@ function drawFx(f,t){const c=f.c,w=c.clientWidth,h=c.clientHeight;if(!w)return;i
  else if(k==='flow')for(const p of P){const x=((p.x+t*p.v*.08)%1)*w;g.globalAlpha=.5*p.s;g.fillRect(x,p.y*h,18*p.v,1)}
  else if(k==='orbit')for(let i=0;i<16;i++){const p=P[i],a=t*p.v*.5+i,rr=w*.25+p.s*w*.25;g.globalAlpha=.6;g.fillRect(w/2+Math.cos(a)*rr,h*.45+Math.sin(a)*rr*.35,2,2)}
  g.globalAlpha=1}
-function coreDraw(t){const c=$('#core canvas'),w=c.clientWidth,h=c.clientHeight;if(c.width!==w){c.width=w;c.height=h}c.height!==h&&(c.height=h);const g=c.getContext('2d'),x=w/2,y=h/2,r=Math.min(w,h)*.3;g.clearRect(0,0,w,h);
+function coreDraw(t){const c=$('#core canvas'),w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,3);if(c.width!==(w*D|0))c.width=w*D;if(c.height!==(h*D|0))c.height=h*D;const g=(c.getContext('2d').setTransform(D,0,0,D,0,0),c.getContext('2d')),x=w/2,y=h/2,r=Math.min(w,h)*.3;g.clearRect(0,0,w,h);
  const gr=g.createRadialGradient(x,y,r*.9,x,y,r*1.7);gr.addColorStop(0,'#ffb45ccc');gr.addColorStop(.25,'#b3451f66');gr.addColorStop(1,'#0000');g.fillStyle=gr;g.fillRect(0,0,w,h);
  g.fillStyle='#030202';g.beginPath();for(let a=0;a<=TAU+.01;a+=.05){const k=r*(1+.02*Math.sin(a*7+t*1.6)+.015*Math.sin(a*13-t*2.3));g.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k)}g.fill();
  for(let i=0;i<3;i++){g.strokeStyle=['#ffd49a','#e8a254','#b35d1f'][i];g.lineWidth=2-i*.4;g.beginPath();g.ellipse(x,y,r*(1.25+i*.16),r*(.34+i*.1),t*(.12+i*.07)*(i%2?-1:1),t*(1+i*.3),t*(1+i*.3)+4.6);g.stroke()}
@@ -126,7 +126,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/
  if(calm)return;T+=dt;
  if(gl){const k=Math.min(devicePixelRatio,2),w=innerWidth*k|0,h=innerHeight*k|0;if(sky.width!==w||sky.height!==h){sky.width=w;sky.height=h;gl.viewport(0,0,w,h)}gl.uniform2f(U.R,w,h);gl.uniform1f(U.T,T);gl.drawArrays(4,0,3)}
  fxs.forEach(f=>drawFx(f,T));coreDraw(T);
- if(ana){ana.getByteFrequencyData(freq);const c=$('#spec'),g=c.getContext('2d');c.width=c.clientWidth;g.fillStyle='#e8a254';for(let i=0;i<48;i++){const v=freq[i*2]/255*60;g.fillRect(i*c.width/48,60-v,c.width/48-1,v)}}}
+ if(ana){ana.getByteFrequencyData(freq);const c=$('#spec'),g=c.getContext('2d'),w=c.clientWidth,D=Math.min(devicePixelRatio||1,3);c.width=w*D;c.height=c.width/5;g.setTransform(D,0,0,c.height/60,0,0);g.fillStyle='#e8a254';for(let i=0;i<48;i++){const v=freq[i*2]/255*60;g.fillRect(i*w/48,60-v,w/48-1,v)}}}
 /* каскад */
 const ST=[['MEMORY ‖ S0','память и план','T-pro :8110'],['R0','разведка','T-Search :8290'],['A1','советник: глубина','Nemotron-30B :8111'],['S1','улучшение','T-pro :8110'],['A2','советник: факты','Bolt-E4B :8112'],['R1','проверка','T-Search'],['S2','рефлексия','T-pro'],['Fusion','сведение улик','координатор CPU'],['BODY','личность и синтез','Inkling-2-Mini :8104'],['Review','критик и гвард','A1 + Qwen3Guard'],['Commit','запись в память','nox_mem :18220']];
 $('#casc').innerHTML=ST.map(s=>`<div class="n"><b>${s[0]}</b>${s[1]}<small>${s[2]}</small></div>`).join('');
@@ -185,4 +185,4 @@ $('#mic').onclick=()=>{if(!SR){toast('Этот браузер не умеет р
 addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='k'){e.preventDefault();$('#cmd').focus()}if(e.ctrlKey&&e.key==='.'){e.preventDefault();$('#stop').click()}});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>flash(b.dataset.go));
 macList();top5();weather('Севастополь');rates();commits();requestAnimationFrame(loop);
-</script><link rel="stylesheet" href="../fill.css"></body></html>
+</script><link rel="stylesheet" href="../fill.css"><script type="module" src="../../src/fill/r33_3.js"></script></body></html>

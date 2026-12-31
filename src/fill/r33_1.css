@@ -1,0 +1,59 @@
+/* r33_1 — только ПК */
+@media (min-width:1200px){
+/* finance: месяц и итоги в одну линию, приборы браузера — колонкой на первом экране */
+html body #view .page.r331-fin>.nx-row{float:left;margin:0 12px 0 0}
+html body #view .page.r331-fin>.nx-row+div{display:flow-root}
+html body #view .page.r331-fin>.nx-row+div:has(>:not(.nx-stats)){margin-right:290px}
+html body #view .page.r331-fin .nx-crud{clear:both}
+html body #view .page.r331-fin .nx-ghost{display:none}
+html body #view .page.r331-fin .nx-list:has(>.r322-stage):not(:has(table)){position:relative;display:flex;flex-direction:column;gap:10px;align-items:stretch;padding-right:calc(58% + 10px);min-height:max(470px,calc(100vh - 432px));box-sizing:border-box}
+html body #view .page.r331-fin .nx-list:has(>.r322-stage):not(:has(table))>.nx-empty{flex:1}
+html body #view .page.r331-fin .nx-list:not(:has(table))>.r322-stage{position:absolute;top:0;height:max(470px,calc(100vh - 432px));right:0;width:58%;margin:0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+html body #view .page.r331-fin .r322-stage>.r322-plot{flex:1;min-height:0}
+html body #view .page.r331-fin .r322-stage .r322-cells .q3-p{max-height:170px;overflow:hidden}
+html body #view .page.r331-fin .r322-stage>.r322-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #view .page.r331-fin .r322-cells>:nth-child(3)>svg{display:none}
+.r331-fill{display:flex;flex-direction:column;gap:6px;overflow:hidden;box-sizing:border-box;min-height:0}
+#view .r331-fill>.r331-ph{flex:1 1 0;height:0;min-height:0;width:100%;object-fit:cover;border-radius:8px}
+.r331-fill>[data-nx]{flex:none}
+/* decide: вместо декоративного радара — радар и веса из самой матрицы */
+html body #view .page.r331-dec>.r322-side{display:none!important}
+html body #view .page.r331-dec #dm>*{margin-right:0!important}
+html body #view .page.r331-dec #dm .nx-tw{margin-right:0!important;max-width:100%}
+.r331-side{position:absolute;display:flex;flex-direction:column;gap:8px;overflow:hidden;z-index:1}
+.r331-side>section{border:1px solid rgba(232,162,84,.3);border-radius:12px;background:linear-gradient(160deg,rgba(46,30,18,.92),rgba(17,12,9,.95));padding:8px 10px;color:#f0dcc0;font-size:12px}
+.r331-side h4{margin:0 0 6px;font:600 10px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#d9b98a}
+.r331-side svg{display:block;width:100%;max-height:240px}
+.r331-side text{fill:#d9bd93;font:11px system-ui}
+.r331-shot{flex:1;min-height:0;position:relative;overflow:hidden;padding:0!important}
+#view .r331-shot>.r331-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}
+.r331-shot>[data-nx]{display:none}
+.r331-nd{margin:4px 0 0;color:#d9a35c;font-size:11px;text-align:center}
+.r331-leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin:4px 0 0;font-size:11px}
+.r331-leg u{display:inline-block;width:8px;height:8px;margin-right:4px}
+.r331-row{display:grid;grid-template-columns:1fr auto;gap:2px 6px;font-size:11px;margin-bottom:5px}
+.r331-row u{grid-column:1/-1;height:4px;background:rgba(217,189,147,.14);text-decoration:none}
+.r331-row s{display:block;height:100%}
+/* legal */
+.r331-lg{font-size:11px;color:#e6d8c6}
+.r331-lg svg{width:100%;height:56px;display:block}
+.r331-lg .r331-cap,.r331-lg .r331-kv{display:flex;justify-content:space-between;gap:6px;margin:2px 0!important;font-size:11px}
+.r331-lg .r331-cap{color:#b9a58a;font-size:10px}
+/* events: квитанция и кадры на всю высоту лент */
+html body #view .tz-ev>.tz-dock{align-self:stretch;display:flex;flex-direction:column}
+.r331-feed{flex:1;display:flex;flex-direction:column;gap:8px;min-height:240px;margin-top:10px}
+#view .r331-feed>.r331-ph{flex:1 1 0;height:0;min-height:0;width:100%;object-fit:cover;border:1px solid rgba(232,162,84,.3);border-radius:8px}
+/* board: колонки во всю высоту левой рейки */
+html body #view .page.bd .bd-cols{align-items:stretch;min-height:451px;height:100%}
+html body #view .page.bd .bd-col{height:auto!important;align-self:stretch!important}
+html body #view .page.bd .tz-bd>.tz-dock{align-self:stretch}
+html body #view .page.bd .tz-rail button{white-space:normal;line-height:1.15;min-width:0;max-width:100%}
+}
+@media (min-width:1200px) and (max-width:1699px){
+html body #view .page.r331-dec #dm,html body #view .page.r331-dec>.nx-hold{margin-right:590px!important}
+html body #view .page.r331-fin .nx-list:has(>.r322-stage):not(:has(table)){padding-right:calc(55% + 10px)}
+html body #view .page.r331-fin .nx-list:not(:has(table))>.r322-stage{width:55%}
+}
+@media (min-width:1700px){
+html body #view .page.r331-dec #dm,html body #view .page.r331-dec>.nx-hold{margin-right:730px!important}
+}

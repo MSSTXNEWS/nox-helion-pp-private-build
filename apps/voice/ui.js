@@ -2832,11 +2832,18 @@
 		/////
 		var pk_timingcnv = d.createElement( 'canvas' );
 		pk_timingcnv.className = 'pk_timingcnv';
-		pk_timingcnv.width = 150;
-		pk_timingcnv.height = 40;
+		// чёткий таймер на плотных экранах: холст в физических пикселях, размеры в CSS прежние
+		var pk_dpr = Math.min( window.devicePixelRatio || 1, 3 );
+		pk_timingcnv.width = 150 * pk_dpr;
+		pk_timingcnv.height = 40 * pk_dpr;
+		pk_timingcnv.style.width = '150px';
+		pk_timingcnv.style.height = '40px';
 		var pk_timingnum = '00:00:000';
 		var pk_timingctx = pk_timingcnv.getContext('2d', {alpha:false});
 		var timing_caches = {};
+		pk_timingctx.scale( pk_dpr, pk_dpr );
+		var pk_blit = pk_timingctx.drawImage.bind( pk_timingctx );
+		pk_timingctx.drawImage = function ( img, x, y ) { pk_blit( img, x, y, 18, 26 ); };
 
 		if (is_chrome)
 		{
@@ -2847,9 +2854,10 @@
 			for (var ii = 0; ii < 11; ++ii)
 			{
 				var curr_cache = d.createElement('canvas');
-				curr_cache.width = 18;
-				curr_cache.height = 26;
+				curr_cache.width = 18 * pk_dpr;
+				curr_cache.height = 26 * pk_dpr;
 				var curr_ctx = curr_cache.getContext('2d', {alpha:false});
+				curr_ctx.scale( pk_dpr, pk_dpr );
 				curr_ctx.font = "29px Helvetica, Arial, sans-serif";
 				curr_ctx.textAlign = "center";
 				curr_ctx.fillStyle = "#000";

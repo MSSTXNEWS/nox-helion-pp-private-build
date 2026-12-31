@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>PDF</title>
 <link rel="stylesheet" href="web/pdf_viewer.css">
-<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:8px;align-items:center}#container{position:absolute;top:57px;bottom:0;left:0;right:0;overflow:auto;background:#777}.pdfViewer .page{border-image:none}#out{position:absolute;top:44px;bottom:0;left:0;right:0;z-index:5;overflow:auto;white-space:pre-wrap;padding:12px;background:#120c09;color:#f2e7d8}#out[hidden]{display:none}</style></head>
+<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#bar{padding:6px;border-bottom:1px solid #ccc;display:flex;gap:8px;align-items:center}#container{position:absolute;top:57px;bottom:0;left:0;right:0;overflow:auto;background:#777}.pdfViewer .page{border-image:none}#out{position:absolute;top:44px;bottom:0;left:0;right:0;z-index:5;overflow:auto;white-space:pre-wrap;padding:12px;background:#120c09;color:#f2e7d8}#out[hidden]{display:none}</style><link rel="stylesheet" href="../../src/fill/r33_3.css"></head>
 <body class="nx-fill nx-p-pdf">
 <div id="bar">
   <input type="file" id="file" accept="application/pdf">
@@ -49,4 +49,4 @@ document.getElementById('zout').onclick = () => viewer.decreaseScale();
 </script>
 <style>.nx-file,#bar button{font:14px system-ui;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:4px 14px;border:1px solid rgba(222,170,110,.35)!important;border-radius:10px;cursor:pointer;background:#17110c!important;color:#f3e9dc!important}#bar{border-bottom-color:rgba(222,170,110,.24)!important}</style>
 <script>(function(){var i=document.querySelector('input[type=file]'),l=document.createElement('label');l.className='nx-file';l.textContent='Открыть файл';i.before(l);l.appendChild(i);i.style.cssText='position:absolute;width:1px;height:1px;opacity:0';i.addEventListener('change',function(){if(i.files[0])l.firstChild.textContent=i.files[0].name})})()</script>
-<link rel="stylesheet" href="../dark.css"><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><link rel="stylesheet" href="../rail.css"></body></html>
+<link rel="stylesheet" href="../dark.css"><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><link rel="stylesheet" href="../rail.css"><script type="module" src="../../src/fill/r33_3.js"></script></body></html>

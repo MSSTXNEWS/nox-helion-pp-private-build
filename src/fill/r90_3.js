@@ -1,4 +1,11 @@
 // NOX · доводка до референсов, группа 3: своя графика (SVG) и HUD-раскладки. Приборы декоративные — без цифр.
+import './r32_1.js';
+const nx = (k, a = '') => `<nx-d data-nx="${k}" ${a}></nx-d>`;
+let sq = 0;
+const SR = ['frames', 'kb', 'ms', 'days'];
+const ser = (t, c, h) => nx('series', `data-s="${SR[sq++ % 4]}" data-t="${t}" data-c="${c}" style="--nxh:${h}px"`);
+const met = (n) => nx('meters', `data-n="${n}" data-o="${sq++ % 7}"`);
+const rg = (c) => nx('ring', `data-o="${sq++ % 8}" data-c="${c}"`);
 const A = '#e8a254', S = '#d9b98a', R = '#a8341f', I = '#f3e9dc', G = '#17130f';
 let uid = 0;
 const rnd = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -7,15 +14,10 @@ const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 const poly = (p) => p.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
 const grad = (id, c, a = .55, b = 0) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${a}"/><stop offset="1" stop-color="${c}" stop-opacity="${b}"/></linearGradient>`;
 
-export const donut = (seed = 3) => svg(100, 100, `<g fill="none" stroke-width="11"><circle cx="50" cy="50" r="36" stroke="${S}" stroke-opacity=".16"/><circle class="q3-spin" cx="50" cy="50" r="36" stroke="${A}" stroke-dasharray="${120 + seed * 7} 400"/><circle class="q3-spin q3-rev" cx="50" cy="50" r="36" stroke="${R}" stroke-dasharray="34 400"/></g><circle cx="50" cy="50" r="24" fill="none" stroke="${A}" stroke-opacity=".35" stroke-dasharray="2 4" class="q3-spin"/>`, 'q3-donut', 'xMidYMid meet');
-export const area = (seed = 5, rise = true, c = A) => {
-  const r = rnd(seed * 911 + 7), n = 14;
-  const pts = Array.from({ length: n }, (_, i) => [i * 300 / (n - 1), rise ? 78 - i * 4.6 - r() * 9 : 30 + r() * 46]);
-  const g = 'r9g' + (++uid);
-  return svg(300, 90, `<defs>${grad(g, c)}</defs>${seq(4, (i) => `<line x1="0" x2="300" y1="${12 + i * 22}" y2="${12 + i * 22}" stroke="${S}" stroke-opacity=".12"/>`)}<polygon fill="url(#${g})" points="0,90 ${poly(pts)} 300,90"/><polyline class="q3-draw" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke" points="${poly(pts)}"/>${pts.filter((_, i) => i % 2).map((q) => `<circle class="q3-blink" cx="${q[0]}" cy="${q[1]}" r="2.4" fill="${I}"/>`).join('')}`);
-};
-export const bars = (n = 6, seed = 2, c = A) => { const r = rnd(seed * 331 + 5), g = 'r9g' + (++uid), w = 200 / n; return svg(200, 80, `<defs>${grad(g, c, 1, .25)}</defs>${seq(n, (i) => { const h = 14 + r() * 62; return `<rect class="q3-grow" style="animation-delay:-${(i * .7).toFixed(1)}s" x="${i * w + w * .22}" y="${80 - h}" width="${w * .56}" height="${h}" rx="1.5" fill="url(#${g})"/>`; })}<line x1="0" x2="200" y1="79.5" y2="79.5" stroke="${S}" stroke-opacity=".35"/>`); };
-export const hbars = (labels, seed = 4) => { const r = rnd(seed * 77 + 3); return `<ul class="q3-hb">${labels.map((l, i) => `<li><span>${l}</span><i><b class="q3-slide" style="width:${Math.round(22 + r() * 66)}%;animation-delay:-${i * .6}s"></b></i></li>`).join('')}</ul>`; };
+export const donut = () => nx('donut');
+export const area = (seed, rise, c = A) => ser('line', c, 80);
+export const bars = (n, seed, c = A) => ser('bar', c, 64);
+export const hbars = (labels) => met(labels.length);
 export const dotmap = () => {
   const L = [[52, 30, 30, 17], [70, 52, 12, 8], [88, 74, 13, 20], [150, 30, 19, 11], [158, 58, 18, 22], [205, 30, 45, 20], [235, 52, 14, 9], [252, 82, 17, 10]];
   let d = '';
@@ -31,13 +33,13 @@ export const globe = () => svg(200, 200, `<g transform="translate(100 100)" fill
 ${[-52, -26, 0, 26, 52].map((y) => `<ellipse cy="${y}" rx="${Math.sqrt(78 * 78 - y * y).toFixed(1)}" ry="${(Math.sqrt(78 * 78 - y * y) * .16).toFixed(1)}" stroke-opacity=".3"/>`).join('')}
 ${seq(6, (i) => `<ellipse class="q3-mer" style="animation-delay:-${i * 2}s" rx="78" ry="78" stroke-opacity=".3"/>`)}
 <g fill="${R}" fill-opacity=".75" stroke="none"><path d="M-52-34l18-14 24 3 6 14-16 9-4 12-14 4-4-13-10-4zM-16 12l18 4 10 14-8 16-4 18-9-5-2-20-9-14zM28-46l22 6 10 14-12 6-4-6-14 4-8-12zM36-6l18 4 6 16-12 20-8-16-10-10z"/></g></g>`, 'q3-globe', 'xMidYMid meet');
-export const radar = () => svg(100, 100, `<g fill="none" stroke="${A}" stroke-opacity=".45" transform="translate(50 50)"><circle r="46"/><circle r="31"/><circle r="16"/><path d="M-46 0H46M0-46V46"/><path class="q3-spin q3-fast" d="M0 0L0-46A46 46 0 0 1 32-33Z" fill="${A}" fill-opacity=".3" stroke="none"/>${[[-20, 12], [18, -8], [8, 26]].map(([x, y], i) => `<circle class="q3-blink" style="animation-delay:-${i}s" cx="${x}" cy="${y}" r="2.6" fill="${R}" stroke="none"/>`).join('')}</g>`, '', 'xMidYMid meet');
+export const radar = () => svg(100, 100, `<g fill="none" stroke="${A}" stroke-opacity=".45" transform="translate(50 50)"><circle r="46"/><circle r="31"/><circle r="16"/><path d="M-46 0H46M0-46V46"/><path class="q3-spin q3-fast" d="M0 0L0-46A46 46 0 0 1 32-33Z" fill="${A}" fill-opacity=".3" stroke="none"/></g>`, '', 'xMidYMid meet');
 export const wave = (seed = 9, c = A) => { const r = rnd(seed * 131 + 1); return svg(400, 60, seq(100, (i) => { const h = 4 + Math.abs(Math.sin(i / 7 + seed)) * 30 * r() + r() * 14; return `<rect class="q3-eq" style="animation-delay:-${(r() * 3).toFixed(2)}s" x="${i * 4}" y="${30 - h / 2}" width="2.4" height="${h}" fill="${c}" fill-opacity=".85"/>`; })); };
-export const dials = (n = 5) => `<div class="q3-dials">${seq(n, (i) => svg(40, 40, `<g fill="none" stroke-width="4"><circle cx="20" cy="20" r="15" stroke="${S}" stroke-opacity=".18"/><circle class="q3-spin ${i % 2 ? 'q3-rev' : ''}" cx="20" cy="20" r="15" stroke="${i % 3 ? A : R}" stroke-dasharray="${30 + i * 9} 100"/></g><circle cx="20" cy="20" r="4" fill="${S}" class="q3-blink"/>`, '', 'xMidYMid meet'))}</div>`;
-export const sliders = (n = 8, seed = 6) => { const r = rnd(seed * 53 + 11); return svg(n * 24, 70, seq(n, (i) => { const y = 10 + r() * 44; return `<rect x="${i * 24 + 10}" y="4" width="4" height="62" rx="2" fill="${S}" fill-opacity=".16"/><rect x="${i * 24 + 10}" y="${y}" width="4" height="${66 - y}" fill="${A}" fill-opacity=".8"/><rect class="q3-bob" style="animation-delay:-${i * .5}s" x="${i * 24 + 3}" y="${y - 4}" width="18" height="8" rx="2" fill="${I}"/>`; })); };
-export const heat = (seed = 8) => { const r = rnd(seed * 19 + 2); return svg(320, 90, seq(5, (y) => seq(40, (x) => { const v = r(); return v > .42 ? `<rect class="${v > .9 ? 'q3-blink' : ''}" x="${x * 8}" y="${y * 18}" width="${v > .7 ? 7 : 4}" height="15" fill="${v > .93 ? R : A}" fill-opacity="${(v * v).toFixed(2)}"/>` : ''; }))); };
+export const dials = (n = 5) => `<div class="q3-dials">${seq(Math.min(n, 4), () => rg(A))}</div>`;
+export const sliders = () => met(4);
+export const heat = () => ser('bar', A, 70);
 export const keys = (cols = 12, rows = 4, seed = 4) => { const r = rnd(seed * 29 + 3); return svg(cols * 20, rows * 20, seq(rows, (y) => seq(cols, (x) => { const v = r(); return `<rect x="${x * 20 + 2}" y="${y * 20 + 2}" width="16" height="16" rx="2" fill="${v > .93 ? R : S}" fill-opacity="${v > .93 ? .9 : v > .6 ? .38 : .1}" stroke="${S}" stroke-opacity=".35"/>`; }))); };
-export const rowsTable = (n = 9, seed = 12) => { const r = rnd(seed * 41 + 5); return svg(400, n * 11, seq(n, (y) => `${y % 2 ? '' : `<rect y="${y * 11}" width="400" height="11" fill="${S}" fill-opacity=".06"/>`}${[4, 62, 130, 196, 262, 326].map((x) => `<rect x="${x}" y="${y * 11 + 4}" width="${(14 + r() * 40).toFixed(0)}" height="3" fill="${r() > .9 ? A : S}" fill-opacity=".55"/>`).join('')}`)); };
+export const rowsTable = (n = 9) => nx('files', `data-n="${n}" data-o="${(sq++ % 4) * 7}"`);
 export const terrain = () => { const r = rnd(4711), C = 44, Rw = 24, P = []; for (let j = 0; j <= Rw; j++) { P.push([]); for (let i = 0; i <= C; i++) { const u = i / C, v = j / Rw, h = Math.max(0, 118 * Math.exp(-(((u - .34) / .17) ** 2 + ((v - .45) / .24) ** 2)) + 72 * Math.exp(-(((u - .68) / .14) ** 2 + ((v - .55) / .2) ** 2))) + r() * 9 + Math.sin(u * 17 + v * 9) * 5; P[j].push([20 + u * 500 + v * 70, 120 + v * 130 - u * 20 - h]); } } return svg(620, 260, `<g fill="none" stroke="${A}" stroke-width=".7">${P.map((l, j) => `<polyline stroke-opacity="${.35 + j / 40}" points="${poly(l)}"/>`).join('')}${seq(C + 1, (i) => `<polyline stroke-opacity=".32" points="${poly(P.map((l) => l[i]))}"/>`)}</g><g fill="${I}">${seq(16, (i) => `<circle class="q3-blink" style="animation-delay:-${(i * .37).toFixed(1)}s" cx="${P[(i * 7) % Rw][(i * 11) % C][0]}" cy="${P[(i * 7) % Rw][(i * 11) % C][1]}" r="1.8"/>`)}</g><rect class="q3-scan" x="0" y="0" width="2" height="260" fill="${I}" fill-opacity=".45"/>`); };
 export const isomap = () => { const r = rnd(808); let s = ''; const at = (x, y) => [300 + (x - y) * 30, 20 + (x + y) * 15]; for (let i = 0; i <= 10; i++) s += `<path d="M${at(i, 0)}L${at(i, 10)}M${at(0, i)}L${at(10, i)}" stroke="${S}" stroke-opacity=".2"/>`; for (let x = 0; x < 10; x++) for (let y = 0; y < 10; y++) { const h = 3 + r() * r() * 34; if (r() < .3) continue; const [a, b] = at(x + .5, y + .5); s += `<path d="M${a - 13} ${b - h}l13 -6 13 6 -13 7z" fill="${S}" fill-opacity=".2"/><path d="M${a - 13} ${b - h}v${h}l13 6.5v-${h - .5}z" fill="${G}"/><path d="M${a + 13} ${b - h}v${h}l-13 6.5v-${h - .5}z" fill="#2c2118"/><path d="M${a - 13} ${b - h}l13 7 13 -7" fill="none" stroke="${A}" stroke-opacity=".25"/>`; } const route = [at(1, 8), at(3, 8), at(3, 5), at(6, 5), at(6, 2), at(9, 2)], r2 = [at(1, 2), at(4, 2), at(4, 7), at(8, 7), at(8, 9)]; s += [[route, A], [r2, R]].map(([p, c]) => `<polyline class="q3-route" points="${poly(p)}" fill="none" stroke="${c}" stroke-width="3"/>${p.filter((_, i) => i % 2 === 0).map(([x, y]) => `<circle cx="${x}" cy="${y - 12}" r="7" fill="${c}" stroke="${I}" stroke-width="2"/><line x1="${x}" x2="${x}" y1="${y - 5}" y2="${y}" stroke="${c}" stroke-width="2"/>`).join('')}`).join(''); return svg(600, 330, s, '', 'xMidYMid slice'); };
 /* пейзаж: солнце, гряды, по желанию деревья-пики; всё своё, рисуется на месте */
@@ -61,7 +63,7 @@ export const cover = (i) => { const k = i % 6, r = rnd(i * 61 + 17), bg = [['#3a
 export const ic = (i) => svg(24, 24, `<g fill="none" stroke="${A}" stroke-width="1.6" stroke-linecap="round">${['<circle cx="9" cy="8" r="3.5"/><path d="M3 19q6-8 12 0M16 6a3 3 0 010 6M18 14q3 1 3 5"/>', '<path d="M2 12q10-12 20 0-10 12-20 0z"/><circle cx="12" cy="12" r="3"/>', '<circle cx="12" cy="9" r="6"/><path d="M8 14l-2 7 6-3 6 3-2-7"/>', '<path d="M4 20V4M4 20h17M7 16l4-6 3 3 5-8"/>', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l8-8"/>', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q7 9 0 18-7-9 0-18"/>'][i % 6]}</g>`, 'q3-ic', 'xMidYMid meet');
 
 export const circuit = () => { const r = rnd(2027); return svg(400, 700, `<g fill="none" stroke="${A}" stroke-opacity=".22">${seq(34, () => { let x = Math.round(r() * 40) * 10, y = Math.round(r() * 70) * 10; return `<path d="M${x} ${y}h${30 + r() * 60}l14 14v${20 + r() * 60}h${r() * 40}"/><circle cx="${x}" cy="${y}" r="2"/>`; })}</g>${seq(80, (i) => `<rect class="${i % 5 ? '' : 'q3-blink'}" style="animation-delay:-${i % 7}s" x="${r() * 400}" y="${r() * 700}" width="3" height="3" fill="${i % 9 ? A : R}" fill-opacity=".6"/>`)}`, '', 'xMidYMid slice'); };
-export const panel = (title, body, cls = '', nd = false) => `<section class="q3-p ${cls}" data-noart><header><b>${title}</b>${nd ? '<em>Нет данных</em>' : '<span aria-hidden="true">• • • •</span>'}</header>${body}</section>`;
+export const panel = (title, body, cls = '', nd = false) => `<section class="q3-p ${cls}" data-noart><header><b>${title}</b>${nd ? '<em>Нет данных</em>' : ''}</header>${body}</section>`;
 export const stats = (labels, cls = '') => `<div class="q3-stats ${cls}">${labels.map((l, i) => `<div>${ic(i)}<strong>Нет данных</strong><small>${l}</small></div>`).join('')}</div>`;
 
 /* ——— раскладки основной страницы ——— */

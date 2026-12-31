@@ -1,0 +1,82 @@
+/* r32_2 — ПК: chat, legal, music, okr, finance, decide */
+.r322-ph{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.r322-kb{animation:r322kb 36s ease-in-out infinite alternate;transform-origin:50% 60%}
+@keyframes r322kb{from{transform:scale(1)}to{transform:scale(1.09) translate3d(-1%,-1%,0)}}
+@media (prefers-reduced-motion:reduce){.r322-kb,.r322-stage>.r322-ph,.r322-covers img{animation:none!important}}
+@media (min-width:1000px){
+/* music */
+#view .q3-mhero>.r322-ph{position:absolute;inset:0}
+.q3-mhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(10,6,4,.55));pointer-events:none}
+.q3-mhero .q3-moons{z-index:1}
+.q3-swatch i{position:relative;overflow:hidden;border:1px solid rgba(232,162,84,.34)}
+#view .q3-swatch i>.r322-ph{position:absolute;inset:0}
+.q3-swatch i>.q3-s{position:relative;mix-blend-mode:screen;padding:6px}
+.r322-covers{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:104px;gap:6px;margin-top:10px}
+.r322-covers i{position:relative;overflow:hidden;border-radius:12px;border:1px solid rgba(232,162,84,.3)}
+.r322-covers .q3-s{position:absolute;left:0;right:0;bottom:0;height:30px;width:100%;background:linear-gradient(transparent,rgba(10,6,4,.85))}
+body[data-q3=music] .q3-mbot .q3-p{padding-top:7px}body[data-q3=music] .q3-mbot .q3-p>.q3-s{height:60px}
+/* legal: кадры вместо плоских картинок */
+#view .q3-ps-thumbs i>.r322-ph{width:100%;height:74px;min-width:0;transition:transform .5s,filter .5s}
+#view .q3-ps-thumbs i:hover>.r322-ph{transform:scale(1.06);filter:brightness(1.2)}
+#view .q3-ps-dock .r322-nav{height:64px}
+/* chat: гребень над кольцом и заполнение 4-й колонки */
+.r322-crest{position:absolute;left:104px;right:104px;top:52px;display:grid;grid-template-columns:1fr 1fr;gap:8px;opacity:.8}
+.r322-crest .q3-p{padding:5px 8px;border-radius:8px;background:rgba(16,11,8,.72);border:1px solid rgba(232,162,84,.28)}
+.r322-crest [data-nx=series] svg{height:44px}
+.r322-gap{display:flex;flex-direction:column;gap:6px;flex:1 1 0;min-height:0;overflow:hidden;margin:8px 0}
+#view .r322-gap>.r322-ph{flex:1 1 0;min-height:0;height:0;border:1px solid rgba(232,162,84,.28);border-radius:8px}
+.r322-gap>.q3-s{height:34px;flex:none;width:100%}
+/* большие графики бизнес-страниц */
+.r322-stage{position:relative;overflow:hidden;isolation:isolate;border:1px solid rgba(232,162,84,.3);border-radius:14px;padding:10px 12px;margin-top:10px;background:#120d0a}
+#view .r322-stage>.r322-ph{position:absolute;inset:0;z-index:-2;opacity:.62;animation:r322kb 40s ease-in-out infinite alternate}
+.r322-stage::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,9,7,.5),rgba(14,9,7,.93) 62%),repeating-linear-gradient(0deg,transparent 0 27px,rgba(232,162,84,.09) 27px 28px)}
+.r322-stage header,.r322-side header{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#f0dcc0;font-size:13px}
+.r322-plot{display:grid;gap:6px;margin-top:8px}
+.r322-plot [data-nx=series] svg{height:58px}
+.r322-cells{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-top:8px}
+.r322-cells .q3-p,.r322-side .q3-p{padding:8px;border-radius:10px;background:rgba(18,12,9,.82);border:1px solid rgba(232,162,84,.24);min-width:0;overflow:hidden}
+.r322-cells .q3-p>.q3-s{height:92px;min-height:0;width:100%}
+.r322-cells [data-nx=donut] svg{max-width:96px}
+.r322-side{position:absolute;display:flex;flex-direction:column;gap:8px;overflow:hidden;z-index:1}
+#view .r322-side>.r322-ph{flex:1 1 0;min-height:0;height:0;border-radius:12px;border:1px solid rgba(232,162,84,.3)}
+.r322-side .q3-p>.q3-s{height:64px;min-height:0;width:100%}
+.r322-side [data-nx=series] svg{height:40px}
+/* chat: живые метрики не должны наезжать на поле ввода */
+#view .q3-mid .q3-c-a,#view .q3-mid .q3-c-b,#view .q3-mid .q3-c-c,#view .q3-mid .q3-c-d{overflow:hidden;height:74px}
+#view .q3-mid .q3-c-a>:nth-child(2){display:none}
+#view .q3-mid .q3-c-d{bottom:262px;height:86px;width:150px}
+#view .q3-mid .q3-c-c{bottom:262px}
+#view .r322-gap{min-height:112px}
+/* music: в цветных квадратах только график */
+.q3-swatch .nx-cap,.q3-swatch .nx-nd,.q3-swatch text{display:none}
+.r322-covers{grid-auto-rows:88px}
+/* decide: боковая колонка целиком помещается рядом с таблицей */
+#view .r322-side .q3-p{flex:0 0 auto;padding:6px 8px}
+#view .r322-side .q3-p>.q3-s{height:112px!important;width:100%;min-height:0}
+#view .r322-side .q3-p+.q3-p>.q3-s{height:62px!important;overflow:hidden}
+#view .r322-side>.r322-ph{display:none}
+/* legal: ровные кадры и низ дока */
+#view .q3-ps-thumbs i>.r322-ph{border-radius:2px}
+.r322-dock{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+#view .r322-dock>.r322-ph{height:104px;border-radius:2px;border:1px solid #3d342a}
+#view .q3-mtiles>.r322-tail{flex:1 0 170px;height:170px;border-radius:16px;border:1px solid rgba(232,162,84,.3)}
+#view .r322-cells svg.q3-s{max-height:110px!important;min-height:0!important}
+#view .q3-mhero>.r322-ph{object-position:50% 66%}
+.r322-wing{display:none;position:absolute;top:200px;width:196px;flex-direction:column;gap:10px;opacity:.82}
+.r322-wl{left:14px}.r322-wr{right:14px}
+.r322-wing .q3-p{padding:8px;border-radius:8px;background:rgba(16,11,8,.74);border:1px solid rgba(232,162,84,.28);overflow:hidden}
+#view .r322-wing svg.q3-s{max-height:130px!important;width:100%}
+.r322-wing [data-nx=series] svg{height:70px}
+.r322-wing [data-nx=donut] svg{max-width:100px}
+}
+@media (min-width:1700px) and (min-height:900px){.r322-wing{display:flex}}
+@media (min-width:1600px){#view .q3-music .q3-mhero{height:340px}}
+/* читаемость поверх новых светлых фонов (все страницы, ПК) */
+@media (min-width:1000px){
+#view .page.nx>.page-h{position:relative;z-index:0;padding-left:12px!important}
+#view .page.nx>.page-h::after{content:"";position:absolute;inset:-2px 0 0 -12px;z-index:-1;border-radius:10px;background:linear-gradient(90deg,rgba(12,8,6,.86),rgba(12,8,6,.68));pointer-events:none}
+#view .page.nx>.page-h .dim{color:#e2d3bd!important}
+#view .page.nx>p.dim{background:rgba(12,8,6,.8);color:#e2d3bd!important;border-radius:8px;padding:5px 12px}
+html body #view button.c1-btn.c1-btn[data-v=brand]{color:#1a0e05!important;text-shadow:none!important}
+#view .r5-t small{color:#fff6e8!important;opacity:1;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.9)}
+}
