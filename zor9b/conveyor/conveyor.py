@@ -50,7 +50,7 @@ def make(task, t, sandbox, judge):
     if k == "math_ru":
         text, f = ask(t, "Реши задачу по-русски, коротко по шагам. Последняя строка строго: Ответ: <число>",
                       q, 1500, 0.3)
-        m = re.findall(r"Ответ:\s*\$?\\?(?:boxed\{)?\s*(-?[\d\s.,]+)", text)
+        m = re.findall(r"Ответ:\s*\$?\\?(?:boxed\{)?\s*(-?\d[\d\s.,]*)", text)
         if not sane(text, f) or not russian(text) or not m:
             return None
         got = m[-1].replace(" ", "").replace(",", ".").rstrip(".")
