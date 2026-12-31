@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798660535",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade/services\ngrep -nE \"^LAYERS|^BUDGET|RANKER *=|\\.RANKER\" *.py | head | cut -c1-200\ngrep -A14 -nE \"class .*Rank|def rerank_rank|def ranker|def _rank\\b\" memory_rank.py memory_worker.py | head -30 | cut -c1-200\nls -d ../state/* ../../state/*.db ../../state/*.sqlite* ../../state/store* 2>/dev/null | head -20\ngrep -nE \"class Store|def __init__|sqlite3.connect|NOX_STATE|NOX_STORE\" *store*.py core.py adapter.py 2>/dev/null | head | cut -c1-170\n",
-  "ts": 1798660535,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798660649",
   "type": "sh",
   "cmd": "cd /workspace/nox\ngrep -nE \"class Hybrid|def __call__|embed|rerank|timeout|top|\\[:\" nox_cascade/services/memory_rank.py | head -30 | cut -c1-200\ncat > /tmp/nox_mem.py <<'P'\nimport sqlite3,json,time,sys\nsys.path[:0]=[\"/workspace/nox/nox_cascade/services\"]\ncon=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=3)\ntabs=[r[0] for r in con.execute(\"select name from sqlite_master where type='table'\")]\nprint(\"tables\",tabs)\nfor t in tabs:\n    cols=[c[1] for c in con.execute(f\"pragma table_info({t})\")]\n    print(t,cols,con.execute(f\"select count(*) from {t}\").fetchone()[0])\n    if \"k\" in cols or \"key\" in cols:\n        k=\"k\" if \"k\" in cols else \"key\"; v=[c for c in cols if c!=k][0]\n        for layer in (\"LONG\",\"WORKING\",\"TASK\"):\n            r=con.execute(f\"select {v} from {t} where {k}=?\",(\"mem:\"+layer,)).fetchone()\n            if r:\n                items=json.loads(r[0]); live=[i for i in items if not i.get(\"valid_to\")]\n                print(layer,\"items\",len(items),\"live\",len(live),\"chars\",sum(len(i.get(\"text\",\"\")) for i in live))\nP\ntimeout 30 python3 /tmp/nox_mem.py\n",
@@ -67,6 +60,13 @@
   "type": "sh",
   "cmd": "nvidia-smi --query-gpu=name,memory.total,memory.used,memory.free,utilization.gpu --format=csv\nnvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv | cut -c1-160\ndf -h /workspace / /tmp\nfree -g\nnproc\nsupervisorctl status | cut -c1-80\n",
   "ts": 1798728504,
+  "timeout": 60
+ },
+ {
+  "id": "cl-zor-1798728817",
+  "type": "sh",
+  "cmd": "nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; df -h /workspace | tail -1; ls -d /workspace/zor* 2>/dev/null; pgrep -af 'merge.py|llama-quantize' | head",
+  "ts": 1798728817,
   "timeout": 60
  }
 ]
