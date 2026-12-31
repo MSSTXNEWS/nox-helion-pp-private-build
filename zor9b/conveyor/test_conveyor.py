@@ -20,12 +20,18 @@ class Fake(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
+        if self.path.startswith("/search"):
+            return self.send({"results": [{"title": "t", "url": "http://x", "content": "Paris is the capital."}]})
         self.send([{"is_processing": False}] * 6)
 
     def do_POST(self):
         req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         system, user = (m["content"] for m in req["messages"])
-        if "Переведи" in system:
+        if "поисковый запрос" in system:
+            text = "capital of France"
+        elif "найденное" in system:
+            text = "Столицей Франции является город Париж, это подтверждает первый источник [1].\nОтвет: B"
+        elif "Переведи" in system:
             text = "У Пети 2 яблока, ему дали ещё 3. Сколько теперь яблок у мальчика Пети?"
         elif "Реши задачу" in system:
             text = "Складываем яблоки: два плюс три даёт пять яблок у Пети в итоге.\nОтвет: 5"
@@ -71,12 +77,14 @@ def test_conveyor_runs_verifies_and_resumes(tmp_path):
              {"kind": "math_ru", "q": "Peter has 2 apples and gets 3 more?", "answer": "6"},
              {"kind": "code", "q": "Add", "tests": "assert add(2, 3) == 5"},
              {"kind": "code", "q": "Mul", "tests": "assert add(2, 3) == 6"},
+             {"kind": "rag_mc", "q": "Capital of France?", "choices": ["Rome", "Paris", "Oslo", "Bern"], "answer": "B"},
+             {"kind": "rag_mc", "q": "Capital of Italy?", "choices": ["Rome", "Paris", "Oslo", "Bern"], "answer": "A"},
              {"kind": "dialog", "q": "Как сделать копию файла?"}]
     (tmp_path / "seeds" / "a.jsonl").write_text("".join(json.dumps(s) + "\n" for s in seeds))
     cfg = tmp_path / "t.json"
     cfg.write_text(json.dumps([{"name": "a", "url": url, "slots": 3}, {"name": "b", "url": url, "slots": 3}]))
     cmd = [sys.executable, os.path.join(HERE, "conveyor.py"), "--root", str(tmp_path), "--teachers", str(cfg),
-           "--target", "5000"]
+           "--target", "5000", "--search", url + "/search", "--search-gap", "0"]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=200)
     assert "CONVEYOR_END" in r.stdout, r.stdout + r.stderr
     out = [json.loads(x) for x in open(tmp_path / "train" / "teach.jsonl")]
@@ -86,6 +94,9 @@ def test_conveyor_runs_verifies_and_resumes(tmp_path):
         assert kinds.count("code") == 1
     portions = [x["messages"] for x in out if x["kind"] == "portion"]
     assert portions and all(m[1]["content"].endswith(("<z_more>", "<z_done>")) for m in portions)
+    assert kinds.count("rag_mc") == 1
+    rag = next(x for x in out if x["kind"] == "rag_mc")["messages"]
+    assert [m["role"] for m in rag] == ["system", "user", "assistant", "tool", "assistant"]
     assert "parts" in kinds
     n = len(out)
     r2 = subprocess.run(cmd, capture_output=True, text=True, timeout=200)

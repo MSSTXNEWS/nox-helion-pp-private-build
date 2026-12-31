@@ -9,6 +9,7 @@ FILES = {  # имя: (репозиторий, путь, лицензия)
     "exam_mmlu": ("cais/mmlu", "all/test-00000-of-00001.parquet", "MIT"),
     "exam_heval": ("evalplus/humanevalplus", "test.jsonl", "MIT"),
     "exam_math500": ("HuggingFaceH4/MATH-500", "test.jsonl", "MIT"),
+    "mmlu_aux": ("cais/mmlu", "all/auxiliary_train-00000-of-00001.parquet", "MIT"),
     "gsm8k": ("openai/gsm8k", "main/train-00000-of-00001.parquet", "MIT"),
     "math": ("nvidia/OpenMathInstruct-2", "data/train_1M-00000-of-00003.parquet", "CC-BY-4.0"),
     "code0": ("nvidia/OpenCodeInstruct", "data/train-00000-of-00050.parquet", "CC-BY-4.0"),
@@ -172,7 +173,15 @@ def c_ru(r):
     return {"messages": m, "kind": "dialog_ru"}, None
 
 
-CONVERT = {"gsm8k": (c_gsm8k, 7500), "math": (c_math, 8000), "code0": (c_code, 7000), "code1": (c_code, 7000),
+def c_mmlu(r):
+    """Вопросы на знания с ключом (не из экзамена) — затравки для ответов с поиском."""
+    r = r.get("train", r)
+    if not r.get("question") or len(r.get("choices") or []) != 4:
+        return None, None
+    return None, {"kind": "rag_mc", "q": r["question"], "choices": r["choices"], "answer": "ABCD"[int(r["answer"])]}
+
+
+CONVERT = {"mmlu_aux": (c_mmlu, 30000), "gsm8k": (c_gsm8k, 7500), "math": (c_math, 8000), "code0": (c_code, 7000), "code1": (c_code, 7000),
            "tools": (c_tools, 6000), "oasst": (c_oasst, 8000), "ru": (c_ru, 8000)}
 
 
@@ -203,7 +212,7 @@ def build(raw, root, names):
                 if seed:
                     sd.write(json.dumps({**seed, "src": name}, ensure_ascii=False) + "\n")
                     seeds += 1
-                if kept >= limit:
+                if max(kept, seeds) >= limit:
                     break
         report[name] = {"ready": kept, "seeds": seeds, "dropped": dropped}
         print(name, report[name], flush=True)

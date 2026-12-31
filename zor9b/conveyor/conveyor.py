@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Конвейер учителей: все разрешённые слоты всегда заняты, каждый ответ проверяется до записи.
 Стоп: файл PAUSE в --root. Повторный запуск продолжает с того же места."""
-import argparse, hashlib, itertools, json, os, random, re, sys, threading, time, urllib.request
+import argparse, hashlib, itertools, json, os, random, re, sys, threading, time, urllib.parse, urllib.request
 
 TEACHERS = [{"name": "body", "url": "http://127.0.0.1:5800", "slots": 5, "keep": 1},
             {"name": "cascade3", "url": "http://127.0.0.1:5802", "slots": 20, "keep": 4}]
-MIX = ["code", "math_ru", "dialog", "code", "math_ru", "portion", "code", "dialog", "parts", "math_ru"]
+MIX = ["rag_mc", "math_ru", "dialog", "rag_mc", "code", "portion", "rag_mc", "dialog", "parts", "math_ru", "rag_mc"]
 TOPICS = ("настройка сети дома", "разбор ошибки в программе", "план переезда", "выбор инструмента для ремонта",
           "порядок в документах", "подготовка к экзамену", "уход за растениями", "бюджет на месяц",
           "запуск небольшого сайта", "резервные копии", "сравнение двух алгоритмов", "деловое письмо",
@@ -30,6 +30,22 @@ def ask(t, system, user, max_tokens, temperature=0.4):
     c = r["choices"][0]
     text = re.sub(r"(?s)^\s*(<think>.*?</think>|.*?</think>)", "", c["message"].get("content") or "").strip()
     return text, c.get("finish_reason")
+
+
+SEARCH = {"url": "http://127.0.0.1:8888/search", "gap": 2.0, "next": 0.0, "lock": threading.Lock()}
+TOOL_SYSTEM = ("# Tools\n\nweb_search(query): поиск в интернете. Вызывай, когда нужен факт, в котором не уверен.\n"
+               "Формат вызова:\n<tool_call>\n<function=web_search>\n<parameter=query>\nзапрос\n</parameter>\n"
+               "</function>\n</tool_call>")
+
+
+def search(query, limit=5):
+    with SEARCH["lock"]:  # общий темп, чтобы поисковики не заблокировали сервер
+        time.sleep(max(0.0, SEARCH["next"] - time.time()))
+        SEARCH["next"] = time.time() + SEARCH["gap"]
+    r = http(SEARCH["url"] + "?" + urllib.parse.urlencode({"q": query[:300], "format": "json"}), timeout=40)
+    rows = [x for x in r.get("results", []) if x.get("content")][:limit]
+    return "\n".join(f"[{i + 1}] {x.get('title', '')[:120]} ({x.get('url', '')[:200]})\n{x['content'][:500]}"
+                     for i, x in enumerate(rows))
 
 
 def russian(text):
@@ -61,6 +77,27 @@ def make(task, t, sandbox, judge):
         if f2 == "length" or not russian(ru) or nums(ru) != nums(q):
             return None
         return [{"role": "user", "content": ru}, {"role": "assistant", "content": text}], "verified"
+    if k == "rag_mc":
+        query, f = ask(t, "Составь один короткий поисковый запрос на английском для этого вопроса. Только запрос.",
+                       q, 60, 0.2)
+        query = query.strip().strip('"').split("\n")[0]
+        if f == "length" or not 3 <= len(query) <= 200:
+            return None
+        found = search(query)
+        if not found:
+            return None
+        full = q + "\n" + "\n".join(f"{x}) {c}" for x, c in zip("ABCD", task["choices"]))
+        text, f = ask(t, "Ответь по-русски, опираясь на найденное, и укажи номера источников [n]. Если найденное "
+                         "не по теме, скажи это и ответь по своим знаниям. Последняя строка строго: Ответ: <буква>",
+                      f"{full}\n\nНайденное:\n{found}", 900, 0.2)
+        m = re.findall(r"Ответ:\s*\**\(?([ABCD])\b", text)
+        if not sane(text, f) or not russian(text) or not m or m[-1] != task["answer"]:
+            return None
+        call = ("<tool_call>\n<function=web_search>\n<parameter=query>\n" + query +
+                "\n</parameter>\n</function>\n</tool_call>")
+        return [{"role": "system", "content": TOOL_SYSTEM}, {"role": "user", "content": full},
+                {"role": "assistant", "content": call}, {"role": "tool", "content": found},
+                {"role": "assistant", "content": text}], "verified"
     if k == "code":
         if sandbox is None:
             return None
@@ -148,8 +185,11 @@ def main():
     ap.add_argument("--teachers", help="JSON-файл со списком учителей")
     ap.add_argument("--sandbox-dir", default=os.path.join(os.path.dirname(__file__), "..", "exam"))
     ap.add_argument("--target", type=int, default=20000)
+    ap.add_argument("--search", default=SEARCH["url"])
+    ap.add_argument("--search-gap", type=float, default=2.0)
     ap.add_argument("--max-fails", type=int, default=0, help="0 — без ограничения")
     a = ap.parse_args()
+    SEARCH["url"], SEARCH["gap"] = a.search, a.search_gap
     teachers = json.load(open(a.teachers)) if a.teachers else TEACHERS
     sandbox = None
     try:

@@ -124,5 +124,12 @@
   "ts": 1798734567,
   "timeout": 90,
   "cmd": "cd /workspace/zor-9b/data && cat status.json; echo; supervisorctl status nox_searxng nox_web_research nox_mem; for p in $(ss -ltnp 2>/dev/null | grep \"pid=$(supervisorctl pid nox_searxng),\" | awk '{n=split($4,a,\":\");print a[n]}') 8888 8080; do r=$(curl -s -m 25 \"http://127.0.0.1:$p/search?q=Python+asyncio&format=json\" | python3 -c 'import json,sys;j=json.load(sys.stdin);print(len(j[\"results\"]),\"|\".join((x.get(\"engine\",\"\")+\": \"+x.get(\"title\",\"\"))[:60] for x in j[\"results\"][:3]))' 2>/dev/null); [ -n \"$r\" ] && echo \"searx port $p results $r\"; done; grep -l -i searx /workspace/nox/ops/*.sh /workspace/nox/svc/*/*.py 2>/dev/null | head -5; grep -rhoE \"127\\.0\\.0\\.1:[0-9]+/search\" /workspace/nox/svc /workspace/nox/ops 2>/dev/null | sort | uniq -c | head"
+ },
+ {
+  "id": "cl-zorrag-1798734715",
+  "type": "sh",
+  "ts": 1798734715,
+  "timeout": 200,
+  "cmd": "D=/workspace/zor-9b; R=/workspace/nox/state/lanes_repo; git -C $R fetch -q --depth=1 origin +claude/k1-inbox:refs/remotes/cl/inbox && touch $D/data/PAUSE && cd $D && (nohup bash -c \"flock -w 1200 conveyor.lock true && git -C $R archive refs/remotes/cl/inbox zor9b/conveyor | tar -x --strip-components=1 -C $D && rm -f data/PAUSE && exec bash conveyor/start.sh\" >> conveyor.log 2>&1 &) ; sleep 150; tail -n 12 conveyor.log | cut -c1-700; ls data/PAUSE 2>/dev/null"
  }
 ]
