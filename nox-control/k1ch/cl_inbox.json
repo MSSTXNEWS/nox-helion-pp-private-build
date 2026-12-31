@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798660649",
-  "type": "sh",
-  "cmd": "cd /workspace/nox\ngrep -nE \"class Hybrid|def __call__|embed|rerank|timeout|top|\\[:\" nox_cascade/services/memory_rank.py | head -30 | cut -c1-200\ncat > /tmp/nox_mem.py <<'P'\nimport sqlite3,json,time,sys\nsys.path[:0]=[\"/workspace/nox/nox_cascade/services\"]\ncon=sqlite3.connect(\"file:/workspace/nox/state/cascade2.db?mode=ro\",uri=True,timeout=3)\ntabs=[r[0] for r in con.execute(\"select name from sqlite_master where type='table'\")]\nprint(\"tables\",tabs)\nfor t in tabs:\n    cols=[c[1] for c in con.execute(f\"pragma table_info({t})\")]\n    print(t,cols,con.execute(f\"select count(*) from {t}\").fetchone()[0])\n    if \"k\" in cols or \"key\" in cols:\n        k=\"k\" if \"k\" in cols else \"key\"; v=[c for c in cols if c!=k][0]\n        for layer in (\"LONG\",\"WORKING\",\"TASK\"):\n            r=con.execute(f\"select {v} from {t} where {k}=?\",(\"mem:\"+layer,)).fetchone()\n            if r:\n                items=json.loads(r[0]); live=[i for i in items if not i.get(\"valid_to\")]\n                print(layer,\"items\",len(items),\"live\",len(live),\"chars\",sum(len(i.get(\"text\",\"\")) for i in live))\nP\ntimeout 30 python3 /tmp/nox_mem.py\n",
-  "ts": 1798660649,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798660769",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade\nS=services\ngrep -rn \"supercontext(\" $S/*.py server_draft/*.py | grep -v \"def \\|test_\" | cut -c1-190\nsed -n 457,492p $S/cascade_live.py | cut -c1-200\ngrep -rn \"predraft(\\|head_for(\" server_draft/*.py $S/cascade_live.py | cut -c1-190 | head\n",
@@ -68,5 +61,12 @@
   "cmd": "nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader; df -h /workspace | tail -1; ls -d /workspace/zor* 2>/dev/null; pgrep -af 'merge.py|llama-quantize' | head",
   "ts": 1798728817,
   "timeout": 60
+ },
+ {
+  "id": "cl-zor-prep-1798728913",
+  "type": "sh",
+  "cmd": "R=/workspace/nox/state/lanes_repo; W=/workspace/zor-merge; mkdir -p $W/tmp\ngit -C $R fetch -q --depth=1 origin claude/nox-android-apk && git -C $R show FETCH_HEAD:server/zor_merge.sh > $W/zor-merge.sh || exit 1\ncd $W && WORK=$W VARIANTS=code HF_HOME=$W/hf TMPDIR=$W/tmp PIP_NO_CACHE_DIR=1 XDG_CACHE_HOME=$W/cache nohup nice -n 15 bash zor-merge.sh check > $W/prep.log 2>&1 &\nsleep 60; tail -15 $W/prep.log; df -h /workspace / | tail -2",
+  "ts": 1798728913,
+  "timeout": 150
  }
 ]
