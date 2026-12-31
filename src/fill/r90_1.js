@@ -91,7 +91,7 @@ const iconStat = (i) => `<div class="r9-istat">${svg(30, 30, [circ(11, 10, 5, C.
 const corners = '<b class="r9-c"></b>';
 
 /* ---------- холсты: нейрооблако (ref05), сеть-глобус (ref15), своя «кинокартина» Гьеди Прайм (ref22), карта-город (ref14) ---------- */
-function cv(el, w, h) { const k = Math.min(devicePixelRatio || 1, 1.5); el.width = w * k; el.height = h * k; const g = el.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); return g; }
+function cv(el, w, h) { const k = Math.min(devicePixelRatio || 1, 3); el.width = w * k; el.height = h * k; const g = el.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); return g; }
 function cloud(el, size) {
   const g = cv(el, size, size), c = size / 2; g.globalCompositeOperation = 'lighter';
   const hubs = Array.from({ length: 13 }, (_, i) => ({ a: i / 13 * PI2 + rnd(-.2, .2), r: rnd(.16, .34) * size, col: i % 5 === 2 ? '216,64,47' : i % 3 === 1 ? '226,200,160' : '255,150,64' }));

@@ -131,7 +131,7 @@ async draw(el,s,k){await js(V+'konva/konva.min.js');const{bar,stage}=frame(el);c
  st.on('pointermove',()=>{if(!cur)return;const p=ly.getRelativePointerPosition();cur.className==='Rect'?cur.setAttrs({width:p.x-p0.x,height:p.y-p0.y}):cur.points(cur.points().concat(p.x,p.y))});
  st.on('pointerup pointercancel',()=>{if(cur){cur=null;store()}});
  const px=h('span',{class:'muted'},size.value+' px');size.addEventListener('input',()=>px.textContent=size.value+' px');
- bar.append(tool,h('span',{class:'muted'},'Цвет'),color,h('span',{class:'muted'},'Толщина'),size,px,h('span',{class:'muted'},'Лист '+W+' × '+H),btn('Отменить',()=>{ly.getChildren().at(-1)?.destroy();store()}),btn('Очистить',()=>{if(confirm('Стереть рисунок?')){ly.destroyChildren();store()}}),btn('Сохранить PNG',()=>{paper.fill('#1c120c');bg.draw();save(s.id+'.png',st.toDataURL({pixelRatio:W/st.width()}));paper.fill('rgba(24,15,10,.62)')}));
+ bar.append(tool,h('span',{class:'muted'},'Цвет'),color,h('span',{class:'muted'},'Толщина'),size,px,h('span',{class:'muted'},'Лист '+W+' × '+H),btn('Отменить',()=>{ly.getChildren().at(-1)?.destroy();store()}),btn('Очистить',()=>{if(confirm('Стереть рисунок?')){ly.destroyChildren();store()}}),btn('Сохранить PNG',()=>{paper.fill('#1c120c');bg.draw();save(s.id+'.png',st.toDataURL({pixelRatio:4*W/st.width()}));paper.fill('rgba(24,15,10,.62)')}));
  const NAMES={Line:'Штрих',Rect:'Прямоугольник',Text:'Текст'};
  el.nxLayers=()=>ly.getChildren().map((n,i)=>({name:(n.getAttr('globalCompositeOperation')==='destination-out'?'Ластик':NAMES[n.className]||n.className)+' '+(i+1),color:n.stroke&&n.stroke()||n.fill&&n.fill(),visible:n.visible(),toggle:()=>{n.visible(!n.visible());store()},remove:()=>{n.destroy();store()}})).reverse()},
 
@@ -162,9 +162,9 @@ async wave(el,s,k){const[{default:W},{default:Rec}]=await Promise.all([import(V+
 
 async crop(el,s){await js(V+'cropperjs/cropper.min.js');const{bar,stage}=frame(el);const box=h('div',{class:'nx-crop'},h('p',{class:'muted'},'Нет данных — откройте изображение'));stage.append(box);
  let cr,sel;bar.append(file('Открыть изображение','image/*',f=>{const img=h('img',{alt:'',src:URL.createObjectURL(f)});box.replaceChildren(img);
-   if(Cropper.prototype.getCropperCanvas){cr=new Cropper(img);sel=cr.getCropperSelection()}else{cr?.destroy?.();cr=new Cropper(img,{viewMode:1})}}),
+   const K=Cropper.default||Cropper;if(K.prototype.getCropperCanvas){cr=new K(img);sel=cr.getCropperSelection()}else{cr?.destroy?.();cr=new K(img,{viewMode:1})}}),
   ...s.p.split(',').map(r=>btn({'2.39':'2,39:1','1.85':'1,85:1','1.7778':'16:9','0.5625':'9:16','1':'1:1','1.3333':'4:3','0.8':'4:5','0.7071':'A4'}[r]||r,()=>{if(sel){sel.aspectRatio=+r;sel.$change(sel.x,sel.y,sel.width,sel.width/+r)}else cr?.setAspectRatio(+r)})),
-  btn('Скачать PNG',async()=>{if(!cr)return;const c=sel?await sel.$toCanvas():cr.getCroppedCanvas();save(s.id+'.png',c.toDataURL())}))},
+  btn('Скачать PNG',async()=>{if(!cr)return;const pic=box.querySelector('cropper-image'),k=sel&&pic?pic.$image.naturalWidth/pic.getBoundingClientRect().width:1;const c=sel?await sel.$toCanvas({width:Math.round(sel.width*k),height:Math.round(sel.height*k)}):cr.getCroppedCanvas();save(s.id+'.png',c.toDataURL())}))},
 
 async scene3d(el,s,k){const T=await import(V+'three/three.module.js');const{bar,stage}=frame(el);const box=h('div',{class:'nx-3d'}),note=h('p',{class:'muted'});stage.append(box,note);
  let r;try{r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch{note.textContent='3D недоступно в этом браузере';return}
@@ -173,7 +173,7 @@ async scene3d(el,s,k){const T=await import(V+'three/three.module.js');const{bar,
  let d=get(k,[]),az=.7,ht=5;const col=h('input',{type:'color',value:AMBER,'aria-label':'Цвет'});
  const draw=()=>{cam.position.set(Math.sin(az)*9,ht,Math.cos(az)*9);cam.lookAt(0,0,0);r.render(sc,cam)};
  const build=()=>{g.clear();for(const o of d){const m=new T.Mesh(G[o.t][1](),new T.MeshStandardMaterial({color:o.c}));m.position.set(o.x,.65*(o.scale||1),o.z);m.scale.setScalar(o.scale||1);m.rotation.y=o.turn||0;g.add(m)}note.textContent=d.length?'Фигур: '+d.length+' · тяните, чтобы повернуть':'Нет данных — добавьте фигуру';draw()};
- new ResizeObserver(()=>{const w=box.clientWidth||300,hh=box.clientHeight||300;r.setSize(w,hh);cam.aspect=w/hh;cam.updateProjectionMatrix();draw()}).observe(box);
+ r.setPixelRatio(Math.min(3,Math.max(2,devicePixelRatio||1)));new ResizeObserver(()=>{const w=box.clientWidth||300,hh=box.clientHeight||300;r.setSize(w,hh);cam.aspect=w/hh;cam.updateProjectionMatrix();draw()}).observe(box);
  let p;box.onpointerdown=e=>{p=[e.clientX,e.clientY];box.setPointerCapture(e.pointerId)};box.onpointermove=e=>{if(!p)return;az-=(e.clientX-p[0])/150;ht=Math.max(1,Math.min(12,ht+(e.clientY-p[1])/30));p=[e.clientX,e.clientY];draw()};box.onpointerup=()=>p=null;
  bar.append(...s.p.split(',').map(t=>btn('+ '+G[t][0],()=>{const n=d.length;d.push({t,c:col.value,x:(n%5-2)*1.5,z:(Math.floor(n/5)%5-2)*1.5});set(k,d);build()})),col,btn('Отменить',()=>{d.pop();set(k,d);build()}),btn('Сохранить PNG',()=>{sc.background=new T.Color('#140d09');draw();save(s.id+'.png',r.domElement.toDataURL());sc.background=null;draw()}));build();
  const{Pane}=await import(V+'tweakpane/tweakpane.js'),host=h('div',{class:'nx-pane'});stage.append(host);const pane=new Pane({container:host,title:'Последняя фигура и камера'}),P={x:0,z:0,scale:1,turn:0,height:ht};

@@ -53,3 +53,26 @@ var app = document.getElementById('app');
 function check() { var s = app.querySelector('.shell:not([data-r21])'); if (s) dress(s); }
 new MutationObserver(check).observe(app, { childList: true });
 check();
+
+/* Личный референс раздела (data/refmap.json) → семейство раскладки, стили в refs.css. Синий/неон референсов переведён в графит-янтарь. */
+var FAM = { '02': 'tiles', '22': 'feed', '05': 'hud', '15': 'hud', '16': 'hud', '17': 'hud', '18': 'hud', '31': 'ring', '01': 'ring', '04': 'ring',
+  '06': 'wall', '30': 'wall', '03': 'wall', '11': 'shelf', '07': 'shelf', '08': 'shelf', '09': 'shelf', '10': 'shelf', '19': 'game',
+  '13': 'dash', '20': 'dash', '14': 'dash', '12': 'dash', '23': 'nodes', '26': 'dune', '27': 'dune', '28': 'dune', '29': 'arena', '21': 'ps', '24': 'ps' };
+var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('refs.css', import.meta.url).href; document.head.append(css);
+var REF = fetch(new URL('../../data/refmap.json', import.meta.url)).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+function family() {
+  var s = app.querySelector('.shell:not([data-fam])'); if (!s) return;
+  s.dataset.fam = '';
+  var id = decodeURIComponent(location.hash.slice(1));
+  REF.then(function (m) {
+    var n = ((m[id] && m[id].ref) || '').slice(3, 5); if (!FAM[n] || !s.isConnected) return;
+    s.dataset.ref = n; s.dataset.fam = FAM[n];
+    /* «вернуться к начатому» (ref11): соседние студии крупными плитками открыты сразу */
+    if (FAM[n] === 'shelf') {
+      var t = s.querySelector('.s-tabs [data-tab="nb"]'); if (t) t.click();
+      s.querySelectorAll('.strip a').forEach(function (a, i) { a.style.backgroundImage = 'linear-gradient(transparent 35%,rgba(14,9,6,.92)),url("' + url(PICS[(hash(a.getAttribute('href')) + i) % PICS.length], 1) + '")'; });
+    }
+  });
+}
+new MutationObserver(family).observe(app, { childList: true });
+family();

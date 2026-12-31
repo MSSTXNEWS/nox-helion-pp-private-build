@@ -233,7 +233,7 @@ a{
 .pk_tmpMsg2{
 	position:fixed;inset:0;z-index:10;
 	display:none;flex-direction:column;justify-content:center;
-	background:rgba(7,8,10,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+	background:rgba(7,8,10,.78);
 	font-size:16px;text-align:center;cursor:progress!important;
 }
 .pk_tmpMsg2.pk_act{display:flex}
@@ -949,7 +949,7 @@ a{
 	color:var(--fg-0);
 	border:1px solid var(--bd-h);border-radius:var(--r-md);
 	box-shadow:0 0 24px var(--ac-glow);
-	backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+	
 	font-size:16px;
 	transform:translate(-50%,-50%);
 	transition:opacity 300ms var(--ease),margin-top 300ms var(--ease);
@@ -961,7 +961,7 @@ a{
 	position:absolute;left:0;top:0;right:0;
 	z-index:14;height:100%;display:block;
 	background:rgba(4,8,12,.55);
-	backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+	
 	overflow:auto;
 	touch-action:manipulation;
 	-webkit-overflow-scrolling:touch;

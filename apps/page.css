@@ -2,7 +2,7 @@
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}body{padding:16px 20px 90px;background:radial-gradient(120% 80% at 85% 0,#3a1e0e 0,#160e0c 45%,#090605 100%) fixed;color:#f3e9dc;color-scheme:dark;font:15px/1.45 "Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif}
 h1{font:600 26px Georgia,serif;margin:0 0 12px}h2{font:600 17px Georgia,serif;margin:0 0 8px}
 /* карточка: тёплое стекло, верхняя кромка янтарь .2, форма по порядку (6 видов, цикл) */
-.box{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(46,29,19,.72),rgba(13,8,7,.88));border:1px solid rgba(222,170,110,.24);border-radius:28px 8px 28px 8px;padding:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(232,162,84,.2),0 8px 24px rgba(0,0,0,.35);margin-bottom:14px;animation:nxFloat 9s ease-in-out infinite;will-change:transform}
+.box{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(46,29,19,.72),rgba(13,8,7,.88));border:1px solid rgba(222,170,110,.24);border-radius:28px 8px 28px 8px;padding:14px;box-shadow:inset 0 1px 0 rgba(232,162,84,.2),0 8px 24px rgba(0,0,0,.35);margin-bottom:14px;animation:nxFloat 9s ease-in-out infinite;will-change:transform}
 /* блик: конический луч, движется transform+opacity */
 .box::after{content:"";position:absolute;inset:-30% -60%;pointer-events:none;background:conic-gradient(from 200deg at 50% 50%,transparent 0deg,rgba(232,162,84,.16) 18deg,transparent 40deg,transparent 360deg);opacity:0;animation:nxGlare 12s ease-in-out infinite}
 .box:nth-child(6n+2){border-radius:8px 30px 8px 30px;animation-duration:11s}.box:nth-child(6n+2)::after{animation-duration:17s}

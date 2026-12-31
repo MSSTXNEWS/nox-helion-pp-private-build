@@ -1,0 +1,120 @@
+/* r31_3 · ТЕЛЕФОН: меню-сетка с артом (ref25), студии, чат, атлас, сервисы, нижняя панель. Всё под @media, десктоп не трогает. */
+@media (max-width: 759px){
+
+nox-sheet#sh-svc .sv-in{gap:14px}
+nox-sheet#sh-svc .sv-in::before{content:"";flex:0 0 108px;border-radius:18px;border:1px solid rgba(255,176,96,.34);background:linear-gradient(120deg,rgba(184,100,31,.34),rgba(14,10,8,0) 60%),url(../../vendor/pics/bridge.webp) center/cover}
+nox-sheet#sh-svc .sv-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;align-items:start}
+nox-sheet#sh-svc .sv-t{--a:url(../../vendor/pics/t/spire.webp);min-height:0;padding:0;border:0;background:none;justify-content:flex-start;gap:7px}
+nox-sheet#sh-svc .sv-t[hidden],nox-sheet#sh-svc .sv-g[hidden],nox-sheet#sh-svc .sv-a[disabled]{display:none}
+nox-sheet#sh-svc .sv-i{width:100%;aspect-ratio:1;border-radius:20px;color:#fff3df;border:1px solid rgba(255,176,96,.42);background:linear-gradient(155deg,rgba(232,140,52,.40),rgba(40,16,8,.55) 55%,rgba(10,7,6,.72)),var(--a) center/cover;box-shadow:inset 0 1px 0 rgba(255,220,170,.22),0 8px 18px -8px #000;transition:scale .14s}
+nox-sheet#sh-svc .sv-t:active .sv-i{scale:.93}
+nox-sheet#sh-svc .sv-i svg{width:30px;height:30px;filter:drop-shadow(0 2px 3px #000)}
+nox-sheet#sh-svc .sv-l{font-size:11.5px;text-transform:none;letter-spacing:0;color:#f3e9dc}
+nox-sheet#sh-svc h3{margin:4px 0 10px;font-size:15px;color:#f3c77a}
+nox-sheet#sh-svc .sv-chip[aria-pressed="true"]{background:linear-gradient(135deg,#ffb45e,#d9772c);border-color:transparent;color:#180c04}
+nox-sheet#sh-svc .sv-t:nth-child(10n+1){--a:url(../../vendor/pics/t/throne.webp)}
+nox-sheet#sh-svc .sv-t:nth-child(10n+2){--a:url(../../vendor/pics/t/bridge.webp)}
+nox-sheet#sh-svc .sv-t:nth-child(10n+3){--a:url(../../vendor/pics/t/rings.webp)}
+nox-sheet#sh-svc .sv-t:nth-child(10n+4){--a:url(../../vendor/pics/t/forge.webp)}
+nox-sheet#sh-svc .sv-t:nth-child(10n+5){--a:url(../../vendor/pics/t/wall.webp)}
+nox-sheet#sh-svc .sv-t:nth-child(10n+6){--a:url(../../vendor/pics/t/canyon_night.webp)}
+nox-sheet#sh-svc .sv-t:nth-child(10n+7){--a:url(../../vendor/pics/t/city_giedi.webp)}
+nox-sheet#sh-svc .sv-t:nth-child(10n+8){--a:url(../../vendor/pics/t/spire_night.webp)}
+nox-sheet#sh-svc .sv-t:nth-child(10n+9){--a:url(../../vendor/pics/t/bastion_dusk.webp)}
+nox-sheet#sh-svc .sv-t:nth-child(10n+10){--a:url(../../vendor/pics/t/gate_night.webp)}
+nox-sheet#sh-svc .sv-t[data-id="writer"]:nth-child(n){--a:url(../../vendor/pics/t/writer.webp)}
+nox-sheet#sh-svc .sv-t[data-id="photo"]:nth-child(n){--a:url(../../vendor/pics/t/photo.webp)}
+nox-sheet#sh-svc .sv-t[data-id="video"]:nth-child(n){--a:url(../../vendor/pics/t/video.webp)}
+nox-sheet#sh-svc .sv-t[data-id="music"]:nth-child(n){--a:url(../../vendor/pics/t/music.webp)}
+nox-sheet#sh-svc .sv-t[data-id="studio"]:nth-child(n){--a:url(../../vendor/pics/t/studio.webp)}
+nox-sheet#sh-svc .sv-t[data-id="design"]:nth-child(n){--a:url(../../vendor/pics/t/studio.webp)}
+nox-sheet#sh-svc .sv-t[data-id="translate"]:nth-child(n){--a:url(../../vendor/pics/t/translate.webp)}
+nox-sheet#sh-svc .sv-t[data-id="legal"]:nth-child(n){--a:url(../../vendor/pics/t/legal.webp)}
+nox-sheet#sh-svc .sv-t[data-id="code"]:nth-child(n){--a:url(../../vendor/pics/t/code.webp)}
+nox-sheet#sh-svc .sv-t[data-id="voice"]:nth-child(n){--a:url(../../vendor/pics/t/voice.webp)}
+nox-sheet#sh-svc .sv-t[data-id="chat"]:nth-child(n){--a:url(../../vendor/pics/t/chat.webp)}
+nox-sheet#sh-svc .sv-t[data-id="consilium"]:nth-child(n){--a:url(../../vendor/pics/t/consilium.webp)}
+nox-sheet#sh-svc .sv-t[data-id="research"]:nth-child(n){--a:url(../../vendor/pics/t/research.webp)}
+nox-sheet#sh-svc .sv-t[data-id="board"]:nth-child(n){--a:url(../../vendor/pics/t/board.webp)}
+nox-sheet#sh-svc .sv-t[data-id="projects"]:nth-child(n){--a:url(../../vendor/pics/t/projects.webp)}
+nox-sheet#sh-svc .sv-t[data-id="notes"]:nth-child(n){--a:url(../../vendor/pics/t/notes.webp)}
+nox-sheet#sh-svc .sv-t[data-id="memory"]:nth-child(n){--a:url(../../vendor/pics/t/memory.webp)}
+nox-sheet#sh-svc .sv-t[data-id="training"]:nth-child(n){--a:url(../../vendor/pics/t/training.webp)}
+nox-sheet#sh-svc .sv-t[data-id="docs"]:nth-child(n){--a:url(../../vendor/pics/t/docs.webp)}
+nox-sheet#sh-svc .sv-t[data-id="home"]:nth-child(n){--a:url(../../vendor/pics/t/home.webp)}
+nox-sheet#sh-svc .sv-t[data-id="studios"]:nth-child(n){--a:url(../../vendor/pics/t/studios.webp)}
+nox-sheet#sh-svc .sv-t[data-id="dispatcher"]:nth-child(n){--a:url(../../vendor/pics/t/dispatcher.webp)}
+nox-sheet#sh-svc .sv-t[data-id="draw"]:nth-child(n){--a:url(../../vendor/pics/t/rings.webp)}
+nox-sheet#sh-svc .sv-t[data-id="atelier"]:nth-child(n){--a:url(../../vendor/pics/t/forge.webp)}
+nox-sheet#sh-svc .sv-t[data-id="cinema"]:nth-child(n){--a:url(../../vendor/pics/t/arena_night.webp)}
+nox-sheet#sh-svc .sv-t[data-id="world"]:nth-child(n){--a:url(../../vendor/pics/t/city_giedi.webp)}
+nox-sheet#sh-svc .sv-t[data-id="atlas"]:nth-child(n){--a:url(../../vendor/pics/t/colonnade_night.webp)}
+nox-sheet#sh-svc .sv-t[data-id="journal"]:nth-child(n){--a:url(../../vendor/pics/t/wall.webp)}
+nox-sheet#sh-svc .sv-t[data-id="events"]:nth-child(n){--a:url(../../vendor/pics/t/gate_night.webp)}
+nox-sheet#sh-svc .sv-t[data-id="settings"]:nth-child(n){--a:url(../../vendor/pics/t/forge_night.webp)}
+nox-sheet#sh-svc .sv-t[data-id="me"]:nth-child(n){--a:url(../../vendor/pics/t/throne_dusk.webp)}
+nox-sheet#sh-svc .sv-t[data-id="effects"]:nth-child(n){--a:url(../../vendor/pics/t/spire_night.webp)}
+nox-sheet#sh-svc .sv-t[data-id="scene"]:nth-child(n){--a:url(../../vendor/pics/t/canyon_night.webp)}
+nox-sheet#sh-svc .sv-t[data-id="hw"]:nth-child(n){--a:url(../../vendor/pics/t/bastion_dusk.webp)}
+nox-sheet#sh-svc .sv-t[data-id="security"]:nth-child(n){--a:url(../../vendor/pics/t/bastion_ash.webp)}
+nox-sheet#sh-svc .sv-t[data-id="history"]:nth-child(n){--a:url(../../vendor/pics/t/wall_dusk.webp)}
+nox-sheet#sh-svc .sv-t[data-id="books"]:nth-child(n){--a:url(../../vendor/pics/t/ziggurat_dusk.webp)}
+nox-sheet#sh-svc .sv-t[data-id="search"]:nth-child(n){--a:url(../../vendor/pics/t/spire_giedi.webp)}
+
+/* #/studios (iframe каталога, стили подаёт r31_3.js) */
+body.nx-p-catalog .hub h1{font:200 34px system-ui,sans-serif;color:#f6eee3;text-shadow:0 2px 12px #000}
+body.nx-p-catalog .hub-n{gap:10px;border-radius:18px}
+body.nx-p-catalog .hub-n a{position:relative;isolation:isolate;overflow:hidden;min-height:128px;border-radius:16px;border-color:rgba(255,176,96,.4);font:600 17px system-ui,sans-serif;box-shadow:0 10px 22px -12px #000;transition:scale .14s}
+body.nx-p-catalog .hub-n a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(160deg,#d9772c,#6b2a10);mix-blend-mode:soft-light}
+body.nx-p-catalog .hub-n a:active{scale:.96}
+body.nx-p-catalog .hub-n a::after{font:400 12px/1.3 system-ui,sans-serif;color:#d8c2a4;margin-top:3px}
+body.nx-p-catalog .hub-n a[data-to="#/app-studios"]::after{content:"Все пространства"}
+body.nx-p-catalog .hub-n a[data-to="#/writer"]::after{content:"Книги, главы, сюжет"}
+body.nx-p-catalog .hub-n a[data-to="#/photo"]::after{content:"Кадрирование и фильтры"}
+body.nx-p-catalog .hub-n a[data-to="#/video"]::after{content:"Клипы и склейка"}
+body.nx-p-catalog .hub-n a[data-to="#/music"]::after{content:"Плеер, волна, петли"}
+body.nx-p-catalog .hub-n a[data-to="#/studio/design"]::after{content:"Холст и шаблоны"}
+body.nx-p-catalog .hub-n a[data-to="#/translate"]::after{content:"Субтитры и глоссарий"}
+body.nx-p-catalog .hub-n a[data-to="#/legal"]::after{content:"Дело и хронология"}
+body.nx-p-catalog .hub-n a[data-to="#/code"]::after{content:"Редактор и песочница"}
+body.nx-p-catalog .hub-n a[data-to="#/draw"]::after{content:"Рисование и холст"}
+body.nx-p-catalog .hub-n a[data-to="#/architect"]::after{content:"Карта способностей"}
+body.nx-p-catalog .hub-n a[data-to="#/services"]::after{content:"Все сервисы"}
+
+/* чат: стартовые карточки в пустом диалоге */
+#view nox-chat .ch-mid{position:relative}
+#view nox-chat .nx-start{position:absolute;left:10px;right:10px;bottom:176px;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#view nox-chat .nx-start button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;min-height:106px;padding:12px;border-radius:16px;border:1px solid rgba(255,176,96,.38);color:#fff3df;font:600 14px/1.25 system-ui,sans-serif;box-shadow:0 10px 22px -12px #000;animation:nx-start .45s both;transition:scale .14s}
+#view nox-chat .nx-start button:active{scale:.96}
+#view nox-chat .nx-start button:focus-visible{outline:2px solid #ffb45e}
+#view nox-chat .nx-start small{font:400 11.5px/1.3 system-ui,sans-serif;color:#d8c2a4;margin-top:3px}
+#view nox-chat .nx-start button:nth-child(2){animation-delay:.06s}
+#view nox-chat .nx-start button:nth-child(3){animation-delay:.12s}
+#view nox-chat .nx-start button:nth-child(4){animation-delay:.18s}
+/* атлас: тёплые плитки, цвет и ромб по статусу вместо чёрно-белой стены */
+html body #view .at-arena{filter:sepia(.62) saturate(1.5) contrast(1.1)}
+html body #view .at-arena ~ .page-body .at-row{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px}
+html body #view .at-arena ~ .page-body .at-t{filter:none;isolation:isolate;aspect-ratio:1/1;border-radius:16px;border:1px solid rgba(255,176,96,.45);align-items:flex-start;text-align:left;padding:12px}
+html body #view .at-arena ~ .page-body .at-t::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(160deg,rgba(232,140,52,.55),rgba(107,42,16,.28) 60%,transparent);mix-blend-mode:overlay}
+html body #view .at-arena ~ .page-body .at-t[data-st="частично"]{border-color:rgba(205,127,70,.34)}
+html body #view .at-arena ~ .page-body .at-t[data-st="нет"]{border-color:rgba(194,84,58,.3);filter:saturate(.3) brightness(.82)}
+html body #view .at-arena ~ .page-body .at-t .at-d{left:auto !important;right:12px !important;margin:0;width:12px !important;height:12px !important;border:2px solid #ffb45e !important;background:#140a05 !important}
+html body #view .at-arena ~ .page-body .at-t[data-st="есть"] .at-d{background:#ffb45e !important;box-shadow:0 0 10px #ffb45e99 !important}
+html body #view .at-arena ~ .page-body .at-t[data-st="частично"] .at-d{background:linear-gradient(135deg,#ffb45e 50%,#140a05 50%) !important}
+html body #view .at-arena ~ .page-body .at-t[data-st="нет"] .at-d{border-color:#c2543a !important}
+html body #view .at-arena ~ .page-body .at-t b{font-size:14px}
+/* сервисы: янтарные чипы как в ref10 */
+#view .svc [class*="vkuiTabsItem"][aria-selected="true"],#view .svc [class*="vkuiTabsItem__selected"]{background:linear-gradient(135deg,#ffb45e,#d9772c) !important;color:#180c04 !important}
+#view .svc [class*="vkuiTabsItem"][aria-selected="true"] *{color:#180c04 !important}
+/* нижняя панель: кадры в общей тёплой гамме, активная — ярче */
+html[data-nxk-mob] .nxk-mob .nxk-mob-pic{filter:sepia(.55) saturate(1.5) brightness(.92)}
+html[data-nxk-mob] .nxk-mob a[aria-current] .nxk-mob-pic,html[data-nxk-mob] .nxk-mob a.on .nxk-mob-pic{filter:sepia(.3) saturate(1.9) brightness(1.12)}
+/* высокие подложки: вертикальные кадры 1170×2532 вместо растянутых горизонтальных */
+html body #view .sk-home::before{background:linear-gradient(rgba(10,6,4,.35),rgba(8,4,3,.55) 45%,rgba(6,3,2,.97)),url(../../vendor/pics/v/throne.webp) center 30%/cover}
+html body:not([data-nxflat="hud"]) #view :is(#p1bDl,#d1Dl)::before{background-image:linear-gradient(rgba(14,11,9,.7),rgba(14,11,9,.86)),url(../../vendor/pics/v/memory.webp)}
+/* фон Главной: вертикальный кадр (горизонтальный растягивался вдвое); избранное: без сдвига вбок */
+.nx-bg i{background-image:url(../../vendor/pics/v/spire.webp) !important}
+body[data-page="favorites"] #view{overflow-x:hidden}
+}
+@keyframes nx-start{from{opacity:0;translate:0 14px}}
+@media (prefers-reduced-motion:reduce){#view nox-chat .nx-start button{animation:none}}

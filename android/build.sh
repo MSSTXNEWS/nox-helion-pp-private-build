@@ -18,8 +18,6 @@ find "$W/assets/www" -name '*.gz' -exec mv {} {}.bin \;
 cp "$A/web/android.js" "$W/assets/android.js"
 
 cp -r "$A/res" "$W/res"
-mkdir -p "$W/res/mipmap-xxxhdpi"
-cp "$ROOT/icons/icon-192.png" "$W/res/mipmap-xxxhdpi/ic_launcher.png"
 
 mkdir -p "$W/stubs" "$W/classes"
 javac -nowarn -Xlint:-options -encoding utf-8 -source 8 -target 8 -bootclasspath "$JAR" -d "$W/stubs" "$A"/stubs/android/webkit/*.java

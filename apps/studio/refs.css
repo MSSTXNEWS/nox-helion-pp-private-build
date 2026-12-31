@@ -1,0 +1,106 @@
+/* Раскладки разделов по их личным референсам (ref21.js ставит .shell[data-fam]). Только расположение и форма панелей. */
+@media (min-width:901px){
+.shell[data-fam] :is(.dock,.s-rail,.stu,.s-bottom){min-width:0;min-height:0}
+
+/* ref02: крупные плитки графит-янтарь слева, лист по центру, рейка справа */
+.shell[data-fam=tiles]:not(.nodock){grid-template-columns:284px minmax(0,1fr) 76px;grid-template-areas:"head head head" "param param param" "dock canvas rail" "dock bottom rail"}
+.shell[data-fam=tiles] :is(.s-param,.s-rail,.stu,.s-bottom,.nx-hero){border-radius:16px!important}
+.shell[data-fam=tiles] .dock{background:none!important;border:0!important}
+.shell[data-fam=tiles] .dock details.pan{border-radius:18px!important;background:linear-gradient(150deg,#3a2c23,#221c19)!important;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.shell[data-fam=tiles] .dock .r21-p1{background:linear-gradient(150deg,#8a4a24,#3a2318)!important}
+.shell[data-fam=tiles] .dock summary{background:none}
+.shell[data-fam=tiles] .s-rail button{border-radius:50%;min-height:58px;background:#2d2521;border-color:#4a3a30}
+
+/* ref22: ленты колонками (хроника слева), экран по центру */
+.shell[data-fam=feed]:not(.nodock){grid-template-columns:64px 196px minmax(0,1fr) 256px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head head head head" "param param param param" "rail bottom canvas dock"}
+.shell[data-fam=feed] .s-bottom{padding:4px 6px}
+.shell[data-fam=feed] .s-tl{flex-direction:column;overflow:hidden auto;background:repeating-linear-gradient(rgba(232,162,84,.14) 0 1px,transparent 1px 24px)}
+.shell[data-fam=feed] .s-tl button{flex:0 0 44px}
+.shell[data-fam=feed] .stu{border-width:6px!important;border-color:#2f2a27!important;outline:1px solid #6a5646;outline-offset:-1px}
+.shell[data-fam=feed] :is(.dock summary,.s-tabs){font-family:ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+
+/* ref05/15–18: HUD-модули со скошенными углами слева, рейка справа */
+.shell[data-fam=hud]:not(.nodock){grid-template-columns:262px minmax(0,1fr) 72px;grid-template-rows:auto auto minmax(0,1fr) 120px;grid-template-areas:"head head head" "param param param" "dock canvas rail" "dock bottom rail"}
+.shell[data-fam=hud] .dock{background:none!important;border:0!important}
+.shell[data-fam=hud] :is(.dock details.pan,.s-param,.s-bottom){clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.shell[data-fam=hud] .dock details.pan{background:linear-gradient(135deg,rgba(232,162,84,.22),#1c1917 30%)!important;border-color:#7a5a3a!important}
+.shell[data-fam=hud] .dock summary{background:none;text-transform:uppercase;letter-spacing:.14em;border-bottom:1px solid #6b4c2e;color:#f0b56c}
+.shell[data-fam=hud] .stu{border-color:#7a5a3a!important;box-shadow:inset 0 0 0 4px #131211,inset 0 0 0 5px rgba(232,162,84,.35)}
+.shell[data-fam=hud] .s-rail button{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:#2d251f}
+
+/* ref31/01/04: центр с кольцом, круглые кнопки под листом */
+.shell[data-fam=ring]:not(.nodock){grid-template-columns:262px minmax(0,1fr) 262px;grid-template-rows:auto auto minmax(0,1fr) 76px 92px;grid-template-areas:"head head head" "param param param" "bottom canvas dock" "bottom rail dock" "bottom rail dock"}
+.shell[data-fam=ring]:not(.nodock){grid-template-areas:"head head head" "param param param" "bottom canvas dock" "bottom canvas dock" "bottom rail dock";grid-template-rows:auto auto minmax(0,1fr) 0 84px}
+.shell[data-fam=ring] .s-rail{flex-direction:row;justify-content:safe center;overflow:auto hidden;border-radius:42px!important}
+.shell[data-fam=ring] .s-rail button{width:66px;height:66px;border-radius:50%!important;border-color:#6b4c2e;background:#241d19}
+.shell[data-fam=ring] .s-rail hr{width:0;height:40px;border-top:0;border-left:1px solid rgba(232,162,84,.3)}
+.shell[data-fam=ring] .s-tl{flex-direction:column;overflow:hidden auto;background:none}
+.shell[data-fam=ring] .s-tl button{flex:0 0 46px;border-radius:23px!important}
+.shell[data-fam=ring] .stu{border-radius:28px!important;box-shadow:inset 0 0 0 1px rgba(232,162,84,.5),inset 0 0 60px rgba(232,162,84,.14)}
+.shell[data-fam=ring] .dock details.pan{border-radius:22px!important}
+
+/* ref06/30/03: широкий пейзаж сверху, ряд карточек снизу */
+.shell[data-fam=wall]:not(.nodock){grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) 180px 96px;grid-template-areas:"head head" "param param" "rail canvas" "rail dock" "rail bottom"}
+.shell[data-fam=wall] .dock{flex-direction:row;overflow:auto hidden;background:none!important;border:0!important}
+.shell[data-fam=wall] .dock>*{flex:0 0 252px;height:100%;overflow:auto;margin:0}
+.shell[data-fam=wall] :is(.dock details.pan,.stu,.s-bottom,.s-param){border-radius:14px!important}
+.shell[data-fam=wall] .dock details.pan{background:linear-gradient(160deg,#33261f,#1d1917)!important}
+.shell[data-fam=wall] .s-tl button{padding:0 8px}
+
+/* ref11/07–10: «вернуться к начатому» — полка крупных плиток под листом */
+.shell[data-fam=shelf]:not(.nodock){grid-template-columns:72px minmax(0,1fr) 240px;grid-template-rows:auto auto minmax(0,1fr) 178px}
+.shell[data-fam=shelf] .s-bottom{background:none!important;border:0!important}
+.shell[data-fam=shelf] .strip{padding-top:6px}
+.shell[data-fam=shelf] .strip a{width:188px;height:128px;display:flex;align-items:flex-end;white-space:normal;background-size:cover;background-position:center;border-radius:6px;font-size:13px;line-height:1.25}
+.shell[data-fam=shelf] .strip a:hover,.shell[data-fam=shelf] .strip a:focus-visible{outline:3px solid #e8a254;outline-offset:-3px}
+.shell[data-fam=shelf] .s-tl button{flex-basis:188px}
+
+/* ref19: игровой инвентарь слева, ряд умений под листом */
+.shell[data-fam=game]:not(.nodock){grid-template-columns:276px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) 70px 88px;grid-template-areas:"head head" "param param" "dock canvas" "dock rail" "dock bottom"}
+.shell[data-fam=game] .s-rail{flex-direction:row;overflow:auto hidden}
+.shell[data-fam=game] .s-rail button{width:66px;border:1px solid #7a4a28;border-radius:12px 3px!important;background:linear-gradient(#3a2618,#1f1815)}
+.shell[data-fam=game] .s-rail button[aria-pressed=true]{box-shadow:0 0 14px rgba(232,162,84,.65)}
+.shell[data-fam=game] .s-rail hr{width:0;height:40px;border-top:0;border-left:1px solid rgba(232,162,84,.3)}
+.shell[data-fam=game] :is(.dock details.pan,.stu,.s-param,.s-bottom){border-radius:18px 4px!important;border:1px solid #a8622c!important;box-shadow:inset 0 0 18px rgba(232,120,50,.16)}
+.shell[data-fam=game] .dock summary{background:linear-gradient(90deg,#7a3a18,transparent);text-transform:uppercase;letter-spacing:.1em}
+.shell[data-fam=game] :is(.r21-sw,.r21-lib){gap:5px}
+
+/* ref13/20/14/12: ряд карточек-метрик сверху, рабочая область под ним */
+.shell[data-fam=dash]:not(.nodock){grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto 164px minmax(0,1fr) 92px;grid-template-areas:"head head" "param param" "rail dock" "rail canvas" "rail bottom"}
+.shell[data-fam=dash] .dock{flex-direction:row;overflow:auto hidden;background:none!important;border:0!important}
+.shell[data-fam=dash] .dock>*{flex:1 0 228px;height:100%;overflow:auto;margin:0;order:2}
+.shell[data-fam=dash] .dock>.pan:not([class*="r21-"]){order:1}
+.shell[data-fam=dash] .dock details.pan{border-radius:12px!important;border-top:2px solid #e8a254!important;background:#221d1a!important}
+.shell[data-fam=dash] .dock summary{background:none}
+.shell[data-fam=dash] :is(.stu,.s-bottom,.s-param){border-radius:12px!important}
+
+/* ref23: боковая панель, поле с точками, компактная рейка */
+.shell[data-fam=nodes]:not(.nodock){grid-template-columns:232px 64px minmax(0,1fr);grid-template-areas:"head head head" "param param param" "dock rail canvas" "dock rail bottom"}
+.shell[data-fam=nodes] .stu::before{display:none!important}
+.shell[data-fam=nodes] .stu::after{display:block!important;inset:30px 0 0!important;background:radial-gradient(rgba(232,200,170,.2) 1px,transparent 1.5px) 0 0/18px 18px!important}
+.shell[data-fam=nodes] .dock details.pan{border-width:0 0 1px!important;background:none!important}
+.shell[data-fam=nodes] .dock summary{background:none}
+.shell[data-fam=nodes] .s-rail button{border-radius:10px!important;background:#2f2b28;border-color:#4a443f}
+
+/* ref26–28: бетонный зал — пилоны по краям, свет из щели над листом */
+.shell[data-fam=dune]:not(.nodock){grid-template-columns:104px minmax(0,1fr) 248px;grid-template-rows:92px auto minmax(0,1fr) 92px}
+.shell[data-fam=dune] .nx-hero{height:92px!important;align-items:flex-end;padding-bottom:6px;background:linear-gradient(transparent,rgba(12,8,5,.85)),var(--pic) center 40%/cover!important}
+.shell[data-fam=dune] :is(.s-rail,.dock){background:repeating-linear-gradient(90deg,#26211e 0 22px,#1b1816 22px 26px)!important;border-width:0 2px!important;border-color:#5a4636!important}
+.shell[data-fam=dune] .dock details.pan{background:rgba(24,20,18,.92)!important;border-width:0 0 0 3px!important;border-color:#b06a34!important}
+.shell[data-fam=dune] .stu{border-width:10px 18px!important;border-color:#2b2522!important;box-shadow:inset 0 3px 0 #f3c77a,inset 0 30px 50px -26px rgba(255,190,110,.55)}
+.shell[data-fam=dune] .s-rail button{min-height:52px;border-bottom-color:#4a3a2e}
+
+/* ref29: арена Гиди — чёрно-белый строй, осевая симметрия */
+.shell[data-fam=arena]:not(.nodock){grid-template-columns:232px minmax(0,1fr) 232px;grid-template-areas:"head head head" "param param param" "bottom canvas dock" "bottom canvas dock";grid-template-rows:auto auto minmax(0,1fr) 0}
+.shell[data-fam=arena] .s-rail{grid-area:param;display:none}
+.shell[data-fam=arena]:not(.nodock){grid-template-rows:auto auto 62px minmax(0,1fr);grid-template-areas:"head head head" "param param param" "bottom rail dock" "bottom canvas dock"}
+.shell[data-fam=arena] .s-rail{grid-area:rail;display:flex;flex-direction:row;justify-content:safe center;overflow:auto hidden}
+.shell[data-fam=arena] .s-rail button{width:66px}
+.shell[data-fam=arena] .s-rail hr{width:0;height:36px;border-top:0;border-left:1px solid #777}
+.shell[data-fam=arena] .s-tl{flex-direction:column;overflow:hidden auto;background:none}
+.shell[data-fam=arena] .s-tl button{flex:0 0 42px;border-left-color:#e6e0d8}
+.shell[data-fam=arena] :is(.stu,.nx-hero)::before{filter:grayscale(1) contrast(1.25)!important}
+.shell[data-fam=arena] :is(.s-param,.s-rail,.dock,.s-bottom,.stu){background:#141414!important;border-color:#8a8784!important}
+.shell[data-fam=arena] .dock details.pan{background:#1b1b1b!important;border-color:#5e5b58!important}
+.shell[data-fam=arena] .dock summary{background:none;text-align:center;letter-spacing:.2em;text-transform:uppercase}
+}

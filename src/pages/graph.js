@@ -49,7 +49,9 @@ export async function mount(el) {
   await loadScript('./vendor/litegraph/litegraph.core.min.js'); const LG = window.LiteGraph; registerNodes(LG);
   const graph = new LG.LGraph(); window.__noxG = graph; const cv = $('#gxCv'), gc = new LG.LGraphCanvas(cv, graph); cv.tabIndex = 0; theme(LG, gc);
   let cur = null, last = '', forge = null; const msg = (t) => ($('#gxMsg').textContent = t), stat = (t) => ($('#gxSave').textContent = t);
-  const size = () => { const r = $('#gxStage').getBoundingClientRect(); cv.width = Math.max(100, r.width * devicePixelRatio | 0); cv.height = Math.max(100, r.height * devicePixelRatio | 0); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; gc.resize?.(); gc.setDirty(true, true); };
+  /* без мыла: буфер в пикселях экрана, а ds.scale остаётся в CSS-пикселях (мышь и мини-карта не меняются) */
+  gc.ds.toCanvasContext = function (ctx) { const k = this.scale * (devicePixelRatio || 1); ctx.scale(k, k); ctx.translate(this.offset[0], this.offset[1]); };
+  const size = () => { const r = $('#gxStage').getBoundingClientRect(), k = devicePixelRatio || 1; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; gc.resize(Math.round(Math.max(100, r.width) * k), Math.round(Math.max(100, r.height) * k)); gc.setDirty(true, true); };
   const ro = new ResizeObserver(size); ro.observe($('#gxStage')); size();
   const data = () => { const s = graph.serialize(); return { nodes: s.nodes || [], links: s.links || [], s }; };
   const mirror = () => { setTimeout(() => { try { validate(); selects(); takeSnap(); } catch { /* граф ещё не готов */ } }, 0); const { nodes, links } = data(), nm = Object.fromEntries(nodes.map((n) => [n.id, n]));

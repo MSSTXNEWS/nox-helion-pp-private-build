@@ -54,9 +54,12 @@ function build(r) {
 }
 
 function wire(root) {
-  const $ = (s) => root.querySelector(s), cv = $('.p4-art canvas'), g = cv.getContext('2d'), art = $('.p4-art');
+  const $ = (s) => root.querySelector(s), cv = $('.p4-art canvas'), art = $('.p4-art');
+  /* без мыла: буферы вдвое плотнее, координаты рисования прежние */
+  const hi = (c, w, h) => { c.width = w * 2; c.height = h * 2; const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); return x; };
+  const g = hi(cv, 1600, 1000); hi($('.p4-prev'), 200, 56); hi($('[data-th="draw"]'), 40, 25);
   const thumb = () => { const t = $('[data-th="draw"]').getContext('2d'); t.clearRect(0, 0, 40, 25); t.drawImage(cv, 0, 0, 40, 25); };
-  const snap = () => { S.undo.push(g.getImageData(0, 0, 1600, 1000)); if (S.undo.length > 8) S.undo.shift(); };
+  const snap = () => { S.undo.push(g.getImageData(0, 0, cv.width, cv.height)); if (S.undo.length > 8) S.undo.shift(); };
   const dab = (ctx, x, y, r) => {
     const gr = ctx.createRadialGradient(x, y, r * S.hard * 0.98, x, y, r);
     gr.addColorStop(0, S.color); gr.addColorStop(1, S.color + '00');
@@ -77,14 +80,14 @@ function wire(root) {
     const p = at(e);
     if (S.tool === 'pick') {
       const t = document.createElement('canvas'); t.width = 1600; t.height = 1000; const tg = t.getContext('2d'), im = art.querySelector('img');
-      tg.drawImage(im, 0, 0, 1600, 1000); tg.drawImage(cv, 0, 0);
+      tg.drawImage(im, 0, 0, 1600, 1000); tg.drawImage(cv, 0, 0, 1600, 1000);
       const d = tg.getImageData(p[0], p[1], 1, 1).data; setColor('#' + [0, 1, 2].map((i) => d[i].toString(16).padStart(2, '0')).join('')); return;
     }
     if (S.tool === 'move') return;
     snap();
     if (S.tool === 'fill') { g.save(); g.globalAlpha = S.op * 0.45; g.fillStyle = S.color; g.fillRect(0, 0, 1600, 1000); g.restore(); thumb(); return; }
     if (S.tool === 'text') { g.save(); g.globalAlpha = S.op; g.fillStyle = S.color; g.font = `600 ${20 + S.size}px Georgia,serif`; g.fillText('NOX', p[0], p[1]); g.restore(); thumb(); return; }
-    cv.setPointerCapture(e.pointerId); from = last = p; base = g.getImageData(0, 0, 1600, 1000);
+    cv.setPointerCapture(e.pointerId); from = last = p; base = g.getImageData(0, 0, cv.width, cv.height);
     if (['brush', 'pencil', 'eraser'].includes(S.tool)) stroke(g, p, p);
   });
   cv.addEventListener('pointermove', (e) => {
@@ -132,7 +135,7 @@ function wire(root) {
     brushes: () => { const b = $('.p4-brush'); b.hidden = !b.hidden; },
     win: () => document.body.classList.toggle('ps4-nowin'),
     save: () => {
-      const t = document.createElement('canvas'); t.width = 1600; t.height = 1000; const tg = t.getContext('2d'); tg.drawImage(art.querySelector('img'), 0, 0, 1600, 1000); tg.drawImage(cv, 0, 0);
+      const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(art.querySelector('img'), 0, 0, t.width, t.height); tg.drawImage(cv, 0, 0);
       const a = el('a'); a.download = 'nox-demo-canvas.png'; a.href = t.toDataURL('image/png'); a.click();
     },
   };

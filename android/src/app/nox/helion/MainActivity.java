@@ -84,6 +84,11 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setSupportMultipleWindows(false);
+        // без «мыла»: вёрстка по meta viewport в родной плотности экрана, без подгонки масштабом; кадры растрируются заранее
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(false);
+        s.setSupportZoom(false);
+        s.setOffscreenPreRaster(true);
 
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());

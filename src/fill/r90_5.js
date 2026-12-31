@@ -83,7 +83,8 @@ function crm(page) {
 
 /* ---------- ref21: вики как графический редактор ---------- */
 function paint(cv) {
-  const x = cv.getContext('2d'), W = cv.width = 900, Ht = cv.height = 520, r = rnd(77);
+  const x = cv.getContext('2d'), W = 900, Ht = 520, K = Math.min(4, Math.max(2, (devicePixelRatio || 1) * 2)), r = rnd(77);
+  cv.width = W * K; cv.height = Ht * K; x.setTransform(K, 0, 0, K, 0, 0); /* без мыла: холст растягивается по блоку */
   const g = x.createLinearGradient(0, 0, 0, Ht); g.addColorStop(0, '#6e6a66'); g.addColorStop(.55, '#d6a878'); g.addColorStop(1, '#2a1a12'); x.fillStyle = g; x.fillRect(0, 0, W, Ht);
   const sg = x.createRadialGradient(330, 250, 4, 330, 250, 190); sg.addColorStop(0, '#fff0cfee'); sg.addColorStop(1, '#fff0cf00'); x.fillStyle = sg; x.fillRect(0, 0, W, Ht);
   const ridge = (base, amp, col, step) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, Ht); let y = base; for (let i = 0; i <= W; i += step) { y = base + (r() - .5) * amp; x.lineTo(i, y); x.lineTo(i + step * .6, y + r() * 14); } x.lineTo(W, Ht); x.fill(); };

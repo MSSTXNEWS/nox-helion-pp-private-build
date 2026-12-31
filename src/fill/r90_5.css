@@ -189,7 +189,7 @@
 
   /* ref09: настройки */
   #view .page.r5-setp { position: relative; max-width: none !important; padding-inline: 40px !important; }
-  #view .r5-setp > .r5-user { position: absolute; right: 120px; top: 62px; }
+  #view .r5-setp > .r5-user { position: absolute; right: 250px; top: 62px; }
   .r5-orn { position: absolute; right: 8px; top: -70px; width: 220px; opacity: .28; pointer-events: none; }
   #view .r5-setp .tz-set[data-open="0"], #view .r5-setp .tz-set:not([data-open="1"]) { display: flex !important; gap: 30px; align-items: flex-start; }
   #view .r5-setp .tz-set:not([data-open="1"]) > .tz-setnav { flex: 1 1 60%; min-width: 0; }
@@ -222,7 +222,8 @@
 @layer ref90top { @media (min-width: 761px) {
   #view .r5-setp .tz-set:not([data-open="1"]) > .tz-setnav { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; grid-auto-rows: 104px !important; }
   #view .r5-setp .tz-set .tz-setnav button { font-size: 12px; overflow: hidden; }
-  #view .r5-setp .tz-set .tz-setnav button svg { top: 30%; }
+  #view .r5-setp .tz-set .tz-setnav button svg { top: 19%; width: 26px; height: 26px; }
+  #view .r5-setp .tz-set .tz-setnav button b { font-size: 11px; line-height: 1.15; max-height: 4.6em; overflow: hidden; }
 } }
 
 /* ref13: третья колонка; ref25: фильтры атласа одной прокручиваемой строкой */

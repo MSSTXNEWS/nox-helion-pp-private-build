@@ -192,7 +192,7 @@ if (!window.__h5) {
       const mat = g.globeMaterial(); mat.color.set('#1d1915'); mat.emissive?.set('#120e0a');
       g.pointOfView({ lat: 25, lng: off * 15, altitude: 2 }, 0);
       const ctl = g.controls(); ctl.enableZoom = false; ctl.autoRotate = !still(); ctl.autoRotateSpeed = 0.5;
-      g.renderer().setPixelRatio(Math.min(1.5, devicePixelRatio));
+      g.renderer().setPixelRatio(Math.min(2, devicePixelRatio));
       globe = g;
       if (geo) showGeo();
       else navigator.permissions?.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted' && root === host) askGeo(); }).catch(() => {});

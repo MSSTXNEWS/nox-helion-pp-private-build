@@ -1,0 +1,30 @@
+/* r31_2 */
+
+/* без мыла: 3D-наклон растрирует текст панелей — плоские панели, объём даёт тень */
+html body #view :is(.r2-L,.r2-R,.r2-B,.r2-quad,.r2-quad:nth-child(n),.r2-hero.r2-p-dispatcher){transform:none}
+html body #view :is(.r2-L,.r2-R,.r2-B,.r2-quad:nth-child(n),.r2-hero.r2-p-dispatcher){transform:none!important}
+
+/* пространства: под пультом не повторяем служебную карточку-заглушку с именем slug */
+html body #view .r5-only:has(> .r5-hudw) > :not(.r5-hudw){display:none!important}
+/* проекты: пункты боковых панелей — настоящие кнопки; статус без действия не похож на кнопку */
+.r9-chips>div[data-r31]{cursor:pointer;border-radius:6px;padding:4px 6px;margin:3px -6px;transition:background .2s,transform .2s;pointer-events:auto}
+.r9-chips>div[data-r31]:is(:hover,:focus-visible){background:rgba(232,162,84,.16);transform:translateX(3px)}
+.r9-chips>div[data-r31-flat]{opacity:.62}
+.r9-chips>div[data-r31-flat]>svg:first-child{visibility:hidden;width:0;margin-right:-9px}
+
+/* юр-студия: пункты меню и инструменты нажимаются */
+.q3-ps-menu>[data-r31],.q3-ps-tools>[data-r31]{cursor:pointer;border-radius:4px;transition:background .2s,color .2s}
+.q3-ps-menu>[data-r31]:is(:hover,:focus-visible),.q3-ps-tools>[data-r31]:is(:hover,:focus-visible){background:rgba(232,162,84,.24);color:#ffe3b8}
+.q3-ps.r31-nodock .q3-ps-dock{display:none}
+.q3-ps.r31-nodock .q3-ps-body>.q3-ps-mid{grid-column:2/-1}
+.q3-ps-pane.r31-hit{animation:r31-hit 1.4s ease-out}
+@keyframes r31-hit{0%{box-shadow:0 0 0 2px #e8a254,0 0 22px rgba(232,162,84,.6)}100%{box-shadow:0 0 0 2px transparent}}
+/* шапка студии не уходит под плавающий STOP */
+@media (min-width:900px){html body #view .ws-root>header.ws-h .ws-hx{margin-right:104px!important}}
+
+/* юр-студия: панели и лента видов занимают высоту большого экрана, «Дела» не обрезаются */
+@media (min-width:900px){
+  html body #view .q3-ps .q3-ps-pane>div{max-height:max(260px,calc(100vh - 560px))}
+  html body #view .q3-ps .q3-ps-thumbs i{grid-template-rows:7px clamp(74px,11vh,170px) 6px!important}
+  html body #view .q3-ps .q3-ps-thumbs i .q3-s{height:clamp(74px,11vh,170px)!important;width:100%}
+}

@@ -175,3 +175,6 @@ body[data-pic]::before,body[data-pic]::after,.stu::before,.stu::after{display:no
 @keyframes r21pan{to{transform:translate(-1%,-.6%) scale(1.02)}}
 @keyframes r21haze{to{transform:translateX(3%);opacity:.7}}
 @media(prefers-reduced-motion:reduce){.shell .stu::before,.shell .stu::after{animation:none!important}}
+
+/* Cropper v2: рабочее поле во всю сцену, а не 100px по умолчанию */
+.nx-crop cropper-canvas{display:block;width:100%;height:max(360px,56vh)}
