@@ -1,12 +1,5 @@
 [
  {
-  "id": "cl-own-1798660769",
-  "type": "sh",
-  "cmd": "cd /workspace/nox/nox_cascade\nS=services\ngrep -rn \"supercontext(\" $S/*.py server_draft/*.py | grep -v \"def \\|test_\" | cut -c1-190\nsed -n 457,492p $S/cascade_live.py | cut -c1-200\ngrep -rn \"predraft(\\|head_for(\" server_draft/*.py $S/cascade_live.py | cut -c1-190 | head\n",
-  "ts": 1798660769,
-  "timeout": 90
- },
- {
   "id": "cl-own-1798660890",
   "type": "sh",
   "cmd": "cd /workspace/nox/nox_cascade/services\nfor r in 276,290 366,376 494,512; do echo \"== $r\"; sed -n ${r}p cascade_live.py; done\ngrep -n \"def supercontext\" -A3 memory_worker.py; grep -n \"^import\\|^from\" memory_worker.py\nsha256sum memory_worker.py cascade_live.py\n",
@@ -68,5 +61,12 @@
   "cmd": "R=/workspace/nox/state/lanes_repo; W=/workspace/zor-merge; mkdir -p $W/tmp\ngit -C $R fetch -q --depth=1 origin claude/nox-android-apk && git -C $R show FETCH_HEAD:server/zor_merge.sh > $W/zor-merge.sh || exit 1\ncd $W && WORK=$W VARIANTS=code HF_HOME=$W/hf TMPDIR=$W/tmp PIP_NO_CACHE_DIR=1 XDG_CACHE_HOME=$W/cache nohup nice -n 15 bash zor-merge.sh check > $W/prep.log 2>&1 &\nsleep 60; tail -15 $W/prep.log; df -h /workspace / | tail -2",
   "ts": 1798728913,
   "timeout": 150
+ },
+ {
+  "id": "cl-zor-stat-1798729118",
+  "type": "sh",
+  "cmd": "W=/workspace/zor-merge; ls -la $W; tail -8 $W/prep.log 2>/dev/null; du -sh $W; df -h /workspace / | tail -2; pgrep -af 'zor-merge.sh|hf download|pip install' | cut -c1-150",
+  "ts": 1798729118,
+  "timeout": 60
  }
 ]
