@@ -117,5 +117,12 @@
   "ts": 1798734230,
   "timeout": 60,
   "cmd": "cd /workspace/zor-9b/data && cat status.json; echo; wc -l train/teach.jsonl; grep -o '\"kind\": \"[a-z_]*\", \"src\": \"teacher:[a-z0-9]*' train/teach.jsonl | sort | uniq -c; df -h /workspace | tail -1; du -sh . "
+ },
+ {
+  "id": "cl-zorsearch-1798734567",
+  "type": "sh",
+  "ts": 1798734567,
+  "timeout": 90,
+  "cmd": "cd /workspace/zor-9b/data && cat status.json; echo; supervisorctl status nox_searxng nox_web_research nox_mem; for p in $(ss -ltnp 2>/dev/null | grep \"pid=$(supervisorctl pid nox_searxng),\" | awk '{n=split($4,a,\":\");print a[n]}') 8888 8080; do r=$(curl -s -m 25 \"http://127.0.0.1:$p/search?q=Python+asyncio&format=json\" | python3 -c 'import json,sys;j=json.load(sys.stdin);print(len(j[\"results\"]),\"|\".join((x.get(\"engine\",\"\")+\": \"+x.get(\"title\",\"\"))[:60] for x in j[\"results\"][:3]))' 2>/dev/null); [ -n \"$r\" ] && echo \"searx port $p results $r\"; done; grep -l -i searx /workspace/nox/ops/*.sh /workspace/nox/svc/*/*.py 2>/dev/null | head -5; grep -rhoE \"127\\.0\\.0\\.1:[0-9]+/search\" /workspace/nox/svc /workspace/nox/ops 2>/dev/null | sort | uniq -c | head"
  }
 ]
