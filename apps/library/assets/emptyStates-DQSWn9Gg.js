@@ -1,0 +1,1 @@
+var e={"404-subtitle":`您尋找的頁面不存在`,"404-title":`找不到頁面`};export{e as default};

@@ -12,7 +12,7 @@
 :root[data-nox-scheme="kino"], :root[data-nox-scheme="oled"] { --gl-amber: var(--accent-fill); --gl-edge: var(--accent-line); }
 
 /* ---- L1: панели ---- */
-:root .page .panel, :root .page .hm-card, :root .page .nox-card, :root .gl, :root .gl-l1 {
+:root .page .panel, :root .page .hm-card, :root .page .nox-card, :root .gl:not([data-augmented-ui]), :root .gl-l1 {
   background: linear-gradient(180deg, var(--gl-1s), transparent 46%), var(--gl-1) !important;
    
   border: 1px solid var(--gl-edge) !important; border-radius: var(--gl-r) !important;
@@ -148,11 +148,11 @@
 
 /* ================= ECO / reduce: без blur, плотнее ================= */
 @media (prefers-reduced-motion: reduce) {
-  :root .page .panel, :root .page .hm-card, :root .gl, :root .gl-l1 {   background: var(--s-1) !important; }
+  :root .page .panel, :root .page .hm-card, :root .gl:not([data-augmented-ui]), :root .gl-l1 {   background: var(--s-1) !important; }
   .cs-roster li[data-s="run"] .dot { animation: none; }
 }
-:root[data-nox-reduce="1"] .page .panel, :root[data-nox-reduce="1"] .page .hm-card, :root[data-nox-reduce="1"] .gl, :root[data-nox-reduce="1"] .gl-l1,
-:root[data-nox-q-eff="eco"] .page .panel, :root[data-nox-q-eff="eco"] .page .hm-card, :root[data-nox-q-eff="eco"] .gl, :root[data-nox-q-eff="eco"] .gl-l1 {
+:root[data-nox-reduce="1"] .page .panel, :root[data-nox-reduce="1"] .page .hm-card, :root[data-nox-reduce="1"] .gl:not([data-augmented-ui]), :root[data-nox-reduce="1"] .gl-l1,
+:root[data-nox-q-eff="eco"] .page .panel, :root[data-nox-q-eff="eco"] .page .hm-card, :root[data-nox-q-eff="eco"] .gl:not([data-augmented-ui]), :root[data-nox-q-eff="eco"] .gl-l1 {
     background: var(--s-1) !important; }
 }
 

@@ -1,0 +1,16 @@
+/* NOX · История: полка «Продолжить», лента vis-timeline, закладки плитками */
+.hs-shelf { list-style: none; margin: 0; padding: 0 0 6px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.hs-shelf li { flex: 0 0 260px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 140px; padding: 12px; border: 1px solid rgb(214 170 110 / .3); background: linear-gradient(transparent, rgb(12 9 8 / .9)), url('../../../vendor/pics/t/bridge.webp') center / cover; }
+.hs-shelf li > i { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--p); background: #e0a04a; }
+.hs-shelf .sp { display: none; }
+.hs-tiles { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.hs-tiles li { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; padding: 12px; border: 1px solid rgb(214 170 110 / .24); background: rgb(30 21 15 / .62); transition: translate .2s, border-color .2s; }
+.hs-tiles li:hover { translate: 0 -3px; border-color: #e0a04a; }
+.hs-tiles a, .hs-tiles span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-tiles .sp { display: none; }
+.hs-tl .vis-timeline { border-color: rgb(214 170 110 / .2); }
+.hs-tl .vis-panel, .hs-tl .vis-time-axis .vis-grid, .hs-tl .vis-labelset .vis-label, .hs-tl .vis-foreground .vis-group { border-color: rgb(214 170 110 / .18) !important; }
+.hs-tl .vis-time-axis .vis-text, .hs-tl .vis-labelset .vis-label { color: #c8b394; }
+.hs-tl .vis-item { background: #3a2416; border-color: #e0a04a; color: #ecdcc0; }
+.hs-tl .vis-current-time { background: #b3402a; }
+@media (prefers-reduced-motion: reduce) { .hs-tiles li { transition: none; } }

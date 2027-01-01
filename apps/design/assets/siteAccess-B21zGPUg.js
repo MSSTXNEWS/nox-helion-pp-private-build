@@ -1,0 +1,1 @@
+function e(e){return e.features.signup!==!1}function t(e){return e.features.guest_access!==!1}export{e as n,t};

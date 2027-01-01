@@ -1,0 +1,1 @@
+function e(e){for(let[t,n]of Object.entries(Object.getOwnPropertyDescriptors(e)))n.get&&!n.set&&Object.defineProperty(e,t,{...n,set(e){Object.defineProperty(this,t,{value:e,writable:!0,enumerable:n.enumerable,configurable:n.configurable})}});return e}export{e as t};

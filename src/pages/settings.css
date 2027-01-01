@@ -1,0 +1,49 @@
+/* Настройки (ref09, ТЗ И-12.2/12.4): слева мозаика плиток разделов, справа панель выбранного раздела; всё — стекло поверх пейзажа. Только ПК. */
+@media (min-width: 900px) {
+  html body #view:not(#_):not(#__) { background: linear-gradient(100deg, rgba(12,7,6,.5), rgba(12,7,6,.2) 55%, rgba(12,7,6,.4)) !important; }
+  #view:not(#_):not(#__) .page:has(.tz-set) { max-width: none !important; box-sizing: border-box; padding: 26px 48px 40px !important; background: none !important; }
+  #view:not(#_):not(#__) .page:has(.tz-set) > .page-h h1 { font: 200 44px/1.1 var(--nox-font, system-ui), sans-serif !important; letter-spacing: .02em; text-transform: none; }
+  #view:not(#_):not(#__) :is(.r5-set, .r5-orn, .r5-user) { display: none !important; }
+  #view:not(#_):not(#__) .page .tz-set { display: grid !important; grid-template-columns: minmax(380px, 38%) minmax(0, 1fr) !important; gap: 36px !important; align-items: start; margin-top: 20px; }
+  #view:not(#_):not(#__) .page .tz-set > .tz-setnav { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-auto-rows: 112px !important; grid-auto-flow: dense; gap: 8px !important; position: static; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button { position: relative; display: flex !important; align-items: flex-end !important; justify-content: flex-start !important; width: auto !important; height: auto !important; min-width: 0; min-height: 0 !important; margin: 0; padding: 9px 11px !important; border: 1px solid rgba(255,226,180,.2) !important; border-radius: 0 !important; color: #fff6ea !important; background: rgba(150,82,28,.62) !important; overflow: hidden; transition: transform .18s, filter .18s; animation: setIn .5s cubic-bezier(.2,1.2,.35,1) backwards; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:nth-child(6n+1) { grid-column: span 2; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:nth-child(6n+2) { grid-column: span 2; grid-row: span 2; background: linear-gradient(transparent 55%, rgba(10,6,4,.82)), url(../../vendor/pics/spire.webp) center / cover !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:nth-child(6n+3) { background: rgba(106,80,38,.62) !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:nth-child(6n+4) { background: rgba(122,28,22,.62) !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:nth-child(6n+5) { grid-column: span 2; background: rgba(46,40,36,.62) !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:nth-child(6n) { grid-column: span 2; background: rgba(141,112,72,.6) !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:nth-child(8) { background: linear-gradient(transparent 55%, rgba(10,6,4,.82)), url(../../vendor/pics/bastion_ash.webp) center / cover !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button svg { position: absolute; left: 50%; top: 22%; translate: -50% -50%; transform: none; width: 24px; height: 24px; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:nth-child(6n+2) svg, #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:nth-child(8) svg { display: none; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button b { font-weight: 400; font-size: 11.5px; line-height: 1.12; text-align: left; position: relative; text-shadow: 0 1px 4px #000; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:hover { filter: brightness(1.22); transform: scale(1.02); }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button[aria-current="true"] { outline: 3px solid rgba(255,232,205,.75); outline-offset: 0; }
+  #view:not(#_):not(#__) .page .tz-set > .tz-setb { display: block !important; max-height: calc(100dvh - 150px); overflow: auto; min-width: 0; scrollbar-width: thin; }
+  #view:not(#_):not(#__) .page .tz-set .tz-back { display: none !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setb > section { margin: 0 !important; padding: 20px 24px !important; border: 1px solid rgba(255,220,170,.24) !important; border-radius: 0 !important; background: linear-gradient(180deg, rgba(20,15,12,.4), rgba(10,8,7,.58)) !important; box-shadow: inset 0 1px 0 rgba(255,240,214,.16) !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setb > section :is(.tile) { background: rgba(20,14,10,.42) !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setb > section :is(.tile[aria-pressed="true"]) { background: rgba(176,102,36,.5) !important; }
+}
+.set-tp { max-width: 520px; margin: 4px 0 18px; --tp-base-background-color: rgba(14,10,8,.55); --tp-base-shadow-color: transparent; --tp-base-border-radius: 0; --tp-blade-border-radius: 0; --tp-button-background-color: #c6833c; --tp-button-foreground-color: #150d07; --tp-container-background-color: rgba(255,220,180,.1); --tp-container-background-color-hover: rgba(255,220,180,.18); --tp-container-foreground-color: #f1e4d0; --tp-input-background-color: rgba(255,220,180,.12); --tp-input-background-color-hover: rgba(255,220,180,.2); --tp-input-background-color-focus: rgba(255,220,180,.24); --tp-input-foreground-color: #fff3dc; --tp-label-foreground-color: #e6d3b4; --tp-groove-foreground-color: rgba(255,220,180,.18); --tp-blade-value-width: 62%; --tp-container-unit-size: 28px; font-size: 12px; }
+@keyframes setIn { from { opacity: 0; translate: 0 -24px; } }
+@media (prefers-reduced-motion: reduce) { #view .tz-setnav > button { animation: none !important; transition: none !important; } }
+.set-tp select, .set-tp option { color: #fff3dc !important; background-color: rgba(26,18,12,.92) !important; -webkit-text-fill-color: #fff3dc; }
+@layer ref90top { @media (min-width: 900px) { html body #view:not(#_):not(#__) .page:has(.tz-set) > .page-h h1 { font: 200 44px/1.1 var(--nox-font, system-ui), sans-serif !important; } } }
+/* группы разделов, подписи живых плиток, пользователь справа вверху */
+@media (min-width: 900px) {
+  #view:not(#_):not(#__) .page .tz-set > .tz-setnav { grid-auto-rows: auto !important; grid-auto-flow: row !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button { min-height: 96px !important; }
+}
+.tz-setnav > .tz-grp { grid-column: 1 / -1; margin: 6px 0 0; font: 600 11px var(--nox-font-mono); letter-spacing: .14em; text-transform: uppercase; color: #e0a04a; text-shadow: 0 1px 4px #000; }
+#view .tz-setnav > button small { position: absolute; right: 9px; top: 7px; font-size: 10px; color: #ffe6c2; text-shadow: 0 1px 4px #000; max-width: 70%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.page-h .set-user { margin-left: auto; margin-right: 112px; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 14px 4px 6px; border: 1px solid rgba(255,220,170,.3); border-radius: 999px; background: rgba(20,14,10,.8); color: #f3e9dc; text-decoration: none; }
+.page-h .set-user i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #a9661f; color: #140e0a; font-style: normal; font-weight: 700; }
+@media (min-width: 900px) {
+  #view:not(#_):not(#__) .page .tz-set > .tz-setnav { align-content: start !important; align-self: start; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button { min-height: 74px !important; }
+  #view:not(#_):not(#__) .page .tz-set .tz-setnav > button:has(small:not(:empty)) svg { display: none; }
+}
+#view .tz-setnav > button small { right: auto; left: 10px; max-width: calc(100% - 18px); }
+@media (min-width: 900px) { #view:not(#_):not(#__):not(#___) .page .tz-set:not([data-open="1"]) > .tz-setnav { grid-auto-rows: min-content !important; } #view:not(#_):not(#__):not(#___) .page .tz-set .tz-setnav > button { height: 84px !important; } #view:not(#_):not(#__):not(#___) .page .tz-set .tz-setnav > button[style], #view:not(#_):not(#__):not(#___) .page .tz-set .tz-setnav > button:nth-child(6n+2), #view:not(#_):not(#__):not(#___) .page .tz-set .tz-setnav > button:nth-child(8) { height: 100% !important; } }
+@media (min-width: 900px) { #view:not(#_):not(#__):not(#___) .page .tz-set:not([data-open="1"]) > .tz-setnav { grid-template-rows: none !important; } }

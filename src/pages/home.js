@@ -8,6 +8,7 @@ import { icon } from '../icons.js';
 import '../ds2/ui.js';
 import { desk } from '../kits/homedesk.js';
 import { deviceMetrics } from '../kits/device-metrics.js';
+import { omni } from './omni.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const LSg = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -17,7 +18,7 @@ const QUICK = [['chat', 'Спросить NOX'], ['notes', 'Заметка'], ['
 const PICS = 'board chat code consilium dispatcher docs home legal memory music notes photo projects research studio studios training translate video voice writer'.split(' ');
 const PIC_ALT = { editor: 'writer', journal: 'docs', widgets: 'projects', status: 'dispatcher', cinema: 'video', advisors: 'throne', services: 'spire', search: 'rings' };
 const pic = (id) => `./vendor/pics/t/${PICS.includes(id) ? id : PIC_ALT[id] || 'home'}.webp`;
-// ref07 (Win 8 Start): именованные группы живых плиток; [маршрут, название, размер: l 2×2 · w 2×1 · s 1×1]
+// [маршрут, название, размер]
 const GROUPS = [
   ['Разум', [['chat', 'Резонанс', 'l'], ['memory', 'Память', 's'], ['dispatcher', 'Диспетчер', 's'], ['voice', 'Голос', 's'], ['consilium', 'Консилиум', 's'], ['advisors', 'Помощник', 'w'], ['status', 'Статус NOX', 'w']]],
   ['Работа', [['board', 'Доска', 'w'], ['notes', 'Заметки', 's'], ['projects', 'Проекты', 's'], ['code', 'Код-студия', 'w'], ['editor', 'Редактор', 's'], ['journal', 'Журнал', 's'], ['training', 'Обучение', 'w'], ['widgets', 'Виджеты', 'w']]],
@@ -67,6 +68,7 @@ const tilesHtml = (d) => { let i = 0; return GROUPS.map(([name, list]) => `<div 
 const TILE_CSS = 'hm-tiles-css';
 function tilesCss() { if (document.getElementById(TILE_CSS)) return; const l = document.createElement('link'); l.id = TILE_CSS; l.rel = 'stylesheet'; l.href = new URL('./home-tiles.css', import.meta.url).href; document.head.append(l); }
 export function mount(el) {
+  if (!matchMedia('(max-width: 759px)').matches) return start(el);   // ПК: готовая оболочка OmniDash (ref26_12 01–04, 10)
   tilesCss();
   const w = WORLDS.find((x) => x.id === getWorld()), hide = LSg('nox.home.hide', '') === '1';
   const cont = LSg('nox.last.hash', ''), contId = cont.replace(/^#\/?/, '').split(/[?/]/)[0], contR = contId && contId !== 'home' ? byId(contId) : null;
@@ -135,4 +137,15 @@ export function mount(el) {
   const offDev = deviceMetrics(el.querySelector('#hmDevBody'));
   let off = () => {}; desk(el).then((f) => { off = f; }).catch((e) => console.warn('desk', e));   // W1-01/02: Пульс дня + GridStack-стол (карточки поверх сцены)
   return () => { clearInterval(clockT); document.removeEventListener('nox:mood', on); stLive(); off(); offDev(); };
+}
+
+/* ПК-главная: готовая библиотека (apps/library) с нашими разделами и кадрами. */
+const title = (id, t) => t || byId(id).title.replace(/ \(.*/, '');
+const item = ([id, t]) => ({ id, title: title(id, t), pic: PICS.includes(id) ? id : PIC_ALT[id] || 'home' });
+function start(el) {   // готовая кино-главная: Swiper + vanilla-tilt + VFX-JS (apps/home)
+  const f = document.createElement('iframe');
+  f.src = './apps/home/index.html'; f.title = 'Главная';
+  f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:55;background:transparent;color-scheme:dark';
+  el.append(f);
+  return () => f.remove();
 }

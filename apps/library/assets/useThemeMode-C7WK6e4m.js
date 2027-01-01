@@ -1,0 +1,1 @@
+import{$t as e,Dt as t,it as n}from"./index-C2yywDRb.js";var r=n(`settings.theme`,`dark`),i=t(),a=e(()=>r.value===`dark`||r.value!==`light`&&i.value),o=e(()=>!a.value);function s(){return{isLight:o,isDark:a}}export{s as t};

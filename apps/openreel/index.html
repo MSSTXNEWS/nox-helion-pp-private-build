@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6366f1" />
+    <meta name="description" content="Professional browser-based video, audio, and photo editing application" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link href="./fonts/google-fonts.css" rel="stylesheet" />
+    <title>OpenReel Video - Professional Video Editor</title>
+    <script>(()=>{const o="openreel.startupRetries",d=[1e3,4e3,9e3];function y(){if(navigator.onLine)try{const e=Number(sessionStorage.getItem(o));if(!Number.isInteger(e)||e<0||e>=d.length)return;const t=String(e+1);if(sessionStorage.setItem(o,t),sessionStorage.getItem(o)===t)return d[e]}catch{return}}function h(){let e=navigator.language;try{const t=localStorage.getItem("openreel.language");t&&t!=="system"&&(e=t)}catch{}switch(e.split("-")[0]){case"fr":return["Chargement impossible.","Nouvelle tentative\u2026","R\xE9essayer"];case"cs":return["Editor se nepoda\u0159ilo na\u010D\xEDst.","Zkou\u0161\xEDme to znovu\u2026","Zkusit znovu"];case"tr":return["D\xFCzenleyici y\xFCklenemedi.","Yeniden deneniyor\u2026","Tekrar dene"];case"vi":return["Kh\xF4ng th\u1EC3 t\u1EA3i tr\xECnh bi\xEAn t\u1EADp.","\u0110ang th\u1EED l\u1EA1i\u2026","Th\u1EED l\u1EA1i"];case"zh":return["\u65E0\u6CD5\u52A0\u8F7D\u7F16\u8F91\u5668\u3002","\u6B63\u5728\u91CD\u8BD5\u2026","\u91CD\u8BD5"];default:return["The editor couldn\u2019t load.","Trying again\u2026","Try again"]}}function l(){const e=document.getElementById("root");if(!e||e.hasChildNodes())return;const t=document.createElement("main");t.style.cssText="position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#111217;color:#f8f8fa;font:16px system-ui,sans-serif;text-align:center;padding:24px";const i=document.createElement("strong");i.style.fontSize="22px",i.textContent="NOX Video";const s=document.createElement("div");s.setAttribute("role","status");const n=document.createElement("button");n.type="button",n.style.cssText="cursor:pointer;border:0;border-radius:8px;padding:10px 20px;background:#2dd4a2;color:#09251c;font:600 15px system-ui,sans-serif";const[c,u,m]=h(),a=y();s.textContent=a?c+" "+u:c,n.textContent=m,t.append(i,s,n),e.append(t);const g=location.href,f=()=>{e.isConnected&&e.childNodes.length===1&&e.firstChild===t&&location.href===g&&location.reload()},p=a&&window.setTimeout(f,a);n.onclick=()=>{window.clearTimeout(p),t.isConnected&&location.reload()}}function r(e){const t=e.target;if(!(!(t instanceof HTMLScriptElement)||!t.hasAttribute("data-openreel-entry")))if(document.removeEventListener("error",r,!0),document.removeEventListener("load",r,!0),e.type==="load")try{sessionStorage.removeItem(o)}catch{}else document.readyState==="loading"?document.addEventListener("DOMContentLoaded",l,{once:!0}):l()}document.addEventListener("error",r,!0);document.addEventListener("load",r,!0);})();
+</script>
+    <script data-openreel-entry type="module" crossorigin src="./assets/index-3MJateaP.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/split-edit-DxLdpY5-.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-Cu4EqNcC.js">
+    <link rel="modulepreload" crossorigin href="./assets/radix-48edqlfN.js">
+    <link rel="modulepreload" crossorigin href="./assets/zustand-DTDpv2so.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-Bb0ZJbLk.css">
+  <style>@media(max-width:600px){.grid.grid-cols-3.gap-4{grid-template-columns:1fr!important;gap:10px!important}.grid.grid-cols-3.gap-4>button{padding:14px!important}}</style></head>
+  <body>
+    <div id="root"></div>
+  <script defer src="./nox-ru.js"></script></body>
+</html>

@@ -1,0 +1,32 @@
+/* NOX · Память (ПК): облако связей — главный объект, плашки по краям */
+.pk-memory { display: flex; flex-direction: column; }
+.mm { flex: 1; min-height: 0; display: grid; gap: 12px; grid-template-columns: minmax(250px, 1fr) minmax(0, 2.8fr) minmax(250px, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.mm-list { grid-column: 3; grid-row: 1 / 3; display: flex; flex-direction: column; }
+.mm-side { grid-column: 1; grid-row: 1 / 3; display: flex; flex-direction: column; }
+.mm-core { grid-column: 2; grid-row: 1; position: relative; min-height: 420px; }
+#graph { position: absolute; inset: 0; }
+.mm-halo { position: absolute; inset: 0; margin: auto; height: 94%; aspect-ratio: 1; max-width: 100%; border-radius: 50%; border: 1px solid rgb(232 207 158 / .28);
+  background: radial-gradient(circle, rgb(12 9 8 / .72) 0 34%, rgb(12 9 8 / .4) 62%, transparent 71%); box-shadow: 0 0 60px rgb(224 160 74 / .16); }
+.mm-halo::before, .mm-halo::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; border: 2px dashed rgb(224 160 74 / .3); }
+.mm-halo::after { inset: 13%; border: 1px solid rgb(232 207 158 / .12); }
+.mm-find { display: flex; gap: 6px; margin-bottom: 8px; }
+.pk .mm-find input { flex: 1; width: 0; }
+.pk .mm-find select { width: 96px; flex: none; }
+.mm-scroll { flex: 1; min-height: 0; overflow: auto; }
+.mm-scroll article { padding: 8px 2px 8px 10px; border-bottom: 1px solid var(--line); border-left: 2px solid transparent; transition: background .3s; }
+.mm-scroll article.pin { border-left-color: #e0a04a; }
+.mm-scroll article.hit { background: rgb(224 160 74 / .22); }
+.mm-scroll small { color: var(--dim); }
+.mm-scroll article div { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.pk .mm-scroll button { padding: 3px 8px; font-size: 11px; }
+#radar { height: 210px; flex: none; }
+#inv { list-style: none; margin: 6px 0 0; padding: 0; overflow: auto; min-height: 0; }
+#inv li { display: grid; grid-template-columns: 1fr auto 26px; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+#inv b { font-weight: 400; color: #e8cf9e; }
+.pk #inv button { clip-path: none; padding: 0 6px; background: none; border: 0; color: var(--dim); }
+.mm .mm-add { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mm-add textarea { flex: 1 1 100%; resize: none; }
+.mm-add > input { width: 150px; }
+.mm-to { display: flex; gap: 12px; color: var(--dim); font-size: 12px; margin-right: auto; }
+.mm-to input { accent-color: #e0a04a; margin-right: 4px; }
+#aM { color: #c88a3c; font-size: 12px; }

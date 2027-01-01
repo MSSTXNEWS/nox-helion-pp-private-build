@@ -34,16 +34,32 @@ export async function mount(el) {
   await tb.ready(el);
   el.innerHTML = tb.reskin(`<div class="page"><div class="page-h"><h1>История и закладки</h1><nox-state status="LIVE" reason="только то, что хранится в этом браузере" source="Dexie · localStorage"></nox-state></div>
   <section class="panel"><h2 style="font-size:17px">Продолжить просмотр</h2><div id="hsW"></div></section>
-  <section class="panel" style="margin-top:14px"><h2 style="font-size:17px">Закладки</h2><div class="wow-bar"><wa-input id="hsU" label="Ссылка" placeholder="https://…" style="flex:1;min-width:220px" aria-label="Ссылка"></wa-input><wa-input id="hsT" label="Название" placeholder="Название" style="min-width:160px" aria-label="Название"></wa-input><wa-button id="hsAdd" variant="brand">Добавить</wa-button></div><ul id="hsB" style="list-style:none;padding:0;margin:8px 0 0"></ul></section>
+  <section class="panel" style="margin-top:14px"><h2 style="font-size:17px">Лента по датам</h2><div id="hsL" class="hs-tl"></div><p class="dim" id="hsLn" role="status"></p></section>
+  <section class="panel" style="margin-top:14px"><h2 style="font-size:17px">Закладки</h2><div class="wow-bar"><wa-input id="hsU" label="Ссылка" placeholder="https://…" style="flex:1;min-width:220px" aria-label="Ссылка"></wa-input><wa-input id="hsT" label="Название" placeholder="Название" style="min-width:160px" aria-label="Название"></wa-input><wa-button id="hsAdd" variant="brand">Добавить</wa-button></div><ul id="hsB" class="hs-tiles"></ul></section>
   <section class="panel" style="margin-top:14px"><h2 style="font-size:17px">Поиск по всему локальному</h2><wa-input id="hsQ" label="Поиск" placeholder="Чаты, заметки, документы, книги, треки, схемы, закладки…" clearable aria-label="Поиск"></wa-input><ol id="hsR" style="margin:8px 0 0;padding-left:20px"></ol></section>
   <section class="panel" style="margin-top:14px"><h2 style="font-size:17px">Экспорт / импорт</h2><div class="wow-bar"><wa-button id="hsExp">Экспорт JSON</wa-button><wa-button id="hsImp" appearance="outlined">Импорт файла…</wa-button><input type="file" id="hsF" accept=".json,.html,.htm,.opml,.xml,.csv,.tsv,.txt,application/json,text/html,text/csv,text/plain" hidden aria-label="Файл импорта"></div><p class="mono dim" id="hsM" role="status" aria-live="polite"></p>
    <nox-state status="LIVE" reason="импорт: nox_history, закладки браузера (Netscape HTML), Firefox JSON, OPML, CSV/TSV, список ссылок. HOLD: архивы чатов (ChatGPT/Telegram) и истории просмотров — нет утверждённых парсеров" source="inventory 3.3.7 · Papaparse"></nox-state></section></div>`);
   const $ = (s) => el.querySelector(s), ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }), msg = (t) => ($('#hsM').textContent = t);
   async function paint() {
     const W = await db.watch.orderBy('ts').reverse().toArray();
-    $('#hsW').innerHTML = W.length ? `<ul style="list-style:none;padding:0;margin:0">${W.map((w) => `<li class="wow-bar" style="margin:4px 0"><b>${esc(w.title)}</b><span class="dim mono">${fmt(w.pos)} / ${fmt(w.dur || 0)}${w.dur ? ` · ${Math.round(w.pos / w.dur * 100)}%` : ''}</span><span class="sp"></span>${w.url ? `<wa-button size="s" data-open="${esc(w.key)}">Продолжить</wa-button>` : '<span class="dim">локальный файл: откройте его снова в Кинотеатре — позиция вернётся</span>'}<wa-button size="s" appearance="outlined" data-wdel="${esc(w.key)}">Удалить</wa-button></li>`).join('')}</ul>` : '<p class="dim">Пока ничего не смотрели: позиция сохраняется, когда вы смотрите видео в Кинотеатре.</p>';
+    $('#hsW').innerHTML = W.length ? `<ul class="hs-shelf">${W.map((w) => `<li><i style="--p:${w.dur ? Math.round(w.pos / w.dur * 100) : 0}%"></i><b>${esc(w.title)}</b><span class="dim mono">${fmt(w.pos)} / ${fmt(w.dur || 0)}${w.dur ? ` · ${Math.round(w.pos / w.dur * 100)}%` : ''}</span><span class="sp"></span>${w.url ? `<wa-button size="s" data-open="${esc(w.key)}">Продолжить</wa-button>` : '<span class="dim">локальный файл: откройте его снова в Кинотеатре — позиция вернётся</span>'}<wa-button size="s" appearance="outlined" data-wdel="${esc(w.key)}">Удалить</wa-button></li>`).join('')}</ul>` : '<p class="dim">Пока ничего не смотрели: позиция сохраняется, когда вы смотрите видео в Кинотеатре.</p>';
     const B = await db.bookmarks.orderBy('addedAt').reverse().toArray();
-    $('#hsB').innerHTML = B.length ? B.map((b) => `<li class="wow-bar" style="margin:4px 0"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.title)}</a><span class="dim mono">${esc(new URL(b.url).host)}</span><span class="sp"></span><wa-button size="s" appearance="outlined" data-bdel="${b.id}">Удалить</wa-button></li>`).join('') : '<li class="dim">закладок нет</li>';
+    $('#hsB').innerHTML = B.length ? B.map((b) => `<li><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.title)}</a><span class="dim mono">${esc(new URL(b.url).host)}</span><span class="sp"></span><wa-button size="s" appearance="outlined" data-bdel="${b.id}">Удалить</wa-button></li>`).join('') : '<li class="dim">закладок нет</li>';
+    await timeline();
+  }
+  /* лента по датам — vis-timeline: только записи с настоящей датой из этого браузера */
+  let tl = null, ds = null;
+  async function timeline() {
+    if (!document.getElementById('vis-css')) for (const [id, h] of [['vis-css', '../../vendor/vis-timeline/vis-timeline-graph2d.min.css'], ['hs-css', './pk/history.css']]) { const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = new URL(h, import.meta.url).href; document.head.append(l); }
+    await loadScript('./vendor/vis-timeline/vis-timeline-graph2d.min.js'); if (ac.signal.aborted) return;
+    const rows = (await corpus()).filter((x) => x.ts), now = Date.now();
+    const items = rows.slice(0, 600).map((x, id) => ({ id, group: x.k, start: new Date(x.ts), content: esc(String(x.t).slice(0, 40)), title: esc(String(x.t).slice(0, 200)), type: 'box' }));
+    const groups = [...new Set(items.map((i) => i.group))].map((g) => ({ id: g, content: g }));
+    if (!groups.length) groups.push({ id: '—', content: 'записи' });
+    $('#hsLn').textContent = items.length ? `записей на ленте: ${items.length}` : 'Нет данных';
+    if (tl) { tl.setGroups(groups); tl.setItems(items); return; }
+    tl = new window.vis.Timeline($('#hsL'), items, groups, { locale: 'ru', height: 260, stack: true, verticalScroll: true, orientation: 'top', start: new Date(now - 13 * 864e5), end: new Date(now + 864e5), zoomMin: 36e5, zoomMax: 5 * 365 * 864e5 });
+    ac.signal.addEventListener('abort', () => tl.destroy());
   }
   async function corpus() {
     const [docs, books, tracks, graphs, canv, B, W] = await Promise.all([db.docs.toArray(), db.books.toArray(), db.tracks.toArray(), db.graphs.toArray(), db.canvases.toArray(), db.bookmarks.toArray(), db.watch.toArray()]);

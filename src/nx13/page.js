@@ -29,7 +29,7 @@ function hub(el, r) {
 const MAP = {  nexus: hub, 'roles-registry': registry, agenda: S.agenda, okr: S.okr, habits: S.habits, digest: S.digest, risks: S.risks, wiki: S.wiki, decide: S.decide, cards: S.cards, crm: S.crm, finance: S.finance, 'r-strategist': R.strategist, 'r-critic': R.critic, 'r-factcheck': R.factcheck, 'r-style': R.style, 'r-coach': R.coach, 'r-negotiator': R.negotiator, 'r-lawopp': R.lawopp, 'r-inspector': R.inspector, 'r-judge': R.judge };
 export async function mount(el, { route }) {
   cssOnce(); const ac = new AbortController(); const ctx = { on: (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }) };
-  const f = MAP[route.id]; if (!f) { el.innerHTML = `<div class="page nx">${head(route)}${holdBox('раздел не найден в реестре §13')}</div>`; return; }
+  let f = MAP[route.id]; if (['finance', 'decide'].includes(route.id) && matchMedia('(min-width: 900px)').matches) f = (e, _r, c) => import(`../pages/pk/${route.id}.js`).then((m) => m.mount(e, c)); if (!f) { el.innerHTML = `<div class="page nx">${head(route)}${holdBox('раздел не найден в реестре §13')}</div>`; return; }
   let stop; try { stop = await f(el, route, ctx); } catch (e) { el.innerHTML = `<div class="page nx">${head(route)}${holdBox('ошибка раздела: ' + (e.message || e))}</div>`; console.error(e); }
   return () => { ac.abort(); stop?.(); ctx.cleanup?.(); };
 }

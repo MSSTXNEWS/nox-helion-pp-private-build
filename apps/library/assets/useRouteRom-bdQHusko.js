@@ -1,0 +1,1 @@
+import{$t as e,n as t}from"./index-C2yywDRb.js";import{t as n}from"./useApi--qCRhwkd-BiCWWgiM.js";function r(e){let t=e.params.rom,n=typeof t==`string`?Number(t):NaN;return Number.isInteger(n)?n:null}function i(){let i=n(),a=t();return e(()=>{let e=r(i);return e===null?null:a.getDetailedRom(e)})}export{i as n,r as t};

@@ -200,3 +200,5 @@ html[data-fx-comet] #view :is(.panel,.card,.tz-fx){border:1px solid transparent!
 .tz-gform input,.tz-gform select{width:auto!important;flex:1 1 150px}
 #view .tz-ul button:not(.tz-link){min-height:32px;padding:2px 10px;border-radius:8px;border:1px solid rgba(222,170,110,.32);background:#17110c;color:#f3e9dc;cursor:pointer;margin-inline-start:4px}
 #view .container-xl:has(~ * .at-top) .page-title,#view .page:has(.at-top) .row:has(.page-title){background:rgba(14,10,8,.9);border-radius:12px;padding:8px 12px;color:#f3e9dc}
+
+.tz-setnav button[data-i]{position:relative!important}

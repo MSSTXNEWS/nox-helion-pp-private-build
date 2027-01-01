@@ -1,0 +1,1 @@
+import{ut as e}from"./index-C2yywDRb.js";var t=e(`playing`,{state:()=>({playing:!1,fullScreen:!1,stageActive:!1}),actions:{setPlaying(e){this.playing=e},setStageActive(e){this.stageActive=e}}});export{t};

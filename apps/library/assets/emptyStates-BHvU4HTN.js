@@ -1,0 +1,1 @@
+var e={"404-subtitle":`صفحه موردنظر شما وجود ندارد`,"404-title":`صفحه یافت نشد`};export{e as default};

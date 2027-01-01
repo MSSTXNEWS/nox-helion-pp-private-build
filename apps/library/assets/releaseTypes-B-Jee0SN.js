@@ -1,0 +1,1 @@
+var e=Object.keys({homebrew:!0,hack:!0,color_patch:!0,translation:!0,fan_game:!0,total_conversion:!0,randomizer:!0,demake:!0,port:!0,prototype:!0,utility:!0,tech_demo:!0,unlicensed:!0});function t(e){return`rom.release-type-${e.replaceAll(`_`,`-`)}`}function n(e,n){return n(t(e),e)}export{n,e as t};

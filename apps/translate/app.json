@@ -3,7 +3,7 @@
   "title": "Перевод",
   "entry": "index.html",
   "license": "MIT",
-  "source": "встроенный Translator API браузера; собственная разметка без внешних библиотек",
+  "source": "встроенный Translator API браузера; Bergamot (@browsermt/bergamot-translator) и модели Mozilla ru↔en (MPL-2.0, vendor/bergamot); собственная разметка",
   "version_or_commit": "n/a",
   "opens": true
 }

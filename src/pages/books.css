@@ -1,0 +1,62 @@
+/* NOX · Книги по И-12.10: оглавление слева, текст по центру, закладки и кольцо прогресса. Стекло — src/glass.css, читалки — epub.js и PDF.js. */
+html:root body:has(.bkx):not(#_):not(#__){background:linear-gradient(rgba(10,7,5,.2),rgba(10,7,5,.55)),#0b0807 url(../../vendor/pics/throne.webp) 50% 30%/cover fixed!important}
+body:has(.bkx) :is(#app,#view,#view>div,main,.app,.shell){background:transparent!important}
+body:has(.bkx)::before,body:has(.bkx)::after,body:has(.bkx) #view::before,body:has(.bkx) #view::after{display:none!important}
+.bkx{height:100%;box-sizing:border-box;padding:60px 18px 14px;display:flex;flex-direction:column;gap:10px;color:#f3e6d2;overflow:auto}
+.bkx .gl[data-augmented-ui]{--aug-border-all:1px;--aug-border-bg:linear-gradient(135deg,rgba(255,226,180,.55),rgba(255,210,150,.08) 40%,rgba(232,150,70,.45))}
+.bkx-h{display:flex;gap:14px;align-items:center;flex-wrap:wrap;text-shadow:0 1px 4px #000,0 0 10px #000}
+.bkx-h h1{margin:0;font-weight:200;font-size:34px}
+.bkx #shelfV{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px}
+.bkx #shelfV[hidden],.bkx #readV[hidden]{display:none}
+.bkx #shelfV>main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bkx-side,.bkx-tools{padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:auto}
+.bkx h2,.bkx h3{margin:6px 0 2px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#f0cf9c}
+.bkx #bkCont{display:flex;flex-direction:column;gap:8px}
+.bkx-t{overflow-wrap:anywhere}
+.bkx .bkx-mk{display:block;width:100%;text-align:left;background:rgba(20,14,11,.4);border:1px solid rgba(255,220,170,.2);border-radius:8px;padding:8px;color:inherit;font:inherit;cursor:pointer;clip-path:none;height:auto}
+.bkx-mk b,.bkx-mk small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkx-ring{position:relative;align-self:center;flex:none}
+.bkx-ring .g-ring{--size:118px;--w:8px;--_c:#e8a254;background:conic-gradient(var(--_c) calc(var(--v)*1%),#ffffff1c 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 10px),#000 calc(100% - 9px));mask:radial-gradient(closest-side,#0000 calc(100% - 10px),#000 calc(100% - 9px))}
+.bkx-ring .g-ring::before{display:none}
+.bkx-ring b{position:absolute;inset:0;display:grid;place-items:center;font-weight:200;font-size:26px}
+.bkx .bk-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;margin:0}
+.bkx #bkQ{flex:1 1 160px;max-width:320px;min-width:0}
+.bkx #bkDrop{padding:18px;text-align:center;cursor:pointer}
+.bkx #bkDrop[data-over]{background-color:rgba(232,150,70,.25)}
+.bkx #readV{flex:1;min-height:0}
+.bkx .bk-r{display:grid;grid-template-columns:270px minmax(0,1fr) 230px;gap:12px;height:100%;min-height:420px}
+.bkx .bk-r>main{display:flex;flex-direction:column;gap:8px;padding:12px;min-width:0;min-height:0}
+.bkx .bk-rh{display:flex;gap:10px;align-items:center}
+.bkx .bk-rt{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.bkx .bk-body{flex:1;min-height:0;display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:4px}
+.bkx .bk-view{background:rgba(12,9,7,.55);min-height:0;height:100%}
+.bkx .bk-nav{display:block}
+.bkx #rDr .sfb-list{max-height:30vh;overflow:auto;margin:0;padding:0}
+.bkx #rSq{width:100%;box-sizing:border-box}
+.bkx .bkx-x{display:none}
+.bkx-btns{display:flex;flex-wrap:wrap;gap:6px}
+.bkx .bk-mk{display:flex;gap:4px;align-items:center;justify-content:space-between}
+@media (max-width:759px){
+  .bkx{padding:8px 10px 20px}
+  .bkx-h h1{font-size:28px}
+  .bkx #shelfV{display:flex;flex-direction:column;flex:none}
+  .bkx #shelfV>main{order:-1}
+  .bkx-side{overflow:visible;flex:none}
+  .bkx #readV{flex:none}
+  .bkx .bk-r{display:flex;flex-direction:column;height:auto}
+  .bkx .bk-r>main{height:calc(100dvh - 300px);min-height:380px;flex:none}
+  .bkx .bk-body{grid-template-columns:minmax(0,1fr)}
+  .bkx .bk-nav{display:none}
+  .bkx .bk-body .bk-nav{display:none}
+  .bkx .bkx-tools{order:2;overflow:visible;flex:none}
+  .bkx #rDr{display:none}
+  .bkx #rDr.open{display:flex;position:fixed;left:8px;right:8px;top:100px;bottom:140px;z-index:80;background-color:rgba(14,10,8,.96)}
+  .bkx .bkx-x{display:block;align-self:flex-end;background:none;border:0;color:inherit;font-size:24px;padding:4px 10px}
+  .bkx .bk-rf{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.bkx *{animation:none!important;transition:none!important}}
+/* fill/ref.css ставит всё кроме .bk-bar во вторую колонку — возвращаем раскладку */
+html body #view .bkx #shelfV>aside{grid-column:1;grid-row:1}
+html body #view .bkx #shelfV>main{grid-column:2;grid-row:1}
+html body #view .bkx #shelfV>main>.bk-bar{flex-direction:row;width:auto;border-left:0}
+html body #view .bkx #shelfV>main>.bk-bar>*{width:auto}

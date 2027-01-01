@@ -1,0 +1,1 @@
+import{Lt as e,Nn as t,ht as n}from"./index-C2yywDRb.js";function r(r,i,{immediate:a=!0}={}){let o=n(),s=e(()=>{o.value===`visible`&&r()},i,{immediate:a});return t(o,e=>{e===`visible`&&s.isActive.value&&r()}),s}export{r as t};

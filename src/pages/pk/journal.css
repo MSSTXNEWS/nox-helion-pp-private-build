@@ -1,0 +1,6 @@
+#view .j15-ch { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 10px; height: 190px; }
+#view .j15-ch > div { min-width: 0; min-height: 0; }
+@media (max-width: 760px) { #view .j15-ch { grid-template-columns: 1fr; height: 340px; grid-template-rows: 1fr 1fr; } }
+#view .j15 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+#view .j15 .seg .c1-chip { background: rgb(40 29 22 / .8); color: #ecdcc0; border: 1px solid rgb(214 170 110 / .3); border-radius: 0; padding: 4px 12px; cursor: pointer; }
+#view .j15 .seg .c1-chip[aria-pressed="true"] { background: #a9661f; color: #140e0a; }

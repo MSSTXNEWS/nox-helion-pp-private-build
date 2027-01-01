@@ -20,6 +20,10 @@ const CAT = {
 let gsP;
 const loadGs = () => gsP ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = './vendor/gridstack/gridstack-all.js'; s.onload = () => ok(window.GridStack); s.onerror = () => no(new Error('GridStack не загрузился')); document.head.append(s); });
 export async function mount(el, ctx) { 
+  if (matchMedia('(min-width: 900px)').matches) {
+    if (!document.getElementById('pkNoHud')) document.head.insertAdjacentHTML('beforeend', '<style id="pkNoHud">@media (min-width:900px){#view>.r2-p-widgets{display:none!important}}</style>');
+    return (await import('./pk/widgets.js')).mount(el, ctx);
+  }
   if (!document.getElementById('gsCss')) { const l = document.createElement('link'); l.id = 'gsCss'; l.rel = 'stylesheet'; l.href = './vendor/gridstack/gridstack.min.css'; document.head.append(l); }
   const W = await workspace(el, { title: 'Виджеты', badges: '<span class="tag-local" id="ws" title="раскладка хранится только в этом браузере">локально · GridStack</span>',
     sideTitle: 'Добавить виджет', side: `<div class="ws-list">${Object.entries(CAT).map(([k, v]) => `<button type="button" class="ws-item" data-add="${k}">${esc(v.t)}</button>`).join('')}</div>`,

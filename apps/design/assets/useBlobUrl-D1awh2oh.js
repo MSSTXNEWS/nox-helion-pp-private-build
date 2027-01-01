@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dl_DZoUm.js";import{t}from"./react-Diaw48yM.js";var n=e(t(),1);function r(e){let[t,r]=n.useState(null);return n.useEffect(()=>{if(!e)return;let t=URL.createObjectURL(e);return r(t),()=>{URL.revokeObjectURL(t),r(null)}},[e]),e?t:null}export{r as t};

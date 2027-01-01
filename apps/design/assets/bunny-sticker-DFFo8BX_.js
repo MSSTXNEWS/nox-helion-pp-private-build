@@ -1,0 +1,1 @@
+var e=new URL(`bunny-sticker-CYkUEx9U.webp`,import.meta.url).href;export{e as t};

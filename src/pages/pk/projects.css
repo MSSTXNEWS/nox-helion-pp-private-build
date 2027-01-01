@@ -1,0 +1,10 @@
+.pk-prj { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; margin: 14px 0; }
+@media (max-width: 1100px) { .pk-prj { grid-template-columns: 1fr; } }
+.pk-prj > section { min-width: 0; }
+.pk-prj h2 { font-size: 16px; }
+.pk-prj .tabulator, .pk-prj .tabulator .tabulator-header, .pk-prj .tabulator .tabulator-header .tabulator-col, .pk-prj .tabulator .tabulator-tableholder, .pk-prj .tabulator-row, .pk-prj .tabulator-row.tabulator-row-even { background: rgb(18 13 10 / .5); color: #ecdcc0; border-color: rgb(214 170 110 / .18); }
+.pk-prj .tabulator-row:hover { background: rgb(134 50 26 / .5) !important; cursor: pointer; }
+.pk-prj .tabulator-row .tabulator-cell { border-color: rgb(214 170 110 / .12); }
+.pk-dim { color: #a8947a; font-size: 12px; }
+.pk-prj .fc { font-size: 12px; --fc-border-color: rgb(214 170 110 / .18); --fc-page-bg-color: transparent; --fc-today-bg-color: rgb(224 160 74 / .18); --fc-event-bg-color: #86321a; --fc-event-border-color: #e0a04a; --fc-button-bg-color: #2a1e16; --fc-button-border-color: rgb(214 170 110 / .3); --fc-button-hover-bg-color: #86321a; --fc-button-hover-border-color: #e0a04a; --fc-button-active-bg-color: #a9661f; --fc-button-active-border-color: #e0a04a; }
+.pk-prj .fc-toolbar-title { font-size: 14px; text-transform: uppercase; letter-spacing: .12em; }

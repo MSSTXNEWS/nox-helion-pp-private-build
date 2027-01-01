@@ -95,10 +95,16 @@ async function settings(alive) {
   await new Promise((ok) => setTimeout(ok, 350)); if (!alive()) return;
   const page = orbit.parentElement, secs = [...page.querySelectorAll(':scope > .ref-orbit > section, :scope > section')];
   if (secs.length < 3) return;
-  const nav = H(`<nav class="tz-setnav" id="tzSet" aria-label="Разделы настроек">${secs.map((s, i) => `<button type="button" data-i="${i}">${icon(SET_IC[i % SET_IC.length], 40)}<b>${esc(s.querySelector('h2')?.textContent || 'Раздел ' + (i + 1))}</b></button>`).join('')}</nav>`);
+  /* именованные группы разделов; на плитке — текущее значение из самого раздела (живые плитки) */
+  const GROUPS = [['Внешний вид', /миров|Оформление|цветов|материалов|атмосфер|Слой FX/i], ['Работа и скорость', /Качество|Звук|Живой канал|Рабочее место/i], ['Приложение и данные', /./]];
+  const title = (x) => x.querySelector('h2')?.textContent || 'Раздел', grp = secs.map((x) => GROUPS.findIndex(([, re]) => re.test(title(x))));
+  const btn = (x, i) => `<button type="button" data-i="${i}">${icon(SET_IC[i % SET_IC.length], 40)}<b>${esc(title(x))}</b><small></small></button>`;
+  const nav = H(`<nav class="tz-setnav" id="tzSet" aria-label="Разделы настроек">${GROUPS.map(([g], k) => `<h4 class="tz-grp">${g}</h4>` + secs.map((x, i) => (grp[i] === k ? btn(x, i) : '')).join('')).join('')}</nav>`);
+  const live = () => nav.querySelectorAll('button[data-i]').forEach((b) => { const x = secs[+b.dataset.i], on = x.querySelector('.tile[aria-pressed="true"] b'); b.querySelector('small').textContent = on ? on.textContent.trim() : /PWA/.test(title(x)) ? (navigator.onLine ? 'в сети' : 'без сети') : ''; });
+  live(); nav.style.setProperty('grid-auto-rows', 'min-content', 'important'); document.addEventListener('nox:style', live); page.addEventListener('click', () => setTimeout(live, 80));
   const wrap = H('<div class="tz-set"><div class="tz-setb"><button type="button" class="tz-back">← Разделы</button></div></div>'), body = wrap.querySelector('.tz-setb');
   wrap.prepend(nav); orbit.before(wrap); secs.forEach((s) => body.append(s)); orbit.remove();
-  const show = (i, open) => { secs.forEach((s, k) => { s.hidden = k !== i; }); nav.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === i))); wrap.dataset.open = open ? '1' : ''; save('nox.set.sec', i); };
+  const show = (i, open) => { secs.forEach((s, k) => { s.hidden = k !== i; }); nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(+b.dataset.i === i))); wrap.dataset.open = open ? '1' : ''; save('nox.set.sec', i); };
   const start = Math.max(0, secs.findIndex((s) => s.querySelector('#hSch')));
   show(Math.min(secs.length - 1, J('nox.set.sec', start)), false);
   nav.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { show(+b.dataset.i, true); if (matchMedia('(max-width:760px)').matches) wrap.scrollIntoView(); } });
@@ -189,7 +195,22 @@ async function notes(alive) {
   bar.addEventListener('click', (e) => { const t = e.target.closest('[role=tab]'); if (!t || t === btn || pane.hidden) return; pane.hidden = true; btn.dataset.v = ''; btn.setAttribute('aria-selected', 'false'); was?.forEach(([n, h]) => { n.hidden = h; }); const inbox = t.id === 'ntTabI'; const pn = view().querySelector('#ntPaneN'), pi = view().querySelector('#ntPaneI'); if (pn) pn.hidden = inbox; if (pi) pi.hidden = !inbox; t.dataset.v = 'brand'; t.setAttribute('aria-selected', 'true'); });
 }
 
-/* ---------- PG16: проекты — этапы на диаграмме Ганта ---------- */
+/* ---------- PG16: проекты — этапы на диаграмме Ганта (готовый DHTMLX Gantt, MIT; здесь только адаптер) ---------- */
+const DAY = 864e5, iso = (d) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+let ganttWired = false, ganttRedraw = null;
+function ganttShow(box, S, redraw) {
+  const g = window.gantt; ganttRedraw = redraw;
+  box.style.height = Math.min(520, 96 + S.length * 34) + 'px';
+  if (!ganttWired) {
+    ganttWired = true; g.setSkin?.('dark'); g.i18n.setLocale('ru');
+    Object.assign(g.config, { date_format: '%Y-%m-%d', drag_links: false, details_on_dblclick: false, columns: [{ name: 'text', label: 'Этап', width: 230, tree: true }, { name: 'start_date', label: 'Начало', align: 'center', width: 96 }, { name: 'duration', label: 'Дней', align: 'center', width: 56 }] });
+    /* перетаскивание и прогресс сразу сохраняются в тот же список этапов этого браузера */
+    g.attachEvent('onAfterTaskDrag', (id) => { const t = g.getTask(id); save('nox.gantt', list('nox.gantt').map((s) => (s.id === String(id) ? { ...s, start: iso(t.start_date), end: iso(new Date(+t.end_date - DAY)), progress: Math.round((t.progress || 0) * 100) } : s))); ganttRedraw(); });
+  }
+  box.style.setProperty('--dhx-gantt-task-background', '#a9661f');
+  g.init(box); g.clearAll();
+  g.parse({ data: S.map((s) => ({ id: s.id, text: `${s.project}: ${s.name}`, start_date: s.start, end_date: iso(new Date(+new Date(s.end + 'T00:00') + DAY)), progress: (s.progress || 0) / 100 })) });
+}
 async function projects(alive) {
   const add = await waitFor('#pAdd', alive); if (!add) return;
   const cb = view().querySelector('.cb'), { mdb } = await mem();
@@ -203,11 +224,11 @@ async function projects(alive) {
     const draw = async () => {
       const S = list('nox.gantt').filter((s) => ps.some((p) => p.name === s.project)), box = node.querySelector('.tz-gantt');
       node.querySelector('ul').innerHTML = S.map((s) => `<li>${esc(s.project)} · ${esc(s.name)} · ${s.start} — ${s.end} · ${s.progress || 0}% <button type="button" data-step="${s.id}">+25%</button> <button type="button" data-del="${s.id}">Удалить</button></li>`).join('');
-      box.innerHTML = ''; if (!S.length) { msg.textContent = 'Этапов нет. Даты вводите вы — ничего не додумывается.'; return; }
+      if (!S.length) { window.gantt?.clearAll(); box.innerHTML = ''; box.style.height = ''; msg.textContent = 'Этапов нет. Даты вводите вы — ничего не додумывается.'; return; }
       msg.textContent = '';
-      if (!document.getElementById('tz-gcss')) document.head.append(H('<link id="tz-gcss" rel="stylesheet" href="./vendor/gantt/frappe-gantt.css">'));
-      await loadScript('./vendor/gantt/frappe-gantt.umd.js'); if (!box.isConnected) return;
-      new window.Gantt(box, S.map((s) => ({ id: s.id, name: `${s.project}: ${s.name}`, start: s.start, end: s.end, progress: s.progress || 0 })), { view_mode: 'Day', readonly: true, language: 'ru', infinite_padding: false });
+      if (!document.getElementById('tz-gcss')) document.head.append(H('<link id="tz-gcss" rel="stylesheet" href="./vendor/dhtmlx-gantt/dhtmlxgantt.css">'));
+      await loadScript('./vendor/dhtmlx-gantt/dhtmlxgantt.js'); if (!box.isConnected) return;
+      ganttShow(box, S, draw);
     };
     node.addEventListener('click', (e) => { const d = e.target.closest('[data-del]'), st = e.target.closest('[data-step]'), a = e.target.closest('[data-add]'); let S = list('nox.gantt');
       if (a) { if (!sel.value) return (msg.textContent = 'Сначала создайте проект.'); if (!name.value.trim()) { name.focus(); return (msg.textContent = 'Введите название этапа.'); } if (!from.value || !to.value || to.value < from.value) return (msg.textContent = 'Конец не может быть раньше начала.'); S.push({ id: 's' + Date.now().toString(36), project: sel.value, name: name.value.trim(), start: from.value, end: to.value, progress: 0 }); name.value = ''; }

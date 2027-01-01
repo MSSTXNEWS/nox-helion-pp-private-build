@@ -1,0 +1,1 @@
+var e=new URL(`salesforce-DE5S9gJJ.svg`,import.meta.url).href;export{e as default};

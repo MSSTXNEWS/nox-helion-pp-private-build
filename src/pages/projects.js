@@ -22,9 +22,10 @@ export async function mount(el) {
       <div class="d-flex gap-2 mb-3 flex-wrap"><input class="form-control" style="max-width:340px" id="pN" placeholder="Название нового проекта" aria-label="Название проекта"><button class="btn btn-primary" id="pAdd">Создать проект</button></div>
       ${ps.length ? tb.grid(ps.map((p) => tb.card(p.name, `обновлён ${fmtT(p.updatedAt)}`, `${COVER}<p class="small text-secondary">${esc((p.instructions || 'инструкций нет').slice(0, 140))}</p><div class="small">диалогов: <b>${th.filter((t) => t.project === p.name).length}</b> · файлов: <b>${(p.files || []).length}</b></div><div class="btn-list mt-2"><button class="btn btn-sm btn-primary" data-open="${p.id}">Открыть</button></div>`))) : tb.empty('Проектов пока нет', 'Создайте проект выше. Серверная память проекта — HOLD (нет эндпоинта); сейчас всё хранится только в этом браузере.')}
       <p class="small text-secondary mt-3">Память проекта на сервере: нет данных.</p></div></div>`;
+    (await import('./pk/projects.js')).mount(cb.querySelector('.page-body .container-xl'), ps, th);
   }
   async function detail(id) {
-    const p = await mdb.projects.get(id); if (!p) { cur = null; return list(); } cur = id;
+    const p = await mdb.projects.get(id); if (!p) { cur = null; return list(); } cur = id; (await import('./pk/projects.js')).drop();
     if ((p.files || []).some((f) => !f.sha)) { p.files = await Promise.all(p.files.map(async (f) => (f.sha ? f : { ...f, sha: await hashOf(f.blob) }))); await mdb.projects.update(id, { files: p.files }); }
     const th = LSj('nox.chat.threads', []), mine = th.filter((t) => t.project === p.name), free = th.filter((t) => t.project !== p.name && t.title !== 'Новый диалог').slice(0, 60);
     const files = (p.files || []).map((f, i) => `<li class="list-group-item d-flex align-items-center"><span class="text-truncate">${esc(f.name)}</span><span class="mono small text-secondary ms-2" title="SHA-256 (локально)">${esc((f.sha || 'н/д').slice(0, 12))}</span><span class="ms-auto small text-secondary">${fmtBytes(f.size)}</span><button class="btn btn-sm ms-2" data-fdl="${i}">скачать</button><button class="btn btn-sm btn-outline-danger ms-1" data-fdel="${i}" aria-label="Убрать файл">×</button></li>`).join('');
@@ -53,5 +54,5 @@ export async function mount(el) {
     if (e.target.id === 'pL' && e.target.value) { const p = await mdb.projects.get(cur), id = e.target.value; const t = LSj('nox.chat.threads', []); t.forEach((x) => { if (x.id === id) x.project = p.name; }); LSw('nox.chat.threads', t); detail(cur); }
     if (e.target.id === 'pF') { const p = await mdb.projects.get(cur), add = await Promise.all([...e.target.files].filter((f) => f.size <= MAXF).map(async (f) => ({ name: f.name, size: f.size, blob: f, sha: await hashOf(f) }))), big = e.target.files.length - add.length; await mdb.projects.update(cur, { files: [...(p.files || []), ...add], updatedAt: Date.now() }); await detail(cur); if (big) cb.querySelector('.card-body')?.insertAdjacentHTML('afterbegin', `<div class="alert alert-warning py-1">Отклонено файлов больше ${fmtBytes(MAXF)}: ${big}</div>`); }
   });
-  list(); return () => ac.abort();
+  list(); return () => { ac.abort(); import('./pk/projects.js').then((m) => m.drop()); };
 }

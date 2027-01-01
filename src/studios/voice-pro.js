@@ -64,4 +64,5 @@ export async function voice(b, sig) {
   $('#vxSpk').addEventListener('change', (e) => { cfg.spk = e.target.value; sv(); drawDev(); drawClips(); }, { signal: sig });
   sig.addEventListener('abort', () => { rec = null; close(); urls.forEach((u) => URL.revokeObjectURL(u)); });
   load(); drawClips();
+  import('./voice-nx.js').then((m) => !sig.aborted && m.decorate({ b, sig, root: W.root, redraw: drawClips, cid: CID })).catch((e) => console.warn('голос: оформление студии не подключилось', e));
 }

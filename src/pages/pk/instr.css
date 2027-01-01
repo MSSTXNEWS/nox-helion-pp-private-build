@@ -1,0 +1,14 @@
+/* NOX · настоящие графики внутри приборных композиций */
+#view .r2 .r2-m.pk-live { position: relative; display: flex; flex-direction: column; }
+#view .r2 .pk-live > svg.r2-s { position: absolute; inset: 24px 4px 4px; width: calc(100% - 8px); height: calc(100% - 28px); opacity: .16; pointer-events: none; }
+#view .r2 .pk-live.pk-has > svg.r2-s { display: none; }
+#view .r2 .pk-peaks { position: relative; flex: 1; min-height: 90px; min-width: 0; }
+.pk-peaks .u-legend { font-size: 11px; color: #a8947a; }
+.pk-nodata { position: absolute; inset: 0; margin: auto; height: max-content; text-align: center; color: #e8cf9e; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+.pk-rings { position: absolute; pointer-events: none; }
+#view .r2 .r2-C { position: relative; }
+.pk-legend { position: absolute; left: 8px; bottom: 44px; margin: 0; font-size: 11px; color: #a8947a; z-index: 2; }
+.pk-legend div { display: flex; align-items: center; gap: 6px; }
+.pk-legend i { width: 14px; height: 3px; background: var(--c); }
+.pk-legend dt, .pk-legend dd { margin: 0; }
+.pk-legend dd { color: #ecdcc0; margin-left: auto; padding-left: 8px; }

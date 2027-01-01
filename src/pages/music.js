@@ -15,8 +15,9 @@ import { WaveSurfer, RegionsPlugin, TimelinePlugin, SpectrogramPlugin } from '..
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const tok = (v, a = 1) => { const p = document.createElement('i'); document.body.append(p); p.style.color = v; const [r, g, b] = cssRgb(getComputedStyle(p).color); p.remove(); return `rgba(${r * 255 | 0},${g * 255 | 0},${b * 255 | 0},${a})`; };
 export async function mount(el) {
-  secR(el);
-  const W = await workspace(el, { title: 'Музыка', badges: '<nox-state status="LIVE" label="локально" reason="файлы только в этом браузере (IndexedDB), на сервер не уходят. Серверная библиотека, генерация и стемы (NOX_MUSIC :8102) — HOLD, ниже в блоке «Ждут сервер»" source="Dexie · WaveSurfer" compact></nox-state>',
+  const pc = matchMedia('(min-width: 900px)').matches;
+  if (!pc) secR(el);
+  const W = pc ? (await import('./pk/music.js')).musicFrame(el) : await workspace(el, { title: 'Музыка', badges: '<nox-state status="LIVE" label="локально" reason="файлы только в этом браузере (IndexedDB), на сервер не уходят. Серверная библиотека, генерация и стемы (NOX_MUSIC :8102) — HOLD, ниже в блоке «Ждут сервер»" source="Dexie · WaveSurfer" compact></nox-state>',
     sideTitle: 'Плейлист', side: `<div class="ws-bar" style="margin-bottom:8px"><wa-button id="msAdd" size="s" variant="brand"><span slot="start">${icon('plus', 14)}</span>Файлы</wa-button><input id="msFile" type="file" accept="audio/*" multiple hidden></div><div id="msPl" class="at-voc" style="margin:0 0 8px"></div><div id="msL" class="wow-list"></div>`,
     canvas: `<h2 id="msT" class="ws-t" style="font-size:15px;letter-spacing:.04em;text-transform:none;color:var(--e-rim)">Трек не выбран</h2><div id="msW" class="ms-wave" aria-label="Волна трека"></div><div id="msSp" class="ms-spec" hidden></div><div id="msV" class="ms-viz px-bars" role="img" aria-label="Анализатор спектра (только от реального звука)"></div><p id="msM" class="font-mono ws-note" role="status"></p>`,
     inspTitle: 'Плеер', insp: `<div class="ws-bar"><wa-button id="msPv" size="s" appearance="outlined" aria-label="Предыдущий">⏮</wa-button><wa-button id="msPlay" variant="brand" disabled>Играть</wa-button><wa-button id="msNx" size="s" appearance="outlined" aria-label="Следующий">⏭</wa-button><wa-button id="msB" size="s" appearance="outlined" disabled>−10 с</wa-button><wa-button id="msF" size="s" appearance="outlined" disabled>+10 с</wa-button></div><span id="msTm" class="font-mono ws-note">0:00 / 0:00</span>`  });
@@ -27,6 +28,8 @@ export async function mount(el) {
   const mkWs = () => WaveSurfer.create({ container: $('#msW'), height: 110, waveColor: tok('var(--nox-text-dim)', .7), progressColor: tok('var(--nox-accent)'), cursorColor: tok('var(--nox-accent-2)'), barWidth: 2, barGap: 1, barRadius: 2, normalize: true, dragToSeek: true, plugins: [regions, timeline] });
   let pl = '', ws = mkWs(), cur = null, loopR = null, spec = null, actx = null, an = null, raf = 0, srcNode = null; const msg = (t) => ($('#msM').textContent = t);
   const P = musicPro({ el, $, ac, ws, regions, db, fmt, msg, insp: W.insp, cur: () => cur, getLoop: () => loopR, play: (id) => play(id), next: (d) => next(d), list: () => list(), sorted: (A) => sorted(A), pl: () => pl, setPl: (n) => { pl = n; } });
+  if (pc) { el.querySelector('.px-pro')?.classList.add('pk-p'); (await import('./pk/pk.js')).glass(el); }
+  const untilt = await (await import('../studios/media-fx.js')).tilt(el, '#msPl button, .px-cv0');
   regions.enableDragSelection({ color: tok('var(--nox-accent)', .25) });
   regions.on('region-created', (r) => { regions.getRegions().forEach((x) => x !== r && x.remove()); loopR = r; msg(`петля ${fmt(r.start)}–${fmt(r.end)}`); });
   regions.on('region-out', (r) => { if ($('#msLoop').checked && r === loopR) r.play(); });
@@ -62,5 +65,5 @@ export async function mount(el) {
   function viz() { P.viz(); }
   let dead = false; const off = () => { if (dead) return; ws.setOptions({ waveColor: tok('var(--nox-text-dim)', .7), progressColor: tok('var(--nox-accent)'), cursorColor: tok('var(--nox-accent-2)') }); }; onWorld(off);
   const L = await list(); if (L.length) { const t0 = L.find((t) => t.id === window.noxMini?.track?.id) || L[0]; cur = t0; P.onTrack(t0); $('#msT').textContent = t0.title; try { await ws.loadBlob(t0.blob); } catch (e) { msg('FAIL: ' + e.message); } list(); }
-  return () => { try { if (cur) document.dispatchEvent(new CustomEvent('nox:music:handoff', { detail: { id: cur.id, time: ws.getCurrentTime(), playing: ws.isPlaying() } })); } catch { /* */ } dc.forEach((f) => f()); mon(); dead = true; ac.abort(); P.destroy(); try { ws.destroy(); } catch { /* */ } };
+  return () => { try { if (cur) document.dispatchEvent(new CustomEvent('nox:music:handoff', { detail: { id: cur.id, time: ws.getCurrentTime(), playing: ws.isPlaying() } })); } catch { /* */ } dc.forEach((f) => f()); mon(); dead = true; untilt(); ac.abort(); P.destroy(); try { ws.destroy(); } catch { /* */ } };
 }

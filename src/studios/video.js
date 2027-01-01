@@ -25,6 +25,7 @@ export async function mount(el) {
       <nox-state status="HOLD" label="MP4 / быстрый рендер / покадровая точность" reason="нужен ffmpeg.wasm — новый vendor (≈30 МБ, LGPL/GPL), не добавлен без согласования; текущий экспорт идёт в реальном времени в WebM" source="vendor" compact></nox-state>
       ${canRec ? '' : '<nox-state status="HOLD" label="Экспорт" reason="в этом браузере нет MediaRecorder/captureStream" compact></nox-state>'}` });
   bindBack(W.root, 'video');
+  if (matchMedia('(min-width: 900px)').matches) W.root.style.paddingBottom = '64px'; /* нижняя лента рамки не закрывает панели */
   const $ = (s) => el.querySelector(s), ac = new AbortController(), sig = ac.signal, on = (n, e, f) => n?.addEventListener(e, f, { signal: sig }), msg = (t) => { $('#vdMsg').textContent = t; };
   const clips = [], titles = [], CG = { br: 1, co: 1, sa: 1 }; let trD = 0, sel = -1, id = 0, stop = false, busy = false; const v = $('#vdV');
   const cur = () => clips[sel];

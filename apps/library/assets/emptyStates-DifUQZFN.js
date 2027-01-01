@@ -1,0 +1,1 @@
+var e={"404-subtitle":`Strona, której szukasz, nie istnieje`,"404-title":`Nie znaleziono strony`};export{e as default};

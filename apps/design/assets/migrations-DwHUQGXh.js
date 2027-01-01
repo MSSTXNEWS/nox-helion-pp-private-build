@@ -1,0 +1,1 @@
+export{r as migrateDocument}from"./migrations-DATWwYqI.js";

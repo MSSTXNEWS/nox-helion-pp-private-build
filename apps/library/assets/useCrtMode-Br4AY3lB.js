@@ -1,0 +1,1 @@
+import{$t as e,it as t}from"./index-C2yywDRb.js";import{gt as n}from"./lib-BeB762X6.js";var r=t(`settings.v2.crtMode`,!1),{enabled:i,toggle:a}=n(),o=e({get:()=>r.value&&!i.value,set:e=>{r.value=e,e&&i.value&&a()}});function s(){function e(){return o.value=!o.value,o.value}return{enabled:o,toggle:e}}export{s as t};

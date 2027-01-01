@@ -107,7 +107,11 @@
 <link rel="stylesheet" href="./src/alive/alive.css">
 <script type="module" src="./src/alive/alive.js"></script>
 <script type="module" src="./src/app/app.js"></script>
+<link rel="stylesheet" href="./src/dock21.css">
+<script type="module" src="./src/dock21.js"></script>
+<script type="module" src="./src/fx/index.js"></script>
 <script src="./vendor/core/themes.js"></script>
 <script src="./vendor/core/m-core.js"></script>
+<script>addEventListener("hashchange",()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.getElementById("view")?.animate([{opacity:0},{opacity:1}],{duration:420,easing:"ease-out"})})</script>
 </body>
 </html>

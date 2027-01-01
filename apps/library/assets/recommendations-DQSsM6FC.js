@@ -1,0 +1,1 @@
+var e=`Varför detta rekommenderades`,t={"because-you-played":`Eftersom du spelade {0}`,"for-you":`Rekommenderat för dig`,"reason-decade":`{0}-talet`,"reason-igdb":`Liknande på IGDB`,"reason-top-rated":`Högt betygsatta`,"similar-games":`Liknande spel`,why:e};export{t as default,e as why};

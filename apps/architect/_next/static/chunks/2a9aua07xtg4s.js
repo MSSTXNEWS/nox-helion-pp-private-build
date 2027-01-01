@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,689565,a=>{"use strict";a.i(958123);var b=a.i(707424),c=a.i(147924),d=a.i(374499);a.s(["default",0,function(){return(0,c.useEffect)(()=>(0,d.D)("planting",b.l),[]),null}])}]);

@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dl_DZoUm.js";import{t}from"./react-Diaw48yM.js";var n=e(t(),1);function r(e){let t=n.useRef(e);return n.useLayoutEffect(()=>{t.current=e}),t}export{r as t};

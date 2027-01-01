@@ -1,0 +1,1 @@
+import{fn as e}from"./index-C2yywDRb.js";var t=1;function n(){let n=e(`emitter`);return function(e){return new Promise(r=>{if(!n){r(!1);return}let i=t++,a=e=>{e.id===i&&(n.off(`confirmResolved`,a),r(e.confirmed))};n.on(`confirmResolved`,a),n.emit(`showConfirm`,{id:i,...e})})}}export{n as t};

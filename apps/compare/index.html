@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../page.css"><title>Сравнение</title><link rel="stylesheet" href="../../vendor/diff2html/diff2html.min.css"><link rel="stylesheet" href="../../src/fill/r33_3.css"></head><body class="nx-fill nx-p-compare">
 <h1>Сравнение двух текстов</h1>
-<div class="row"><div class="box"><h2>Первый ответ или версия</h2><textarea id="a" placeholder="Вставьте первый текст"></textarea></div><div class="box"><h2>Второй ответ или версия</h2><textarea id="b" placeholder="Вставьте второй текст"></textarea></div></div>
+<div class="row"><div class="box"><h2>Первый ответ или версия</h2><p><input type="file" data-for="a" accept=".txt,.md,.csv,.json,.html,.js,.py,text/*" aria-label="Открыть первый документ"></p><textarea id="a" placeholder="Вставьте первый текст"></textarea></div><div class="box"><h2>Второй ответ или версия</h2><p><input type="file" data-for="b" accept=".txt,.md,.csv,.json,.html,.js,.py,text/*" aria-label="Открыть второй документ"></p><textarea id="b" placeholder="Вставьте второй текст"></textarea></div></div>
 <div class="box"><div id="out" class="muted">Расхождения появятся здесь.</div></div>
 <script src="../../vendor/diff/diff.min.js"></script><script src="../../vendor/diff2html/diff2html.min.js"></script>
 <script>
@@ -11,4 +11,5 @@ var p=Diff.createTwoFilesPatch('Текст','Текст',a.value+'\n',b.value+'\
 out.innerHTML=Diff2Html.html(p,{drawFileList:false,matching:'words',diffStyle:'word',outputFormat:innerWidth>760?'side-by-side':'line-by-line'});
 var h=out.querySelector('.d2h-file-header');if(h)h.remove()}
 a.oninput=b.oninput=draw;
+document.querySelectorAll('[data-for]').forEach(function(f){f.onchange=function(){var x=f.files[0];if(!x)return;if(x.size>2097152){out.textContent='Файл больше 2 МБ.';return}x.text().then(function(t){document.getElementById(f.dataset.for).value=t.replace(/\r/g,'');draw()})}});
 </script><link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-art.css"><script type="module" src="../../src/fill/r33_3.js"></script></body></html>

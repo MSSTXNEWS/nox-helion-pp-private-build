@@ -35,7 +35,7 @@ button,.button,.block .content button{border-color:rgba(222,170,110,.28)}
 .nx-brush canvas{display:block;margin:0 8px 8px;background:#5b544d}
 .nx-brush.min>div,.nx-brush.min canvas{display:none}
 @media(max-width:999px){.nx-brush{display:none}}
-.sidebar_right .history{display:none!important}
+.sidebar_right .history .content{max-height:150px;overflow:auto}
 .sidebar_right .layers,.sidebar_right .layers .content,.sidebar_right .layers_list,#layers_base{max-height:none!important;height:auto}
 #layers_base .layers_list,#layers{max-height:none!important}
 /* живой свет над холстом (только экран) */
@@ -58,3 +58,13 @@ button,.button,.block .content button{border-color:rgba(222,170,110,.28)}
   .popup tr td{padding-block:6px}
   .popup .close{min-width:44px;min-height:44px}
 }
+
+/* стеклянные панели поверх резкого пейзажа (общее правило проекта); холст и инструменты miniPaint не меняются */
+html{background:#0b0807 url("../../vendor/pics/studio.webp") center/cover fixed!important}
+body,.wrapper{background:transparent!important}
+.sidebar_left,.sidebar_right,.submenu,.status_bar,#main_menu{background-color:rgba(20,15,12,.66)!important}
+.sidebar_right .block,.sidebar_right .block .content{background-color:transparent!important}
+.sidebar_right .block{box-shadow:inset 0 0 0 1px rgba(255,220,170,.18);margin-bottom:4px}
+.middle_area,.main_wrapper{background-color:transparent!important}
+.submenu .logo{display:none!important}
+.status_bar .fps,#status_bar [class*="fps"],#status_bar [id*="fps"]{display:none!important}

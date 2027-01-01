@@ -1,0 +1,1 @@
+import{i as e}from"./catalog-gPollW6b.js";import{a as t}from"./client-BcnlYukp.js";function n(n,r=`Please try again.`){return t(n)?n.isNetwork?e(`You seem to be offline.`):e(n.message):e(r)}export{n as t};

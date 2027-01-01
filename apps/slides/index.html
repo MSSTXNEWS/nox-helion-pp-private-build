@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <script>try{localStorage.getItem("ls:theme")||localStorage.setItem("ls:theme","dark")}catch(e){}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Редактор презентаций NOX" />
+    <meta name="theme-color" content="#15161a" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="NOX Слайды" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>NOX Слайды</title>
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      try {
+        var t = localStorage.getItem('ls:theme');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-DrUbm0TP.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Dd_uD5pT.js">
+    <link rel="modulepreload" crossorigin href="./assets/warps-C07qihDQ.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-RxGFhF5D.css">
+  </head>
+  <body>
+    <div id="app" aria-busy="true">
+      <div class="boot-splash" role="status">
+        <img src="./favicon.svg" width="56" height="56" alt="" /><span>NOX Слайды</span>
+      </div>
+    </div>
+    <noscript>Нужен JavaScript.</noscript>
+  </body>
+</html>

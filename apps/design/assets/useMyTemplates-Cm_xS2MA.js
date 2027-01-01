@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dl_DZoUm.js";import{t}from"./react-Diaw48yM.js";import{a as n,l as r,r as i}from"./myTemplates-CI-zhwyW.js";import{t as a}from"./storage-BRGuXoY9.js";var o=e(t(),1);function s(e){let t=o.useSyncExternalStore(r,()=>a(i(e)),()=>null);return o.useMemo(()=>n(t),[t])}export{s as t};

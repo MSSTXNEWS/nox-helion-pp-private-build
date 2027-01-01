@@ -1,0 +1,1 @@
+import{Kn as e,Vn as t}from"./index-C2yywDRb.js";function n(){let n=e(!0);return t(()=>{n.value=!1}),n}export{n as t};

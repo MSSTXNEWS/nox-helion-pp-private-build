@@ -1,0 +1,19 @@
+/* Общий слой «прозрачные стеклянные плашки» (ref01/02/06/14/20). Без blur.
+   Использование: class="gl" data-augmented-ui="tl-clip br-clip border".
+   В Shadow DOM подключать: @import этого файла и /vendor/augmented-ui/augmented-ui.min.css */
+.gl{
+  --aug-tl:14px;--aug-br:14px;--aug-tr:14px;--aug-bl:14px;
+  --aug-border-all:1px;
+  --aug-border-bg:linear-gradient(135deg,rgba(255,226,180,.62),rgba(255,210,150,.10) 38%,rgba(255,210,150,.06) 68%,rgba(232,150,70,.48));
+  position:relative;
+  background:
+    linear-gradient(118deg,rgba(255,244,224,.11),rgba(255,244,224,.025) 26%,transparent 42%),
+    linear-gradient(180deg,rgba(20,15,12,.34),rgba(10,8,7,.52));
+  box-shadow:inset 0 1px 0 rgba(255,240,214,.16);
+  color:#f1e4d0;
+  text-shadow:0 1px 2px rgba(0,0,0,.85);
+  transition:background-color .2s,transform .2s;
+}
+.gl:not([data-augmented-ui]){border:1px solid rgba(255,220,170,.24);border-radius:12px}
+.gl-hot:hover,.gl-hot:focus-visible{background-color:rgba(232,150,70,.16);transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.gl{transition:none}}

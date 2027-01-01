@@ -1,0 +1,1 @@
+import{$n as e,K as t,W as n,Xn as r,cn as i,rn as a,xn as o}from"./index-C2yywDRb.js";var s=[`src`,`alt`],c=n(i({__name:`RommLogo`,props:{variant:{default:`logo`},width:{},alt:{default:`RomM`}},setup(n){return(i,c)=>(o(),a(`img`,{class:`romm-logo`,src:r(t)[n.variant],alt:n.alt,style:e({width:`${n.width}px`})},null,12,s))}}),[[`__scopeId`,`data-v-d4ba7b8d`]]);export{c as t};

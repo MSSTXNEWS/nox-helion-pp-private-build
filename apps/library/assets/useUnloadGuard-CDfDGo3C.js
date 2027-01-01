@@ -1,0 +1,1 @@
+import{Yn as e,yt as t}from"./index-C2yywDRb.js";function n(n){typeof window<`u`&&t(window,`beforeunload`,t=>{e(n)&&(t.preventDefault(),t.returnValue=``)})}export{n as t};

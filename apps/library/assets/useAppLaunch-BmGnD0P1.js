@@ -1,0 +1,1 @@
+import{it as e}from"./index-C2yywDRb.js";var t=e(`settings.appLaunch`,!1);function n(){return{enabled:t}}function r(e){return`romm://play/${e}`}export{n,r as t};

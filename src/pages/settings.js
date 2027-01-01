@@ -12,9 +12,35 @@ import { esc } from '../lib/db.js';
 const LS = { g: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, s: (k, v) => { try { v === '' ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* нет хранилища */ } } };
 const HUES = { gold: 76, copper: 42, glacier: 82, ion: 32, amethyst: 303, platinum: 80 };
 const QUALITY = [['auto', 'АВТО', 'по GPU + адаптивный бюджет FPS'], ['eco', 'ECO', '½ разрешения, 30 к/с, без частиц'], ['on', 'BALANCED', 'DPR ≤ 1.5, частицы'], ['high', 'MAX', 'DPR ≤ 2, bloom (postprocessing)']];
+/* регуляторы Tweakpane (готовый vendor/tweakpane, MIT) — тонкий адаптер: выбор в панели нажимает ту же плитку, что и рукой,
+   поэтому проверка совместимости и сохранение остаются в одном месте */
+async function regulators(el) {
+  const home = el.querySelector('#hSch')?.closest('section'); if (!home) return null;
+  const { Pane } = await import('../../vendor/tweakpane/tweakpane.js'); if (!home.isConnected) return null;
+  const box = document.createElement('div'); box.className = 'set-tp'; home.querySelector('h2').after(box);
+  const pane = new Pane({ container: box }), state = {};
+  const list = (key, label, sel, attr) => {
+    const btns = () => [...el.querySelectorAll(`${sel} [data-${attr}]`)], cur = () => btns().find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset[attr] ?? '';
+    state[key] = cur();
+    pane.addBinding(state, key, { label, options: btns().map((b) => ({ text: (b.querySelector('b')?.textContent || b.textContent).trim(), value: b.dataset[attr] })) })
+      .on('change', (e) => { if (e.value !== cur()) btns().find((b) => b.dataset[attr] === e.value)?.click(); });
+    return () => { state[key] = cur(); };
+  };
+  const flag = (key, label, sel) => {
+    const sw = el.querySelector(sel); state[key] = sw.hasAttribute('checked') || !!sw.checked;
+    pane.addBinding(state, key, { label }).on('change', (e) => { if (!!sw.checked === e.value) return; sw.checked = e.value; sw.dispatchEvent(new Event('change', { bubbles: true })); });
+    return () => { state[key] = !!sw.checked; };
+  };
+  const syncs = [list('world', 'Мир', '#worlds', 'w'), list('scheme', 'Режим', '#schemes', 'sch'), list('color', 'Цвет', '#colors', 'c'), list('quality', 'Качество', '#quality', 'q'),
+    list('mat', 'Материал', '#mats', 'm'), list('atm', 'Атмосфера', '#atms', 'a'), list('layer', 'Слой FX', '#layers', 'l'), flag('reduce', 'Меньше движения', '#reduce'), flag('follow', 'За настроением', '#follow')];
+  const onTile = (e) => { if (e.target.closest('.tile, wa-switch') && !box.contains(e.target)) setTimeout(() => { syncs.forEach((f) => f()); pane.refresh(); }, 60); };
+  el.addEventListener('click', onTile);
+  return () => { el.removeEventListener('click', onTile); pane.dispose(); };
+}
 export function mount(el, { scene }) {
+  if (!document.getElementById('set-css')) { const l = document.createElement('link'); l.id = 'set-css'; l.rel = 'stylesheet'; l.href = new URL('./settings.css', import.meta.url).href; document.head.append(l); }
   const q = LS.g('nox.quality', 'auto');
-  el.innerHTML = `<div class="page"><div class="page-h"><h1>Миры и сцена</h1><nox-state id="sSc" label="Сцена"></nox-state></div>
+  el.innerHTML = `<div class="page"><div class="page-h"><h1>Настройки</h1><nox-state id="sSc" label="Сцена"></nox-state><a class="set-user" href="#/me" aria-label="Пользователь"><i aria-hidden="true">${esc((LS.g('nox.user.name', '') || 'Создатель')[0])}</i><span>${esc(LS.g('nox.user.name', '') || 'Создатель')}</span></a></div>
     <div class="ref-orbit"><section class="panel ro-core" aria-labelledby="hW"><h2 class="u-fs18" id="hW">5 миров</h2><p class="dim">Цвета, шрифт, формы, ритм — одни токены для сцены и интерфейса.</p><div class="ro-planet" aria-hidden="true"><i></i></div>
       <div class="tiles" id="worlds" role="group" aria-label="Миры">${WORLDS.map((w) => `<button type="button" class="tile" data-nox-world="${w.id}" data-w="${w.id}" aria-pressed="${w.id === getWorld()}"><span class="sw"></span><b>${w.name}</b><small>${w.note}</small></button>`).join('')}</div></section>
     <section class="panel ro-left" aria-labelledby="hSch"><h2 class="u-fs18" id="hSch">Оформление</h2><p class="dim">Фон, текст и акцент поверх любого мира. <b>По умолчанию — тёмная «Кино»</b>; светлая «Свет» и другие режимы выбираются здесь.</p>
@@ -114,5 +140,6 @@ export function mount(el, { scene }) {
   info(); const t = setInterval(info, 1500);
   const mood = () => { const m = getMood(); $('#sMood').apply({ status: m ? 'LIVE' : 'NA', reason: m ? '' : 'данных настроения нет — действует цвет мира', source: '/v7/state/mood_ui', ts: Date.now() }); };
   mood(); document.addEventListener('nox:mood', mood);
-  return () => { unLive(); clearInterval(t); document.removeEventListener('nox:mood', mood); document.removeEventListener('nox:style', paintStyle); document.removeEventListener('nox:installable', pwa); };
+  let offTp = null, gone = false; regulators(el).then((f) => { if (gone) f?.(); else offTp = f; }).catch((e) => console.warn('tweakpane', e));
+  return () => { gone = true; offTp?.(); unLive(); clearInterval(t); document.removeEventListener('nox:mood', mood); document.removeEventListener('nox:style', paintStyle); document.removeEventListener('nox:installable', pwa); };
 }

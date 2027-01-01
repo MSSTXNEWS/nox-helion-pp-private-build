@@ -48,6 +48,7 @@ export function chatAttach(el, chat, sig) {
   /* команды: расширяем меню слэша (экземпляр), исполняем в capture до отправки хода */
   const CM = [['/вспомни', 'Вспомнить из прошлых чатов (этот браузер)'], ['/хранилище', 'Экспорт / импорт всего NOX (zip)']]; const sl = chat.slashList.bind(chat); chat.slashList = () => [...sl(), ...CM];
   inp.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return; const v = inp.value.trim(); let m; if ((m = /^\/вспомни(?:\s+(.+))?$/i.exec(v))) { e.preventDefault(); e.stopImmediatePropagation(); if (m[1]) { inp.value = ''; inp.dispatchEvent(new Event('input')); doRecall(m[1]); } else toast('Напишите, что вспомнить: /вспомни тема'); } else if (/^\/хранилище$/i.test(v)) { e.preventDefault(); e.stopImmediatePropagation(); inp.value = ''; inp.dispatchEvent(new Event('input')); openStore(); } }, { capture: true, signal: sig });
+  import('./chat-canon.js').then((m) => m.canon(el, chat, sig)).catch((e) => console.warn('chat-canon', e));
   import('./art2.js').then((m) => m.art2(el, chat, sig)).catch((e) => console.warn('art2', e));
   setTimeout(() => syncIndex().catch(() => {}), 1500);
 }

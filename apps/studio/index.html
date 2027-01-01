@@ -1,5 +1,5 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Все студии</title><link rel="icon" href="../../icons/icon-192.png">
-<link rel="stylesheet" href="../page.css"><link rel="stylesheet" href="../../vendor/swiper/swiper-bundle.min.css"><link rel="stylesheet" href="studio.css">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><script>if(/^#UNV-\d\d$/.test(location.hash))location.replace('../../index.html#/p/'+location.hash.slice(1))</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Все студии</title><link rel="icon" href="../../icons/icon-192.png">
+<link rel="stylesheet" href="../page.css"><link rel="stylesheet" href="../../vendor/swiper/swiper-bundle.min.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="../../vendor/augmented-ui/augmented-ui.min.css"><link rel="stylesheet" href="../../src/glass.css">
 <style>
 body{--swiper-navigation-size:20px}
 .c{width:170px;aspect-ratio:2/3;border-radius:12px;background-size:cover;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#fff3df;overflow:hidden;box-shadow:0 6px 16px rgba(80,30,10,.25);transition:transform .15s}
@@ -23,19 +23,19 @@ body{--swiper-navigation-size:20px}
 <script src="../../config.runtime.js"></script><script src="reg.js"></script><script src="../../vendor/swiper/swiper-bundle.min.js"></script>
 <script type="module">
 import {SPEC} from './spec.js';
-import {mount,shell} from './tools.js';
+import {mount} from './tools.js';
 var app=document.getElementById('app'),PICS=['studio','writer','music','video','photo','code','docs','research','board','projects','consilium','memory','legal','training','translate','voice','notes','chat','home','dispatcher','studios'];
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function card(x){var i=REG.indexOf(x);return '<a class="swiper-slide c" href="#'+encodeURIComponent(x.c)+'" data-c="'+x.c+'" style="background-image:url(../../vendor/pics/'+PICS[i%PICS.length]+'.webp);background-position:'+['20%','50%','80%'][i%3]+' center"><b>'+esc(x.n)+'<small>'+x.c+'</small></b></a>'}
-function catalog(){delete document.body.dataset.pic;
+function catalog(){delete document.body.dataset.pic;document.body.style.removeProperty('--shot');
  app.innerHTML='<section class="hub"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><i class="beam" aria-hidden="true"></i><i class="sun" aria-hidden="true"></i><h1>Все студии и пространства</h1><nav class="hub-n" aria-label="Разделы реестра"></nav></section><input id="q" placeholder="Найти студию" aria-label="Найти студию"><div id="sh"></div>';
  var groups=[];REG.forEach(function(x){if(groups.indexOf(x.s)<0)groups.push(x.s)});
  var hn=app.querySelector('.hub-n'),n=groups.length;
  hn.style.gridTemplateColumns='repeat('+Math.min(n,6)+',minmax(0,1fr))';
  app.querySelector('.hub svg').innerHTML=groups.map(function(g,i){var c=Math.min(n,6);return '<line x1="'+((i%c+.5)/c*100)+'" y1="100" x2="50" y2="30"/>'}).join('');
- hn.innerHTML=groups.map(function(g,i){return '<button type="button" data-g="'+i+'" style="background-image:linear-gradient(rgba(14,10,8,.2),rgba(14,10,8,.92)),url(../../vendor/pics/t/'+PICS[i%PICS.length]+'.webp)"><i aria-hidden="true"></i>'+esc(g)+'<small>'+REG.filter(function(x){return x.s===g}).length+'</small></button>'}).join('');
+ hn.innerHTML=groups.map(function(g,i){return '<button type="button" class="gl gl-hot" data-augmented-ui="tl-clip br-clip border" data-g="'+i+'" style="background-image:linear-gradient(rgba(14,10,8,.2),rgba(14,10,8,.92)),url(../../vendor/pics/t/'+PICS[i%PICS.length]+'.webp)"><i aria-hidden="true"></i>'+esc(g)+'<small>'+REG.filter(function(x){return x.s===g}).length+'</small></button>'}).join('');
  hn.onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;var h=[].filter.call(sh.querySelectorAll('h2'),function(h){return h.textContent.indexOf(groups[+b.dataset.g]+' ·')===0})[0];if(h)h.scrollIntoView({block:'start'})};
  var sh=document.getElementById('sh'),q=document.getElementById('q');
  function draw(){var t=q.value.trim().toLowerCase(),g={};REG.forEach(function(x){if(t&&(x.n+' '+x.c).toLowerCase().indexOf(t)<0)return;(g[x.s]=g[x.s]||[]).push(x)});
@@ -57,24 +57,44 @@ function neighbors(id){var p=id.split('-')[0],n=num(id),g=REG.filter(function(r)
  var list=SPEC.filter(function(s){return s.id.indexOf(p+'-')===0});
  if(g){var r=g.c.split('-')[1].split('–');return {title:g.n,list:list.filter(function(s){return num(s.id)>=+r[0]&&num(s.id)<=+r[1]})}}
  var i=list.indexOf(BY[id]);return {title:'',list:list.slice(Math.max(0,i-4),i+5)}}
-function layout(ref,e){var t=(ref&&ref.tz)||'';if(e==='dash')return 'dash';if(/таблица: строки/.test(t)||e==='table')return 'table';if(/колонка-документ/.test(t)||e==='doc'||e==='slides')return 'doc';return 'studio'}
 var token=0;
+/* рейка слева (ref21): действия студии; сами инструменты рисования и правки — у движка */
+var RAIL=[['home','arrow-left','Все студии'],['prev','chevron-left','Предыдущая студия'],['next','chevron-right','Следующая студия'],['save','save','Сохранить задачу'],['exp','download','Экспорт'],['imp','upload','Импорт'],['tog','sparkles','Советник и версии'],['full','maximize','Во весь экран']];
+function rail(a,near,id){var i=near.list.indexOf(BY[id]),to=near.list[i+(a==='next'?1:-1)];
+ if(a==='home')location.hash='';else if(a==='prev'||a==='next'){if(to)location.hash=to.id}else document.getElementById(a).click()}
+/* Каркас студии: шапка · движок на всю сцену (у него свои инструменты, параметры и панели) · правый док советника */
+var ENGINE={app:'встроенный редактор',draw:'холст',scene3d:'three.js editor',wave:'AudioMass',table:'Jspreadsheet',doc:'TipTap',slides:'слайды',flow:'LiteGraph',graph:'LiteGraph',forge:'LiteGraph',nodes:'LiteGraph',kanban:'jKanban',dash:'ECharts',code:'CodeMirror',calc:'mathjs',crop:'Cropper.js',gantt:'Frappe Gantt',cal:'FullCalendar',map:'Leaflet-Geoman',gallery:'галерея',player:'Media Chrome'};
+var SHOT={app:'studio',draw:'studios',scene3d:'chat',wave:'voice',table:'canyon_night',doc:'writer',slides:'spire',flow:'bastion_dusk',graph:'research',forge:'forge',nodes:'code',kanban:'board',dash:'home',code:'translate',calc:'rings',crop:'photo',gantt:'ziggurat_dusk',cal:'bastion_ash',map:'projects',gallery:'photo',player:'video'};
+var G='<svg viewBox="0 0 48 48" aria-hidden="true">';
 function studio(id){
- var s=BY[id],reg=REG.filter(function(r){return r.c===id})[0],near=neighbors(id),my=++token;
- var G={STD:[[6,'music'],[16,'video'],[24,'photo'],[32,'code'],[45,'writer'],[50,'voice'],[65,'projects'],[68,'legal'],[80,'board'],[94,'research'],[100,'consilium']],ATL:[[6,'studio'],[12,'forge'],[18,'research'],[24,'spire']],UNV:[[6,'memory'],[12,'rings'],[18,'bridge'],[24,'throne']]},pf=id.split('-')[0],pic=((G[pf]||[]).filter(function(x){return num(id)<=x[0]})[0]||[0,'studios'])[1];
- document.body.dataset.pic=pic;document.body.style.setProperty('--pic','url("'+new URL('../../vendor/pics/'+pic+'.webp',location.href).href+'")');
- var pan=function(t,body,open){return '<details class="pan"'+(open?' open':'')+'><summary>'+t+'</summary>'+body+'</details>'};
- app.innerHTML='<div class="shell" id="shell"><header class="nx-hero"><h1><a class="back" href="#" aria-label="Все студии">←</a>'+esc(s.n)+' <span class="muted">'+id+(near.title?' · '+esc(near.title):'')+'</span></h1></header>'
- +'<div class="s-param" id="param" role="toolbar" aria-label="Параметры"></div><nav class="s-rail" id="rail" aria-label="Инструменты"></nav>'
- +'<main class="stu" id="stu"><div class="work" id="work"></div></main>'
- +'<aside class="dock">'+pan('Слои','<ul class="s-layers" id="layers"><li class="muted">Нет данных</li></ul>',1)+pan('История','<ol class="s-hist" id="hist"></ol>',1)+pan('Свойства','<dl class="s-props" id="props"></dl>',1)
- +pan('Советник NOX','<textarea id="task" placeholder="Что нужно сделать?" aria-label="Задача"></textarea><select id="mode" aria-label="Что сделать"><option value="Предложи план">План</option><option value="Сделай черновик">Черновик</option><option value="Разбери и укажи слабые места">Разбор</option><option value="Дай три варианта">Три варианта</option></select><button id="ask" type="button">Спросить здесь</button><button id="halt" type="button">Стоп</button><button id="send">Отправить в чат NOX</button><div id="ans" class="nx-ans" aria-live="polite" hidden></div>',1)
- +pan('Мои версии задачи','<button id="save">Сохранить задачу</button><div id="vers"></div>')+(reg&&reg.r?'<button id="space">Открыть пространство «'+esc(reg.n)+'»</button>':'')+'</aside>'
- +'<footer class="s-bottom"><div class="s-tabs" role="tablist"><button type="button" role="tab" class="nx-tab" data-tab="tl" aria-selected="true">Хроника</button><button type="button" role="tab" class="nx-tab" data-tab="nb" aria-selected="false">Соседние студии</button></div>'
- +'<div class="s-tl" id="tl" data-pane="tl"></div><nav class="strip" data-pane="nb" hidden aria-label="Соседние студии"><div class="swiper"><div class="swiper-wrapper">'+near.list.map(function(x){return '<div class="swiper-slide"><a href="#'+x.id+'"'+(x.id===id?' aria-current="page"':'')+'>'+x.id+' · '+esc(x.n)+'</a></div>'}).join('')+'</div></div></nav></footer></div>';
- var sw=new Swiper(app.querySelector('.strip .swiper'),{slidesPerView:'auto',spaceBetween:8,freeMode:true,observer:true,observeParents:true,initialSlide:Math.max(0,near.list.indexOf(s)-1)});
- app.querySelector('.s-tabs').onclick=function(e){var b=e.target.closest('[data-tab]');if(!b)return;app.querySelectorAll('[data-tab]').forEach(function(x){x.setAttribute('aria-selected',x===b)});app.querySelectorAll('[data-pane]').forEach(function(x){x.hidden=x.dataset.pane!==b.dataset.tab});sw.update()};
- REFS.then(function(r){if(my!==token)return;var rf=r[id];document.getElementById('stu').dataset.l=layout(rf,s.e);var w=document.getElementById('work'),sh=shell(s,w);mount(w,s).then(function(){if(my===token)sh.ready()})});
+ var s=BY[id],reg=REG.filter(function(r){return r.c===id})[0],near=neighbors(id),my=++token,framed=/^(app|draw|scene3d|wave)$/.test(s.e);
+ delete document.body.dataset.pic;document.body.dataset.studio='1';
+ var dockOpen=!framed&&innerWidth>900;
+ document.body.style.setProperty('--shot','url(../../vendor/pics/'+(SHOT[s.e]||'throne_dusk')+'.webp)');
+ app.innerHTML='<div class="shell'+(dockOpen?'':' nodock')+'" id="shell"><header class="nx-head gl" data-augmented-ui="tl-clip br-clip border"><a class="back" href="#" aria-label="Все студии">'+G+'<path d="M28 8L12 24l16 16M13 24h28" fill="none" stroke="currentColor" stroke-width="3.4"/></svg></a><i class="nx-mark" aria-hidden="true"></i><h1>'+esc(s.n)+'</h1><span class="muted">'+id+' · '+ENGINE[s.e]+'</span>'
+ +'<select id="near" aria-label="Соседние студии">'+near.list.map(function(x){return '<option value="'+x.id+'"'+(x.id===id?' selected':'')+'>'+x.id+' · '+esc(x.n)+'</option>'}).join('')+'</select>'
+ +'<button type="button" id="full" aria-label="Во весь экран">'+G+'<path d="M8 17V8h9M40 17V8h-9M8 31v9h9M40 31v9h-9" fill="none" stroke="currentColor" stroke-width="3.4"/></svg></button>'
+ +'<button type="button" id="tog" aria-label="Советник и версии" aria-expanded="'+dockOpen+'">'+G+'<circle cx="24" cy="24" r="9" fill="currentColor"/><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="20 7"/></svg></button></header>'
+ +(framed?'':'<nav class="rail gl" data-augmented-ui="tl-clip br-clip border" aria-label="Команды студии">'+RAIL.map(function(r){return '<button type="button" class="nx-ic" data-act="'+r[0]+'" aria-label="'+r[2]+'" title="'+r[2]+'"><i style="--i:url(icons/'+r[1]+'.svg)" aria-hidden="true"></i></button>'}).join('')+'</nav>')
+ +'<nav class="tape strip swiper gl" data-augmented-ui="tl-clip br-clip border" aria-label="Лента студий"><div class="swiper-wrapper">'+near.list.map(function(x){return '<div class="swiper-slide"><a href="#'+x.id+'"'+(x.id===id?' aria-current="page"':'')+'>'+x.id+' · '+esc(x.n)+'</a></div>'}).join('')+'</div></nav>'
+ +'<main class="stu'+(framed?' gl" data-augmented-ui="tl-clip br-clip border" data-framed="1':'')+'" id="stu"><div class="work" id="work"></div></main>'
+ +'<aside class="dock gl" data-augmented-ui="tl-clip br-clip border" aria-label="Советник и версии"><section><h2>Советник NOX</h2><textarea id="task" placeholder="Что нужно сделать?" aria-label="Задача"></textarea><select id="mode" aria-label="Что сделать"><option value="Предложи план">План</option><option value="Сделай черновик">Черновик</option><option value="Разбери и укажи слабые места">Разбор</option><option value="Дай три варианта">Три варианта</option></select><div class="nx-row"><button id="ask" type="button" class="nx-main">Спросить здесь</button><button id="halt" type="button">Стоп</button></div><button id="send" type="button">Отправить в чат NOX</button><div id="ans" class="nx-ans" aria-live="polite" hidden></div></section>'
+ +'<section><h2>Версии задачи</h2><button id="save" type="button">Сохранить задачу</button><div id="vers"></div></section>'
+ +(framed?'<section><h2>Окно</h2><button id="apart" type="button">Открыть отдельно</button></section>':'<section><h2>Файл студии</h2><div class="nx-row"><button id="exp" type="button">Экспорт</button><label class="nx-file">Импорт<input id="imp" type="file" accept=".json,application/json"></label></div></section>')
+ +(reg&&reg.r?'<button id="space" type="button">Открыть пространство «'+esc(reg.n)+'»</button>':'')+'</aside></div>';
+ var sh=document.getElementById('shell'),w=document.getElementById('work');
+ /* AudioMass: общая тема перебивает его значковый шрифт — возвращаем внутри окна, сам apps/voice не правим */
+ w.addEventListener('load',function(e){var f=e.target;if(f.tagName==='IFRAME'&&/\/voice\//.test(f.src))try{var st=f.contentDocument.createElement('style');st.textContent='[class*="icon-"]::before{font-family:icomoon!important}';f.contentDocument.head.append(st)}catch(x){}},true);
+ mount(w,s).catch(function(e){console.error(e)});
+ document.getElementById('near').onchange=function(){location.hash=this.value};
+ var rl=sh.querySelector('.rail');if(rl)rl.onclick=function(e){var b=e.target.closest('[data-act]');if(b)rail(b.dataset.act,near,id)};
+ var tp=sh.querySelector('.tape');new Swiper(tp,{slidesPerView:'auto',spaceBetween:6,freeMode:true,initialSlide:Math.max(0,near.list.indexOf(s)-2),watchOverflow:true});
+ document.getElementById('tog').onclick=function(){this.setAttribute('aria-expanded',String(!sh.classList.toggle('nodock')))};
+ document.getElementById('full').onclick=function(){document.fullscreenElement?document.exitFullscreen():document.getElementById('stu').requestFullscreen&&document.getElementById('stu').requestFullscreen()};
+ if(framed)document.getElementById('apart').onclick=function(){var f=w.querySelector('iframe');if(f)open(f.src,'_blank','noopener')};
+ else{var keys=['nx.std.'+id,'nx.std.'+id+'.g','nx.std.'+id+'.lg','nx.std.'+id+'.geo'];
+  document.getElementById('exp').onclick=function(){var o={};keys.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o[k]=v});if(!Object.keys(o).length){alert('Нет данных для экспорта');return}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=id+'.json';a.click()};
+  document.getElementById('imp').onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var o;try{o=JSON.parse(t)}catch(e){o=null}var ok=o&&Object.keys(o).filter(function(k){return keys.indexOf(k)>=0});if(!ok||!ok.length){alert('Файл не подходит для этой студии');return}ok.forEach(function(k){localStorage.setItem(k,o[k])});location.reload()})}}
  if(reg&&reg.r)document.getElementById('space').onclick=function(){openSpace(reg.r)};
  var k='nx.studio.'+id,task=document.getElementById('task'),vers=document.getElementById('vers');
  task.value=get(k+'.t','');task.oninput=function(){set(k+'.t',task.value)};
@@ -87,11 +107,6 @@ function studio(id){
  document.getElementById('halt').onclick=function(){document.dispatchEvent(new CustomEvent('nox:stop'))};
  document.getElementById('send').onclick=function(){if(!task.value.trim()){task.focus();return}try{localStorage.setItem('nox.chat.draft','Ты в студии «'+s.n+'». '+document.getElementById('mode').value+': '+task.value)}catch(e){}openSpace('chat')}
 }
-function route(){var h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}var id=resolve(h);if(id)studio(id);else{token++;catalog()}scrollTo(0,0)}
+function route(){var h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}var id=resolve(h);if(id)studio(id);else{token++;delete document.body.dataset.studio;catalog()}scrollTo(0,0)}
 addEventListener('hashchange',route);route();
-</script><script type="module" src="ref21.js"></script><script type="module" src="inst.js"></script><link rel="stylesheet" href="../../src/fill/r90_3.css"><script type="module">import * as Q from "../../src/fill/r90_3.js";
-
-const go=()=>{const h=document.querySelector('.hub'); if(!h) return false; if(!h.querySelector('.q3-bastion')) h.insertAdjacentHTML('afterbegin',Q.bastion()); return true};
-if(!go()){const m=new MutationObserver(()=>go()&&m.disconnect()); m.observe(document.body,{childList:true,subtree:true});}
-
 </script></body></html>

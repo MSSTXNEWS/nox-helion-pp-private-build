@@ -1,0 +1,1 @@
+import{Lt as e,Ot as t,yt as n}from"./index-C2yywDRb.js";import{A as r}from"./lib-BeB762X6.js";var i=1e3;function a(a){let o=t(a,{immediate:r()}),s=e(()=>{r()&&c()},i,{immediate:!o.isActive.value});function c(){s.pause(),o.resume()}n(window,`gamepadconnected`,c),n(window,`gamepaddisconnected`,()=>{r()||(o.pause(),s.resume())})}export{a as t};

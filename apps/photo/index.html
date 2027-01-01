@@ -4,7 +4,7 @@
 	<script>if(!/(^|; )config=/.test(document.cookie))document.cookie="config="+JSON.stringify({lang:"ru"})+"; path=/; max-age=31536000";</script>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<meta http-equiv="x-ua-compatible" content="IE=edge" />
-	<title>miniPaint - Free Online Photo &amp; Image Editor with Layers, PSD, AI</title>
+	<title>Фото-студия · NOX</title>
 	<meta name="description" content="Free online photo editor with layers, masks, PSD support, AI background removal and upscaling. Runs in your browser: no install, no account, no uploads." />
 	<link rel="canonical" href="https://viliusle.github.io/miniPaint/" />
 	<meta name="keywords" content="photo, image, picture, transparent, layers, free, edit, html5, canvas, javascript, online, photoshop, gimp, effects, sharpen, blur, magic eraser tool, clone tool, rotate, resize, photoshop online, online tools, tilt shift, sprites" />
@@ -53,6 +53,7 @@
 	}
 	</script>
 	
+	<script src="../studio/idb.js"></script>
 	<script src="dist/bundle.js"></script>
 <link rel="stylesheet" href="../dune.css">
 
@@ -146,6 +147,7 @@
 	</div>
 	<div class="hidden" id="tmp"></div>
 	<div id="popups"></div>
+<script>/* названия шагов истории по-русски */(function(){var T={'Insert Layer':'Новый слой','Delete Layer':'Слой удалён','Delete Layers':'Слои удалены','Update Layer':'Изменён слой','Move Layer':'Перемещён слой','Move Layers':'Перемещены слои','Reorder Layer':'Порядок слоёв','Reorder Layers':'Порядок слоёв','Clear Layer':'Очищен слой','Reset Layers':'Слои сброшены','Select Layer':'Выбран слой','Select Next Layer':'Следующий слой','Select Previous Layer':'Предыдущий слой','Toggle Layer Visibility':'Видимость слоя','Duplicate layer':'Копия слоя','Duplicate layers':'Копии слоёв','Merge Layers':'Слои объединены','Flatten Image':'Сведение слоёв','Rename Layer':'Переименован слой','Rotate Layer':'Поворот слоя','Flip Layer':'Отражение слоя','Resize Layer':'Размер слоя','Resize Layers':'Размер слоёв','Skew Layer':'Наклон слоя','Free Transform':'Трансформация','Change Composition':'Режим наложения','Change Opacity':'Непрозрачность','Change Layer Details':'Свойства слоя','Activate Tool':'Выбран инструмент','Update Config':'Настройки','Set Selection':'Выделение','Reset Selection':'Выделение снято','Delete Selection':'Выделенное удалено','Paint in Selection':'Рисование в выделении','Set Document File':'Файл документа','New file':'Новый файл','Set Image Size':'Размер изображения','Auto-resize Canvas':'Размер холста','Prepare Canvas':'Подготовка холста','Initialize Canvas Zoom':'Масштаб холста','Set Object Property':'Свойство объекта','New Brush Layer':'Новый слой кисти','Update Brush Layer':'Мазок кистью','New Pencil Layer':'Новый слой карандаша','Update Pencil Layer':'Штрих карандашом','New Text Layer':'Новый текст','Edit text':'Правка текста','Resize Text Layer':'Размер текста','Select Text Layer':'Выбран текст','New Gradient Layer':'Градиент','Fill Tool':'Заливка','Fill with Color':'Заливка цветом','Erase Tool':'Ластик','Magic Eraser Tool':'Волшебный ластик','Crop Tool':'Кадрирование','Cut':'Вырезано','Add layer mask':'Маска слоя','Apply Layer Mask':'Маска применена','Delete Layer Mask':'Маска удалена','Invert Layer Mask':'Маска инвертирована','Toggle Layer Mask':'Маска вкл/выкл','Paint Layer Mask':'Рисование по маске','Quick Mask':'Быстрая маска','Exit Quick Mask':'Выход из маски','New Adjustment Layer':'Корректирующий слой','Edit Adjustment Layer':'Правка коррекции','Clip Adjustment Layer':'Привязка коррекции','New group':'Новая группа','Group Layer':'Группировка','Group Layers':'Группировка','Ungroup Layers':'Разгруппировка','Remove Background':'Удаление фона','Select Subject':'Выделение объекта','Extend edges':'Расширение краёв','Convert to Raster':'В растр','Delete Layer Filter':'Фильтр удалён','Delete Layer Settings':'Настройки слоя удалены'},run=function(){var h=document.getElementById('history_base');if(!h)return;var w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var t=T[n.nodeValue.trim()];if(t)n.nodeValue=t}};new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run()})();</script>
 <script>/* имена слоёв по-русски */(function(){var f=function(){document.querySelectorAll('.layer-item .layer_name,.layers_list button,#layers_base button,.sidebar_right .item button').forEach(function(e){e.childNodes.forEach(function(n){if(n.nodeType===3&&/^Brush #/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace('Brush #','Кисть №')})})};new MutationObserver(f).observe(document.body,{childList:true,subtree:true,characterData:true});f()})();</script>
 <link rel="stylesheet" href="../fill.css"><link rel="stylesheet" href="nox-graphite.css"><script src="nox-studio.js" defer></script><script type="module" src="../../src/fill/r33_3.js"></script></body>
 </html>

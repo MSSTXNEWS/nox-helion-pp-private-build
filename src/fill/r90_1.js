@@ -182,7 +182,7 @@ const L = {
     bot: () => `<div class="r9-row">${panel(`<div class="r9-cols">${['Проект', 'Файлы', 'Диалоги', 'Задачи', 'Артефакт'].map((k) => `<div>${nx('count', `data-k="${k}"`)}</div>`).join('')}</div>`, 'r9-f1')}${panel(`${lines(3, 12, 24)}<em class="r9-btn">${gl(14, 9, C.s)}</em>`, 'r9-f1')}</div>`,
   },
 };
-const ROUTE = { events: 'feed', inbox: 'feed', board: 'modules', downloads: 'modules', memory: 'neuro', evidence: 'neuro', brain: 'neuro', system: 'flow', journal: 'info', projects: 'card' };
+const ROUTE = { events: 'feed', inbox: 'feed', board: 'modules', downloads: 'modules', evidence: 'neuro', brain: 'neuro', system: 'flow', journal: 'info', projects: 'card' };
 const route = () => location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
 
 function paint(root) {

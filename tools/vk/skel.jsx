@@ -311,7 +311,6 @@ function PageView({ all, p }) {
     </Hero>
     {appFor(p) ? <iframe key={p.id} className="sk-app" title={p.title + ' — ' + APPNAME[appFor(p)]} src={new URL(`../../apps/${appFor(p)}/index.html?t=${encodeURIComponent(p.title)}`, import.meta.url).href} /> : <div className={`sk-l sk-${kind}`}><Layout p={p} rest={rest} /></div>}
     </div>
-    <Spec id={p.id} />
     <Shelf title="Рядом в разделе" items={rest} more={'#/map/' + p.sec} />
     <Card mode="outline" className="sk-z sk-info"><h3>Из чего собирать</h3><Footnote>Движки: {p.engine || 'не назначены'}</Footnote><Footnote>Шаблоны: {p.template || 'не назначены'}</Footnote></Card>
   </>;

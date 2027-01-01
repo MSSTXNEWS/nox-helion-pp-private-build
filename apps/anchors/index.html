@@ -1,0 +1,56 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Документ и цитаты</title>
+<link rel="stylesheet" href="../page.css">
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar label{border:1px solid rgba(222,170,110,.24);border-radius:10px;background:#1d1411;padding:8px 12px;cursor:pointer}.bar label input{position:absolute;opacity:0;width:1px;height:1px}
+#doc{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.65 Georgia,serif;background:rgba(20,13,9,.86);border:1px solid rgba(222,170,110,.24);padding:22px 26px;height:68vh;overflow:auto}
+#ed{height:68vh}
+::highlight(nox-q){background:rgba(232,162,84,.28)}::highlight(nox-cur){background:#e8a254;color:#160c06}
+aside{background:rgba(20,13,9,.86);border:1px solid rgba(222,170,110,.24);padding:12px;max-height:74vh;overflow:auto}
+.q{border-bottom:1px solid rgba(222,170,110,.2);padding:10px 0}.q blockquote{margin:0 0 6px;border-left:3px solid #e8a254;padding-left:8px;cursor:pointer}.q small{color:#c9a57a;display:block}.q button{padding:4px 8px;font-size:13px;margin:4px 4px 0 0}
+.st{display:inline-block;border:1px solid currentColor;padding:0 6px;font-size:12px}.st.exact{color:#e8c07a}.st.moved{color:#e8a254}.st.ambiguous,.st.missing{color:#e0664f}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}#doc,#ed{height:52vh}}
+</style></head><body class="nx-fill">
+<h1>Документ и цитаты</h1>
+<div class="bar"><label>Открыть PDF или текст<input type="file" id="file" accept=".pdf,.txt,.md,.csv,.json,.html,text/*,application/pdf"></label><button id="edit" disabled>Править текст</button><button id="add" disabled>Сохранить цитату</button><button id="ask" disabled>Спросить по выделенному</button><span id="info" class="muted" role="status"></span></div>
+<div class="wrap"><div><div id="doc" tabindex="0" aria-label="Текст документа">Откройте файл или нажмите «Править текст» и вставьте свой. Файл читается только в этом браузере.</div><textarea id="ed" aria-label="Правка текста" hidden></textarea></div>
+<aside aria-label="Источники и цитаты"><h2>Источники</h2><div id="list" class="muted">Цитат пока нет.</div></aside></div>
+<script type="module">
+import {makeAnchor,resolveAnchor,sha256} from '../../src/lib/anchor.js';
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{$('info').textContent='Не хватает места в браузере: не сохранено'}};
+/* документ: {name,text,pages:[смещения начала страниц]} */
+let D=load('nox.anchor.doc',{name:'Без названия',text:'',pages:[]}),sel=null,sha='';
+const Q=()=>load('nox.anchor.quotes',[]);
+const page=i=>D.pages.length?D.pages.reduce((n,s,k)=>s<=i?k+1:n,1):0;
+const pages=(a,b)=>{const x=page(a),y=page(b-1);return x?(x===y?'стр. '+x:'стр. '+x+'–'+y):''};
+const range=(a,b)=>{const r=new Range(),t=$('doc').firstChild;r.setStart(t,a);r.setEnd(t,b);return r};
+const RU={exact:'на месте',moved:'переехала',ambiguous:'несколько мест',missing:'не найдена'};
+async function draw(){
+  $('doc').textContent=D.text||'Откройте файл или нажмите «Править текст» и вставьте свой. Файл читается только в этом браузере.';
+  sha=D.text?await sha256(D.text):'';$('edit').disabled=false;
+  $('info').textContent=D.text?D.name+' · '+D.text.length+' знаков'+(D.pages.length?' · страниц: '+D.pages.length:'')+' · редакция '+sha.slice(0,8):'';
+  const all=Q().filter(q=>q.doc===D.name),marks=[];
+  $('list').innerHTML=all.length?all.map(q=>{const r=D.text?resolveAnchor(q.a,D.text):{state:'missing'};if(r.start!=null)marks.push(range(r.start,r.end));
+    return '<div class="q" data-id="'+q.id+'"><blockquote tabindex="0">'+esc(q.a.exact.slice(0,240))+'</blockquote><span class="st '+r.state+'">'+RU[r.state]+'</span><small>'+esc(q.where||'')+' · редакция '+q.a.sha.slice(0,8)+(q.a.sha===sha?' (текущая)':' (изменилась)')+'</small>'+(r.state==='ambiguous'?r.candidates.map((c,i)=>'<button data-pick="'+i+'">Место '+(i+1)+'</button>').join(''):'')+(r.state==='moved'?'<button data-fix>Закрепить здесь</button>':'')+'<button data-del>Удалить</button></div>'}).join(''):'Цитат пока нет.';
+  if(window.CSS&&CSS.highlights){CSS.highlights.set('nox-q',new Highlight(...marks));CSS.highlights.delete('nox-cur')}
+}
+function show(a,b){const r=range(a,b);CSS.highlights?.set('nox-cur',new Highlight(r));const box=$('doc'),y=r.getBoundingClientRect().top-box.getBoundingClientRect().top;box.scrollTop+=y-box.clientHeight/3}
+document.addEventListener('selectionchange',()=>{const s=getSelection(),t=$('doc').firstChild;if(!s.rangeCount||s.isCollapsed||!t||!D.text||s.anchorNode!==t||s.focusNode!==t)return;const a=Math.min(s.anchorOffset,s.focusOffset),b=Math.max(s.anchorOffset,s.focusOffset);sel=[a,b];$('add').disabled=$('ask').disabled=false});
+$('add').onclick=async()=>{if(!sel)return;const a=await makeAnchor(D.text,...sel);store('nox.anchor.quotes',[...Q(),{id:Date.now(),doc:D.name,where:[D.name,pages(...sel),'знаки '+sel[0]+'–'+sel[1]].filter(Boolean).join(' · '),a}]);await draw()};
+$('ask').onclick=()=>{if(!sel)return;const t='Вопрос по документу «'+D.name+'»'+(pages(...sel)?', '+pages(...sel):'')+', знаки '+sel[0]+'–'+sel[1]+':\n«'+D.text.slice(...sel).slice(0,2000)+'»\n\n';try{localStorage.setItem('nox.chat.draft',t)}catch{}(parent!==window?parent.location:location).href=parent!==window?parent.location.pathname+'#/chat':'../../index.html#/chat'};
+$('edit').onclick=async()=>{const ed=$('ed'),on=ed.hidden;if(on){ed.value=D.text;ed.hidden=false;$('doc').hidden=true;$('edit').textContent='Готово'}else{if(ed.value!==D.text){D={name:D.name,text:ed.value.replace(/\r/g,''),pages:[]};store('nox.anchor.doc',D)}ed.hidden=true;$('doc').hidden=false;$('edit').textContent='Править текст';sel=null;$('add').disabled=$('ask').disabled=true;await draw()}};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';$('info').textContent='Читаю файл…';
+  try{if(f.size>25*1048576)throw new Error('файл больше 25 МБ');
+    if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const m=await import('../../vendor/pdfjs/pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=new URL('../../vendor/pdfjs/pdf.worker.min.mjs',location.href).href;const pdf=await m.getDocument({data:await f.arrayBuffer()}).promise;let text='';const starts=[];for(let i=1;i<=pdf.numPages;i++){starts.push(text.length);const c=await(await pdf.getPage(i)).getTextContent();text+=c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('')+'\n\n'}if(!text.trim())throw new Error('в PDF нет текстового слоя (нужно распознавание)');D={name:f.name,text,pages:starts}}
+    else D={name:f.name,text:(await f.text()).replace(/\r/g,''),pages:[]};
+    store('nox.anchor.doc',D);sel=null;await draw()}catch(x){$('info').textContent='Не открылось: '+x.message}};
+$('list').onclick=async e=>{const row=e.target.closest('.q');if(!row)return;const all=Q(),q=all.find(x=>x.id===+row.dataset.id),r=resolveAnchor(q.a,D.text);
+  if(e.target.dataset.del!==undefined){store('nox.anchor.quotes',all.filter(x=>x!==q));return draw()}
+  const c=e.target.dataset.pick!==undefined?r.candidates[+e.target.dataset.pick]:e.target.dataset.fix!==undefined?r:null;
+  if(c){q.a=await makeAnchor(D.text,c.start,c.end);q.where=[D.name,pages(c.start,c.end),'знаки '+c.start+'–'+c.end].filter(Boolean).join(' · ');store('nox.anchor.quotes',all);await draw();return show(c.start,c.end)}
+  if(r.start!=null)show(r.start,r.end)};
+$('list').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='BLOCKQUOTE')e.target.click()};
+draw();
+</script></body></html>

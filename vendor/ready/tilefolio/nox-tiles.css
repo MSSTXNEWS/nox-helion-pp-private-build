@@ -1,0 +1,128 @@
+/* выдержка из Tilefolio (MIT, см. LICENSE): живые плитки, переворот, въезд. Без их цветов. */
+.tile {
+  --span-cols: 2;
+  --span-rows: 2;
+  grid-column: span var(--span-cols);
+  grid-row: span var(--span-rows);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tile-radius);
+  /* Soft top-to-bottom shading, light enough to keep the color flat. */
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 200ms var(--ease-out);
+}
+
+.tile--small {
+  --span-cols: 1;
+  --span-rows: 1;
+}
+
+.tile--wide {
+  --span-cols: 4;
+}
+
+.tile--large {
+  --span-cols: 4;
+  --span-rows: 4;
+}
+
+/* Live tile: the front (icon) and back (subtitle) faces are stacked
+   vertically and slide up, like a Windows Phone "peek" tile. */
+.tile-faces {
+  position: absolute;
+  inset: 0;
+  transition: transform 700ms var(--ease-out);
+}
+
+.tile-face {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 100%;
+  display: flex;
+}
+
+.tile-face--front {
+  top: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile-face--back {
+  top: 100%;
+  align-items: flex-start;
+  padding: 0.7rem 0.85rem 2.5rem;
+}
+
+.tile.is-flipped .tile-faces {
+  transform: translateY(-100%);
+}
+
+.tile-icon {
+  font-size: calc(var(--tile-unit, 6rem) * 0.55);
+  line-height: 1;
+}
+
+.tile--small .tile-icon {
+  font-size: calc(var(--tile-unit, 6rem) * 0.4);
+}
+
+.tile--large .tile-icon {
+  font-size: calc(var(--tile-unit, 6rem) * 1.05);
+}
+
+.tile-subtitle {
+  font-size: clamp(1rem, calc(var(--tile-unit, 6rem) * 0.19), 1.6rem);
+  font-weight: 300;
+  line-height: 1.25;
+}
+
+.tile-label {
+  position: absolute;
+  z-index: 1;
+  right: 0.75rem;
+  bottom: 0.55rem;
+  left: 0.75rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: clamp(0.82rem, calc(var(--tile-unit, 6rem) * 0.13), 1rem);
+  line-height: 1.2;
+}
+
+.tile-title {
+  overflow: hidden;
+  font-size: inherit;
+  font-weight: 400;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tile-external {
+  opacity: 0.8;
+}
+
+/* Small tiles are icon-only; the label stays available to screen readers. */
+.tile--small .tile-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.tile:active{scale:.95}
+.tile.has-back:focus-visible .tile-faces{transform:translateY(-100%)}
+@media (prefers-reduced-motion:no-preference){.tile{animation:tile-in 650ms var(--ease-out) backwards;animation-delay:calc(var(--i,0)*40ms + 60ms)}}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(80deg);
+    transform-origin: 0 50%;
+  }
+  to {
+    transform-origin: 0 50%;
+  }
+}
+@media (prefers-reduced-motion:reduce){.tile,.tile-faces{transition:none}}

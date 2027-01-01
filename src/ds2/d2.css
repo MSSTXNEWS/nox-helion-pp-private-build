@@ -125,6 +125,8 @@ nox-cascade .cs-src { margin: 6px 0 0; font: 10.5px var(--nox-font-mono); color:
   --wa-form-control-border-color: var(--line-strong) !important;
   --wa-border-radius-m: var(--d2-r); --wa-border-radius-l: var(--d2-r);
 }
+/* тёмные схемы: плашки прозрачные (как src/glass.css), пейзаж виден сквозь них */
+:root:not([data-nox-scheme="day"]):not([data-nox-scheme="light"]) { --d2-slab: rgba(16,12,10,.46); --d2-slab-2: rgba(52,38,26,.48); --d2-in: rgba(10,8,7,.42); }
 :root[data-nox-scheme="kino"], :root[data-nox-scheme="oled"] { --d2-amber: var(--accent-fill); --d2-line: var(--accent-line); }
 
 /* --- поверхности: solid + 1px линия; HUD-скобки (двойная рамка) убраны, остаются только в «Кино» --- */

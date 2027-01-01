@@ -1,0 +1,1 @@
+var e=`دلیل این پیشنهاد`,t={"because-you-played":`به دلیل بازی کردن {0}`,"for-you":`پیشنهاد ویژه شما`,"reason-decade":`دهه {0}`,"reason-igdb":`مشابه در IGDB`,"reason-top-rated":`دارای امتیاز بالا`,"similar-games":`بازی‌های مشابه`,why:e};export{t as default,e as why};

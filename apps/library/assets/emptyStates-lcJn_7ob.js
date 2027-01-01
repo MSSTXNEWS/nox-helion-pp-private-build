@@ -1,0 +1,1 @@
+var e={"404-subtitle":`表示しようとしたページは見つかりませんでした`,"404-title":`ページが見つかりませんでした`};export{e as default};

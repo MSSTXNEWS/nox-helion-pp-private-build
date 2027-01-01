@@ -1,0 +1,47 @@
+/* NOX · приборные страницы ПК: тёмное стекло, тонкие линии, свой кадр-фон */
+#view:has(.pk) > :not(:has(.pk)), #view:has(.pk) > div > :not(.pk) { display: none !important; }
+.pk { --line: rgb(214 170 110 / .18); --ink: #ecdcc0; --dim: #a8947a; position: relative; box-sizing: border-box; height: 100%; min-height: 640px; overflow: auto; padding: 12px 18px 14px; color: var(--ink); font-size: 13px;
+  background: linear-gradient(rgb(12 9 8 / .4), transparent 9%, transparent 82%, rgb(12 9 8 / .3)), var(--pic) center / cover, #100c0a; }
+.pk *, .pk *::before { box-sizing: border-box; }
+.pk h1, .pk h2, .pk h3, .pk h4, .pk p, .pk figure { margin: 0; }
+.pk-top { display: flex; align-items: center; gap: 12px; height: 40px; margin-bottom: 10px; }
+.pk-top .st-gl { width: 30px; height: 30px; color: #c88a3c; }
+.pk-top h1 { font: 300 24px/1 var(--nox-font-display, inherit); letter-spacing: .22em; text-transform: uppercase; color: var(--ink); }
+.pk-sub { color: var(--dim); font-size: 12px; letter-spacing: .08em; }
+.pk-tools { margin-left: auto; margin-right: 96px; display: flex; gap: 8px; align-items: center; }
+.pk button, .pk .pk-btn { font: inherit; font-size: 12px; letter-spacing: .05em; color: var(--ink); background: rgb(40 29 22 / .66); border: 1px solid var(--line); border-radius: 0; padding: 7px 13px; cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); transition: background .25s, color .25s; }
+.pk button:hover, .pk .pk-btn:hover { background: rgb(134 50 26 / .75); }
+.pk button.hot, .pk button[aria-pressed="true"], .pk button[aria-selected="true"] { background: #a9661f; color: #140e0a; }
+.pk button:disabled { opacity: .4; cursor: default; }
+.pk input:not([type=range]):not([type=checkbox]):not([type=radio]), .pk select, .pk textarea { font: inherit; color: var(--ink); background: rgb(12 9 8 / .72); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 6px 8px; min-width: 0; color-scheme: dark; }
+.pk input:focus, .pk select:focus, .pk textarea:focus { outline: 0; border-bottom-color: #c88a3c; }
+.pk .pk-p { min-width: 0; min-height: 0; padding: 12px 14px; }
+.pk-p > h2 { font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: .24em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
+.pk-p > h2 em { font-style: normal; letter-spacing: .05em; color: #c88a3c; }
+.pk-na { color: var(--dim); letter-spacing: .14em; text-transform: uppercase; font-size: 11px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pk-in > * { animation: pk-rise .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .pk-in > :nth-child(2) { animation-name: pk-drop; animation-delay: .07s; }
+  .pk-in > :nth-child(3) { animation-name: pk-slide; animation-delay: .14s; }
+  .pk-in > :nth-child(4) { animation-name: pk-turn; animation-delay: .2s; }
+  .pk-in > :nth-child(5) { animation-delay: .26s; }
+  .pk-in > :nth-child(6) { animation-name: pk-slide; animation-delay: .32s; }
+}
+@keyframes pk-spin { to { transform: rotate(360deg); } }
+@keyframes pk-rise { from { opacity: 0; translate: 0 26px; } }
+@keyframes pk-drop { from { opacity: 0; translate: 0 -30px; } }
+@keyframes pk-slide { from { opacity: 0; translate: 34px 0; } }
+@keyframes pk-turn { from { opacity: 0; transform: perspective(900px) rotateY(-24deg); } }
+/* скругления поверх общего правила ref90 «всё квадратное» */
+html body #view .pk .r-round:not(#_):not(#__):not(#___), html body #view .pk .ms-play button:not(#_):not(#__):not(#___) { border-radius: 50% !important; }
+html body #view .pk :is(.r-12, #msPl button):not(#_):not(#__):not(#___) { border-radius: 12px !important; }
+/* готовые элементы glasskit (vendor/ready): палитра NOX, без размытия */
+.pk { --gl-color-primary: #e0a04a; --gl-color-primary-dark: #86321a; }
+.pk [class*="glass-"], .pk [class*="glass-"]::before, .pk [class*="glass-"]::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.pk .glass-range { --gl-range-track-bg: linear-gradient(90deg, #5c1517, #a9661f 55%, #e8cf9e); }
+.pk .glass-range::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; }
+/* боковые ленты старого слоя fill/r90_1 (доска, память) на моих страницах не нужны */
+body:has(#view .pk) > .r9-rail { display: none !important; }
+@layer ref90top { html body #view:has(.pk):not(#_):not(#__) { display: block !important; padding: 0 !important; } html body #view:has(.pk) > div:not(.r9-stage):not(.skel):has(.pk) { height: 100% !important; } }
+/* читаемость: на светлых кадрах плашки плотнее */
+html body #view :is(.pk-finance, .pk-decide) .pk-p.gl:not(#_):not(#__) { background-color: rgb(14 10 8 / .76) !important; }

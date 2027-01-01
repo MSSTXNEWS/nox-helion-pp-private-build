@@ -1,0 +1,1 @@
+import{Vn as e,w as t}from"./index-C2yywDRb.js";function n(n,r,i={}){i.connect!==!1&&!t.connected&&t.connect();let a=r;t.on(n,a);let o=!1,s=()=>{o||(o=!0,t.off(n,a))};return e(s),{stop:s}}export{n as t};

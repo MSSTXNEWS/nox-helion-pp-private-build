@@ -1,0 +1,1 @@
+function e(e,t){return t!=null&&t.toLowerCase()!==(e??``).toLowerCase()}function t(t,n){return t.has_password?!!n.password||!!n.username&&e(t.username,n.username)||e(t.email,n.email):!1}export{t};

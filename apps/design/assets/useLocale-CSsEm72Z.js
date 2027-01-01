@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dl_DZoUm.js";import{t}from"./react-Diaw48yM.js";import{a as n,s as r}from"./catalog-gPollW6b.js";var i=e(t(),1);function a(){return i.useSyncExternalStore(r,n,()=>`en`)}export{a as t};

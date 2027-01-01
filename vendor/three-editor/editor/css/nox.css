@@ -1,0 +1,12 @@
+/* NOX: палитра графит-янтарь поверх тёмной темы three.js editor */
+:root{color-scheme:dark}
+body,#menubar,#sidebar,#toolbar,#resizer,#player,#script,#animation,#tabs{background-color:#1b1614!important;color:#f3e9dc!important}
+#menubar .menu .options,#sidebar #tabs span,input,select,textarea,button{background-color:#2a211b!important;color:#f3e9dc!important;border-color:#5a432f!important}
+#sidebar #tabs span.selected,#menubar .menu:hover,#menubar .option:hover,button.selected,#toolbar button.selected{background-color:#4a2c14!important;color:#ffd9a6!important}
+#menubar .title,.Outliner .option.active{color:#e8a254!important}
+.Outliner{background:#14100e!important;border-color:#5a432f!important}.Outliner .option.active{background:#4a2c14!important}
+#toolbar img{filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(.95)!important}
+.TabbedPanel .Tabs{background:#221b17!important;border-color:#463a31!important}
+.TabbedPanel .Tabs .Tab{background:transparent!important;color:#b9a28c!important;border-color:#463a31!important}
+.TabbedPanel .Tabs .Tab.selected{background:#4a2c14!important;color:#ffd9a6!important}
+.TabbedPanel .Panels,.Panel{color:#f3e9dc}

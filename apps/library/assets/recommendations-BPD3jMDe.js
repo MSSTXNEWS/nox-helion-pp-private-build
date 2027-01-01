@@ -1,0 +1,1 @@
+var e=`Чому це рекомендовано`,t={"because-you-played":`Бо ви грали у {0}`,"for-you":`Рекомендації для вас`,"reason-decade":`{0}-ті`,"reason-igdb":`Схожі в IGDB`,"reason-top-rated":`Висока оцінка`,"similar-games":`Схожі ігри`,why:e};export{t as default,e as why};

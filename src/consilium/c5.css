@@ -1,0 +1,80 @@
+/* NOX · пять колонок разума: Консилиум (ref05) и Советники (ref18). Стекло поверх крупного пейзажа. */
+html body #view .page.cs-page,html body #view .adv5{position:relative;height:100%;min-height:0;background:linear-gradient(rgba(10,7,5,.12),rgba(10,7,5,.3)),url(../../vendor/pics/consilium.webp) center/cover}
+html body #view .adv5{background-image:linear-gradient(rgba(10,7,5,.12),rgba(10,7,5,.3)),url(../../vendor/pics/spire_night.webp);box-sizing:border-box}
+.c5-cloud{width:100%;min-height:220px;height:260px;flex:none;overflow:hidden}
+.c5-cloud canvas{display:block}
+.c5-orb{width:34px;height:34px;flex:none;border-radius:50%;animation:c5pulse 4s ease-in-out infinite}
+@keyframes c5pulse{50%{filter:brightness(1.45)}}
+.c5-h{display:block;margin:0 0 8px;font:600 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffd49a}
+.c5-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 8px;margin:0 0 4px;background:rgba(14,10,8,.3);border:0;border-left:2px solid rgba(255,226,180,.3);color:#f1e4d0;font:13px/1.3 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;transition:border-color .25s,translate .25s}
+.c5-btn:hover,.c5-btn[aria-pressed="true"]{border-left-color:#ffc579;translate:3px 0;background:rgba(232,150,70,.22)}
+.c5-btn small{display:block;color:#d9c4a2}
+/* ---- консилиум: история | настройки | лента | облако+план | итоги ---- */
+@media (min-width:1181px){
+ html body #view #csRoot.c5{display:grid!important;gap:10px;padding:0 10px;grid-template-columns:minmax(0,230px) minmax(0,270px) minmax(0,1fr) minmax(0,270px) minmax(0,290px)!important;grid-template-rows:minmax(0,1fr)!important}
+ html body #view #csRoot.c5>.c5-col{min-height:0;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+ html body #view #csRoot.c5>#reader{position:absolute;top:0;bottom:0;right:10px;width:min(560px,48%);z-index:6;background:rgba(16,11,9,.95)!important}
+}
+html body #view #csRoot.c5>.c5-col{display:flex;flex-direction:column;gap:10px;padding:12px}
+html body #view #csRoot.c5 .c5-col>:not(.c5-cloud){flex-shrink:0}
+html body #view #csRoot.c5 .c5-mid>#thread{flex:1 1 0;min-height:160px}
+html body #view #csRoot.c5 .c5-col :is(aside,#thread,div[class*="bg-neutral-primary"],div[class*="bg-brand-softer"]){background:rgba(14,10,8,.28)!important}
+html body #view #csRoot.c5 aside:not(#reader){overflow:visible;border:0!important;padding:0!important;background:none!important}
+html body #view #csRoot.c5 #rail{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #view #csRoot.c5 #rail .cn-st{min-width:0}
+html body #view #csRoot.c5 #sbs:empty,html body #view #csRoot.c5 #sbs[hidden]{display:none}
+html body #view #csRoot.c5 #sbs *{grid-template-columns:minmax(0,1fr)!important}
+html body #view #csRoot.c5 #roster [role="listitem"]{flex-wrap:wrap;gap:6px}
+html body #view #csRoot.c5 #roster [role="listitem"]::before{content:"";width:28px;height:28px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%23070303' stroke='%23e8a254' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='11' fill='none' stroke='%23ffe2b4' stroke-dasharray='9 4'/%3E%3C/svg%3E") center/contain no-repeat}
+html body #view #csRoot.c5 #roster [role="listitem"] small{margin-left:auto}
+html body #view #csRoot.c5 #roster [role="listitem"] button{display:none}
+/* ---- советники: список | волны | лента | вопросы | реестр ---- */
+.adv5{display:grid;gap:10px;padding:56px 10px 10px;grid-template-columns:minmax(0,240px) minmax(0,200px) minmax(0,1fr) minmax(0,260px) minmax(0,280px);grid-template-rows:minmax(0,1fr)}
+.adv5>section{display:flex;flex-direction:column;min-height:0;min-width:0;padding:12px;overflow:auto;scrollbar-width:thin}
+.adv5 .a5-mid deep-chat{flex:1;min-height:0;width:100%!important}
+.adv5 .a5-mid .c5-cloud{height:42%}
+.adv5 .a5-card{padding:10px;margin:0 0 8px;background:rgba(14,10,8,.34);border-left:2px solid #e8a254;font:13px/1.45 Inter,system-ui,sans-serif}
+.adv5 .a5-card b{display:block}
+.adv5 .a5-bar{height:4px;margin:4px 0 8px;background:rgba(255,226,180,.15)}
+.adv5 .a5-bar i{display:block;height:100%;width:var(--v);background:linear-gradient(90deg,#b2402c,#e8a254);animation:c5grow 1.2s ease-out}
+@keyframes c5grow{from{width:0}}
+@media (max-width:1180px){.adv5{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:max-content;overflow:auto;height:100%}.adv5 .a5-mid{order:-1;height:75vh}}
+@media (prefers-reduced-motion:reduce){.c5-orb,.a5-bar i{animation:none!important}.c5-btn{transition:none}}
+/* ---- голос: рейка | устройства | холст с кольцом | док (ref04) ---- */
+html body #view .page.vx-page{height:100%;padding:10px;box-sizing:border-box;background:linear-gradient(rgba(10,7,5,.38),rgba(10,7,5,.55)),url(../../vendor/pics/voice.webp) center/cover fixed}
+html body #view .vx-page .cb{max-width:none;height:100%;margin:0}
+.vx-rail{display:flex;flex-direction:column;gap:8px;padding:10px 6px;align-self:stretch}
+.vx-rail a{display:grid;place-items:center;width:44px;height:44px;color:#ffe2b4;border-bottom:1px solid rgba(255,226,180,.2);transition:background .2s}
+.vx-rail a:hover,.vx-rail a:focus-visible{background:rgba(232,150,70,.3)}
+html body #view .vx-nx :is(.ws-s,.ws-c,.ws-i){min-height:0}
+html body #view .vx-nx .ws-c :is(.px-pro,.px-root,.px-card){background:transparent!important;border-color:rgba(255,226,180,.2)}
+.vx-nx .vx-orbwrap{position:relative;text-align:center;padding-top:14px}
+.vx-clk{margin-top:6px;font:200 34px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;color:#fff3dc;text-shadow:0 0 14px rgba(232,150,70,.8)}
+.vx-graph{width:100%;height:70px;margin-top:6px;overflow:hidden}
+.vx-ph{margin-top:10px}.vx-ph summary{cursor:pointer;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffd49a;padding:6px 0}
+@media (min-width:1101px){html body #view .ws-root.vx-nx{display:grid!important;grid-template-columns:58px minmax(0,290px) minmax(0,1fr) minmax(0,320px)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:10px;height:100%}
+ html body #view .vx-nx>.ws-h{grid-column:2/-1;grid-row:1;margin:0;padding:0 70px 0 0}
+ html body #view .vx-nx>.vx-rail{grid-column:1;grid-row:1/-1}
+ html body #view .vx-nx>:is(.ws-s,.ws-c,.ws-i){grid-row:2;overflow:auto;width:auto!important;margin:0;padding:12px}
+ html body #view .vx-nx>.ws-s{grid-column:2}html body #view .vx-nx>.ws-c{grid-column:3}html body #view .vx-nx>.ws-i{grid-column:4}}
+@media (max-width:1100px){.vx-rail{flex-direction:row;overflow-x:auto}}
+html body #view #csRoot.c5 #rail{grid-template-columns:minmax(0,1fr)!important;gap:4px}
+html body #view #csRoot.c5 .c5-col :is(#plan [role="listitem"]){flex-wrap:wrap;gap:4px}
+html body #view #csRoot.c5 #accPlan button{flex-wrap:wrap}
+html body #view #csRoot.c5 nox-suggest{display:block;max-height:54px;overflow:auto;scrollbar-width:thin}
+html body #view #csRoot.c5 #runNote{font-size:12px}
+html body #view #csRoot.c5 .c5-cloud{height:36%}
+html body #view .c5-btn{white-space:normal!important;height:auto!important;text-align:left!important;justify-content:flex-start!important}
+html body #view .adv5 .a5-mid deep-chat{height:100%!important;flex:1 1 0;min-height:0}
+html body #view .page.vx-page,html body #view .vx-page :is(.cb,.ws-kit,.ws-root){max-width:none!important;width:100%;margin:0}
+html body #view .vx-page :is(.ws-kit,.cb>*){height:100%}
+html body #view #csRoot.c5 :is(#accPlan,#plan){min-width:0;max-width:100%}
+html body #view #csRoot.c5 #plan{grid-template-columns:minmax(0,1fr)}
+html body #view #csRoot.c5 #plan [role="listitem"]>span:last-child{flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+html body #view #csRoot.c5 [data-prof]{padding-left:0!important;padding-right:0!important;min-width:0}
+html body #view #csRoot.c5 [data-prof]>span:first-child{font-size:10px}
+@media (max-width:1180px){.adv5{padding-top:10px}.adv5 .a5-mid{height:calc(100dvh - 210px);min-height:420px}
+ html body #view #csRoot.c5>.c5-mid{order:-1}html body #view #csRoot.c5>.c5-mid>#thread{flex:none;min-height:200px}html body #view #csRoot.c5 .c5-cloud{height:240px}}
+html body #view #csRoot.c5 #accPlan button>span{white-space:normal;min-width:0;text-align:left}
+@media (min-width:1181px){html body #view #csRoot.c5 .c5-cloud{height:30%;min-height:180px}}
+html body #view #csRoot.c5{position:relative}

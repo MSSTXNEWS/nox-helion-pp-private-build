@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,103661,a=>{a.q("/apps/architect/_next/static/media/sRGB_IEC61966_2_1.1iebxwmttmmy4.icc")}]);

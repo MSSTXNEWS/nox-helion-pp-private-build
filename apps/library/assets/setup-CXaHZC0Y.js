@@ -1,0 +1,1 @@
+import{T as e}from"./index-C2yywDRb.js";var t={async getLibraryInfo(){return await e.get(`/setup/library`)},async createPlatforms(t){return await e.post(`/setup/platforms`,t)}};export{t};

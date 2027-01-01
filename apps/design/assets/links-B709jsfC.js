@@ -1,0 +1,1 @@
+var e=`https://github.com/shaongitbd/doory`;function t(t,n){let r=new URLSearchParams;t&&r.set(`title`,t),n&&r.set(`body`,n);let i=r.toString();return`${e}/issues/new${i?`?${i}`:``}`}export{t as n,e as t};

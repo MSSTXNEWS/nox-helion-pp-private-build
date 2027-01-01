@@ -1,0 +1,1 @@
+import{it as e}from"./index-C2yywDRb.js";var t=e(`settings.v2.debugMode`,!1);function n(){return{enabled:t}}export{n as t};

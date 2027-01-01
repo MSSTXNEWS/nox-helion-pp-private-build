@@ -1,0 +1,28 @@
+#d21,#d21hot,#d21top{display:none}
+@media (min-width:901px){
+  html:not([data-nxk-mob]) #d21top{display:block;position:fixed;left:0;right:0;top:0;height:8px;z-index:59}
+  html:not([data-nxk-mob]) body:has(#d21top:hover) nox-topbar{transform:none!important}
+  html:not([data-nxk-mob]) body nox-topbar{z-index:95!important;visibility:visible!important}
+  html:not([data-nxk-mob]) body #d21top{z-index:94}
+  html:not([data-nxk-mob]) body .nxs-top,html:not([data-nxk-mob]) body .nxs-dock,html:not([data-nxk-mob]) body #rzpal,html:not([data-nxk-mob]) body .nxs-hot-t,html:not([data-nxk-mob]) body .nxs-hot-b{display:none!important}
+  html:not([data-nxk-mob]) #d21hot{display:block;position:fixed;left:0;right:0;bottom:0;height:10px;z-index:89}
+  html:not([data-nxk-mob]) #d21{display:flex;position:fixed;left:50%;bottom:6px;translate:-50% calc(100% + 14px);transition:translate .16s .12s;z-index:90;gap:5px;align-items:flex-end;padding:7px 10px;max-width:calc(100vw - 16px);border-radius:16px;background:linear-gradient(180deg,#1a1416,#070506);border:1px solid rgba(255,220,190,.22);box-shadow:0 18px 50px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08)}
+  html:not([data-nxk-mob]) body:has(#d21hot:hover) #d21,html:not([data-nxk-mob]) #d21:hover,html:not([data-nxk-mob]) #d21:focus-within{translate:-50% 0;transition-delay:0s}
+}
+.d21-b{position:relative;flex:1 1 0;width:58px;min-width:44px;height:52px;border-radius:10px;background-size:cover;background-position:center;border:1px solid rgba(255,220,190,.25);display:grid;place-items:center;transition:transform .16s}
+.d21-b::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(8,5,6,.35),rgba(8,5,6,.72))}
+.d21-b i{position:relative;display:grid;color:#ffdcae;filter:drop-shadow(0 1px 3px #000)} .d21-b i svg{width:24px;height:24px}
+.d21-b:hover,.d21-b[aria-current]{transform:translateY(-6px) scale(1.08);border-color:#e8a254}
+.d21-rez{position:relative;width:128px;height:64px;flex:0 0 128px;margin:0 6px;border-radius:128px 128px 0 0;overflow:hidden;background:radial-gradient(circle at 50% 100%,#000 0 30%,#e8a254 33%,#7a3514 55%,#160b07 80%);border:1px solid #e8a254;border-bottom:0}
+.d21-rez span,.d21-rez b{position:absolute;left:50%;bottom:0;width:40px;height:40px;margin:0 0 -20px -20px;border-radius:50%;border:2px solid rgba(255,225,185,.85);animation:d21w 2.6s ease-out infinite} .d21-rez b{animation-delay:1.3s}
+@keyframes d21w{from{transform:scale(.5);opacity:1}to{transform:scale(3.4);opacity:0}}
+.d21-b:hover::after,.d21-rez:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 8px);left:50%;translate:-50% 0;white-space:nowrap;font:600 12px system-ui;color:#fff6ea;background:#140d0b;border:1px solid rgba(232,162,84,.5);padding:5px 9px;border-radius:6px;z-index:2}
+.d21-rez{overflow:visible;clip-path:none} .d21-rez span,.d21-rez b{clip-path:inset(0 0 50% 0)}
+@media (prefers-reduced-motion:reduce){.d21-rez span,.d21-rez b{animation:none}}
+/* пока открыта верхняя панель, плавающий STOP не закрывает «Настройки» и «Профиль» */
+@media (min-width:901px){html:not([data-nxk-mob]) body:is(:has(#d21top:hover),:has(nox-topbar:hover)) .nxs-stop{display:none!important}}
+#d21x{display:inline-flex;align-items:center;gap:8px}
+.d21-mod{display:inline-flex;align-items:center;gap:4px;color:#c9b39a;font:600 11px system-ui} .d21-mod svg{width:16px;height:16px}
+.d21-q{min-width:46px;height:30px;border:1px solid rgba(232,162,84,.4);border-radius:3px;background:none;color:#f3d9ae;font:700 11px system-ui;cursor:pointer}
+@media (max-width:900px){#d21x{display:none}}
+@media (min-width:901px) and (max-width:1450px){.d21-mod small,html body nox-topbar .tb-logo nox-orb{display:none!important}html body nox-topbar .tb-sub a.tb-sec{padding:0 3px!important}html body nox-topbar .tb-sub a.tb-sec span{font-size:10px!important}html body nox-topbar .tb-one{gap:2px!important}html body nox-topbar .tb-logo{min-width:0!important}}

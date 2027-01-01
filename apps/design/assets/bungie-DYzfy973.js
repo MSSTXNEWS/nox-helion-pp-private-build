@@ -1,0 +1,1 @@
+var e=new URL(`bungie-J-zky1CP.svg`,import.meta.url).href;export{e as default};

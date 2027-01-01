@@ -19,24 +19,25 @@ button:disabled{opacity:.5;cursor:default}
 #status{margin:0;padding:0 10px 12px;font-size:14px;color:#b9a28c;min-height:20px}
 @media(max-width:700px){main{grid-template-columns:1fr}textarea{min-height:140px}}
 </style>
+<link rel="stylesheet" href="../../vendor/augmented-ui/augmented-ui.min.css"><link rel="stylesheet" href="../../src/glass.css">
 </head>
-<body class="nx-fill nx-p-translate">
-<header><h1>Перевод</h1></header>
+<body class="cine" style="--pic:url(../vendor/pics/translate.webp)">
+<header class="cine-hero" style="--pic:url(../../vendor/pics/translate.webp)"><h1>Перевод</h1><p>Русский и английский переводятся на этом устройстве моделью Mozilla.</p></header>
 <main>
-  <section class="pane">
+  <section class="pane gl" data-augmented-ui="tl-clip br-clip border">
     <label for="from">Язык оригинала</label>
     <select id="from"></select>
     <label for="src">Текст</label>
     <textarea id="src" placeholder="Введите текст…"></textarea>
   </section>
-  <section class="pane">
+  <section class="pane gl" data-augmented-ui="tl-clip br-clip border">
     <label for="to">Язык перевода</label>
     <select id="to"></select>
     <label for="out">Перевод</label>
     <textarea id="out" readonly aria-live="polite"></textarea>
   </section>
 </main>
-<div class="bar"><button id="go" type="button">Перевести</button></div>
+<div class="bar"><button id="go" class="btn main" type="button">Перевести</button></div>
 <p id="status" role="status"></p>
 <script src="../../config.runtime.js"></script>
 <script>
@@ -63,6 +64,14 @@ go.addEventListener('click', async () => {
   try {
     const local = await device({ sourceLanguage: from.value, targetLanguage: to.value }, text);
     if (local) { out.value = local; status.textContent = 'Переведено на устройстве.'; return; }
+    try {
+      const bg = await import('../../vendor/bergamot/nox-device.js');
+      if (bg.has(from.value, to.value)) {
+        status.textContent = 'Перевод на устройстве… (в первый раз загружается модель, около 36 МБ)';
+        out.value = await bg.translate(from.value, to.value, text);
+        status.textContent = 'Переведено на устройстве моделью Mozilla.'; return;
+      }
+    } catch (e) { console.error(e); out.value = ''; status.textContent = 'Модель на устройстве не запустилась, пробую каскад NOX…'; }
     const [{ streamTurn }, { why }] = await Promise.all([import('../../src/api.js'), import('../../src/ai.js')]);
     try {
       await streamTurn({ cid: 'translate', message: `Переведи с языка «${name(from.value)}» на язык «${name(to.value)}». Верни только перевод без пояснений.\n\n${text}`, onDelta: (t) => { out.value += t; } });
@@ -73,4 +82,8 @@ go.addEventListener('click', async () => {
 });
 </script>
 <link rel="stylesheet" href="../dark.css">
-<link rel="stylesheet" href="../fill.css"></body></html>
+<link rel="stylesheet" href="../nox-cine.css">
+<style>html,body.cine{background:transparent!important}html{background:#0b0807!important}body{padding:14px 14px 90px;display:block}main{padding:0;gap:14px;max-width:1180px;margin:0 auto}
+.cine-hero{max-width:1180px;margin:0 auto 14px;box-sizing:border-box;border-bottom:1px solid rgba(255,214,160,.2)}.pane label{color:#f0cf9c}textarea{min-height:240px;border-radius:14px}select{border-radius:30px;padding:8px 16px}#out{background:#140f0d!important}
+.bar{max-width:1180px;margin:14px auto 0;padding:0}#status{max-width:1180px;margin:8px auto 0;padding:0;color:#d8c5aa}</style>
+<script src="../../vendor/motion/motion.js"></script><script src="../nox-cine.js"></script><script>noxIn(document.querySelectorAll('.pane,.bar'))</script></body></html>

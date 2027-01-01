@@ -1,0 +1,1 @@
+var e=new URL(`synology-BuJpQU0o.svg`,import.meta.url).href;export{e as default};

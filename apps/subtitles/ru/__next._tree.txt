@@ -1,0 +1,4 @@
+:HL["./_next/static/css/796e9f255963ee17.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":{"n":"locale","t":"d","k":"ru","s":["_not-found","_global-error","offline"]},"h":65648,"c":"$Q2"}]]
+0:{"b":"gNxPC3dqev804urxKQ4RE","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}

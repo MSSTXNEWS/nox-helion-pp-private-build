@@ -1,7 +1,7 @@
 // NOX · доводка до референсов, группа 4: студийный каркас ref21 вокруг редакторов и граф ref23.
 // Холст показывает НАШУ демонстрационную картину (vendor/pics), это не данные пользователя.
 // Инструменты, палитра, кисти и слои настоящие: они рисуют на этом демо-холсте.
-const PIC = { editor: 'ziggurat_dusk', writer: 'throne_dusk', docs: 'wall_dusk', notes: 'voice', books: 'spire', studio: 'studio', constructor: 'bastion_dusk', install: 'forge', 'atlas/marketing': 'bridge' };
+const PIC = { editor: 'ziggurat_dusk', writer: 'throne_dusk', docs: 'wall_dusk', notes: 'voice', studio: 'studio', constructor: 'bastion_dusk', install: 'forge', 'atlas/marketing': 'bridge' };
 const LIB = ['spire', 'studio', 'bastion_dusk', 'ziggurat_dusk', 'voice', 'wall_dusk', 'throne_dusk', 'forge'];
 const url = (n, t) => new URL(`../../vendor/pics/${t ? 't/' : ''}${n}.webp`, import.meta.url).href;
 const route = () => location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[0];
@@ -176,13 +176,8 @@ function drop() {
   const v = document.querySelector('#view'); v?.style.removeProperty('--p4x'); v?.style.removeProperty('--p4y');
 }
 const wide = matchMedia('(min-width:1000px) and (min-height:600px)');
-function apply() {
-  const r = location.hash.startsWith('#/atlas/marketing') ? 'atlas/marketing' : route();
-  if (!Object.hasOwn(PIC, r) || !wide.matches) return drop();
-  if (r === cur) return;
-  drop(); cur = r; box = build(r); document.body.append(box); document.body.classList.add('ps4');
-  document.body.dataset.ps4 = r;
-}
+/* Владелец 01.01: студии только готовые. Самодельный холст ref21 поверх разделов выключен. */
+function apply() { drop(); }
 addEventListener('hashchange', apply); wide.addEventListener('change', apply); apply();
 
 /* ── ref23: редактор узлов (code, draw, architect). Узлы = настоящие части раздела; клик ведёт к ним. ── */

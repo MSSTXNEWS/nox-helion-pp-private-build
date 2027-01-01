@@ -1,0 +1,27 @@
+.pk .fn { display: grid; gap: 10px; height: calc(100% - 50px); min-height: 590px; grid-template-columns: minmax(230px, 1fr) minmax(0, 2.9fr) minmax(150px, .62fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); }
+.pk .fn-list, .pk .fn-year, .pk .fn-cat, .pk .fn-flow { display: flex; flex-direction: column; }
+.pk .fn-cat { overflow: hidden; }
+.pk #donut { flex: 1; min-height: 90px; }
+.pk .fn-cat ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.pk .fn-cat li { display: grid; grid-template-columns: minmax(0, 1fr) 80px auto; align-items: center; gap: 8px; padding: 2px 0 2px 8px; border-left: 2px solid var(--c, transparent); margin-bottom: 3px; }
+.pk .fn-cat li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk .fn-cat li div { height: 22px; }
+.pk .fn-cat li b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.pk .fn-cat li.pk-na { display: block; text-align: center; border: 0; }
+.pk .fn-leg { letter-spacing: .06em; text-transform: none; }
+.pk .fn-leg i { display: inline-block; width: 14px; height: 2px; background: var(--c); vertical-align: middle; margin: 0 5px 0 12px; }
+.pk .fn-big, .pk #year, .pk #rows { flex: 1; min-height: 0; }
+.pk .fn-rings { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); padding: 6px; }
+.pk .fn-form { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; overflow: auto; }
+.pk .fn-form h2 { margin-bottom: 2px; }
+.pk .fn-type { display: flex; }
+.pk .fn-type label { flex: 1; }
+.pk .fn-type input { position: absolute; opacity: 0; width: 1px; }
+.pk .fn-type span { display: block; text-align: center; padding: 4px; border-bottom: 2px solid var(--line); cursor: pointer; }
+.pk .fn-type input:checked + span { border-color: #c88a3c; background: rgb(169 102 31 / .2); }
+.pk .fn-type input:focus-visible + span { outline: 1px solid #c88a3c; }
+.pk .fn-form .fn-sum { font-size: 26px; font-weight: 300; text-align: center; padding: 2px; }
+.pk .fn-2 { display: flex; gap: 6px; }
+.pk .fn-2 > * { flex: 1; width: 0; }
+.pk .fn-form .fn-2:nth-of-type(2) { flex-direction: column; }
+.pk .fn-form .fn-2:nth-of-type(2) > * { width: 100%; flex: none; }

@@ -1,0 +1,1 @@
+import{xt as e}from"./index-C2yywDRb.js";import{t}from"./useFullscreenFallback-C4pvouYG.js";var n=e=>()=>e().catch(()=>{}),r=e=>()=>e().catch(e=>{console.error(`Failed to exit fullscreen`,e)});function i(i){t();let{isFullscreen:a,enter:o,exit:s,toggle:c}=e(i);return{isFullscreen:a,enter:n(o),exit:r(s),toggle:n(c)}}export{i as t};

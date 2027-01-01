@@ -1,0 +1,1 @@
+var e={"404-subtitle":`Aradığınız sayfa mevcut değil`,"404-title":`Sayfa bulunamadı`};export{e as default};

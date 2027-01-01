@@ -1,0 +1,55 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../page.css"><title>Новости</title>
+<link rel="stylesheet" href="../../vendor/augmented-ui/augmented-ui.min.css"><link rel="stylesheet" href="../../src/glass.css"><link rel="stylesheet" href="../nox-cine.css">
+<style>
+body{padding:14px 14px 100px}main{max-width:1180px;margin:0 auto}input{font:inherit;color:#f3e9dc;border-radius:30px;border:1px solid rgba(255,205,150,.3);background:rgba(14,9,7,.8);padding:10px 18px;min-height:46px;flex:1 1 260px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.feed{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0;overflow-wrap:anywhere}
+.muted{color:#c3b19b;font-size:14px}#msg:not(:empty){margin-top:8px;color:#ffc579}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:14px}
+article{overflow-wrap:anywhere;min-width:0}article :is(a,b){display:block;color:#ffd9a8;font:600 17px/1.35 Inter,system-ui,sans-serif;text-decoration:none;margin-bottom:6px}article p{margin:8px 0 0}
+.empty{grid-column:1/-1;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;background-image:linear-gradient(0deg,rgba(8,5,4,.92),rgba(8,5,4,.2)),url(../../vendor/pics/rings.webp)!important;background-size:cover!important;background-position:center!important}
+</style></head><body class="cine" style="--pic:url(../vendor/pics/city_giedi.webp)">
+<main>
+<header class="cine-hero" style="--pic:url(../../vendor/pics/city_giedi.webp)"><h1>Новости</h1><p>Только ваши ленты: то, что отдал источник.</p></header>
+<section class="gl" data-augmented-ui="tl-clip br-clip border"><h2>Мои ленты</h2>
+<form class="bar" id="add"><input id="url" type="url" required placeholder="Адрес ленты RSS или Atom (https://…)" aria-label="Адрес ленты"><button class="btn main">Добавить ленту</button></form>
+<div class="bar"><label class="btn">Открыть файл ленты (.xml)<input id="file" type="file" accept=".xml,.rss,.atom,text/xml,application/xml,application/rss+xml,application/atom+xml" hidden></label><button id="upd" class="btn" type="button">Обновить</button></div>
+<div id="feeds"></div>
+<div class="muted">Лента загружается прямо из браузера. Многие сайты это запрещают (нет разрешения CORS): тогда сохраните ленту файлом и откройте здесь.</div>
+<div class="muted" id="msg" role="status"></div></section>
+<div id="list" aria-live="polite"></div>
+</main>
+<script src="../../vendor/rss-parser/rss-parser.min.js"></script><script src="../../vendor/motion/motion.js"></script><script src="../nox-cine.js"></script>
+<script>
+(function(){
+var KF='nox-news.feeds',KS='nox-news.saved',parser=new RSSParser(),$=function(s){return document.querySelector(s)};
+var load=function(k){try{var v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}};
+var save=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){msg('Не удалось сохранить: память браузера занята или закрыта.')}};
+var feeds=load(KF),saved=load(KS),live={},seq=0,shown=-1;
+function msg(t){$('#msg').textContent=t}
+function el(t,txt,cls){var n=document.createElement(t);if(txt)n.textContent=txt;if(cls)n.className=cls;return n}
+function items(f){return (f.items||[]).slice(0,50).map(function(i){var d=new Date(i.isoDate||i.pubDate||'');return {title:String(i.title||'').trim(),link:/^https?:\/\//i.test(i.link||'')?i.link:'',date:isNaN(d)?0:+d,text:String(i.contentSnippet||'').trim().slice(0,280),src:String(f.title||'').trim()}}).filter(function(i){return i.title})}
+function pane(t,c){var n=el(t,'','gl'+(c?' '+c:''));n.setAttribute('data-augmented-ui','tl-clip br-clip border');return n}
+function row(name,note,del){var r=el('div','','feed'),s=el('span',name),b=el('button','Убрать','btn');b.type='button';b.onclick=del;if(note){s.append(el('div',note,'muted'))}r.append(s,b);return r}
+function render(){
+  var box=$('#feeds');box.replaceChildren();
+  feeds.forEach(function(u){var s=live[u];box.append(row(s&&s.title||u,!s?'Загружаю…':s.error||'Загружено записей: '+s.items.length,function(){feeds=feeds.filter(function(x){return x!==u});delete live[u];save(KF,feeds);render()}))});
+  saved.forEach(function(s,n){box.append(row(s.title,'Из файла, записей: '+s.items.length,function(){saved.splice(n,1);save(KS,saved);render()}))});
+  var all=[];feeds.forEach(function(u){if(live[u])all=all.concat(live[u].items||[])});saved.forEach(function(s){all=all.concat(s.items)});
+  all.sort(function(a,b){return b.date-a.date});
+  var list=$('#list');list.replaceChildren();
+  if(!all.length){var e=pane('div','empty');e.append(el('h2','Нет данных'),el('div',feeds.length?'Ни одна из добавленных лент не отдала записей.':'Источник не подключён. Добавьте адрес своей ленты или откройте её файл.','muted'));list.append(e);if(shown){shown=0;noxIn([e])}return}
+  all.slice(0,100).forEach(function(i){var a=pane('article'),h;if(i.link){h=el('a',i.title);h.href=i.link;h.target='_blank';h.rel='noopener noreferrer'}else h=el('b',i.title);a.append(h,el('div',[i.src,i.date?new Date(i.date).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'}):''].filter(Boolean).join(' · '),'muted'));if(i.text)a.append(el('p',i.text));list.append(a)});
+  if(shown!==all.length){shown=all.length;noxIn(Array.from(list.children).slice(0,12))}
+}
+function pull(u){var n=++seq;delete live[u];render();
+  fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('Сервер ответил: '+r.status);return r.text().then(function(x){return parser.parseString(x).catch(function(){throw new Error('По этому адресу не лента RSS или Atom.')})})})
+  .then(function(f){if(feeds.indexOf(u)<0)return;live[u]={title:f.title||u,items:items(f)};render()})
+  .catch(function(e){if(feeds.indexOf(u)<0)return;live[u]={items:[],error:e instanceof TypeError?'Не загружается: сайт запрещает чтение из браузера или нет сети.':e.message};render()});
+}
+$('#add').onsubmit=function(ev){ev.preventDefault();var u=$('#url').value.trim();if(!/^https?:\/\//i.test(u)){msg('Нужен адрес, начинающийся с http:// или https://');return}msg('');if(feeds.indexOf(u)<0){feeds.push(u);save(KF,feeds)}$('#url').value='';pull(u)};
+$('#file').onchange=function(){var f=this.files[0];this.value='';if(!f)return;if(f.size>3e6){msg('Файл больше 3 МБ.');return}
+  f.text().then(function(x){return parser.parseString(x)}).then(function(p){var it=items(p);if(!it.length){msg('В файле нет записей.');return}var t=p.title||f.name;saved=saved.filter(function(s){return s.title!==t});saved.push({title:t,items:it});save(KS,saved);msg('');render()}).catch(function(){msg('Это не файл ленты RSS или Atom.')})};
+$('#upd').onclick=function(){feeds.forEach(pull)};
+render();feeds.forEach(pull);
+})();
+</script></body></html>

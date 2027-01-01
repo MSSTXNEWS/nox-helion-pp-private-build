@@ -1,0 +1,107 @@
+/* Резонанс на ПК по ref31: круглый центр-«глаз», по бокам срезанные модули с тонкими линиями. Только wide (.rz31); узкий экран не затрагивается. */
+html body #view .rz-host{height:100%;position:relative;background:radial-gradient(70% 60% at 50% 42%,rgba(134,50,26,.22),transparent 70%),linear-gradient(rgba(8,6,5,.82),rgba(8,6,5,.9)),url(../vendor/pics/gate_night.webp) center/cover}
+@media (min-width:1180px){html body #view .rz-host{background:#0b0908 url(../vendor/pics/voice.webp) center/cover}}
+html body #view nox-chat.rz31{display:flex;flex-direction:column;height:100%;background:none!important;color:#eadcc4;--cut:none}
+html body #view nox-chat.rz31 .ch-bar{display:none}
+html body #view nox-chat.rz31 .rz-desk{flex:1;min-height:0;position:relative;padding:10px}
+html body #view nox-chat.rz31 wa-split-panel{height:100%;--divider-width:10px;--min:0px}
+html body #view nox-chat.rz31 wa-split-panel::part(divider){background:transparent}
+html body #view nox-chat.rz31 .cluster{display:grid;gap:10px;height:100%;min-height:0;overflow:hidden}
+html body #view nox-chat.rz31 .cl-left{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+html body #view nox-chat.rz31 .cl-right{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+html body #view nox-chat.rz31 .ch-mid{height:100%;min-width:0;min-height:0;display:flex;flex-direction:column}
+/* модуль: материал даёт .gl (src/glass.css), здесь только раскладка */
+html body #view nox-chat.rz31 section.rzk{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%;isolation:isolate}
+html body #view nox-chat.rz31 section.rzk[data-col="widgets"]{background:none}
+html body #view nox-chat.rz31 .rzk>header{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 14px;margin:0;background:none!important;border:0;border-bottom:1px solid rgba(255,226,180,.3);font:600 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffd49a}
+html body #view nox-chat.rz31 .rzk>.col-b{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px;scrollbar-width:thin;scrollbar-color:rgba(255,210,150,.3) transparent;background:none!important}
+html body #view nox-chat.rz31 section[data-col="widgets"]>header{display:none}
+html body #view nox-chat.rz31 section[data-col="widgets"]>.col-b{padding:52px 0 0}
+/* 1. диалоги */
+html body #view nox-chat.rz31 .th-g{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a9661f}
+html body #view nox-chat.rz31 .th-g::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(169,102,31,.6),transparent)}
+html body #view nox-chat.rz31 button.th{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;margin:0;padding:7px 8px 7px 16px;background:none;border:0;border-left:1px solid rgba(233,205,160,.2);border-radius:0;color:#eadcc4;font-size:13px;text-align:left;position:relative;transition:background .25s,padding .25s}
+html body #view nox-chat.rz31 button.th::before{content:"";position:absolute;left:-4px;top:19px;width:7px;height:7px;transform:rotate(45deg);background:#4b4441}
+html body #view nox-chat.rz31 button.th:hover{padding-left:22px;background:rgba(134,50,26,.2)}
+html body #view nox-chat.rz31 button.th[aria-current="true"]{background:linear-gradient(90deg,rgba(134,50,26,.55),transparent)}
+html body #view nox-chat.rz31 button.th[aria-current="true"]::before{background:#ffc579;box-shadow:0 0 9px #e0852f}
+html body #view nox-chat.rz31 button.th time{font-size:11px;color:#8d7a62}
+html body #view nox-chat.rz31 [data-col="projects"] .note{display:none}
+html body #view nox-chat.rz31 #thNew{width:100%;margin-top:12px}
+/* 2. быстрые команды: две крупные плитки + строки со значками и тонкими разделителями */
+html body #view nox-chat.rz31 #cmdList{display:block}
+html body #view nox-chat.rz31 wa-details.cmd-sec{margin:0 0 6px;background:none}
+html body #view nox-chat.rz31 wa-details.cmd-sec::part(base){background:none;border:0}
+html body #view nox-chat.rz31 wa-details.cmd-sec::part(header){padding:5px 0;min-height:30px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffd49a}
+html body #view nox-chat.rz31 wa-details.cmd-sec::part(content){padding:0 0 6px}
+html body #view nox-chat.rz31 .cmd-sec .cmd-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 6px!important}
+html body #view nox-chat.rz31 .cmd-sec button.rzc{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:12px;height:42px!important;min-height:42px!important;width:auto!important;margin:0!important;padding:0 6px!important;border:0;border-bottom:1px solid rgba(255,226,180,.18);border-radius:0;background:none;color:#f6ead6;font-size:13.5px;text-align:left;transition:background .25s,padding .25s}
+html body #view nox-chat.rz31 .cmd-sec button.rzc:hover{background:rgba(232,150,70,.24);padding-left:12px!important}
+html body #view nox-chat.rz31 .cmd-sec:first-of-type button.rzc:nth-child(-n+2){grid-column:auto;flex-direction:column;justify-content:center;gap:6px;height:92px!important;min-height:92px!important;margin-bottom:6px!important;border:1px solid rgba(255,226,180,.3);text-align:center;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+html body #view nox-chat.rz31 .cmd-sec:first-of-type button.rzc:nth-child(-n+2) .st-gl{width:38px!important;height:38px!important;min-height:38px}
+html body #view nox-chat.rz31 .cmd-sec button.rzc span{position:static!important;width:auto!important;height:auto!important;opacity:1!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body #view nox-chat.rz31 .cmd-sec .st-gl,html body #view .rz-eye .st-gl{flex:none;width:24px!important;height:24px!important;min-height:24px;max-height:none!important;color:#ffdcae}
+html body #view nox-chat.rz31 .g-spin{transform-origin:24px 24px;animation:rzturn 18s linear infinite}
+html body #view nox-chat.rz31 .g-pulse{animation:rzpulse 3.6s ease-in-out infinite}
+@keyframes rzturn{to{transform:rotate(360deg)}}@keyframes rzpulse{50%{opacity:.45}}
+html body #view nox-chat.rz31 #cmdOut{margin-top:8px;padding:8px 10px;border-left:2px solid #ffb45e;background:rgba(10,8,7,.4);font:11.5px/1.4 ui-monospace,monospace;color:#f1e4d0;white-space:pre-wrap;max-height:130px;overflow:auto}
+/* 3. чат */
+html body #view nox-chat.rz31 .col-chat>.dcbox{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+html body #view nox-chat.rz31 .col-chat deep-chat{position:relative;z-index:1}
+html body #view nox-chat.rz31 .col-chat :is(.chat-h,.col-h){background:none!important;border-bottom:1px solid rgba(201,132,47,.35)}
+html body #view nox-chat.rz31 .rz-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 10px}
+html body #view nox-chat.rz31 .rz-tags button{padding:4px 12px;border:1px solid rgba(233,205,160,.25);border-radius:0;background:rgba(20,14,11,.8);color:#d9c4a2;font-size:12px}
+html body #view nox-chat.rz31 .rz-tags button:hover{background:#86321a;color:#fff}
+/* центр: кольцо — из кадра; часы сверху, начала снизу */
+.rz-eye{position:absolute;inset:0 0 66px;z-index:2;display:flex;flex-direction:column;justify-content:space-between;align-items:center;pointer-events:none;transition:opacity .6s}
+.rz-eye.dim{opacity:0;visibility:hidden}
+html body #view .rz-eye .clk{margin-top:44px;padding:8px 28px;text-align:center}
+.rz-eye .clk b{display:block;font:200 40px/1.05 Inter,system-ui,sans-serif;letter-spacing:.06em}.rz-eye .clk small{font-size:12px}
+.rz-eye .starts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:calc(100% - 20px);max-width:560px}
+html body #view .rz-eye .go{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:0;color:#f1e4d0;font-size:13px;cursor:pointer}
+/* 4. заготовки и советник */
+html body #view nox-chat.rz31 .rz-add{display:flex;gap:4px;align-items:center}
+html body #view nox-chat.rz31 .rz-add wa-input{flex:1;min-width:0}
+html body #view nox-chat.rz31 .rzw{display:block;margin:10px 0 0;padding:0;border:0;border-radius:0;border-top:1px solid rgba(255,226,180,.22)}
+html body #view nox-chat.rz31 [data-col="widgets"] .rzw{margin:0 0 8px;padding:2px 14px 8px}
+html body #view nox-chat.rz31 .rzw>:is(header,summary){display:flex;justify-content:space-between;align-items:center;padding:8px 0;background:none;border:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a9661f;cursor:default}
+html body #view nox-chat.rz31 .rzw>summary{cursor:pointer}
+html body #view nox-chat.rz31 .rzw-b{padding:0 0 4px;background:none}
+html body #view nox-chat.rz31 .rz-g>b{display:block;margin:9px 0 3px;font-weight:500;color:#8d7a62;font-size:11px}
+html body #view nox-chat.rz31 [data-col="templates"] .rz-pr{display:flex;gap:2px;margin:0 0 2px}
+html body #view nox-chat.rz31 [data-col="templates"] .rzw>summary{margin:0!important;width:auto!important}
+html body #view nox-chat.rz31 [data-col="templates"] button.rzc{flex:1;min-width:0;width:100%;margin:0;min-height:32px;padding:6px 10px;border:0;border-left:2px solid #5d4024;border-radius:0;background:rgba(44,38,36,.55);color:#eadcc4;font-size:12px;line-height:1.3;text-align:left;transition:border-color .25s,translate .25s}
+html body #view nox-chat.rz31 [data-col="templates"] button.rzc:hover{border-left-color:#ffc579;translate:4px 0}
+html body #view nox-chat.rz31 .rz-pin{width:28px;border:0;background:none;filter:grayscale(1);opacity:.35;cursor:pointer}.rz-pin:hover{opacity:1}
+html body #view nox-chat.rz31 .rz-find{width:100%;padding:7px 10px;background:rgba(0,0,0,.35);border:1px solid rgba(233,205,160,.25);border-radius:0;color:#eadcc4}
+/* 5. виджеты */
+html body #view nox-chat.rz31 [data-col="widgets"] .rzg{grid-template-columns:repeat(3,1fr)}
+html body #view nox-chat.rz31 [data-col="widgets"] :is(.rz-ed){min-height:120px;border:1px solid rgba(233,205,160,.2);padding:6px 8px;background:rgba(0,0,0,.3)}
+html body #view nox-chat.rz31 [data-col="widgets"] .rz-file{display:block;text-align:center;padding:8px;background:#221a16;cursor:pointer}
+html body #view nox-chat.rz31 [data-col="widgets"] .rz-tb button{background:#221a16;border:0;color:#eadcc4;padding:4px 10px}
+@media (prefers-reduced-motion:reduce){html body #view nox-chat.rz31 *,.rz-eye *,html body #view nox-chat.rz31 section.rzk::after{animation:none!important;transition:none!important}}
+html body #view nox-chat.rz31 .rzw[hidden]{display:none}
+
+/* всё прозрачное: пейзаж виден насквозь */
+html body #view nox-chat.rz31 :is(.col-chat,.dcbox,.chat-h,.depth,.rz-bar,#feed){background:transparent!important}
+html body #view nox-chat.rz31 .col-chat :is(button,select):not(.go){background-color:rgba(14,10,8,.45)}
+html body #view nox-chat.rz31 [data-col="templates"] button.rzc{background:rgba(255,226,180,.07)}
+html body #view nox-chat.rz31 button.th{border-left-color:rgba(255,226,180,.35)}
+html body #view nox-chat.rz31 button.th time,html body #view nox-chat.rz31 .rz-g>b{color:#d9c4a2}
+html body #view nox-chat.rz31 .th-g,html body #view nox-chat.rz31 [data-col] .rzw>:is(header,summary){color:#ffd49a}
+html body #view nox-chat.rz31 .col-chat>:is(.chat-h,.composer),html body #view nox-chat.rz31 .col-chat .composer{background:rgba(14,10,8,.34)!important}
+html body #view nox-chat.rz31 [data-col="templates"] button.rz-pin{background:none!important;border:0}
+/* перебиваем тёмные заливки старых стилей чата */
+html body #view nox-chat.rz31 section.col-chat.rzk :is(header.chat-h,.composer,.depth){background:rgba(14,10,8,.3)!important}
+html body #view nox-chat.rz31 section.rzk[data-col] .cmd-sec button.rzc{background:transparent!important}
+html body #view nox-chat.rz31 section.rzk[data-col] .cmd-sec button.rzc:hover{background:rgba(232,150,70,.26)!important}
+html body #view nox-chat.rz31 section.rzk[data-col="templates"] button.rzc{background:rgba(255,226,180,.08)!important}
+html body #view nox-chat.rz31 section.rzk[data-col="templates"] button.rz-pin{background:transparent!important;border:0!important;box-shadow:none!important}
+html body #view nox-chat.rz31 section.rzk[data-col="projects"] button.th:not([aria-current="true"]){background:transparent!important}
+/* ширины по ТЗ PG02: диалоги ≈240 | команды ≈200 | чат | заготовки ≈280 | виджеты ≈280 */
+html body #view nox-chat.rz31 .cl-left{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+html body #view nox-chat.rz31 .cl-right{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html body #view nox-chat.rz31 section[data-col="widgets"]>.col-b{padding:52px 0 0!important}
+html body #view nox-chat.rz31 [data-col="templates"] button.rzc{white-space:normal;overflow-wrap:break-word;width:100%!important}
+html body #view nox-chat.rz31 .th-last{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;line-height:1.35;color:#d9c4a2}
+.rz-globe{width:100%;min-height:200px;overflow:hidden}

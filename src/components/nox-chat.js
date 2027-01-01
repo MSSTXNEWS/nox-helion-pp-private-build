@@ -20,6 +20,12 @@ import { streamTurn, stopTurn, call, poll, classify } from '../api.js';
 import { WORLDS, getWorld, setWorld } from '../worlds.js';
 import { NoxConsent } from './nox-consent.js';
 import { icon } from '../icons.js';
+import { glyph } from '../pages/nox-kit.js';
+import { orb } from '../consilium/cloud.js';
+import { mountGlobe } from './rz-globe.js';
+/* свои значки быстрых команд (палитра nox-kit) */
+const CMD_G = { status: 'status', new: 'chat', clear: 'cmdX', stop: 'cmdStop', export: 'cmdDown', exportmd: 'docs', compact: 'cmdFold', summary: 'notes', pins: 'favorites', find: 'cmdFind', top: 'cmdUp', bottom: 'cmdBottom', live: 'status', cores: 'brain', models: 'consilium', ctx: 'memory', idle: 'history', ledger: 'journal', ping: 'voice', memory: 'memory', council: 'consilium', board: 'board', journal: 'journal', hw: 'widgets', world: 'services', layout: 'studios', focus: 'cmdFind', help: 'books' };
+const cmdGlyph = (id) => glyph(CMD_G[id] || 'chat');
 import { enhanceMessage, actionBar, userHtml, installChatTools, liveIndicator, toast } from '../chat-extras.js';
 
 marked.setOptions({ gfm: true, breaks: true });
@@ -115,13 +121,15 @@ export class NoxChat extends HTMLElement {
        <div class="note"><nox-state status="HOLD" reason="серверный список диалогов не подключён: показан список этого браузера; сообщения читаются с /api/conv/&lt;id&gt;" source="localStorage nox.chat.threads" label="Список"></nox-state></div>`);
     this.cols.commands = mk('commands', 'Быстрые команды', `<div id="cmdList" class="cmd-list" role="group" aria-label="Быстрые команды: выполняются сразу, в чат не попадают"></div><div id="cmdOut" class="cmd-out" aria-live="polite">Результат команды — здесь, в чат не попадает.</div>`);
     this.cols.chat = this.#buildChat();
-    this.cols.templates = mk('templates', 'Заготовки', `<div class="row rz-add"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Новая заготовка"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}</wa-button></div><div id="tplList" class="tpl-list"></div><section class="rzw"><header><b>Советник по чату</b><kbd>Tab</kbd></header><div class="rzw-b"><div id="rzTips" class="rz-tips"><small class="dim">напишите в чат — предложу продолжение</small></div></div></section><details class="rzw"><summary><b>Заготовки</b></summary><div class="rzw-b"><div id="rzAdvise"></div></div></details>`);
+    this.cols.templates = mk('templates', 'Заготовки', `<div class="row rz-add"><wa-input id="tplIn" class="sr-label" size="s" label="Новая заготовка" placeholder="Своя фраза"></wa-input><wa-button id="tplAdd" size="s" appearance="outlined" aria-label="Добавить заготовку">${icon('plus', 16)}</wa-button></div><div id="tplList" class="tpl-list"></div><section class="rzw"><header><b>Советник по чату</b><kbd>Tab</kbd></header><div class="rzw-b"><div id="rzTips" class="rz-tips"><small class="dim">напишите в чат — предложу продолжение</small></div></div></section><details class="rzw" open><summary><b>Заготовки</b></summary><div class="rzw-b"><div id="rzAdvise"></div></div></details>`);
     const card = (t, st, body) => `<section class="rzw"><header><b>${t}</b>${st}</header><div class="rzw-b">${body}</div></section>`;
     this.cols.widgets = mk('widgets', 'Виджеты',
+      card('Мир', '', '<div class="rz-globe" id="rzGlobe" role="img" aria-label="Глобус"></div>') +
       card('Ядро', '', '<span id="rzBody">проверяю…</span> · <span class="mono" id="rzDlg">—</span><nox-state id="advState" hidden></nox-state><div id="advHint" hidden></div><ol id="advLog" hidden></ol><span id="rzMood" hidden></span>') +
-      card('Блокнот', '<span class="mono dim" id="ntInfo"></span>', '<div class="rz-tb" id="ntBar" role="toolbar" aria-label="Форматирование"><button type="button" data-t="bold" aria-label="Жирный"><b>B</b></button><button type="button" data-t="italic" aria-label="Курсив"><i>I</i></button><button type="button" data-t="bulletList" aria-label="Список">•</button><button type="button" data-t="taskList" aria-label="Задачи">☑</button></div><div class="rz-ed" id="ntHost">загрузка…</div>'));
+      card('Блокнот', '<span class="mono dim" id="ntInfo"></span>', '<div class="rz-tb" id="ntBar" role="toolbar" aria-label="Форматирование"><button type="button" data-t="bold" aria-label="Жирный"><b>B</b></button><button type="button" data-t="italic" aria-label="Курсив"><i>I</i></button><button type="button" data-t="bulletList" aria-label="Список">•</button><button type="button" data-t="taskList" aria-label="Задачи">☑</button></div><div class="rz-ed" data-noart id="ntHost">загрузка…</div>'));
     import('../rz-widgets.js').then((m) => m.mount(this.cols.widgets.querySelector('.col-b'))).catch(() => {});
     this.#mountNotes(this.cols.widgets);
+    { const ac = new AbortController(); this.#stopPoll.push(() => ac.abort()); setTimeout(() => { const h = this.cols.widgets.querySelector('#rzGlobe'); if (h && this.classList.contains('rz31')) mountGlobe(h, ac.signal); else h?.closest('section')?.remove(); }, 1500); }
     const tick = async () => { const w = this.cols.widgets, core = w.querySelector('#rzBody').closest('section'); try { const r = await call('/api/nox/status', { timeout: 5000 }); const d = r.data || {}; w.querySelector('#rzBody').textContent = r.cls.status === 'LIVE' && d.ok ? `ядро на связи · ${d.core?.ms ?? '—'} мс` : `${r.cls.status} · ${r.cls.reason || 'нет данных'}`; core.hidden = !(r.cls.status === 'LIVE' && d.ok); } catch { core.hidden = true; }
       w.querySelector('#rzDlg').textContent = `id ${String(this.cid || '').slice(0, 8)} · сообщений: ${(this.msgs || []).length}`; };
     setTimeout(tick, 600); this.#stopPoll.push((() => { const t = setInterval(tick, 8000); return () => clearInterval(t); })());
@@ -130,8 +138,11 @@ export class NoxChat extends HTMLElement {
     wire(this.cols.templates, (c) => { const add = () => { const i = c.querySelector('#tplIn'), v = (i.value || '').trim(); if (!v) return need(i, 'Введите текст шаблона'); const a = LS.j('nox.chat.tpl', []); a.push({ id: uid(), text: v, pinned: false, ts: Date.now() }); LS.w('nox.chat.tpl', a); i.value = ''; this.#renderTpl(); }; c.querySelector('#tplAdd').addEventListener('click', add); c.querySelector('#tplIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); }); });
   }
   #layout() {
-    const wide = (this.#mq?.matches ?? matchMedia('(min-width:1180px)').matches) && !this.hasAttribute('compact') && !this.pane, desk = this.$('.ch-desk'), sh = this.$('.ch-sheets'), C = this.cols;
+    const wide = (this.#mq?.matches ?? matchMedia('(min-width:1180px)').matches) && !this.hasAttribute('compact') && !this.pane, desk = this.$('[class$="-desk"]'), sh = this.$('.ch-sheets'), C = this.cols;
     this.classList.toggle('wide', wide);
+    /* ПК (ref31): свои имена классов колонок (rzk вместо col, rz-desk вместо ch-desk), чтобы старые декоративные слои не ложились поверх; узкий экран — как было */
+    this.classList.toggle('rz31', wide); for (const c of Object.values(C)) { c.classList.toggle('rzk', wide); c.classList.toggle('col', !wide); const g = wide && c !== C.chat && c !== C.widgets; c.classList.toggle('gl', g); g ? c.setAttribute('data-augmented-ui', 'tl-clip br-clip border') : c.removeAttribute('data-augmented-ui'); }
+    desk.className = wide ? 'rz-desk' : 'ch-desk';
     this.querySelector('.ch-tg')?.toggleAttribute('hidden', wide || !!this.pane);
     if (wide) {
       sh.replaceChildren(); this.drawers = null;
@@ -140,6 +151,7 @@ export class NoxChat extends HTMLElement {
         <wa-split-panel slot="end" class="sp-in" position-in-pixels="460" primary="end" snap="380px 460px 540px">
           <div slot="start" class="ch-mid"></div><div slot="end" class="cluster cl-right"></div></wa-split-panel></wa-split-panel>`;
       desk.querySelector('.cl-left').append(C.projects, C.commands); desk.querySelector('.ch-mid').append(C.chat); desk.querySelector('.cl-right').append(C.templates, C.widgets);
+      const W = innerWidth, k = { b: 0.88, c: 1.1 }[document.documentElement.dataset.noxLayout] || 1, side = (W >= 1800 ? [480, 600] : W >= 1560 ? [440, 540] : [W >= 1360 ? 390 : 340, W >= 1360 ? 470 : 390]).map((v) => Math.round(v * k)); desk.querySelector('.sp-out').setAttribute('position-in-pixels', side[0]); desk.querySelector('.sp-in').setAttribute('position-in-pixels', side[1]);
       const L = document.documentElement.dataset.noxLayout || 'a', SZ = { b: [250, 250], c: [270, 290] }[L]; if (SZ) { const si = desk.querySelector('.sp-in'); desk.querySelector('.sp-out').setAttribute('position-in-pixels', SZ[0]); si.setAttribute('position-in-pixels', SZ[1]); }
       const sp = desk.querySelector('.sp-out'); sp.addEventListener('wa-reposition', () => LS.s('nox.chat.splitL', String(sp.positionInPixels || '')));
     } else {
@@ -162,6 +174,7 @@ export class NoxChat extends HTMLElement {
     window.hljs ||= hljs; dc.remarkable = { math: true, highlight: (code, lang) => (lang && hljs.getLanguage(lang) ? hljs.highlight(code, { language: lang }).value : '') };   // свой config отключает авто-подсветку Deep Chat, поэтому highlight задан явно
     dc.errorMessages = { displayServiceErrorMessages: true };
     if (document.documentElement.dataset.noxScheme !== 'day') dc.auxiliaryStyle = '#text-input,.message-bubble{color:#f3e3da!important}';
+    dc.avatars = { ai: { src: orb(), styles: { avatar: { width: '30px', height: '30px' } } }, user: { src: orb('#b2402c'), styles: { avatar: { width: '30px', height: '30px' } } } };
     dc.introMessage = { text: 'Напишите сообщение. Ответ придёт от ядра NOX.' };
     dc.connect = { stream: true, handler: (body, signals) => this.#turn(body, signals) };
     dc.onComponentRender = () => { const r = dc.shadowRoot; if (r && !r.querySelector('link[data-hl]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.hl = 1; l.href = new URL('../../vendor/hljs/theme.css', import.meta.url).href; r.append(l); } this.#syncDeep(); };
@@ -241,7 +254,7 @@ export class NoxChat extends HTMLElement {
     });
   }
 
-  #syncDeep() { const dc = this.dc; if (!dc?.addMessage || this.busy) return; this.#tray((this.msgs || []).filter((m) => m.role === 'assistant').at(-1)); try { dc.clearMessages(true); const out = []; let re = false; for (const m of this.msgs || []) { if (m.role === 'user' && String(m.content).startsWith('Уточни и улучши свой ответ на сообщение:')) { re = true; continue; } if (re && m.role !== 'user' && out.at(-1)?.role === 'ai') out.pop(); re = false; if (m.content) out.push({ role: m.role === 'user' ? 'user' : 'ai', text: String(m.content) }); } for (const m of out) dc.addMessage(m); } catch { /* ещё не отрисован */ } }
+  #syncDeep() { const dc = this.dc; if (!dc?.addMessage || this.busy) return; this.#tray((this.msgs || []).filter((m) => m.role === 'assistant').at(-1)); try { dc.clearMessages(true); const out = []; let re = false; for (const m of this.msgs || []) { if (m.role === 'user' && String(m.content).startsWith('Уточни и улучши свой ответ на сообщение:')) { re = true; continue; } if (re && m.role !== 'user' && out.at(-1)?.role === 'ai') out.pop(); re = false; if (m.content) out.push({ role: m.role === 'user' ? 'user' : 'ai', text: String(m.content) }); } for (const m of out) dc.addMessage(m); /* при первом монтировании Deep Chat ещё инициализируется и сообщения теряются — повторяем, пока история не появится */ if (out.length && !dc.getMessages?.().length && (this.syncTry = (this.syncTry || 0) + 1) < 25) setTimeout(() => this.#syncDeep(), 300); else this.syncTry = 0; } catch { /* ещё не отрисован */ } }
 
   #buildChat() {
     const s = document.createElement('section'); s.className = 'col col-chat'; s.dataset.noart = ''; s.dataset.col = 'chat'; s.setAttribute('aria-label', this.pane ? 'Чат, второе окно' : 'Чат');
@@ -329,8 +342,9 @@ export class NoxChat extends HTMLElement {
   #renderThreads() {
     const pk = this.$('#paneThread'); if (pk) { pk.innerHTML = this.threads.slice(0, 60).map((t) => `<option value="${t.id}"${t.id === this.cid ? ' selected' : ''}>${esc(t.title)}</option>`).join(''); }
     const q = (this.$('#thSearch')?.value || '').toLowerCase(), box = this.$('#thList'); if (!box) return; const groups = {};
-    for (const t of this.threads) { if (q && !(t.title + ' ' + t.project).toLowerCase().includes(q)) continue; (groups[t.project || 'Без проекта'] ??= []).push(t); }
-    box.innerHTML = Object.entries(groups).map(([g, a]) => `<div class="th-g">${esc(g)}</div>` + a.map((t) => `<button type="button" class="th" data-id="${t.id}" aria-current="${t.id === this.cid}"><span>${esc(t.title)}</span><time class="dim">${new Date(t.ts).toLocaleDateString('ru-RU')}</time></button>`).join('')).join('') || '<div class="dim">нет диалогов</div>';
+    const last = (t) => String((t.id === this.cid ? this.msgs : LS.j('nox.chat.msgs.' + t.id, [])).findLast?.((m) => m.role === 'assistant' && m.content)?.content || '').replace(/[#*_`>]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
+    for (const t of this.threads) { t.last = last(t); if (q && !(t.title + ' ' + t.project + ' ' + t.last).toLowerCase().includes(q)) continue; (groups[t.project || 'Без проекта'] ??= []).push(t); }
+    box.innerHTML = Object.entries(groups).map(([g, a]) => `<div class="th-g">${esc(g)}</div>` + a.map((t) => `<button type="button" class="th" data-id="${t.id}" aria-current="${t.id === this.cid}"><span>${esc(t.title)}</span>${t.last ? `<small class="th-last">${esc(t.last)}</small>` : ''}<time class="dim">${new Date(t.ts).toLocaleDateString('ru-RU')}</time></button>`).join('')).join('') || '<div class="dim">нет диалогов</div>';
     box.querySelectorAll('.th').forEach((b) => b.addEventListener('click', () => this.switchThread(b.dataset.id)));
   }
 
@@ -435,9 +449,10 @@ export class NoxChat extends HTMLElement {
   async #sig() { const r = await call('/live/signals'); const d = r.cls.status === 'LIVE' ? (r.data?.data && typeof r.data.data === 'object' ? r.data.data : r.data) : null; return { r, d }; }
   #na(r, why = '') { return r.cls.status === 'LIVE' ? 'н/д — ' + why : `${r.cls.status} · ${r.cls.reason || 'нет данных'}`; }
   #renderCmds() { const box = this.$('#cmdList'), all = this.#cmds(), main = ['status', 'new', 'clear', 'world', 'stop', 'export', 'memory'];
-    const btn = (c) => `<button type="button" class="rzc" data-cmd="${c.id}" title="/${c.id}">${icon(c.icon || 'plus', 18)}<span>${esc(c.label)}</span></button>`;
+    const btn = (c, i) => `<button type="button" class="rzc" data-cmd="${c.id}" title="/${c.id} — ${esc(c.label)}" style="--i:${i}">${cmdGlyph(c.id)}<span>${esc(c.label)}</span></button>`;
     const SEC = [['Диалог', ['status', 'new', 'clear', 'stop', 'export', 'exportmd', 'compact', 'summary', 'pins', 'find', 'top', 'bottom']], ['Ядро', ['live', 'cores', 'models', 'ctx', 'idle', 'ledger', 'ping']], ['Переходы', ['memory', 'council', 'board', 'journal', 'hw']], ['Вид', ['world', 'layout', 'focus', 'help']]];
-    box.innerHTML = SEC.map(([t, ids], i) => `<wa-details class="cmd-sec" summary="${t}" appearance="plain"${i ? '' : ' open'}><div class="cmd-list">${ids.map((id) => all.find((c) => c.id === id)).filter(Boolean).map(btn).join('')}</div></wa-details>`).join('');
+    box.innerHTML = SEC.map(([t, ids], i) => `<wa-details class="cmd-sec" summary="${t}" appearance="plain"${i === 0 || i === 2 ? ' open' : ''}><div class="cmd-list">${ids.map((id) => all.find((c) => c.id === id)).filter(Boolean).map(btn).join('')}</div></wa-details>`).join('');
+    if (this.classList.contains('rz31')) box.querySelectorAll('.cmd-sec .cmd-list').forEach((l) => { for (const [k, v] of [['display', 'grid'], ['grid-template-columns', 'repeat(2,minmax(0,1fr))'], ['gap', '4px'], ['width', '100%']]) l.style.setProperty(k, v, 'important'); });
     // команды по /live/signals показываются только когда эндпоинт действительно отвечает
     const sig = ['live', 'cores', 'models', 'ctx', 'idle', 'ledger'].map((id) => box.querySelector(`[data-cmd="${id}"]`)).filter(Boolean); sig.forEach((b) => { b.hidden = true; });
     this.#sig().then(({ d }) => { if (d) sig.forEach((b) => { b.hidden = false; }); }).catch(() => {});

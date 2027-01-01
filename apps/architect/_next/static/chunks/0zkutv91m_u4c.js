@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,546381,a=>{a.q("/apps/architect/_next/static/media/mint-pascal-hero.3g3kxy5bqg0z5.jpg")}]);

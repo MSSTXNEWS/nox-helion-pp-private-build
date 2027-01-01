@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { makeAnchor, resolveAnchor, sha256 } from '../../src/lib/anchor.js';
+const doc = 'Первый абзац о доме.\nСрок ответа — десять дней со дня получения.\nПоследний абзац.';
+const s = doc.indexOf('десять дней'), a = await makeAnchor(doc, s, s + 11);
+assert.equal(a.sha, await sha256(doc)); assert.equal(a.exact, 'десять дней');
+assert.equal(resolveAnchor(a, doc).state, 'exact');
+const ins = 'Новый вставленный абзац.\n' + doc, r = resolveAnchor(a, ins);
+assert.equal(r.state, 'moved'); assert.equal(ins.slice(r.start, r.end), 'десять дней'); assert.notEqual(await sha256(ins), a.sha);
+const rep = doc + '\nСрок ответа — десять дней со дня получения.\nПоследний абзац.';
+assert.notEqual(resolveAnchor(a, rep).state, 'missing');
+assert.equal(resolveAnchor(a, 'десять дней и ещё десять дней').state, 'ambiguous');
+assert.equal(resolveAnchor(a, 'Всё переписано.').state, 'missing');
+const X = 'Общий вводный текст раздела, длиннее контекста. Срок — десять дней, считая с даты получения письма адресатом.\n';
+const k = X.indexOf('десять дней'), d = await makeAnchor(X, k, k + 11);
+assert.equal(resolveAnchor(d, 'Заголовок.\n' + X + X).state, 'ambiguous');
+await assert.rejects(() => makeAnchor(doc, 3, 3));
+console.log('anchor_test: OK');

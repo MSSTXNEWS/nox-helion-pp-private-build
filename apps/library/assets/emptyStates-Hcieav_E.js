@@ -1,0 +1,1 @@
+var e={"404-subtitle":`Pagina pe care o căutați nu există`,"404-title":`Pagină negăsită`};export{e as default};

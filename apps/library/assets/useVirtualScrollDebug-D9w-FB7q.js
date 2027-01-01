@@ -1,0 +1,1 @@
+import{Wn as e}from"./index-C2yywDRb.js";var t=e(null);function n(){function e(e){t.value=e}function n(){t.value=null}return{stats:t,publish:e,clear:n}}export{n as t};

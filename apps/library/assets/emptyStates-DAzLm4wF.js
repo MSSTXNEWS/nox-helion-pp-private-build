@@ -1,0 +1,1 @@
+var e={"404-subtitle":`Sidan du söker finns inte`,"404-title":`Sidan hittades inte`};export{e as default};

@@ -1,0 +1,1 @@
+import{K as e}from"./index-C2yywDRb.js";function t({userId:t,avatarPath:n,updatedAt:r}){return!n||t==null?e.value.avatar:`/api/users/${t}/avatar?ts=${r}`}export{t};

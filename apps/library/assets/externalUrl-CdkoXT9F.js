@@ -1,0 +1,1 @@
+function e(e){if(!e)return null;try{return[`http:`,`https:`].includes(new URL(e).protocol)?e:null}catch{return null}}export{e as t};

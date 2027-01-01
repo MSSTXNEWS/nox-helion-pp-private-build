@@ -1,5 +1,7 @@
 /* NOX · доводка до референсов, группа 1: приборная композиция (board, inbox, events, journal, downloads, memory, evidence, brain, system, projects) */
 @layer ref90top {
+/* виджеты на ПК рисует pages/pk/widgets.js: декоративная HUD-панель поверх них не нужна даже на время загрузки */
+@media (min-width:900px){#view>.r2-p-widgets{display:none!important}}
 .r9-rail{position:fixed;z-index:11;display:flex;pointer-events:none;overflow:hidden}
 .r9-col{display:flex;flex-direction:column;gap:7px;padding:8px 7px;min-height:0;height:100%;overflow:hidden;box-sizing:border-box}
 .r9-col>*{flex:0 0 auto}
@@ -13,7 +15,7 @@
 .r9-gl{max-width:100%;flex:none}
 .r9-lines,.r9-code>div{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
 .r9-code{display:flex;gap:12px}
-.r9-p{position:relative;background:linear-gradient(165deg,rgba(88,58,35,.82),rgba(27,18,13,.9));border:1px solid rgba(255,157,74,.48);padding:7px 8px;display:flex;flex-direction:column;gap:7px;min-width:0;box-sizing:border-box}
+.r9-p{position:relative;background:linear-gradient(165deg,rgba(88,58,35,.42),rgba(20,14,10,.56));border:1px solid rgba(255,157,74,.48);padding:7px 8px;display:flex;flex-direction:column;gap:7px;min-width:0;box-sizing:border-box}
 .r9-p::before,.r9-p::after{content:'';position:absolute;width:9px;height:9px;border:2px solid #ff9d4a;pointer-events:none}
 .r9-p::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.r9-p::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
 .r9-h{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(217,189,147,.2);padding-bottom:5px}
@@ -183,7 +185,7 @@ body[data-r90="modules"] #view .wow-bar{flex-wrap:wrap}
 
 /* без фотокадров под панелями: ровный графит, как на приборных референсах */
 body[data-r90] #view::before{background:none!important}
-body[data-r90] #view :is(.card,.panel,.tile,.br-b){background-image:linear-gradient(165deg,rgba(54,37,24,.55),rgba(16,11,9,.82))!important;background-color:#100b09!important}
+body[data-r90] #view :is(.card,.panel,.tile,.br-b){background-image:linear-gradient(165deg,rgba(54,37,24,.34),rgba(16,11,9,.5))!important;background-color:transparent!important}
 body[data-r90] #view :is(.card,.tile)::before{background-image:none!important}
 
 @media (max-width:1100px){

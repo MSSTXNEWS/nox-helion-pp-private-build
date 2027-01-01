@@ -1,0 +1,1 @@
+import{n as e}from"./platformListColumns-mk33L_ac.js";function t(t){let n=[t.display_name,t.slug,t.fs_slug];return t.name&&n.push(t.name),t.category&&n.push(t.category,e(t.category)),t.family_name&&n.push(t.family_name),t.abbreviation&&n.push(t.abbreviation),n.push(...t.alternative_names),n}function n(e,n){return t(e).some(e=>e.toLowerCase().includes(n))}export{t as n,n as t};

@@ -1,0 +1,1 @@
+import{Vn as e,fn as t}from"./index-C2yywDRb.js";function n(n,r){let i=t(`emitter`);i?.on(n,r);let a=!1,o=()=>{a||(a=!0,i?.off(n,r))};return e(o),{stop:o}}export{n as t};

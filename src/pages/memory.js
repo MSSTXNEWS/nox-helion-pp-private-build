@@ -9,19 +9,25 @@ import Fuse from '../../vendor/fuse.mjs';
 const NA = (why) => `<span class="text-secondary" title="${esc(why)}">н/д</span>`;
 const LSKEYS = [['nox.chat.threads', 'Диалоги (список)'], ['nox.notes', 'Заметки'], ['nox.fav', 'Избранное'], ['nox.artifacts', 'Артефакты'], ['nox.journal', 'Журнал действий']];
 const TABLES = [[db, 'docs', 'Документы редактора'], [db, 'canvases', 'Холсты'], [db, 'tracks', 'Треки'], [db, 'books', 'Книги'], [db, 'bookmarks', 'Закладки'], [mdb, 'facts', 'Локальные факты Памяти'], [mdb, 'projects', 'Проекты'], [mdb, 'reminders', 'Напоминания']];
-async function inventory() {
+export async function inventory() {
   const rows = LSKEYS.map(([k, t]) => ({ id: 'ls:' + k, title: t, n: (LSj(k, []) || []).length, ls: k }));
   for (const [d, n, t] of TABLES) rows.push({ id: 'db:' + n, title: t, n: await d[n].count().catch(() => 0), d, tn: n });
   const b = await db.boards.get('main').catch(() => null); rows.push({ id: 'db:boards', title: 'Карточки доски', n: (b?.cols || []).reduce((s, c) => s + c.cards.length, 0), board: true });
   return rows;
 }
-async function erase(row) {
+export async function erase(row) {
   let snap; const dc = () => dispatchEvent(new CustomEvent('nox:mem-changed'));
   await NoxConsent.ask({ category: 'delete', title: `Стереть локально: ${row.title}`, preview: `Будет удалено записей: ${row.n} — только в ЭТОМ браузере. Сервер NOX не затрагивается.\nОтмена доступна 10 секунд после.`, execute: async () => {
     if (row.ls) { snap = localStorage.getItem(row.ls); localStorage.removeItem(row.ls); } else if (row.board) { snap = await db.boards.get('main'); await db.boards.delete('main'); } else { snap = await row.d[row.tn].toArray(); await row.d[row.tn].clear(); }
     undo10(`Стёрто: ${row.title}`, async () => { if (row.ls) localStorage.setItem(row.ls, snap); else if (row.board) await db.boards.put(snap); else await row.d[row.tn].bulkPut(snap); dc(); }); dc(); return { erased: row.n }; } });
 }
-export async function mount(el) {
+export async function exportAll(kind, SF) {
+  const inv = await inventory(), out = { exportedAt: new Date().toISOString(), scope: 'этот браузер' + (SF.items ? ' + сервер (факты)' : ''), counts: Object.fromEntries(inv.map((r) => [r.title, r.n])), localFacts: await mdb.facts.toArray(), projects: await mdb.projects.toArray(), reminders: await mdb.reminders.toArray(), notes: LSj('nox.notes', []), favorites: LSj('nox.fav', []), threads: LSj('nox.chat.threads', []).map((t) => ({ id: t.id, title: t.title, project: t.project, ts: t.ts })), serverFacts: SF.items || { status: SF.cls?.status, reason: SF.cls?.reason } };
+  const txt = kind === 'json' ? JSON.stringify(out, null, 2) : `# Что NOX знает обо мне\n\nЭкспорт: ${out.exportedAt} · область: ${out.scope}\n\n## Объём\n${inv.map((r) => `- ${r.title}: ${r.n}`).join('\n')}\n\n## Локальные факты\n${out.localFacts.map((f) => `- ${f.text} _(источник: ${f.source}, ${fmtT(f.ts)})_`).join('\n') || '_нет_'}\n\n## Серверные факты\n${Array.isArray(out.serverFacts) ? out.serverFacts.map((f) => `- ${f.text}`).join('\n') : `_${out.serverFacts.status}: ${out.serverFacts.reason}_`}\n\n## Проекты\n${out.projects.map((p) => `- ${p.name}`).join('\n') || '_нет_'}\n`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: kind === 'json' ? 'application/json' : 'text/markdown' })); a.download = 'nox-vse-obo-mne.' + (kind === 'json' ? 'json' : 'md'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+export async function mount(el, ctx) {
+  if (matchMedia('(min-width: 900px)').matches) return (await import('./pk/memory.js')).mount(el, ctx);
   const ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }); let cy = null, tab = 'graph', q = '', sort = 'ts', SF = { cls: null, items: null };
   el.innerHTML = '<div class="page"><div class="cb"></div></div>'; const cb = el.querySelector('.cb'); await tb.ready(cb);
   cb.innerHTML = tb.header('Память', 'Память 2.0 · факты · откуда знаю · что NOX знает обо мне') + `<div class="page-body mt-0"><div class="container-xl">
@@ -61,11 +67,6 @@ export async function mount(el) {
       <div class="col-lg-5">${tb.card('Сервер NOX', 'POST /memory/api op:list', sf != null ? `<p>Фактов на сервере: <b>${sf}</b></p>` : `<p>Серверная память: <b>${esc(SF.cls?.status || '…')}</b>. ${esc(SF.cls?.reason || '')}</p><p class="small text-secondary mb-0">Забыть категорию на сервере — HOLD: нет op:forget_category. Подписи «этот браузер» и «сервер NOX» не смешиваются.</p>`, { actions: tb.badge(sf != null ? 'LIVE' : 'HOLD', sf != null ? 'сервер' : 'HOLD') })}
       <div class="mt-3">${tb.card('Экспорт «всё обо мне»', 'JSON + Markdown', '<p class="small text-secondary">Локальные данные этого браузера' + (sf != null ? ' и серверные факты' : '; серверная часть — HOLD') + '.</p><div class="btn-list"><button class="btn btn-sm" data-exp="json">JSON</button><button class="btn btn-sm" data-exp="md">Markdown</button></div>')}</div></div></div>`;
   }
-  async function exportAll(kind) {
-    const inv = await inventory(), out = { exportedAt: new Date().toISOString(), scope: 'этот браузер' + (SF.items ? ' + сервер (факты)' : ''), counts: Object.fromEntries(inv.map((r) => [r.title, r.n])), localFacts: await mdb.facts.toArray(), projects: await mdb.projects.toArray(), reminders: await mdb.reminders.toArray(), notes: LSj('nox.notes', []), favorites: LSj('nox.fav', []), threads: LSj('nox.chat.threads', []).map((t) => ({ id: t.id, title: t.title, project: t.project, ts: t.ts })), serverFacts: SF.items || { status: SF.cls?.status, reason: SF.cls?.reason } };
-    const txt = kind === 'json' ? JSON.stringify(out, null, 2) : `# Что NOX знает обо мне\n\nЭкспорт: ${out.exportedAt} · область: ${out.scope}\n\n## Объём\n${inv.map((r) => `- ${r.title}: ${r.n}`).join('\n')}\n\n## Локальные факты\n${out.localFacts.map((f) => `- ${f.text} _(источник: ${f.source}, ${fmtT(f.ts)})_`).join('\n') || '_нет_'}\n\n## Серверные факты\n${Array.isArray(out.serverFacts) ? out.serverFacts.map((f) => `- ${f.text}`).join('\n') : `_${out.serverFacts.status}: ${out.serverFacts.reason}_`}\n\n## Проекты\n${out.projects.map((p) => `- ${p.name}`).join('\n') || '_нет_'}\n`;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: kind === 'json' ? 'application/json' : 'text/markdown' })); a.download = 'nox-vse-obo-mne.' + (kind === 'json' ? 'json' : 'md'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }
   function drawAdd() {
     B.innerHTML = tb.card('Запомнить', 'LINK-21 · consent · квитанция только от сервера', `<div class="mb-2"><label class="form-label" for="aT">Факт</label><textarea class="form-control" id="aT" rows="3" placeholder="Например: предпочитаю краткие ответы"></textarea></div><div class="mb-2"><label class="form-label" for="aS">Откуда (провенанс)</label><input class="form-control" id="aS" value="вручную"></div>
       <div class="mb-2" role="radiogroup" aria-label="Куда"><label class="form-check"><input class="form-check-input" type="radio" name="aW" value="server" checked><span class="form-check-label">На сервер NOX (POST /memory/api op:add) — сейчас ${esc(SF.cls?.status || '…')}${SF.cls?.status === 'LIVE' ? '' : ': запись не пройдёт, локальной копии НЕ будет'}</span></label><label class="form-check"><input class="form-check-input" type="radio" name="aW" value="local"><span class="form-check-label">Только в этом браузере (локально, не серверная память)</span></label></div><button class="btn btn-primary" id="aGo">Запомнить</button> <span id="aM" class="small text-secondary" role="status"></span>`);
@@ -79,7 +80,7 @@ export async function mount(el) {
     if (d) { const f = await mdb.facts.get(d.dataset.del); await mdb.facts.delete(f.id); undo10('Локальный факт забыт', async () => { await mdb.facts.put(f); draw(); }); draw(); }
     if (ed) { const f = await mdb.facts.get(ed.dataset.edit), v = prompt('Исправить факт', f.text); if (v && v.trim() && v !== f.text) { await mdb.facts.update(f.id, { text: v.trim(), ts: Date.now() }); undo10('Факт исправлен', async () => { await mdb.facts.put(f); draw(); }); draw(); } }
     if (er) { const inv = await inventory(); const row = inv.find((r) => r.id === er.dataset.erase); if (row) { await erase(row); drawKnow(); } }
-    if (ex) exportAll(ex.dataset.exp);
+    if (ex) exportAll(ex.dataset.exp, SF);
   });
   facts.bind(cb, () => draw()); on(window, 'nox:mem-changed', () => draw());
   draw(); load();

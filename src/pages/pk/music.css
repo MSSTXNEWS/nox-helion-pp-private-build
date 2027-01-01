@@ -1,0 +1,79 @@
+.pk .ms { display: grid; gap: 10px; height: calc(100% - 50px); min-height: 580px; grid-template-columns: 300px minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) 150px; }
+.pk .ms-side { display: flex; flex-direction: column; overflow: hidden; }
+.pk #msPl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; max-height: 190px; overflow: auto; flex: none; }
+.pk #msPl button { height: 58px; text-align: left; vertical-align: bottom; display: flex; align-items: flex-end; border: 0; border-radius: 12px; clip-path: none; background: linear-gradient(150deg, rgb(169 102 31 / .7), rgb(92 21 23 / .75)); }
+.pk #msPl button:nth-child(3n+2) { background: linear-gradient(150deg, rgb(141 113 72 / .7), rgb(44 38 36 / .85)); }
+.pk #msPl button:nth-child(3n) { background: linear-gradient(150deg, rgb(134 50 26 / .75), rgb(44 24 20 / .85)); }
+.pk #msPl button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #e8cf9e; color: #fff0d8; }
+.pk #msL { flex: 1; overflow: auto; min-height: 0; }
+.pk #msL .ms-tr { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--line); }
+.pk #msL .wow-item { flex: 1; min-width: 0; text-align: left; background: none; border: 0; clip-path: none; display: grid; }
+.pk #msL .wow-item b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.pk #msL .wow-item[aria-current="true"] { background: rgb(169 102 31 / .3); color: var(--ink); }
+.pk #msL wa-button::part(base) { min-width: 26px; padding: 0 4px; color: var(--dim); }
+.pk .ms-mid { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.pk .ms-hero { flex: 1; min-height: 230px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 22px 8px; }
+.pk .ms-sun { position: absolute; left: 50%; top: 40%; width: min(230px, 46%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #070403; box-shadow: 0 0 0 3px #f4d9a4, 0 0 50px 10px rgb(235 150 60 / .75), 0 0 140px 40px rgb(169 76 26 / .45); }
+.pk .ms-sun i { position: absolute; inset: -22px; border-radius: 50%; border: 1px solid rgb(244 217 164 / .5); border-left-color: transparent; border-bottom-color: transparent; }
+.pk .ms-sun i:nth-child(2) { inset: -42px; border-style: dashed; border-color: rgb(244 217 164 / .28); }
+.pk .ms-sun i:nth-child(3) { inset: 24%; border-color: rgb(169 102 31 / .7) transparent; }
+.pk .ms-hero h2 { position: relative; text-align: center; font: 300 21px/1.3 var(--nox-font-display, inherit); letter-spacing: .14em; text-transform: uppercase; color: #fbeccd; text-shadow: 0 2px 14px #000; }
+.pk .ms-hero #msW { position: relative; min-height: 130px; }
+.pk .ms-play { display: flex; justify-content: center; align-items: center; gap: 18px; flex: none; }
+.pk .ms-play button { width: 48px; height: 48px; padding: 0; border-radius: 50%; clip-path: none; font-size: 15px; background: radial-gradient(circle at 35% 30%, #4a372b, #1c130f); box-shadow: 0 6px 16px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 220 170 / .18); }
+.pk .ms-play #msPlay { width: 70px; height: 70px; font-size: 12px; background: radial-gradient(circle at 35% 30%, #e0a04a, #86321a); color: #170e09; font-weight: 600; box-shadow: 0 0 26px rgb(224 140 50 / .55); }
+.pk .ms-play button:hover:not(:disabled) { translate: 0 -2px; }
+.pk .ms-msg { text-align: center; color: var(--dim); min-height: 0; font-size: 11px; }
+.pk .ms-msg:empty { display: none; }
+.pk .ms-mid .px-pro { flex: none; height: 156px; margin: 0; padding: 8px 12px; overflow: auto; border: 0; }
+.pk .ms-insp { overflow: auto; grid-row: 1 / span 2; grid-column: 3; display: flex; flex-direction: column; gap: 12px; }
+.pk .ms-insp > * { flex: none; }
+.pk #msTm { order: 1; display: block; text-align: center; font: 300 25px/1.2 inherit; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.pk .ms-insp .px-cover { display: grid; justify-items: center; text-align: center; gap: 8px; }
+.pk .ms-insp .px-cv0 { width: 150px; height: 150px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 30px; color: #c88a3c; background: repeating-radial-gradient(circle, #15100d 0 3px, #2b201a 4px 5px); box-shadow: 0 0 0 6px rgb(169 102 31 / .25), 0 14px 30px rgb(0 0 0 / .5); }
+.pk .ms-insp .px-cv0 img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.pk .ms-insp .px-cover, .pk .ms-insp .px-meta { flex-direction: column; }
+.pk .ms-insp .px-meta { display: grid; }
+.pk .ms-insp > :not(.px-cover) { order: 2; }
+.pk .ms-insp > #msTm { order: 1; }
+.pk .ms-insp > .px-cover { order: 0; }
+.pk .ms-insp .glass-toggle { align-items: center; --gl-toggle-width: 42px; --gl-toggle-height: 22px; --gl-toggle-thumb-size: 16px; }
+.pk .ms-ridge { grid-column: 1 / span 2; display: flex; flex-direction: column; padding-bottom: 8px; }
+.pk #msV { flex: 1; display: flex; align-items: flex-end; min-height: 0; border-bottom: 1px solid var(--line); }
+.pk #msV i { flex: 1; height: 100%; margin: 0 -.6%; transform: scaleY(.07); transform-origin: bottom; clip-path: polygon(0 100%, 50% 0, 100% 100%); background: linear-gradient(#f0d9ab, #a9661f 40%, #5c1517); opacity: .85; transition: transform 90ms linear; }
+.pk #msV i:nth-child(even) { opacity: .55; }
+.pk .ms-spec { flex: none; max-height: 140px; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .pk .ms-sun i { animation: pk-spin 40s linear infinite; }
+  .pk .ms-sun i:nth-child(2) { animation-duration: 90s; animation-direction: reverse; }
+  .pk .ms-sun i:nth-child(3) { animation-duration: 14s; }
+  .pk.playing .ms-sun i { animation-duration: 9s; }
+  .pk.playing .ms-sun { animation: ms-beat 2.4s ease-in-out infinite; }
+  .pk #msV i { animation: ms-idle 5s ease-in-out infinite; }
+  .pk.playing #msV i { animation: none; }
+}
+@keyframes ms-beat { 50% { scale: 1.035; } }
+@keyframes ms-idle { 50% { scale: 1 2.2; } }
+.pk .ms-mid.ws-c { background: none; border: 0; padding: 0; box-shadow: none; }
+.pk .ms-mid.ws-c::after, .pk .ms-mid.ws-c::before { display: none; }
+.pk .ms-hero #msW ::part(scroll) { scrollbar-width: none; }
+.pk #msPlay:disabled { opacity: .75; }
+.pk .ms-mid .px-pro button, .pk .ms-insp button { padding: 5px 10px; }
+.pk .ms-mid wa-button::part(base) { font-size: 11px; min-height: 28px; height: 28px; padding: 0 10px; }
+.pk .ms-mid .px-pro { height: 156px; }
+.pk .ms-mid .px-empty { margin: 6px 0 0; font-size: 11px; }
+.pk .ms-insp .px-cv0 { background: repeating-radial-gradient(circle, #15100d 0 3px, #2b201a 4px 5px) !important; border-radius: 50% !important; }
+html body #view .pk .ms-play #msPlay { background: radial-gradient(circle at 35% 30%, #e0a04a, #86321a) !important; color: #170e09 !important; }
+html body #view .pk #msPl button { background: linear-gradient(150deg, rgb(224 140 50 / .42), rgb(92 21 23 / .4)) !important; }
+html body #view .pk #msPl button:nth-child(3n+2) { background: linear-gradient(150deg, rgb(232 207 158 / .28), rgb(20 15 12 / .45)) !important; }
+html body #view .pk #msPl button:nth-child(3n) { background: linear-gradient(150deg, rgb(179 64 42 / .42), rgb(20 15 12 / .45)) !important; }
+.pk .ms-hero #msW, .pk .ms-hero #msW ::part(wrapper), .pk .ms-hero #msW ::part(scroll) { background: transparent !important; }
+html body #view .pk .ms-play button:not(#msPlay) { background: rgb(14 10 8 / .42) !important; box-shadow: inset 0 1px 0 rgb(255 240 214 / .3), inset 0 0 0 1px rgb(255 220 170 / .3) !important; }
+/* ref90 (hud) и d2 красят середину и кнопки непрозрачным с !important — слой ref90top старше них */
+@layer ref90top {
+  html body #view .pk .ms-mid { background: none !important; border: 0 !important; box-shadow: none !important; }
+  html body #view .pk .px-pro { background: linear-gradient(118deg, rgba(255,244,224,.11), rgba(255,244,224,.025) 26%, transparent 42%), linear-gradient(180deg, rgba(20,15,12,.34), rgba(10,8,7,.52)) !important; }
+  html body #view .pk #msL button, html body #view .pk .ms-insp button:not(#msPlay) { background: rgb(24 17 13 / .46) !important; }
+  html body #view .pk wa-button::part(base) { background: rgb(24 17 13 / .46) !important; }
+}
+.pk-music .pk-sub { color: #f1e4d0; text-shadow: 0 1px 3px #000, 0 0 8px #000; }

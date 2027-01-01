@@ -7,6 +7,8 @@ import { call } from '../api.js';
 import { NoxConsent } from '../components/nox-consent.js';
 import { pdb1, rid, undo10, esc, fmtT, sha, dl } from './db.js';
 import { useC1 } from '../c1/c1.js';
+import { loadScript } from '../lib/db.js';
+import DOMPurify from '../../vendor/purify.es.mjs';
 import { donut, area, hbars, panel as inst, ic, land, cover } from '../fill/r90_3.js';
 const TOOLS = [0, 1, 2, 3, 4, 5, 0, 1, 2, 3].map((i) => `<span>${ic(i)}</span>`).join('');
 const studio = (panes, more = '') => `<div class="q3-ps" data-noart><div class="q3-ps-menu" aria-hidden="true"><b>Юр</b><span>Дело</span><span>Правка</span><span>Документ</span><span>Слой фактов</span><span>Выделение</span><span>Вид</span><span>Окно</span><span>Справка</span></div><div class="q3-ps-body"><div class="q3-ps-tools" aria-hidden="true">${TOOLS}</div><div class="q3-ps-mid">${panes.map(([t, h]) => `<section class="q3-ps-pane"><h3>${t}</h3><div>${h}</div></section>`).join('')}${more}<div class="q3-ps-thumbs" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i><span></span>${i % 3 ? cover(i) : land(i + 1, { spikes: !(i % 2) })}<u></u></i>`).join('')}</div></div><aside class="q3-ps-dock" aria-hidden="true">${inst('Навигатор', land(9, { sun: true }))}${inst('Гистограмма', area(61, false), '', true)}${inst('Слои дела', hbars(['Факты', 'Документы', 'Проверки', 'Заметки']), '', true)}${inst('Свойства', donut(9), '', true)}</aside></div></div>`;
@@ -24,7 +26,16 @@ async function extract(file, say) {
   return { pages: [await file.text()], note: '' };
 }
 export async function mount(el) {
-  useC1(); const ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }); let cur = null, curDoc = null, pg = 0, msg = '';
+  useC1(); const ac = new AbortController(), on = (n, e, f) => n.addEventListener(e, f, { signal: ac.signal }); let cur = null, curDoc = null, pg = 0, msg = '', rich = null;
+  /* «Заметки по делу»: готовый редактор Jodit (MIT, vendor/jodit). Без CDN: подсветка и форматирование исходника выключены */
+  const notesEditor = async (html) => {
+    if (!cb.querySelector('#nT')) return;
+    if (!document.getElementById('jodit-css')) { const l = document.createElement('link'); l.id = 'jodit-css'; l.rel = 'stylesheet'; l.href = './vendor/jodit/jodit.min.css'; document.head.append(l); }
+    await loadScript('./vendor/jodit/jodit.min.js'); const t = cb.querySelector('#nT'); if (!t || rich || ac.signal.aborted) return;
+    if (html) t.value = DOMPurify.sanitize(html); else if (t.value) t.value = t.value.split('\n').map((x) => `<p>${esc(x) || '<br>'}</p>`).join('');
+    rich = window.Jodit.make(t, { theme: 'dark', language: 'ru', height: 270, showCharsCounter: false, showWordsCounter: false, showXPathInStatusbar: false, toolbarButtonSize: 'small', sourceEditor: 'area', beautifyHTML: false, toolbarAdaptive: false, spellcheck: true, askBeforePasteHTML: false,
+      buttons: 'bold,italic,underline,|,ul,ol,|,paragraph,table,link,|,undo,redo,fullsize' });
+  };
   el.innerHTML = '<div class="page"><div class="cb"></div></div>'; const cb = el.querySelector('.cb'); await tb.ready(cb);
   /* Проверка корпуса не блокирует отрисовку: шапка и список видны сразу, статус норм приходит после ответа сервера */
   let probe = { cls: { status: 'HOLD', reason: 'ожидание ответа сервера' } }, corpus = false;
@@ -33,6 +44,7 @@ export async function mount(el) {
   const touch = (patch = {}) => pdb1.cases.update(cur, { ...patch, updatedAt: Date.now() });
   async function list() {
     cur = null; const cs = await pdb1.cases.orderBy('updatedAt').reverse().toArray(), cnt = await Promise.all(cs.map(async (c) => [await pdb1.cevents.where('caseId').equals(c.id).count(), await pdb1.cdocs.where('caseId').equals(c.id).count()]));
+    rich?.destruct(); rich = null;
     cb.innerHTML = tb.header('Юр-студия', 'рабочее место «дело» · РФ + Испания · локально', '<nox-state status="HOLD" reason="корпус норм (BOE / EUR-Lex / право РФ) и RAG не подключены" compact></nox-state>') + `<div class="page-body mt-0"><div class="container-xl">${disc}${studio([
       ['Дела', `<div class="input-group mb-2"><input class="form-control" id="lN" placeholder="Название дела" aria-label="Название дела"><select class="form-select" id="lJ" aria-label="Юрисдикция"><option>РФ</option><option>Испания</option><option>Иное</option></select><button class="btn btn-primary" id="lAdd">Создать</button></div>${cs.length ? `<div class="c1-bar mb-2"><input class="c1-in grow" type="search" id="lQ" placeholder="Поиск по делам" aria-label="Поиск по делам"><button type="button" class="c1-btn" id="lAll">Экспорт всех дел (JSON)</button></div><div id="lG">` + tb.grid(cs.map((c, i) => tb.card(c.name, `${c.juris} · обновлено ${fmtT(c.updatedAt)} · фактов ${cnt[i][0]} · документов ${cnt[i][1]}`, `<button class="btn btn-sm btn-primary" data-open="${c.id}">Открыть</button> <button type="button" class="c1-btn" data-ren="${c.id}">Переименовать</button> <button type="button" class="c1-btn" data-casedel="${c.id}">Удалить</button>`).replace('class="card', `data-n="${esc(c.name.toLowerCase())}" class="card`))) + '</div>' : tb.empty('Дел пока нет', 'Создайте дело — хронология, документы и чек-лист будут храниться только в этом браузере.', '')}`],
       ['Документы', '<p class="text-secondary">Нет данных. Откройте дело: здесь будет реестр документов и разметка фактов.</p>'],
@@ -69,7 +81,10 @@ export async function mount(el) {
       calc: `<p class="small text-secondary">Календарная арифметика, а НЕ норма: срок по закону и порядок его исчисления определяйте по первоисточнику. Праздники и переносы не учитываются.</p><div class="input-group mb-2"><input type="date" class="form-control" id="kD" style="max-width:170px" aria-label="Начальная дата"><input type="number" class="form-control" id="kN" value="30" min="-3650" max="3650" style="max-width:100px" aria-label="Количество дней"><select class="form-select" id="kM" aria-label="Тип дней"><option value="cal">календарных дней</option><option value="wd">рабочих (пн–пт)</option></select><button class="btn btn-primary" id="kGo">Посчитать дату</button></div>
         <div class="input-group mb-2"><input type="date" class="form-control" id="kA" style="max-width:170px" aria-label="Дата 1"><input type="date" class="form-control" id="kB" style="max-width:170px" aria-label="Дата 2"><button class="btn" id="kDiff">Разница в днях</button></div><p id="kR" role="status" aria-live="polite" class="mb-2"></p><button class="btn" id="kAdd" hidden>Добавить результат в хронологию</button>`,
       notes: `<textarea class="form-control" id="nT" rows="12" aria-label="Заметки по делу">${esc(c.notes || '')}</textarea><button class="btn btn-primary mt-2" id="nSave">Сохранить заметки</button>` };
+    rich?.destruct(); rich = null;
+    const savedHtml = c.notesHtml;
     cb.innerHTML = tb.header(c.name, `${c.juris} · дело · локально`, '<div class="btn-list"><button class="btn btn-sm" id="lBack">← все дела</button><button class="btn btn-sm" id="lMd">Экспорт MD</button><button class="btn btn-sm btn-outline-danger" id="lDel">Удалить дело</button></div>') + `<div class="page-body mt-0"><div class="container-xl">${disc}${studio([['Хронология', T.time], ['Документы', T.docs], ['Чек-лист', T.check]], `<div class="q3-ps-more">${[['Слабые места', T.red], ['Расчёт сроков', T.calc], ['Нормы', T.norms], ['Заметки', T.notes]].map(([t, h]) => `<section class="q3-ps-pane"><h3>${t}</h3><div>${h}</div></section>`).join('')}</div>`)}</div></div>`;
+    await notesEditor(savedHtml);
   }
   on(cb, 'click', async (e) => {
     const Q = (s) => e.target.closest(s), v = (s) => cb.querySelector(s)?.value ?? '', d = (k) => Q(`[data-${k}]`)?.dataset[k];
@@ -88,7 +103,7 @@ export async function mount(el) {
     else if (Q('#kDiff')) { const a = v('#kA'), b = v('#kB'), R = cb.querySelector('#kR'); if (!a || !b) return (R.textContent = 'укажите обе даты'); const n = Math.round((new Date(b) - new Date(a)) / 864e5); R.textContent = `${a} → ${b}: ${n} дн. (${Math.floor(Math.abs(n) / 7)} нед. ${Math.abs(n) % 7} дн.)`; cb.querySelector('#kAdd').hidden = true; }
     else if (Q('#kAdd')) { const b = Q('#kAdd'); await pdb1.cevents.put({ id: rid(), caseId: cur, date: b.dataset.d, text: b.dataset.t }); await touch(); detail(); }
     else if (Q('#lAll')) { const cs = await pdb1.cases.toArray(), out = []; for (const c of cs) out.push({ ...c, events: await pdb1.cevents.where('caseId').equals(c.id).toArray(), docs: (await pdb1.cdocs.where('caseId').equals(c.id).toArray()).map(({ blob, pages, ...m }) => ({ ...m, pageCount: pages.length })) }); dl('nox-legal-cases.json', JSON.stringify(out, null, 2), 'application/json'); }
-    else if (Q('#nSave')) { await touch({ notes: v('#nT') }); Q('#nSave').textContent = 'Сохранено'; }
+    else if (Q('#nSave')) { await touch(rich ? { notes: rich.editor.innerText.trim(), notesHtml: DOMPurify.sanitize(rich.value) } : { notes: v('#nT') }); Q('#nSave').textContent = 'Сохранено'; }
     else if (Q('#lBrief')) { const c = await pdb1.cases.get(cur), ev = (await pdb1.cevents.where('caseId').equals(cur).toArray()).sort((a, b) => String(a.date).localeCompare(String(b.date))), docs = await pdb1.cdocs.where('caseId').equals(cur).toArray(), open = c.checklist.filter((x) => !x.done);
       dl(`brief_${c.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.md`, `# Бриф для адвоката: ${c.name} (${c.juris})\n\n> Не юридическая консультация. Составлено клиентом; нормы не приведены (корпус не подключён).\n\n## Позиция клиента\n${c.notes || 'не указана'}\n\n## Хронология\n${ev.map((x) => `- ${x.date || 'дата н/д'} — ${x.text}${x.docId ? ` [${docs.find((d) => d.id === x.docId)?.name || '?'}, стр. ${x.page + 1}]` : ' [без документа]'}`).join('\n') || '—'}\n\n## Документы (sha-256)\n${docs.map((d) => `- ${d.name} — ${d.sha}`).join('\n') || '—'}\n\n## Открытые вопросы\n${open.map((x) => '- ' + x.t).join('\n') || '—'}\n`); }
     else if (Q('#lMd')) { const c = await pdb1.cases.get(cur), ev = (await pdb1.cevents.where('caseId').equals(cur).toArray()).sort((a, b) => String(a.date).localeCompare(String(b.date))), docs = await pdb1.cdocs.where('caseId').equals(cur).toArray();
@@ -107,5 +122,5 @@ export async function mount(el) {
       try { const buf = await f.arrayBuffer(), h = await sha(buf), { pages, note } = await extract(f, say), doc = { id: rid(), caseId: cur, name: f.name, type: f.type, size: f.size, sha: h, pages, note, ts: Date.now(), blob: f }; await pdb1.cdocs.put(doc); curDoc = doc; pg = 0; msg = `Добавлено: ${f.name}`; await touch(); } catch (err) { msg = 'Не удалось разобрать: ' + (err.message || err); } detail(); }
     else if (e.target.dataset.ck != null) { const c = await pdb1.cases.get(cur); c.checklist[+e.target.dataset.ck].done = e.target.checked; await touch({ checklist: c.checklist }); detail(); }
   });
-  list(); return () => ac.abort();
+  list(); return () => { ac.abort(); rich?.destruct(); };
 }

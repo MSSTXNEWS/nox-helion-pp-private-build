@@ -1,0 +1,78 @@
+/* NOX · 15 экранов LIVE: у каждого своя композиция по ТЗ (refmap). Палитра — уголь, янтарь, кровь. */
+.lv { --a: #e8a254; --s: #c9a57a; --r: #c4452f; --g: #6d645c; --w: #f3e9dc; position: relative; min-height: 100%; padding: 10px 16px 24px; box-sizing: border-box; color: var(--w); isolation: isolate; font-size: 13px; }
+.lv::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 6, 4, .55), rgba(10, 6, 4, .88)), var(--bg) center / cover no-repeat; }
+.lv-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; padding-right: 90px; }
+.lv-h h1 { margin: 0; font-size: 22px; font-weight: 300; letter-spacing: .04em; }
+.lv-h em { font-style: normal; font-size: 11px; color: var(--s); border: 1px solid rgba(232, 162, 84, .4); padding: 2px 8px; }
+.lv-h .sp { flex: 1; }
+.lv-b { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border: 1px solid rgba(232, 162, 84, .42); background: rgba(232, 162, 84, .08); color: var(--w); font: inherit; cursor: pointer; text-decoration: none; }
+.lv-b:hover { background: rgba(232, 162, 84, .22); } .lv-b.pri { background: #b4691f; border-color: #b4691f; }
+.lv-b:disabled { opacity: .4; cursor: default; }
+.lv-in { min-height: 34px; padding: 0 10px; background: #140c08; border: 1px solid rgba(232, 162, 84, .3); color: var(--w); font: inherit; min-width: 0; }
+.lv-p { position: relative; background: linear-gradient(160deg, rgba(48, 29, 18, .8), rgba(18, 11, 8, .86)); border: 1px solid rgba(232, 162, 84, .2); padding: 10px 12px; min-width: 0; min-height: 0; overflow: auto; }
+.lv-p::before { content: ''; position: absolute; left: -1px; top: -1px; width: 14px; height: 14px; border-left: 2px solid var(--a); border-top: 2px solid var(--a); }
+.lv-p > h2 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--s); }
+.lv-g { display: grid; gap: 8px; }
+.lv-nd { margin: 6px 0; color: #9c8a78; }
+.lv-ul { list-style: none; margin: 0; padding: 0; } .lv-ul li { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid rgba(232, 162, 84, .12); }
+.lv-ul li > span + span:last-child { margin-left: auto; color: var(--s); text-align: right; }
+.lv-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--g); align-self: center; } .ok > .lv-dot, .lv-dot.ok { background: var(--a); } .bad > .lv-dot, .lv-dot.bad { background: var(--r); } .hold > .lv-dot, .lv-dot.hold { background: transparent; border: 2px solid var(--a); width: 6px; height: 6px; }
+.lv-ring { display: grid; justify-items: center; gap: 2px; } .lv .lv-ring svg { width: 100%; max-width: 140px !important; max-height: 140px; } .lv-ring span { font-size: 11px; color: var(--s); text-align: center; }
+.lv-rings { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 8px; }
+.lv-ch { width: 100%; height: 100%; min-height: 160px; }
+.lv-brain { position: relative; display: grid; place-items: center; min-height: 340px; } .lv-brain > svg { width: 100%; height: 100%; max-height: 66vh; }
+.lv-spin { transform-origin: 0 0; animation: lv-spin var(--t, 40s) linear infinite; } .lv-rev { transform-origin: 0 0; animation: lv-spin var(--t, 30s) linear infinite reverse; }
+.lv-blink { animation: lv-blink 4s ease-in-out infinite; animation-delay: var(--d, 0s); } .lv-scan { animation: lv-scan 5s ease-in-out infinite alternate; }
+@keyframes lv-spin { to { transform: rotate(360deg); } } @keyframes lv-blink { 50% { opacity: .25; } } @keyframes lv-scan { from { transform: translateY(-150px); } to { transform: translateY(150px); } }
+@media (prefers-reduced-motion: reduce) { .lv * { animation: none !important; } }
+:root[data-nox-reduce='1'] .lv * { animation: none !important; }
+
+/* 01 реестр: мозг в центре, карточки по кругу */
+.lv-01 { grid-template-columns: 1fr minmax(380px, 1.7fr) 1fr; grid-template-areas: 'a b c' 'd b e' 'f f f'; }
+.lv-01 > :nth-child(1) { grid-area: a; } .lv-01 > :nth-child(2) { grid-area: b; } .lv-01 > :nth-child(3) { grid-area: c; } .lv-01 > :nth-child(4) { grid-area: d; } .lv-01 > :nth-child(5) { grid-area: e; } .lv-01 > :nth-child(6) { grid-area: f; max-height: 280px; }
+/* 02 сенсориум */
+.lv-02 { grid-template-columns: 270px minmax(360px, 1fr) 320px; height: calc(100vh - 190px); min-height: 520px; grid-template-rows: minmax(0, 1fr); }
+.lv-pult { position: relative; aspect-ratio: 1; max-width: 250px; margin: 0 auto; } .lv-pult button { position: absolute; width: 64px; height: 64px; margin: -32px; border-radius: 50%; font-size: 11px; padding: 2px; } .lv-pult button[aria-pressed='true'] { background: #b4691f; } .lv-pult > b { position: absolute; inset: 36%; display: grid; place-items: center; border: 2px solid var(--a); border-radius: 50%; font-weight: 300; font-size: 22px; }
+.lv-feed { font-family: ui-monospace, monospace; font-size: 12px; }
+/* 03 тело: модули и таймлайн */
+.lv-03 { grid-template-columns: repeat(4, 1fr); } .lv-03 .wide { grid-column: 1 / -1; height: 260px; display: flex; flex-direction: column; }
+/* 04 самолечение: кольцо здоровья по центру */
+.lv-04 { grid-template-columns: 1fr minmax(320px, 420px) 1fr; } .lv-big { display: grid; place-items: center; } .lv .lv-big .lv-ring svg { max-width: 330px !important; max-height: 330px; }
+.lv-bar { height: 8px; background: rgba(232, 162, 84, .14); margin: 3px 0 10px; } .lv-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--r), var(--a)); }
+/* 05 дневник: изогнутая панель, горы настроения */
+.lv-05 { grid-template-columns: 1fr; perspective: 1300px; } .lv-curve { height: 44vh; min-height: 300px; transform: rotateX(9deg); transform-origin: 50% 0; border-radius: 50% 50% 6px 6px / 26px 26px 6px 6px; display: flex; flex-direction: column; box-shadow: 0 30px 60px -30px rgba(232, 162, 84, .45); }
+.lv-form { display: flex; gap: 8px; flex-wrap: wrap; } .lv-form .lv-in:not(select) { flex: 1 1 220px; }
+/* 06 характер: срезанные углы, неоновые рамки */
+.lv-06 { grid-template-columns: repeat(3, 1fr); } .lv-cut { --aug-border-all: 2px; --aug-border-bg: linear-gradient(135deg, #ffb765, #c4452f 55%, #ffb765); --aug-tl: 18px; --aug-br: 18px; --aug-tr: 6px; --aug-bl: 6px; background: linear-gradient(160deg, rgba(48, 22, 14, .92), rgba(16, 9, 7, .95)); padding: 14px 18px; filter: drop-shadow(0 0 8px rgba(232, 162, 84, .28)); }
+.lv-cut h2 { margin: 0 0 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--s); }
+.lv-trait b { font-weight: 300; font-size: 30px; } .lv-trait input { width: 100%; accent-color: #e8a254; }
+.lv-scale { display: flex; gap: 3px; margin: 6px 0; } .lv-scale i { flex: 1; height: 16px; background: rgba(232, 162, 84, .14); transform: skewX(-22deg); } .lv-scale i.on { background: var(--a); box-shadow: 0 0 8px var(--a); }
+/* 07 память: стеклянные карточки */
+.lv-cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } .lv-glass { background: linear-gradient(150deg, rgba(255, 224, 190, .13), rgba(255, 224, 190, .03)); backdrop-filter: blur(9px); min-height: 150px; } .lv-glass b.m { font-size: 30px; font-weight: 300; display: block; } .lv-glass svg { width: 100%; height: 38px; } .lv-glass small { color: var(--s); }
+/* 08 инициативы */
+.lv-08 { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); } .lv-init { display: grid; grid-template-columns: 90px 1fr; gap: 12px; } .lv-init .act { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+/* 09 облако тем */
+.lv-09 { grid-template-columns: 1fr 280px; height: calc(100vh - 190px); min-height: 520px; grid-template-rows: minmax(0, 1fr); } .lv-cy { width: 100%; height: 100%; min-height: 360px; }
+/* 10 любопытство */
+.lv-10 { grid-template-columns: 1fr 1fr; } .lv-10 .tall { height: 330px; display: flex; flex-direction: column; }
+/* 11 мастерская: журнал слева, сигналы и графики */
+.lv-11 { grid-template-columns: 340px 1fr; } .lv-log { max-height: calc(100vh - 200px); } .lv-sig { grid-template-columns: repeat(4, 1fr); } .lv-sig b { font-size: 34px; font-weight: 300; display: block; }
+/* 12 STOP */
+.lv-12 { justify-items: center; align-content: center; min-height: calc(100vh - 220px); text-align: center; }
+.lv .lv-stop { width: 250px; height: 380px; border: 0; cursor: pointer; color: #fff; border-radius: 0; font: 800 52px/1 system-ui, sans-serif; letter-spacing: .12em; background: linear-gradient(180deg, #a3241a, #6d120d) !important; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); box-shadow: 0 0 60px rgba(196, 69, 47, .5); padding-bottom: 60px; }
+.lv .lv-stop::before { content: ''; display: block; width: 90px; height: 90px; margin: 0 auto 34px; border-radius: 50%; background: #070303; box-shadow: 0 0 0 4px #e8a254, 0 0 34px #e8a254; }
+.lv-pole { width: 300px; height: 8px; background: linear-gradient(90deg, #6d645c, #e8a254, #6d645c); }
+.lv-12 .muted { opacity: .55; max-width: 560px; width: 100%; text-align: left; }
+/* 13 пульс: кольца по краям, графики в центре */
+.lv-13 { grid-template-columns: 190px 1fr 190px; } .lv-13 .mid { display: grid; gap: 8px; } .lv-13 .mid .lv-p { height: 210px; display: flex; flex-direction: column; }
+/* 14 самосборка */
+.lv-14 { grid-template-columns: 320px 1fr; } .lv-14 .iso svg { width: 100%; height: calc(100vh - 220px); min-height: 420px; } .lv-14 text { fill: #d9bd93; font-size: 12px; } .lv-step { cursor: pointer; } .lv-step[aria-current='true'] { background: rgba(232, 162, 84, .16); }
+/* 15 паспорт */
+.lv-15 { justify-items: center; } .lv-pass { width: min(760px, 100%); } .lv-pass .top { display: grid; grid-template-columns: 170px 1fr; gap: 18px; align-items: center; } .lv-pass dl { display: grid; grid-template-columns: 160px 1fr; gap: 6px 12px; margin: 14px 0 0; } .lv-pass dt { color: var(--s); } .lv-pass dd { margin: 0; overflow-wrap: anywhere; }
+.lv-more { position: absolute; right: 8px; top: 8px; }
+
+@media (max-width: 1000px) {
+  .lv .lv-g { grid-template-columns: 1fr !important; grid-template-areas: none !important; height: auto !important; min-height: 0; }
+  .lv .lv-g > * { grid-area: auto !important; } .lv-sig { grid-template-columns: 1fr 1fr !important; } .lv-cy { height: 420px; }
+  .lv-pass .top { grid-template-columns: 1fr; } .lv-pass dl { grid-template-columns: 1fr; }
+}

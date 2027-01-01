@@ -1,23 +1,23 @@
 {
  "NX10-P04": {
-  "status": "OPEN",
-  "note": "якоря TextQuote/TextPosition для документов не сделаны",
-  "test": ""
+  "status": "DONE",
+  "note": "apps/anchors: якоря TextQuote/TextPosition, SHA редакции, состояния переехала/несколько мест/не найдена",
+  "test": "tools/check/anchor_test.mjs + apps/anchors в браузере (Playwright)"
  },
  "NX10-P04-01": {
-  "status": "OPEN",
-  "note": "якорь цитаты с SHA редакции не сделан",
-  "test": ""
+  "status": "DONE",
+  "note": "цитата хранит текст, контекст, смещения и SHA-256 редакции",
+  "test": "tools/check/anchor_test.mjs + apps/anchors в браузере (Playwright)"
  },
  "NX10-P04-02": {
-  "status": "OPEN",
-  "note": "переоткрытие после вставки абзаца не сделано",
-  "test": ""
+  "status": "DONE",
+  "note": "после вставки абзаца цитата находится и закрепляется заново (перенос страниц не влияет: привязка по тексту, отдельно на PDF не проверялся)",
+  "test": "tools/check/anchor_test.mjs + apps/anchors в браузере (Playwright)"
  },
  "NX10-P04-03": {
-  "status": "OPEN",
-  "note": "неоднозначные/удалённые якоря не сделаны",
-  "test": ""
+  "status": "DONE",
+  "note": "одинаковый контекст дважды → «несколько мест», удалённый фрагмент → «не найдена»",
+  "test": "tools/check/anchor_test.mjs + apps/anchors в браузере (Playwright)"
  },
  "WEB 462": {
   "status": "PART",
@@ -345,14 +345,14 @@
   "test": "smoke_sections"
  },
  "WEB 093": {
-  "status": "OPEN",
-  "note": "редактор отправленных сообщений не сделан",
-  "test": ""
+  "status": "DONE",
+  "note": "чат: «Править и отправить заново» создаёт ветку, исходный диалог цел; отправка на сервер не проверялась",
+  "test": "Playwright: засеянный диалог, ветка и ввод"
  },
  "WEB 094": {
-  "status": "OPEN",
-  "note": "вложения в чат не сделаны",
-  "test": ""
+  "status": "PART",
+  "note": "вложения: текст извлекается в браузере и вставляется в ввод; отправка файла на сервер HOLD",
+  "test": "Playwright: .txt"
  },
  "WEB 095": {
   "status": "PART",
@@ -895,9 +895,9 @@
   "test": "smoke_studio"
  },
  "WEB 42": {
-  "status": "OPEN",
-  "note": "вопрос по выделению PDF со страницей/диапазоном не сделан",
-  "test": ""
+  "status": "DONE",
+  "note": "apps/anchors: выделение в PDF → вопрос в ввод чата со страницей и диапазоном знаков; ответ сервера не проверялся",
+  "test": "Playwright: двухстраничный PDF"
  },
  "WEB 43": {
   "status": "PART",
@@ -925,9 +925,9 @@
   "test": ""
  },
  "WEB 48": {
-  "status": "OPEN",
-  "note": "сравнение двух документов не сделано (wordDiff готов для ответов)",
-  "test": ""
+  "status": "PART",
+  "note": "apps/compare: два текста или текстовых файла, различия по словам; PDF не открывает",
+  "test": "Playwright: два .txt"
  },
  "WEB 49": {
   "status": "PART",
@@ -980,9 +980,9 @@
   "test": "smoke_canon"
  },
  "WEB 59": {
-  "status": "OPEN",
-  "note": "боковая панель источников не сделана",
-  "test": ""
+  "status": "PART",
+  "note": "панель источников есть в инструменте документов (apps/anchors), в ленте чата — нет",
+  "test": "Playwright: apps/anchors"
  },
  "WEB 60": {
   "status": "OPEN",

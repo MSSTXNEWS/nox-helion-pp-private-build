@@ -1,0 +1,21 @@
+.nox-fx{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:18px;border-radius:16px;border:1px solid var(--nox-border,#5a3a22);
+  background:rgba(14,9,7,.88);backdrop-filter:blur(18px);color:var(--nox-text,#f4e6d2);font:14px/1.45 var(--nox-font,system-ui)}
+.nox-fx::backdrop{background:rgba(0,0,0,.55)}
+.nox-fx h2{margin:0 0 4px;font-size:18px}
+.nox-fx .fx-dim{margin:0 0 12px;opacity:.72}
+.nox-fx .fx-drop{display:flex;flex-direction:column;gap:8px;align-items:center;padding:18px;border:1px dashed var(--nox-bronze,#c6833c);border-radius:12px;cursor:pointer}
+.nox-fx ul{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nox-fx li{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere}
+.nox-fx .fx-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.nox-fx [hidden]{display:none!important}
+.nox-fx button,.nox-fx input,.nox-fx select,.fx-pal button,.nox-fx-sel button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--nox-border,#5a3a22);background:var(--nox-surface-2,#1a120c);color:var(--nox-text,#f4e6d2);font:inherit}
+.nox-fx button,.fx-pal button,.nox-fx-sel button{cursor:pointer}
+.nox-fx input[type=range]{appearance:auto;-webkit-appearance:auto;padding:0;border:0;background:none;accent-color:var(--nox-bronze,#c6833c);width:180px}
+.nox-fx select{width:auto}
+.nox-fx .fx-row label{display:flex;gap:8px;align-items:center;margin:0}
+.fx-pal{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.nox-fx-sel{position:fixed;z-index:9100;display:flex;flex-wrap:wrap;gap:4px;max-width:min(440px,calc(100vw - 16px));padding:6px;border-radius:12px;border:1px solid var(--nox-border,#5a3a22);
+  background:rgba(14,9,7,.9);backdrop-filter:blur(14px);box-shadow:0 10px 30px #0008;font:13px var(--nox-font,system-ui)}
+.nox-fx-sel[hidden]{display:none}
+.nox-fx-sel p{flex-basis:100%;margin:2px 4px;max-height:30vh;overflow:auto;color:var(--nox-text,#f4e6d2);white-space:pre-wrap}
+@media (pointer:coarse){.nox-fx button,.fx-pal button,.nox-fx-sel button{min-height:44px}}

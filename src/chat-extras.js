@@ -130,7 +130,7 @@ const ACTS = [
 ];
 export function actionBar(m, i, chat) {
   const bar = document.createElement('div'); bar.className = 'acts'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Действия с сообщением');
-  const list = m.role === 'user' ? ACTS.filter((a) => ['copy', 'quote', 'pin', 'branch', 'edit'].includes(a[0])) : ACTS;
+  const list = m.role === 'user' ? ACTS.filter((a) => ['copy', 'quote', 'pin', 'branch', 'edit'].includes(a[0])) : ACTS.filter((a) => a[0] !== 'edit'); /* «править и отправить» — только своё сообщение */
   bar.innerHTML = list.map(([id, ic, label]) => `<button type="button" class="act" data-act="${id}" title="${label}" aria-label="${label}" ${id === 'pin' ? `aria-pressed="${!!m.pin}"` : ''}>${icon(ic, 16)}</button>`).join('');
   bar.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) runAct(b.dataset.act, m, i, chat, b); });
   return bar;

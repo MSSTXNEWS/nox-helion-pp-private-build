@@ -5,13 +5,29 @@
 import { esc, LS, proCss, undo } from './pro-db.js';
 import { db } from '../lib/db.js';
 import { secR } from './sec-R.js';
+import { tilt } from './media-fx.js';
 const tm = (s) => { s = Math.max(0, s | 0); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, c = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(c).padStart(2, '0'); };
 const parseChapters = (t) => { const out = []; for (const l of String(t).split(/\r?\n/)) { const m = l.match(/^\s*(?:(\d+):)?(\d{1,2}):(\d{2})(?:[.,]\d+)?\s*[-–—:]?\s*(.+?)\s*$/); if (m && m[4]) out.push({ t: (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3], n: m[4] }); } return out.sort((a, b) => a.t - b.t); };
 async function mp4Chapters(file) { try { const u = new Uint8Array(await file.slice(0, 8e6).arrayBuffer()), A = [0x63, 0x68, 0x70, 0x6c]; let i = -1; outer: for (let k = 4; k < u.length - 12; k++) { for (let j = 0; j < 4; j++) if (u[k + j] !== A[j]) continue outer; i = k; break; } if (i < 0) return [];
     const tryAt = (off) => { const n = u[off], out = []; let q = off + 1; for (let k = 0; k < n; k++) { if (q + 9 > u.length) return []; const hi = ((u[q] << 24) | (u[q + 1] << 16) | (u[q + 2] << 8) | u[q + 3]) >>> 0, lo = ((u[q + 4] << 24) | (u[q + 5] << 16) | (u[q + 6] << 8) | u[q + 7]) >>> 0, L = u[q + 8], name = new TextDecoder().decode(u.slice(q + 9, q + 9 + L)); out.push({ t: (hi * 4294967296 + lo) / 1e7, n: name || 'Глава ' + (k + 1) }); q += 9 + L; } return out; };
     const a = tryAt(i + 12), b2 = tryAt(i + 8); const ok = (x) => x.length && x.every((c, k) => c.t >= 0 && c.t < 86400 && (!k || c.t >= x[k - 1].t)); return ok(a) ? a : ok(b2) ? b2 : []; } catch { return []; } }
+/* ref11: фон-герой берёт кадр выбранной карточки, наклон, подсказки клавиш. Полку строит fill/r90_3.js, здесь только поведение. */
+function homeFx(sig) {
+  const view = document.getElementById('view'); if (!view) return;
+  const hint = document.createElement('p'); hint.className = 'cn-hint'; hint.textContent = '←/→ — выбор карточки · Enter — открыть · Ctrl+K — поиск';
+  const css = document.createElement('style'); css.textContent = '.cn-hint{position:relative;z-index:1;display:table;margin:10px 44px 0 auto;padding:6px 14px;border-radius:6px;background:rgba(10,8,7,.75);color:#e8d6b8;font:12px system-ui}@media(hover:none){.cn-hint{display:none}}.q3-xb>.cn-bg{position:absolute;inset:0;width:100%;height:100%;opacity:.9;filter:none;pointer-events:none}'; document.head.append(css);
+  const pick = (card) => { const xb = card.closest('.q3-xb'), art = card.querySelector('svg,img'); if (!xb || !art) return; xb.querySelector(':scope>.cn-bg')?.remove(); const c = art.cloneNode(true); c.classList.remove('q3-s'); c.classList.add('cn-bg'); if (c.tagName === 'svg') c.setAttribute('preserveAspectRatio', 'xMidYMid slice'); else c.style.objectFit = 'cover'; xb.querySelector('.q3-xbin')?.before(c); };
+  view.addEventListener('focusin', (e) => { const c = e.target.closest?.('.q3-cv'); if (c) pick(c); }, { signal: sig });
+  view.addEventListener('pointerover', (e) => { const c = e.target.closest?.('.q3-cv'); if (c) pick(c); }, { signal: sig });
+  view.addEventListener('keydown', (e) => { const c = e.target.closest?.('.q3-cv'); if (!c || !/^Arrow(Left|Right)$/.test(e.key)) return; const L = [...c.parentElement.querySelectorAll('.q3-cv')], n = L[(L.indexOf(c) + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length]; e.preventDefault(); e.stopPropagation(); n.focus(); }, { signal: sig, capture: true });
+  const add = () => { const xb = view.querySelector('.q3-xbin'); if (xb && !hint.isConnected) xb.append(hint); };
+  const mo = new MutationObserver(add); mo.observe(view, { childList: true, subtree: true }); add();
+  let off = null; tilt(view, '.q3-cv').then((f) => { if (sig.aborted) f(); else off = f; });
+  sig.addEventListener('abort', () => { mo.disconnect(); off?.(); css.remove(); hint.remove(); });
+}
 export async function cinemaPro(C) {
-  await proCss(); const { b, v, sig, msg, subs, scene, amb } = C, $ = (s) => b.querySelector(s), root = $('.ws-root'); if (!root) return; let chapters = [], file = null, story = [], dead = false, lights = false, rate = 1, shift = 0, urls = [];
+  await proCss(); const { b, v, sig, msg, subs, scene, amb } = C, $ = (s) => b.querySelector(s), root = $('.ws-root'); if (!root) return;
+  homeFx(sig); let chapters = [], file = null, story = [], dead = false, lights = false, rate = 1, shift = 0, urls = [];
   root.classList.add('px-root'); secR(root); const side = $('aside.ws-s'), insp = $('aside.ws-i'), cv = $('section.ws-c');
   /* ---------- подписи/размеры существующих блоков ---------- */
   const kcss = document.createElement('style'); kcss.textContent = '.px-cue::cue{font-size:var(--pxcue,100%)}'; document.head.append(kcss); v.classList.add('px-cue'); sig.addEventListener('abort', () => { kcss.remove(); urls.forEach((u) => URL.revokeObjectURL(u)); dead = true; });

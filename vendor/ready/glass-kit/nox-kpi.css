@@ -1,0 +1,11 @@
+/* выдержка из glass-kit (MIT, см. LICENSE): кольцо и KPI-плитка */
+.g-kpi { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.g-kpi__label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--g-text-2); }
+.g-kpi__value { font-size: var(--g-t-num); font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.g-kpi__value small { font-size: .5em; font-weight: 500; letter-spacing: -0.01em; color: var(--g-text-3); margin-left: 2px; }
+.g-kpi__meta { display: flex; align-items: center; gap: 8px; font-size: var(--g-t-small); color: var(--g-text-3); }
+.g-ring { --v: 72; --size: 96px; --w: 9px; width: var(--size); height: var(--size); border-radius: 50%; display: grid; place-items: center; position: relative;
+.g-ring::before { content: ""; position: absolute; inset: var(--w); border-radius: 50%; background: var(--g-surface); }
+.g-ring > * { position: relative; text-align: center; line-height: 1; }
+.g-ring b { display: block; font-size: calc(var(--size) * .3); font-weight: 650; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.g-ring span { display: block; font-size: 11px; color: var(--g-text-3); margin-top: 3px; }

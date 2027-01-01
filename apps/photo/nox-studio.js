@@ -88,11 +88,41 @@
     g.beginPath(); g.moveTo(20, 36); g.bezierCurveTo(70, 0, 130, 62, 200, 24); g.stroke();
     br.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.s) size(+b.dataset.s); else br.classList.toggle('min'); });
   }
+  /* лист студии (?std=ID&t=заготовка): своя работа в своём хранилище, без демо-картины */
+  var Q = new URLSearchParams(location.search), STD = Q.get('std');
+  function guides(t) {
+    var tall = t === 'croquis' || t === 'poster' || t === 'manga', w = tall ? 1200 : 1920, h = tall ? 1800 : 1200, c = document.createElement('canvas'); c.width = w; c.height = h;
+    var g = c.getContext('2d'); g.strokeStyle = '#a9661f'; g.lineWidth = 3;
+    function L(a, b, x, y) { g.beginPath(); g.moveTo(a, b); g.lineTo(x, y); g.stroke(); }
+    if (t === 'thirds') [1, 2].forEach(function (i) { L(w * i / 3, 0, w * i / 3, h); L(0, h * i / 3, w, h * i / 3); });
+    else if (t === 'persp') { L(0, h / 2, w, h / 2); g.lineWidth = 1.5; for (var a = 0; a <= w; a += 160) { L(160, h / 2, a, h); L(w - 160, h / 2, a, 0); } }
+    else if (t === 'onion') for (var i = 0; i < 5; i++) { g.strokeRect(30 + i * 378, 360, 348, 480); g.fillStyle = '#a9661f'; g.font = '32px system-ui'; g.fillText('кадр ' + (i + 1), 44 + i * 378, 400); }
+    else if (t === 'manga') for (var x = 0; x < 2; x++) for (var y = 0; y < 2; y++) g.strokeRect(40 + x * 570, 40 + y * 870, 550, 850);
+    else if (t === 'poster') { g.strokeRect(60, 60, w - 120, h - 120); g.setLineDash([18, 12]); [[120, 240], [420, 960], [1440, 240]].forEach(function (r) { g.strokeRect(120, r[0], w - 240, r[1]); }); }
+    else if (t === 'croquis') { g.beginPath(); g.arc(600, 200, 84, 0, 7); g.stroke(); L(600, 284, 600, 360); g.beginPath(); [[460, 400], [740, 400], [670, 800], [720, 960], [480, 960], [530, 800]].forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); g.closePath(); g.stroke(); L(540, 960, 530, 1680); L(660, 960, 670, 1680); L(460, 400, 360, 900); L(740, 400, 840, 900); }
+    else return { w: w, h: h, c: null };
+    return { w: w, h: h, c: c };
+  }
+  function studioDoc(A) {
+    var key = 'paint.' + STD, mark = null;
+    function fit() { var b = Array.prototype.filter.call(document.querySelectorAll('button'), function (b) { return b.textContent.trim() === 'Вписать'; })[0]; if (b) b.click(); }
+    function save() { var s = window.State, m = s && s.action_history_index + ':' + s.action_history.length; if (m === mark) return; mark = m; window.noxKv.set(key, window.FileSave.export_as_json()); }
+    function watch() { var s = window.State; mark = s && s.action_history_index + ':' + s.action_history.length; setInterval(save, 2000); addEventListener('pagehide', save); setTimeout(fit, 300); }
+    window.noxKv.get(key).then(function (json) {
+      if (json) return Promise.resolve(window.FileOpen.load_json(json)).then(watch);
+      var t = guides(Q.get('t')), first = A.layers[0].id;
+      A.WIDTH = t.w; A.HEIGHT = t.h; window.Layers.Base_gui.prepare_canvas();
+      var sheet = function () { window.Layers.insert({ name: 'Ваши штрихи' }); setTimeout(function () { try { window.Layers.delete(first, true); } catch (e) { /* пустой слой остаётся */ } color('#f7c77a'); A.need_render = true; watch(); }, 500); };
+      if (!t.c) return sheet();
+      var im = new Image(); im.onload = function () { window.Layers.insert({ type: 'image', name: 'Направляющие', data: im, x: 0, y: 0, width: t.w, height: t.h, width_original: t.w, height_original: t.h }, false); setTimeout(sheet, 500); }; im.src = t.c.toDataURL();
+    });
+  }
   var tries = 0;
   (function wait() {
     if (!window.Layers || !window.AppConfig || !document.getElementById('color_hex')) { if (tries++ < 100) setTimeout(wait, 150); return; }
     panels(); hidpi(); ownFile(); maxQuality();
     var A = window.AppConfig;
+    if (STD) return studioDoc(A);
     if (A.layers.length !== 1 || A.layers[0].type) return; /* есть работа пользователя — ничего не добавляем */
     var first = A.layers[0].id;
     A.WIDTH = W; A.HEIGHT = H; if (window.Layers.Base_gui) window.Layers.Base_gui.prepare_canvas();

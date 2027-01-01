@@ -1,0 +1,12 @@
+/* тема Tabulator под NOX */
+.pk .tabulator { background: transparent; border: 0; font-size: 13px; color: var(--ink); }
+.pk .tabulator .tabulator-header, .pk .tabulator .tabulator-header .tabulator-col { background: transparent; border: 0; color: var(--dim); font-weight: 400; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.pk .tabulator .tabulator-header { border-bottom: 1px solid var(--line); }
+.pk .tabulator .tabulator-tableholder .tabulator-table { background: transparent; color: var(--ink); }
+.pk .tabulator-row, .pk .tabulator-row.tabulator-row-even { background: transparent; border-bottom: 1px solid var(--line); min-height: 28px; }
+.pk .tabulator-row.tabulator-selectable:hover, .pk .tabulator-row:hover { background: rgb(169 102 31 / .18); }
+.pk .tabulator-row .tabulator-cell { border: 0; }
+.pk .tabulator .tabulator-placeholder span { color: var(--dim); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 400; }
+.pk .tabulator b { font-weight: 400; font-size: 15px; font-variant-numeric: tabular-nums; }
+.pk .tabulator b.in { color: #e8cf9e; }
+.pk .tabulator b.ex { color: #d9704a; }

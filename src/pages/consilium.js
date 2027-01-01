@@ -15,6 +15,7 @@ import { mountMini } from '../components/nox-mini.js';
 import * as M from '../consilium/model.js';
 import * as E from '../consilium/engine.js';
 import { fb } from '../kits/fb.js';
+import { columns } from '../consilium/c5.js';
 
 marked.setOptions({ gfm: true, breaks: true });
 DOMPurify.addHook('afterSanitizeAttributes', (n) => { if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); } });
@@ -68,6 +69,7 @@ export async function mount(el, ctx) {
   await Promise.race([customElements.whenDefined('wa-tab-group'), new Promise((r) => setTimeout(r, 3000))]);
   const $ = (s) => el.querySelector(s), root = $('#csRoot');
   const ac = new AbortController(), sig = ac.signal;
+  const c5 = columns(el.querySelector('#csRoot'), el, sig);
   const saved = LS.j('nox.consilium.cfg', {});
   const S = { cfg: { models: saved.models ?? 5, waves: saved.waves ?? 7, adaptive: saved.adaptive ?? true, seniors: saved.seniors ?? true, fact_check: saved.fact_check ?? true, parallelism: saved.parallelism ?? false },
     reg: null, online: false, run: null, runAC: null, runEl: null, docs: [], tick: 0 };
@@ -81,7 +83,7 @@ export async function mount(el, ctx) {
     $('#capT').textContent = cp; $('#capF').textContent = `${c.models} × ${c.waves}`; $('#capR').style.width = Math.round(cp / (M.RANGE.models[1] * M.RANGE.waves[1]) * 100) + '%';
     el.querySelectorAll('[data-prof]').forEach((b) => { const on = b.dataset.prof === prof; b.setAttribute('aria-pressed', on); b.setAttribute('appearance', on ? 'filled' : 'outlined'); b.setAttribute('variant', on ? 'brand' : 'neutral'); });
     $('#cfgJson').textContent = JSON.stringify(c, null, 2);
-    renderPlan(); renderRoster(); renderRail(); LS.w('nox.consilium.cfg', S.cfg);
+    renderPlan(); renderRoster(); renderRail(); LS.w('nox.consilium.cfg', S.cfg); c5?.config(c);
     const lim = M.engineLimit(c, S.reg?.panel_schema); const L = $('#limit'); L.hidden = !lim; L.innerHTML = lim ? `<nox-state status="HOLD" reason="${esc(lim)}" source="/council/registry" compact></nox-state> ${esc(lim)}. Запуск отклонён до исправления.` : '';
     updateRun();
   };
@@ -152,7 +154,7 @@ export async function mount(el, ctx) {
     const by = new Map(); (run?.advisors || []).forEach((a) => by.set(a.model, a)); const cols = [...by.values()].slice(-4), sm = run && M.summary(run), f = run?.final;
     const col = (a, i) => `<div class="${U.card} min-w-0 flex flex-col gap-1.5"><div class="flex items-center gap-2"><b class="font-mono text-sm text-heading truncate">${a ? esc(a.model) : 'Модель ' + (i + 1)}</b>${a ? U.badge(a.text ? 'gray' : 'gray', a.status || 'идёт', 'ms-auto') : U.badge('gray', 'н/д', 'ms-auto')}</div><div class="max-h-40 overflow-auto text-sm ${a?.text ? 'text-body' : 'text-body-subtle'}">${a?.text ? esc(String(a.text).slice(0, 700)) : 'HOLD: ответ придёт с сервера /council — не имитируется'}</div></div>`;
     const rank = sm?.check?.ranking?.length ? ' · ' + sm.check.ranking.map((r) => `${esc(r.model)} ${Number(r.score).toFixed(2)}`).join(', ') : '';
-    $('#sbs').innerHTML = cardsHTML(U, run, sm);
+    $('#sbs').innerHTML = run ? cardsHTML(U, run, sm) : '';   /* до запуска карточек моделей нет — без пустых заглушек */
   }
   function bubble(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls + (cls === 'mon' ? ' ' + U.card : ''); d.innerHTML = html; $('#thread').append(d); $('#empty')?.remove(); $('#thread').scrollTop = 1e9; pop(d); return d; }
 
@@ -209,7 +211,7 @@ export async function mount(el, ctx) {
     $('#runNote').textContent = 'запуск…';
     let q = 0; const flush = () => { q = 0; paint(box, run); renderPlan(); renderRail(); renderRoster(); };
     const onEvent = (ev, d) => { M.reduce(run, ev, d); document.dispatchEvent(new CustomEvent('nox:council-frame', { detail: { ev, d, run, box } })); if (!q) q = requestAnimationFrame(flush); };
-    const res = await E.run({ task, config: rc, signal: S.runAC.signal, onEvent, onId: (id) => { LS.w('nox.consilium.last', { id, task, cfg: c, at: Date.now() }); } });
+    const res = await E.run({ task, config: rc, signal: S.runAC.signal, onEvent, onId: (id) => { LS.w('nox.consilium.last', { id, task, cfg: c, at: Date.now() }); LS.w('nox.consilium.history', [{ id, task, at: Date.now() }, ...LS.j('nox.consilium.history', []).filter((x) => x.id !== id)].slice(0, 30)); document.dispatchEvent(new CustomEvent('nox:council-history')); } });
     cancelAnimationFrame(q); paint(box, run); renderPlan(); document.dispatchEvent(new CustomEvent('nox:council-end', { detail: { run, task, cfg: c, box, res } }));
     if (!res.ok && !run.started) { box.querySelector('.runState').apply({ status: res.ended === 'offline' ? 'OFFLINE' : 'FAIL', reason: [404, 405, 501].includes(res.httpError) ? 'движок консилиума не подключён на этом сервере (код ' + res.httpError + ')' : res.error, source: '/council', ts: Date.now() }); S.online = res.ended !== 'offline' && S.online; if (res.ended === 'offline') { $('#engState').apply({ status: 'OFFLINE', reason: 'COUNCIL offline: ' + res.error, source: '/council', ts: Date.now() }); } box.querySelector('.mh').insertAdjacentHTML('afterend', `<p class="hold-note">${esc([404, 405, 501].includes(res.httpError) ? 'Движок консилиума не подключён на этом сервере (код ' + res.httpError + ')' : res.error || 'запуск не удался')}. ${res.ended === 'offline' ? 'Автономный режим: ' + NA + '.' : ''}</p>`); }
     /* совета ролей нет — не оставляем задачу без ответа: один каскад /api/turn, и это прямо подписано */

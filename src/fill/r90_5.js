@@ -232,6 +232,7 @@ function apply() {
   const v = view(); if (!v || ready !== cur()) return;
   const path = location.hash.replace(/^#\/?/, '').split('?')[0] || 'home', id = path.split('/')[0];
   document.body.dataset.r5 = path.replace('/', '-');
+  if (v.querySelector('.nxs')) return;   // свои экраны nxs: ничего не подмешиваем
   const page = v.querySelector('.page');
   try {
     if (path === 'atlas/spaces' || path === 'p/spaces') return void (v.firstElementChild?.children.length && spaces(v.firstElementChild));

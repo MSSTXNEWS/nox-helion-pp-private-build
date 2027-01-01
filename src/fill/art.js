@@ -28,7 +28,7 @@ function slice() {
   while (qi < queue.length && performance.now() - t0 < BUDGET) {
     const el = queue[qi++];
     if (el === view || !el.isConnected || !view.contains(el)) continue;
-    if (el.dataset.art !== undefined || el.matches(SKIP)) continue;
+    if (el.dataset.art !== undefined || el.matches(SKIP) || el.closest('.nxs')) continue;   // свои экраны nxs рисуют графику сами
     const w = el.offsetWidth, h = el.offsetHeight;
     if (w < 170 || h < 90 || (w > innerWidth * .92 && h > innerHeight * .8)) continue;
     let depth = 0; for (let p = el.parentElement; p && p !== view; p = p.parentElement) if (p.dataset.art === '1' || chosen.has(p)) depth++;

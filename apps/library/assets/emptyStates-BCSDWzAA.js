@@ -1,0 +1,1 @@
+var e={"404-subtitle":`Trang bạn tìm không tồn tại`,"404-title":`Không tìm thấy trang`};export{e as default};

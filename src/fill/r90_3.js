@@ -148,14 +148,6 @@ if (typeof document !== 'undefined' && document.getElementById('view')) {
     legal: () => {},
   };
 
-  /* палитра поиска: инфокарта вокруг списка */
-  const palette = () => {
-    const d = document.querySelector('nox-palette wa-dialog'); if (!d || d.querySelector(':scope>.q3-frame')) return;
-    const k = kit('ПОИСК', 'Разделы, команды, чаты и файлы этого браузера. Префиксы: > команды, @ персоны, # проекты.', ['Разделы', 'Команды', 'Чаты', 'Заметки', 'Книги', 'Треки']);
-    const f = node(`<div class="q3-frame q3-f-pal">${['hero', 'glance'].map((z) => side('q3-' + z, k[z])).join('')}${side('q3-left', k.about)}${side('q3-right', k.over)}${side('q3-bottom', k.eng + k.low)}<div class="q3-z q3-main"></div></div>`);
-    const kids = [...d.childNodes].filter((n) => !(n.nodeType === 1 && n.hasAttribute('slot'))); d.append(f); f.querySelector('.q3-main').append(...kids);
-  };
-
   /* декор чата стоит, пока его не видно или вкладка скрыта */
   const seen = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('q3-off', !e.isIntersecting || document.hidden)));
   const watched = new WeakSet();
@@ -169,7 +161,7 @@ if (typeof document !== 'undefined' && document.getElementById('view')) {
     t = 0; const id = route();
     if (FLAT.includes(id)) document.body.dataset.nxflat = 'hud';
     document.body.dataset.q3 = id;
-    try { HOME[id]?.(); palette(); watch(); } catch (e) { console.warn('r90_3', id, e); }
+    try { HOME[id]?.(); watch(); } /* palette() выключен: рамка «KIT» не помещалась в 900px */ catch (e) { console.warn('r90_3', id, e); }
     view.querySelectorAll('.q3-xb time').forEach((x) => { if (!x.textContent) x.textContent = new Date().toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }); });
   };
   const plan = () => { if (!t) t = setTimeout(apply, 90); };
@@ -179,3 +171,6 @@ if (typeof document !== 'undefined' && document.getElementById('view')) {
   setInterval(() => { if (document.hidden) return; const c = view.querySelector('.q3-core'); const d = c && view.querySelector('deep-chat'); if (d?.getMessages) c.classList.toggle('q3-busy', d.getMessages().length > 1); }, 1500);
   document.addEventListener('click', (e) => { if (e.target.closest?.('[data-q3="palette"]')) document.dispatchEvent(new CustomEvent('nox:palette')); });
 }
+
+/* ТЗ: без планет (запрет владельца) */
+if (typeof document !== "undefined") document.head.appendChild(Object.assign(document.createElement("style"), { textContent: ".q3-orbrow,.q3-planet,.ro-planet{display:none!important}" }));

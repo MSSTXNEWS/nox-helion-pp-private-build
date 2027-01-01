@@ -11,7 +11,8 @@ import { draggable, dropTargetForElements, monitorForElements, combine, attachCl
 const COLS = [['todo', 'Очередь'], ['doing', 'В работе'], ['done', 'Готово (локально)']];
 export async function mount(el) {
   useC1();
-  el.innerHTML = `<div class="page bd"><div class="page-h"><h1>Доска</h1><span class="tag-local" title="карточки хранятся только в этом браузере (IndexedDB, Dexie)">локально · IndexedDB</span>
+  const W = matchMedia('(min-width: 900px)').matches ? (await import('./pk/board.js')).boardFrame(el) : null; /* ПК: свой кадр (ref16), те же id */
+  if (!W) el.innerHTML = `<div class="page bd"><div class="page-h"><h1>Доска</h1><span class="tag-local" title="карточки хранятся только в этом браузере (IndexedDB, Dexie)">локально · IndexedDB</span>
     <nox-seal status="HOLD" text label="move на сервер" reason="POST /v7/act/move (квитанция move) не подключён: перемещения остаются локальными" source="/v7/act/move"></nox-seal></div>
     <div class="wow-bar"><input id="bdT" class="wow-in bd-in-t" placeholder="Новая карточка…" aria-label="Заголовок карточки"><wa-button id="bdAdd" variant="brand">Добавить</wa-button><input id="bdF" class="wow-in" placeholder="Фильтр" aria-label="Фильтр карточек"><button type="button" class="c1-btn" id="bdExp">Экспорт JSON</button><span class="c1-file"><span class="c1-btn" aria-hidden="true">Импорт JSON</span><input id="bdImp" type="file" accept="application/json,.json" aria-label="Импорт доски из JSON"></span><button type="button" class="c1-btn" id="bdClr">Убрать «Готово»</button></div>
     <div class="bd-cols" id="bdC"></div><p id="bdM" class="mono dim" role="status"></p><section class="panel bd-srv"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 class="bd-h2">Очередь сервера (только чтение)</h2><nox-seal id="bdS" text size="14"></nox-seal><span class="mono dim">GET /v7/state/act_queue</span></div><div id="bdQ"></div></section></div>`;
@@ -29,6 +30,7 @@ export async function mount(el) {
       colEl.querySelectorAll('.bd-card').forEach((cd) => { const id = cd.dataset.id;
         cleanups.push(combine(draggable({ element: cd, getInitialData: () => ({ type: 'card', id }), onDragStart: () => cd.setAttribute('data-drag', 'true'), onDrop: () => cd.removeAttribute('data-drag') }),
           dropTargetForElements({ element: cd, canDrop: ({ source }) => source.data.id !== id, getData: ({ input, element }) => attachClosestEdge({ type: 'card', id, col: cid }, { input, element, allowedEdges: ['top', 'bottom'] }), onDrag: ({ self }) => { const e = extractClosestEdge(self.data); cd.setAttribute('data-edge', e || ''); }, onDragLeave: () => cd.removeAttribute('data-edge'), onDrop: () => cd.removeAttribute('data-edge') }))); }); });
+    W?.paint(B);
     if (landed && !REDUCE()) motion().then((M) => { const n = el.querySelector(`.bd-card[data-id="${landed}"]`); n && M?.animate?.(n, { scale: [1.06, 1], y: [-6, 0] }, { type: 'spring', stiffness: 420, damping: 22 }); });
   }
   cleanups.push(monitorForElements({ onDrop: ({ source, location }) => { const t = location.current.dropTargets; if (!t.length) return; const card = t.find((x) => x.data.type === 'card'), col = t.find((x) => x.data.type === 'col'); const id = source.data.id;
@@ -53,5 +55,5 @@ export async function mount(el) {
   render();
   const r = await call('/v7/state/act_queue'); if (!ac.signal.aborted) { $('#bdS').apply(r.cls); const d = r.cls.status === 'LIVE' ? (r.data?.data ?? r.data) : null, arr = Array.isArray(d) ? d : d?.items || d?.queue;
     $('#bdQ').innerHTML = Array.isArray(arr) ? (arr.length ? `<ul class="mono bd-ul">${arr.slice(0, 30).map((x) => `<li>${esc(typeof x === 'object' ? JSON.stringify(x).slice(0, 160) : x)}</li>`).join('')}</ul>` : '<p class="dim">очередь пуста</p>') : `<p class="br-na bd-na"><span class="v num">н/д</span>${esc(r.cls.status)}: ${esc(r.cls.reason || 'формат ответа не распознан — не показываем')}</p>`; }
-  return () => { ac.abort(); cleanups.forEach((f) => f()); mon(); };
+  return () => { ac.abort(); cleanups.forEach((f) => f()); mon(); W?.dispose(); };
 }

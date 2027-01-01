@@ -1,0 +1,9 @@
+.pk-fx-g { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+@media (max-width: 900px) { .pk-fx-g { grid-template-columns: 1fr; } }
+.pk-fx table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pk-fx th, .pk-fx td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid rgb(214 170 110 / .18); }
+.pk-fx thead th { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #a8947a; }
+.pk-tilt { min-height: 170px; }
+#view .pk-tilt .atropos-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid rgb(224 160 74 / .5); background: linear-gradient(135deg, rgb(134 50 26 / .55), rgb(18 13 10 / .85)); }
+.pk-tilt b { font-size: 22px; font-weight: 300; letter-spacing: .2em; text-transform: uppercase; }
+.pk-tilt small { color: #a8947a; }
