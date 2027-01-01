@@ -173,5 +173,12 @@
   "cmd": "date; df -h /workspace | tail -1; node -v; npm -v",
   "ts": 1798757156,
   "timeout": 60
+ },
+ {
+  "id": "cl-ping-1798791930",
+  "type": "sh",
+  "cmd": "date; uptime; df -h /workspace | tail -1; curl -s -o /dev/null -w 'web %{http_code}\\n' http://127.0.0.1:8091/web/rz/",
+  "ts": 1798791930,
+  "timeout": 60
  }
 ]
